@@ -39,6 +39,8 @@
         <module>core-mechanism</module>
         <!-- What a mover is on: the question it asks of a surface, and the answer its provider gives. -->
         <module>core-surface</module>
+        <!-- What a body on legs is doing, and how big it is: sizes and postures typed to a body plan. -->
+        <module>core-posture</module>
         <!-- The walking engine: a walker on whatever surface is under it, as an engine in the one shape. -->
         <module>core-walk</module>
         <!-- The whole of a world in one tick: things and walkers, each by the engine for its kind. -->

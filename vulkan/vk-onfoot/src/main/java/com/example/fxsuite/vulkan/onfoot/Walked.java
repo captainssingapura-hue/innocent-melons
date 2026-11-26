@@ -1,8 +1,5 @@
 package com.example.fxsuite.vulkan.onfoot;
 
-import com.example.fxsuite.avatar.look.Gait;
-import com.example.fxsuite.avatar.sim.Avatar;
-import com.example.fxsuite.avatar.sim.Body;
 import com.example.fxsuite.avatar.sim.Clock;
 import com.example.fxsuite.avatar.sim.Obstacles;
 import com.example.fxsuite.vulkan.bench.Roaming;
@@ -14,6 +11,8 @@ import com.example.fxsuite.vulkan.bench.play.Where;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.flight.Chasing;
+import com.example.fxsuite.vulkan.space.Mat4;
+import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.motion.Spot;
@@ -27,8 +26,9 @@ import java.util.Optional;
  * walker and not the old engine's avatar. Each step of the walk is one tick of the world the walker is in
  * ({@link Stage}), the keys of the step turned into what the walker is asked. Nothing of the old engine is stepped.
  *
- * <p>What is borrowed from the old engine is only how a figure is drawn: its pacer, which says how many ticks a
- * frame takes and reads the one clock; and its gait, asked how a body going so holds itself, for the bot's limbs.
+ * <p>The figure is drawn from the walker's posture, which the core works out and keeps: the walk only asks the
+ * figure to hold it. What is borrowed from the old engine is its pacer, which says how many ticks a frame takes and
+ * reads the one clock.
  * The camera is the flights' own, which follows behind and is swung, tilted and brought nearer as theirs is.
  */
 public final class Walked implements Roaming {
@@ -45,8 +45,6 @@ public final class Walked implements Roaming {
     private final double facing;
     private Standing now;
     private Standing before;
-    private double phase;
-    private double phased;
     private Chasing chasing = new Chasing();
     private Chasing chased = chasing;
     private Clock clock = Clock.START;
@@ -62,6 +60,8 @@ public final class Walked implements Roaming {
         this.bot = bot;
         this.first = first;
         this.facing = facing;
+        // the walker is as big as the figure drawn for it
+        stage.sized(bot.sizes());
         stage.set(first, facing);
         this.now = stage.standing();
         this.before = now;
@@ -90,9 +90,7 @@ public final class Walked implements Roaming {
         }
         before = stage.standing();
         chased = chasing;
-        phased = phase;
         now = stage.ticked(new Keyed(told.held(), told.pressed()).wish(told.turn(), told.flies()));
-        phase += (now.stride() - before.stride()) / new Paced().stride(now.going().length()) * 2 * Math.PI;
         chasing = chasing.stepped(told, Clock.STEP);
         step++;
         skies.stepped(Clock.STEP);
@@ -160,19 +158,17 @@ public final class Walked implements Roaming {
         return new Vec3(feet.across(), feet.up(), feet.along());
     }
 
+    /**
+     * The figure holding the walker's posture, as the core has it between the last two ticks, set where the walker
+     * is and turned as it faces. What the body is doing is the core's to say; the figure only holds it.
+     */
     @Override
     public List<Courier.Placed> figures(final double blend) {
         final Spot feet = feet(blend);
-        final double yaw = yaw(blend);
-        final double way = Math.toRadians(yaw);
-        final Spot going = now.going();
-        // a body of the old engine's where the walker is, its way up (down is up), only for its gait to be asked
-        final Body body = new Body(new com.example.fxsuite.avatar.sim.Vec3(feet.across(), -feet.up(), feet.along()),
-                yaw, yaw, going.across() * Math.sin(way) + going.along() * Math.cos(way),
-                going.across() * Math.cos(way) - going.along() * Math.sin(way), 0, going.up(), now.flying(),
-                now.afoot(), phased + (phase - phased) * blend, step * Clock.STEP);
-        // its jets' flames as long as they are working: more as it climbs
-        final double thrust = now.flying() ? Math.clamp(0.6 + going.up() / 2_000, 0.3, 1) : 0;
-        return bot.placed(body, thrust, Gait.of(new Avatar(body, false), yaw, tilt(blend)));
+        final Mat4 stands = new Mat4(new Vec3(feet.across(), feet.up(), feet.along()))
+                .times(new Turned(new Vec3(0, 1, 0), yaw(blend)).matrix());
+        return bot.held(before.posture().toward(now.posture(), blend)).stream()
+                .map(part -> new Courier.Placed(part.tone(), stands.times(part.stands()), part.round(), part.tint()))
+                .toList();
     }
 }

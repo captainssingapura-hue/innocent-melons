@@ -1,14 +1,15 @@
 package melons.innocent.core.walk;
 
+import melons.innocent.core.posture.Biped;
 import melons.innocent.core.step.Simulated;
 
 /**
- * A walker, as it is described: what the core holds of it that no tick changes. All in centimetres and centimetres
- * a second.
+ * A walker, as it is described: what the core holds of it that no tick changes. A humanoid, as big as its sizes
+ * say, which whatever figure is drawn for it says of itself; and what it can do. All in centimetres and
+ * centimetres a second.
  *
  * @param name   what it is called
- * @param wide   how wide it is, across and along alike
- * @param tall   how tall it is, standing
+ * @param sizes  how big it is
  * @param walks  how fast it walks
  * @param runs   how fast it runs
  * @param jumps  how much its legs can give in one jump, said as the speed of a standing jump straight up: half its
@@ -19,7 +20,7 @@ import melons.innocent.core.step.Simulated;
  * @param reaches how far off the path of a jump it can stretch its feet, in the air: a little over half its width,
  *               so that from against a thing it can reach onto it
  */
-public record Walker(String name, double wide, double tall, double walks, double runs, double jumps, double steps,
+public record Walker(String name, Biped sizes, double walks, double runs, double jumps, double steps,
                      double climbs, double reaches) implements Simulated {
 
     /**
@@ -28,16 +29,36 @@ public record Walker(String name, double wide, double tall, double walks, double
      * reaching forty centimetres in the air.
      */
     public Walker(final String name) {
-        this(name, 64, 188, 320, 760, 300, 20, 1, 40);
+        this(name, new Biped());
+    }
+
+    /** A figure as big as {@code sizes} says, able to do what a man of 1.88 m does. */
+    public Walker(final String name, final Biped sizes) {
+        this(name, sizes, 320, 760, 300, 20, 1, 40);
+    }
+
+    /** How wide it is, across and along alike. */
+    public double wide() {
+        return sizes.wide();
+    }
+
+    /** How tall it is, standing. */
+    public double tall() {
+        return sizes.tall();
+    }
+
+    /** The same walker, as big as {@code other} says. */
+    public Walker sized(final Biped other) {
+        return new Walker(name, other, walks, runs, jumps, steps, climbs, reaches);
     }
 
     /** The same walker, its legs giving as much in a jump as a standing jump straight up at {@code speed}. */
     public Walker jumping(final double speed) {
-        return new Walker(name, wide, tall, walks, runs, speed, steps, climbs, reaches);
+        return new Walker(name, sizes, walks, runs, speed, steps, climbs, reaches);
     }
 
     /** The same walker, stretching its feet so {@code far} off the path of a jump. */
     public Walker reaching(final double far) {
-        return new Walker(name, wide, tall, walks, runs, jumps, steps, climbs, far);
+        return new Walker(name, sizes, walks, runs, jumps, steps, climbs, far);
     }
 }

@@ -2,6 +2,7 @@ package com.example.fxsuite.vulkan.onfoot;
 
 import com.example.fxsuite.avatar.sim.Obstacles;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.posture.Biped;
 import melons.innocent.core.rest.State;
 import melons.innocent.core.walk.Standing;
 import melons.innocent.core.walk.Wish;
@@ -31,5 +32,12 @@ public interface Stage {
 
     /** What a place says is in the way, as the old engine has it, now and whenever it changes. */
     default void inTheWay(final Obstacles blocks) {
+    }
+
+    /**
+     * The walker is as big as {@code sizes} says: the sizes of the figure the walk draws for it, said before it is
+     * set down. A world that describes its walker otherwise need not heed it.
+     */
+    default void sized(final Biped sizes) {
     }
 }

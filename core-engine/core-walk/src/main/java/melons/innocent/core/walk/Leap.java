@@ -50,6 +50,11 @@ record Leap(Saying saying) {
         return HOP + (1 - HOP) * Math.min(1, seconds / FULL);
     }
 
+    /** How far a walker that has gathered itself for so many {@code seconds} is crouched, of one. */
+    double crouched(final double seconds) {
+        return Math.max(0, Math.min(1, seconds / FULL));
+    }
+
     /** {@code before}, standing on {@code on}, facing {@code yaw} and asked as {@code wish} says, as it leaves. */
     Out stepped(final Walking before, final Wish wish, final Stood on, final double yaw) {
         final Walker walker = before.walker();

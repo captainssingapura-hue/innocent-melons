@@ -1,6 +1,7 @@
 package com.example.fxsuite.vulkan.onfoot;
 
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.posture.Biped;
 import melons.innocent.core.rest.Asked;
 import melons.innocent.core.rest.Core;
 import melons.innocent.core.rest.State;
@@ -28,7 +29,7 @@ public final class OnThings implements Stage {
     /** What the walker is called. */
     private static final String NAME = "the walker";
 
-    private final Walker walker = new Walker(NAME);
+    private Walker walker = new Walker(NAME);
     private final Dispatcher dispatcher;
     private State things;
     private Optional<Standing> standing = Optional.empty();
@@ -51,6 +52,11 @@ public final class OnThings implements Stage {
     @Override
     public void set(final Spot feet, final double yaw) {
         standing = Optional.of(new Standing(feet, yaw));
+    }
+
+    @Override
+    public void sized(final Biped sizes) {
+        walker = walker.sized(sizes);
     }
 
     @Override

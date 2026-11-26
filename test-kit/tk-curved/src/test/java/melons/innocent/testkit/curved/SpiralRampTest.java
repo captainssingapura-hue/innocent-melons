@@ -2,6 +2,7 @@ package melons.innocent.testkit.curved;
 
 import com.example.fxsuite.vulkan.onfoot.OnThings;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.posture.OnFeet;
 import melons.innocent.core.rest.Ground;
 import melons.innocent.core.rest.Sight;
 import melons.innocent.core.surface.Underfoot;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -167,5 +169,24 @@ class SpiralRampTest {
         final Spot vault = curves.placed(Curves.VAULT).at();
         assertTrue(sight.clear(new Spot(vault.across(), 100, vault.along()),
                 new Spot(vault.across(), 600, vault.along())) < 1, "nor is the sky seen from inside the vault");
+    }
+
+    @Test
+    void standingAcrossTheDomesFlankEachFootIsOnItsOwnGroundAndItsGroundRisesToTheSideTheDomeIs() {
+        final Spot dome = curves.placed(Curves.DOME).at();
+        // five metres out from its middle, where it rises a little under one in two; facing along its flank
+        final Spot over = new Spot(dome.across(), 400, dome.along() + 500);
+        final double surface = underfoot.under(over, 400).orElseThrow().at().up();
+        final OnThings stage = stage(new Spot(over.across(), surface, over.along()), 90);
+        final Standing now = stage.ticked(new Wish());
+        assertEquals(Optional.of(Curves.DOME), now.on());
+        final OnFeet posture = assertInstanceOf(OnFeet.class, now.posture());
+        // its right is toward the dome's middle, which is uphill
+        assertTrue(posture.right().rise() > 3 && posture.left().rise() < -3,
+                "the uphill foot higher and the other lower: " + posture);
+        assertEquals(19 * 500 / Math.sqrt(1_223.6 * 1_223.6 - 500 * 500),
+                posture.right().rise() - posture.left().rise(), 0.3, "by the flank's rise across its stance");
+        assertTrue(posture.right().faces().across() < -0.3 && Math.abs(posture.right().faces().along()) < 0.05,
+                "the ground rising to its right, and level ahead: " + posture.right().faces());
     }
 }

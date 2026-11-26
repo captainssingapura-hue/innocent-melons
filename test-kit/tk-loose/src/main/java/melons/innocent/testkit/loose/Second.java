@@ -2,6 +2,7 @@ package melons.innocent.testkit.loose;
 
 import com.example.fxsuite.vulkan.onfoot.Keyed;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.posture.Biped;
 import melons.innocent.core.rest.Asked;
 import melons.innocent.core.rest.Placed;
 import melons.innocent.core.rest.World;
@@ -81,6 +82,11 @@ final class Second {
     /** Whether it is to be drawn as a box: where it is a second figure beside the walk's own. */
     boolean boxed() {
         return boxed;
+    }
+
+    /** It is as big as {@code sizes} says, from now on: the sizes of the figure drawn for it. */
+    void sized(final Biped sizes) {
+        walker = walker.sized(sizes);
     }
 
     /** It is to leave the ground at so many centimetres a second when it jumps, from now on. */

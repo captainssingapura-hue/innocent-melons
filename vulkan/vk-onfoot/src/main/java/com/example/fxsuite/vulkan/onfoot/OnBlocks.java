@@ -3,6 +3,7 @@ package com.example.fxsuite.vulkan.onfoot;
 import com.example.fxsuite.avatar.sim.Obstacles;
 import com.example.fxsuite.taxonomy.Node;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.posture.Biped;
 import melons.innocent.core.rest.Asked;
 import melons.innocent.core.rest.Core;
 import melons.innocent.core.rest.Ground;
@@ -40,7 +41,7 @@ public final class OnBlocks implements Stage {
     private static final double NEAR = 6_000;
     private static final double AFRESH = 1_500;
 
-    private final Walker walker = new Walker(NAME);
+    private Walker walker = new Walker(NAME);
     private final Dispatcher dispatcher = new Dispatcher(new Core<>(new Still()), new Walks(), new Facts() {
         @Override
         public Node material(final String provider, final Spot spot) {
@@ -62,6 +63,11 @@ public final class OnBlocks implements Stage {
     public void set(final Spot feet, final double yaw) {
         standing = Optional.of(new Standing(feet, yaw));
         handed = Optional.empty();
+    }
+
+    @Override
+    public void sized(final Biped sizes) {
+        walker = walker.sized(sizes);
     }
 
     @Override

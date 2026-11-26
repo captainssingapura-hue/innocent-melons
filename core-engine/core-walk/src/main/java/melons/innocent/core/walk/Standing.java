@@ -1,6 +1,8 @@
 package melons.innocent.core.walk;
 
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.posture.InTheAir;
+import melons.innocent.core.posture.Upright;
 
 import java.util.Optional;
 
@@ -17,14 +19,15 @@ import java.util.Optional;
  * @param reached  how far its feet have been reached off the path of its jump, in the air: nothing, on its feet
  * @param flying   whether its jets carry it
  * @param gear     which gear its jets are in, flying or not
+ * @param posture  what its body is doing: the finest part of its state, which whoever draws it draws from
  */
 public record Standing(Spot feet, double yaw, Spot going, Optional<String> on, double stride, double gathered,
-                       Spot reached, boolean flying, Gear gear) {
+                       Spot reached, boolean flying, Gear gear, Upright posture) {
 
     /** Standing or going so, gathering nothing, reaching nowhere, not flying, its jets in their third gear. */
     public Standing(final Spot feet, final double yaw, final Spot going, final Optional<String> on,
                     final double stride) {
-        this(feet, yaw, going, on, stride, 0, new Spot(0, 0, 0), false, Gear.THIRD);
+        this(feet, yaw, going, on, stride, 0, new Spot(0, 0, 0), false, Gear.THIRD, new InTheAir());
     }
 
     /** A walker set down at {@code feet} facing {@code yaw}, not going anywhere, not yet standing on anything. */
@@ -39,21 +42,26 @@ public record Standing(Spot feet, double yaw, Spot going, Optional<String> on, d
 
     /** The same, its feet at {@code at} and going as {@code way} says: put right for what stood in its path. */
     public Standing moved(final Spot at, final Spot way) {
-        return new Standing(at, yaw, way, on, stride, gathered, reached, flying, gear);
+        return new Standing(at, yaw, way, on, stride, gathered, reached, flying, gear, posture);
     }
 
     /** The same, having gathered itself for a jump for so many {@code seconds} in all. */
     public Standing gathering(final double seconds) {
-        return new Standing(feet, yaw, going, on, stride, seconds, reached, flying, gear);
+        return new Standing(feet, yaw, going, on, stride, seconds, reached, flying, gear, posture);
     }
 
     /** The same, its feet reached so far off the path of its jump. */
     public Standing reaching(final Spot off) {
-        return new Standing(feet, yaw, going, on, stride, gathered, off, flying, gear);
+        return new Standing(feet, yaw, going, on, stride, gathered, off, flying, gear, posture);
     }
 
     /** The same, carried by its jets or not, and they in {@code in}. */
     public Standing flown(final boolean carried, final Gear in) {
-        return new Standing(feet, yaw, going, on, stride, gathered, reached, carried, in);
+        return new Standing(feet, yaw, going, on, stride, gathered, reached, carried, in, posture);
+    }
+
+    /** The same, its body doing as {@code held} says. */
+    public Standing posed(final Upright held) {
+        return new Standing(feet, yaw, going, on, stride, gathered, reached, flying, gear, held);
     }
 }

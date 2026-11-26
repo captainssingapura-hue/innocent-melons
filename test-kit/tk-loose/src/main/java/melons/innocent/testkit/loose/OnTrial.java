@@ -2,6 +2,7 @@ package melons.innocent.testkit.loose;
 
 import com.example.fxsuite.vulkan.onfoot.Stage;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.posture.Biped;
 import melons.innocent.core.rest.State;
 import melons.innocent.core.walk.Standing;
 import melons.innocent.core.walk.Wish;
@@ -18,6 +19,11 @@ record OnTrial(Trial trial) implements Stage {
     @Override
     public void set(final Spot feet, final double yaw) {
         trial.second().set(feet, yaw);
+    }
+
+    @Override
+    public void sized(final Biped sizes) {
+        trial.second().sized(sizes);
     }
 
     @Override

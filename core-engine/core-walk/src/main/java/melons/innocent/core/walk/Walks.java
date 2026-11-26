@@ -64,7 +64,8 @@ public record Walks(Explaining explaining)
         final Out out = now.flying() != wish.fly()
                 ? new Jets(saying).stepped(before.stood(now.flown(true, now.gear())), wish, tick.seconds())
                 : walked(before.stood(now.flown(false, now.gear())), wish, saying, tick.seconds());
-        return new Explained<>(before.stood(out.next()), out.why(),
+        // what its body is doing, come to stand and go so: the posture's own engine says it
+        return new Explained<>(before.stood(out.next().posed(new Posing().of(before, out.next()))), out.why(),
                 out.landed().map(landed -> List.<Said>of(new Landing(landed))).orElse(List.of()));
     }
 
@@ -116,9 +117,10 @@ public record Walks(Explaining explaining)
         final Spot out = first.share() == 0 ? new Level().of(first.touch().pushes())
                 .times(Math.max(0, first.touch().deep())) : new Spot(0, 0, 0);
         final Spot lost = next.going().minus(going);
-        final Spot kept = going;
-        return new Explained<>(before.stood(next.moved(from.plus(path.times(first.share())).plus(rest).plus(out),
-                kept)), new Saying(explaining).of(() -> new Stride.Barred(
+        // put right, it stands elsewhere: its posture is worked out again for where it has come to
+        final Standing moved = next.moved(from.plus(path.times(first.share())).plus(rest).plus(out), going);
+        return new Explained<>(before.stood(moved.posed(new Posing().of(before, moved))),
+                new Saying(explaining).of(() -> new Stride.Barred(
                         stepped.why(), barring.stream().map(Collision::with).distinct().toList(), lost)),
                 stepped.said());
     }

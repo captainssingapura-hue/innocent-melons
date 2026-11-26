@@ -1,11 +1,20 @@
 package com.example.fxsuite.vulkan.bench.subject;
 
+import com.example.fxsuite.avatar.look.Gait;
 import com.example.fxsuite.avatar.look.Pose;
 import com.example.fxsuite.avatar.sim.Body;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.posture.Biped;
+import melons.innocent.core.posture.InTheAir;
+import melons.innocent.core.posture.Leg;
+import melons.innocent.core.posture.OnFeet;
+import melons.innocent.core.posture.OnJets;
+import melons.innocent.core.posture.Upright;
+import melons.innocent.physics.existences.BodyPlans;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +32,7 @@ import java.util.List;
  * <p>It is not the engine's figure, and is not a copy of it: the courier is that. Its sizes are general figures for
  * a person of its height, their author's, from general knowledge, not from a survey.
  */
-public record Bot(Build build, double tall, Finish finish) {
+public record Bot(Build build, double tall, Finish finish) implements Avatar<BodyPlans.Humanoid, Biped, Upright> {
 
     /** How tall it is drawn at its own size, to the top of its head's stud. */
     private static final double OWN = 188;
@@ -34,6 +43,13 @@ public record Bot(Build build, double tall, Finish finish) {
     private static final double FLAME = 55;
     /** How far clear of the ground a foot is when its own ground no longer counts: it is swinging, not standing. */
     private static final double SWUNG = 8;
+    /** How far its hips come down when it is crouched as far as it goes, at its own size. */
+    private static final double CROUCH = 22;
+    /** At its own size: the room it takes across, how far a turn of its gait goes strolling and running, its eyes. */
+    private static final double ROOM = 64;
+    private static final double STROLL = 150;
+    private static final double RUN = 260;
+    private static final double EYES = 160;
 
     /** Its joints as it stands, and how far the whole of it is lowered to bring its lower sole to its ground. */
     private record Stood(Joints joints, double planted) {
@@ -131,13 +147,47 @@ public record Bot(Build build, double tall, Finish finish) {
      */
     public List<Courier.Placed> placed(final Body body, final double thrust, final Pose pose,
                                        final boolean otherLeg, final Trodden trodden) {
+        return placed(body, thrust, pose, otherLeg, new Footing(trodden));
+    }
+
+    @Override
+    public Biped sizes() {
+        final double times = tall / OWN;
+        return new Biped(tall, ROOM * times, Joints.HIP * times, 2 * build.hips() * times, (TOE - HEEL) * times,
+                STROLL * times, RUN * times, EYES * times);
+    }
+
+    /**
+     * It holding {@code posture}, in its own frame. Its feet are where the posture has them: each on its own
+     * ground, its sole lying as that ground faces, and the whole of it crouched as far as the posture says. In the
+     * air the leg the posture says leads is the one raised. Its limbs still swing as the old engine's gait swings
+     * them, asked of a body going as the posture goes and as far through its gait; the core's own stride replaces
+     * that.
+     */
+    @Override
+    public List<Courier.Placed> held(final Upright posture) {
+        final Spot going = posture.going();
+        final Body body = new Body(new com.example.fxsuite.avatar.sim.Vec3(0, 0, 0), 0, 0, going.along(),
+                going.across(), 0, going.up(), posture instanceof OnJets, posture instanceof OnFeet,
+                posture.strode() * 2 * Math.PI, 0);
+        final Pose pose = Gait.of(body, 0, 0);
+        return switch (posture) {
+            case OnFeet on -> placed(body, 0, pose, false, new Footing(on));
+            case InTheAir in -> placed(body, 0, pose, in.leads() == Leg.LEFT, new Footing((x, z) -> 0));
+            case OnJets jets -> placed(body, jets.thrust(), pose, false, new Footing((x, z) -> 0));
+        };
+    }
+
+    /** The same, on its feet as {@code footing} says. */
+    private List<Courier.Placed> placed(final Body body, final double thrust, final Pose pose,
+                                        final boolean otherLeg, final Footing footing) {
         final boolean changed = otherLeg && !body.grounded() && !body.flying();
         final Knees knees = new Knees(body);
         final Joints level = new Joints(pose, changed ? knees.changed() : knees, build, changed);
         final Mat4 stands = new Mat4(new Vec3(body.position().x(), body.position().y(), body.position().z()))
                 .times(new Turned(new Vec3(0, 1, 0), body.yaw()).matrix())
                 .times(new Sized(tall / OWN).matrix());
-        final Stood afoot = body.grounded() && !body.flying() ? stood(level, stands, trodden) : new Stood(level, 0);
+        final Stood afoot = body.grounded() && !body.flying() ? stood(level, stands, footing) : new Stood(level, 0);
         final Joints joints = afoot.joints();
         final Mat4 stood = stands.times(new Mat4(new Vec3(0, -afoot.planted(), 0)));
         final List<Courier.Placed> all = new ArrayList<>();
@@ -172,33 +222,47 @@ public record Bot(Build build, double tall, Finish finish) {
      * It on its feet: holding the pose {@code level} gives it, each foot asked what ground is under it where it
      * stands as {@code stands} says. A foot bears on its ground the less the further it swings clear; the foot on
      * the higher ground is raised by the difference; and the whole is lowered until the lower of its soles, each
-     * against its own ground, is on it. On level ground it is as it always was.
+     * against its own ground, is on it. A sole that bears is laid on its ground, where it is said to be, to lie as
+     * that faces; and
+     * crouched, both legs are folded by as much more and the whole comes down with them. On level ground and not
+     * crouched it is as it always was.
      */
-    private Stood stood(final Joints level, final Mat4 stands, final Trodden trodden) {
+    private Stood stood(final Joints level, final Mat4 stands, final Footing footing) {
         final List<Limb> feet = List.of(Limb.LEFT_FOOT, Limb.RIGHT_FOOT);
+        final List<Spot> faces = List.of(footing.left(), footing.right());
         final double planted = Math.max(lowest(level, feet.get(0)), lowest(level, feet.get(1)));
         final double[] ground = new double[2];
+        final double[] laid = new double[2];
         for (int foot = 0; foot < 2; foot++) {
             final Mat4 sole = stands.times(level.of(feet.get(foot)))
                     .times(new Mat4(new Vec3(0, SOLE, (HEEL + TOE) / 2)));
             final double bears = Math.max(0, 1 - (planted - lowest(level, feet.get(foot))) / SWUNG);
-            ground[foot] = bears * trodden.under(sole.at(0, 3), sole.at(2, 3)) / (tall / OWN);
+            ground[foot] = bears * footing.trodden().under(sole.at(0, 3), sole.at(2, 3)) / (tall / OWN);
+            laid[foot] = footing.laid() ? bears : 0;
         }
         final double lower = Math.min(ground[0], ground[1]);
-        final Uneven uneven = new Uneven(ground[0] - lower, ground[1] - lower);
-        if (uneven.level()) {
+        final double folded = footing.crouch() * CROUCH;
+        final Uneven uneven = new Uneven(ground[0] - lower + folded, ground[1] - lower + folded);
+        final Soles soles = new Soles(footing.pitch(faces.get(0)), footing.roll(faces.get(0)), laid[0],
+                footing.pitch(faces.get(1)), footing.roll(faces.get(1)), laid[1]);
+        if (uneven.level() && soles.level()) {
             return new Stood(level, planted + lower);
         }
-        final Joints joints = level.on(uneven);
+        final Joints joints = level.on(uneven).tilted(soles);
         return new Stood(joints, Math.max(lowest(joints, feet.get(0)) + ground[0],
                 lowest(joints, feet.get(1)) + ground[1]));
     }
 
     /**
      * How far below the figure's own ground the sole of {@code foot} comes, holding the pose {@code joints} gives
-     * it: less than nothing where it is above it, as a stride lifts it.
+     * it: less than nothing where it is above it, as a stride lifts it. The lower of its heel and its toe; or,
+     * where its soles are turned to lie on a slope, its middle, the slope being lower under one end and higher
+     * under the other by as much as the sole is turned.
      */
     private double lowest(final Joints joints, final Limb foot) {
+        if (!joints.soles().level()) {
+            return joints.of(foot).times(new Mat4(new Vec3(0, SOLE, (HEEL + TOE) / 2))).at(1, 3);
+        }
         double lowest = Double.NEGATIVE_INFINITY;
         for (final double along : new double[] {HEEL, TOE}) {
             lowest = Math.max(lowest, joints.of(foot).times(new Mat4(new Vec3(0, SOLE, along))).at(1, 3));
