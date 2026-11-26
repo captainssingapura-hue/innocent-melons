@@ -49,6 +49,19 @@
             <groupId>melons.innocent.core</groupId>
             <artifactId>core-surface</artifactId>
         </dependency>
+        <!-- the core's walker, which goes over them, and the walk whose figure it is -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-walk</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-whole</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-onfoot</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

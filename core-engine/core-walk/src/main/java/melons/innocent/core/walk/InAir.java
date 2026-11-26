@@ -9,8 +9,12 @@ import java.util.Optional;
  * down as its world pulls and keeps the way it left the ground with: it has nothing to push against, so whatever
  * it is asked, its path is not bent. It may turn to face another way, which needs no push; and it may stretch its
  * feet a little off its path, which is the reach's own engine's to say ({@link Reach}). It is moved by the mean of
- * how it went and how it goes, so a tick lands exactly on the curve. Coming down, it lands on whatever surface lies
- * between where its feet were and where they have come to.
+ * how it went and how it goes, so a tick lands exactly on the curve.
+ *
+ * <p>It lands where its feet have come onto a surface: one they have come down through, or one that has come up
+ * under them as it went, as a slope does under a walker that jumps up it, whether it is itself rising or falling.
+ * Meeting a surface so, along the way the surface faces, is landing on it; whatever it meets from the side or from
+ * below is not this engine's to find, and bars it.
  *
  * @param saying its explanations, as the run's switch has them
  */
@@ -31,10 +35,13 @@ record InAir(Saying saying) {
         final Spot reached = new Reach().of(before.walker(), now.reached(), wish, yaw, seconds);
         final Spot to = now.feet().plus(now.going().plus(going).times(seconds / 2))
                 .plus(reached.minus(now.reached()));
-        final double from = Math.max(now.feet().up(), to.up());
-        final Optional<Stood> met = going.up() > 0 ? Optional.empty()
-                : before.under().under(level.at(to, from + NEAR), from - to.up() + 2 * NEAR)
-                        .filter(stood -> stood.high() >= to.up() - NEAR);
+        // a surface its feet have come down through; or one that has come up under them as it went, which is no
+        // higher over them than a step, or than a walker could have climbed in the way it went along the ground
+        final double fell = Math.max(now.feet().up(), to.up()) - to.up();
+        final double over = Math.max(before.walker().steps(),
+                fell + level.of(to.minus(now.feet())).length() * before.walker().climbs());
+        final Optional<Stood> met = before.under().under(level.at(to, to.up() + over), over + 2 * NEAR)
+                .filter(stood -> stood.high() >= to.up() - NEAR);
         if (met.isEmpty()) {
             return new Out(new Standing(to, yaw, going, Optional.empty(), now.stride()).reaching(reached),
                     saying.of(() -> new Stride.Aloft(going.minus(now.going()), reached)), Optional.empty());

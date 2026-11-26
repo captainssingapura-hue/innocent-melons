@@ -135,4 +135,18 @@ class LeapTest {
         assertEquals(0, out.next().going().minus(new Spot(500, 300, 0)).length(), 1e-9,
                 "standing on it, straight up against it, and along with it over the ground");
     }
+
+    @Test
+    void offASlopeItWasGoingUpOrDownItKeepsHowFastItWasRisingOrFallingWithIt() {
+        final Stood slope = new Stood("the ground", 0, new Spot(0, 1, -0.5).unit(), nowhere, new Surfaces.Slope(),
+                new Conditions.Dry());
+        assertEquals(300 + 200, leap.stepped(walking(new Spot(0, 0, 400), 0.7), up, slope, 0).next().going().up(),
+                1e-9, "up a slope of one in two at four metres a second, it was rising at two");
+        assertEquals(300 - 200, leap.stepped(walking(new Spot(0, 0, -400), 0.7), up, slope, 0).next().going().up(),
+                1e-9, "and down it, falling at two");
+        assertEquals(300, leap.stepped(walking(nowhere, 0.7), up, slope, 0).next().going().up(), 1e-9,
+                "standing on it, as off level ground");
+        assertEquals(300, leap.stepped(walking(new Spot(400, 0, 0), 0.7), up, slope, 0).next().going().up(), 1e-9,
+                "and so going across it");
+    }
 }

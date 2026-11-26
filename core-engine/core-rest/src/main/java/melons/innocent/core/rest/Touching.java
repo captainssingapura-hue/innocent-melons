@@ -65,13 +65,18 @@ public record Touching(double slack, double skin, double steep) {
      * two round things where they meet; a round thing by a face of one with corners, as {@link #held} has it; a
      * thing with corners by a round one, the same touch the other way about; and two things with corners where
      * they are run into each other by more than counts as touching, parted the way they are least run in
-     * ({@link Overlap}). Nothing meets a shell yet.
+     * ({@link Overlap}). A thing with corners that stands upright meets a shell as the thing with room that a shell
+     * is ({@link ShellTouch}); a round thing meets none yet, and a shell itself meets nothing.
      */
     public List<Touch> met(final ShapeImpl<?> shape, final Placed placed, final String on,
                            final ShapeImpl<?> other, final Placed stands) {
-        if (shape instanceof Shell || other instanceof Shell
+        if (shape instanceof Shell
                 || placed.at().minus(stands.at()).length() > shape.reaches() + other.reaches() + slack) {
             return List.of();
+        }
+        if (other instanceof Shell shell) {
+            return shape instanceof Ellipsoid ? List.of()
+                    : new ShellTouch(BARS * slack).met(boxed(shape), placed, on, shell, stands);
         }
         if (shape instanceof Ellipsoid round) {
             return other instanceof Ellipsoid ball

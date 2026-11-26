@@ -21,7 +21,9 @@ import java.util.Optional;
  * rises less to go forward; and already going as it is asked, it lacks nothing along the ground, puts all of it
  * upward, and the going it had carries it far.
  *
- * <p>It is reckoned against what the walker stands on: off a wagon, it keeps the wagon's way besides.
+ * <p>It is reckoned against what the walker stands on: off a wagon, it keeps the wagon's way besides; and off a
+ * slope it was going up or down, it keeps how fast it was rising or falling with the slope, so the push takes it
+ * as far off the slope as it would off level ground.
  *
  * @param saying its explanations, as the run's switch has them
  */
@@ -61,7 +63,11 @@ record Leap(Saying saying) {
         final double most = Math.sqrt(2 * budget * ALONG);
         final Spot along = lacks.length() > most ? lacks.unit().times(most) : lacks;
         final double up = Math.sqrt(2 * (budget - along.dot(along) / 2));
-        final Spot going = level.at(own.plus(along).plus(level.of(on.going())), up + on.going().up());
+        // going along a slope it was rising or falling with it already, and leaves with that besides
+        final Spot leaves = own.plus(along);
+        final double climbed = -(on.faces().across() * leaves.across() + on.faces().along() * leaves.along())
+                / on.faces().up();
+        final Spot going = level.at(leaves.plus(level.of(on.going())), up + climbed + on.going().up());
         return new Out(new Standing(now.feet(), yaw, going, Optional.empty(), now.stride()),
                 saying.of(() -> new Stride.Jumped(on.provider(), share, budget, along, up)), Optional.empty());
     }
