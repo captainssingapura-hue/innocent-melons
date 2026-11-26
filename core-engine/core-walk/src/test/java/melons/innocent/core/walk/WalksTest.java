@@ -179,11 +179,12 @@ class WalksTest {
             final List<Said> said = new ArrayList<>();
             for (int tick = 0; tick < 600; tick++) {
                 final Explained<Walker, Walking, Stride> stepped = walks.simulated(walking, ticker.at(tick),
-                        List.of(new Wish(0, 0, 0, false, tick == 0)));
+                        List.of(new Wish(0, 0, 0, false, tick < 90)));
                 walking = stepped.state();
                 said.addAll(stepped.said());
                 highest = Math.max(highest, walking.standing().feet().up());
             }
+            // gathered for three quarters of a second, which is all its legs can give, and then let go
             assertEquals(300.0 * 300 / (2 * globe.pull()), highest, 0.5, globe + ": its speed squared over twice");
             assertTrue(walking.standing().afoot(), globe + ": down again");
             assertEquals(List.of(new Landing("the ground")), said);
@@ -214,6 +215,78 @@ class WalksTest {
         final Walking stopped = after(after(standing(ground(), nowhere, 0), 600, ahead), 60, new Wish());
         assertTrue(sliding.standing().going().along() > 100 && stopped.standing().going().along() < 3,
                 "half a second after letting go");
+    }
+
+    @Test
+    void inTheAirItsPathIsNotBentWhateverItIsAskedThoughItMayTurnToFaceAnotherWay() {
+        final Spot leaving = new Spot(0, 300, 400);
+        final Walking jumped = new Walking(walker, new Standing(new Spot(0, 1, 0), 0, leaving, Optional.empty(), 0),
+                ground(), new Gravity());
+        // asked back and aside as hard as it can be for three tenths of a second in the air
+        final Wish hard = new Wish(-1, 1, 0, true, false);
+        final Walking pushed = after(jumped, 36, hard);
+        final Walking alone = after(jumped, 36, new Wish());
+        assertFalse(pushed.standing().afoot(), "still in the air");
+        assertEquals(alone.standing().going(), pushed.standing().going(), "going as it would, asked nothing");
+        assertEquals(400, pushed.standing().going().along(), 0, "its way along the ground as it left with it");
+        assertEquals(0, pushed.standing().going().across(), 0);
+        // only its feet are stretched off that path, as far as it reaches and the way it was asked
+        final Spot off = pushed.standing().feet().minus(alone.standing().feet());
+        assertEquals(40, off.length(), 1e-9, "its reach, and no more");
+        assertEquals(0, off.unit().minus(hard.wanted(walker, 0).unit()).length(), 1e-9);
+        assertEquals(off, pushed.standing().reached());
+        assertEquals(72, after(jumped, 24, new Wish(0, 0, 3, false, false)).standing().yaw(), 1e-9,
+                "and it may turn to face another way");
+    }
+
+    @Test
+    void comeDownItsFeetStayWhereTheyWereReachedToAndItGoesOnAsItsJumpLeftIt() {
+        final Walking jumped = new Walking(walker, new Standing(new Spot(0, 1, 0), 0, new Spot(0, 200, 300),
+                Optional.empty(), 0), ground(), new Gravity());
+        final Walking reached = after(jumped, 80, new Wish(0, 1, 0, true, false));
+        final Walking alone = after(jumped, 80, new Wish());
+        assertTrue(reached.standing().afoot() && alone.standing().afoot(), "both down by then");
+        assertTrue(reached.standing().feet().across() > alone.standing().feet().across() + 39,
+                "forty centimetres to its right of where it would have come down");
+        assertEquals(new Spot(0, 0, 0), reached.standing().reached(), "and on its feet it reaches nowhere");
+    }
+
+    @Test
+    void asItRunsAJumpAheadGoesAsHighAsAStandingJumpStraightUpAndFarFurther() {
+        // at a run, gathering for the last three quarters of a second of it
+        final Walking running = after(after(standing(ground(), nowhere, 0), 510, new Wish(1, 0, 0, true, false)),
+                90, new Wish(1, 0, 0, true, true));
+        assertEquals(760, running.standing().going().along(), 0.5, "gathering, it runs on as it was");
+        final double from = running.standing().feet().along();
+        Walking walking = running;
+        double highest = 0;
+        for (int tick = 0; tick < 120; tick++) {
+            walking = walks.simulated(walking, ticker.at(tick), List.of(new Wish(1, 0, 0, true, false))).state();
+            highest = Math.max(highest, walking.standing().feet().up());
+            if (tick > 0 && walking.standing().afoot()) {
+                break;
+            }
+        }
+        assertEquals(300.0 * 300 / (2 * 981), highest, 0.5, "as high as straight up: it lacked nothing ahead");
+        assertEquals(760 * 2 * 300 / 981.0 + 40, walking.standing().feet().along() - from, 15,
+                "and as far as its run carries it in that time, and its feet reach besides, still asked ahead");
+        // from a stand: gathered standing still, then asked ahead as it is let go
+        final Walking gathered = after(standing(ground(), nowhere, 0), 90, new Wish(0, 0, 0, true, true));
+        final Walking standingJump = after(after(gathered, 1, new Wish(1, 0, 0, true, false)), 60, new Wish());
+        assertTrue(standingJump.standing().feet().along() < 110, "where from a stand it goes under a metre");
+    }
+
+    @Test
+    void aJumpAskedAndLetGoAtOnceIsOnlyAHop() {
+        Walking walking = after(standing(ground(), nowhere, 0), 1, new Wish(0, 0, 0, false, true));
+        double highest = 0;
+        for (int tick = 0; tick < 120; tick++) {
+            walking = walks.simulated(walking, ticker.at(tick), List.of(new Wish())).state();
+            highest = Math.max(highest, walking.standing().feet().up());
+        }
+        final double share = 0.4 + 0.6 * (1.0 / 120) / 0.7;
+        assertEquals(share * 300 * 300 / (2 * 981), highest, 0.5, "four tenths of what its legs can give");
+        assertTrue(walking.standing().afoot());
     }
 
     @Test

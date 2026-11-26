@@ -11,7 +11,8 @@ import melons.innocent.core.step.Event;
  * @param aside how much aside, from all the way left at -1 to all the way right at 1
  * @param turn  how far to turn in this tick, in degrees, toward the right
  * @param run   whether it is to run
- * @param jump  whether it jumps
+ * @param jump  whether a jump is being asked: while it is, the walker gathers itself; when it is asked no
+ *              longer, it leaps, with as much as it gathered
  */
 public record Wish(double ahead, double aside, double turn, boolean run, boolean jump) implements Event<Walker> {
 

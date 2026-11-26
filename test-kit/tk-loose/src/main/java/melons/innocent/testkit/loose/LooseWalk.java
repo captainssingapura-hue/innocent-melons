@@ -8,6 +8,7 @@ import melons.innocent.testkit.Stepping;
 import melons.innocent.testkit.TestKit;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -49,6 +50,11 @@ public final class LooseWalk {
                 }, List.of("  T: take up what is at hand, or put down what is held",
                         "  G: more to do with it; up and down choose, T does it",
                         "  readied to throw: hold the mouse's button for power,",
-                        "    let go to throw, the way you face and look"), handling::hints));
+                        "    let go to throw, the way you face and look"), () -> {
+                            // what the hands say, and under it the jump being gathered
+                            final List<String> lines = new ArrayList<>(handling.hints());
+                            trial.second().hint().ifPresent(lines::add);
+                            return lines;
+                        }));
     }
 }

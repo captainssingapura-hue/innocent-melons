@@ -36,8 +36,10 @@ final class Second {
     static final String NAME = "the second figure";
     /** How far to the avatar's right it is set down, in centimetres. */
     private static final double ASIDE = 150;
+    /** How many marks the bar of a gathered jump has when it is full. */
+    private static final int BAR = 20;
 
-    private final Walker walker = new Walker(NAME);
+    private Walker walker = new Walker(NAME);
     private final Walks walks = new Walks();
     private Optional<Standing> standing = Optional.empty();
     private Optional<Stride> why = Optional.empty();
@@ -80,6 +82,27 @@ final class Second {
         return boxed;
     }
 
+    /** It is to leave the ground at so many centimetres a second when it jumps, from now on. */
+    void jumping(final double speed) {
+        walker = walker.jumping(speed);
+    }
+
+    /** It is to stretch its feet so many centimetres off the path of a jump, in the air, from now on. */
+    void reaching(final double far) {
+        walker = walker.reaching(far);
+    }
+
+    /**
+     * The jump it is gathering, as a line to write over the picture: a bar of how much of all its legs can give it
+     * has; nothing, where it gathers none.
+     */
+    Optional<String> hint() {
+        final double share = standing.map(walks::gathered).orElse(0.0);
+        final int marks = (int) Math.round(share * BAR);
+        return share > 0 ? Optional.of("JUMP [" + "*".repeat(marks) + ".".repeat(BAR - marks) + "]  LET GO TO LEAP")
+                : Optional.empty();
+    }
+
     /** Whether it has been set down yet. */
     boolean set() {
         return standing.isPresent();
@@ -92,8 +115,8 @@ final class Second {
                 new Asking(asked, Map.of(NAME, wish)));
         standing = Optional.of(given.whole().standings().get(NAME));
         why = Optional.ofNullable(given.strides().get(NAME));
-        // a jump is asked once, at the step its key was pressed
-        wish = new Wish(wish.ahead(), wish.aside(), 0, wish.run(), false);
+        // a turn is asked once, at the step it was made; the rest stands until it is asked otherwise
+        wish = new Wish(wish.ahead(), wish.aside(), 0, wish.run(), wish.jump());
         return given;
     }
 

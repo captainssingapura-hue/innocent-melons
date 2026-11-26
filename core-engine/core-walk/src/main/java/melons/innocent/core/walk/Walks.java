@@ -41,6 +41,14 @@ public record Walks(Explaining explaining)
         this(new Explaining());
     }
 
+    /**
+     * How much of all its legs can give a jump would have, of one, were a walker standing so to let it go now:
+     * nothing, where it is gathering none. For whoever shows a jump being gathered; the jump's own engine says it.
+     */
+    public double gathered(final Standing standing) {
+        return standing.gathered() > 0 ? new Leap(new Saying(explaining)).share(standing.gathered()) : 0;
+    }
+
     @Override
     public Explained<Walker, Walking, Stride> simulated(final Walking before, final Tick tick,
                                                         final List<? extends Event<Walker>> events) {
@@ -102,8 +110,8 @@ public record Walks(Explaining explaining)
                 .times(Math.max(0, first.touch().deep())) : new Spot(0, 0, 0);
         final Spot lost = next.going().minus(going);
         final Spot kept = going;
-        return new Explained<>(before.stood(new Standing(from.plus(path.times(first.share())).plus(rest).plus(out),
-                next.yaw(), kept, next.on(), next.stride())), new Saying(explaining).of(() -> new Stride.Barred(
+        return new Explained<>(before.stood(next.moved(from.plus(path.times(first.share())).plus(rest).plus(out),
+                kept)), new Saying(explaining).of(() -> new Stride.Barred(
                         stepped.why(), collisions.stream().map(Collision::with).distinct().toList(), lost)),
                 stepped.said());
     }

@@ -45,6 +45,8 @@ class WalkedTest {
         assertEquals(new Wish(1, 0, 0, true, false), new Keyed(Set.of("W"), List.of()).wish(0));
         assertEquals(new Wish(-1, 1, 2.5, false, true),
                 new Keyed(Set.of("S", "D", "SHIFT"), List.of("SPACE")).wish(2.5));
+        assertEquals(new Wish(0, 0, 0, true, true), new Keyed(Set.of("SPACE"), List.of()).wish(0),
+                "while Space is down a jump is asked, to be gathered until it is let go");
         assertEquals(new Wish(0, 0, 0, true, false), new Keyed(Set.of("W", "S", "A", "D"), List.of()).wish(0),
                 "ahead and back together are nowhere, and so are left and right");
     }
@@ -79,6 +81,23 @@ class WalkedTest {
         assertEquals(90, walked.yaw(1), 0.01);
         assertEquals(320, turned.second().standing().orElseThrow().going().across(), 0.5,
                 "and ahead is then across");
+    }
+
+    @Test
+    void itJumpsAsHighAsTheSpeedItIsSetToLeaveTheGroundAtCarriesIt() {
+        for (final double speed : new double[] {300, 580}) {
+            final Trial trial = new Trial(-1, 12);
+            // Space held for long enough to gather all its legs can give, and then let go
+            final Walked walked = walk(":0.2;SPACE:0.9;:1.6", trial);
+            trial.second().jumping(speed);
+            double highest = 0;
+            for (int frame = 0; frame < 600 && !walked.over(); frame++) {
+                walked.stepped(1.0 / 120);
+                highest = Math.max(highest, trial.second().standing().orElseThrow().feet().up());
+            }
+            assertEquals(speed * speed / (2 * 981), highest, 1, "its speed squared over twice the Earth's pull");
+            assertTrue(trial.second().standing().orElseThrow().afoot(), "and down again");
+        }
     }
 
     @Test

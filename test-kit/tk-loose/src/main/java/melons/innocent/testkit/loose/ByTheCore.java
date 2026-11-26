@@ -41,7 +41,8 @@ record ByTheCore(Trial trial) implements Roamer {
     public List<String> keys() {
         return List.of("In the card's window, walking by the core's own engine:",
                 "  mouse: turn, and look up or down (Esc lets it go)", "  W, S: ahead and back", "  A, D: sideways",
-                "  Shift: walk, not run", "  Space: jump, as high as the world's pull lets it",
+                "  Shift: walk, not run", "  Space: hold to gather a jump, let go to leap; a tap is a hop",
+                "  in the air: the keys reach its feet a little, and bend nothing",
                 "  Q, E: swing the view round; C: back behind", "  scroll: nearer or further",
                 "  no jets and no sound yet: the old avatar has them, by -Dloose.avatar=old");
     }

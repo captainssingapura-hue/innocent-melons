@@ -150,7 +150,9 @@ final class Walked implements Roaming {
 
     @Override
     public Camera camera(final double blend) {
-        return chasing.between(chased, blend).camera(head(blend), yaw(blend), (x, z) -> 0);
+        // kept this side of whatever of the world stands between it and the figure's head
+        return new Unhidden(trial.world().state()).of(chasing.between(chased, blend), head(blend), yaw(blend))
+                .camera(head(blend), yaw(blend), (x, z) -> 0);
     }
 
     @Override
