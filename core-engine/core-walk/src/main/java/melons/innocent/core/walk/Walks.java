@@ -20,6 +20,9 @@ import java.util.Optional;
  * how the walker stands and goes a tick on, with why ({@link Stride}) and, where the walker came down on
  * something, that it landed.
  *
+ * <p>A walker its jets carry is handed to the jets' own engine ({@link Jets}): they are turned on and off by
+ * what it is asked, and are off again when it comes down.
+ *
  * <p>It does little itself and hands the walker on to an engine under it, picked by what it finds: {@link OnFoot}
  * where the walker stood on something and a surface is still within a step under its feet, {@link InAir} where
  * there is none. Of several things asked at one tick, the last stands.
@@ -58,14 +61,24 @@ public record Walks(Explaining explaining)
         }
         final Standing now = before.standing();
         final Saying saying = new Saying(explaining);
+        // its jets carry it where they were on and are not turned off, or were off and are turned on
+        final Out out = now.flying() != wish.fly()
+                ? new Jets(saying).stepped(before.stood(now.flown(true, now.gear())), wish, tick.seconds())
+                : walked(before.stood(now.flown(false, now.gear())), wish, saying, tick.seconds());
+        return new Explained<>(before.stood(out.next()), out.why(),
+                out.landed().map(landed -> List.<Said>of(new Landing(landed))).orElse(List.of()));
+    }
+
+    /** A walker its jets do not carry: on its feet, or in the air; its jets' gear kept as it was. */
+    private Out walked(final Walking before, final Wish wish, final Saying saying, final double seconds) {
+        final Standing now = before.standing();
         final double steps = before.walker().steps();
         final Optional<Stood> on = now.afoot()
                 ? before.under().under(new Level().at(now.feet(), now.feet().up() + steps), 2 * steps)
                 : Optional.empty();
-        final Out out = on.isPresent() ? new OnFoot(saying).stepped(before, wish, on.get(), tick.seconds())
-                : new InAir(saying).stepped(before, wish, tick.seconds());
-        return new Explained<>(before.stood(out.next()), out.why(),
-                out.landed().map(landed -> List.<Said>of(new Landing(landed))).orElse(List.of()));
+        final Out out = on.isPresent() ? new OnFoot(saying).stepped(before, wish, on.get(), seconds)
+                : new InAir(saying).stepped(before, wish, seconds);
+        return new Out(out.next().flown(false, now.gear()), out.why(), out.landed());
     }
 
     /**

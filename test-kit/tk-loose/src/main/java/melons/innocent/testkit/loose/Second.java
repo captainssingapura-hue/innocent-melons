@@ -143,8 +143,10 @@ final class Second {
     /** In words, for the walk's window. */
     String said() {
         final String who = boxed ? "The second figure" : "The walker";
-        return standing.map(stood -> who + ", by the core: " + stood.on().map(on -> "on " + on)
-                .orElse("in the air") + String.format(", %.1f m/s", stood.going().length() / 100))
-                .orElse("");
+        return standing.map(stood -> who + ", by the core: " + (stood.flying()
+                ? String.format("flying, gear %d of 5 (%.0f km/h), %.1f m up", stood.gear().ordinal() + 1,
+                        stood.gear().hourly(), stood.feet().up() / 100)
+                : stood.on().map(on -> "on " + on).orElse("in the air"))
+                + String.format(", %.1f m/s", stood.going().length() / 100)).orElse("");
     }
 }

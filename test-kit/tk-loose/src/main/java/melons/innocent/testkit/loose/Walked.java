@@ -90,7 +90,7 @@ final class Walked implements Roaming {
         before = trial.second().standing().orElseThrow();
         chased = chasing;
         phased = phase;
-        trial.second().wished(new Keyed(told.held(), told.pressed()).wish(told.turn()));
+        trial.second().wished(new Keyed(told.held(), told.pressed()).wish(told.turn(), told.flies()));
         trial.ticked();
         now = trial.second().standing().orElseThrow();
         phase += (now.stride() - before.stride()) / new Paced().stride(now.going().length()) * 2 * Math.PI;
@@ -170,8 +170,10 @@ final class Walked implements Roaming {
         // a body of the old engine's where the walker is, its way up (down is up), only for its gait to be asked
         final Body body = new Body(new com.example.fxsuite.avatar.sim.Vec3(feet.across(), -feet.up(), feet.along()),
                 yaw, yaw, going.across() * Math.sin(way) + going.along() * Math.cos(way),
-                going.across() * Math.cos(way) - going.along() * Math.sin(way), 0, going.up(), false, now.afoot(),
-                phased + (phase - phased) * blend, step * Clock.STEP);
-        return bot.placed(body, 0, Gait.of(new Avatar(body, false), yaw, tilt(blend)));
+                going.across() * Math.cos(way) - going.along() * Math.sin(way), 0, going.up(), now.flying(),
+                now.afoot(), phased + (phase - phased) * blend, step * Clock.STEP);
+        // its jets' flames as long as they are working: more as it climbs
+        final double thrust = now.flying() ? Math.clamp(0.6 + going.up() / 2_000, 0.3, 1) : 0;
+        return bot.placed(body, thrust, Gait.of(new Avatar(body, false), yaw, tilt(blend)));
     }
 }

@@ -71,6 +71,16 @@ public sealed interface Stride extends Explanation<Walker> {
     }
 
     /**
+     * Carried by its jets: a held hover, going as it is asked and staying where it is asked nothing.
+     *
+     * @param gear  the gear its jets are in
+     * @param asked how it was asked to go, over the ground and up or down
+     * @param came  how it came to go, eased toward what was asked
+     */
+    record Jetted(Gear gear, Spot asked, Spot came) implements Stride {
+    }
+
+    /**
      * The first correction: its stepping put right for what stood in its path.
      *
      * @param regular what the regular stepping had worked out

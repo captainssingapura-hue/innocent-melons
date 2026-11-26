@@ -44,6 +44,8 @@ record ByTheCore(Trial trial) implements Roamer {
                 "  Shift: walk, not run", "  Space: hold to gather a jump, let go to leap; a tap is a hop",
                 "  in the air: the keys reach its feet a little, and bend nothing",
                 "  Q, E: swing the view round; C: back behind", "  scroll: nearer or further",
-                "  no jets and no sound yet: the old avatar has them, by -Dloose.avatar=old");
+                "  F: jets on and off, a held hover; flying, Space climbs and Ctrl sinks,",
+                "    Shift goes at a quarter, and Shift with the up or down arrow shifts a gear",
+                "  no sound yet: the old avatar has it, by -Dloose.avatar=old");
     }
 }

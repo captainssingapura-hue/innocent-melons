@@ -45,8 +45,13 @@ class WalkedTest {
         assertEquals(new Wish(1, 0, 0, true, false), new Keyed(Set.of("W"), List.of()).wish(0));
         assertEquals(new Wish(-1, 1, 2.5, false, true),
                 new Keyed(Set.of("S", "D", "SHIFT"), List.of("SPACE")).wish(2.5));
-        assertEquals(new Wish(0, 0, 0, true, true), new Keyed(Set.of("SPACE"), List.of()).wish(0),
-                "while Space is down a jump is asked, to be gathered until it is let go");
+        assertEquals(new Wish(0, 0, 0, true, true, false, 1, 0), new Keyed(Set.of("SPACE"), List.of()).wish(0),
+                "while Space is down a jump is asked, to be gathered until it is let go; and flying, it climbs");
+        assertEquals(new Wish(0, 0, 0, true, false, true, -1, 0),
+                new Keyed(Set.of("CONTROL"), List.of()).wish(0, true), "jets on or off, and Control sinks");
+        assertEquals(1, new Keyed(Set.of("SHIFT"), List.of("UP")).wish(0).shift(), "Shift with an arrow, a gear");
+        assertEquals(-1, new Keyed(Set.of("SHIFT"), List.of("DOWN")).wish(0).shift());
+        assertEquals(0, new Keyed(Set.of(), List.of("UP")).wish(0).shift(), "and the arrow alone, none");
         assertEquals(new Wish(0, 0, 0, true, false), new Keyed(Set.of("W", "S", "A", "D"), List.of()).wish(0),
                 "ahead and back together are nowhere, and so are left and right");
     }
@@ -98,6 +103,23 @@ class WalkedTest {
             assertEquals(speed * speed / (2 * 981), highest, 1, "its speed squared over twice the Earth's pull");
             assertTrue(trial.second().standing().orElseThrow().afoot(), "and down again");
         }
+    }
+
+    @Test
+    void itsJetsCarryItUpAndAheadAndSetItDownAgain() {
+        final Trial trial = new Trial(-1, 12);
+        final Walked up = walk("F;SPACE:1;W:1", trial);
+        played(up);
+        final Standing flying = trial.second().standing().orElseThrow();
+        assertTrue(flying.flying() && !flying.afoot(), "carried by its jets");
+        assertTrue(flying.feet().up() > 400, "a second's climb up: " + flying.feet().up());
+        assertTrue(flying.feet().along() > start.along() + 800, "and a second ahead in its third gear");
+        assertFalse(up.figures(1).isEmpty(), "drawn flying, its flames lit");
+        final Trial other = new Trial(-1, 12);
+        played(walk("F;SPACE:0.5;:0.3;CONTROL:2;:0.3", other));
+        final Standing down = other.second().standing().orElseThrow();
+        assertFalse(down.flying(), "sunk to the ground, its jets are off");
+        assertEquals(Optional.of("the ground"), down.on());
     }
 
     @Test
