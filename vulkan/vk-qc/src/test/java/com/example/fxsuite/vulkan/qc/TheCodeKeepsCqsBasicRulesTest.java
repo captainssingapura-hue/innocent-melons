@@ -42,7 +42,8 @@ class TheCodeKeepsCqsBasicRulesTest {
                     Path.of("..", "vk-render", "src", "main", "java").toAbsolutePath().normalize(),
                     Path.of("..", "vk-bench", "src", "main", "java").toAbsolutePath().normalize(),
                     Path.of("..", "vk-flight", "src", "main", "java").toAbsolutePath().normalize(),
-                    Path.of("..", "vk-afloat", "src", "main", "java").toAbsolutePath().normalize());
+                    Path.of("..", "vk-afloat", "src", "main", "java").toAbsolutePath().normalize(),
+                    Path.of("..", "vk-onfoot", "src", "main", "java").toAbsolutePath().normalize());
         }
     }
 

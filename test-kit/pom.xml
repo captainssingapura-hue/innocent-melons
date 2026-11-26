@@ -48,10 +48,10 @@
                 <artifactId>vk-bench</artifactId>
                 <version>${vulkan.version}</version>
             </dependency>
-            <!-- the flights' chase camera, which a walk by the core follows its figure with -->
+            <!-- on foot by the core: the walk whose figure is the core's own walker -->
             <dependency>
                 <groupId>com.example.fxsuite.vulkan</groupId>
-                <artifactId>vk-flight</artifactId>
+                <artifactId>vk-onfoot</artifactId>
                 <version>${vulkan.version}</version>
             </dependency>
             <!-- the material lab: what the ground is covered with -->

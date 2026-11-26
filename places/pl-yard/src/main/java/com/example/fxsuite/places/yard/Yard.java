@@ -1,6 +1,7 @@
 package com.example.fxsuite.places.yard;
 
 import com.example.fxsuite.vulkan.bench.Walk;
+import com.example.fxsuite.vulkan.onfoot.Chosen;
 
 import java.io.IOException;
 
@@ -12,6 +13,7 @@ import java.io.IOException;
 public final class Yard {
 
     public static void main(final String[] args) throws IOException {
-        new Walk("A house of grey brick on a stone footing", Homestead::new).run();
+        new Walk("A house of grey brick on a stone footing", Homestead::new, new Chosen("core").roamer())
+                .run();
     }
 }

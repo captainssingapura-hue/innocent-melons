@@ -1,4 +1,4 @@
-package melons.innocent.testkit.loose;
+package com.example.fxsuite.vulkan.onfoot;
 
 import melons.innocent.core.walk.Wish;
 
@@ -15,10 +15,10 @@ import java.util.Set;
  * @param held    the keys held at a step
  * @param pressed the keys pressed at it
  */
-record Keyed(Set<String> held, List<String> pressed) {
+public record Keyed(Set<String> held, List<String> pressed) {
 
     /** What a walker is asked at this step, turning so many degrees toward the right, and nothing of its jets. */
-    Wish wish(final double turn) {
+    public Wish wish(final double turn) {
         return wish(turn, false);
     }
 
@@ -26,7 +26,7 @@ record Keyed(Set<String> held, List<String> pressed) {
      * The same, its jets turned on or off where {@code flies}; flying, Space climbs and Control sinks, and Shift
      * with the up or the down arrow shifts its jets a gear.
      */
-    Wish wish(final double turn, final boolean flies) {
+    public Wish wish(final double turn, final boolean flies) {
         final boolean shifting = held.contains("SHIFT");
         return new Wish((held.contains("W") ? 1 : 0) - (held.contains("S") ? 1 : 0),
                 (held.contains("D") ? 1 : 0) - (held.contains("A") ? 1 : 0), turn, !shifting,

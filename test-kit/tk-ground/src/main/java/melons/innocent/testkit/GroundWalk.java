@@ -1,6 +1,7 @@
 package melons.innocent.testkit;
 
 import com.example.fxsuite.places.yard.Homestead;
+import com.example.fxsuite.vulkan.onfoot.Chosen;
 
 import java.io.IOException;
 
@@ -12,6 +13,7 @@ import java.io.IOException;
 public final class GroundWalk {
 
     public static void main(final String[] args) throws IOException {
-        new TestKit("The test ground, with the brick house on it", new BaseMap()).with(Homestead::new).walked();
+        new TestKit("The test ground, with the brick house on it", new BaseMap()).with(Homestead::new)
+                .walked(new Chosen("core").roamer());
     }
 }

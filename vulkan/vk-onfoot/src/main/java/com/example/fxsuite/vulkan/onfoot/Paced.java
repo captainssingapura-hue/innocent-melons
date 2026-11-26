@@ -1,4 +1,4 @@
-package melons.innocent.testkit.loose;
+package com.example.fxsuite.vulkan.onfoot;
 
 /**
  * How long a figure's stride is at a speed, for drawing its legs: one full cycle, two steps, in centimetres, longer

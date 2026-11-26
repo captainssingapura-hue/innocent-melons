@@ -1,4 +1,4 @@
-package melons.innocent.testkit.loose;
+package com.example.fxsuite.vulkan.onfoot;
 
 import com.example.fxsuite.avatar.look.Gait;
 import com.example.fxsuite.avatar.sim.Avatar;
@@ -24,14 +24,14 @@ import java.util.Optional;
 
 /**
  * The walk's own figure, gone by the core: what a walk shows and follows, where the one who walks is the core's
- * walker and not the old engine's avatar. Each step of the walk is one tick of the trial's world, things and walker
- * together, the keys of the step turned into what the walker is asked. Nothing of the old engine is stepped.
+ * walker and not the old engine's avatar. Each step of the walk is one tick of the world the walker is in
+ * ({@link Stage}), the keys of the step turned into what the walker is asked. Nothing of the old engine is stepped.
  *
  * <p>What is borrowed from the old engine is only how a figure is drawn: its pacer, which says how many ticks a
  * frame takes and reads the one clock; and its gait, asked how a body going so holds itself, for the bot's limbs.
  * The camera is the flights' own, which follows behind and is swung, tilted and brought nearer as theirs is.
  */
-final class Walked implements Roaming {
+public final class Walked implements Roaming {
 
     /** How far over its feet a walk says its head is. */
     private static final double EYES = 160;
@@ -39,7 +39,7 @@ final class Walked implements Roaming {
     private final Source source;
     private final Optional<Keeping> keeping;
     private final Skies skies;
-    private final Trial trial;
+    private final Stage stage;
     private final Bot bot;
     private final Spot first;
     private final double facing;
@@ -52,24 +52,25 @@ final class Walked implements Roaming {
     private Clock clock = Clock.START;
     private long step;
 
-    /** A walk of {@code trial}, its figure set down at {@code first} facing {@code facing} degrees. */
-    Walked(final Source source, final Optional<Keeping> keeping, final Skies skies, final Trial trial,
+    /** A walk of {@code stage}, its figure set down at {@code first} facing {@code facing} degrees. */
+    public Walked(final Source source, final Optional<Keeping> keeping, final Skies skies, final Stage stage,
            final Bot bot, final Spot first, final double facing) {
         this.source = source;
         this.keeping = keeping;
         this.skies = skies;
-        this.trial = trial;
+        this.stage = stage;
         this.bot = bot;
         this.first = first;
         this.facing = facing;
-        trial.second().set(first, facing);
-        this.now = trial.second().standing().orElseThrow();
+        stage.set(first, facing);
+        this.now = stage.standing();
         this.before = now;
     }
 
     @Override
     public void inTheWay(final Obstacles blocks) {
-        // what is in the walker's way is the core's to find, among the world's own things
+        // what is in the walker's way is the core's to find: the place's obstacles are handed to its world
+        stage.inTheWay(blocks);
     }
 
     @Override
@@ -82,17 +83,15 @@ final class Walked implements Roaming {
         return ticked.blend();
     }
 
-    /** One step of the walk: the keys become what the walker is asked, and the trial's world is a tick on. */
+    /** One step of the walk: the keys become what the walker is asked, and its world is a tick on. */
     private void taken(final Step told) {
-        if (!trial.second().set()) {
-            trial.second().set(first, facing);
+        if (!stage.set()) {
+            stage.set(first, facing);
         }
-        before = trial.second().standing().orElseThrow();
+        before = stage.standing();
         chased = chasing;
         phased = phase;
-        trial.second().wished(new Keyed(told.held(), told.pressed()).wish(told.turn(), told.flies()));
-        trial.ticked();
-        now = trial.second().standing().orElseThrow();
+        now = stage.ticked(new Keyed(told.held(), told.pressed()).wish(told.turn(), told.flies()));
         phase += (now.stride() - before.stride()) / new Paced().stride(now.going().length()) * 2 * Math.PI;
         chasing = chasing.stepped(told, Clock.STEP);
         step++;
@@ -107,8 +106,8 @@ final class Walked implements Roaming {
         });
     }
 
-    /** How many steps the walk has taken: each one tick of the trial's world. */
-    long steps() {
+    /** How many steps the walk has taken: each one tick of its world. */
+    public long steps() {
         return step;
     }
 
@@ -151,7 +150,7 @@ final class Walked implements Roaming {
     @Override
     public Camera camera(final double blend) {
         // kept this side of whatever of the world stands between it and the figure's head
-        return new Unhidden(trial.world().state()).of(chasing.between(chased, blend), head(blend), yaw(blend))
+        return new Unhidden(stage.state()).of(chasing.between(chased, blend), head(blend), yaw(blend))
                 .camera(head(blend), yaw(blend), (x, z) -> 0);
     }
 

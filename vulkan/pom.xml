@@ -44,6 +44,8 @@
         <module>vk-flight</module>
         <!-- Afloat only: a boat kept on whatever water a place has, driven from the keyboard. -->
         <module>vk-afloat</module>
+        <!-- On foot by the core: a walk whose figure is the core engine's own walker, in any place of boxes. -->
+        <module>vk-onfoot</module>
         <!-- The gates: CQ's basic rules and the layers, over every module here. -->
         <module>vk-qc</module>
     </modules>
@@ -80,6 +82,11 @@
             <dependency>
                 <groupId>com.example.fxsuite.vulkan</groupId>
                 <artifactId>vk-flight</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-onfoot</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

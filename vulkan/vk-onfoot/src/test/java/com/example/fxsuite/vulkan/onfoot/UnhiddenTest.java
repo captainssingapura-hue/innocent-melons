@@ -1,4 +1,4 @@
-package melons.innocent.testkit.loose;
+package com.example.fxsuite.vulkan.onfoot;
 
 import com.example.fxsuite.vulkan.flight.Chasing;
 import com.example.fxsuite.vulkan.space.Vec3;

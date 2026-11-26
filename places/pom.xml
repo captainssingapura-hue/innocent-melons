@@ -47,6 +47,11 @@
                 <artifactId>vk-bench</artifactId>
                 <version>${vulkan.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-onfoot</artifactId>
+                <version>${vulkan.version}</version>
+            </dependency>
             <!-- the material lab: the tree of materials and each one's surface, and the walls a place is built of -->
             <dependency>
                 <groupId>com.example.fxsuite.texture</groupId>

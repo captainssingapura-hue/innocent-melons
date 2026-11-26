@@ -28,10 +28,10 @@
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-bench</artifactId>
         </dependency>
-        <!-- the flights' chase camera, which a walk by the core follows its figure with -->
+        <!-- on foot by the core: the walk whose figure is the core's own walker -->
         <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>
-            <artifactId>vk-flight</artifactId>
+            <artifactId>vk-onfoot</artifactId>
         </dependency>
         <dependency>
             <groupId>com.example.fxsuite.texture</groupId>

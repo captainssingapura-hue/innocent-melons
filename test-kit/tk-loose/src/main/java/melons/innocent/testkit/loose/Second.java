@@ -1,5 +1,6 @@
 package melons.innocent.testkit.loose;
 
+import com.example.fxsuite.vulkan.onfoot.Keyed;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.rest.Asked;
 import melons.innocent.core.rest.Placed;

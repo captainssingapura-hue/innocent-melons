@@ -4,6 +4,8 @@ import com.example.fxsuite.vulkan.bench.Asked;
 import com.example.fxsuite.vulkan.bench.Skies;
 import com.example.fxsuite.vulkan.bench.play.Scripted;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
+import com.example.fxsuite.vulkan.onfoot.Keyed;
+import com.example.fxsuite.vulkan.onfoot.Walked;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.walk.Standing;
 import melons.innocent.core.walk.Wish;
@@ -28,7 +30,8 @@ class WalkedTest {
     private final Spot start = new Spot(-600, 0, -300);
 
     private Walked walk(final String script, final Trial trial) {
-        return new Walked(new Scripted(script), Optional.empty(), new Skies(new Asked(1)), trial, new Bot(), start,
+        return new Walked(new Scripted(script), Optional.empty(), new Skies(new Asked(1)), new OnTrial(trial),
+                new Bot(), start,
                 0);
     }
 
