@@ -21,6 +21,7 @@ import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.posture.Hands;
 import melons.innocent.core.posture.Upright;
+import melons.innocent.core.rest.Placed;
 import melons.innocent.core.walk.Standing;
 
 import java.util.ArrayList;
@@ -52,11 +53,15 @@ public final class Walked implements Roaming {
     private final Skies skies;
     private final Stage stage;
     private final Bot bot;
-    private final Row row = new Row();
+    private final Trial trial = new Trials().of();
+    private final Drawn figured;
     private final List<Leaf<?>> holds;
     private List<Standing> besideNow = List.of();
     private List<Standing> besideBefore = List.of();
     private Gaits gait = new Gaits();
+    private List<Courier.Placed> drawn = List.of();
+    private long drawnAt = -1;
+    private double drawnBlend = -1;
     private final Spot first;
     private final double facing;
     private Standing now;
@@ -74,7 +79,8 @@ public final class Walked implements Roaming {
 
     /**
      * A walk of {@code stage}, its figure set down at {@code first} facing {@code facing} degrees, its hands
-     * keeping hold as {@code holds} say. Three walk beside it in a row ({@link Row}), each a walker of its own
+     * keeping hold as {@code holds} say. Who walks with it and what lies about loose are the trial's
+     * ({@link Trials}): each who walks with it is a walker of its own
      * asked the same at every tick, wherever the stage has room for them: whatever the legs do, all of them do.
      */
     public Walked(final Source source, final Optional<Keeping> keeping, final Skies skies, final Stage stage,
@@ -86,13 +92,16 @@ public final class Walked implements Roaming {
         this.bot = bot;
         this.first = first;
         this.facing = facing;
-        this.holds = List.copyOf(holds);
+        // what is said to be in its hands, or what its kind has in them
+        this.holds = holds.isEmpty() ? trial.lead().holds() : List.copyOf(holds);
+        this.figured = new Drawn(bot);
         // the walker is as big as the figure drawn for it
-        stage.sized(bot.sizes());
-        stage.beside(row.beside());
+        stage.sized(figured.sizes(trial.lead()));
+        stage.beside(figured.beside(trial));
         stage.marching(gait.leaf());
-        stage.holding(holds);
+        stage.holding(this.holds);
         stage.set(first, facing);
+        stage.strewn(strewn());
         this.now = stage.standing();
         this.before = now;
         this.besideNow = stage.companions();
@@ -203,17 +212,33 @@ public final class Walked implements Roaming {
      */
     @Override
     public List<Courier.Placed> figures(final double blend) {
+        // a frame asks for the figures more than once, for the picture and for their shadows: worked out once
+        if (drawnAt != step || drawnBlend != blend) {
+            drawn = List.copyOf(posed(blend));
+            drawnAt = step;
+            drawnBlend = blend;
+        }
+        return drawn;
+    }
+
+    /** Every figure as the core says its body is, {@code blend} of the way between the last two ticks. */
+    private List<Courier.Placed> posed(final double blend) {
         final Upright posture = before.posture().toward(now.posture(), blend);
         final Hands hands = before.hands().toward(now.hands(), blend);
         final List<Courier.Placed> all = new ArrayList<>(
-                stood(new Dressed(bot, holds).held(posture, hands), feet(blend), yaw(blend)));
+                stood(figured.held(trial.lead(), holds, posture, hands), feet(blend), yaw(blend)));
         for (int place = 0; place < Math.min(besideBefore.size(), besideNow.size()); place++) {
             final Standing was = besideBefore.get(place);
             final Standing is = besideNow.get(place);
-            all.addAll(stood(row.held(place, was.posture().toward(is.posture(), blend),
+            final Kind kind = trial.beside().get(place).kind();
+            all.addAll(stood(figured.held(kind, kind.holds(), was.posture().toward(is.posture(), blend),
                             was.hands().toward(is.hands(), blend)),
                     was.feet().plus(is.feet().minus(was.feet()).times(blend)),
                     was.yaw() + ((is.yaw() - was.yaw() + 540) % 360 - 180) * blend));
+        }
+        for (final Trial.Scattered loose : trial.strewn()) {
+            stage.state().placed(loose.rigid().name())
+                    .ifPresent(placed -> all.addAll(figured.thing(loose.rigid(), placed)));
         }
         return all;
     }
@@ -230,6 +255,16 @@ public final class Walked implements Roaming {
                 .times(new Turned(new Vec3(0, 1, 0), yaw).matrix());
         return parts.stream()
                 .map(part -> new Courier.Placed(part.tone(), stands.times(part.stands()), part.round(), part.tint()))
+                .toList();
+    }
+
+    /** What lies about loose, each thing where the trial has it from where the figure starts and the way it faces. */
+    private List<Strewn> strewn() {
+        final double way = Math.toRadians(facing);
+        final Spot right = new Spot(Math.cos(way), 0, -Math.sin(way));
+        final Spot ahead = new Spot(Math.sin(way), 0, Math.cos(way));
+        return trial.strewn().stream().map(loose -> new Strewn(loose.rigid(), new Placed(first
+                .plus(right.times(loose.right())).plus(ahead.times(loose.ahead())).plus(new Spot(0, loose.up(), 0)))))
                 .toList();
     }
 }

@@ -65,6 +65,13 @@ public final class OnThings implements Stage {
     }
 
     @Override
+    public void strewn(final List<Strewn> loose) {
+        for (final Strewn thing : loose) {
+            things = things.stood(thing.rigid(), thing.placed());
+        }
+    }
+
+    @Override
     public void marching(final Leaf<?> gait) {
         walkers.marching(gait);
     }

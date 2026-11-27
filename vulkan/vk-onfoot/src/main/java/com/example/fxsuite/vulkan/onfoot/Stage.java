@@ -63,4 +63,8 @@ public interface Stage {
     /** The figure and all beside it go by {@code gait} from now on: a walk, or one of the marches. */
     default void marching(final Leaf<?> gait) {
     }
+
+    /** These loose things are stood in the world, where each is said to be; a stage may not heed. */
+    default void strewn(final List<Strewn> loose) {
+    }
 }

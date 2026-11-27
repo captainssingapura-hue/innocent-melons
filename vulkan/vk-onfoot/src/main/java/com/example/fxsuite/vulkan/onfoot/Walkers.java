@@ -21,18 +21,18 @@ import java.util.Optional;
 
 /**
  * Who walks on a stage: the walk's own figure, and whoever walks beside it. Each one beside is a walker of its
- * own in the same world, set down in a row to the figure's right, a metre and a half apart, and asked the very
+ * own in the same world, set down where it is said to be from the figure, and asked the very
  * same thing at every tick; so each has its own feet on its own ground and is barred by what it meets itself.
  * All of them go by one gait, a walk or a march. Walkers do not meet each other.
  */
 public final class Walkers {
 
-    /** What the figure is called, and how far apart they are set down. */
+    /** What the figure is called. */
     public static final String LEAD = "the walker";
-    private static final double ASIDE = 150;
 
     private Walker lead = new Walker(LEAD);
     private List<Walker> beside = List.of();
+    private List<Beside> places = List.of();
     private Optional<Standing> standing = Optional.empty();
     private List<Standing> companions = List.of();
 
@@ -40,10 +40,11 @@ public final class Walkers {
     public void set(final Spot feet, final double yaw) {
         final double way = Math.toRadians(yaw);
         final Spot right = new Spot(Math.cos(way), 0, -Math.sin(way));
+        final Spot ahead = new Spot(Math.sin(way), 0, Math.cos(way));
         standing = Optional.of(new Standing(feet, yaw));
         final List<Standing> set = new ArrayList<>();
-        for (int place = 1; place <= beside.size(); place++) {
-            set.add(new Standing(feet.plus(right.times(ASIDE * place)), yaw));
+        for (final Beside other : places) {
+            set.add(new Standing(feet.plus(right.times(other.right())).minus(ahead.times(other.behind())), yaw));
         }
         companions = List.copyOf(set);
     }
@@ -60,6 +61,7 @@ public final class Walkers {
 
     /** These walk beside the figure, the first nearest it, from when it is next set down. */
     public void beside(final List<Beside> others) {
+        places = List.copyOf(others);
         beside = others.stream().map(other -> new Walker(other.name(), other.sizes()).holding(other.holds())
                 .going(lead.gait())).toList();
     }

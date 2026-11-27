@@ -51,6 +51,7 @@ final class Second {
     private List<Leaf<?>> held = List.of();
     private boolean carrying;
     private List<Walker> beside = List.of();
+    private List<Beside> places = List.of();
     private List<Standing> companions = List.of();
     private Leaf<?> gait = new Movements.GenericWalk();
     private final Walks walks = new Walks();
@@ -86,8 +87,9 @@ final class Second {
         final double way = Math.toRadians(yaw);
         final Spot right = new Spot(Math.cos(way), 0, -Math.sin(way));
         final List<Standing> set = new ArrayList<>();
-        for (int place = 1; place <= beside.size(); place++) {
-            set.add(new Standing(feet.plus(right.times(ASIDE * place)), yaw));
+        final Spot ahead = new Spot(Math.sin(way), 0, Math.cos(way));
+        for (final Beside other : places) {
+            set.add(new Standing(feet.plus(right.times(other.right())).minus(ahead.times(other.behind())), yaw));
         }
         companions = List.copyOf(set);
     }
@@ -145,6 +147,7 @@ final class Second {
 
     /** These walk beside it, the first nearest it, each asked the same, from when it is next set down. */
     void beside(final List<Beside> others) {
+        places = List.copyOf(others);
         beside = others.stream().map(other -> new Walker(other.name(), other.sizes()).holding(other.holds()))
                 .toList();
     }

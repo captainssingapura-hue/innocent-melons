@@ -5,6 +5,8 @@ import com.example.fxsuite.texture.materials.Shades;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.form.Cuboid;
+import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -14,18 +16,23 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
+import melons.innocent.core.rest.Box;
+import melons.innocent.core.rest.Ellipsoid;
 import melons.innocent.core.rest.Placed;
+import melons.innocent.core.rest.ShapeImpl;
+import melons.innocent.core.rest.Slab;
 
 import java.util.Map;
 import java.util.TreeMap;
-
 /**
- * The trial of curved surfaces as a place: each shell drawn as one mesh made from its sheet, in the lab's material
- * it is made of, and in the avatar's way as the engine's own pavement told the sheet's height at every spot, in
- * bands of height where a shell passes over itself. So what is drawn, what is stood on and what is said of the surface
- * all come from the one sheet.
+ * The trial of tops that are not level, as a place: each thing drawn as the shape it is, a box or a slab its six
+ * faces and a round thing round, in the lab's material it is made of. What is drawn, what is in the way and what
+ * is stood on all come from the one shape; nothing is said for the old engine's avatar, which does not walk here.
  */
 public final class CurvedPlace implements Place {
+
+    /** How many sides a round thing is drawn with, round its middle. */
+    private static final int ROUND = 128;
 
     private final Curves curves;
     private final Treading treading;
@@ -40,7 +47,7 @@ public final class CurvedPlace implements Place {
         try {
             for (final String name : curves.names()) {
                 looks.put(name, new Looked(card, new Look(laid, shades.of(curves.made(name)))));
-                shapes.put(name, new Shaped(card, laid, new Meshed(curves.shell(name)).formed()));
+                shapes.put(name, new Shaped(card, laid, meshed(curves.thing(name).shape())));
             }
         } catch (final RuntimeException refused) {
             close();
@@ -59,12 +66,14 @@ public final class CurvedPlace implements Place {
 
     @Override
     public Obstacles inTheWay() {
-        return curves.inTheWay();
+        // what is in the way is the core's to find, from the things themselves: nothing is said for the old engine
+        return Obstacles.NONE;
     }
 
     @Override
     public String said() {
-        return "Curved surfaces: a spiral ramp, a vault and a dome, each one sheet" + System.lineSeparator()
+        return "Simple shapes whose tops are not level: a mound, a boulder and two slopes on posts"
+                + System.lineSeparator()
                 + treading.said();
     }
 
@@ -91,5 +100,15 @@ public final class CurvedPlace implements Place {
     public void close() {
         shapes.values().forEach(Shaped::close);
         looks.values().forEach(Looked::close);
+    }
+
+    /** A thing's shape as a mesh: a box or a slab its six faces, a round thing round. */
+    private Mesh meshed(final ShapeImpl<?> shape) {
+        return switch (shape) {
+            case Box box -> new Cuboid(box.across(), box.up(), box.along()).formed();
+            case Slab slab -> new Cuboid(slab.box().across(), slab.box().up(), slab.box().along()).formed();
+            case Ellipsoid round -> new com.example.fxsuite.vulkan.form.Ellipsoid(round.across(), round.up(),
+                    round.along()).formed(ROUND, ROUND / 2);
+        };
     }
 }

@@ -54,8 +54,9 @@ public record ByTheCore(Supplier<Stage> staging) implements Roamer {
                 "    Shift goes at a quarter, and Shift with the up or down arrow shifts a gear",
                 "  M: the next way of going on foot: a walk, the quick march (qibu), the parade step",
                 "    (zhengbu), the British quick march, the British slow march; -Dbench.gait= begins in one",
-                "  three walk beside it, asked the same at every step: a sword in hand, a melon in both,",
-                "    and two legs carrying a gun",
+                "  -Dbench.test= says what it is tried with: few (four figures abreast: bare hands, a sword,",
+                "    a melon, the gun's legs), single (one figure, -Dbench.figure=bare, sword, melon or gun,",
+                "    with melons and small boxes loose) or crowd (-Dbench.crowd= figures in ranks, 24 unless said)",
                 "  -Dbench.holds=sword, melon or gun puts one in its hands (sword+melon, both)",
                 "  no sound yet: the old avatar has it, by -Dbench.avatar=old");
     }

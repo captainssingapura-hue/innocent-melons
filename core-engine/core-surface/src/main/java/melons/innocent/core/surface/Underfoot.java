@@ -6,7 +6,6 @@ import melons.innocent.core.rest.Ellipsoid;
 import melons.innocent.core.rest.Ground;
 import melons.innocent.core.rest.Placed;
 import melons.innocent.core.rest.ShapeImpl;
-import melons.innocent.core.rest.Shell;
 import melons.innocent.core.rest.Slab;
 import melons.innocent.core.rest.World;
 
@@ -14,7 +13,8 @@ import java.util.Optional;
 
 /**
  * What is under a spot of the world: the question a mover asks, answered from the world at rest. The world's things
- * that stand at rest are the providers, each a box or a slab by its faces or a shell by its sheet, with the ground
+ * that stand at rest are the providers, each by its own shape and nothing else, a box or a slab by its faces and
+ * a round thing by its outside, with the ground
  * under all; the spot is
  * taken into each one's own frame, each is asked there, and the surface nearest under the spot is the answer, in its
  * provider's frame. A thing in motion provides nothing until it has come to rest; a round thing nothing at all, as
@@ -91,15 +91,14 @@ public final class Underfoot {
     }
 
     /**
-     * What a thing of {@code shape} called {@code name} is as a provider: a box or a slab by its faces, a shell by
-     * its sheet; none, of a round thing.
+     * What a thing of {@code shape} called {@code name} is as a provider: a box or a slab by its faces, a round
+     * thing by its outside. A surface is always worked out from the shape of what provides it.
      */
     private Optional<Provider> providing(final String name, final ShapeImpl<?> shape) {
         return switch (shape) {
             case Box box -> Optional.of(new Faced(name, box, facts));
             case Slab slab -> Optional.of(new Faced(name, slab.box(), facts));
-            case Shell shell -> Optional.of(new Curved(name, shell, facts));
-            case Ellipsoid round -> Optional.empty();
+            case Ellipsoid round -> Optional.of(new Rounded(name, round, facts));
         };
     }
 }

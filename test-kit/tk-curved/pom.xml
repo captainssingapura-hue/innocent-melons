@@ -36,10 +36,10 @@
             <groupId>melons.innocent.testkit</groupId>
             <artifactId>tk-ground</artifactId>
         </dependency>
-        <!-- sheets that curve, the world at rest they stand in, and what a mover is on -->
+        <!-- the loose body, the world at rest things stand in, and what a mover is on -->
         <dependency>
             <groupId>melons.innocent.core</groupId>
-            <artifactId>core-sheet</artifactId>
+            <artifactId>core-loose</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.core</groupId>

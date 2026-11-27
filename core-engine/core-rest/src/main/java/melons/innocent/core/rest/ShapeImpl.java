@@ -12,7 +12,7 @@ import melons.innocent.core.motion.Spot;
  *
  * @param <K> the kind of shape it is
  */
-public sealed interface ShapeImpl<K extends Leaf<?>> permits Box, Ellipsoid, Slab, Shell {
+public sealed interface ShapeImpl<K extends Leaf<?>> permits Box, Ellipsoid, Slab {
 
     /** The kind of shape it is. */
     K kind();

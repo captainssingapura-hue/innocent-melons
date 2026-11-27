@@ -23,6 +23,9 @@ record OnFoot(Saying saying) {
     /** How quickly it comes to the speed asked on dry footing: a share of what is left, each second. */
     private static final double GRIP = 10;
 
+    /** How much lower than its step a ledge must be to be stepped up, so one just a step high is; centimetres. */
+    private static final double CLEAR = 0.01;
+
     /** {@code before}, standing on {@code on} and asked as {@code wish} says, so many {@code seconds} on. */
     Out stepped(final Walking before, final Wish wish, final Stood on, final double seconds) {
         // the jump is its own engine's to say: let go, it leaps; while it is asked, the walker gathers itself
@@ -45,6 +48,13 @@ record OnFoot(Saying saying) {
         final Spot came = own.plus(asked.minus(own).times(1 - Math.exp(-GRIP * grip(on.condition()) * seconds)));
         final Spot carried = now.feet().plus(level.of(on.going()).times(seconds));
         final Spot to = carried.plus(came.times(seconds));
+        // a ledge over where it would come to, too high to step up and lower than its head, stops it whatever
+        // lies under the ledge: a box on the ground has ground under it, which is no way in
+        final Optional<Stood> ledge = before.under().under(level.at(to, now.feet().up() + walker.tall()),
+                walker.tall() - walker.steps() - CLEAR);
+        if (ledge.isPresent()) {
+            return refused(now, yaw, carried, on, ledge.get().provider(), "too high to step up");
+        }
         final Optional<Stood> there = before.under().under(level.at(to, now.feet().up() + walker.steps()),
                 2 * walker.steps());
         if (there.isEmpty()) {

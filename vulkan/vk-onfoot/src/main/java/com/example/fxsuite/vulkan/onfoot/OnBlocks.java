@@ -3,12 +3,13 @@ package com.example.fxsuite.vulkan.onfoot;
 import com.example.fxsuite.avatar.sim.Obstacles;
 import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.taxonomy.Node;
+import melons.innocent.core.loose.Loose;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.posture.Biped;
 import melons.innocent.core.rest.Core;
 import melons.innocent.core.rest.Ground;
 import melons.innocent.core.rest.State;
-import melons.innocent.core.rest.Still;
+import melons.innocent.core.rest.Rigid;
 import melons.innocent.core.surface.Facts;
 import melons.innocent.core.tick.Ticker;
 import melons.innocent.core.walk.Standing;
@@ -19,6 +20,7 @@ import melons.innocent.core.whole.Given;
 import melons.innocent.physics.existences.Conditions;
 import melons.innocent.physics.existences.Shapes;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,7 +39,7 @@ public final class OnBlocks implements Stage {
     private static final double AFRESH = 1_500;
 
     private final Walkers walkers = new Walkers();
-    private final Dispatcher dispatcher = new Dispatcher(new Core<>(new Still()), new Walks(), new Facts() {
+    private final Dispatcher dispatcher = new Dispatcher(new Core<>(new Loose()), new Walks(), new Facts() {
 
         @Override
         public Node material(final String provider, final Spot spot) {
@@ -52,6 +54,7 @@ public final class OnBlocks implements Stage {
     private Blocks blocks = new Blocks(Obstacles.NONE.blocks());
     private State things = new State(new Ground(), new Ticker());
     private Optional<Spot> handed = Optional.empty();
+    private final List<Rigid> strewn = new ArrayList<>();
 
     @Override
     public void set(final Spot feet, final double yaw) {
@@ -80,6 +83,14 @@ public final class OnBlocks implements Stage {
     }
 
     @Override
+    public void strewn(final List<Strewn> loose) {
+        for (final Strewn thing : loose) {
+            things = things.stood(thing.rigid(), thing.placed());
+            strewn.add(thing.rigid());
+        }
+    }
+
+    @Override
     public void marching(final Leaf<?> gait) {
         walkers.marching(gait);
     }
@@ -98,7 +109,12 @@ public final class OnBlocks implements Stage {
     public Standing ticked(final Wish wish) {
         final Spot feet = standing().feet();
         if (handed.map(was -> was.minus(feet).length() > AFRESH).orElse(true)) {
+            // the blocks near it are handed afresh; what lies about loose is stood again where it has come to
+            final State before = things;
             things = blocks.near(feet, NEAR, things.tick());
+            for (final Rigid loose : strewn) {
+                things = things.stood(loose, before.placed(loose.name()).orElseThrow());
+            }
             handed = Optional.of(feet);
         }
         final Given given = walkers.ticked(dispatcher, things, wish);

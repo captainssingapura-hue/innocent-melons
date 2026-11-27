@@ -47,11 +47,12 @@ record Others(Map<String, Rigid> things, Map<String, Placed> resting, Function<S
         });
         resting.forEach((with, stands) -> {
             if (things.get(with).shape() instanceof Ellipsoid) {
+                // a round thing fixed in place goes as it is carried and is not sent on by what comes at it
                 final Spot its = carried.apply(with);
                 blockers.put(with, new Blocker(things.get(with).shape(), stands, stands,
-                        going.minus(its).length() < STRIKES ? its : together(name, going, with, its)));
-            } else if (!(things.get(name).shape() instanceof Ellipsoid)
-                    && !(things.get(with).shape() instanceof Shell)) {
+                        things.get(with).unmoving() || going.minus(its).length() < STRIKES ? its
+                                : together(name, going, with, its)));
+            } else if (!(things.get(name).shape() instanceof Ellipsoid)) {
                 // a thing with corners at rest bars another's path and stands: from where it was carried from
                 final Spot its = carried.apply(with);
                 blockers.put(with, new Blocker(things.get(with).shape(), stands.moved(its.times(-seconds)),
@@ -77,6 +78,7 @@ record Others(Map<String, Rigid> things, Map<String, Placed> resting, Function<S
         found.forEach((name, collisions) -> collisions.forEach(collision -> {
             final String with = collision.with();
             if (resting.containsKey(with) && things.get(with).shape() instanceof Ellipsoid
+                    && !things.get(with).unmoving()
                     && after.get(name).moved().velocity().minus(carried.apply(with))
                             .dot(collision.touch().pushes()) < -STRIKES) {
                 struck.putIfAbsent(with, collision);

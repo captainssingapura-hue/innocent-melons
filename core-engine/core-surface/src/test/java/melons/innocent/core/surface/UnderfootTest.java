@@ -83,7 +83,7 @@ class UnderfootTest {
     }
 
     @Test
-    void overACrateTheCrateAnswersInItsOwnFrameAndARoundThingProvidesNothing() {
+    void overACrateTheCrateAnswersInItsOwnFrameAndOverARoundThingItsOwnOutsideDoes() {
         final Underfoot.Found found = underfoot.under(new Spot(530, 200, -20), 400).orElseThrow();
         assertEquals("the crate", found.patch().provider());
         assertEquals(new Spot(30, 30, -20), found.patch().at(), "from the crate's own middle");
@@ -93,8 +93,10 @@ class UnderfootTest {
         assertEquals(new Surfaces.Level(), found.patch().form());
         assertEquals(TURF, underfoot.under(new Spot(560, 200, 0), 400).orElseThrow().patch().provider(),
                 "past its edge, the ground");
-        assertEquals(TURF, underfoot.under(new Spot(900, 200, 0), 400).orElseThrow().patch().provider(),
-                "over the melon, the ground: nothing stands on a round thing");
+        final Patch round = underfoot.under(new Spot(900, 200, 0), 400).orElseThrow().patch();
+        assertEquals("the melon", round.provider(), "over the melon, the melon: a surface is worked out from the shape");
+        assertEquals(new Surfaces.Level(), round.form(), "level at its very top");
+        assertEquals(new Spot(0, 1, 0), round.faces());
     }
 
     @Test
