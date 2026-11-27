@@ -5,6 +5,7 @@ import melons.innocent.physics.existences.Shapes;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A box, the first shape a thing in the world at rest may have, and the first the core engine reckons with of the
@@ -15,6 +16,12 @@ import java.util.List;
  * @param along  how far along it is
  */
 public record Box(double across, double up, double along) implements ShapeImpl<Shapes.Box> {
+
+    /** How far over a face a spot may be and still count as on it, in centimetres. */
+    private static final double OVER = 2;
+
+    /** How much of a face must be turned upward for it to be a surface at all, of one. */
+    private static final double UPWARD = 0.02;
 
     public Box {
         if (!(across > 0) || !(up > 0) || !(along > 0)) {
@@ -58,5 +65,55 @@ public record Box(double across, double up, double along) implements ShapeImpl<S
         return twelfth * (up * up + this.along * this.along) * along.across() * along.across()
                 + twelfth * (across * across + this.along * this.along) * along.up() * along.up()
                 + twelfth * (across * across + up * up) * along.along() * along.along();
+    }
+
+    @Override
+    public Optional<Within> within(final Spot spot) {
+        final Spot half = half();
+        Optional<Within> nearest = Optional.empty();
+        for (final Spot way : List.of(new Spot(1, 0, 0), new Spot(0, 1, 0), new Spot(0, 0, 1))) {
+            final double along = spot.dot(way);
+            final double deep = way.dot(half) - Math.abs(along);
+            if (deep <= 0) {
+                return Optional.empty();
+            }
+            if (nearest.isEmpty() || deep < nearest.get().deep()) {
+                nearest = Optional.of(new Within(deep, along < 0 ? way.times(-1) : way));
+            }
+        }
+        return nearest;
+    }
+
+    /** Its faces that are turned at all upward, each as far as it goes: the nearest under the spot. */
+    @Override
+    public Optional<Topped> under(final Spot spot, final Spot down, final double reach) {
+        Optional<Topped> nearest = Optional.empty();
+        for (final Spot faces : List.of(new Spot(1, 0, 0), new Spot(-1, 0, 0), new Spot(0, 1, 0),
+                new Spot(0, -1, 0), new Spot(0, 0, 1), new Spot(0, 0, -1))) {
+            final Optional<Topped> met = faced(spot, down, reach, faces);
+            if (met.isPresent() && (nearest.isEmpty() || met.get().below() < nearest.get().below())) {
+                nearest = met;
+            }
+        }
+        return nearest;
+    }
+
+    /** The face of it facing as {@code faces} says, under {@code spot}: none where it is not turned upward. */
+    private Optional<Topped> faced(final Spot spot, final Spot down, final double reach, final Spot faces) {
+        final double against = -down.dot(faces);
+        if (against < UPWARD) {
+            return Optional.empty();
+        }
+        final Spot half = half();
+        final double below = (spot.dot(faces) - Math.abs(faces.dot(half))) / against;
+        final Spot at = spot.plus(down.times(below));
+        double within = Double.POSITIVE_INFINITY;
+        for (final Spot way : List.of(new Spot(1, 0, 0), new Spot(0, 1, 0), new Spot(0, 0, 1))) {
+            if (Math.abs(way.dot(faces)) < 0.5) {
+                within = Math.min(within, Math.abs(way.dot(half)) - Math.abs(at.dot(way)));
+            }
+        }
+        return below < -OVER || below > reach || within < 0 ? Optional.empty()
+                : Optional.of(new Topped(at, faces, within, below));
     }
 }

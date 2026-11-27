@@ -31,7 +31,7 @@ class RoundedTest {
             return new Conditions.Dry();
         }
     };
-    private final Rounded mound = new Rounded("the mound", new Ellipsoid(2_448), dry);
+    private final Shaped mound = new Shaped("the mound", new Ellipsoid(2_448), dry);
     private final Spot down = new Spot(0, -1, 0);
 
     @Test

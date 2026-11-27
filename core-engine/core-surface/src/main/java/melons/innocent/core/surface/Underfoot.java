@@ -1,12 +1,8 @@
 package melons.innocent.core.surface;
 
 import melons.innocent.core.motion.Spot;
-import melons.innocent.core.rest.Box;
-import melons.innocent.core.rest.Ellipsoid;
 import melons.innocent.core.rest.Ground;
 import melons.innocent.core.rest.Placed;
-import melons.innocent.core.rest.ShapeImpl;
-import melons.innocent.core.rest.Slab;
 import melons.innocent.core.rest.World;
 
 import java.util.Optional;
@@ -67,12 +63,12 @@ public final class Underfoot {
         Optional<Found> nearest = new Levelled(ground.name(), ground.level(), facts).under(spot, down, reach)
                 .map(patch -> new Found(patch, new Placed(new Spot(0, 0, 0))));
         for (final String name : world.things()) {
-            final Optional<Provider> provider = providing(name, world.thing(name).shape());
-            if (provider.isEmpty() || !world.resting(name)) {
+            final Provider provider = new Shaped(name, world.thing(name).shape(), facts);
+            if (!world.resting(name)) {
                 continue;
             }
             final Placed frame = world.placed(name).orElseThrow();
-            final Optional<Patch> met = provider.get().under(frame.within(spot), frame.lying(down), reach);
+            final Optional<Patch> met = provider.under(frame.within(spot), frame.lying(down), reach);
             if (met.isPresent() && (nearest.isEmpty() || met.get().below() < nearest.get().patch().below())) {
                 nearest = Optional.of(new Found(met.get(), frame));
             }
@@ -88,17 +84,5 @@ public final class Underfoot {
         final Optional<Found> from = under(first, reach);
         final Optional<Found> to = under(second, reach);
         return from.isPresent() && to.isPresent() ? Optional.of(new Span(from.get(), to.get())) : Optional.empty();
-    }
-
-    /**
-     * What a thing of {@code shape} called {@code name} is as a provider: a box or a slab by its faces, a round
-     * thing by its outside. A surface is always worked out from the shape of what provides it.
-     */
-    private Optional<Provider> providing(final String name, final ShapeImpl<?> shape) {
-        return switch (shape) {
-            case Box box -> Optional.of(new Faced(name, box, facts));
-            case Slab slab -> Optional.of(new Faced(name, slab.box(), facts));
-            case Ellipsoid round -> Optional.of(new Rounded(name, round, facts));
-        };
     }
 }

@@ -3,6 +3,8 @@ package melons.innocent.core.rest;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.physics.existences.Shapes;
 
+import java.util.Optional;
+
 /**
  * A slab that never moves: flat ground of its own, level or tilted as it is placed. A ramp, a bank, a deck. It is of
  * the kind physics calls a slope, which is unmoving, so the world never checks it and never lets it go: it holds up
@@ -35,5 +37,15 @@ public record Slab(Box box) implements ShapeImpl<Shapes.Slope> {
     @Override
     public double turnsHard(final Spot along, final double kilograms) {
         return box.turnsHard(along, kilograms);
+    }
+
+    @Override
+    public Optional<Within> within(final Spot spot) {
+        return box.within(spot);
+    }
+
+    @Override
+    public Optional<Topped> under(final Spot spot, final Spot down, final double reach) {
+        return box.under(spot, down, reach);
     }
 }

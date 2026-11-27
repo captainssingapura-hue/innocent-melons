@@ -92,19 +92,8 @@ public record RoundTouch(double slack, double skin) {
                                 final Placed placed) {
         final List<Touch> touches = new ArrayList<>();
         for (final Spot corner : placed.corners(box)) {
-            final Spot in = stands.within(corner);
-            final Spot shrunk = new Spot(2 * in.across() / ball.across(), 2 * in.up() / ball.up(),
-                    2 * in.along() / ball.along());
-            final double far = shrunk.length();
-            if (far >= 1 || far < 1e-9) {
-                continue;
-            }
-            final Spot faces = new Spot(4 * in.across() / (ball.across() * ball.across()),
-                    4 * in.up() / (ball.up() * ball.up()), 4 * in.along() / (ball.along() * ball.along())).unit();
-            final double deep = in.times(1 / far).minus(in).dot(faces);
-            if (deep > slack) {
-                touches.add(new Touch(corner, stands.turned().turned(faces), deep, on));
-            }
+            ball.within(stands.within(corner)).filter(in -> in.deep() > slack).ifPresent(in -> touches.add(
+                    new Touch(corner, stands.turned().turned(in.out()), in.deep(), on)));
         }
         return touches;
     }
