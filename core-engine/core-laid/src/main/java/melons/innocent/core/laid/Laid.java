@@ -136,7 +136,9 @@ public record Laid(Line line, double from, double to, double left, double right,
             final Spot beside = new Spot(Math.cos(way), 0, -Math.sin(way));
             final Spot facing = faces(far, aside);
             Within nearest = new Within(over * facing.up(), facing);
-            nearest = foot.isPresent() ? nearest : nearer(nearest, under, new Spot(0, -1, 0));
+            // its underside lies as its top does, so the way out through it is square to that: under a ramp
+            // whose deck comes down ahead, the way out is down and back, which is what stops whoever walks on
+            nearest = foot.isPresent() ? nearest : nearer(nearest, under * facing.up(), facing.times(-1));
             nearest = nearer(nearest, aside - left, beside.times(-1));
             nearest = nearer(nearest, right - aside, beside);
             nearest = nearer(nearest, (far - from) * drawn(far, aside), onward.times(-1));

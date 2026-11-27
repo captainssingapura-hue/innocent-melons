@@ -118,6 +118,27 @@ class LaidWalkTest {
         assertEquals(Optional.of(RAMP), now.on());
     }
 
+    @Test
+    void walkingOnTheGroundUnderARampTowardItsLowEndItIsStoppedWhereTheDeckComesDownToItsHead() {
+        // a ramp that is a slab, forty metres long from three metres ahead, its underside thirty under its top
+        final Straight line = new Straight(new Spot(0, 0, 300), 0, 4_000, 0.08);
+        final State things = stood(new State(new Ground(), new Ticker()), RAMP,
+                new Laid(line, 0, 4_000, -200, 200, -30, 0));
+        // under its high end, facing back toward its foot
+        Whole whole = new Whole(things).walked(someone, new Standing(new Spot(0, 0, 3_600), 180));
+        for (int tick = 0; tick < 900; tick++) {
+            whole = ticked(whole, new Wish(1, 0, 0, false, false));
+            final Standing now = whole.standings().get(SOMEONE);
+            final double underside = 0.08 * (now.feet().along() - 300) - 30;
+            assertTrue(now.feet().up() + someone.tall() <= underside + 0.5, "its head never in the deck: " + now.feet());
+        }
+        final Standing now = whole.standings().get(SOMEONE);
+        // its head's leading edge, half its width before its middle, is what meets the underside
+        final double stopped = 300 + (someone.tall() + 30) / 0.08 + someone.wide() / 2;
+        assertEquals(stopped, now.feet().along(), 3, "stopped where the deck comes down to its head");
+        assertEquals(Optional.of("the ground"), now.on());
+    }
+
     /** A spiral turning right from straight ahead of the middle, two and a half turns, six metres wide. */
     private State spiralled() {
         final Round line = new Round(nowhere, OUT, 0, 2.5, CLIMBS);

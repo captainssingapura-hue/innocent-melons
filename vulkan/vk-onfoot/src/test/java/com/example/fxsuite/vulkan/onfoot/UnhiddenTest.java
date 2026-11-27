@@ -63,6 +63,14 @@ class UnhiddenTest {
     }
 
     @Test
+    void whereTheHeadIsItselfInSomethingTheCameraStaysALittleWayOffAndIsStillACamera() {
+        // a wall the figure's head is in the middle of: nothing of the way to the camera is clear
+        final Chasing brought = new Unhidden(walled(0)).of(behind, head, 0);
+        assertEquals(10, brought.distance(), 1e-9, "never onto the head itself");
+        assertTrue(eye(brought).minus(head).length() > 5, "and a camera can still be made of it");
+    }
+
+    @Test
     void aWallBeyondWhereTheCameraIsDoesNothing() {
         assertSame(behind, new Unhidden(walled(900)).of(behind, head, 0));
     }

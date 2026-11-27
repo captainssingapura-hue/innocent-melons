@@ -18,6 +18,8 @@ record Unhidden(State state) {
 
     /** How far this side of what stands between the camera is kept, in centimetres; and half the way, if nearer. */
     private static final double SHORT = 25;
+    /** The nearest the camera is ever brought to the head it follows, in centimetres. */
+    private static final double LEAST = 10;
 
     /** {@code chasing}, following a head at {@code head} facing {@code yaw}, brought in where it is hidden. */
     Chasing of(final Chasing chasing, final Vec3 head, final double yaw) {
@@ -29,6 +31,7 @@ record Unhidden(State state) {
             return chasing;
         }
         final double met = chasing.distance() * clear;
-        return new Chasing(chasing.round(), chasing.down(), Math.max(met / 2, met - SHORT));
+        // never onto the head itself: where the head is in something, the camera stays a little way off it
+        return new Chasing(chasing.round(), chasing.down(), Math.max(LEAST, Math.max(met / 2, met - SHORT)));
     }
 }

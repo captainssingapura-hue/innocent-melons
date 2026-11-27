@@ -33,7 +33,8 @@ class LaidTest {
         final Within top = ramp.within(new Spot(0, 25, 500)).orElseThrow();
         assertEquals(5 / Math.hypot(1, 0.06), top.deep(), 1e-9, "five under its top, measured square to it");
         assertEquals(0, top.out().minus(new Spot(0, 1, -0.06).unit()).length(), 1e-12, "out as its top faces");
-        assertEquals(new Spot(0, -1, 0), ramp.within(new Spot(0, 3, 500)).orElseThrow().out(), "out under it");
+        assertEquals(0, ramp.within(new Spot(0, 3, 500)).orElseThrow().out().plus(new Spot(0, 1, -0.06).unit())
+                .length(), 1e-12, "out under it, square to its underside, which lies as its top does");
         final Within side = ramp.within(new Spot(197, 15, 500)).orElseThrow();
         assertEquals(3, side.deep(), 1e-9);
         assertEquals(1, side.out().across(), 1e-12, "out through its right side");
