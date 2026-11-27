@@ -70,13 +70,18 @@ public final class OnBlocks implements Stage {
     }
 
     @Override
-    public void beside(final Biped sizes) {
-        walkers.beside(sizes);
+    public void beside(final List<Beside> others) {
+        walkers.beside(others);
     }
 
     @Override
-    public Optional<Standing> companion() {
-        return walkers.companion();
+    public List<Standing> companions() {
+        return walkers.companions();
+    }
+
+    @Override
+    public void marching(final Leaf<?> gait) {
+        walkers.marching(gait);
     }
 
     @Override

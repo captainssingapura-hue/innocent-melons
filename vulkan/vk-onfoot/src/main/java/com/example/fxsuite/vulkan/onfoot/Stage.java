@@ -9,7 +9,6 @@ import melons.innocent.core.walk.Standing;
 import melons.innocent.core.walk.Wish;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * The world a walk's figure goes in, by the core: whatever holds the core's things and its walker and ticks them
@@ -50,14 +49,18 @@ public interface Stage {
     }
 
     /**
-     * Someone as big as {@code sizes} say walks beside the figure, a walker of its own asked the same at every
-     * tick, from when the figure is next set down; a stage may not heed.
+     * These walk beside the figure, the first nearest it: each a walker of its own asked the same at every tick,
+     * from when the figure is next set down; a stage may not heed.
      */
-    default void beside(final Biped sizes) {
+    default void beside(final List<Beside> others) {
     }
 
-    /** How whoever walks beside the figure stands; nothing if nobody does. */
-    default Optional<Standing> companion() {
-        return Optional.empty();
+    /** How each one beside the figure stands, the nearest first; none if nobody does. */
+    default List<Standing> companions() {
+        return List.of();
+    }
+
+    /** The figure and all beside it go by {@code gait} from now on: a walk, or one of the marches. */
+    default void marching(final Leaf<?> gait) {
     }
 }

@@ -5,6 +5,8 @@ import melons.innocent.core.posture.InTheAir;
 import melons.innocent.core.posture.OnJets;
 import melons.innocent.core.posture.Upright;
 
+import java.util.Optional;
+
 /**
  * The posture: the engine under the walking engine that says what a walker's body is doing, once the engines that
  * move it have said where it stands and how it goes. It moves nothing, and none of those engines knows of it, so
@@ -27,7 +29,7 @@ record Posing() {
     private static final double LEAST = 0.3;
 
     /** What the body of {@code before}'s walker is doing, come to stand as {@code next} says after a tick. */
-    Upright of(final Walking before, final Standing next, final double seconds) {
+    Upright of(final Walking before, final Standing next, final double seconds, final Optional<Drill> drill) {
         final Upright was = before.standing().posture();
         final Walker walker = before.walker();
         final Frame frame = new Frame(next.yaw());
@@ -45,6 +47,7 @@ record Posing() {
         final Spot carried = new Level().of(before.under()
                 .under(new Level().at(next.feet(), next.feet().up() + walker.steps()), 2 * walker.steps())
                 .map(Stood::going).orElse(new Spot(0, 0, 0)));
-        return new Footwork().trod(before, next, frame, frame.own(next.going().minus(carried)), carried, seconds);
+        return new Footwork().trod(before, next, frame, frame.own(next.going().minus(carried)), carried, seconds,
+                drill);
     }
 }

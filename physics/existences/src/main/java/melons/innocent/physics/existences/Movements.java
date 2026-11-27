@@ -35,7 +35,8 @@ public record Movements() {
     /** Its leaves, as listed: for whoever only searches the tree and has no use for what its nodes mean. */
     public List<Leaf<?>> leaves() {
         return List.of(new GenericMovement(), new GenericIdling(),
-                new GenericWalk(), new GenericMarch(), new QuickMarch(), new ParadeStep(), new GenericSneak(),
+                new GenericWalk(), new GenericMarch(), new QuickMarch(), new ParadeStep(),
+                new BritishQuickMarch(), new BritishSlowMarch(), new GenericSneak(),
                 new GenericRun(), new GenericSprint(), new GenericTurn(), new GenericSidestep(),
                 new GenericDanceStep(), new GenericHold(), new GenericOneHanded(), new GenericTwoHanded(),
                 new GenericCarry(), new GenericAim(), new GenericThrow(), new GenericReach(),
@@ -70,6 +71,8 @@ public record Movements() {
     public record GenericMarch() implements Leaf<March>, Generic { public March parent() { return new March(); } }
     public record QuickMarch() implements Leaf<March> { public March parent() { return new March(); } }
     public record ParadeStep() implements Leaf<March> { public March parent() { return new March(); } }
+    public record BritishQuickMarch() implements Leaf<March> { public March parent() { return new March(); } }
+    public record BritishSlowMarch() implements Leaf<March> { public March parent() { return new March(); } }
     public record Sneak() implements L3<Walk> { public Walk parent() { return new Walk(); } }
     public record GenericSneak() implements Leaf<Sneak>, Generic { public Sneak parent() { return new Sneak(); } }
     public record Run() implements L2<OfTheLegs> { public OfTheLegs parent() { return new OfTheLegs(); } }

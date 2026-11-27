@@ -1,6 +1,8 @@
 package melons.innocent.core.walk;
 
+import com.example.fxsuite.taxonomy.Taxonomy;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.posture.Upright;
 import melons.innocent.core.rest.Collision;
 import melons.innocent.core.rest.Landing;
 import melons.innocent.core.step.Correcting;
@@ -10,8 +12,11 @@ import melons.innocent.core.step.Explained;
 import melons.innocent.core.step.Explaining;
 import melons.innocent.core.step.Said;
 import melons.innocent.core.tick.Tick;
+import melons.innocent.physics.existences.Defaults;
+import melons.innocent.physics.existences.Movements;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -34,9 +39,20 @@ import java.util.Optional;
  * path, so it slides along a wall and is pushed along by what comes at it.
  *
  * @param explaining whether it explains what it works out: the run's switch, said once
+ * @param movements  where what is bound to a kind of movement is looked for: made once, since it is asked at
+ *                   every tick
  */
-public record Walks(Explaining explaining)
+public record Walks(Explaining explaining, Defaults movements)
         implements Engine<Walker, Walking, Stride>, Correcting<Walker, Walking, Stride, Collision> {
+
+    /** The hips' height a march's pace is said for. */
+    private static final double HIPS = 95;
+
+    /** A walking engine that explains or not as {@code explaining} says. */
+    public Walks(final Explaining explaining) {
+        this(explaining, new Defaults(new Taxonomy("movements", new Movements.Movement(),
+                new Movements().leaves(), Map.of())));
+    }
 
     /** A walking engine that explains nothing. */
     public Walks() {
@@ -59,13 +75,15 @@ public record Walks(Explaining explaining)
             wish = event instanceof Wish asked ? asked : wish;
         }
         final Standing now = before.standing();
+        final Optional<Drill> drill = new Drills(movements).of(before.walker().gait());
         final Saying saying = new Saying(explaining);
         // its jets carry it where they were on and are not turned off, or were off and are turned on
         final Out out = now.flying() != wish.fly()
                 ? new Jets(saying).stepped(before.stood(now.flown(true, now.gear())), wish, tick.seconds())
-                : walked(before.stood(now.flown(false, now.gear())), wish, saying, tick.seconds());
+                : walked(paced(before, drill).stood(now.flown(false, now.gear())), wish, saying,
+                        tick.seconds());
         // what its body is doing, come to stand and go so: the posture's own engine says it
-        return new Explained<>(before.stood(held(before, out.next(), tick)), out.why(),
+        return new Explained<>(before.stood(held(before, out.next(), tick, drill)), out.why(),
                 out.landed().map(landed -> List.<Said>of(new Landing(landed))).orElse(List.of()));
     }
 
@@ -119,15 +137,29 @@ public record Walks(Explaining explaining)
         final Spot lost = next.going().minus(going);
         // put right, it stands elsewhere: its posture is worked out again for where it has come to
         final Standing moved = next.moved(from.plus(path.times(first.share())).plus(rest).plus(out), going);
-        return new Explained<>(before.stood(held(before, moved, tick)),
+        return new Explained<>(before.stood(held(before, moved, tick,
+                        new Drills(movements).of(before.walker().gait()))),
                 new Saying(explaining).of(() -> new Stride.Barred(
                         stepped.why(), barring.stream().map(Collision::with).distinct().toList(), lost)),
                 stepped.said());
     }
 
     /** {@code standing}, with what its body and its arms are doing said: the posture's own engines say them. */
-    private Standing held(final Walking before, final Standing standing, final Tick tick) {
-        return standing.posed(new Posing().of(before, standing, tick.seconds()))
-                .handed(new Holds().of(before.walker()));
+    private Standing held(final Walking before, final Standing standing, final Tick tick,
+                          final Optional<Drill> drill) {
+        final Upright posture = new Posing().of(before, standing, tick.seconds(), drill);
+        return standing.posed(posture).handed(new Holds().of(before.walker(), movements));
+    }
+
+    /**
+     * {@code before}, its walker going at the pace its gait has: a march goes at its own, whatever it is asked,
+     * and a walk as fast as its walker walks and runs.
+     */
+    private Walking paced(final Walking before, final Optional<Drill> drill) {
+        final Walker walker = before.walker();
+        return drill
+                .map(march -> new Walking(walker.pacing(march.speed() * walker.sizes().hips() / HIPS),
+                        before.standing(), before.under(), before.gravity()))
+                .orElse(before);
     }
 }

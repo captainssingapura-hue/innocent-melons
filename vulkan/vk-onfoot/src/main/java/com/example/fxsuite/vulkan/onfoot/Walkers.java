@@ -13,35 +13,39 @@ import melons.innocent.core.whole.Dispatcher;
 import melons.innocent.core.whole.Given;
 import melons.innocent.core.whole.Whole;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 /**
- * Who walks on a stage: the walk's own figure, and whoever walks beside it. The one beside is a walker of its
- * own in the same world, set down a metre and a half to the right of the figure and asked the very same thing at
- * every tick; so it has its own feet on its own ground and is barred by what it meets itself. Walkers do not
- * meet each other.
+ * Who walks on a stage: the walk's own figure, and whoever walks beside it. Each one beside is a walker of its
+ * own in the same world, set down in a row to the figure's right, a metre and a half apart, and asked the very
+ * same thing at every tick; so each has its own feet on its own ground and is barred by what it meets itself.
+ * All of them go by one gait, a walk or a march. Walkers do not meet each other.
  */
 public final class Walkers {
 
-    /** What the two are called, and how far to the right the one beside is set down. */
+    /** What the figure is called, and how far apart they are set down. */
     public static final String LEAD = "the walker";
-    public static final String BESIDE = "the legs beside it";
     private static final double ASIDE = 150;
 
     private Walker lead = new Walker(LEAD);
-    private Optional<Walker> beside = Optional.empty();
+    private List<Walker> beside = List.of();
     private Optional<Standing> standing = Optional.empty();
-    private Optional<Standing> companion = Optional.empty();
+    private List<Standing> companions = List.of();
 
-    /** Both set down: the figure at {@code feet} facing {@code yaw}, and whoever is beside it to its right. */
+    /** All set down: the figure at {@code feet} facing {@code yaw}, and each one beside it further to its right. */
     public void set(final Spot feet, final double yaw) {
         final double way = Math.toRadians(yaw);
+        final Spot right = new Spot(Math.cos(way), 0, -Math.sin(way));
         standing = Optional.of(new Standing(feet, yaw));
-        companion = beside.map(walker -> new Standing(
-                feet.plus(new Spot(Math.cos(way), 0, -Math.sin(way)).times(ASIDE)), yaw));
+        final List<Standing> set = new ArrayList<>();
+        for (int place = 1; place <= beside.size(); place++) {
+            set.add(new Standing(feet.plus(right.times(ASIDE * place)), yaw));
+        }
+        companions = List.copyOf(set);
     }
 
     /** The figure is as big as {@code sizes} say. */
@@ -54,9 +58,16 @@ public final class Walkers {
         lead = lead.holding(kinds);
     }
 
-    /** Someone as big as {@code sizes} say walks beside the figure, from when it is next set down. */
-    public void beside(final Biped sizes) {
-        beside = Optional.of(new Walker(BESIDE, sizes));
+    /** These walk beside the figure, the first nearest it, from when it is next set down. */
+    public void beside(final List<Beside> others) {
+        beside = others.stream().map(other -> new Walker(other.name(), other.sizes()).holding(other.holds())
+                .going(lead.gait())).toList();
+    }
+
+    /** All of them go by {@code gait} from now on: a walk, or one of the marches. */
+    public void marching(final Leaf<?> gait) {
+        lead = lead.going(gait);
+        beside = beside.stream().map(walker -> walker.going(gait)).toList();
     }
 
     public boolean set() {
@@ -67,22 +78,25 @@ public final class Walkers {
         return standing.orElseThrow();
     }
 
-    /** How whoever walks beside the figure stands; nothing if nobody does. */
-    public Optional<Standing> companion() {
-        return companion;
+    /** How each one beside the figure stands, the nearest first; none before they are set down. */
+    public List<Standing> companions() {
+        return companions;
     }
 
-    /** A tick of {@code things} with both in it, each asked {@code wish}. */
+    /** A tick of {@code things} with all of them in it, each asked {@code wish}. */
     public Given ticked(final Dispatcher dispatcher, final State things, final Wish wish) {
         Whole whole = new Whole(things).walked(lead, standing());
         final Map<String, Wish> wishes = new LinkedHashMap<>(Map.of(LEAD, wish));
-        if (beside.isPresent() && companion.isPresent()) {
-            whole = whole.walked(beside.get(), companion.get());
-            wishes.put(BESIDE, wish);
+        final boolean accompanied = companions.size() == beside.size();
+        for (int place = 0; accompanied && place < beside.size(); place++) {
+            whole = whole.walked(beside.get(place), companions.get(place));
+            wishes.put(beside.get(place).name(), wish);
         }
         final Given given = dispatcher.ticked(whole, new Asking(new Asked(), wishes));
         standing = Optional.of(given.whole().standings().get(LEAD));
-        companion = companion.map(was -> given.whole().standings().get(BESIDE));
+        if (accompanied) {
+            companions = beside.stream().map(walker -> given.whole().standings().get(walker.name())).toList();
+        }
         return given;
     }
 }

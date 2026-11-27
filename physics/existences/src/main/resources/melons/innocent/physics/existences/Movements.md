@@ -47,12 +47,23 @@ A march told no more finely.
 
 ## QuickMarch
 
-The drill's ordinary march: a brisk walk's legs and a firm heel, each arm swung forward bent and back straight.
+The Chinese drill's ordinary march, 齐步: a brisk walk's legs and a firm heel, each arm swung forward bent, the
+fist before the lowest button, and back straight.
 
 ## ParadeStep
 
-The drill's parade march: each leg kicked out straight before it and put down flat, each arm snapped across the
+The Chinese drill's parade march, 正步: each leg kicked out straight before it and put down flat, each arm snapped across the
 chest and back.
+
+## BritishQuickMarch
+
+The British drill's quick march: a brisk walk's legs, the heel struck in, each arm kept straight and swung from the
+shoulder, forward as high as the shoulder and back as far as it goes.
+
+## BritishSlowMarch
+
+The British drill's slow march, of ceremony: slow, the leg stretched out with the toe pointed and set down toe
+first, the arms held still at the sides.
 
 ## Sneak
 

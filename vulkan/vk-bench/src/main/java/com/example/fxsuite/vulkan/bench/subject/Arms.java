@@ -7,7 +7,6 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.posture.Arm;
 import melons.innocent.core.posture.Hands;
-import melons.innocent.core.posture.Holding;
 
 /**
  * The bot's arms reaching: a hand that is held at a place is brought there, as a foot is brought to its ground.
@@ -34,17 +33,17 @@ record Arms(Build build) {
                 pose.rightElbow());
         return new Pose(pose.lean(), pose.bank(), pose.lift(), left[0], right[0], left[1], right[1], left[2],
                 right[2], pose.leftLeg(), pose.rightLeg(), pose.legSpread(), pose.headYaw(), pose.headPitch(),
-                pose.grip(), hands.left() instanceof Holding ? 0 : pose.leftTwist(),
-                hands.right() instanceof Holding ? 0 : pose.rightTwist());
+                pose.grip(), hands.left().at().isPresent() ? 0 : pose.leftTwist(),
+                hands.right().at().isPresent() ? 0 : pose.rightTwist());
     }
 
     /** An arm's swing, spread and elbow: as they were, free; or those that bring its palm where it is held. */
     private double[] turns(final Arm arm, final boolean left, final double times, final double swung,
                            final double spread, final double elbow) {
-        if (!(arm instanceof Holding holding)) {
+        if (arm.at().isEmpty()) {
             return new double[] {swung, spread, elbow};
         }
-        final Spot at = holding.at().times(1 / times);
+        final Spot at = arm.at().get().times(1 / times);
         final double side = left ? -build.shoulders() : build.shoulders();
         // the place from the shoulder, in the trunk's frame, where down is the way the second number grows
         Vec3 want = new Vec3(at.across() - side, -at.up(), at.along());

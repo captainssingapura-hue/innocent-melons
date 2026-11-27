@@ -1,6 +1,7 @@
 package melons.innocent.testkit.loose;
 
 import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.vulkan.onfoot.Beside;
 import com.example.fxsuite.vulkan.onfoot.Keyed;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.posture.Biped;
@@ -41,7 +42,6 @@ final class Second {
 
     /** What it is called among the world's things and walkers. */
     static final String NAME = "the second figure";
-    static final String BESIDE = "the legs beside it";
     /** How far to the avatar's right it is set down, in centimetres. */
     private static final double ASIDE = 150;
     /** How many marks the bar of a gathered jump has when it is full. */
@@ -50,8 +50,9 @@ final class Second {
     private Walker walker = new Walker(NAME);
     private List<Leaf<?>> held = List.of();
     private boolean carrying;
-    private Optional<Walker> beside = Optional.empty();
-    private Optional<Standing> companion = Optional.empty();
+    private List<Walker> beside = List.of();
+    private List<Standing> companions = List.of();
+    private Leaf<?> gait = new Movements.GenericWalk();
     private final Walks walks = new Walks();
     private Optional<Standing> standing = Optional.empty();
     private Optional<Stride> why = Optional.empty();
@@ -83,8 +84,12 @@ final class Second {
         standing = Optional.of(new Standing(feet, yaw));
         boxed = false;
         final double way = Math.toRadians(yaw);
-        companion = beside.map(legs -> new Standing(
-                feet.plus(new Spot(Math.cos(way), 0, -Math.sin(way)).times(ASIDE)), yaw));
+        final Spot right = new Spot(Math.cos(way), 0, -Math.sin(way));
+        final List<Standing> set = new ArrayList<>();
+        for (int place = 1; place <= beside.size(); place++) {
+            set.add(new Standing(feet.plus(right.times(ASIDE * place)), yaw));
+        }
+        companions = List.copyOf(set);
     }
 
     /** What it is asked at the next tick. */
@@ -128,7 +133,6 @@ final class Second {
         return standing.isPresent();
     }
 
-    /** A tick of {@code world} with it in it, what is {@code asked} of the things done first. */
     /** Its hands keep hold as {@code kinds} say, besides whatever it has taken up and carries. */
     void holding(final List<Leaf<?>> kinds) {
         held = List.copyOf(kinds);
@@ -139,14 +143,20 @@ final class Second {
         carrying = something;
     }
 
-    /** Someone as big as {@code sizes} say walks beside it, asked the same, from when it is next set down. */
-    void beside(final Biped sizes) {
-        beside = Optional.of(new Walker(BESIDE, sizes));
+    /** These walk beside it, the first nearest it, each asked the same, from when it is next set down. */
+    void beside(final List<Beside> others) {
+        beside = others.stream().map(other -> new Walker(other.name(), other.sizes()).holding(other.holds()))
+                .toList();
     }
 
-    /** How whoever walks beside it stands. */
-    Optional<Standing> companion() {
-        return companion;
+    /** How each one beside it stands, the nearest first. */
+    List<Standing> companions() {
+        return companions;
+    }
+
+    /** It and all beside it go by {@code kind} from now on: a walk, or one of the marches. */
+    void marching(final Leaf<?> kind) {
+        gait = kind;
     }
 
     /** What its hands keep hold of now, the earliest taken up first. */
@@ -158,17 +168,19 @@ final class Second {
         return holds;
     }
 
+    /** A tick of {@code world} with it and all beside it in it, what is {@code asked} of the things done first. */
     Given ticked(final World world, final Asked asked, final Facts facts) {
-        Whole whole = new Whole(world.state()).walked(walker.holding(holds()), standing.orElseThrow());
+        Whole whole = new Whole(world.state()).walked(walker.holding(holds()).going(gait), standing.orElseThrow());
         final Map<String, Wish> wishes = new LinkedHashMap<>(Map.of(NAME, wish));
-        if (beside.isPresent() && companion.isPresent()) {
-            whole = whole.walked(beside.get(), companion.get());
-            wishes.put(BESIDE, wish);
+        final boolean accompanied = companions.size() == beside.size();
+        for (int place = 0; accompanied && place < beside.size(); place++) {
+            whole = whole.walked(beside.get(place).going(gait), companions.get(place));
+            wishes.put(beside.get(place).name(), wish);
         }
-        final Given given = new Dispatcher(world.core(), walks, facts).ticked(
-                whole,
-                new Asking(asked, wishes));
-        companion = companion.map(was -> given.whole().standings().get(BESIDE));
+        final Given given = new Dispatcher(world.core(), walks, facts).ticked(whole, new Asking(asked, wishes));
+        if (accompanied) {
+            companions = beside.stream().map(other -> given.whole().standings().get(other.name())).toList();
+        }
         standing = Optional.of(given.whole().standings().get(NAME));
         why = Optional.ofNullable(given.strides().get(NAME));
         // a turn is asked once, at the step it was made; the rest stands until it is asked otherwise

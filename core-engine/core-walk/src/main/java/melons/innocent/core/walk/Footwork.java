@@ -62,7 +62,13 @@ record Footwork() {
 
     /** How it walks at a moment: what both feet go by. */
     private record Gait(Biped sizes, Frame frame, Spot middle, Spot way, boolean moving, double down, double reach,
-                        double lift, double strode) {
+                        double lift, double strode, double kick, double peak) {
+
+        /** How far through its rise a foot is, so far through its swing: half at its highest. */
+        double risen(final double share) {
+            return share < peak ? 0.5 * share / peak : 0.5 + 0.5 * (share - peak) / (1 - peak);
+        }
+
 
         /** Where {@code leg}'s foot belongs, the walker standing: beside its middle. */
         Spot home(final Leg leg) {
@@ -81,7 +87,7 @@ record Footwork() {
      * over what it stands on, which itself goes {@code carried}; after {@code seconds}.
      */
     OnFeet trod(final Walking before, final Standing next, final Frame frame, final Spot own, final Spot carried,
-                final double seconds) {
+                final double seconds, final Optional<Drill> drill) {
         final Walker walker = before.walker();
         final Biped sizes = walker.sizes();
         final Spot level = new Level().of(own);
@@ -89,13 +95,17 @@ record Footwork() {
         final double pace = Math.min(1, level.length() / walker.runs());
         final boolean moving = level.length() > STILL * scale;
         final double run = Math.max(0, Math.min(1, (level.length() / scale - RUNS_FROM) / (RUNS_BY - RUNS_FROM)));
-        final double shortened = Math.min(1, level.length() / (SHORTENS * walker.walks()));
+        final double turn = drill.map(march -> 2 * march.pace() * scale).orElse(sizes.stride(pace));
+        final double shortened = Math.min(1, level.length()
+                / (SHORTENS * drill.map(march -> march.speed() * scale).orElse(walker.walks())));
         final Spot way = moving ? frame.ahead().times(level.unit().along())
                 .plus(frame.right().times(level.unit().across())) : new Spot(0, 0, 0);
         final Upright was = before.standing().posture();
         final Gait still = new Gait(sizes, frame, new Level().at(next.feet(), 0), way, moving,
-                moving ? DOWN_WALKING + (DOWN_RUNNING - DOWN_WALKING) * run : SETTLING,
-                shortened * sizes.stride(pace), sizes.hips() * (LIFT + LIFT_RUNNING * pace), was.strode());
+                !moving ? SETTLING : drill.map(Drill::down).orElse(DOWN_WALKING + (DOWN_RUNNING - DOWN_WALKING) * run),
+                shortened * turn, sizes.hips() * drill.map(Drill::lift).orElse(LIFT + LIFT_RUNNING * pace),
+                was.strode(), moving ? sizes.hips() * drill.map(Drill::kick).orElse(0.0) : 0,
+                drill.map(Drill::peak).orElse(0.5));
         final Tread prior = was instanceof OnFeet on && on.tread().isPresent()
                 ? new Tread(on.tread().get().left().carried(carried.times(seconds)),
                         on.tread().get().right().carried(carried.times(seconds)))
@@ -103,9 +113,9 @@ record Footwork() {
         final boolean unsettled = !moving && (astray(prior.left(), still, Leg.LEFT)
                 || astray(prior.right(), still, Leg.RIGHT));
         final double strode = was.strode() + (unsettled ? seconds * SETTLES : 0)
-                + Math.max(0, next.stride() - before.standing().stride()) / sizes.stride(pace);
+                + Math.max(0, next.stride() - before.standing().stride()) / turn;
         final Gait gait = new Gait(sizes, frame, still.middle(), way, moving, still.down(), still.reach(),
-                still.lift(), strode);
+                still.lift(), strode, still.kick(), still.peak());
         final Tread tread = new Tread(stepped(prior, Leg.LEFT, gait), stepped(prior, Leg.RIGHT, gait));
         return new OnFeet(foot(before, next, tread.left(), gait), foot(before, next, tread.right(), gait), own,
                 strode, pace, new Leap(new Saying(new Explaining())).crouched(next.gathered()), was.leads(),
@@ -133,7 +143,8 @@ record Footwork() {
         }
         final double share = step.swung(gait.strode());
         // it comes down ahead by half of what the body goes while it bears, and the body is still to go on
-        final Spot target = gait.home(leg).plus(gait.way().times(gait.reach()
+        final Spot target = gait.home(leg).plus(gait.way().times(gait.kick() * Math.sin(Math.PI * gait.risen(share))
+                + gait.reach()
                 * ((1 - share) * (1 - gait.down()) + gait.down() / 2)));
         return share >= 1 ? new Step(target)
                 : new Step(step.from().plus(target.minus(step.from()).times((1 - Math.cos(Math.PI * share)) / 2)),
@@ -144,7 +155,8 @@ record Footwork() {
     private Foot foot(final Walking before, final Standing next, final Step step, final Gait gait) {
         final Walker walker = before.walker();
         final Spot own = gait.frame().own(step.at().minus(gait.middle()));
-        final double lifted = step.down() ? 0 : gait.lift() * Math.sin(Math.PI * step.swung(gait.strode()));
+        final double lifted = step.down() ? 0
+                : gait.lift() * Math.sin(Math.PI * gait.risen(step.swung(gait.strode())));
         final double bears = step.down() ? 1 : Math.max(0, 1 - CLEAR * lifted / gait.lift());
         return before.under().under(new Level().at(step.at(), next.feet().up() + walker.steps()),
                         2 * walker.steps())

@@ -29,6 +29,8 @@ public enum Key {
     T(GLFW_KEY_T, GLFW_KEY_T),
     /** More that can be done with what is held or at hand: a list to choose from. */
     G(GLFW_KEY_G, GLFW_KEY_G),
+    /** The next way of going on foot: a walk, then each march in turn. */
+    M(GLFW_KEY_M, GLFW_KEY_M),
     ONE(GLFW_KEY_1, GLFW_KEY_1),
     TWO(GLFW_KEY_2, GLFW_KEY_2),
     THREE(GLFW_KEY_3, GLFW_KEY_3),

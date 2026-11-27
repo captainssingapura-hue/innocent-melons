@@ -10,9 +10,9 @@ import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.bench.play.Where;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
-import com.example.fxsuite.vulkan.bench.subject.GunBot;
-import com.example.fxsuite.vulkan.bench.subject.Sword;
+import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.flight.Chasing;
+import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -20,10 +20,8 @@ import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.posture.Hands;
-import melons.innocent.core.posture.Leg;
 import melons.innocent.core.posture.Upright;
 import melons.innocent.core.walk.Standing;
-import melons.innocent.physics.existences.Movements;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,15 +42,21 @@ public final class Walked implements Roaming {
     /** How far over its feet a walk says its head is. */
     private static final double EYES = 160;
 
+    /** Where the line over the picture is written, and how big: as the old walk writes its speed. */
+    private static final double MARGIN = 0.06;
+    private static final double FOOT = -0.92;
+    private static final double LETTER = 0.045;
+
     private final Source source;
     private final Optional<Keeping> keeping;
     private final Skies skies;
     private final Stage stage;
     private final Bot bot;
-    private final GunBot beside = new GunBot();
+    private final Row row = new Row();
     private final List<Leaf<?>> holds;
-    private Optional<Standing> besideNow = Optional.empty();
-    private Optional<Standing> besideBefore = Optional.empty();
+    private List<Standing> besideNow = List.of();
+    private List<Standing> besideBefore = List.of();
+    private Gaits gait = new Gaits();
     private final Spot first;
     private final double facing;
     private Standing now;
@@ -70,8 +74,8 @@ public final class Walked implements Roaming {
 
     /**
      * A walk of {@code stage}, its figure set down at {@code first} facing {@code facing} degrees, its hands
-     * keeping hold as {@code holds} say. Two legs carrying a gun walk beside it, a walker of their own asked the
-     * same at every tick, wherever the stage has room for one: whatever the legs do, both do.
+     * keeping hold as {@code holds} say. Three walk beside it in a row ({@link Row}), each a walker of its own
+     * asked the same at every tick, wherever the stage has room for them: whatever the legs do, all of them do.
      */
     public Walked(final Source source, final Optional<Keeping> keeping, final Skies skies, final Stage stage,
            final Bot bot, final Spot first, final double facing, final List<Leaf<?>> holds) {
@@ -85,12 +89,13 @@ public final class Walked implements Roaming {
         this.holds = List.copyOf(holds);
         // the walker is as big as the figure drawn for it
         stage.sized(bot.sizes());
-        stage.beside(beside.sizes());
+        stage.beside(row.beside());
+        stage.marching(gait.leaf());
         stage.holding(holds);
         stage.set(first, facing);
         this.now = stage.standing();
         this.before = now;
-        this.besideNow = stage.companion();
+        this.besideNow = stage.companions();
         this.besideBefore = besideNow;
     }
 
@@ -115,11 +120,16 @@ public final class Walked implements Roaming {
         if (!stage.set()) {
             stage.set(first, facing);
         }
+        if (told.pressed().contains("M")) {
+            // the next way of going on foot, for the figure and all beside it
+            gait = gait.next();
+            stage.marching(gait.leaf());
+        }
         before = stage.standing();
-        besideBefore = stage.companion();
+        besideBefore = stage.companions();
         chased = chasing;
         now = stage.ticked(new Keyed(told.held(), told.pressed()).wish(told.turn(), told.flies()));
-        besideNow = stage.companion();
+        besideNow = stage.companions();
         chasing = chasing.stepped(told, Clock.STEP);
         step++;
         skies.stepped(Clock.STEP);
@@ -188,26 +198,30 @@ public final class Walked implements Roaming {
     }
 
     /**
-     * The figure, and what it holds, and the legs that walk beside it: each as the core says its body is, between
+     * The figure with what it holds, and each one walking beside it: each as the core says its body is, between
      * the last two ticks.
      */
     @Override
     public List<Courier.Placed> figures(final double blend) {
         final Upright posture = before.posture().toward(now.posture(), blend);
         final Hands hands = before.hands().toward(now.hands(), blend);
-        final List<Courier.Placed> own = new ArrayList<>(bot.held(posture, hands));
-        if (holds.contains(new Movements.GenericOneHanded())) {
-            own.addAll(new Sword(bot.tall() / new Bot().tall()).at(bot.palm(posture, hands, Leg.RIGHT)));
-        }
-        final List<Courier.Placed> all = new ArrayList<>(stood(own, feet(blend), yaw(blend)));
-        if (besideBefore.isPresent() && besideNow.isPresent()) {
-            final Standing was = besideBefore.get();
-            final Standing is = besideNow.get();
-            all.addAll(stood(beside.held(was.posture().toward(is.posture(), blend)),
+        final List<Courier.Placed> all = new ArrayList<>(
+                stood(new Dressed(bot, holds).held(posture, hands), feet(blend), yaw(blend)));
+        for (int place = 0; place < Math.min(besideBefore.size(), besideNow.size()); place++) {
+            final Standing was = besideBefore.get(place);
+            final Standing is = besideNow.get(place);
+            all.addAll(stood(row.held(place, was.posture().toward(is.posture(), blend),
+                            was.hands().toward(is.hands(), blend)),
                     was.feet().plus(is.feet().minus(was.feet()).times(blend)),
                     was.yaw() + ((is.yaw() - was.yaw() + 540) % 360 - 180) * blend));
         }
         return all;
+    }
+
+    /** Over the picture, low on its left: how they are going on foot, and the key that changes it. */
+    @Override
+    public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
+        over.text(pass, "M  " + gait.name(), -over.aspect() + MARGIN, FOOT, LETTER, new Vec3(0.35, 1, 0.45));
     }
 
     /** {@code parts}, said in a figure's own frame, where it stands in the world facing {@code yaw}. */

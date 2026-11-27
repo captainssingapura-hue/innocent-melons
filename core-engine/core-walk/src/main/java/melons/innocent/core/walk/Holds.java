@@ -1,7 +1,6 @@
 package melons.innocent.core.walk;
 
 import com.example.fxsuite.taxonomy.Leaf;
-import com.example.fxsuite.taxonomy.Taxonomy;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.posture.Arm;
 import melons.innocent.core.posture.Hands;
@@ -31,12 +30,14 @@ import java.util.Optional;
  * any hold is. Where a hand is, is said against the chest, for a body whose hips are 95 cm up, and scaled to
  * the walker's own.
  *
- * <p>The tree is searched only for a walker that holds something.
+ * <p>The tree is searched only for a walker that holds something. A march, for now, leaves its arms free as a
+ * walk does: its arms are not swung by the drill until a figure's reaching for a nearly straight arm is steady.
  */
 record Holds() {
 
     /** The hips' height the places are for. */
     private static final double OWN = 95;
+
 
     /** How one kind of hold has the hands: where each it takes is, against the chest. */
     private record Grip(Optional<Spot> left, Optional<Spot> right) {
@@ -56,22 +57,18 @@ record Holds() {
         return bound;
     }
 
-    /** What {@code walker}'s arms are doing. */
-    Hands of(final Walker walker) {
+    /** What {@code walker}'s arms are doing, how a kind of hold has the hands being looked for in {@code movements}. */
+    Hands of(final Walker walker, final Defaults movements) {
         if (walker.holds().isEmpty()) {
             return new Hands();
         }
-        final Defaults defaults = new Defaults(new Taxonomy("movements", new Movements.Movement(),
-                new Movements().leaves(), Map.of()));
         final double times = walker.sizes().hips() / OWN;
-        final List<Offer<Arm>> left = new ArrayList<>();
-        final List<Offer<Arm>> right = new ArrayList<>();
-        final Offer<Arm> swung = new Offer<>(new Movements.GenericWalk(), Priority.ACCOMPANYING, new Swinging());
-        left.add(swung);
-        right.add(swung);
+        final Offer<Arm> swung = new Offer<>(walker.gait(), Priority.ACCOMPANYING, new Swinging());
+        final List<Offer<Arm>> left = new ArrayList<>(List.of(swung));
+        final List<Offer<Arm>> right = new ArrayList<>(List.of(swung));
         final Map<Leaf<?>, Grip> bound = bound();
         for (final Leaf<?> hold : walker.holds()) {
-            final Optional<Grip> grip = defaults.found(hold, bound);
+            final Optional<Grip> grip = movements.found(hold, bound);
             grip.flatMap(Grip::left).ifPresent(at -> left.add(
                     new Offer<>(hold, Priority.PURPOSED, new Holding(at.times(times)))));
             grip.flatMap(Grip::right).ifPresent(at -> right.add(

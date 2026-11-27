@@ -52,7 +52,10 @@ public record ByTheCore(Supplier<Stage> staging) implements Roamer {
                 "  Q, E: swing the view round; C: back behind", "  scroll: nearer or further",
                 "  F: jets on and off, a held hover; flying, Space climbs and Ctrl sinks,",
                 "    Shift goes at a quarter, and Shift with the up or down arrow shifts a gear",
-                "  two legs carrying a gun walk beside it, asked the same at every step",
+                "  M: the next way of going on foot: a walk, the quick march (qibu), the parade step",
+                "    (zhengbu), the British quick march, the British slow march; -Dbench.gait= begins in one",
+                "  three walk beside it, asked the same at every step: a sword in hand, a melon in both,",
+                "    and two legs carrying a gun",
                 "  -Dbench.holds=sword, melon or gun puts one in its hands (sword+melon, both)",
                 "  no sound yet: the old avatar has it, by -Dbench.avatar=old");
     }

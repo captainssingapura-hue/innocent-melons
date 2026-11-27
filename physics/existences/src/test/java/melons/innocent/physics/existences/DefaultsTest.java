@@ -35,8 +35,8 @@ class DefaultsTest {
         assertEquals(28, parts.nodes().size());
         assertEquals(16, postures.leaves().size());
         assertEquals(36, postures.nodes().size());
-        assertEquals(43, movements.leaves().size());
-        assertEquals(91, movements.nodes().size());
+        assertEquals(45, movements.leaves().size());
+        assertEquals(93, movements.nodes().size());
         assertEquals("Upside down on its hands, its legs in the air.", postures.meaning(new Postures.OnItsHands()));
         assertEquals("The end of a leg, which bears.", parts.meaning(new BodyParts.Foot()));
     }
