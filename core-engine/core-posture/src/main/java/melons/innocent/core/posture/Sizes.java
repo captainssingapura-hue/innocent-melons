@@ -1,6 +1,6 @@
 package melons.innocent.core.posture;
 
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Node;
 
 /**
  * How big a body of one plan is: what the engine that walks bodies of that plan is told of it. A figure says its
@@ -8,5 +8,5 @@ import com.example.fxsuite.taxonomy.Leaf;
  *
  * @param <K> the body plan: a leaf of the body plans' tree
  */
-public interface Sizes<K extends Leaf<?>> {
+public interface Sizes<K extends Node> {
 }

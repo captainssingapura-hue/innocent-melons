@@ -1,14 +1,20 @@
 package melons.innocent.core.walk;
 
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.posture.Foot;
+import melons.innocent.core.posture.Hands;
+import melons.innocent.core.posture.Holding;
 import melons.innocent.core.posture.InTheAir;
 import melons.innocent.core.posture.Leg;
 import melons.innocent.core.posture.OnFeet;
 import melons.innocent.core.posture.OnJets;
+import melons.innocent.core.posture.Step;
+import melons.innocent.core.posture.Swinging;
 import melons.innocent.core.posture.Upright;
 import melons.innocent.core.rest.Gravity;
 import melons.innocent.core.tick.Ticker;
 import melons.innocent.physics.existences.Conditions;
+import melons.innocent.physics.existences.Movements;
 import melons.innocent.physics.existences.Surfaces;
 import org.junit.jupiter.api.Test;
 
@@ -122,41 +128,115 @@ class PosingTest {
         assertTrue(posture.strode() > 3, "some turns in two seconds: " + posture.strode());
     }
 
-    @Test
-    void asItGoesEachFootIsSetDownAheadBorneOnBehindAndLiftedForwardAgainHalfATurnApart() {
-        Walking walking = after(standing(across(0, 100_000), 0), 120, new Wish(1, 0, 0, false, false));
-        double furthest = 0;
-        double highest = 0;
-        for (int tick = 0; tick < 240; tick++) {
-            walking = walks.simulated(walking, ticker.at(tick), List.of(new Wish(1, 0, 0, false, false))).state();
+    /** How many of {@code ticks} more of {@code wish} have both feet off the ground, each tick checked. */
+    private int flights(final Walking from, final int ticks, final Wish wish) {
+        Walking walking = from;
+        int flights = 0;
+        for (int tick = 0; tick < ticks; tick++) {
+            final OnFeet was = assertInstanceOf(OnFeet.class, posture(walking));
+            walking = walks.simulated(walking, ticker.at(tick), List.of(wish)).state();
             final OnFeet on = assertInstanceOf(OnFeet.class, posture(walking));
-            assertEquals(-on.left().ahead(), on.right().ahead(), 1e-9, "as far behind as the other is ahead");
-            assertEquals(0, on.left().lifted() * on.right().lifted(), 0, "never both off the ground");
-            assertTrue(on.left().lifted() == 0 || on.left().bears() < 1, "a lifted foot bears less");
-            assertTrue(on.left().bears() == 1 || on.left().lifted() > 0, "and one on the ground bears");
-            assertEquals(320.0 / 760, on.pace(), 0.01);
-            furthest = Math.max(furthest, on.left().ahead());
-            highest = Math.max(highest, on.left().lifted());
+            for (final Leg leg : Leg.values()) {
+                final Step before = was.tread().orElseThrow().of(leg);
+                final Step now = on.tread().orElseThrow().of(leg);
+                final Foot foot = leg == Leg.LEFT ? on.left() : on.right();
+                if (before.down() && now.down() && before.since() == now.since()) {
+                    assertEquals(0, now.at().minus(before.at()).length(), 0,
+                            "a foot that bears stays on its spot of the ground: " + leg);
+                    assertEquals(now.at().along() - walking.standing().feet().along(), foot.ahead(), 1e-9,
+                            "and is told as far ahead of the body as that spot now is");
+                }
+                assertEquals(now.down() ? 1 : 0, now.down() ? foot.bears() : 0, 0);
+                assertTrue(now.down() == (foot.lifted() == 0) || !now.down(), "one on the ground is not lifted");
+            }
+            flights += on.left().lifted() > 0 && on.right().lifted() > 0 ? 1 : 0;
         }
-        // strolling it reaches 0.23 of its hips' height and lifts 0.07 of it, and so much more at a run
-        final double pace = 320.0 / 760;
-        assertEquals(95 * (0.23 + 0.36 * pace), furthest, 0.5, "how far ahead it is set down");
-        assertEquals(95 * (0.07 + 0.13 * pace), highest, 0.5, "and how high it is lifted");
+        return flights;
     }
 
     @Test
-    void standingItsFeetAreAbreastAndGoingAsideTheyPartAndCloseAcrossIt() {
-        final OnFeet still = assertInstanceOf(OnFeet.class,
-                posture(after(standing(across(0, 100_000), 0), 30, new Wish())));
-        assertEquals(0, still.left().ahead(), 0);
-        assertEquals(0, still.left().lifted() + still.right().lifted(), 0);
-        assertEquals(-9.5, still.left().aside(), 0);
+    void aFootThatBearsStaysOnItsSpotWhileTheBodyGoesOnOverItAndIsThenBroughtForward() {
+        final Wish strolling = new Wish(0.5, 0, 0, false, false);
+        final Walking walking = after(standing(across(0, 100_000), 0), 240, strolling);
+        assertEquals(0, flights(walking, 480, strolling), "walking, a foot is always on the ground");
+        final OnFeet on = assertInstanceOf(OnFeet.class, posture(after(walking, 480, strolling)));
+        assertTrue(on.going().along() > 100 && on.going().along() < 210, "a walk: " + on.going().along());
+        double furthest = 0;
+        double hindmost = 0;
+        Walking going = walking;
+        for (int tick = 0; tick < 480; tick++) {
+            going = walks.simulated(going, ticker.at(tick), List.of(strolling)).state();
+            final OnFeet now = (OnFeet) posture(going);
+            furthest = Math.max(furthest, now.left().bears() == 1 ? now.left().ahead() : 0);
+            hindmost = Math.min(hindmost, now.left().bears() == 1 ? now.left().ahead() : 0);
+        }
+        assertTrue(furthest > 15 && hindmost < -15, "set down ahead and left behind: " + furthest + ", " + hindmost);
+        assertEquals(furthest, -hindmost, 6, "by as much");
+    }
+
+    @Test
+    void atARunBothFeetAreOffTheGroundBetweenStrides() {
+        final Wish running = new Wish(1, 0, 0, true, false);
+        final Walking walking = after(standing(across(0, 100_000), 0), 240, running);
+        assertTrue(flights(walking, 480, running) > 60, "a run has its flights");
+    }
+
+    @Test
+    void comeToAStandItsFeetAreBroughtAbreastAFootAtATimeAndThenStayThere() {
+        final Walking stopped = after(after(standing(across(0, 100_000), 0), 240, new Wish(1, 0, 0, true, false)),
+                360, new Wish());
+        final OnFeet on = assertInstanceOf(OnFeet.class, posture(stopped));
+        assertEquals(0, on.left().lifted() + on.right().lifted(), 0, "both down");
+        assertEquals(0, on.left().ahead(), 7.7, "abreast, as near as a standing foot need be");
+        assertEquals(0, on.right().ahead(), 7.7);
+        assertEquals(-9.5, on.left().aside(), 7.7);
+        assertEquals(on.strode(), ((OnFeet) posture(after(stopped, 120, new Wish()))).strode(), 1e-6,
+                "and its gait is carried no further");
+    }
+
+    @Test
+    void turningWhereItStandsItStepsRoundAndItsFeetFollowIt() {
+        final Walking turned = after(after(standing(across(0, 100_000), 0), 240, new Wish(0, 0, 1, false, false)),
+                240, new Wish());
+        assertTrue(Math.abs(turned.standing().yaw()) > 45, "it has turned: " + turned.standing().yaw());
+        final OnFeet on = assertInstanceOf(OnFeet.class, posture(turned));
+        assertEquals(0, on.left().lifted() + on.right().lifted(), 0);
+        assertEquals(-9.5, on.left().aside(), 7.7, "its left foot on its left again, in its own frame");
+        assertEquals(9.5, on.right().aside(), 7.7);
+        assertTrue(on.strode() > 0.4, "by steps taken where it stood: " + on.strode());
+    }
+
+    @Test
+    void goingAsideItsFeetAreSetDownAcrossItAndNotAhead() {
         final Walking aside = after(standing(across(0, 100_000), 0), 200, new Wish(0, 1, 0, false, false));
         final OnFeet on = assertInstanceOf(OnFeet.class, posture(aside));
         assertEquals(0, on.left().ahead(), 1e-6, "going to its right its feet go across it, not ahead");
-        assertEquals(19, on.right().aside() - on.left().aside() + 2 * (on.left().aside() + 9.5), 1e-6,
-                "each as far from its own place as the other, the other way");
         assertTrue(on.going().across() > 100 && Math.abs(on.going().along()) < 1e-6);
+    }
+
+    @Test
+    void aHandIsHeldByWhicheverMovementWantsItMostAndATieGoesToTheLaterWithAWarning() {
+        final Under level = across(0, 100_000);
+        final Hands free = after(standing(level, 0), 2, new Wish()).standing().hands();
+        assertEquals(new Hands(), free, "nothing held: both arms swing with the walk");
+        final Walker armed = walker.holding(List.of(new Movements.GenericOneHanded()));
+        final Hands sword = walks.simulated(new Walking(armed, new Standing(nowhere, 0), level, new Gravity()),
+                ticker.at(0), List.of(new Wish())).state().standing().hands();
+        assertInstanceOf(Swinging.class, sword.left(), "a sword has one hand, and the other arm still swings");
+        assertEquals(new Holding(new Spot(22, -42, 24)), sword.right(),
+                "held as any hold is, found at the generic above a one-handed hold");
+        assertEquals(List.of(), sword.warned());
+        final Hands both = walks.simulated(new Walking(walker.holding(List.of(new Movements.GenericOneHanded(),
+                        new Movements.GenericCarry())), new Standing(nowhere, 0), level, new Gravity()),
+                ticker.at(0), List.of(new Wish())).state().standing().hands();
+        assertEquals(new Holding(new Spot(-16, -46, 42)), both.left());
+        assertEquals(new Holding(new Spot(16, -46, 42)), both.right(), "the melon, taken up later, has it");
+        assertEquals(List.of("generic-one-handed and generic-carry both want its right hand: generic-carry, "
+                + "asked later, has it"), both.warned());
+        final Hands aimed = walks.simulated(new Walking(walker.holding(List.of(new Movements.GenericAim())),
+                        new Standing(nowhere, 0), level, new Gravity()), ticker.at(0), List.of(new Wish()))
+                .state().standing().hands();
+        assertEquals(new Hands(), aimed, "a kind nobody has said anything of offers nothing");
     }
 
     @Test

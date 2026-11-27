@@ -1,5 +1,6 @@
 package melons.innocent.testkit.loose;
 
+import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.onfoot.Keyed;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.posture.Biped;
@@ -17,11 +18,15 @@ import melons.innocent.core.whole.Asking;
 import melons.innocent.core.whole.Dispatcher;
 import melons.innocent.core.whole.Given;
 import melons.innocent.core.whole.Whole;
+import melons.innocent.physics.existences.Movements;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * The second figure: a walker of the core's own, stepped by the walking engine from the very same keys as the walk's
@@ -36,12 +41,17 @@ final class Second {
 
     /** What it is called among the world's things and walkers. */
     static final String NAME = "the second figure";
+    static final String BESIDE = "the legs beside it";
     /** How far to the avatar's right it is set down, in centimetres. */
     private static final double ASIDE = 150;
     /** How many marks the bar of a gathered jump has when it is full. */
     private static final int BAR = 20;
 
     private Walker walker = new Walker(NAME);
+    private List<Leaf<?>> held = List.of();
+    private boolean carrying;
+    private Optional<Walker> beside = Optional.empty();
+    private Optional<Standing> companion = Optional.empty();
     private final Walks walks = new Walks();
     private Optional<Standing> standing = Optional.empty();
     private Optional<Stride> why = Optional.empty();
@@ -72,6 +82,9 @@ final class Second {
     void set(final Spot feet, final double yaw) {
         standing = Optional.of(new Standing(feet, yaw));
         boxed = false;
+        final double way = Math.toRadians(yaw);
+        companion = beside.map(legs -> new Standing(
+                feet.plus(new Spot(Math.cos(way), 0, -Math.sin(way)).times(ASIDE)), yaw));
     }
 
     /** What it is asked at the next tick. */
@@ -116,10 +129,46 @@ final class Second {
     }
 
     /** A tick of {@code world} with it in it, what is {@code asked} of the things done first. */
+    /** Its hands keep hold as {@code kinds} say, besides whatever it has taken up and carries. */
+    void holding(final List<Leaf<?>> kinds) {
+        held = List.copyOf(kinds);
+    }
+
+    /** Whether it carries something it has taken up, in both hands. */
+    void carrying(final boolean something) {
+        carrying = something;
+    }
+
+    /** Someone as big as {@code sizes} say walks beside it, asked the same, from when it is next set down. */
+    void beside(final Biped sizes) {
+        beside = Optional.of(new Walker(BESIDE, sizes));
+    }
+
+    /** How whoever walks beside it stands. */
+    Optional<Standing> companion() {
+        return companion;
+    }
+
+    /** What its hands keep hold of now, the earliest taken up first. */
+    private List<Leaf<?>> holds() {
+        final List<Leaf<?>> holds = new ArrayList<>(held);
+        if (carrying) {
+            holds.add(new Movements.GenericCarry());
+        }
+        return holds;
+    }
+
     Given ticked(final World world, final Asked asked, final Facts facts) {
+        Whole whole = new Whole(world.state()).walked(walker.holding(holds()), standing.orElseThrow());
+        final Map<String, Wish> wishes = new LinkedHashMap<>(Map.of(NAME, wish));
+        if (beside.isPresent() && companion.isPresent()) {
+            whole = whole.walked(beside.get(), companion.get());
+            wishes.put(BESIDE, wish);
+        }
         final Given given = new Dispatcher(world.core(), walks, facts).ticked(
-                new Whole(world.state()).walked(walker, standing.orElseThrow()),
-                new Asking(asked, Map.of(NAME, wish)));
+                whole,
+                new Asking(asked, wishes));
+        companion = companion.map(was -> given.whole().standings().get(BESIDE));
         standing = Optional.of(given.whole().standings().get(NAME));
         why = Optional.ofNullable(given.strides().get(NAME));
         // a turn is asked once, at the step it was made; the rest stands until it is asked otherwise
@@ -154,6 +203,8 @@ final class Second {
                 ? String.format("flying, gear %d of 5 (%.0f km/h), %.1f m up", stood.gear().ordinal() + 1,
                         stood.gear().hourly(), stood.feet().up() / 100)
                 : stood.on().map(on -> "on " + on).orElse("in the air"))
-                + String.format(", %.1f m/s", stood.going().length() / 100)).orElse("");
+                + String.format(", %.1f m/s", stood.going().length() / 100)
+                + stood.hands().warned().stream().map(warned -> System.lineSeparator() + "  " + warned)
+                        .collect(Collectors.joining())).orElse("");
     }
 }

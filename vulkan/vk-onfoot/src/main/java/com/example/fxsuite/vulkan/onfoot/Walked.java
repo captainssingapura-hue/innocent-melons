@@ -10,14 +10,22 @@ import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.bench.play.Where;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
+import com.example.fxsuite.vulkan.bench.subject.GunBot;
+import com.example.fxsuite.vulkan.bench.subject.Sword;
 import com.example.fxsuite.vulkan.flight.Chasing;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.posture.Hands;
+import melons.innocent.core.posture.Leg;
+import melons.innocent.core.posture.Upright;
 import melons.innocent.core.walk.Standing;
+import melons.innocent.physics.existences.Movements;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,6 +49,10 @@ public final class Walked implements Roaming {
     private final Skies skies;
     private final Stage stage;
     private final Bot bot;
+    private final GunBot beside = new GunBot();
+    private final List<Leaf<?>> holds;
+    private Optional<Standing> besideNow = Optional.empty();
+    private Optional<Standing> besideBefore = Optional.empty();
     private final Spot first;
     private final double facing;
     private Standing now;
@@ -50,9 +62,19 @@ public final class Walked implements Roaming {
     private Clock clock = Clock.START;
     private long step;
 
-    /** A walk of {@code stage}, its figure set down at {@code first} facing {@code facing} degrees. */
+    /** A walk of {@code stage}, its figure set down at {@code first} facing {@code facing} degrees, empty-handed. */
     public Walked(final Source source, final Optional<Keeping> keeping, final Skies skies, final Stage stage,
            final Bot bot, final Spot first, final double facing) {
+        this(source, keeping, skies, stage, bot, first, facing, List.of());
+    }
+
+    /**
+     * A walk of {@code stage}, its figure set down at {@code first} facing {@code facing} degrees, its hands
+     * keeping hold as {@code holds} say. Two legs carrying a gun walk beside it, a walker of their own asked the
+     * same at every tick, wherever the stage has room for one: whatever the legs do, both do.
+     */
+    public Walked(final Source source, final Optional<Keeping> keeping, final Skies skies, final Stage stage,
+           final Bot bot, final Spot first, final double facing, final List<Leaf<?>> holds) {
         this.source = source;
         this.keeping = keeping;
         this.skies = skies;
@@ -60,11 +82,16 @@ public final class Walked implements Roaming {
         this.bot = bot;
         this.first = first;
         this.facing = facing;
+        this.holds = List.copyOf(holds);
         // the walker is as big as the figure drawn for it
         stage.sized(bot.sizes());
+        stage.beside(beside.sizes());
+        stage.holding(holds);
         stage.set(first, facing);
         this.now = stage.standing();
         this.before = now;
+        this.besideNow = stage.companion();
+        this.besideBefore = besideNow;
     }
 
     @Override
@@ -89,8 +116,10 @@ public final class Walked implements Roaming {
             stage.set(first, facing);
         }
         before = stage.standing();
+        besideBefore = stage.companion();
         chased = chasing;
         now = stage.ticked(new Keyed(told.held(), told.pressed()).wish(told.turn(), told.flies()));
+        besideNow = stage.companion();
         chasing = chasing.stepped(told, Clock.STEP);
         step++;
         skies.stepped(Clock.STEP);
@@ -159,15 +188,33 @@ public final class Walked implements Roaming {
     }
 
     /**
-     * The figure holding the walker's posture, as the core has it between the last two ticks, set where the walker
-     * is and turned as it faces. What the body is doing is the core's to say; the figure only holds it.
+     * The figure, and what it holds, and the legs that walk beside it: each as the core says its body is, between
+     * the last two ticks.
      */
     @Override
     public List<Courier.Placed> figures(final double blend) {
-        final Spot feet = feet(blend);
+        final Upright posture = before.posture().toward(now.posture(), blend);
+        final Hands hands = before.hands().toward(now.hands(), blend);
+        final List<Courier.Placed> own = new ArrayList<>(bot.held(posture, hands));
+        if (holds.contains(new Movements.GenericOneHanded())) {
+            own.addAll(new Sword(bot.tall() / new Bot().tall()).at(bot.palm(posture, hands, Leg.RIGHT)));
+        }
+        final List<Courier.Placed> all = new ArrayList<>(stood(own, feet(blend), yaw(blend)));
+        if (besideBefore.isPresent() && besideNow.isPresent()) {
+            final Standing was = besideBefore.get();
+            final Standing is = besideNow.get();
+            all.addAll(stood(beside.held(was.posture().toward(is.posture(), blend)),
+                    was.feet().plus(is.feet().minus(was.feet()).times(blend)),
+                    was.yaw() + ((is.yaw() - was.yaw() + 540) % 360 - 180) * blend));
+        }
+        return all;
+    }
+
+    /** {@code parts}, said in a figure's own frame, where it stands in the world facing {@code yaw}. */
+    private List<Courier.Placed> stood(final List<Courier.Placed> parts, final Spot feet, final double yaw) {
         final Mat4 stands = new Mat4(new Vec3(feet.across(), feet.up(), feet.along()))
-                .times(new Turned(new Vec3(0, 1, 0), yaw(blend)).matrix());
-        return bot.held(before.posture().toward(now.posture(), blend)).stream()
+                .times(new Turned(new Vec3(0, 1, 0), yaw).matrix());
+        return parts.stream()
                 .map(part -> new Courier.Placed(part.tone(), stands.times(part.stands()), part.round(), part.tint()))
                 .toList();
     }

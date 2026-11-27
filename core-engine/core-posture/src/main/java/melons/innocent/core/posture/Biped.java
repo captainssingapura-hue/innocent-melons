@@ -15,7 +15,7 @@ import melons.innocent.physics.existences.BodyPlans;
  * @param eyes    how high its eyes are
  */
 public record Biped(double tall, double wide, double hips, double stance, double foot, double stride,
-                    double strides, double eyes) implements Sizes<BodyPlans.Humanoid> {
+                    double strides, double eyes) implements Sizes<BodyPlans.TwoLegged> {
 
     /** A man of 1.88 m. */
     public Biped() {

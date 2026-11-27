@@ -8,7 +8,7 @@ import melons.innocent.physics.existences.BodyPlans;
  * on its jets, and whichever it is, it says how it goes, how far through its gait it is, and which of its legs
  * leads when it is next in the air. Whatever figure holds each of these can be walked by that engine.
  */
-public sealed interface Upright extends Posture<BodyPlans.Humanoid> permits OnFeet, InTheAir, OnJets {
+public sealed interface Upright extends Posture<BodyPlans.TwoLegged> permits OnFeet, InTheAir, OnJets {
 
     /** How it goes, in its own frame: across to its right, up, and along ahead, in centimetres a second. */
     Spot going();

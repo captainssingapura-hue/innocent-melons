@@ -2,11 +2,8 @@ package melons.innocent.core.walk;
 
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.posture.InTheAir;
-import melons.innocent.core.posture.Leg;
-import melons.innocent.core.posture.OnFeet;
 import melons.innocent.core.posture.OnJets;
 import melons.innocent.core.posture.Upright;
-import melons.innocent.core.step.Explaining;
 
 /**
  * The posture: the engine under the walking engine that says what a walker's body is doing, once the engines that
@@ -29,8 +26,8 @@ record Posing() {
     private static final double CLIMBING = 2_000;
     private static final double LEAST = 0.3;
 
-    /** What the body of {@code before}'s walker is doing, come to stand and go as {@code next} says. */
-    Upright of(final Walking before, final Standing next) {
+    /** What the body of {@code before}'s walker is doing, come to stand as {@code next} says after a tick. */
+    Upright of(final Walking before, final Standing next, final double seconds) {
         final Upright was = before.standing().posture();
         final Walker walker = before.walker();
         final Frame frame = new Frame(next.yaw());
@@ -45,15 +42,9 @@ record Posing() {
                     was instanceof InTheAir ? was.leads() : was.leads().other());
         }
         // how it goes over what it stands on, which may itself be going
-        final Spot own = frame.own(next.going().minus(before.under()
+        final Spot carried = new Level().of(before.under()
                 .under(new Level().at(next.feet(), next.feet().up() + walker.steps()), 2 * walker.steps())
-                .map(Stood::going).orElse(new Spot(0, 0, 0))));
-        final double pace = Math.min(1, new Level().of(own).length() / walker.runs());
-        final double strode = was.strode()
-                + Math.max(0, next.stride() - before.standing().stride()) / walker.sizes().stride(pace);
-        final Footwork footwork = new Footwork();
-        return new OnFeet(footwork.foot(before, next, frame, Leg.LEFT, own, strode, pace),
-                footwork.foot(before, next, frame, Leg.RIGHT, own, strode, pace), own, strode, pace,
-                new Leap(new Saying(new Explaining())).crouched(next.gathered()), was.leads());
+                .map(Stood::going).orElse(new Spot(0, 0, 0)));
+        return new Footwork().trod(before, next, frame, frame.own(next.going().minus(carried)), carried, seconds);
     }
 }

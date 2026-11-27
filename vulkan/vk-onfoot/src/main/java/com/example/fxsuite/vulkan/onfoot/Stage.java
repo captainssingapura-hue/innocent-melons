@@ -1,11 +1,15 @@
 package com.example.fxsuite.vulkan.onfoot;
 
 import com.example.fxsuite.avatar.sim.Obstacles;
+import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.posture.Biped;
 import melons.innocent.core.rest.State;
 import melons.innocent.core.walk.Standing;
 import melons.innocent.core.walk.Wish;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * The world a walk's figure goes in, by the core: whatever holds the core's things and its walker and ticks them
@@ -39,5 +43,21 @@ public interface Stage {
      * set down. A world that describes its walker otherwise need not heed it.
      */
     default void sized(final Biped sizes) {
+    }
+
+    /** Its hands keep hold as {@code kinds} say, kinds of hold in the order they were taken up; a stage may not heed. */
+    default void holding(final List<Leaf<?>> kinds) {
+    }
+
+    /**
+     * Someone as big as {@code sizes} say walks beside the figure, a walker of its own asked the same at every
+     * tick, from when the figure is next set down; a stage may not heed.
+     */
+    default void beside(final Biped sizes) {
+    }
+
+    /** How whoever walks beside the figure stands; nothing if nobody does. */
+    default Optional<Standing> companion() {
+        return Optional.empty();
     }
 }

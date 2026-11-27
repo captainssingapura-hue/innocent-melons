@@ -29,7 +29,12 @@ public record Movements() {
 
     /** The tree, read from its leaves, each node with its meaning. */
     public Taxonomy tree() {
-        return new Taxonomy("movements", new Movement(), List.of(new GenericMovement(), new GenericIdling(),
+        return new Taxonomy("movements", new Movement(), leaves(), Meanings.INSTANCE.beside(Movements.class));
+    }
+
+    /** Its leaves, as listed: for whoever only searches the tree and has no use for what its nodes mean. */
+    public List<Leaf<?>> leaves() {
+        return List.of(new GenericMovement(), new GenericIdling(),
                 new GenericWalk(), new GenericMarch(), new QuickMarch(), new ParadeStep(), new GenericSneak(),
                 new GenericRun(), new GenericSprint(), new GenericTurn(), new GenericSidestep(),
                 new GenericDanceStep(), new GenericHold(), new GenericOneHanded(), new GenericTwoHanded(),
@@ -39,8 +44,7 @@ public record Movements() {
                 new GenericSomersault(), new TuckedSomersault(), new GenericRoll(), new GenericHandWalk(),
                 new GenericMartialArt(), new GenericPunch(), new GenericKick(), new GenericGuard(),
                 new GenericAthletics(), new GenericLongJump(), new GenericDanceHold(), new GenericHandshake(),
-                new GenericSparring(), new GenericStagger(), new GenericFall()),
-                Meanings.INSTANCE.beside(Movements.class));
+                new GenericSparring(), new GenericStagger(), new GenericFall());
     }
 
     /** The root: a kind of thing a body does with itself over time. */

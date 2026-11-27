@@ -65,7 +65,7 @@ public record Walks(Explaining explaining)
                 ? new Jets(saying).stepped(before.stood(now.flown(true, now.gear())), wish, tick.seconds())
                 : walked(before.stood(now.flown(false, now.gear())), wish, saying, tick.seconds());
         // what its body is doing, come to stand and go so: the posture's own engine says it
-        return new Explained<>(before.stood(out.next().posed(new Posing().of(before, out.next()))), out.why(),
+        return new Explained<>(before.stood(held(before, out.next(), tick)), out.why(),
                 out.landed().map(landed -> List.<Said>of(new Landing(landed))).orElse(List.of()));
     }
 
@@ -119,9 +119,15 @@ public record Walks(Explaining explaining)
         final Spot lost = next.going().minus(going);
         // put right, it stands elsewhere: its posture is worked out again for where it has come to
         final Standing moved = next.moved(from.plus(path.times(first.share())).plus(rest).plus(out), going);
-        return new Explained<>(before.stood(moved.posed(new Posing().of(before, moved))),
+        return new Explained<>(before.stood(held(before, moved, tick)),
                 new Saying(explaining).of(() -> new Stride.Barred(
                         stepped.why(), barring.stream().map(Collision::with).distinct().toList(), lost)),
                 stepped.said());
+    }
+
+    /** {@code standing}, with what its body and its arms are doing said: the posture's own engines say them. */
+    private Standing held(final Walking before, final Standing standing, final Tick tick) {
+        return standing.posed(new Posing().of(before, standing, tick.seconds()))
+                .handed(new Holds().of(before.walker()));
     }
 }

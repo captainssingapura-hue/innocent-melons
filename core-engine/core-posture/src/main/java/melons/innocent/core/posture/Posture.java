@@ -1,6 +1,6 @@
 package melons.innocent.core.posture;
 
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Node;
 
 /**
  * What a body of one plan is doing at a tick. The postures of a plan are a closed set: all that the engine for
@@ -10,5 +10,5 @@ import com.example.fxsuite.taxonomy.Leaf;
  *
  * @param <K> the body plan: a leaf of the body plans' tree
  */
-public interface Posture<K extends Leaf<?>> {
+public interface Posture<K extends Node> {
 }

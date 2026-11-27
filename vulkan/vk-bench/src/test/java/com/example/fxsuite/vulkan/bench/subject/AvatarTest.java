@@ -5,10 +5,13 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.posture.Biped;
 import melons.innocent.core.posture.Foot;
+import melons.innocent.core.posture.Hands;
+import melons.innocent.core.posture.Holding;
 import melons.innocent.core.posture.InTheAir;
 import melons.innocent.core.posture.Leg;
 import melons.innocent.core.posture.OnFeet;
 import melons.innocent.core.posture.OnJets;
+import melons.innocent.core.posture.Swinging;
 import melons.innocent.core.posture.Upright;
 import melons.innocent.physics.existences.BodyPlans;
 import org.junit.jupiter.api.Test;
@@ -28,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AvatarTest {
 
-    private final Avatar<BodyPlans.Humanoid, Biped, Upright> man = new Bot();
+    private final Avatar<BodyPlans.TwoLegged, Biped, Upright> man = new Bot();
     private final Spot nowhere = new Spot(0, 0, 0);
     private final Spot up = new Spot(0, 1, 0);
 
@@ -148,5 +151,55 @@ class AvatarTest {
         assertEquals(high(left, Limb.LEFT_FOOT), high(right, Limb.RIGHT_FOOT), 1e-9, "the two changed about");
         final List<Courier.Placed> jetted = man.held(new OnJets(new Spot(0, 100, 0), 0.8, 0, Leg.LEFT));
         assertTrue(jetted.size() > left.size(), "two flames more than with its jets off");
+    }
+
+    @Test
+    void aHandThatIsHeldIsBroughtWhereItIsHeldAndTheOtherArmStillSwings() {
+        final Bot bot = new Bot();
+        final OnFeet striding = new OnFeet(level(30, -9.5), level(-30, 9.5), new Spot(0, 0, 320), 0, 0.42, 0,
+                Leg.LEFT);
+        final Hands sword = new Hands(new Swinging(), new Holding(new Spot(22, -42, 24)), List.of());
+        final Vec3 palm = bot.palm(striding, sword, Leg.RIGHT);
+        final Vec3 free = bot.palm(striding, new Hands(), Leg.RIGHT);
+        assertEquals(22, palm.x(), 2.5, "to its right, where it is held against the chest");
+        assertEquals(24, palm.z(), 6, "and ahead");
+        assertTrue(palm.y() > 95 && palm.y() < 115, "before the hip: " + palm.y());
+        assertTrue(palm.minus(free).length() > 15, "elsewhere than a free arm has it");
+        assertEquals(bot.palm(striding, new Hands(), Leg.LEFT).z(), bot.palm(striding, sword, Leg.LEFT).z(), 1e-9,
+                "its left arm swings as it did");
+        final Hands melon = new Hands(new Holding(new Spot(-16, -46, 42)), new Holding(new Spot(16, -46, 42)),
+                List.of());
+        final Vec3 left = bot.palm(striding, melon, Leg.LEFT);
+        final Vec3 right = bot.palm(striding, melon, Leg.RIGHT);
+        assertEquals(32, right.x() - left.x(), 3, "a hand each side of what is carried");
+        assertEquals(left.y(), right.y(), 1.5);
+        assertEquals(left.z(), right.z(), 1.5);
+        assertEquals(bot.held(striding, melon).size(), bot.held(striding).size(), "the same parts, held otherwise");
+    }
+
+    @Test
+    void twoLegsCarryingAGunWalkAsTheBotDoesAndTakeNoNoticeOfHands() {
+        final GunBot gun = new GunBot();
+        assertEquals(new BodyPlans.LegsOnly(), gun.plan());
+        assertEquals(new BodyPlans.Humanoid(), new Bot().plan());
+        assertEquals(man.sizes().hips(), gun.sizes().hips(), 0, "the same legs");
+        assertTrue(gun.sizes().tall() < man.sizes().tall(), "and less above them");
+        final OnFeet striding = new OnFeet(level(30, -9.5), level(-30, 9.5), new Spot(0, 0, 320), 0, 0.42, 0,
+                Leg.LEFT);
+        final List<Courier.Placed> walked = gun.held(striding);
+        final List<Courier.Placed> bot = man.held(striding);
+        double lowest = Double.POSITIVE_INFINITY;
+        double highest = 0;
+        for (final Courier.Placed part : walked) {
+            lowest = Math.min(lowest, part.stands().at(1, 3));
+            highest = Math.max(highest, part.stands().at(1, 3));
+        }
+        assertEquals(high(bot, Limb.LEFT_FOOT), lowest, 1e-9, "its feet where the bot's are");
+        assertTrue(highest > 135 && highest < 150, "its sight on top, lower than a head: " + highest);
+        assertEquals(walked.size(), gun.held(striding, new Hands(new Holding(new Spot(22, -42, 24)),
+                new Holding(new Spot(22, -42, 24)), List.of())).size(), "what is offered its arms falls away");
+        assertTrue(gun.held(new InTheAir(new Spot(0, 250, 300), nowhere, 0, Leg.LEFT)).size() == walked.size()
+                && gun.held(new OnJets(new Spot(0, 100, 0), 0.8, 0, Leg.LEFT)).size() == walked.size(),
+                "in the air and on its jets too");
     }
 }

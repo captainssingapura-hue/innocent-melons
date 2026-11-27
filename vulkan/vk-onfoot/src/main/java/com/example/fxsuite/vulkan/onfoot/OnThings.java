@@ -1,22 +1,19 @@
 package com.example.fxsuite.vulkan.onfoot;
 
+import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.posture.Biped;
-import melons.innocent.core.rest.Asked;
 import melons.innocent.core.rest.Core;
 import melons.innocent.core.rest.State;
 import melons.innocent.core.surface.Facts;
 import melons.innocent.core.walk.Standing;
 import melons.innocent.core.walk.Stride;
-import melons.innocent.core.walk.Walker;
 import melons.innocent.core.walk.Walks;
 import melons.innocent.core.walk.Wish;
-import melons.innocent.core.whole.Asking;
 import melons.innocent.core.whole.Dispatcher;
 import melons.innocent.core.whole.Given;
-import melons.innocent.core.whole.Whole;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -26,56 +23,62 @@ import java.util.Optional;
  */
 public final class OnThings implements Stage {
 
-    /** What the walker is called. */
-    private static final String NAME = "the walker";
-
-    private Walker walker = new Walker(NAME);
+    private final Walkers walkers = new Walkers();
     private final Dispatcher dispatcher;
     private State things;
-    private Optional<Standing> standing = Optional.empty();
     private Optional<Stride> why = Optional.empty();
 
-    /**
-     * The world whose things are {@code things}, ticked by {@code core}, its surfaces as {@code facts} says;
-     * the walker explains what it works out where {@code walks} does.
-     */
+    /** A stage of {@code things}, ticked by {@code core}, their surfaces as {@code facts} say, walked by {@code walks}. */
     public OnThings(final Core<?> core, final State things, final Facts facts, final Walks walks) {
         this.dispatcher = new Dispatcher(core, walks, facts);
         this.things = things;
     }
 
-    /** The same, the walker explaining nothing. */
+    /** The same, walked by a walking engine that explains nothing. */
     public OnThings(final Core<?> core, final State things, final Facts facts) {
         this(core, things, facts, new Walks());
     }
 
     @Override
     public void set(final Spot feet, final double yaw) {
-        standing = Optional.of(new Standing(feet, yaw));
+        walkers.set(feet, yaw);
     }
 
     @Override
     public void sized(final Biped sizes) {
-        walker = walker.sized(sizes);
+        walkers.sized(sizes);
+    }
+
+    @Override
+    public void holding(final List<Leaf<?>> kinds) {
+        walkers.holding(kinds);
+    }
+
+    @Override
+    public void beside(final Biped sizes) {
+        walkers.beside(sizes);
+    }
+
+    @Override
+    public Optional<Standing> companion() {
+        return walkers.companion();
     }
 
     @Override
     public boolean set() {
-        return standing.isPresent();
+        return walkers.set();
     }
 
     @Override
     public Standing standing() {
-        return standing.orElseThrow();
+        return walkers.standing();
     }
 
     @Override
     public Standing ticked(final Wish wish) {
-        final Given given = dispatcher.ticked(new Whole(things).walked(walker, standing()),
-                new Asking(new Asked(), Map.of(NAME, wish)));
+        final Given given = walkers.ticked(dispatcher, things, wish);
         things = given.whole().things();
-        standing = Optional.of(given.whole().standings().get(NAME));
-        why = Optional.ofNullable(given.strides().get(NAME));
+        why = Optional.ofNullable(given.strides().get(Walkers.LEAD));
         return standing();
     }
 
@@ -84,7 +87,7 @@ public final class OnThings implements Stage {
         return things;
     }
 
-    /** Why the walker went as it did at the last tick; nothing, before any. */
+    /** What the walking engine said of the figure's last tick, where it explains. */
     public Optional<Stride> why() {
         return why;
     }

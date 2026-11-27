@@ -39,7 +39,8 @@ public record ByTheCore(Supplier<Stage> staging) implements Roamer {
         return new Walked(source, keeping, skies, staging.get(),
                 new Bot(new Afoot.Said(System.getProperty("bench.bot", "man")).build()),
                 new Spot(Double.parseDouble(numbers[0].trim()) * METRE, 0,
-                        Double.parseDouble(numbers[1].trim()) * METRE), Double.parseDouble(numbers[2].trim()));
+                        Double.parseDouble(numbers[1].trim()) * METRE), Double.parseDouble(numbers[2].trim()),
+                new Held().kinds());
     }
 
     @Override
@@ -51,6 +52,8 @@ public record ByTheCore(Supplier<Stage> staging) implements Roamer {
                 "  Q, E: swing the view round; C: back behind", "  scroll: nearer or further",
                 "  F: jets on and off, a held hover; flying, Space climbs and Ctrl sinks,",
                 "    Shift goes at a quarter, and Shift with the up or down arrow shifts a gear",
+                "  two legs carrying a gun walk beside it, asked the same at every step",
+                "  -Dbench.holds=sword, melon or gun puts one in its hands (sword+melon, both)",
                 "  no sound yet: the old avatar has it, by -Dbench.avatar=old");
     }
 }

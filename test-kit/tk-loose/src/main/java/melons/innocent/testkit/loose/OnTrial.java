@@ -1,11 +1,15 @@
 package melons.innocent.testkit.loose;
 
+import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.onfoot.Stage;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.posture.Biped;
 import melons.innocent.core.rest.State;
 import melons.innocent.core.walk.Standing;
 import melons.innocent.core.walk.Wish;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * The loose bodies' trial as the world a walk's figure goes in: the trial's own world of things, with the core's
@@ -46,5 +50,20 @@ record OnTrial(Trial trial) implements Stage {
     @Override
     public State state() {
         return trial.world().state();
+    }
+
+    @Override
+    public void holding(final List<Leaf<?>> kinds) {
+        trial.second().holding(kinds);
+    }
+
+    @Override
+    public void beside(final Biped sizes) {
+        trial.second().beside(sizes);
+    }
+
+    @Override
+    public Optional<Standing> companion() {
+        return trial.second().companion();
     }
 }
