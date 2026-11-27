@@ -33,7 +33,8 @@ public final class RoadPlace implements Place {
     private final Map<String, Looked> looks = new TreeMap<>();
     private final Map<String, Shaped> shapes = new TreeMap<>();
 
-    RoadPlace(final Card card, final Laid laid, final Roads roads) {
+    /** The road as {@code roads} stands it. */
+    public RoadPlace(final Card card, final Laid laid, final Roads roads) {
         this.roads = roads;
         final Shades shades = new Shades();
         try {

@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
  * metres out. Every piece of it is an object of the core's world, and the world is these objects on level ground.
  * It also says what each is made of, the road asphalt and all else concrete, and that every surface is dry.
  */
-final class Roads implements Facts {
+public final class Roads implements Facts {
 
     /** How far before the ramp's foot a walk begins, in centimetres. */
     private static final double BEFORE = 400;
@@ -44,40 +44,51 @@ final class Roads implements Facts {
     private final Core<?> core = new Core<>(new Loose());
     private final Spot foot;
 
-    Roads() {
+    /** The road where the road works stand it. */
+    public Roads() {
+        this(new Spot(0, 0, 0));
+    }
+
+    /** The road moved so far across and along from where the road works stand it, in centimetres. */
+    public Roads(final Spot moved) {
         final GenericElevatedRoad road = new GenericElevatedRoad();
         final ElevatedRoadSpec<Civilization, CommonEras.Contemporary> spec = new ElevatedRoadSpec<>(2, 350, 100,
                 1_100, 0.06, 12_000, 3_000, Piers.SINGLE, 1_800, 1.5, Carried.CORE);
         final Elevated elevated = new Elevated(road, spec);
-        this.pieces = List.copyOf(elevated.pieces());
+        this.pieces = elevated.pieces().stream().map(piece -> new Piece(piece.name(), piece.shape(),
+                piece.placed().moved(moved))).toList();
         this.names = pieces.stream().map(Piece::name).collect(Collectors.toUnmodifiableSet());
-        this.state = elevated.stood(new State(new Ground(), new Ticker()));
+        State stood = new State(new Ground(), new Ticker());
+        for (final Piece piece : pieces) {
+            stood = stood.stood(piece.rigid(), piece.placed());
+        }
+        this.state = stood;
         final Point at = road.ramp(spec).course().at(0);
-        this.foot = new Spot(at.across(), at.up(), at.along());
+        this.foot = new Spot(at.across(), at.up(), at.along()).plus(moved);
     }
 
     /** Every piece of the road, in the order the road has them. */
-    List<Piece> pieces() {
+    public List<Piece> pieces() {
         return pieces;
     }
 
     /** The world as it begins: the pieces, each where it stands, on level ground. */
-    State state() {
+    public State state() {
         return state;
     }
 
     /** What ticks the world: its loose bodies fall and come to rest, and nothing of the road moves. */
-    Core<?> core() {
+    public Core<?> core() {
         return core;
     }
 
     /** Where a walk begins unless it is said: a little before the ramp's foot, facing up it; metres and degrees. */
-    String start() {
+    public String start() {
         return String.format(Locale.ROOT, "%.2f,%.2f,0", foot.across() / 100, (foot.along() - BEFORE) / 100);
     }
 
     /** What the piece called {@code name} is made of: the road asphalt, all else concrete. */
-    Material made(final String name) {
+    public Material made(final String name) {
         return name.endsWith(" road") ? new Materials.Asphalt() : new Materials.Concrete();
     }
 

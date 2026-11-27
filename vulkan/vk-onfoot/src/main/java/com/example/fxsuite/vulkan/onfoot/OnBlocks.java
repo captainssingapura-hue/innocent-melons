@@ -55,6 +55,18 @@ public final class OnBlocks implements Stage {
     private State things = new State(new Ground(), new Ticker());
     private Optional<Spot> handed = Optional.empty();
     private final List<Rigid> strewn = new ArrayList<>();
+    /** Things of the place's own that stand whatever is near, handed every time with the blocks. */
+    private final State fixed;
+
+    /** A place of boxes and nothing else. */
+    public OnBlocks() {
+        this(new State(new Ground(), new Ticker()));
+    }
+
+    /** A place of boxes and of {@code fixed}'s things besides, which stand wherever the walker is. */
+    public OnBlocks(final State fixed) {
+        this.fixed = fixed;
+    }
 
     @Override
     public void set(final Spot feet, final double yaw) {
@@ -112,6 +124,9 @@ public final class OnBlocks implements Stage {
             // the blocks near it are handed afresh; what lies about loose is stood again where it has come to
             final State before = things;
             things = blocks.near(feet, NEAR, things.tick());
+            for (final String name : fixed.things().keySet()) {
+                things = things.stood(fixed.things().get(name), fixed.placed(name).orElseThrow());
+            }
             for (final Rigid loose : strewn) {
                 things = things.stood(loose, before.placed(loose.name()).orElseThrow());
             }
