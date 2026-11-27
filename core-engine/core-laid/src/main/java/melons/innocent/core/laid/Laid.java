@@ -33,10 +33,10 @@ import java.util.Optional;
  * @param high  its top at its sides, so far over the line
  * @param crown how much higher its top is along its middle than at its sides
  * @param foot  the level its underside is at, where it stands on a foot
- * @param reach how far it reaches from where its frame begins, found once
+ * @param reach how far it reaches, every way, found once
  */
 public record Laid(Line line, double from, double to, double left, double right, double low, double high,
-                   double crown, Optional<Double> foot, double reach) implements ShapeImpl<Shapes.Swept> {
+                   double crown, Optional<Double> foot, Reached reach) implements ShapeImpl<Shapes.Swept> {
 
     /** How many places along it are looked at to find how far it reaches. */
     private static final int LOOKS = 96;
@@ -44,7 +44,8 @@ public record Laid(Line line, double from, double to, double left, double right,
     private static final double LEAST = 1e-9;
 
     public Laid {
-        if (line == null || !(to > from) || !(right > left) || !(high + crown > low) || foot == null) {
+        if (line == null || !(to > from) || !(right > left) || !(high + crown > low) || foot == null
+                || reach == null) {
             throw new IllegalArgumentException("a solid some way along a line, some way across and some way deep: "
                     + from + " to " + to + ", " + left + " to " + right + ", " + low + " to " + high);
         }
@@ -81,12 +82,12 @@ public record Laid(Line line, double from, double to, double left, double right,
 
     @Override
     public double reaches() {
-        return reach;
+        return reach.far();
     }
 
     @Override
     public double turnsHard(final Spot along, final double kilograms) {
-        return kilograms * reach * reach;
+        return kilograms * reach.far() * reach.far();
     }
 
     /** How high its top is, so far along its line and so far aside. */
@@ -114,6 +115,9 @@ public record Laid(Line line, double from, double to, double left, double right,
 
     @Override
     public Optional<Within> within(final Spot spot) {
+        if (!reach.holds(spot)) {
+            return Optional.empty();
+        }
         for (final Line.Abreast pass : line.abreast(spot.across(), spot.along())) {
             final double far = pass.far();
             final double aside = pass.aside();
@@ -149,7 +153,7 @@ public record Laid(Line line, double from, double to, double left, double right,
 
     @Override
     public Optional<Topped> under(final Spot spot, final Spot down, final double reach) {
-        if (down.up() > -1 + LEAST) {
+        if (down.up() > -1 + LEAST || !this.reach.over(spot)) {
             return Optional.empty();
         }
         Optional<Topped> nearest = Optional.empty();

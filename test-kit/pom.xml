@@ -33,6 +33,8 @@
         <module>tk-loose</module>
         <!-- curved surfaces: a spiral ramp, a vault and a dome walked over -->
         <module>tk-curved</module>
+        <!-- the road works' elevated road as objects of the core's world, drawn and walked -->
+        <module>tk-road</module>
     </modules>
 
     <dependencyManagement>
