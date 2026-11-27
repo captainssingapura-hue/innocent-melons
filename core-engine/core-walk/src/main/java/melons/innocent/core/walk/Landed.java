@@ -24,6 +24,9 @@ import java.util.Optional;
  */
 record Landed(Saying saying) {
 
+    /** How near counts as at the same height, in centimetres. */
+    private static final double NEAR = 1e-6;
+
     /**
      * {@code before}'s walker, in the air and come to {@code next}, landed on the first thing of {@code met} it
      * came down on; nothing, where it came down on none of them.
@@ -33,22 +36,26 @@ record Landed(Saying saying) {
         final Walker walker = before.walker();
         final String soles = new Bulk(walker).soles();
         final Spot from = before.standing().feet();
-        Optional<Collision> under = Optional.empty();
+        // having met a thing from below, its own surface is asked for where the feet have come: it is stood on
+        // there, the highest where several were met; one that offers no surface there, or one lower than its feet
+        // already are, is not come onto
+        Optional<Stood> highest = Optional.empty();
         for (final Collision collision : met) {
             final Spot pushes = collision.touch().pushes();
             final boolean below = collision.thing().equals(soles) && pushes.up() > 0
                     && level.of(pushes).length() <= pushes.up() * walker.climbs()
                     && next.going().minus(collision.touch().going()).dot(pushes) <= 0;
-            if (below && (under.isEmpty() || collision.share() < under.get().share())) {
-                under = Optional.of(collision);
+            final double over = Math.max(from.up(), next.feet().up()) + walker.steps();
+            final Optional<Stood> top = below ? before.under().on(collision.with(), level.at(next.feet(), over),
+                    over - next.feet().up() + NEAR).filter(stood -> stood.high() >= next.feet().up() - NEAR)
+                    : Optional.empty();
+            if (top.isPresent() && (highest.isEmpty() || top.get().high() > highest.get().high())) {
+                highest = top;
             }
         }
-        if (under.isPresent()) {
-            final Collision on = under.get();
-            // where it met it, lifted by however far into it the meeting was found
-            final Spot there = from.plus(next.feet().minus(from).times(on.share()));
-            final Spot feet = level.at(there, there.up() + Math.max(0, on.touch().deep()) / on.touch().pushes().up());
-            return Optional.of(down(next, feet, on.with(), on.touch().going().up()));
+        if (highest.isPresent()) {
+            return Optional.of(down(next, level.at(next.feet(), highest.get().high()), highest.get().provider(),
+                    highest.get().going().up()));
         }
         // a ledge no higher than its step, met from the side: once its middle is over it, its top is stood on
         for (final Collision collision : met) {
@@ -77,17 +84,17 @@ record Landed(Saying saying) {
         return top(before, next.feet().minus(aside.unit().times(in)), collision).isPresent();
     }
 
-    /** The top of what was met, where it is under a step above {@code feet} and no further under than two steps. */
+    /** The top of what was met under {@code feet}: no higher over them than a step, and no lower than they are. */
     private Optional<Stood> top(final Walking before, final Spot feet, final Collision collision) {
         final double steps = before.walker().steps();
-        return before.under().under(new Level().at(feet, feet.up() + steps), steps)
-                .filter(stood -> stood.provider().equals(collision.with()));
+        return before.under().on(collision.with(), new Level().at(feet, feet.up() + steps), steps + NEAR)
+                .filter(stood -> stood.high() >= feet.up() - NEAR && stood.high() <= feet.up() + steps + NEAR);
     }
 
     /** On its feet at {@code feet} on {@code on}, keeping its way along the ground and going up only as that does. */
     private Out down(final Standing next, final Spot feet, final String on, final double rises) {
         final Level level = new Level();
-        return new Out(new Standing(feet, next.yaw(), level.at(level.of(next.going()), rises), Optional.of(on),
-                next.stride()), saying.of(() -> new Stride.CameDown(on, rises - next.going().up())), Optional.of(on));
+        return new Out(next.onto(on, feet, level.at(level.of(next.going()), rises)),
+                saying.of(() -> new Stride.CameDown(on, rises - next.going().up())), Optional.of(on));
     }
 }

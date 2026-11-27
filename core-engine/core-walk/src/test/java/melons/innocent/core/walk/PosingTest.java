@@ -36,6 +36,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PosingTest {
 
     private final Walks walks = new Walks();
+    /** The engine, with the core's part played for the surface a walker is stood on. */
+    private final Cored cored = new Cored(walks);
     private final Walker walker = new Walker("someone");
     private final Ticker ticker = new Ticker();
     private final Spot nowhere = new Spot(0, 0, 0);
@@ -57,7 +59,7 @@ class PosingTest {
     private Walking after(final Walking from, final int ticks, final Wish wish) {
         Walking walking = from;
         for (int tick = 0; tick < ticks; tick++) {
-            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(wish)).state();
+            walking = cored.simulated(walking, ticker.at(tick), List.of(wish)).state();
         }
         return walking;
     }
@@ -134,7 +136,7 @@ class PosingTest {
         int flights = 0;
         for (int tick = 0; tick < ticks; tick++) {
             final OnFeet was = assertInstanceOf(OnFeet.class, posture(walking));
-            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(wish)).state();
+            walking = cored.simulated(walking, ticker.at(tick), List.of(wish)).state();
             final OnFeet on = assertInstanceOf(OnFeet.class, posture(walking));
             for (final Leg leg : Leg.values()) {
                 final Step before = was.tread().orElseThrow().of(leg);
@@ -165,7 +167,7 @@ class PosingTest {
         double hindmost = 0;
         Walking going = walking;
         for (int tick = 0; tick < 480; tick++) {
-            going = new Cored(walks).simulated(going, ticker.at(tick), List.of(strolling)).state();
+            going = cored.simulated(going, ticker.at(tick), List.of(strolling)).state();
             final OnFeet now = (OnFeet) posture(going);
             furthest = Math.max(furthest, now.left().bears() == 1 ? now.left().ahead() : 0);
             hindmost = Math.min(hindmost, now.left().bears() == 1 ? now.left().ahead() : 0);
@@ -220,20 +222,20 @@ class PosingTest {
         final Hands free = after(standing(level, 0), 2, new Wish()).standing().hands();
         assertEquals(new Hands(), free, "nothing held: both arms swing with the walk");
         final Walker armed = walker.holding(List.of(new Movements.GenericOneHanded()));
-        final Hands sword = new Cored(walks).simulated(new Walking(armed, new Standing(nowhere, 0), level, new Gravity()),
+        final Hands sword = cored.simulated(new Walking(armed, new Standing(nowhere, 0), level, new Gravity()),
                 ticker.at(0), List.of(new Wish())).state().standing().hands();
         assertInstanceOf(Swinging.class, sword.left(), "a sword has one hand, and the other arm still swings");
         assertEquals(new Holding(new Spot(22, -42, 24)), sword.right(),
                 "held as any hold is, found at the generic above a one-handed hold");
         assertEquals(List.of(), sword.warned());
-        final Hands both = new Cored(walks).simulated(new Walking(walker.holding(List.of(new Movements.GenericOneHanded(),
+        final Hands both = cored.simulated(new Walking(walker.holding(List.of(new Movements.GenericOneHanded(),
                         new Movements.GenericCarry())), new Standing(nowhere, 0), level, new Gravity()),
                 ticker.at(0), List.of(new Wish())).state().standing().hands();
         assertEquals(new Holding(new Spot(-16, -46, 42)), both.left());
         assertEquals(new Holding(new Spot(16, -46, 42)), both.right(), "the melon, taken up later, has it");
         assertEquals(List.of("generic-one-handed and generic-carry both want its right hand: generic-carry, "
                 + "asked later, has it"), both.warned());
-        final Hands aimed = new Cored(walks).simulated(new Walking(walker.holding(List.of(new Movements.GenericAim())),
+        final Hands aimed = cored.simulated(new Walking(walker.holding(List.of(new Movements.GenericAim())),
                         new Standing(nowhere, 0), level, new Gravity()), ticker.at(0), List.of(new Wish()))
                 .state().standing().hands();
         assertEquals(new Hands(), aimed, "a kind nobody has said anything of offers nothing");

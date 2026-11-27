@@ -31,6 +31,8 @@ class JetsTest {
     private final Spot nowhere = new Spot(0, 0, 0);
     private final Jets jets = new Jets(new Saying(new Explaining(true)));
     private final Walks walks = new Walks();
+    /** The engine, with the core's part played for the surface a walker is stood on. */
+    private final Cored cored = new Cored(walks);
     private final Wish fast = new Wish(1, 0, 0, true, false);
 
     /** Ground at nothing, with a ledge fifteen centimetres high beyond two metres along. */
@@ -122,17 +124,17 @@ class JetsTest {
         final Wish climb = new Wish(0, 0, 0, true, false, false, 1, 0);
         Walking walking = new Walking(walker, new Standing(nowhere, 0, nowhere, Optional.of("the ground"), 0),
                 ground(), new Gravity());
-        walking = new Cored(walks).simulated(walking, ticker.first(), List.of(toggle)).state();
+        walking = cored.simulated(walking, ticker.first(), List.of(toggle)).state();
         assertTrue(walking.standing().flying() && !walking.standing().afoot(), "off its feet, carried");
         for (int tick = 0; tick < 120; tick++) {
-            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(climb)).state();
+            walking = cored.simulated(walking, ticker.at(tick), List.of(climb)).state();
         }
         final double high = walking.standing().feet().up();
         assertTrue(high > 500 && walking.standing().flying(), "a second's climb up: " + high);
-        walking = new Cored(walks).simulated(walking, ticker.first(), List.of(toggle)).state();
+        walking = cored.simulated(walking, ticker.first(), List.of(toggle)).state();
         assertFalse(walking.standing().flying(), "its jets off");
         for (int tick = 0; tick < 600; tick++) {
-            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(new Wish())).state();
+            walking = cored.simulated(walking, ticker.at(tick), List.of(new Wish())).state();
         }
         assertEquals(0, walking.standing().feet().up(), 0, "and it has fallen to the ground");
         assertTrue(walking.standing().afoot());

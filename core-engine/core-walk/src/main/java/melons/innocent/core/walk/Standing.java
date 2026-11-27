@@ -49,6 +49,12 @@ public record Standing(Spot feet, double yaw, Spot going, Optional<String> on, d
         return on.isPresent();
     }
 
+    /** The same, come onto {@code provider}: its feet at {@code at}, going as {@code way} says, reaching nowhere. */
+    public Standing onto(final String provider, final Spot at, final Spot way) {
+        return new Standing(at, yaw, way, Optional.of(provider), stride, gathered, new Spot(0, 0, 0), flying, gear,
+                posture, hands);
+    }
+
     /** The same, its feet at {@code at} and going as {@code way} says: put right for what stood in its path. */
     public Standing moved(final Spot at, final Spot way) {
         return new Standing(at, yaw, way, on, stride, gathered, reached, flying, gear, posture, hands);

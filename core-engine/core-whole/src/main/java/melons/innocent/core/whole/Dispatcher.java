@@ -87,7 +87,7 @@ public record Dispatcher(Core<?> core, Walks walks, Facts facts) {
         final Bulk bulk = new Bulk(walking.walker());
         final Standing from = walking.standing();
         final Standing to = stepped.state().standing();
-        if (!to.afoot() && !to.flying()) {
+        if (!to.flying()) {
             return aloft(before, next, walking, tick, stepped);
         }
         // against things with corners from a step above its feet, against round things as the whole of itself
@@ -107,7 +107,7 @@ public record Dispatcher(Core<?> core, Walks walks, Facts facts) {
     }
 
     /**
-     * A walker that is in the air, on nothing: what it met is found from the things themselves, in two rounds.
+     * A walker on its feet or in the air: what it met is found from the things themselves, in two rounds.
      * First the whole of it, one box from its feet to its head, is tried along the way it went, and the ground
      * with it; that is quick, and most ticks finds nothing. Only where it finds something is the walker's finer
      * model tried, its legs and its trunk each a box of its own, and what those met handed to its engine.

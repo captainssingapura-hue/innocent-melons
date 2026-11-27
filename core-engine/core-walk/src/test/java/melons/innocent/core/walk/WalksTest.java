@@ -35,6 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WalksTest {
 
     private final Walks walks = new Walks();
+    /** The engine, with the core's part played for the surface a walker is stood on. */
+    private final Cored cored = new Cored(walks);
     private final Walker walker = new Walker("someone");
     private final Ticker ticker = new Ticker();
     private final Spot nowhere = new Spot(0, 0, 0);
@@ -62,7 +64,7 @@ class WalksTest {
     private Walking after(final Walking from, final int ticks, final Wish wish, final List<Said> said) {
         Walking walking = from;
         for (int tick = 0; tick < ticks; tick++) {
-            final Explained<Walker, Walking, Stride> stepped = new Cored(walks).simulated(walking, ticker.at(tick),
+            final Explained<Walker, Walking, Stride> stepped = cored.simulated(walking, ticker.at(tick),
                     List.of(wish));
             said.addAll(stepped.said());
             walking = stepped.state();
@@ -77,7 +79,7 @@ class WalksTest {
     @Test
     void setDownJustOverTheGroundItComesDownOnItAndStands() {
         final Walking set = new Walking(walker, new Standing(new Spot(0, 0, 0), 0), ground(), new Gravity());
-        final Explained<Walker, Walking, Stride> stepped = new Cored(walks).simulated(set, ticker.first(), List.of());
+        final Explained<Walker, Walking, Stride> stepped = cored.simulated(set, ticker.first(), List.of());
         assertTrue(stepped.state().standing().afoot());
         assertEquals(Optional.of("the ground"), stepped.state().standing().on());
         assertEquals(0, stepped.state().standing().feet().up(), 0);
@@ -119,7 +121,7 @@ class WalksTest {
         final Under slope = surface(spot -> 0.2 * spot.along(), 0.2, new Conditions.Dry(), nowhere);
         Walking walking = standing(slope, nowhere, 0);
         for (int tick = 0; tick < 240; tick++) {
-            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(ahead)).state();
+            walking = cored.simulated(walking, ticker.at(tick), List.of(ahead)).state();
             assertEquals(0.2 * walking.standing().feet().along(), walking.standing().feet().up(), 1e-9);
         }
         assertTrue(walking.standing().feet().up() > 100, "up over a metre by then");
@@ -135,7 +137,8 @@ class WalksTest {
         Walking walking = standing(steep, nowhere, 0);
         Stride last = Stride.Unsaid.UNSAID;
         for (int tick = 0; tick < 240; tick++) {
-            final Explained<Walker, Walking, Stride> stepped = new Cored(new Walks(told)).simulated(walking, ticker.at(tick),
+            final Explained<Walker, Walking, Stride> stepped = new Cored(new Walks(told)).simulated(walking,
+                    ticker.at(tick),
                     List.of(ahead));
             walking = stepped.state();
             last = stepped.why();
@@ -178,7 +181,7 @@ class WalksTest {
             double highest = 0;
             final List<Said> said = new ArrayList<>();
             for (int tick = 0; tick < 600; tick++) {
-                final Explained<Walker, Walking, Stride> stepped = new Cored(walks).simulated(walking, ticker.at(tick),
+                final Explained<Walker, Walking, Stride> stepped = cored.simulated(walking, ticker.at(tick),
                         List.of(new Wish(0, 0, 0, false, tick < 90)));
                 walking = stepped.state();
                 said.addAll(stepped.said());
@@ -261,7 +264,7 @@ class WalksTest {
         Walking walking = running;
         double highest = 0;
         for (int tick = 0; tick < 120; tick++) {
-            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(new Wish(1, 0, 0, true, false))).state();
+            walking = cored.simulated(walking, ticker.at(tick), List.of(new Wish(1, 0, 0, true, false))).state();
             highest = Math.max(highest, walking.standing().feet().up());
             if (tick > 0 && walking.standing().afoot()) {
                 break;
@@ -281,7 +284,7 @@ class WalksTest {
         Walking walking = after(standing(ground(), nowhere, 0), 1, new Wish(0, 0, 0, false, true));
         double highest = 0;
         for (int tick = 0; tick < 120; tick++) {
-            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(new Wish())).state();
+            walking = cored.simulated(walking, ticker.at(tick), List.of(new Wish())).state();
             highest = Math.max(highest, walking.standing().feet().up());
         }
         final double share = 0.4 + 0.6 * (1.0 / 120) / 0.7;
@@ -294,8 +297,8 @@ class WalksTest {
         final Walking set = standing(surface(spot -> 0.2 * spot.along(), 0.2, new Conditions.Wet(), nowhere),
                 nowhere, 30);
         final Wish wish = new Wish(1, -0.5, 2, true, false);
-        final Explained<Walker, Walking, Stride> silent = new Cored(walks).simulated(set, ticker.first(), List.of(wish));
-        assertEquals(silent, new Cored(walks).simulated(set, ticker.at(9_000), List.of(wish)), "whichever tick it is");
+        final Explained<Walker, Walking, Stride> silent = cored.simulated(set, ticker.first(), List.of(wish));
+        assertEquals(silent, cored.simulated(set, ticker.at(9_000), List.of(wish)), "whichever tick it is");
         assertSame(Stride.Unsaid.UNSAID, silent.why());
         final Explained<Walker, Walking, Stride> told = new Cored(new Walks(new Explaining(true))).simulated(set,
                 ticker.first(), List.of(wish));
@@ -309,7 +312,7 @@ class WalksTest {
     @Test
     void ofSeveralThingsAskedAtOneTickTheLastStands() {
         final Walking set = standing(ground(), nowhere, 0);
-        assertEquals(new Cored(walks).simulated(set, ticker.first(), List.of(ahead)),
-                new Cored(walks).simulated(set, ticker.first(), List.of(new Wish(-1, 1, 5, true, false), ahead)));
+        assertEquals(cored.simulated(set, ticker.first(), List.of(ahead)),
+                cored.simulated(set, ticker.first(), List.of(new Wish(-1, 1, 5, true, false), ahead)));
     }
 }

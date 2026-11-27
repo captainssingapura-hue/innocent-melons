@@ -12,4 +12,13 @@ public interface Under {
 
     /** The surface nearest under {@code spot}, no further below it than {@code reach}; none, where there is none. */
     Optional<Stood> under(Spot spot, double reach);
+
+    /**
+     * The surface of the one thing called {@code provider} under {@code spot}, no further below it than
+     * {@code reach}: what a walker that is on that thing asks, looking no wider. None, where that thing has no
+     * surface there.
+     */
+    default Optional<Stood> on(final String provider, final Spot spot, final double reach) {
+        return under(spot, reach).filter(stood -> stood.provider().equals(provider));
+    }
 }

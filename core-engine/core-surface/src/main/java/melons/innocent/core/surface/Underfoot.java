@@ -26,7 +26,7 @@ public final class Underfoot {
     private final Ground ground;
     private final Facts facts;
 
-    /** What is under a spot of {@code world}, which lies on {@code ground}, its surfaces being as {@code facts} says. */
+    /** What is under a spot of {@code world}, on {@code ground}, its surfaces being as {@code facts} says. */
     public Underfoot(final World world, final Ground ground, final Facts facts) {
         this.world = world;
         this.ground = ground;
@@ -74,6 +74,25 @@ public final class Underfoot {
             }
         }
         return nearest;
+    }
+
+    /**
+     * The surface of the one thing called {@code name}, or of the ground where that is its name, under
+     * {@code spot} of the world and no further down than {@code reach}: asked by whoever is on that thing and
+     * looks no wider. None, where it has no surface there, is not at rest, or is not in the world.
+     */
+    public Optional<Found> of(final String name, final Spot spot, final double reach) {
+        final Spot down = new Spot(0, -1, 0);
+        if (name.equals(ground.name())) {
+            return new Levelled(name, ground.level(), facts).under(spot, down, reach)
+                    .map(patch -> new Found(patch, new Placed(new Spot(0, 0, 0))));
+        }
+        if (!world.things().contains(name) || !world.resting(name)) {
+            return Optional.empty();
+        }
+        final Placed frame = world.placed(name).orElseThrow();
+        return new Shaped(name, world.thing(name).shape(), facts).under(frame.within(spot), frame.lying(down), reach)
+                .map(patch -> new Found(patch, frame));
     }
 
     /**

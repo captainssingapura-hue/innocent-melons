@@ -44,9 +44,9 @@ record Posing() {
                     was instanceof InTheAir ? was.leads() : was.leads().other());
         }
         // how it goes over what it stands on, which may itself be going
-        final Spot carried = new Level().of(before.under()
-                .under(new Level().at(next.feet(), next.feet().up() + walker.steps()), 2 * walker.steps())
-                .map(Stood::going).orElse(new Spot(0, 0, 0)));
+        final Spot over = new Level().at(next.feet(), next.feet().up() + walker.steps());
+        final Spot carried = new Level().of(next.on().flatMap(provider -> before.under()
+                .on(provider, over, 2 * walker.steps())).map(Stood::going).orElse(new Spot(0, 0, 0)));
         return new Footwork().trod(before, next, frame, frame.own(next.going().minus(carried)), carried, seconds,
                 drill);
     }

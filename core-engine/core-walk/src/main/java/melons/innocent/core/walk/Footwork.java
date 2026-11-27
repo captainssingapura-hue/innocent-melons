@@ -158,8 +158,10 @@ record Footwork() {
         final double lifted = step.down() ? 0
                 : gait.lift() * Math.sin(Math.PI * gait.risen(step.swung(gait.strode())));
         final double bears = step.down() ? 1 : Math.max(0, 1 - CLEAR * lifted / gait.lift());
-        return before.under().under(new Level().at(step.at(), next.feet().up() + walker.steps()),
-                        2 * walker.steps())
+        // each foot on the surface of what the walker stands on; only a foot off that asks what else is there
+        final Spot over = new Level().at(step.at(), next.feet().up() + walker.steps());
+        return next.on().flatMap(provider -> before.under().on(provider, over, 2 * walker.steps()))
+                .or(() -> before.under().under(over, 2 * walker.steps()))
                 .map(stood -> new Foot(bears, own.along(), own.across(), stood.high() - next.feet().up(), lifted,
                         gait.frame().own(stood.faces())))
                 .orElse(new Foot(0, own.along(), own.across(), 0, lifted, new Spot(0, 1, 0)));

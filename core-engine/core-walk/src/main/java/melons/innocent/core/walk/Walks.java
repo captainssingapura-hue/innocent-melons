@@ -91,9 +91,10 @@ public record Walks(Explaining explaining, Defaults movements)
     private Out walked(final Walking before, final Wish wish, final Saying saying, final double seconds) {
         final Standing now = before.standing();
         final double steps = before.walker().steps();
-        final Optional<Stood> on = now.afoot()
-                ? before.under().under(new Level().at(now.feet(), now.feet().up() + steps), 2 * steps)
-                : Optional.empty();
+        // on its feet it is handed the surface of what it stands on, and of nothing else while that is under it
+        final Spot over = new Level().at(now.feet(), now.feet().up() + steps);
+        final Optional<Stood> on = now.on().flatMap(provider -> before.under().on(provider, over, 2 * steps)
+                .or(() -> before.under().under(over, 2 * steps)));
         final Out out = on.isPresent() ? new OnFoot(saying).stepped(before, wish, on.get(), seconds)
                 : new InAir(saying).stepped(before, wish, seconds);
         return new Out(out.next().flown(false, now.gear()), out.why(), out.landed());
@@ -113,9 +114,11 @@ public record Walks(Explaining explaining, Defaults movements)
                                                            final Explained<Walker, Walking, Stride> stepped,
                                                            final List<Collision> collisions) {
         final Standing next = stepped.state().standing();
-        if (!next.afoot() && !next.flying()) {
-            // in the air it is on nothing: whether it has come down is told by what it met, and by nothing else
-            final Optional<Out> landed = new Landed(new Saying(explaining)).of(before, next, collisions);
+        if (!next.flying()) {
+            // whether it has come onto something else, down from the air or up from what it stood on, is told by
+            // what it met and by nothing else: the footing looks only at what it stands on
+            final Optional<Out> landed = new Landed(new Saying(explaining)).of(before, next, collisions.stream()
+                    .filter(collision -> next.on().filter(collision.with()::equals).isEmpty()).toList());
             if (landed.isPresent()) {
                 return new Explained<>(before.stood(held(before, landed.get().next(), tick,
                         new Drills(movements).of(before.walker().gait()))), landed.get().why(),
@@ -123,7 +126,7 @@ public record Walks(Explaining explaining, Defaults movements)
             }
         }
         final Bars bars = new Bars(before.walker(), next);
-        final boolean aloft = !next.afoot() && !next.flying();
+        final boolean aloft = !next.flying();
         final Landed landing = new Landed(new Saying(explaining));
         final List<Collision> barring = collisions.stream().filter(bars::bars)
                 .filter(collision -> !aloft || !landing.clipped(before, next, collision)).toList();
@@ -134,7 +137,7 @@ public record Walks(Explaining explaining, Defaults movements)
             nearest = nearest.isEmpty() || collision.share() < nearest.get().share() ? Optional.of(collision)
                     : nearest;
         }
-        if (barring.isEmpty() || going.equals(next.going()) && !aloft) {
+        if (barring.isEmpty() || going.equals(next.going()) && (next.afoot() || next.flying())) {
             return stepped;
         }
         final Collision first = nearest.get();

@@ -29,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MarchTest {
 
     private final Walks walks = new Walks();
+    /** The engine, with the core's part played for the surface a walker is stood on. */
+    private final Cored cored = new Cored(walks);
     private final Ticker ticker = new Ticker();
     private final Spot nowhere = new Spot(0, 0, 0);
     private final Under level = (spot, reach) -> spot.up() >= 0 && spot.up() <= reach
@@ -39,7 +41,7 @@ class MarchTest {
         Walking walking = new Walking(new Walker("someone").going(gait).holding(holds), new Standing(nowhere, 0),
                 level, new Gravity());
         for (int tick = 0; tick < ticks; tick++) {
-            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(wish)).state();
+            walking = cored.simulated(walking, ticker.at(tick), List.of(wish)).state();
         }
         return walking;
     }
@@ -49,7 +51,7 @@ class MarchTest {
         Walking walking = from;
         double highest = 0;
         for (int tick = 0; tick < ticks; tick++) {
-            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(new Wish(1, 0, 0, true, false))).state();
+            walking = cored.simulated(walking, ticker.at(tick), List.of(new Wish(1, 0, 0, true, false))).state();
             final OnFeet on = (OnFeet) walking.standing().posture();
             highest = Math.max(highest, Math.max(on.left().lifted(), on.right().lifted()));
         }
