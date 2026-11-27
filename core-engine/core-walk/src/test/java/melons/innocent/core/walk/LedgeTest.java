@@ -43,7 +43,7 @@ class LedgeTest {
                 Optional.of("the ground"), 0), block(30), new Gravity());
         double lowest = Double.POSITIVE_INFINITY;
         for (int tick = 0; tick < 360; tick++) {
-            walking = walks.simulated(walking, ticker.at(tick),
+            walking = new Cored(walks).simulated(walking, ticker.at(tick),
                     List.of(new Wish(tick < held + 90 ? 1 : 0, 0, 0, run, tick < held))).state();
             final Spot feet = walking.standing().feet();
             if (Math.abs(feet.along() - 300) < 14.9) {
@@ -58,7 +58,7 @@ class LedgeTest {
         Walking walking = new Walking(new Walker("someone"), new Standing(new Spot(0, 0, 270), 0, nowhere,
                 Optional.of("the ground"), 0), block(30), new Gravity());
         for (int tick = 0; tick < 240; tick++) {
-            walking = walks.simulated(walking, ticker.at(tick), List.of(new Wish(1, 0, 0, false, false))).state();
+            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(new Wish(1, 0, 0, false, false))).state();
             assertTrue(walking.standing().feet().along() <= 285, "never into its side: " + walking.standing().feet());
         }
         assertEquals(Optional.of("the ground"), walking.standing().on());
@@ -87,7 +87,7 @@ class LedgeTest {
                 nowhere, Optional.of("the ground"), 0), block(30), new Gravity());
         boolean stood = false;
         for (int tick = 0; tick < 240 && !stood; tick++) {
-            walking = walks.simulated(walking, ticker.at(tick),
+            walking = new Cored(walks).simulated(walking, ticker.at(tick),
                     List.of(new Wish(tick < 150 ? 1 : 0, 0, 0, false, tick < 84))).state();
             stood = walking.standing().on().equals(Optional.of("the block"));
         }
@@ -101,7 +101,7 @@ class LedgeTest {
                 Optional.of("the ground"), 0), block(20), new Gravity());
         boolean stood = false;
         for (int tick = 0; tick < 120; tick++) {
-            walking = walks.simulated(walking, ticker.at(tick), List.of(new Wish(1, 0, 0, false, false))).state();
+            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(new Wish(1, 0, 0, false, false))).state();
             stood |= walking.standing().on().equals(Optional.of("the block"));
         }
         assertTrue(stood, "a block a step high is stepped up onto");

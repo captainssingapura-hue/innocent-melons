@@ -39,7 +39,7 @@ class MarchTest {
         Walking walking = new Walking(new Walker("someone").going(gait).holding(holds), new Standing(nowhere, 0),
                 level, new Gravity());
         for (int tick = 0; tick < ticks; tick++) {
-            walking = walks.simulated(walking, ticker.at(tick), List.of(wish)).state();
+            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(wish)).state();
         }
         return walking;
     }
@@ -49,7 +49,7 @@ class MarchTest {
         Walking walking = from;
         double highest = 0;
         for (int tick = 0; tick < ticks; tick++) {
-            walking = walks.simulated(walking, ticker.at(tick), List.of(new Wish(1, 0, 0, true, false))).state();
+            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(new Wish(1, 0, 0, true, false))).state();
             final OnFeet on = (OnFeet) walking.standing().posture();
             highest = Math.max(highest, Math.max(on.left().lifted(), on.right().lifted()));
         }

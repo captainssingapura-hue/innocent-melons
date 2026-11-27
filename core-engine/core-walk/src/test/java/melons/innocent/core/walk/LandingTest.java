@@ -58,7 +58,7 @@ class LandingTest {
                 // running along it; a jump gathered from the second second for all the legs can give, and let go
                 final Wish wish = new Wish(1, 0, 0, true, tick >= 120 && tick < 220);
                 final boolean aloft = !walking.standing().afoot();
-                walking = walks.simulated(walking, ticker.at(tick), List.of(wish)).state();
+                walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(wish)).state();
                 final Spot feet = walking.standing().feet();
                 assertTrue(feet.up() >= grade * feet.along() - 1e-6, "never under the slope, at " + feet);
                 clear = Math.max(clear, feet.up() - grade * feet.along());
@@ -75,7 +75,7 @@ class LandingTest {
     void inTheAirItsFeetComeOverALedgeNoHigherThanAStepAndItIsOnTheLedge() {
         // rising still, its feet ten centimetres under the ledge's top as they come over its edge
         final Standing rising = new Standing(new Spot(0, 5, 196), 0, new Spot(0, 100, 760), Optional.empty(), 0);
-        final Walking on = walks.simulated(new Walking(walker, rising, ledge(15), new Gravity()), ticker.first(),
+        final Walking on = new Cored(walks).simulated(new Walking(walker, rising, ledge(15), new Gravity()), ticker.first(),
                 List.of(new Wish())).state();
         assertEquals(Optional.of("the ledge"), on.standing().on());
         assertEquals(15, on.standing().feet().up(), 0, "its feet on the ledge's top");
@@ -85,7 +85,7 @@ class LandingTest {
     @Test
     void aLedgeHigherOverItsFeetThanAStepIsNotLandedOn() {
         final Standing rising = new Standing(new Spot(0, 5, 196), 0, new Spot(0, 100, 760), Optional.empty(), 0);
-        final Walking past = walks.simulated(new Walking(walker, rising, ledge(60), new Gravity()), ticker.first(),
+        final Walking past = new Cored(walks).simulated(new Walking(walker, rising, ledge(60), new Gravity()), ticker.first(),
                 List.of(new Wish())).state();
         assertFalse(past.standing().afoot(), "that is a side it has run into, and is barred by");
     }

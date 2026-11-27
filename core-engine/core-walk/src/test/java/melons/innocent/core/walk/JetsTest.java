@@ -122,17 +122,17 @@ class JetsTest {
         final Wish climb = new Wish(0, 0, 0, true, false, false, 1, 0);
         Walking walking = new Walking(walker, new Standing(nowhere, 0, nowhere, Optional.of("the ground"), 0),
                 ground(), new Gravity());
-        walking = walks.simulated(walking, ticker.first(), List.of(toggle)).state();
+        walking = new Cored(walks).simulated(walking, ticker.first(), List.of(toggle)).state();
         assertTrue(walking.standing().flying() && !walking.standing().afoot(), "off its feet, carried");
         for (int tick = 0; tick < 120; tick++) {
-            walking = walks.simulated(walking, ticker.at(tick), List.of(climb)).state();
+            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(climb)).state();
         }
         final double high = walking.standing().feet().up();
         assertTrue(high > 500 && walking.standing().flying(), "a second's climb up: " + high);
-        walking = walks.simulated(walking, ticker.first(), List.of(toggle)).state();
+        walking = new Cored(walks).simulated(walking, ticker.first(), List.of(toggle)).state();
         assertFalse(walking.standing().flying(), "its jets off");
         for (int tick = 0; tick < 600; tick++) {
-            walking = walks.simulated(walking, ticker.at(tick), List.of(new Wish())).state();
+            walking = new Cored(walks).simulated(walking, ticker.at(tick), List.of(new Wish())).state();
         }
         assertEquals(0, walking.standing().feet().up(), 0, "and it has fallen to the ground");
         assertTrue(walking.standing().afoot());

@@ -113,8 +113,20 @@ public record Walks(Explaining explaining, Defaults movements)
                                                            final Explained<Walker, Walking, Stride> stepped,
                                                            final List<Collision> collisions) {
         final Standing next = stepped.state().standing();
+        if (!next.afoot() && !next.flying()) {
+            // in the air it is on nothing: whether it has come down is told by what it met, and by nothing else
+            final Optional<Out> landed = new Landed(new Saying(explaining)).of(before, next, collisions);
+            if (landed.isPresent()) {
+                return new Explained<>(before.stood(held(before, landed.get().next(), tick,
+                        new Drills(movements).of(before.walker().gait()))), landed.get().why(),
+                        landed.get().landed().map(on -> List.<Said>of(new Landing(on))).orElse(List.of()));
+            }
+        }
         final Bars bars = new Bars(before.walker(), next);
-        final List<Collision> barring = collisions.stream().filter(bars::bars).toList();
+        final boolean aloft = !next.afoot() && !next.flying();
+        final Landed landing = new Landed(new Saying(explaining));
+        final List<Collision> barring = collisions.stream().filter(bars::bars)
+                .filter(collision -> !aloft || !landing.clipped(before, next, collision)).toList();
         Spot going = next.going();
         Optional<Collision> nearest = Optional.empty();
         for (final Collision collision : barring) {
@@ -122,7 +134,7 @@ public record Walks(Explaining explaining, Defaults movements)
             nearest = nearest.isEmpty() || collision.share() < nearest.get().share() ? Optional.of(collision)
                     : nearest;
         }
-        if (going.equals(next.going())) {
+        if (barring.isEmpty() || going.equals(next.going()) && !aloft) {
             return stepped;
         }
         final Collision first = nearest.get();
