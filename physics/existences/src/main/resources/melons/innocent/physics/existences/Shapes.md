@@ -108,6 +108,13 @@ A sheet that curves smoothly, with edges and an underside, and may pass over its
 or domed roof, a banked bend of road. Its height and the way it faces change from spot to spot without a break, so
 what goes over it meets no facets.
 
+## Swept
+
+A solid of one cross-section carried along a line that may climb and turn: a ramp, a deck of viaduct, a spiral
+ramp for as many turns as it has, a parapet, a beam under a deck. It is said by its line and by how far it reaches
+along it, to each side of it and over and under it, and is never cut into pieces; where its line passes over
+itself, so does it.
+
 ## Mesh
 
 Any fixed shape at all, given by its faces: a sculpture, a building too odd for an outline.

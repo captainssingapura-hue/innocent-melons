@@ -31,6 +31,8 @@
         <module>core-sheet</module>
         <!-- The world at rest: what stands on what, and the check of its forces. -->
         <module>core-rest</module>
+        <!-- A solid laid along a line that climbs and turns: a shape from outside the core's own, only asked. -->
+        <module>core-laid</module>
         <!-- The loose body: the simulator of what nothing drives, which falls, topples and comes to rest. -->
         <module>core-loose</module>
         <!-- What can be done with a thing: actions, their binding to kinds of thing, and what is at hand. -->

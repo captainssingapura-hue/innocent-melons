@@ -13,7 +13,7 @@ import java.util.Optional;
  *
  * @param <K> the kind of shape it is
  */
-public sealed interface ShapeImpl<K extends Leaf<?>> permits Box, Ellipsoid, Slab {
+public interface ShapeImpl<K extends Leaf<?>> {
 
     /** The kind of shape it is. */
     K kind();

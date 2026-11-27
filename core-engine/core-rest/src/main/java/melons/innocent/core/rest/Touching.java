@@ -36,6 +36,7 @@ public record Touching(double slack, double skin, double steep) {
             case Ellipsoid round -> new RoundTouch(slack, skin).grounded(round, placed, ground);
             case Box box -> cornered(box, placed, ground);
             case Slab slab -> cornered(slab.box(), placed, ground);
+            default -> List.of();
         };
     }
 
@@ -46,7 +47,7 @@ public record Touching(double slack, double skin, double steep) {
      */
     public List<Touch> held(final ShapeImpl<?> shape, final Placed placed, final String on,
                             final ShapeImpl<?> other, final Placed stands) {
-        if (other instanceof Ellipsoid
+        if (other instanceof Ellipsoid || !known(other)
                 || placed.at().minus(stands.at()).length() > shape.reaches() + other.reaches() + slack) {
             return List.of();
         }
@@ -54,6 +55,7 @@ public record Touching(double slack, double skin, double steep) {
             case Ellipsoid round -> new RoundTouch(slack, skin).met(round, placed, on, boxed(other), stands);
             case Box box -> cornered(box, placed, on, boxed(other), stands);
             case Slab slab -> cornered(slab.box(), placed, on, boxed(other), stands);
+            default -> List.of();
         };
     }
 
@@ -69,6 +71,15 @@ public record Touching(double slack, double skin, double steep) {
                            final ShapeImpl<?> other, final Placed stands) {
         if (placed.at().minus(stands.at()).length() > shape.reaches() + other.reaches() + slack) {
             return List.of();
+        }
+        if (!known(shape)) {
+            return List.of();
+        }
+        if (!known(other)) {
+            // a shape from outside the core is only asked: whether spots of what moves are within it
+            final Probed probed = new Probed(BARS * slack);
+            return shape instanceof Ellipsoid round ? probed.rounded(round, placed, on, other, stands)
+                    : probed.boxed(boxed(shape), placed, on, other, stands);
         }
         if (shape instanceof Ellipsoid round) {
             return other instanceof Ellipsoid ball
@@ -91,8 +102,13 @@ public record Touching(double slack, double skin, double steep) {
     /** Whether two things are run well into each other where they stand; never said of a round one. */
     public boolean overlapping(final ShapeImpl<?> shape, final Placed placed, final ShapeImpl<?> other,
                                final Placed stands) {
-        return !(shape instanceof Ellipsoid) && !(other instanceof Ellipsoid)
+        return known(shape) && known(other) && !(shape instanceof Ellipsoid) && !(other instanceof Ellipsoid)
                 && overlapping(boxed(shape), placed, boxed(other), stands);
+    }
+
+    /** Whether a shape is one the core knows the inside of: a box, a slab or a round thing. */
+    private boolean known(final ShapeImpl<?> shape) {
+        return shape instanceof Box || shape instanceof Slab || shape instanceof Ellipsoid;
     }
 
     /** The box a shape with corners meets other things as. */
@@ -101,6 +117,7 @@ public record Touching(double slack, double skin, double steep) {
             case Box box -> box;
             case Slab slab -> slab.box();
             case Ellipsoid round -> throw new IllegalArgumentException("a round thing has no corners");
+            default -> throw new IllegalArgumentException("a shape the core does not know has no corners here");
         };
     }
 

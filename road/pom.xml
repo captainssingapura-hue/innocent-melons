@@ -26,6 +26,8 @@
         <module>road-surface-bench</module>
         <module>road-bridges</module>
         <module>road-bridges-bench</module>
+        <!-- The road's structures as objects of the core engine's world, each piece keeping its own shape. -->
+        <module>road-objects</module>
     </modules>
 
     <dependencyManagement>

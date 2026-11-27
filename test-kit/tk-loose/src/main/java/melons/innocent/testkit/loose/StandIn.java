@@ -26,6 +26,7 @@ public record StandIn() {
             case Ellipsoid round -> new Block(placed.at().across(), placed.at().along(), round.reaches(),
                     round.reaches(), 0, Math.max(0, placed.at().up() - round.reaches()),
                     placed.at().up() + round.reaches());
+            default -> throw new IllegalArgumentException("a shape with no stand-in: " + shape);
         };
     }
 

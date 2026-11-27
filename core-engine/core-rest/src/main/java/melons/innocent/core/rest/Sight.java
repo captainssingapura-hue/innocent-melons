@@ -13,6 +13,9 @@ import melons.innocent.core.motion.Spot;
  */
 public record Sight(State state) {
 
+    /** How far apart the spots are that a shape from outside the core is asked about along a way, centimetres. */
+    private static final double STEP = 5;
+
 
     /**
      * How much of the straight way from {@code from} to {@code to} is clear, of one: all of it, where nothing
@@ -26,9 +29,30 @@ public record Sight(State state) {
                 case Box box -> boxed(box, placed, from, to);
                 case Slab slab -> boxed(slab.box(), placed, from, to);
                 case Ellipsoid round -> rounded(round, placed, from, to);
+                default -> asked(rigid.shape(), placed, from, to);
             });
         }
         return clear;
+    }
+
+    /**
+     * How far along the way a thing of a shape from outside the core is first met: the thing is only asked,
+     * whether spots along the way are within it, a few centimetres apart.
+     */
+    private double asked(final ShapeImpl<?> shape, final Placed placed, final Spot from, final Spot to) {
+        final double far = to.minus(from).length();
+        final double near = Math.min(from.minus(placed.at()).length(), to.minus(placed.at()).length());
+        if (far == 0 || near > shape.reaches() + far) {
+            return 1;
+        }
+        final int steps = (int) Math.ceil(far / STEP);
+        for (int step = 0; step <= steps; step++) {
+            final Spot spot = from.plus(to.minus(from).times((double) step / steps));
+            if (shape.within(placed.within(spot)).isPresent()) {
+                return (double) step / steps;
+            }
+        }
+        return 1;
     }
 
     /** How far along the way a box placed so is first met: the whole way, where it is not met. */

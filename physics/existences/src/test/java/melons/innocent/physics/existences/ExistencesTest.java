@@ -26,8 +26,8 @@ class ExistencesTest {
         assertEquals(List.of("shapes", "movers", "surfaces", "conditions", "body plans", "body parts", "postures",
                 "movements"),
                 new Existences().trees().stream().map(Taxonomy::name).toList());
-        assertEquals(17, shapes.leaves().size());
-        assertEquals(24, shapes.nodes().size());
+        assertEquals(18, shapes.leaves().size());
+        assertEquals(25, shapes.nodes().size());
         assertEquals("Half of a ball or of an ellipsoid: the half melon a melon house is, a bowl turned over.",
                 shapes.meaning(new Shapes.Dome()));
     }
@@ -98,7 +98,7 @@ class ExistencesTest {
         assertEquals(List.of(new Shapes.Drum(), new Shapes.Cone(), new Shapes.Capsule(), new Shapes.Ring()),
                 shapes.under(new Shapes.Turned()));
         assertEquals(List.of(new Shapes.Level(), new Shapes.Slope(), new Shapes.Land(), new Shapes.Shell(),
-                new Shapes.Mesh()),
+                new Shapes.Swept(), new Shapes.Mesh()),
                 shapes.under(new Shapes.Fixed()));
         assertEquals("ellipsoid", new Shapes.Ellipsoid().name());
     }

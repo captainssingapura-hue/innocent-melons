@@ -56,6 +56,7 @@ record Drawn(Bot bot, GunBot gun) {
             case Box box -> List.of(boxed(stands, box));
             case Slab slab -> List.of(boxed(stands, slab.box()));
             case Ellipsoid round -> new Melon(1).shaped(stands, round.across(), Math.max(round.up(), round.along()));
+            default -> List.of();
         };
     }
 

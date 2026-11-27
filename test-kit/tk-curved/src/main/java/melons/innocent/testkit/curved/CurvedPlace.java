@@ -109,6 +109,7 @@ public final class CurvedPlace implements Place {
             case Slab slab -> new Cuboid(slab.box().across(), slab.box().up(), slab.box().along()).formed();
             case Ellipsoid round -> new com.example.fxsuite.vulkan.form.Ellipsoid(round.across(), round.up(),
                     round.along()).formed(ROUND, ROUND / 2);
+            default -> throw new IllegalArgumentException("a shape this place does not draw: " + shape);
         };
     }
 }
