@@ -18,6 +18,13 @@ public record Reached(double far, Spot least, Spot most) {
         return over(spot) && spot.up() >= least.up() && spot.up() <= most.up();
     }
 
+    /** Whether anything within {@code within} of {@code spot} could be between the least and the most it is. */
+    boolean near(final Spot spot, final double within) {
+        return spot.across() >= least.across() - within && spot.across() <= most.across() + within
+                && spot.up() >= least.up() - within && spot.up() <= most.up() + within
+                && spot.along() >= least.along() - within && spot.along() <= most.along() + within;
+    }
+
     /** Whether {@code spot} is over or under some part of where it reaches, seen from above. */
     boolean over(final Spot spot) {
         return spot.across() >= least.across() && spot.across() <= most.across()

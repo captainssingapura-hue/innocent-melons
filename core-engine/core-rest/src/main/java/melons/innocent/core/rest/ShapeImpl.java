@@ -43,4 +43,14 @@ public interface ShapeImpl<K extends Leaf<?>> {
      * always its thing's own shape, and only what moves on the thing asks for it.
      */
     Optional<Topped> under(Spot spot, Spot down, double reach);
+
+    /**
+     * Whether anything within {@code within} of {@code spot}, a spot in its own frame, could be in it: asked
+     * first and cheaply, before anything finer, so it may say yes of what turns out not to touch it and must
+     * never say no of what does. Unless a shape knows better, it goes by how far the shape reaches from where
+     * its frame begins.
+     */
+    default boolean near(final Spot spot, final double within) {
+        return spot.length() <= reaches() + within;
+    }
 }

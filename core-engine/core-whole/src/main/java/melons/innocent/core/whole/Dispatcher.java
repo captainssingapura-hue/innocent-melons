@@ -27,6 +27,7 @@ import melons.innocent.core.walk.Wish;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -108,7 +109,8 @@ public record Dispatcher(Core<?> core, Walks walks, Facts facts) {
 
     /**
      * A walker on its feet or in the air: what it met is found from the things themselves, in two rounds.
-     * First the whole of it, one box from its feet to its head, is tried along the way it went, and the ground
+     * First the whole of it, one box from its feet to its head, is asked of each thing along the way it went,
+     * only whether it is near, and the ground
      * with it; that is quick, and most ticks finds nothing. Only where it finds something is the walker's finer
      * model tried, its legs and its trunk each a box of its own, and what those met handed to its engine.
      */
@@ -121,16 +123,20 @@ public record Dispatcher(Core<?> core, Walks walks, Facts facts) {
         final Standing to = stepped.state().standing();
         final double level = next.state().ground().level();
         final boolean grounded = to.feet().up() < level;
-        if (!grounded && core.met(before.things(), next.state(), name, bulk.whole(),
-                bulk.stands(from.feet(), to.yaw()), bulk.stands(to.feet(), to.yaw())).isEmpty()) {
+        // the first round: which things the whole of it could meet along the way it went, each only asked
+        // whether that is near it. It never misses, and most ticks it names none or one or two
+        final Set<String> near = core.near(before.things(), next.state(), bulk.whole().reaches(),
+                bulk.stands(from.feet(), to.yaw()).at(), bulk.stands(to.feet(), to.yaw()).at());
+        if (!grounded && near.isEmpty()) {
             return stepped;
         }
+        // the second: its finer model, against those alone
         final List<Collision> met = new ArrayList<>(core.met(before.things(), next.state(), name, bulk.legs(),
-                bulk.legged(from.feet(), to.yaw()), bulk.legged(to.feet(), to.yaw())));
+                bulk.legged(from.feet(), to.yaw()), bulk.legged(to.feet(), to.yaw()), near));
         met.addAll(core.met(before.things(), next.state(), name, bulk.trunk(),
-                bulk.trunked(from.feet(), to.yaw()), bulk.trunked(to.feet(), to.yaw())));
+                bulk.trunked(from.feet(), to.yaw()), bulk.trunked(to.feet(), to.yaw()), near));
         met.addAll(core.met(before.things(), next.state(), bulk.soles(), bulk.sole(),
-                bulk.legged(from.feet(), to.yaw()), bulk.legged(to.feet(), to.yaw())));
+                bulk.legged(from.feet(), to.yaw()), bulk.legged(to.feet(), to.yaw()), near));
         if (grounded) {
             // the ground is met as anything is: from below, where its feet came down through it
             final double fell = from.feet().up() - to.feet().up();

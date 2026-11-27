@@ -42,6 +42,9 @@ public record Laid(Line line, double from, double to, double left, double right,
     private static final int LOOKS = 96;
     /** How little a line beside the solid's own may be drawn out and still be reckoned with. */
     private static final double LEAST = 1e-9;
+    /** How many times further along and in height than aside a spot is still taken as near: a line on the inside
+     *  of a bend is shorter than the solid's own, and its top climbs. */
+    private static final double GENEROUS = 3;
 
     public Laid {
         if (line == null || !(to > from) || !(right > left) || !(high + crown > low) || foot == null
@@ -88,6 +91,25 @@ public record Laid(Line line, double from, double to, double left, double right,
     @Override
     public double turnsHard(final Spot along, final double kilograms) {
         return kilograms * reach.far() * reach.far();
+    }
+
+    @Override
+    public boolean near(final Spot spot, final double within) {
+        if (!reach.near(spot, within)) {
+            return false;
+        }
+        // within its bounds, it is found on the line once: near where it is near enough to some pass of it,
+        // along, aside and in height, each taken generously so that nothing near is ever said to be far
+        final double wide = GENEROUS * within;
+        for (final Line.Abreast pass : line.abreast(spot.across(), spot.along())) {
+            final double far = Math.max(from, Math.min(to, pass.far()));
+            if (pass.far() >= from - wide && pass.far() <= to + wide && pass.aside() >= left - within
+                    && pass.aside() <= right + within && spot.up() >= bottom(far) - wide
+                    && spot.up() <= line.at(far).up() + high + crown + wide) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** How high its top is, so far along its line and so far aside. */

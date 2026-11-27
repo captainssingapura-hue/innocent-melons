@@ -48,7 +48,7 @@ public record Touching(double slack, double skin, double steep) {
     public List<Touch> held(final ShapeImpl<?> shape, final Placed placed, final String on,
                             final ShapeImpl<?> other, final Placed stands) {
         if (other instanceof Ellipsoid || !known(other)
-                || placed.at().minus(stands.at()).length() > shape.reaches() + other.reaches() + slack) {
+                || !other.near(stands.within(placed.at()), shape.reaches() + slack)) {
             return List.of();
         }
         return switch (shape) {
@@ -69,7 +69,7 @@ public record Touching(double slack, double skin, double steep) {
      */
     public List<Touch> met(final ShapeImpl<?> shape, final Placed placed, final String on,
                            final ShapeImpl<?> other, final Placed stands) {
-        if (placed.at().minus(stands.at()).length() > shape.reaches() + other.reaches() + slack) {
+        if (!other.near(stands.within(placed.at()), shape.reaches() + slack)) {
             return List.of();
         }
         if (!known(shape)) {

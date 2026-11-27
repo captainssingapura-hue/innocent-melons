@@ -41,8 +41,7 @@ public record Sight(State state) {
      */
     private double asked(final ShapeImpl<?> shape, final Placed placed, final Spot from, final Spot to) {
         final double far = to.minus(from).length();
-        final double near = Math.min(from.minus(placed.at()).length(), to.minus(placed.at()).length());
-        if (far == 0 || near > shape.reaches() + far) {
+        if (far == 0 || !shape.near(placed.within(from.plus(to.minus(from).times(0.5))), far / 2 + STEP)) {
             return 1;
         }
         final int steps = (int) Math.ceil(far / STEP);

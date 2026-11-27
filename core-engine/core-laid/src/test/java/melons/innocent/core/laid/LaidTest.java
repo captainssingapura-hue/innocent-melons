@@ -97,6 +97,34 @@ class LaidTest {
     }
 
     @Test
+    void askedWhetherASpotIsNearItNeverSaysNoOfOneThatIsInItAndSaysNoOfMostThatAreNot() {
+        final java.util.Random chance = new java.util.Random(7);
+        int in = 0;
+        int far = 0;
+        for (int tried = 0; tried < 40_000; tried++) {
+            final Spot spot = new Spot(chance.nextDouble(-1_500, 1_500), chance.nextDouble(-100, 1_200),
+                    chance.nextDouble(-1_500, 1_500));
+            for (final Laid laid : new Laid[] {ramp, spiral, ramp.footed(0)}) {
+                if (laid.within(spot).isPresent()) {
+                    in++;
+                    assertTrue(laid.near(spot, 0), "in it, so near it: " + spot);
+                }
+                // a spot within reach of one that is in it is near it too
+                final Spot beside = spot.plus(new Spot(chance.nextDouble(-60, 60), chance.nextDouble(-60, 60),
+                        chance.nextDouble(-60, 60)));
+                if (laid.within(beside).isPresent()) {
+                    assertTrue(laid.near(spot, 110), "within reach of a spot in it: " + spot + ", " + beside);
+                }
+                far += laid.near(spot, 110) ? 0 : 1;
+            }
+        }
+        assertTrue(in > 500, "many of the spots tried were in one: " + in);
+        // the spiral fills its square of ground only along its ring, and is asked of its line, not its square
+        assertTrue(far > 60_000, "and most were near none: " + far);
+        assertTrue(!spiral.near(new Spot(0, 300, 0), 110), "its own middle is nowhere near its deck");
+    }
+
+    @Test
     void howFarItReachesIsFoundOnceAndCoversAllOfIt() {
         assertTrue(ramp.reaches() >= Math.hypot(200, Math.hypot(1_000, 60)), "its far corner: " + ramp.reaches());
         assertTrue(ramp.reaches() < 1_100);
