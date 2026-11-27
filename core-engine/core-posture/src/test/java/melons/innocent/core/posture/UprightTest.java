@@ -31,10 +31,10 @@ class UprightTest {
 
     @Test
     void twoPosturesOfOneKindAreToldApartByAShare() {
-        final OnFeet level = new OnFeet(new Foot(1, 0, -9.5, 0, up), new Foot(1, 0, 9.5, 0, up), nowhere, 2, 0,
-                Leg.LEFT);
-        final OnFeet aslant = new OnFeet(new Foot(1, 0, -9.5, -4, up), new Foot(0, 0, 9.5, 6, up),
-                new Spot(0, 0, 300), 3, 1, Leg.LEFT);
+        final OnFeet level = new OnFeet(new Foot(1, 0, -9.5, 0, 0, up), new Foot(1, 0, 9.5, 0, 0, up), nowhere, 2,
+                0, 0, Leg.LEFT);
+        final OnFeet aslant = new OnFeet(new Foot(1, 0, -9.5, -4, 0, up), new Foot(0, 0, 9.5, 6, 0, up),
+                new Spot(0, 0, 300), 3, 0.5, 1, Leg.LEFT);
         final OnFeet between = (OnFeet) level.toward(aslant, 0.25);
         assertEquals(-1, between.left().rise(), 1e-12);
         assertEquals(1.5, between.right().rise(), 1e-12);
@@ -48,7 +48,7 @@ class UprightTest {
 
     @Test
     void ofTwoKindsItIsTheOneUntilHalfWayAndTheOtherAfter() {
-        final Upright afoot = new OnFeet(new Foot(-9.5), new Foot(9.5), nowhere, 0, 0, Leg.LEFT);
+        final Upright afoot = new OnFeet(new Foot(-9.5), new Foot(9.5), nowhere, 0, 0, 0, Leg.LEFT);
         final Upright aloft = new InTheAir(new Spot(0, 200, 0), nowhere, 0, Leg.RIGHT);
         final Upright jetted = new OnJets(nowhere, 0.6, 0, Leg.RIGHT);
         assertSame(afoot, afoot.toward(aloft, 0.4));

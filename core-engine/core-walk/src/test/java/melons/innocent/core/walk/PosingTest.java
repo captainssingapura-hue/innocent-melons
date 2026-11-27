@@ -123,6 +123,58 @@ class PosingTest {
     }
 
     @Test
+    void asItGoesEachFootIsSetDownAheadBorneOnBehindAndLiftedForwardAgainHalfATurnApart() {
+        Walking walking = after(standing(across(0, 100_000), 0), 120, new Wish(1, 0, 0, false, false));
+        double furthest = 0;
+        double highest = 0;
+        for (int tick = 0; tick < 240; tick++) {
+            walking = walks.simulated(walking, ticker.at(tick), List.of(new Wish(1, 0, 0, false, false))).state();
+            final OnFeet on = assertInstanceOf(OnFeet.class, posture(walking));
+            assertEquals(-on.left().ahead(), on.right().ahead(), 1e-9, "as far behind as the other is ahead");
+            assertEquals(0, on.left().lifted() * on.right().lifted(), 0, "never both off the ground");
+            assertTrue(on.left().lifted() == 0 || on.left().bears() < 1, "a lifted foot bears less");
+            assertTrue(on.left().bears() == 1 || on.left().lifted() > 0, "and one on the ground bears");
+            assertEquals(320.0 / 760, on.pace(), 0.01);
+            furthest = Math.max(furthest, on.left().ahead());
+            highest = Math.max(highest, on.left().lifted());
+        }
+        // strolling it reaches 0.23 of its hips' height and lifts 0.07 of it, and so much more at a run
+        final double pace = 320.0 / 760;
+        assertEquals(95 * (0.23 + 0.36 * pace), furthest, 0.5, "how far ahead it is set down");
+        assertEquals(95 * (0.07 + 0.13 * pace), highest, 0.5, "and how high it is lifted");
+    }
+
+    @Test
+    void standingItsFeetAreAbreastAndGoingAsideTheyPartAndCloseAcrossIt() {
+        final OnFeet still = assertInstanceOf(OnFeet.class,
+                posture(after(standing(across(0, 100_000), 0), 30, new Wish())));
+        assertEquals(0, still.left().ahead(), 0);
+        assertEquals(0, still.left().lifted() + still.right().lifted(), 0);
+        assertEquals(-9.5, still.left().aside(), 0);
+        final Walking aside = after(standing(across(0, 100_000), 0), 200, new Wish(0, 1, 0, false, false));
+        final OnFeet on = assertInstanceOf(OnFeet.class, posture(aside));
+        assertEquals(0, on.left().ahead(), 1e-6, "going to its right its feet go across it, not ahead");
+        assertEquals(19, on.right().aside() - on.left().aside() + 2 * (on.left().aside() + 9.5), 1e-6,
+                "each as far from its own place as the other, the other way");
+        assertTrue(on.going().across() > 100 && Math.abs(on.going().along()) < 1e-6);
+    }
+
+    @Test
+    void onSomethingThatIsItselfGoingItStandsStill() {
+        final Spot carried = new Spot(0, 0, 500);
+        final Under wagon = (spot, reach) -> spot.up() >= 0 && spot.up() <= reach
+                ? Optional.of(new Stood("the wagon", 0, new Spot(0, 1, 0), carried, new Surfaces.Level(),
+                        new Conditions.Dry())) : Optional.empty();
+        final Walking riding = after(new Walking(walker, new Standing(nowhere, 0, carried,
+                Optional.of("the wagon"), 0), wagon, new Gravity()), 120, new Wish());
+        final OnFeet on = assertInstanceOf(OnFeet.class, posture(riding));
+        assertEquals(0, on.going().length(), 1e-6, "against the wagon it goes nowhere");
+        assertEquals(0, on.pace(), 1e-9);
+        assertEquals(0, on.left().ahead(), 1e-6, "and its feet are abreast");
+        assertEquals(0, on.strode(), 1e-9);
+    }
+
+    @Test
     void itsJetsOnItIsOnItsJets() {
         // turned on at one tick, and asked to climb from then on
         final Walking flying = after(after(standing(across(0, 1_000), 0), 1,

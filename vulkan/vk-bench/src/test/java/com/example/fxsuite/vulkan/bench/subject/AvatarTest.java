@@ -16,15 +16,15 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The bot as an avatar of the humanoid plan: a figure the core's walking engine can walk. It says its sizes, the
- * man's and the woman's each their own; and it holds every posture of the plan. On its feet, each foot is on its
- * own ground and each sole lies as its ground faces, its toe up where the ground rises ahead and its right edge up
- * where it rises to the right; crouched, the whole of it is lower; in the air the leg the posture says leads is
- * the one raised; and on its jets their flames are lit. The same posture gives the same parts.
+ * man's and the woman's each their own; and it holds every posture of the plan, from the posture alone. On its
+ * feet, each leg reaches for where its foot is said to be: on its own ground, ahead of it or behind, or lifted;
+ * each sole that bears lies as its ground faces; with one foot far ahead and one far behind it comes down between
+ * them; its arms swing against its legs; and crouched, the whole of it is lower. In the air the leg the posture
+ * says leads is the one raised; and on its jets their flames are lit. The same posture gives the same parts.
  */
 class AvatarTest {
 
@@ -33,26 +33,35 @@ class AvatarTest {
     private final Spot up = new Spot(0, 1, 0);
 
     private OnFeet standing(final Foot left, final Foot right, final double crouch) {
-        return new OnFeet(left, right, nowhere, 0, crouch, Leg.LEFT);
+        return new OnFeet(left, right, nowhere, 0, 0, crouch, Leg.LEFT);
     }
 
-    private Foot level(final double aside) {
-        return new Foot(1, 0, aside, 0, up);
+    /** A foot that bears on level ground so far ahead and aside. */
+    private Foot level(final double ahead, final double aside) {
+        return new Foot(1, ahead, aside, 0, 0, up);
     }
 
-    /** How high a spot of the first part of {@code limb} is, the spot said in the part's own unit box. */
-    private double high(final List<Courier.Placed> held, final Limb limb, final Vec3 spot) {
+    /** Where a spot of the last part of {@code limb} is, the spot said in the part's own unit box. */
+    private Mat4 at(final List<Courier.Placed> held, final Limb limb, final Vec3 spot) {
         final List<Courier.Piece> pieces = new Bot().pieces();
         for (int part = pieces.size() - 1; part >= 0; part--) {
             if (pieces.get(part).limb() == limb) {
-                return held.get(part).stands().times(new Mat4(spot)).at(1, 3);
+                return held.get(part).stands().times(new Mat4(spot));
             }
         }
         throw new IllegalArgumentException("no part of " + limb);
     }
 
+    private double high(final List<Courier.Placed> held, final Limb limb, final Vec3 spot) {
+        return at(held, limb, spot).at(1, 3);
+    }
+
     private double high(final List<Courier.Placed> held, final Limb limb) {
         return high(held, limb, new Vec3(0, 0, 0));
+    }
+
+    private double ahead(final List<Courier.Placed> held, final Limb limb) {
+        return at(held, limb, new Vec3(0, 0, 0)).at(2, 3);
     }
 
     @Test
@@ -66,11 +75,11 @@ class AvatarTest {
 
     @Test
     void onLevelGroundItStandsWithBothSolesOnItAndTheSamePostureGivesTheSameParts() {
-        final List<Courier.Placed> held = man.held(standing(level(-9.5), level(9.5), 0));
+        final List<Courier.Placed> held = man.held(standing(level(0, -9.5), level(0, 9.5), 0));
         assertEquals(high(held, Limb.LEFT_FOOT), high(held, Limb.RIGHT_FOOT), 1e-9);
         assertEquals(3.5, high(held, Limb.LEFT_FOOT), 0.2, "its feet's middles a little over the ground");
         assertTrue(high(held, Limb.HEAD) > 150, "and its head up");
-        final List<Courier.Placed> again = man.held(standing(level(-9.5), level(9.5), 0));
+        final List<Courier.Placed> again = man.held(standing(level(0, -9.5), level(0, 9.5), 0));
         for (final Limb limb : Limb.values()) {
             assertEquals(high(held, limb), high(again, limb), 0, "the same again: " + limb);
         }
@@ -79,8 +88,8 @@ class AvatarTest {
     @Test
     void acrossASlopeEachFootIsOnItsOwnGroundAndItsRightEdgeIsUpWhereTheGroundRisesToTheRight() {
         final Spot faces = new Spot(-0.4, 1, 0).unit();
-        final List<Courier.Placed> held = man.held(standing(new Foot(1, 0, -9.5, -3.8, faces),
-                new Foot(1, 0, 9.5, 3.8, faces), 0));
+        final List<Courier.Placed> held = man.held(standing(new Foot(1, 0, -9.5, -3.8, 0, faces),
+                new Foot(1, 0, 9.5, 3.8, 0, faces), 0));
         assertEquals(7.6, high(held, Limb.RIGHT_FOOT) - high(held, Limb.LEFT_FOOT), 0.3,
                 "the right foot as much higher as its ground is");
         assertEquals(-3.8 + 3.5, high(held, Limb.LEFT_FOOT), 0.6, "and the left on the lower ground");
@@ -91,17 +100,40 @@ class AvatarTest {
     @Test
     void facingUpASlopeItsToesAreUp() {
         final Spot faces = new Spot(0, 1, -0.3).unit();
-        final List<Courier.Placed> held = man.held(standing(new Foot(1, 0, -9.5, 0, faces),
-                new Foot(1, 0, 9.5, 0, faces), 0));
+        final List<Courier.Placed> held = man.held(standing(new Foot(1, 0, -9.5, 0, 0, faces),
+                new Foot(1, 0, 9.5, 0, 0, faces), 0));
         final double toe = high(held, Limb.LEFT_FOOT, new Vec3(0, 0, 0.5));
         final double heel = high(held, Limb.LEFT_FOOT, new Vec3(0, 0, -0.5));
         assertEquals(26 * 0.3 / Math.hypot(1, 0.3), toe - heel, 0.5, "its sole as steep as the ground");
     }
 
     @Test
+    void eachLegReachesForWhereItsFootIsAndItComesDownBetweenFeetFarApart() {
+        final List<Courier.Placed> upright = man.held(standing(level(0, -9.5), level(0, 9.5), 0));
+        final List<Courier.Placed> striding = man.held(new OnFeet(level(40, -9.5), level(-40, 9.5),
+                new Spot(0, 0, 320), 0, 0.42, 0, Leg.LEFT));
+        assertEquals(80, ahead(striding, Limb.LEFT_FOOT) - ahead(striding, Limb.RIGHT_FOOT), 4,
+                "its left foot as far ahead of its right as the posture has them");
+        assertEquals(high(striding, Limb.LEFT_FOOT), high(striding, Limb.RIGHT_FOOT), 0.5, "both on the ground");
+        assertEquals(3.5, high(striding, Limb.LEFT_FOOT), 0.5);
+        final double down = high(upright, Limb.HEAD) - high(striding, Limb.HEAD);
+        assertTrue(down > 5 && down < 14, "come down between them, as far as its legs' reach needs: " + down);
+        assertTrue(ahead(striding, Limb.LEFT_FOREARM) < ahead(striding, Limb.RIGHT_FOREARM),
+                "and its arms swing against its legs: the left arm back as the left foot is ahead");
+    }
+
+    @Test
+    void aFootThatIsLiftedIsOverItsGroundItsKneeBent() {
+        final List<Courier.Placed> held = man.held(new OnFeet(level(0, -9.5),
+                new Foot(0, 0, 9.5, 0, 14, up), new Spot(0, 0, 320), 0.75, 0.42, 0, Leg.LEFT));
+        assertTrue(high(held, Limb.RIGHT_FOOT) - high(held, Limb.LEFT_FOOT) > 9, "the lifted foot well clear");
+        assertEquals(3.5, high(held, Limb.LEFT_FOOT), 0.5, "the other bearing it on the ground");
+    }
+
+    @Test
     void crouchedTheWholeOfItIsLowerAndItsFeetStayOnTheGround() {
-        final List<Courier.Placed> upright = man.held(standing(level(-9.5), level(9.5), 0));
-        final List<Courier.Placed> crouched = man.held(standing(level(-9.5), level(9.5), 1));
+        final List<Courier.Placed> upright = man.held(standing(level(0, -9.5), level(0, 9.5), 0));
+        final List<Courier.Placed> crouched = man.held(standing(level(0, -9.5), level(0, 9.5), 1));
         assertEquals(22, high(upright, Limb.HEAD) - high(crouched, Limb.HEAD), 1.5);
         assertEquals(high(upright, Limb.LEFT_FOOT), high(crouched, Limb.LEFT_FOOT), 0.6);
     }
@@ -109,11 +141,12 @@ class AvatarTest {
     @Test
     void inTheAirTheLegThePostureSaysLeadsIsTheOneRaisedAndOnItsJetsTheirFlamesAreLit() {
         final Spot rising = new Spot(0, 250, 300);
-        final List<Courier.Placed> one = man.held(new InTheAir(rising, nowhere, 0, Leg.RIGHT));
-        final List<Courier.Placed> other = man.held(new InTheAir(rising, nowhere, 0, Leg.LEFT));
-        assertNotEquals(high(one, Limb.LEFT_FOOT), high(one, Limb.RIGHT_FOOT), "one knee raised, one leg trailing");
-        assertEquals(high(one, Limb.LEFT_FOOT), high(other, Limb.RIGHT_FOOT), 1e-9, "and changed about");
+        final List<Courier.Placed> left = man.held(new InTheAir(rising, nowhere, 0, Leg.LEFT));
+        final List<Courier.Placed> right = man.held(new InTheAir(rising, nowhere, 0, Leg.RIGHT));
+        assertTrue(high(left, Limb.LEFT_FOOT) > high(left, Limb.RIGHT_FOOT) + 5, "its left knee raised");
+        assertTrue(high(right, Limb.RIGHT_FOOT) > high(right, Limb.LEFT_FOOT) + 5, "or its right");
+        assertEquals(high(left, Limb.LEFT_FOOT), high(right, Limb.RIGHT_FOOT), 1e-9, "the two changed about");
         final List<Courier.Placed> jetted = man.held(new OnJets(new Spot(0, 100, 0), 0.8, 0, Leg.LEFT));
-        assertTrue(jetted.size() > one.size(), "two flames more than with its jets off");
+        assertTrue(jetted.size() > left.size(), "two flames more than with its jets off");
     }
 }
