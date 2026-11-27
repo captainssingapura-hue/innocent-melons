@@ -23,7 +23,8 @@ class ExistencesTest {
     @Test
     void nothingWrongWithItsTreeEveryNodeWithItsMeaning() {
         assertEquals(List.of(), new Existences().problems());
-        assertEquals(List.of("shapes", "movers", "surfaces", "conditions", "body plans"),
+        assertEquals(List.of("shapes", "movers", "surfaces", "conditions", "body plans", "body parts", "postures",
+                "movements"),
                 new Existences().trees().stream().map(Taxonomy::name).toList());
         assertEquals(17, shapes.leaves().size());
         assertEquals(24, shapes.nodes().size());
@@ -74,10 +75,13 @@ class ExistencesTest {
     }
 
     @Test
-    void theBodyPlansAreAHumanoidUprightOnTwoLegsAndACatOnFour() {
+    void theBodyPlansAreAHumanoidALegsOnlyCarriageACatOnFourAndATrunkWithArms() {
         final Taxonomy plans = new BodyPlans().tree();
-        assertEquals(2, plans.leaves().size());
-        assertEquals(5, plans.nodes().size());
+        assertEquals(4, plans.leaves().size());
+        assertEquals(8, plans.nodes().size());
+        assertEquals(List.of(new BodyPlans.Humanoid(), new BodyPlans.LegsOnly()),
+                plans.under(new BodyPlans.TwoLegged()), "whatever is for two legs, both can do");
+        assertEquals(List.of(new BodyPlans.TrunkWithArms()), plans.under(new BodyPlans.Legless()));
         assertEquals(List.of(new BodyPlans.Humanoid(), new BodyPlans.TwoLegged(), new BodyPlans.BodyPlan()),
                 new BodyPlans.Humanoid().lineage());
         assertEquals(List.of(new BodyPlans.CatLike()), plans.under(new BodyPlans.FourLegged()));
