@@ -48,6 +48,8 @@ public final class TownPlace implements Place {
     /** Whether the cells are drawn, and how many fly: each a list in the walk's window. */
     private final Dial lines;
     private final Dial sized;
+    /** How big the figures are, in hundredths of their full size: a slider in the walk's window. */
+    private final Dial size;
     private BuiltDrawn roads;
     private HousingDrawn housing;
     private CellsDrawn cells;
@@ -78,6 +80,8 @@ public final class TownPlace implements Place {
                 "hidden".equals(System.getProperty("town.cells", "shown")) ? 1 : 0);
         this.sized = new Dial("Figures in the group", sizes,
                 Math.max(0, sizes.indexOf(String.valueOf(group.size()))));
+        this.size = new Dial("The figures' size, percent of full", 20, 100,
+                Double.parseDouble(System.getProperty("town.size", "100")));
         try {
             this.roads = new BuiltDrawn(card, laid, town.roadsBuilt());
             this.cells = new CellsDrawn(card, laid);
@@ -96,12 +100,14 @@ public final class TownPlace implements Place {
 
     @Override
     public List<Dial> dials() {
-        return List.of(lines, sized);
+        return List.of(lines, sized, size);
     }
 
     @Override
     public void readied(final Camera camera) {
         group.sized(Integer.parseInt(sized.steps().get(sized.step())));
+        group.scaled(size.value() / 100);
+        indexed.sized(size.value() / 100);
     }
 
     @Override

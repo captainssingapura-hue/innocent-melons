@@ -13,6 +13,8 @@ import com.example.fxsuite.vulkan.bench.play.Keeping;
 import com.example.fxsuite.vulkan.bench.play.Source;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
+import com.example.fxsuite.vulkan.space.Mat4;
+import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.motion.Motion;
@@ -52,6 +54,9 @@ record Grouped(Roamer flying, Group group) implements Roamer {
 
         /** How hard a follower's jets are drawn working. */
         private static final double THRUST = 0.5;
+
+        /** How far over its feet a flight says its head is, in centimetres. */
+        private static final double HEAD = 170;
 
         @Override
         public void inTheWay(final Obstacles blocks) {
@@ -108,14 +113,28 @@ record Grouped(Roamer flying, Group group) implements Roamer {
 
         @Override
         public List<Courier.Placed> figures(final double blend) {
-            final List<Courier.Placed> figures = new ArrayList<>(flown.figures(blend));
+            // the one flown, about where its feet are: the flight says its head, so far over them
+            final List<Courier.Placed> figures = new ArrayList<>(sized(flown.figures(blend),
+                    flown.head(blend).minus(new Vec3(0, HEAD, 0))));
             for (final Vec3 feet : group.followers()) {
                 // a body flying where the follower is, the engine's way up, for its gait to hold itself as it would
                 final Body body = Body.standing(new com.example.fxsuite.avatar.sim.Vec3(feet.x(), -feet.y(),
                         feet.z()), group.yaw()).toggledFlight();
-                figures.addAll(bot.placed(body, THRUST, Gait.of(new Avatar(body, false), group.yaw(), 0)));
+                figures.addAll(sized(bot.placed(body, THRUST, Gait.of(new Avatar(body, false), group.yaw(), 0)),
+                        feet));
             }
             return figures;
+        }
+
+        /** {@code parts} made as big as the group's figures are, about {@code feet}, which stay where they are. */
+        private List<Courier.Placed> sized(final List<Courier.Placed> parts, final Vec3 feet) {
+            if (group.scale() == 1) {
+                return parts;
+            }
+            final Mat4 about = new Mat4(feet).times(new Sized(group.scale()).matrix())
+                    .times(new Mat4(feet.times(-1)));
+            return parts.stream().map(part -> new Courier.Placed(part.tone(), about.times(part.stands()),
+                    part.round(), part.tint())).toList();
         }
 
         @Override

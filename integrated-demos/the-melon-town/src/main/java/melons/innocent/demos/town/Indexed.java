@@ -58,6 +58,8 @@ final class Indexed {
     private final Levelled index = new Levelled(mesh);
     private final Map<String, Inner> worlds = new TreeMap<>();
     private final Rooms rooms;
+    /** How big a figure is, of its full size. */
+    private double scale = 1;
 
     /** {@code town} entered, whole things and, where {@code inParts}, their parts. */
     Indexed(final Town town) {
@@ -95,9 +97,15 @@ final class Indexed {
         return mesh.bounds(mesh.cell(mesh.level(size), spot));
     }
 
+    /** From now on a figure is taken to be {@code share} of its full size. */
+    void sized(final double share) {
+        scale = share;
+    }
+
     /** The box round a figure whose feet are at {@code feet}: as wide and deep as its shoulders, as tall as it is. */
     Bounds figure(final Spot feet) {
-        return new Bounds(feet.minus(new Spot(WIDE / 2, 0, WIDE / 2)), feet.plus(new Spot(WIDE / 2, TALL, WIDE / 2)));
+        final double half = WIDE * scale / 2;
+        return new Bounds(feet.minus(new Spot(half, 0, half)), feet.plus(new Spot(half, TALL * scale, half)));
     }
 
     /** Every cell of {@code size} that {@code box} reaches into, each as a box. */

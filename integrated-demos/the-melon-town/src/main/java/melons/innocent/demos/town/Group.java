@@ -30,6 +30,8 @@ final class Group {
     private final List<Vec3> followers = new ArrayList<>();
     private int wanted;
     private double yaw;
+    /** How big every figure is, of its full size. */
+    private double scale = 1;
 
     /** A group of {@code size} in all, the lead counted, kept out by {@code barred}. */
     Group(final Barred barred, final int size) {
@@ -40,6 +42,16 @@ final class Group {
     /** From now on {@code size} in all, the lead counted. */
     void sized(final int size) {
         wanted = Math.max(0, size - 1);
+    }
+
+    /** From now on every figure {@code share} of its full size. */
+    void scaled(final double share) {
+        scale = share;
+    }
+
+    /** How big every figure is, of its full size. */
+    double scale() {
+        return scale;
     }
 
     /** How many there are in all, the lead counted. */
