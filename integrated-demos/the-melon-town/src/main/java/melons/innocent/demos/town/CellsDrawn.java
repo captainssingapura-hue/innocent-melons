@@ -43,10 +43,14 @@ final class CellsDrawn implements AutoCloseable {
         }
     }
 
-    /** The two cells drawn where they are. */
-    void drawn(final Pass pass, final Camera camera, final Bounds metre, final Bounds ten) {
-        look.drawn(pass, large, at(ten), camera, 1, new Vec3(0.2, 0.9, 0.8));
-        look.drawn(pass, small, at(metre), camera, 1, new Vec3(1.0, 0.7, 0.1));
+    /** A ten-metre cell drawn where it is. */
+    void large(final Pass pass, final Camera camera, final Bounds cell) {
+        look.drawn(pass, large, at(cell), camera, 1, new Vec3(0.2, 0.9, 0.8));
+    }
+
+    /** A metre cell drawn where it is: red where something has a block in it. */
+    void small(final Pass pass, final Camera camera, final Bounds cell, final boolean held) {
+        look.drawn(pass, small, at(cell), camera, 1, held ? new Vec3(1.0, 0.1, 0.1) : new Vec3(1.0, 0.7, 0.1));
     }
 
     private Mat4 at(final Bounds cell) {

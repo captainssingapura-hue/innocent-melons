@@ -20,8 +20,14 @@ import java.util.Optional;
  *
  * @param below what lies below the place, ground or water
  * @param first where a run starts unless told: across, along, round and how high, as {@code -Dbench.at=} says it
+ * @param barred what keeps it out of somewhere: nothing, unless said
  */
-public record Flying(Below below, String first) implements Roamer {
+public record Flying(Below below, String first, Barred barred) implements Roamer {
+
+    /** A flight nothing bars. */
+    public Flying(final Below below, final String first) {
+        this(below, first, (from, to) -> to);
+    }
 
     private static final double METRE = 100;
 
@@ -40,7 +46,7 @@ public record Flying(Below below, String first) implements Roamer {
         final int gear = any.gearFor(Double.parseDouble(System.getProperty("bench.flight.speed", "12.5")));
         return new Flown(source, keeping, Optional.of(skies), below,
                 new Bot(new Afoot.Said(System.getProperty("bench.bot", "man")).build()),
-                new Aloft(any.feet(), any.yaw(), gear));
+                new Aloft(any.feet(), any.yaw(), gear), barred);
     }
 
     @Override

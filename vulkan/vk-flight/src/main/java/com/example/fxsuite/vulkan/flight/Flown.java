@@ -50,18 +50,27 @@ public final class Flown implements Roaming {
     private long step;
     /** How it moves, detected from its steps: the core engine's. */
     private final Moving moving;
+    /** What keeps it out of somewhere. */
+    private final Barred barred;
+
+    /** A flight nothing bars. */
+    public Flown(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies, final Below below,
+                 final Bot bot, final Aloft first) {
+        this(source, keeping, skies, below, bot, first, (from, to) -> to);
+    }
 
     /**
      * A flight told by {@code source}, kept by {@code keeping} where there is one, its sky's clock {@code skies}
      * moved on, over {@code below}, the figure drawn as {@code bot}, beginning as {@code first}.
      */
     public Flown(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies, final Below below,
-                 final Bot bot, final Aloft first) {
+                 final Bot bot, final Aloft first, final Barred barred) {
         this.source = source;
         this.keeping = keeping;
         this.skies = skies;
         this.below = below;
         this.bot = bot;
+        this.barred = barred;
         final double lowest = below.under(first.feet().x(), first.feet().z()) + first.clear();
         this.now = first.feet().y() >= lowest ? first
                 : new Aloft(new Vec3(first.feet().x(), lowest, first.feet().z()), first.yaw(), first.gear());
@@ -89,6 +98,13 @@ public final class Flown implements Roaming {
         before = now;
         chased = chasing;
         now = now.stepped(told, Clock.STEP, below);
+        final Vec3 allowed = barred.allowed(before.feet(), now.feet());
+        if (!allowed.equals(now.feet())) {
+            // stopped the ways it was barred, going on the ways it was not
+            now = new Aloft(allowed, now.yaw(), new Vec3(allowed.x() == now.feet().x() ? now.going().x() : 0,
+                    allowed.y() == now.feet().y() ? now.going().y() : 0,
+                    allowed.z() == now.feet().z() ? now.going().z() : 0), now.gear(), now.thrust());
+        }
         moving.stepped(spot(now), now.yaw(), Clock.STEP);
         chasing = chasing.stepped(told, Clock.STEP);
         step++;

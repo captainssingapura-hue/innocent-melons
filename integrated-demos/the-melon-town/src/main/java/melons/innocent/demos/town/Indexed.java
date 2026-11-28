@@ -5,8 +5,12 @@ import com.example.fxsuite.avatar.sim.Volume;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.core.index.Blocked;
 import melons.innocent.core.index.Bounds;
-import melons.innocent.core.index.Index;
+import melons.innocent.core.index.Cell;
+import melons.innocent.core.index.Composed;
+import melons.innocent.core.index.Covering;
+import melons.innocent.core.index.Levelled;
 import melons.innocent.core.index.Mesh;
 import melons.innocent.core.index.While;
 import melons.innocent.core.motion.Spot;
@@ -18,10 +22,11 @@ import java.util.SortedSet;
 
 /**
  * Melon town in the core's spatial index, stepping by ten: a kilometre, a hundred metres, ten metres and a metre.
- * Every block of flats, every stretch of street and every part of the elevated road is entered whole, by the box
- * round it, and again part by part, a part being one of the pieces it would be in the way as (a wall, a floor, a
- * column, a deck), each by its own box and each at the level its size calls for. What is asked of it is the
- * index's one question: in the cell of a size that a spot is in, what is there.
+ * Every block of flats, every stretch of street and every part of the elevated road is entered by a composition of
+ * blocks at each level, covered from the pieces it would be in the way as (a wall, a floor, a column, a deck): one
+ * or two blocks at the top, more and tighter level by level, the finer ones made only when a question first comes
+ * down to that thing. What is asked of it is the index's one question, in the cell of a size that a spot is in,
+ * what is there; and what a figure's box meets by the metre blocks, which is as fine as meeting is found here.
  */
 final class Indexed {
 
@@ -30,28 +35,33 @@ final class Indexed {
     private static final int LEVELS = 3;
     private static final int STEP = 10;
 
+    /** How wide and how tall a figure is taken to be, in centimetres, and how a block of flats' name begins. */
+    private static final double WIDE = 64;
+    private static final double TALL = 188;
+    private static final String FLATS = "block ";
+    private static final double HAIR = 0.01;
+
     private final Mesh mesh = new Mesh(TOP, LEVELS, STEP);
-    private final Index index = new Index(mesh);
-    private int wholes;
-    private int parts;
+    private final Levelled index = new Levelled(mesh);
 
     /** {@code town} entered, whole things and, where {@code inParts}, their parts. */
-    Indexed(final Town town, final boolean inParts) {
+    Indexed(final Town town) {
         final List<List<Bounds>> designs = new ArrayList<>();
         for (int design = 0; design < town.designs().size(); design++) {
             designs.add(boxes(new Built(town.designs().get(design), new Vec3(0, 0, 0), 0).inTheWay()));
         }
         for (int block = 0; block < town.housing().size(); block++) {
             final Housing.Block stands = town.housing().get(block);
-            entered("block " + (block + 1), moved(designs.get(stands.design()), stands.built()), inParts);
+            final List<Bounds> design = designs.get(stands.design());
+            index.entered(new Flats(FLATS + (block + 1), design, stands.built(), this));
         }
         final List<Built> streets = town.roads().streets();
         for (int street = 0; street < streets.size(); street++) {
-            entered("street " + (street + 1), boxes(streets.get(street).inTheWay()), inParts);
+            entered("street " + (street + 1), boxes(streets.get(street).inTheWay()));
         }
         final List<Built> elevated = town.roads().elevatedRoad();
         for (int piece = 0; piece < elevated.size(); piece++) {
-            entered("elevated road " + (piece + 1), boxes(elevated.get(piece).inTheWay()), inParts);
+            entered("elevated road " + (piece + 1), boxes(elevated.get(piece).inTheWay()));
         }
     }
 
@@ -65,24 +75,73 @@ final class Indexed {
         return mesh.bounds(mesh.cell(mesh.level(size), spot));
     }
 
-    /** How many whole things are entered, how many parts, and how many cells are kept for them. */
-    String said() {
-        return wholes + " things entered whole and " + parts + " parts, in " + index.kept() + " cells";
+    /** The box round a figure whose feet are at {@code feet}: as wide and deep as its shoulders, as tall as it is. */
+    Bounds figure(final Spot feet) {
+        return new Bounds(feet.minus(new Spot(WIDE / 2, 0, WIDE / 2)), feet.plus(new Spot(WIDE / 2, TALL, WIDE / 2)));
     }
 
-    private void entered(final String name, final List<Bounds> boxes, final boolean inParts) {
-        if (boxes.isEmpty()) {
-            return;
+    /** Every cell of {@code size} that {@code box} reaches into, each as a box. */
+    List<Bounds> cells(final Bounds box, final double size) {
+        final int level = mesh.level(size);
+        final Cell least = mesh.cell(level, box.least());
+        final Cell most = mesh.cell(level, box.most());
+        final List<Bounds> cells = new ArrayList<>();
+        for (long a = least.across(); a <= most.across(); a++) {
+            for (long u = least.up(); u <= most.up(); u++) {
+                for (long l = least.along(); l <= most.along(); l++) {
+                    cells.add(mesh.bounds(new Cell(level, a, u, l)));
+                }
+            }
         }
-        Bounds whole = boxes.get(0);
-        for (final Bounds box : boxes) {
-            whole = whole.and(box);
+        return cells;
+    }
+
+    /** What has a block of {@code size} anywhere in {@code box}. */
+    SortedSet<String> in(final Bounds box, final double size) {
+        return index.within(box, mesh.level(size), new While(true));
+    }
+
+    /** The blocks of flats the box {@code figure} meets, by their metre blocks: what a figure is kept out of. */
+    SortedSet<String> flats(final Bounds figure) {
+        final SortedSet<String> flats = met(figure);
+        flats.removeIf(name -> !name.startsWith(FLATS));
+        return flats;
+    }
+
+    /** What the box {@code figure} meets, by the blocks things have at the finest level, a metre. */
+    SortedSet<String> met(final Bounds figure) {
+        // a hair within the box, so what it only touches the face of is not met
+        final Spot hair = new Spot(HAIR, HAIR, HAIR);
+        return index.within(new Bounds(figure.least().plus(hair), figure.most().minus(hair)), LEVELS,
+                new While(true));
+    }
+
+    /** How many things are entered, and how many of them have had their metre blocks made. */
+    String said() {
+        return index.things() + " things entered by their blocks; " + index.made(2) + " made to ten metres and "
+                + index.made(LEVELS) + " to a metre, as questions came down to them";
+    }
+
+    private void entered(final String name, final List<Bounds> boxes) {
+        if (!boxes.isEmpty()) {
+            index.entered(new Blocked(name, boxes));
         }
-        index.entered(name, whole);
-        wholes++;
-        for (int part = 0; inParts && boxes.size() > 1 && part < boxes.size(); part++) {
-            index.entered(name + " part " + (part + 1), boxes.get(part));
-            parts++;
+    }
+
+    /**
+     * A block of flats as the index sees it: its design's parts, turned and moved to where it stands only when its
+     * blocks at a fineness are first asked for, and covered there as any thing is.
+     *
+     * @param name   what it is called
+     * @param design the boxes round its design's parts, in the design's own frame
+     * @param built  where it stands, and how turned
+     * @param town   the town's index, which turns and moves a design's boxes
+     */
+    private record Flats(String name, List<Bounds> design, Built built, Indexed town) implements Composed {
+
+        @Override
+        public List<Bounds> blocks(final double size) {
+            return new Covering(town.moved(design, built), size).blocks();
         }
     }
 
@@ -100,7 +159,7 @@ final class Indexed {
     }
 
     /** The box round each of a design's {@code boxes} once it is turned and moved to where {@code built} stands. */
-    private List<Bounds> moved(final List<Bounds> boxes, final Built built) {
+    List<Bounds> moved(final List<Bounds> boxes, final Built built) {
         // the design's boxes are already lifted as a built thing is, so only turned and moved here
         final Mat4 placed = new Mat4(built.stands()).times(
                 new Turned(new Vec3(0, 1, 0), built.turned()).matrix());
