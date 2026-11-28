@@ -1,27 +1,34 @@
 package melons.innocent.demos.town;
 
 import com.example.fxsuite.avatar.sim.Obstacles;
+import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.shade.Laid;
+import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Motion;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.demos.village.BuiltDrawn;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.SortedSet;
+import java.util.TreeSet;
 
 /**
  * Melon town as a map to look round: its roads drawn as the village draws a building, each street and each
  * part of the elevated road a thing of its own, and its housing drawn as copies of its few designs, which may be
- * drawn down-sampled. Round the figure flying about, every cell of the spatial index it reaches into is drawn, the
+ * drawn down-sampled. Round every figure flying about, each cell of the spatial index it reaches into is drawn, the
  * metre cells and the ten-metre cells, a metre cell red where something has a block in it; and the place says what
- * is in them and what the figure meets. No engine of the game is attached: what keeps the figure out of the
- * blocks of flats is the flight's own, asked of the same index.
+ * is in them and what the figures meet. The cells may be hidden, and how many fly may be changed, each by a list in
+ * the walk's window. No engine of the game is attached: what keeps a figure out of the blocks of flats and the
+ * elevated road is the flight's own, asked of the same index.
  */
 public final class TownPlace implements Place {
 
@@ -37,10 +44,14 @@ public final class TownPlace implements Place {
 
     private final Town town;
     private final Indexed indexed;
+    private final Group group;
+    /** Whether the cells are drawn, and how many fly: each a list in the walk's window. */
+    private final Dial lines;
+    private final Dial sized;
     private BuiltDrawn roads;
     private HousingDrawn housing;
     private CellsDrawn cells;
-    /** Where the feet of the one flying about are. */
+    /** Where the feet of the one flown are. */
     private Spot feet = new Spot(0, 0, 0);
 
     /** Melon town, a kilometre across. */
@@ -53,10 +64,20 @@ public final class TownPlace implements Place {
         this(card, laid, town, new Indexed(town));
     }
 
-    /** The town said, in the index it was already entered into. */
-    TownPlace(final Card card, final Laid laid, final Town town, final Indexed indexed) {
+    private TownPlace(final Card card, final Laid laid, final Town town, final Indexed indexed) {
+        this(card, laid, town, indexed, new Group(new KeptOut(indexed), 1));
+    }
+
+    /** The town said, in the index it was already entered into, with the group that flies in it. */
+    TownPlace(final Card card, final Laid laid, final Town town, final Indexed indexed, final Group group) {
         this.town = town;
         this.indexed = indexed;
+        this.group = group;
+        final List<String> sizes = List.of("1", "10", "25", "50", "100");
+        this.lines = new Dial("The cells of the index", List.of("shown", "hidden"),
+                "hidden".equals(System.getProperty("town.cells", "shown")) ? 1 : 0);
+        this.sized = new Dial("Figures in the group", sizes,
+                Math.max(0, sizes.indexOf(String.valueOf(group.size()))));
         try {
             this.roads = new BuiltDrawn(card, laid, town.roadsBuilt());
             this.cells = new CellsDrawn(card, laid);
@@ -74,31 +95,71 @@ public final class TownPlace implements Place {
     }
 
     @Override
+    public List<Dial> dials() {
+        return List.of(lines, sized);
+    }
+
+    @Override
+    public void readied(final Camera camera) {
+        group.sized(Integer.parseInt(sized.steps().get(sized.step())));
+    }
+
+    @Override
     public void moving(final Motion observer) {
         feet = observer.at();
+    }
+
+    /** The box round every figure: the one flown first, then each of its group. */
+    private List<Bounds> figures() {
+        final List<Bounds> figures = new ArrayList<>();
+        figures.add(indexed.figure(feet));
+        for (final Vec3 follower : group.followers()) {
+            figures.add(indexed.figure(new Spot(follower.x(), follower.y(), follower.z())));
+        }
+        return figures;
+    }
+
+    /** Every cell of {@code size} that any of {@code figures} reaches into, each once. */
+    private Set<Bounds> reached(final List<Bounds> figures, final double size) {
+        final Set<Bounds> reached = new LinkedHashSet<>();
+        for (final Bounds figure : figures) {
+            reached.addAll(indexed.cells(figure, size));
+        }
+        return reached;
     }
 
     @Override
     public String said() {
         final String line = System.lineSeparator();
-        final Bounds figure = indexed.figure(feet);
-        final SortedSet<String> met = indexed.met(figure);
+        final List<Bounds> figures = figures();
+        final long began = System.nanoTime();
+        final SortedSet<String> coarse = new TreeSet<>();
+        final SortedSet<String> met = new TreeSet<>();
+        int meeting = 0;
+        for (final Bounds figure : figures) {
+            coarse.addAll(indexed.in(figure, CellsDrawn.LARGE));
+            final SortedSet<String> one = indexed.met(figure);
+            meeting += one.isEmpty() ? 0 : 1;
+            met.addAll(one);
+        }
+        final double micros = (System.nanoTime() - began) / 1_000.0;
         return "Melon town: " + Math.round(town.cell() / 100) + " m across, " + town.housing().size()
                 + " blocks of flats, " + town.roads().streets().size() + " stretches of street and an elevated road; "
                 + housing.triangles() / 1_000 + " thousand triangles of housing" + line
                 + "The index, blocks at each level, stepping by ten to a metre: " + indexed.said() + line
-                + String.format(Locale.ENGLISH, "The figure's feet are at %.1f, %.1f, %.1f m (across, up, along)",
-                        feet.across() / 100, feet.up() / 100, feet.along() / 100) + line
-                + listed("10 m", indexed.cells(figure, CellsDrawn.LARGE), indexed.in(figure, CellsDrawn.LARGE)) + line
-                + listed("1 m", indexed.cells(figure, CellsDrawn.SMALL), met) + line
-                + (met.isEmpty() ? "The figure meets nothing, by the metre blocks"
-                        : "THE FIGURE MEETS, by the metre blocks: " + String.join(", ", met));
+                + String.format(Locale.ENGLISH, "%d flying; the feet of the one flown are at %.1f, %.1f, %.1f m"
+                        + " (across, up, along); asking the index of them all took %.0f millionths of a second",
+                        figures.size(), feet.across() / 100, feet.up() / 100, feet.along() / 100, micros) + line
+                + listed("10 m", reached(figures, CellsDrawn.LARGE).size(), coarse) + line
+                + listed("1 m", reached(figures, CellsDrawn.SMALL).size(), met) + line
+                + (met.isEmpty() ? "None of them meets anything, by the metre blocks"
+                        : meeting + " OF THEM MEET SOMETHING, by the metre blocks: " + String.join(", ", met));
     }
 
-    /** The cells of a size the figure reaches into and what the figure meets in them, said in a line. */
-    private String listed(final String size, final List<Bounds> reached, final SortedSet<String> names) {
-        final String from = "It reaches into " + reached.size() + (reached.size() == 1 ? " cell of " : " cells of ")
-                + size + "; in them it meets ";
+    /** How many cells of a size the figures reach into and what they meet in them, said in a line. */
+    private String listed(final String size, final int reached, final SortedSet<String> names) {
+        final String from = "They reach into " + reached + (reached == 1 ? " cell of " : " cells of ")
+                + size + "; in them they meet ";
         if (names.isEmpty()) {
             return from + "nothing";
         }
@@ -111,14 +172,14 @@ public final class TownPlace implements Place {
     public void drawn(final Pass pass, final Camera camera) {
         roads.drawn(pass, camera);
         housing.drawn(pass, camera);
-        if (pass.gathers()) {
+        if (pass.gathers() || lines.step() != 0) {
             return;
         }
-        final Bounds figure = indexed.figure(feet);
-        for (final Bounds cell : indexed.cells(figure, CellsDrawn.LARGE)) {
+        final List<Bounds> figures = figures();
+        for (final Bounds cell : reached(figures, CellsDrawn.LARGE)) {
             cells.large(pass, camera, cell);
         }
-        for (final Bounds cell : indexed.cells(figure, CellsDrawn.SMALL)) {
+        for (final Bounds cell : reached(figures, CellsDrawn.SMALL)) {
             cells.small(pass, camera, cell, !indexed.in(cell.middle(), CellsDrawn.SMALL).isEmpty());
         }
     }

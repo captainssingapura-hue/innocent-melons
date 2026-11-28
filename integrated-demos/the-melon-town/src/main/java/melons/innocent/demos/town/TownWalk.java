@@ -19,8 +19,10 @@ public final class TownWalk {
     public static void main(final String[] args) throws IOException {
         final Town town = new Town();
         final Indexed indexed = new Indexed(town);
+        final KeptOut kept = new KeptOut(indexed);
+        final Group group = new Group(kept, Integer.parseInt(System.getProperty("town.group", "1")));
         new Walk("Melon town: a square kilometre of high-rise flats, and the spatial index's cells round the figure",
-                (card, laid) -> new TownPlace(card, laid, town, indexed),
-                new Flying((x, z) -> 0, "4.5,-424.5,0,3", new KeptOut(indexed))).run();
+                (card, laid) -> new TownPlace(card, laid, town, indexed, group),
+                new Grouped(new Flying((x, z) -> 0, "4.5,-424.5,0,3", kept), group)).run();
     }
 }
