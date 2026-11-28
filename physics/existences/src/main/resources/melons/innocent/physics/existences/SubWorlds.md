@@ -11,6 +11,18 @@ A kind of thing with an inside of its own, to be gone into, through or under.
 
 Any sub-world, where nothing finer is said of its kind: taken as its plain blocks and nothing more.
 
+## Open
+
+Under the sky, with nothing round it.
+
+## OpenGround
+
+The ground in the open: the land a town stands on, between and round whatever is built on it.
+
+## GenericOpenGround
+
+Any open ground, where nothing finer is said of its kind.
+
 ## Enclosing
 
 Gone into: it has rooms, and ways in.

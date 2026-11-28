@@ -21,6 +21,9 @@ import melons.innocent.core.subworld.Paired;
 import melons.innocent.core.subworld.Parted;
 import melons.innocent.core.subworld.Room;
 import melons.innocent.core.subworld.Rooms;
+import melons.innocent.core.subworld.Level;
+import melons.innocent.core.subworld.Topped;
+import melons.innocent.core.subworld.Walkable;
 import melons.innocent.demos.village.Built;
 import melons.innocent.physics.existences.Pairing;
 import melons.innocent.physics.existences.SubEngines;
@@ -57,6 +60,7 @@ final class Indexed {
     private final Mesh mesh = new Mesh(TOP, LEVELS, STEP);
     private final Levelled index = new Levelled(mesh);
     private final Map<String, Inner> worlds = new TreeMap<>();
+    private final List<Walkable> surfaces = new ArrayList<>();
     private final Rooms rooms;
     /** How big a figure is, of its full size. */
     private double scale = 1;
@@ -74,7 +78,12 @@ final class Indexed {
         }
         final List<Built> streets = town.roads().streets();
         for (int street = 0; street < streets.size(); street++) {
-            entered("street " + (street + 1), boxes(streets.get(street).inTheWay()));
+            final List<Bounds> boxes = boxes(streets.get(street).inTheWay());
+            entered("street " + (street + 1), boxes);
+            if (!boxes.isEmpty()) {
+                // for now a street is walked as the open ground is: nothing is bound yet for walking a road
+                surfaces.add(new Topped("street " + (street + 1), new SubWorlds.GenericOpenGround(), boxes, 1));
+            }
         }
         final List<Built> elevated = town.roads().elevatedRoad();
         for (int piece = 0; piece < elevated.size(); piece++) {
@@ -95,6 +104,27 @@ final class Indexed {
     /** The cell of {@code size} that {@code spot} is in, as a box. */
     Bounds cell(final Spot spot, final double size) {
         return mesh.bounds(mesh.cell(mesh.level(size), spot));
+    }
+
+    /** The surfaces there are to walk on: the ground, level and without end, and each street's top. */
+    List<Walkable> surfaces() {
+        final List<Walkable> all = new ArrayList<>();
+        all.add(new Level("the ground", new SubWorlds.GenericOpenGround(), 0, 1));
+        all.addAll(surfaces);
+        return all;
+    }
+
+    /** How big a figure is, of its full size; and how wide and how tall that makes it, in centimetres. */
+    double scale() {
+        return scale;
+    }
+
+    double wide() {
+        return WIDE * scale;
+    }
+
+    double tall() {
+        return TALL * scale;
     }
 
     /** From now on a figure is taken to be {@code share} of its full size. */

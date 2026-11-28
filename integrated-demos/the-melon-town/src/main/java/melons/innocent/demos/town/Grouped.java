@@ -42,7 +42,10 @@ record Grouped(Flying flying, Group group) implements Roamer {
 
     @Override
     public List<String> keys() {
-        return flying.keys();
+        final List<String> keys = new ArrayList<>(flying.keys());
+        keys.add("  Ctrl down to the ground or a street: it lands and walks (Shift: at a walk)");
+        keys.add("  Space, on its feet: off again on its jets");
+        return keys;
     }
 
     /**

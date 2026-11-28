@@ -45,6 +45,7 @@ public final class TownPlace implements Place {
     private final Town town;
     private final Indexed indexed;
     private final Group group;
+    private final OnFoot walking;
     /** Whether the cells are drawn, and how many fly: each a list in the walk's window. */
     private final Dial lines;
     private final Dial sized;
@@ -67,11 +68,13 @@ public final class TownPlace implements Place {
     }
 
     private TownPlace(final Card card, final Laid laid, final Town town, final Indexed indexed) {
-        this(card, laid, town, indexed, new Group(new KeptOut(indexed), 1));
+        this(card, laid, town, indexed, new Group(new KeptOut(indexed), 1), new OnFoot(indexed));
     }
 
     /** The town said, in the index it was already entered into, with the group that flies in it. */
-    TownPlace(final Card card, final Laid laid, final Town town, final Indexed indexed, final Group group) {
+    TownPlace(final Card card, final Laid laid, final Town town, final Indexed indexed, final Group group,
+              final OnFoot walking) {
+        this.walking = walking;
         this.town = town;
         this.indexed = indexed;
         this.group = group;
@@ -153,6 +156,7 @@ public final class TownPlace implements Place {
                 + " blocks of flats, " + town.roads().streets().size() + " stretches of street and an elevated road; "
                 + housing.triangles() / 1_000 + " thousand triangles of housing" + line
                 + "The index, blocks at each level, stepping by ten to a metre: " + indexed.said() + line
+                + walking.said() + line
                 + String.format(Locale.ENGLISH, "%d flying; the feet of the one flown are at %.1f, %.1f, %.1f m"
                         + " (across, up, along); asking the index of them all took %.0f millionths of a second",
                         figures.size(), feet.across() / 100, feet.up() / 100, feet.along() / 100, micros) + line

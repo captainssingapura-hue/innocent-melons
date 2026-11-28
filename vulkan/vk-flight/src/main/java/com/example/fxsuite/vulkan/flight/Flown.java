@@ -39,6 +39,8 @@ public final class Flown implements Roaming {
 
     /** How high a figure's head is over its feet, for the camera to look at. */
     private static final double HEAD = 170;
+    /** How far a figure of full size goes in one turn of its stride, on its feet, in centimetres. */
+    private static final double STRIDE = 150;
 
     private final Source source;
     private final Optional<Keeping> keeping;
@@ -55,6 +57,8 @@ public final class Flown implements Roaming {
     private final Moving moving;
     /** What keeps it out of somewhere. */
     private final Barred barred;
+    /** What may take the figure onto its feet. */
+    private final Grounding grounding;
     /** Whether the view is from the figure's own eyes, whether that view is steadied, and how big the figure is. */
     private boolean own;
     private boolean steady = true;
@@ -72,6 +76,13 @@ public final class Flown implements Roaming {
      */
     public Flown(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies, final Below below,
                  final Bot bot, final Aloft first, final Barred barred) {
+        this(source, keeping, skies, below, bot, first, barred, new Ungrounded());
+    }
+
+    /** A flight that {@code grounding} may take onto its feet. */
+    public Flown(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies, final Below below,
+                 final Bot bot, final Aloft first, final Barred barred, final Grounding grounding) {
+        this.grounding = grounding;
         this.source = source;
         this.keeping = keeping;
         this.skies = skies;
@@ -104,14 +115,8 @@ public final class Flown implements Roaming {
     private void taken(final Step told) {
         before = now;
         chased = chasing;
-        now = now.stepped(told, Clock.STEP, below);
-        final Vec3 allowed = barred.allowed(before.feet(), now.feet());
-        if (!allowed.equals(now.feet())) {
-            // stopped the ways it was barred, going on the ways it was not
-            now = new Aloft(allowed, now.yaw(), new Vec3(allowed.x() == now.feet().x() ? now.going().x() : 0,
-                    allowed.y() == now.feet().y() ? now.going().y() : 0,
-                    allowed.z() == now.feet().z() ? now.going().z() : 0), now.gear(), now.thrust());
-        }
+        final Optional<Aloft> walked = grounding.walked(now, told, Clock.STEP);
+        now = walked.orElseGet(() -> flown(told));
         moving.stepped(spot(now), now.yaw(), Clock.STEP);
         chasing = chasing.stepped(told, Clock.STEP);
         if (told.pressed().contains("V")) {
@@ -175,6 +180,9 @@ public final class Flown implements Roaming {
     public List<Courier.Placed> figures(final double blend) {
         final Aloft shown = shown(blend);
         // a body flying where the figure is, the engine's way up (down is up), for its gait to hold itself as it would
+        if (grounding.afoot()) {
+            return sized(afoot(shown), shown.feet());
+        }
         final Body body = Body.standing(new com.example.fxsuite.avatar.sim.Vec3(shown.feet().x(), -shown.feet().y(),
                 shown.feet().z()), shown.yaw()).toggledFlight();
         final Avatar flying = new Avatar(body, false);
@@ -190,6 +198,28 @@ public final class Flown implements Roaming {
     /** Where {@code flying}'s feet are, as the core engine says a place. */
     private Spot spot(final Aloft flying) {
         return new Spot(flying.feet().x(), flying.feet().y(), flying.feet().z());
+    }
+
+    /** The step {@code told} flown from where the figure is, kept out of whatever bars it. */
+    private Aloft flown(final Step told) {
+        final Aloft flew = now.stepped(told, Clock.STEP, below);
+        final Vec3 allowed = barred.allowed(now.feet(), flew.feet());
+        if (allowed.equals(flew.feet())) {
+            return flew;
+        }
+        // stopped the ways it was barred, going on the ways it was not
+        return new Aloft(allowed, flew.yaw(), new Vec3(allowed.x() == flew.feet().x() ? flew.going().x() : 0,
+                allowed.y() == flew.feet().y() ? flew.going().y() : 0,
+                allowed.z() == flew.feet().z() ? flew.going().z() : 0), flew.gear(), flew.thrust());
+    }
+
+    /** The figure on its feet where {@code shown} has it: walking as fast as it goes, its stride by how far it has. */
+    private List<Courier.Placed> afoot(final Aloft shown) {
+        final double speed = Math.hypot(shown.going().x(), shown.going().z());
+        final Body body = new Body(new com.example.fxsuite.avatar.sim.Vec3(shown.feet().x(), -shown.feet().y(),
+                shown.feet().z()), shown.yaw(), shown.yaw(), speed, 0, 0, 0, false, true,
+                grounding.strode() / (STRIDE * scale) * 2 * Math.PI, 0);
+        return bot.placed(body, 0, Gait.of(new Avatar(body, false), shown.yaw(), 0));
     }
 
     /** From its own eyes the figure sees itself without its head, which is round the eye and not before it. */

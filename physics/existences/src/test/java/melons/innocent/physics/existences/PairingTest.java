@@ -23,8 +23,8 @@ class PairingTest {
 
     @Test
     void eachTreeIsSmallEveryKindWithItsGenericLeaf() {
-        assertEquals(4, worlds.leaves().size());
-        assertEquals(9, worlds.nodes().size());
+        assertEquals(5, worlds.leaves().size());
+        assertEquals(12, worlds.nodes().size());
         assertEquals(4, engines.leaves().size());
         assertEquals(9, engines.nodes().size());
         assertEquals(List.of(), new Defaults(worlds).problems());

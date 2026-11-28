@@ -39,6 +39,8 @@ public record Chasing(double round, double down, double distance) {
     private static final double OWN_FIELD = 62;
     private static final double OWN_NEAR = 4;
     private static final double BEHIND_EYES = 0.5;
+    /** How steeply the own view looks up or down at most, in degrees. */
+    private static final double OWN_STEEPEST = 85;
 
     /** As it begins. */
     public Chasing() {
@@ -81,6 +83,8 @@ public record Chasing(double round, double down, double distance) {
      * round is nothing to it.
      */
     public Camera own(final Vec3 eyes, final double yaw) {
-        return new Orbit(eyes, yaw, down - FIRST_DOWN, BEHIND_EYES).camera(OWN_FIELD, OWN_NEAR);
+        // never quite straight up or down, which a view cannot be taken at
+        return new Orbit(eyes, yaw, Math.clamp(down - FIRST_DOWN, -OWN_STEEPEST, OWN_STEEPEST), BEHIND_EYES)
+                .camera(OWN_FIELD, OWN_NEAR);
     }
 }
