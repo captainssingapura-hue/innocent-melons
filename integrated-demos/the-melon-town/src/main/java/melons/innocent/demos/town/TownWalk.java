@@ -1,13 +1,14 @@
 package melons.innocent.demos.town;
 
 import com.example.fxsuite.vulkan.bench.Walk;
-import com.example.fxsuite.vulkan.flight.Roving;
+import com.example.fxsuite.vulkan.flight.Flying;
 
 import java.io.IOException;
 
 /**
- * Melon town, looked round with a free camera: no engine is attached, nobody is drawn, and nothing is in the way. It
- * begins sixty metres up over the ground a hundred metres south of the town, facing north into it, unless
+ * Melon town, flown round on the jets with the camera behind the figure as on every walk: no engine of the game is
+ * attached and nothing is in the way. Round the figure the spatial index shows the metre cell and the ten-metre cell
+ * it is in, and the console lists what is in each. It begins three metres up in the town, facing north, unless
  * {@code -Dbench.at=x,z,yaw,height} says where.
  */
 public final class TownWalk {
@@ -16,7 +17,7 @@ public final class TownWalk {
     }
 
     public static void main(final String[] args) throws IOException {
-        new Walk("Melon town: a square kilometre of high-rise flats, its streets and an elevated road",
-                TownPlace::new, new Roving("0,-600,0,60")).run();
+        new Walk("Melon town: a square kilometre of high-rise flats, and the spatial index's cells round the figure",
+                TownPlace::new, new Flying((x, z) -> 0, "4.5,-424.5,0,3")).run();
     }
 }

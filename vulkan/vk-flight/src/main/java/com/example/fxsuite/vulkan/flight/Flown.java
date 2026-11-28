@@ -15,6 +15,9 @@ import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.motion.Motion;
+import melons.innocent.core.motion.Moving;
+import melons.innocent.core.motion.Spot;
 
 import java.util.List;
 import java.util.Optional;
@@ -45,6 +48,8 @@ public final class Flown implements Roaming {
     private Chasing chased = chasing;
     private Clock clock = Clock.START;
     private long step;
+    /** How it moves, detected from its steps: the core engine's. */
+    private final Moving moving;
 
     /**
      * A flight told by {@code source}, kept by {@code keeping} where there is one, its sky's clock {@code skies}
@@ -61,6 +66,7 @@ public final class Flown implements Roaming {
         this.now = first.feet().y() >= lowest ? first
                 : new Aloft(new Vec3(first.feet().x(), lowest, first.feet().z()), first.yaw(), first.gear());
         this.before = now;
+        this.moving = new Moving(spot(now), now.yaw());
     }
 
     @Override
@@ -83,6 +89,7 @@ public final class Flown implements Roaming {
         before = now;
         chased = chasing;
         now = now.stepped(told, Clock.STEP, below);
+        moving.stepped(spot(now), now.yaw(), Clock.STEP);
         chasing = chasing.stepped(told, Clock.STEP);
         step++;
         skies.ifPresent(sky -> sky.stepped(Clock.STEP));
@@ -146,6 +153,16 @@ public final class Flown implements Roaming {
         final Avatar flying = new Avatar(body, false);
         final Chasing looking = chasing.between(chased, blend);
         return bot.placed(body, shown.thrust(), Gait.of(flying, shown.yaw(), -looking.down()));
+    }
+
+    @Override
+    public Optional<Motion> motion() {
+        return Optional.of(moving.motion());
+    }
+
+    /** Where {@code flying}'s feet are, as the core engine says a place. */
+    private Spot spot(final Aloft flying) {
+        return new Spot(flying.feet().x(), flying.feet().y(), flying.feet().z());
     }
 
     /** How many steps have been taken. */

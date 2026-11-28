@@ -25,6 +25,8 @@
         <module>core-step</module>
         <!-- How an observer moves: its speed and its way, its turning, and where it will be shortly. -->
         <module>core-motion</module>
+        <!-- The spatial index: cells within cells in space and time, and the one question asked of them. -->
+        <module>core-index</module>
         <!-- How well an observer could see a thing: its sharpness, a number that changes smoothly. -->
         <module>core-visibility</module>
         <!-- A sheet that curves: its height and its rise over any spot, worked out and never faceted. -->
