@@ -39,6 +39,7 @@ final class Indexed {
     private static final double WIDE = 64;
     private static final double TALL = 188;
     private static final String FLATS = "block ";
+    private static final String ELEVATED = "elevated road ";
     private static final double HAIR = 0.01;
 
     private final Mesh mesh = new Mesh(TOP, LEVELS, STEP);
@@ -61,7 +62,7 @@ final class Indexed {
         }
         final List<Built> elevated = town.roads().elevatedRoad();
         for (int piece = 0; piece < elevated.size(); piece++) {
-            entered("elevated road " + (piece + 1), boxes(elevated.get(piece).inTheWay()));
+            entered(ELEVATED + (piece + 1), boxes(elevated.get(piece).inTheWay()));
         }
     }
 
@@ -101,10 +102,10 @@ final class Indexed {
         return index.within(box, mesh.level(size), new While(true));
     }
 
-    /** The blocks of flats the box {@code figure} meets, by their metre blocks: what a figure is kept out of. */
+    /** The blocks of flats and pieces of the elevated road {@code figure} meets: what a figure is kept out of. */
     SortedSet<String> flats(final Bounds figure) {
         final SortedSet<String> flats = met(figure);
-        flats.removeIf(name -> !name.startsWith(FLATS));
+        flats.removeIf(name -> !name.startsWith(FLATS) && !name.startsWith(ELEVATED));
         return flats;
     }
 
