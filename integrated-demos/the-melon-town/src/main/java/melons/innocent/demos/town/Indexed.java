@@ -60,6 +60,7 @@ final class Indexed {
     private final Levelled index = new Levelled(mesh);
     private final Map<String, Inner> worlds = new TreeMap<>();
     private final List<Walkable> surfaces = new ArrayList<>();
+    private final Map<String, List<Walkable>> floors = new TreeMap<>();
     /** How far the elevated road's deck reaches to each side of its middle, parapets left out. */
     private final double elevated;
     private final Rooms rooms;
@@ -178,6 +179,18 @@ final class Indexed {
     private void entered(final Inner world) {
         worlds.put(world.name(), world);
         index.entered(world);
+    }
+
+    /** The floors of each block of flats among {@code names}, read the first time that block is come to. */
+    List<Walkable> floors(final SortedSet<String> names) {
+        final List<Walkable> all = new ArrayList<>();
+        for (final String name : names) {
+            if (worlds.get(name) instanceof Flats flats) {
+                all.addAll(floors.computeIfAbsent(name, block -> new Storeys().of(block, flats.design(),
+                        boxes -> moved(boxes, flats.built()))));
+            }
+        }
+        return all;
     }
 
     /** What is within {@code perimeter}, found once for a tick: by the ten-metre mesh, the metre mesh, then finely. */

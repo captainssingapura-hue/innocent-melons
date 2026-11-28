@@ -8,6 +8,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.subworld.Afoot;
 import melons.innocent.core.subworld.Footing;
 import melons.innocent.core.subworld.Grounds;
+import melons.innocent.core.subworld.OnFloor;
 import melons.innocent.core.subworld.OnSmooth;
 import melons.innocent.core.subworld.Pacing;
 import melons.innocent.core.subworld.Rooms;
@@ -17,6 +18,8 @@ import melons.innocent.physics.existences.Pairing;
 import melons.innocent.physics.existences.SubEngines;
 import melons.innocent.physics.existences.SubWorlds;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -42,8 +45,10 @@ final class OnFoot implements Grounding {
     private static final double DROPS = 60;
 
     private final Indexed indexed;
-    private final Grounds grounds;
-    private final Afoot afoot;
+    private final List<Walkable> open;
+    private final Pairing pairing;
+    private final Map<Pairing.Pair, Pacing> bound;
+    private Grounds grounds;
     private Optional<Walkable> on = Optional.empty();
     private Afoot.Came came = Afoot.Came.KEPT;
     private Footing footing = new Footing(0, 1);
@@ -53,12 +58,15 @@ final class OnFoot implements Grounding {
     OnFoot(final Indexed indexed) {
         this.indexed = indexed;
         final Pacing smooth = new OnSmooth();
+        this.open = indexed.surfaces();
+        this.pairing = new Pairing(new SubWorlds().tree(), new SubEngines().tree());
         final SubEngines.GenericWalking walking = new SubEngines.GenericWalking();
-        this.grounds = new Grounds(indexed.surfaces(), new Pairing(new SubWorlds().tree(), new SubEngines().tree()),
+        this.bound =
                 Map.of(new Pairing.Pair(new SubWorlds.GenericOpenGround(), walking), smooth,
                         new Pairing.Pair(new SubWorlds.GenericRoad(), walking), smooth,
-                        new Pairing.Pair(new SubWorlds.GenericElevatedRoad(), walking), smooth), walking);
-        this.afoot = new Afoot(grounds, DROPS);
+                        new Pairing.Pair(new SubWorlds.GenericElevatedRoad(), walking), smooth,
+                        new Pairing.Pair(new SubWorlds.GenericBuilding(), walking), new OnFloor());
+        this.grounds = new Grounds(open, pairing, bound, walking);
     }
 
     @Override
@@ -71,6 +79,10 @@ final class OnFoot implements Grounding {
         final Rooms.Near around = indexed.around(figure.perimeter(feet, RUNS * scale * seconds));
         near = "within its reach the 10 m mesh names " + around.coarse() + ", the 1 m mesh " + around.fine().size()
                 + ", and " + around.finely() + " asked finely";
+        // the surfaces there are for this tick: those of the open, and the floors of each block within reach
+        final List<Walkable> surfaces = new ArrayList<>(open);
+        surfaces.addAll(indexed.floors(around.fine()));
+        grounds = new Grounds(surfaces, pairing, bound, new SubEngines.GenericWalking());
         if (on.isEmpty()) {
             return landed(before, told, feet, figure, around);
         }
@@ -85,7 +97,7 @@ final class OnFoot implements Grounding {
         final double asked = Math.max(1, Math.hypot(ahead, aside));
         final Spot wanted = new Spot(Math.sin(turned) * ahead + Math.cos(turned) * aside, 0,
                 Math.cos(turned) * ahead - Math.sin(turned) * aside).times(pace / asked);
-        final Afoot.Stood stood = afoot.stepped(new Trod(feet, new Spot(before.going().x(), 0, before.going().z())),
+        final Afoot.Stood stood = new Afoot(grounds, DROPS).stepped(new Trod(feet, new Spot(before.going().x(), 0, before.going().z())),
                 on.get(), new Pacing.Asked(wanted), figure, around.room(), seconds);
         strode += Math.hypot(stood.trod().feet().across() - feet.across(), stood.trod().feet().along() - feet.along());
         on = Optional.of(stood.on());
