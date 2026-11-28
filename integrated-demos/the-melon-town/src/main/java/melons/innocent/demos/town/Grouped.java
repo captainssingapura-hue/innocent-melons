@@ -13,6 +13,8 @@ import com.example.fxsuite.vulkan.bench.play.Keeping;
 import com.example.fxsuite.vulkan.bench.play.Source;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
+import com.example.fxsuite.vulkan.flight.Flown;
+import com.example.fxsuite.vulkan.flight.Flying;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -30,11 +32,11 @@ import java.util.Optional;
  * @param flying the flight
  * @param group  the group behind it
  */
-record Grouped(Roamer flying, Group group) implements Roamer {
+record Grouped(Flying flying, Group group) implements Roamer {
 
     @Override
     public Roaming roaming(final Source source, final Optional<Keeping> keeping, final Skies skies) {
-        return new Led(flying.roaming(source, keeping, skies), group,
+        return new Led(flying.flown(source, keeping, skies), group,
                 new Bot(new Afoot.Said(System.getProperty("bench.bot", "man")).build()));
     }
 
@@ -50,13 +52,11 @@ record Grouped(Roamer flying, Group group) implements Roamer {
      * @param group the group behind it
      * @param bot   the figure each follower is drawn as
      */
-    private record Led(Roaming flown, Group group, Bot bot) implements Roaming {
+    private record Led(Flown flown, Group group, Bot bot) implements Roaming {
 
         /** How hard a follower's jets are drawn working. */
         private static final double THRUST = 0.5;
 
-        /** How far over its feet a flight says its head is, in centimetres. */
-        private static final double HEAD = 170;
 
         @Override
         public void inTheWay(final Obstacles blocks) {
@@ -65,6 +65,7 @@ record Grouped(Roamer flying, Group group) implements Roamer {
 
         @Override
         public double stepped(final double seconds) {
+            flown.sized(group.scale());
             final double blend = flown.stepped(seconds);
             flown.motion().ifPresent(motion -> group.led(new Vec3(motion.at().across(), motion.at().up(),
                     motion.at().along()), flown.yaw(1)));
@@ -113,11 +114,24 @@ record Grouped(Roamer flying, Group group) implements Roamer {
 
         @Override
         public List<Courier.Placed> figures(final double blend) {
-            // the one flown, about where its feet are: the flight says its head, so far over them
-            final List<Courier.Placed> figures = new ArrayList<>(sized(flown.figures(blend),
-                    flown.head(blend).minus(new Vec3(0, HEAD, 0))));
+            return with(flown.figures(blend));
+        }
+
+        @Override
+        public List<Courier.Placed> seen(final double blend) {
+            return with(flown.seen(blend));
+        }
+
+        @Override
+        public void steadied(final boolean steady) {
+            flown.steadied(steady);
+        }
+
+        /** {@code lead}, the parts of the one flown, and every follower flying where it has come to. */
+        private List<Courier.Placed> with(final List<Courier.Placed> lead) {
+            final List<Courier.Placed> figures = new ArrayList<>(lead);
             for (final Vec3 feet : group.followers()) {
-                // a body flying where the follower is, the engine's way up, for its gait to hold itself as it would
+                // a body flying where the follower is, turned the way up the engine has it, for its gait to hold it
                 final Body body = Body.standing(new com.example.fxsuite.avatar.sim.Vec3(feet.x(), -feet.y(),
                         feet.z()), group.yaw()).toggledFlight();
                 figures.addAll(sized(bot.placed(body, THRUST, Gait.of(new Avatar(body, false), group.yaw(), 0)),

@@ -33,6 +33,11 @@ public record Flying(Below below, String first, Barred barred) implements Roamer
 
     @Override
     public Roaming roaming(final Source source, final Optional<Keeping> keeping, final Skies skies) {
+        return flown(source, keeping, skies);
+    }
+
+    /** The flight itself, for whoever is to tell it more than a walk does: how big its figure is. */
+    public Flown flown(final Source source, final Optional<Keeping> keeping, final Skies skies) {
         final String said = System.getProperty("bench.at", "").isBlank() ? first : System.getProperty("bench.at");
         final String[] numbers = said.split(",");
         if (numbers.length != 4) {
@@ -53,8 +58,9 @@ public record Flying(Below below, String first, Barred barred) implements Roamer
     public List<String> keys() {
         return List.of("In the card's window, flying only:", "  mouse: turn, and look up or down (Esc lets it go)",
                 "  W, S: ahead and back", "  A, D: sideways", "  Space: climb; Ctrl: sink",
-                "  Shift: a quarter speed", "  R, V: twice or half as fast (80 cm to 100 m a second)",
+                "  Shift: a quarter speed", "  R, F: twice or half as fast (80 cm to 100 m a second)",
                 "  Q, E: swing the view round; C: back behind", "  scroll: nearer or further",
+                "  V: the view from its own eyes, and back",
                 "  kept half a metre over the ground and the water");
     }
 }

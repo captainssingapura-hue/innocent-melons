@@ -13,6 +13,9 @@ import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.bench.play.Where;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
+import com.example.fxsuite.vulkan.bench.subject.Tone;
+import com.example.fxsuite.vulkan.space.Mat4;
+import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.motion.Motion;
@@ -52,6 +55,10 @@ public final class Flown implements Roaming {
     private final Moving moving;
     /** What keeps it out of somewhere. */
     private final Barred barred;
+    /** Whether the view is from the figure's own eyes, whether that view is steadied, and how big the figure is. */
+    private boolean own;
+    private boolean steady = true;
+    private double scale = 1;
 
     /** A flight nothing bars. */
     public Flown(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies, final Below below,
@@ -107,6 +114,9 @@ public final class Flown implements Roaming {
         }
         moving.stepped(spot(now), now.yaw(), Clock.STEP);
         chasing = chasing.stepped(told, Clock.STEP);
+        if (told.pressed().contains("V")) {
+            own = !own;
+        }
         step++;
         skies.ifPresent(sky -> sky.stepped(Clock.STEP));
         final Where stood = new Where(now.feet().x(), now.feet().y(), now.feet().z());
@@ -151,7 +161,8 @@ public final class Flown implements Roaming {
 
     @Override
     public Camera camera(final double blend) {
-        return chasing.between(chased, blend).camera(head(blend), yaw(blend), below);
+        final Chasing looking = chasing.between(chased, blend);
+        return own ? looking.own(eyes(blend), yaw(blend)) : looking.camera(head(blend), yaw(blend), below);
     }
 
     @Override
@@ -168,7 +179,7 @@ public final class Flown implements Roaming {
                 shown.feet().z()), shown.yaw()).toggledFlight();
         final Avatar flying = new Avatar(body, false);
         final Chasing looking = chasing.between(chased, blend);
-        return bot.placed(body, shown.thrust(), Gait.of(flying, shown.yaw(), -looking.down()));
+        return sized(bot.placed(body, shown.thrust(), Gait.of(flying, shown.yaw(), -looking.down())), shown.feet());
     }
 
     @Override
@@ -179,6 +190,69 @@ public final class Flown implements Roaming {
     /** Where {@code flying}'s feet are, as the core engine says a place. */
     private Spot spot(final Aloft flying) {
         return new Spot(flying.feet().x(), flying.feet().y(), flying.feet().z());
+    }
+
+    /** From its own eyes the figure sees itself without its head, which is round the eye and not before it. */
+    @Override
+    public List<Courier.Placed> seen(final double blend) {
+        return own ? bot.headless(figures(blend)) : figures(blend);
+    }
+
+    @Override
+    public void steadied(final boolean steadily) {
+        steady = steadily;
+    }
+
+    /** Whether the view is from the figure's own eyes. */
+    public boolean own() {
+        return own;
+    }
+
+    /** From now on the figure is drawn, and its eyes are, {@code share} of its full size, about its feet. */
+    public void sized(final double share) {
+        scale = share;
+    }
+
+    /**
+     * Where the figure's own view is taken from. Steadied, it is where its eyes would be if it stood still where it
+     * is, facing as it faces, so it goes as the body goes and not as the head does; not steadied, it is where its
+     * eyes are as the figure is drawn.
+     */
+    private Vec3 eyes(final double blend) {
+        if (!steady) {
+            return glowing(figures(blend)).orElseGet(() -> head(blend));
+        }
+        final Body still = Body.standing(new com.example.fxsuite.avatar.sim.Vec3(0, 0, 0), 0);
+        final Vec3 from = glowing(bot.placed(still, 0, Gait.of(new Avatar(still, false), 0, 0)))
+                .orElse(new Vec3(0, HEAD, 0)).times(scale);
+        final Aloft shown = shown(blend);
+        final double sin = Math.sin(Math.toRadians(shown.yaw()));
+        final double cos = Math.cos(Math.toRadians(shown.yaw()));
+        return new Vec3(shown.feet().x() + cos * from.x() + sin * from.z(), shown.feet().y() + from.y(),
+                shown.feet().z() - sin * from.x() + cos * from.z());
+    }
+
+    /** Midway between the eyes that glow among {@code parts}; nowhere, where the figure has none. */
+    private Optional<Vec3> glowing(final List<Courier.Placed> parts) {
+        final List<Courier.Placed> glowing = parts.stream().filter(part -> part.tone() == Tone.VISOR).toList();
+        if (glowing.isEmpty()) {
+            return Optional.empty();
+        }
+        Vec3 sum = new Vec3(0, 0, 0);
+        for (final Courier.Placed eye : glowing) {
+            sum = sum.plus(new Vec3(eye.stands().at(0, 3), eye.stands().at(1, 3), eye.stands().at(2, 3)));
+        }
+        return Optional.of(sum.times(1.0 / glowing.size()));
+    }
+
+    /** {@code parts} made as big as the figure is, about {@code feet}, which stay where they are. */
+    private List<Courier.Placed> sized(final List<Courier.Placed> parts, final Vec3 feet) {
+        if (scale == 1) {
+            return parts;
+        }
+        final Mat4 about = new Mat4(feet).times(new Sized(scale).matrix()).times(new Mat4(feet.times(-1)));
+        return parts.stream().map(part -> new Courier.Placed(part.tone(), about.times(part.stands()), part.round(),
+                part.tint())).toList();
     }
 
     /** How many steps have been taken. */
