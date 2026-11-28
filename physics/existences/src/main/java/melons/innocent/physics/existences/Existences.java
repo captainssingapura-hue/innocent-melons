@@ -17,12 +17,14 @@ public record Existences() {
     /** The trees. */
     public List<Taxonomy> trees() {
         return List.of(new Shapes().tree(), new Movers().tree(), new Surfaces().tree(), new Conditions().tree(),
-                new BodyPlans().tree(), new BodyParts().tree(), new Postures().tree(), new Movements().tree());
+                new BodyPlans().tree(), new BodyParts().tree(), new Postures().tree(), new Movements().tree(),
+                new SubWorlds().tree(), new SubEngines().tree());
     }
 
     /** Everything wrong with the generic leaves of the trees that have them; none if nothing is. */
     public List<String> ungeneric() {
-        return List.of(new BodyParts().tree(), new Postures().tree(), new Movements().tree()).stream()
+        return List.of(new BodyParts().tree(), new Postures().tree(), new Movements().tree(),
+                new SubWorlds().tree(), new SubEngines().tree()).stream()
                 .flatMap(tree -> new Defaults(tree).problems().stream()).toList();
     }
 

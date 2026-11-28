@@ -5,11 +5,12 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
 
 /**
- * A figure kept out of the town's blocks of flats, roughly, to a metre: a step is taken one way at a time, across,
- * then up, then along, and each way is taken only if the figure's box then meets no block of flats by its metre
- * blocks. So it stops against a wall and slides along it. One already within a block of flats goes where it will,
- * so that it can come out. The elevated road, its ramps, deck and piers, keeps it out as the flats do; streets,
- * which lie within the lowest metre, keep nothing out.
+ * A figure on its jets kept out of the town's sub-worlds: a step is taken one way at a time, across, then up, then
+ * along, and each way is taken only if there is then room for the figure's box. Whether there is room is asked of
+ * the town's index, which answers by the pair of kinds: of a block of flats by its own walls, floors and columns,
+ * so the figure goes through any opening it fits and stops against a wall and slides along it; of the elevated
+ * road by its plain metre blocks. One with no room where it already is goes where it will, so that it can come out.
+ * Streets keep nothing out.
  *
  * @param indexed the town in the index
  */
@@ -30,6 +31,6 @@ record KeptOut(Indexed indexed) implements Barred {
     }
 
     private boolean free(final Vec3 feet) {
-        return indexed.flats(indexed.figure(new Spot(feet.x(), feet.y(), feet.z()))).isEmpty();
+        return indexed.barring(indexed.figure(new Spot(feet.x(), feet.y(), feet.z()))).isEmpty();
     }
 }

@@ -8,16 +8,28 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.index.Blocked;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.index.Cell;
-import melons.innocent.core.index.Composed;
 import melons.innocent.core.index.Covering;
 import melons.innocent.core.index.Levelled;
 import melons.innocent.core.index.Mesh;
 import melons.innocent.core.index.While;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.subworld.ByBlocks;
+import melons.innocent.core.subworld.ByParts;
+import melons.innocent.core.subworld.Feeding;
+import melons.innocent.core.subworld.Inner;
+import melons.innocent.core.subworld.Paired;
+import melons.innocent.core.subworld.Parted;
+import melons.innocent.core.subworld.Room;
+import melons.innocent.core.subworld.Rooms;
 import melons.innocent.demos.village.Built;
+import melons.innocent.physics.existences.Pairing;
+import melons.innocent.physics.existences.SubEngines;
+import melons.innocent.physics.existences.SubWorlds;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.SortedSet;
 
 /**
@@ -44,6 +56,8 @@ final class Indexed {
 
     private final Mesh mesh = new Mesh(TOP, LEVELS, STEP);
     private final Levelled index = new Levelled(mesh);
+    private final Map<String, Inner> worlds = new TreeMap<>();
+    private final Rooms rooms;
 
     /** {@code town} entered, whole things and, where {@code inParts}, their parts. */
     Indexed(final Town town) {
@@ -54,7 +68,7 @@ final class Indexed {
         for (int block = 0; block < town.housing().size(); block++) {
             final Housing.Block stands = town.housing().get(block);
             final List<Bounds> design = designs.get(stands.design());
-            index.entered(new Flats(FLATS + (block + 1), design, stands.built(), this));
+            entered(new Flats(FLATS + (block + 1), design, stands.built(), this));
         }
         final List<Built> streets = town.roads().streets();
         for (int street = 0; street < streets.size(); street++) {
@@ -62,8 +76,13 @@ final class Indexed {
         }
         final List<Built> elevated = town.roads().elevatedRoad();
         for (int piece = 0; piece < elevated.size(); piece++) {
-            entered(ELEVATED + (piece + 1), boxes(elevated.get(piece).inTheWay()));
+            final List<Bounds> boxes = boxes(elevated.get(piece).inTheWay());
+            if (!boxes.isEmpty()) {
+                entered(new Parted(ELEVATED + (piece + 1), new SubWorlds.GenericElevatedRoad(), boxes));
+            }
         }
+        this.rooms = new Rooms(index, worlds, new Paired<>(new Pairing(new SubWorlds().tree(),
+                new SubEngines().tree()), bound(), new ByBlocks(mesh.size(LEVELS))), new SubEngines.Jetpack());
     }
 
     /** What is in the cell of {@code size} that {@code spot} is in. */
@@ -102,11 +121,28 @@ final class Indexed {
         return index.within(box, mesh.level(size), new While(true));
     }
 
-    /** The blocks of flats and pieces of the elevated road {@code figure} meets: what a figure is kept out of. */
-    SortedSet<String> flats(final Bounds figure) {
-        final SortedSet<String> flats = met(figure);
-        flats.removeIf(name -> !name.startsWith(FLATS) && !name.startsWith(ELEVATED));
-        return flats;
+
+    /**
+     * What is bound to which pair of kinds: buildings feed flying by their own pieces, so a figure goes through any
+     * opening it fits; nothing else is said, so an elevated road is fed by its plain blocks. With
+     * {@code -Dtown.fine=false} nothing is bound, and every sub-world is fed by its plain blocks.
+     */
+    private Map<Pairing.Pair, Feeding<Room>> bound() {
+        if (!Boolean.parseBoolean(System.getProperty("town.fine", "true"))) {
+            return Map.of();
+        }
+        return Map.of(new Pairing.Pair(new SubWorlds.GenericBuilding(), new SubEngines.GenericFlying()),
+                new ByParts());
+    }
+
+    private void entered(final Inner world) {
+        worlds.put(world.name(), world);
+        index.entered(world);
+    }
+
+    /** The sub-worlds that leave no room for the box {@code figure}: what a figure on its jets is kept out of. */
+    SortedSet<String> barring(final Bounds figure) {
+        return rooms.barring(figure);
     }
 
     /** What the box {@code figure} meets, by the blocks things have at the finest level, a metre. */
@@ -120,7 +156,8 @@ final class Indexed {
     /** How many things are entered, and how many of them have had their metre blocks made. */
     String said() {
         return index.things() + " things entered by their blocks; " + index.made(2) + " made to ten metres and "
-                + index.made(LEVELS) + " to a metre, as questions came down to them";
+                + index.made(LEVELS) + " to a metre, as questions came down to them; " + worlds.size()
+                + " are sub-worlds, " + rooms.made() + " with their room made";
     }
 
     private void entered(final String name, final List<Bounds> boxes) {
@@ -138,7 +175,17 @@ final class Indexed {
      * @param built  where it stands, and how turned
      * @param town   the town's index, which turns and moves a design's boxes
      */
-    private record Flats(String name, List<Bounds> design, Built built, Indexed town) implements Composed {
+    private record Flats(String name, List<Bounds> design, Built built, Indexed town) implements Inner {
+
+        @Override
+        public SubWorlds.BlockOfFlats kind() {
+            return new SubWorlds.BlockOfFlats();
+        }
+
+        @Override
+        public List<Bounds> parts() {
+            return town.moved(design, built);
+        }
 
         @Override
         public List<Bounds> blocks(final double size) {

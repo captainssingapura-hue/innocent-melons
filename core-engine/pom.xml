@@ -27,6 +27,8 @@
         <module>core-motion</module>
         <!-- The spatial index: cells within cells in space and time, and the one question asked of them. -->
         <module>core-index</module>
+        <!-- Sub-worlds, and what each feeds an engine, bound to the pair of their kinds. -->
+        <module>core-subworld</module>
         <!-- How well an observer could see a thing: its sharpness, a number that changes smoothly. -->
         <module>core-visibility</module>
         <!-- A sheet that curves: its height and its rise over any spot, worked out and never faceted. -->

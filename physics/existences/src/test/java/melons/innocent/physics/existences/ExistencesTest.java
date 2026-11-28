@@ -24,7 +24,7 @@ class ExistencesTest {
     void nothingWrongWithItsTreeEveryNodeWithItsMeaning() {
         assertEquals(List.of(), new Existences().problems());
         assertEquals(List.of("shapes", "movers", "surfaces", "conditions", "body plans", "body parts", "postures",
-                "movements"),
+                "movements", "sub-worlds", "sub-engines"),
                 new Existences().trees().stream().map(Taxonomy::name).toList());
         assertEquals(18, shapes.leaves().size());
         assertEquals(25, shapes.nodes().size());

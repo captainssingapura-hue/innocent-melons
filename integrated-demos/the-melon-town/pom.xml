@@ -31,6 +31,12 @@
             <artifactId>core-index</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
+        <!-- sub-worlds, and what each feeds an engine by the pair of their kinds -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-subworld</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <!-- the free camera the town is looked round with -->
         <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>
