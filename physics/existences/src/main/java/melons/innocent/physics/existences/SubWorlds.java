@@ -26,6 +26,7 @@ public record SubWorlds() {
     /** The tree, read from its leaves, each node with its meaning. */
     public Taxonomy tree() {
         return new Taxonomy("sub-worlds", new SubWorld(), List.of(new GenericSubWorld(), new GenericOpenGround(),
+                new GenericRoad(),
                 new GenericBuilding(),
                 new BlockOfFlats(), new GenericElevatedRoad()), Meanings.INSTANCE.beside(SubWorlds.class));
     }
@@ -45,6 +46,12 @@ public record SubWorlds() {
     public record GenericOpenGround() implements Leaf<OpenGround>, Generic {
         public OpenGround parent() { return new OpenGround(); }
     }
+
+    // Way: laid to be gone along
+
+    public record Way() implements L1<SubWorld> { public SubWorld parent() { return new SubWorld(); } }
+    public record Road() implements L2<Way> { public Way parent() { return new Way(); } }
+    public record GenericRoad() implements Leaf<Road>, Generic { public Road parent() { return new Road(); } }
 
     // Enclosing: gone into
 

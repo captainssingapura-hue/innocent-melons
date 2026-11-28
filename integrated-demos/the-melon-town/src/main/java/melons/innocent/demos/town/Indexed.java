@@ -22,7 +22,6 @@ import melons.innocent.core.subworld.Parted;
 import melons.innocent.core.subworld.Room;
 import melons.innocent.core.subworld.Rooms;
 import melons.innocent.core.subworld.Level;
-import melons.innocent.core.subworld.Topped;
 import melons.innocent.core.subworld.Walkable;
 import melons.innocent.demos.village.Built;
 import melons.innocent.physics.existences.Pairing;
@@ -61,12 +60,15 @@ final class Indexed {
     private final Levelled index = new Levelled(mesh);
     private final Map<String, Inner> worlds = new TreeMap<>();
     private final List<Walkable> surfaces = new ArrayList<>();
+    /** How far the elevated road's deck reaches to each side of its middle, parapets left out. */
+    private final double elevated;
     private final Rooms rooms;
     /** How big a figure is, of its full size. */
     private double scale = 1;
 
     /** {@code town} entered, whole things and, where {@code inParts}, their parts. */
     Indexed(final Town town) {
+        this.elevated = town.roads().elevated() - Roads.PARAPET;
         final List<List<Bounds>> designs = new ArrayList<>();
         for (int design = 0; design < town.designs().size(); design++) {
             designs.add(boxes(new Built(town.designs().get(design), new Vec3(0, 0, 0), 0).inTheWay()));
@@ -80,10 +82,7 @@ final class Indexed {
         for (int street = 0; street < streets.size(); street++) {
             final List<Bounds> boxes = boxes(streets.get(street).inTheWay());
             entered("street " + (street + 1), boxes);
-            if (!boxes.isEmpty()) {
-                // for now a street is walked as the open ground is: nothing is bound yet for walking a road
-                surfaces.add(new Topped("street " + (street + 1), new SubWorlds.GenericOpenGround(), boxes, 1));
-            }
+            surfaces.addAll(new Paved().street("street " + (street + 1), boxes));
         }
         final List<Built> elevated = town.roads().elevatedRoad();
         for (int piece = 0; piece < elevated.size(); piece++) {
@@ -111,6 +110,7 @@ final class Indexed {
         final List<Walkable> all = new ArrayList<>();
         all.add(new Level("the ground", new SubWorlds.GenericOpenGround(), 0, 1));
         all.addAll(surfaces);
+        all.addAll(new Paved().elevated(elevated));
         return all;
     }
 
@@ -161,21 +161,28 @@ final class Indexed {
 
 
     /**
-     * What is bound to which pair of kinds: buildings feed flying by their own pieces, so a figure goes through any
-     * opening it fits; nothing else is said, so an elevated road is fed by its plain blocks. With
-     * {@code -Dtown.fine=false} nothing is bound, and every sub-world is fed by its plain blocks.
+     * What is bound to which pair of kinds: buildings and the elevated road feed every engine, one that flies and
+     * one that walks alike, by their own pieces, so a figure goes through any opening it fits, comes down to within a
+     * hand of a deck, and walks on it kept in by its parapets. With {@code -Dtown.fine=false} nothing is bound, and
+     * every sub-world is fed by its plain blocks.
      */
     private Map<Pairing.Pair, Feeding<Room>> bound() {
         if (!Boolean.parseBoolean(System.getProperty("town.fine", "true"))) {
             return Map.of();
         }
-        return Map.of(new Pairing.Pair(new SubWorlds.GenericBuilding(), new SubEngines.GenericFlying()),
-                new ByParts());
+        return Map.of(new Pairing.Pair(new SubWorlds.GenericBuilding(), new SubEngines.GenericSubEngine()),
+                new ByParts(), new Pairing.Pair(new SubWorlds.GenericElevatedRoad(),
+                        new SubEngines.GenericSubEngine()), new ByParts());
     }
 
     private void entered(final Inner world) {
         worlds.put(world.name(), world);
         index.entered(world);
+    }
+
+    /** What is within {@code perimeter}, found once for a tick: by the ten-metre mesh, the metre mesh, then finely. */
+    Rooms.Near around(final Bounds perimeter) {
+        return rooms.around(perimeter);
     }
 
     /** The sub-worlds that leave no room for the box {@code figure}: what a figure on its jets is kept out of. */

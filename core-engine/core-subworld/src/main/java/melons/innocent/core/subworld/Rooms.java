@@ -6,7 +6,9 @@ import melons.innocent.core.index.Levelled;
 import melons.innocent.core.index.While;
 import melons.innocent.core.motion.Spot;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -56,6 +58,42 @@ public final class Rooms {
             }
         }
         return barring;
+    }
+
+    /**
+     * What was found within a reach, for a tick.
+     *
+     * @param coarse how many things the mesh a level coarser than the finest names within the reach
+     * @param fine   what the finest mesh names within it
+     * @param finely how many of those are sub-worlds, each to be asked by the room its kind feeds
+     * @param room   whether there is room for a box, asked only of those sub-worlds: at once, where there are none
+     */
+    public record Near(int coarse, SortedSet<String> fine, int finely, Room room) {
+    }
+
+    /**
+     * What is within {@code perimeter}, found once for a tick in two stages: by the mesh a level coarser than the
+     * finest and then by the finest, which names the things; and then, of each sub-world named, the room its kind
+     * feeds, to be asked as finely as that room answers. A box asked of the room given back is asked of those
+     * sub-worlds alone, and of nothing where none was named.
+     */
+    public Near around(final Bounds perimeter) {
+        final int finest = index.mesh().finest();
+        final int coarse = index.within(perimeter, Math.max(0, finest - 1), new While(true)).size();
+        final SortedSet<String> fine = coarse == 0 ? new TreeSet<>() : index.within(perimeter, finest,
+                new While(true));
+        final List<Room> near = new ArrayList<>();
+        for (final String name : fine) {
+            final Inner world = worlds.get(name);
+            if (world != null) {
+                near.add(room(world));
+            }
+        }
+        final Spot hair = new Spot(HAIR, HAIR, HAIR);
+        return new Near(coarse, fine, near.size(), box -> {
+            final Bounds within = new Bounds(box.least().plus(hair), box.most().minus(hair));
+            return near.stream().allMatch(room -> room.clear(within));
+        });
     }
 
     /** How many sub-worlds have had their room made. */

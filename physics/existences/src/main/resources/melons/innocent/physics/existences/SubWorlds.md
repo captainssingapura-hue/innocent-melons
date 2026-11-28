@@ -23,6 +23,18 @@ The ground in the open: the land a town stands on, between and round whatever is
 
 Any open ground, where nothing finer is said of its kind.
 
+## Way
+
+Laid on the ground to be gone along.
+
+## Road
+
+A road on the ground: its carriageway, falling from its crown, and the kerbs along its edges.
+
+## GenericRoad
+
+Any road, where nothing finer is said of its kind.
+
 ## Enclosing
 
 Gone into: it has rooms, and ways in.

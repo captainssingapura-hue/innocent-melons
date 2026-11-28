@@ -41,8 +41,8 @@ record Roads(double cell) {
     /** Its road: a shoulder, two lanes each way and a shoulder, and its parapets. */
     private static final double SHOULDER = 100;
     private static final double ELEVATED_LANE = 350;
-    private static final double PARAPET = 50;
-    private static final double FALL = 0.025;
+    static final double PARAPET = 50;
+    static final double FALL = 0.025;
 
     /** Where the streets run, from the town's middle, the same lines both ways. */
     List<Double> lines() {

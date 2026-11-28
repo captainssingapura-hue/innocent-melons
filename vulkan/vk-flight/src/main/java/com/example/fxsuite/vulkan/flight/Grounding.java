@@ -17,6 +17,12 @@ public interface Grounding {
     /** Whether the figure is on its feet now. */
     boolean afoot();
 
+    /**
+     * How much higher the ground is so far across and along than under the figure, in centimetres, for each foot to
+     * be set on its own ground: nothing, where it is level or there is none within a step.
+     */
+    double rise(double across, double along);
+
     /** How far it has walked in all, in centimetres: what its stride is drawn by. */
     double strode();
 }

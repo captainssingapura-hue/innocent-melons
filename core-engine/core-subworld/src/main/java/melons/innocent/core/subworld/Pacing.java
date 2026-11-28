@@ -33,6 +33,12 @@ public interface Pacing {
             return new Bounds(feet.plus(new Spot(-wide / 2, steps, -wide / 2)),
                     feet.plus(new Spot(wide / 2, tall, wide / 2)));
         }
+
+        /** All it could reach into in a tick in which its feet go no further than {@code reach}, any way. */
+        public Bounds perimeter(final Spot feet, final double reach) {
+            return new Bounds(feet.plus(new Spot(-wide / 2 - reach, -reach, -wide / 2 - reach)),
+                    feet.plus(new Spot(wide / 2 + reach, tall + reach, wide / 2 + reach)));
+        }
     }
 
     /** The walker {@code seconds} later: still on {@code on}, or having left it. */

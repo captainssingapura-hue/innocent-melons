@@ -18,6 +18,11 @@ record Ungrounded() implements Grounding {
     }
 
     @Override
+    public double rise(final double across, final double along) {
+        return 0;
+    }
+
+    @Override
     public double strode() {
         return 0;
     }

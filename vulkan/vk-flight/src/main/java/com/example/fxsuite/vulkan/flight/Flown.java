@@ -219,7 +219,7 @@ public final class Flown implements Roaming {
         final Body body = new Body(new com.example.fxsuite.avatar.sim.Vec3(shown.feet().x(), -shown.feet().y(),
                 shown.feet().z()), shown.yaw(), shown.yaw(), speed, 0, 0, 0, false, true,
                 grounding.strode() / (STRIDE * scale) * 2 * Math.PI, 0);
-        return bot.placed(body, 0, Gait.of(new Avatar(body, false), shown.yaw(), 0));
+        return bot.placed(body, 0, Gait.of(new Avatar(body, false), shown.yaw(), 0), false, grounding::rise);
     }
 
     /** From its own eyes the figure sees itself without its head, which is round the eye and not before it. */
