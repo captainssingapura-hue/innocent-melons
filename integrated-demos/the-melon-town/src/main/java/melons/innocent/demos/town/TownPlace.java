@@ -51,6 +51,8 @@ public final class TownPlace implements Place {
     private final Dial sized;
     /** How big the figures are, in hundredths of their full size: a slider in the walk's window. */
     private final Dial size;
+    /** How fast a full jump straight up leaves the ground, in metres a second: a slider too. */
+    private final Dial jump;
     private BuiltDrawn roads;
     private HousingDrawn housing;
     private CellsDrawn cells;
@@ -85,6 +87,8 @@ public final class TownPlace implements Place {
                 Math.max(0, sizes.indexOf(String.valueOf(group.size()))));
         this.size = new Dial("The figures' size, percent of full", 20, 100,
                 Double.parseDouble(System.getProperty("town.size", "100")));
+        this.jump = new Dial("The jump: straight up from a stand, metres a second", 2, 8,
+                Double.parseDouble(System.getProperty("town.jump", "4")));
         try {
             this.roads = new BuiltDrawn(card, laid, town.roadsBuilt());
             this.cells = new CellsDrawn(card, laid);
@@ -103,7 +107,7 @@ public final class TownPlace implements Place {
 
     @Override
     public List<Dial> dials() {
-        return List.of(lines, sized, size);
+        return List.of(lines, sized, size, jump);
     }
 
     @Override
@@ -111,6 +115,7 @@ public final class TownPlace implements Place {
         group.sized(Integer.parseInt(sized.steps().get(sized.step())));
         group.scaled(size.value() / 100);
         indexed.sized(size.value() / 100);
+        walking.jumping(jump.value() * 100);
     }
 
     @Override

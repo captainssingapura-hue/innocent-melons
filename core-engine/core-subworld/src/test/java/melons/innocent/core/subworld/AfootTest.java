@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * and goes, its feet on its surface. Where there is no room it stops, and goes on the way it is not barred; a thing
  * lower than it steps over bars nothing. Up a ramp its feet are on the ramp all the way, and the ramp says how it
  * rises. It runs up onto a kerb without a jump in its height, and off the kerb's far side onto the road. Off the
- * edge of a platform too high to drop from, it stays at the edge. A surface whose kind no engine is bound for is
+ * edge of a platform too high to step down from, it walks off onto nothing. A surface no engine is bound for is
  * never gone onto, and one not declared smooth is refused by the engine. The same ticks made twice come out the same.
  */
 class AfootTest {
@@ -134,14 +134,18 @@ class AfootTest {
     }
 
     @Test
-    void offTheEdgeOfAPlatformTooHighToDropFromItStaysAtTheEdge() {
+    void offTheEdgeOfAPlatformTooHighToStepDownFromItWalksOffOntoNothing() {
         final Strip platform = level("the platform", -500, 500, 300);
         final Afoot afoot = afoot(platform);
-        final Afoot.Stood stood = walked(afoot, standing(platform, 0, 300, 0), new Spot(0, 0, 320), open, 480);
+        Afoot.Stood stood = standing(platform, 0, 300, 0);
+        for (int tick = 0; tick < 480 && stood.came() != Afoot.Came.WALKED_OFF; tick++) {
+            stood = afoot.stepped(stood.trod(), stood.on(), new Pacing.Asked(new Spot(0, 0, 320)), figure, open, TICK);
+        }
         assertEquals("the platform", stood.on().provider());
         assertEquals(300, stood.trod().feet().up(), 1e-9);
-        assertTrue(stood.trod().feet().along() <= 500 && stood.trod().feet().along() > 495, "at its edge");
-        assertEquals(Afoot.Came.STAYED_AT_THE_EDGE, stood.came());
+        assertTrue(stood.trod().feet().along() > 500 && stood.trod().feet().along() < 504, "just past its edge");
+        assertEquals(320, stood.trod().speed(), 1, "going as it was");
+        assertEquals(Afoot.Came.WALKED_OFF, stood.came());
     }
 
     @Test

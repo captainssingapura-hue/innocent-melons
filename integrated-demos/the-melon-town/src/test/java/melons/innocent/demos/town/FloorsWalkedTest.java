@@ -69,4 +69,23 @@ class FloorsWalkedTest {
                 ":0.3;CONTROL:6;W:1;:0.3");
         assertTrue(on.contains("block 45, its roof"), "on the roof: " + on);
     }
+
+    @Test
+    void walkedOffTheRoofsEdgeItFallsAndComesDownOnTheGround() {
+        final List<String> on = walked(new Indexed(town), new Aloft(new Vec3(5_300, 5_000, -42_500), 0, 3),
+                ":0.3;CONTROL:6;W:6;:4");
+        final int roof = on.indexOf("block 45, its roof");
+        assertTrue(roof > 0, "on the roof first: " + on);
+        assertTrue(on.subList(roof, on.size()).contains("its jets"), "then off it, on nothing: " + on);
+        assertTrue(on.get(on.size() - 2).equals("the ground") || on.get(on.size() - 2).startsWith("street"),
+                "and down on the ground at last: " + on);
+    }
+
+    @Test
+    void onItsFeetSpaceJumpsAndItComesDownAgainAndFTurnsItsJetsOnAndOffToFall() {
+        final List<String> on = walked(new Indexed(town), new Aloft(new Vec3(5_300, 200, -46_200), 0, 3),
+                ":0.3;CONTROL:1.2;SPACE:0.8;:1.5;F;SPACE:1;F;:2");
+        assertTrue(on.toString().startsWith("[its jets, the ground, its jets, the ground, its jets, the ground"),
+                "landed; jumped and down; jets on and up, off and fallen: " + on);
+    }
 }

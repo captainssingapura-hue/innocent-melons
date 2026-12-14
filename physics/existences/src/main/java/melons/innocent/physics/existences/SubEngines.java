@@ -25,6 +25,7 @@ public record SubEngines() {
     /** The tree, read from its leaves, each node with its meaning. */
     public Taxonomy tree() {
         return new Taxonomy("sub-engines", new SubEngine(), List.of(new GenericSubEngine(), new GenericFlying(),
+                new GenericFalling(),
                 new Jetpack(), new GenericWalking()), Meanings.INSTANCE.beside(SubEngines.class));
     }
 
@@ -44,6 +45,10 @@ public record SubEngines() {
         public Flying parent() { return new Flying(); }
     }
     public record Jetpack() implements Leaf<Flying> { public Flying parent() { return new Flying(); } }
+    public record Falling() implements L2<Airborne> { public Airborne parent() { return new Airborne(); } }
+    public record GenericFalling() implements Leaf<Falling>, Generic {
+        public Falling parent() { return new Falling(); }
+    }
 
     // Borne: borne by what it stands on
 

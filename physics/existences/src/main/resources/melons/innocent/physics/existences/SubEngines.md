@@ -27,6 +27,14 @@ Any flying, where nothing finer is said of its kind.
 
 A figure on the jets on its back: it hovers, and goes any way it is asked.
 
+## Falling
+
+In free fall: on nothing and driven by nothing, pulled down by the place; it asks only whether there is room.
+
+## GenericFalling
+
+Any free fall, where nothing finer is said of its kind.
+
 ## Borne
 
 Borne by what it stands on.

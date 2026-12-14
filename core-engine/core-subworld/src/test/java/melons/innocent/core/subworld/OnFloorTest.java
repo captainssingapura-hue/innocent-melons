@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Walking on a building's floors, by buildings paired with walking. From the open ground a walker goes onto the
  * floor of an open ground storey lying a little over it, the engine for floors taking over from the engine for the
  * open. On an upper floor it walks from one slab onto the next, through a doorway in a wall and not through the
- * wall, and at a stairwell, where no slab is and the floor below is too far down, it stays at the edge. Of the
+ * wall, and at a stairwell, where no slab is and the floor below is too far down, it walks off. Of the
  * floors one over another, what is under its feet is the one it is on. The engine for floors refuses the open
  * ground, and the engine for the open a floor.
  */
@@ -71,16 +71,20 @@ class OnFloorTest {
     }
 
     @Test
-    void onAnUpperFloorItGoesThroughADoorwayAndNotThroughTheWallAndStaysAtAStairwellsEdge() {
+    void onAnUpperFloorItGoesThroughADoorwayAndNotThroughTheWallAndWalksOffIntoAStairwell() {
         // a wall across the floor at 5 m along, with a doorway a metre wide about its middle
         final List<Bounds> wall = List.of(box(-600, 362, 500, -50, 642, 512), box(50, 362, 500, 600, 642, 512),
                 box(-50, 572, 500, 50, 642, 512));
         final Room room = box -> wall.stream().noneMatch(box::overlaps);
-        final Afoot.Stood through = walked(standing(upper, 0, 362, 400), new Spot(0, 0, 320), room, 240);
+        Afoot.Stood through = standing(upper, 0, 362, 400);
+        for (int tick = 0; tick < 240 && through.came() != Afoot.Came.WALKED_OFF; tick++) {
+            through = afoot().stepped(through.trod(), through.on(), new Pacing.Asked(new Spot(0, 0, 320)), figure,
+                    room, TICK);
+        }
         assertEquals(362, through.trod().feet().up(), 1e-9, "on its floor still");
-        assertTrue(through.trod().feet().along() > 695 && through.trod().feet().along() <= 700,
-                "through the doorway and on to the stairwell's edge: " + through.trod().feet());
-        assertEquals(Afoot.Came.STAYED_AT_THE_EDGE, through.came());
+        assertTrue(through.trod().feet().along() > 700 && through.trod().feet().along() < 704,
+                "through the doorway and off the stairwell's edge: " + through.trod().feet());
+        assertEquals(Afoot.Came.WALKED_OFF, through.came());
         final Afoot.Stood barred = walked(standing(upper, 300, 362, 400), new Spot(0, 0, 320), room, 240);
         assertTrue(barred.trod().feet().along() < 500 - 31, "stopped by the wall: " + barred.trod().feet());
     }

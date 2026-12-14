@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * A flight, with no card and no window. Flown at a steep hillside, it never comes within half a metre of the
  * ground, and its camera never goes into the hill. Asked to sink, it stops half a metre over the ground and no
- * lower. R doubles its speed and F halves it, and it goes about as far as its speed says. A flight kept and played
+ * lower. Shift with the up arrow doubles its speed and with the down arrow halves it, and it goes about as far as its speed says. A flight kept and played
  * again is the same flight, step for step. And it is drawn as a bot on its jets.
  */
 class FlownTest {
@@ -66,8 +66,8 @@ class FlownTest {
         assertEquals(2 * first.speed(), new Aloft(first.feet(), 0, 5).speed(), 1e-9);
         assertEquals(10_000, new Aloft(first.feet(), 0, 7).speed(), 1e-9, "the fastest, 100 m a second");
         assertEquals(4, first.gearFor(12.5), "12.5 m a second");
-        final Flown faster = flown(new Scripted("R;W:4"), Optional.empty(), first);
-        final Flown slower = flown(new Scripted("F;W:4"), Optional.empty(), first);
+        final Flown faster = flown(new Scripted("SHIFT+UP;W:4"), Optional.empty(), first);
+        final Flown slower = flown(new Scripted("SHIFT+DOWN;W:4"), Optional.empty(), first);
         while (!faster.over() || !slower.over()) {
             faster.stepped(1.0 / 60);
             slower.stepped(1.0 / 60);
@@ -83,7 +83,7 @@ class FlownTest {
         final Path kept = folder.resolve("flight.walk");
         final List<Vec3> first = new ArrayList<>();
         try (Keeping keeping = new Keeping(kept, "a test")) {
-            final Flown flight = flown(new Scripted("W:1;W+@40:1;SPACE+D:1;R;W+^-20:1;E:0.5;C"), Optional.of(keeping),
+            final Flown flight = flown(new Scripted("W:1;W+@40:1;SPACE+D:1;SHIFT+UP;W+^-20:1;E:0.5;C"), Optional.of(keeping),
                     new Aloft(new Vec3(0, 300, 0), 0, 3));
             while (!flight.over()) {
                 flight.stepped(1.0 / 60);

@@ -6,8 +6,12 @@ import com.example.fxsuite.vulkan.flight.Grounding;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.subworld.Afoot;
+import melons.innocent.core.subworld.Descent;
+import melons.innocent.core.subworld.Fell;
 import melons.innocent.core.subworld.Footing;
+import melons.innocent.core.subworld.FreeFall;
 import melons.innocent.core.subworld.Grounds;
+import melons.innocent.core.subworld.Leap;
 import melons.innocent.core.subworld.OnFloor;
 import melons.innocent.core.subworld.OnSmooth;
 import melons.innocent.core.subworld.Pacing;
@@ -25,13 +29,21 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The town's figure on its feet. Sunk on its jets to within reach of a surface an engine is bound to walk on, it
- * lands and walks: W, S, A and D take it ahead, back and sideways, at a run unless Shift is held, and the mouse
- * turns it. Space takes it off again. What walks it is the engine bound to the kind of sub-world its surface's
- * provider belongs to, paired with walking. The ground, the streets with their kerbs and the elevated road are all
- * declared open, smooth surfaces, so one engine is bound for all three kinds. Each tick, what is within the
- * figure's reach is found once, by the ten-metre mesh and the metre mesh and then finely of each sub-world named,
- * and the engine asks only that. A thing lower than a share of the figure's height is walked over.
+ * The town's figure off its jets: on its feet, or in free fall. It is one of three ways at any step, and a small
+ * engine of its own moves it in each: on its jets, the flight; on its feet, the walking engine bound to the kind of
+ * sub-world its surface's provider belongs to; in the air with its jets off, free fall.
+ *
+ * <ul>
+ * <li>F turns the jets on and off: on, it flies from where it is; off in the air, it falls.</li>
+ * <li>On its jets, sunk with Ctrl to within reach of a surface it can walk on, it lands and its jets go off.</li>
+ * <li>On its feet W, S, A and D take it ahead, back and sideways, at a run unless Shift is held, and the mouse turns
+ * it. Space jumps: let go at once a hop, held to gather a full jump. Walked off an edge with nothing to step down
+ * onto, it falls.</li>
+ * <li>Falling, it comes down onto whatever surface under it an engine is bound to walk on.</li>
+ * </ul>
+ *
+ * <p>Each tick, what is within the figure's reach is found once, by the ten-metre mesh and the metre mesh and then
+ * finely of each sub-world named; every engine asks only that.
  */
 final class OnFoot implements Grounding {
 
@@ -40,20 +52,31 @@ final class OnFoot implements Grounding {
     private static final double RUNS = 760;
     /** How high a thing it walks over, and how far up it goes onto a surface beside its own, of its height. */
     private static final double OVER = 0.16;
-    /** From how far over a surface it lands when sunk toward it, and how far down it goes from an edge. */
+    /** From how far over a surface it lands when sunk toward it, and how far down it steps from an edge. */
     private static final double REACH = 60;
     private static final double DROPS = 60;
+    /** How hard the town's ground pulls, in centimetres a second each second: the Earth's. */
+    private static final double PULL = 981;
+
+    /** How the figure is going. */
+    private enum Way {
+        ON_ITS_JETS, ON_ITS_FEET, FALLING
+    }
 
     private final Indexed indexed;
     private final List<Walkable> open;
     private final Pairing pairing;
     private final Map<Pairing.Pair, Pacing> bound;
+    private final Leap leap = new Leap();
     private Grounds grounds;
+    private Way way = Way.ON_ITS_JETS;
     private Optional<Walkable> on = Optional.empty();
     private Afoot.Came came = Afoot.Came.KEPT;
     private Footing footing = new Footing(0, 1);
     private String near = "";
     private double strode;
+    private double gathered;
+    private double jumps = 400;
 
     OnFoot(final Indexed indexed) {
         this.indexed = indexed;
@@ -61,12 +84,16 @@ final class OnFoot implements Grounding {
         this.open = indexed.surfaces();
         this.pairing = new Pairing(new SubWorlds().tree(), new SubEngines().tree());
         final SubEngines.GenericWalking walking = new SubEngines.GenericWalking();
-        this.bound =
-                Map.of(new Pairing.Pair(new SubWorlds.GenericOpenGround(), walking), smooth,
-                        new Pairing.Pair(new SubWorlds.GenericRoad(), walking), smooth,
-                        new Pairing.Pair(new SubWorlds.GenericElevatedRoad(), walking), smooth,
-                        new Pairing.Pair(new SubWorlds.GenericBuilding(), walking), new OnFloor());
+        this.bound = Map.of(new Pairing.Pair(new SubWorlds.GenericOpenGround(), walking), smooth,
+                new Pairing.Pair(new SubWorlds.GenericRoad(), walking), smooth,
+                new Pairing.Pair(new SubWorlds.GenericElevatedRoad(), walking), smooth,
+                new Pairing.Pair(new SubWorlds.GenericBuilding(), walking), new OnFloor());
         this.grounds = new Grounds(open, pairing, bound, walking);
+    }
+
+    /** From now on a full jump straight up from a stand leaves the ground at {@code speed} centimetres a second. */
+    void jumping(final double speed) {
+        jumps = speed;
     }
 
     @Override
@@ -74,36 +101,82 @@ final class OnFoot implements Grounding {
         final Spot feet = new Spot(before.feet().x(), before.feet().y(), before.feet().z());
         final double scale = indexed.scale();
         final Pacing.Figure figure = new Pacing.Figure(indexed.wide(), indexed.tall(), indexed.tall() * OVER);
-        final double pace = (told.held().contains("SHIFT") ? WALKS : RUNS) * scale;
-        // all it could reach this tick, going as fast as it can: found once, in stages
-        final Rooms.Near around = indexed.around(figure.perimeter(feet, RUNS * scale * seconds));
+        // all it could reach this tick, as fast as it goes or could run: found once, in stages
+        final double reach = Math.max(RUNS * scale, Math.abs(before.going().y())) * seconds;
+        final Rooms.Near around = indexed.around(figure.perimeter(feet, reach));
         near = "within its reach the 10 m mesh names " + around.coarse() + ", the 1 m mesh " + around.fine().size()
                 + ", and " + around.finely() + " asked finely";
         // the surfaces there are for this tick: those of the open, and the floors of each block within reach
         final List<Walkable> surfaces = new ArrayList<>(open);
         surfaces.addAll(indexed.floors(around.fine()));
         grounds = new Grounds(surfaces, pairing, bound, new SubEngines.GenericWalking());
-        if (on.isEmpty()) {
-            return landed(before, told, feet, figure, around);
-        }
-        if (told.held().contains("SPACE")) {
-            on = Optional.empty();
-            return Optional.empty();
-        }
         final double yaw = before.yaw() + told.turn();
+        if (told.flies()) {
+            // the jets on, from wherever it is; or off, and it falls from where it flies
+            final boolean flew = way == Way.ON_ITS_JETS;
+            way = flew ? Way.FALLING : Way.ON_ITS_JETS;
+            on = Optional.empty();
+            gathered = 0;
+            return flew ? fallen(new Fell(feet, going(before)), yaw, before, figure, around, seconds)
+                    : Optional.empty();
+        }
+        return switch (way) {
+            case ON_ITS_JETS -> landed(before, told, feet, figure, around);
+            case FALLING -> fallen(new Fell(feet, going(before)), yaw, before, figure, around, seconds);
+            case ON_ITS_FEET -> trodden(before, told, yaw, figure, around, seconds);
+        };
+    }
+
+    /** A step on its feet: walked, or jumped, or walked off an edge into a fall. */
+    private Optional<Aloft> trodden(final Aloft before, final Step told, final double yaw, final Pacing.Figure figure,
+                                    final Rooms.Near around, final double seconds) {
+        final Spot feet = new Spot(before.feet().x(), before.feet().y(), before.feet().z());
         final double turned = Math.toRadians(yaw);
+        final double pace = (told.held().contains("SHIFT") ? WALKS : RUNS) * indexed.scale();
         final double ahead = held(told, "W") - held(told, "S");
         final double aside = held(told, "D") - held(told, "A");
         final double asked = Math.max(1, Math.hypot(ahead, aside));
         final Spot wanted = new Spot(Math.sin(turned) * ahead + Math.cos(turned) * aside, 0,
                 Math.cos(turned) * ahead - Math.sin(turned) * aside).times(pace / asked);
-        final Afoot.Stood stood = new Afoot(grounds, DROPS).stepped(new Trod(feet, new Spot(before.going().x(), 0, before.going().z())),
-                on.get(), new Pacing.Asked(wanted), figure, around.room(), seconds);
+        final Trod trod = new Trod(feet, new Spot(before.going().x(), 0, before.going().z()));
+        if (told.held().contains("SPACE") || told.pressed().contains("SPACE")) {
+            gathered += seconds;
+        } else if (gathered > 0) {
+            // let go: off its feet, with as much of a jump as was gathered
+            final Fell leapt = leap.leapt(trod, wanted, jumps * indexed.scale(), leap.share(gathered - seconds));
+            gathered = 0;
+            way = Way.FALLING;
+            on = Optional.empty();
+            return fallen(leapt, yaw, before, figure, around, seconds);
+        }
+        final Afoot.Stood stood = new Afoot(grounds, DROPS).stepped(trod, on.orElseThrow(),
+                new Pacing.Asked(wanted), figure, around.room(), seconds);
         strode += Math.hypot(stood.trod().feet().across() - feet.across(), stood.trod().feet().along() - feet.along());
-        on = Optional.of(stood.on());
         came = stood.came();
         footing = stood.footing();
-        return Optional.of(at(stood.trod(), yaw, before));
+        if (came == Afoot.Came.WALKED_OFF) {
+            way = Way.FALLING;
+            on = Optional.empty();
+            gathered = 0;
+        } else {
+            on = Optional.of(stood.on());
+        }
+        return Optional.of(at(stood.trod().feet(), stood.trod().going(), yaw, before));
+    }
+
+    /** A step of free fall: falling still, or come down onto something and on its feet there. */
+    private Optional<Aloft> fallen(final Fell fell, final double yaw, final Aloft before, final Pacing.Figure figure,
+                                   final Rooms.Near around, final double seconds) {
+        final Descent.Came down = new Descent(grounds, new FreeFall(), PULL).stepped(fell, figure, around.room(),
+                seconds);
+        if (down.landed().isPresent()) {
+            way = Way.ON_ITS_FEET;
+            on = Optional.of(down.landed().get().on());
+            footing = down.landed().get().footing();
+            came = Afoot.Came.LANDED_ON;
+            return Optional.of(at(down.trod().feet(), down.trod().going(), yaw, before));
+        }
+        return Optional.of(at(down.fell().feet(), down.fell().going(), yaw, before));
     }
 
     /** Sunk toward a surface it can walk on and within reach of it, with room there, it lands; else it flies on. */
@@ -120,15 +193,20 @@ final class OnFoot implements Grounding {
         if (!around.room().clear(figure.box(down))) {
             return Optional.empty();
         }
+        way = Way.ON_ITS_FEET;
         on = Optional.of(under.get().on());
         footing = under.get().footing();
         came = Afoot.Came.LANDED_ON;
-        return Optional.of(at(new Trod(down), before.yaw() + told.turn(), before));
+        return Optional.of(at(down, new Spot(0, 0, 0), before.yaw() + told.turn(), before));
     }
 
-    private Aloft at(final Trod trod, final double yaw, final Aloft before) {
-        return new Aloft(new Vec3(trod.feet().across(), trod.feet().up(), trod.feet().along()), yaw,
-                new Vec3(trod.going().across(), 0, trod.going().along()), before.gear(), 0);
+    private Spot going(final Aloft flying) {
+        return new Spot(flying.going().x(), flying.going().y(), flying.going().z());
+    }
+
+    private Aloft at(final Spot feet, final Spot going, final double yaw, final Aloft before) {
+        return new Aloft(new Vec3(feet.across(), feet.up(), feet.along()), yaw,
+                new Vec3(going.across(), going.up(), going.along()), before.gear(), 0);
     }
 
     private double held(final Step told, final String key) {
@@ -137,7 +215,7 @@ final class OnFoot implements Grounding {
 
     @Override
     public boolean afoot() {
-        return on.isPresent();
+        return way == Way.ON_ITS_FEET;
     }
 
     @Override
@@ -152,16 +230,21 @@ final class OnFoot implements Grounding {
         return strode;
     }
 
-    /** What the figure is doing, said in two lines. */
+    /** What the figure is doing, said in a line or two. */
     String said() {
-        if (on.isEmpty()) {
-            return "The one flown is on its jets; sunk with Ctrl to the ground, a street or the elevated road, it"
-                    + " lands and walks; " + near;
+        if (way == Way.ON_ITS_JETS) {
+            return "The one flown is on its jets (F turns them off, and it falls; Ctrl sinks it onto what it can"
+                    + " walk on); " + near;
         }
-        final String engine = grounds.pacing(on.get()).map(pacing -> pacing.getClass().getSimpleName())
+        if (way == Way.FALLING) {
+            return "The one flown is in free fall (F turns its jets on); " + near;
+        }
+        final String engine = grounds.pacing(on.orElseThrow()).map(pacing -> pacing.getClass().getSimpleName())
                 .orElse("none");
         return "The one flown is on its feet on " + on.get().provider() + ", a " + on.get().world().name()
-                + ", walked by " + engine + "; its last step: " + came + "; Space takes it off"
+                + ", walked by " + engine + "; its last step: " + came + "; F turns its jets on, Space jumps"
+                + (gathered > 0 ? String.format(Locale.ENGLISH, " (gathered %.0f%%)", leap.share(gathered) * 100)
+                        : "")
                 + System.lineSeparator() + String.format(Locale.ENGLISH, "The surface there is %.1f cm high and"
                         + " faces %.3f, %.3f, %.3f; ", footing.high(), footing.faces().across(),
                 footing.faces().up(), footing.faces().along()) + near;

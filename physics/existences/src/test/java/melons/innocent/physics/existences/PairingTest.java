@@ -25,8 +25,8 @@ class PairingTest {
     void eachTreeIsSmallEveryKindWithItsGenericLeaf() {
         assertEquals(6, worlds.leaves().size());
         assertEquals(15, worlds.nodes().size());
-        assertEquals(4, engines.leaves().size());
-        assertEquals(9, engines.nodes().size());
+        assertEquals(5, engines.leaves().size());
+        assertEquals(11, engines.nodes().size());
         assertEquals(List.of(), new Defaults(worlds).problems());
         assertEquals(List.of(), new Defaults(engines).problems());
         assertEquals("A building: walls, floors and a roof, with openings to go in and out by.",

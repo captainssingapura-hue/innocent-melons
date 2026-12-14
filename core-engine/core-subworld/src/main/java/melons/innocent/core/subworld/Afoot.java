@@ -10,7 +10,8 @@ import java.util.Optional;
  * threshold over the walker's feet is gone up onto. Where the engine says the walker has left its surface, the
  * world looks for what lies under where it was making for, the threshold up at most and a drop down at most, with
  * room for it there: that is gone onto, and from the next tick the engine bound for that surface walks it. Where
- * there is nothing, the walker stays at the edge it came to.
+ * there is nothing, the walker goes off the edge, going as it was, and is on nothing: it is free fall's from then,
+ * which the world hands it to. Only where there is no room beyond the edge does it stay there.
  *
  * <p>Going from one surface to another is made without a jump: the walker's feet come to the height of what it is
  * now on a little at a time, by so much for the way it has gone and by a little even standing, so a walker runs
@@ -33,7 +34,9 @@ public record Afoot(Grounds grounds, double drops) {
         STEPPED_ONTO,
         /** Left its surface and gone onto another. */
         LANDED_ON,
-        /** Left its surface where nothing is to be gone onto, and stayed at the edge. */
+        /** Left its surface where nothing is to be gone onto, and gone off its edge: it is on nothing now. */
+        WALKED_OFF,
+        /** Left its surface where nothing is to be gone onto and there is no room beyond, and stayed at the edge. */
         STAYED_AT_THE_EDGE
     }
 
@@ -76,6 +79,12 @@ public record Afoot(Grounds grounds, double drops) {
                     return new Stood(new Trod(feet, left.trod().going()), landed.get().on(),
                             landed.get().footing(), Came.LANDED_ON);
                 }
+            }
+            // nothing to go onto: off the edge it goes, on nothing, if there is room for it there
+            final Spot off = here(left.toward(), on, now);
+            if (room.clear(figure.box(off))) {
+                return new Stood(new Trod(off, left.trod().going()), on, footing(on, left.trod().feet()),
+                        Came.WALKED_OFF);
             }
             return new Stood(new Trod(left.trod().feet()), on, footing(on, left.trod().feet()),
                     Came.STAYED_AT_THE_EDGE);
