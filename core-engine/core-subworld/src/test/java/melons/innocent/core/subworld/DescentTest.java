@@ -104,6 +104,19 @@ class DescentTest {
     }
 
     @Test
+    void steppedOffAWallsTopWithAShoulderStillOverItItSlipsClearAndComesDownOnTheGround() {
+        // a parapet half a metre thick and 1.22 m high; its feet 20 cm past the wall's face, its trunk 12 cm over it
+        final Bounds wall = new Bounds(new Spot(-50, 0, -1_000), new Spot(0, 122, 1_000));
+        final Fall fall = fallen(new Fell(new Spot(20, 122, 0), new Spot(0, 0, 0)), box -> !box.overlaps(wall),
+                EARTH, 600);
+        assertEquals("the ground", fall.came().landed().orElseThrow().on().provider(),
+                "not left hanging by its shoulder: " + fall.came().fell().feet());
+        assertEquals(0, fall.came().fell().feet().up(), 1e-6);
+        assertTrue(fall.came().fell().feet().across() >= 32 && fall.came().fell().feet().across() < 40,
+                "slipped just clear of the wall: " + fall.came().fell().feet());
+    }
+
+    @Test
     void onTheMoonItFallsMoreSlowly() {
         final Fell first = new Fell(new Spot(0, 300, 0), new Spot(0, 0, 0));
         assertEquals(Math.sqrt(2 * 300 / 162.0), fallen(first, open, 162, 2_000).ticks() * TICK, 2 * TICK);

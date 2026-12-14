@@ -102,4 +102,13 @@ class FloorsWalkedTest {
         assertTrue(on.get(on.size() - 2).equals("the ground") || on.get(on.size() - 2).startsWith("street"),
                 "and over the side, down on the ground: " + on);
     }
+
+    @Test
+    void climbedOntoTheParapetAndSteppedBackOffItComesDownOnTheDeckAndIsNotLeftHangingByItsShoulder() {
+        final List<String> on = walked(new Indexed(town), new Aloft(new Vec3(300, 1_000, 0), 90, 3),
+                ":0.3;CONTROL:2;W:1.2;:1.5;SHIFT+S:1.2;:2");
+        final int top = on.indexOf("elevated road 1: a top of its pieces");
+        assertTrue(top > 0, "climbed onto the parapet: " + on);
+        assertTrue(on.get(on.size() - 2).equals("elevated road 1"), "and back down on the deck: " + on);
+    }
 }
