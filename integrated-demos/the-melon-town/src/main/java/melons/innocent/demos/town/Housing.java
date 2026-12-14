@@ -28,8 +28,11 @@ record Housing(double cell, Roads roads, List<Structure> designs, int slabs, lon
     private static final double BESIDE = 2_500;
     private static final double BEHIND = 3_500;
 
-    /** One building of the housing: which design, and where it stands. */
-    record Block(int design, Built built, Footprint footprint) {
+    /**
+     * One building of the housing: its number, which is its own whatever else stands or does not; which design; and
+     * where it stands.
+     */
+    record Block(int number, int design, Built built, Footprint footprint) {
     }
 
     /** Every building, block of land by block of land. */
@@ -57,7 +60,24 @@ record Housing(double cell, Roads roads, List<Structure> designs, int slabs, lon
                 }
             }
         }
-        return blocks;
+        return numbered(blocks);
+    }
+
+    /**
+     * Each of {@code blocks} given its number, counted from one in the order they were laid out, and those left out
+     * that stand on a plot kept clear for something else: so a building keeps its number whatever is cleared.
+     */
+    private List<Block> numbered(final List<Block> blocks) {
+        final List<Footprint> plots = roads.plots().stream().map(plot -> new Footprint(plot.across() - plot.half(),
+                plot.across() + plot.half(), plot.along() - plot.half(), plot.along() + plot.half())).toList();
+        final List<Block> standing = new ArrayList<>();
+        for (int block = 0; block < blocks.size(); block++) {
+            final Block laid = blocks.get(block);
+            if (plots.stream().noneMatch(plot -> laid.footprint().meets(plot, 0))) {
+                standing.add(new Block(block + 1, laid.design(), laid.built(), laid.footprint()));
+            }
+        }
+        return standing;
     }
 
     /** A block of land filled in rows, each from its near end, until nothing more fits. */
@@ -77,7 +97,7 @@ record Housing(double cell, Roads roads, List<Structure> designs, int slabs, lon
                 if (there.across1() > land.across1() || there.along1() > land.along1()) {
                     continue;
                 }
-                blocks.add(new Block(design, new Built(designs.get(design),
+                blocks.add(new Block(0, design, new Built(designs.get(design),
                         new Vec3(across - own.across0(), 0, along - own.along0()), turned), there));
                 across = there.across1() + BESIDE;
                 deepest = Math.max(deepest, there.deep());

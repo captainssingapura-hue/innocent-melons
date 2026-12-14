@@ -1,11 +1,8 @@
 package melons.innocent.demos.town;
 
-import com.example.fxsuite.avatar.sim.Prism;
-import com.example.fxsuite.avatar.sim.Volume;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.core.index.Blocked;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.index.Cell;
 import melons.innocent.core.index.Covering;
@@ -38,11 +35,12 @@ import java.util.SortedSet;
 
 /**
  * Melon town in the core's spatial index, stepping by ten: a kilometre, a hundred metres, ten metres and a metre.
- * Every block of flats, every stretch of street and every part of the elevated road is entered by a composition of
- * blocks at each level, covered from the pieces it would be in the way as (a wall, a floor, a column, a deck): one
- * or two blocks at the top, more and tighter level by level, the finer ones made only when a question first comes
- * down to that thing. What is asked of it is the index's one question, in the cell of a size that a spot is in,
- * what is there; and what a figure's box meets by the metre blocks, which is as fine as meeting is found here.
+ * Every block of flats and every road, a street, a part of the elevated road or a spiral ramp, is entered by a
+ * composition of blocks at each level, covered from the pieces it would be in the way as (a wall, a floor, a
+ * column, a deck): one or two blocks at the top, more and tighter level by level, the finer ones made only when a
+ * question first comes down to that thing. What is asked of it is the index's one question, in the cell of a size
+ * that a spot is in, what is there; and what a figure's box meets by the metre blocks, which is as fine as
+ * meeting is found here.
  */
 final class Indexed {
 
@@ -55,11 +53,9 @@ final class Indexed {
     private static final double WIDE = 64;
     private static final double TALL = 188;
     private static final String FLATS = "block ";
-    private static final String ELEVATED = "elevated road ";
     private static final double HAIR = 0.01;
-    /** A deck's piece is thinner than this and at least so broad both ways, in centimetres. */
-    private static final double DECK = 60;
-    private static final double BROAD = 100;
+    /** How near a road's pavement a piece's top is, in centimetres, for the piece to be the pavement's own. */
+    private static final double PAVED = 30;
 
     private final Mesh mesh = new Mesh(TOP, LEVELS, STEP);
     private final Levelled index = new Levelled(mesh);
@@ -67,36 +63,32 @@ final class Indexed {
     private final List<Walkable> surfaces = new ArrayList<>();
     private final Map<String, List<Walkable>> floors = new TreeMap<>();
     private final Map<String, Walkable> tops = new TreeMap<>();
-    /** How far the elevated road's deck reaches to each side of its middle, parapets left out. */
-    private final double elevated;
+    /** Each road's pieces but its pavement's, which is said as it truly lies and not by its pieces. */
+    private final Map<String, List<Bounds>> undecked = new TreeMap<>();
     private final Rooms rooms;
     /** How big a figure is, of its full size. */
     private double scale = 1;
 
     /** {@code town} entered, whole things and, where {@code inParts}, their parts. */
     Indexed(final Town town) {
-        this.elevated = town.roads().elevated() - Roads.PARAPET;
         final List<List<Bounds>> designs = new ArrayList<>();
         for (int design = 0; design < town.designs().size(); design++) {
-            designs.add(boxes(new Built(town.designs().get(design), new Vec3(0, 0, 0), 0).inTheWay()));
+            designs.add(new Boxed(new Built(town.designs().get(design), new Vec3(0, 0, 0), 0).inTheWay()).all());
         }
-        for (int block = 0; block < town.housing().size(); block++) {
-            final Housing.Block stands = town.housing().get(block);
-            final List<Bounds> design = designs.get(stands.design());
-            entered(new Flats(FLATS + (block + 1), design, stands.built(), this));
+        for (final Housing.Block stands : town.housing()) {
+            entered(new Flats(FLATS + stands.number(), designs.get(stands.design()), stands.built(), this));
         }
-        final List<Built> streets = town.roads().streets();
-        for (int street = 0; street < streets.size(); street++) {
-            final List<Bounds> boxes = boxes(streets.get(street).inTheWay());
-            entered("street " + (street + 1), boxes);
-            surfaces.addAll(new Paved().street("street " + (street + 1), boxes));
-        }
-        final List<Built> elevated = town.roads().elevatedRoad();
-        for (int piece = 0; piece < elevated.size(); piece++) {
-            final List<Bounds> boxes = boxes(elevated.get(piece).inTheWay());
-            if (!boxes.isEmpty()) {
-                entered(new Parted(ELEVATED + (piece + 1), new SubWorlds.GenericElevatedRoad(), boxes));
-            }
+        for (final Roads.Way way : town.roads().ways()) {
+            final Boxed boxed = new Boxed(way.built().inTheWay());
+            entered(new Parted(way.name(), way.kind(), boxed.all()));
+            // a built thing is set down a little over where it is said to be, and its pavement with it
+            final double lift = way.built().placed().clip(new Vec3(0, 0, 0)).shown().y();
+            final Swept pavement = new Swept(way.name(), way.kind(), way.section(), way.course(), lift, 1);
+            surfaces.add(pavement);
+            // a piece whose top is at the pavement where its middle is stands for the pavement, and is no top
+            undecked.put(way.name(), boxed.but(piece -> pavement.under((piece.bounds().minX()
+                    + piece.bounds().maxX()) / 2, (piece.bounds().minZ() + piece.bounds().maxZ()) / 2,
+                    piece.top() + PAVED, 2 * PAVED).isPresent()));
         }
         this.rooms = new Rooms(index, worlds, new Paired<>(new Pairing(new SubWorlds().tree(),
                 new SubEngines().tree()), bound(), new ByBlocks(mesh.size(LEVELS))), new SubEngines.Jetpack());
@@ -112,12 +104,12 @@ final class Indexed {
         return mesh.bounds(mesh.cell(mesh.level(size), spot));
     }
 
-    /** The surfaces there are to walk on: the ground, level and without end, and each street's top. */
+    /** The surfaces said outright: the ground, level and without end, and each road's pavement, had of its own
+     * section and course. */
     List<Walkable> surfaces() {
         final List<Walkable> all = new ArrayList<>();
         all.add(new Level("the ground", new SubWorlds.GenericOpenGround(), 0, 1));
         all.addAll(surfaces);
-        all.addAll(new Paved().elevated(elevated));
         return all;
     }
 
@@ -168,18 +160,17 @@ final class Indexed {
 
 
     /**
-     * What is bound to which pair of kinds: buildings and the elevated road feed every engine, one that flies and
-     * one that walks alike, by their own pieces, so a figure goes through any opening it fits, comes down to within a
-     * hand of a deck, and walks on it kept in by its parapets. With {@code -Dtown.fine=false} nothing is bound, and
-     * every sub-world is fed by its plain blocks.
+     * What is bound to which pair of kinds: every sub-world, a building or a road, feeds every engine, one that
+     * flies and one that walks alike, by their own pieces, so a figure goes through any opening it fits, comes
+     * down to within a hand of a deck, and walks on it kept in by its parapets. With {@code -Dtown.fine=false}
+     * nothing is bound, and every sub-world is fed by its plain blocks.
      */
     private Map<Pairing.Pair, Feeding<Room>> bound() {
         if (!Boolean.parseBoolean(System.getProperty("town.fine", "true"))) {
             return Map.of();
         }
-        return Map.of(new Pairing.Pair(new SubWorlds.GenericBuilding(), new SubEngines.GenericSubEngine()),
-                new ByParts(), new Pairing.Pair(new SubWorlds.GenericElevatedRoad(),
-                        new SubEngines.GenericSubEngine()), new ByParts());
+        return Map.of(new Pairing.Pair(new SubWorlds.GenericSubWorld(), new SubEngines.GenericSubEngine()),
+                new ByParts());
     }
 
     private void entered(final Inner world) {
@@ -210,18 +201,11 @@ final class Indexed {
             final Inner world = worlds.get(name);
             if (world != null) {
                 all.add(tops.computeIfAbsent(name, thing -> new Topside(thing + ": a top of its pieces",
-                        world.kind(), new Pieces(world instanceof Flats ? world.parts() : undecked(world.parts())),
+                        world.kind(), new Pieces(undecked.getOrDefault(thing, world.parts())),
                         1)));
             }
         }
         return all;
-    }
-
-    /** {@code parts} but for the broad thin ones a deck is made of. */
-    private List<Bounds> undecked(final List<Bounds> parts) {
-        return parts.stream().filter(part -> part.most().up() - part.least().up() >= DECK
-                || Math.min(part.most().across() - part.least().across(),
-                        part.most().along() - part.least().along()) < BROAD).toList();
     }
 
     /** What is within {@code perimeter}, found once for a tick: by the ten-metre mesh, the metre mesh, then finely. */
@@ -249,12 +233,6 @@ final class Indexed {
                 + " are sub-worlds, " + rooms.made() + " with their room made";
     }
 
-    private void entered(final String name, final List<Bounds> boxes) {
-        if (!boxes.isEmpty()) {
-            index.entered(new Blocked(name, boxes));
-        }
-    }
-
     /**
      * A block of flats as the index sees it: its design's parts, turned and moved to where it stands only when its
      * blocks at a fineness are first asked for, and covered there as any thing is.
@@ -280,19 +258,6 @@ final class Indexed {
         public List<Bounds> blocks(final double size) {
             return new Covering(town.moved(design, built), size).blocks();
         }
-    }
-
-    /** The box round each of {@code volumes}, where it is. */
-    private List<Bounds> boxes(final List<Volume> volumes) {
-        final List<Bounds> boxes = new ArrayList<>();
-        for (final Volume volume : volumes) {
-            if (volume instanceof Prism prism) {
-                final Volume.Bounds flat = prism.bounds();
-                boxes.add(new Bounds(new Spot(flat.minX(), prism.bottom(), flat.minZ()),
-                        new Spot(flat.maxX(), prism.top(), flat.maxZ())));
-            }
-        }
-        return boxes;
     }
 
     /** The box round each of a design's {@code boxes} once it is turned and moved to where {@code built} stands. */

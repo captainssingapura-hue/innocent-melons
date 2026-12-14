@@ -3,7 +3,6 @@ package melons.innocent.demos.town;
 import com.example.fxsuite.building.Structure;
 import melons.innocent.demos.village.Built;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -37,10 +36,8 @@ public record Town(double cell, Roads roads, List<Structure> designs, List<Housi
         this(cell, roads, designs, new Housing(cell, roads, designs, new Designs().slabs(), SEED).blocks());
     }
 
-    /** Its streets, and its elevated road's ramps and viaduct. */
+    /** Every road of it as built: its streets, its elevated road, its spiral ramps. */
     public List<Built> roadsBuilt() {
-        final List<Built> built = new ArrayList<>(roads.streets());
-        built.addAll(roads.elevatedRoad());
-        return built;
+        return roads.ways().stream().map(Roads.Way::built).toList();
     }
 }
