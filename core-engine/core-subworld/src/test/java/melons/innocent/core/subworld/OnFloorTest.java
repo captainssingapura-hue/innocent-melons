@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -19,8 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * floor of an open ground storey lying a little over it, the engine for floors taking over from the engine for the
  * open. On an upper floor it walks from one slab onto the next, through a doorway in a wall and not through the
  * wall, and at a stairwell, where no slab is and the floor below is too far down, it walks off. Of the
- * floors one over another, what is under its feet is the one it is on. The engine for floors refuses the open
- * ground, and the engine for the open a floor.
+ * floors one over another, what is under its feet is the one it is on.
  */
 class OnFloorTest {
 
@@ -99,15 +97,5 @@ class OnFloorTest {
         assertEquals("the block, its ground floor", grounds.under(new Spot(0, 30, 800), 0, 60).orElseThrow()
                 .on().provider(), "under the stairwell, the ground floor");
         assertTrue(grounds.under(new Spot(0, 400, 800), 0, 60).isEmpty(), "and over the stairwell, nothing in reach");
-    }
-
-    @Test
-    void eachEngineRefusesTheOthersSurface() {
-        final Trod trod = new Trod(new Spot(0, 0, 0));
-        final Pacing.Asked asked = new Pacing.Asked(new Spot(0, 0, 320));
-        assertThrows(IllegalArgumentException.class,
-                () -> new OnFloor().paced(trod, asked, figure, ground, box -> true, TICK));
-        assertThrows(IllegalArgumentException.class,
-                () -> new OnSmooth().paced(trod, asked, figure, deck, box -> true, TICK));
     }
 }

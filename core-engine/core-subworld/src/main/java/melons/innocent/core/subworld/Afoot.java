@@ -75,14 +75,14 @@ public record Afoot(Grounds grounds, double drops) {
             if (landed.isPresent() && landed.get().on() != on) {
                 final Spot feet = new Spot(left.toward().across(), landed.get().footing().high(),
                         left.toward().along());
-                if (room.clear(figure.box(feet))) {
+                if (figure.fits(room, feet)) {
                     return new Stood(new Trod(feet, left.trod().going()), landed.get().on(),
                             landed.get().footing(), Came.LANDED_ON);
                 }
             }
             // nothing to go onto: off the edge it goes, on nothing, if there is room for it there
             final Spot off = here(left.toward(), on, now);
-            if (room.clear(figure.box(off))) {
+            if (figure.fits(room, off)) {
                 return new Stood(new Trod(off, left.trod().going()), on, footing(on, left.trod().feet()),
                         Came.WALKED_OFF);
             }
@@ -93,7 +93,7 @@ public record Afoot(Grounds grounds, double drops) {
         final Optional<Grounds.Landed> over = grounds.under(trod.feet(), figure.steps(), 0);
         if (over.isPresent() && over.get().on() != on && over.get().footing().high() > trod.feet().up()) {
             final Spot feet = new Spot(trod.feet().across(), over.get().footing().high(), trod.feet().along());
-            if (room.clear(figure.box(feet))) {
+            if (figure.fits(room, feet)) {
                 return new Stood(new Trod(feet, trod.going()), over.get().on(), over.get().footing(),
                         Came.STEPPED_ONTO);
             }
@@ -107,6 +107,7 @@ public record Afoot(Grounds grounds, double drops) {
     }
 
     private Footing footing(final Walkable on, final Spot feet) {
-        return on.at(feet.across(), feet.along()).orElse(new Footing(feet.up(), 1));
+        return on.under(feet.across(), feet.along(), feet.up() + drops, 2 * drops)
+                .orElse(new Footing(feet.up(), 1));
     }
 }

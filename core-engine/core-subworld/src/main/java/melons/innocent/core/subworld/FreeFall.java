@@ -33,19 +33,19 @@ public record FreeFall() {
         Spot going = pulled;
         Spot feet = now.feet();
         final Spot across = feet.plus(new Spot(mean.across() * seconds, 0, 0));
-        if (room.clear(figure.box(across))) {
+        if (figure.fits(room, across)) {
             feet = across;
         } else {
             going = new Spot(0, going.up(), going.along());
         }
         final Spot along = feet.plus(new Spot(0, 0, mean.along() * seconds));
-        if (room.clear(figure.box(along))) {
+        if (figure.fits(room, along)) {
             feet = along;
         } else {
             going = new Spot(going.across(), going.up(), 0);
         }
         final Spot up = feet.plus(new Spot(0, mean.up() * seconds, 0));
-        if (room.clear(figure.box(up))) {
+        if (figure.fits(room, up)) {
             feet = up;
         } else {
             going = new Spot(going.across(), 0, going.along());

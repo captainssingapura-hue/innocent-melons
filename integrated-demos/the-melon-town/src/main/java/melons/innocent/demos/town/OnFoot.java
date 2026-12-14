@@ -6,6 +6,7 @@ import com.example.fxsuite.vulkan.flight.Grounding;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.subworld.Afoot;
+import melons.innocent.core.subworld.Auto;
 import melons.innocent.core.subworld.Descent;
 import melons.innocent.core.subworld.Fell;
 import melons.innocent.core.subworld.Footing;
@@ -57,10 +58,12 @@ final class OnFoot implements Grounding {
     private static final double DROPS = 60;
     /** How hard the town's ground pulls, in centimetres a second each second: the Earth's. */
     private static final double PULL = 981;
+    /** Gone on less than this share of what it was asked, it is taken as held by what is in its way. */
+    private static final double HELD = 0.3;
 
     /** How the figure is going. */
     private enum Way {
-        ON_ITS_JETS, ON_ITS_FEET, FALLING
+        ON_ITS_JETS, ON_ITS_FEET, FALLING, CLIMBING
     }
 
     private final Indexed indexed;
@@ -68,6 +71,8 @@ final class OnFoot implements Grounding {
     private final Pairing pairing;
     private final Map<Pairing.Pair, Pacing> bound;
     private final Leap leap = new Leap();
+    private final Auto auto = new Auto();
+    private Optional<Auto.Begun> climb = Optional.empty();
     private Grounds grounds;
     private Way way = Way.ON_ITS_JETS;
     private Optional<Walkable> on = Optional.empty();
@@ -109,6 +114,7 @@ final class OnFoot implements Grounding {
         // the surfaces there are for this tick: those of the open, and the floors of each block within reach
         final List<Walkable> surfaces = new ArrayList<>(open);
         surfaces.addAll(indexed.floors(around.fine()));
+        surfaces.addAll(indexed.tops(around.fine()));
         grounds = new Grounds(surfaces, pairing, bound, new SubEngines.GenericWalking());
         final double yaw = before.yaw() + told.turn();
         if (told.flies()) {
@@ -117,6 +123,7 @@ final class OnFoot implements Grounding {
             way = flew ? Way.FALLING : Way.ON_ITS_JETS;
             on = Optional.empty();
             gathered = 0;
+            climb = Optional.empty();
             return flew ? fallen(new Fell(feet, going(before)), yaw, before, figure, around, seconds)
                     : Optional.empty();
         }
@@ -124,6 +131,7 @@ final class OnFoot implements Grounding {
             case ON_ITS_JETS -> landed(before, told, feet, figure, around);
             case FALLING -> fallen(new Fell(feet, going(before)), yaw, before, figure, around, seconds);
             case ON_ITS_FEET -> trodden(before, told, yaw, figure, around, seconds);
+            case CLIMBING -> climbed(yaw, before, seconds);
         };
     }
 
@@ -145,6 +153,7 @@ final class OnFoot implements Grounding {
             // let go: off its feet, with as much of a jump as was gathered
             final Fell leapt = leap.leapt(trod, wanted, jumps * indexed.scale(), leap.share(gathered - seconds));
             gathered = 0;
+            climb = Optional.empty();
             way = Way.FALLING;
             on = Optional.empty();
             return fallen(leapt, yaw, before, figure, around, seconds);
@@ -158,10 +167,33 @@ final class OnFoot implements Grounding {
             way = Way.FALLING;
             on = Optional.empty();
             gathered = 0;
+            climb = Optional.empty();
         } else {
             on = Optional.of(stood.on());
+            // asked on and hardly gone on: something stands in its way, which it may climb of itself
+            final double gone = (stood.trod().feet().across() - feet.across()) * wanted.across()
+                    + (stood.trod().feet().along() - feet.along()) * wanted.along();
+            if (wanted.length() > 0 && gone < HELD * wanted.dot(wanted) * seconds) {
+                climb = auto.climb(stood.trod(), wanted, figure, grounds, around.room());
+                way = climb.isPresent() ? Way.CLIMBING : way;
+            }
         }
-        return Optional.of(at(stood.trod().feet(), stood.trod().going(), yaw, before));
+        return Optional.of(at(stood.trod().feet(), way == Way.CLIMBING ? new Spot(0, 0, 0) : stood.trod().going(),
+                yaw, before));
+    }
+
+    /** A step of a climb: further up and over, or done and on its feet on what it climbed. */
+    private Optional<Aloft> climbed(final double yaw, final Aloft before, final double seconds) {
+        final Auto.Begun begun = climb.orElseThrow();
+        final Auto.Begun further = new Auto.Begun(begun.climbing().stepped(seconds), begun.onto());
+        climb = Optional.of(further);
+        if (further.climbing().over()) {
+            way = Way.ON_ITS_FEET;
+            on = Optional.of(further.onto().on());
+            footing = further.onto().footing();
+            came = Afoot.Came.STEPPED_ONTO;
+        }
+        return Optional.of(at(further.climbing().feet(), new Spot(0, 0, 0), yaw, before));
     }
 
     /** A step of free fall: falling still, or come down onto something and on its feet there. */
@@ -190,7 +222,7 @@ final class OnFoot implements Grounding {
             return Optional.empty();
         }
         final Spot down = new Spot(feet.across(), under.get().footing().high(), feet.along());
-        if (!around.room().clear(figure.box(down))) {
+        if (!figure.fits(around.room(), down)) {
             return Optional.empty();
         }
         way = Way.ON_ITS_FEET;
@@ -215,7 +247,7 @@ final class OnFoot implements Grounding {
 
     @Override
     public boolean afoot() {
-        return way == Way.ON_ITS_FEET;
+        return way == Way.ON_ITS_FEET || way == Way.CLIMBING;
     }
 
     @Override
@@ -235,6 +267,9 @@ final class OnFoot implements Grounding {
         if (way == Way.ON_ITS_JETS) {
             return "The one flown is on its jets (F turns them off, and it falls; Ctrl sinks it onto what it can"
                     + " walk on); " + near;
+        }
+        if (way == Way.CLIMBING) {
+            return "The one flown is " + climb.map(begun -> begun.climbing().said()).orElse("climbing") + "; " + near;
         }
         if (way == Way.FALLING) {
             return "The one flown is in free fall (F turns its jets on); " + near;

@@ -50,7 +50,7 @@ public record Grounds(List<Walkable> surfaces, Pairing pairing, Map<Pairing.Pair
     public Optional<Landed> under(final Spot feet, final double up, final double down) {
         Optional<Landed> best = Optional.empty();
         for (final Walkable surface : surfaces) {
-            final Optional<Footing> footing = surface.at(feet.across(), feet.along());
+            final Optional<Footing> footing = surface.under(feet.across(), feet.along(), feet.up() + up, up + down);
             if (footing.isEmpty() || pacing(surface).isEmpty()) {
                 continue;
             }

@@ -21,4 +21,14 @@ public interface Walkable {
 
     /** What a walk is told so far across and along; nothing, where the surface is not. */
     Optional<Footing> at(double across, double along);
+
+    /**
+     * What a walk is told so far across and along of the surface no higher than {@code from} and no more than
+     * {@code reach} under it: for what lies one over another, as a building's floors do. A surface that is only
+     * ever in one place over a spot says what it always says.
+     */
+    default Optional<Footing> under(final double across, final double along, final double from,
+                                    final double reach) {
+        return at(across, along);
+    }
 }

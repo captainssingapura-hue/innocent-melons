@@ -34,6 +34,20 @@ public interface Pacing {
                     feet.plus(new Spot(wide / 2, tall, wide / 2)));
         }
 
+        /**
+         * Whether there is room for it with its feet at {@code feet}: for its legs, a narrow column from a step
+         * over its feet to its hips, and for its trunk, as wide as it is, from its hips to its head. Its legs being
+         * narrow, the tread before it on a stair, or behind it, is not in its way, where its whole width at its
+         * shins would be; its trunk is over them.
+         */
+        public boolean fits(final Room room, final Spot feet) {
+            final double legs = wide * 0.15;
+            final double hips = tall * 0.5;
+            return room.clear(new Bounds(feet.plus(new Spot(-legs, steps, -legs)), feet.plus(new Spot(legs, hips,
+                    legs)))) && room.clear(new Bounds(feet.plus(new Spot(-wide / 2, hips, -wide / 2)),
+                    feet.plus(new Spot(wide / 2, tall, wide / 2))));
+        }
+
         /** All it could reach into in a tick in which its feet go no further than {@code reach}, any way. */
         public Bounds perimeter(final Spot feet, final double reach) {
             return new Bounds(feet.plus(new Spot(-wide / 2 - reach, -reach, -wide / 2 - reach)),

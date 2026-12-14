@@ -19,8 +19,10 @@ import melons.innocent.core.subworld.Feeding;
 import melons.innocent.core.subworld.Inner;
 import melons.innocent.core.subworld.Paired;
 import melons.innocent.core.subworld.Parted;
+import melons.innocent.core.subworld.Pieces;
 import melons.innocent.core.subworld.Room;
 import melons.innocent.core.subworld.Rooms;
+import melons.innocent.core.subworld.Topside;
 import melons.innocent.core.subworld.Level;
 import melons.innocent.core.subworld.Walkable;
 import melons.innocent.demos.village.Built;
@@ -55,12 +57,16 @@ final class Indexed {
     private static final String FLATS = "block ";
     private static final String ELEVATED = "elevated road ";
     private static final double HAIR = 0.01;
+    /** A deck's piece is thinner than this and at least so broad both ways, in centimetres. */
+    private static final double DECK = 60;
+    private static final double BROAD = 100;
 
     private final Mesh mesh = new Mesh(TOP, LEVELS, STEP);
     private final Levelled index = new Levelled(mesh);
     private final Map<String, Inner> worlds = new TreeMap<>();
     private final List<Walkable> surfaces = new ArrayList<>();
     private final Map<String, List<Walkable>> floors = new TreeMap<>();
+    private final Map<String, Walkable> tops = new TreeMap<>();
     /** How far the elevated road's deck reaches to each side of its middle, parapets left out. */
     private final double elevated;
     private final Rooms rooms;
@@ -191,6 +197,31 @@ final class Indexed {
             }
         }
         return all;
+    }
+
+    /**
+     * What there is to stand on of each sub-world among {@code names}, worked out from its own pieces the first
+     * time it is come to. An elevated road's deck is left out of it: its deck is a slope, which its pieces only
+     * stand for in steps, and is said apart as it truly lies.
+     */
+    List<Walkable> tops(final SortedSet<String> names) {
+        final List<Walkable> all = new ArrayList<>();
+        for (final String name : names) {
+            final Inner world = worlds.get(name);
+            if (world != null) {
+                all.add(tops.computeIfAbsent(name, thing -> new Topside(thing + ": a top of its pieces",
+                        world.kind(), new Pieces(world instanceof Flats ? world.parts() : undecked(world.parts())),
+                        1)));
+            }
+        }
+        return all;
+    }
+
+    /** {@code parts} but for the broad thin ones a deck is made of. */
+    private List<Bounds> undecked(final List<Bounds> parts) {
+        return parts.stream().filter(part -> part.most().up() - part.least().up() >= DECK
+                || Math.min(part.most().across() - part.least().across(),
+                        part.most().along() - part.least().along()) < BROAD).toList();
     }
 
     /** What is within {@code perimeter}, found once for a tick: by the ten-metre mesh, the metre mesh, then finely. */

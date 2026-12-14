@@ -23,10 +23,6 @@ public record OnFloor(double eases) implements Pacing {
     @Override
     public Paced paced(final Trod now, final Asked asked, final Figure figure, final Walkable on, final Room room,
                        final double seconds) {
-        if (!(on instanceof Floored)) {
-            throw new IllegalArgumentException(on.provider() + " is not declared a floor, and this engine walks "
-                    + "only what is");
-        }
         return new Stepping(eases, 0).paced(now, asked, figure, on, room, seconds);
     }
 }

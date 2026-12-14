@@ -33,7 +33,8 @@ class FloorsWalkedTest {
             flown.stepped(1.0 / 120);
             final String said = walking.said();
             final String now = said.startsWith("The one flown is on its feet on ")
-                    ? said.substring("The one flown is on its feet on ".length(), said.indexOf(", a ")) : "its jets";
+                    ? said.substring("The one flown is on its feet on ".length(), said.indexOf(", a "))
+                    : said.startsWith("The one flown is climbing") ? "climbing" : "its jets";
             if (on.isEmpty() || !on.getLast().equals(now)) {
                 on.add(now);
             }
@@ -87,5 +88,18 @@ class FloorsWalkedTest {
                 ":0.3;CONTROL:1.2;SPACE:0.8;:1.5;F;SPACE:1;F;:2");
         assertTrue(on.toString().startsWith("[its jets, the ground, its jets, the ground, its jets, the ground"),
                 "landed; jumped and down; jets on and up, off and fallen: " + on);
+    }
+
+    @Test
+    void onTheViaductWalkedIntoItsParapetItClimbsOntoItAndOnOverTheSideFallsToTheGround() {
+        final List<String> on = walked(new Indexed(town), new Aloft(new Vec3(300, 1_000, 0), 90, 3),
+                ":0.3;CONTROL:2;W:6;:3");
+        final int deck = on.indexOf("elevated road 1");
+        assertTrue(deck > 0, "landed on the deck: " + on);
+        final int climbing = on.indexOf("climbing");
+        assertTrue(climbing > deck, "held by the parapet, it climbs: " + on);
+        assertTrue(on.get(climbing + 1).equals("elevated road 1: a top of its pieces"), "onto its top: " + on);
+        assertTrue(on.get(on.size() - 2).equals("the ground") || on.get(on.size() - 2).startsWith("street"),
+                "and over the side, down on the ground: " + on);
     }
 }

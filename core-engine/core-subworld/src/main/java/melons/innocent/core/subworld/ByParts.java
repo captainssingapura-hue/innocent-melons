@@ -1,9 +1,6 @@
 package melons.innocent.core.subworld;
 
-import melons.innocent.core.index.Bounds;
-import melons.innocent.core.index.Index;
 import melons.innocent.core.index.Mesh;
-import melons.innocent.core.index.While;
 
 /**
  * Room by a sub-world's own pieces: a box is clear where it reaches into none of them. An opening is where no piece
@@ -21,11 +18,6 @@ public record ByParts(Mesh mesh) implements Feeding<Room> {
 
     @Override
     public Room fed(final Inner world) {
-        final Index pieces = new Index(mesh);
-        int piece = 0;
-        for (final Bounds part : world.parts()) {
-            pieces.entered(String.valueOf(piece++), part);
-        }
-        return box -> pieces.within(box, new While(true)).isEmpty();
+        return new Pieces(world.parts(), mesh)::clear;
     }
 }

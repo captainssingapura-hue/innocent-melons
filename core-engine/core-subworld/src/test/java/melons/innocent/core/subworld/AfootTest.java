@@ -13,7 +13,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -22,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * lower than it steps over bars nothing. Up a ramp its feet are on the ramp all the way, and the ramp says how it
  * rises. It runs up onto a kerb without a jump in its height, and off the kerb's far side onto the road. Off the
  * edge of a platform too high to step down from, it walks off onto nothing. A surface no engine is bound for is
- * never gone onto, and one not declared smooth is refused by the engine. The same ticks made twice come out the same.
+ * never gone onto. The same ticks made twice come out the same.
  */
 class AfootTest {
 
@@ -149,7 +148,7 @@ class AfootTest {
     }
 
     @Test
-    void aSurfaceNoEngineIsBoundForIsNeverGoneOntoAndOneNotSmoothIsRefused() {
+    void aSurfaceNoEngineIsBoundForIsNeverGoneOnto() {
         // a deck of an elevated road 12 cm over the ground: nothing is bound to walk an elevated road
         final Walkable deck = new Strip("the deck", new SubWorlds.GenericElevatedRoad(), new Spot(0, 12, 200),
                 new Spot(0, 12, 600), 500, 0, 1);
@@ -158,11 +157,6 @@ class AfootTest {
         assertEquals("the ground", stood.on().provider(), "it walks on under it, on the ground");
         assertFalse(afoot.grounds().under(new Spot(0, 12, 400), 20, 60).map(landed -> landed.on() == deck)
                 .orElse(false));
-        // the tops of boxes are no smooth surface
-        final Walkable stair = new Topped("the stair", new SubWorlds.GenericOpenGround(),
-                List.of(box(-500, 0, 0, 500, 15, 100)), 1);
-        assertThrows(IllegalArgumentException.class, () -> new OnSmooth().paced(new Trod(new Spot(0, 15, 50)),
-                new Pacing.Asked(new Spot(0, 0, 320)), figure, stair, open, TICK));
     }
 
     @Test

@@ -17,7 +17,9 @@ record Stepping(double eases, double climbs) {
 
     Paced paced(final Trod now, final Pacing.Asked asked, final Pacing.Figure figure, final Walkable on,
                 final Room room, final double seconds) {
-        final double grip = on.at(now.feet().across(), now.feet().along()).map(Footing::grip).orElse(1.0);
+        final double over = figure.steps();
+        final double grip = on.under(now.feet().across(), now.feet().along(), now.feet().up() + over, 3 * over)
+                .map(Footing::grip).orElse(1.0);
         final double share = Math.min(1, eases * grip * seconds);
         Spot going = now.going().plus(asked.wanted().minus(now.going()).times(share));
         going = new Spot(going.across(), 0, going.along());
@@ -29,13 +31,13 @@ record Stepping(double eases, double climbs) {
                 continue;
             }
             final Spot wanted = feet.plus(way);
-            final Optional<Footing> there = on.at(wanted.across(), wanted.along());
+            final Optional<Footing> there = on.under(wanted.across(), wanted.along(), feet.up() + over, 3 * over);
             if (there.isEmpty()) {
                 left = Optional.of(left.orElse(feet).plus(way));
                 continue;
             }
             final Spot stood = new Spot(wanted.across(), there.get().high(), wanted.along());
-            if (Math.abs(there.get().rises(way.unit())) <= climbs && room.clear(figure.box(stood))) {
+            if (Math.abs(there.get().rises(way.unit())) <= climbs && figure.fits(room, stood)) {
                 feet = stood;
             } else {
                 going = way.across() != 0 ? new Spot(0, 0, going.along()) : new Spot(going.across(), 0, 0);
