@@ -13,6 +13,8 @@ public record Measures(double size) {
     private static final double STEP = 0.16 * 188;
     private static final double CLIMB = 1.1 * 188;
     private static final double STRIDE = 75;
+    /** The narrowest plank it walks. */
+    private static final double NARROWEST = 20;
     /** The steepest slope it walks, in degrees. */
     private static final double STEEPEST = 45;
 
@@ -41,6 +43,11 @@ public record Measures(double size) {
             return Outcome.WALKED;
         }
         return degrees > 0 ? Outcome.STOPPED : Outcome.OPEN;
+    }
+
+    /** A plank {@code wide}: a figure of full size walks one 20 cm wide, and a smaller one a narrower. */
+    public Outcome plank(final double wide) {
+        return wide >= NARROWEST * size ? Outcome.WALKED : Outcome.OPEN;
     }
 
     /** One thing and then another: the first of them not simply walked decides. */

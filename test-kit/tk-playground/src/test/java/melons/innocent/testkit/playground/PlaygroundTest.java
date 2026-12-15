@@ -36,18 +36,32 @@ class PlaygroundTest {
 
     @Test
     void whatTheTownsWalkGetsWrongAtFullSizeIsAsItWas() {
-        final List<String> known = List.of("1 slope up 40 degrees: climbed over, not walked over",
+        final List<String> known = List.of("1 slope up 40 degrees: left hanging, not walked over",
+                "1 slope down 40 degrees: fallen from, not walked over",
                 "6 stair up, steep: fallen from, not walked over",
                 "6 stair down, ordinary: fallen from, not walked over",
                 "6 stair down, steep: fallen from, not walked over",
                 "6 stair down, uneven: fallen from, not walked over",
-                "8 gap 10 cm: fallen from, not walked over", "8 gap 30 cm: fallen from, not walked over",
-                "11 kerb then gap: fallen from, not walked over", "11 gap then kerb: fallen from, not walked over",
+                "8 gap 10 cm: fallen from, not walked over",
+                "8 gap 30 cm: fallen from, not walked over",
+                "11 kerb then gap: fallen from, not walked over",
+                "11 gap then kerb: fallen from, not walked over",
                 "17 roof to roof, level: fallen from, not walked over",
                 "17 roof to roof, 20 cm higher: fallen from, not walked over",
-                "17 roof to roof, 20 cm lower: fallen from, not walked over");
+                "17 roof to roof, 20 cm lower: fallen from, not walked over",
+                "7 parapet 60 cm: stopped at, not climbed over",
+                "7 parapet 110 cm: stopped at, not climbed over",
+                "7 parapet 160 cm: stopped at, not climbed over",
+                "7 parapet 110 cm at a roof's edge: stopped at, not climbed over",
+                "7 into a parapet sloping 8%: stopped at, not climbed over",
+                "7 into a parapet sloping 20%: stopped at, not climbed over",
+                "7 into a parapet sloping 40%: stopped at, not climbed over");
         assertEquals(known, wrong(0, 1, true));
-        assertEquals(known, wrong(0, 1, false));
+        // at a walk two it falls from at a run it is left hanging in, and it does not get up the spiral's parapet
+        final List<String> walked = new ArrayList<>(known.stream().map(said -> said.startsWith("6 stair up, steep")
+                || said.startsWith("11 gap then kerb") ? said.replace("fallen from", "left hanging") : said).toList());
+        walked.add("21 into the spiral's parapet: stopped at, not climbed over");
+        assertEquals(walked, wrong(0, 1, false));
     }
 
     @Test

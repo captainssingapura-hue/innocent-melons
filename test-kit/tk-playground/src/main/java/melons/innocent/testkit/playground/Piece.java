@@ -2,19 +2,16 @@ package melons.innocent.testkit.playground;
 
 import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.core.index.Bounds;
+import melons.innocent.core.laid.Laid;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.core.motion.Turn;
 import melons.innocent.core.rest.Box;
 import melons.innocent.core.rest.Placed;
 import melons.innocent.core.rest.Rigid;
-import melons.innocent.core.rest.Slab;
 import melons.innocent.core.subworld.Pieces;
-import melons.innocent.core.subworld.Strip;
 import melons.innocent.core.subworld.Topside;
 import melons.innocent.core.subworld.Walkable;
 import melons.innocent.physics.existences.SubWorlds;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -29,6 +26,9 @@ public sealed interface Piece {
 
     /** What kind of sub-world it is. */
     Leaf<?> kind();
+
+    /** What it is made of. */
+    Made made();
 
     /** The boxes it is in the way as. */
     List<Bounds> parts();
@@ -46,8 +46,9 @@ public sealed interface Piece {
      *
      * @param name what it is called
      * @param box  where it is
+     * @param made what it is made of
      */
-    record Block(String name, Bounds box) implements Piece {
+    record Block(String name, Bounds box, Made made) implements Piece {
 
         /** How heavy it is, in kilograms a cubic metre: concrete's, though nothing here moves. */
         private static final double DENSE = 2_400;
@@ -80,23 +81,17 @@ public sealed interface Piece {
     }
 
     /**
-     * A slab leaning along its lane. Its surface is the slope it is. It is in the way as a road works' deck is, flat
-     * boxes each with its top as high as the slope is at the box's upper end, so a box stands over the slope by up
-     * to what a deck's does.
+     * A solid laid along a line: a ramp, a deck, a parapet that climbs with them, a spiral. Its surface is its top as
+     * its line has it, and it is in the way as the boxes it is cut into, which stand a little over that.
      *
      * @param name what it is called
-     * @param from the middle of its top where the lane comes onto it
-     * @param to   the middle of its top where the lane leaves it, further along
-     * @param half how far it reaches to each side
+     * @param laid the solid, which says itself where it is
+     * @param made what it is made of
      */
-    record Ramp(String name, Spot from, Spot to, double half) implements Piece {
+    record Along(String name, Laid laid, Made made) implements Piece {
 
         /** How heavy it is, in kilograms a cubic metre: concrete's, though nothing here moves. */
         private static final double DENSE = 2_400;
-
-        /** How much each of the boxes it is in the way as rises, at most, and how thick it is. */
-        private static final double RISES = 15;
-        private static final double THICK = 20;
 
         @Override
         public Leaf<?> kind() {
@@ -105,37 +100,22 @@ public sealed interface Piece {
 
         @Override
         public List<Bounds> parts() {
-            final int count = Math.max(1, (int) Math.ceil(Math.abs(to.up() - from.up()) / RISES));
-            final List<Bounds> parts = new ArrayList<>();
-            for (int part = 0; part < count; part++) {
-                final Spot near = from.plus(to.minus(from).times((double) part / count));
-                final Spot far = from.plus(to.minus(from).times((part + 1.0) / count));
-                parts.add(new Bounds(new Spot(from.across() - half, Math.min(near.up(), far.up()) - THICK,
-                        near.along()), new Spot(from.across() + half, Math.max(near.up(), far.up()), far.along())));
-            }
-            return parts;
+            return new Cut(laid).boxes();
         }
 
         @Override
         public Walkable surface() {
-            return new Strip(name, kind(), from, to, half, 0, 1);
-        }
-
-        /** How long its top is, along its slope. */
-        private double length() {
-            return to.minus(from).length();
+            return new Lying(name, kind(), laid);
         }
 
         @Override
         public Rigid rigid() {
-            return new Rigid(name, new Slab(2 * half, THICK, length()), DENSE).anchored();
+            return new Rigid(name, laid, DENSE).anchored();
         }
 
         @Override
         public Placed placed() {
-            final Turn leans = new Turn(new Spot(1, 0, 0),
-                    -Math.atan2(to.up() - from.up(), to.along() - from.along()));
-            return new Placed(from.minus(leans.turned(new Spot(0, THICK / 2, -length() / 2))), leans);
+            return new Placed(new Spot(0, 0, 0));
         }
     }
 }

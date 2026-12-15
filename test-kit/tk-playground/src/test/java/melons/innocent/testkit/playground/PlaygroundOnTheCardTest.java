@@ -53,6 +53,9 @@ class PlaygroundOnTheCardTest {
             pictured(canvas, place, new Orbit(new Vec3(0, 100, 6_700), 40, 18, 2_800).camera(48, 10), "stairs");
             pictured(canvas, place, new Orbit(new Vec3(0, 250, 9_600), 40, 22, 3_600).camera(48, 10), "gaps");
             pictured(canvas, place, new Orbit(new Vec3(0, 500, 15_500), 40, 22, 4_200).camera(48, 10), "roofs");
+            pictured(canvas, place, new Orbit(new Vec3(0, 250, 24_700), 40, 22, 3_600).camera(48, 10), "planks");
+            pictured(canvas, place, new Orbit(new Vec3(0, 150, 28_000), 25, 24, 4_200).camera(48, 10), "parapets");
+            pictured(canvas, place, new Orbit(new Vec3(0, 350, 33_500), 35, 26, 4_600).camera(48, 10), "spiral");
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
             final List<Dial> dials = place.dials();
             assertEquals(playground.engines().names(), dials.getFirst().steps());

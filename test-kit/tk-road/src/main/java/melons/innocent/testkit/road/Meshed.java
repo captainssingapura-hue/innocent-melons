@@ -5,6 +5,7 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import melons.innocent.core.laid.Laid;
 import melons.innocent.core.rest.Box;
 import melons.innocent.core.rest.ShapeImpl;
+import melons.innocent.testkit.LaidMeshed;
 
 /**
  * A piece of the road's shape as a mesh: a box its six faces, a solid laid along a line as that solid is. The

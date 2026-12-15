@@ -33,6 +33,12 @@
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-onfoot</artifactId>
         </dependency>
+        <!-- the solid laid along a line, which the kit draws from its own answers -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-laid</artifactId>
+            <version>${core.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.example.fxsuite.texture</groupId>
             <artifactId>tx-materials</artifactId>

@@ -9,7 +9,6 @@ import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Cuboid;
-import com.example.fxsuite.vulkan.form.Merged;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.render.Looked;
@@ -20,18 +19,15 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.core.motion.Turn;
-import melons.innocent.core.rest.Box;
-import melons.innocent.core.rest.Placed;
-import melons.innocent.core.rest.ShapeImpl;
-import melons.innocent.core.rest.Slab;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * The playground to walk about in: every lane's pieces, blocks in concrete and ramps in asphalt, and at each lane's
+ * The playground to walk about in: every lane's pieces, each in what it is made of, and at each lane's
  * start a mat in the colour of how the lane should come out for a figure as big as the one walking: green walked
  * over, amber climbed over, red stopped at, blue fallen from, white not yet settled. In the walk's window a list
  * chooses which walk engine has charge of the figure, and another sends the figure to a lane; the place says how the
@@ -51,11 +47,10 @@ public final class PlaygroundPlace implements Place {
     private final Dial size;
     private final Dial jump;
     private final List<AutoCloseable> made = new ArrayList<>();
-    private Looked concrete;
-    private Looked asphalt;
+    /** A look and everything there is made of it, as one mesh, for each thing pieces are made of. */
+    private final Map<Made, Looked> looks = new EnumMap<>(Made.class);
+    private final Map<Made, Shaped> shapes = new EnumMap<>(Made.class);
     private Looked painted;
-    private Shaped blocks;
-    private Shaped ramps;
     private Shaped mat;
     private long sent;
     private Watched watched;
@@ -79,11 +74,12 @@ public final class PlaygroundPlace implements Place {
         final int lane = (int) names.stream().takeWhile(name -> !name.startsWith(first)).count();
         sent(playground.lanes().get(lane < names.size() ? lane : 0));
         try {
-            concrete = looked(card, laid, new Materials.Concrete());
-            asphalt = looked(card, laid, new Materials.Asphalt());
+            for (final Made of : Made.values()) {
+                looks.put(of, looked(card, laid, of.material()));
+                shapes.put(of, shaped(card, laid, new Shown(playground.pieces().stream()
+                        .filter(piece -> piece.made() == of).toList()).mesh()));
+            }
             painted = looked(card, laid, new Materials.GlossPaint());
-            blocks = shaped(card, laid, merged(false));
-            ramps = shaped(card, laid, merged(true));
             mat = shaped(card, laid, new Cuboid(MAT, THIN, MAT).formed());
         } catch (final RuntimeException refused) {
             close();
@@ -101,30 +97,6 @@ public final class PlaygroundPlace implements Place {
         final Shaped shaped = new Shaped(card, laid, mesh);
         made.add(shaped);
         return shaped;
-    }
-
-    /** Every ramp as one mesh, or everything but the ramps, each the shape it is in the core's world. */
-    private Mesh merged(final boolean ramp) {
-        return new Merged(playground.pieces().stream().filter(piece -> piece instanceof Piece.Ramp == ramp)
-                .map(piece -> new Merged.Placed(meshed(piece.rigid().shape()), stands(piece.placed()))).toList())
-                .mesh();
-    }
-
-    private Mesh meshed(final ShapeImpl<?> shape) {
-        return switch (shape) {
-            case Box box -> new Cuboid(box.across(), box.up(), box.along()).formed();
-            case Slab slab -> meshed(slab.box());
-            default -> throw new IllegalArgumentException("a shape the playground does not draw: " + shape);
-        };
-    }
-
-    /** What takes a thing's own frame to the world, where it stands as {@code placed} says. */
-    private Mat4 stands(final Placed placed) {
-        final Turn back = placed.turned().back();
-        final Spot at = placed.at();
-        return new Mat4(new Vec3(at.across(), at.up(), at.along())).times(new Mat4(
-                way(back.turned(new Spot(1, 0, 0))), way(back.turned(new Spot(0, 1, 0))),
-                way(back.turned(new Spot(0, 0, 1)))));
     }
 
     private Vec3 way(final Spot spot) {
@@ -167,7 +139,7 @@ public final class PlaygroundPlace implements Place {
                 + " red, stopped at; blue, fallen from; white, not yet settled" + line
                 + String.format(Locale.ENGLISH, "Last sent to: %s. At %.0f%% of full size it should be %s", lane.name(),
                         playground.scale() * 100, lane.expected(playground.scale()).words()) + line
-                + (watched.over() || watched.outcome() == Outcome.FELL ? "It was " + watched.outcome().words()
+                + (watched.settled() ? "It was " + watched.outcome().words()
                         : "Not over it yet") + line
                 + "By " + engines.name() + line + engines.said();
     }
@@ -175,8 +147,7 @@ public final class PlaygroundPlace implements Place {
     @Override
     public void drawn(final Pass pass, final Camera camera) {
         final Mat4 still = new Mat4(new Vec3(0, 0, 0));
-        concrete.drawn(pass, blocks, still, camera, 1);
-        asphalt.drawn(pass, ramps, still, camera, 1);
+        looks.forEach((of, look) -> look.drawn(pass, shapes.get(of), still, camera, 1));
         for (final Lane lane : playground.lanes()) {
             painted.drawn(pass, mat, new Mat4(way(lane.start()).plus(new Vec3(0, THIN / 2, 0))), camera, 1,
                     lane.expected(playground.scale()).tint());

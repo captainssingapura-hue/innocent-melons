@@ -13,6 +13,7 @@ public final class Watched {
     private final Lane lane;
     private boolean stood;
     private boolean fell;
+    private boolean down;
     private boolean climbed;
     private boolean over;
 
@@ -27,24 +28,25 @@ public final class Watched {
 
     /** A step taken: the figure going as {@code doing} says, its feet at {@code at}. */
     public void told(final Doing doing, final Vec3 at) {
-        if (over) {
+        if (settled()) {
             return;
         }
         stood = stood || doing == Doing.ON_ITS_FEET;
         fell = fell || stood && doing == Doing.FALLING;
+        down = down || fell && doing == Doing.ON_ITS_FEET;
         climbed = climbed || doing == Doing.CLIMBING;
-        over = stood && lane.over(new Spot(at.x(), at.y(), at.z()));
+        over = stood && !fell && lane.over(new Spot(at.x(), at.y(), at.z()));
     }
 
-    /** Whether it has got to the end. */
-    public boolean over() {
-        return over;
+    /** Whether it is settled: it has got to the end, or has fallen and come down. */
+    public boolean settled() {
+        return over || down;
     }
 
     /** How it has come out, if it goes no further than it has. */
     public Outcome outcome() {
         if (fell) {
-            return Outcome.FELL;
+            return down ? Outcome.FELL : Outcome.HUNG;
         }
         if (!over) {
             return Outcome.STOPPED;

@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * The stations, each a few lanes side by side of one kind of difficulty graded in size, and each said once. They are
- * numbered as the scenarios put to the user were, of which these are the eight to begin with. To add one, lay its
+ * numbered as the scenarios put to the user were, planks and the spiral after them. To add one, lay its
  * lanes in a method of its own and add it to {@link #lanes}.
  */
 public final class Stations {
@@ -28,6 +28,9 @@ public final class Stations {
         lanes.addAll(kerbAndGap(4 * BEHIND));
         lanes.addAll(roofs(5 * BEHIND));
         lanes.addAll(elevated(6 * BEHIND));
+        lanes.addAll(planks(8 * BEHIND));
+        lanes.addAll(new Parapets(9 * BEHIND).lanes());
+        lanes.addAll(new Spiral(11 * BEHIND + END).lanes());
         return lanes;
     }
 
@@ -123,6 +126,22 @@ public final class Stations {
                     + (high > 0 ? "higher" : "lower")), across(lane, highs.length), along, 2 * HIGH)
                     .level(END).gap(30).riser(high).level(END).lane(figure -> figure.gap(30, high)));
         }
+        return lanes;
+    }
+
+    /** 20: single planks from one roof to another, from broad to narrow, and one that climbs. */
+    private List<Lane> planks(final double along) {
+        final int[] wides = {100, 60, 45, 30, 20};
+        final List<Lane> lanes = new ArrayList<>();
+        for (int lane = 0; lane < wides.length; lane++) {
+            final int wide = wides[lane];
+            lanes.add(new Laying("20 plank " + wide + " cm wide", across(lane, wides.length + 1), along, HIGH)
+                    .level(END).plank(END, wide, 0).level(END).lane(figure -> figure.plank(wide)));
+        }
+        final Lane climbing = new Laying("20 plank 30 cm wide, climbing", across(wides.length, wides.length + 1), along,
+                HIGH).level(END).plank(END, 30, 100).level(END).lane(figure -> figure.plank(30));
+        lanes.add(climbing);
+        lanes.add(climbing.back("20 plank 30 cm wide, going down", figure -> figure.plank(30)));
         return lanes;
     }
 

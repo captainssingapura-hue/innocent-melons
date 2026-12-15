@@ -1,4 +1,4 @@
-package melons.innocent.testkit.road;
+package melons.innocent.testkit;
 
 import com.example.fxsuite.vulkan.form.Forming;
 import com.example.fxsuite.vulkan.form.Mesh;
@@ -18,14 +18,14 @@ import java.util.List;
  *
  * @param laid the solid
  */
-record LaidMeshed(Laid laid) {
+public record LaidMeshed(Laid laid) {
 
     /** How far apart the places along a straight line are, and how far a line may turn between two, in degrees. */
     private static final double APART = 2_000;
     private static final double TURNED = 4;
 
     /** The solid as a mesh, in its own frame. */
-    Mesh formed() {
+    public Mesh formed() {
         final Forming forming = new Forming(new Vec3(0, 0, 0));
         final Line line = laid.line();
         final double bends = Math.abs(line.bends(laid.from()));

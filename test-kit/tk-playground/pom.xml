@@ -37,6 +37,12 @@
             <artifactId>tk-ground</artifactId>
         </dependency>
         <!-- the loose body, the world at rest things stand in, and what a mover is on -->
+        <!-- the solid laid along a line, of which sloping and round things are made -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-laid</artifactId>
+            <version>${core.version}</version>
+        </dependency>
         <!-- sub-worlds, and the index they are found in -->
         <dependency>
             <groupId>melons.innocent.core</groupId>

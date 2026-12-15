@@ -12,6 +12,8 @@ public enum Outcome {
     STOPPED("stopped at", new Vec3(0.75, 0.1, 0.1)),
     /** It leaves the surface on the way, and falls. */
     FELL("fallen from", new Vec3(0.15, 0.3, 0.8)),
+    /** It leaves the surface on the way and never comes down: held up by what is no surface. */
+    HUNG("left hanging", new Vec3(0.6, 0.1, 0.6)),
     /** Not yet settled: to be judged by eye. */
     OPEN("not yet settled", new Vec3(0.85, 0.85, 0.85));
 
