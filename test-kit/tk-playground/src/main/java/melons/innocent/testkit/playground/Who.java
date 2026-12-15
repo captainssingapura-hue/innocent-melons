@@ -22,9 +22,9 @@ public enum Who {
     public Measures measures(final double size) {
         return switch (this) {
             case TWO_LEGS -> new Measures(0.16 * 188 * size, 1.1 * 188 * size, 37.5 * size, 75 * size, 45, 12 * size,
-                    30 * size, 64 * size, true);
+                    30 * size, 64 * size, 64 * size);
             case FOUR_LEGS -> new Measures(22 * size, 0, 45 * size, 45 * size, 35, 8 * size, 25 * size,
-                    45 * size, false);
+                    45 * size, 100 * size);
         };
     }
 }

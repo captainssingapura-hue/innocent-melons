@@ -6,18 +6,13 @@ import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.core.moves.Falling;
-import melons.innocent.core.moves.Found;
 import melons.innocent.core.moves.FourFooted;
 import melons.innocent.core.moves.Long;
 import melons.innocent.core.moves.OnFours;
-import melons.innocent.core.moves.Pair;
 import melons.innocent.core.moves.Paws;
 import melons.innocent.core.moves.Reading;
-import melons.innocent.core.moves.SurfaceMoves;
 import melons.innocent.core.moves.Surroundings;
 import melons.innocent.core.moves.Trot;
-import melons.innocent.core.subworld.Fell;
 import melons.innocent.core.subworld.Walkable;
 
 import java.util.ArrayList;
@@ -55,7 +50,8 @@ public final class FourWalk implements WalkEngine {
     private Surroundings around = new Surroundings(List.of(), List.of());
     private Optional<Shown> now = Optional.empty();
     private Optional<Shown> before = Optional.empty();
-    private Aloft fell = new Aloft(new Vec3(0, 0, 0), 0, 3);
+    /** As it last was, for it to be drawn so between being taken up and set down. */
+    private Optional<Shown> last = Optional.empty();
     private double size = 1;
     private double gone;
 
@@ -75,16 +71,18 @@ public final class FourWalk implements WalkEngine {
         gather(feet);
         before = now;
         if (now.isEmpty()) {
-            return Optional.of(fallen(feet, from, told, body, seconds));
+            now = Optional.of(aloft(feet, from, body));
+            before = now;
         }
         final OnFours was = now.get().on();
-        final OnFours on = new FourFooted(body).stepped(was, wanted(told, was.yaw() + told.turn()), told.turn(), around,
-                seconds);
+        final OnFours on = new FourFooted(body, PULL).stepped(was, wanted(told, was.yaw() + told.turn()),
+                told.turn(), around, seconds);
         gone += Math.hypot(on.middle().across() - was.middle().across(), on.middle().along() - was.middle().along());
         // a step is come up and down in a little while, so its back does not jump
         final double share = Math.min(1, EASES * seconds);
+        final double down = on.falling() ? 1 : share;
         final double tilt = (on.front().high() - on.rear().high()) / body.span();
-        now = Optional.of(new Shown(on, now.get().high() + (on.middle().up() - now.get().high()) * share,
+        now = Optional.of(new Shown(on, now.get().high() + (on.middle().up() - now.get().high()) * down,
                 now.get().tilt() + (tilt - now.get().tilt()) * share,
                 new Trot(body, around).stepped(now.get().paws(), on, seconds)));
         return Optional.of(at(on.middle(), on.yaw(), on.going(), from));
@@ -115,32 +113,12 @@ public final class FourWalk implements WalkEngine {
         return told.held().contains(key) ? 1 : 0;
     }
 
-    /** A tick in the air: falling still, or come down, each pair of its feet on what is under it. */
-    private Aloft fallen(final Spot feet, final Aloft from, final Step told, final Long body, final double seconds) {
-        final double yaw = from.yaw() + told.turn();
-        final SurfaceMoves.Came came = new Falling(body.limits(), PULL).stepped(new Fell(feet,
-                new Spot(0, from.going().y(), 0)), around, seconds);
-        came.now().ifPresent(down -> {
-            final double high = down.on().high();
-            final OnFours level = new OnFours(down.stood(), yaw, new Spot(0, 0, 0), new Pair(high, 0),
-                    new Pair(high, 0));
-            final OnFours on = new FourFooted(body).held(new OnFours(level.middle(), yaw, level.going(),
-                    new Pair(under(level, body.span() / 2, high), 0),
-                    new Pair(under(level, -body.span() / 2, high), 0)),
-                    level.middle(), yaw, new Reading(around, body.limits())).orElse(level);
-            now = Optional.of(new Shown(on, on.middle().up(), (on.front().high() - on.rear().high()) / body.span(),
-                    new Trot(body, around).set(on)));
-            before = now;
-        });
-        fell = came.now().map(down -> at(down.stood(), yaw, new Spot(0, 0, 0), from))
-                .orElseGet(() -> at(came.left().orElseThrow().feet(), yaw, came.left().get().going(), from));
-        return fell;
-    }
-
-    /** How high the ground is so far toward its front, a slope's rise or so off {@code high}. */
-    private double under(final OnFours on, final double far, final double high) {
-        return around.top(on.middle().plus(on.facing().times(far)), high + Math.abs(far), 2 * Math.abs(far))
-                .map(Found::high).orElse(high);
+    /** Set down in the air where {@code from} has it: level, both its ends falling. */
+    private Shown aloft(final Spot feet, final Aloft from, final Long body) {
+        final OnFours on = new FourFooted(body, PULL).dropped(feet, from.yaw(), new Spot(from.going().x(),
+                from.going().y(), from.going().z()), around);
+        return new Shown(on, on.middle().up(), (on.front().high() - on.rear().high()) / body.span(),
+                new Trot(body, around).set(on));
     }
 
     private Aloft at(final Spot feet, final double yaw, final Spot going, final Aloft from) {
@@ -150,12 +128,12 @@ public final class FourWalk implements WalkEngine {
 
     @Override
     public Optional<List<Courier.Placed>> drawn(final double blend, final boolean headless) {
-        return Optional.of(new Hound(size).held(stood(blend), headless));
+        return now.or(() -> last).map(shown -> new Hound(size).held(stood(blend), headless));
     }
 
     @Override
     public Optional<Vec3> eyes(final double blend) {
-        return Optional.of(new Hound(size).eyes(stood(blend)));
+        return now.or(() -> last).map(shown -> new Hound(size).eyes(stood(blend)));
     }
 
     @Override
@@ -163,16 +141,10 @@ public final class FourWalk implements WalkEngine {
         return OptionalDouble.of(HEAD * size);
     }
 
-    /** How it stands between its last two ticks; in the air, level with its legs hanging. */
+    /** How it stands between its last two ticks. */
     private Hound.Stood stood(final double blend) {
-        if (now.isEmpty() || before.isEmpty()) {
-            final OnFours level = new OnFours(new Spot(fell.feet().x(), fell.feet().y(), fell.feet().z()), fell.yaw(),
-                    new Spot(0, 0, 0), new Pair(fell.feet().y(), 0), new Pair(fell.feet().y(), 0));
-            return stood(level.middle(), level.yaw(), 0, new Trot(new Long(size), new Surroundings(List.of(),
-                    List.of())).set(level).feet().stream().map(Paws.Paw::at).toList());
-        }
-        final Shown is = now.get();
-        final Shown was = before.get();
+        final Shown is = now.or(() -> last).orElseThrow();
+        final Shown was = before.or(() -> last).orElseThrow();
         final Spot middle = between(was.on().middle(), is.on().middle(), blend);
         return stood(new Spot(middle.across(), was.high() + (is.high() - was.high()) * blend, middle.along()),
                 was.on().yaw() + ((is.on().yaw() - was.on().yaw() + 540) % 360 - 180) * blend,
@@ -195,6 +167,7 @@ public final class FourWalk implements WalkEngine {
 
     @Override
     public void dropped() {
+        last = now.or(() -> last);
         now = Optional.empty();
         before = Optional.empty();
     }
@@ -206,12 +179,12 @@ public final class FourWalk implements WalkEngine {
 
     @Override
     public Doing doing() {
-        return now.isPresent() ? Doing.ON_ITS_FEET : Doing.FALLING;
+        return now.filter(shown -> !shown.on().falling()).isPresent() ? Doing.ON_ITS_FEET : Doing.FALLING;
     }
 
     @Override
     public boolean afoot() {
-        return now.isPresent();
+        return doing() == Doing.ON_ITS_FEET;
     }
 
     @Override
@@ -236,7 +209,7 @@ public final class FourWalk implements WalkEngine {
 
     @Override
     public String said() {
-        if (now.isEmpty()) {
+        if (doing() == Doing.FALLING) {
             return "The four-legged robot is falling";
         }
         final OnFours on = now.get().on();
@@ -245,7 +218,7 @@ public final class FourWalk implements WalkEngine {
         final Reading reading = new Reading(around, body.limits());
         final String ahead = reading.footed(front, on.front().high(), on.facing())
                 .map(found -> reading.read(front, found, on.facing(), 2 * body.span()).said(front))
-                .orElse("its front feet over a gap");
+                .orElse(on.front().held() ? "its front feet over a gap" : "its front out past an edge");
         return String.format(Locale.ENGLISH, "The four-legged robot is on its feet, its front %.1f cm high and its rear"
                 + " %.1f, going %.1f m a second", on.front().high(), on.rear().high(), on.going().length() / 100)
                 + System.lineSeparator() + "Ahead of its front feet: " + ahead;

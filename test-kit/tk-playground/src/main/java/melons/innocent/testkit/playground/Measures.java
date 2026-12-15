@@ -13,14 +13,13 @@ package melons.innocent.testkit.playground;
  * @param foot   how wide a foot is
  * @param reach  how far out from the middle one reaches
  * @param wide   how wide its body is
- * @param leaves whether it goes off an edge, and falls, or stands at it
+ * @param length how long it is: a gap has to be longer for it to go off into it, and not only wedge its nose there
  */
 public record Measures(double step, double climb, double gap, double most, double steep, double foot, double reach,
-                       double wide, boolean leaves) {
+                       double wide, double length) {
 
-    private Outcome edge() {
-        return leaves ? Outcome.FELL : Outcome.STOPPED;
-    }
+    /** A gap this near a body's own length, as a share of it, may come out either way. */
+    private static final double CLOSE = 0.05;
 
     /** The surface going up by {@code high} at once, or down where that is under nothing. */
     public Outcome riser(final double high) {
@@ -28,7 +27,7 @@ public record Measures(double step, double climb, double gap, double most, doubl
             return Outcome.WALKED;
         }
         if (high < 0) {
-            return edge();
+            return Outcome.FELL;
         }
         return high <= climb ? Outcome.CLIMBED : Outcome.STOPPED;
     }
@@ -36,7 +35,12 @@ public record Measures(double step, double climb, double gap, double most, doubl
     /** No surface for {@code across}, the far side higher by {@code high}. */
     public Outcome gap(final double across, final double high) {
         if (across > most) {
-            return edge();
+            return Math.abs(across - length) <= length * CLOSE ? Outcome.OPEN
+                    : across > length ? Outcome.FELL : Outcome.STOPPED;
+        }
+        if (length > wide && high < -step && -high < length) {
+            // a long body stands before a gap it would only wedge its nose in
+            return Outcome.STOPPED;
         }
         return across > gap ? Outcome.OPEN : riser(high);
     }
@@ -51,7 +55,7 @@ public record Measures(double step, double climb, double gap, double most, doubl
 
     /** A stair rising or falling so many {@code degrees} as a whole, its highest riser {@code most}. */
     public Outcome stair(final double most, final double degrees) {
-        return degrees > steep + 0.01 ? Outcome.STOPPED : riser(most);
+        return degrees > steep + 0.01 && Math.abs(most) <= step ? Outcome.STOPPED : riser(most);
     }
 
     /** A plank so {@code broad}: walked where both feet go on it side by side, not gone onto where it takes balance. */
@@ -67,12 +71,12 @@ public record Measures(double step, double climb, double gap, double most, doubl
         if (broad >= foot && apart / 2 + foot <= reach && high <= step) {
             return Outcome.WALKED;
         }
-        return apart > wide ? edge() : Outcome.STOPPED;
+        return apart > wide ? Outcome.FELL : Outcome.STOPPED;
     }
 
     /** Set down across the top of a thin wall and going off it: nothing is said of a body too long to stand there. */
     public Outcome off(final Outcome falls) {
-        return leaves ? falls : Outcome.OPEN;
+        return length <= wide ? falls : Outcome.OPEN;
     }
 
     /** One thing and then another: open where either is, else what comes of the second unless it is simply walked. */

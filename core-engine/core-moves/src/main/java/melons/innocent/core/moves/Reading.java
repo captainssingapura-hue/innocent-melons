@@ -192,6 +192,16 @@ public record Reading(Surroundings around, Limits limits) {
         return falls(line, edge, last.high()) ? Stretch.Why.DROP : Stretch.Why.NARROW;
     }
 
+    /**
+     * Whether a body at {@code spot}, where nothing holds it, going {@code way} from something {@code high}, would go
+     * down there or a little further on: it has room there, and what is before it is neither a surface nor a gap too
+     * narrow to take it.
+     */
+    public boolean falls(final Spot spot, final double high, final Spot way) {
+        return around.top(spot, high + limits.steps(), 2 * limits.steps()).isEmpty()
+                && around.fits(limits.figure(), up(spot, high)) && falls(new Line(spot, way), 0, high);
+    }
+
     /** Whether a body gone past {@code edge} would go down: not over a gap too narrow to take it. */
     private boolean falls(final Line line, final double edge, final double high) {
         final double tall = limits.figure().tall();

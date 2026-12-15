@@ -75,6 +75,9 @@ class RobotOnTheCardTest {
             pictured(canvas, place, cast, gone("6 stair up, ordinary", 560), "stair");
             pictured(canvas, place, cast, gone("1 slope up 30", 700), "slope");
             pictured(canvas, place, cast, gone("4 riser up 15", 385), "riser");
+            pictured(canvas, place, cast, gone("5 riser down 200", 360), "edge");
+            pictured(canvas, place, cast, gone("5 riser down 200", 440), "tipping");
+            pictured(canvas, place, cast, gone("5 riser down 45", 440), "ledge");
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
         }
     }

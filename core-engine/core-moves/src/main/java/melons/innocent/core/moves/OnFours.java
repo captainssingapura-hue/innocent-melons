@@ -13,6 +13,11 @@ import melons.innocent.core.motion.Spot;
  */
 public record OnFours(Spot middle, double yaw, Spot going, Pair front, Pair rear) {
 
+    /** Whether either end of it is falling. */
+    public boolean falling() {
+        return front.falling() || rear.falling();
+    }
+
     /** The way it faces over the ground, one long. */
     public Spot facing() {
         final double round = Math.toRadians(yaw);

@@ -44,6 +44,9 @@ public record Trot(Long body, Surroundings around) {
         final boolean lift = first >= 0 && off(now, on, first) > lags;
         return new Paws(IntStream.range(0, FEET).mapToObj(foot -> {
             final Paws.Paw paw = now.feet().get(foot);
+            if (!(foot < 2 ? on.front() : on.rear()).held()) {
+                return new Paws.Paw(hangs(on, foot));
+            }
             // the front left goes with the rear right, and the front right with the rear left
             if (paw.down() && !(lift && (foot == first || foot == FEET - 1 - first))) {
                 return paw;
@@ -71,6 +74,15 @@ public record Trot(Long body, Surroundings around) {
     private double off(final Paws now, final OnFours on, final int foot) {
         final Spot from = now.feet().get(foot).at().minus(home(on, foot, new Spot(0, 0, 0)));
         return Math.hypot(from.across(), from.along());
+    }
+
+    /** Where a foot of an end that nothing holds up is: under its hip, as low as that end is. */
+    private Spot hangs(final OnFours on, final int foot) {
+        final Spot facing = on.facing();
+        final Spot line = on.middle().plus(facing.times((foot < 2 ? 1 : -1) * body.span() / 2));
+        final double aside = (foot % 2 == 0 ? -1 : 1) * ASIDE * body.span();
+        return new Spot(line.across() + facing.along() * aside, (foot < 2 ? on.front() : on.rear()).high(),
+                line.along() - facing.across() * aside);
     }
 
     /** Where a foot belongs under {@code on} with {@code lead} besides, as high as the ground is there. */

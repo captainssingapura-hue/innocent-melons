@@ -48,6 +48,16 @@ public record Falling(Limits limits, double pull) {
         return came;
     }
 
+    /**
+     * One end of a body a tick later, going straight down with nothing beside it to hold it up: what keeps the body
+     * from going aside is asked of the whole of it.
+     */
+    public SurfaceMoves.Came sunk(final Fell now, final Surroundings around, final double seconds) {
+        final double up = now.going().up() - pull * seconds;
+        return come(now, new Fell(now.feet().plus(new Spot(0, (now.going().up() + up) / 2 * seconds, 0)),
+                new Spot(0, up, 0)), around);
+    }
+
     /** {@code now} put some of {@code way} aside, going nowhere over the ground. */
     private Fell put(final Fell now, final Spot way, final double seconds) {
         return new Fell(now.feet().plus(way.unit().times(Math.min(CLEARS * seconds, way.length()))),

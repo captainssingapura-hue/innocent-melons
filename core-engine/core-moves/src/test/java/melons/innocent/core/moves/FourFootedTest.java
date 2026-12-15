@@ -20,7 +20,7 @@ class FourFootedTest {
 
     private static final double TICK = 1.0 / 120;
     private final Long body = new Long(1);
-    private final FourFooted engine = new FourFooted(body);
+    private final FourFooted engine = new FourFooted(body, 981);
 
     /** Boxes, each from so far across and along to so far, and how high. */
     private Surroundings boxes(final double[]... boxes) {
@@ -57,8 +57,25 @@ class FourFootedTest {
     }
 
     @Test
-    void itStandsAtAnEdgeWithItsFrontFeetStillOnIt() {
-        final Surroundings around = boxes(new double[] {-150, 150, -200, 100, 300});
+    void offAnEdgeItsFrontGoesOutThenItTipsAndFallsAndComesDownOnItsFeet() {
+        final Surroundings around = boxes(new double[] {-150, 150, -200, 100, 300}, new double[] {-300, 300, -900, 900,
+                0.1});
+        OnFours now = standing(0, 300);
+        boolean hung = false;
+        boolean tipped = false;
+        for (int tick = 0; tick < 480; tick++) {
+            now = engine.stepped(now, new Spot(0, 0, 200), 0, around, TICK);
+            hung = hung || now.front().is() == Pair.Is.HANGING;
+            tipped = tipped || now.front().falling() && now.rear().held();
+        }
+        assertTrue(hung && tipped, "out first, and then down");
+        assertTrue(now.front().held() && now.rear().held() && now.middle().up() < 1, "down: " + now);
+    }
+
+    @Test
+    void itStandsBeforeAGapItWouldOnlyWedgeItsNoseIn() {
+        final Surroundings around = boxes(new double[] {-150, 150, -200, 100, 300}, new double[] {-150, 150, 170, 600,
+                300});
         OnFours now = standing(0, 300);
         for (int tick = 0; tick < 240; tick++) {
             now = engine.stepped(now, new Spot(0, 0, 350), 0, around, TICK);
