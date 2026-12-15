@@ -5,9 +5,10 @@ import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.onfoot.FourWalk;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
-import com.example.fxsuite.vulkan.onfoot.WalkEngine;
+import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
@@ -48,7 +49,7 @@ public final class TownPlace implements Place {
     private final Town town;
     private final Indexed indexed;
     private final Group group;
-    private final WalkEngine walking;
+    private final Engines walking;
     /** Whether the cells are drawn, and how many fly: each a list in the walk's window. */
     private final Dial lines;
     private final Dial sized;
@@ -56,6 +57,8 @@ public final class TownPlace implements Place {
     private final Dial size;
     /** How fast a full jump straight up leaves the ground, in metres a second: a slider too. */
     private final Dial jump;
+    /** Which figure it is: the bot, or the robot dog. */
+    private final Dial figure;
     private BuiltDrawn roads;
     private HousingDrawn housing;
     private CellsDrawn cells;
@@ -73,17 +76,21 @@ public final class TownPlace implements Place {
     }
 
     private TownPlace(final Card card, final Laid laid, final Town town, final Indexed indexed) {
-        this(card, laid, town, indexed, new Group(new KeptOut(indexed), 1), new SurfaceWalk(indexed));
+        this(card, laid, town, indexed, new Group(new KeptOut(indexed), 1),
+                new Engines(indexed, List.of(new SurfaceWalk(indexed), new FourWalk(indexed))));
     }
 
     /** The town said, in the index it was already entered into, with the group that flies in it. */
     TownPlace(final Card card, final Laid laid, final Town town, final Indexed indexed, final Group group,
-              final WalkEngine walking) {
+              final Engines walking) {
         this.walking = walking;
         this.town = town;
         this.indexed = indexed;
         this.group = group;
         final List<String> sizes = List.of("1", "10", "25", "50", "100");
+        final List<String> kinds = List.of("the bot", "the robot dog");
+        this.figure = new Dial("The figure", kinds,
+                "dog".equals(System.getProperty("town.figure", "bot")) ? 1 : 0);
         this.lines = new Dial("The cells of the index", List.of("shown", "hidden"),
                 "hidden".equals(System.getProperty("town.cells", "shown")) ? 1 : 0);
         this.sized = new Dial("Figures in the group", sizes,
@@ -110,7 +117,7 @@ public final class TownPlace implements Place {
 
     @Override
     public List<Dial> dials() {
-        return List.of(lines, sized, size, jump);
+        return List.of(figure, lines, sized, size, jump);
     }
 
     @Override
@@ -118,6 +125,7 @@ public final class TownPlace implements Place {
         group.sized(Integer.parseInt(sized.steps().get(sized.step())));
         group.scaled(size.value() / 100);
         indexed.sized(size.value() / 100);
+        walking.chosen(figure.step());
         walking.jumping(jump.value() * 100);
     }
 

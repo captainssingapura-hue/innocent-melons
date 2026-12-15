@@ -6,13 +6,15 @@ import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.core.moves.FourFooted;
+import melons.innocent.core.moves.Arms;
+import melons.innocent.core.moves.Folding;
+import melons.innocent.core.moves.FoldingDrone;
 import melons.innocent.core.moves.Long;
 import melons.innocent.core.moves.OnFours;
-import melons.innocent.core.moves.Paws;
 import melons.innocent.core.moves.Reading;
 import melons.innocent.core.moves.Surroundings;
-import melons.innocent.core.moves.Trot;
+import melons.innocent.core.subworld.Hovering;
+import melons.innocent.core.subworld.Rotors;
 import melons.innocent.core.subworld.Walkable;
 
 import java.util.ArrayList;
@@ -21,12 +23,13 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.SortedSet;
-import java.util.stream.IntStream;
+import java.util.TreeSet;
 
 /**
- * A robot on four legs as a walk engine, which is a figure of its own too: moved by the core's engine for a long body,
- * its feet set down by the core, and drawn as {@link Hound}. W, S, A and D take it ahead, back and sideways, Shift
- * slowly, and the mouse turns it. It has no jets and does not jump: set down in the air it falls.
+ * A robot dog as a walk engine, which is a figure of its own too: moved by the core's engines for a long body on its
+ * feet and for one held up by its propellers, its feet set down by the core, and drawn as {@link Hound}. W, S, A and D
+ * take it ahead, back and sideways, Shift slowly, and the mouse turns it. F spreads its propellers, and in the air
+ * stops them; on them Space climbs and Control sinks, till it lands. It does not jump: set down in the air it falls.
  */
 public final class FourWalk implements WalkEngine {
 
@@ -38,22 +41,18 @@ public final class FourWalk implements WalkEngine {
     private static final double AGAIN = 120;
     /** How high over its feet it is looked at by the camera behind, at full size. */
     private static final double HEAD = 60;
-    /** How quickly its back comes to the height and tilt its feet have it, a second. */
-    private static final double EASES = 14;
-
-    /** It as it stands after a tick: its body, its height and tilt as they are eased to, and its feet. */
-    private record Shown(OnFours on, double high, double tilt, Paws paws) {
-    }
 
     private final Setting setting;
     private Optional<Spot> gathered = Optional.empty();
     private Surroundings around = new Surroundings(List.of(), List.of());
-    private Optional<Shown> now = Optional.empty();
-    private Optional<Shown> before = Optional.empty();
-    /** As it last was, for it to be drawn so between being taken up and set down. */
-    private Optional<Shown> last = Optional.empty();
+    private Optional<Folding> now = Optional.empty();
+    /** As it is drawn after the last tick and the one before: kept while it is taken up. */
+    private Optional<Posed> posed = Optional.empty();
+    private Optional<Posed> before = Optional.empty();
     private double size = 1;
     private double gone;
+    /** Whether it falls when it is next set down in the air, or flies. */
+    private boolean falls;
 
     /** A robot going about in {@code setting}, in the air to begin with. */
     public FourWalk(final Setting setting) {
@@ -64,28 +63,31 @@ public final class FourWalk implements WalkEngine {
     public Optional<Aloft> walked(final Aloft from, final Step told, final double seconds) {
         if (size != setting.scale()) {
             size = setting.scale();
-            dropped();
+            falls = now.map(is -> !is.flying()).orElse(falls);
+            now = Optional.empty();
         }
         final Long body = new Long(size);
         final Spot feet = new Spot(from.feet().x(), from.feet().y(), from.feet().z());
         gather(feet);
-        before = now;
         if (now.isEmpty()) {
-            now = Optional.of(aloft(feet, from, body));
-            before = now;
+            now = Optional.of(aloft(feet, from));
+            posed = now.map(is -> new Posed(is, body, around));
         }
-        final OnFours was = now.get().on();
-        final OnFours on = new FourFooted(body, PULL).stepped(was, wanted(told, was.yaw() + told.turn()),
-                told.turn(), around, seconds);
-        gone += Math.hypot(on.middle().across() - was.middle().across(), on.middle().along() - was.middle().along());
-        // a step is come up and down in a little while, so its back does not jump
-        final double share = Math.min(1, EASES * seconds);
-        final double down = on.falling() ? 1 : share;
-        final double tilt = (on.front().high() - on.rear().high()) / body.span();
-        now = Optional.of(new Shown(on, now.get().high() + (on.middle().up() - now.get().high()) * down,
-                now.get().tilt() + (tilt - now.get().tilt()) * share,
-                new Trot(body, around).stepped(now.get().paws(), on, seconds)));
-        return Optional.of(at(on.middle(), on.yaw(), on.going(), from));
+        final Folding was = now.get();
+        final Folding is = drone().stepped(was, asked(told, was.yaw() + told.turn()), around, seconds);
+        if (!is.flying()) {
+            gone += Math.hypot(is.feet().across() - was.feet().across(), is.feet().along() - was.feet().along());
+        }
+        before = posed;
+        posed = posed.map(drawn -> drawn.stepped(is, body, around, seconds));
+        now = Optional.of(is);
+        final Spot going = is.going();
+        return Optional.of(new Aloft(new Vec3(is.feet().across(), is.feet().up(), is.feet().along()), is.yaw(),
+                new Vec3(going.across(), going.up(), going.along()), from.gear(), 0));
+    }
+
+    private FoldingDrone drone() {
+        return new FoldingDrone(new Long(size), size, PULL);
     }
 
     private void gather(final Spot feet) {
@@ -100,9 +102,20 @@ public final class FourWalk implements WalkEngine {
         gathered = Optional.of(feet);
     }
 
-    private Spot wanted(final Step told, final double yaw) {
+    private FoldingDrone.Asked asked(final Step told, final double yaw) {
+        final double pace = (gently(told) ? WALKS : TROTS) * size;
+        final int shifts = !gently(told) ? 0 : told.pressed().contains("UP") ? 1 : told.pressed().contains("DOWN")
+                ? -1 : 0;
+        return new FoldingDrone.Asked(wanted(told, yaw, pace), wanted(told, yaw, 1),
+                held(told, "SPACE") - held(told, "CONTROL"), told.turn(), gently(told), shifts, told.flies());
+    }
+
+    private boolean gently(final Step told) {
+        return told.held().contains("SHIFT") || told.pressed().contains("SHIFT");
+    }
+
+    private Spot wanted(final Step told, final double yaw, final double pace) {
         final double turned = Math.toRadians(yaw);
-        final double pace = (told.held().contains("SHIFT") ? WALKS : TROTS) * size;
         final double ahead = held(told, "W") - held(told, "S");
         final double aside = held(told, "D") - held(told, "A");
         return new Spot(Math.sin(turned) * ahead + Math.cos(turned) * aside, 0, Math.cos(turned) * ahead
@@ -113,27 +126,22 @@ public final class FourWalk implements WalkEngine {
         return told.held().contains(key) ? 1 : 0;
     }
 
-    /** Set down in the air where {@code from} has it: level, both its ends falling. */
-    private Shown aloft(final Spot feet, final Aloft from, final Long body) {
-        final OnFours on = new FourFooted(body, PULL).dropped(feet, from.yaw(), new Spot(from.going().x(),
-                from.going().y(), from.going().z()), around);
-        return new Shown(on, on.middle().up(), (on.front().high() - on.rear().high()) / body.span(),
-                new Trot(body, around).set(on));
-    }
-
-    private Aloft at(final Spot feet, final double yaw, final Spot going, final Aloft from) {
-        return new Aloft(new Vec3(feet.across(), feet.up(), feet.along()), yaw,
-                new Vec3(going.across(), going.up(), going.along()), from.gear(), 0);
+    /** Set down in the air where {@code from} has it: both its ends falling, or flying, where it is to and can. */
+    private Folding aloft(final Spot feet, final Aloft from) {
+        final Spot going = new Spot(from.going().x(), from.going().y(), from.going().z());
+        final Folding falling = drone().dropped(feet, from.yaw(), going, around);
+        return falls ? falling : drone().taken(falling, new Hovering(feet, from.yaw(), going, new Spot(0, 1, 0)),
+                around);
     }
 
     @Override
     public Optional<List<Courier.Placed>> drawn(final double blend, final boolean headless) {
-        return now.or(() -> last).map(shown -> new Hound(size).held(stood(blend), headless));
+        return stood(blend).map(stood -> new Hound(size).held(stood, headless));
     }
 
     @Override
     public Optional<Vec3> eyes(final double blend) {
-        return now.or(() -> last).map(shown -> new Hound(size).eyes(stood(blend)));
+        return stood(blend).map(stood -> new Hound(size).eyes(stood));
     }
 
     @Override
@@ -142,44 +150,26 @@ public final class FourWalk implements WalkEngine {
     }
 
     /** How it stands between its last two ticks. */
-    private Hound.Stood stood(final double blend) {
-        final Shown is = now.or(() -> last).orElseThrow();
-        final Shown was = before.or(() -> last).orElseThrow();
-        final Spot middle = between(was.on().middle(), is.on().middle(), blend);
-        return stood(new Spot(middle.across(), was.high() + (is.high() - was.high()) * blend, middle.along()),
-                was.on().yaw() + ((is.on().yaw() - was.on().yaw() + 540) % 360 - 180) * blend,
-                was.tilt() + (is.tilt() - was.tilt()) * blend, IntStream.range(0, is.paws().feet().size())
-                        .mapToObj(foot -> between(was.paws().feet().get(foot).at(), is.paws().feet().get(foot).at(),
-                                blend)).toList());
-    }
-
-    private Hound.Stood stood(final Spot middle, final double yaw, final double tilt, final List<Spot> feet) {
-        final double round = Math.toRadians(yaw);
-        final Vec3 forward = new Vec3(Math.sin(round), tilt, Math.cos(round)).unit();
-        final Vec3 right = new Vec3(Math.cos(round), 0, -Math.sin(round));
-        return new Hound.Stood(new Vec3(middle.across(), middle.up(), middle.along()), right, forward.cross(right),
-                forward, feet.stream().map(foot -> new Vec3(foot.across(), foot.up(), foot.along())).toList());
-    }
-
-    private Spot between(final Spot was, final Spot is, final double blend) {
-        return was.plus(is.minus(was).times(blend));
+    private Optional<Hound.Stood> stood(final double blend) {
+        return posed.map(is -> is.stood(before.orElse(is), blend, size));
     }
 
     @Override
     public void dropped() {
-        last = now.or(() -> last);
         now = Optional.empty();
-        before = Optional.empty();
+        falls = true;
     }
 
     @Override
     public void left() {
-        dropped();
+        now = Optional.empty();
+        falls = false;
     }
 
     @Override
     public Doing doing() {
-        return now.filter(shown -> !shown.on().falling()).isPresent() ? Doing.ON_ITS_FEET : Doing.FALLING;
+        return now.filter(Folding::flying).isPresent() ? Doing.ON_ITS_JETS
+                : now.filter(is -> !is.on().falling()).isPresent() ? Doing.ON_ITS_FEET : Doing.FALLING;
     }
 
     @Override
@@ -209,17 +199,34 @@ public final class FourWalk implements WalkEngine {
 
     @Override
     public String said() {
-        if (doing() == Doing.FALLING) {
-            return "The four-legged robot is falling";
-        }
-        final OnFours on = now.get().on();
+        final String room = now.filter(Folding::cramped).map(is -> "No room to spread its propellers: "
+                + String.join(", ", barring(is)) + System.lineSeparator()).orElse("");
+        return room + switch (doing()) {
+            case ON_ITS_JETS -> now.map(is -> String.format(Locale.ENGLISH, "The robot dog is flying, %.1f m high,"
+                    + " going %.0f km an hour of the %.0f of its gear, leaning %.0f degrees", is.feet().up() / 100,
+                    is.going().length() * 0.036, drone().speed(is.gear()) * 0.036, is.air().orElseThrow().leans()))
+                    .orElse("");
+            case ON_ITS_FEET, CLIMBING -> afoot(now.orElseThrow().on());
+            case FALLING -> "The robot dog is falling";
+        };
+    }
+
+    /** What its propellers would be in, spread where it is. */
+    private SortedSet<String> barring(final Folding is) {
+        final SortedSet<String> names = new TreeSet<>();
+        new Rotors(size).boxes(new Hovering(is.feet(), is.yaw(), is.going(), new Spot(0, 1, 0)))
+                .forEach(box -> names.addAll(setting.barring(box)));
+        return names;
+    }
+
+    private String afoot(final OnFours on) {
         final Long body = new Long(size);
         final Spot front = on.along(body.span() / 2, body.span());
         final Reading reading = new Reading(around, body.limits());
         final String ahead = reading.footed(front, on.front().high(), on.facing())
                 .map(found -> reading.read(front, found, on.facing(), 2 * body.span()).said(front))
                 .orElse(on.front().held() ? "its front feet over a gap" : "its front out past an edge");
-        return String.format(Locale.ENGLISH, "The four-legged robot is on its feet, its front %.1f cm high and its rear"
+        return String.format(Locale.ENGLISH, "The robot dog is on its feet, its front %.1f cm high and its rear"
                 + " %.1f, going %.1f m a second", on.front().high(), on.rear().high(), on.going().length() / 100)
                 + System.lineSeparator() + "Ahead of its front feet: " + ahead;
     }

@@ -3,6 +3,7 @@ package melons.innocent.testkit.playground;
 import com.example.fxsuite.texture.materials.Grounds;
 import com.example.fxsuite.vulkan.bench.Cast;
 import com.example.fxsuite.vulkan.bench.Place;
+import com.example.fxsuite.vulkan.bench.play.Scripted;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.device.Canvas;
@@ -78,8 +79,27 @@ class RobotOnTheCardTest {
             pictured(canvas, place, cast, gone("5 riser down 200", 360), "edge");
             pictured(canvas, place, cast, gone("5 riser down 200", 440), "tipping");
             pictured(canvas, place, cast, gone("5 riser down 45", 440), "ledge");
+            pictured(canvas, place, cast, flying(":0.3;F;:0.15"), "spreading");
+            pictured(canvas, place, cast, flying(":0.3;F;:2"), "hovering");
+            pictured(canvas, place, cast, flying(":0.3;F;:2;W:0.7"), "leaning");
+            pictured(canvas, place, cast, flying(":0.3;F;:2;CONTROL:0.55"), "landing");
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
         }
+    }
+
+    /** The robot after {@code script}, begun on a level lane. */
+    private Flown flying(final String script) {
+        final Engines engines = playground.engines();
+        engines.chosen(Trying.FOUR);
+        final Lane lane = playground.lanes().getFirst();
+        final Vec3 start = new Vec3(lane.start().across(), lane.start().up() + 2, lane.start().along());
+        engines.sent(start, lane.yaw());
+        final Flown flown = new Flown(new Scripted(script), Optional.empty(), Optional.empty(), (x, z) -> 0,
+                new Bot(), new Aloft(start, lane.yaw(), 3), new KeptOut(playground), engines);
+        while (!flown.over()) {
+            flown.stepped(1.0 / 120);
+        }
+        return flown;
     }
 
     private void pictured(final Canvas canvas, final Place place, final Cast cast, final Flown flown,
