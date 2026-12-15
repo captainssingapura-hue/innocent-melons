@@ -1,5 +1,7 @@
 package melons.innocent.demos.town;
 
+import com.example.fxsuite.vulkan.onfoot.Entered;
+import com.example.fxsuite.vulkan.onfoot.Setting;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -10,11 +12,9 @@ import melons.innocent.core.index.Levelled;
 import melons.innocent.core.index.Mesh;
 import melons.innocent.core.index.While;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.core.subworld.ByBlocks;
 import melons.innocent.core.subworld.ByParts;
 import melons.innocent.core.subworld.Feeding;
 import melons.innocent.core.subworld.Inner;
-import melons.innocent.core.subworld.Paired;
 import melons.innocent.core.subworld.Parted;
 import melons.innocent.core.subworld.Pieces;
 import melons.innocent.core.subworld.Room;
@@ -42,45 +42,37 @@ import java.util.SortedSet;
  * that a spot is in, what is there; and what a figure's box meets by the metre blocks, which is as fine as
  * meeting is found here.
  */
-final class Indexed {
+final class Indexed implements Setting {
 
-    /** The levels: a kilometre at the top and three steps of ten under it, the finest a metre. */
-    private static final double TOP = 100_000;
+    /** The finest level, a metre; and how a block of flats' name begins. */
     private static final int LEVELS = 3;
-    private static final int STEP = 10;
-
-    /** How wide and how tall a figure is taken to be, in centimetres, and how a block of flats' name begins. */
-    private static final double WIDE = 64;
-    private static final double TALL = 188;
     private static final String FLATS = "block ";
     private static final double HAIR = 0.01;
     /** How near a road's pavement a piece's top is, in centimetres, for the piece to be the pavement's own. */
     private static final double PAVED = 30;
 
-    private final Mesh mesh = new Mesh(TOP, LEVELS, STEP);
-    private final Levelled index = new Levelled(mesh);
-    private final Map<String, Inner> worlds = new TreeMap<>();
+    private final Entered entered;
+    private final Mesh mesh;
+    private final Levelled index;
     private final List<Walkable> surfaces = new ArrayList<>();
     private final Map<String, List<Walkable>> floors = new TreeMap<>();
     private final Map<String, Walkable> tops = new TreeMap<>();
     /** Each road's pieces but its pavement's, which is said as it truly lies and not by its pieces. */
     private final Map<String, List<Bounds>> undecked = new TreeMap<>();
-    private final Rooms rooms;
-    /** How big a figure is, of its full size. */
-    private double scale = 1;
 
     /** {@code town} entered, whole things and, where {@code inParts}, their parts. */
     Indexed(final Town town) {
+        final List<Inner> things = new ArrayList<>();
         final List<List<Bounds>> designs = new ArrayList<>();
         for (int design = 0; design < town.designs().size(); design++) {
             designs.add(new Boxed(new Built(town.designs().get(design), new Vec3(0, 0, 0), 0).inTheWay()).all());
         }
         for (final Housing.Block stands : town.housing()) {
-            entered(new Flats(FLATS + stands.number(), designs.get(stands.design()), stands.built(), this));
+            things.add(new Flats(FLATS + stands.number(), designs.get(stands.design()), stands.built(), this));
         }
         for (final Roads.Way way : town.roads().ways()) {
             final Boxed boxed = new Boxed(way.built().inTheWay());
-            entered(new Parted(way.name(), way.kind(), boxed.all()));
+            things.add(new Parted(way.name(), way.kind(), boxed.all()));
             // a built thing is set down a little over where it is said to be, and its pavement with it
             final double lift = way.built().placed().clip(new Vec3(0, 0, 0)).shown().y();
             final Swept pavement = new Swept(way.name(), way.kind(), way.section(), way.course(), lift, 1);
@@ -90,8 +82,9 @@ final class Indexed {
                     + piece.bounds().maxX()) / 2, (piece.bounds().minZ() + piece.bounds().maxZ()) / 2,
                     piece.top() + PAVED, 2 * PAVED).isPresent()));
         }
-        this.rooms = new Rooms(index, worlds, new Paired<>(new Pairing(new SubWorlds().tree(),
-                new SubEngines().tree()), bound(), new ByBlocks(mesh.size(LEVELS))), new SubEngines.Jetpack());
+        this.entered = new Entered(things, bound());
+        this.index = entered.index();
+        this.mesh = index.mesh();
     }
 
     /** What is in the cell of {@code size} that {@code spot} is in. */
@@ -106,7 +99,8 @@ final class Indexed {
 
     /** The surfaces said outright: the ground, level and without end, and each road's pavement, had of its own
      * section and course. */
-    List<Walkable> surfaces() {
+    @Override
+    public List<Walkable> surfaces() {
         final List<Walkable> all = new ArrayList<>();
         all.add(new Level("the ground", new SubWorlds.GenericOpenGround(), 0, 1));
         all.addAll(surfaces);
@@ -114,27 +108,30 @@ final class Indexed {
     }
 
     /** How big a figure is, of its full size; and how wide and how tall that makes it, in centimetres. */
-    double scale() {
-        return scale;
+    @Override
+    public double scale() {
+        return entered.scale();
     }
 
-    double wide() {
-        return WIDE * scale;
+    @Override
+    public double wide() {
+        return entered.wide();
     }
 
-    double tall() {
-        return TALL * scale;
+    @Override
+    public double tall() {
+        return entered.tall();
     }
 
     /** From now on a figure is taken to be {@code share} of its full size. */
     void sized(final double share) {
-        scale = share;
+        entered.sized(share);
     }
 
     /** The box round a figure whose feet are at {@code feet}: as wide and deep as its shoulders, as tall as it is. */
-    Bounds figure(final Spot feet) {
-        final double half = WIDE * scale / 2;
-        return new Bounds(feet.minus(new Spot(half, 0, half)), feet.plus(new Spot(half, TALL * scale, half)));
+    @Override
+    public Bounds figure(final Spot feet) {
+        return entered.figure(feet);
     }
 
     /** Every cell of {@code size} that {@code box} reaches into, each as a box. */
@@ -173,16 +170,19 @@ final class Indexed {
                 new ByParts());
     }
 
-    private void entered(final Inner world) {
-        worlds.put(world.name(), world);
-        index.entered(world);
+    /** What there is to stand on of each thing named: a block of flats' floors, and the tops of its pieces. */
+    @Override
+    public List<Walkable> within(final SortedSet<String> names) {
+        final List<Walkable> all = new ArrayList<>(floors(names));
+        all.addAll(tops(names));
+        return all;
     }
 
     /** The floors of each block of flats among {@code names}, read the first time that block is come to. */
-    List<Walkable> floors(final SortedSet<String> names) {
+    private List<Walkable> floors(final SortedSet<String> names) {
         final List<Walkable> all = new ArrayList<>();
         for (final String name : names) {
-            if (worlds.get(name) instanceof Flats flats) {
+            if (entered.world(name).orElse(null) instanceof Flats flats) {
                 all.addAll(floors.computeIfAbsent(name, block -> new Storeys().of(block, flats.design(),
                         boxes -> moved(boxes, flats.built()))));
             }
@@ -195,10 +195,10 @@ final class Indexed {
      * time it is come to. An elevated road's deck is left out of it: its deck is a slope, which its pieces only
      * stand for in steps, and is said apart as it truly lies.
      */
-    List<Walkable> tops(final SortedSet<String> names) {
+    private List<Walkable> tops(final SortedSet<String> names) {
         final List<Walkable> all = new ArrayList<>();
         for (final String name : names) {
-            final Inner world = worlds.get(name);
+            final Inner world = entered.world(name).orElse(null);
             if (world != null) {
                 all.add(tops.computeIfAbsent(name, thing -> new Topside(thing + ": a top of its pieces",
                         world.kind(), new Pieces(undecked.getOrDefault(thing, world.parts())),
@@ -209,13 +209,15 @@ final class Indexed {
     }
 
     /** What is within {@code perimeter}, found once for a tick: by the ten-metre mesh, the metre mesh, then finely. */
-    Rooms.Near around(final Bounds perimeter) {
-        return rooms.around(perimeter);
+    @Override
+    public Rooms.Near around(final Bounds perimeter) {
+        return entered.around(perimeter);
     }
 
     /** The sub-worlds that leave no room for the box {@code figure}: what a figure on its jets is kept out of. */
-    SortedSet<String> barring(final Bounds figure) {
-        return rooms.barring(figure);
+    @Override
+    public SortedSet<String> barring(final Bounds figure) {
+        return entered.barring(figure);
     }
 
     /** What the box {@code figure} meets, by the blocks things have at the finest level, a metre. */
@@ -229,8 +231,8 @@ final class Indexed {
     /** How many things are entered, and how many of them have had their metre blocks made. */
     String said() {
         return index.things() + " things entered by their blocks; " + index.made(2) + " made to ten metres and "
-                + index.made(LEVELS) + " to a metre, as questions came down to them; " + worlds.size()
-                + " are sub-worlds, " + rooms.made() + " with their room made";
+                + index.made(LEVELS) + " to a metre, as questions came down to them; " + entered.worlds()
+                + " are sub-worlds, " + entered.made() + " with their room made";
     }
 
     /**

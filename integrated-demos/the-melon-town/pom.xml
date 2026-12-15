@@ -43,6 +43,12 @@
             <artifactId>vk-flight</artifactId>
             <version>${vulkan.version}</version>
         </dependency>
+        <!-- the walk engines, and what a figure kept on its feet is in -->
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-onfoot</artifactId>
+            <version>${vulkan.version}</version>
+        </dependency>
         <!-- the village's way of standing a building and drawing it, used as it is -->
         <dependency>
             <groupId>melons.innocent.demos</groupId>

@@ -1,0 +1,72 @@
+package melons.innocent.testkit.playground;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * Every lane of the playground walked along with no window, by each engine, at three sizes, at a run and at a walk,
+ * and how each came out said beside how it should. What today's walk gets wrong at full size is held as it is, so
+ * that a change to it is seen; it is a list of faults, not of what is wanted, and an engine that is right has none.
+ */
+class PlaygroundTest {
+
+    private final Playground playground = new Playground();
+
+    /** The lanes that do not come out as they should, of those that are settled, each with how it came out. */
+    private List<String> wrong(final int engine, final double size, final boolean running) {
+        final List<String> wrong = new ArrayList<>();
+        for (final Lane lane : playground.lanes()) {
+            final Outcome should = lane.expected(size);
+            final Outcome came = new Trying(playground, engine, size, running).along(lane);
+            if (should != Outcome.OPEN && came != should) {
+                wrong.add(lane.name() + ": " + came.words() + ", not " + should.words());
+            }
+        }
+        System.out.println(String.format(Locale.ENGLISH, "PLAYGROUND %s, at %.0f%% of full size, at a %s: %d of %d"
+                + " lanes wrong: %s", playground.engines().names().get(engine), size * 100, running ? "run" : "walk",
+                wrong.size(), playground.lanes().size(), wrong));
+        return wrong;
+    }
+
+    @Test
+    void whatTheTownsWalkGetsWrongAtFullSizeIsAsItWas() {
+        final List<String> known = List.of("1 slope up 40 degrees: climbed over, not walked over",
+                "6 stair up, steep: fallen from, not walked over",
+                "6 stair down, ordinary: fallen from, not walked over",
+                "6 stair down, steep: fallen from, not walked over",
+                "6 stair down, uneven: fallen from, not walked over",
+                "8 gap 10 cm: fallen from, not walked over", "8 gap 30 cm: fallen from, not walked over",
+                "11 kerb then gap: fallen from, not walked over", "11 gap then kerb: fallen from, not walked over",
+                "17 roof to roof, level: fallen from, not walked over",
+                "17 roof to roof, 20 cm higher: fallen from, not walked over",
+                "17 roof to roof, 20 cm lower: fallen from, not walked over");
+        assertEquals(known, wrong(0, 1, true));
+        assertEquals(known, wrong(0, 1, false));
+    }
+
+    @Test
+    void everyOtherSizeAndEngineIsTriedAndSaid() {
+        for (final double size : new double[] {0.6, 0.4}) {
+            wrong(0, size, true);
+            wrong(0, size, false);
+        }
+        for (final double size : new double[] {1, 0.6, 0.4}) {
+            wrong(1, size, true);
+            wrong(1, size, false);
+        }
+    }
+
+    @Test
+    void everyPieceAndEveryLaneHasANameOfItsOwn() {
+        final List<String> pieces = playground.pieces().stream().map(Piece::name).toList();
+        assertEquals(pieces.size(), new HashSet<>(pieces).size());
+        final List<String> lanes = playground.lanes().stream().map(Lane::name).toList();
+        assertEquals(lanes.size(), new HashSet<>(lanes).size());
+    }
+}

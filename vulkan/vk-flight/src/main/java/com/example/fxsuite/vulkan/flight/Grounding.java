@@ -2,7 +2,9 @@ package com.example.fxsuite.vulkan.flight;
 
 import com.example.fxsuite.vulkan.bench.play.Step;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 /**
  * What may take a flight's figure onto its feet: asked at each step, before the flight flies it, whether the step
@@ -25,4 +27,14 @@ public interface Grounding {
 
     /** How far it has walked in all, in centimetres: what its stride is drawn by. */
     double strode();
+
+    /** How big the figure is, of its full size, where what grounds it says: for it to be drawn so. */
+    default OptionalDouble size() {
+        return OptionalDouble.empty();
+    }
+
+    /** What its keys are, besides the flight's, for the walk's window to list. */
+    default List<String> keys() {
+        return List.of();
+    }
 }

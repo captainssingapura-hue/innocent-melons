@@ -1,20 +1,20 @@
-package melons.innocent.demos.town;
+package com.example.fxsuite.vulkan.onfoot;
 
 import com.example.fxsuite.vulkan.flight.Barred;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
 
 /**
- * A figure on its jets kept out of the town's sub-worlds: a step is taken one way at a time, across, then up, then
+ * A figure on its jets kept out of a setting's sub-worlds: a step is taken one way at a time, across, then up, then
  * along, and each way is taken only if there is then room for the figure's box. Whether there is room is asked of
- * the town's index, which answers by the pair of kinds: of a block of flats by its own walls, floors and columns,
+ * the setting, which answers by the pair of kinds: of a block of flats by its own walls, floors and columns,
  * so the figure goes through any opening it fits and stops against a wall and slides along it; of the elevated
  * road by its plain metre blocks. One with no room where it already is goes where it will, so that it can come out.
  * Streets keep nothing out.
  *
- * @param indexed the town in the index
+ * @param setting what it flies in
  */
-record KeptOut(Indexed indexed) implements Barred {
+public record KeptOut(Setting setting) implements Barred {
 
     @Override
     public Vec3 allowed(final Vec3 from, final Vec3 to) {
@@ -31,6 +31,6 @@ record KeptOut(Indexed indexed) implements Barred {
     }
 
     private boolean free(final Vec3 feet) {
-        return indexed.barring(indexed.figure(new Spot(feet.x(), feet.y(), feet.z()))).isEmpty();
+        return setting.barring(setting.figure(new Spot(feet.x(), feet.y(), feet.z()))).isEmpty();
     }
 }

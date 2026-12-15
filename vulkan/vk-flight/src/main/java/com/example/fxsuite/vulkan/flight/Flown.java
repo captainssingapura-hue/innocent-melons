@@ -117,6 +117,7 @@ public final class Flown implements Roaming {
         chased = chasing;
         final Optional<Aloft> walked = grounding.walked(now, told, Clock.STEP);
         now = walked.orElseGet(() -> flown(told));
+        grounding.size().ifPresent(this::sized);
         moving.stepped(spot(now), now.yaw(), Clock.STEP);
         chasing = chasing.stepped(told, Clock.STEP);
         if (told.pressed().contains("V")) {

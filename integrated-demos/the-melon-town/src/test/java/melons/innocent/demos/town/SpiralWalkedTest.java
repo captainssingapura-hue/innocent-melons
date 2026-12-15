@@ -4,6 +4,8 @@ import com.example.fxsuite.vulkan.bench.play.Scripted;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.flight.Flown;
+import com.example.fxsuite.vulkan.onfoot.KeptOut;
+import com.example.fxsuite.vulkan.onfoot.OnFoot;
 import com.example.fxsuite.vulkan.space.Vec3;
 import org.junit.jupiter.api.Test;
 

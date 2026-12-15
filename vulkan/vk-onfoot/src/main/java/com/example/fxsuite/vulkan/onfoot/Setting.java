@@ -1,0 +1,41 @@
+package com.example.fxsuite.vulkan.onfoot;
+
+import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.subworld.Rooms;
+import melons.innocent.core.subworld.Walkable;
+
+import java.util.List;
+import java.util.SortedSet;
+
+/**
+ * What a figure goes about in, as whatever moves it asks: how big the figure is taken to be, what surfaces there are
+ * to walk on, and what leaves no room for it. A town is one, and a playground of things to be walked over another;
+ * an engine that walks in one walks in any.
+ */
+public interface Setting {
+
+    /** How big a figure is, of its full size. */
+    double scale();
+
+    /** How wide a figure is, in centimetres. */
+    double wide();
+
+    /** How tall a figure is, in centimetres. */
+    double tall();
+
+    /** The box round a figure whose feet are at {@code feet}. */
+    Bounds figure(Spot feet);
+
+    /** The surfaces said outright, wherever the figure is: the ground, and what lies as its own mathematics says. */
+    List<Walkable> surfaces();
+
+    /** What there is to stand on of each thing among {@code names}, besides. */
+    List<Walkable> within(SortedSet<String> names);
+
+    /** What is within {@code perimeter}, found once for a tick: coarsely, then finely, then the room there. */
+    Rooms.Near around(Bounds perimeter);
+
+    /** What leaves no room for the box {@code figure}. */
+    SortedSet<String> barring(Bounds figure);
+}

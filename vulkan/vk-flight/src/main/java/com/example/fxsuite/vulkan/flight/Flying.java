@@ -9,6 +9,7 @@ import com.example.fxsuite.vulkan.bench.play.Source;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.space.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,12 +63,15 @@ public record Flying(Below below, String first, Barred barred, Grounding groundi
 
     @Override
     public List<String> keys() {
-        return List.of("In the card's window, flying only:", "  mouse: turn, and look up or down (Esc lets it go)",
+        final List<String> keys = new ArrayList<>(List.of("In the card's window, flying only:",
+                "  mouse: turn, and look up or down (Esc lets it go)",
                 "  W, S: ahead and back", "  A, D: sideways", "  Space: climb; Ctrl: sink",
                 "  Shift: a quarter speed",
                 "  Shift with Up or Down: twice or half as fast (80 cm to 100 m a second)",
                 "  Q, E: swing the view round; C: back behind", "  scroll: nearer or further",
                 "  V: the view from its own eyes, and back",
-                "  kept half a metre over the ground and the water");
+                "  kept half a metre over the ground and the water"));
+        keys.addAll(grounding.keys());
+        return keys;
     }
 }

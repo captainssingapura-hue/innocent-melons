@@ -2,6 +2,8 @@ package melons.innocent.demos.town;
 
 import com.example.fxsuite.vulkan.bench.Walk;
 import com.example.fxsuite.vulkan.flight.Flying;
+import com.example.fxsuite.vulkan.onfoot.KeptOut;
+import com.example.fxsuite.vulkan.onfoot.OnFoot;
 
 import java.io.IOException;
 
