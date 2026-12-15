@@ -56,9 +56,9 @@ public record Settling(Rules rules) implements StatelessFunctionalObject {
     /**
      * How the carriageway falls: from its line to either side on a straight and in a slight bend; in any other, all of
      * it into the bend, by its camber at least, and as much more as shares the push sideways between its banking and
-     * its tyres as the tightest bend does.
+     * its tyres as the tightest bend does. In percent, to the right above nothing.
      */
-    private double carriageway(final boolean left, final double curvature) {
+    public double carriageway(final boolean left, final double curvature) {
         final Falls falls = rules.falls();
         final double push = Math.abs(rules.motion().push(curvature));
         final double grip = rules.motion().grip();

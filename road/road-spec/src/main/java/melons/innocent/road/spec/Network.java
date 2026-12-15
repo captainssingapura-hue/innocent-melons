@@ -65,9 +65,11 @@ public record Network(Governed governed, List<Road> roads, List<Junction> juncti
     }
 
     /**
-     * Its landmarks, its junctions and its roads in an order each can be laid out in, after every piece that says where
-     * it is: a road after what its ends are at, a junction after the road through it. Nothing if they go round; it has
-     * no problem but that one when it is asked.
+     * Its landmarks, its junctions and its roads in an order each can be laid out in, after every piece that says
+     * where it is: a road after what it starts at, and what its far end is at too, if that settles a length left open
+     * or where the road is at all; a junction after the road through it. A road whose every length is stated runs to
+     * its far end and is looked at there, waiting on nothing. Nothing if they go round; it has no problem but that one
+     * when it is asked.
      */
     public Optional<List<String>> order() {
         final List<Piece> pieces = Stream.of(landmarks.stream().map(Landmark::name),
@@ -75,7 +77,9 @@ public record Network(Governed governed, List<Road> roads, List<Junction> juncti
                 .flatMap(names -> names).map(Piece::new).toList();
         final List<Directed<Piece, Unlabelled>> after = new ArrayList<>();
         for (final Road road : roads) {
-            Stream.of(road.start(), road.finish()).filter(End.Gate.class::isInstance).map(End.Gate.class::cast)
+            (road.open().isEmpty() && !(road.start() instanceof End.Free) ? Stream.of(road.start())
+                    : Stream.of(road.start(), road.finish()))
+                    .filter(End.Gate.class::isInstance).map(End.Gate.class::cast)
                     .map(End.Gate::piece).distinct().forEach(piece -> after.add(after(piece, road.name())));
         }
         for (final Junction junction : junctions) {

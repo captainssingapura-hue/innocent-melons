@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.ToDoubleBiFunction;
+import java.util.function.ToDoubleFunction;
 
 /**
  * One attribute all along a road: its value from the road's start, and each place it changes. Uniform between two
@@ -45,6 +46,24 @@ public record Eased<A extends RoadProfileAttribute<A>>(A first, List<Seam<A>> se
             value = seam.value(s);
         }
         return value;
+    }
+
+    /**
+     * What it adds up to from the road's start to {@code s} along, {@code amount} of it for each centimetre: how high a
+     * slope has risen, how far a bend has turned. Of an attribute that changes evenly through its changes.
+     */
+    public double sum(final double s, final ToDoubleFunction<A> amount) {
+        double sum = amount.applyAsDouble(first) * s;
+        for (final Seam<A> seam : seams) {
+            final double change = (seam.rising() ? 1 : -1) * (amount.applyAsDouble(seam.transition().higher())
+                    - amount.applyAsDouble(seam.transition().lower()));
+            if (s >= seam.ends()) {
+                sum += change * (s - seam.at());
+            } else if (s > seam.begins()) {
+                sum += change * (s - seam.begins()) * (s - seam.begins()) / (2 * seam.length());
+            }
+        }
+        return sum;
     }
 
     /** The change at {@code s} along, if there is one just there. */

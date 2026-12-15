@@ -75,17 +75,12 @@ public record Worked(Road road, Eased<Grade> slope, Eased<Curvature> bend, List<
 
     /** How much higher its line is {@code s} along it than at its start. */
     public double risen(final double s) {
-        double risen = slope.first().percent() * s / PERCENT;
-        for (final Seam<Grade> seam : slope.seams()) {
-            final double change = (seam.rising() ? 1 : -1) * (seam.transition().higher().percent()
-                    - seam.transition().lower().percent()) / PERCENT;
-            if (s >= seam.ends()) {
-                risen += change * (s - seam.at());
-            } else if (s > seam.begins()) {
-                risen += change * (s - seam.begins()) * (s - seam.begins()) / (2 * seam.length());
-            }
-        }
-        return risen;
+        return slope.sum(s, grade -> grade.percent() / PERCENT);
+    }
+
+    /** How far round it has turned {@code s} along it, in radians: to the right, above nothing. */
+    public double turned(final double s) {
+        return bend.sum(s, Curvature::value);
     }
 
     /** How far its edge on {@code side} is from its line, {@code s} along it. */

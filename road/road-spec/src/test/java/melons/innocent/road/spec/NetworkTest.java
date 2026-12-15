@@ -29,6 +29,25 @@ class NetworkTest {
     }
 
     @Test
+    void twoRoadsEachRunningToTheOtherLaidOutUnlessBothLeaveALengthOpen() {
+        final Section on = new Section(10_000, examples.nineMetres());
+        assertEquals(List.of(), facing(on).problems());
+        assertTrue(facing(on.then()).order().isEmpty());
+    }
+
+    /** Two roads, each ending on the other, each {@code on}. */
+    private Network facing(final Section on) {
+        final Road one = road("one", new End.Placed(new Pose(0, 0, 0, 0)), new End.Gate("on two", "one"))
+                .laid(List.of(on));
+        final Road two = road("two", new End.Placed(new Pose(0, 0, 0, 0)), new End.Gate("on one", "two"))
+                .laid(List.of(on));
+        return new Network(examples.anyone(), List.of(one, two), List.of(
+                new Junction("on two", new Heights.Through("two", 5_000), List.of(new Arm("one", 0))),
+                new Junction("on one", new Heights.Through("one", 5_000), List.of(new Arm("two", 0)))), List.of(),
+                List.of());
+    }
+
+    @Test
     void aRoundaboutARoadRoundWithAJunctionForEachArm() {
         final double round = 2 * Math.PI * 2_000;
         final Road ring = new Road("the ring", new Asked(30), new Given.Derived<>(), new Given.Derived<>(),
