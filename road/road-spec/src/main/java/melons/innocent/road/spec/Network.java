@@ -17,12 +17,13 @@ import java.util.stream.Stream;
  *
  * @param governed    whose standards its roads are built to and as of when, and so which side traffic keeps to
  * @param roads       its roads
- * @param junctions   where they meet
+ * @param junctions   where they meet at an angle
+ * @param forks       where one leaves another or joins it alongside
  * @param separations where one passes over another
  * @param landmarks   what is designed as a whole and put among them
  */
-public record Network(Governed governed, List<Road> roads, List<Junction> junctions, List<Separation> separations,
-                      List<Landmark> landmarks) implements Scalar {
+public record Network(Governed governed, List<Road> roads, List<Junction> junctions, List<Fork> forks,
+                      List<Separation> separations, List<Landmark> landmarks) implements Scalar {
 
     /** A piece, by name: what its order is an order of. */
     private record Piece(String name) implements Scalar {
@@ -32,8 +33,15 @@ public record Network(Governed governed, List<Road> roads, List<Junction> juncti
         Objects.requireNonNull(governed, "governed");
         roads = List.copyOf(roads);
         junctions = List.copyOf(junctions);
+        forks = List.copyOf(forks);
         separations = List.copyOf(separations);
         landmarks = List.copyOf(landmarks);
+    }
+
+    /** A network no road of which leaves another or joins it alongside. */
+    public Network(final Governed governed, final List<Road> roads, final List<Junction> junctions,
+                   final List<Separation> separations, final List<Landmark> landmarks) {
+        this(governed, roads, junctions, List.of(), separations, landmarks);
     }
 
     /** The road called {@code name}. */
@@ -44,6 +52,11 @@ public record Network(Governed governed, List<Road> roads, List<Junction> juncti
     /** The junction called {@code name}. */
     public Optional<Junction> junction(final String name) {
         return junctions.stream().filter(j -> j.name().equals(name)).findFirst();
+    }
+
+    /** The fork called {@code name}. */
+    public Optional<Fork> fork(final String name) {
+        return forks.stream().filter(f -> f.name().equals(name)).findFirst();
     }
 
     /** The road run to a junction's arm. */
@@ -60,20 +73,22 @@ public record Network(Governed governed, List<Road> roads, List<Junction> juncti
     /** Every piece's name. */
     List<String> names() {
         return Stream.of(roads.stream().map(Road::name), junctions.stream().map(Junction::name),
-                separations.stream().map(Separation::name), landmarks.stream().map(Landmark::name))
+                forks.stream().map(Fork::name), separations.stream().map(Separation::name),
+                landmarks.stream().map(Landmark::name))
                 .flatMap(names -> names).toList();
     }
 
     /**
-     * Its landmarks, its junctions and its roads in an order each can be laid out in, after every piece that says
+     * Its landmarks, junctions, forks and roads in an order each can be laid out in, after every piece that says
      * where it is: a road after what it starts at, and what its far end is at too, if that settles a length left open
-     * or where the road is at all; a junction after the road through it. A road whose every length is stated runs to
-     * its far end and is looked at there, waiting on nothing. Nothing if they go round; it has no problem but that one
-     * when it is asked.
+     * or where the road is at all; a junction or a fork after the road it is on. A road whose every length is stated
+     * runs to its far end and is looked at there, waiting on nothing. Nothing if they go round; it has no problem but
+     * that one when it is asked.
      */
     public Optional<List<String>> order() {
         final List<Piece> pieces = Stream.of(landmarks.stream().map(Landmark::name),
-                junctions.stream().map(Junction::name), roads.stream().map(Road::name))
+                junctions.stream().map(Junction::name), forks.stream().map(Fork::name),
+                roads.stream().map(Road::name))
                 .flatMap(names -> names).map(Piece::new).toList();
         final List<Directed<Piece, Unlabelled>> after = new ArrayList<>();
         for (final Road road : roads) {
@@ -82,6 +97,7 @@ public record Network(Governed governed, List<Road> roads, List<Junction> juncti
                     .filter(End.Gate.class::isInstance).map(End.Gate.class::cast)
                     .map(End.Gate::piece).distinct().forEach(piece -> after.add(after(piece, road.name())));
         }
+        forks.forEach(fork -> after.add(after(fork.road(), fork.name())));
         for (final Junction junction : junctions) {
             if (junction.heights() instanceof Heights.Through through) {
                 after.add(after(through.road(), junction.name()));

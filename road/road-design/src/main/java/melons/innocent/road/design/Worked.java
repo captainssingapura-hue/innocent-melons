@@ -48,7 +48,15 @@ public record Worked(Road road, Eased<Grade> slope, Eased<Curvature> bend, List<
 
     /** {@code road}, every section's length stated, worked out by {@code rules}. */
     public Worked(final Road road, final Rules rules) {
-        this(new Easing(new Settling(rules).settled(road), rules));
+        this(road, rules, List.of());
+    }
+
+    /**
+     * The same, some of its lanes {@code handed} to another road or from one at those places along it: there it is as
+     * wide as it is to be at once, the lanes going on beside it.
+     */
+    public Worked(final Road road, final Rules rules, final List<Double> handed) {
+        this(new Easing(new Settling(rules).settled(road), rules, handed));
     }
 
     private Worked(final Easing easing) {
@@ -96,7 +104,7 @@ public record Worked(Road road, Eased<Grade> slope, Eased<Curvature> bend, List<
     }
 
     /** Each attribute through a road's sections. */
-    private record Easing(Road road, Rules rules) {
+    private record Easing(Road road, Rules rules, List<Double> handed) {
 
         private Design design() {
             final double widest = road.sections().stream().mapToDouble(section -> Math.max(
@@ -122,7 +130,7 @@ public record Worked(Road road, Eased<Grade> slope, Eased<Curvature> bend, List<
 
         List<Eased<Width>> widths() {
             return strips(k -> new Eased<>(starts(), through(section -> new Width(section.laid().get(k).wide())),
-                    Taper::new, (taper, rising) -> taper.length(design())));
+                    Taper::new, (taper, rising) -> taper.length(design())).broken(handed));
         }
 
         /** Every change of fall, whichever strip's. */

@@ -71,15 +71,15 @@ public record CommonStandard() implements Standard<CommonRoad> {
         final Motion motion = new Motion(asked.speed(), grip(asked.speed()));
         return switch (asked) {
             case CommonRoad.Expressway road -> new Rules(motion, falls(9 - road.speed() / 20, 6),
-                    built(PAVEMENTS.heavy()), new Room(530, 1_500, 1_000), limits(600, 800, 12_000));
+                    built(PAVEMENTS.heavy()), new Room(530, 1_500, 1_000, 150), limits(600, 800, 12_000));
             case CommonRoad.Highway road -> highway(road, motion);
             case CommonRoad.Street road -> street(road, motion);
             case CommonRoad.Slip road -> new Rules(motion, falls(10 - road.speed() / 20, 8),
-                    built(PAVEMENTS.middling()), new Room(530, 1_500, 1_000), limits(600, 800, 6_000));
+                    built(PAVEMENTS.middling()), new Room(530, 1_500, 1_000, 150), limits(600, 800, 6_000));
             case CommonRoad.Lane road -> new Rules(motion, falls(14 - road.speed() / 10, 5), built(PAVEMENTS.light()),
-                    new Room(450, 600, 300), limits(300, 300, 3_000));
+                    new Room(450, 600, 300, 50), limits(300, 300, 3_000));
             case CommonRoad.Path path -> new Rules(motion, falls(12, CAMBER), built(PAVEMENTS.walked()),
-                    new Room(250, 200, 100), limits(200, 200, 1_500));
+                    new Room(250, 200, 100, 50), limits(200, 200, 1_500));
         };
     }
 
@@ -87,13 +87,13 @@ public record CommonStandard() implements Standard<CommonRoad> {
         final double steepest = 9 - road.speed() / 20;
         return switch (road.standing()) {
             case NATIONAL -> new Rules(motion, falls(steepest, 6), built(PAVEMENTS.heavy()),
-                    new Room(530, 1_500, 1_000), limits(600, 800, 8_000));
+                    new Room(530, 1_500, 1_000, 150), limits(600, 800, 8_000));
             case PROVINCIAL -> new Rules(motion, falls(steepest, 6), built(PAVEMENTS.middling()),
-                    new Room(530, 1_500, 1_000), limits(600, 800, 6_000));
+                    new Room(530, 1_500, 1_000, 150), limits(600, 800, 6_000));
             case COUNTY -> new Rules(motion, falls(steepest + 1, 6), built(PAVEMENTS.middling()),
-                    new Room(530, 1_200, 500), limits(600, 800, 5_000));
+                    new Room(530, 1_200, 500, 100), limits(600, 800, 5_000));
             case LOCAL -> new Rules(motion, falls(steepest + 2, 6), built(PAVEMENTS.light()),
-                    new Room(500, 1_000, 500), limits(400, 500, 4_000));
+                    new Room(500, 1_000, 500, 100), limits(400, 500, 4_000));
         };
     }
 
@@ -101,11 +101,11 @@ public record CommonStandard() implements Standard<CommonRoad> {
         final double steepest = 12 - road.speed() / 10;
         return switch (road.role()) {
             case ARTERIAL -> new Rules(motion, falls(steepest, 4), built(PAVEMENTS.heavy()),
-                    new Room(530, 1_200, 500), limits(300, 600, 5_000));
+                    new Room(530, 1_200, 500, 100), limits(300, 600, 5_000));
             case COLLECTOR -> new Rules(motion, falls(steepest + 1, 4), built(PAVEMENTS.middling()),
-                    new Room(530, 1_000, 500), limits(300, 400, 3_500));
+                    new Room(530, 1_000, 500, 100), limits(300, 400, 3_500));
             case ACCESS -> new Rules(motion, falls(steepest + 2, 4), built(PAVEMENTS.light()),
-                    new Room(500, 600, 300), limits(200, 300, 2_500));
+                    new Room(500, 600, 300, 50), limits(200, 300, 2_500));
         };
     }
 

@@ -4,10 +4,12 @@ import melons.innocent.road.core.Curvature;
 import melons.innocent.road.core.Design;
 import melons.innocent.road.core.Spiral;
 import melons.innocent.road.spec.Bend;
+import melons.innocent.road.spec.Pose;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Roads made up, known again from places along them: one of a straight and two curves, found with as many pieces and
  * their radii near what they were; a straight found straight; and a long one, gone along stretch by stretch, passed
- * near all the way though its places were a little out.
+ * near all the way though its places were a little out; and a short link made to meet both its ends.
  */
 class TracerTest {
 
@@ -56,13 +58,29 @@ class TracerTest {
         }
         final Trace trace = places(arcs(bends, lengths), 6_000, 30);
         final Traced traced = tracer.traced(trace);
-        final Arcs line = new Arcs(new double[] {traced.start().x(), traced.start().z(),
-            Math.toRadians(traced.start().heading())}, traced.pieces().stream().mapToDouble(p -> p.bend().curvature())
-                .toArray(), traced.pieces().stream().mapToDouble(Traced.Piece::length).toArray(),
-                new boolean[traced.pieces().size()], easing);
+        final Arcs line = line(traced);
         final double furthest = new Misses(line.line(), trace, trace.stations()).furthest();
         assertTrue(furthest < 2 * WITHIN, "furthest off " + furthest);
         assertTrue(traced.pieces().size() <= 36, "in pieces: " + traced.pieces().size());
+    }
+
+    @Test
+    void aShortLinkOfTwoPlacesMadeToMeetBothItsFixedEnds() {
+        final Fixed start = new Fixed(new Pose(0, 0, 0, 0), 0);
+        final Fixed finish = new Fixed(new Pose(1_200, 23_000, 0, 4), 0);
+        final Traced traced = tracer.traced(new Trace(List.of(new Trace.Place(0, 0), new Trace.Place(1_200, 23_000))),
+                Optional.of(start), Optional.of(finish));
+        final double[][] line = line(traced).line();
+        final double[] end = line[line.length - 1];
+        assertEquals(0, Math.hypot(end[0] - 1_200, end[1] - 23_000), 20, traced.toString());
+        assertEquals(4, Math.toDegrees(end[2]), 0.1);
+    }
+
+    private Arcs line(final Traced traced) {
+        return new Arcs(new double[] {traced.start().x(), traced.start().z(), Math.toRadians(traced.start().heading())},
+                traced.pieces().stream().mapToDouble(p -> p.bend().curvature()).toArray(),
+                traced.pieces().stream().mapToDouble(Traced.Piece::length).toArray(),
+                new boolean[traced.pieces().size()], easing);
     }
 
     private Arcs arcs(final double[] bends, final double[] lengths) {

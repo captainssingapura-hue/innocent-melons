@@ -6,7 +6,7 @@ import melons.innocent.road.spec.Carrier;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Side;
 import melons.innocent.road.spec.Stretch;
-import melons.innocent.singapore.roads.Expressways;
+import melons.innocent.road.spec.Strip;
 import melons.innocent.singapore.roads.Likeness;
 import melons.innocent.singapore.roads.Mapped;
 
@@ -41,8 +41,10 @@ record Drawn(Mapped mapped, List<At> places, double[] middle) implements Scalar 
      * @param wide    how wide it is, from its right edge to its left
      * @param off     how far off the real line it is thereabouts
      * @param carried what carries it
+     * @param lanes   how far from its right edge each line between two lanes is, and those at the lanes' edges
      */
-    record At(double s, double x, double z, double heading, double wide, double off, Carried carried) {
+    record At(double s, double x, double z, double heading, double wide, double off, Carried carried,
+              List<Double> lanes) {
 
         /** How far east the middle of it is. */
         double middleX() {
@@ -55,9 +57,9 @@ record Drawn(Mapped mapped, List<At> places, double[] middle) implements Scalar 
         }
     }
 
-    /** {@code mapped}, one of {@code expressways}, as {@code likeness} works it out. */
-    Drawn(final Mapped mapped, final Expressways expressways, final Likeness likeness) {
-        this(mapped, new Working(mapped, likeness).places(likeness.line(mapped, expressways.network())));
+    /** {@code mapped}, its line laid out as {@code line}. */
+    Drawn(final Mapped mapped, final Alignment line) {
+        this(mapped, new Working(mapped).places(line));
     }
 
     private Drawn(final Mapped mapped, final List<At> places) {
@@ -73,12 +75,12 @@ record Drawn(Mapped mapped, List<At> places, double[] middle) implements Scalar 
     }
 
     /** A road's places worked out. */
-    private record Working(Mapped mapped, Likeness likeness) {
+    private record Working(Mapped mapped) {
 
         List<At> places(final Alignment line) {
             final double length = line.road().length();
             final int steps = (int) Math.max(1, Math.ceil(length / APART));
-            final List<Double> misses = likeness.misses(mapped, line);
+            final List<Double> misses = new Likeness().misses(mapped, line);
             final double[] stations = mapped.real().stations();
             final double scale = length / stations[stations.length - 1];
             final List<At> places = new ArrayList<>();
@@ -91,9 +93,25 @@ record Drawn(Mapped mapped, List<At> places, double[] middle) implements Scalar 
                 final double off = Math.max(misses.get(near), misses.get(Math.min(near + 1, misses.size() - 1)));
                 final Pose at = line.at(s);
                 places.add(new At(s / METRE, at.x() / METRE, at.z() / METRE, Math.toRadians(at.heading()),
-                        line.road().edge(Side.LEFT, s) / METRE, off / METRE, carried(s)));
+                        line.road().edge(Side.LEFT, s) / METRE, off / METRE, carried(s), lanes(line, s)));
             }
             return places;
+        }
+
+        private List<Double> lanes(final Alignment line, final double s) {
+            final List<Double> lanes = new ArrayList<>();
+            double across = 0;
+            for (int k = line.road().widths().size() - 1; k >= 0; k--) {
+                final double wide = line.road().widths().get(k).at(s).wide() / METRE;
+                if (line.road().road().strips().listed().get(k) instanceof Strip.Lane && wide > 0.5) {
+                    if (lanes.isEmpty()) {
+                        lanes.add(across);
+                    }
+                    lanes.add(across + wide);
+                }
+                across += wide;
+            }
+            return lanes;
         }
 
         private Carried carried(final double s) {

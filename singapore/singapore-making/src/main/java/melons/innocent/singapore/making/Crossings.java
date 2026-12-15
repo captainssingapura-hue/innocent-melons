@@ -1,7 +1,6 @@
 package melons.innocent.singapore.making;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
-import melons.innocent.road.design.Alignment;
 import melons.innocent.road.spec.Given;
 import melons.innocent.road.spec.Separation;
 import melons.innocent.road.tracing.Trace;
@@ -27,8 +26,7 @@ record Crossings() implements StatelessFunctionalObject {
     }
 
     /** Them; and to {@code unsaid}, each crossing the map does not say which is over. */
-    List<Separation> of(final List<Chain> chains, final Map<String, Alignment> lines, final Meetings meetings,
-                        final List<String> unsaid) {
+    List<Separation> of(final List<Chain> chains, final Map<String, Line> lines, final List<String> unsaid) {
         final Map<Long, List<Chord>> squares = new HashMap<>();
         final List<Separation> separations = new ArrayList<>();
         final Set<Set<Chord>> seen = new HashSet<>();
@@ -41,7 +39,7 @@ record Crossings() implements StatelessFunctionalObject {
                         final List<Chord> there = squares.computeIfAbsent(square, s -> new ArrayList<>());
                         for (final Chord other : there) {
                             if (other.chain() != chain && cross(chord, other) && seen.add(Set.of(chord, other))) {
-                                crossed(chord, other, lines, meetings, separations, unsaid);
+                                crossed(chord, other, lines, separations, unsaid);
                             }
                         }
                         there.add(chord);
@@ -52,8 +50,8 @@ record Crossings() implements StatelessFunctionalObject {
         return separations;
     }
 
-    private void crossed(final Chord one, final Chord other, final Map<String, Alignment> lines,
-                         final Meetings meetings, final List<Separation> separations, final List<String> unsaid) {
+    private void crossed(final Chord one, final Chord other, final Map<String, Line> lines,
+                         final List<Separation> separations, final List<String> unsaid) {
         if (one.layer() == other.layer()) {
             unsaid.add(one.chain().name() + " and " + other.chain().name());
             return;
@@ -61,8 +59,25 @@ record Crossings() implements StatelessFunctionalObject {
         final Chord upper = one.layer() > other.layer() ? one : other;
         final Chord lower = upper == one ? other : one;
         separations.add(new Separation("crossing " + (separations.size() + 1), upper.chain().name(),
-                lower.chain().name(), new Given.Stated<>(meetings.beside(lines.get(upper.chain().name()),
+                lower.chain().name(), new Given.Stated<>(near(lines.get(upper.chain().name()),
                 where(one, other))), new Given.Derived<>()));
+    }
+
+    /** About how far along a line a place is. */
+    private double near(final Line line, final Trace.Place place) {
+        double at = 0;
+        double along = 0;
+        double least = Double.POSITIVE_INFINITY;
+        for (final Way way : line.chain().ways()) {
+            for (int k = 0; k < way.places().size(); k++) {
+                along += k == 0 ? 0 : way.places().get(k).from(way.places().get(k - 1));
+                if (way.places().get(k).from(place) < least) {
+                    least = way.places().get(k).from(place);
+                    at = along;
+                }
+            }
+        }
+        return line.beside(place, at * line.length() / line.chain().length());
     }
 
     private Set<Long> squares(final Chord chord) {

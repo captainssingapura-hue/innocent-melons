@@ -1,12 +1,15 @@
 package melons.innocent.road.tracing;
 
+import java.util.Optional;
+
 /**
  * Moving a line nearer the places it is to pass, a little at a time, each time the way that brings it nearest of all
  * the ways its numbers could be moved together (Levenberg's and Marquardt's method), until it comes no nearer.
  *
- * @param trace what it is to pass
+ * @param trace  what it is to pass
+ * @param finish what its far end is to run into; nothing, if it only ends
  */
-record Moving(Trace trace) {
+record Moving(Trace trace, Optional<Fixed> finish) {
 
     private static final int TIMES = 40;
     private static final int TRIES = 8;
@@ -18,6 +21,9 @@ record Moving(Trace trace) {
     private static final double CRAMPED = 0.1;
     /** How much it counts that the first change leaves what is settled before it alone. */
     private static final double SETTLED = 2;
+    /** How much a fixed far end counts: being there, and heading so, for a radian. */
+    private static final double THERE = 10;
+    private static final double HEADING = 2e5;
 
     /** {@code arcs} moved as near as it comes. */
     Arcs nearest(final Arcs arcs, final boolean loose) {
@@ -65,7 +71,7 @@ record Moving(Trace trace) {
         final double[][] line = arcs.line();
         final double[][] each = new Misses(line, trace, stations).each();
         final int n = arcs.pieces();
-        final double[] misses = new double[each.length + 2 + (n - 1) + n + 1];
+        final double[] misses = new double[each.length + 6 + (n - 1) + n + 1];
         int at = 0;
         for (final double[] miss : each) {
             misses[at++] = miss[0];
@@ -73,8 +79,14 @@ record Moving(Trace trace) {
         final double[] end = line[line.length - 1];
         final Trace.Place first = trace.places().getFirst();
         final Trace.Place last = trace.places().getLast();
-        misses[at++] = Math.hypot(line[0][0] - first.x(), line[0][1] - first.z());
-        misses[at++] = Math.hypot(end[0] - last.x(), end[1] - last.z());
+        final double there = finish.isPresent() ? THERE : 1;
+        misses[at++] = line[0][0] - first.x();
+        misses[at++] = line[0][1] - first.z();
+        misses[at++] = there * (end[0] - last.x());
+        misses[at++] = there * (end[1] - last.z());
+        misses[at++] = finish.map(to -> HEADING * Math.IEEEremainder(end[2] - Math.toRadians(to.at().heading()),
+                2 * Math.PI)).orElse(0.0);
+        misses[at++] = finish.map(to -> TURNING * (arcs.bends()[n - 1] - to.curvature())).orElse(0.0);
         final double[][] changes = arcs.changes();
         for (int k = 0; k + 1 < n; k++) {
             misses[at++] = TURNING * (arcs.bends()[k + 1] - arcs.bends()[k]);

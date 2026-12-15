@@ -2,10 +2,7 @@ package melons.innocent.singapore.roads;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
 import melons.innocent.road.design.Alignment;
-import melons.innocent.road.design.Worked;
-import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Pose;
-import melons.innocent.road.standard.Standards;
 import melons.innocent.road.tracing.Trace;
 
 import java.util.ArrayList;
@@ -14,20 +11,12 @@ import java.util.List;
 /**
  * How near a road of the map lies to the real one: its line, as its rules ease it, against every place the real line
  * was mapped at.
- *
- * @param standards what the roads are built to
  */
-public record Likeness(Standards standards) implements StatelessFunctionalObject {
+public record Likeness() implements StatelessFunctionalObject {
 
     /** How far apart the line is looked at, and how far from where it should be a place is looked for. */
     private static final double LOOK = 1_000;
     private static final double NEAR = 10_000;
-
-    /** {@code mapped}'s line, as {@code network}'s standards have it. */
-    public Alignment line(final Mapped mapped, final Network network) {
-        return new Alignment(new Worked(mapped.road(), standards.rules(mapped.road().asked(),
-                network.over(mapped.road())).orElseThrow()), mapped.start());
-    }
 
     /** How far each place of the real line is off {@code line}, in centimetres. */
     public List<Double> misses(final Mapped mapped, final Alignment line) {

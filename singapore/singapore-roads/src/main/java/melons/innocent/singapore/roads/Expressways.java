@@ -2,8 +2,8 @@ package melons.innocent.singapore.roads;
 
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.spec.Authority;
+import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Governed;
-import melons.innocent.road.spec.Junction;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Separation;
 import melons.innocent.road.spec.Side;
@@ -14,14 +14,14 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The expressways: each carriageway and slip road, where they join and part, and where one passes over another. Built,
- * until Singapore's own standard is written down, to the common one.
+ * The expressways: each carriageway and slip road, where one leaves another or joins it, and where one passes over
+ * another. Built, until Singapore's own standard is written down, to the common one.
  *
  * @param roads       its roads
- * @param junctions   where they meet
+ * @param forks       where one leaves another or joins it
  * @param separations where one passes over another
  */
-public record Expressways(List<Mapped> roads, List<Junction> junctions, List<Separation> separations)
+public record Expressways(List<Mapped> roads, List<Fork> forks, List<Separation> separations)
         implements Scalar {
 
     /** Singapore's, keeping left, within nobody's in particular. */
@@ -32,7 +32,7 @@ public record Expressways(List<Mapped> roads, List<Junction> junctions, List<Sep
 
     public Expressways {
         roads = List.copyOf(roads);
-        junctions = List.copyOf(junctions);
+        forks = List.copyOf(forks);
         separations = List.copyOf(separations);
     }
 
@@ -42,12 +42,12 @@ public record Expressways(List<Mapped> roads, List<Junction> junctions, List<Sep
     }
 
     private Expressways(final Expressways other) {
-        this(other.roads, other.junctions, other.separations);
+        this(other.roads, other.forks, other.separations);
     }
 
-    /** Them as a network of roads, knowing nothing of where its ends that are nowhere in particular are. */
+    /** Them as a network of roads. */
     public Network network() {
-        return new Network(new Governed(SINGAPORE, YEAR), roads.stream().map(Mapped::road).toList(), junctions,
+        return new Network(new Governed(SINGAPORE, YEAR), roads.stream().map(Mapped::road).toList(), List.of(), forks,
                 separations, List.of());
     }
 }

@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Where roads meet on one level. Merges and forks are junctions whose arms leave at almost no angle; a roundabout is a
- * road going round with a junction for each road it takes; an interchange is roads crossing over one another, and
- * junctions where the roads between them leave and join.
+ * Where roads meet on one level, at an angle. A road that leaves another or joins it alongside does so at a fork and
+ * not here ({@link Fork}); a roundabout is a road going round with a junction for each road it takes; an interchange is
+ * roads crossing over one another, and forks where the roads between them leave and join.
  *
  * @param name       what it is called, its own on its network
  * @param heights    what says where it is and how high

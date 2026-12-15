@@ -57,7 +57,7 @@ class StandardsTest {
                     CommonRoad.Highway.Speed.KMH_80));
             return switch (asked) {
                 case Melonian.Trunk trunk -> like.with(new Room(headroom, like.room().corner(),
-                        like.room().landing()));
+                        like.room().landing(), like.room().nose()));
             };
         }
     }

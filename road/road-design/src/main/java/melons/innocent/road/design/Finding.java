@@ -26,7 +26,9 @@ public record Finding(String road, Kind kind, double from, double to, double wor
         GRIP("leans on %.2f of its grip in a bend, and may on %.2f"),
         UNDRAINED("falls by %.2f%% at the most any way, and must by %.2f%% to drain"),
         CRAMPED("has changes %.0f cm long to make in %.0f"),
-        SHALLOW("leaves %.0f cm for a bridge's deck, which wants %.0f");
+        SHALLOW("leaves %.0f cm for a bridge's deck, which wants %.0f"),
+        ASTRAY("comes out %.0f cm off the lanes it joins, and may by %.0f"),
+        LANES("has %.0f lanes more than are there where it leaves or joins, and may have %.0f");
 
         private final String said;
 
