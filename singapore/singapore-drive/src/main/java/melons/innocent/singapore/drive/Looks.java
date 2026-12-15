@@ -6,13 +6,26 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Look;
+import com.example.fxsuite.vulkan.term.Colour;
 import com.example.fxsuite.vulkan.term.Surface;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** What each sheet of a tile is drawn in: asphalt, road paint and concrete, each built once for every tile. */
+/**
+ * What each sheet of a tile is drawn in: asphalt, road paint, concrete, the steel of barriers, the grass of banks and
+ * the light of lamps; and the ground, after them all; each built once for every tile.
+ */
 final class Looks implements AutoCloseable {
+
+    private static final Colour NONE = new Colour(0, 0, 0);
+    private static final Colour GRASS = new Colour("#8fa66f");
+    private static final Colour BANK = new Colour("#86a164");
+    private static final Colour STEEL = new Colour("#a9b0b5");
+    private static final Colour LAMP = new Colour("#fff4dc");
+
+    /** Which sheet the barriers are. */
+    private static final int METAL = 3;
 
     private final List<Looked> looks = new ArrayList<>();
 
@@ -20,7 +33,8 @@ final class Looks implements AutoCloseable {
         final Shades shades = new Shades();
         try {
             for (final Surface surface : List.of(shades.of(new Materials.Asphalt()), shades.of(new Materials
-                    .RoadPaint()), shades.of(new Materials.Concrete()))) {
+                    .RoadPaint()), shades.of(new Materials.Concrete()), plain(STEEL), plain(BANK),
+                    plain(LAMP).glowing(LAMP), plain(GRASS))) {
                 looks.add(new Looked(card, new Look(laid, surface)));
             }
         } catch (final RuntimeException refused) {
@@ -29,8 +43,22 @@ final class Looks implements AutoCloseable {
         }
     }
 
+    private Surface plain(final Colour colour) {
+        return new Surface(colour, List.of(), NONE, 1);
+    }
+
     Looked of(final int sheet) {
         return looks.get(sheet);
+    }
+
+    /** Whether a sheet is of thin things, as the rails of barriers are. */
+    boolean fine(final int sheet) {
+        return sheet == METAL;
+    }
+
+    /** The ground's. */
+    Looked ground() {
+        return looks.getLast();
     }
 
     @Override

@@ -18,20 +18,26 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Raises a network's roads, which lie level, where one passes over another. A crossing that cannot be, its upper road
+ * Raises a network's roads, which lie level, as high as roads lie, and where one passes over another; and sinks them
+ * where they are in tunnels. A crossing that cannot be, its upper road
  * being at once the same height as the lower, is left out, the one furthest from it first, and said; and so is one
  * whose roads nowhere lie over each other where it says they do.
  *
  * @param standards what the roads are built to
- * @param clear     how much higher a road passing over another is, its deck and the headroom under it, in metres
+ * @param levels    how high they are to lie
  */
-public record Raising(Standards standards, double clear) implements StatelessFunctionalObject {
+public record Raising(Standards standards, Levels levels) implements StatelessFunctionalObject {
 
     /** How far short of it a crossing may be, in metres, and still be one. */
     private static final double SHORT = 0.1;
     private static final double METRE = 100;
     /** How often roads are made to meet: each time those hung from one another meet a little nearer. */
     private static final int TIMES = 4;
+
+    /** Raises roads that lie on the ground by {@code clear} metres over one another. */
+    public Raising(final Standards standards, final double clear) {
+        this(standards, new Levels(clear));
+    }
 
     /**
      * A network raised.
@@ -57,7 +63,7 @@ public record Raising(Standards standards, double clear) implements StatelessFun
             roads.put(road.name(), sampled);
             first += sampled.count();
         }
-        final Asked asked = new Asked(layout, roads, clear);
+        final Asked asked = new Asked(layout, roads, levels.clear());
         final List<String> left = new ArrayList<>();
         final double[] heights = heights(asked, first, left);
         return new Raised(met(new Graded(network, roads, heights, Map.of())), left);
@@ -89,12 +95,14 @@ public record Raising(Standards standards, double clear) implements StatelessFun
                 crossed.addAll(asked.pairs(room));
             }
         }
-        final List<Wishes.Wish> touching = new Touching(asked.middle(), asked.roads().values(), crossed).wishes();
+        final Lying lying = new Lying(asked.roads().values(), asked.middle(), levels);
+        final List<Wishes.Wish> touching = new Touching(asked.middle(), asked.roads().values(), crossed, lying)
+                .wishes();
         final int[] firsts = asked.roads().values().stream().mapToInt(Sampled::first).toArray();
         double[] heights = new double[count];
         while (true) {
             final Wishes wishes = new Wishes(count);
-            asked.alone(wishes);
+            lying.wished(wishes);
             asked.together(wishes);
             touching.forEach(wishes::add);
             over.values().forEach(room -> room.forEach(wishes::add));

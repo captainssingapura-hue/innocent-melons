@@ -8,9 +8,10 @@ import melons.innocent.road.tiles.Sheet;
 import melons.innocent.road.tiles.Sheets;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
- * A tile of road made ready for the card, away from it: its surface, its lines and what carries it, in that order.
+ * A tile of road made ready for the card, away from it: its sheets, in the order {@link Looks} has their looks.
  *
  * @param tile   which
  * @param meshes them
@@ -23,12 +24,12 @@ record TileMade(Key tile, List<Mesh> meshes) {
     }
 
     private TileMade(final Sheets sheets) {
-        this(sheets.tile(), List.of(new Formed(sheets.surface(), sheets.tile()).mesh(), new Formed(sheets.lines(),
-                sheets.tile()).mesh(), new Formed(sheets.carrying(), sheets.tile()).mesh()));
+        this(sheets.tile(), Stream.of(sheets.surface(), sheets.lines(), sheets.concrete(), sheets.metal(),
+                sheets.earth(), sheets.lamps()).map(sheet -> new Formed(sheet, sheets.tile()).mesh()).toList());
     }
 
     /** A sheet as the card has a form, its pattern running on from tile to tile. */
-    private record Formed(Sheet sheet, Key tile) {
+    record Formed(Sheet sheet, Key tile) {
 
         Mesh mesh() {
             final Vec3 corner = new Vec3(tile.x(), 0, tile.z());

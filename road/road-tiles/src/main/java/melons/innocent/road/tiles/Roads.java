@@ -2,12 +2,14 @@ package melons.innocent.road.tiles;
 
 import melons.innocent.road.design.Alignment;
 import melons.innocent.road.design.Layout;
+import melons.innocent.road.spec.Carrier;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Side;
 import melons.innocent.road.spec.Strip;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -25,23 +27,33 @@ public final class Roads {
     /** How long a stretch is, and how far apart its rows are, at most, in centimetres. */
     static final double LONG = 5_000;
     static final double ROWS = 500;
+    /** How far round a stretch its box goes. */
+    private static final double ROUND = 800;
     /** How high a road's surface is over what it is laid on. */
     static final double PAVED = 5;
     /** A lane narrower than this is none yet, or no more. */
     private static final double LANE = 200;
     /** How near a fork a road has a row, before it and after it: there its edge steps in or out by a lane. */
-    private static final double STEP = 0.05;
+    static final double STEP = 1;
 
     private final Layout layout;
     private final Beside beside;
+    private final Easing easing;
+    private final Apart apart;
     private final Map<String, List<Fork>> forks;
+    private final Map<String, List<double[]>> tunnels = new HashMap<>();
     private final Map<Key, List<Stretch>> tiles = new HashMap<>();
 
     /** The roads of {@code layout}. */
     public Roads(final Layout layout) {
         this.layout = layout;
         this.beside = new Beside(layout);
+        this.easing = new Easing(layout);
+        this.apart = new Apart(layout);
         this.forks = layout.network().forks().stream().collect(Collectors.groupingBy(Fork::road));
+        layout.network().roads().forEach(road -> tunnels.put(road.name(), road.carried().stream().filter(carried ->
+                carried.carrier() instanceof Carrier.Tunnel).map(carried -> new double[] {carried.from(), carried.to()})
+                .toList()));
         layout.lines().values().forEach(this::parted);
     }
 
@@ -88,6 +100,8 @@ public final class Roads {
                     places.add(at - STEP);
                     places.add(at + STEP);
                 });
+        tunnels.get(stretch.road()).stream().flatMapToDouble(Arrays::stream).filter(at -> at > stretch.from()
+                && at < stretch.to()).forEach(places::add);
         return new Piece(stretch, places.stream().map(s -> row(stretch.road(), s)).toList());
     }
 
@@ -99,9 +113,14 @@ public final class Roads {
                 .toList());
     }
 
-    /** The parapets along {@code shared}: wherever it is over the ground and no other road goes on from its edge. */
-    public List<Parapet> parapets(final Shared shared) {
-        return new Walled(shared).parapets();
+    /** The barriers along {@code shared}: wherever no other road goes on from its edge. */
+    public List<Barrier> barriers(final Shared shared) {
+        return new Barriers(shared).barriers();
+    }
+
+    /** The mouths of tunnels along {@code shared}. */
+    public List<Portal> portals(final Shared shared) {
+        return new Boxed(this, shared.piece()).portals();
     }
 
     /** {@code road} straight across, {@code s} along it. */
@@ -109,9 +128,18 @@ public final class Roads {
         final Alignment line = layout.lines().get(road);
         final Pose at = line.at(s);
         final double heading = Math.toRadians(at.heading());
-        return new Row(s, at.x(), at.z(), at.up() + PAVED, new Row.Way(StrictMath.cos(heading),
-                -StrictMath.sin(heading)), -line.road().edge(Side.LEFT, s), line.road().edge(Side.RIGHT, s),
-                lines(line, s));
+        final double wider = easing.wider(road, s);
+        final Row.Way right = new Row.Way(StrictMath.cos(heading), -StrictMath.sin(heading));
+        final double aside = apart.aside(road, s);
+        return new Row(s, at.x() - aside * right.x(), at.z() - aside * right.z(), at.up() + PAVED, right,
+                -line.road().edge(Side.LEFT, s) - wider, line.road().edge(Side.RIGHT, s),
+                roofed(road, s, at.up()), lines(line, s, wider));
+    }
+
+    /** Whether {@code road} goes on in a tunnel {@code s} along it: where it is said to, and is deep enough. */
+    private boolean roofed(final String road, final double s, final double up) {
+        return up < -Shared.INSIDE - Shared.ROOF / 2 && tunnels.get(road).stream().anyMatch(tunnel -> s >= tunnel[0]
+                && s < tunnel[1]);
     }
 
     /** Where another road runs beside, in one carriageway. */
@@ -119,8 +147,8 @@ public final class Roads {
         return beside;
     }
 
-    /** The edges of its lanes {@code s} along it, from the right. */
-    private List<Double> lines(final Alignment line, final double s) {
+    /** The edges of its lanes {@code s} along it, from the right, the last of them {@code wider} out. */
+    private List<Double> lines(final Alignment line, final double s, final double wider) {
         final List<Double> lines = new ArrayList<>();
         final List<Strip> strips = line.road().road().strips().listed();
         double across = line.road().edge(Side.RIGHT, s);
@@ -133,6 +161,9 @@ public final class Roads {
                 lines.add(across - wide);
             }
             across -= wide;
+        }
+        if (wider > 0 && !lines.isEmpty()) {
+            lines.add(lines.removeLast() - wider);
         }
         return lines;
     }
@@ -151,7 +182,7 @@ public final class Roads {
         }
     }
 
-    /** Round {@code rows}, and a little more, for how a road bends between them. */
+    /** Round {@code rows}, and a little more, for how a road bends between them and for its banks. */
     private Stretch.Box box(final List<Row> rows) {
         double x0 = Double.POSITIVE_INFINITY;
         double z0 = Double.POSITIVE_INFINITY;
@@ -165,6 +196,6 @@ public final class Roads {
                 z1 = Math.max(z1, row.z(u));
             }
         }
-        return new Stretch.Box(x0 - ROWS, z0 - ROWS, x1 + ROWS, z1 + ROWS);
+        return new Stretch.Box(x0 - ROUND, z0 - ROUND, x1 + ROUND, z1 + ROUND);
     }
 }

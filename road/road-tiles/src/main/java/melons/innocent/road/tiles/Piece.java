@@ -12,15 +12,17 @@ import java.util.List;
  */
 public record Piece(Stretch stretch, List<Row> rows) implements Scalar {
 
-    /** How high over the ground a road is carried by a deck, and no longer by walls; and how deep the deck is. */
+    /** How high over the ground a road is carried by a deck, and no longer by earth; and how deep the deck is. */
     public static final double DECKED = 300;
     public static final double DEEP = 120;
 
-    /** How wide the verge is that goes down to the ground beside a road that lies on it, and how high such a one is. */
+    /** How far out from its edges what carries it goes on as high as it is, under its barriers. */
+    static final double LIP = Barrier.WIDE;
+    /** How far out a bank runs for each unit down, and at least. */
+    static final double BANK = 2;
     static final double VERGE = 100;
-    static final double LOW = 15;
-    /** How far out from its edges a road that is not so low goes on, under its parapets. */
-    static final double LIP = Parapet.WIDE;
+    /** A road lower than this is dug into the ground. */
+    static final double DUG = 2;
 
     public Piece {
         rows = List.copyOf(rows);
@@ -30,9 +32,13 @@ public record Piece(Stretch stretch, List<Row> rows) implements Scalar {
     }
 
     /**
-     * A spot on it, or just off it: how high, and how far within the nearer of its edges; below nothing, outside it.
+     * A spot on it, or beside it.
+     *
+     * @param up     how high it is
+     * @param within how far within the nearer of its edges; below nothing, outside it
+     * @param length which of its lengths from row to row it is in, from 1
      */
-    record Spot(double up, double within) implements Scalar {
+    record Spot(double up, double within, int length) implements Scalar {
     }
 
     /** How high its surface is at a place on the map; not a number, where the road is not. */
@@ -41,7 +47,7 @@ public record Piece(Stretch stretch, List<Row> rows) implements Scalar {
         return spot == null || spot.within() < 0 ? Double.NaN : spot.up();
     }
 
-    /** The spot on it at a place on the map, or beside it on its verge or under its parapet; null, where neither is. */
+    /** The spot on it at a place on the map, or beside it, under its barrier or on its bank; null, where none is. */
     Spot spot(final double x, final double z) {
         double before = rows.getFirst().ahead(x, z);
         for (int k = 1; k < rows.size(); k++) {
@@ -54,19 +60,43 @@ public record Piece(Stretch stretch, List<Row> rows) implements Scalar {
                 final double within = Math.min(across - one.left() * (1 - on) - other.left() * on,
                         one.edge() * (1 - on) + other.edge() * on - across);
                 final double up = one.up() * (1 - on) + other.up() * on;
-                if (within >= 0) {
-                    return new Spot(up, within);
+                if (within >= -LIP) {
+                    return new Spot(up, within, k);
                 }
-                if (up < LOW && within > -VERGE) {
-                    return new Spot(up * (1 + within / VERGE), within);
-                }
-                if (up >= LOW && within >= -LIP) {
-                    return new Spot(up, within);
+                final double down = -LIP - within;
+                if (up > 0 && up <= DECKED && down < bank(up)) {
+                    return new Spot(up * (1 - down / bank(up)), within, k);
                 }
             }
             before = after;
         }
         return null;
+    }
+
+    /** How low the ground is at a place it is dug into, under its surface; not a number, where it is not. */
+    double dug(final double x, final double z) {
+        final Spot spot = spot(x, z);
+        return spot != null && spot.within() >= -LIP && (roofed(spot.length()) || open(spot.length()))
+                ? spot.up() - DEEP : Double.NaN;
+    }
+
+    /** Whether it goes more or less the way the road at {@code row} does, and not back against it. */
+    boolean along(final Row row) {
+        return rows.stream().anyMatch(own -> own.right().x() * row.right().x() + own.right().z() * row.right().z() > 0);
+    }
+
+    /** How far out the bank of a road {@code up} high runs. */
+    double bank(final double up) {
+        return Math.max(VERGE, BANK * up);
+    }
+
+    /** Whether its {@code k}th length is in a tunnel; and dug into the ground, but open. */
+    boolean roofed(final int k) {
+        return rows.get(k - 1).roofed();
+    }
+
+    boolean open(final int k) {
+        return !roofed(k) && Math.min(rows.get(k - 1).up(), rows.get(k).up()) < DUG;
     }
 
     /** How low and how high any of its surface is. */

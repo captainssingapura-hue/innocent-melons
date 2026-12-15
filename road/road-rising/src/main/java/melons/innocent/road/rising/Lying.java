@@ -1,0 +1,113 @@
+package melons.innocent.road.rising;
+
+import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.road.spec.Carrier;
+import melons.innocent.road.spec.End;
+import melons.innocent.road.spec.Stretch;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * What each road asks of its own heights, whatever others there are: to lie as near as may be to where roads lie of
+ * themselves, bending no more than it must; on the ground at an end of its own; no steeper than a road of its class may
+ * be; under the ground where it is said to be in a tunnel, the deeper the further in; and nowhere else under it, but on
+ * its way there.
+ *
+ * @param roads  the roads
+ * @param middle where the middle of each place's carriageway is, by the place's number
+ * @param levels how high they are to lie
+ */
+record Lying(Collection<Sampled> roads, List<double[]> middle, Levels levels) implements Scalar {
+
+    /** How dearly an end on the ground is wished, the ground, a tunnel and the steepest slope, beside a bend. */
+    private static final double SAME = 1e3;
+    private static final double UNDER = 1e3;
+    private static final double GROUND = 1e2;
+    private static final double STEEP = 1e2;
+    /** How far from where it would lie is as bad as bending as sharply as may be, in metres. */
+    private static final double HIGH = 10;
+    private static final double METRE = 100;
+    /** How far from a tunnel a road may be under the ground already, in centimetres. */
+    private static final double APPROACH = 60_000;
+    /** How steeply a tunnel goes on down from its portal. */
+    private static final double DOWN = 0.03;
+
+    void wished(final Wishes wishes) {
+        final List<double[]> tunnels = tunnels();
+        for (final Sampled road : roads) {
+            if (road.line().road().road().start() instanceof End.Placed) {
+                wishes.add(new Wishes.Wish(new int[] {road.first()}, new double[] {1}, 0, SAME, false));
+            }
+            if (road.line().road().road().finish() instanceof End.Free) {
+                wishes.add(new Wishes.Wish(new int[] {road.first() + road.count() - 1}, new double[] {1}, 0, SAME,
+                        false));
+            }
+            for (int k = 0; k < road.count(); k++) {
+                lying(wishes, road, k, tunnels);
+                sloping(wishes, road, k);
+            }
+        }
+    }
+
+    private void lying(final Wishes wishes, final Sampled road, final int k, final List<double[]> tunnels) {
+        final int at = road.first() + k;
+        final double under = under(road, road.at(k));
+        if (under > 0) {
+            wishes.add(new Wishes.Wish(new int[] {at}, new double[] {-1}, under, UNDER, true));
+            wishes.add(new Wishes.Wish(new int[] {at}, new double[] {1}, -under, road.apart() / METRE / (HIGH * HIGH),
+                    false));
+            return;
+        }
+        wishes.add(new Wishes.Wish(new int[] {at}, new double[] {1}, levels.raised(), road.apart() / METRE
+                / (HIGH * HIGH), false));
+        final double[] here = middle.get(at);
+        if (tunnels.stream().noneMatch(there -> Math.hypot(there[0] - here[0], there[1] - here[1]) < APPROACH)) {
+            wishes.add(new Wishes.Wish(new int[] {at}, new double[] {1}, 0, GROUND, true));
+        }
+    }
+
+    private void sloping(final Wishes wishes, final Sampled road, final int k) {
+        final int at = road.first() + k;
+        final double apart = road.apart() / METRE;
+        if (k > 0) {
+            for (final int way : new int[] {-1, 1}) {
+                wishes.add(new Wishes.Wish(new int[] {at - 1, at}, new double[] {-way, way}, -road.steep() * apart,
+                        STEEP, true));
+            }
+        }
+        if (k > 0 && k < road.count() - 1) {
+            final double bend = road.crest() / (apart * apart);
+            wishes.add(new Wishes.Wish(new int[] {at - 1, at, at + 1}, new double[] {bend, -2 * bend, bend}, 0, apart,
+                    false));
+        }
+    }
+
+    /** How far under the ground {@code road} is to be {@code s} along it, at least: nothing, in no tunnel. */
+    double under(final Sampled road, final double s) {
+        for (final Stretch stretch : road.line().road().road().carried()) {
+            final double near = road.apart() / 2;
+            if (stretch.carrier() instanceof Carrier.Tunnel && s >= stretch.from() - near && s <= stretch.to() + near) {
+                // one that goes on past the road's own end has no portal there
+                final double back = stretch.from() <= near ? Double.POSITIVE_INFINITY : s - stretch.from();
+                final double on = stretch.to() >= road.length() - near ? Double.POSITIVE_INFINITY : stretch.to() - s;
+                return Math.min(levels.deep(), levels.portal() + DOWN * Math.max(0, Math.min(back, on)) / METRE);
+            }
+        }
+        return 0;
+    }
+
+    /** Where any road is in a tunnel. */
+    private List<double[]> tunnels() {
+        final List<double[]> tunnels = new ArrayList<>();
+        for (final Sampled road : roads) {
+            for (int k = 0; k < road.count(); k++) {
+                if (under(road, road.at(k)) > 0) {
+                    tunnels.add(middle.get(road.first() + k));
+                }
+            }
+        }
+        return tunnels;
+    }
+}

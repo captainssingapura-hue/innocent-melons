@@ -50,6 +50,23 @@ public final class Sheet {
         return corners.size() / 3;
     }
 
+    /** A flat face with however many corners, going round and all pointing out, facing {@code out}. */
+    void fan(final List<Point> round, final Point out) {
+        final int first = points.size();
+        final Point middle = round.get(0);
+        double turned = 0;
+        for (int k = 2; k < round.size(); k++) {
+            turned += round.get(k - 1).minus(middle).cross(round.get(k).minus(middle)).dot(out);
+        }
+        points.addAll(round);
+        round.forEach(point -> facings.add(out));
+        for (int k = 2; k < round.size(); k++) {
+            corners.add(first);
+            corners.add(turned >= 0 ? first + k - 1 : first + k);
+            corners.add(turned >= 0 ? first + k : first + k - 1);
+        }
+    }
+
     /** Four corners going round, one face, facing the way {@code toward} does more than the other way. */
     void face(final Point a, final Point b, final Point c, final Point d, final Point toward) {
         final Point out = c.minus(a).cross(d.minus(b)).unit();

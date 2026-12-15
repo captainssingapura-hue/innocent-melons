@@ -29,8 +29,9 @@ record Graded(Network network, Map<String, Sampled> roads, double[] heights, Map
     private static final double PERCENT = 100;
     /** A change of slope is never shorter than so many metres for each km/h. */
     private static final double SHORTEST = 0.6;
-    /** Lower than this is on the ground, in metres. */
+    /** No further over the ground than the one, nor under it than the other, a road is on it, in metres. */
     private static final double LEVEL = 0.03;
+    private static final double SUNK = 0.3;
     /** How near two places along a road are to be one, in centimetres. */
     private static final double NEAR = 1;
 
@@ -89,6 +90,6 @@ record Graded(Network network, Map<String, Sampled> roads, double[] heights, Map
         final double one = heights[road.first() + k];
         final double other = heights[road.first() + k + 1];
         final double height = one + (other - one) * on;
-        return height < LEVEL ? 0 : height;
+        return height < LEVEL && height > -SUNK ? 0 : height;
     }
 }

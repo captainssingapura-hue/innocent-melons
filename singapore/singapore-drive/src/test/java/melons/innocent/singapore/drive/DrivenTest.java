@@ -10,6 +10,7 @@ import melons.innocent.road.design.Alignment;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.standard.common.CommonRoad;
 import melons.innocent.road.tiles.Roads;
+import melons.innocent.road.tiles.Row;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -58,6 +59,30 @@ class DrivenTest {
         assertEquals(List.of(), wrong);
     }
 
+    @Test
+    void throughTheTunnelsAndUnderWhatIsOverThem() {
+        for (final Guide.Leg leg : List.of(new Guide.Leg("CTE 1", 980_000, 1_430_000), new Guide.Leg("CTE 2", 170_000,
+                620_000), new Guide.Leg("AYE 2", 80_000, 200_000))) {
+            final Driven run = driven(leg, 90 * KMH);
+            assertTrue(run.lowest() < -700, leg.road() + " no lower than " + run.lowest());
+            assertTrue(run.off() < 250 && run.over() < 15, leg.road() + ": " + run);
+        }
+    }
+
+    /** The ground over a tunnel is driven over as any ground is; and where a road is in a trench, it is open. */
+    @Test
+    void theGroundOverThemStillThere() {
+        final Row under = roads.row("CTE 1", 1_250_000);
+        final double x = under.x(-700);
+        final double z = under.z(-700);
+        final Obstacles world = underfoot.at(x, z);
+        assertEquals(0, world.footing(x, z, 20, 60).height(), 1);
+        assertEquals(under.up(), world.footing(x, z, 20, under.up() + 60).height(), 5);
+        final Row open = roads.row("CTE 1", 1_025_000);
+        assertEquals(open.up(), underfoot.at(open.x(-700), open.z(-700)).footing(open.x(-700), open.z(-700), 20, 60)
+                .height(), 5);
+    }
+
     /** The part of a road that is near the interchange's middle. */
     private Guide.Leg near(final Alignment line) {
         double from = Double.NaN;
@@ -72,8 +97,8 @@ class DrivenTest {
         return to - from > 5_000 ? new Guide.Leg(line.road().road().name(), from, to) : null;
     }
 
-    /** How a run went: how far off its lane's middle it came, and off the road's surface, and where; how high. */
-    private record Driven(double off, double offAt, double over, double overAt, double highest) {
+    /** How a run went: how far off its lane's middle it came, and off the surface, and where; how high and low. */
+    private record Driven(double off, double offAt, double over, double overAt, double highest, double lowest) {
     }
 
     private Driven driven(final Guide.Leg leg, final double speed) {
@@ -84,7 +109,7 @@ class DrivenTest {
         Obstacles world = underfoot.at(start[0], start[1]);
         double saidX = start[0];
         double saidZ = start[1];
-        Driven run = new Driven(0, 0, 0, 0, 0);
+        Driven run = new Driven(0, 0, 0, 0, 0, 0);
         for (int step = 0; step < 120 * 400 && !guide.over(); step++) {
             final Place at = car.place();
             if (Math.hypot(at.x() - saidX, at.z() - saidZ) > 5_000) {
@@ -100,7 +125,7 @@ class DrivenTest {
                     .up());
             run = new Driven(Math.max(off, run.off()), off > run.off() ? guide.along() : run.offAt(), Math.max(over,
                     run.over()), over > run.over() ? guide.along() : run.overAt(), Math.max(run.highest(),
-                            car.place().height()));
+                            car.place().height()), Math.min(run.lowest(), car.place().height() - chassis.ride()));
         }
         assertTrue(guide.over(), leg.road() + " not got to the end of: at " + guide.along() + " of " + leg);
         return run;

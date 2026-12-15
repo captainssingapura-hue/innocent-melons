@@ -3,79 +3,77 @@ package melons.innocent.road.tiles;
 import hue.captains.singapura.tao.ontology.Scalar;
 
 /**
- * What carries a piece of road: walls down to the ground along its edges while it is low; a deck once it is high, on
- * piers wherever one may stand, each on a stem in the middle, clear of every road beneath.
+ * What carries a piece of road where that is a deck: its sides and its underside, the wall the earth before it and
+ * after it ends at, and piers wherever one may stand, each on a stem in the middle, clear of every road beneath.
  *
- * @param roads the roads it is of
- * @param piece it
+ * @param roads  the roads it is of
+ * @param shared the piece, with those it shares ground with
  */
-record Carrying(Roads roads, Piece piece) implements Scalar {
+record Carrying(Roads roads, Shared shared) implements Scalar {
 
-    /** Lower than this, nothing is seen to carry it, in centimetres. */
-    private static final double LOW = Piece.LOW;
     /** How far apart piers are; how wide a stem is; how far either way one is moved to stand clear, and how much so. */
     private static final double SPAN = 3_000;
     private static final double STEM = 180;
     private static final double[] MOVED = {0, 400, -400, 800, -800, 1_200, -1_200};
     private static final double CLEAR = 150;
+    /** A road lower than this ends at no wall to speak of. */
+    private static final double LOW = 15;
 
-    void on(final Sheet sheet, final Key tile) {
-        for (int k = 1; k < piece.rows().size(); k++) {
-            final Row one = piece.rows().get(k - 1);
-            final Row other = piece.rows().get(k);
-            if (Math.max(one.up(), other.up()) > LOW) {
-                final boolean deck = decked(one, other);
-                side(sheet, tile, one, other, deck, -1);
-                side(sheet, tile, one, other, deck, 1);
-                if (deck) {
-                    sheet.face(under(tile, one, left(one)), under(tile, one, edge(one)),
-                            under(tile, other, edge(other)), under(tile, other, left(other)),
-                            new Sheet.Point(0, -1, 0));
+    void on(final Drawing concrete) {
+        final int lengths = shared.piece().rows().size() - 1;
+        for (int k = 1; k <= lengths; k++) {
+            final Row one = shared.piece().rows().get(k - 1);
+            final Row other = shared.piece().rows().get(k);
+            if (shared.on(k) == Carried.DECK) {
+                deck(concrete, one, other);
+            } else if (shared.on(k) == Carried.EARTH) {
+                if (k == 1 ? ends(one, -1) : shared.on(k - 1) == Carried.DECK) {
+                    abutment(concrete, one, -1);
                 }
-                ends(sheet, tile, one, deck, k == 1 ? one.s() - 1 : piece.rows().get(k - 2).s(), -1);
-                ends(sheet, tile, other, deck, k == piece.rows().size() - 1 ? other.s() + 1
-                        : piece.rows().get(k + 1).s(), 1);
+                if (k == lengths ? ends(other, 1) : shared.on(k + 1) == Carried.DECK) {
+                    abutment(concrete, other, 1);
+                }
             }
         }
-        piers(sheet, tile);
+        piers(concrete);
     }
 
-    private boolean decked(final Row one, final Row other) {
-        return Math.min(one.up(), other.up()) > Piece.DECKED;
+    private void deck(final Drawing concrete, final Row one, final Row other) {
+        final double lowOne = one.up() - Piece.DEEP;
+        final double lowOther = other.up() - Piece.DEEP;
+        concrete.wall(one, left(one), lowOne, one.up(), other, left(other), lowOther, other.up(), -1);
+        concrete.wall(one, right(one), lowOne, one.up(), other, right(other), lowOther, other.up(), 1);
+        concrete.level(one, left(one), right(one), lowOne, other, left(other), right(other), lowOther, -1);
     }
 
-    /** Its side between two rows: the deck's edge, or the wall. */
-    private void side(final Sheet sheet, final Key tile, final Row one, final Row other, final boolean deck,
-                      final int way) {
-        final double a = way < 0 ? left(one) : edge(one);
-        final double b = way < 0 ? left(other) : edge(other);
-        sheet.face(at(tile, one, a, one.up()), at(tile, other, b, other.up()), at(tile, other, b, foot(other, deck)),
-                at(tile, one, a, foot(one, deck)), new Sheet.Point(way * one.right().x(), 0, way * one.right().z()));
+    /** Whether the earth under a road ends at a row its piece does: at a deck, or where the road does in the air. */
+    private boolean ends(final Row row, final int way) {
+        final double beyond = row.s() + way;
+        final double length = roads.layout().lines().get(shared.piece().stretch().road()).road().length();
+        return beyond < 0 || beyond > length ? row.up() > LOW : row.up() > Piece.DECKED;
     }
 
-    /** The wall's end where a deck goes on from it: under the deck, facing on along the road. */
-    private void ends(final Sheet sheet, final Key tile, final Row row, final boolean deck, final double beyond,
-                      final int way) {
-        if (deck || row.up() <= Piece.DECKED) {
-            return;
+    /** The wall the earth under a road ends at, its banks with it. */
+    private void abutment(final Drawing concrete, final Row row, final double on) {
+        concrete.across(row, left(row), right(row), 0, row.up(), on);
+        for (final boolean right : new boolean[] {false, true}) {
+            final double out = (right ? 1 : -1) * shared.room(row, right);
+            final double foot = Math.max(0, row.up() * (1 - Math.abs(out) / shared.piece().bank(row.up())));
+            final double edge = right ? right(row) : left(row);
+            concrete.sheet().face(concrete.at(row, edge, 0), concrete.at(row, edge + out, 0), concrete.at(row, edge
+                    + out, foot), concrete.at(row, edge, row.up()), concrete.way(row, 0, 0, on));
         }
-        final double length = roads.layout().lines().get(piece.stretch().road()).road().length();
-        if (beyond < 0 || beyond > length || roads.row(piece.stretch().road(), beyond).up() > Piece.DECKED) {
-            sheet.face(at(tile, row, left(row), row.up()), at(tile, row, edge(row), row.up()),
-                    at(tile, row, edge(row), 0), at(tile, row, left(row), 0),
-                    new Sheet.Point(-way * row.right().z(), 0, way * row.right().x()));
-        }
     }
 
-    private void piers(final Sheet sheet, final Key tile) {
-        final String road = piece.stretch().road();
-        final double length = roads.layout().lines().get(road).road().length();
-        for (double s = Math.ceil(piece.stretch().from() / SPAN) * SPAN; s < piece.stretch().to(); s += SPAN) {
+    private void piers(final Drawing concrete) {
+        final Stretch stretch = shared.piece().stretch();
+        final double length = roads.layout().lines().get(stretch.road()).road().length();
+        for (double s = Math.ceil(stretch.from() / SPAN) * SPAN; s < stretch.to(); s += SPAN) {
             for (final double moved : MOVED) {
-                final Row row = roads.row(road, Math.clamp(s + moved, 0, length));
+                final Row row = roads.row(stretch.road(), Math.clamp(s + moved, 0, length));
                 final double middle = (row.left() + row.edge()) / 2;
                 if (row.up() > Piece.DECKED && stands(row.x(middle), row.z(middle), row.up())) {
-                    stem(sheet, tile, row, middle);
+                    stem(concrete, row, middle);
                     break;
                 }
             }
@@ -98,46 +96,26 @@ record Carrying(Roads roads, Piece piece) implements Scalar {
         return true;
     }
 
-    private void stem(final Sheet sheet, final Key tile, final Row row, final double middle) {
+    private void stem(final Drawing concrete, final Row row, final double middle) {
         final double half = STEM / 2;
         final double top = row.up() - Piece.DEEP;
         final double[][] round = {{-half, -half}, {half, -half}, {half, half}, {-half, half}};
         for (int k = 0; k < round.length; k++) {
             final double[] a = round[k];
             final double[] b = round[(k + 1) % round.length];
-            final Sheet.Point one = on(tile, row, middle + a[0], a[1], top);
-            final Sheet.Point other = on(tile, row, middle + b[0], b[1], top);
-            final Sheet.Point centre = on(tile, row, middle, 0, top);
-            final Sheet.Point out = new Sheet.Point((one.x() + other.x()) / 2 - centre.x(), 0,
-                    (one.z() + other.z()) / 2 - centre.z());
-            sheet.face(one, other, new Sheet.Point(other.x(), 0, other.z()), new Sheet.Point(one.x(), 0, one.z()), out);
+            concrete.sheet().face(concrete.at(row, middle + a[0], a[1], top),
+                    concrete.at(row, middle + b[0], b[1], top),
+                    concrete.at(row, middle + b[0], b[1], 0), concrete.at(row, middle + a[0], a[1], 0),
+                    concrete.way(row, a[0] + b[0], 0, a[1] + b[1]));
         }
     }
 
-    /** How far across from a row's line what carries it goes, out under its parapets. */
+    /** How far across from a row's line what carries it goes, out under its barriers. */
     private double left(final Row row) {
         return row.left() - Piece.LIP;
     }
 
-    private double edge(final Row row) {
+    private double right(final Row row) {
         return row.edge() + Piece.LIP;
-    }
-
-    private double foot(final Row row, final boolean deck) {
-        return deck ? row.up() - Piece.DEEP : 0;
-    }
-
-    private Sheet.Point under(final Key tile, final Row row, final double u) {
-        return at(tile, row, u, row.up() - Piece.DEEP);
-    }
-
-    private Sheet.Point at(final Key tile, final Row row, final double u, final double up) {
-        return new Sheet.Point(row.x(u) - tile.x(), up, row.z(u) - tile.z());
-    }
-
-    /** {@code u} across from a row's line and {@code ahead} on from it. */
-    private Sheet.Point on(final Key tile, final Row row, final double u, final double ahead, final double up) {
-        return new Sheet.Point(row.x(u) - row.right().z() * ahead - tile.x(), up,
-                row.z(u) + row.right().x() * ahead - tile.z());
     }
 }

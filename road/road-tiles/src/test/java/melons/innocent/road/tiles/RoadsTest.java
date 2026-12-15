@@ -61,8 +61,8 @@ class RoadsTest {
         assertTrue(top(-200, 300, 2_000) > 900);
         final Key tile = new Key(0, 0);
         for (final Key near : List.of(tile, new Key(-1, -1), new Key(0, -1), new Key(-1, 0))) {
-            final Sheet carrying = new Sheets(roads, near).carrying();
-            assertFalse(carrying.points().stream().anyMatch(p -> p.y() < 1 && Math.abs(p.z() + near.z() - 350) < 350
+            final Sheet concrete = new Sheets(roads, near).concrete();
+            assertFalse(concrete.points().stream().anyMatch(p -> p.y() < 1 && Math.abs(p.z() + near.z() - 350) < 350
                     && Math.abs(p.x() + near.x()) < 2_000), "something stands on the lower road");
         }
     }
@@ -76,7 +76,7 @@ class RoadsTest {
         assertTrue(one.surface().triangles() > 20);
         assertEquals(one.surface().points(), other.surface().points());
         assertEquals(one.lines().points(), other.lines().points());
-        assertEquals(one.carrying().corners(), other.carrying().corners());
+        assertEquals(one.concrete().corners(), other.concrete().corners());
     }
 
     /** The highest surface at a place no higher than {@code limit}. */

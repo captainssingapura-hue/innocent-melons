@@ -9,14 +9,16 @@ import java.util.Set;
 
 /**
  * Roads that lie side by side so close that they share ground, as the two carriageways of an expressway may where a
- * map has them too near each other: each as high as the other there. Not where one is said to pass over the other, nor
- * where they do no more than touch: there one may climb beside the other, a wall between them.
+ * map has them too near each other: each as high as the other there. Not where one is said to pass over the other or
+ * is in a tunnel and the other not, nor where they do no more than touch: there one may climb beside the other, a wall
+ * between them.
  *
  * @param middle  where the middle of each place's carriageway is, and half as wide as that is, by the place's number
  * @param roads   the roads the places are along
  * @param crossed the pairs of places one over the other
+ * @param lying   which of them are in tunnels
  */
-record Touching(List<double[]> middle, Collection<Sampled> roads, Set<Long> crossed) {
+record Touching(List<double[]> middle, Collection<Sampled> roads, Set<Long> crossed, Lying lying) {
 
     private static final double SAME = 1e3;
     /** How much ground they share at least, edge to edge; and how little they may turn from each other. */
@@ -28,12 +30,14 @@ record Touching(List<double[]> middle, Collection<Sampled> roads, Set<Long> cros
     List<Wishes.Wish> wishes() {
         final int[] road = new int[middle.size()];
         final double[][] ways = new double[middle.size()][];
+        final boolean[] under = new boolean[middle.size()];
         final Map<Long, List<Integer>> squares = new HashMap<>();
         int number = 0;
         for (final Sampled one : roads) {
             for (int k = 0; k < one.count(); k++) {
                 final int at = one.first() + k;
                 road[at] = number;
+                under[at] = lying.under(one, one.at(k)) > 0;
                 final double heading = Math.toRadians(one.line().at(one.at(k)).heading());
                 ways[at] = new double[] {StrictMath.sin(heading), StrictMath.cos(heading)};
                 squares.computeIfAbsent(square(at, 0, 0), s -> new ArrayList<>()).add(at);
@@ -45,7 +49,8 @@ record Touching(List<double[]> middle, Collection<Sampled> roads, Set<Long> cros
             for (int i = -1; i <= 1; i++) {
                 for (int j = -1; j <= 1; j++) {
                     for (final int other : squares.getOrDefault(square(at, i, j), List.of())) {
-                        if (other > at && road[other] != road[at] && beside(at, other, ways)) {
+                        if (other > at && road[other] != road[at] && under[other] == under[at]
+                                && beside(at, other, ways)) {
                             wishes.add(new Wishes.Wish(new int[] {at, other}, new double[] {1, -1}, 0, SAME, false));
                         }
                     }

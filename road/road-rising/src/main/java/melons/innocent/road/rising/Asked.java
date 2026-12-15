@@ -3,7 +3,6 @@ package melons.innocent.road.rising;
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Parting;
-import melons.innocent.road.spec.End;
 import melons.innocent.road.spec.Given;
 import melons.innocent.road.spec.Separation;
 
@@ -15,10 +14,8 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 /**
- * What a network asks of its roads' heights: where one passes over another, so much between them wherever the two
- * overlap; where two run together, the same height; nowhere under the ground, nor steeper than a road
- * of its class may be; and otherwise as low as may be, bending
- * no more than it must.
+ * What roads ask of one another's heights: where one passes over another, so much between them wherever the two
+ * overlap; and where two run together, the same height.
  *
  * @param layout the network laid out level
  * @param roads  its roads looked at, by name
@@ -28,14 +25,9 @@ import java.util.stream.IntStream;
 record Asked(Layout layout, Map<String, Sampled> roads, List<double[]> middle, double clear)
         implements Scalar {
 
-    /** How dearly the same height, the room between and the ground are wished, beside a bend and a metre of height. */
+    /** How dearly the same height and the room between are wished, beside a bend. */
     private static final double SAME = 1e3;
     private static final double ROOM = 1e3;
-    private static final double GROUND = 1e2;
-    private static final double STEEP = 1e2;
-    /** How high is as bad as bending as sharply as may be, in metres. */
-    private static final double HIGH = 10;
-    private static final double METRE = 100;
     /** How near the place a crossing is said to be at it is looked for, in centimetres. */
     private static final double ABOUT = 15_000;
     /** How far apart the edges of two roads that run together are where they do no more. */
@@ -45,36 +37,6 @@ record Asked(Layout layout, Map<String, Sampled> roads, List<double[]> middle, d
     Asked(final Layout layout, final Map<String, Sampled> roads, final double clear) {
         this(layout, roads, roads.values().stream().flatMap(road -> IntStream.range(0, road.count())
                 .mapToObj(k -> road.middle(road.at(k)))).toList(), clear);
-    }
-
-    /** Each road bending little and lying low, and on the ground at an end of its own. */
-    void alone(final Wishes wishes) {
-        for (final Sampled road : roads.values()) {
-            final double apart = road.apart() / METRE;
-            if (road.line().road().road().start() instanceof End.Placed) {
-                wishes.add(new Wishes.Wish(new int[] {road.first()}, new double[] {1}, 0, SAME, false));
-            }
-            if (road.line().road().road().finish() instanceof End.Free) {
-                wishes.add(new Wishes.Wish(new int[] {road.first() + road.count() - 1}, new double[] {1}, 0, SAME,
-                        false));
-            }
-            for (int k = 0; k < road.count(); k++) {
-                final int at = road.first() + k;
-                wishes.add(new Wishes.Wish(new int[] {at}, new double[] {1}, 0, apart / (HIGH * HIGH), false));
-                wishes.add(new Wishes.Wish(new int[] {at}, new double[] {1}, 0, GROUND, true));
-                if (k > 0) {
-                    for (final int way : new int[] {-1, 1}) {
-                        wishes.add(new Wishes.Wish(new int[] {at - 1, at}, new double[] {-way, way},
-                                -road.steep() * apart, STEEP, true));
-                    }
-                }
-                if (k > 0 && k < road.count() - 1) {
-                    final double bend = road.crest() / (apart * apart);
-                    wishes.add(new Wishes.Wish(new int[] {at - 1, at, at + 1}, new double[] {bend, -2 * bend, bend}, 0,
-                            apart, false));
-                }
-            }
-        }
     }
 
     /** Each road as high as one it leaves or joins, as far as they run together; and which pairs of places do. */

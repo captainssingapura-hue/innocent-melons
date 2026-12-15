@@ -2,6 +2,7 @@ package melons.innocent.road.rising;
 
 import melons.innocent.road.design.Alignment;
 import melons.innocent.road.design.Layout;
+import melons.innocent.road.spec.Carrier;
 import melons.innocent.road.spec.End;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Given;
@@ -13,6 +14,7 @@ import melons.innocent.road.spec.Road;
 import melons.innocent.road.spec.Section;
 import melons.innocent.road.spec.Separation;
 import melons.innocent.road.spec.Side;
+import melons.innocent.road.spec.Stretch;
 import melons.innocent.road.spec.Strip;
 import melons.innocent.road.spec.Strips;
 import melons.innocent.road.standard.Standards;
@@ -77,6 +79,26 @@ class RaisingTest {
         final Raising.Raised raised = raising.raised(network(List.of(under, over), List.of(),
                 List.of("over", "under")));
         assertEquals(1, raised.left().size(), raised.left().toString());
+    }
+
+    @Test
+    void raisedALittleAndUnderTheGroundInATunnel() {
+        final double from = 100_000;
+        final double to = 140_000;
+        final Road sunk = new Road("sunk", under.asked(), under.governed(), under.headroom(), under.strips(),
+                new End.Placed(new Pose(0, 0, 0, 0)), under.finish(), List.of(under.sections().getFirst()
+                        .then(240_000)), List.of(), List.of(new Stretch(from, to, new Carrier.Tunnel())));
+        final Alignment line = new Layout(new Raising(standards, new Levels(CLEAR, 1.2, 7, 12)).raised(network(
+                List.of(sunk), List.of(), List.of())).network(), standards).lines().get("sunk");
+        assertEquals(120, line.at(30_000).up(), 50);
+        assertEquals(120, line.at(210_000).up(), 50);
+        for (double s = 0; s <= 240_000; s += 500) {
+            final double up = line.at(s).up();
+            assertTrue(Math.abs(line.road().slope().at(s).percent()) < 5.2, "too steep at " + s);
+            assertTrue(s < from || s > to || up < -650, "not deep enough at " + s + ": " + up);
+            assertTrue(s > 40_000 && s < 200_000 || up > -5, "under the ground far from its tunnel, at " + s);
+        }
+        assertEquals(-1_200, line.at((from + to) / 2).up(), 60);
     }
 
     private Network network(final List<Road> roads, final List<Fork> forks, final List<String> uppers) {
