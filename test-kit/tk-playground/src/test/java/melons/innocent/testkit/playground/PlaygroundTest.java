@@ -18,13 +18,13 @@ class PlaygroundTest {
 
     private final Playground playground = new Playground();
 
-    /** The lanes that do not come out as they should, of those that are settled, each with how it came out. */
+    /** The lanes that do not come out as they should, of those that are settled, and any it hangs in, each with how. */
     private List<String> wrong(final int engine, final double size, final boolean running) {
         final List<String> wrong = new ArrayList<>();
         for (final Lane lane : playground.lanes()) {
             final Outcome should = lane.expected(size);
             final Outcome came = new Trying(playground, engine, size, running).along(lane);
-            if (should != Outcome.OPEN && came != should) {
+            if (came != should && (should != Outcome.OPEN || came == Outcome.HUNG)) {
                 wrong.add(lane.name() + ": " + came.words() + ", not " + should.words());
             }
         }
@@ -65,14 +65,22 @@ class PlaygroundTest {
     }
 
     @Test
+    void theSurfaceMovesGetNoLaneWrongAtAnySize() {
+        for (final double size : new double[] {1, 0.8, 0.6, 0.4}) {
+            assertEquals(List.of(), wrong(1, size, true));
+            assertEquals(List.of(), wrong(1, size, false));
+        }
+    }
+
+    @Test
     void everyOtherSizeAndEngineIsTriedAndSaid() {
         for (final double size : new double[] {0.6, 0.4}) {
             wrong(0, size, true);
             wrong(0, size, false);
         }
         for (final double size : new double[] {1, 0.6, 0.4}) {
-            wrong(1, size, true);
-            wrong(1, size, false);
+            wrong(2, size, true);
+            wrong(2, size, false);
         }
     }
 

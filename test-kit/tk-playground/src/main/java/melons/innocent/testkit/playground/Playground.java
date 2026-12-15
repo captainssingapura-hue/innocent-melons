@@ -8,8 +8,10 @@ import com.example.fxsuite.vulkan.onfoot.FirstWalker;
 import com.example.fxsuite.vulkan.onfoot.OnFoot;
 import com.example.fxsuite.vulkan.onfoot.OnThings;
 import com.example.fxsuite.vulkan.onfoot.Setting;
+import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.moves.Solid;
 import melons.innocent.core.rest.Core;
 import melons.innocent.core.rest.Ground;
 import melons.innocent.core.rest.State;
@@ -18,6 +20,7 @@ import melons.innocent.core.subworld.ByParts;
 import melons.innocent.core.subworld.Inner;
 import melons.innocent.core.subworld.Level;
 import melons.innocent.core.subworld.Parted;
+import melons.innocent.core.subworld.Pieces;
 import melons.innocent.core.subworld.Rooms;
 import melons.innocent.core.subworld.Walkable;
 import melons.innocent.core.surface.Facts;
@@ -30,6 +33,7 @@ import melons.innocent.physics.existences.SubWorlds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.SortedSet;
 import java.util.TreeMap;
 
@@ -43,6 +47,7 @@ public final class Playground implements Setting, Facts {
 
     private final List<Lane> lanes;
     private final Map<String, Walkable> surfaces = new TreeMap<>();
+    private final Map<String, Solid> solids = new TreeMap<>();
     private final Entered entered;
 
     /** The playground of every station there is. */
@@ -57,6 +62,7 @@ public final class Playground implements Setting, Facts {
         for (final Piece piece : pieces()) {
             things.add(new Parted(piece.name(), piece.kind(), piece.parts()));
             surfaces.put(piece.name(), piece.surface());
+            solids.put(piece.name(), new Solid(new Pieces(piece.parts()), Optional.of(piece.surface())));
         }
         this.entered = new Entered(things, Map.of(new Pairing.Pair(new SubWorlds.GenericSubWorld(),
                 new SubEngines.GenericSubEngine()), new ByParts()));
@@ -72,13 +78,14 @@ public final class Playground implements Setting, Facts {
         return lanes.stream().flatMap(lane -> lane.pieces().stream()).toList();
     }
 
-    /** The walk engines that may have charge of a figure here, the one there is today first. */
+    /** The walk engines that may have charge of a figure here, the town's first, then the surface moves. */
     public Engines engines() {
         State state = new State(new Ground(), new Ticker());
         for (final Piece piece : pieces()) {
             state = state.stood(piece.rigid(), piece.placed());
         }
         return new Engines(this, List.of(new OnFoot(this),
+                new SurfaceWalk(this),
                 new FirstWalker(this, new OnThings(new Core<>(new Still()), state, this))));
     }
 
@@ -115,6 +122,11 @@ public final class Playground implements Setting, Facts {
     @Override
     public List<Walkable> within(final SortedSet<String> names) {
         return names.stream().map(surfaces::get).toList();
+    }
+
+    @Override
+    public List<Solid> solids(final SortedSet<String> names) {
+        return names.stream().map(solids::get).toList();
     }
 
     @Override

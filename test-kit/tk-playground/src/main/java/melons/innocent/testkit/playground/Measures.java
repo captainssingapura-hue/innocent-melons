@@ -50,8 +50,11 @@ public record Measures(double size) {
         return wide >= NARROWEST * size ? Outcome.WALKED : Outcome.OPEN;
     }
 
-    /** One thing and then another: the first of them not simply walked decides. */
+    /** One thing and then another: open where either is, else what comes of the second unless it is simply walked. */
     public Outcome both(final Outcome first, final Outcome then) {
-        return first == Outcome.WALKED ? then : first;
+        if (first == Outcome.OPEN || then == Outcome.OPEN) {
+            return Outcome.OPEN;
+        }
+        return then == Outcome.WALKED ? first : then;
     }
 }

@@ -28,6 +28,11 @@
         <!-- the core engine's spatial index, which the town is entered into -->
         <dependency>
             <groupId>melons.innocent.core</groupId>
+            <artifactId>core-moves</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
             <artifactId>core-index</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>

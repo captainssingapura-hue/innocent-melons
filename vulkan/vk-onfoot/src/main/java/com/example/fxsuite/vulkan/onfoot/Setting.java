@@ -1,6 +1,7 @@
 package com.example.fxsuite.vulkan.onfoot;
 
 import melons.innocent.core.index.Bounds;
+import melons.innocent.core.moves.Solid;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.subworld.Rooms;
 import melons.innocent.core.subworld.Walkable;
@@ -32,6 +33,9 @@ public interface Setting {
 
     /** What there is to stand on of each thing among {@code names}, besides. */
     List<Walkable> within(SortedSet<String> names);
+
+    /** Each thing among {@code names} as it stands in a walker's way, and the surface it truly is. */
+    List<Solid> solids(SortedSet<String> names);
 
     /** What is within {@code perimeter}, found once for a tick: coarsely, then finely, then the room there. */
     Rooms.Near around(Bounds perimeter);

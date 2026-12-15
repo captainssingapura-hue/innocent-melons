@@ -34,6 +34,11 @@ public final class Pieces {
         this(parts, new Mesh(100_000, 4, 10));
     }
 
+    /** The pieces that reach into {@code box}. */
+    public List<Bounds> in(final Bounds box) {
+        return index.within(box, new While(true)).stream().map(part -> parts.get(Integer.parseInt(part))).toList();
+    }
+
     /** Whether {@code box} is clear of every piece. */
     public boolean clear(final Bounds box) {
         return index.within(box, new While(true)).isEmpty();

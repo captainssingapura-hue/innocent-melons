@@ -12,6 +12,7 @@ import melons.innocent.core.index.Levelled;
 import melons.innocent.core.index.Mesh;
 import melons.innocent.core.index.While;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.moves.Solid;
 import melons.innocent.core.subworld.ByParts;
 import melons.innocent.core.subworld.Feeding;
 import melons.innocent.core.subworld.Inner;
@@ -57,6 +58,7 @@ final class Indexed implements Setting {
     private final List<Walkable> surfaces = new ArrayList<>();
     private final Map<String, List<Walkable>> floors = new TreeMap<>();
     private final Map<String, Walkable> tops = new TreeMap<>();
+    private final Map<String, Solid> solids = new TreeMap<>();
     /** Each road's pieces but its pavement's, which is said as it truly lies and not by its pieces. */
     private final Map<String, List<Bounds>> undecked = new TreeMap<>();
 
@@ -204,6 +206,18 @@ final class Indexed implements Setting {
                         world.kind(), new Pieces(undecked.getOrDefault(thing, world.parts())),
                         1)));
             }
+        }
+        return all;
+    }
+
+    /** Each thing named as it stands in a walker's way: a road with its pavement as it truly lies. */
+    @Override
+    public List<Solid> solids(final SortedSet<String> names) {
+        final List<Solid> all = new ArrayList<>();
+        for (final String name : names) {
+            entered.world(name).ifPresent(world -> all.add(solids.computeIfAbsent(name,
+                    thing -> new Solid(new Pieces(world.parts()), surfaces.stream()
+                            .filter(surface -> surface.provider().equals(thing)).findFirst()))));
         }
         return all;
     }
