@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.road</groupId>
+        <artifactId>road</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>road-tiles</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        A network of roads cut into short pieces and the pieces into tiles of the map, each made when it is asked for and the
+        same every time: how high a road is under any place, for what drives on it, and its surface, its lines and what
+        carries it as sheets of triangles, for what draws it, both from the same rows across it. Plain Java, knowing no
+        engine.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-design</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

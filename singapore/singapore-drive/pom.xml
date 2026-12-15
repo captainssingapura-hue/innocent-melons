@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.singapore</groupId>
+        <artifactId>singapore</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>singapore-drive</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        An interchange of Singapore's expressways driven round: where the PIE and the CTE cross, its roads raised where
+        one passes over another, on flat ground, made in tiles round the car as it goes, by the GLM test drive's car.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.singapore</groupId>
+            <artifactId>singapore-roads</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-rising</artifactId>
+            <version>${road.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-tiles</artifactId>
+            <version>${road.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-bench</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.texture</groupId>
+            <artifactId>tx-materials</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-test-drive</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <!-- mvn -pl singapore-drive exec:java drives the car round the interchange -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.3</version>
+                <configuration>
+                    <mainClass>melons.innocent.singapore.drive.InterchangeDrive</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

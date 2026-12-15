@@ -35,10 +35,11 @@ public record Layout(Network network, Standards standards, Map<String, Alignment
      *
      * @param road  the road, by name
      * @param fork  where it joins
-     * @param off   how far, in centimetres
+     * @param off   how far across the map, in centimetres
+     * @param over  how much higher than they its end is
      * @param aside how far round from the way those lanes head its end heads, in degrees
      */
-    public record Joined(String road, Fork fork, double off, double aside) implements Scalar {
+    public record Joined(String road, Fork fork, double off, double over, double aside) implements Scalar {
     }
 
     public Layout {
@@ -64,7 +65,8 @@ public record Layout(Network network, Standards standards, Map<String, Alignment
                 final Pose gate = forked.gate();
                 final Pose end = lines.get(forked.branch().road().name()).end();
                 joined.add(new Joined(forked.branch().road().name(), fork, StrictMath.hypot(end.x() - gate.x(),
-                        end.z() - gate.z()), Math.IEEEremainder(end.heading() - gate.heading(), 360)));
+                        end.z() - gate.z()), end.up() - gate.up(), Math.IEEEremainder(end.heading()
+                                - gate.heading(), 360)));
             });
         }
         return joined;

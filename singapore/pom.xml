@@ -26,6 +26,7 @@
         <module>singapore-roads</module>
         <module>singapore-making</module>
         <module>singapore-map</module>
+        <module>singapore-drive</module>
     </modules>
 
     <dependencyManagement>
