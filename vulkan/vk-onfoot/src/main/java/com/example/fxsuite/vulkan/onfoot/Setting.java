@@ -31,6 +31,17 @@ public interface Setting {
     /** The surfaces said outright, wherever the figure is: the ground, and what lies as its own mathematics says. */
     List<Walkable> surfaces();
 
+    /** What is anywhere in {@code where}, by name, and no more than that: what the next three are asked of. */
+    SortedSet<String> named(Bounds where);
+
+    /**
+     * Of the surfaces said outright, those that may be near where {@code names} are: all of them, unless a setting has
+     * many and tells them apart.
+     */
+    default List<Walkable> surfaces(final SortedSet<String> names) {
+        return surfaces();
+    }
+
     /** What there is to stand on of each thing among {@code names}, besides. */
     List<Walkable> within(SortedSet<String> names);
 

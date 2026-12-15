@@ -6,7 +6,8 @@ import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
-import com.example.fxsuite.vulkan.onfoot.OnFoot;
+import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
+import com.example.fxsuite.vulkan.onfoot.WalkEngine;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
@@ -47,7 +48,7 @@ public final class TownPlace implements Place {
     private final Town town;
     private final Indexed indexed;
     private final Group group;
-    private final OnFoot walking;
+    private final WalkEngine walking;
     /** Whether the cells are drawn, and how many fly: each a list in the walk's window. */
     private final Dial lines;
     private final Dial sized;
@@ -72,12 +73,12 @@ public final class TownPlace implements Place {
     }
 
     private TownPlace(final Card card, final Laid laid, final Town town, final Indexed indexed) {
-        this(card, laid, town, indexed, new Group(new KeptOut(indexed), 1), new OnFoot(indexed));
+        this(card, laid, town, indexed, new Group(new KeptOut(indexed), 1), new SurfaceWalk(indexed));
     }
 
     /** The town said, in the index it was already entered into, with the group that flies in it. */
     TownPlace(final Card card, final Laid laid, final Town town, final Indexed indexed, final Group group,
-              final OnFoot walking) {
+              final WalkEngine walking) {
         this.walking = walking;
         this.town = town;
         this.indexed = indexed;

@@ -3,7 +3,7 @@ package melons.innocent.demos.town;
 import com.example.fxsuite.vulkan.bench.Walk;
 import com.example.fxsuite.vulkan.flight.Flying;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
-import com.example.fxsuite.vulkan.onfoot.OnFoot;
+import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 
 import java.io.IOException;
 
@@ -23,7 +23,7 @@ public final class TownWalk {
         final Indexed indexed = new Indexed(town);
         final KeptOut kept = new KeptOut(indexed);
         final Group group = new Group(kept, Integer.parseInt(System.getProperty("town.group", "1")));
-        final OnFoot walking = new OnFoot(indexed);
+        final SurfaceWalk walking = new SurfaceWalk(indexed);
         new Walk("Melon town: a square kilometre of high-rise flats, and the spatial index's cells round the figure",
                 (card, laid) -> new TownPlace(card, laid, town, indexed, group, walking),
                 new Grouped(new Flying((x, z) -> 0, "4.5,-424.5,0,3", kept, walking), group)).run();

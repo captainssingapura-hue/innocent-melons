@@ -93,8 +93,8 @@ public final class FourWalk implements WalkEngine {
             return;
         }
         final Spot round = new Spot(ROUND, ROUND, ROUND);
-        final SortedSet<String> names = setting.around(new Bounds(feet.minus(round), feet.plus(round))).fine();
-        final List<Walkable> surfaces = new ArrayList<>(setting.surfaces());
+        final SortedSet<String> names = setting.named(new Bounds(feet.minus(round), feet.plus(round)));
+        final List<Walkable> surfaces = new ArrayList<>(setting.surfaces(names));
         surfaces.addAll(setting.within(names));
         around = new Surroundings(surfaces, setting.solids(names));
         gathered = Optional.of(feet);

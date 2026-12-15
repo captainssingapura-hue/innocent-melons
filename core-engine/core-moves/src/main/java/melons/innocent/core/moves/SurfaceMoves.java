@@ -25,6 +25,8 @@ public record SurfaceMoves(Limits limits, Controller controller) {
     private static final double SECONDS = 0.5;
     /** How much of what it reads is to be left for it not to read again. */
     private static final double LEFT = 0.5;
+    /** How much of that it reads while it turns, when the reading is good for one tick only. */
+    private static final double TURNING = 0.3;
     /** How much its feet rise or sink for the way gone, and how fast standing, in centimetres a second. */
     private static final double RISES = 1.5;
     private static final double SETTLES = 90;
@@ -82,7 +84,8 @@ public record SurfaceMoves(Limits limits, Controller controller) {
             }
         }
         // not read, or come to where the reading says something else begins, which is looked at again from here
-        final Section section = reading.read(now.stood(), now.on(), way, ahead);
+        final boolean turning = now.ahead().filter(read -> !read.goes(way)).isPresent();
+        final Section section = reading.read(now.stood(), now.on(), way, turning ? ahead * TURNING : ahead);
         return followed(now, going, section, reading, seconds).map(Came::new)
                 .orElseGet(() -> met(now, going, section, reading, seconds));
     }

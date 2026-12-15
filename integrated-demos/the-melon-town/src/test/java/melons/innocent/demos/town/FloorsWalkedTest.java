@@ -5,7 +5,7 @@ import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.flight.Flown;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
-import com.example.fxsuite.vulkan.onfoot.OnFoot;
+import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.space.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -27,16 +27,18 @@ class FloorsWalkedTest {
 
     /** Every surface the figure was on, in turn, flown as {@code script} says from {@code first}. */
     private List<String> walked(final Indexed indexed, final Aloft first, final String script) {
-        final OnFoot walking = new OnFoot(indexed);
+        final SurfaceWalk walking = new SurfaceWalk(indexed);
         final Flown flown = new Flown(new Scripted(script), Optional.empty(), Optional.empty(), (x, z) -> 0,
                 new Bot(), first, new KeptOut(indexed), walking);
         final List<String> on = new ArrayList<>();
         while (!flown.over()) {
             flown.stepped(1.0 / 120);
-            final String said = walking.said();
-            final String now = said.startsWith("The one flown is on its feet on ")
-                    ? said.substring("The one flown is on its feet on ".length(), said.indexOf(", a "))
-                    : said.startsWith("The one flown is climbing") ? "climbing" : "its jets";
+            final String now = switch (walking.doing()) {
+                case ON_ITS_JETS -> "its jets";
+                case FALLING -> "the air";
+                case CLIMBING -> "climbing";
+                case ON_ITS_FEET -> on(walking.said());
+            };
             if (on.isEmpty() || !on.getLast().equals(now)) {
                 on.add(now);
             }
@@ -45,6 +47,11 @@ class FloorsWalkedTest {
                 flown.shown(1).feet().x() / 100, flown.shown(1).feet().y() / 100, flown.shown(1).feet().z() / 100));
         System.out.println("WALKED " + on);
         return on;
+    }
+
+    /** What the engine says the figure is on: its name, before how high it is. */
+    private String on(final String said) {
+        return said.replaceFirst("(?s)^The one flown is on its feet on (.*?), -?[0-9.]+ cm high.*", "$1");
     }
 
     @Test
@@ -79,7 +86,8 @@ class FloorsWalkedTest {
                 ":0.3;CONTROL:6;W:6;:4");
         final int roof = on.indexOf("block 45, its roof");
         assertTrue(roof > 0, "on the roof first: " + on);
-        assertTrue(on.subList(roof, on.size()).contains("its jets"), "then off it, on nothing: " + on);
+        assertTrue(on.subList(roof, on.size()).contains("the air"),
+                "then off it, on nothing: " + on);
         assertTrue(on.get(on.size() - 2).equals("the ground") || on.get(on.size() - 2).startsWith("street"),
                 "and down on the ground at last: " + on);
     }
@@ -88,7 +96,8 @@ class FloorsWalkedTest {
     void onItsFeetSpaceJumpsAndItComesDownAgainAndFTurnsItsJetsOnAndOffToFall() {
         final List<String> on = walked(new Indexed(town), new Aloft(new Vec3(5_300, 200, -46_200), 0, 3),
                 ":0.3;CONTROL:1.2;SPACE:0.8;:1.5;F;SPACE:1;F;:2");
-        assertTrue(on.toString().startsWith("[its jets, the ground, its jets, the ground, its jets, the ground"),
+        assertTrue(on.toString().startsWith("[its jets, the ground, the air, the ground, "
+                + "its jets, the air, the ground"),
                 "landed; jumped and down; jets on and up, off and fallen: " + on);
     }
 

@@ -260,7 +260,7 @@ public final class OnFoot implements WalkEngine {
 
     @Override
     public String name() {
-        return "the town walk: a surface at a time";
+        return "the first town walk: a surface at a time";
     }
 
     @Override
