@@ -1,66 +1,78 @@
 package melons.innocent.testkit.playground;
 
 /**
- * What a figure of some size should manage, by its own measures: how a riser, a gap or a slope should come out for
- * it. They are the plan for surface moves' own figures, which are to be set by eye; what that plan leaves open is
- * open here.
+ * What a figure should manage, by its own measures: how a riser, a gap, a slope or a plank should come out for it.
+ * They are the plan for surface moves' own figures, which are to be set by eye; what that plan leaves open is open
+ * here. In centimetres, and degrees.
  *
- * @param size how big the figure is, of its full size
+ * @param step   how high a rise it steps up or down
+ * @param climb  the highest it climbs: nothing, for one that climbs nothing
+ * @param gap    the widest gap it surely goes over
+ * @param most   the widest it might
+ * @param steep  the steepest slope it goes up
+ * @param foot   how wide a foot is
+ * @param reach  how far out from the middle one reaches
+ * @param wide   how wide its body is
+ * @param leaves whether it goes off an edge, and falls, or stands at it
  */
-public record Measures(double size) {
+public record Measures(double step, double climb, double gap, double most, double steep, double foot, double reach,
+                       double wide, boolean leaves) {
 
-    /** At full size, in centimetres: a step up or down, the highest it climbs, and a stride. */
-    private static final double STEP = 0.16 * 188;
-    private static final double CLIMB = 1.1 * 188;
-    private static final double STRIDE = 75;
-    /** How wide a foot is, how far out from the middle one reaches, and how wide the body is. */
-    private static final double FOOT = 12;
-    private static final double REACH = 30;
-    private static final double WIDE = 64;
-    /** The steepest slope it walks, in degrees. */
-    private static final double STEEPEST = 45;
+    private Outcome edge() {
+        return leaves ? Outcome.FELL : Outcome.STOPPED;
+    }
 
     /** The surface going up by {@code high} at once, or down where that is under nothing. */
     public Outcome riser(final double high) {
-        if (Math.abs(high) <= STEP * size) {
+        if (Math.abs(high) <= step) {
             return Outcome.WALKED;
         }
         if (high < 0) {
-            return Outcome.FELL;
+            return edge();
         }
-        return high <= CLIMB * size ? Outcome.CLIMBED : Outcome.STOPPED;
+        return high <= climb ? Outcome.CLIMBED : Outcome.STOPPED;
     }
 
-    /** No surface for {@code wide}, the far side higher by {@code high}: half a stride is crossed, over one is not. */
-    public Outcome gap(final double wide, final double high) {
-        if (wide > STRIDE * size) {
-            return Outcome.FELL;
+    /** No surface for {@code across}, the far side higher by {@code high}. */
+    public Outcome gap(final double across, final double high) {
+        if (across > most) {
+            return edge();
         }
-        return wide > STRIDE * size / 2 ? Outcome.OPEN : riser(high);
+        return across > gap ? Outcome.OPEN : riser(high);
     }
 
     /** A slope up or down of {@code degrees}. */
     public Outcome slope(final double degrees) {
-        if (Math.abs(degrees) <= STEEPEST) {
+        if (Math.abs(degrees) <= steep) {
             return Outcome.WALKED;
         }
         return degrees > 0 ? Outcome.STOPPED : Outcome.OPEN;
     }
 
-    /** A plank {@code wide}: walked where both feet go on it side by side, and not gone onto where it takes balance. */
-    public Outcome plank(final double wide) {
-        return wide >= 2 * FOOT * size ? Outcome.WALKED : Outcome.STOPPED;
+    /** A stair rising or falling so many {@code degrees} as a whole, its highest riser {@code most}. */
+    public Outcome stair(final double most, final double degrees) {
+        return degrees > steep + 0.01 ? Outcome.STOPPED : riser(most);
+    }
+
+    /** A plank so {@code broad}: walked where both feet go on it side by side, not gone onto where it takes balance. */
+    public Outcome plank(final double broad) {
+        return broad >= 2 * foot ? Outcome.WALKED : Outcome.STOPPED;
     }
 
     /**
-     * Two planks side by side, each {@code wide} and the one so far from the other, the right one higher by
+     * Two planks side by side, each so {@code broad} and the one so far from the other, the right one higher by
      * {@code high}: walked with a foot on each, where both are in reach of a foot and within a step of each other.
      */
-    public Outcome twin(final double wide, final double apart, final double high) {
-        if (wide >= FOOT * size && apart / 2 + FOOT * size <= REACH * size && high <= STEP * size) {
+    public Outcome twin(final double broad, final double apart, final double high) {
+        if (broad >= foot && apart / 2 + foot <= reach && high <= step) {
             return Outcome.WALKED;
         }
-        return apart > WIDE * size ? Outcome.FELL : Outcome.STOPPED;
+        return apart > wide ? edge() : Outcome.STOPPED;
+    }
+
+    /** Set down across the top of a thin wall and going off it: nothing is said of a body too long to stand there. */
+    public Outcome off(final Outcome falls) {
+        return leaves ? falls : Outcome.OPEN;
     }
 
     /** One thing and then another: open where either is, else what comes of the second unless it is simply walked. */

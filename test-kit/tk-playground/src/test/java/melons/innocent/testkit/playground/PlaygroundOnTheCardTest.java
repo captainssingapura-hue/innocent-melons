@@ -58,10 +58,10 @@ class PlaygroundOnTheCardTest {
             pictured(canvas, place, new Orbit(new Vec3(0, 350, 33_500), 35, 26, 4_600).camera(48, 10), "spiral");
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
             final List<Dial> dials = place.dials();
-            assertEquals(playground.engines().names(), dials.getFirst().steps());
-            assertEquals(playground.lanes().stream().map(Lane::name).toList(), dials.get(1).steps());
-            dials.getFirst().set(1);
-            dials.get(1).chosen(7);
+            assertEquals(playground.engines().names().subList(0, 3), dials.get(1).steps());
+            assertEquals(playground.lanes().stream().map(Lane::name).toList(), dials.get(2).steps());
+            dials.get(1).set(1);
+            dials.get(2).chosen(7);
             place.readied(all);
             assertTrue(place.said().contains("Last sent to: " + playground.lanes().get(7).name()), place.said());
             assertTrue(place.said().contains("By " + playground.engines().names().get(1)), place.said());

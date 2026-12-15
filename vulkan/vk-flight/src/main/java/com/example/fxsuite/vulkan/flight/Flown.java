@@ -157,7 +157,7 @@ public final class Flown implements Roaming {
 
     @Override
     public Vec3 head(final double blend) {
-        return shown(blend).feet().plus(new Vec3(0, HEAD, 0));
+        return shown(blend).feet().plus(new Vec3(0, grounding.head().orElse(HEAD), 0));
     }
 
     @Override
@@ -179,6 +179,10 @@ public final class Flown implements Roaming {
 
     @Override
     public List<Courier.Placed> figures(final double blend) {
+        final Optional<List<Courier.Placed>> drawn = grounding.drawn(blend, false);
+        if (drawn.isPresent()) {
+            return drawn.get();
+        }
         final Aloft shown = shown(blend);
         // a body flying where the figure is, the engine's way up (down is up), for its gait to hold itself as it would
         if (grounding.afoot()) {
@@ -226,7 +230,7 @@ public final class Flown implements Roaming {
     /** From its own eyes the figure sees itself without its head, which is round the eye and not before it. */
     @Override
     public List<Courier.Placed> seen(final double blend) {
-        return own ? bot.headless(figures(blend)) : figures(blend);
+        return own ? grounding.drawn(blend, true).orElseGet(() -> bot.headless(figures(blend))) : figures(blend);
     }
 
     @Override
@@ -250,6 +254,10 @@ public final class Flown implements Roaming {
      * eyes are as the figure is drawn.
      */
     private Vec3 eyes(final double blend) {
+        final Optional<Vec3> seeing = grounding.eyes(blend);
+        if (seeing.isPresent()) {
+            return seeing.get();
+        }
         if (!steady) {
             return glowing(figures(blend)).orElseGet(() -> head(blend));
         }

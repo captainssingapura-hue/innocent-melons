@@ -19,11 +19,14 @@ public final class Pieces {
 
     private final List<Bounds> parts;
     private final Index index;
+    /** The box round all of them, if there are any: what is outside it meets none, told before the index is asked. */
+    private final Optional<Bounds> round;
 
     /** {@code parts} in an index of {@code mesh}'s levels. */
     public Pieces(final List<Bounds> parts, final Mesh mesh) {
         this.parts = List.copyOf(parts);
         this.index = new Index(mesh);
+        this.round = this.parts.stream().reduce((one, other) -> one.and(other));
         for (int part = 0; part < this.parts.size(); part++) {
             index.entered(String.valueOf(part), this.parts.get(part));
         }
@@ -34,14 +37,21 @@ public final class Pieces {
         this(parts, new Mesh(100_000, 4, 10));
     }
 
+    private boolean outside(final Bounds box) {
+        return round.isEmpty() || !round.get().overlaps(box);
+    }
+
     /** The pieces that reach into {@code box}. */
     public List<Bounds> in(final Bounds box) {
+        if (outside(box)) {
+            return List.of();
+        }
         return index.within(box, new While(true)).stream().map(part -> parts.get(Integer.parseInt(part))).toList();
     }
 
     /** Whether {@code box} is clear of every piece. */
     public boolean clear(final Bounds box) {
-        return index.within(box, new While(true)).isEmpty();
+        return outside(box) || index.within(box, new While(true)).isEmpty();
     }
 
     /**
@@ -53,6 +63,9 @@ public final class Pieces {
             return Optional.empty();
         }
         final Bounds column = new Bounds(new Spot(across, from - reach, along), new Spot(across, from, along));
+        if (outside(column)) {
+            return Optional.empty();
+        }
         double top = Double.NEGATIVE_INFINITY;
         for (final String part : index.within(column, new While(true))) {
             final double high = parts.get(Integer.parseInt(part)).most().up();

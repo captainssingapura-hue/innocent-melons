@@ -79,8 +79,8 @@ public record Lane(String name, List<Piece> pieces, List<Spot> by, Function<Meas
         return new Lane(called, List.of(), by.reversed(), expected);
     }
 
-    /** How it should come out for a figure {@code size} of full size. */
-    public Outcome expected(final double size) {
-        return expecting.apply(new Measures(size));
+    /** How it should come out for {@code who}, {@code size} of full size. */
+    public Outcome expected(final Who who, final double size) {
+        return expecting.apply(who.measures(size));
     }
 }

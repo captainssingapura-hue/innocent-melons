@@ -81,9 +81,9 @@ record Spiral(double along) {
                 at(far(3.5), HALF - THICK / 2, TALL), figure -> figure.riser(TALL)));
         final Spot top = at(far(3.5), HALF - THICK / 2, TALL);
         lanes.add(new Lane("21 off the spiral's parapet onto the ramp", List.of(), top, at(far(3.5), -60, 0),
-                figure -> figure.riser(-TALL)));
+                figure -> figure.off(figure.riser(-TALL))));
         lanes.add(new Lane("21 off the spiral's parapet to the outside", List.of(), top, at(far(3.5), 3 * HALF, 0),
-                figure -> Outcome.FELL));
+                figure -> figure.off(Outcome.FELL)));
         for (final Bridge bridge : bridges()) {
             final double far = far(bridge.quarters());
             final Lane out = new Lane("21 off the spiral over " + bridge.name(), List.of(), List.of(

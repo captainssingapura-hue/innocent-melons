@@ -21,6 +21,7 @@ import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.motion.Spot;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -42,6 +43,7 @@ public final class PlaygroundPlace implements Place {
 
     private final Playground playground;
     private final Engines engines;
+    private final Dial figure;
     private final Dial engine;
     private final Dial going;
     private final Dial size;
@@ -60,7 +62,10 @@ public final class PlaygroundPlace implements Place {
         this.playground = playground;
         this.engines = engines;
         final List<String> names = playground.lanes().stream().map(Lane::name).toList();
-        this.engine = new Dial("The walk engine", engines.names(), Integer.getInteger("play.engine", 1) - 1);
+        this.figure = new Dial("The figure", Arrays.stream(Who.values()).map(Who::words).toList(),
+                Integer.getInteger("play.figure", 1) - 1);
+        this.engine = new Dial("The walk engine, on two legs", engines.names().subList(0, engines.names().size() - 1),
+                Integer.getInteger("play.engine", 1) - 1);
         this.going = new Dial("Go to", names);
         this.size = new Dial("The figure's size, percent of full", 20, 100,
                 Double.parseDouble(System.getProperty("play.size", "100")));
@@ -117,12 +122,13 @@ public final class PlaygroundPlace implements Place {
 
     @Override
     public List<Dial> dials() {
-        return List.of(engine, going, size, jump);
+        return List.of(figure, engine, going, size, jump);
     }
 
     @Override
     public void readied(final Camera camera) {
-        engines.chosen(engine.step());
+        engines.chosen(who() == Who.FOUR_LEGS
+                ? engines.names().size() - 1 : engine.step());
         engines.jumping(jump.value() * 100);
         playground.sized(size.value() / 100);
         if (going.asks() != sent) {
@@ -131,14 +137,21 @@ public final class PlaygroundPlace implements Place {
         }
     }
 
+    /** Which figure is going about. */
+    private Who who() {
+        return Who.values()[figure.step()];
+    }
+
     @Override
     public String said() {
         final String line = System.lineSeparator();
         final Lane lane = watched.lane();
         return "The playground: " + playground.lanes().size() + " lanes. Mats: green, walked over; amber, climbed over;"
                 + " red, stopped at; blue, fallen from; white, not yet settled" + line
-                + String.format(Locale.ENGLISH, "Last sent to: %s. At %.0f%% of full size it should be %s", lane.name(),
-                        playground.scale() * 100, lane.expected(playground.scale()).words()) + line
+                + String.format(Locale.ENGLISH, "Last sent to: %s. For %s, %.0f%% of full size, it should be %s",
+                        lane.name(),
+                        who().words(),
+                        playground.scale() * 100, lane.expected(who(), playground.scale()).words()) + line
                 + (watched.settled() ? "It was " + watched.outcome().words()
                         : "Not over it yet") + line
                 + "By " + engines.name() + line + engines.said();
@@ -150,7 +163,7 @@ public final class PlaygroundPlace implements Place {
         looks.forEach((of, look) -> look.drawn(pass, shapes.get(of), still, camera, 1));
         for (final Lane lane : playground.lanes()) {
             painted.drawn(pass, mat, new Mat4(way(lane.start()).plus(new Vec3(0, THIN / 2, 0))), camera, 1,
-                    lane.expected(playground.scale()).tint());
+                    lane.expected(who(), playground.scale()).tint());
         }
     }
 

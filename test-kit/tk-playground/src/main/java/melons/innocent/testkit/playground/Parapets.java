@@ -65,9 +65,9 @@ record Parapets(double along) {
                         at(line, LONG - 250, -HALF - 60, 0), figure -> Outcome.WALKED),
                 up, up.back("7 down along the top of a" + sloping, figure -> figure.plank(THICK)),
                 new Lane("7 off a" + sloping + " onto its deck", List.of(), at(line, LONG / 2, top, TALL),
-                        at(line, LONG / 2, 60, 0), figure -> figure.riser(-TALL)),
+                        at(line, LONG / 2, 60, 0), figure -> figure.off(figure.riser(-TALL))),
                 new Lane("7 off a" + sloping + " to the outside", List.of(), at(line, LONG / 2, top, TALL),
-                        at(line, LONG / 2, -3 * HALF, 0), figure -> Outcome.FELL));
+                        at(line, LONG / 2, -3 * HALF, 0), figure -> figure.off(Outcome.FELL)));
     }
 
     /** The spot so far along {@code line}, so far to its right and so far over it. */

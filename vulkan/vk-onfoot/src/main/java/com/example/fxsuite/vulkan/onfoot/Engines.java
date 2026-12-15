@@ -1,6 +1,7 @@
 package com.example.fxsuite.vulkan.onfoot;
 
 import com.example.fxsuite.vulkan.bench.play.Step;
+import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.space.Vec3;
 
@@ -89,6 +90,21 @@ public final class Engines implements WalkEngine {
     @Override
     public OptionalDouble size() {
         return OptionalDouble.of(setting.scale());
+    }
+
+    @Override
+    public Optional<List<Courier.Placed>> drawn(final double blend, final boolean headless) {
+        return now().drawn(blend, headless);
+    }
+
+    @Override
+    public Optional<Vec3> eyes(final double blend) {
+        return now().eyes(blend);
+    }
+
+    @Override
+    public OptionalDouble head() {
+        return now().head();
     }
 
     @Override

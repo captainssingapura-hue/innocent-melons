@@ -1,6 +1,8 @@
 package com.example.fxsuite.vulkan.flight;
 
 import com.example.fxsuite.vulkan.bench.play.Step;
+import com.example.fxsuite.vulkan.bench.subject.Courier;
+import com.example.fxsuite.vulkan.space.Vec3;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +32,24 @@ public interface Grounding {
 
     /** How big the figure is, of its full size, where what grounds it says: for it to be drawn so. */
     default OptionalDouble size() {
+        return OptionalDouble.empty();
+    }
+
+    /**
+     * The figure as it is drawn {@code blend} of the way between its last two steps, where what grounds it has a
+     * figure of its own; its head left out where it is {@code headless}, for a view from its own eyes.
+     */
+    default Optional<List<Courier.Placed>> drawn(final double blend, final boolean headless) {
+        return Optional.empty();
+    }
+
+    /** Where that figure's eyes are, where it has one of its own. */
+    default Optional<Vec3> eyes(final double blend) {
+        return Optional.empty();
+    }
+
+    /** How high over its feet that figure is looked at from behind, where it has one of its own. */
+    default OptionalDouble head() {
         return OptionalDouble.empty();
     }
 

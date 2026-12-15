@@ -22,7 +22,7 @@ class PlaygroundTest {
     private List<String> wrong(final int engine, final double size, final boolean running) {
         final List<String> wrong = new ArrayList<>();
         for (final Lane lane : playground.lanes()) {
-            final Outcome should = lane.expected(size);
+            final Outcome should = lane.expected(engine == Trying.FOUR ? Who.FOUR_LEGS : Who.TWO_LEGS, size);
             final Outcome came = new Trying(playground, engine, size, running).along(lane);
             if (came != should && (should != Outcome.OPEN || came == Outcome.HUNG)) {
                 wrong.add(lane.name() + ": " + came.words() + ", not " + should.words());
@@ -85,6 +85,16 @@ class PlaygroundTest {
         for (final double size : new double[] {1, 0.8, 0.6, 0.4}) {
             wrong.addAll(wrong(1, size, true));
             wrong.addAll(wrong(1, size, false));
+        }
+        assertEquals(List.of(), wrong);
+    }
+
+    @Test
+    void theRobotOnFourLegsComesOutAsItsOwnMeasuresHaveIt() {
+        final List<String> wrong = new ArrayList<>();
+        for (final double size : new double[] {1, 0.7}) {
+            wrong.addAll(wrong(Trying.FOUR, size, true));
+            wrong.addAll(wrong(Trying.FOUR, size, false));
         }
         assertEquals(List.of(), wrong);
     }

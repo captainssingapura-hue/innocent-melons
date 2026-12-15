@@ -5,6 +5,7 @@ import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.onfoot.Entered;
 import com.example.fxsuite.vulkan.onfoot.FirstWalker;
+import com.example.fxsuite.vulkan.onfoot.FourWalk;
 import com.example.fxsuite.vulkan.onfoot.OnFoot;
 import com.example.fxsuite.vulkan.onfoot.OnThings;
 import com.example.fxsuite.vulkan.onfoot.Setting;
@@ -78,7 +79,7 @@ public final class Playground implements Setting, Facts {
         return lanes.stream().flatMap(lane -> lane.pieces().stream()).toList();
     }
 
-    /** The walk engines that may have charge of a figure here, the town's first, then the surface moves. */
+    /** The walk engines that may have charge here: those for a figure on two legs, the town's first, then the robot. */
     public Engines engines() {
         State state = new State(new Ground(), new Ticker());
         for (final Piece piece : pieces()) {
@@ -86,7 +87,7 @@ public final class Playground implements Setting, Facts {
         }
         return new Engines(this, List.of(new OnFoot(this),
                 new SurfaceWalk(this),
-                new FirstWalker(this, new OnThings(new Core<>(new Still()), state, this))));
+                new FirstWalker(this, new OnThings(new Core<>(new Still()), state, this)), new FourWalk(this)));
     }
 
     /** From now on a figure is taken to be {@code share} of its full size. */

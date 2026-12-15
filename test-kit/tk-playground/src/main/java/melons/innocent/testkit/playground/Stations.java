@@ -84,14 +84,19 @@ public final class Stations {
             final Laying laying = new Laying("6 stair up, " + kinds[lane], across(lane, kinds.length), along, 0)
                     .level(END);
             double most = 0;
+            double high = 0;
+            double far = 0;
             for (int tread = 0; tread < 12; tread++) {
                 laying.riser(risers[lane][tread % 3]).level(goings[lane][tread % 3]);
                 most = Math.max(most, risers[lane][tread % 3]);
+                high += risers[lane][tread % 3];
+                far += goings[lane][tread % 3];
             }
             final double highest = most;
-            final Lane one = laying.riser(risers[lane][0]).level(END).lane(figure -> figure.riser(highest));
+            final double degrees = Math.toDegrees(Math.atan(high / far));
+            final Lane one = laying.riser(risers[lane][0]).level(END).lane(figure -> figure.stair(highest, degrees));
             up.add(one);
-            down.add(one.back("6 stair down, " + kinds[lane], figure -> figure.riser(-highest)));
+            down.add(one.back("6 stair down, " + kinds[lane], figure -> figure.stair(-highest, degrees)));
         }
         up.addAll(down);
         return up;
