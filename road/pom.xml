@@ -22,6 +22,7 @@
 
     <modules>
         <module>road-core</module>
+        <module>road-spec</module>
         <module>road-surface</module>
         <module>road-surface-bench</module>
         <module>road-bridges</module>
