@@ -31,6 +31,7 @@ public final class Stations {
         lanes.addAll(planks(8 * BEHIND));
         lanes.addAll(new Parapets(9 * BEHIND).lanes());
         lanes.addAll(new Spiral(11 * BEHIND + END).lanes());
+        lanes.addAll(twins(13 * BEHIND));
         return lanes;
     }
 
@@ -142,6 +143,22 @@ public final class Stations {
                 HIGH).level(END).plank(END, 30, 100).level(END).lane(figure -> figure.plank(30));
         lanes.add(climbing);
         lanes.add(climbing.back("20 plank 30 cm wide, going down", figure -> figure.plank(30)));
+        return lanes;
+    }
+
+    /** 22: two planks side by side from one roof to another: closer and further apart, narrower, and not level. */
+    private List<Lane> twins(final double along) {
+        // how wide each is, how far apart they are, and how much higher the right one is
+        final int[][] twins = {{20, 10, 0}, {20, 20, 0}, {20, 34, 0}, {20, 50, 0}, {20, 90, 0}, {14, 20, 0},
+                {20, 20, 15}};
+        final List<Lane> lanes = new ArrayList<>();
+        for (int lane = 0; lane < twins.length; lane++) {
+            final int[] twin = twins[lane];
+            lanes.add(new Laying("22 twin planks " + twin[0] + " cm wide, " + twin[1] + " cm apart"
+                    + (twin[2] > 0 ? ", one " + twin[2] + " cm higher" : ""), across(lane, twins.length), along, HIGH)
+                    .level(END).twin(END, twin[0], twin[1], twin[2]).level(END)
+                    .lane(figure -> figure.twin(twin[0], twin[1], twin[2])));
+        }
         return lanes;
     }
 

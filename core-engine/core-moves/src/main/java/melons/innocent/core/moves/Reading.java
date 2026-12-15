@@ -1,6 +1,7 @@
 package melons.innocent.core.moves;
 
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.subworld.Footing;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +10,8 @@ import java.util.Optional;
 /**
  * Reads the surface ahead into a {@link Section}. It goes along the way asked a few centimetres at a time from the
  * surface the figure is on, taking at each place the highest surface no more than a step over or under the last that
- * has room for the figure and is not too steep; where there is none it finds the edge to a fraction of a centimetre,
+ * has room for the figure, is not too steep and holds both its feet, one to each side of the line or both beside it,
+ * though there be nothing under the line itself; where there is none it finds the edge to a fraction of a centimetre,
  * and looks on over it, as far as the figure could get across, for the first place there is something to stand on that
  * is within its reach. So where one thing's top ends and another's begins is nothing to it.
  *
@@ -69,11 +71,46 @@ public record Reading(Surroundings around, Limits limits) {
         return new Section(feet, way, far, read);
     }
 
-    /** What the figure would stand on at {@code spot}, come there from a surface {@code high}, going {@code way}. */
+    /**
+     * What the figure would stand on at {@code spot}, come there from a surface {@code high}, going {@code way}: the
+     * surface under the line where there is one, and else, its feet being on two things with nothing between, as high
+     * as midway between them.
+     */
     public Optional<Found> footed(final Spot spot, final double high, final Spot way) {
-        return around.top(spot, high + limits.steps(), 2 * limits.steps())
-                .filter(found -> found.footing().rises(way) <= 0 || upright(found))
+        final Optional<Stance.Feet> feet = feet(spot, high, way);
+        if (feet.isEmpty()) {
+            return Optional.empty();
+        }
+        return under(spot, high, way).or(() -> between(foot(spot, feet.get().left(), high, way),
+                        foot(spot, feet.get().right(), high, way)))
                 .filter(found -> around.fits(limits.figure(), up(spot, found.high())));
+    }
+
+    /** Where the figure's feet go at {@code spot}, going {@code way}, if they go anywhere there. */
+    public Optional<Stance.Feet> feet(final Spot spot, final double high, final Spot way) {
+        return limits.stance().on(aside -> foot(spot, aside, high, way));
+    }
+
+    /** What a foot so far to the right of {@code spot} is on, going {@code way}. */
+    private Optional<Found> foot(final Spot spot, final double aside, final double high, final Spot way) {
+        return under(spot.plus(new Spot(way.along(), 0, -way.across()).times(aside)), high, way);
+    }
+
+    /** The surface within a step of {@code high} at {@code spot}, not too steep. */
+    private Optional<Found> under(final Spot spot, final double high, final Spot way) {
+        return around.top(spot, high + limits.steps(), 2 * limits.steps())
+                .filter(found -> found.footing().rises(way) <= 0 || upright(found));
+    }
+
+    /** One foot's surface and the other's as one, midway between them, gripping as the worse of them does. */
+    private Optional<Found> between(final Optional<Found> left, final Optional<Found> right) {
+        if (left.isEmpty() || right.isEmpty()) {
+            return Optional.empty();
+        }
+        final Footing one = left.get().footing();
+        final Footing other = right.get().footing();
+        return Optional.of(new Found(left.get().on(), new Footing((one.high() + other.high()) / 2,
+                Math.min(one.grip(), other.grip()), one.faces().plus(other.faces()).unit())));
     }
 
     /** The furthest place to stand between one that is, {@code from}, and one that is not, {@code to}. */
@@ -147,12 +184,12 @@ public record Reading(Surroundings around, Limits limits) {
         final Spot spot = line.at(edge + 2 * FINE);
         final Optional<Found> there = around.top(spot, last.high() + limits.steps(), 2 * limits.steps());
         if (there.isPresent() && around.fits(limits.figure(), up(spot, there.get().high()))) {
-            return Stretch.Why.STEEP;
+            return upright(there.get()) ? Stretch.Why.NARROW : Stretch.Why.STEEP;
         }
         if (there.isPresent() || !around.fits(limits.figure(), up(spot, last.high()))) {
             return Stretch.Why.BARRED;
         }
-        return falls(line, edge, last.high()) ? Stretch.Why.DROP : Stretch.Why.BARRED;
+        return falls(line, edge, last.high()) ? Stretch.Why.DROP : Stretch.Why.NARROW;
     }
 
     /** Whether a body gone past {@code edge} would go down: not over a gap too narrow to take it. */

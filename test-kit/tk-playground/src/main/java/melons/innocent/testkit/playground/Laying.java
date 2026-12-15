@@ -82,6 +82,20 @@ final class Laying {
         return this;
     }
 
+    /**
+     * Two planks side by side for {@code far}, each so wide, so far {@code apart}, the middle of the lane between
+     * them, and the right one higher by {@code high}.
+     */
+    Laying twin(final double far, final double wide, final double apart, final double high) {
+        for (final int side : new int[] {-1, 1}) {
+            final double middle = side * (apart + wide) / 2;
+            pieces.add(new Piece.Along(next(), new Laid(new Straight(new Spot(across, up + (side > 0 ? high : 0),
+                    along), 0, far, 0), 0, far, middle - wide / 2, middle + wide / 2, -PLANK, 0), Made.TIMBER));
+        }
+        along += far;
+        return this;
+    }
+
     /** A thin wall standing {@code high} over what is before it: the lane is over once a figure is on top of it. */
     Laying wall(final double high) {
         pieces.add(new Piece.Block(next(), new Bounds(new Spot(across - HALF, 0, along),

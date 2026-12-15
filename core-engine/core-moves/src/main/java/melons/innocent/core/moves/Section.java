@@ -4,7 +4,9 @@ import melons.innocent.core.motion.Spot;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The surface ahead: from a spot, along one way over the ground, as a list of pieces in order, a piecewise function of
@@ -42,6 +44,15 @@ public record Section(Spot start, Spot way, double far, List<Stretch> stretches)
                 .mapToDouble(Stretch::from).findFirst().orElse(far);
     }
 
+    /** What keeps it from being gone along further than it is followed, if it was not only read no further. */
+    public Optional<Stretch.Why> stops() {
+        return stretches.stream().flatMap(stretch -> switch (stretch) {
+            case Stretch.Gap gap -> Stream.of(gap.why());
+            case Stretch.End end -> Stream.of(end.why());
+            default -> Stream.<Stretch.Why>empty();
+        }).findFirst();
+    }
+
     /** Whether it still says what is ahead of {@code spot} going {@code onward}, with {@code need} of it left. */
     public boolean serves(final Spot spot, final Spot onward, final double need) {
         final double along = along(spot);
@@ -70,6 +81,7 @@ public record Section(Spot start, Spot way, double far, List<Stretch> stretches)
                 case DROP -> "a drop";
                 case BARRED -> "something in the way";
                 case STEEP -> "too steep";
+                case NARROW -> "too narrow";
             };
         };
     }

@@ -13,8 +13,10 @@ public record Measures(double size) {
     private static final double STEP = 0.16 * 188;
     private static final double CLIMB = 1.1 * 188;
     private static final double STRIDE = 75;
-    /** The narrowest plank it walks. */
-    private static final double NARROWEST = 20;
+    /** How wide a foot is, how far out from the middle one reaches, and how wide the body is. */
+    private static final double FOOT = 12;
+    private static final double REACH = 30;
+    private static final double WIDE = 64;
     /** The steepest slope it walks, in degrees. */
     private static final double STEEPEST = 45;
 
@@ -45,9 +47,20 @@ public record Measures(double size) {
         return degrees > 0 ? Outcome.STOPPED : Outcome.OPEN;
     }
 
-    /** A plank {@code wide}: a figure of full size walks one 20 cm wide, and a smaller one a narrower. */
+    /** A plank {@code wide}: walked where both feet go on it side by side, and not gone onto where it takes balance. */
     public Outcome plank(final double wide) {
-        return wide >= NARROWEST * size ? Outcome.WALKED : Outcome.OPEN;
+        return wide >= 2 * FOOT * size ? Outcome.WALKED : Outcome.STOPPED;
+    }
+
+    /**
+     * Two planks side by side, each {@code wide} and the one so far from the other, the right one higher by
+     * {@code high}: walked with a foot on each, where both are in reach of a foot and within a step of each other.
+     */
+    public Outcome twin(final double wide, final double apart, final double high) {
+        if (wide >= FOOT * size && apart / 2 + FOOT * size <= REACH * size && high <= STEP * size) {
+            return Outcome.WALKED;
+        }
+        return apart > WIDE * size ? Outcome.FELL : Outcome.STOPPED;
     }
 
     /** One thing and then another: open where either is, else what comes of the second unless it is simply walked. */

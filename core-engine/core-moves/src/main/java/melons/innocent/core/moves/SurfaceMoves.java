@@ -103,7 +103,9 @@ public record SurfaceMoves(Limits limits, Controller controller) {
     private Came met(final Going now, final Spot going, final Section section, final Reading reading,
                      final double seconds) {
         final double far = Math.hypot(going.across(), going.along()) * seconds;
-        final Optional<Spot> aside = aside(now, section.way(), reading, far);
+        // come to something too narrow it stands, and does not edge along to where it would fall off beside it
+        final Optional<Spot> aside = section.stops().filter(why -> why == Stretch.Why.NARROW).isPresent()
+                ? Optional.empty() : aside(now, section.way(), reading, far);
         final boolean slant = aside.isPresent() && aside.get().minus(now.stood()).length()
                 >= far * Math.cos(Math.toRadians(SLANT)) - STILL;
         final Optional<Move> next = new Available(limits).of(section).stream()

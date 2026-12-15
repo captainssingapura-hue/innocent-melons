@@ -79,6 +79,8 @@ public sealed interface Stretch {
         /** Something stands in the way. */
         BARRED,
         /** The surface goes on too steep. */
-        STEEP
+        STEEP,
+        /** What is there is too narrow: a surface for both feet, or a gap for the body to fall into. */
+        NARROW
     }
 }
