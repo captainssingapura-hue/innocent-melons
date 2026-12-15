@@ -59,6 +59,7 @@ final class Indexed implements Setting {
     private final Map<String, List<Walkable>> floors = new TreeMap<>();
     private final Map<String, Walkable> tops = new TreeMap<>();
     private final Map<String, Solid> solids = new TreeMap<>();
+    private final Map<String, Pieces> pieces = new TreeMap<>();
     /** Each road's pieces but its pavement's, which is said as it truly lies and not by its pieces. */
     private final Map<String, List<Bounds>> undecked = new TreeMap<>();
 
@@ -172,6 +173,18 @@ final class Indexed implements Setting {
                 new ByParts());
     }
 
+    @Override
+    public SortedSet<String> named(final Bounds where) {
+        return entered.named(where);
+    }
+
+    /** The ground, and the pavement of each road named: a town has many roads, and all but a few are far off. */
+    @Override
+    public List<Walkable> surfaces(final SortedSet<String> names) {
+        return surfaces().stream().filter(surface -> entered.world(surface.provider()).isEmpty()
+                || names.contains(surface.provider())).toList();
+    }
+
     /** What there is to stand on of each thing named: a block of flats' floors, and the tops of its pieces. */
     @Override
     public List<Walkable> within(final SortedSet<String> names) {
@@ -203,11 +216,16 @@ final class Indexed implements Setting {
             final Inner world = entered.world(name).orElse(null);
             if (world != null) {
                 all.add(tops.computeIfAbsent(name, thing -> new Topside(thing + ": a top of its pieces",
-                        world.kind(), new Pieces(undecked.getOrDefault(thing, world.parts())),
+                        world.kind(), undecked.containsKey(thing) ? new Pieces(undecked.get(thing)) : pieces(world),
                         1)));
             }
         }
         return all;
+    }
+
+    /** A thing's pieces in an index of their own, made once for whoever asks: a block of flats has many. */
+    private Pieces pieces(final Inner world) {
+        return pieces.computeIfAbsent(world.name(), name -> new Pieces(world.parts()));
     }
 
     /** Each thing named as it stands in a walker's way: a road with its pavement as it truly lies. */
@@ -216,7 +234,7 @@ final class Indexed implements Setting {
         final List<Solid> all = new ArrayList<>();
         for (final String name : names) {
             entered.world(name).ifPresent(world -> all.add(solids.computeIfAbsent(name,
-                    thing -> new Solid(new Pieces(world.parts()), surfaces.stream()
+                    thing -> new Solid(pieces(world), surfaces.stream()
                             .filter(surface -> surface.provider().equals(thing)).findFirst()))));
         }
         return all;

@@ -5,7 +5,7 @@ import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.flight.Flown;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
-import com.example.fxsuite.vulkan.onfoot.OnFoot;
+import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.space.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +32,7 @@ class SpiralWalkedTest {
      */
     private Vec3 walked(final Aloft first, final String script, final double jump) {
         final Indexed indexed = new Indexed(town);
-        final OnFoot walking = new OnFoot(indexed);
+        final SurfaceWalk walking = new SurfaceWalk(indexed);
         final Flown flown = new Flown(new Scripted(script), Optional.empty(), Optional.empty(), (x, z) -> 0,
                 new Bot(), first, new KeptOut(indexed), walking);
         boolean reached = false;

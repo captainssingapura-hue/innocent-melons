@@ -53,12 +53,17 @@ public record Section(Spot start, Spot way, double far, List<Stretch> stretches)
         }).findFirst();
     }
 
+    /** Whether it goes {@code onward}. */
+    public boolean goes(final Spot onward) {
+        return onward.dot(way) > SAME;
+    }
+
     /** Whether it still says what is ahead of {@code spot} going {@code onward}, with {@code need} of it left. */
     public boolean serves(final Spot spot, final Spot onward, final double need) {
         final double along = along(spot);
         final double beside = Math.abs((spot.across() - start.across()) * way.along()
                 - (spot.along() - start.along()) * way.across());
-        return onward.dot(way) > SAME && beside < BESIDE && along >= 0 && along <= followed()
+        return goes(onward) && beside < BESIDE && along >= 0 && along <= followed()
                 && (followed() < far || far - along >= need);
     }
 

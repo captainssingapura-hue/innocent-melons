@@ -11,8 +11,9 @@ import java.util.List;
 
 /**
  * A robot on four legs as it is drawn: a low trunk with a short head, and four legs of two bones each, every one
- * reaching from its hip to wherever its foot is. A metre long and 65 cm tall at full size; its trunk lies along the
- * line through its two pairs of feet. Boxes, in the avatar's metals.
+ * reaching from its hip to wherever its foot is; and four arms, hinged at its hips and shoulders, that lie folded
+ * along its flanks or stand out with a propeller at the end of each. A metre long and 65 cm tall at full size; its
+ * trunk lies along the line through its two pairs of feet. Boxes, in the avatar's metals.
  *
  * @param size how big it is, of full size
  */
@@ -24,6 +25,12 @@ public record Hound(double size) {
     private static final double BONE = 27;
     private static final double SOLE = 3;
     private static final int FEET = 4;
+    /** An arm: where it is hinged, aside and how high, how long it is, and how long a blade at its end. */
+    private static final double HINGE = 12;
+    private static final double SHOULDER = 57;
+    private static final double ARM = 32;
+    private static final double BLADE = 25;
+    private static final double MOTOR = 66;
 
     /**
      * How it stands.
@@ -33,8 +40,11 @@ public record Hound(double size) {
      * @param up      the way up through its back
      * @param forward the way it lies, front to rear tilted as its feet are
      * @param feet    where its feet are: front left, front right, rear left, rear right
+     * @param arms    how far its arms are out, from nothing, folded, to one
+     * @param spun    how far its propellers have turned, in degrees
      */
-    public record Stood(Vec3 middle, Vec3 right, Vec3 up, Vec3 forward, List<Vec3> feet) {
+    public record Stood(Vec3 middle, Vec3 right, Vec3 up, Vec3 forward, List<Vec3> feet, double arms,
+                        double spun) {
 
         private Vec3 at(final double across, final double high, final double along, final double size) {
             return middle.plus(right.times(across * size)).plus(up.times(high * size))
@@ -55,6 +65,7 @@ public record Hound(double size) {
         }
         for (int foot = 0; foot < FEET; foot++) {
             leg(parts, stood, foot);
+            arm(parts, stood, foot);
         }
         return parts;
     }
@@ -81,6 +92,35 @@ public record Hound(double size) {
         parts.add(new Courier.Placed(Tone.BRONZE, new Mat4(knee).times(new Sized(6 * size).matrix())));
         parts.add(new Courier.Placed(Tone.JOINT, new Mat4(ankle).times(new Sized(7 * size, 2 * SOLE * size, 8 * size)
                 .matrix())));
+    }
+
+    /**
+     * An arm, hinged beside a hip: folded it lies along the flank toward the middle, spread it stands straight out;
+     * and the two blades at its end, folded back along it, or turning, one opposite the other.
+     */
+    private void arm(final List<Courier.Placed> parts, final Stood stood, final int arm) {
+        final double side = arm % 2 == 0 ? -1 : 1;
+        final double end = arm < 2 ? 1 : -1;
+        final double out = Math.toRadians(90 * stood.arms());
+        final double aside = side * Math.sin(out);
+        final double along = -end * Math.cos(out);
+        final double x = side * (HINGE + 2 * (1 - stood.arms()));
+        final double z = end * SPAN / 2;
+        parts.add(bone(Tone.TITANIUM, stood.at(x, SHOULDER, z, size), stood.at(x + aside * ARM, SHOULDER,
+                z + along * ARM, size), 4, stood.up()));
+        final double tipped = SHOULDER + (MOTOR - SHOULDER) * stood.arms();
+        final double middleX = x + aside * ARM;
+        final double middleZ = z + along * ARM;
+        parts.add(bone(Tone.BRONZE, stood.at(middleX, SHOULDER - 3, middleZ, size), stood.at(middleX, tipped + 2,
+                middleZ, size), 6, stood.right()));
+        // folded, both blades lie back along the arm; spread, they stand opposite each other and turn
+        final double back = Math.atan2(-aside, -along);
+        for (final int blade : new int[] {0, 1}) {
+            final double turned = back + stood.arms() * (blade * Math.PI + side * end * Math.toRadians(stood.spun()));
+            parts.add(bone(Tone.GUNMETAL, stood.at(middleX, tipped + 2, middleZ, size), stood.at(middleX
+                    + Math.sin(turned) * BLADE, tipped + 2, middleZ + Math.cos(turned) * BLADE, size), 2.5,
+                    stood.up()));
+        }
     }
 
     private Courier.Placed bone(final Tone tone, final Vec3 from, final Vec3 to, final double thick,

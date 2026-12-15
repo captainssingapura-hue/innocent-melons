@@ -121,6 +121,11 @@ public final class Playground implements Setting, Facts {
     }
 
     @Override
+    public SortedSet<String> named(final Bounds where) {
+        return entered.named(where);
+    }
+
+    @Override
     public List<Walkable> within(final SortedSet<String> names) {
         return names.stream().map(surfaces::get).toList();
     }

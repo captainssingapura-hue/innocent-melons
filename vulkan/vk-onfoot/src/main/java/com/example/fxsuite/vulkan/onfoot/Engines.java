@@ -111,7 +111,8 @@ public final class Engines implements WalkEngine {
     public List<String> keys() {
         return List.of("  F: its jets on and off; off in the air, it falls",
                 "  Ctrl down onto something to walk on: it lands and walks (Shift: at a walk)",
-                "  Space, on its feet: a jump; let go at once a hop, held to gather a full one");
+                "  Space, on its feet: a jump; let go at once a hop, held to gather a full one",
+                "  The robot dog: F spreads its propellers, and stops them; Space, Ctrl: up, and down to land");
     }
 
     @Override

@@ -3,6 +3,7 @@ package com.example.fxsuite.vulkan.onfoot;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.index.Levelled;
 import melons.innocent.core.index.Mesh;
+import melons.innocent.core.index.While;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.subworld.ByBlocks;
 import melons.innocent.core.subworld.Feeding;
@@ -90,6 +91,11 @@ public final class Entered {
     public Bounds figure(final Spot feet) {
         final double half = wide() / 2;
         return new Bounds(feet.minus(new Spot(half, 0, half)), feet.plus(new Spot(half, tall(), half)));
+    }
+
+    /** What has a block anywhere in {@code where}, to a metre. */
+    public SortedSet<String> named(final Bounds where) {
+        return index.within(where, LEVELS, new While(true));
     }
 
     /** What is within {@code perimeter}, found once for a tick. */
