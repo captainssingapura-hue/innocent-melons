@@ -12,7 +12,8 @@ import java.util.OptionalDouble;
  * another; what it crosses; and what carries it, where that is stated. It knows nothing of the land under it.
  *
  * @param name      what it is called, its own on its network
- * @param speed     how fast it is designed to be driven, in km/h: what its curves and changes are as long as
+ * @param asked     what class of road it is asked to be, its speed with it: what its standard answers
+ * @param governed  whose standards it is built to and as of when; unless stated, its network's
  * @param headroom  how much room is kept clear over it, in centimetres; unless stated, its standard's
  * @param strips    its strips, left to right, and where its line runs among them
  * @param start     what its start is at
@@ -21,8 +22,9 @@ import java.util.OptionalDouble;
  * @param crossings what it crosses
  * @param carried   its stretches whose carrier is stated
  */
-public record Road(String name, double speed, Given<Double> headroom, Strips strips, End start, End finish,
-                   List<Section> sections, List<Crossing> crossings, List<Stretch> carried) implements Scalar {
+public record Road(String name, Requirement asked, Given<Governed> governed, Given<Double> headroom, Strips strips,
+                   End start, End finish, List<Section> sections, List<Crossing> crossings, List<Stretch> carried)
+        implements Scalar {
 
     /** How many lengths of each kind two fixed ends can settle: one bend's, and three straights'. */
     private static final int BENDS = 1;
@@ -30,7 +32,8 @@ public record Road(String name, double speed, Given<Double> headroom, Strips str
 
     public Road {
         Measure.INSTANCE.named(name, "a road");
-        Measure.INSTANCE.above(speed, name + "'s speed");
+        Objects.requireNonNull(asked, "asked");
+        Objects.requireNonNull(governed, "governed");
         Measure.INSTANCE.above(headroom, name + "'s headroom");
         Objects.requireNonNull(strips, "strips");
         sections = List.copyOf(sections);
@@ -74,7 +77,18 @@ public record Road(String name, double speed, Given<Double> headroom, Strips str
                 merged.add(section);
             }
         }
-        return new Road(name, speed, headroom, strips, start, finish, merged, crossings, carried);
+        return laid(merged);
+    }
+
+    /** The same road, its sections {@code sections}. */
+    public Road laid(final List<Section> sections) {
+        return new Road(name, asked, governed, headroom, strips, start, finish, sections, crossings, carried);
+    }
+
+    /** The same road, its headroom stated. */
+    public Road clear(final double headroom) {
+        return new Road(name, asked, governed, new Given.Stated<>(headroom), strips, start, finish, sections, crossings,
+                carried);
     }
 
     /** What is wrong with it by itself, each said; nothing if it is sound. */

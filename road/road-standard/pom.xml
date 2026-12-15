@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.road</groupId>
+        <artifactId>road</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>road-standard</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        What roads are built to: each authority's standards, an edition at a time, each a function from the classes of
+        road it knows to the rules a road of that class keeps, how steep, how sharply bent, built of what, how far off
+        the ground; a standard made over by an authority within another; and a road's specification settled by them,
+        what it leaves unstated stated as its standard has it. None of it knows any land.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-spec</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

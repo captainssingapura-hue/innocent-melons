@@ -45,7 +45,7 @@
             <version>${lab.version}</version>
         </dependency>
         <dependency>
-            <groupId>com.example.fxsuite</groupId>
+            <groupId>melons.innocent.road</groupId>
             <artifactId>road-bridges</artifactId>
             <version>${lab.version}</version>
         </dependency>

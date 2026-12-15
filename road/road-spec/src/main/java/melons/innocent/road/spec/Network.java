@@ -15,13 +15,13 @@ import java.util.stream.Stream;
  * Roads and how they meet: its junctions and its landmarks fixed, its roads running between their gates, some passing
  * over others. Each piece is called by its name, and no two alike.
  *
- * @param keeps       which side traffic keeps to
+ * @param governed    whose standards its roads are built to and as of when, and so which side traffic keeps to
  * @param roads       its roads
  * @param junctions   where they meet
  * @param separations where one passes over another
  * @param landmarks   what is designed as a whole and put among them
  */
-public record Network(Side keeps, List<Road> roads, List<Junction> junctions, List<Separation> separations,
+public record Network(Governed governed, List<Road> roads, List<Junction> junctions, List<Separation> separations,
                       List<Landmark> landmarks) implements Scalar {
 
     /** A piece, by name: what its order is an order of. */
@@ -29,7 +29,7 @@ public record Network(Side keeps, List<Road> roads, List<Junction> junctions, Li
     }
 
     public Network {
-        Objects.requireNonNull(keeps, "keeps");
+        Objects.requireNonNull(governed, "governed");
         roads = List.copyOf(roads);
         junctions = List.copyOf(junctions);
         separations = List.copyOf(separations);
@@ -44,6 +44,17 @@ public record Network(Side keeps, List<Road> roads, List<Junction> junctions, Li
     /** The junction called {@code name}. */
     public Optional<Junction> junction(final String name) {
         return junctions.stream().filter(j -> j.name().equals(name)).findFirst();
+    }
+
+    /** The road run to a junction's arm. */
+    public Optional<Road> at(final String junction, final String arm) {
+        final End.Gate gate = new End.Gate(junction, arm);
+        return roads.stream().filter(r -> gate.equals(r.start()) || gate.equals(r.finish())).findFirst();
+    }
+
+    /** Whose standards {@code road} is built to: its own, or its network's. */
+    public Governed over(final Road road) {
+        return road.governed().or(governed);
     }
 
     /** Every piece's name. */

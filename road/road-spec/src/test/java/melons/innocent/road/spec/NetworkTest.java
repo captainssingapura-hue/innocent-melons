@@ -1,8 +1,9 @@
 package melons.innocent.road.spec;
 
-import com.example.fxsuite.road.Grade;
+import melons.innocent.road.core.Grade;
 import org.junit.jupiter.api.Test;
 
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -30,7 +31,8 @@ class NetworkTest {
     @Test
     void aRoundaboutARoadRoundWithAJunctionForEachArm() {
         final double round = 2 * Math.PI * 2_000;
-        final Road ring = new Road("the ring", 30, new Given.Derived<>(), examples.track().strips(),
+        final Road ring = new Road("the ring", new Asked(30), new Given.Derived<>(), new Given.Derived<>(),
+                examples.track().strips(),
                 new End.Placed(new Pose(0, 0, 0, 0)), new End.Round(), List.of(new Section(round,
                 examples.nineMetres()).bending(new Bend.Curve(2_000, Side.RIGHT))), List.of(), List.of());
         final List<Road> roads = new ArrayList<>(List.of(ring));
@@ -40,7 +42,7 @@ class NetworkTest {
                     List.of(new Arm("road " + k, 270 + 90 * k))));
             roads.add(road("road " + k, new End.Gate("ring " + k, "road " + k), new End.Free()));
         }
-        final Network network = new Network(Side.LEFT, roads, junctions, List.of(), List.of());
+        final Network network = new Network(examples.anyone(), roads, junctions, List.of(), List.of());
         assertEquals(List.of(), network.problems());
         assertEquals("the ring", network.order().orElseThrow().getFirst());
     }
@@ -48,12 +50,13 @@ class NetworkTest {
     @Test
     void aRoadBetweenALandmarkAndAJunctionItsLengthsLeftOpen() {
         final Section on = new Section(1_000, examples.nineMetres()).then();
-        final Road link = new Road("link", 50, new Given.Derived<>(), examples.twoWay(), new End.Gate("old bridge",
+        final Road link = new Road("link", new Asked(50), new Given.Derived<>(), new Given.Derived<>(),
+                examples.twoWay(), new End.Gate("old bridge",
                 "north"), new End.Gate("square", "west"), List.of(on, on.bending(new Bend.Curve(9_000, Side.LEFT)),
                 on.rising(new Grade(2))), List.of(), List.of());
         final Junction square = new Junction("square", new Heights.Level(50_000, 80_000, 500, new Given.Derived<>()),
                 List.of(new Arm("west", 270), new Arm("north", 0), new Arm("east", 90)));
-        final Network network = new Network(Side.LEFT, List.of(link, road("n", new End.Gate("square", "north"),
+        final Network network = new Network(examples.anyone(), List.of(link, road("n", new End.Gate("square", "north"),
                 new End.Free()), road("e", new End.Gate("square", "east"), new End.Free())), List.of(square),
                 List.of(new Separation("over", "n", "link", new Given.Derived<>(), new Given.Derived<>())),
                 List.of(new Landmark("old bridge", "an old bridge", new Pose(0, 0, 900, 0))));
@@ -99,8 +102,38 @@ class NetworkTest {
         // a road whose own end is at a junction it goes through
         assertEquals(1, examples.ferryCross(new Junction("ferry cross", new Heights.Through("mill lane", 0),
                 examples.tee().arms()), lane).problems().stream().filter(p -> p.contains("go round")).count());
-        final Network twice = new Network(Side.LEFT, List.of(lane, lane), List.of(), List.of(), List.of());
+        final Network twice = new Network(examples.anyone(), List.of(lane, lane), List.of(), List.of(), List.of());
         assertTrue(twice.problems().contains("two pieces are called mill lane"));
+    }
+
+    @Test
+    void aCornerStatedByTheTwoArmsItIsBetweenAlike() {
+        assertEquals(List.of(), cornered(900, 900));
+        assertEquals(1, cornered(900, 600).size());
+    }
+
+    @Test
+    void aRoadBuiltToItsOwnStandardsOrItsNetworks() {
+        final Governed old = new Governed(examples.anyone().by(), Year.of(1960));
+        final Road lane = examples.millLane("ferry cross", "mill lane");
+        final Road own = new Road(lane.name(), lane.asked(), new Given.Stated<>(old), lane.headroom(), lane.strips(),
+                lane.start(), lane.finish(), lane.sections(), lane.crossings(), lane.carried());
+        final Network network = examples.ferryCross(examples.tee(), own);
+        assertEquals(List.of(), network.problems());
+        assertEquals(old, network.over(own));
+        assertEquals(examples.anyone(), network.over(lane));
+    }
+
+    /** A junction of three arms, the corner between its first and the next round stated by both. */
+    private List<String> cornered(final double right, final double left) {
+        final Arm north = new Arm("north", 0, new Given.Derived<>(), new Given.Stated<>(right),
+                new Given.Derived<>());
+        final Arm east = new Arm("east", 90, new Given.Stated<>(left), new Given.Derived<>(), new Given.Derived<>());
+        return new Network(examples.anyone(), List.of(road("n", new End.Gate("square", "north"), new End.Free()),
+                road("e", new End.Gate("square", "east"), new End.Free()),
+                road("w", new End.Gate("square", "west"), new End.Free())), List.of(new Junction("square",
+                new Heights.Level(0, 0, 0, new Given.Derived<>()), List.of(new Arm("west", 270), north, east))),
+                List.of(), List.of()).problems();
     }
 
     private List<String> approached(final Approach approach) {
@@ -121,7 +154,8 @@ class NetworkTest {
     }
 
     private Road road(final String name, final End start, final End finish) {
-        return new Road(name, 50, new Given.Derived<>(), examples.twoWay(), start, finish,
+        return new Road(name, new Asked(50), new Given.Derived<>(), new Given.Derived<>(), examples.twoWay(), start,
+                finish,
                 List.of(new Section(10_000, examples.nineMetres())), List.of(), List.of());
     }
 }

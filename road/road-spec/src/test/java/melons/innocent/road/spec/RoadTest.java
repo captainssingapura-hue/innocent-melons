@@ -1,6 +1,6 @@
 package melons.innocent.road.spec;
 
-import com.example.fxsuite.road.Grade;
+import melons.innocent.road.core.Grade;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -81,18 +81,21 @@ class RoadTest {
         assertThrows(IllegalArgumentException.class, () -> new Bend.Curve(0, Side.LEFT));
         assertThrows(IllegalArgumentException.class, () -> up.across(List.of(new Laid(0), new Laid(0))));
         assertThrows(IllegalArgumentException.class, () -> new Strips(List.of(new Strip.Kerb("kerb", 15)), 0));
-        assertThrows(IllegalArgumentException.class, () -> new Road("nowhere", 60, new Given.Derived<>(),
+        assertThrows(IllegalArgumentException.class, () -> new Road("nowhere", new Asked(60), new Given.Derived<>(),
+                new Given.Derived<>(),
                 examples.twoWay(), new End.Free(), new End.Free(), List.of(up), List.of(), List.of()));
         assertFalse(up.carriesOn(up.rising(new Grade(1))));
     }
 
     private Road with(final List<Section> sections, final End finish) {
-        return new Road(ferry.name(), ferry.speed(), ferry.headroom(), ferry.strips(), ferry.start(), finish, sections,
+        return new Road(ferry.name(), ferry.asked(), ferry.governed(), ferry.headroom(), ferry.strips(),
+                ferry.start(), finish, sections,
                 ferry.crossings(), ferry.carried());
     }
 
     private Road carried(final Road road, final Stretch... stretches) {
-        return new Road(road.name(), road.speed(), road.headroom(), road.strips(), road.start(), road.finish(),
+        return new Road(road.name(), road.asked(), road.governed(), road.headroom(), road.strips(), road.start(),
+                road.finish(),
                 road.sections(), road.crossings(), List.of(stretches));
     }
 }

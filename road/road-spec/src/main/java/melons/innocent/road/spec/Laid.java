@@ -1,6 +1,6 @@
 package melons.innocent.road.spec;
 
-import com.example.fxsuite.road.Crossfall;
+import melons.innocent.road.core.Crossfall;
 import hue.captains.singapura.tao.ontology.Scalar;
 
 import java.util.Objects;

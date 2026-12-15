@@ -61,6 +61,13 @@ record References(Network network) {
                 problems.add(junction.name() + " is past the end of " + through.road());
             }
         }
+        if (junction.heights() instanceof Heights.Level) {
+            junction.arms().stream().filter(arm -> junction.next(arm, Side.RIGHT).left().stated().isPresent()
+                            && arm.right().stated().isPresent()
+                            && !arm.right().equals(junction.next(arm, Side.RIGHT).left()))
+                    .forEach(arm -> problems.add(junction.name() + "'s corner to the right of " + arm.name()
+                            + " is stated twice, and not alike"));
+        }
         for (final Movement movement : junction.movements().or(List.of())) {
             place(junction, movement.from(), true, problems);
             place(junction, movement.to(), false, problems);
@@ -105,7 +112,7 @@ record References(Network network) {
             };
         }
         final End.Gate gate = new End.Gate(junction.name(), leg);
-        return network.roads().stream().filter(r -> ends(r).contains(gate)).findFirst()
+        return network.at(junction.name(), leg)
                 .map(r -> new Leg(r, gate.equals(r.finish()) ? Strip.Way.WITH : Strip.Way.AGAINST));
     }
 
