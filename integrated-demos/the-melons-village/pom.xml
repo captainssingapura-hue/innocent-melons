@@ -11,6 +11,11 @@
     </parent>
 
     <artifactId>the-melons-village</artifactId>
+
+    <properties>
+        <!-- which walk exec:java opens: VillageWalk, the village; VillageRoadWalk, with the road, by the core -->
+        <village.main>VillageWalk</village.main>
+    </properties>
     <packaging>jar</packaging>
 
     <description>
@@ -66,6 +71,17 @@
             <groupId>melons.innocent.plants</groupId>
             <artifactId>plants-walk</artifactId>
         </dependency>
+        <!-- the road works' elevated road as objects of the core's world, and the core's walker that goes on it -->
+        <dependency>
+            <groupId>melons.innocent.testkit</groupId>
+            <artifactId>tk-road</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-onfoot</artifactId>
+            <version>${vulkan.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -89,12 +105,12 @@
                 </executions>
             </plugin>
             <plugin>
-                <!-- mvn -pl the-melons-village exec:java opens the village -->
+                <!-- mvn -pl the-melons-village exec:java opens the village; -Dvillage.main=VillageRoadWalk the village with the elevated road, walked by the core -->
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>
                 <configuration>
-                    <mainClass>melons.innocent.demos.village.VillageWalk</mainClass>
+                    <mainClass>melons.innocent.demos.village.${village.main}</mainClass>
                 </configuration>
             </plugin>
             <plugin>

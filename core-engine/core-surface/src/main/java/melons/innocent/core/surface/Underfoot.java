@@ -1,20 +1,16 @@
 package melons.innocent.core.surface;
 
 import melons.innocent.core.motion.Spot;
-import melons.innocent.core.rest.Box;
-import melons.innocent.core.rest.Ellipsoid;
 import melons.innocent.core.rest.Ground;
 import melons.innocent.core.rest.Placed;
-import melons.innocent.core.rest.ShapeImpl;
-import melons.innocent.core.rest.Shell;
-import melons.innocent.core.rest.Slab;
 import melons.innocent.core.rest.World;
 
 import java.util.Optional;
 
 /**
  * What is under a spot of the world: the question a mover asks, answered from the world at rest. The world's things
- * that stand at rest are the providers, each a box or a slab by its faces or a shell by its sheet, with the ground
+ * that stand at rest are the providers, each by its own shape and nothing else, a box or a slab by its faces and
+ * a round thing by its outside, with the ground
  * under all; the spot is
  * taken into each one's own frame, each is asked there, and the surface nearest under the spot is the answer, in its
  * provider's frame. A thing in motion provides nothing until it has come to rest; a round thing nothing at all, as
@@ -30,7 +26,7 @@ public final class Underfoot {
     private final Ground ground;
     private final Facts facts;
 
-    /** What is under a spot of {@code world}, which lies on {@code ground}, its surfaces being as {@code facts} says. */
+    /** What is under a spot of {@code world}, on {@code ground}, its surfaces being as {@code facts} says. */
     public Underfoot(final World world, final Ground ground, final Facts facts) {
         this.world = world;
         this.ground = ground;
@@ -67,17 +63,36 @@ public final class Underfoot {
         Optional<Found> nearest = new Levelled(ground.name(), ground.level(), facts).under(spot, down, reach)
                 .map(patch -> new Found(patch, new Placed(new Spot(0, 0, 0))));
         for (final String name : world.things()) {
-            final Optional<Provider> provider = providing(name, world.thing(name).shape());
-            if (provider.isEmpty() || !world.resting(name)) {
+            final Provider provider = new Shaped(name, world.thing(name).shape(), facts);
+            if (!world.resting(name)) {
                 continue;
             }
             final Placed frame = world.placed(name).orElseThrow();
-            final Optional<Patch> met = provider.get().under(frame.within(spot), frame.lying(down), reach);
+            final Optional<Patch> met = provider.under(frame.within(spot), frame.lying(down), reach);
             if (met.isPresent() && (nearest.isEmpty() || met.get().below() < nearest.get().patch().below())) {
                 nearest = Optional.of(new Found(met.get(), frame));
             }
         }
         return nearest;
+    }
+
+    /**
+     * The surface of the one thing called {@code name}, or of the ground where that is its name, under
+     * {@code spot} of the world and no further down than {@code reach}: asked by whoever is on that thing and
+     * looks no wider. None, where it has no surface there, is not at rest, or is not in the world.
+     */
+    public Optional<Found> of(final String name, final Spot spot, final double reach) {
+        final Spot down = new Spot(0, -1, 0);
+        if (name.equals(ground.name())) {
+            return new Levelled(name, ground.level(), facts).under(spot, down, reach)
+                    .map(patch -> new Found(patch, new Placed(new Spot(0, 0, 0))));
+        }
+        if (!world.things().contains(name) || !world.resting(name)) {
+            return Optional.empty();
+        }
+        final Placed frame = world.placed(name).orElseThrow();
+        return new Shaped(name, world.thing(name).shape(), facts).under(frame.within(spot), frame.lying(down), reach)
+                .map(patch -> new Found(patch, frame));
     }
 
     /**
@@ -88,18 +103,5 @@ public final class Underfoot {
         final Optional<Found> from = under(first, reach);
         final Optional<Found> to = under(second, reach);
         return from.isPresent() && to.isPresent() ? Optional.of(new Span(from.get(), to.get())) : Optional.empty();
-    }
-
-    /**
-     * What a thing of {@code shape} called {@code name} is as a provider: a box or a slab by its faces, a shell by
-     * its sheet; none, of a round thing.
-     */
-    private Optional<Provider> providing(final String name, final ShapeImpl<?> shape) {
-        return switch (shape) {
-            case Box box -> Optional.of(new Faced(name, box, facts));
-            case Slab slab -> Optional.of(new Faced(name, slab.box(), facts));
-            case Shell shell -> Optional.of(new Curved(name, shell, facts));
-            case Ellipsoid round -> Optional.empty();
-        };
     }
 }

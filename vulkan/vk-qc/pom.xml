@@ -51,6 +51,11 @@
             <artifactId>vk-afloat</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-onfoot</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- CQ: the scan and its basic rules -->
         <dependency>
             <groupId>io.github.captainssingapura-hue.homing.cq</groupId>

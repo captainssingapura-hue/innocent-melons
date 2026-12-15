@@ -36,10 +36,10 @@
             <groupId>melons.innocent.testkit</groupId>
             <artifactId>tk-ground</artifactId>
         </dependency>
-        <!-- sheets that curve, the world at rest they stand in, and what a mover is on -->
+        <!-- the loose body, the world at rest things stand in, and what a mover is on -->
         <dependency>
             <groupId>melons.innocent.core</groupId>
-            <artifactId>core-sheet</artifactId>
+            <artifactId>core-loose</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.core</groupId>
@@ -48,6 +48,19 @@
         <dependency>
             <groupId>melons.innocent.core</groupId>
             <artifactId>core-surface</artifactId>
+        </dependency>
+        <!-- the core's walker, which goes over them, and the walk whose figure it is -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-walk</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-whole</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-onfoot</artifactId>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

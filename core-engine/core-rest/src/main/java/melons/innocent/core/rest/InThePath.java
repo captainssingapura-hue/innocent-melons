@@ -32,7 +32,13 @@ record InThePath(Touching touching) {
         final List<Collision> collisions = new ArrayList<>();
         final Spot path = to.at().minus(from.at());
         new TreeMap<>(blockers).forEach((with, blocker) -> {
-            final double longest = Math.max(path.length(), blocker.to().at().minus(blocker.from().at()).length());
+            final double gone = blocker.to().at().minus(blocker.from().at()).length();
+            // asked first and cheaply: a thing nowhere near the way gone is not looked at any further
+            if (!blocker.shape().near(blocker.to().within(from.at().plus(path.times(0.5))),
+                    shape.reaches() + path.length() / 2 + gone + PART)) {
+                return;
+            }
+            final double longest = Math.max(path.length(), gone);
             final int parts = (int) Math.max(1, Math.min(MOST, Math.ceil(longest / PART)));
             for (int part = 0; part <= parts; part++) {
                 if (!met(shape, from, to, (double) part / parts, with, blocker).isEmpty()) {

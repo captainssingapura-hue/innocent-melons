@@ -81,4 +81,20 @@ public record RoundTouch(double slack, double skin) {
         }
         return true;
     }
+
+    /**
+     * Where a {@code box} placed so has run a corner into {@code ball}, standing as said and called {@code on}:
+     * each corner that is within the ball, pushed out of it the way the ball faces there, by as far as it is in. A
+     * small ball between a box's corners is met by the box's faces; a great one, a mound, is met by the corners
+     * that come down on it.
+     */
+    public List<Touch> cornered(final Ellipsoid ball, final Placed stands, final String on, final Box box,
+                                final Placed placed) {
+        final List<Touch> touches = new ArrayList<>();
+        for (final Spot corner : placed.corners(box)) {
+            ball.within(stands.within(corner)).filter(in -> in.deep() > slack).ifPresent(in -> touches.add(
+                    new Touch(corner, stands.turned().turned(in.out()), in.deep(), on)));
+        }
+        return touches;
+    }
 }

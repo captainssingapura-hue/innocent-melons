@@ -33,12 +33,15 @@ public sealed interface Stride extends Explanation<Walker> {
     }
 
     /**
-     * It jumped.
+     * It jumped: one push of its legs, shared between along the ground and upward.
      *
-     * @param from what it left
-     * @param up   how fast it left it, upward
+     * @param from   what it left
+     * @param share  how much of all its legs can give this jump had, of one, by how long it was gathered
+     * @param budget the energy this jump had, to each kilogram of it
+     * @param along  the going the push gave it along the ground, toward what it was asked for
+     * @param up     the going the push gave it upward, with all that was left
      */
-    record Jumped(String from, double up) implements Stride {
+    record Jumped(String from, double share, double budget, Spot along, double up) implements Stride {
     }
 
     /**
@@ -52,9 +55,10 @@ public sealed interface Stride extends Explanation<Walker> {
     /**
      * In the air: pulled down, keeping its way.
      *
-     * @param gained how its going changed in the tick
+     * @param gained  how its going changed in the tick
+     * @param reached how far its feet are reached off the path of its jump
      */
-    record Aloft(Spot gained) implements Stride {
+    record Aloft(Spot gained, Spot reached) implements Stride {
     }
 
     /**
@@ -64,6 +68,16 @@ public sealed interface Stride extends Explanation<Walker> {
      * @param fell how fast it was coming down, against that
      */
     record CameDown(String on, double fell) implements Stride {
+    }
+
+    /**
+     * Carried by its jets: a held hover, going as it is asked and staying where it is asked nothing.
+     *
+     * @param gear  the gear its jets are in
+     * @param asked how it was asked to go, over the ground and up or down
+     * @param came  how it came to go, eased toward what was asked
+     */
+    record Jetted(Gear gear, Spot asked, Spot came) implements Stride {
     }
 
     /**

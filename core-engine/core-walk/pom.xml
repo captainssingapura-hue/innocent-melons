@@ -39,6 +39,12 @@
             <artifactId>core-surface</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- a humanoid's sizes, which a walker is described by, and its postures, which the engine gives -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-posture</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

@@ -14,7 +14,7 @@ import java.util.Optional;
 /**
  * What whoever walks the trial is treading on, asked as any mover asks it: the surface under the feet's middle,
  * how it differs between the left foot and the right, and how it differs a metre ahead. The last two are what a
- * thing on two feet, or on an axle and a wheelbase, is told of a surface that curves: asked of the sheet itself, so
+ * thing on two feet, or on an axle and a wheelbase, is told of a surface that curves: asked of the shape itself, so
  * they change evenly with every step and never by a facet. It is asked and said in words; the avatar's legs are
  * the walk's own to draw.
  */

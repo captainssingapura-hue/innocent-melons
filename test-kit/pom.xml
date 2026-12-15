@@ -33,6 +33,10 @@
         <module>tk-loose</module>
         <!-- curved surfaces: a spiral ramp, a vault and a dome walked over -->
         <module>tk-curved</module>
+        <!-- the road works' elevated road as objects of the core's world, drawn and walked -->
+        <module>tk-road</module>
+        <!-- the playground: stations to be walked over, by whichever walk engine is chosen -->
+        <module>tk-playground</module>
     </modules>
 
     <dependencyManagement>
@@ -48,10 +52,10 @@
                 <artifactId>vk-bench</artifactId>
                 <version>${vulkan.version}</version>
             </dependency>
-            <!-- the flights' chase camera, which a walk by the core follows its figure with -->
+            <!-- on foot by the core: the walk whose figure is the core's own walker -->
             <dependency>
                 <groupId>com.example.fxsuite.vulkan</groupId>
-                <artifactId>vk-flight</artifactId>
+                <artifactId>vk-onfoot</artifactId>
                 <version>${vulkan.version}</version>
             </dependency>
             <!-- the material lab: what the ground is covered with -->

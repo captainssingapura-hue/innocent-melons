@@ -9,14 +9,17 @@ import melons.innocent.physics.existences.Unmoving;
  * A thing that keeps its shape, as the check and the simulators know it: its name, by which the world tells it from
  * every other; its shape; and how dense what it is made of is, in kilograms a cubic metre. Its mass, its middle of
  * mass and how hard it is to set turning are worked out from those, never said beside them: it is of one stuff all
- * through, so its middle of mass is the middle of its shape. Whether it rolls, and whether it ever moves at all,
- * are its shape's kind's to say.
+ * through, so its middle of mass is the middle of its shape. Whether it rolls is its shape's kind's to say. It
+ * never moves where its shape's kind never does, or where it is said to be fixed in place: a mound, a boulder set
+ * in the ground, a ramp on its footings. Such a thing is of any shape, and is met as that shape is by whatever
+ * comes against it.
  *
  * @param name  what the world calls it
  * @param shape its shape
  * @param dense how many kilograms a cubic metre of it weighs
+ * @param fixed whether it is fixed in place, whatever its shape
  */
-public record Rigid(String name, ShapeImpl<?> shape, double dense) implements Simulated {
+public record Rigid(String name, ShapeImpl<?> shape, double dense, boolean fixed) implements Simulated {
 
     public Rigid {
         if (name.isBlank()) {
@@ -47,6 +50,16 @@ public record Rigid(String name, ShapeImpl<?> shape, double dense) implements Si
 
     /** Whether it is of a shape that never moves: always at rest, holding up what stands on it. */
     public boolean unmoving() {
-        return shape.kind().answer(Unmoving.class).isPresent();
+        return fixed || shape.kind().answer(Unmoving.class).isPresent();
+    }
+
+    /** A thing free to move, unless its shape's kind never does. */
+    public Rigid(final String name, final ShapeImpl<?> shape, final double dense) {
+        this(name, shape, dense, false);
+    }
+
+    /** The same thing, fixed in place. */
+    public Rigid anchored() {
+        return new Rigid(name, shape, dense, true);
     }
 }

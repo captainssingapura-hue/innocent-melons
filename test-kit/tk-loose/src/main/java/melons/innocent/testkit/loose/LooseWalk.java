@@ -1,6 +1,7 @@
 package melons.innocent.testkit.loose;
 
 import com.example.fxsuite.vulkan.bench.Afoot;
+import com.example.fxsuite.vulkan.onfoot.ByTheCore;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.testkit.BaseMap;
@@ -8,6 +9,7 @@ import melons.innocent.testkit.Stepping;
 import melons.innocent.testkit.TestKit;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -30,11 +32,12 @@ public final class LooseWalk {
         final Trial trial = new Trial();
         final Handling handling = new Handling(trial);
         // the walk's figure goes by the core unless the run asks for the old engine's avatar
-        final boolean old = "old".equals(System.getProperty("loose.avatar", "core"));
+        final boolean old = "old".equals(System.getProperty("loose.avatar",
+                System.getProperty("bench.avatar", "core")));
         final boolean second = old && Boolean.getBoolean("loose.second");
         new TestKit("Loose bodies: the world at rest, what falls, and what is handled", new BaseMap())
                 .with((card, laid) -> new LoosePlace(card, laid, trial, handling))
-                .walked(new Stepping(old ? new Afoot() : new ByTheCore(trial), (step, going) -> {
+                .walked(new Stepping(old ? new Afoot() : new ByTheCore(() -> new OnTrial(trial)), (step, going) -> {
                     final Vec3 head = going.head(1);
                     final Spot feet = new Spot(head.x(), head.y() - EYES, head.z());
                     handling.stepped(step, new Spot(head.x(), head.y(), head.z()), going.yaw(1), going.tilt(1));
@@ -49,6 +52,11 @@ public final class LooseWalk {
                 }, List.of("  T: take up what is at hand, or put down what is held",
                         "  G: more to do with it; up and down choose, T does it",
                         "  readied to throw: hold the mouse's button for power,",
-                        "    let go to throw, the way you face and look"), handling::hints));
+                        "    let go to throw, the way you face and look"), () -> {
+                            // what the hands say, and under it the jump being gathered
+                            final List<String> lines = new ArrayList<>(handling.hints());
+                            trial.second().hint().ifPresent(lines::add);
+                            return lines;
+                        }));
     }
 }

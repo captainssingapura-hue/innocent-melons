@@ -15,6 +15,7 @@ import melons.innocent.core.rest.Rigid;
 import melons.innocent.core.rest.State;
 import melons.innocent.core.surface.Facts;
 import melons.innocent.core.tick.Ticker;
+import melons.innocent.core.walk.Bulk;
 import melons.innocent.core.walk.Standing;
 import melons.innocent.core.walk.Walker;
 import melons.innocent.core.walk.Walks;
@@ -54,6 +55,11 @@ class DispatcherTest {
     };
     private final Dispatcher dispatcher = new Dispatcher(new Core<>(new Loose()), new Walks(), dry);
     private final Walker someone = new Walker(SOMEONE);
+
+    /** How far before its middle the walker's legs reach: half the box a finer model of it has for them. */
+    private double legs() {
+        return new Bulk(someone).legs().across() / 2;
+    }
     private final Wish ahead = new Wish(1, 0, 0, false, false);
     private final Spot nowhere = new Spot(0, 0, 0);
 
@@ -124,7 +130,9 @@ class DispatcherTest {
         final State boxed = open().stood(new Rigid("box", new Box(100, 60, 100), 600),
                 new Placed(new Spot(0, 30, 200)));
         final List<Given> barred = run(world(boxed, nowhere), 360, ahead);
-        assertTrue(furthest(barred) <= 118.03, "stopped by its side: " + furthest(barred));
+        // lower than its hips, the box is met by its legs, which are narrower than the whole of it
+        assertTrue(furthest(barred) <= 150 - legs() + 0.03, "stopped by its side: " + furthest(barred));
+        assertTrue(furthest(barred) > 150 - legs() - 1, "and not before it: " + furthest(barred));
         assertEquals(0, last(barred).feet().up(), 0);
     }
 
@@ -178,7 +186,7 @@ class DispatcherTest {
         final State things = open().stood(new Rigid("melon", new Ellipsoid(36, 28, 26), 960),
                 new Placed(new Spot(0, 14, 200)));
         final List<Given> run = run(world(things, nowhere), 360, ahead);
-        assertTrue(furthest(run) <= 200 - 13 - 32 + 0.03, "not over it or through it: " + furthest(run));
+        assertTrue(furthest(run) <= 200 - 13 - legs() + 0.03, "not over it or through it: " + furthest(run));
         assertTrue(run.getLast().whole().things().resting().containsKey("melon"), "and the melon is not moved");
     }
 

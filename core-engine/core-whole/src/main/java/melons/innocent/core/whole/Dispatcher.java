@@ -1,5 +1,6 @@
 package melons.innocent.core.whole;
 
+import melons.innocent.core.motion.Spot;
 import melons.innocent.core.rest.Asked;
 import melons.innocent.core.rest.Collision;
 import melons.innocent.core.rest.Core;
@@ -9,6 +10,7 @@ import melons.innocent.core.rest.Landing;
 import melons.innocent.core.rest.Next;
 import melons.innocent.core.rest.Outsider;
 import melons.innocent.core.rest.Stamped;
+import melons.innocent.core.rest.Touch;
 import melons.innocent.core.rest.World;
 import melons.innocent.core.step.Explained;
 import melons.innocent.core.surface.Facts;
@@ -25,6 +27,7 @@ import melons.innocent.core.walk.Wish;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -85,6 +88,9 @@ public record Dispatcher(Core<?> core, Walks walks, Facts facts) {
         final Bulk bulk = new Bulk(walking.walker());
         final Standing from = walking.standing();
         final Standing to = stepped.state().standing();
+        if (!to.flying()) {
+            return aloft(before, next, walking, tick, stepped);
+        }
         // against things with corners from a step above its feet, against round things as the whole of itself
         final List<Collision> met = new ArrayList<>();
         core.met(before.things(), next.state(), walking.walker().name(), bulk.box(),
@@ -99,5 +105,46 @@ public record Dispatcher(Core<?> core, Walks walks, Facts facts) {
     /** Whether what was met is round: a thing a walker cannot step onto, however low. */
     private boolean round(final Next next, final Collision collision) {
         return next.state().things().get(collision.with()).shape() instanceof Ellipsoid;
+    }
+
+    /**
+     * A walker on its feet or in the air: what it met is found from the things themselves, in two rounds.
+     * First the whole of it, one box from its feet to its head, is asked of each thing along the way it went,
+     * only whether it is near, and the ground
+     * with it; that is quick, and most ticks finds nothing. Only where it finds something is the walker's finer
+     * model tried, its legs and its trunk each a box of its own, and what those met handed to its engine.
+     */
+    private Explained<Walker, Walking, Stride> aloft(final Whole before, final Next next, final Walking walking,
+                                                     final Tick tick,
+                                                     final Explained<Walker, Walking, Stride> stepped) {
+        final Bulk bulk = new Bulk(walking.walker());
+        final String name = walking.walker().name();
+        final Standing from = walking.standing();
+        final Standing to = stepped.state().standing();
+        final double level = next.state().ground().level();
+        final boolean grounded = to.feet().up() < level;
+        // the first round: which things the whole of it could meet along the way it went, each only asked
+        // whether that is near it. It never misses, and most ticks it names none or one or two
+        final Set<String> near = core.near(before.things(), next.state(), bulk.whole().reaches(),
+                bulk.stands(from.feet(), to.yaw()).at(), bulk.stands(to.feet(), to.yaw()).at());
+        if (!grounded && near.isEmpty()) {
+            return stepped;
+        }
+        // the second: its finer model, against those alone
+        final List<Collision> met = new ArrayList<>(core.met(before.things(), next.state(), name, bulk.legs(),
+                bulk.legged(from.feet(), to.yaw()), bulk.legged(to.feet(), to.yaw()), near));
+        met.addAll(core.met(before.things(), next.state(), name, bulk.trunk(),
+                bulk.trunked(from.feet(), to.yaw()), bulk.trunked(to.feet(), to.yaw()), near));
+        met.addAll(core.met(before.things(), next.state(), bulk.soles(), bulk.sole(),
+                bulk.legged(from.feet(), to.yaw()), bulk.legged(to.feet(), to.yaw()), near));
+        if (grounded) {
+            // the ground is met as anything is: from below, where its feet came down through it
+            final double fell = from.feet().up() - to.feet().up();
+            final double share = fell > 0 ? Math.max(0, Math.min(1, (from.feet().up() - level) / fell)) : 0;
+            final Spot at = from.feet().plus(to.feet().minus(from.feet()).times(share));
+            met.add(new Collision(bulk.soles(), next.state().ground().name(), share, bulk.stands(at, to.yaw()),
+                    new Touch(at, new Spot(0, 1, 0), level - to.feet().up(), next.state().ground().name())));
+        }
+        return met.isEmpty() ? stepped : walks.correctionS1(walking, tick, stepped, met);
     }
 }

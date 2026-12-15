@@ -1,79 +1,99 @@
 package melons.innocent.testkit.curved;
 
-import com.example.fxsuite.avatar.sim.Obstacles;
-import com.example.fxsuite.avatar.sim.Pavement;
-import com.example.fxsuite.avatar.sim.Volume;
 import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.texture.materials.Material;
 import com.example.fxsuite.texture.materials.Materials;
+import melons.innocent.core.loose.Loose;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.motion.Turn;
+import melons.innocent.core.rest.Box;
+import melons.innocent.core.rest.Ellipsoid;
 import melons.innocent.core.rest.Ground;
 import melons.innocent.core.rest.Placed;
 import melons.innocent.core.rest.Rigid;
-import melons.innocent.core.rest.Shell;
-import melons.innocent.core.rest.Still;
+import melons.innocent.core.rest.Slab;
 import melons.innocent.core.rest.World;
-import melons.innocent.core.sheet.Arched;
-import melons.innocent.core.sheet.Banked;
-import melons.innocent.core.sheet.Round;
-import melons.innocent.core.sheet.Straight;
-import melons.innocent.core.sheet.Swept;
 import melons.innocent.core.surface.Facts;
 import melons.innocent.physics.existences.Conditions;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.IntStream;
 
 /**
- * The trial of curved surfaces: three shells standing in a world at rest, ahead of where the walk starts. A spiral
- * ramp of concrete, nine metres out to its middle line and four across, two turns to the right climbing 3.6 m a
- * turn, banked a little toward its inside, its foot before the walker; to the right a vault of timber sixteen metres
- * across, three high and fourteen long, open at both ends and high enough to walk through; to the left a dome of bronze seven metres out and 2.2 m
- * high. Each is one sheet, and everything said or drawn of it comes from that sheet. Their sizes are their
- * author's.
+ * The things tried here: simple things whose tops are not level, each a regular thing of a regular shape, fixed
+ * in place. Nothing of them is a surface made apart: what a walker stands on is worked out from the shape of what
+ * it stands on, and whatever else comes against one meets it as the shape it is.
+ *
+ * <p>A mound: a great ball of bronze most of it under the ground, the dome of it that shows seven metres out and
+ * a little over two high. A boulder: a stone egg a third sunk, too steep to walk up and to be jumped onto. Two
+ * slopes: slabs of concrete leaning with their lower edges on the ground, twelve degrees and twenty-eight, each
+ * held up at its upper end by two steel posts.
+ *
+ * <p>The spiral ramp and the vault that stood here are gone until each is a shape of its own.
  */
 final class Curves implements Facts {
 
-    static final String RAMP = "the spiral ramp";
-    static final String VAULT = "the vault";
-    static final String DOME = "the dome";
+    static final String MOUND = "the mound";
+    static final String BOULDER = "the boulder";
+    static final String GENTLE = "the gentle slope";
+    static final String STEEP = "the steep slope";
+
+    /** How thick a slope's slab is, and how wide its posts are. */
+    private static final double THICK = 20;
+    private static final double POST = 24;
 
     private final World world;
     private final Map<String, Material> made = new LinkedHashMap<>();
 
-    /** The three as they stand. */
     Curves() {
-        final Shell ramp = new Shell(new Swept(new Round(new Spot(0, 6, 0), 900, 270, 2, 360),
-                new Banked(-200, 200, -0.03)), 30);
-        final Shell vault = new Shell(new Swept(new Straight(new Spot(0, 0, -700), 0, 1_400),
-                new Arched(800, 300)), 30);
-        final Shell dome = new Shell(new Swept(new Round(new Spot(0, 0, 0), 700, 0, 1, 0),
-                new Arched(0, 700, 700, (700.0 * 700 + 220.0 * 220) / (2 * 220), 220)), 30);
-        this.world = new World(new Ground(), new Still())
-                .stood(new Rigid(RAMP, ramp, 2_400), new Placed(new Spot(300, 0, 1_500)))
-                .stood(new Rigid(VAULT, vault, 600), new Placed(new Spot(2_700, 0, 1_200)))
-                .stood(new Rigid(DOME, dome, 8_700), new Placed(new Spot(-2_000, 0, 1_000)));
-        made.put(RAMP, new Materials.Concrete());
-        made.put(VAULT, new Materials.Timber());
-        made.put(DOME, new Materials.Bronze());
+        World built = new World(new Ground(), new Loose())
+                .stood(new Rigid(MOUND, new Ellipsoid(2_448), 8_700).anchored(),
+                        new Placed(new Spot(-2_000, -1_004, 1_000)))
+                .stood(new Rigid(BOULDER, new Ellipsoid(360, 300, 320), 2_600).anchored(),
+                        new Placed(new Spot(-500, 50, 900)));
+        made.put(MOUND, new Materials.Bronze());
+        made.put(BOULDER, new Materials.Rubble());
+        built = sloped(built, GENTLE, 12, new Spot(500, 0, 600), 400, 900);
+        built = sloped(built, STEEP, 28, new Spot(1_150, 0, 600), 400, 700);
+        this.world = built;
     }
 
-    /** The world at rest they stand in. */
+    /**
+     * {@code to} with a slope stood in it: a slab so wide and so long leaning {@code degrees}, the middle of its
+     * top's lower edge at {@code foot}, rising the way along grows, and a post under each corner of its upper end.
+     */
+    private World sloped(final World to, final String name, final double degrees, final Spot foot,
+                         final double wide, final double length) {
+        final Turn leans = new Turn(new Spot(1, 0, 0), -Math.toRadians(degrees));
+        final Placed placed = new Placed(foot.minus(leans.turned(new Spot(0, THICK / 2, -length / 2))), leans);
+        World next = to.stood(new Rigid(name, new Slab(new Box(wide, THICK, length)), 2_400), placed);
+        made.put(name, new Materials.Concrete());
+        for (final int side : new int[] {-1, 1}) {
+            // as tall as the slab's underside is over the post's downhill edge, so its top is not in the slab
+            final Spot under = placed.at().plus(leans.turned(
+                    new Spot(side * (wide / 2 - POST), -THICK / 2, length / 2 - 2 * POST)));
+            final String post = name + ": its " + (side < 0 ? "left" : "right") + " post";
+            next = next.stood(new Rigid(post, new Box(POST, under.up(), POST), 7_800).anchored(),
+                    new Placed(new Spot(under.across(), under.up() / 2, under.along() + POST / 2)));
+            made.put(post, new Materials.Steel());
+        }
+        return next;
+    }
+
+    /** The world they stand in, at rest. */
     World world() {
         return world;
     }
 
-    /** What each is called, in the order they were stood. */
+    /** What they are called, in the order they were stood. */
     List<String> names() {
         return List.copyOf(made.keySet());
     }
 
-    /** The shell called {@code name}. */
-    Shell shell(final String name) {
-        return (Shell) world.thing(name).shape();
+    /** The thing called {@code name}. */
+    Rigid thing(final String name) {
+        return world.thing(name);
     }
 
     /** Where the thing called {@code name} stands. */
@@ -84,20 +104,6 @@ final class Curves implements Facts {
     /** What the thing called {@code name} is made of. */
     Material made(final String name) {
         return made.get(name);
-    }
-
-    /**
-     * The three as the game engine has them in its avatar's way: the engine's own pavement, told each sheet's
-     * height at every spot, in bands of height where a shell passes over itself, to be stood on; and each shell's
-     * sides and underside ({@link Sided}), to be run into.
-     */
-    Obstacles inTheWay() {
-        final List<Volume> volumes = new ArrayList<>();
-        for (final String name : names()) {
-            new Decked(shell(name), placed(name)).banded().forEach(band -> volumes.add(new Pavement(band)));
-            volumes.addAll(new Sided(shell(name), placed(name)).walls());
-        }
-        return Obstacles.NONE.with(volumes, IntStream.range(0, volumes.size()).boxed().toList());
     }
 
     @Override

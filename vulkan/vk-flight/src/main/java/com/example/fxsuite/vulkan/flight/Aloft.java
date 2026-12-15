@@ -8,7 +8,8 @@ import com.example.fxsuite.vulkan.space.Vec3;
  * growing to the right), how fast it is going each way, which of its speeds it flies at, and how hard its jets are
  * working, for their flames. Always flying: nothing lands it. Each step it is turned as the step says, and eased
  * toward the way the held keys ask it to go (W and S ahead and back, A and D sideways, Space up, Control down, Shift
- * at a quarter speed), at the speed it flies at, which R raises and V lowers, each a doubling, from about 80 cm to
+ * at a quarter speed), at the speed it flies at, which Shift with the up arrow raises and with the down arrow
+ * lowers, each a doubling, from about 80 cm to
  * 100 m a second; and then lifted to {@link #clear} above whatever is below it, if it was lower. In the renderer's
  * frame, height counted up, centimetres, degrees and seconds.
  *
@@ -73,9 +74,10 @@ public record Aloft(Vec3 feet, double yaw, Vec3 going, int gear, double thrust) 
     /** As {@code told} leaves it, {@code seconds} later, kept above what {@code below} says lies there. */
     public Aloft stepped(final Step told, final double seconds, final Below below) {
         int shifted = gear;
-        for (final String key : told.pressed()) {
-            shifted = key.equals("R") ? Math.min(GEARS - 1, shifted + 1)
-                    : key.equals("V") ? Math.max(0, shifted - 1) : shifted;
+        // Shift with the up or the down arrow: a gear faster or slower, as on every walk's jets
+        if (told.held().contains("SHIFT") || told.pressed().contains("SHIFT")) {
+            shifted = told.pressed().contains("UP") ? Math.min(GEARS - 1, shifted + 1)
+                    : told.pressed().contains("DOWN") ? Math.max(0, shifted - 1) : shifted;
         }
         final double turned = yaw + told.turn();
         final double fast = speedOf(shifted) * (told.held().contains("SHIFT") ? SLOW : 1);

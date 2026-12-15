@@ -32,6 +32,16 @@ public record Chasing(double round, double down, double distance) {
     private static final double NEAR = 10;
     private static final double CLEAR = 50;
 
+    /**
+     * Seen from the figure's own eyes: how many degrees are seen from top to bottom, from how near, and how far
+     * behind the eyes the view is taken from, in centimetres. The walks' own.
+     */
+    private static final double OWN_FIELD = 62;
+    private static final double OWN_NEAR = 4;
+    private static final double BEHIND_EYES = 0.5;
+    /** How steeply the own view looks up or down at most, in degrees. */
+    private static final double OWN_STEEPEST = 85;
+
     /** As it begins. */
     public Chasing() {
         this(0, FIRST_DOWN, FIRST_DISTANCE);
@@ -65,5 +75,16 @@ public record Chasing(double round, double down, double distance) {
         final Vec3 ahead = head.minus(raised).unit();
         final Vec3 right = new Vec3(0, 1, 0).cross(ahead).unit();
         return new Camera(raised, right, ahead.cross(right), ahead, FIELD, NEAR);
+    }
+
+    /**
+     * The camera at a figure's own eyes, which are at {@code eyes}: looking the way the figure faces, which is
+     * {@code yaw}, as far up or down as the view is tilted from its usual tilt. How far the view behind has swung
+     * round is nothing to it.
+     */
+    public Camera own(final Vec3 eyes, final double yaw) {
+        // never quite straight up or down, which a view cannot be taken at
+        return new Orbit(eyes, yaw, Math.clamp(down - FIRST_DOWN, -OWN_STEEPEST, OWN_STEEPEST), BEHIND_EYES)
+                .camera(OWN_FIELD, OWN_NEAR);
     }
 }

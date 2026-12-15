@@ -5,6 +5,8 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
 
+import java.util.Optional;
+
 /**
  * Where each of the bot's limbs is, holding the engine's pose and bending its knees as {@code knees} says, its
  * shoulders and hips as far apart as its {@code build} has them, and its legs changed about, the left swung as the
@@ -17,7 +19,8 @@ import com.example.fxsuite.vulkan.space.Vec3;
  * <p>The heights are general figures for a man of that height (the hip joint 95 cm up, the knee 52, the ankle 9;
  * the shoulder 152, and the neck 160), their author's from general knowledge, not from a survey.
  */
-public record Joints(Pose pose, Knees knees, Build build, boolean otherLeg, Uneven uneven) {
+public record Joints(Pose pose, Knees knees, Build build, boolean otherLeg, Uneven uneven, Soles soles,
+                     Optional<Legs> legs) {
 
     /** The height of the joint the whole body tips about, near the hips. */
     static final double MIDDLE = 100;
@@ -49,7 +52,7 @@ public record Joints(Pose pose, Knees knees, Build build, boolean otherLeg, Unev
 
     /** Both feet on level ground. */
     public Joints(final Pose pose, final Knees knees, final Build build, final boolean otherLeg) {
-        this(pose, knees, build, otherLeg, new Uneven());
+        this(pose, knees, build, otherLeg, new Uneven(), new Soles(), Optional.empty());
     }
 
     /** Its legs as the pose has them. */
@@ -64,7 +67,23 @@ public record Joints(Pose pose, Knees knees, Build build, boolean otherLeg, Unev
 
     /** The same joints, its feet on ground as uneven as {@code ground} says. */
     public Joints on(final Uneven ground) {
-        return new Joints(pose, knees, build, otherLeg, ground);
+        return new Joints(pose, knees, build, otherLeg, ground, soles, legs);
+    }
+
+    /**
+     * The same joints, each sole turned at its ankle as {@code turned} says, to lie on ground that slopes: after
+     * whatever the ankle is turned by already, so a sole that lay level lies as the ground does.
+     */
+    public Joints tilted(final Soles turned) {
+        return new Joints(pose, knees, build, otherLeg, uneven, turned, legs);
+    }
+
+    /**
+     * The same joints, its legs held as {@code held} says outright and not as the pose swings them: for a figure
+     * whose legs are put where they must reach.
+     */
+    public Joints reaching(final Legs held) {
+        return new Joints(pose, knees, build, otherLeg, uneven, soles, Optional.of(held));
     }
 
     /**
@@ -83,6 +102,10 @@ public record Joints(Pose pose, Knees knees, Build build, boolean otherLeg, Unev
      * as it did before the leg was folded.
      */
     private Held held(final boolean left) {
+        if (legs.isPresent()) {
+            return left ? new Held(legs.get().leftThigh(), legs.get().leftKnee(), 0)
+                    : new Held(legs.get().rightThigh(), legs.get().rightKnee(), 0);
+        }
         final double swing = swung(left) * STRIDE;
         final double knee = left ? knees.left() : knees.right();
         final double raised = left ? uneven.left() : uneven.right();
@@ -100,6 +123,17 @@ public record Joints(Pose pose, Knees knees, Build build, boolean otherLeg, Unev
         return new Held(swung, Math.toDegrees(fold), swing - knee - (swung - Math.toDegrees(fold)));
     }
 
+    /**
+     * How far the left foot, or the right, is turned up at its ankle: as its leg holds it; and, as far as its sole
+     * is laid on its ground, turned on from however its shin and the body lean to lie as that ground rises ahead.
+     */
+    private double ankle(final boolean left) {
+        final Held held = held(left);
+        final double goes = held.thigh() - held.knee() + held.ankle() - pose.lean();
+        return held.ankle() + (left ? soles.leftLaid() * (soles.leftPitch() - goes)
+                : soles.rightLaid() * (soles.rightPitch() - goes));
+    }
+
     /** Where {@code limb} is: what takes a point of it, in the limb's own frame, to the figure's. */
     public Mat4 of(final Limb limb) {
         return switch (limb) {
@@ -111,9 +145,10 @@ public record Joints(Pose pose, Knees knees, Build build, boolean otherLeg, Unev
             case RIGHT_SHIN -> of(Limb.RIGHT_LEG).times(new Mat4(new Vec3(0, THIGH, 0)))
                     .times(about(1, 0, 0, -held(false).knee()));
             case LEFT_FOOT -> of(Limb.LEFT_SHIN).times(new Mat4(new Vec3(0, SHIN, 0)))
-                    .times(about(1, 0, 0, held(true).ankle()));
+                    .times(about(1, 0, 0, ankle(true))).times(about(0, 0, 1, -soles.leftLaid() * soles.leftRoll()));
             case RIGHT_FOOT -> of(Limb.RIGHT_SHIN).times(new Mat4(new Vec3(0, SHIN, 0)))
-                    .times(about(1, 0, 0, held(false).ankle()));
+                    .times(about(1, 0, 0, ankle(false)))
+                    .times(about(0, 0, 1, -soles.rightLaid() * soles.rightRoll()));
             case HEAD -> body().times(new Mat4(new Vec3(0, -NECK, 0))).times(about(0, 1, 0, pose.headYaw()))
                     .times(about(1, 0, 0, pose.headPitch()));
             case LEFT_ARM -> hung(-build.shoulders(), -SHOULDER, pose.leftArm(), pose.leftSpread())

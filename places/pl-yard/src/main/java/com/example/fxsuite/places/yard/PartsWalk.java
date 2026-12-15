@@ -1,6 +1,7 @@
 package com.example.fxsuite.places.yard;
 
 import com.example.fxsuite.vulkan.bench.Walk;
+import com.example.fxsuite.vulkan.onfoot.Chosen;
 
 import java.io.IOException;
 
@@ -12,6 +13,6 @@ import java.io.IOException;
 public final class PartsWalk {
 
     public static void main(final String[] args) throws IOException {
-        new Walk("A car's parts, laid out apart", PartsYard::new).run();
+        new Walk("A car's parts, laid out apart", PartsYard::new, new Chosen("core").roamer()).run();
     }
 }

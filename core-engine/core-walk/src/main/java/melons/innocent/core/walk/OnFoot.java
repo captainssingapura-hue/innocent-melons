@@ -23,24 +23,34 @@ record OnFoot(Saying saying) {
     /** How quickly it comes to the speed asked on dry footing: a share of what is left, each second. */
     private static final double GRIP = 10;
 
+
     /** {@code before}, standing on {@code on} and asked as {@code wish} says, so many {@code seconds} on. */
     Out stepped(final Walking before, final Wish wish, final Stood on, final double seconds) {
+        // the jump is its own engine's to say: let go, it leaps; while it is asked, the walker gathers itself
+        final Leap leap = new Leap(saying);
+        if (leap.lets(before.standing(), wish)) {
+            return leap.stepped(before, wish, on, before.standing().yaw() + wish.turn());
+        }
+        final Out out = walked(before, wish, on, seconds);
+        return wish.jump() ? leap.gathering(out, before.standing(), seconds) : out;
+    }
+
+    /** The same, as it goes on its feet, whatever it is asked of a jump. */
+    private Out walked(final Walking before, final Wish wish, final Stood on, final double seconds) {
         final Walker walker = before.walker();
         final Standing now = before.standing();
         final Level level = new Level();
         final double yaw = now.yaw() + wish.turn();
-        if (wish.jump()) {
-            final double up = walker.jumps() + on.going().up();
-            return new Out(new Standing(now.feet(), yaw, level.at(now.going(), up), Optional.empty(), now.stride()),
-                    saying.of(() -> new Stride.Jumped(on.provider(), up)), Optional.empty());
-        }
         final Spot own = level.of(now.going().minus(on.going()));
         final Spot asked = wish.wanted(walker, yaw);
         final Spot came = own.plus(asked.minus(own).times(1 - Math.exp(-GRIP * grip(on.condition()) * seconds)));
         final Spot carried = now.feet().plus(level.of(on.going()).times(seconds));
         final Spot to = carried.plus(came.times(seconds));
-        final Optional<Stood> there = before.under().under(level.at(to, now.feet().up() + walker.steps()),
-                2 * walker.steps());
+        // what it stands on is asked first and alone; only where a step would leave its surface is the world
+        // round it asked what is there. Whatever lies on what it stands on is not looked for: it is met
+        final Spot over = level.at(to, now.feet().up() + walker.steps());
+        final Optional<Stood> there = before.under().on(on.provider(), over, 2 * walker.steps())
+                .or(() -> before.under().under(over, 2 * walker.steps()));
         if (there.isEmpty()) {
             return gone(before, yaw, came, carried, to, on);
         }

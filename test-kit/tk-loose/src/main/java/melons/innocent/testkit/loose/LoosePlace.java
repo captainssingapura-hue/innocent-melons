@@ -26,7 +26,6 @@ import melons.innocent.core.rest.Box;
 import melons.innocent.core.rest.Ellipsoid;
 import melons.innocent.core.rest.Placed;
 import melons.innocent.core.rest.ShapeImpl;
-import melons.innocent.core.rest.Shell;
 import melons.innocent.core.rest.Slab;
 import melons.innocent.core.rest.Throw;
 import melons.innocent.core.rest.World;
@@ -91,6 +90,15 @@ public final class LoosePlace implements Place {
             Double.parseDouble(System.getProperty("loose.wagon", "36")));
     /** How steep the ramp is made when the trial is next begun again. */
     private final Dial slope;
+    /**
+     * How much the core's walker's legs give in a jump, said as the speed of a standing jump straight up:
+     * {@code -Dloose.jump=}, three unless said.
+     */
+    private final Dial jump = new Dial("The walker's jump: straight up from a stand, metres a second", 2, 8,
+            Double.parseDouble(System.getProperty("loose.jump", "3")));
+    /** How far the walker stretches its feet off a jump's path, in the air: {@code -Dloose.reach=}, forty. */
+    private final Dial reach = new Dial("The walker's feet reach in the air, centimetres", 0, 80,
+            Double.parseDouble(System.getProperty("loose.reach", "40")));
     /** The window's list of what can be done, with what is held or at hand. */
     private final Dial doing = new Dial("Do, with what is held or at hand", java.util.Arrays.stream(Action.values())
             .map(action -> action.offered(Relation.NEAR).map(near -> action.offered(Relation.HELD)
@@ -158,13 +166,13 @@ public final class LoosePlace implements Place {
             case Slab slab -> new Cuboid(slab.box().across(), slab.box().up(), slab.box().along()).formed();
             case Ellipsoid round -> new com.example.fxsuite.vulkan.form.Ellipsoid(round.across(), round.up(),
                     round.along()).formed(ROUND, ROUND / 2);
-            case Shell shell -> throw new IllegalArgumentException("the trial has no shells: " + shell);
+            default -> throw new IllegalArgumentException("a shape this place does not draw: " + shape);
         };
     }
 
     @Override
     public List<Dial> dials() {
-        return List.of(doing, taken, slope, ramped, thrown, joules, upward, round, wagon, speed);
+        return List.of(doing, taken, slope, ramped, thrown, joules, upward, round, wagon, speed, jump, reach);
     }
 
     /**
@@ -174,6 +182,8 @@ public final class LoosePlace implements Place {
     @Override
     public void readied(final Camera camera) {
         shaped();
+        trial.second().jumping(jump.value() * 100);
+        trial.second().reaching(reach.value());
         handling.full(joules.value());
         footing.conditioned(footing.conditions().get(ramped.step()));
         if (doing.asks() != did) {

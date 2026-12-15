@@ -23,10 +23,11 @@ class ExistencesTest {
     @Test
     void nothingWrongWithItsTreeEveryNodeWithItsMeaning() {
         assertEquals(List.of(), new Existences().problems());
-        assertEquals(List.of("shapes", "movers", "surfaces", "conditions"),
+        assertEquals(List.of("shapes", "movers", "surfaces", "conditions", "body plans", "body parts", "postures",
+                "movements", "sub-worlds", "sub-engines"),
                 new Existences().trees().stream().map(Taxonomy::name).toList());
-        assertEquals(17, shapes.leaves().size());
-        assertEquals(24, shapes.nodes().size());
+        assertEquals(18, shapes.leaves().size());
+        assertEquals(25, shapes.nodes().size());
         assertEquals("Half of a ball or of an ellipsoid: the half melon a melon house is, a bowl turned over.",
                 shapes.meaning(new Shapes.Dome()));
     }
@@ -74,6 +75,21 @@ class ExistencesTest {
     }
 
     @Test
+    void theBodyPlansAreAHumanoidALegsOnlyCarriageACatOnFourAndATrunkWithArms() {
+        final Taxonomy plans = new BodyPlans().tree();
+        assertEquals(4, plans.leaves().size());
+        assertEquals(8, plans.nodes().size());
+        assertEquals(List.of(new BodyPlans.Humanoid(), new BodyPlans.LegsOnly()),
+                plans.under(new BodyPlans.TwoLegged()), "whatever is for two legs, both can do");
+        assertEquals(List.of(new BodyPlans.TrunkWithArms()), plans.under(new BodyPlans.Legless()));
+        assertEquals(List.of(new BodyPlans.Humanoid(), new BodyPlans.TwoLegged(), new BodyPlans.BodyPlan()),
+                new BodyPlans.Humanoid().lineage());
+        assertEquals(List.of(new BodyPlans.CatLike()), plans.under(new BodyPlans.FourLegged()));
+        assertEquals("A cat's plan: on four paws, a supple back, able to crouch and spring.",
+                plans.meaning(new BodyPlans.CatLike()));
+    }
+
+    @Test
     void theShapesByHowTheyMeetWhatTheyStandOn() {
         assertEquals(List.of(new Shapes.Ellipsoid(), new Shapes.Rounded(), new Shapes.Shape()),
                 new Shapes.Ellipsoid().lineage());
@@ -82,7 +98,7 @@ class ExistencesTest {
         assertEquals(List.of(new Shapes.Drum(), new Shapes.Cone(), new Shapes.Capsule(), new Shapes.Ring()),
                 shapes.under(new Shapes.Turned()));
         assertEquals(List.of(new Shapes.Level(), new Shapes.Slope(), new Shapes.Land(), new Shapes.Shell(),
-                new Shapes.Mesh()),
+                new Shapes.Swept(), new Shapes.Mesh()),
                 shapes.under(new Shapes.Fixed()));
         assertEquals("ellipsoid", new Shapes.Ellipsoid().name());
     }

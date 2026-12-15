@@ -36,26 +36,26 @@ public record Touching(double slack, double skin, double steep) {
             case Ellipsoid round -> new RoundTouch(slack, skin).grounded(round, placed, ground);
             case Box box -> cornered(box, placed, ground);
             case Slab slab -> cornered(slab.box(), placed, ground);
-            case Shell shell -> List.of();
+            default -> List.of();
         };
     }
 
     /**
      * Where a thing of {@code shape} placed so is touched by {@code other}, called {@code on}, standing as said:
      * from below, for a thing with corners; wherever it meets it, for a round one. Nothing rests on a round thing
-     * yet, so none touches it; and nothing meets a shell yet, which only whoever asks what is under a spot finds.
+     * yet, so none touches it.
      */
     public List<Touch> held(final ShapeImpl<?> shape, final Placed placed, final String on,
                             final ShapeImpl<?> other, final Placed stands) {
-        if (other instanceof Ellipsoid || other instanceof Shell || shape instanceof Shell
-                || placed.at().minus(stands.at()).length() > shape.reaches() + other.reaches() + slack) {
+        if (other instanceof Ellipsoid || !known(other)
+                || !other.near(stands.within(placed.at()), shape.reaches() + slack)) {
             return List.of();
         }
         return switch (shape) {
             case Ellipsoid round -> new RoundTouch(slack, skin).met(round, placed, on, boxed(other), stands);
             case Box box -> cornered(box, placed, on, boxed(other), stands);
             case Slab slab -> cornered(slab.box(), placed, on, boxed(other), stands);
-            case Shell shell -> List.of();
+            default -> List.of();
         };
     }
 
@@ -65,13 +65,21 @@ public record Touching(double slack, double skin, double steep) {
      * two round things where they meet; a round thing by a face of one with corners, as {@link #held} has it; a
      * thing with corners by a round one, the same touch the other way about; and two things with corners where
      * they are run into each other by more than counts as touching, parted the way they are least run in
-     * ({@link Overlap}). Nothing meets a shell yet.
+     * ({@link Overlap}).
      */
     public List<Touch> met(final ShapeImpl<?> shape, final Placed placed, final String on,
                            final ShapeImpl<?> other, final Placed stands) {
-        if (shape instanceof Shell || other instanceof Shell
-                || placed.at().minus(stands.at()).length() > shape.reaches() + other.reaches() + slack) {
+        if (!other.near(stands.within(placed.at()), shape.reaches() + slack)) {
             return List.of();
+        }
+        if (!known(shape)) {
+            return List.of();
+        }
+        if (!known(other)) {
+            // a shape from outside the core is only asked: whether spots of what moves are within it
+            final Probed probed = new Probed(BARS * slack);
+            return shape instanceof Ellipsoid round ? probed.rounded(round, placed, on, other, stands)
+                    : probed.boxed(boxed(shape), placed, on, other, stands);
         }
         if (shape instanceof Ellipsoid round) {
             return other instanceof Ellipsoid ball
@@ -79,8 +87,11 @@ public record Touching(double slack, double skin, double steep) {
                     : held(shape, placed, on, other, stands);
         }
         if (other instanceof Ellipsoid ball) {
-            return new RoundTouch(slack, skin).met(ball, stands, on, boxed(shape), placed).stream()
-                    .map(touch -> new Touch(touch.at(), touch.pushes().times(-1), touch.deep(), on)).toList();
+            final List<Touch> met = new ArrayList<>(new RoundTouch(slack, skin)
+                    .met(ball, stands, on, boxed(shape), placed).stream()
+                    .map(touch -> new Touch(touch.at(), touch.pushes().times(-1), touch.deep(), on)).toList());
+            met.addAll(new RoundTouch(BARS * slack, skin).cornered(ball, stands, on, boxed(shape), placed));
+            return met;
         }
         final Overlap overlap = new Overlap(boxed(shape), placed, boxed(other), stands);
         return overlap.parting().filter(parting -> parting.deep() > BARS * slack)
@@ -91,9 +102,13 @@ public record Touching(double slack, double skin, double steep) {
     /** Whether two things are run well into each other where they stand; never said of a round one. */
     public boolean overlapping(final ShapeImpl<?> shape, final Placed placed, final ShapeImpl<?> other,
                                final Placed stands) {
-        return !(shape instanceof Ellipsoid) && !(other instanceof Ellipsoid)
-                && !(shape instanceof Shell) && !(other instanceof Shell)
+        return known(shape) && known(other) && !(shape instanceof Ellipsoid) && !(other instanceof Ellipsoid)
                 && overlapping(boxed(shape), placed, boxed(other), stands);
+    }
+
+    /** Whether a shape is one the core knows the inside of: a box, a slab or a round thing. */
+    private boolean known(final ShapeImpl<?> shape) {
+        return shape instanceof Box || shape instanceof Slab || shape instanceof Ellipsoid;
     }
 
     /** The box a shape with corners meets other things as. */
@@ -102,7 +117,7 @@ public record Touching(double slack, double skin, double steep) {
             case Box box -> box;
             case Slab slab -> slab.box();
             case Ellipsoid round -> throw new IllegalArgumentException("a round thing has no corners");
-            case Shell shell -> throw new IllegalArgumentException("a shell has no corners");
+            default -> throw new IllegalArgumentException("a shape the core does not know has no corners here");
         };
     }
 

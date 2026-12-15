@@ -9,6 +9,7 @@ import com.example.fxsuite.vulkan.bench.play.Source;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.space.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,13 +21,30 @@ import java.util.Optional;
  *
  * @param below what lies below the place, ground or water
  * @param first where a run starts unless told: across, along, round and how high, as {@code -Dbench.at=} says it
+ * @param barred what keeps it out of somewhere: nothing, unless said
+ * @param grounding what may take its figure onto its feet: nothing, unless said
  */
-public record Flying(Below below, String first) implements Roamer {
+public record Flying(Below below, String first, Barred barred, Grounding grounding) implements Roamer {
+
+    /** A flight nothing takes onto its feet. */
+    public Flying(final Below below, final String first, final Barred barred) {
+        this(below, first, barred, new Ungrounded());
+    }
+
+    /** A flight nothing bars. */
+    public Flying(final Below below, final String first) {
+        this(below, first, (from, to) -> to);
+    }
 
     private static final double METRE = 100;
 
     @Override
     public Roaming roaming(final Source source, final Optional<Keeping> keeping, final Skies skies) {
+        return flown(source, keeping, skies);
+    }
+
+    /** The flight itself, for whoever is to tell it more than a walk does: how big its figure is. */
+    public Flown flown(final Source source, final Optional<Keeping> keeping, final Skies skies) {
         final String said = System.getProperty("bench.at", "").isBlank() ? first : System.getProperty("bench.at");
         final String[] numbers = said.split(",");
         if (numbers.length != 4) {
@@ -40,15 +58,20 @@ public record Flying(Below below, String first) implements Roamer {
         final int gear = any.gearFor(Double.parseDouble(System.getProperty("bench.flight.speed", "12.5")));
         return new Flown(source, keeping, Optional.of(skies), below,
                 new Bot(new Afoot.Said(System.getProperty("bench.bot", "man")).build()),
-                new Aloft(any.feet(), any.yaw(), gear));
+                new Aloft(any.feet(), any.yaw(), gear), barred, grounding);
     }
 
     @Override
     public List<String> keys() {
-        return List.of("In the card's window, flying only:", "  mouse: turn, and look up or down (Esc lets it go)",
+        final List<String> keys = new ArrayList<>(List.of("In the card's window, flying only:",
+                "  mouse: turn, and look up or down (Esc lets it go)",
                 "  W, S: ahead and back", "  A, D: sideways", "  Space: climb; Ctrl: sink",
-                "  Shift: a quarter speed", "  R, V: twice or half as fast (80 cm to 100 m a second)",
+                "  Shift: a quarter speed",
+                "  Shift with Up or Down: twice or half as fast (80 cm to 100 m a second)",
                 "  Q, E: swing the view round; C: back behind", "  scroll: nearer or further",
-                "  kept half a metre over the ground and the water");
+                "  V: the view from its own eyes, and back",
+                "  kept half a metre over the ground and the water"));
+        keys.addAll(grounding.keys());
+        return keys;
     }
 }

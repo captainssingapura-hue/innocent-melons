@@ -25,12 +25,20 @@
         <module>core-step</module>
         <!-- How an observer moves: its speed and its way, its turning, and where it will be shortly. -->
         <module>core-motion</module>
+        <!-- The spatial index: cells within cells in space and time, and the one question asked of them. -->
+        <module>core-index</module>
+        <!-- Sub-worlds, and what each feeds an engine, bound to the pair of their kinds. -->
+        <module>core-subworld</module>
+        <!-- Surface moves: the surface ahead read as a section, the moves it offers, and each move by itself. -->
+        <module>core-moves</module>
         <!-- How well an observer could see a thing: its sharpness, a number that changes smoothly. -->
         <module>core-visibility</module>
         <!-- A sheet that curves: its height and its rise over any spot, worked out and never faceted. -->
         <module>core-sheet</module>
         <!-- The world at rest: what stands on what, and the check of its forces. -->
         <module>core-rest</module>
+        <!-- A solid laid along a line that climbs and turns: a shape from outside the core's own, only asked. -->
+        <module>core-laid</module>
         <!-- The loose body: the simulator of what nothing drives, which falls, topples and comes to rest. -->
         <module>core-loose</module>
         <!-- What can be done with a thing: actions, their binding to kinds of thing, and what is at hand. -->
@@ -39,6 +47,8 @@
         <module>core-mechanism</module>
         <!-- What a mover is on: the question it asks of a surface, and the answer its provider gives. -->
         <module>core-surface</module>
+        <!-- What a body on legs is doing, and how big it is: sizes and postures typed to a body plan. -->
+        <module>core-posture</module>
         <!-- The walking engine: a walker on whatever surface is under it, as an engine in the one shape. -->
         <module>core-walk</module>
         <!-- The whole of a world in one tick: things and walkers, each by the engine for its kind. -->

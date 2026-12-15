@@ -1,0 +1,161 @@
+package com.example.fxsuite.vulkan.onfoot;
+
+import com.example.fxsuite.vulkan.bench.play.Step;
+import com.example.fxsuite.vulkan.bench.subject.Courier;
+import com.example.fxsuite.vulkan.flight.Aloft;
+import com.example.fxsuite.vulkan.space.Vec3;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.function.BiConsumer;
+
+/**
+ * Several walk engines, one of which has charge of the figure at a time. Another may be chosen while the walk goes
+ * on: if the figure is off its jets the one chosen has it fall from where it is, a hair over what it stands on, so it
+ * is on its feet again at once and goes on under the new engine. The figure may be sent somewhere too, and is dropped
+ * there. Both are taken up at the next step, so whatever asks them need not know when a step is taken.
+ */
+public final class Engines implements WalkEngine {
+
+    private final Setting setting;
+    private final List<WalkEngine> engines;
+    /** How far over what it stands on a figure is dropped from when another engine takes it over, in centimetres. */
+    private static final double OVER = 2;
+
+    private int at;
+    private boolean taken;
+    private BiConsumer<Doing, Vec3> telling = (doing, feet) -> { };
+    private Optional<Aloft> sent = Optional.empty();
+
+    /** {@code engines} for a figure in {@code setting}, the first in charge to begin with. */
+    public Engines(final Setting setting, final List<WalkEngine> engines) {
+        if (engines.isEmpty()) {
+            throw new IllegalArgumentException("a walk is moved by one engine at least");
+        }
+        this.setting = setting;
+        this.engines = List.copyOf(engines);
+    }
+
+    /** What each is called, in their order. */
+    public List<String> names() {
+        return engines.stream().map(WalkEngine::name).toList();
+    }
+
+    /** The engine numbered {@code which} has charge from now on; nothing changes where it already has. */
+    public void chosen(final int which) {
+        if (which == at) {
+            return;
+        }
+        final boolean flying = doing() == Doing.ON_ITS_JETS;
+        engines.get(at).left();
+        at = which;
+        if (!flying) {
+            now().dropped();
+            taken = true;
+        }
+    }
+
+    /** The figure is at {@code feet}, turned {@code yaw} degrees, from the next step, and dropped there. */
+    public void sent(final Vec3 feet, final double yaw) {
+        sent = Optional.of(new Aloft(feet, yaw, 3));
+    }
+
+    /** After each step on foot or falling {@code who} is told how the figure goes and where its feet are. */
+    public void telling(final BiConsumer<Doing, Vec3> who) {
+        telling = who;
+    }
+
+    private WalkEngine now() {
+        return engines.get(at);
+    }
+
+    @Override
+    public Optional<Aloft> walked(final Aloft before, final Step told, final double seconds) {
+        Aloft from = before;
+        if (sent.isPresent()) {
+            from = new Aloft(sent.get().feet(), sent.get().yaw(), before.gear());
+            sent = Optional.empty();
+            now().dropped();
+        } else if (taken) {
+            // dropped straight down from a little over where it is, so it does not go into a slope it was walking up
+            from = new Aloft(before.feet().plus(new Vec3(0, OVER, 0)), before.yaw(), before.gear());
+        }
+        taken = false;
+        final Optional<Aloft> walked = now().walked(from, told, seconds);
+        walked.ifPresent(after -> telling.accept(doing(), after.feet()));
+        return walked;
+    }
+
+    @Override
+    public OptionalDouble size() {
+        return OptionalDouble.of(setting.scale());
+    }
+
+    @Override
+    public Optional<List<Courier.Placed>> drawn(final double blend, final boolean headless) {
+        return now().drawn(blend, headless);
+    }
+
+    @Override
+    public Optional<Vec3> eyes(final double blend) {
+        return now().eyes(blend);
+    }
+
+    @Override
+    public OptionalDouble head() {
+        return now().head();
+    }
+
+    @Override
+    public List<String> keys() {
+        return List.of("  F: its jets on and off; off in the air, it falls",
+                "  Ctrl down onto something to walk on: it lands and walks (Shift: at a walk)",
+                "  Space, on its feet: a jump; let go at once a hop, held to gather a full one");
+    }
+
+    @Override
+    public boolean afoot() {
+        return now().afoot();
+    }
+
+    @Override
+    public double rise(final double across, final double along) {
+        return now().rise(across, along);
+    }
+
+    @Override
+    public double strode() {
+        return now().strode();
+    }
+
+    @Override
+    public String name() {
+        return now().name();
+    }
+
+    @Override
+    public Doing doing() {
+        return now().doing();
+    }
+
+    @Override
+    public void dropped() {
+        now().dropped();
+    }
+
+    @Override
+    public void left() {
+        now().left();
+    }
+
+    @Override
+    public void jumping(final double speed) {
+        engines.forEach(engine -> engine.jumping(speed));
+    }
+
+    @Override
+    public String said() {
+        return now().said();
+    }
+}

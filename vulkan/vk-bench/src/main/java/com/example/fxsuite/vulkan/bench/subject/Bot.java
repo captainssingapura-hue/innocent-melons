@@ -6,6 +6,15 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
+import com.example.fxsuite.taxonomy.Leaf;
+import melons.innocent.core.posture.Biped;
+import melons.innocent.core.posture.Hands;
+import melons.innocent.core.posture.InTheAir;
+import melons.innocent.core.posture.Leg;
+import melons.innocent.core.posture.OnFeet;
+import melons.innocent.core.posture.OnJets;
+import melons.innocent.core.posture.Upright;
+import melons.innocent.physics.existences.BodyPlans;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +32,7 @@ import java.util.List;
  * <p>It is not the engine's figure, and is not a copy of it: the courier is that. Its sizes are general figures for
  * a person of its height, their author's, from general knowledge, not from a survey.
  */
-public record Bot(Build build, double tall, Finish finish) {
+public record Bot(Build build, double tall, Finish finish) implements Avatar<BodyPlans.TwoLegged, Biped, Upright> {
 
     /** How tall it is drawn at its own size, to the top of its head's stud. */
     private static final double OWN = 188;
@@ -34,6 +43,11 @@ public record Bot(Build build, double tall, Finish finish) {
     private static final double FLAME = 55;
     /** How far clear of the ground a foot is when its own ground no longer counts: it is swinging, not standing. */
     private static final double SWUNG = 8;
+    /** At its own size: the room it takes across, how far a turn of its gait goes strolling and running, its eyes. */
+    private static final double ROOM = 64;
+    private static final double STROLL = 150;
+    private static final double RUN = 260;
+    private static final double EYES = 160;
 
     /** Its joints as it stands, and how far the whole of it is lowered to bring its lower sole to its ground. */
     private record Stood(Joints joints, double planted) {
@@ -138,8 +152,73 @@ public record Bot(Build build, double tall, Finish finish) {
                 .times(new Turned(new Vec3(0, 1, 0), body.yaw()).matrix())
                 .times(new Sized(tall / OWN).matrix());
         final Stood afoot = body.grounded() && !body.flying() ? stood(level, stands, trodden) : new Stood(level, 0);
-        final Joints joints = afoot.joints();
-        final Mat4 stood = stands.times(new Mat4(new Vec3(0, -afoot.planted(), 0)));
+        return parts(stands, afoot.joints(), afoot.planted(), thrust);
+    }
+
+    @Override
+    public Biped sizes() {
+        final double times = tall / OWN;
+        return new Biped(tall, ROOM * times, Joints.HIP * times, 2 * build.hips() * times, (TOE - HEEL) * times,
+                STROLL * times, RUN * times, EYES * times);
+    }
+
+    @Override
+    public Leaf<BodyPlans.TwoLegged> plan() {
+        return new BodyPlans.Humanoid();
+    }
+
+    @Override
+    public List<Courier.Placed> held(final Upright posture) {
+        return held(posture, new Hands());
+    }
+
+    /**
+     * It holding {@code posture}, in its own frame, its arms doing as {@code hands} say. On its feet, each leg
+     * reaches for where the posture has its foot: ahead of it or behind, on its own ground or lifted over it; a
+     * sole that bears lies as its ground faces; and the whole of it is as low as its legs' reach and its crouch
+     * bring it. In the air the leg the posture says leads is raised and the other trails; on its jets both trail.
+     * An arm left free swings and hangs as its carriage has it ({@link Carriage}); one whose hand is held is
+     * brought to where it is held ({@link Arms}). Nothing of the old engine's gait is asked.
+     */
+    @Override
+    public List<Courier.Placed> held(final Upright posture, final Hands hands) {
+        final Framed framed = framed(posture, hands);
+        return parts(framed.stood(), framed.joints(), 0, framed.thrust());
+    }
+
+    /** How it stands and how its joints are turned, holding {@code posture} with its arms as {@code hands} say. */
+    Framed framed(final Upright posture, final Hands hands) {
+        final Carriage carriage = new Carriage(build, tall / OWN);
+        final Mat4 stands = new Sized(tall / OWN).matrix();
+        final Pose pose = new Arms(build).held(carriage.pose(posture), hands, tall / OWN);
+        final Joints joints = new Joints(pose, new Knees(0, 0), build, false);
+        return switch (posture) {
+            case OnFeet on -> {
+                final Reached reached = new Reaching(tall / OWN).of(on, pose.lean());
+                yield new Framed(stands.times(new Mat4(new Vec3(0, reached.sunk(), 0))),
+                        joints.reaching(reached.legs()).tilted(reached.soles()), 0);
+            }
+            case InTheAir in -> new Framed(stands, joints.reaching(carriage.aloft(in)), 0);
+            case OnJets jets -> new Framed(stands, joints.reaching(carriage.jetted(jets)), jets.thrust());
+        };
+    }
+
+    /** Where the palm of its {@code side} hand is, holding so, in its own frame: across, up, ahead. */
+    public Vec3 palm(final Upright posture, final Hands hands, final Leg side) {
+        final Framed framed = framed(posture, hands);
+        final Mat4 at = framed.stood()
+                .times(framed.joints().of(side == Leg.LEFT ? Limb.LEFT_FOREARM : Limb.RIGHT_FOREARM))
+                .times(new Mat4(new Vec3(0, Arms.PALM, 0)));
+        return new Vec3(at.at(0, 3), -at.at(1, 3), at.at(2, 3));
+    }
+
+    /**
+     * Every part of it holding {@code joints}, standing as {@code stands} says in the engine's frame and raised
+     * by {@code planted}, its jets firing as hard as {@code thrust} says.
+     */
+    private List<Courier.Placed> parts(final Mat4 stands, final Joints joints, final double planted,
+                                       final double thrust) {
+        final Mat4 stood = stands.times(new Mat4(new Vec3(0, -planted, 0)));
         final List<Courier.Placed> all = new ArrayList<>();
         for (final Courier.Piece piece : pieces()) {
             all.add(new Courier.Placed(finish.of(piece.limb(), piece.tone()), there(stood, joints, piece),
@@ -222,7 +301,7 @@ public record Bot(Build build, double tall, Finish finish) {
     }
 
     /** What takes a unit box or drum to where {@code piece} is, standing as {@code stood} says, turned over. */
-    private Mat4 there(final Mat4 stood, final Joints joints, final Courier.Piece piece) {
+    Mat4 there(final Mat4 stood, final Joints joints, final Courier.Piece piece) {
         final Mat4 inEngine = stood.times(joints.of(piece.limb()))
                 .times(new Mat4(new Vec3(piece.x(), piece.y(), piece.z())))
                 .times(new Sized(piece.across(), piece.up(), piece.along()).matrix());

@@ -91,6 +91,8 @@ public final class Handling {
         // set down somewhere else all at once, it was not going there
         walking = went.length() > 20_000 ? new Spot(0, 0, 0) : went;
         hands = Optional.of(now);
+        // what it has taken up, it carries in both hands: the walker is told, so its arms hold it
+        trial.second().carrying(held.isPresent());
         tilt = looked;
         final Optional<String> was = target();
         near = held.isPresent() ? Optional.empty() : now.atHand(offered());

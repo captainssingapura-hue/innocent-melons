@@ -33,7 +33,8 @@ class LayersTest {
             "vk-render", List.of("render"),
             "vk-bench", List.of("bench"),
             "vk-flight", List.of("flight"),
-            "vk-afloat", List.of("afloat"));
+            "vk-afloat", List.of("afloat"),
+            "vk-onfoot", List.of("onfoot"));
 
     @Test
     void whatIsWorkedOutWithNoCardTouchesNoCardNoJavaFxAndNoEngine() throws IOException {
@@ -70,6 +71,7 @@ class LayersTest {
         forbid(wrong, "vk-bench", "bench", "org.lwjgl");
         forbid(wrong, "vk-flight", "flight", "org.lwjgl");
         forbid(wrong, "vk-afloat", "afloat", "org.lwjgl");
+        forbid(wrong, "vk-onfoot", "onfoot", "org.lwjgl");
         assertEquals(List.of(), wrong);
     }
 
