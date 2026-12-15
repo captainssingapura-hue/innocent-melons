@@ -95,7 +95,7 @@ public final class LandFeatures {
     public Optional<Feature> at(final double x, final double z) {
         final double across = ground.height(x + ACROSS, z) - ground.height(x - ACROSS, z);
         final double along = ground.height(x, z + ACROSS) - ground.height(x, z - ACROSS);
-        final Sample sample = new Sample(x, z, ground.height(x, z), Math.hypot(across, along) / (2 * ACROSS));
+        final Sample sample = new Sample(x, z, ground.height(x, z), StrictMath.hypot(across, along) / (2 * ACROSS));
         for (int i = laid.size() - 1; i >= 0; i--) {
             if (coverages.get(i).covers(sample)) {
                 return Optional.of(laid.get(i));

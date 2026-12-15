@@ -35,6 +35,10 @@ public record Pavement(List<Layer> layers) implements Scalar {
 
     /** How deep it is, all told, in centimetres. */
     public double depth() {
-        return layers.stream().mapToDouble(Layer::thick).sum();
+        double depth = 0;
+        for (final Layer layer : layers) {
+            depth += layer.thick();
+        }
+        return depth;
     }
 }

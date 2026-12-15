@@ -26,6 +26,12 @@
             <artifactId>terrain-core</artifactId>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.math</groupId>
+            <artifactId>math-exactness</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>

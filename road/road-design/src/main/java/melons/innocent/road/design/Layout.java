@@ -9,6 +9,7 @@ import melons.innocent.road.spec.Road;
 import melons.innocent.road.standard.Standards;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,12 @@ import java.util.Optional;
  */
 public record Layout(Network network, Standards standards, Map<String, Alignment> lines) implements Scalar {
 
+    /**
+     * Which way of working roads out this is: one more, whenever the same road comes out another than it did. Roads
+     * laid out by two versions are not to be looked for to agree.
+     */
+    public static final int VERSION = 1;
+
     /** A road that joins another, and how far its end is from the lanes it should run into.
      *
      * @param road  the road, by name
@@ -35,7 +42,7 @@ public record Layout(Network network, Standards standards, Map<String, Alignment
     }
 
     public Layout {
-        lines = Map.copyOf(lines);
+        lines = Collections.unmodifiableMap(new LinkedHashMap<>(lines));
     }
 
     /** {@code network}, which nothing is wrong with, laid out. */
@@ -56,7 +63,7 @@ public record Layout(Network network, Standards standards, Map<String, Alignment
             forked(fork).filter(forked -> !forked.leaving()).ifPresent(forked -> {
                 final Pose gate = forked.gate();
                 final Pose end = lines.get(forked.branch().road().name()).end();
-                joined.add(new Joined(forked.branch().road().name(), fork, Math.hypot(end.x() - gate.x(),
+                joined.add(new Joined(forked.branch().road().name(), fork, StrictMath.hypot(end.x() - gate.x(),
                         end.z() - gate.z()), Math.IEEEremainder(end.heading() - gate.heading(), 360)));
             });
         }

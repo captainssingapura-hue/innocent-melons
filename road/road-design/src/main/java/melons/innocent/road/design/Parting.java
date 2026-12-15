@@ -43,7 +43,8 @@ public record Parting(Forked forked, Alignment branch) implements Scalar {
             along = nearest(inner, along);
             final Pose at = forked.through().at(along);
             final double heading = Math.toRadians(at.heading());
-            final double across = (inner[0] - at.x()) * Math.cos(heading) - (inner[1] - at.z()) * Math.sin(heading);
+            final double across = (inner[0] - at.x()) * StrictMath.cos(heading)
+                    - (inner[1] - at.z()) * StrictMath.sin(heading);
             final double edge = forked.through().road().edge(forked.fork().side(), along);
             places.add(new Beside(out, along, forked.fork().side().sign() * across - edge));
             if (places.getLast().apart() >= nose) {
@@ -65,7 +66,7 @@ public record Parting(Forked forked, Alignment branch) implements Scalar {
         final Side other = forked.fork().side() == Side.LEFT ? Side.RIGHT : Side.LEFT;
         final double across = other.sign() * branch.road().edge(other, s);
         final double heading = Math.toRadians(at.heading());
-        return new double[] {at.x() + across * Math.cos(heading), at.z() - across * Math.sin(heading)};
+        return new double[] {at.x() + across * StrictMath.cos(heading), at.z() - across * StrictMath.sin(heading)};
     }
 
     /** How far along the other road it is nearest to a place, near where it was before. */
@@ -89,6 +90,6 @@ public record Parting(Forked forked, Alignment branch) implements Scalar {
 
     private double off(final double[] place, final double along) {
         final Pose at = forked.through().at(along);
-        return Math.hypot(at.x() - place[0], at.z() - place[1]);
+        return StrictMath.hypot(at.x() - place[0], at.z() - place[1]);
     }
 }

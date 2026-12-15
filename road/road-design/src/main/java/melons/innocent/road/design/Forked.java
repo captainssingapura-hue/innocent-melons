@@ -57,8 +57,8 @@ public record Forked(Fork fork, Alignment through, Worked branch) implements Sca
     public Pose gate() {
         final Pose at = through.at(fork.at());
         final double heading = Math.toRadians(at.heading());
-        return new Pose(at.x() + across() * Math.cos(heading), at.z() - across() * Math.sin(heading), at.up(),
-                at.heading());
+        return new Pose(at.x() + across() * StrictMath.cos(heading), at.z() - across() * StrictMath.sin(heading),
+                at.up(), at.heading());
     }
 
     /** How the branch's line bends here, for a centimetre, beside the other. */

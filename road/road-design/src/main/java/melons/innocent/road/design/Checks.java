@@ -134,7 +134,7 @@ public record Checks(Standards standards) implements StatelessFunctionalObject {
             final Strip strip = worked.road().strips().listed().get(k);
             if ((strip instanceof Strip.Lane || strip instanceof Strip.Shoulder)
                     && worked.widths().get(k).at(s).wide() > 0) {
-                least = Math.min(least, Math.hypot(worked.slope().at(s).percent(),
+                least = Math.min(least, StrictMath.hypot(worked.slope().at(s).percent(),
                         worked.falls().get(k).at(s).percent()));
             }
         }

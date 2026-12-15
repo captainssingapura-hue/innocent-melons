@@ -1,6 +1,7 @@
 package melons.innocent.road.design;
 
 import hue.captains.singapura.tao.ontology.Vector;
+import melons.innocent.math.fingerprint.Fingerprint;
 import melons.innocent.road.spec.Pose;
 
 import java.util.ArrayList;
@@ -43,6 +44,14 @@ public record Alignment(Worked road, Pose start, List<Pose> knots) implements Ve
         return knots.getLast();
     }
 
+    /**
+     * What tells it from any other: two machines that laid the same road out the same have the same, to the last digit
+     * of any place, slope, bend, fall or width along it.
+     */
+    public Fingerprint fingerprint() {
+        return new Printed(this).fingerprint();
+    }
+
     /** A line laid place by place. */
     private record Laying(Worked road, Pose start) {
 
@@ -65,8 +74,8 @@ public record Alignment(Worked road, Pose start, List<Pose> knots) implements Ve
             for (int k = 0; k < LOOKS.length; k++) {
                 for (final int side : k == 0 ? new int[] {1} : new int[] {-1, 1}) {
                     final double heading = heading(middle + side * half * LOOKS[k]);
-                    across += COUNTS[k] * Math.sin(heading);
-                    along += COUNTS[k] * Math.cos(heading);
+                    across += COUNTS[k] * StrictMath.sin(heading);
+                    along += COUNTS[k] * StrictMath.cos(heading);
                 }
             }
             return new Pose(at.x() + half * across, at.z() + half * along, start.up() + road.risen(to),

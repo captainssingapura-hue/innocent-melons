@@ -16,9 +16,9 @@ public record Seen(Ground ground, double scale) implements Ground {
     /** How many points round the spot each ring has. */
     private static final int ROUND = 6;
     /** How much a point half the scale off counts, the spot's own counting one: as a bell half the scale wide. */
-    private static final double HALF = Math.exp(-0.5);
+    private static final double HALF = StrictMath.exp(-0.5);
     /** How much a point the whole scale off counts. */
-    private static final double WHOLE = Math.exp(-2);
+    private static final double WHOLE = StrictMath.exp(-2);
 
     public Seen {
         if (!(scale >= 0) || !Double.isFinite(scale)) {
@@ -42,8 +42,8 @@ public record Seen(Ground ground, double scale) implements Ground {
         for (int k = 0; k < ROUND; k++) {
             final double near = 2 * Math.PI * k / ROUND;
             final double far = near + Math.PI / ROUND;
-            sum += HALF * ground.height(x + scale / 2 * Math.cos(near), z + scale / 2 * Math.sin(near));
-            sum += WHOLE * ground.height(x + scale * Math.cos(far), z + scale * Math.sin(far));
+            sum += HALF * ground.height(x + scale / 2 * StrictMath.cos(near), z + scale / 2 * StrictMath.sin(near));
+            sum += WHOLE * ground.height(x + scale * StrictMath.cos(far), z + scale * StrictMath.sin(far));
             weights += HALF + WHOLE;
         }
         return sum / weights;

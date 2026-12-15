@@ -40,7 +40,7 @@ public final class Loop implements Vector<Spot> {
         for (int i = 0; i < n; i++) {
             final int j = (i + 1) % n;
             twice += xs[i] * zs[j] - xs[j] * zs[i];
-            around += Math.hypot(xs[j] - xs[i], zs[j] - zs[i]);
+            around += StrictMath.hypot(xs[j] - xs[i], zs[j] - zs[i]);
         }
         area = Math.abs(twice) / 2;
         length = around;

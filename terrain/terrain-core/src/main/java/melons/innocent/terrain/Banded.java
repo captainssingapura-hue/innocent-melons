@@ -104,7 +104,7 @@ final class Banded {
             highest = Math.max(highest, height);
         }
         for (final SpotHeight spot : nesting.spots(round)) {
-            final double distance = Math.hypot(spot.at().x() - x, spot.at().z() - z);
+            final double distance = StrictMath.hypot(spot.at().x() - x, spot.at().z() - z);
             final double height = spot.height();
             lines.add(new Line(distance, height, true, true, false, -1, level, 1));
             lowest = Math.min(lowest, height);

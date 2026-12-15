@@ -55,9 +55,11 @@ public record Road(String name, Requirement asked, Given<Governed> governed, Giv
 
     /** How long it is, in centimetres, if every section's length is stated. */
     public OptionalDouble length() {
-        return open().isEmpty()
-                ? OptionalDouble.of(sections.stream().mapToDouble(s -> s.length().or(0.0)).sum())
-                : OptionalDouble.empty();
+        double length = 0;
+        for (final Section section : sections) {
+            length += section.length().or(0.0);
+        }
+        return open().isEmpty() ? OptionalDouble.of(length) : OptionalDouble.empty();
     }
 
     /** Its sections whose lengths are left to be derived. */

@@ -93,7 +93,11 @@ public record Worked(Road road, Eased<Grade> slope, Eased<Curvature> bend, List<
 
     /** How far its edge on {@code side} is from its line, {@code s} along it. */
     public double edge(final Side side, final double s) {
-        return strips(side).mapToDouble(k -> widths.get(k).at(s).wide()).sum();
+        double edge = 0;
+        for (final int k : strips(side).toArray()) {
+            edge += widths.get(k).at(s).wide();
+        }
+        return edge;
     }
 
     /** Its strips on {@code side} of its line, by their places left to right, going out from it. */
@@ -160,7 +164,11 @@ public record Worked(Road road, Eased<Grade> slope, Eased<Curvature> bend, List<
         }
 
         private double wide(final Section section, final int from, final int to) {
-            return section.laid().subList(from, to).stream().mapToDouble(laid -> laid.wide()).sum();
+            double wide = 0;
+            for (int k = from; k < to; k++) {
+                wide += section.laid().get(k).wide();
+            }
+            return wide;
         }
     }
 }

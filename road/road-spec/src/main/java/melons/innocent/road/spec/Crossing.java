@@ -40,6 +40,6 @@ public record Crossing(String over, double at, double angle, double wide, double
      */
     public double opening(final double road) {
         final double a = Math.toRadians(angle);
-        return wide / Math.sin(a) + road * Math.abs(Math.cos(a) / Math.sin(a));
+        return wide / StrictMath.sin(a) + road * Math.abs(StrictMath.cos(a) / StrictMath.sin(a));
     }
 }

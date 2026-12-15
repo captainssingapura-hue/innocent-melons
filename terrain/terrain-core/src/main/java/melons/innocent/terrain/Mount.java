@@ -29,8 +29,8 @@ public record Mount(String name, Spot summit, CurveImpl<?> rise, int ribs, Curve
         return (under, x, z) -> {
             final double dx = x - summit.x();
             final double dz = z - summit.z();
-            final double off = Math.hypot(dx, dz);
-            final double ribbed = ribs == 0 ? 0 : ribbing.held(off) * Math.cos(ribs * Math.atan2(dz, dx));
+            final double off = StrictMath.hypot(dx, dz);
+            final double ribbed = ribs == 0 ? 0 : ribbing.held(off) * StrictMath.cos(ribs * StrictMath.atan2(dz, dx));
             return under + rise.held(off) + ribbed;
         };
     }
