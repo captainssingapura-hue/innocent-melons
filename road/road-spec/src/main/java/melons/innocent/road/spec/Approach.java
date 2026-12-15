@@ -16,7 +16,7 @@ public sealed interface Approach extends Scalar {
      * In part: the rest as it is derived.
      *
      * @param landing how long it holds the junction's slope before its mouth, in centimetres
-     * @param speed   how fast it is driven, in km/h; unless stated, its road's
+     * @param speed   how fast it is driven, in km/h; unless stated, as its road is
      */
     record Eased(Given<Double> landing, Given<Double> speed) implements Approach {
 

@@ -1,6 +1,6 @@
 package melons.innocent.road.spec;
 
-import com.example.fxsuite.road.Grade;
+import melons.innocent.road.core.Grade;
 import hue.captains.singapura.tao.ontology.Scalar;
 
 import java.util.List;

@@ -3,6 +3,7 @@ package melons.innocent.road.spec;
 import hue.captains.singapura.tao.ontology.Scalar;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -49,6 +50,16 @@ public record Junction(String name, Heights heights, List<Arm> arms, Given<List<
         return arms.stream().anyMatch(a -> a.name().equals(arm));
     }
 
+    /**
+     * The arm next to {@code arm} going round, to its {@code side} going out, where no road goes through: the corner
+     * between the two is both's.
+     */
+    public Arm next(final Arm arm, final Side side) {
+        return arms.stream().filter(other -> !other.equals(arm))
+                .min(Comparator.comparingDouble(other -> round(side.sign() * (other.bearing() - arm.bearing()))))
+                .orElse(arm);
+    }
+
     /** Its legs, by name: its arms, and the two of the road through it. */
     public List<String> legs() {
         final List<String> legs = new ArrayList<>(arms.stream().map(Arm::name).toList());
@@ -56,5 +67,9 @@ public record Junction(String name, Heights heights, List<Arm> arms, Given<List<
             legs.addAll(List.of(BACK, AHEAD));
         }
         return List.copyOf(legs);
+    }
+
+    private double round(final double degrees) {
+        return (degrees % 360 + 360) % 360;
     }
 }

@@ -5,8 +5,8 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.example.fxsuite</groupId>
-        <artifactId>fxsuite-road</artifactId>
+        <groupId>melons.innocent.road</groupId>
+        <artifactId>road</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
@@ -21,8 +21,8 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.example.fxsuite</groupId>
-            <artifactId>fxsuite-road-core</artifactId>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-core</artifactId>
             <version>${project.version}</version>
         </dependency>
         <!-- the order a network's pieces are laid out in -->
