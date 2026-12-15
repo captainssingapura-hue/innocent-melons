@@ -1,0 +1,67 @@
+package melons.innocent.road.spec;
+
+import com.example.fxsuite.road.Crossfall;
+import com.example.fxsuite.road.Grade;
+
+import java.util.List;
+
+/** The road design paper's examples, each as a specification. In centimetres. */
+record Examples() {
+
+    /** Two lanes, keeping left, a shoulder beside each, the line between them. */
+    Strips twoWay() {
+        return new Strips(List.of(new Strip.Shoulder("left shoulder"), new Strip.Lane("out", Strip.Way.WITH),
+                new Strip.Lane("back", Strip.Way.AGAINST), new Strip.Shoulder("right shoulder")), 2);
+    }
+
+    /** Them laid: shoulders 1 m, lanes 3.5 m. */
+    List<Laid> nineMetres() {
+        return List.of(new Laid(100), new Laid(350), new Laid(350), new Laid(100));
+    }
+
+    /** Over the river on a level middle, up to it at 3% and down from it: 700 m. */
+    Road ferryRoad(final Given<Carrier> bridge) {
+        final Section up = new Section(25_000, nineMetres()).rising(new Grade(3)).within(new Limits(
+                new Given.Stated<>(600.0), new Given.Stated<>(800.0), new Given.Derived<>()));
+        final Section level = up.then(20_000).rising(new Grade(0));
+        final Section down = up.then(25_000).rising(new Grade(-3));
+        return new Road("ferry road", 60, new Given.Stated<>(530.0), twoWay(), new End.Placed(new Pose(0, 0, 400, 90)),
+                new End.Free(), List.of(up, level, down),
+                List.of(new Crossing("the river", 35_000, 60, 4_000, 100, 600, bridge)), List.of());
+    }
+
+    /** A lane 9 m wide up from a junction's arm, climbing away. */
+    Road millLane(final String junction, final String arm) {
+        return new Road("mill lane", 40, new Given.Derived<>(), twoWay(), new End.Gate(junction, arm), new End.Free(),
+                List.of(new Section(20_000, nineMetres()).rising(new Grade(5))), List.of(), List.of());
+    }
+
+    /** The ferry road and the mill lane meeting it. */
+    Network ferryCross(final Junction junction, final Road lane) {
+        return new Network(Side.LEFT, List.of(ferryRoad(new Given.Derived<>()), lane), List.of(junction), List.of(),
+                List.of());
+    }
+
+    /** A T, the mill lane giving way. */
+    Junction tee() {
+        return new Junction("ferry cross", new Heights.Through("ferry road", 60_000),
+                List.of(new Arm("mill lane", 70)));
+    }
+
+    /** The test drive's track: up 6% to 11 m, level 120 m, and down a spiral a turn and a half, 18 m round. */
+    Road track() {
+        final Strips oneWay = new Strips(List.of(new Strip.Shoulder("left"), new Strip.Lane("one", Strip.Way.WITH),
+                new Strip.Lane("two", Strip.Way.WITH), new Strip.Shoulder("right")), 2);
+        final double round = 2 * Math.PI * 1_800 * 1.5;
+        final Section up = new Section(1_100 / 0.06, nineMetres()).rising(new Grade(6));
+        final Section down = up.then(round).rising(new Grade(-100 * 1_100 / round))
+                .bending(new Bend.Curve(1_800, Side.RIGHT));
+        return new Road("the track", 30, new Given.Derived<>(), oneWay, new End.Placed(new Pose(0, 0, 0, 0)),
+                new End.Free(), List.of(up, up.then(12_000).rising(new Grade(0)), down), List.of(), List.of());
+    }
+
+    /** A strip laid 3.5 m wide, falling 2.5% to the right. */
+    Laid falling() {
+        return new Laid(350, new Given.Stated<>(new Crossfall(2.5)), new Given.Derived<>());
+    }
+}
