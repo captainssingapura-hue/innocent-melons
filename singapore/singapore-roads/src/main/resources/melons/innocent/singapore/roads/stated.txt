@@ -1,0 +1,11 @@
+# What is known of Singapore's expressways and no map has, said of sections of them by hand.
+#
+# elevation, the road, from and to in metres along it, what it is told from (datum, ground, seabed or water), and how
+# many metres over that it lies, under it below nothing.
+#
+# The Marina Coastal Expressway under the Marina Channel, for 420 m just south of the Marina Barrage, at its deepest:
+# about 20 m below mean sea level, or 14 m under the seabed, as reported when it was built (2009 and 2012). It is said
+# as the first until there is a seabed; then it may be said as "seabed -14". Where along each carriageway that is was
+# taken from where the barrage is on the map.
+elevation	MCE 1	2040	2460	datum	-20
+elevation	MCE 2	2690	3110	datum	-20

@@ -1,8 +1,10 @@
 package melons.innocent.singapore.making;
 
 import melons.innocent.road.design.Layout;
+import melons.innocent.road.rising.FlatLand;
 import melons.innocent.road.rising.Levels;
 import melons.innocent.road.rising.Raising;
+import melons.innocent.road.rising.Stated;
 import melons.innocent.road.rising.Unsaid;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.standard.Standards;
@@ -10,6 +12,7 @@ import melons.innocent.road.standard.common.CommonStandard;
 import melons.innocent.singapore.roads.Done;
 import melons.innocent.singapore.roads.Expressways;
 import melons.innocent.singapore.roads.RoadText;
+import melons.innocent.singapore.roads.StatedText;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -44,9 +47,9 @@ public final class Heightening {
                 standards);
         final Network level = unsaid.said();
         final Raising.Raised raised = new Raising(standards, new Levels(CLEAR, RAISED)).raised(level,
-                unsaid.guessed());
+                unsaid.guessed(), new Stated(new StatedText().elevations(), new FlatLand()));
         Files.write(kept, new RoadText().written(raised.network()));
-        System.out.printf("%d roads, %d forks, %d crossings, of which left level %s%n",
-                level.roads().size(), level.forks().size(), level.separations().size(), raised.left());
+        System.out.printf("%d roads, %d forks, %d crossings, of which left level %s; not as high as is said %s%n",
+                level.roads().size(), level.forks().size(), level.separations().size(), raised.left(), raised.unmet());
     }
 }
