@@ -9,6 +9,11 @@ import java.util.Optional;
  */
 public interface Mover {
 
+    /** Whether there is nothing to be done for one that is as it was {@code before}, and it is not even asked. */
+    default boolean idle(final Optional<Posing> before) {
+        return false;
+    }
+
     /**
      * Its state a tick of so many {@code seconds} on.
      *

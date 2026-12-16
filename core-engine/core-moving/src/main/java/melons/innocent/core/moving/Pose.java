@@ -13,6 +13,9 @@ import java.util.TreeMap;
  */
 public record Pose(SortedMap<String, Double> far) implements Posing {
 
+    /** What stands between the name of a part and that of a part of it. */
+    static final String IN = "/";
+
     public Pose {
         far = Collections.unmodifiableSortedMap(new TreeMap<>(far));
     }
@@ -25,6 +28,19 @@ public record Pose(SortedMap<String, Double> far) implements Posing {
     /** How far the part called {@code part} has moved. */
     public double of(final String part) {
         return far.getOrDefault(part, 0.0);
+    }
+
+    /**
+     * How far the parts of the part called {@code part} have moved in it, which are named after it: "car/left leaf".
+     */
+    public Pose under(final String part) {
+        final SortedMap<String, Double> its = new TreeMap<>();
+        far.tailMap(part + IN).forEach((name, by) -> {
+            if (name.startsWith(part + IN)) {
+                its.put(name.substring(part.length() + IN.length()), by);
+            }
+        });
+        return new Pose(its);
     }
 
     /** The same but for the part called {@code part}, which has moved {@code by}. */

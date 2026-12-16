@@ -29,6 +29,8 @@
         <module>places</module>
         <module>test-kit</module>
         <module>doors</module>
+        <!-- Lifts that go where they are asked: declared, derived, built and moved, each apart. -->
+        <module>lifts</module>
         <module>terrain</module>
         <module>plants-lab</module>
         <module>vehicles-lab</module>

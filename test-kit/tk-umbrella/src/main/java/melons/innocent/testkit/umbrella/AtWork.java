@@ -19,10 +19,13 @@ import melons.innocent.core.moving.Riders;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
+import melons.innocent.core.working.Answering;
+import melons.innocent.core.working.Asking;
 import melons.innocent.core.working.AtHand;
 import melons.innocent.core.working.Working;
 import melons.innocent.testkit.Stepping;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -57,6 +60,9 @@ public final class AtWork {
     private final Engines engines;
     private final Working working = new Working(new Handled().bindings());
     private Optional<Hands> hands = Optional.empty();
+    /** The word being typed, and what was last said to whoever asked something. */
+    private Optional<Typing> typing = Optional.empty();
+    private String said = "";
 
     /** The hands of whatever figure {@code engines} move about {@code setting}, at work on what {@code stand} has. */
     public AtWork(final Stand stand, final InScene setting, final Engines engines) {
@@ -88,10 +94,7 @@ public final class AtWork {
         setting.borne(stood(new Frame(feet, going.yaw(1)), bodies));
         final double eyes = going.head(1).y() - feet.up();
         hands = Optional.of(new Hands(feet.plus(new Spot(0, eyes * HANDS, 0)), going.yaw(1)));
-        if (step.pressed().contains("T")) {
-            atHand().ifPresent(hand -> setting.become(working.worked(setting.scene(), hand.path(),
-                    hand.offered().getFirst().action())));
-        }
+        typed(step.pressed());
         setting.become(working.ticked(setting.scene(), bodies, TICK));
         final Scene before = setting.scene();
         setting.moved(new Machinery(motions.get()).ticked(before, TICK), TICK);
@@ -117,6 +120,42 @@ public final class AtWork {
                 Math.round(spot.along() * FINE) / FINE);
     }
 
+    /** What the keys {@code pressed} do: T what is written, and the rest a word, where one is being typed. */
+    private void typed(final List<String> pressed) {
+        final boolean done = pressed.contains("T") || pressed.contains("ENTER");
+        if (typing.isPresent()) {
+            // gone from where it was typed, there is nobody to ask
+            typing = typing.filter(is -> asking(is.to()).isPresent()).map(is -> is.typed(pressed));
+            if (done) {
+                typing.filter(is -> !is.word().isEmpty()).ifPresent(is -> asked(is.to(), is.word()));
+                typing = Optional.empty();
+            }
+        } else if (pressed.contains("T")) {
+            said = "";
+            final Optional<Path> answering = hands.flatMap(is -> working.answering(setting.scene(), is));
+            if (answering.isEmpty()) {
+                atHand().ifPresent(hand -> setting.become(working.worked(setting.scene(), hand.path(),
+                        hand.offered().getFirst().action())));
+            } else if (asking(answering.get()).filter(Asking::typed).isPresent()) {
+                typing = Optional.of(new Typing(answering.get(), ""));
+            } else {
+                asked(answering.get(), "");
+            }
+        }
+    }
+
+    private void asked(final Path path, final String word) {
+        final Answering.Answer answer = working.asked(setting.scene(), path, hands.orElseThrow(), word);
+        answer.state().ifPresent(state -> setting.become(setting.scene().changes().state(path, Optional.of(state))
+                .scene()));
+        said = answer.said();
+    }
+
+    /** What may be asked of what is at {@code path} from where the hands are. */
+    private Optional<Asking> asking(final Path path) {
+        return hands.flatMap(is -> working.asking(setting.scene(), path, is));
+    }
+
     /** What is at hand now: looked for when it is asked, and not at every step. */
     private Optional<AtHand> atHand() {
         return hands.flatMap(reaching -> working.atHand(setting.scene(), reaching));
@@ -124,6 +163,17 @@ public final class AtWork {
 
     /** What is at hand, and what T does with it. */
     private List<String> hints() {
+        if (typing.isPresent()) {
+            return List.of(asking(typing.get().to()).map(Asking::of).orElse(""), "TO " + typing.get().word() + "_",
+                    "[0-9 G B] TYPE IT   [T] GO");
+        }
+        final List<String> hints = new ArrayList<>(said.isEmpty() ? List.of() : List.of(said));
+        hands.flatMap(is -> working.answering(setting.scene(), is)).flatMap(this::asking).ifPresentOrElse(
+                asking -> hints.addAll(List.of(asking.of(), "[T] " + asking.does())), () -> hints.addAll(worked()));
+        return hints;
+    }
+
+    private List<String> worked() {
         return atHand().map(hand -> List.of(hand.path().parts().isEmpty() ? hand.path().thing()
                 : hand.path().parts().getLast(), "[T] " + hand.offered().stream().findFirst().map(Offer::label)
                 .orElse(""))).orElse(List.of());

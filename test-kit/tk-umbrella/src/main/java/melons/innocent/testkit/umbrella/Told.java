@@ -10,6 +10,7 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Look;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.moving.Jointed;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
@@ -51,25 +52,37 @@ final class Told implements AutoCloseable {
         this.painted = new Looked(card, new Look(laid, new Shades().of(new Materials.GlossPaint())));
     }
 
-    /** {@code scene} is what is drawn from now on, but for the thing called {@code but}. */
-    void readied(final Scene scene, final Optional<String> but) {
+    /** {@code scene} is what is drawn from now on, {@code but} for the things called so. */
+    void readied(final Scene scene, final Set<String> but) {
         final List<Path> stated = scene.stated();
         final List<Piece> all = new ArrayList<>();
         scene.things().forEach((name, thing) -> {
-            if (!but.equals(Optional.of(name))) {
+            if (!but.contains(name)) {
                 all.add(piece(new Path(name), thing.umbrella(), scene, stated));
             }
         });
-        stated.stream().filter(path -> !but.equals(Optional.of(path.thing()))).forEach(path -> {
+        stated.stream().filter(path -> !but.contains(path.thing())).forEach(path -> {
             final Umbrella here = scene.umbrella(path);
             if (here.form().isPresent()) {
                 all.add(piece(path, here, scene, List.of()));
             } else {
-                here.parts(here.bounds()).forEach(part ->
-                        all.add(piece(path.down(part), here.part(part).umbrella(), scene, stated)));
+                apart(path, here, scene, stated, all);
             }
         });
         pieces = all;
+    }
+
+    /** Each part of what is {@code here} by itself; and of a part with parts that move in it, each of those. */
+    private void apart(final Path path, final Umbrella here, final Scene scene, final List<Path> stated,
+                       final List<Piece> all) {
+        here.parts(here.bounds()).forEach(name -> {
+            final Umbrella part = here.part(name).umbrella();
+            if (part instanceof Jointed) {
+                apart(path.down(name), part, scene, stated, all);
+            } else {
+                all.add(piece(path.down(name), part, scene, stated));
+            }
+        });
     }
 
     private Piece piece(final Path path, final Umbrella design, final Scene scene, final List<Path> stated) {

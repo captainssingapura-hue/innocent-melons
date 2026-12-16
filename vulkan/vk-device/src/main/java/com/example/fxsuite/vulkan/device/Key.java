@@ -34,6 +34,17 @@ public enum Key {
     ONE(GLFW_KEY_1, GLFW_KEY_1),
     TWO(GLFW_KEY_2, GLFW_KEY_2),
     THREE(GLFW_KEY_3, GLFW_KEY_3),
+    /** The rest of the digits, and what ends a number typed or takes its last digit back. */
+    FOUR(GLFW_KEY_4, GLFW_KEY_4),
+    FIVE(GLFW_KEY_5, GLFW_KEY_5),
+    SIX(GLFW_KEY_6, GLFW_KEY_6),
+    SEVEN(GLFW_KEY_7, GLFW_KEY_7),
+    EIGHT(GLFW_KEY_8, GLFW_KEY_8),
+    NINE(GLFW_KEY_9, GLFW_KEY_9),
+    ZERO(GLFW_KEY_0, GLFW_KEY_0),
+    B(GLFW_KEY_B, GLFW_KEY_B),
+    ENTER(GLFW_KEY_ENTER, GLFW_KEY_KP_ENTER),
+    BACKSPACE(GLFW_KEY_BACKSPACE, GLFW_KEY_BACKSPACE),
     SPACE(GLFW_KEY_SPACE, GLFW_KEY_SPACE),
     ESCAPE(GLFW_KEY_ESCAPE, GLFW_KEY_ESCAPE),
     /** Either Shift. */

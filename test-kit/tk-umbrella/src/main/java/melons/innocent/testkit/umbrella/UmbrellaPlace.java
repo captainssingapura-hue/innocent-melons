@@ -24,6 +24,7 @@ import melons.innocent.testkit.SiteDrawn;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -156,7 +157,8 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
         setting.sized(size.value() / 100);
         setting.become(stand.scene());
         engines.chosen(figured.step());
-        told.readied(stand.scene(), clothed() ? Optional.of(stand.subject().name()) : Optional.empty());
+        told.readied(stand.scene(), clothed() ? stand.subject().worn().keySet().stream().map(Path::thing)
+                .collect(Collectors.toSet()) : Set.of());
         if (clothed()) {
             dressed.readied(stand.subject());
         }

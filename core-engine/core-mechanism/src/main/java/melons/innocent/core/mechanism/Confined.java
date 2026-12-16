@@ -37,7 +37,7 @@ public record Confined(Carriage body, Drive drive, double room, double rises) {
     /**
      * How quickly it can be made to go faster onward, {@code load} in it; or back, where {@code way} is less than 0.
      */
-    private double gathers(final double way, final double load) {
+    public double gathers(final double way, final double load) {
         final double moved = body.mass() + body.counter() + load;
         final double pulled = PULL * rises * (body.mass() + load - body.counter()) / moved;
         return Math.min(drive.gathers(), METRE * drive.push() / moved - way * pulled);

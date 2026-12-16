@@ -17,7 +17,8 @@ import java.util.TreeMap;
 /**
  * An umbrella object some of whose parts can move in it, as it is in a pose: only how it is made, and in what way each
  * such part is free. It knows of no speed, no time and nobody who moves it. Its bounds take in everywhere its parts can
- * come to, so they are the same in every pose.
+ * come to, so they are the same in every pose. A part may itself have parts that move in it, as a
+ * car has doors.
  */
 public final class Jointed implements Umbrella {
 
@@ -82,11 +83,13 @@ public final class Jointed implements Umbrella {
         if (part == null) {
             throw new java.util.NoSuchElementException("it has no part called " + name);
         }
+        final Umbrella within = part.umbrella() instanceof Jointed jointed ? jointed.as(pose.under(name))
+                : part.umbrella();
         final Freedom free = freedoms.get(name);
         if (free == null) {
-            return part;
+            return new Fitted(part.stands(), within);
         }
         final Frame moved = free.moved(Math.clamp(pose.of(name), free.least(), free.most()));
-        return new Fitted(moved.with(part.stands()), part.umbrella());
+        return new Fitted(moved.with(part.stands()), within);
     }
 }

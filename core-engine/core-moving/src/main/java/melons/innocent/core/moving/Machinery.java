@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.IntStream;
 
 /**
  * The one place where things that move are taken a tick on, whatever they are. Each thing's own motion gives its next
@@ -54,6 +55,9 @@ public record Machinery(SortedMap<String, Mover> motions) {
     private Scene ticked(final Scene now, final Path thing, final Mover motion, final double seconds) {
         final Optional<Posing> before = now.state(thing).map(Posing.class::cast);
         final Pose was = before.map(Posing::pose).orElse(new Pose(Map.of()));
+        if (motion.idle(before)) {
+            return now;
+        }
         final Map<String, Double> loads = loads(now, thing);
         final TreeSet<String> barred = new TreeSet<>();
         // told of each part that is in something's way it gives another pose, till none is: at most once for each part
@@ -65,7 +69,7 @@ public record Machinery(SortedMap<String, Mover> motions) {
             final Scene then = now.changes().state(thing, Optional.of(next)).scene();
             final List<String> more = next.pose().far().keySet().stream()
                     .filter(part -> !barred.contains(part) && next.pose().of(part) != was.of(part))
-                    .filter(part -> bars(now, then, thing.down(part))).toList();
+                    .filter(part -> bars(now, then, new Path(thing.thing(), part.split(Pose.IN)))).toList();
             if (more.isEmpty()) {
                 return then;
             }
@@ -78,32 +82,33 @@ public record Machinery(SortedMap<String, Mover> motions) {
         final Map<String, Double> loads = new HashMap<>();
         scene.things().forEach((name, is) -> {
             if (is.umbrella() instanceof Body body) {
-                bearer(scene, name, thing).ifPresent(part -> loads.merge(part, body.heavy(), Double::sum));
+                bearer(scene, name, thing).ifPresent(path -> IntStream.rangeClosed(1, path.parts().size()).forEach(
+                        deep -> loads.merge(String.join(Pose.IN, path.parts().subList(0, deep)), body.heavy(),
+                                Double::sum)));
             }
         });
         return loads;
     }
 
     /** The part of {@code thing} that bears the one called {@code name}, itself or by whatever is on it. */
-    private Optional<String> bearer(final Scene scene, final String name, final Path thing) {
+    private Optional<Path> bearer(final Scene scene, final String name, final Path thing) {
         Optional<Path> on = scene.thing(name).attached().parent();
         while (on.isPresent() && !on.get().thing().equals(thing.thing())) {
             on = scene.thing(on.get().thing()).attached().parent();
         }
-        return on.filter(path -> !path.parts().isEmpty()).map(path -> path.parts().getFirst());
+        return on;
     }
 
     /** Whether the part at {@code path} comes into anybody or anything, or takes a rider into something. */
     private boolean bars(final Scene now, final Scene then, final Path path) {
-        final String part = path.parts().getFirst();
         final Path thing = new Path(path.thing());
         final List<Path> moved = then.solids(new Place(then.full(path), then.frame(path)), 0).stream()
-                .filter(solid -> goes(then, solid, thing, part)).toList();
+                .filter(solid -> goes(then, solid, path)).toList();
         return then.things().entrySet().stream().filter(one -> one.getValue().umbrella() instanceof Body).anyMatch(
                 one -> {
                     final Body body = (Body) one.getValue().umbrella();
                     final List<Bounds> is = over(body.filled(then.frame(new Path(one.getKey()))));
-                    return bearer(then, one.getKey(), thing).filter(part::equals).isPresent()
+                    return bearer(then, one.getKey(), thing).filter(on -> within(on, path)).isPresent()
                             ? taken(now, then, over(body.filled(now.frame(new Path(one.getKey())))), is, moved)
                             : is.stream().anyMatch(box -> moved.stream().anyMatch(
                                     solid -> then.standing(solid).meets(box)
@@ -132,10 +137,16 @@ public record Machinery(SortedMap<String, Mover> motions) {
                         && nearer(now, then, solid, then.place(other).middle()));
     }
 
-    /** Whether the solid goes with the part of {@code thing}: it is of it, or of something that is on it. */
-    private boolean goes(final Scene scene, final Path solid, final Path thing, final String part) {
-        return solid.thing().equals(thing.thing()) ? solid.parts().getFirst().equals(part)
-                : bearer(scene, solid.thing(), thing).filter(part::equals).isPresent();
+    /** Whether the solid goes with the part at {@code path}: it is of it, or of something that is on it. */
+    private boolean goes(final Scene scene, final Path solid, final Path path) {
+        return solid.thing().equals(path.thing()) ? within(solid, path)
+                : bearer(scene, solid.thing(), new Path(path.thing())).filter(on -> within(on, path)).isPresent();
+    }
+
+    /** Whether {@code path} is {@code whole} or a part of it. */
+    private boolean within(final Path path, final Path whole) {
+        return path.parts().size() >= whole.parts().size()
+                && path.parts().subList(0, whole.parts().size()).equals(whole.parts());
     }
 
     private boolean nearer(final Scene now, final Scene then, final Path solid, final Spot middle) {
