@@ -13,7 +13,7 @@ import java.util.function.Predicate;
  * @param other the other
  * @param spots places where they are, in order along the one
  */
-record Meeting(String road, String other, List<Spot> spots) implements Scalar {
+public record Meeting(String road, String other, List<Spot> spots) implements Scalar {
 
     /** Two that turn from each other by less than this run along each other. */
     private static final double ALONG = StrictMath.sin(Math.toRadians(25));
@@ -27,10 +27,10 @@ record Meeting(String road, String other, List<Spot> spots) implements Scalar {
      * @param turned how much they turn from each other, whichever way each goes: the sine of it
      * @param meets  whether the middle of the one goes over the middle of the other there
      */
-    record Spot(double s, double t, double gap, double turned, boolean meets) implements Scalar {
+    public record Spot(double s, double t, double gap, double turned, boolean meets) implements Scalar {
     }
 
-    Meeting {
+    public Meeting {
         spots = List.copyOf(spots);
     }
 

@@ -1,7 +1,9 @@
 package melons.innocent.road.tiles;
 
 import melons.innocent.road.design.Alignment;
+import melons.innocent.road.design.Fault;
 import melons.innocent.road.design.Layout;
+import melons.innocent.road.design.Soundness;
 import melons.innocent.road.spec.Carrier;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Pose;
@@ -17,6 +19,7 @@ import java.util.Map;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * A network's roads, laid out and parted into stretches, found by where they are; each stretch made into a piece when
@@ -33,6 +36,8 @@ public final class Roads {
     static final double PAVED = 5;
     /** A lane narrower than this is none yet, or no more. */
     private static final double LANE = 200;
+    /** How far from where it joins another a road may come out, in centimetres. */
+    private static final double ASTRAY = 10;
     /** How near a fork a road has a row, before it and after it: there its edge steps in or out by a lane. */
     static final double STEP = 1;
 
@@ -40,25 +45,33 @@ public final class Roads {
     private final Beside beside;
     private final Easing easing;
     private final Narrowing narrowing;
-    private final Mending mending;
-    private final Apart apart;
     private final Map<String, List<Fork>> forks;
     private final Map<String, List<double[]>> tunnels = new HashMap<>();
     private final Map<Key, List<Stretch>> tiles = new HashMap<>();
 
-    /** The roads of {@code layout}. */
+    /** The roads of {@code layout}, between which nothing is to be wrong: it is not for what builds them to mend. */
     public Roads(final Layout layout) {
+        sound(layout);
         this.layout = layout;
         this.beside = new Beside(layout);
         this.easing = new Easing(layout);
         this.narrowing = new Narrowing(layout);
-        this.mending = new Mending(layout);
-        this.apart = new Apart(layout, mending);
         this.forks = layout.network().forks().stream().collect(Collectors.groupingBy(Fork::road));
         layout.network().roads().forEach(road -> tunnels.put(road.name(), road.carried().stream().filter(carried ->
                 carried.carrier() instanceof Carrier.Tunnel).map(carried -> new double[] {carried.from(), carried.to()})
                 .toList()));
         layout.lines().values().forEach(this::parted);
+    }
+
+    /** Refuses {@code layout} if its specification leaves anything between its roads to be decided here. */
+    private void sound(final Layout layout) {
+        final List<String> wrong = Stream.concat(new Soundness(layout.standards()).faults(layout.network()).stream()
+                .map(Fault::said), layout.joined().stream().filter(joined -> joined.off() > ASTRAY).map(joined ->
+                joined.road() + " ends " + Math.round(joined.off()) + " cm from where it joins "
+                        + joined.fork().road())).toList();
+        if (!wrong.isEmpty()) {
+            throw new IllegalArgumentException("not to be built as it is said: " + String.join("; ", wrong));
+        }
     }
 
     /** The layout they are of. */
@@ -135,9 +148,7 @@ public final class Roads {
         final double wider = easing.wider(road, s) - narrowing.left(road, s);
         final double in = narrowing.right(road, s);
         final Row.Way right = new Row.Way(StrictMath.cos(heading), -StrictMath.sin(heading));
-        final double aside = apart.aside(road, s);
-        return new Row(s, at.x() + mending.x(road, s) - aside * right.x(), at.z() + mending.z(road, s) - aside
-                * right.z(), at.up() + PAVED, right,
+        return new Row(s, at.x(), at.z(), at.up() + PAVED, right,
                 -line.road().edge(Side.LEFT, s) - wider, line.road().edge(Side.RIGHT, s) - in,
                 roofed(road, s, at.up()), lines(line, s, wider, in));
     }

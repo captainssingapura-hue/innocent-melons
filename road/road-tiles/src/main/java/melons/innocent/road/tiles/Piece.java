@@ -23,6 +23,8 @@ public record Piece(Stretch stretch, List<Row> rows) implements Scalar {
     static final double VERGE = 100;
     /** A road lower than this is dug into the ground. */
     static final double DUG = 2;
+    /** Two roads whose ways across turn from each other by more than this go opposite ways: the cosine of it. */
+    private static final double OPPOSITE = -0.8;
 
     public Piece {
         rows = List.copyOf(rows);
@@ -83,7 +85,7 @@ public record Piece(Stretch stretch, List<Row> rows) implements Scalar {
     /** Whether it goes back against the way the road at {@code row} does, as the other carriageway of a road. */
     boolean against(final Row row) {
         return rows.stream().anyMatch(own -> own.right().x() * row.right().x() + own.right().z() * row.right().z()
-                < Apart.OPPOSITE);
+                < OPPOSITE);
     }
 
     /** How far out the bank of a road {@code up} high runs. */

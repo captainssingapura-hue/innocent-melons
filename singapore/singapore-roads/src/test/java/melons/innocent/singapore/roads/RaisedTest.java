@@ -22,10 +22,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The expressways kept with their heights are those there are, all of each, and lie where they lie level: so text left
- * behind by a change to the others is found out. They are written as they are read.
+ * The expressways kept with their heights are those there are, all of each, and lie where the map has them but for what
+ * little each was moved aside to have room: so text left behind by a change to the others is found out. They are
+ * written as they are read.
  */
 class RaisedTest {
+
+    /** How far a road may end from where the map has it, and how far along another it may leave it, in centimetres. */
+    private static final double ASIDE = 2_000;
 
     private final Standards standards = new Standards(List.of(new CommonStandard()));
     private final Expressways expressways = new Expressways();
@@ -35,7 +39,7 @@ class RaisedTest {
     private final Network raised = text.raised();
 
     @Test
-    void theSameRoadsWhereTheyLieLevel() {
+    void theSameRoadsAllButWhereTheMapHasThem() {
         assertEquals(level.roads().stream().map(Road::name).toList(), raised.roads().stream().map(Road::name)
                 .toList());
         assertEquals(level.forks().size(), raised.forks().size());
@@ -43,14 +47,14 @@ class RaisedTest {
             final Fork flat = level.forks().get(k);
             final Fork high = raised.forks().get(k);
             assertEquals(flat.gate() + flat.road() + flat.side(), high.gate() + high.road() + high.side());
-            assertEquals(flat.at(), high.at(), 0.01, flat.name());
+            assertEquals(flat.at(), high.at(), ASIDE, flat.name());
         }
         final Layout low = new Layout(level, standards);
         final Layout laid = new Layout(raised, standards);
         for (final Alignment line : laid.lines().values()) {
             final Alignment flat = low.lines().get(line.road().road().name());
-            assertEquals(flat.end().x(), line.end().x(), 5, line.road().road().name());
-            assertEquals(flat.end().z(), line.end().z(), 5, line.road().road().name());
+            assertEquals(flat.end().x(), line.end().x(), ASIDE, line.road().road().name());
+            assertEquals(flat.end().z(), line.end().z(), ASIDE, line.road().road().name());
         }
         assertTrue(laid.lines().get("CTE 1").at(1_250_000).up() < -1_000, "not under the ground in its tunnel");
     }

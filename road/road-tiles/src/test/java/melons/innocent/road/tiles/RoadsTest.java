@@ -12,6 +12,7 @@ import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Road;
 import melons.innocent.road.spec.Section;
+import melons.innocent.road.spec.Separation;
 import melons.innocent.road.spec.Side;
 import melons.innocent.road.spec.Strip;
 import melons.innocent.road.spec.Strips;
@@ -26,6 +27,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -35,12 +37,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class RoadsTest {
 
-    private final Layout layout = new Layout(new Network(new Governed(CommonStandard.ANYONE, Year.of(2026)), List.of(
-            road("low", new Pose(-60_000, 0, 0, 90), List.of(section(120_000, 0, new Bend.Straight()))),
-            road("high", new Pose(100, -40_000, 0, 0), List.of(section(20_000, 5, new Bend.Straight()),
-                    section(40_000, 0, new Bend.Straight()), section(30_000, -2, new Bend.Curve(40_000, Side.RIGHT))))),
-            List.of(), List.of(), List.of(), List.of()), new Standards(List.of(new CommonStandard())));
+    private final Layout layout = layout(List.of(new Separation("high over low", "high", "low",
+            new Given.Derived<>(), new Given.Derived<>())));
     private final Roads roads = new Roads(layout);
+
+    /** It is not decided here which of the two is over the other. */
+    @Test
+    void notBuiltWhereSomethingIsLeftToDecide() {
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> new Roads(layout(List.of()))).getMessage()
+                .contains("which of the two is over is not said"));
+    }
 
     @Test
     void underAWheelAllAlongEachAndNotOffIt() {
@@ -77,6 +83,15 @@ class RoadsTest {
         assertEquals(one.surface().points(), other.surface().points());
         assertEquals(one.lines().points(), other.lines().points());
         assertEquals(one.concrete().corners(), other.concrete().corners());
+    }
+
+    private Layout layout(final List<Separation> over) {
+        return new Layout(new Network(new Governed(CommonStandard.ANYONE, Year.of(2026)), List.of(
+                road("low", new Pose(-60_000, 0, 0, 90), List.of(section(120_000, 0, new Bend.Straight()))),
+                road("high", new Pose(100, -40_000, 0, 0), List.of(section(20_000, 5, new Bend.Straight()),
+                        section(40_000, 0, new Bend.Straight()), section(30_000, -2,
+                                new Bend.Curve(40_000, Side.RIGHT))))),
+                List.of(), List.of(), over, List.of()), new Standards(List.of(new CommonStandard())));
     }
 
     /** The highest surface at a place no higher than {@code limit}. */

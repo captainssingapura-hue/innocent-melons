@@ -33,13 +33,18 @@
             <artifactId>road-rising</artifactId>
             <version>${road.version}</version>
         </dependency>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-survey</artifactId>
+            <version>${road.version}</version>
+        </dependency>
     </dependencies>
 
     <build>
         <plugins>
             <plugin>
                 <!-- mvn -pl singapore-making exec:java -Dexec.args="extract.osm expressways.txt"; and for heights,
-                     -Dexec.mainClass=melons.innocent.singapore.making.Heightening -Dexec.args="raised.txt CTE" -->
+                     -Dexec.mainClass=melons.innocent.singapore.making.Heightening -Dexec.args="raised.txt" -->
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>

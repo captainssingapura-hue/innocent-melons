@@ -1,0 +1,23 @@
+# What the map leaves wrong with the expressways as they are done so far, and how it is settled, by hand.
+#
+# gone, a road that is not there: what left it where it began leaves what it left itself.
+# from, a road and how many metres along it it begins; till, the same and where it ends.
+# lanes, a road, from and to in metres along it, and how many lanes it has there.
+# over, the road that passes over, the one under it, and how many metres along the first.
+#
+# Five go on to streets that are not there, and only lie across what they hang from: the rest of a way to a street
+# under the Central Expressway; one off it that ends before it has parted from it; another that turns back over the slip
+# road it leaves; one that stops between the Central Expressway's two carriageways on its way under both; and the start
+# of one that comes from a street on the far side of the one it joins.
+gone	slip 474
+gone	slip 459
+till	slip 579	125
+till	slip 190	425
+from	slip 592	50
+# A lane more than what they leave or go on to has, where the map has them still or already wider.
+lanes	MCE 1	0	80	3
+lanes	slip 45	0	70	2
+lanes	slip 35	976	1126	2
+# The slip road down into the Kallang-Paya Lebar Expressway is in its tunnel where the one from the Marina Coastal, come
+# up out of its own just before, goes across it.
+over	slip 3	slip 152	1072

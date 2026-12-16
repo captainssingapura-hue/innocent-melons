@@ -34,3 +34,9 @@ lined	MCE 1	0	4102	one white course
 lined	MCE 2	1094	5178	one white course
 lined	slip 3	0	1029	one white course
 lined	slip 7	1230	1861	one white course
+
+# aside, the road, from and to in metres along it, and how many metres further to its left than the map has it it stands
+# there at least, when room is made between roads.
+#
+# The Tampines Expressway's two carriageways have a slip road between them, where the map leaves none for it.
+aside	TPE 1	1360	1580	3.5

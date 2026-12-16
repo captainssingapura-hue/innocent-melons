@@ -31,29 +31,43 @@ public record Soundness(Standards standards) implements StatelessFunctionalObjec
     /** Everything wrong with {@code network}, nothing being wrong with what its pieces say of one another. */
     public List<Fault> faults(final Network network) {
         final Layout layout = new Layout(network, standards);
-        final Together together = new Together(layout);
-        final List<Fault> faults = new ArrayList<>();
         final Set<Separation> there = new HashSet<>();
-        for (final Meeting meeting : new Meetings(layout, ROOM - HAIR).all()) {
-            final List<Separation> said = meeting.across() || meeting.onto() ? network.separations().stream()
-                    .filter(over -> said(over, meeting)).toList() : List.of();
-            there.addAll(said);
-            if (!said.isEmpty() || together.on(meeting)) {
-                continue;
-            }
-            final Optional<Meeting> apart = together.but(meeting);
-            if (apart.filter(Meeting::across).isPresent()) {
-                faults.add(new Fault(Fault.Kind.UNSAID, meeting.road(), meeting.other(), meeting.from(),
-                        meeting.to(), 0, 0));
+        final List<Fault> faults = new ArrayList<>();
+        for (final Meeting meeting : unsettled(layout, there)) {
+            if (meeting.across()) {
+                faults.add(new Fault(Fault.Kind.UNSAID, meeting.road(), meeting.other(), meeting.from(), meeting.to(),
+                        0, 0));
             } else {
-                apart.flatMap(left -> beside(network, left)).ifPresent(near -> faults.add(new Fault(Fault.Kind.CLOSE,
-                        near.road(), near.other(), near.from(), near.to(), near.nearest(), ROOM)));
+                beside(network, meeting).ifPresent(near -> faults.add(new Fault(Fault.Kind.CLOSE, near.road(),
+                        near.other(), near.from(), near.to(), near.nearest(), ROOM)));
             }
         }
         network.separations().stream().filter(over -> !there.contains(over)).forEach(over -> faults.add(new Fault(
                 Fault.Kind.NOWHERE, over.upper(), over.lower(), over.near().or(0.0), over.near().or(0.0), 0, 0)));
         faults.addAll(new Stopping(layout).faults());
         return faults;
+    }
+
+    /** Where any two roads of {@code layout} have too little room between them: every place that is so. */
+    public List<Meeting> close(final Layout layout) {
+        return unsettled(layout, new HashSet<>()).stream().filter(meeting -> !meeting.across()).flatMap(meeting ->
+                beside(layout.network(), meeting).stream()).toList();
+    }
+
+    /** Where two are near each other that are not to be, and none is said to be over; those said {@code there}. */
+    private List<Meeting> unsettled(final Layout layout, final Set<Separation> there) {
+        final Together together = new Together(layout);
+        final List<Meeting> unsettled = new ArrayList<>();
+        for (final Meeting meeting : new Meetings(layout, ROOM - HAIR).all()) {
+            final List<Separation> said = meeting.across() || meeting.onto() ? layout.network().separations().stream()
+                    .filter(over -> said(over, meeting)).toList() : List.of();
+            there.addAll(said);
+            if (!together.on(meeting)) {
+                meeting.where(spot -> said.stream().noneMatch(over -> about(over, meeting, spot)))
+                        .flatMap(together::but).ifPresent(unsettled::add);
+            }
+        }
+        return unsettled;
     }
 
     /** Where in {@code meeting} the two are beside each other, and not the one in a tunnel and the other over it. */
@@ -65,6 +79,12 @@ public record Soundness(Standards standards) implements StatelessFunctionalObjec
     private boolean under(final Network network, final String road, final double s) {
         return network.road(road).orElseThrow().carried().stream().anyMatch(stretch -> stretch.carrier()
                 instanceof Carrier.Tunnel && s >= stretch.from() && s <= stretch.to());
+    }
+
+    /** Whether a place is about where {@code over} says: on from there they are to be as far apart as any two. */
+    private boolean about(final Separation over, final Meeting meeting, final Meeting.Spot spot) {
+        return over.near().stated().isEmpty() || Math.abs((over.upper().equals(meeting.road()) ? spot.s() : spot.t())
+                - over.near().or(0.0)) < ABOUT;
     }
 
     /** Whether {@code over} is said of where the two roads go across each other there. */

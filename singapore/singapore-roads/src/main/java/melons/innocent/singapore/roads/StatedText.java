@@ -28,6 +28,7 @@ public record StatedText() implements StatelessFunctionalObject {
     private static final String ELEVATION = "elevation";
     private static final String LINING = "lining";
     private static final String LINED = "lined";
+    private static final String ASIDE = "aside";
     /** Heights are told from the same place as the map's own are: the ground's, while it is flat. */
     private static final String DATUM = "datum";
     private static final double METRE = 100;
@@ -55,6 +56,12 @@ public record StatedText() implements StatelessFunctionalObject {
         return new SectionValues<>(said(lines, LINED).map(line -> new SectionValues.Said<>(section(line),
                 Optional.ofNullable(linings.get(line[4])).orElseThrow(() -> new IllegalArgumentException(line[1]
                         + " is lined with " + line[4] + ", and what that is is not said")))).toList());
+    }
+
+    /** How far to its left a road stands at least, for room, in centimetres: where it cannot be worked out. */
+    public SectionValues<Double> asides() {
+        return new SectionValues<>(said(kept(), ASIDE).map(line -> new SectionValues.Said<>(section(line),
+                metres(line[4]))).toList());
     }
 
     private List<String> kept() {
