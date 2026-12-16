@@ -88,7 +88,7 @@ public final class Inspector {
      */
     public void walk(final Offered offered, final Structure structure) {
         walking().ifPresent(Walk::stop);
-        asked.add(Optional.of(new Asked(offered.title(), structure, Optional.of(offered))));
+        asked.add(Optional.of(new Asked(offered.name(), structure, Optional.of(offered))));
     }
 
     /** No more asked: the one open closed, and the serving ended. */

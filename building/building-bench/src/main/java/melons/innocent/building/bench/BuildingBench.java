@@ -80,7 +80,7 @@ public final class BuildingBench {
         final Button inspect = new Button("Inspect in Vulkan");
         inspect.setOnAction(event -> {
             if (structure != null) {
-                inspector.ask(picked.title(), structure);
+                inspector.ask(picked.name(), structure);
             }
         });
         final Button walk = new Button(inspector.explorer().called());
@@ -131,7 +131,7 @@ public final class BuildingBench {
                 }
                 new Snapshot().saved(stage.getScene(), shot);
                 if (Boolean.getBoolean("bench.inspect") && structure != null) {
-                    inspector.ask(picked.title(), structure);
+                    inspector.ask(picked.name(), structure);
                 } else {
                     stage.close();
                 }
@@ -140,14 +140,11 @@ public final class BuildingBench {
         }
     }
 
-    /**
-     * {@code thing} picked in the tree: the ways it is built in listed, where there are several, and the first built.
-     */
+    /** {@code thing} picked in the tree: the ways it is built in listed, where there are several, and it built. */
     private void picked(final Offered thing) {
         final List<Offered> all = catalogue.ways(thing.thing());
         picked = thing;
-        ways.getItems().setAll(all.stream().map(way -> way.impl().getClass().getSimpleName()
-                .replaceAll("([a-z])([A-Z])", "$1 $2")).toList());
+        ways.getItems().setAll(all.stream().map(Offered::name).toList());
         ways.getSelectionModel().select(all.indexOf(thing));
         ways.setVisible(all.size() > 1);
         ways.setManaged(all.size() > 1);
@@ -191,7 +188,7 @@ public final class BuildingBench {
         }
         final List<String> problems = structure.problems();
         figures.setText(String.format(Locale.ROOT, "%s%n%d parts, %d drawn as %d triangles%n%.1f m across, %.1f m"
-                + " along, %.1f m high%n%s", picked.title(), structure.solids().size(),
+                + " along, %.1f m high%n%s", picked.name() + " (" + picked.title() + ")", structure.solids().size(),
                 facets.sheets().values().stream().mapToInt(sheet -> sheet.solids().length / 12).sum(),
                 facets.triangles(), (high[0] - low[0]) / M, (high[1] - low[1]) / M, (high[2] - low[2]) / M,
                 problems.isEmpty() ? "Nothing wrong with it." : "Wrong: " + String.join("; ", problems)));

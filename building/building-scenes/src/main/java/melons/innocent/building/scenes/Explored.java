@@ -37,7 +37,7 @@ public record Explored() implements Explorer {
 
     @Override
     public Walk about(final Offered offered, final Structure structure) {
-        return new UmbrellaBench(offered.title() + ", explored", List.of(subject(offered.thing().title(),
+        return new UmbrellaBench(offered.name() + ", explored", List.of(subject(offered.name(),
                 offered.thing(), structure, List.of()))).walk().beside();
     }
 }

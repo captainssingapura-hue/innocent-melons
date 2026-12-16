@@ -30,7 +30,7 @@ public interface Explorer {
 
         @Override
         public Walk about(final Offered offered, final Structure structure) {
-            return new WalkRound(offered.title(), structure, looks::surface).walk();
+            return new WalkRound(offered.name(), structure, looks::surface).walk();
         }
     }
 }

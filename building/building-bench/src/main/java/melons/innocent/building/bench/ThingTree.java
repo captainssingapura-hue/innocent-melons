@@ -19,8 +19,9 @@ import java.util.function.Consumer;
 /**
  * What can be built, as a tree of the taxonomy of what is made: only the branches that lead to a thing the catalogue
  * offers, each thing a leaf under its own lineage; and above it a field to search it by, a thing kept if its name or
- * what it means has what is typed in it, and the branches it is under kept with it. Picking a thing offered tells
- * whoever asked. Made and used on JavaFX's thread.
+ * what it means has what is typed in it, or what any way it is offered built is called, and the branches it is under
+ * kept with it. Picking a thing offered tells whoever asked: the first way it is built that the search finds by name,
+ * or the first of all. Made and used on JavaFX's thread.
  */
 public final class ThingTree {
 
@@ -45,7 +46,8 @@ public final class ThingTree {
         });
         view.getSelectionModel().selectedItemProperty().addListener((property, was, now) -> {
             if (now != null && now.getValue() instanceof Leaf<?> leaf) {
-                catalogue.of(leaf).ifPresent(picked);
+                catalogue.ways(leaf).stream().filter(way -> called(way, search.getText())).findFirst()
+                        .or(() -> catalogue.of(leaf)).ifPresent(picked);
             }
         });
         filled("");
@@ -57,7 +59,15 @@ public final class ThingTree {
         return new VBox(6, search, view);
     }
 
-    /** The first thing offered whose name begins with {@code name}, picked; or, if none does, the first. */
+    /** Whether {@code way} is called something with {@code text} in it. */
+    private boolean called(final Offered way, final String text) {
+        return way.name().toLowerCase(Locale.ROOT).contains(text.strip().toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * The first thing offered whose name begins with {@code name}, picked; or, if none does, the one built in a way
+     * called something with {@code name} in it, that searched for; or, if none is, the first.
+     */
     public void picked(final String name) {
         final String wanted = name.strip().toLowerCase(Locale.ROOT);
         for (int row = 0; row < view.getExpandedItemCount() && !wanted.isEmpty(); row++) {
@@ -66,6 +76,9 @@ public final class ThingTree {
                 view.getSelectionModel().select(row);
                 return;
             }
+        }
+        if (catalogue.offered().stream().anyMatch(way -> called(way, wanted)) && !wanted.isEmpty()) {
+            search.setText(name.strip());
         }
         first();
     }
@@ -104,8 +117,14 @@ public final class ThingTree {
         view.setRoot(root);
     }
 
-    /** Whether {@code thing}'s name, or what it means, or any of the branches it is under, has {@code wanted}. */
+    /**
+     * Whether {@code thing}'s name, or what it means, or any of the branches it is under, or a way it is built, has
+     * {@code wanted}.
+     */
     private boolean found(final Leaf<?> thing, final String wanted) {
+        if (catalogue.ways(thing).stream().anyMatch(way -> called(way, wanted))) {
+            return true;
+        }
         for (final Node node : thing.lineage()) {
             if (spoken(node).toLowerCase(Locale.ROOT).contains(wanted)
                     || taxonomy.meaning(node).toLowerCase(Locale.ROOT).contains(wanted)) {

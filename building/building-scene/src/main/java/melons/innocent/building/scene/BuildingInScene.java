@@ -76,6 +76,9 @@ public record BuildingInScene(Structure structure, Function<Solid, Optional<Umbr
         final List<Double> levels = storeys();
         final Map<String, Map<String, Umbrella.Fitted>> storeys = new TreeMap<>();
         for (final Structure.Part part : structure.parts()) {
+            if (new PartShape(part.solid()).empty()) {
+                continue;
+            }
             final Optional<Umbrella.Fitted> fitted = part.element() instanceof Elements.Door
                     ? doors.apply(part.solid())
                     : Optional.of(new Umbrella.Fitted(new Frame(), new PartShape(part.solid()).umbrella()));
