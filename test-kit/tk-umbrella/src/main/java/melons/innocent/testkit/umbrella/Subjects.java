@@ -2,10 +2,12 @@ package melons.innocent.testkit.umbrella;
 
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Ball;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Made;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Plain;
+import melons.innocent.core.scene.Spiral;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.physics.existences.SubWorlds;
 
@@ -17,8 +19,8 @@ import java.util.TreeMap;
 /**
  * What there is to work on: three as unlike as may be, so that a bench that serves them all has nothing in it for any
  * one. A table of a top and four legs, with a cup on it; two rooms side by side with a doorway between them, and that
- * table in the one; and a spiral ramp that is mathematics and no list of parts, with a crate on it. To work on another,
- * add it.
+ * table in the one; and a spiral ramp, one smooth solid that is mathematics and has no parts, with a
+ * crate and a ball on it. To work on another, add it.
  */
 public record Subjects() {
 
@@ -72,7 +74,17 @@ public record Subjects() {
     }
 
     private Subject ramp() {
-        return new Subject("the spiral ramp", new Ramp(700, 320, 25, 350, 2.25), List.of(new Subject.Put("the crate",
-                box(60, 60, 60), new Path("the spiral ramp", "stretch 30"), new Frame(new Spot(40, 12.5, 0), 25))));
+        final Spiral ramp = new Spiral(540, 860, 25, 350, 2.25);
+        final Ball ball = new Ball(new Spot(0, 25, 0), 25);
+        return new Subject("the spiral ramp", new Plain(ramp.bounds(), ramp), List.of(
+                new Subject.Put("the crate", box(60, 60, 60), new Path("the spiral ramp"), on(ramp, 620, 0.62)),
+                new Subject.Put("the ball", new Plain(ball.bounds(), ball), new Path("the spiral ramp"),
+                        on(ramp, 700, 1.5))));
+    }
+
+    /** Upright on a ramp's top, so far out and so many turns from where it begins. */
+    private Frame on(final Spiral ramp, final double out, final double turns) {
+        final double round = turns * 2 * Math.PI;
+        return new Frame(new Spot(Math.sin(round) * out, ramp.top(round), Math.cos(round) * out), turns * 360);
     }
 }

@@ -8,22 +8,28 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 /**
- * An umbrella object with no parts: one box, solid or a space to be in. A cup is one, and a table that nobody looks
- * closer at, and the open air over a piece of ground.
+ * An umbrella object with no parts: one solid of whatever shape, or one space to be in. A cup is one, and a spiral
+ * ramp, and the open air over a piece of ground.
  *
- * @param bounds the box
+ * @param bounds the box round it
+ * @param form   its shape, if it is solid
  * @param space  what kind of space it is to be in, if it is one
  */
-public record Plain(Bounds bounds, Optional<Leaf<?>> space) implements Umbrella {
+public record Plain(Bounds bounds, Optional<Form> form, Optional<Leaf<?>> space) implements Umbrella {
 
-    /** Solid. */
+    /** A solid box. */
     public Plain(final Bounds bounds) {
-        this(bounds, Optional.empty());
+        this(bounds, new Boxed(bounds));
+    }
+
+    /** A solid of the shape {@code form}, all of it within {@code bounds}. */
+    public Plain(final Bounds bounds, final Form form) {
+        this(bounds, Optional.of(form), Optional.empty());
     }
 
     /** A space to be in, of the kind {@code space}. */
     public Plain(final Bounds bounds, final Leaf<?> space) {
-        this(bounds, Optional.of(space));
+        this(bounds, Optional.empty(), Optional.of(space));
     }
 
     @Override

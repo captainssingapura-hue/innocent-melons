@@ -58,6 +58,11 @@ public final class Made implements Umbrella {
     }
 
     @Override
+    public Optional<Form> form() {
+        return Optional.empty();
+    }
+
+    @Override
     public List<String> parts(final Bounds where) {
         if (!bounds.overlaps(where)) {
             return List.of();

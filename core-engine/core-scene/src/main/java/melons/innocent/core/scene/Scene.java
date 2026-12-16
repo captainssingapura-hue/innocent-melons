@@ -79,9 +79,29 @@ public final class Scene {
         return known.near(place, distance);
     }
 
+    /**
+     * The solids that may be within {@code distance} of {@code place}, each to be asked by its own shape
+     * ({@link Umbrella#form}): the first look, by boxes, which may name too many and never one too few.
+     */
+    public List<Path> solids(final Place place, final double distance) {
+        return known.solids(place, distance);
+    }
+
     /** How far {@code place} is from the box of what is at {@code path}, straight; nothing, where they meet. */
     public double far(final Place place, final Path path) {
         return new Apart().between(place, place(path));
+    }
+
+    /**
+     * The one question, put to the solid at {@code path} about a {@code spot} of the world: how far off its surface is,
+     * and which way is out, in the world.
+     */
+    public Form.Off off(final Path path, final Spot spot) {
+        final Frame frame = frame(path);
+        final Form form = umbrella(path).form().orElseThrow(
+                () -> new IllegalArgumentException(path + " is not solid, or only in its parts"));
+        final Form.Off off = form.off(frame.inward(spot));
+        return new Form.Off(off.far(), frame.turned().turned(off.out()));
     }
 
     /**

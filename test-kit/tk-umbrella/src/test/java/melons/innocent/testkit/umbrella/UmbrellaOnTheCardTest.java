@@ -46,7 +46,7 @@ class UmbrellaOnTheCardTest {
         final List<Subject> subjects = new Subjects().all();
         final TestKit kit = new TestKit("tried", new BaseMap(Outline.CIRCLE, 60, Grounds.TURF))
                 .with((card, laying) -> new UmbrellaPlace(card, laying, subjects));
-        final List<Spot> feet = List.of(new Spot(60, 0, 70), new Spot(-60, 0, 0), new Spot(-690, 160, 100));
+        final List<Spot> feet = List.of(new Spot(60, 0, 70), new Spot(-60, 0, 0), new Spot(-690, 270, 100));
         final List<Camera> seen = List.of(new Orbit(new Vec3(0, 60, 0), 30, 25, 420).camera(48, 10),
                 new Orbit(new Vec3(0, 100, 0), 205, 40, 1_400).camera(48, 10),
                 new Orbit(new Vec3(0, 300, 0), 40, 25, 2_900).camera(48, 10));
@@ -63,7 +63,7 @@ class UmbrellaOnTheCardTest {
                 assertTrue(place.said().contains("it holds to all of them"), place.said());
                 dials.get(6).chosen(0);
                 pictured(canvas, place, seen.get(which), (which + 1) + "-with-a-crate");
-                assertTrue(place.said().contains("crate 1, on its"), place.said());
+                assertTrue(place.said().contains("crate 1"), place.said());
                 dials.get(6).chosen(1);
                 place.readied(seen.get(which));
                 assertTrue(!place.said().contains("crate 1"), place.said());

@@ -75,6 +75,11 @@ record Known(Map<String, Thing> things, Listing roots, Map<Path, Under> unders) 
         return new Search(this, place, distance).found();
     }
 
+    /** The solids that may be within {@code distance} of {@code place}: too many perhaps, and never one too few. */
+    List<Path> solids(final Place place, final double distance) {
+        return new Solids(this, place, distance).found();
+    }
+
     /** The smallest space that {@code spot} is in, of those that {@code but} is not above. */
     Optional<Path> space(final Spot spot, final Optional<String> but) {
         return near(new Place(spot), 0).stream().filter(path -> umbrella(path).space().isPresent())

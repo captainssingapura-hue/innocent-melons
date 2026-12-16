@@ -1,6 +1,5 @@
 package melons.innocent.testkit.umbrella;
 
-import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Laws;
@@ -12,7 +11,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The bench with no window. Every subject holds to the laws of an umbrella object, the one that is mathematics among
@@ -60,10 +58,31 @@ class StandTest {
                 "        the cup, on its top   (in the rooms / left room)"), stand.tree());
         assertEquals(List.of(new Path("the rooms", "left room"), new Path("the rooms", "right room")),
                 stand.spaces());
-        // through the doorway nothing is met, and through the wall beside it the wall is
-        final Place through = new Place(new Bounds(new Spot(-40, 5, -20), new Spot(40, 185, 20)));
-        assertEquals(List.of(), stand.solid(through, 0));
-        assertTrue(stand.solid(new Place(through.box(), new Frame(new Spot(0, 0, 60))), 0)
-                .contains(new Path("the rooms", "wall between, by the back")));
+        // in the doorway's middle the walls are half its width off, and beside it one is within the wall
+        assertEquals(List.of(), stand.asked(new Spot(0, 100, 0), 49));
+        assertEquals(List.of(new Path("the rooms", "wall between, by the back"),
+                        new Path("the rooms", "wall between, by the front")),
+                stand.asked(new Spot(0, 100, 0), 51).stream().map(Stand.Asked::path).sorted().toList());
+        final Stand.Asked wall = stand.asked(new Spot(2, 100, 90), 0).getFirst();
+        assertEquals(new Path("the rooms", "wall between, by the back"), wall.path());
+        assertEquals(-3, wall.off().far(), 1e-9);
+        assertEquals(0, wall.near().minus(new Spot(5, 100, 90)).length(), 1e-9);
+    }
+
+    /** Turned and raised, the ramp answers as it did, turned and raised; and the ball on it is asked as a ball. */
+    @Test
+    void theRampAnswersAsOneSmoothSolid() {
+        final Stand stand = new Stand(new Subjects().all().get(2));
+        final Spot spot = new Spot(0, 700, 705);
+        final Stand.Asked still = stand.asked(spot, 2_000).getFirst();
+        final Frame frame = new Frame(new Spot(300, 150, -80), 77);
+        stand.standing(frame);
+        final Stand.Asked turned = stand.asked(frame.outward(spot), 2_000).getFirst();
+        assertEquals(still.path(), turned.path());
+        assertEquals(still.off().far(), turned.off().far(), 1e-6);
+        assertEquals(0, frame.outward(still.near()).minus(turned.near()).length(), 1e-4);
+        final Place ball = stand.scene().place(new Path("the ball"));
+        assertEquals(new Path("the ball"), stand.asked(ball.middle(), 0).getFirst().path());
+        assertEquals(-25, stand.asked(ball.middle(), 0).getFirst().off().far(), 1e-9);
     }
 }

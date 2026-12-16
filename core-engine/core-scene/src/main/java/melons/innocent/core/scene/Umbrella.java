@@ -22,6 +22,12 @@ public interface Umbrella {
     /** What kind of space it is to be in, a leaf of the physics' tree of them; nothing, where it is none. */
     Optional<Leaf<?>> space();
 
+    /**
+     * Its shape, where it is solid; nothing, where it is a space, or is solid only in its parts. One that has both a
+     * shape and parts is the same solid either way, and its parts are there to be attached to and not to be asked.
+     */
+    Optional<Form> form();
+
     /** Its own parts that may reach into {@code where}, in order of name: too many perhaps, and never one too few. */
     List<String> parts(Bounds where);
 

@@ -27,13 +27,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
- * The bench on the card: the solid parts of whatever is stood on it, as plain boxes, the subject grey and what is put
- * on it amber. The solid parts near the figure have their edges lit, red where they meet the box round it and amber
- * where they are only within the distance asked; and at choice the spaces are shown, blue-green, and how far each
- * thing reaches with all attached to it, white. The console turns and moves the subject, asks how near, puts a crate
- * where the figure is, takes the nearest thing away, and says what is attached to what.
+ * The bench on the card: the solids of whatever is stood on it, each by its own shape, the subject grey and what is put
+ * on it amber. The solids near the figure's middle have the boxes they are first looked for by lit, and a light at the
+ * nearest spot of each, as it answered: red where the middle is within it. At choice the spaces are shown,
+ * blue-green, and how far each thing reaches with all attached to it, white. The console turns and moves
+ * the subject, asks how near, puts a crate where the figure is, takes the nearest thing away, and
+ * says what is attached to what.
  */
 public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Place {
 
@@ -52,8 +54,8 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
     private final Dial turned;
     private final Dial aside;
     private final Dial raised;
-    private final Dial near = new Dial("What is near the figure: within, metres", 0, 10, 0.5);
-    private final Dial shown = new Dial("Shown besides the solid parts", List.of("nothing", "the spaces",
+    private final Dial near = new Dial("What is near the figure: within, metres", 0, 10, 1.5);
+    private final Dial shown = new Dial("Shown besides the solids", List.of("nothing", "the spaces",
             "how far each thing reaches with all on it", "both"), Integer.getInteger("umbrella.shown", 1) - 1);
     private final Dial doing = new Dial("Do", List.of("put a crate where the figure is",
             "take away the thing nearest the figure", "begin again"));
@@ -109,6 +111,11 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
         feet = observer.at();
     }
 
+    /** The figure's middle: what its solids are asked about. */
+    private Spot middle() {
+        return feet.plus(new Spot(0, TALL / 2, 0));
+    }
+
     /** The box round the figure. */
     private Place figure() {
         return new Place(new Bounds(feet.minus(new Spot(WIDE / 2, 0, WIDE / 2)),
@@ -127,7 +134,7 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
         if (doing.asks() != done) {
             done = doing.asks();
             switch (doing.step()) {
-                case 0 -> stand.put(feet.plus(new Spot(0, TALL / 2, 0)));
+                case 0 -> stand.put(middle());
                 case 1 -> stand.taken(figure());
                 default -> stand.stood(stand.subject());
             }
@@ -146,10 +153,11 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
                 shape -> painted.drawn(pass, shape, new Solids(thing.umbrella()).matrix(
                                 stand.scene().frame(new Path(name))), camera, 1,
                         name.equals(stand.subject().name()) ? new Vec3(0.55, 0.57, 0.6) : new Vec3(0.85, 0.55, 0.15))));
-        final Place figure = figure();
-        stand.solid(figure, near.value() * METRE).stream().limit(MOST).forEach(path -> edges.drawn(pass, camera,
-                stand.scene().place(path), 1.5, stand.scene().far(figure, path) > 0 ? new Vec3(1, 0.7, 0.1)
-                        : new Vec3(1, 0.1, 0.1)));
+        stand.asked(middle(), near.value() * METRE).stream().limit(MOST).forEach(asked -> {
+            final Vec3 colour = asked.off().far() > 0 ? new Vec3(1, 0.7, 0.1) : new Vec3(1, 0.1, 0.1);
+            edges.drawn(pass, camera, stand.scene().place(asked.path()), 0.8, colour);
+            edges.drawn(pass, camera, new Place(new Bounds(asked.near(), 1.5)), 3, colour);
+        });
         if (shown.step() % 2 == 1) {
             stand.spaces().forEach(path -> edges.drawn(pass, camera, stand.scene().place(path), 3,
                     new Vec3(0.2, 0.9, 0.8)));
@@ -166,14 +174,21 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
         final String line = System.lineSeparator();
         final Place figure = figure();
         final List<Path> found = stand.scene().near(figure, near.value() * METRE);
-        final List<Path> met = stand.solid(figure, 0);
+        final List<Stand.Asked> asked = stand.asked(middle(), near.value() * METRE);
         return "Its laws: " + (problems.isEmpty() ? "it holds to all of them" : String.join("; ", problems)) + line
-                + "The figure is in " + stand.scene().space(feet.plus(new Spot(0, TALL / 2, 0)))
+                + "The figure is in " + stand.scene().space(middle())
                 .map(Path::toString).orElse("no space") + line
-                + (met.isEmpty() ? "It meets nothing" : "It meets " + few(met)) + line
+                + (asked.isEmpty() ? "No solid is as near as that to its middle"
+                        : asked.stream().limit(LINES / 3).map(this::told).collect(Collectors.joining(line))) + line
                 + String.format(Locale.ENGLISH, "Within %.1f m of it, %d: ", near.value(), found.size()) + few(found)
                 + line + "What is attached to what:" + line
                 + String.join(line, stand.tree().stream().limit(LINES).map(told -> "  " + told).toList());
+    }
+
+    private String told(final Stand.Asked asked) {
+        return String.format(Locale.ENGLISH, "%s: %.1f cm %s, out is %.2f right, %.2f up, %.2f ahead", asked.path(),
+                Math.abs(asked.off().far()), asked.off().far() > 0 ? "off" : "deep", asked.off().out().across(),
+                asked.off().out().up(), asked.off().out().along());
     }
 
     private String few(final List<Path> paths) {

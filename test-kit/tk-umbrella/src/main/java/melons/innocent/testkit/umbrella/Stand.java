@@ -2,6 +2,7 @@ package melons.innocent.testkit.umbrella;
 
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Form;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Place;
@@ -67,13 +68,11 @@ public final class Stand {
     /** A crate is put where {@code spot} is, attached to the nearest solid part of anything, if any is near. */
     public Optional<String> put(final Spot spot) {
         final Umbrella crate = new Plain(new Bounds(new Spot(0, 0, 0), CRATE / 2));
-        final Place place = new Place(crate.bounds(), new Frame(spot));
-        return solid(place, REACH).stream().min(Comparator.comparingDouble(path -> scene.far(place, path)))
-                .map(path -> {
-                    final String name = "crate " + ++crates;
-                    scene = scene.changes().rooted(name, crate, new Frame(spot)).on(name, path).settled(name).scene();
-                    return name;
-                });
+        return asked(spot, REACH).stream().findFirst().map(Asked::path).map(path -> {
+            final String name = "crate " + ++crates;
+            scene = scene.changes().rooted(name, crate, new Frame(spot)).on(name, path).settled(name).scene();
+            return name;
+        });
     }
 
     /** The thing nearest {@code place} is taken away, but not the subject itself or the ground. */
@@ -85,13 +84,23 @@ public final class Stand {
         return nearest;
     }
 
-    /** The solid parts of anything within {@code distance} of {@code place}: those with no parts of their own. */
-    public List<Path> solid(final Place place, final double distance) {
-        return scene.near(place, distance).stream().filter(path -> solid(scene.umbrella(path))).toList();
+    /**
+     * What a solid answered of a spot.
+     *
+     * @param path the solid
+     * @param off  how far off its surface is, and which way is out, in the world
+     * @param near the nearest of its surface
+     */
+    public record Asked(Path path, Form.Off off, Spot near) {
     }
 
-    private boolean solid(final Umbrella umbrella) {
-        return umbrella.space().isEmpty() && umbrella.parts(umbrella.bounds()).isEmpty();
+    /** Every solid within {@code distance} of {@code spot}, by its own shape, the nearest or the deepest first. */
+    public List<Asked> asked(final Spot spot, final double distance) {
+        return scene.solids(new Place(spot), distance).stream().map(path -> {
+            final Form.Off off = scene.off(path, spot);
+            return new Asked(path, off, spot.minus(off.out().times(off.far())));
+        }).filter(asked -> asked.off().far() <= distance)
+                .sorted(Comparator.comparingDouble(asked -> asked.off().far())).toList();
     }
 
     /** Each space of anything, but for the open air. */

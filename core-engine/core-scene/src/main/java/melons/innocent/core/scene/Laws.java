@@ -14,7 +14,8 @@ import java.util.TreeSet;
  * What any umbrella object must hold to, put to one of them: it knows nothing of what it is handed, and to pass it is
  * what it means to be an umbrella object. Its bounds hold all its parts, however deep; its own way to its parts misses
  * none; stood in a scene turned some way, with a few things put on it, a search finds what going one by one finds, and
- * the same with all of it turned and moved; and a thing given one parent after another among its parts never jumps.
+ * the same with all of it turned and moved; the first look for what is solid leaves out none that is near by its own
+ * shape, each shape holding to the laws of one; and a thing given one parent after another among its parts never jumps.
  *
  * <p>What it asks is by chance, and the same every time.
  *
@@ -28,8 +29,8 @@ public record Laws(Umbrella umbrella, int asks) {
     private static final String IT = "it";
     private static final int PUT = 6;
 
-    /** One thing or part where it truly is. */
-    private record Stood(Path path, Place place) {
+    /** One thing or part where it truly is, and whether it is one that is asked by its own shape. */
+    private record Stood(Path path, Place place, Optional<Form> form) {
     }
 
     /** Everything found wrong with it, in words; nothing, where it holds to all of them. */
@@ -47,6 +48,8 @@ public record Laws(Umbrella umbrella, int asks) {
 
     /** Its parts lie within its bounds, each is named by whoever asks where it is, and so on down. */
     private void held(final Path path, final Umbrella whole, final List<String> problems) {
+        whole.form().flatMap(form -> new FormLaws(form, whole.bounds(), asks).problem()).ifPresent(
+                wrong -> problems.add(path + ": " + wrong));
         final List<String> names = whole.parts(whole.bounds());
         if (names.size() != new TreeSet<>(names).size()) {
             problems.add(path + " names a part twice");
@@ -101,11 +104,14 @@ public record Laws(Umbrella umbrella, int asks) {
         return scene;
     }
 
-    private void all(final Path path, final Umbrella whole, final Frame frame, final List<Stood> all) {
-        all.add(new Stood(path, new Place(whole.bounds(), frame)));
+    /** All of it, a part of what is solid as a whole being asked by no shape of its own. */
+    private void all(final Path path, final Umbrella whole, final Frame frame, final boolean asked,
+                     final List<Stood> all) {
+        all.add(new Stood(path, new Place(whole.bounds(), frame), asked ? whole.form() : Optional.empty()));
         whole.parts(whole.bounds()).forEach(name -> {
             final Umbrella.Fitted part = whole.part(name);
-            all(path.down(name), part.umbrella(), frame.with(part.stands()), all);
+            all(path.down(name), part.umbrella(), frame.with(part.stands()),
+                    asked && whole.form().isEmpty(), all);
         });
     }
 
@@ -113,7 +119,7 @@ public record Laws(Umbrella umbrella, int asks) {
     private void searched(final Scene scene, final Random chance, final double size, final List<String> problems) {
         final List<Stood> all = new ArrayList<>();
         scene.things().forEach((name, thing) -> all(new Path(name), thing.umbrella(), scene.frame(new Path(name)),
-                all));
+                true, all));
         final Frame whole = frame(chance, size * 10);
         final Changes moving = scene.changes();
         scene.roots().forEach(root -> moving.moved(root, whole.with(scene.frame(new Path(root)))));
@@ -130,6 +136,12 @@ public record Laws(Umbrella umbrella, int asks) {
                 problems.add("asked what is within " + distance + " of " + place + ", a search finds " + found.size()
                         + " and going one by one " + one.size());
             }
+            final List<Path> solids = scene.solids(place, distance);
+            final Spot spot = place.middle();
+            all.stream().filter(stood -> !solids.contains(stood.path()) && stood.form().filter(form ->
+                            form.off(stood.place().stands().inward(spot)).far() <= distance).isPresent())
+                    .forEach(stood -> problems.add(stood.path() + " is within " + distance + " of " + spot
+                            + " by its shape, and is not named"));
             if (!found.equals(moved.near(new Place(place.box(), whole.with(place.stands())), distance))) {
                 problems.add("turned and moved, it is found otherwise within " + distance + " of " + place);
             }
