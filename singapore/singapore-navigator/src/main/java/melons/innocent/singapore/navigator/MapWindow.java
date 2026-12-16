@@ -1,0 +1,144 @@
+package melons.innocent.singapore.navigator;
+
+import javafx.animation.AnimationTimer;
+import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Pane;
+import javafx.stage.Stage;
+import melons.innocent.road.tiles.Roads;
+
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
+
+/** The map's window, and what is done to it with the mouse. To be made and used on JavaFX's thread. */
+final class MapWindow {
+
+    /** How long one picture of it stands before the next, at least, in billionths of a second. */
+    private static final long STANDS = 30_000_000;
+    private static final double SCALE = 0.9;
+    /** How far under the window's middle the car is, as a share of the window, when the map turns with it. */
+    private static final double UNDER = 0.22;
+
+    private final Roads roads;
+    private final Supplier<Optional<Fix>> car;
+    private final Telling telling;
+    private final Seated seated;
+    private final Canvas canvas = new Canvas();
+    private final Stage stage = new Stage();
+    private final AtomicReference<Plan> planned = new AtomicReference<>();
+    private MapDrawn map;
+    private Optional<String> before = Optional.empty();
+    private double scale = SCALE;
+    /** Where it is looked at, dragged away from the car; nothing, over the car. */
+    private Optional<Looking> away = Optional.empty();
+    private double heldX;
+    private double heldY;
+
+    MapWindow(final Roads roads, final Supplier<Optional<Fix>> car, final Seated seated) {
+        this.roads = roads;
+        this.car = car;
+        this.telling = new Telling(new Called(roads.layout()));
+        this.seated = seated;
+    }
+
+    /** It opened, its roads being made ready meanwhile on a thread of their own. */
+    void shown() {
+        Thread.ofPlatform().daemon().name("navigator plan").start(() -> planned.set(new Plan(roads)));
+        final Pane middle = new Pane(canvas);
+        middle.setMinSize(0, 0);
+        canvas.widthProperty().bind(middle.widthProperty());
+        canvas.heightProperty().bind(middle.heightProperty());
+        final BorderPane whole = new BorderPane(middle);
+        whole.setTop(telling.box());
+        final Label credit = new Label("Map data \u00a9 OpenStreetMap contributors, ODbL");
+        credit.setStyle("-fx-font-size: 11; -fx-text-fill: #55606a; -fx-padding: 3 14 3 14;");
+        whole.setBottom(credit);
+        stage.setTitle("Where the car is");
+        stage.setScene(new Scene(whole));
+        telling.over().setSelected(seated.placed(stage));
+        stage.setAlwaysOnTop(telling.over().isSelected());
+        telling.over().setOnAction(set -> stage.setAlwaysOnTop(telling.over().isSelected()));
+        telling.back().setOnAction(pressed -> away = Optional.empty());
+        moved();
+        final AnimationTimer timer = timer();
+        stage.setOnHiding(closing -> {
+            seated.keep(stage);
+            timer.stop();
+        });
+        stage.show();
+        timer.start();
+    }
+
+    /** It closed, if it is open still. */
+    void hidden() {
+        stage.close();
+    }
+
+    private AnimationTimer timer() {
+        return new AnimationTimer() {
+
+            private long last;
+
+            @Override
+            public void handle(final long now) {
+                if (now - last >= STANDS) {
+                    last = now;
+                    drawn();
+                }
+            }
+        };
+    }
+
+    /** The map drawn as the car is now, if where it is and its roads are known yet. */
+    private void drawn() {
+        final Plan plan = planned.get();
+        final Optional<Fix> fix = car.get();
+        if (plan == null || fix.isEmpty() || canvas.getWidth() < 1 || canvas.getHeight() < 1) {
+            return;
+        }
+        if (map == null) {
+            map = new MapDrawn(plan);
+        }
+        final Optional<Spot> spot = map.finder().spot(fix.get(), before);
+        before = spot.map(Spot::road);
+        telling.told(fix.get(), spot);
+        telling.back().setVisible(away.isPresent());
+        final GraphicsContext g = canvas.getGraphicsContext2D();
+        map.drawn(g, looking(fix.get()), fix.get(), before.orElse(""));
+    }
+
+    private Looking looking(final Fix fix) {
+        if (away.isPresent()) {
+            final Looking at = away.get();
+            return new Looking(at.x(), at.z(), scale, at.up(), canvas.getWidth(), canvas.getHeight());
+        }
+        final boolean turned = telling.turning().isSelected();
+        final Looking over = new Looking(fix.x(), fix.z(), scale, turned ? fix.yaw() : 0, canvas.getWidth(),
+                canvas.getHeight());
+        return turned ? over.ahead(UNDER * canvas.getHeight()) : over;
+    }
+
+    private void moved() {
+        canvas.setOnMousePressed(held -> {
+            heldX = held.getX();
+            heldY = held.getY();
+        });
+        canvas.setOnMouseDragged(drag -> car.get().ifPresent(fix -> {
+            away = Optional.of(looking(fix).dragged(drag.getX() - heldX, drag.getY() - heldY));
+            heldX = drag.getX();
+            heldY = drag.getY();
+        }));
+        canvas.setOnScroll(scroll -> scale = new Looking(0, 0, scale, 0, 1, 1).nearer(Math.pow(1.0025, scroll
+                .getDeltaY())).scale());
+        canvas.setOnMouseClicked(click -> {
+            if (click.getClickCount() == 2) {
+                away = Optional.empty();
+            }
+        });
+        telling.turning().setOnAction(set -> away = Optional.empty());
+    }
+}

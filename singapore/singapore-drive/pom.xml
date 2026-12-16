@@ -25,6 +25,11 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.singapore</groupId>
+            <artifactId>singapore-navigator</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.road</groupId>
             <artifactId>road-tiles</artifactId>
             <version>${road.version}</version>

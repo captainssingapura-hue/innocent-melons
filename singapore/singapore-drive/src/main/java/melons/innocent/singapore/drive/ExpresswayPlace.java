@@ -21,13 +21,19 @@ final class ExpresswayPlace implements Place {
 
     private final TiledRoads roads;
     private final Underfoot underfoot;
+    private final Runnable each;
     private double eyeX;
     private double eyeZ;
     private double saidX;
     private double saidZ;
 
-    /** {@code roads} on {@code card}, looked at first from ({@code x}, {@code z}). */
-    ExpresswayPlace(final Card card, final Laid laid, final Roads roads, final double x, final double z) {
+    /**
+     * {@code roads} on {@code card}, looked at first from ({@code x}, {@code z}); {@code each} done once a frame, on
+     * the thread that draws it and moves what is on it.
+     */
+    ExpresswayPlace(final Card card, final Laid laid, final Roads roads, final double x, final double z,
+                    final Runnable each) {
+        this.each = each;
         this.underfoot = new Underfoot(roads);
         this.eyeX = x;
         this.eyeZ = z;
@@ -56,6 +62,7 @@ final class ExpresswayPlace implements Place {
         eyeX = camera.eye().x();
         eyeZ = camera.eye().z();
         roads.readied(eyeX, eyeZ);
+        each.run();
     }
 
     @Override
