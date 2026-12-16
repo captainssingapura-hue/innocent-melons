@@ -1,0 +1,36 @@
+# What is known of Singapore's expressways and no map has, said of sections of them by hand.
+#
+# elevation, the road, from and to in metres along it, what it is told from (datum, ground, seabed or water), and how
+# many metres over that it lies, under it below nothing.
+#
+# The Marina Coastal Expressway under the Marina Channel, for 420 m just south of the Marina Barrage, at its deepest:
+# about 20 m below mean sea level, or 14 m under the seabed, as reported when it was built (2009 and 2012). It is said
+# as the first until there is a seabed; then it may be said as "seabed -14". Where along each carriageway that is was
+# taken from where the barrage is on the map.
+elevation	MCE 1	2040	2460	datum	-20
+elevation	MCE 2	2690	3110	datum	-20
+
+# lining, what it is called, how many metres over the road its lowest course begins, and its courses from there up: each
+# how high and how long its panels are, in metres, their colour, and how glossy from 0 to 1. lined, the road, from and to
+# in metres along it, and which lining. They are on both walls wherever the road is in a tunnel there.
+#
+# The Kallang-Paya Lebar Expressway's are two courses of plain white panels over the concrete barrier, stopping short of
+# a dark ceiling; the Marina Coastal Expressway's are as plain and no course of theirs can be told from another. As seen
+# in photographs and a film of them on Wikimedia Commons (2014 and 2026). How high the courses are was judged from those;
+# how long a panel is was not to be seen, and is a guess.
+lining	two white courses	0.95	2 3 #e9e5da 0.5	1.3 3 #e9e5da 0.5
+lining	one white course	0.95	3.3 3 #e8e4da 0.6
+lined	KPE 1	3084	11535	two white courses
+lined	KPE 2	0	8446	two white courses
+lined	slip 23	0	126	two white courses
+lined	slip 29	215	1052	two white courses
+lined	slip 52	588	991	two white courses
+lined	slip 65	0	186	two white courses
+lined	slip 72	0	345	two white courses
+lined	slip 92	0	425	two white courses
+lined	slip 105	599	672	two white courses
+lined	slip 152	481	716	two white courses
+lined	MCE 1	0	4102	one white course
+lined	MCE 2	1094	5178	one white course
+lined	slip 3	0	1029	one white course
+lined	slip 7	1230	1861	one white course

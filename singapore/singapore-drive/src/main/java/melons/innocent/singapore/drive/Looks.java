@@ -9,12 +9,15 @@ import com.example.fxsuite.vulkan.shade.Look;
 import com.example.fxsuite.vulkan.term.Colour;
 import com.example.fxsuite.vulkan.term.Surface;
 
+import melons.innocent.road.spec.Lining;
+
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * What each sheet of a tile is drawn in: asphalt, road paint, concrete, the steel of barriers, the grass of banks and
- * the light of lamps; and the ground, after them all; each built once for every tile.
+ * the light of lamps; the panels on tunnels' walls, a course to each; and the ground, after them all; each built once
+ * for every tile.
  */
 final class Looks implements AutoCloseable {
 
@@ -29,12 +32,16 @@ final class Looks implements AutoCloseable {
 
     private final List<Looked> looks = new ArrayList<>();
 
-    Looks(final Card card, final Laid laid) {
+    Looks(final Card card, final Laid laid, final List<Lining.Course> courses) {
         final Shades shades = new Shades();
         try {
-            for (final Surface surface : List.of(shades.of(new Materials.Asphalt()), shades.of(new Materials
-                    .RoadPaint()), shades.of(new Materials.Concrete()), plain(STEEL), plain(BANK),
-                    plain(LAMP).glowing(LAMP), plain(GRASS))) {
+            final List<Surface> surfaces = new ArrayList<>(List.of(shades.of(new Materials.Asphalt()),
+                    shades.of(new Materials.RoadPaint()), shades.of(new Materials.Concrete()),
+                    plain(STEEL), plain(BANK),
+                    plain(LAMP).glowing(LAMP)));
+            courses.forEach(course -> surfaces.add(new PanelLook(course).surface()));
+            surfaces.add(plain(GRASS));
+            for (final Surface surface : surfaces) {
                 looks.add(new Looked(card, new Look(laid, surface)));
             }
         } catch (final RuntimeException refused) {

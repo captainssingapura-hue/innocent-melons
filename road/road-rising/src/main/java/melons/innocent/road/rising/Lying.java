@@ -8,6 +8,7 @@ import melons.innocent.road.spec.Stretch;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -19,11 +20,16 @@ import java.util.Set;
  * @param roads  the roads
  * @param middle where the middle of each place's carriageway is, by the place's number
  * @param levels how high they are to lie
+ * @param stated how high each place is whose elevation is said, by the place's number: it is that, and asks nothing
+ * else
  */
-record Lying(Collection<Sampled> roads, List<double[]> middle, Levels levels) implements Scalar {
+record Lying(Collection<Sampled> roads, List<double[]> middle, Levels levels, Map<Integer, Double> stated)
+        implements Scalar {
 
     /** How dearly an end on the ground is wished, the ground, a tunnel and the steepest slope, beside a bend. */
     private static final double SAME = 1e3;
+    /** How dearly what is said is: more than all that is only derived. */
+    private static final double SAID = 1e7;
     private static final double UNDER = 1e3;
     private static final double GROUND = 1e2;
     private static final double STEEP = 1e2;
@@ -41,11 +47,11 @@ record Lying(Collection<Sampled> roads, List<double[]> middle, Levels levels) im
         for (final Sampled road : roads) {
             final int last = road.first() + road.count() - 1;
             if (road.line().road().road().start() instanceof End.Placed && under(road, 0) == 0
-                    && !beside.contains(road.first())) {
+                    && !beside.contains(road.first()) && !stated.containsKey(road.first())) {
                 wishes.add(new Wishes.Wish(new int[] {road.first()}, new double[] {1}, 0, SAME, false));
             }
             if (road.line().road().road().finish() instanceof End.Free && under(road, road.length()) == 0
-                    && !beside.contains(last)) {
+                    && !beside.contains(last) && !stated.containsKey(last)) {
                 wishes.add(new Wishes.Wish(new int[] {last}, new double[] {1}, 0, SAME, false));
             }
             for (int k = 0; k < road.count(); k++) {
@@ -57,6 +63,10 @@ record Lying(Collection<Sampled> roads, List<double[]> middle, Levels levels) im
 
     private void lying(final Wishes wishes, final Sampled road, final int k, final List<double[]> tunnels) {
         final int at = road.first() + k;
+        if (stated.containsKey(at)) {
+            wishes.add(new Wishes.Wish(new int[] {at}, new double[] {1}, stated.get(at), SAID, false));
+            return;
+        }
         final double under = under(road, road.at(k));
         if (under > 0) {
             wishes.add(new Wishes.Wish(new int[] {at}, new double[] {-1}, under, UNDER, true));
@@ -104,12 +114,12 @@ record Lying(Collection<Sampled> roads, List<double[]> middle, Levels levels) im
         return 0;
     }
 
-    /** Where any road is in a tunnel. */
+    /** Where any road is in a tunnel, or is said to lie under the ground. */
     private List<double[]> tunnels() {
         final List<double[]> tunnels = new ArrayList<>();
         for (final Sampled road : roads) {
             for (int k = 0; k < road.count(); k++) {
-                if (under(road, road.at(k)) > 0) {
+                if (under(road, road.at(k)) > 0 || stated.getOrDefault(road.first() + k, 0.0) < 0) {
                     tunnels.add(middle.get(road.first() + k));
                 }
             }

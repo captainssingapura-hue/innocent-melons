@@ -2,9 +2,14 @@ package melons.innocent.singapore.roads;
 
 import melons.innocent.road.design.Alignment;
 import melons.innocent.road.design.Layout;
+import melons.innocent.road.spec.Carrier;
+import melons.innocent.road.spec.Elevation;
 import melons.innocent.road.spec.Fork;
+import melons.innocent.road.spec.Lining;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Road;
+import melons.innocent.road.spec.RoadSection;
+import melons.innocent.road.spec.SectionValues;
 import melons.innocent.road.standard.Standards;
 import melons.innocent.road.standard.common.CommonStandard;
 import org.junit.jupiter.api.Test;
@@ -48,6 +53,40 @@ class RaisedTest {
             assertEquals(flat.end().z(), line.end().z(), 5, line.road().road().name());
         }
         assertTrue(laid.lines().get("CTE 1").at(1_250_000).up() < -1_000, "not under the ground in its tunnel");
+    }
+
+    /** Each section whose elevation is said by hand lies so, told as it is from where the flat ground is. */
+    @Test
+    void asHighAsIsSaidByHand() {
+        final SectionValues<Elevation> said = new StatedText().elevations();
+        assertEquals(List.of(), said.problems(level));
+        assertEquals(2, said.said().size());
+        final Layout laid = new Layout(raised, standards);
+        for (final SectionValues.Said<Elevation> one : said.said()) {
+            final RoadSection section = one.section();
+            for (double s = section.from() + 2_000; s <= section.to() - 2_000; s += 1_000) {
+                assertEquals(((Elevation.Absolute) one.value()).up(), laid.lines().get(section.road()).at(s).up(), 30,
+                        section.road() + " at " + s);
+            }
+        }
+        assertEquals(new Elevation.Relative(Elevation.Level.SEABED, -1_400), new StatedText().elevations(List.of(
+                "# a note", "elevation\tMCE 1\t2040\t2460\tseabed\t-14")).said().getFirst().value());
+    }
+
+    /** Each tunnel said to be lined is there, and what it is lined with is said; one that is not said is refused. */
+    @Test
+    void linedWhereThereAreTunnels() {
+        final SectionValues<Lining> said = new StatedText().linings();
+        assertEquals(List.of(), said.problems(level));
+        assertEquals(14, said.said().size());
+        for (final SectionValues.Said<Lining> one : said.said()) {
+            final RoadSection section = one.section();
+            assertTrue(raised.road(section.road()).orElseThrow().carried().stream().anyMatch(stretch ->
+                    stretch.carrier() instanceof Carrier.Tunnel && stretch.from() < section.to()
+                            && section.from() < stretch.to()), section.road() + " is in no tunnel there");
+        }
+        assertThrows(IllegalArgumentException.class, () -> new StatedText().linings(List.of(
+                "lined\tKPE 1\t3084\t11535\tgold")));
     }
 
     @Test

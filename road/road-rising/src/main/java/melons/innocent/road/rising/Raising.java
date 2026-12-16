@@ -41,20 +41,25 @@ public record Raising(Standards standards, Levels levels) implements StatelessFu
      *
      * @param network its specification, its sections rising and falling
      * @param left    each crossing left out, level
+     * @param unmet   each road that could not come to an elevation said of it, or only by being too steep
      */
-    public record Raised(Network network, List<String> left) {
+    public record Raised(Network network, List<String> left, List<String> unmet) {
         public Raised {
             left = List.copyOf(left);
+            unmet = List.copyOf(unmet);
         }
     }
 
     /** {@code network} raised. */
     public Raised raised(final Network network) {
-        return raised(network, Set.of());
+        return raised(network, Set.of(), new Stated());
     }
 
-    /** The same; which of the two roads is over is only {@code guessed} at some crossings, by their names. */
-    public Raised raised(final Network network, final Set<String> guessed) {
+    /**
+     * The same, some elevations {@code stated}; and which of the two roads is over only {@code guessed} at some
+     * crossings, by their names.
+     */
+    public Raised raised(final Network network, final Set<String> guessed, final Stated stated) {
         final Layout layout = new Layout(network, standards);
         final Map<String, Sampled> roads = new LinkedHashMap<>();
         int first = 0;
@@ -68,8 +73,11 @@ public record Raising(Standards standards, Levels levels) implements StatelessFu
         final Asked asked = new Asked(layout, roads, levels.clear());
         final Set<Long> together = asked.together(new Wishes(first));
         final Crossings crossings = new Crossings(asked, together, levels, guessed);
-        final double[] heights = heights(asked, together, crossings, first);
-        return new Raised(met(new Graded(crossings.said(network), roads, heights, Map.of())), crossings.left());
+        final Map<Integer, Double> said = stated.places(network, roads.values());
+        final double[] heights = heights(asked, together, crossings, new Lying(roads.values(), asked.middle(), levels,
+                said), first);
+        return new Raised(met(new Graded(crossings.said(network), roads, heights, Map.of())), crossings.left(),
+                stated.unmet(roads.values(), said, heights));
     }
 
     /** {@code graded} again and again, each road's ends as high as the roads it leaves and joins have come to be. */
@@ -86,8 +94,8 @@ public record Raising(Standards standards, Levels levels) implements StatelessFu
     }
 
     /** The heights, {@code crossings} given up little by little until those left have their room. */
-    private double[] heights(final Asked asked, final Set<Long> together, final Crossings crossings, final int count) {
-        final Lying lying = new Lying(asked.roads().values(), asked.middle(), levels);
+    private double[] heights(final Asked asked, final Set<Long> together, final Crossings crossings, final Lying lying,
+                             final int count) {
         final List<Wishes.Wish> touching = new Touching(asked.middle(), asked.roads().values(), crossings.crossed(),
                 lying).wishes();
         final int[] firsts = asked.roads().values().stream().mapToInt(Sampled::first).toArray();

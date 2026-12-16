@@ -33,6 +33,7 @@ public final class Sheet {
     private final List<Point> points = new ArrayList<>();
     private final List<Point> facings = new ArrayList<>();
     private final List<Integer> corners = new ArrayList<>();
+    private final List<Point> laid = new ArrayList<>();
 
     public List<Point> points() {
         return points;
@@ -40,6 +41,14 @@ public final class Sheet {
 
     public List<Point> facings() {
         return facings;
+    }
+
+    /**
+     * Where on what is laid each point is, so far along it and so far up: one for each point, or none at all, where
+     * nothing is laid and a point is where it is.
+     */
+    public List<Point> laid() {
+        return laid;
     }
 
     public List<Integer> corners() {
@@ -65,6 +74,12 @@ public final class Sheet {
             corners.add(turned >= 0 ? first + k - 1 : first + k);
             corners.add(turned >= 0 ? first + k : first + k - 1);
         }
+    }
+
+    /** Four corners going round, as {@link #face}, each at that place {@code on} what is laid there. */
+    void laid(final Point[] round, final Point toward, final Point[] on) {
+        face(round[0], round[1], round[2], round[3], toward);
+        laid.addAll(List.of(on));
     }
 
     /** Four corners going round, one face, facing the way {@code toward} does more than the other way. */
