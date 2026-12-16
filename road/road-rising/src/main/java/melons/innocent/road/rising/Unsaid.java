@@ -12,9 +12,11 @@ import melons.innocent.road.standard.Standards;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -29,10 +31,14 @@ public final class Unsaid {
     private static final double SHARED = 200;
     /** Two that turn from each other by less than this run along each other. */
     private static final double ALONG = StrictMath.sin(Math.toRadians(25));
-    /** How near a crossing that is said to be there is another that is the same; or one found, along its road. */
+    /** How far on along a road from where another lies over it that does so again. */
+    private static final double ON = 5_000;
+    /** How near a crossing that is said to be there is another that is the same. */
     private static final double SAME = 15_000;
     /** How near a place a bridge or a tunnel is, for it to be there. */
     private static final double THERE = 1_500;
+    /** The same, for roads that run along each other. */
+    private static final double BESIDE = 6_000;
     /** How much faster a road is, for it not to be cut across on the level. */
     private static final double FASTER = 1.4;
     private static final double SQUARE = 4_000;
@@ -41,6 +47,7 @@ public final class Unsaid {
     private final Network network;
     private final List<Sampled> roads = new ArrayList<>();
     private final Forking forking;
+    private final Set<String> guessed = new HashSet<>();
 
     /** A place along a road: its middle, half as wide as it is, and the way it goes. */
     private record Place(Sampled road, double s, double x, double z, double half, double wayX, double wayZ) {
@@ -69,20 +76,50 @@ public final class Unsaid {
     /** The network, with what it did not say. */
     public Network said() {
         final List<Separation> all = new ArrayList<>(network.separations());
+        final List<Meeting> undecided = new ArrayList<>();
         meetings().values().forEach(meetings -> {
             double last = Double.NEGATIVE_INFINITY;
+            boolean found = false;
             for (final Meeting meeting : meetings) {
-                if (meeting.s() - last > SAME) {
-                    final Optional<Separation> found = over(meeting, all.size());
-                    if (found.isPresent() && !known(meeting)) {
-                        all.add(found.get());
-                        last = meeting.s();
-                    }
+                // wherever they lie over each other, for as long as they do, is one crossing
+                found = found && meeting.s() - last < ON;
+                last = meeting.s();
+                if (found || known(meeting)) {
+                    continue;
+                }
+                final Optional<Separation> over = over(meeting, all.size());
+                over.ifPresent(all::add);
+                found = over.isPresent();
+                if (!found && !meeting.along()) {
+                    undecided.add(meeting);
                 }
             }
         });
+        undecided.forEach(meeting -> again(meeting, all).ifPresent(all::add));
         return new Network(network.governed(), network.roads(), network.junctions(), network.forks(), all,
                 network.landmarks());
+    }
+
+    /** Two that cross once more, where nothing tells which is over: the same one, it is guessed, as is elsewhere. */
+    private Optional<Separation> again(final Meeting meeting, final List<Separation> all) {
+        final String one = meeting.one().name();
+        final String other = meeting.other().name();
+        if (all.stream().anyMatch(over -> over.upper().equals(one) && over.lower().equals(other)
+                && Math.abs(over.near().or(0.0) - meeting.s()) < ON || over.upper().equals(other) && over.lower()
+                        .equals(one) && Math.abs(over.near().or(0.0) - meeting.t()) < ON)) {
+            return Optional.empty();
+        }
+        return all.stream().filter(over -> Set.of(over.upper(), over.lower()).equals(Set.of(one, other))).findFirst()
+                .map(over -> {
+                    guessed.add("found " + all.size());
+                    return new Separation("found " + all.size(), over.upper(), over.lower(), new Given.Stated<>(
+                            over.upper().equals(one) ? meeting.s() : meeting.t()), new Given.Derived<>());
+                });
+    }
+
+    /** Which of the crossings it said were found with nothing at the very place to tell which road is over. */
+    public Set<String> guessed() {
+        return Set.copyOf(guessed);
     }
 
     /** Where any two lie over the same ground, in order along the first. */
@@ -128,9 +165,19 @@ public final class Unsaid {
             // the two ways of one road, side by side
             return Optional.empty();
         }
-        final int one = level(meeting.one(), meeting.s());
-        final int other = level(meeting.other(), meeting.t());
+        if (meeting.along() && level(meeting.one(), meeting.s(), BESIDE) == level(meeting.other(), meeting.t(),
+                BESIDE)) {
+            // two that go side by side over one thing, the one's bridge begun a little before the other's
+            return Optional.empty();
+        }
+        final int one = level(meeting.one(), meeting.s(), THERE);
+        final int other = level(meeting.other(), meeting.t(), THERE);
         double upper = one - other;
+        final boolean guess = upper == 0;
+        if (upper == 0 && one == 0 && !meeting.along()) {
+            // a bridge that stops a little short of it
+            upper = level(meeting.one(), meeting.s(), BESIDE) - level(meeting.other(), meeting.t(), BESIDE);
+        }
         if (upper == 0 && one == 0 && !meeting.along()) {
             final double faster = meeting.one().speed() / meeting.other().speed();
             upper = faster > FASTER ? 1 : faster < 1 / FASTER ? -1 : 0;
@@ -138,15 +185,18 @@ public final class Unsaid {
         if (upper == 0) {
             return Optional.empty();
         }
+        if (guess) {
+            guessed.add("found " + number);
+        }
         return Optional.of(new Separation("found " + number, (upper > 0 ? meeting.one() : meeting.other()).name(),
                 (upper > 0 ? meeting.other() : meeting.one()).name(), new Given.Stated<>(upper > 0 ? meeting.s()
                         : meeting.t()), new Given.Derived<>()));
     }
 
-    /** What carries a road there: 1 a bridge, -1 a tunnel, 0 neither. */
-    private int level(final Sampled road, final double s) {
+    /** What carries a road there, or within {@code near}: 1 a bridge, -1 a tunnel, 0 neither. */
+    private int level(final Sampled road, final double s, final double near) {
         for (final Stretch stretch : road.line().road().road().carried()) {
-            if (s > stretch.from() - THERE && s < stretch.to() + THERE) {
+            if (s > stretch.from() - near && s < stretch.to() + near) {
                 return stretch.carrier() instanceof Carrier.Tunnel ? -1 : 1;
             }
         }

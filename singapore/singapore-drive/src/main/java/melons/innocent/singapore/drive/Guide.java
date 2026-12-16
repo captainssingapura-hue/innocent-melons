@@ -22,6 +22,12 @@ final class Guide {
     private static final double TURNED = 0.16;
     private static final double STEP = 50;
     private static final double SEARCHED = 1_500;
+    private static final double HALF = 175;
+    private static final double JUST = 5;
+    /** How far in from a road's left edge the middle of its left lane is: its shoulder, and half the lane. */
+    private static final double IN = 425;
+    /** Over how long it goes from one lane to another, at most, where it leaves a road or has come onto one. */
+    private static final double OVER = 30_000;
 
     private final Roads roads;
     private final List<Leg> legs;
@@ -66,8 +72,8 @@ final class Guide {
 
     /** How far from its lane's middle a place is. */
     double off(final double x, final double z) {
-        final Row row = roads.row(road(), along);
-        return Math.hypot(x - row.x(lane(row)), z - row.z(lane(row)));
+        final double[] at = place(leg, along);
+        return Math.hypot(x - at[0], z - at[1]);
     }
 
     private void follow(final double x, final double z) {
@@ -98,14 +104,45 @@ final class Guide {
         return place(on, Math.min(s, legs.get(on).to()));
     }
 
+    /** Where it goes, so far along a road of its way: in its lane, but for where it goes over to another. */
     private double[] place(final int on, final double s) {
-        final Row row = roads.row(legs.get(on).road(), s);
-        return new double[] {row.x(lane(row)), row.z(lane(row))};
+        final Leg at = legs.get(on);
+        final Row row = roads.row(at.road(), s);
+        double u = lane(row);
+        final double over = Math.min(OVER, (at.to() - at.from()) / 2);
+        if (on < legs.size() - 1 && !joining(on + 1) && at.to() - s < over) {
+            // to the lanes the next road leaves by, before it does, as far as there are any here
+            final Row next = roads.row(legs.get(on + 1).road(), legs.get(on + 1).from());
+            final double there = across(at, at.to(), new double[] {next.x(lane(next)), next.z(lane(next))});
+            u = mixed(Math.clamp(there, Math.min(row.left() + IN, u), u), u, (at.to() - s) / over);
+        } else if (on > 0 && s - at.from() < over) {
+            // from where the one before was left, just short of which it still has its lanes
+            u = mixed(across(at, at.from(), place(on - 1, legs.get(on - 1).to() - JUST)), u, (s - at.from()) / over);
+        }
+        return new double[] {row.x(u), row.z(u)};
     }
 
-    /** The middle of its right-hand lane; of it all, if it has none. */
+    /** Whether a road is come onto somewhere along it, and not where it leaves the one before. */
+    private boolean joining(final int on) {
+        return legs.get(on).from() > 0;
+    }
+
+    /** How far across from the line of {@code leg} {@code s} along it a place is. */
+    private double across(final Leg leg, final double s, final double[] place) {
+        final Row row = roads.row(leg.road(), s);
+        return (place[0] - row.x()) * row.right().x() + (place[1] - row.z()) * row.right().z();
+    }
+
+    /** {@code from} at nothing and {@code to} at one, gone over to gently. */
+    private double mixed(final double from, final double to, final double on) {
+        final double share = Math.clamp(on, 0, 1);
+        return from + (to - from) * share * share * (3 - 2 * share);
+    }
+
+    /** The middle of its right-hand lane, or half a lane in from where that closes; of it all, if it has none. */
     private double lane(final Row row) {
-        return row.lines().size() > 1 ? (row.lines().get(0) + row.lines().get(1)) / 2 : (row.left() + row.edge()) / 2;
+        return row.lines().size() > 1 ? row.lines().getFirst() - Math.min(HALF, (row.lines().getFirst() - row.lines()
+                .getLast()) / 2) : (row.left() + row.edge()) / 2;
     }
 
 }

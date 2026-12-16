@@ -8,12 +8,13 @@ import melons.innocent.road.spec.Stretch;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 /**
  * What each road asks of its own heights, whatever others there are: to lie as near as may be to where roads lie of
- * themselves, bending no more than it must; on the ground at an end of its own; no steeper than a road of its class may
- * be; under the ground where it is said to be in a tunnel, the deeper the further in if it goes right through; and
- * nowhere else under it, but on its way there.
+ * themselves, bending no more than it must; on the ground at an end of its own, unless another road is beside it
+ * there; no steeper than a road of its class may be; under the ground where it is said to be in a tunnel, the deeper
+ * the further in if it goes right through; and nowhere else under it, but on its way there.
  *
  * @param roads  the roads
  * @param middle where the middle of each place's carriageway is, by the place's number
@@ -34,15 +35,18 @@ record Lying(Collection<Sampled> roads, List<double[]> middle, Levels levels) im
     /** How steeply a tunnel goes on down from its portal. */
     private static final double DOWN = 0.03;
 
-    void wished(final Wishes wishes) {
+    /** All it asks, the places {@code beside} another road lying as that does and not on the ground. */
+    void wished(final Wishes wishes, final Set<Integer> beside) {
         final List<double[]> tunnels = tunnels();
         for (final Sampled road : roads) {
-            if (road.line().road().road().start() instanceof End.Placed && under(road, 0) == 0) {
+            final int last = road.first() + road.count() - 1;
+            if (road.line().road().road().start() instanceof End.Placed && under(road, 0) == 0
+                    && !beside.contains(road.first())) {
                 wishes.add(new Wishes.Wish(new int[] {road.first()}, new double[] {1}, 0, SAME, false));
             }
-            if (road.line().road().road().finish() instanceof End.Free && under(road, road.length()) == 0) {
-                wishes.add(new Wishes.Wish(new int[] {road.first() + road.count() - 1}, new double[] {1}, 0, SAME,
-                        false));
+            if (road.line().road().road().finish() instanceof End.Free && under(road, road.length()) == 0
+                    && !beside.contains(last)) {
+                wishes.add(new Wishes.Wish(new int[] {last}, new double[] {1}, 0, SAME, false));
             }
             for (int k = 0; k < road.count(); k++) {
                 lying(wishes, road, k, tunnels);

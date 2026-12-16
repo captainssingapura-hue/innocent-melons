@@ -12,15 +12,18 @@ import melons.innocent.road.tiles.Roads;
 import melons.innocent.road.tiles.Row;
 import org.junit.jupiter.api.Test;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The expressways driven by the engine's own car with nobody at the wheel: every road of the Central Expressway from
- * end to end, at the speed it is made for or a town's, the car on its surface all the way, over what it passes over and
+ * The expressways driven by the engine's own car with nobody at the wheel: every carriageway and slip road from end to
+ * end, at the speed it is made for or a town's, the car on its surface all the way, over what it passes over and
  * under what passes over it.
  */
 class DrivenTest {
@@ -29,6 +32,9 @@ class DrivenTest {
     /** A road shorter than this is not driven; nor the first and the last of one, the car half off its end. */
     private static final double SHORT = 5_000;
     private static final double LAST = 600;
+    private static final double KM = 100_000;
+    /** How much of a road is driven by one car, at most. */
+    private static final double PART = 4 * KM;
     private static final double KMH = 100 / 3.6;
 
     private final Roads roads = new Kept().roads();
@@ -37,20 +43,26 @@ class DrivenTest {
 
     @Test
     void everyRoadOfItDrivenOnItsSurfaceAllTheWay() {
-        final List<Driven> runs = roads.layout().lines().values().parallelStream().filter(this::own).map(line ->
-                driven(new Guide.Leg(line.road().road().name(), LAST, line.road().length() - LAST),
-                        Math.min(90, ((CommonRoad) line.road().road().asked()).speed()) * KMH)).toList();
-        assertTrue(runs.size() >= 65, runs.size() + " roads driven");
+        final List<Guide.Leg> legs = roads.layout().lines().values().stream().filter(line -> line.road().length()
+                > SHORT).flatMap(this::legs).toList();
+        // the longest first, so that none is left to be waited for
+        final List<Driven> runs = legs.stream().sorted(Comparator.comparingDouble(leg -> leg.from() - leg.to()))
+                .toList().parallelStream().map(leg -> driven(leg, Math.min(90, ((CommonRoad) roads.layout().lines()
+                        .get(leg.road()).road().road().asked()).speed()) * KMH)).toList();
+        assertTrue(legs.stream().map(Guide.Leg::road).distinct().count() >= 145, legs.size() + " legs driven");
+        assertTrue(legs.stream().mapToDouble(leg -> leg.to() - leg.from()).sum() > 400 * KM, "400 km of them");
         assertTrue(runs.stream().anyMatch(run -> run.highest() > 900) && runs.stream().anyMatch(run -> run.lowest()
                 < -1_000), "over the highest of it and through the lowest");
         assertEquals("", runs.stream().filter(run -> !run.there() || run.off() > 250 || run.over() > 25)
                 .map(Driven::toString).collect(Collectors.joining("\n")));
     }
 
-    /** Whether a road is the Central Expressway's or a slip road, and not another's that only comes by. */
-    private boolean own(final Alignment line) {
-        final String name = line.road().road().name();
-        return line.road().length() > SHORT && (name.startsWith("CTE ") || name.startsWith("slip "));
+    /** A road parted into lengths that are each driven by a car of its own, each going on a little into the next. */
+    private Stream<Guide.Leg> legs(final Alignment line) {
+        final double length = line.road().length();
+        final int parts = (int) Math.ceil(length / PART);
+        return IntStream.range(0, parts).mapToObj(k -> new Guide.Leg(line.road().road().name(), Math.max(LAST, length
+                * k / parts), Math.min(length - LAST, length * (k + 1) / parts + LAST)));
     }
 
     @Test

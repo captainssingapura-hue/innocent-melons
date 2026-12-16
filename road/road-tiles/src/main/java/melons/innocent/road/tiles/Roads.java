@@ -39,6 +39,7 @@ public final class Roads {
     private final Layout layout;
     private final Beside beside;
     private final Easing easing;
+    private final Narrowing narrowing;
     private final Mending mending;
     private final Apart apart;
     private final Map<String, List<Fork>> forks;
@@ -50,6 +51,7 @@ public final class Roads {
         this.layout = layout;
         this.beside = new Beside(layout);
         this.easing = new Easing(layout);
+        this.narrowing = new Narrowing(layout);
         this.mending = new Mending(layout);
         this.apart = new Apart(layout, mending);
         this.forks = layout.network().forks().stream().collect(Collectors.groupingBy(Fork::road));
@@ -130,13 +132,14 @@ public final class Roads {
         final Alignment line = layout.lines().get(road);
         final Pose at = line.at(s);
         final double heading = Math.toRadians(at.heading());
-        final double wider = easing.wider(road, s);
+        final double wider = easing.wider(road, s) - narrowing.left(road, s);
+        final double in = narrowing.right(road, s);
         final Row.Way right = new Row.Way(StrictMath.cos(heading), -StrictMath.sin(heading));
         final double aside = apart.aside(road, s);
         return new Row(s, at.x() + mending.x(road, s) - aside * right.x(), at.z() + mending.z(road, s) - aside
                 * right.z(), at.up() + PAVED, right,
-                -line.road().edge(Side.LEFT, s) - wider, line.road().edge(Side.RIGHT, s),
-                roofed(road, s, at.up()), lines(line, s, wider));
+                -line.road().edge(Side.LEFT, s) - wider, line.road().edge(Side.RIGHT, s) - in,
+                roofed(road, s, at.up()), lines(line, s, wider, in));
     }
 
     /** Whether {@code road} goes on in a tunnel {@code s} along it: where it is said to, and is deep enough. */
@@ -150,8 +153,11 @@ public final class Roads {
         return beside;
     }
 
-    /** The edges of its lanes {@code s} along it, from the right, the last of them {@code wider} out. */
-    private List<Double> lines(final Alignment line, final double s, final double wider) {
+    /**
+     * The edges of its lanes {@code s} along it, from the right, the first of them {@code in} by so much and the last
+     * {@code wider} out; with none of those between that would leave a lane too narrow to be one.
+     */
+    private List<Double> lines(final Alignment line, final double s, final double wider, final double in) {
         final List<Double> lines = new ArrayList<>();
         final List<Strip> strips = line.road().road().strips().listed();
         double across = line.road().edge(Side.RIGHT, s);
@@ -165,10 +171,16 @@ public final class Roads {
             }
             across -= wide;
         }
-        if (wider > 0 && !lines.isEmpty()) {
-            lines.add(lines.removeLast() - wider);
+        if (lines.isEmpty() || wider == 0 && in == 0) {
+            return lines;
         }
-        return lines;
+        final double first = lines.getFirst() - in;
+        final double last = lines.getLast() - wider;
+        final List<Double> moved = new ArrayList<>(List.of(first));
+        lines.subList(1, lines.size() - 1).stream().filter(at -> at < first - LANE && at > last + LANE)
+                .forEach(moved::add);
+        moved.add(last);
+        return moved;
     }
 
     private void parted(final Alignment line) {

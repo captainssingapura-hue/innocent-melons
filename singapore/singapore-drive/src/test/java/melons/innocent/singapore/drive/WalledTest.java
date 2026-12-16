@@ -1,6 +1,8 @@
 package melons.innocent.singapore.drive;
 
 import melons.innocent.road.tiles.Key;
+import melons.innocent.road.design.Alignment;
+import melons.innocent.road.spec.End;
 import melons.innocent.road.tiles.Barrier;
 import melons.innocent.road.tiles.Roads;
 import melons.innocent.road.tiles.Row;
@@ -59,7 +61,7 @@ class WalledTest {
         }
         final List<String> gaps = new ArrayList<>();
         for (final Walk walk : walks) {
-            if (Math.abs(walk.up()) > OVER && !(goesOn(near, walk, walk.x0(), walk.z0())
+            if (Math.abs(walk.up()) > OVER && !stops(walk) && !(goesOn(near, walk, walk.x0(), walk.z0())
                     && goesOn(near, walk, walk.x1(), walk.z1()))) {
                 gaps.add(String.format("%s at %.0f m, %.1f m up", walk.road(), walk.s() / 100, walk.up() / 100));
             }
@@ -92,6 +94,15 @@ class WalledTest {
                 }
             }
         }
+    }
+
+    /** Whether it is where a road comes to its end at a street that is not there yet, not high over the ground. */
+    private boolean stops(final Walk walk) {
+        final Alignment line = roads.layout().lines().get(walk.road());
+        return line.road().road().finish() instanceof End.Free && line.road().length() - walk.s() < 600
+                && walk.up() < 150 && roads.layout().network().forks().stream().noneMatch(fork ->
+                fork.road().equals(walk.road())
+                && line.road().length() - fork.at() < 20_000);
     }
 
     private boolean goesOn(final Map<Key, List<Walk>> near, final Walk walk, final double x, final double z) {

@@ -17,21 +17,29 @@ import java.util.Set;
  * Some expressways out of a network, all there is of each: both its carriageways, every slip road that leaves or
  * joins them, and every one that leaves or joins one of those, but for the ways through street junctions
  * ({@link Links}); with the carriageways of whatever other expressways those come from and go to, but not the slip
- * roads that are only theirs. A road that started from one left out starts where it did all the same, and one that
+ * roads that are only theirs. And of other expressways only their carriageways, with the slip roads from one expressway
+ * to another ({@link Through}). A road that started from one left out starts where it did all the same, and one that
  * ended on one ends free.
  *
- * @param called the expressways, as they are called: CTE, PIE
+ * @param called  the expressways all of which is taken, as they are called: CTE, PIE
+ * @param through those only gone through
  */
-public record Entire(List<String> called) implements StatelessFunctionalObject {
+public record Entire(List<String> called, List<String> through) implements StatelessFunctionalObject {
 
     /** What a slip road's name begins with. */
-    private static final String SLIP = "slip ";
+    static final String SLIP = "slip ";
 
     public Entire {
         called = List.copyOf(called);
-        if (called.isEmpty()) {
+        through = List.copyOf(through);
+        if (called.isEmpty() && through.isEmpty()) {
             throw new IllegalArgumentException("no expressway is called for");
         }
+    }
+
+    /** All of those {@code called}, and of no others more than they come to. */
+    public Entire(final List<String> called) {
+        this(called, List.of());
     }
 
     /** Them out of {@code expressways}, which {@code layout} has laid out. */
@@ -40,6 +48,12 @@ public record Entire(List<String> called) implements StatelessFunctionalObject {
         final Set<String> names = names(whole);
         names.removeAll(new Links(expressways, layout).of(names.stream().filter(name -> name.startsWith(SLIP))
                 .toList()));
+        final Set<String> ways = ways(whole, through);
+        names.addAll(ways);
+        if (!through.isEmpty()) {
+            ways.addAll(ways(whole, called));
+            names.addAll(new Through(layout).of(ways));
+        }
         final List<Fork> forks = whole.forks().stream().filter(fork -> names.contains(fork.road())
                 && names.contains(branch(whole, fork))).toList();
         return new Network(whole.governed(), whole.roads().stream().filter(road -> names.contains(road.name()))
@@ -49,15 +63,7 @@ public record Entire(List<String> called) implements StatelessFunctionalObject {
     }
 
     private Set<String> names(final Network whole) {
-        final Set<String> names = new LinkedHashSet<>();
-        for (final String one : called) {
-            final List<String> ways = whole.roads().stream().map(Road::name).filter(name -> name.startsWith(one + " "))
-                    .toList();
-            if (ways.isEmpty() || SLIP.startsWith(one)) {
-                throw new IllegalArgumentException("no expressway here is called " + one);
-            }
-            names.addAll(ways);
-        }
+        final Set<String> names = ways(whole, called);
         final Deque<String> left = new ArrayDeque<>(names);
         while (!left.isEmpty()) {
             final String road = left.poll();
@@ -71,6 +77,20 @@ public record Entire(List<String> called) implements StatelessFunctionalObject {
                     }
                 }
             }
+        }
+        return names;
+    }
+
+    /** The carriageways of {@code expressways}. */
+    private Set<String> ways(final Network whole, final List<String> expressways) {
+        final Set<String> names = new LinkedHashSet<>();
+        for (final String one : expressways) {
+            final List<String> ways = whole.roads().stream().map(Road::name).filter(name -> name.startsWith(one + " "))
+                    .toList();
+            if (ways.isEmpty() || SLIP.startsWith(one)) {
+                throw new IllegalArgumentException("no expressway here is called " + one);
+            }
+            names.addAll(ways);
         }
         return names;
     }

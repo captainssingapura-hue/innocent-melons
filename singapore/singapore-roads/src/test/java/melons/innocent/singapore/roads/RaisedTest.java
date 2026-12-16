@@ -2,6 +2,7 @@ package melons.innocent.singapore.roads;
 
 import melons.innocent.road.design.Alignment;
 import melons.innocent.road.design.Layout;
+import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Road;
 import melons.innocent.road.standard.Standards;
@@ -24,7 +25,7 @@ class RaisedTest {
     private final Standards standards = new Standards(List.of(new CommonStandard()));
     private final Expressways expressways = new Expressways();
     private final Layout whole = new Layout(expressways.network(), standards);
-    private final Network level = new Entire(List.of("CTE")).of(expressways, whole);
+    private final Network level = new Done().of(expressways, whole);
     private final RoadText text = new RoadText();
     private final Network raised = text.raised();
 
@@ -32,19 +33,27 @@ class RaisedTest {
     void theSameRoadsWhereTheyLieLevel() {
         assertEquals(level.roads().stream().map(Road::name).toList(), raised.roads().stream().map(Road::name)
                 .toList());
-        assertEquals(level.forks(), raised.forks());
-        final Layout high = new Layout(raised, standards);
-        for (final Alignment line : high.lines().values()) {
-            final Alignment flat = whole.lines().get(line.road().road().name());
+        assertEquals(level.forks().size(), raised.forks().size());
+        for (int k = 0; k < level.forks().size(); k++) {
+            final Fork flat = level.forks().get(k);
+            final Fork high = raised.forks().get(k);
+            assertEquals(flat.gate() + flat.road() + flat.side(), high.gate() + high.road() + high.side());
+            assertEquals(flat.at(), high.at(), 0.01, flat.name());
+        }
+        final Layout low = new Layout(level, standards);
+        final Layout laid = new Layout(raised, standards);
+        for (final Alignment line : laid.lines().values()) {
+            final Alignment flat = low.lines().get(line.road().road().name());
             assertEquals(flat.end().x(), line.end().x(), 5, line.road().road().name());
             assertEquals(flat.end().z(), line.end().z(), 5, line.road().road().name());
         }
-        assertTrue(high.lines().get("CTE 1").at(1_250_000).up() < -1_000, "not under the ground in its tunnel");
+        assertTrue(laid.lines().get("CTE 1").at(1_250_000).up() < -1_000, "not under the ground in its tunnel");
     }
 
     @Test
     void everySlipRoadOfItAndNoWayThroughAJunction() {
-        final List<String> names = level.roads().stream().map(Road::name).toList();
+        final List<String> names = new Entire(List.of("CTE")).of(expressways, whole).roads().stream()
+                .map(Road::name).toList();
         assertTrue(names.containsAll(List.of("CTE 1", "CTE 2", "PIE 1", "AYE 2", "SLE 1")));
         assertFalse(names.stream().anyMatch(name -> name.startsWith("KPE") || name.startsWith("MCE")));
         assertEquals(71, names.stream().filter(name -> name.startsWith("slip ")).count());

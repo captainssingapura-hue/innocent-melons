@@ -32,7 +32,7 @@ public record Parting(Forked forked, Alignment branch) implements Scalar {
     public record Beside(double out, double along, double apart) implements Scalar {
     }
 
-    /** Places along the branch from the gate, until their edges are {@code nose} apart; all there are, if never. */
+    /** Places along the branch from the gate, until their edges are {@code nose} apart or the other road ends. */
     public List<Beside> until(final double nose) {
         final List<Beside> places = new ArrayList<>();
         final double length = branch.road().length();
@@ -40,7 +40,12 @@ public record Parting(Forked forked, Alignment branch) implements Scalar {
         for (double out = 0; out <= Math.min(length, FURTHEST); out += LOOK) {
             final double s = forked.leaving() ? out : length - out;
             final double[] inner = inner(s);
-            along = nearest(inner, along);
+            final double before = along;
+            along = nearest(inner, before);
+            if (out > 0 && along == before && (along == 0 || along == forked.through().road().length())) {
+                // the other road ends here, and the branch goes on beside nothing
+                return places;
+            }
             final Pose at = forked.through().at(along);
             final double heading = Math.toRadians(at.heading());
             final double across = (inner[0] - at.x()) * StrictMath.cos(heading)

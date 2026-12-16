@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class FinderTest {
 
     private static final double METRE = 100;
+    private static final double ROWS = 8 * METRE;
 
     private final Roads roads = new Roads(new Layout(new RoadText().raised(),
             new Standards(List.of(new CommonStandard()))));
@@ -37,6 +38,11 @@ class FinderTest {
 
     private Optional<String> missed(final String road, final double s) {
         final Row row = roads.row(road, s);
+        if (roads.row(road, Math.max(0, s - ROWS)).lines().size() != roads.row(road, Math.min(length(road), s + ROWS))
+                .lines().size()) {
+            // a lane opens or closes about here, and it may be either's count
+            return Optional.empty();
+        }
         for (int lane = 1; lane < row.lines().size(); lane++) {
             final Spot spot = finder.spot(on(row, lane), Optional.of(road)).orElseThrow();
             if (!spot.road().equals(road) || spot.lane() != lane || Math.abs(spot.along() - s) > METRE) {

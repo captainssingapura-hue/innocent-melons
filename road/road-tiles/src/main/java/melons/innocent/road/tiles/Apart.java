@@ -7,13 +7,17 @@ import melons.innocent.road.design.Worked;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Road;
+import melons.innocent.road.spec.Separation;
 import melons.innocent.road.spec.Side;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableSet;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -39,9 +43,9 @@ final class Apart {
     /** How far over each other two may be, and how wide a square places are sorted into. */
     private static final double MOST = 1_500;
     private static final double SQUARE = 2_500;
-    private static final int LEFT = 1;
-    private static final int RIGHT = 2;
-    private static final int BOTH = LEFT | RIGHT;
+    /** How far from where two cross they cannot be kept apart, along either. */
+    private static final double ABOUT = 20_000;
+    private static final NavigableSet<Double> NONE = Collections.emptyNavigableSet();
     /** How often they are moved: what one held at a fork cannot give, the other then does. */
     private static final int TIMES = 4;
 
@@ -60,15 +64,17 @@ final class Apart {
     private final Layout layout;
     private final Mending mending;
     private final Forking forking;
+    private final Siblings siblings;
     private final Map<String, Double> speeds;
     private final Map<String, double[]> aside = new HashMap<>();
-    /** On which side of another a road has been seen, by the names of the two. */
-    private final Map<String, Integer> sides = new HashMap<>();
+    /** Where along it a road has been seen on one side of another, by the names of the two and whether on the left. */
+    private final Map<String, NavigableSet<Double>> sides = new HashMap<>();
 
     Apart(final Layout layout, final Mending mending) {
         this.layout = layout;
         this.mending = mending;
         this.forking = new Forking(layout, ROOM);
+        this.siblings = new Siblings(layout);
         this.speeds = layout.network().roads().stream().collect(Collectors.toMap(Road::name, road -> layout.standards()
                 .rules(road.asked(), layout.network().over(road)).orElseThrow().motion().speed()));
         layout.lines().forEach((road, line) -> aside.put(road, new double[(int) Math.ceil(line.road().length() / EVERY)
@@ -152,12 +158,15 @@ final class Apart {
         if (alike < OPPOSITE) {
             return gap > -MOST && gap < ROOM && higher < LEVEL ? (ROOM - gap) / 2 : 0;
         }
-        if (alike < -OPPOSITE || higher > ABOVE || spot.speed() > other.speed() || crossing(spot.road(), other.road())
-                || forking.at(spot.road(), spot.s(), other.road(), other.s())) {
+        if (alike < -OPPOSITE || higher > ABOVE || spot.speed() > other.speed() || crossing(spot, other)
+                || forking.at(spot.road(), spot.s(), other.road(), other.s())
+                || siblings.at(spot.road(), spot.s(), other.road(), other.s())) {
             return 0;
         }
         final boolean left = gap - other.wide() / 2 > -spot.wide() / 2;
-        if (sides.merge(spot.road() + "/" + other.road(), left ? LEFT : RIGHT, (one, two) -> one | two) == BOTH) {
+        sides.computeIfAbsent(spot.road() + "/" + other.road() + "/" + left, pair -> new TreeSet<>()).add(spot.s());
+        if (!sides.getOrDefault(spot.road() + "/" + other.road() + "/" + !left, NONE).subSet(spot.s() - ABOUT, spot.s()
+                + ABOUT).isEmpty()) {
             // now on its left and now on its right: they cross, on the level
             return 0;
         }
@@ -168,10 +177,15 @@ final class Apart {
         return spot.speed() < other.speed() ? -Math.max(0, ROOM + spot.wide() + gap) : 0;
     }
 
-    /** Whether either of two roads passes over the other anywhere: there is no keeping them apart. */
-    private boolean crossing(final String one, final String other) {
-        return layout.network().separations().stream().anyMatch(over -> over.upper().equals(one) && over.lower()
-                .equals(other) || over.upper().equals(other) && over.lower().equals(one));
+    /** Whether either of two roads passes over the other thereabouts: there is no keeping them apart. */
+    private boolean crossing(final Spot one, final Spot other) {
+        return layout.network().separations().stream().anyMatch(over -> over(over, one, other)
+                || over(over, other, one));
+    }
+
+    private boolean over(final Separation crossing, final Spot upper, final Spot lower) {
+        return crossing.upper().equals(upper.road()) && crossing.lower().equals(lower.road())
+                && (crossing.near().stated().isEmpty() || Math.abs(crossing.near().or(0.0) - upper.s()) < ABOUT);
     }
 
     /** No less than {@code wanted} anywhere, and going over gently. */

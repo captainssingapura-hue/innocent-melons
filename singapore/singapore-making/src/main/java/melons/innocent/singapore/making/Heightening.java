@@ -7,23 +7,21 @@ import melons.innocent.road.rising.Unsaid;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.standard.Standards;
 import melons.innocent.road.standard.common.CommonStandard;
-import melons.innocent.singapore.roads.Entire;
+import melons.innocent.singapore.roads.Done;
 import melons.innocent.singapore.roads.Expressways;
 import melons.innocent.singapore.roads.RoadText;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.List;
 
 /**
- * Works out how high every road of some of the expressways is, all of each, and writes them as the text they are kept
- * as: on flat ground, a little over it on earth of their own, more where one passes over another, and under it in
- * tunnels. Another expressway is added by being called too.
- *
+ * Works out how high every road is of the expressways done so far ({@link Done}), and writes them as the text they
+ * are kept as: on flat ground, a little over it on earth of their own, more where one passes over another, and under
+ * it in tunnels. *
  * <pre>mvn -pl singapore-making exec:java -Dexec.mainClass=melons.innocent.singapore.making.Heightening
- *     -Dexec.args="raised.txt CTE"</pre>
+ *     -Dexec.args="raised.txt"</pre>
  */
 public final class Heightening {
 
@@ -36,17 +34,19 @@ public final class Heightening {
     }
 
     public static void main(final String[] args) throws IOException {
-        new Heightening().made(Path.of(args[0]), Arrays.asList(args).subList(1, args.length));
+        new Heightening().made(Path.of(args[0]));
     }
 
-    private void made(final Path kept, final List<String> called) throws IOException {
+    private void made(final Path kept) throws IOException {
         final Standards standards = new Standards(List.of(new CommonStandard()));
         final Expressways expressways = new Expressways();
-        final Network level = new Unsaid(new Entire(called).of(expressways, new Layout(expressways.network(),
-                standards)), standards).said();
-        final Raising.Raised raised = new Raising(standards, new Levels(CLEAR, RAISED)).raised(level);
+        final Unsaid unsaid = new Unsaid(new Done().of(expressways, new Layout(expressways.network(), standards)),
+                standards);
+        final Network level = unsaid.said();
+        final Raising.Raised raised = new Raising(standards, new Levels(CLEAR, RAISED)).raised(level,
+                unsaid.guessed());
         Files.write(kept, new RoadText().written(raised.network()));
-        System.out.printf("%s: %d roads, %d forks, %d crossings, of which left level %s%n", called,
+        System.out.printf("%d roads, %d forks, %d crossings, of which left level %s%n",
                 level.roads().size(), level.forks().size(), level.separations().size(), raised.left());
     }
 }
