@@ -6,9 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Where a piece of road has barriers: all along its edges, but where another road going the same way, as good as level
- * with it, goes on from the edge. Each ends where that road begins, not at the row before, so that the one road's runs
- * on into the other's.
+ * Where a piece of road has barriers: all along its edges, but where another road as good as level with it goes on from
+ * the edge, unless that is one with traffic the other way. Each ends where that road begins, not at the row before, so
+ * that the one road's runs on into the other's.
  *
  * @param shared it, with those it shares ground with
  */
@@ -18,6 +18,8 @@ record Barriers(Shared shared) implements Scalar {
     private static final double[] OUT = {Barrier.WIDE, 2 * Barrier.WIDE};
     /** How near level with it that one is: no further than a car climbs. */
     private static final double LEVEL = 60;
+    /** How much higher one is that passes over it. */
+    private static final double OVER = 300;
     /** How near where another road begins a barrier ends, as a part of the way between two rows: halved so often. */
     private static final int HALVED = 9;
     /** Rows nearer than this are either side of a fork, where an edge steps across to the other road's: none there. */
@@ -42,14 +44,32 @@ record Barriers(Shared shared) implements Scalar {
         final boolean first = open(one, right);
         final boolean last = open(other, right);
         if (!first && !last) {
-            barriers.add(new Barrier(one, other, right, on));
+            barriers.add(new Barrier(one, other, right, on, under(one, other, right, on)));
         } else if (first != last) {
             final Row met = met(one, other, right);
-            final Barrier some = first ? new Barrier(met, other, right, on) : new Barrier(one, met, right, on);
+            final Barrier some = first ? new Barrier(met, other, right, on, under(met, other, right, on))
+                    : new Barrier(one, met, right, on, under(one, met, right, on));
             if (some.along() > Barrier.WIDE) {
                 barriers.add(some);
             }
         }
+    }
+
+    /** How high the underside is of any road that passes over a wall there. */
+    private double under(final Row one, final Row other, final boolean right, final Carried on) {
+        double under = Double.POSITIVE_INFINITY;
+        if (on.dug()) {
+            for (final Row row : new Row[] {one, one.toward(other, 0.5), other}) {
+                final double u = right ? row.edge() + Barrier.WIDE : row.left() - Barrier.WIDE;
+                for (final Piece piece : shared.others()) {
+                    final Piece.Spot spot = piece.spot(row.x(u), row.z(u));
+                    if (spot != null && spot.within() >= -Piece.LIP && spot.up() > row.up() + OVER) {
+                        under = Math.min(under, spot.up() - Piece.DEEP);
+                    }
+                }
+            }
+        }
+        return under;
     }
 
     /** Where between two rows, the one open and the other not, that changes. */
@@ -68,12 +88,12 @@ record Barriers(Shared shared) implements Scalar {
         return one.toward(other, (from + to) / 2);
     }
 
-    /** Whether another road going the same way goes on from an edge of one, as good as level with it. */
+    /** Whether another road goes on from an edge of one, as good as level with it, and not against it. */
     private boolean open(final Row row, final boolean right) {
         for (final double out : OUT) {
             final double u = right ? row.edge() + out : row.left() - out;
             for (final Piece other : shared.others()) {
-                if (other.along(row) && Math.abs(other.top(row.x(u), row.z(u)) - row.up()) < LEVEL) {
+                if (!other.against(row) && Math.abs(other.top(row.x(u), row.z(u)) - row.up()) < LEVEL) {
                     return true;
                 }
             }

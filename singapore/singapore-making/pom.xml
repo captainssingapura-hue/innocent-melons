@@ -18,24 +18,31 @@
         into roads, each road traced, and what they come to written as text. Run by hand when the map has changed.
     </description>
 
+    <properties>
+        <exec.mainClass>melons.innocent.singapore.making.Making</exec.mainClass>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>melons.innocent.singapore</groupId>
             <artifactId>singapore-roads</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-rising</artifactId>
+            <version>${road.version}</version>
+        </dependency>
     </dependencies>
 
     <build>
         <plugins>
             <plugin>
-                <!-- mvn -pl singapore-making exec:java -Dexec.args="extract.osm expressways.txt" -->
+                <!-- mvn -pl singapore-making exec:java -Dexec.args="extract.osm expressways.txt"; and for heights,
+                     -Dexec.mainClass=melons.innocent.singapore.making.Heightening -Dexec.args="raised.txt CTE" -->
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>
-                <configuration>
-                    <mainClass>melons.innocent.singapore.making.Making</mainClass>
-                </configuration>
             </plugin>
         </plugins>
     </build>

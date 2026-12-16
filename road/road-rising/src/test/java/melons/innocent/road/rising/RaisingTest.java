@@ -101,6 +101,23 @@ class RaisingTest {
         assertEquals(-1_200, line.at((from + to) / 2).up(), 60);
     }
 
+    @Test
+    void whatIsOnABridgeFoundOverWhatIsNot() {
+        final Road bridged = new Road("over", over.asked(), over.governed(), over.headroom(), over.strips(),
+                over.start(), over.finish(), over.sections(), List.of(), List.of(new Stretch(50_000, 70_000,
+                        new Carrier.Bridge())));
+        final List<Separation> found = new Unsaid(network(List.of(under, bridged), List.of(), List.of()), standards)
+                .said().separations();
+        assertEquals(1, found.size());
+        assertEquals("over", found.getFirst().upper());
+        assertEquals(LENGTH / 2, found.getFirst().near().or(0.0), 1_500);
+        // said already, it is not said again; and with nothing to tell them apart, they meet on the level
+        assertEquals(1, new Unsaid(network(List.of(under, bridged), List.of(), List.of("over")), standards).said()
+                .separations().size());
+        assertEquals(0, new Unsaid(network(List.of(under, over), List.of(), List.of()), standards).said()
+                .separations().size());
+    }
+
     private Network network(final List<Road> roads, final List<Fork> forks, final List<String> uppers) {
         return new Network(new Governed(CommonStandard.ANYONE, Year.of(2026)), roads, List.of(), forks,
                 uppers.stream().map(upper -> new Separation(upper + " on top", upper, upper.equals("over") ? "under"

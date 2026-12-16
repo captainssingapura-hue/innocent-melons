@@ -80,9 +80,10 @@ public record Piece(Stretch stretch, List<Row> rows) implements Scalar {
                 ? spot.up() - DEEP : Double.NaN;
     }
 
-    /** Whether it goes more or less the way the road at {@code row} does, and not back against it. */
-    boolean along(final Row row) {
-        return rows.stream().anyMatch(own -> own.right().x() * row.right().x() + own.right().z() * row.right().z() > 0);
+    /** Whether it goes back against the way the road at {@code row} does, as the other carriageway of a road. */
+    boolean against(final Row row) {
+        return rows.stream().anyMatch(own -> own.right().x() * row.right().x() + own.right().z() * row.right().z()
+                < Apart.OPPOSITE);
     }
 
     /** How far out the bank of a road {@code up} high runs. */

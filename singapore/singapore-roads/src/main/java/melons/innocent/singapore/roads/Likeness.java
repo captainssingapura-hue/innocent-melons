@@ -38,6 +38,19 @@ public record Likeness() implements StatelessFunctionalObject {
         return misses;
     }
 
+    /** How far {@code line} ever is from the real one, as straight from each place it was mapped at to the next. */
+    public double strays(final Mapped mapped, final Alignment line) {
+        final List<Pose> real = mapped.real().places().stream().map(place -> new Pose(place.x(), place.z(), 0, 0))
+                .toList();
+        final double length = line.road().length();
+        double most = 0;
+        for (double s = 0; s <= length; s += LOOK / 2) {
+            final Pose at = line.at(s);
+            most = Math.max(most, nearest(new Trace.Place(at.x(), at.z()), real, 0, real.size() - 1));
+        }
+        return most;
+    }
+
     private double nearest(final Trace.Place place, final List<Pose> along, final int from, final int to) {
         double least = Double.POSITIVE_INFINITY;
         for (int k = from; k < to; k++) {

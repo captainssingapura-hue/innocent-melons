@@ -48,7 +48,7 @@ record Graded(Network network, Map<String, Sampled> roads, double[] heights, Map
     private Road graded(final Road road) {
         final Sampled sampled = roads.get(road.name());
         final double length = road.length().orElseThrow();
-        final int parts = (int) Math.max(1, Math.round(length / (SHORTEST * sampled.speed() * METRE)));
+        final int parts = (int) Math.max(1, Math.floor(length / (SHORTEST * sampled.speed() * METRE)));
         final List<Section> sections = new ArrayList<>();
         double start = 0;
         for (final Section section : road.sections()) {

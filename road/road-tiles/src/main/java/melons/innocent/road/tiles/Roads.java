@@ -39,6 +39,7 @@ public final class Roads {
     private final Layout layout;
     private final Beside beside;
     private final Easing easing;
+    private final Mending mending;
     private final Apart apart;
     private final Map<String, List<Fork>> forks;
     private final Map<String, List<double[]>> tunnels = new HashMap<>();
@@ -49,7 +50,8 @@ public final class Roads {
         this.layout = layout;
         this.beside = new Beside(layout);
         this.easing = new Easing(layout);
-        this.apart = new Apart(layout);
+        this.mending = new Mending(layout);
+        this.apart = new Apart(layout, mending);
         this.forks = layout.network().forks().stream().collect(Collectors.groupingBy(Fork::road));
         layout.network().roads().forEach(road -> tunnels.put(road.name(), road.carried().stream().filter(carried ->
                 carried.carrier() instanceof Carrier.Tunnel).map(carried -> new double[] {carried.from(), carried.to()})
@@ -131,7 +133,8 @@ public final class Roads {
         final double wider = easing.wider(road, s);
         final Row.Way right = new Row.Way(StrictMath.cos(heading), -StrictMath.sin(heading));
         final double aside = apart.aside(road, s);
-        return new Row(s, at.x() - aside * right.x(), at.z() - aside * right.z(), at.up() + PAVED, right,
+        return new Row(s, at.x() + mending.x(road, s) - aside * right.x(), at.z() + mending.z(road, s) - aside
+                * right.z(), at.up() + PAVED, right,
                 -line.road().edge(Side.LEFT, s) - wider, line.road().edge(Side.RIGHT, s),
                 roofed(road, s, at.up()), lines(line, s, wider));
     }

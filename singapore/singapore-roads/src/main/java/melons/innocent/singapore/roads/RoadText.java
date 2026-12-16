@@ -2,6 +2,8 @@ package melons.innocent.singapore.roads;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
 
+import melons.innocent.road.spec.Network;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -17,12 +19,25 @@ import java.util.List;
 public record RoadText() implements StatelessFunctionalObject {
 
     private static final String KEPT = "expressways.txt";
+    private static final String RAISED = "raised.txt";
 
     /** What is kept with this module. */
     public Expressways kept() {
+        return read(lines(KEPT));
+    }
+
+    /**
+     * The expressways done so far, all of each ({@link Entire}), with how high every road of them is: worked out once,
+     * which takes a minute or more, and kept.
+     */
+    public Network raised() {
+        return new Reading().raised(lines(RAISED));
+    }
+
+    private List<String> lines(final String kept) {
         try (BufferedReader text = new BufferedReader(new InputStreamReader(
-                RoadText.class.getResourceAsStream(KEPT), StandardCharsets.UTF_8))) {
-            return read(text.lines().toList());
+                RoadText.class.getResourceAsStream(kept), StandardCharsets.UTF_8))) {
+            return text.lines().toList();
         } catch (final IOException unread) {
             throw new UncheckedIOException(unread);
         }
@@ -35,6 +50,16 @@ public record RoadText() implements StatelessFunctionalObject {
 
     /** {@code expressways} as lines. */
     public List<String> written(final Expressways expressways) {
-        return new Writing().written(expressways);
+        return new Writing(false).written(expressways);
+    }
+
+    /** A network of them that has been raised, as lines. */
+    public List<String> written(final Network raised) {
+        return new Writing(true).written(raised);
+    }
+
+    /** What such lines say. */
+    public Network raised(final List<String> lines) {
+        return new Reading().raised(lines);
     }
 }

@@ -1,6 +1,7 @@
 package melons.innocent.road.rising;
 
 import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.road.design.Forking;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Parting;
 import melons.innocent.road.spec.Given;
@@ -64,8 +65,13 @@ record Asked(Layout layout, Map<String, Sampled> roads, List<double[]> middle, d
         return together;
     }
 
+    /** Where its roads fork. */
+    Forking forking() {
+        return new Forking(layout, NOSE);
+    }
+
     /** Room between two roads wherever one passes over the other as {@code crossing} says: each such wish. */
-    List<Wishes.Wish> over(final Separation crossing, final Set<Long> together) {
+    List<Wishes.Wish> over(final Separation crossing, final Set<Long> together, final Forking forking) {
         final Sampled upper = roads.get(crossing.upper());
         final Sampled lower = roads.get(crossing.lower());
         final double near = crossing.near() instanceof Given.Stated<Double>(final Double at) ? at : upper.length() / 2;
@@ -79,7 +85,8 @@ record Asked(Layout layout, Map<String, Sampled> roads, List<double[]> middle, d
             for (int j = 0; j < lower.count(); j++) {
                 final double[] b = middle.get(lower.first() + j);
                 if (Math.hypot(a[0] - b[0], a[1] - b[1]) < a[2] + b[2]
-                        && !together.contains(pair(upper.first() + i, lower.first() + j))) {
+                        && !together.contains(pair(upper.first() + i, lower.first() + j))
+                        && !forking.at(upper.name(), upper.at(i), lower.name(), lower.at(j))) {
                     over.add(new Wishes.Wish(new int[] {upper.first() + i, lower.first() + j}, new double[] {1, -1},
                             clear, ROOM, true));
                 }

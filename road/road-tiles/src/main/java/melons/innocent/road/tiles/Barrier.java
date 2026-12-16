@@ -10,8 +10,9 @@ import hue.captains.singapura.tao.ontology.Scalar;
  * @param other the row it ends at
  * @param right whether it is along the right edge
  * @param on    what carries the road there
+ * @param under how high it may come, at most: to the underside of a road that passes over there, where one does
  */
-public record Barrier(Row one, Row other, boolean right, Carried on) implements Scalar {
+public record Barrier(Row one, Row other, boolean right, Carried on, double under) implements Scalar {
 
     /** How wide a barrier is, and how high one stands over the road: a concrete one, and a metal one. */
     public static final double WIDE = 30;
@@ -52,9 +53,13 @@ public record Barrier(Row one, Row other, boolean right, Carried on) implements 
         return switch (on) {
             case EARTH -> up + RAIL;
             case DECK -> up + HIGH;
-            case TRENCH -> Math.max(up, 0) + HIGH;
-            case TUNNEL -> up + Shared.INSIDE;
+            case TRENCH, TUNNEL -> Math.max(wall(one), wall(other));
         };
+    }
+
+    /** How high the wall is at a row that holds the ground back behind it, where the road is dug into it. */
+    double wall(final Row row) {
+        return Math.min(under, on == Carried.TUNNEL ? row.up() + Shared.INSIDE : Math.max(row.up(), 0) + HIGH);
     }
 
     /** How long it is. */

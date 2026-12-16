@@ -23,8 +23,8 @@ public record Shared(Piece piece, List<Piece> others, List<Carried> carried) imp
     /** And where the one passes over the other. */
     private static final double OVER = 300;
     /** How high a tunnel is inside, and how thick its roof is. */
-    public static final double INSIDE = 600;
-    static final double ROOF = 100;
+    public static final double INSIDE = 500;
+    static final double ROOF = 80;
     /** How far apart room for a bank is looked for. */
     private static final double FELT = 50;
 
@@ -46,11 +46,10 @@ public record Shared(Piece piece, List<Piece> others, List<Carried> carried) imp
             final Row other = piece.rows().get(k);
             if (piece.roofed(k)) {
                 return Carried.TUNNEL;
-            } else if (piece.open(k)) {
-                return Carried.TRENCH;
+            } else if (Math.min(one.up(), other.up()) > Piece.DECKED || over(one) || over(other)) {
+                return Carried.DECK;
             }
-            return Math.min(one.up(), other.up()) > Piece.DECKED || over(one) || over(other) ? Carried.DECK
-                    : Carried.EARTH;
+            return piece.open(k) ? Carried.TRENCH : Carried.EARTH;
         }
 
         /** Whether another road runs beneath one of its rows, not in a tunnel. */
@@ -118,6 +117,20 @@ public record Shared(Piece piece, List<Piece> others, List<Carried> carried) imp
         final Piece.Spot own = piece.spot(x, z);
         return own == null || own.within() < -Piece.LIP || !piece.roofed(own.length()) ? Double.NaN
                 : own.up() + INSIDE;
+    }
+
+    /**
+     * How high the ground over its tunnel is at a place: level; or where another road is dug into that, under its
+     * floor. Not a number, where it is in no tunnel.
+     */
+    public double cover(final double x, final double z) {
+        final double ceiling = ceiling(x, z);
+        double cover = Double.isNaN(ceiling) ? Double.NaN : 0;
+        for (final Piece other : others) {
+            final double dug = other.dug(x, z);
+            cover = dug < cover && dug > ceiling ? dug : cover;
+        }
+        return cover;
     }
 
     /** How far out the bank beside a row may run before another road is in its way; all of it, if none is. */

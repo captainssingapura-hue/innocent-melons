@@ -8,10 +8,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Roads that lie side by side so close that they share ground, as the two carriageways of an expressway may where a
- * map has them too near each other: each as high as the other there. Not where one is said to pass over the other or
- * is in a tunnel and the other not, nor where they do no more than touch: there one may climb beside the other, a wall
- * between them.
+ * Roads that cross on the level, as streets do, or lie side by side so close that they share ground, as the two
+ * carriageways of an expressway may where a map has them too near each other: each as high as the other there. Not
+ * where one is said to pass over the other or is in a tunnel and the other not, nor where two side by side do no more
+ * than touch: there one may climb beside the other, a wall between them.
  *
  * @param middle  where the middle of each place's carriageway is, and half as wide as that is, by the place's number
  * @param roads   the roads the places are along
@@ -60,7 +60,7 @@ record Touching(List<double[]> middle, Collection<Sampled> roads, Set<Long> cros
         return wishes;
     }
 
-    /** Whether two places are of roads side by side there, sharing ground, and neither over the other. */
+    /** Whether two places are of roads that share ground there, neither over the other. */
     private boolean beside(final int one, final int other, final double[][] ways) {
         final double[] a = middle.get(one);
         final double[] b = middle.get(other);
@@ -69,8 +69,10 @@ record Touching(List<double[]> middle, Collection<Sampled> roads, Set<Long> cros
         final double[] way = ways[one];
         final double across = Math.abs(dx * way[1] - dz * way[0]);
         final double along = Math.abs(dx * way[0] + dz * way[1]);
-        return across < a[2] + b[2] - SHARED && along < Sampled.APART / 2
-                && Math.abs(way[0] * ways[other][1] - way[1] * ways[other][0]) < ASIDE
+        final boolean aside = Math.abs(way[0] * ways[other][1] - way[1] * ways[other][0]) < ASIDE;
+        // along each other, abreast; or across each other, anywhere one is on the other
+        return (aside ? across < a[2] + b[2] - SHARED && along < Sampled.APART / 2
+                : Math.hypot(dx, dz) < Math.max(a[2], b[2]))
                 && !crossed.contains((long) Math.min(one, other) << 32 | Math.max(one, other));
     }
 

@@ -14,8 +14,8 @@
     <packaging>jar</packaging>
 
     <description>
-        An interchange of Singapore's expressways driven round: where the PIE and the CTE cross, its roads raised where
-        one passes over another, on flat ground, made in tiles round the car as it goes, by the GLM test drive's car.
+        Singapore's expressways driven, those done so far: the Central Expressway, all of it, its roads raised, on
+        flyovers and in tunnels, on flat ground, made in tiles round the car as it goes, by the GLM test drive's car.
     </description>
 
     <dependencies>
@@ -23,11 +23,6 @@
             <groupId>melons.innocent.singapore</groupId>
             <artifactId>singapore-roads</artifactId>
             <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.road</groupId>
-            <artifactId>road-rising</artifactId>
-            <version>${road.version}</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.road</groupId>
@@ -64,7 +59,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>
                 <configuration>
-                    <mainClass>melons.innocent.singapore.drive.InterchangeDrive</mainClass>
+                    <mainClass>melons.innocent.singapore.drive.ExpresswayDrive</mainClass>
                 </configuration>
             </plugin>
         </plugins>

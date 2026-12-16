@@ -70,8 +70,8 @@ record Barred(Barrier barrier) implements Scalar {
         final double way = barrier.right() ? 1 : -1;
         final double near = Barrier.WIDE;
         final double far = 2 * Barrier.WIDE;
-        final double topOne = top(one);
-        final double topOther = top(other);
+        final double topOne = barrier.wall(one);
+        final double topOther = barrier.wall(other);
         concrete.wall(one, barrier.across(one, near), one.up(), topOne, other, barrier.across(other, near), other.up(),
                 topOther, -way);
         if (barrier.on() == Carried.TRENCH) {
@@ -81,12 +81,10 @@ record Barred(Barrier barrier) implements Scalar {
                     barrier.across(other, near), barrier.across(other, far), topOther, 1);
             for (final double on : new double[] {-1, 1}) {
                 final Row row = on < 0 ? one : other;
-                concrete.across(row, barrier.across(row, near), barrier.across(row, far), row.up(), top(row), on);
+                concrete.across(row, barrier.across(row, near), barrier.across(row, far), row.up(),
+                        barrier.wall(row), on);
             }
         }
     }
 
-    private double top(final Row row) {
-        return barrier.on() == Carried.TUNNEL ? row.up() + Shared.INSIDE : Math.max(row.up(), 0) + Barrier.HIGH;
-    }
 }

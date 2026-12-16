@@ -1,23 +1,28 @@
 package melons.innocent.road.tiles;
 
 import melons.innocent.road.design.Alignment;
+import melons.innocent.road.design.Forking;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Worked;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Pose;
+import melons.innocent.road.spec.Road;
 import melons.innocent.road.spec.Side;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
- * How far roads are moved aside from where they are laid out, so that two going opposite ways beside each other, which
- * a map may have all but on top of each other, have room between them for what keeps the one's traffic from the
- * other's. Each gives way to its left, as traffic keeps left, half of what is wanted, and goes over to there and back
- * gently; and a road that leaves or joins one that is moved begins or ends where that one has come to be. Worked out
- * once.
+ * How far roads are moved aside from where they are laid out, so that two beside each other, which a map may have all
+ * but on top of each other, have room between them for what keeps the one's traffic from the other's. Of two that go
+ * opposite ways each gives way to its left, as traffic keeps left, half of what is wanted; of two that go the same way,
+ * and are at no fork of theirs, the slower does, away from the other. Each goes over to there and back gently; and a
+ * road that leaves or joins one that is moved begins or ends where that one has come to be. Worked out once.
  */
 final class Apart {
 
@@ -28,16 +33,24 @@ final class Apart {
     private static final int OVER = 8;
     private static final double HELD = 20_000;
     /** No nearer than this to opposite ways, or further apart up and down, two are not beside each other. */
-    private static final double OPPOSITE = -0.8;
+    static final double OPPOSITE = -0.8;
     private static final double LEVEL = 300;
+    private static final double ABOVE = 570;
     /** How far over each other two may be, and how wide a square places are sorted into. */
     private static final double MOST = 1_500;
     private static final double SQUARE = 2_500;
+    private static final int LEFT = 1;
+    private static final int RIGHT = 2;
+    private static final int BOTH = LEFT | RIGHT;
     /** How often they are moved: what one held at a fork cannot give, the other then does. */
     private static final int TIMES = 4;
 
-    /** A place along a road: its right edge, and the way across to the right. */
-    private record Spot(String road, double x, double z, double up, double acrossX, double acrossZ) {
+    /**
+     * A place along a road, so far along it: its right edge, how wide it is, and the way across to the right; and how
+     * fast the road is.
+     */
+    private record Spot(String road, double s, double x, double z, double up, double wide, double acrossX,
+                        double acrossZ, double speed) {
 
         private long square(final int i, final int j) {
             return (long) (Math.floor(x / SQUARE) + i) << 32 ^ (long) (Math.floor(z / SQUARE) + j) & 0xFFFFFFFFL;
@@ -45,14 +58,25 @@ final class Apart {
     }
 
     private final Layout layout;
+    private final Mending mending;
+    private final Forking forking;
+    private final Map<String, Double> speeds;
     private final Map<String, double[]> aside = new HashMap<>();
+    /** On which side of another a road has been seen, by the names of the two. */
+    private final Map<String, Integer> sides = new HashMap<>();
 
-    Apart(final Layout layout) {
+    Apart(final Layout layout, final Mending mending) {
         this.layout = layout;
+        this.mending = mending;
+        this.forking = new Forking(layout, ROOM);
+        this.speeds = layout.network().roads().stream().collect(Collectors.toMap(Road::name, road -> layout.standards()
+                .rules(road.asked(), layout.network().over(road)).orElseThrow().motion().speed()));
         layout.lines().forEach((road, line) -> aside.put(road, new double[(int) Math.ceil(line.road().length() / EVERY)
                 + 1]));
+        // looked at once for which cross, and then moved
+        moved(0);
         for (int time = 0; time < TIMES; time++) {
-            moved();
+            moved(1);
         }
     }
 
@@ -64,7 +88,8 @@ final class Apart {
         return all[k] + (all[k + 1] - all[k]) * (at - k);
     }
 
-    private void moved() {
+    /** All moved by what is wanted, or by {@code share} of it. */
+    private void moved(final double share) {
         final Map<Long, List<Spot>> squares = new HashMap<>();
         final Map<String, List<Spot>> spots = new HashMap<>();
         layout.lines().forEach((road, line) -> {
@@ -76,12 +101,16 @@ final class Apart {
             spots.put(road, along);
         });
         final Map<String, double[]> more = new HashMap<>();
-        spots.forEach((road, along) -> more.put(road, eased(along.stream().mapToDouble(spot -> wanted(spot, squares))
-                .toArray())));
+        spots.forEach((road, along) -> {
+            final double[] wanted = along.stream().mapToDouble(spot -> wanted(spot, squares)).toArray();
+            final double[] left = eased(Arrays.stream(wanted).map(by -> Math.max(0, by)).toArray());
+            final double[] right = eased(Arrays.stream(wanted).map(by -> Math.max(0, -by)).toArray());
+            more.put(road, IntStream.range(0, wanted.length).mapToDouble(k -> left[k] - right[k]).toArray());
+        });
         more.forEach((road, by) -> {
             final double[] all = aside.get(road);
             for (int k = 0; k < all.length; k++) {
-                all[k] += by[k] * free(road, k * EVERY);
+                all[k] += share * by[k] * free(road, k * EVERY);
             }
         });
         layout.network().forks().forEach(this::met);
@@ -93,28 +122,56 @@ final class Apart {
         final double x = StrictMath.cos(heading);
         final double z = -StrictMath.sin(heading);
         final double out = line.road().edge(Side.RIGHT, s) - aside(road, s);
-        return new Spot(road, at.x() + out * x, at.z() + out * z, at.up(), x, z);
+        return new Spot(road, s, at.x() + mending.x(road, s) + out * x, at.z() + mending.z(road, s) + out * z, at.up(),
+                line.road().edge(Side.RIGHT, s) + line.road().edge(Side.LEFT, s), x, z, speeds.get(road));
     }
 
-    /** How far a road is still to be moved at a place: half of what it is short of room there. */
+    /** How far a road is still to be moved at a place, to its left, or below nothing to its right. */
     private double wanted(final Spot spot, final Map<Long, List<Spot>> squares) {
         double wanted = 0;
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
                 for (final Spot other : squares.getOrDefault(spot.square(i, j), List.of())) {
-                    final double dx = other.x() - spot.x();
-                    final double dz = other.z() - spot.z();
-                    final double ahead = dz * spot.acrossX() - dx * spot.acrossZ();
-                    final double gap = dx * spot.acrossX() + dz * spot.acrossZ();
-                    if (!other.road().equals(spot.road()) && Math.abs(ahead) <= EVERY / 2 && gap > -MOST
-                            && Math.abs(other.up() - spot.up()) < LEVEL && spot.acrossX() * other.acrossX()
-                                    + spot.acrossZ() * other.acrossZ() < OPPOSITE) {
-                        wanted = Math.max(wanted, (ROOM - gap) / 2);
+                    final double ahead = (other.z() - spot.z()) * spot.acrossX() - (other.x() - spot.x())
+                            * spot.acrossZ();
+                    if (!other.road().equals(spot.road()) && Math.abs(ahead) <= EVERY / 2) {
+                        final double by = wanted(spot, other);
+                        wanted = Math.abs(by) > Math.abs(wanted) ? by : wanted;
                     }
                 }
             }
         }
         return wanted;
+    }
+
+    /** The same, for one other road that is abreast of it there. */
+    private double wanted(final Spot spot, final Spot other) {
+        final double gap = (other.x() - spot.x()) * spot.acrossX() + (other.z() - spot.z()) * spot.acrossZ();
+        final double alike = spot.acrossX() * other.acrossX() + spot.acrossZ() * other.acrossZ();
+        final double higher = Math.abs(other.up() - spot.up());
+        if (alike < OPPOSITE) {
+            return gap > -MOST && gap < ROOM && higher < LEVEL ? (ROOM - gap) / 2 : 0;
+        }
+        if (alike < -OPPOSITE || higher > ABOVE || spot.speed() > other.speed() || crossing(spot.road(), other.road())
+                || forking.at(spot.road(), spot.s(), other.road(), other.s())) {
+            return 0;
+        }
+        final boolean left = gap - other.wide() / 2 > -spot.wide() / 2;
+        if (sides.merge(spot.road() + "/" + other.road(), left ? LEFT : RIGHT, (one, two) -> one | two) == BOTH) {
+            // now on its left and now on its right: they cross, on the level
+            return 0;
+        }
+        if (left) {
+            return Math.max(0, ROOM - gap + other.wide());
+        }
+        // on its right, and slower
+        return spot.speed() < other.speed() ? -Math.max(0, ROOM + spot.wide() + gap) : 0;
+    }
+
+    /** Whether either of two roads passes over the other anywhere: there is no keeping them apart. */
+    private boolean crossing(final String one, final String other) {
+        return layout.network().separations().stream().anyMatch(over -> over.upper().equals(one) && over.lower()
+                .equals(other) || over.upper().equals(other) && over.lower().equals(one));
     }
 
     /** No less than {@code wanted} anywhere, and going over gently. */

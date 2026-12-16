@@ -145,7 +145,7 @@ final class Underfoot {
 
         @Override
         public double top(final double x, final double z) {
-            return Double.isNaN(shared.ceiling(x, z)) ? Double.NaN : 0;
+            return shared.cover(x, z);
         }
 
         @Override

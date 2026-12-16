@@ -11,33 +11,34 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The GLM test drive's car driven round the interchange of the Pan-Island and the Central Expressway, its roads made
- * in tiles as they are come to: W the throttle, S the brake, A and D the wheel, as its test drive says. It starts on
- * the Central Expressway, on its way to cross over the Pan-Island; or, as the run says, {@code -Dsingapore.road=} on
- * another road, {@code -Dsingapore.at=} so many metres along it. {@code -Dsingapore.guided=} so many seconds drives it
- * by itself, at {@code -Dsingapore.speed=} km/h, along that road and on to those that {@code -Dsingapore.then=} says,
- * each with where it is come onto ({@code slip 28@0}), for a run to be filmed. The car as {@link GlmDrive} says. Map
- * data (c) OpenStreetMap contributors, available under the Open Database License (ODbL).
+ * The GLM test drive's car driven on Singapore's expressways, those done so far: all of the Central Expressway, with
+ * every slip road of it, and the carriageways of those it meets. Their roads are made in tiles as they are come to: W
+ * the throttle, S the brake, A and D the wheel, as its test drive says. It starts on the Central Expressway, on its way
+ * to cross over the Pan-Island; or, as the run says, {@code -Dsingapore.road=} on another road, {@code -Dsingapore.at=}
+ * so many metres along it. {@code -Dsingapore.guided=} so many seconds drives it by itself, at
+ * {@code -Dsingapore.speed=} km/h, along that road and on to those that {@code -Dsingapore.then=} says, each with where
+ * it is come onto ({@code slip 28@0}), for a run to be filmed. The car as {@link GlmDrive} says. Map data (c)
+ * OpenStreetMap contributors, available under the Open Database License (ODbL).
  */
-public final class InterchangeDrive {
+public final class ExpresswayDrive {
 
-    private static final String TITLE = "Singapore: where the PIE and the CTE cross"
+    private static final String TITLE = "Singapore: the Central Expressway"
             + "  (map data © OpenStreetMap contributors)";
     private static final double METRE = 100;
     private static final double KMH = METRE / 3.6;
 
     public static void main(final String[] args) throws IOException {
-        new InterchangeDrive().run();
+        new ExpresswayDrive().run();
     }
 
     private void run() throws IOException {
-        final Roads roads = new Interchange().roads();
+        final Roads roads = new Kept().roads();
         final Guide guide = new Guide(roads, legs(roads));
         final double[] start = guide.start();
         final GlmDrive car = new GlmDrive();
         final Roamer roamer = car.roamer(new Place(start[0], start[1], start[2] + car.chassis().ride(), start[3]));
         final double seconds = said("singapore.guided", 0);
-        new Walk(TITLE, (card, laid) -> new InterchangePlace(card, laid, roads, start[0], start[1]), seconds > 0
+        new Walk(TITLE, (card, laid) -> new ExpresswayPlace(card, laid, roads, start[0], start[1]), seconds > 0
                 ? new Guided(roamer, guide, said("singapore.speed", 60) * KMH, seconds) : roamer).run();
     }
 

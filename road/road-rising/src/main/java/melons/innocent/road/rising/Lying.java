@@ -12,8 +12,8 @@ import java.util.List;
 /**
  * What each road asks of its own heights, whatever others there are: to lie as near as may be to where roads lie of
  * themselves, bending no more than it must; on the ground at an end of its own; no steeper than a road of its class may
- * be; under the ground where it is said to be in a tunnel, the deeper the further in; and nowhere else under it, but on
- * its way there.
+ * be; under the ground where it is said to be in a tunnel, the deeper the further in if it goes right through; and
+ * nowhere else under it, but on its way there.
  *
  * @param roads  the roads
  * @param middle where the middle of each place's carriageway is, by the place's number
@@ -37,10 +37,10 @@ record Lying(Collection<Sampled> roads, List<double[]> middle, Levels levels) im
     void wished(final Wishes wishes) {
         final List<double[]> tunnels = tunnels();
         for (final Sampled road : roads) {
-            if (road.line().road().road().start() instanceof End.Placed) {
+            if (road.line().road().road().start() instanceof End.Placed && under(road, 0) == 0) {
                 wishes.add(new Wishes.Wish(new int[] {road.first()}, new double[] {1}, 0, SAME, false));
             }
-            if (road.line().road().road().finish() instanceof End.Free) {
+            if (road.line().road().road().finish() instanceof End.Free && under(road, road.length()) == 0) {
                 wishes.add(new Wishes.Wish(new int[] {road.first() + road.count() - 1}, new double[] {1}, 0, SAME,
                         false));
             }
@@ -89,10 +89,12 @@ record Lying(Collection<Sampled> roads, List<double[]> middle, Levels levels) im
         for (final Stretch stretch : road.line().road().road().carried()) {
             final double near = road.apart() / 2;
             if (stretch.carrier() instanceof Carrier.Tunnel && s >= stretch.from() - near && s <= stretch.to() + near) {
-                // one that goes on past the road's own end has no portal there
-                final double back = stretch.from() <= near ? Double.POSITIVE_INFINITY : s - stretch.from();
-                final double on = stretch.to() >= road.length() - near ? Double.POSITIVE_INFINITY : stretch.to() - s;
-                return Math.min(levels.deep(), levels.portal() + DOWN * Math.max(0, Math.min(back, on)) / METRE);
+                if (stretch.from() <= near || stretch.to() >= road.length() - near) {
+                    // it comes up out of another road's tunnel, or goes down into it, and has no length to go deep
+                    return levels.portal();
+                }
+                return Math.min(levels.deep(), levels.portal() + DOWN * Math.max(0, Math.min(s - stretch.from(),
+                        stretch.to() - s)) / METRE);
             }
         }
         return 0;

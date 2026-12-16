@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The interchange's barriers leave no gap: wherever one ends well over the ground or under it, as where a slip road
+ * The expressways' barriers leave no gap: wherever one ends well over the ground or under it, as where a slip road
  * leaves or joins, another goes on from there, its own road's or the other's.
  */
 class WalledTest {
@@ -26,7 +26,7 @@ class WalledTest {
     /** How far from a barrier's end the next one is, at most. */
     private static final double NEXT = 200;
 
-    private final Roads roads = new Interchange().roads();
+    private final Roads roads = new Kept().roads();
 
     /** A barrier's inner edge, from end to end. */
     private record Walk(String road, double s, double up, double x0, double z0, double x1, double z1) {
@@ -95,7 +95,8 @@ class WalledTest {
     }
 
     private boolean goesOn(final Map<Key, List<Walk>> near, final Walk walk, final double x, final double z) {
-        return near.get(new Key(x, z)).stream().anyMatch(other -> other != walk && Math.abs(other.up() - walk.up()) < 100
+        return near.get(new Key(x, z)).stream().anyMatch(other -> other != walk
+                && Math.abs(other.up() - walk.up()) < 100
                 && other.from(x, z) < NEXT);
     }
 }

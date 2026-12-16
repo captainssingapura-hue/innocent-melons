@@ -14,7 +14,7 @@ import java.util.Optional;
  * Roads over flat ground and under it, as a place to be driven round: drawn in tiles round the eye
  * ({@link TiledRoads}), what is solid said again each time the eye has gone some way on ({@link Underfoot}).
  */
-final class InterchangePlace implements Place {
+final class ExpresswayPlace implements Place {
 
     /** How far the eye goes before what is under it is said again: less than it was said for by far. */
     private static final double STRAYED = 5_000;
@@ -27,7 +27,7 @@ final class InterchangePlace implements Place {
     private double saidZ;
 
     /** {@code roads} on {@code card}, looked at first from ({@code x}, {@code z}). */
-    InterchangePlace(final Card card, final Laid laid, final Roads roads, final double x, final double z) {
+    ExpresswayPlace(final Card card, final Laid laid, final Roads roads, final double x, final double z) {
         this.underfoot = new Underfoot(roads);
         this.eyeX = x;
         this.eyeZ = z;
