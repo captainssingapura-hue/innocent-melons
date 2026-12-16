@@ -31,6 +31,9 @@ public final class InScene implements Setting {
     /** How well everything grips: what a thing is made of is not told yet. */
     private static final double GRIPS = 1;
 
+    /** How much room there is to be round a line of sight, in centimetres. */
+    private static final double ROOM = 12;
+
     private final Walkable ground = new Level("the ground", new SubWorlds.GenericOpenGround(), 0, GRIPS);
     /** The solids that have been asked about in this scene, each where it stands. */
     private final Map<String, Solidly> standing = new TreeMap<>();
@@ -124,6 +127,14 @@ public final class InScene implements Setting {
         final List<Solidly> solids = solids(perimeter);
         return new Rooms.Near(solids.size(), names(solids), solids.size(),
                 box -> solids.stream().noneMatch(solid -> solid.solid().meets(box)));
+    }
+
+    @Override
+    public double clear(final Spot from, final Spot to) {
+        final Bounds round = new Bounds(from, from).and(new Bounds(to, to));
+        final Spot more = new Spot(ROOM, ROOM, ROOM);
+        return solids(new Bounds(round.least().minus(more), round.most().plus(more))).stream()
+                .mapToDouble(solid -> solid.solid().clear(from, to, ROOM)).min().orElse(1);
     }
 
     @Override

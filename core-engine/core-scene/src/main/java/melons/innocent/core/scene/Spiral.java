@@ -93,8 +93,8 @@ public record Spiral(double inner, double outer, double thick, double rise, doub
 
     /**
      * The nearest to {@code spot} of all that {@code at} gives for how far round. The cut that {@code spot} lies in
-     * itself is tried first, on each turn; nothing is nearer than that but what is as few degrees from it as that is far off,
-     * so by the ramp only a little of it is gone through, and far from it all.
+     * itself is tried first, on each turn; nothing is nearer than that but what is as few degrees from it as
+     * that is far off, so by the ramp only a little of it is gone through, and far from it all.
      */
     private Spot nearest(final Spot spot, final Lying lying, final DoubleFunction<Spot> at) {
         final double all = turns * ROUND;

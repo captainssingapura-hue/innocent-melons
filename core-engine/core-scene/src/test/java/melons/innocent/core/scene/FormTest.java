@@ -4,6 +4,8 @@ import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -83,5 +85,42 @@ class FormTest {
             // what was looked at is no more than 4.5 cm from the very nearest
             assertTrue(least <= Math.hypot(off.far(), 4.5) + 1e-6, spot + ": " + off + " and not " + least);
         }
+    }
+
+    /** A box given by its faces is the box, and a wedge is told by hand. */
+    @Test
+    void aSolidOfFlatFacesIsAsFarOffAsItIs() {
+        final Bounds bounds = new Bounds(new Spot(-10, 0, -20), new Spot(10, 40, 20));
+        final Form box = new Boxed(bounds);
+        final Form faces = new Faceted(faces(bounds, 40));
+        for (int ask = 0; ask < 5_000; ask++) {
+            final Spot spot = new Spot(chance.nextDouble() * 100 - 50, chance.nextDouble() * 120 - 40,
+                    chance.nextDouble() * 120 - 60);
+            assertEquals(box.off(spot).far(), faces.off(spot).far(), 1e-9, spot.toString());
+            if (box.off(spot).far() > 0) {
+                assertEquals(0, box.off(spot).out().minus(faces.off(spot).out()).length(), 1e-9, spot.toString());
+            }
+        }
+        // its top falls from 40 at the one side to nothing at the other: one to a half
+        final Form wedge = new Faceted(faces(bounds, 0));
+        final Spot out = new Spot(40, 20, 0).unit();
+        is(wedge, new Spot(0, 20, 0).plus(out.times(7)), 7, out);
+        is(wedge, new Spot(0, 20, 0).minus(out.times(3)), -3, out);
+        assertEquals(List.of(), new Laws(new Plain(bounds, wedge), 400).problems());
+    }
+
+    /** The six faces of {@code box}, its top at its far side so high. */
+    private List<List<Spot>> faces(final Bounds box, final double high) {
+        final Spot a = box.least();
+        final Spot b = box.most();
+        final List<Spot> low = List.of(a, new Spot(b.across(), 0, a.along()), new Spot(b.across(), 0, b.along()),
+                new Spot(a.across(), 0, b.along()));
+        final List<Spot> top = List.of(new Spot(a.across(), 40, a.along()), new Spot(b.across(), high, a.along()),
+                new Spot(b.across(), high, b.along()), new Spot(a.across(), 40, b.along()));
+        final List<List<Spot>> faces = new ArrayList<>(List.of(low, top));
+        for (int side = 0; side < 4; side++) {
+            faces.add(List.of(low.get(side), low.get((side + 1) % 4), top.get((side + 1) % 4), top.get(side)));
+        }
+        return faces;
     }
 }

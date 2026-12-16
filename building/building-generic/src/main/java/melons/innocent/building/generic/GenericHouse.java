@@ -24,8 +24,8 @@ import java.util.List;
  * than it, its walls 20 cm thick, its floors 20 cm slabs, storey on storey; its roof a flat concrete slab overhanging
  * its walls 30 cm all round, a parapet 90 cm high round its edge. Across its front on each storey so many windows,
  * evenly spaced, and as many across its back; one on each side, if it is 5 m deep or more; on the ground storey the
- * front window nearest its middle a door. Each storey a room, for living in; a stair up each storey along its left
- * wall, from the back. Its front toward along.
+ * front window nearest its middle a door. Each storey a room, for living in; a stair up each storey
+ * along its left wall, through an opening in the floor over it, from the back. Its front toward along.
  */
 public final class GenericHouse
         implements ThingImpl<Buildings.House, Civilization, CommonEras.Contemporary, HouseSpec<Civilization,
@@ -88,9 +88,9 @@ public final class GenericHouse
                     -d + WALL), new Vec2(a - WALL, -d + WALL), new Vec2(a - WALL, d - WALL), new Vec2(-a + WALL,
                     d - WALL)), floor));
             if (k + 1 < s.storeys()) {
-                parts.add(new Part(new Elements.Floor(), boxes.block("floor slab", Role.STRUCTURE, Material.CONCRETE,
-                        -a, a, -d, d, top, top + SLAB)));
-                stairs.add(stair(parts, a, d, floor, floor + h));
+                final Structure.Stair stair = stair(parts, a, d, floor, floor + h);
+                stairs.add(stair);
+                slabbed(parts, a, d, stair, top);
             }
         }
         roofed(parts, a, d, s.storeys() * h);
@@ -121,6 +121,18 @@ public final class GenericHouse
                 x0 + FLIGHT, z0, z1, foot + 1, head, SLAB)));
         return new Structure.Stair(new Structure.WayIn(x0 + FLIGHT / 2, z0, foot),
                 new Structure.WayIn(x0 + FLIGHT / 2, z1, head));
+    }
+
+    /** The floor over a storey, {@code low} at its underside, open where the {@code stair} comes up through it. */
+    private void slabbed(final List<Part> parts, final double a, final double d, final Structure.Stair stair,
+                         final double low) {
+        final double x0 = stair.foot().across() - FLIGHT / 2;
+        final double x1 = stair.foot().across() + FLIGHT / 2;
+        for (final double[] piece : new double[][] {{x1, a, -d, d}, {-a, x0, -d, d}, {x0, x1, -d, stair.foot().along()},
+            {x0, x1, stair.head().along(), d}}) {
+            parts.add(new Part(new Elements.Floor(), boxes.block("floor slab", Role.STRUCTURE, Material.CONCRETE,
+                    piece[0], piece[1], piece[2], piece[3], low, low + SLAB)));
+        }
     }
 
     /** The roof at {@code eaves}: a flat slab overhanging the walls all round, a parapet round its edge. */

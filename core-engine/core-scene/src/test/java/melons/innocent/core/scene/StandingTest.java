@@ -88,6 +88,16 @@ class StandingTest {
         }
     }
 
+    @Test
+    void aLineIsStoppedWhereItComesToAThingAndGoesByBesideIt() {
+        final Standing wall = box(400, 250, 1, new Frame(new Spot(0, 0, 100), 30));
+        final Spot from = new Spot(0, 100, 0);
+        final double square = Math.cos(Math.toRadians(30));
+        assertEquals((100 * square - 0.5 - 12) / square / 300, wall.clear(from, new Spot(0, 100, 300), 12), 1e-3);
+        assertEquals(1, wall.clear(from, new Spot(0, 400, 0), 12));
+        assertEquals(1, wall.clear(from.plus(new Spot(0, 170, 0)), new Spot(0, 270, 300), 12), "over it");
+    }
+
     /** What bears a body does not hold it out, and a little lower there is no room: the two are one answer. */
     @Test
     void thereIsRoomOnEveryTopAndNoneJustUnderIt() {

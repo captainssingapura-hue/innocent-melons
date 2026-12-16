@@ -49,6 +49,14 @@ public interface Setting {
     List<? extends Barring> solids(SortedSet<String> names);
 
     /**
+     * How far one sees from {@code from} straight to {@code to}, with a little room round the line, of the way: all of
+     * it, in a setting that does not say what stands between.
+     */
+    default double clear(final Spot from, final Spot to) {
+        return 1;
+    }
+
+    /**
      * How often what stands in it has been changed: whoever keeps what it was told gathers it again when this is
      * another. Nothing in most settings ever changes.
      */

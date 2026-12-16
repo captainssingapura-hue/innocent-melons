@@ -104,6 +104,25 @@ public record Standing(Path path, Form form, Frame frame, Bounds round) {
     }
 
     /**
+     * How far a ball that reaches so far goes from {@code from} straight to {@code to} before it meets this, as a
+     * share of the way: one, where it meets none of it. Told by going as far as there is room for, over and over, so nothing however thin
+     * is gone through.
+     */
+    public double clear(final Spot from, final Spot to, final double reach) {
+        final Spot way = to.minus(from);
+        final double length = way.length();
+        double gone = 0;
+        for (int step = 0; step < STEPS && gone < length; step++) {
+            final double room = off(from.plus(way.times(gone / length))).far() - reach;
+            if (room <= TOUCHES) {
+                return gone / length;
+            }
+            gone += Math.max(ON, room);
+        }
+        return 1;
+    }
+
+    /**
      * The highest of its tops over or under a place, no higher than {@code from} and no more than {@code reach} under
      * that: going down, each time as far as it says there is nothing, through it where one begins within it, till its
      * surface is come to from outside.

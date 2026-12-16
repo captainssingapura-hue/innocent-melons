@@ -30,6 +30,11 @@ public record KeptOut(Setting setting) implements Barred {
         return free(along) ? along : at;
     }
 
+    @Override
+    public double clear(final Vec3 from, final Vec3 to) {
+        return setting.clear(new Spot(from.x(), from.y(), from.z()), new Spot(to.x(), to.y(), to.z()));
+    }
+
     private boolean free(final Vec3 feet) {
         return setting.barring(setting.figure(new Spot(feet.x(), feet.y(), feet.z()))).isEmpty();
     }
