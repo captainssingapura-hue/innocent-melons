@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.example.fxsuite</groupId>
+        <artifactId>fxsuite-building</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>building-scenes</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        Buildings on the bench for umbrella objects: each made one by the one adapter for all buildings, a swing door
+        hung in the simple house's doorway, all of it drawn in the lab's materials; gone about by the bot and the robot
+        dog, and the door opened and shut by them.
+    </description>
+
+    <dependencies>
+        <!-- the bench for umbrella objects, and buildings as such -->
+        <dependency>
+            <groupId>melons.innocent.testkit</groupId>
+            <artifactId>tk-umbrella</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>building-scene</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- what is hung in a doorway -->
+        <dependency>
+            <groupId>melons.innocent.doors</groupId>
+            <artifactId>door-swing</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- what each material of a building is drawn in, and its solids as meshes -->
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>building-bench</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>building-walk</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.forms</groupId>
+            <artifactId>forms-data</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- the buildings -->
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>building-generic</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>building-container</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>fxsuite-building-chinese</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <!-- mvn -pl building-scenes exec:java opens the bench for umbrella objects on buildings -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.3</version>
+                <configuration>
+                    <mainClass>melons.innocent.building.scenes.BuildingScenes</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

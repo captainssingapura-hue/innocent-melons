@@ -21,6 +21,12 @@
     </description>
 
     <dependencies>
+        <!-- the scene graph, whose solids a figure may go about among -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-scene</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>melons.innocent.core</groupId>
             <artifactId>core-subworld</artifactId>

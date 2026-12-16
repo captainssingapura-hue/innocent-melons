@@ -21,6 +21,24 @@
     </description>
 
     <dependencies>
+        <!-- what is built as umbrella objects of the scene -->
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>building-scene</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- the doors hung in its doorways -->
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>building-scenes</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- the figure's hands, kept in step with the walk -->
+        <dependency>
+            <groupId>melons.innocent.testkit</groupId>
+            <artifactId>tk-umbrella</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-bench</artifactId>

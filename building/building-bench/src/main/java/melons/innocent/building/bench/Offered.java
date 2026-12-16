@@ -10,8 +10,14 @@ import com.example.fxsuite.taxonomy.Leaf;
  *
  * @param impl   how it is built
  * @param sample what it is built from at first
+ * @param name   what it is called among the ways the bench offers that thing built
  */
-public record Offered(ThingImpl<?, ?, ?, ?> impl, Spec<?, ?, ?> sample) {
+public record Offered(ThingImpl<?, ?, ?, ?> impl, Spec<?, ?, ?> sample, String name) {
+
+    /** One called as how it is built is: {@code GenericHouse} as {@code Generic House}. */
+    public Offered(final ThingImpl<?, ?, ?, ?> impl, final Spec<?, ?, ?> sample) {
+        this(impl, sample, impl.getClass().getSimpleName().replaceAll("([a-z])([A-Z])", "$1 $2"));
+    }
 
     /** The thing it builds, a leaf of the taxonomy of what is made. */
     public Leaf<?> thing() {

@@ -37,6 +37,8 @@
         <module>tk-road</module>
         <!-- the playground: stations to be walked over, by whichever walk engine is chosen -->
         <module>tk-playground</module>
+        <!-- the bench for any umbrella object: its laws put to it, and what the engine sees of it -->
+        <module>tk-umbrella</module>
     </modules>
 
     <dependencyManagement>
@@ -79,6 +81,11 @@
             <dependency>
                 <groupId>melons.innocent.core</groupId>
                 <artifactId>core-interaction</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-working</artifactId>
                 <version>${core.version}</version>
             </dependency>
             <dependency>

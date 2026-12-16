@@ -28,9 +28,10 @@ import java.util.Locale;
  * ({@link ThingTree}), each thing by its default implementation ({@link Catalogue}); under it, the one picked's
  * specification, set field by field ({@link SpecForm}); then how finely it is drawn, its figures and what is wrong with
  * it. In the middle, it drawn by JavaFX 3D as one object ({@link BuildingView}). A button opens it in a window of the
- * card's, drawn by Vulkan as finely as it is built ({@link Inspector}); another, "Walk round it", has it walked
- * round and into on the test kit by the game engine as it is, all of which is the walk module's: there is no game
- * engine in the bench itself. The thread it begins on serves the card's windows; JavaFX's runs the rest. Closing the bench ends it.
+ * card's, drawn by Vulkan as finely as it is built ({@link Inspector}); another has it gone about there by whatever the
+ * inspector was given to do so ({@link Explorer}): there is no game engine in the bench itself. A thing offered built
+ * in more ways than one has them in a list over its specification. The thread it begins on serves the card's windows;
+ * JavaFX's runs the rest. Closing the bench ends it.
  */
 public final class BuildingBench {
 
@@ -45,6 +46,7 @@ public final class BuildingBench {
     private final BuildingView view = new BuildingView(900, 700);
     private final Label figures = new Label();
     private final ComboBox<String> fineness = new ComboBox<>();
+    private final ComboBox<String> ways = new ComboBox<>();
     private final SpecForm form = new SpecForm(this::built);
     private Offered picked;
     private Structure structure;
@@ -78,17 +80,24 @@ public final class BuildingBench {
         final Button inspect = new Button("Inspect in Vulkan");
         inspect.setOnAction(event -> {
             if (structure != null) {
-                inspector.ask(picked.title(), structure);
+                inspector.ask(picked.name(), structure);
             }
         });
-        final Button walk = new Button("Walk round it");
+        final Button walk = new Button(inspector.explorer().called());
         walk.setOnAction(event -> {
             if (structure != null) {
-                inspector.walk(picked.title(), structure);
+                inspector.walk(picked, structure);
+            }
+        });
+        ways.setMaxWidth(Double.MAX_VALUE);
+        ways.setOnAction(event -> {
+            final int way = ways.getSelectionModel().getSelectedIndex();
+            if (way >= 0 && !catalogue.ways(picked.thing()).get(way).equals(picked)) {
+                offered(catalogue.ways(picked.thing()).get(way));
             }
         });
         figures.setWrapText(true);
-        final VBox left = new VBox(8, tree.node(), new TitledPane("Specification", form.node()),
+        final VBox left = new VBox(8, tree.node(), ways, new TitledPane("Specification", form.node()),
                 new HBox(8, new Label("Drawn"), fineness), figures, new HBox(8, inspect, walk));
         VBox.setVgrow(left.getChildren().getFirst(), Priority.ALWAYS);
         left.setPadding(new Insets(10));
@@ -117,12 +126,12 @@ public final class BuildingBench {
             final PauseTransition settling = new PauseTransition(Duration.seconds(2));
             settling.setOnFinished(event -> {
                 if (walked && structure != null) {
-                    inspector.walk(picked.title(), structure);
+                    inspector.walk(picked, structure);
                     return;
                 }
                 new Snapshot().saved(stage.getScene(), shot);
                 if (Boolean.getBoolean("bench.inspect") && structure != null) {
-                    inspector.ask(picked.title(), structure);
+                    inspector.ask(picked.name(), structure);
                 } else {
                     stage.close();
                 }
@@ -131,8 +140,19 @@ public final class BuildingBench {
         }
     }
 
-    /** {@code offered} picked: its sample built and shown, its specification in the form. */
-    private void picked(final Offered offered) {
+    /** {@code thing} picked in the tree: the ways it is built in listed, where there are several, and it built. */
+    private void picked(final Offered thing) {
+        final List<Offered> all = catalogue.ways(thing.thing());
+        picked = thing;
+        ways.getItems().setAll(all.stream().map(Offered::name).toList());
+        ways.getSelectionModel().select(all.indexOf(thing));
+        ways.setVisible(all.size() > 1);
+        ways.setManaged(all.size() > 1);
+        offered(thing);
+    }
+
+    /** {@code offered} its sample built and shown, its specification in the form. */
+    private void offered(final Offered offered) {
         picked = offered;
         form.show(offered.sample());
         built(offered.sample());
@@ -168,7 +188,7 @@ public final class BuildingBench {
         }
         final List<String> problems = structure.problems();
         figures.setText(String.format(Locale.ROOT, "%s%n%d parts, %d drawn as %d triangles%n%.1f m across, %.1f m"
-                + " along, %.1f m high%n%s", picked.title(), structure.solids().size(),
+                + " along, %.1f m high%n%s", picked.name() + " (" + picked.title() + ")", structure.solids().size(),
                 facets.sheets().values().stream().mapToInt(sheet -> sheet.solids().length / 12).sum(),
                 facets.triangles(), (high[0] - low[0]) / M, (high[1] - low[1]) / M, (high[2] - low[2]) / M,
                 problems.isEmpty() ? "Nothing wrong with it." : "Wrong: " + String.join("; ", problems)));

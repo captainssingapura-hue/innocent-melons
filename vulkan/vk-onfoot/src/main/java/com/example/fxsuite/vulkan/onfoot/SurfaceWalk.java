@@ -47,6 +47,7 @@ public final class SurfaceWalk implements WalkEngine {
     private Doing doing = Doing.ON_ITS_JETS;
     private Optional<Going> going = Optional.empty();
     private Optional<Spot> gathered = Optional.empty();
+    private long changed;
     private Surroundings around = new Surroundings(List.of(), List.of());
     private Limits limits;
     private double strode;
@@ -85,7 +86,7 @@ public final class SurfaceWalk implements WalkEngine {
 
     /** What is round the figure gathered, unless it has been and the figure has not gone far since. */
     private void gather(final Spot feet) {
-        if (gathered.isPresent() && gathered.get().minus(feet).length() < AGAIN) {
+        if (gathered.isPresent() && gathered.get().minus(feet).length() < AGAIN && changed == setting.changed()) {
             return;
         }
         final Spot round = new Spot(ROUND, ROUND, ROUND);
@@ -94,6 +95,7 @@ public final class SurfaceWalk implements WalkEngine {
         surfaces.addAll(setting.within(names));
         around = new Surroundings(surfaces, setting.solids(names));
         gathered = Optional.of(feet);
+        changed = setting.changed();
     }
 
     /** Sunk with Ctrl to within reach of a surface with room on it, it is on that. */

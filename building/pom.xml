@@ -26,9 +26,12 @@
         <module>building-chinese</module>
         <module>building-generic</module>
         <module>building-container</module>
+        <module>building-scene</module>
         <module>building-walk</module>
         <module>building-bench</module>
         <module>building-container-bench</module>
+        <!-- buildings on the bench for umbrella objects: in their materials, their doors hung, gone about and worked -->
+        <module>building-scenes</module>
     </modules>
 
     <dependencyManagement>

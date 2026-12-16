@@ -1,6 +1,10 @@
 package com.example.fxsuite.vulkan.onfoot;
 
 import com.example.fxsuite.vulkan.flight.Grounding;
+import melons.innocent.core.index.Bounds;
+
+import java.util.List;
+import java.util.Optional;
 
 /**
  * An engine that has charge of a figure off its jets, as one of several a walk may be moved by ({@link Engines}): it
@@ -24,6 +28,14 @@ public interface WalkEngine extends Grounding {
 
     /** A full jump straight up from a stand leaves the ground at {@code speed} centimetres a second from now on. */
     void jumping(double speed);
+
+    /**
+     * The boxes the figure fills where it is now, for whatever might come into it; nothing, of a figure that is the one
+     * its setting has.
+     */
+    default Optional<List<Bounds>> bodies() {
+        return Optional.empty();
+    }
 
     /** What the figure is doing, said in a line or two. */
     String said();

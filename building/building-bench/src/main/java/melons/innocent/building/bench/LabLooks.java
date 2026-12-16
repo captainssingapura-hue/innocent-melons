@@ -51,15 +51,23 @@ public final class LabLooks {
                 : plain(Color.color(t.red(), t.green(), t.blue()))).orElseGet(() -> surface(coat.material()));
     }
 
-    /** {@code glass} its own colour {@code tint}: as much let through, mirrored and glancing as it is. */
+    /** {@code glass}, or a paint, its own colour {@code tint}: as much let through, mirrored and glancing as it is. */
     private Surface tinted(final Surface glass, final Tint tint) {
         final Surface tinted = new Surface(new Colour(tint.red(), tint.green(), tint.blue()), glass.terms(),
                 glass.shine(), glass.tightness()).mirroring(glass.mirror()).clear(glass.through());
         return glass.glance().map(tinted::glancing).orElse(tinted);
     }
 
-    /** The surface {@code material} is drawn in: the lab's look, or a plain one in its colour. */
+    /**
+     * The surface {@code material} is drawn in: the lab's look, or a plain one in its colour; paint and lacquer, which
+     * the lab leaves to the thing to colour, the lab's in the material's own colour.
+     */
     public Surface surface(final Material material) {
+        if (material == Material.PAINTED || material == Material.LACQUER) {
+            final Color colour = hues.of(material);
+            return tinted(shades.of(new Materials.GlossPaint()), new Tint(colour.getRed(), colour.getGreen(),
+                    colour.getBlue()));
+        }
         return lab(material).map(shades::of).orElseGet(() -> plain(hues.of(material)));
     }
 

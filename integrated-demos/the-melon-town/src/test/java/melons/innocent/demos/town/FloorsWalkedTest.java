@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.bench.play.Scripted;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.flight.Flown;
+import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -26,10 +27,10 @@ class FloorsWalkedTest {
     private final Town town = new Town();
 
     /** Every surface the figure was on, in turn, flown as {@code script} says from {@code first}. */
-    private List<String> walked(final Indexed indexed, final Aloft first, final String script) {
-        final SurfaceWalk walking = new SurfaceWalk(indexed);
+    private List<String> walked(final InScene setting, final Aloft first, final String script) {
+        final SurfaceWalk walking = new SurfaceWalk(setting);
         final Flown flown = new Flown(new Scripted(script), Optional.empty(), Optional.empty(), (x, z) -> 0,
-                new Bot(), first, new KeptOut(indexed), walking);
+                new Bot(), first, new KeptOut(setting), walking);
         final List<String> on = new ArrayList<>();
         while (!flown.over()) {
             flown.stepped(1.0 / 120);
@@ -54,37 +55,46 @@ class FloorsWalkedTest {
         return said.replaceFirst("(?s)^The one flown is on its feet on (.*?), -?[0-9.]+ cm high.*", "$1");
     }
 
+    private InScene setting() {
+        return new InScene(new TownScene(town).scene());
+    }
+
+    /** Which of what it was on is the first whose name begins so; less than nothing, where none does. */
+    private int first(final List<String> on, final String begins) {
+        return on.indexOf(on.stream().filter(name -> name.startsWith(begins)).findFirst().orElse("nothing"));
+    }
+
     @Test
     void walkedNorthItGoesOntoTheBlocksGroundFloorBetweenItsColumnsAndOutTheFarSide() {
-        final List<String> on = walked(new Indexed(town), new Aloft(new Vec3(5_300, 200, -44_200), 0, 3),
+        final List<String> on = walked(setting(), new Aloft(new Vec3(5_300, 200, -44_200), 0, 3),
                 ":0.3;CONTROL:1.2;W:6;:0.3");
-        final int under = on.indexOf("block 45, its ground floor");
+        final int under = first(on, "block 45 / ground floor");
         assertTrue(under > 0, "onto the block's ground floor: " + on);
         assertTrue(on.subList(under, on.size()).contains("the ground"), "and out the far side: " + on);
     }
 
     @Test
     void madeSmallAndFlownOntoAnAccessBalconyItLandsOnThatStoreysFloorAndWalksAlongIt() {
-        final Indexed indexed = new Indexed(town);
-        indexed.sized(0.4);
-        final List<String> on = walked(indexed, new Aloft(new Vec3(5_300, 1_320, -47_000), 0, 3),
+        final InScene setting = new InScene(new TownScene(town).scene());
+        setting.sized(0.4);
+        final List<String> on = walked(setting, new Aloft(new Vec3(5_300, 1_320, -47_000), 0, 3),
                 ":0.3;W:9;S:0.15;:0.3;CONTROL:1.5;D:2;:0.3");
-        assertTrue(on.stream().anyMatch(name -> name.startsWith("block 45, its floor ")), "on a storey's floor: "
+        assertTrue(on.stream().anyMatch(name -> name.startsWith("block 45 / floor ")), "on a storey's floor: "
                 + on);
     }
 
     @Test
     void sunkFromOverTheBlockItLandsOnItsRoofAndWalksThere() {
-        final List<String> on = walked(new Indexed(town), new Aloft(new Vec3(5_300, 5_000, -42_500), 0, 3),
+        final List<String> on = walked(setting(), new Aloft(new Vec3(5_300, 5_000, -42_500), 0, 3),
                 ":0.3;CONTROL:6;W:1;:0.3");
-        assertTrue(on.contains("block 45, its roof"), "on the roof: " + on);
+        assertTrue(first(on, "block 45 / roof") > 0, "on the roof: " + on);
     }
 
     @Test
     void walkedOffTheRoofsEdgeItFallsAndComesDownOnTheGround() {
-        final List<String> on = walked(new Indexed(town), new Aloft(new Vec3(5_300, 5_000, -42_500), 0, 3),
+        final List<String> on = walked(setting(), new Aloft(new Vec3(5_300, 5_000, -42_500), 0, 3),
                 ":0.3;CONTROL:6;W:6;:4");
-        final int roof = on.indexOf("block 45, its roof");
+        final int roof = first(on, "block 45 / roof");
         assertTrue(roof > 0, "on the roof first: " + on);
         assertTrue(on.subList(roof, on.size()).contains("the air"),
                 "then off it, on nothing: " + on);
@@ -94,7 +104,7 @@ class FloorsWalkedTest {
 
     @Test
     void onItsFeetSpaceJumpsAndItComesDownAgainAndFTurnsItsJetsOnAndOffToFall() {
-        final List<String> on = walked(new Indexed(town), new Aloft(new Vec3(5_300, 200, -46_200), 0, 3),
+        final List<String> on = walked(setting(), new Aloft(new Vec3(5_300, 200, -46_200), 0, 3),
                 ":0.3;CONTROL:1.2;SPACE:0.8;:1.5;F;SPACE:1;F;:2");
         assertTrue(on.toString().startsWith("[its jets, the ground, the air, the ground, "
                 + "its jets, the air, the ground"),
@@ -103,23 +113,24 @@ class FloorsWalkedTest {
 
     @Test
     void onTheViaductWalkedIntoItsParapetItClimbsOntoItAndOnOverTheSideFallsToTheGround() {
-        final List<String> on = walked(new Indexed(town), new Aloft(new Vec3(300, 1_000, 0), 90, 3),
+        final List<String> on = walked(setting(), new Aloft(new Vec3(300, 1_000, 0), 90, 3),
                 ":0.3;CONTROL:2;W:6;:3");
-        final int deck = on.indexOf("elevated road 1");
+        final int deck = first(on, "elevated road 1 / ");
         assertTrue(deck > 0, "landed on the deck: " + on);
         final int climbing = on.indexOf("climbing");
         assertTrue(climbing > deck, "held by the parapet, it climbs: " + on);
-        assertTrue(on.get(climbing + 1).equals("elevated road 1: a top of its pieces"), "onto its top: " + on);
-        assertTrue(on.get(on.size() - 2).equals("the ground") || on.get(on.size() - 2).startsWith("street"),
+        assertTrue(on.get(climbing + 1).startsWith("elevated road 1 / parapet"), "onto its top: " + on);
+        assertTrue(on.subList(climbing, on.size()).contains("the ground"),
                 "and over the side, down on the ground: " + on);
     }
 
     @Test
     void climbedOntoTheParapetAndSteppedBackOffItComesDownOnTheDeckAndIsNotLeftHangingByItsShoulder() {
-        final List<String> on = walked(new Indexed(town), new Aloft(new Vec3(300, 1_000, 0), 90, 3),
+        final List<String> on = walked(setting(), new Aloft(new Vec3(300, 1_000, 0), 90, 3),
                 ":0.3;CONTROL:2;W:1.2;:1.5;SHIFT+S:1.2;:2");
-        final int top = on.indexOf("elevated road 1: a top of its pieces");
+        final int top = first(on, "elevated road 1 / parapet");
         assertTrue(top > 0, "climbed onto the parapet: " + on);
-        assertTrue(on.get(on.size() - 2).equals("elevated road 1"), "and back down on the deck: " + on);
+        assertTrue(on.get(on.size() - 2).matches("elevated road 1 / (lane|shoulder|.* line) .*"),
+                "and back down on the deck: " + on);
     }
 }

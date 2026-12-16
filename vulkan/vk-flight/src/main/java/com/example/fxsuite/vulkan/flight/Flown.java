@@ -49,6 +49,9 @@ public final class Flown implements Roaming {
     private final Bot bot;
     private Aloft now;
     private Aloft before;
+    /** The nearest the camera is ever brought to the head it follows, in centimetres. */
+    private static final double LEAST = 10;
+
     private Chasing chasing = new Chasing();
     private Chasing chased = chasing;
     private Clock clock = Clock.START;
@@ -168,7 +171,16 @@ public final class Flown implements Roaming {
     @Override
     public Camera camera(final double blend) {
         final Chasing looking = chasing.between(chased, blend);
-        return own ? looking.own(eyes(blend), yaw(blend)) : looking.camera(head(blend), yaw(blend), below);
+        return own ? looking.own(eyes(blend), yaw(blend))
+                : unhidden(looking, blend).camera(head(blend), yaw(blend), below);
+    }
+
+    /** {@code looking}, brought in to this side of whatever stands between it and the figure's head. */
+    private Chasing unhidden(final Chasing looking, final double blend) {
+        final Vec3 head = head(blend);
+        final double clear = barred.clear(head, looking.camera(head, yaw(blend), below).eye());
+        return clear >= 1 ? looking : new Chasing(looking.round(), looking.down(),
+                Math.max(LEAST, looking.distance() * clear));
     }
 
     @Override

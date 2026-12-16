@@ -18,7 +18,7 @@ import java.util.Optional;
  * @param surfaces the surfaces
  * @param solids   the things
  */
-public record Surroundings(List<Walkable> surfaces, List<Solid> solids) {
+public record Surroundings(List<Walkable> surfaces, List<? extends Barring> solids) {
 
     /** How much lower the next surface is looked for from under one just found, and how many are looked through. */
     private static final double UNDER = 0.5;
@@ -60,7 +60,7 @@ public record Surroundings(List<Walkable> surfaces, List<Solid> solids) {
         return figure.fits(box -> clear(box, feet, figure.steps(), 1), feet);
     }
 
-    /** Whether {@code box}, a part of a body at {@code feet}, is clear of everything, as {@link Solid#bars} has it. */
+    /** Whether {@code box}, a part of a body at {@code feet}, is clear of everything, by {@link Barring#bars}. */
     public boolean clear(final Bounds box, final Spot feet, final double steps, final double rises) {
         return solids.stream().noneMatch(solid -> solid.bars(box, feet, steps, rises));
     }

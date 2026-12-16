@@ -128,11 +128,14 @@ public final class TestGround implements Place {
 
     /**
      * The ground, and then each thing stood on it. The ground is drawn two centimetres under where height is nothing,
-     * so that a floor or a slab laid on it at that height is drawn over it and the two do not flicker.
+     * so that a floor or a slab laid on it at that height is drawn over it and the two do not flicker. Where a
+     * thing stood on it says it is not on the flat, it draws ground of its own, and the map's is left out.
      */
     @Override
     public void drawn(final Pass pass, final Camera camera) {
-        ground.drawn(pass, new Mat4(new Vec3(0, -SUNK, 0)), camera, 1);
+        if (stood.stream().allMatch(Place::onTheFlat)) {
+            ground.drawn(pass, new Mat4(new Vec3(0, -SUNK, 0)), camera, 1);
+        }
         stood.forEach(place -> place.drawn(pass, camera));
     }
 

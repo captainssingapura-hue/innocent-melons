@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.flight.Flown;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.onfoot.FourWalk;
+import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.onfoot.WalkEngine;
@@ -88,16 +89,16 @@ class StairsWalkedTest {
 
     /** How high the figure is at the end, gone by {@code spots} from where it is set down, at the first. */
     private double walked(final boolean robot, final double size, final List<Vec3> spots) {
-        final Indexed indexed = new Indexed(town);
-        indexed.sized(size);
-        final WalkEngine engine = robot ? new FourWalk(indexed) : new SurfaceWalk(indexed);
-        final Engines engines = new Engines(indexed, List.of(engine));
+        final InScene setting = new InScene(new TownScene(town).scene());
+        setting.sized(size);
+        final WalkEngine engine = robot ? new FourWalk(setting) : new SurfaceWalk(setting);
+        final Engines engines = new Engines(setting, List.of(engine));
         final double yaw = spots.get(1).z() > spots.get(0).z() ? 0 : 180;
         final Along along = new Along(spots, yaw, (int) (120 * 16 / size));
         final Vec3 start = spots.getFirst().plus(new Vec3(0, 2, 0));
         engines.sent(start, yaw);
         final Flown flown = new Flown(along, Optional.empty(), Optional.empty(), (x, z) -> 0, new Bot(),
-                new Aloft(start, yaw, 3), new KeptOut(indexed), engines);
+                new Aloft(start, yaw, 3), new KeptOut(setting), engines);
         while (!flown.over()) {
             flown.stepped(1.0 / 120);
             along.feet = flown.shown(1).feet();

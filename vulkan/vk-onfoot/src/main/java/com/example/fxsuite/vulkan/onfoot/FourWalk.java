@@ -24,6 +24,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import java.util.stream.DoubleStream;
 
 /**
  * A robot dog as a walk engine, which is a figure of its own too: moved by the core's engines for a long body on its
@@ -44,6 +45,7 @@ public final class FourWalk implements WalkEngine {
 
     private final Setting setting;
     private Optional<Spot> gathered = Optional.empty();
+    private long changed;
     private Surroundings around = new Surroundings(List.of(), List.of());
     private Optional<Folding> now = Optional.empty();
     /** As it is drawn after the last tick and the one before: kept while it is taken up. */
@@ -91,7 +93,7 @@ public final class FourWalk implements WalkEngine {
     }
 
     private void gather(final Spot feet) {
-        if (gathered.isPresent() && gathered.get().minus(feet).length() < AGAIN) {
+        if (gathered.isPresent() && gathered.get().minus(feet).length() < AGAIN && changed == setting.changed()) {
             return;
         }
         final Spot round = new Spot(ROUND, ROUND, ROUND);
@@ -100,6 +102,7 @@ public final class FourWalk implements WalkEngine {
         surfaces.addAll(setting.within(names));
         around = new Surroundings(surfaces, setting.solids(names));
         gathered = Optional.of(feet);
+        changed = setting.changed();
     }
 
     private FoldingDrone.Asked asked(final Step told, final double yaw) {
@@ -185,6 +188,20 @@ public final class FourWalk implements WalkEngine {
     @Override
     public double strode() {
         return gone;
+    }
+
+    /** Three boxes along it, each as wide as it is, for as it is turned it is in no one upright box. */
+    @Override
+    public Optional<List<Bounds>> bodies() {
+        final Long body = new Long(size);
+        final double half = body.limits().figure().wide() / 2;
+        final double end = body.span() / 2 + body.nose() - half;
+        return now.map(is -> DoubleStream.of(-end, 0, end).mapToObj(far -> {
+            final double turned = Math.toRadians(is.yaw());
+            final Spot middle = is.feet().plus(new Spot(Math.sin(turned) * far, 0, Math.cos(turned) * far));
+            return new Bounds(middle.minus(new Spot(half, 0, half)),
+                    middle.plus(new Spot(half, body.limits().figure().tall(), half)));
+        }).toList());
     }
 
     @Override

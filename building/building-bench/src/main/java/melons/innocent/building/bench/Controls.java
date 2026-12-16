@@ -15,9 +15,9 @@ import java.util.Optional;
 
 /**
  * A control for each kind of value a specification has, set to it, and read back: a whole number or a measure a field
- * to type in; a choice among an enumeration's a list to pick from; yes or no a box to tick; a colour a picker; and
- * something there or not a box to tick beside the control for what is there, that control idle while it is not, a
- * colour starting white. Each telling {@code changed} when it is changed. Made and used on JavaFX's thread.
+ * to type in, and so a name; a choice among an enumeration's a list to pick from; yes or no a box to tick; a colour a
+ * picker; and something there or not a box to tick beside the control for what is there, that control idle while it is
+ * not, a colour starting white. Each telling {@code changed} when it is changed. Made and used on JavaFX's thread.
  *
  * @param changed what is told when any of them is changed
  */
@@ -65,6 +65,11 @@ record Controls(Runnable changed) {
             box.setSelected((Boolean) value);
             box.setOnAction(event -> changed.run());
             return new Field(box, box::isSelected);
+        }
+        if (raw == String.class) {
+            final TextField field = new TextField((String) value);
+            field.setOnAction(event -> changed.run());
+            return new Field(field, () -> field.getText().strip());
         }
         return number(raw, (Number) value);
     }

@@ -27,6 +27,8 @@
         <module>core-motion</module>
         <!-- The spatial index: cells within cells in space and time, and the one question asked of them. -->
         <module>core-index</module>
+        <!-- The scene graph: what each thing is attached to; all else of where things are is worked out. -->
+        <module>core-scene</module>
         <!-- Sub-worlds, and what each feeds an engine, bound to the pair of their kinds. -->
         <module>core-subworld</module>
         <!-- Surface moves: the surface ahead read as a section, the moves it offers, and each move by itself. -->
@@ -45,6 +47,8 @@
         <module>core-interaction</module>
         <!-- What moves only as it is made to: a thing on a hinge, a door's leaf first. -->
         <module>core-mechanism</module>
+        <!-- Things worked where they stand in the scene: what is at hand, its next state, and what it waits for. -->
+        <module>core-working</module>
         <!-- What a mover is on: the question it asks of a surface, and the answer its provider gives. -->
         <module>core-surface</module>
         <!-- What a body on legs is doing, and how big it is: sizes and postures typed to a body plan. -->

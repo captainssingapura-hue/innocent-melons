@@ -5,6 +5,7 @@ import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.flight.Flown;
 import com.example.fxsuite.vulkan.onfoot.Doing;
+import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -21,11 +22,11 @@ class SurfaceMovesWalkedTest {
     private final Town town = new Town();
 
     private Vec3 walked(final double size, final Aloft first, final String script) {
-        final Indexed indexed = new Indexed(town);
-        indexed.sized(size);
-        final SurfaceWalk walking = new SurfaceWalk(indexed);
+        final InScene setting = new InScene(new TownScene(town).scene());
+        setting.sized(size);
+        final SurfaceWalk walking = new SurfaceWalk(setting);
         final Flown flown = new Flown(new Scripted(script), Optional.empty(), Optional.empty(), (x, z) -> 0,
-                new Bot(), first, new KeptOut(indexed), walking);
+                new Bot(), first, new KeptOut(setting), walking);
         final long began = System.nanoTime();
         while (!flown.over()) {
             flown.stepped(1.0 / 120);
