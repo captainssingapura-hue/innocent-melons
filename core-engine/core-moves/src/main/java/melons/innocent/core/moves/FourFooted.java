@@ -2,6 +2,7 @@ package melons.innocent.core.moves;
 
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.subworld.Fell;
+import melons.innocent.core.subworld.Pacing;
 
 import java.util.Optional;
 
@@ -14,7 +15,9 @@ import java.util.Optional;
  *
  * <p>Off an edge its front goes out first, borne by the rest of it while its middle is over the ground. With its middle
  * gone past the edge that end falls, by the one free fall everything falls by ({@link Falling}), and the body tips and
- * slides off after it; with nothing under either end both fall, each till it comes down.
+ * slides off after it; with nothing under either end both fall, each till it comes down. An end goes straight down, and
+ * may come down in the side of what it went off; wherever it finds itself where it could not have gone, and cannot
+ * go on from, it is put clear of that by the shortest way, turned a little where it must be.
  *
  * @param body what it is and what it manages
  * @param pull how hard the place pulls, in centimetres a second each second
@@ -36,6 +39,13 @@ public record FourFooted(Long body, double pull) {
     /** How far the ground under its middle may be off the line through its ends for that to bear it, of the span. */
     private static final double BEARS = 0.12;
 
+    /** How fast it is put clear of what it is in, in centimetres a second, and how finely a way is looked for. */
+    private static final double CLEARS = 300;
+    private static final double FINE = 1;
+    private static final double FURTHER = 1.5;
+    private static final double ROUND = 45;
+    private static final double ABOUT = 20;
+
     /** {@code now} a tick later, asked to go {@code wanted} and to turn so many degrees, in {@code around}. */
     public OnFours stepped(final OnFours now, final Spot wanted, final double turn, final Surroundings around,
                            final double seconds) {
@@ -48,11 +58,42 @@ public record FourFooted(Long body, double pull) {
         final Spot going = now.going().plus(wanted.minus(now.going()).times(Math.min(1, EASES * seconds)));
         final double far = Math.hypot(going.across(), going.along()) * seconds;
         if (far < STILL) {
-            return still(turned);
+            return room(now, reading) ? still(turned) : out(turned, reading, seconds).orElseGet(() -> still(turned));
         }
         final Spot way = new Spot(going.across(), 0, going.along()).unit();
         return gone(turned, way, far, going, reading).or(() -> aside(turned, way, far, going, reading))
+                .or(() -> stands(turned, reading) ? Optional.empty() : out(turned, reading, seconds))
                 .orElseGet(() -> still(turned));
+    }
+
+    /** Whether it could have come to where it is: with a surface under both its ends, and room for all of it. */
+    private boolean stands(final OnFours now, final Reading reading) {
+        return placed(now, now.middle(), now.yaw(), now.facing(), reading)
+                .filter(is -> is.front().held() && is.rear().held()).isPresent();
+    }
+
+    /** Some of the shortest way out of what it is in, to where it could stand: as it faces, or turned a little. */
+    private Optional<OnFours> out(final OnFours now, final Reading reading, final double seconds) {
+        for (final double about : new double[] {0, ABOUT, -ABOUT}) {
+            for (double far = FINE; far <= body.span(); far = far * FURTHER + FINE) {
+                for (double round = 0; round < 360; round += ROUND) {
+                    final Spot way = new Spot(Math.sin(Math.toRadians(round)), 0, Math.cos(Math.toRadians(round)));
+                    final Optional<OnFours> there = placed(now, now.middle().plus(way.times(far)), now.yaw() + about,
+                            way, reading).filter(is -> is.front().held() && is.rear().held());
+                    if (there.isPresent()) {
+                        return Optional.of(toward(now, there.get(), Math.min(1, CLEARS * seconds / far)));
+                    }
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** {@code share} of the way from where it is to {@code there}, going nowhere of itself. */
+    private OnFours toward(final OnFours now, final OnFours there, final double share) {
+        return new OnFours(now.middle().plus(there.middle().minus(now.middle()).times(share)),
+                now.yaw() + (there.yaw() - now.yaw()) * share, new Spot(0, 0, 0),
+                share < 1 ? now.front() : there.front(), share < 1 ? now.rear() : there.rear());
     }
 
     private OnFours still(final OnFours now) {
@@ -138,10 +179,22 @@ public record FourFooted(Long body, double pull) {
     /** How a pair of feet is under {@code spot}, come there from as it was: held, or past an edge where it may go. */
     private Optional<Pair> pair(final Spot spot, final Pair was, final Spot facing, final Spot way,
                                 final Reading reading) {
-        return reading.footed(spot, was.high(), facing).map(found -> new Pair(found.high(), 0))
+        return footed(spot, was.high(), facing, reading).map(found -> new Pair(found.high(), 0))
                 .or(() -> over(spot, was.high(), facing, reading))
                 .or(() -> !was.held() || reading.falls(spot, was.high(), way) && open(spot, was.high(), way, reading)
                         ? Optional.of(new Pair(was.high(), 0, Pair.Is.HANGING, 0)) : Optional.empty());
+    }
+
+    /**
+     * What a pair of feet at {@code spot} would stand on, with room over them for as much of the body as there is past
+     * them: its whole breadth about them would reach further than its nose does, and whether all of it has room is
+     * asked of the whole ({@link #room}).
+     */
+    private Optional<Found> footed(final Spot spot, final double high, final Spot facing, final Reading reading) {
+        final Limits limits = body.limits();
+        final double wide = Math.min(limits.figure().wide(), 2 * body.nose());
+        return new Reading(reading.around(), new Limits(new Pacing.Figure(wide, limits.figure().tall(), limits.steps()),
+                limits.climbs(), limits.gap(), limits.steep(), limits.stance())).footed(spot, high, facing);
     }
 
     /**
@@ -169,12 +222,12 @@ public record FourFooted(Long body, double pull) {
         final double gap = body.limits().gap();
         final double apart = body.limits().figure().wide() * APART;
         for (double before = apart; before <= gap; before += apart) {
-            final Optional<Found> far = reading.footed(spot.plus(facing.times(before)), high, facing);
+            final Optional<Found> far = footed(spot.plus(facing.times(before)), high, facing, reading);
             if (far.isEmpty()) {
                 continue;
             }
             for (double behind = apart; behind + before <= gap + 2 * apart; behind += apart) {
-                final Optional<Found> near = reading.footed(spot.minus(facing.times(behind)), high, facing);
+                final Optional<Found> near = footed(spot.minus(facing.times(behind)), high, facing, reading);
                 if (near.isPresent()) {
                     final double rise = far.get().high() - near.get().high();
                     return Math.abs(rise) > body.limits().steps() ? Optional.empty()
@@ -251,7 +304,7 @@ public record FourFooted(Long body, double pull) {
     private Pair end(final Spot spot, final Pair was, final Pair other, final Spot facing, final Falling falling,
                      final Reading reading, final double seconds) {
         if (was.held()) {
-            return reading.footed(spot, was.high(), facing).map(found -> new Pair(found.high(), 0))
+            return footed(spot, was.high(), facing, reading).map(found -> new Pair(found.high(), 0))
                     .or(() -> over(spot, was.high(), facing, reading))
                     .orElseGet(() -> new Pair(was.high(), 0, Pair.Is.FALLING, 0));
         }

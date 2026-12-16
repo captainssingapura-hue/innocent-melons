@@ -105,8 +105,8 @@ public record Standing(Path path, Form form, Frame frame, Bounds round) {
 
     /**
      * How far a ball that reaches so far goes from {@code from} straight to {@code to} before it meets this, as a
-     * share of the way: one, where it meets none of it. Told by going as far as there is room for, over and over, so nothing however thin
-     * is gone through.
+     * share of the way: one, where it meets none of it. Told by going as far as there is room for, over and over, so
+     * nothing however thin is gone through.
      */
     public double clear(final Spot from, final Spot to, final double reach) {
         final Spot way = to.minus(from);
