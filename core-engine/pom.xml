@@ -27,6 +27,8 @@
         <module>core-motion</module>
         <!-- The spatial index: cells within cells in space and time, and the one question asked of them. -->
         <module>core-index</module>
+        <!-- The scene graph: what each thing is attached to; all else of where things are is worked out. -->
+        <module>core-scene</module>
         <!-- Sub-worlds, and what each feeds an engine, bound to the pair of their kinds. -->
         <module>core-subworld</module>
         <!-- Surface moves: the surface ahead read as a section, the moves it offers, and each move by itself. -->

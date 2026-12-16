@@ -1,0 +1,107 @@
+package melons.innocent.core.scene;
+
+import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.SortedMap;
+import java.util.SortedSet;
+import java.util.TreeMap;
+
+/**
+ * The scene graph: every thing there is and what each is attached to, as a value. Where a thing is in the world, what
+ * is near a place and which space a spot is in are worked out when asked. Nothing in a scene changes;
+ * {@link #changes} begins the next one from it.
+ */
+public final class Scene {
+
+    private final SortedMap<String, Thing> things;
+    private final Known known;
+
+    /** Nothing anywhere. */
+    public Scene() {
+        this(new Known(Map.of(), new Listing(), Map.of()));
+    }
+
+    /** What {@code worked} has come to, so that nothing done to it since is seen here. */
+    Scene(final Known worked) {
+        this.things = Collections.unmodifiableSortedMap(new TreeMap<>(worked.things()));
+        this.known = new Known(things, worked.roots().copy(),
+                Map.copyOf(worked.unders()));
+    }
+
+    /** Every thing, by its name. */
+    public SortedMap<String, Thing> things() {
+        return things;
+    }
+
+    /** The things that stand in the world itself. */
+    public SortedSet<String> roots() {
+        return known.roots().names();
+    }
+
+    /** What the thing called {@code name} is, and what it is attached to. */
+    public Thing thing(final String name) {
+        return known.thing(name);
+    }
+
+    /** The design of the thing or the part at {@code path}. */
+    public Umbrella umbrella(final Path path) {
+        return known.umbrella(path);
+    }
+
+    /** How the frame of what is at {@code path} lies in the world. */
+    public Frame frame(final Path path) {
+        return known.frame(path);
+    }
+
+    /** Where the box of what is at {@code path} is in the world, with nothing that is attached to it. */
+    public Place place(final Path path) {
+        return known.place(path);
+    }
+
+    /** How far what is at {@code path} reaches with all that is in it and on it, in its own frame. */
+    public Bounds full(final Path path) {
+        return known.full(path);
+    }
+
+    /** The things attached to what is at {@code path} itself, in order of name. */
+    public List<String> attached(final Path path) {
+        return Optional.ofNullable(known.unders().get(path)).map(under -> List.copyOf(under.things()))
+                .orElse(List.of());
+    }
+
+    /** Every thing, and every part of one, whose box is within {@code distance} of {@code place}, straight. */
+    public List<Path> near(final Place place, final double distance) {
+        return known.near(place, distance);
+    }
+
+    /** How far {@code place} is from the box of what is at {@code path}, straight; nothing, where they meet. */
+    public double far(final Place place, final Path path) {
+        return new Apart().between(place, place(path));
+    }
+
+    /**
+     * The space {@code spot} is in, the smallest of those that hold it, so a room before its house and a house before
+     * the open air; nothing, where none does.
+     */
+    public Optional<Path> space(final Spot spot) {
+        return known.space(spot, Optional.empty());
+    }
+
+    /** Whose parent is another than it was in {@code before}, in order of name: what came or went is not among them. */
+    public List<Handed> since(final Scene before) {
+        return things.keySet().stream().filter(before.things::containsKey)
+                .map(name -> new Handed(name, before.thing(name).attached().parent(),
+                        thing(name).attached().parent()))
+                .filter(handed -> !handed.from().equals(handed.to())).toList();
+    }
+
+    /** The next scene, begun from this one, which stays as it is. */
+    public Changes changes() {
+        return new Changes(known);
+    }
+}
