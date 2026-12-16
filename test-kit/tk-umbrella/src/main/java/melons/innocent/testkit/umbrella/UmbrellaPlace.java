@@ -16,11 +16,16 @@ import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Laws;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Place;
+import melons.innocent.testkit.BaseMap;
+import melons.innocent.testkit.Plot;
+import melons.innocent.testkit.Site;
+import melons.innocent.testkit.SiteDrawn;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The bench on the card: whatever is stood on it, in its materials or as the engine is told of it, which is each solid
@@ -60,6 +65,9 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
     private final Dial materials = new Dial("The subject is drawn",
             List.of("in its materials", "as the engine is told"),
             Integer.getInteger("umbrella.drawn", 1) - 1);
+    private final Dial ground = new Dial("The ground", Stream.concat(Stream.of("what suits it"),
+            Stream.of(Site.values()).map(Site::called)).toList(), Integer.getInteger("umbrella.ground", 1) - 1);
+    private SiteDrawn site;
     private Told told;
     private Dressed dressed;
     private Edges edges;
@@ -70,10 +78,10 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
 
     /**
      * {@code subjects} to choose from, one of which {@code stand} has, on {@code card}, gone about in {@code setting}
-     * by one of {@code engines}.
+     * by one of {@code engines}, its ground going as far as {@code map}.
      */
     UmbrellaPlace(final Card card, final Laid laid, final List<Subject> subjects, final Stand stand,
-                  final InScene setting, final Engines engines) {
+                  final InScene setting, final Engines engines, final BaseMap map) {
         this.setting = setting;
         this.engines = engines;
         this.subjects = List.copyOf(subjects);
@@ -93,6 +101,7 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
             told = new Told(card, laid);
             dressed = new Dressed(card, laid);
             edges = new Edges(card, laid);
+            site = new SiteDrawn(card, laid, map);
         } catch (final RuntimeException refused) {
             close();
             throw refused;
@@ -107,7 +116,7 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
 
     @Override
     public List<Dial> dials() {
-        return List.of(subject, turned, aside, raised, near, shown, doing, figured, size, materials);
+        return List.of(subject, turned, aside, raised, near, shown, doing, figured, size, materials, ground);
     }
 
     @Override
@@ -151,6 +160,17 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
         if (clothed()) {
             dressed.readied(stand.subject());
         }
+        final Subject on = stand.subject();
+        final Bounds round = on.umbrella().bounds();
+        site.readied(ground.step() == 0 ? on.site() : Site.values()[ground.step() - 1], new Plot(round.least().across(),
+                round.most().across(), round.least().along(), round.most().along()),
+                on.in().orElse(round.middle().across()));
+    }
+
+    /** It is, but where a site is laid out round the subject, which has ground of its own. */
+    @Override
+    public boolean onTheFlat() {
+        return site.ruled();
     }
 
     /** Whether the subject is drawn in its materials: where it has any, and that is what is chosen. */
@@ -167,6 +187,9 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
 
     @Override
     public void drawn(final Pass pass, final Camera camera) {
+        final Frame stands = stand.scene().frame(new Path(stand.subject().name()));
+        site.drawn(pass, new Stands(new Frame(new Spot(stands.at().across(), 0, stands.at().along()), stands.turned()))
+                .matrix(), camera);
         told.drawn(pass, camera, stand.subject().name());
         if (clothed()) {
             dressed.drawn(pass, camera, stand.scene(), false);
@@ -221,6 +244,10 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
         if (dressed != null) {
             dressed.close();
             dressed = null;
+        }
+        if (site != null) {
+            site.close();
+            site = null;
         }
         if (edges != null) {
             edges.close();

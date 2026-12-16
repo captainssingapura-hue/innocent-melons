@@ -1,12 +1,12 @@
 package melons.innocent.testkit.umbrella;
 
+import com.example.fxsuite.vulkan.bench.Walk;
 import com.example.fxsuite.vulkan.flight.Flying;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.onfoot.FourWalk;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
-import com.example.fxsuite.vulkan.bench.Walk;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.testkit.BaseMap;
 import melons.innocent.testkit.TestKit;
@@ -42,8 +42,9 @@ public record UmbrellaBench(String title, List<Subject> subjects) {
         final String from = String.format(Locale.ENGLISH, "%.2f,%.2f,180,1", stand.before().across() / 100,
                 stand.before().along() / 100);
         final AtWork work = new AtWork(stand, setting, engines);
-        return new TestKit(title, new BaseMap())
-                .with((card, laid) -> new UmbrellaPlace(card, laid, subjects, stand, setting, engines))
+        final BaseMap map = new BaseMap();
+        return new TestKit(title, map)
+                .with((card, laid) -> new UmbrellaPlace(card, laid, subjects, stand, setting, engines, map))
                 .walk(work.told(new Flying((x, z) -> 0, from, new KeptOut(setting), engines)));
     }
 }

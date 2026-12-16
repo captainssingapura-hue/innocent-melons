@@ -27,6 +27,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.testkit.BaseMap;
 import melons.innocent.testkit.Outline;
+import melons.innocent.testkit.Site;
 import melons.innocent.testkit.TestKit;
 import org.junit.jupiter.api.Test;
 
@@ -58,9 +59,10 @@ class UmbrellaOnTheCardTest {
         final List<Subject> subjects = new Subjects().all();
         final InScene setting = new InScene(new Scene());
         final Engines engines = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
-        final TestKit kit = new TestKit("tried", new BaseMap(Outline.CIRCLE, 60, Grounds.TURF))
+        final BaseMap map = new BaseMap(Outline.CIRCLE, 60, Grounds.TURF);
+        final TestKit kit = new TestKit("tried", map)
                 .with((card, laying) -> new UmbrellaPlace(card, laying, subjects, new Stand(subjects.getFirst()),
-                        setting, engines));
+                        setting, engines, map));
         final List<Spot> feet = List.of(new Spot(60, 0, 70), new Spot(-60, 0, 0), new Spot(-690, 270, 100));
         final List<Camera> seen = List.of(new Orbit(new Vec3(0, 60, 0), 30, 25, 420).camera(48, 10),
                 new Orbit(new Vec3(0, 100, 0), 205, 40, 1_400).camera(48, 10),
@@ -96,7 +98,8 @@ class UmbrellaOnTheCardTest {
         final Stand stand = new Stand(subjects.getFirst());
         final Roaming going = new AtWork(stand, setting, engines).told(new Flying((x, z) -> 0, "0,0,0,3",
                 new KeptOut(setting), engines)).roaming(new Scripted(":3"), Optional.empty(), new Skies(new Asked(0)));
-        try (Card card = new Card(); Place place = new UmbrellaPlace(card, laid, subjects, stand, setting, engines)) {
+        try (Card card = new Card(); Place place = new UmbrellaPlace(card, laid, subjects, stand, setting, engines,
+                new BaseMap())) {
             place.dials().getFirst().set(2);
             place.readied(new Orbit(new Vec3(0, 60, 0), 30, 25, 420).camera(48, 10));
             while (!going.over()) {
@@ -106,6 +109,31 @@ class UmbrellaOnTheCardTest {
             assertEquals(0, feet.minus(stand.before()).length(), 1, "before it: " + feet);
             assertTrue(stand.subject().equals(subjects.get(2)) && engines.afoot(), engines.said());
             assertEquals(List.of(), card.heard());
+        }
+    }
+
+    /**
+     * Each site laid out round a thing, under all that stands there, and the map's own ground back when that is chosen.
+     */
+    @Test
+    void theGroundIsWhateverSiteIsChosen() throws IOException {
+        Files.createDirectories(Path.of("target", "card"));
+        final List<Subject> subjects = new Subjects().all();
+        final InScene setting = new InScene(new Scene());
+        final Engines engines = new Engines(setting, List.of(new SurfaceWalk(setting)));
+        final BaseMap map = new BaseMap(Outline.CIRCLE, 1_000, Grounds.TURF);
+        final TestKit kit = new TestKit("tried", map).with((card, laying) -> new UmbrellaPlace(card, laying, subjects,
+                new Stand(subjects.get(1)), setting, engines, map));
+        try (Card card = new Card(); Canvas canvas = card.canvas(WIDTH, HEIGHT);
+             Place place = kit.placing().apply(card, laid)) {
+            final Dial ground = place.dials().getLast();
+            assertEquals(Site.values().length + 1, ground.steps().size());
+            for (final Site site : Site.values()) {
+                ground.set(site.ordinal() + 1);
+                pictured(canvas, place, new Orbit(new Vec3(0, 100, 0), 205, 25, 9_000).camera(48, 10),
+                        "on-" + site.name().toLowerCase(java.util.Locale.ROOT));
+            }
+            assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
         }
     }
 

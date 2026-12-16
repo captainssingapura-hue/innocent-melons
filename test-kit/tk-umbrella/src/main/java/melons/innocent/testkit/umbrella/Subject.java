@@ -4,6 +4,7 @@ import melons.innocent.core.scene.Changes;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Umbrella;
+import melons.innocent.testkit.Site;
 
 import java.util.List;
 import java.util.Map;
@@ -20,12 +21,14 @@ import java.util.OptionalDouble;
  *                 it is only drawn as the engine is told of it
  * @param in       how far across it its way in is, where a figure is set down before it; before its middle, if it has
  *                  none
+ * @param site     what it stands in unless another is chosen
  */
-public record Subject(String name, Umbrella umbrella, List<Put> put, Map<Path, List<Worn>> worn, OptionalDouble in) {
+public record Subject(String name, Umbrella umbrella, List<Put> put, Map<Path, List<Worn>> worn, OptionalDouble in,
+                      Site site) {
 
     /** One that is drawn only as the engine is told of it. */
     public Subject(final String name, final Umbrella umbrella, final List<Put> put) {
-        this(name, umbrella, put, Map.of(), OptionalDouble.empty());
+        this(name, umbrella, put, Map.of(), OptionalDouble.empty(), Site.RULED);
     }
 
     /**

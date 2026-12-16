@@ -32,7 +32,7 @@ public record Explored() implements Explorer {
         final Doorways doors = new Doorways(thing, new Design.Solid(new Wood.Varnished(), Fittings.STEEL, 2, 3), built);
         final Umbrella umbrella = new BuildingInScene(built, doors).umbrella();
         return new Subject(name, umbrella, put, new InMaterials(name, built, umbrella, doors).worn(),
-                built.waysIn().stream().mapToDouble(Structure.WayIn::across).findFirst());
+                built.waysIn().stream().mapToDouble(Structure.WayIn::across).findFirst(), new Suiting(thing).site());
     }
 
     @Override
