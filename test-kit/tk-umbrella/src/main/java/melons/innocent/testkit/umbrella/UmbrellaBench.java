@@ -12,6 +12,7 @@ import melons.innocent.testkit.TestKit;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * The bench for whatever umbrella objects it is handed: any module that makes some may open it on them, and is told of
@@ -19,10 +20,8 @@ import java.util.List;
  *
  * @param title    what its window is called
  * @param subjects what may be worked on
- * @param from     where the figure begins: metres across and along, degrees round, and how high over the ground, in
- *                 metres
  */
-public record UmbrellaBench(String title, List<Subject> subjects, String from) {
+public record UmbrellaBench(String title, List<Subject> subjects) {
 
     public UmbrellaBench {
         subjects = List.copyOf(subjects);
@@ -34,6 +33,8 @@ public record UmbrellaBench(String title, List<Subject> subjects, String from) {
         final Engines engines = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
         final Stand stand = new Stand(subjects.get(Math.clamp(Integer.getInteger("umbrella.subject", 1) - 1, 0,
                 subjects.size() - 1)));
+        final String from = String.format(Locale.ENGLISH, "%.2f,%.2f,180,1", stand.before().across() / 100,
+                stand.before().along() / 100);
         final AtWork work = new AtWork(stand, setting, engines);
         new TestKit(title, new BaseMap())
                 .with((card, laid) -> new UmbrellaPlace(card, laid, subjects, stand, setting, engines))

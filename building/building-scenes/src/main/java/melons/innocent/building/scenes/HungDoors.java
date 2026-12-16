@@ -18,12 +18,14 @@ import java.util.function.Function;
 
 /**
  * A swing door of one design hung in each doorway of a building: as wide and as high as the board the building fills
- * the doorway with, in the middle of the wall, its front outward and opening inward.
+ * the doorway with, in the middle of the wall, opening away from its front.
  *
  * @param design how the doors are designed
- * @param middle the middle of the building, from which outward is told
+ * @param middle the middle of the building
+ * @param out    whether the doors' fronts are away from that, as a house's is toward its street, or toward it, as those
+ *               of flats round a lobby are
  */
-record HungDoors(Design design, Spot middle) implements Function<Solid, Optional<Umbrella.Fitted>> {
+record HungDoors(Design design, Spot middle, boolean out) implements Function<Solid, Optional<Umbrella.Fitted>> {
 
     private static final double THICK = 4.4;
     /** A leaf of some size, by which how much a doorway is wider and higher than its leaf is found. */
@@ -46,8 +48,8 @@ record HungDoors(Design design, Spot middle) implements Function<Solid, Optional
             return Optional.empty();
         }
         final SwingDoor<?> door = door(wide, high);
-        final Spot from = round.middle().minus(middle);
-        // a door's front is toward what is behind its own frame, which is turned till that is outward
+        final Spot from = round.middle().minus(middle).times(out ? 1 : -1);
+        // a door's front is toward what is behind its own frame, which is turned till that is where it is to be
         final double turned = across ? (from.along() > 0 ? 180 : 0) : from.across() > 0 ? -90 : 90;
         final Frame stands = new Frame(new Spot(round.middle().across(), round.least().up(), round.middle().along()),
                 turned);

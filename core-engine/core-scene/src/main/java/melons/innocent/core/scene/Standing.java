@@ -27,6 +27,8 @@ public record Standing(Path path, Form form, Frame frame, Bounds round) {
     private static final double AT = 1e-5;
     private static final double ON = 0.02;
     private static final int STEPS = 400;
+    /** How often the nearest of two solids is looked for, from the one to the other and back. */
+    private static final int NEARER = 60;
     /** How much a top faces upward at the least: less, and it is a side. */
     private static final double UPWARD = 0.05;
 
@@ -92,6 +94,31 @@ public record Standing(Path path, Form form, Frame frame, Bounds round) {
             }
         }
         return false;
+    }
+
+    /**
+     * Whether it and {@code other} come together, touching or further: told by going from the nearest of the one to the
+     * nearest of the other, over and over, which comes to a spot of both where they bulge outward and there is one. Of
+     * two that are hollowed out it may miss that they touch, and never says so of two that are apart.
+     */
+    public boolean touches(final Standing other) {
+        if (!round.overlaps(other.round)) {
+            return false;
+        }
+        Spot spot = onto(other.round.middle());
+        for (int step = 0; step < NEARER; step++) {
+            if (other.off(spot).far() <= TOUCHES) {
+                return true;
+            }
+            spot = onto(other.onto(spot));
+        }
+        return false;
+    }
+
+    /** The nearest of it to {@code spot}: that spot itself, within it. */
+    private Spot onto(final Spot spot) {
+        final Form.Off off = off(spot);
+        return off.far() <= 0 ? spot : spot.minus(off.out().times(off.far()));
     }
 
     /** How many balls stand in a row whose middles go {@code half} to each side of its middle. */

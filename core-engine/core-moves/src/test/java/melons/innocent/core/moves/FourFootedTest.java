@@ -107,6 +107,19 @@ class FourFootedTest {
         assertEquals(0, engine.stepped(standing(0, 50), new Spot(0, 0, 0), 90, walled, TICK).yaw());
     }
 
+    /** On a stair's half landing, hardly deeper than it is long and nearer the one wall than the other. */
+    @Test
+    void betweenTwoWallsItTurnsRoundPutOffTheNearerOfThem() {
+        final Surroundings around = boxes(new double[] {-300, 300, -60, 60, 0.1}, new double[] {-300, 300, -80, -60,
+                200}, new double[] {-300, 300, 60, 80, 200});
+        OnFours now = standing(-8, 0.1);
+        for (int tick = 0; tick < 45; tick++) {
+            now = engine.stepped(now, new Spot(0, 0, 0), 4, around, TICK);
+        }
+        assertEquals(180, now.yaw(), 1e-9, "turned all the way round: " + now);
+        assertTrue(now.front().held() && now.rear().held() && Math.abs(now.middle().along()) < 15, "" + now);
+    }
+
     @Test
     void aFootStaysWhereItIsSetTillItIsLifted() {
         final Surroundings around = boxes(new double[] {-150, 150, -200, 900, 50});

@@ -14,7 +14,6 @@ public final class UmbrellaWalk {
     }
 
     public static void main(final String[] args) throws IOException {
-        new UmbrellaBench("The bench for umbrella objects: what the engine is told", new Subjects().all(),
-                "0,-9,0,1").opened();
+        new UmbrellaBench("The bench for umbrella objects: what the engine is told", new Subjects().all()).opened();
     }
 }

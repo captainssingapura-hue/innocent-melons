@@ -131,6 +131,8 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
         if (chosen != stood) {
             stood = chosen;
             stand.stood(subjects.get(chosen));
+            final Spot before = stand.before();
+            engines.sent(new Vec3(before.across(), 2, before.along()), 180);
             problems = new Laws(stand.subject().umbrella(), ASKS).problems();
         }
         stand.standing(new Frame(new Spot(aside.value() * METRE, raised.value() * METRE, 0), turned.value()));

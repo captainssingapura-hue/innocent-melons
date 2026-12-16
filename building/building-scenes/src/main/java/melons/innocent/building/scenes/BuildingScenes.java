@@ -31,8 +31,9 @@ import java.util.List;
 /**
  * Buildings on the bench for umbrella objects: a house with a table, a cup and a crate in it, a house of containers
  * raised over the ground, a farmhouse under a thatched roof, and a tall block of flats over its void deck. Each is made
- * such an object by the one adapter for all buildings, and drawn in its materials. The house has a front door, to be
- * opened and shut; the doorways of the others stand open. {@code -Dumbrella.subject=2} begins with the second.
+ * such an object by the one adapter for all buildings, and drawn in its materials. The house has a front door and the
+ * block one to each flat, to be opened and shut; the doorways of the others stand open. {@code -Dumbrella.subject=2}
+ * begins with the second.
  */
 public final class BuildingScenes {
 
@@ -45,7 +46,15 @@ public final class BuildingScenes {
                         Size.FORTY, 250, 500, Finish.CREAM, Finish.GUN_METAL, Finish.TITANIUM))),
                 plain("the farmhouse", new SongFarmhouse().build(new FarmhouseSpec<>(3, 330, 600, Roofing.THATCH,
                         800))),
-                plain("the point block", new GenericPointBlock().build(new PointBlockSpec<>(20, 900))));
+                block());
+    }
+
+    /** The block of flats, a door hung in each flat's doorway, its front to the lobby. */
+    private Subject block() {
+        final Structure built = new GenericPointBlock().build(new PointBlockSpec<>(20, 900));
+        final HungDoors doors = new HungDoors(new Design.Solid(new Wood.Varnished(), Fittings.STEEL, 2, 3),
+                new Spot(0, 0, 0), false);
+        return drawn("the point block", built, new BuildingInScene(built, doors).umbrella(), List.of());
     }
 
     private Subject plain(final String name, final Structure built) {
@@ -68,7 +77,7 @@ public final class BuildingScenes {
         final Path slab = new Path("the house", "ground floor", "ground slab");
         final Structure built = new GenericHouse().build(new HouseSpec<>(900, 700, 2, 300, 3));
         final HungDoors doors = new HungDoors(new Design.Solid(new Wood.Varnished(), Fittings.STEEL, 2, 3),
-                new Spot(0, 0, 0));
+                new Spot(0, 0, 0), true);
         return drawn("the house", built, new BuildingInScene(built, doors).umbrella(), List.of(
                 new Subject.Put("the table", box(140, 76, 80), slab, new Frame(new Spot(250, 0, -100), 12)),
                 new Subject.Put("the cup", box(8, 10, 8), new Path("the table"), new Frame(new Spot(30, 76, 10), 15)),
@@ -77,6 +86,6 @@ public final class BuildingScenes {
 
     public static void main(final String[] args) throws IOException {
         new UmbrellaBench("Buildings on the bench: in their materials, and as the engine is told",
-                new BuildingScenes().subjects(), "0,11,180,1").opened();
+                new BuildingScenes().subjects()).opened();
     }
 }

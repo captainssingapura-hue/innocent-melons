@@ -115,6 +115,28 @@ class DoorInSceneTest {
     }
 
     @Test
+    void itWaitsForACrateInItsWayAndGoesOnOnceThatIsGone() {
+        final Scene with = stood(door(designs.getFirst(), Hung.LEFT, Opens.AWAY)).changes().rooted("the crate",
+                new Plain(new Bounds(new Spot(-20, 0, -20), new Spot(20, 40, 20))), new Frame(new Spot(10, 0, 70), 30))
+                .scene();
+        final Scene held = ticked(working.worked(with, path, Action.OPEN), List.of(), 3);
+        final double degrees = swung(held).degrees();
+        assertTrue(degrees > 20 && degrees < 80, "open as far as the crate: " + degrees);
+        assertTrue(!held.standing(path.down("leaf")).touches(held.standing(new Path("the crate"))));
+        assertEquals(95, swung(ticked(held.changes().gone("the crate").scene(), List.of(), 2)).degrees(), 1e-9);
+        assertTrue(ticked(working.worked(held, path, Action.OPEN), List.of(), 2).stated().isEmpty(), "or shut again");
+    }
+
+    @Test
+    void nobodyReachesItThroughAWall() {
+        final Scene shut = stood(door(designs.getFirst(), Hung.LEFT, Opens.AWAY));
+        final Hands hands = new Hands(new Spot(0, 105, -90), 0);
+        final Scene walled = shut.changes().rooted("the wall", new Plain(new Bounds(new Spot(-200, 0, -60),
+                new Spot(200, 250, -40))), new Frame()).scene();
+        assertTrue(working.atHand(shut, hands).isPresent() && working.atHand(walled, hands).isEmpty());
+    }
+
+    @Test
     void whatHangsOnItsLeafSwingsWithIt() {
         final Scene with = stood(door(designs.getFirst(), Hung.LEFT, Opens.AWAY)).changes().set("the wreath",
                 new Plain(new Bounds(new Spot(0, 0, 0), 12)), path.down("leaf"), new Frame(new Spot(20, 150, -15)))

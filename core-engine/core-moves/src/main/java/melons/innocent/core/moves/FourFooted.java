@@ -5,6 +5,7 @@ import melons.innocent.core.subworld.Fell;
 import melons.innocent.core.subworld.Pacing;
 
 import java.util.Optional;
+import java.util.stream.DoubleStream;
 
 /**
  * The engine for a long body on two pairs of feet. It goes wherever there is something for both pairs and room for the
@@ -45,6 +46,8 @@ public record FourFooted(Long body, double pull) {
     private static final double FURTHER = 1.5;
     private static final double ROUND = 45;
     private static final double ABOUT = 20;
+    /** How far it is put off what it would turn into, at most. */
+    private static final double OFF = 5;
 
     /** {@code now} a tick later, asked to go {@code wanted} and to turn so many degrees, in {@code around}. */
     public OnFours stepped(final OnFours now, final Spot wanted, final double turn, final Surroundings around,
@@ -54,7 +57,8 @@ public record FourFooted(Long body, double pull) {
             return tipped(now, reading, seconds);
         }
         final OnFours turned = turn == 0 ? now : placed(now, now.middle(), now.yaw() + turn, now.facing(), reading)
-                .filter(there -> there.front().held() || there.rear().held()).orElse(now);
+                .filter(there -> there.front().held() || there.rear().held())
+                .or(() -> nearest(now, now.yaw() + turn, OFF, reading)).orElse(now);
         final Spot going = now.going().plus(wanted.minus(now.going()).times(Math.min(1, EASES * seconds)));
         final double far = Math.hypot(going.across(), going.along()) * seconds;
         if (far < STILL) {
@@ -74,15 +78,21 @@ public record FourFooted(Long body, double pull) {
 
     /** Some of the shortest way out of what it is in, to where it could stand: as it faces, or turned a little. */
     private Optional<OnFours> out(final OnFours now, final Reading reading, final double seconds) {
-        for (final double about : new double[] {0, ABOUT, -ABOUT}) {
-            for (double far = FINE; far <= body.span(); far = far * FURTHER + FINE) {
-                for (double round = 0; round < 360; round += ROUND) {
-                    final Spot way = new Spot(Math.sin(Math.toRadians(round)), 0, Math.cos(Math.toRadians(round)));
-                    final Optional<OnFours> there = placed(now, now.middle().plus(way.times(far)), now.yaw() + about,
-                            way, reading).filter(is -> is.front().held() && is.rear().held());
-                    if (there.isPresent()) {
-                        return Optional.of(toward(now, there.get(), Math.min(1, CLEARS * seconds / far)));
-                    }
+        return DoubleStream.of(0, ABOUT, -ABOUT)
+                .mapToObj(about -> nearest(now, now.yaw() + about, body.span(), reading))
+                .flatMap(Optional::stream).findFirst().map(there -> toward(now, there, Math.min(1,
+                        CLEARS * seconds / there.middle().minus(now.middle()).length())));
+    }
+
+    /** It standing on both its ends and facing {@code yaw} about as near to where it is as it can, if within reach. */
+    private Optional<OnFours> nearest(final OnFours now, final double yaw, final double reach, final Reading reading) {
+        for (double far = FINE; far <= reach; far = far * FURTHER + FINE) {
+            for (double round = 0; round < 360; round += ROUND) {
+                final Spot way = new Spot(Math.sin(Math.toRadians(round)), 0, Math.cos(Math.toRadians(round)));
+                final Optional<OnFours> there = placed(now, now.middle().plus(way.times(far)), yaw, way, reading)
+                        .filter(is -> is.front().held() && is.rear().held());
+                if (there.isPresent()) {
+                    return there;
                 }
             }
         }

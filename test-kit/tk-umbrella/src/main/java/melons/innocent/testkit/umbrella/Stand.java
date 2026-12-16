@@ -29,6 +29,8 @@ public final class Stand {
     /** How big a crate is that is put there, and how far off what it is put on may be. */
     private static final double CRATE = 40;
     private static final double REACH = 400;
+    /** How far off its front a figure begins. */
+    private static final double BEFORE = 700;
 
     private Subject subject;
     private Scene scene;
@@ -46,6 +48,12 @@ public final class Stand {
         this.scene = other.stood(new Scene().changes().rooted(GROUND, new Plain(new Bounds(
                 new Spot(-WIDE / 2, 0, -WIDE / 2), new Spot(WIDE / 2, HIGH, WIDE / 2)),
                 new SubWorlds.GenericOpenGround()), new Frame()), new Frame()).scene();
+    }
+
+    /** Where a figure begins that is to come up to the subject from its front: some way off it, on the ground. */
+    public Spot before() {
+        final Bounds round = scene.place(new Path(subject.name())).round();
+        return new Spot(round.middle().across(), 0, round.most().along() + BEFORE);
     }
 
     /** What is worked on. */

@@ -1,13 +1,19 @@
 package melons.innocent.testkit.umbrella;
 
 import com.example.fxsuite.texture.materials.Grounds;
+import com.example.fxsuite.vulkan.bench.Asked;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Place;
+import com.example.fxsuite.vulkan.bench.Roaming;
+import com.example.fxsuite.vulkan.bench.Skies;
+import com.example.fxsuite.vulkan.bench.play.Scripted;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
+import com.example.fxsuite.vulkan.flight.Flying;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.onfoot.FourWalk;
 import com.example.fxsuite.vulkan.onfoot.InScene;
+import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.render.Framed;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -29,6 +35,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -77,6 +84,28 @@ class UmbrellaOnTheCardTest {
                 assertTrue(!place.said().contains("crate 1"), place.said());
             }
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
+        }
+    }
+
+    /** Another subject chosen, the figure is before it and on its feet, and not wherever it was, which may be in it. */
+    @Test
+    void whenAnotherIsChosenTheFigureIsSetDownBeforeIt() {
+        final List<Subject> subjects = new Subjects().all();
+        final InScene setting = new InScene(new Scene());
+        final Engines engines = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
+        final Stand stand = new Stand(subjects.getFirst());
+        final Roaming going = new AtWork(stand, setting, engines).told(new Flying((x, z) -> 0, "0,0,0,3",
+                new KeptOut(setting), engines)).roaming(new Scripted(":3"), Optional.empty(), new Skies(new Asked(0)));
+        try (Card card = new Card(); Place place = new UmbrellaPlace(card, laid, subjects, stand, setting, engines)) {
+            place.dials().getFirst().set(2);
+            place.readied(new Orbit(new Vec3(0, 60, 0), 30, 25, 420).camera(48, 10));
+            while (!going.over()) {
+                going.stepped(1.0 / 120);
+            }
+            final Spot feet = going.motion().orElseThrow().at();
+            assertEquals(0, feet.minus(stand.before()).length(), 1, "before it: " + feet);
+            assertTrue(stand.subject().equals(subjects.get(2)) && engines.afoot(), engines.said());
+            assertEquals(List.of(), card.heard());
         }
     }
 
