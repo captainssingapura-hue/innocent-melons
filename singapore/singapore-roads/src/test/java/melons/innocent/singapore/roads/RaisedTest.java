@@ -2,8 +2,10 @@ package melons.innocent.singapore.roads;
 
 import melons.innocent.road.design.Alignment;
 import melons.innocent.road.design.Layout;
+import melons.innocent.road.spec.Carrier;
 import melons.innocent.road.spec.Elevation;
 import melons.innocent.road.spec.Fork;
+import melons.innocent.road.spec.Lining;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Road;
 import melons.innocent.road.spec.RoadSection;
@@ -69,6 +71,22 @@ class RaisedTest {
         }
         assertEquals(new Elevation.Relative(Elevation.Level.SEABED, -1_400), new StatedText().elevations(List.of(
                 "# a note", "elevation\tMCE 1\t2040\t2460\tseabed\t-14")).said().getFirst().value());
+    }
+
+    /** Each tunnel said to be lined is there, and what it is lined with is said; one that is not said is refused. */
+    @Test
+    void linedWhereThereAreTunnels() {
+        final SectionValues<Lining> said = new StatedText().linings();
+        assertEquals(List.of(), said.problems(level));
+        assertEquals(14, said.said().size());
+        for (final SectionValues.Said<Lining> one : said.said()) {
+            final RoadSection section = one.section();
+            assertTrue(raised.road(section.road()).orElseThrow().carried().stream().anyMatch(stretch ->
+                    stretch.carrier() instanceof Carrier.Tunnel && stretch.from() < section.to()
+                            && section.from() < stretch.to()), section.road() + " is in no tunnel there");
+        }
+        assertThrows(IllegalArgumentException.class, () -> new StatedText().linings(List.of(
+                "lined\tKPE 1\t3084\t11535\tgold")));
     }
 
     @Test

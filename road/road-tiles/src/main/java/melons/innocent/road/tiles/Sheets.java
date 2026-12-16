@@ -1,5 +1,11 @@
 package melons.innocent.road.tiles;
 
+import melons.innocent.road.spec.Lining;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
  * A tile of road to be drawn: its surface, its lines, and what carries it and stands along it, parted by what each is
  * made of, every sheet in the tile's own frame from its near left corner, as high as the map. Made whole, and then
@@ -14,10 +20,17 @@ public final class Sheets {
     private final Sheet metal = new Sheet();
     private final Sheet earth = new Sheet();
     private final Sheet lamps = new Sheet();
+    private final Map<Lining.Course, Sheet> lined = new LinkedHashMap<>();
 
-    /** {@code tile} of {@code roads}. */
+    /** {@code tile} of {@code roads}, their tunnels as they were built. */
     public Sheets(final Roads roads, final Key tile) {
+        this(roads, tile, new Linings());
+    }
+
+    /** {@code tile} of {@code roads}, their tunnels lined as {@code linings} says. */
+    public Sheets(final Roads roads, final Key tile, final Linings linings) {
         this.tile = tile;
+        linings.courses().forEach(course -> lined.put(course, new Sheet()));
         final Drawing cast = new Drawing(concrete, tile);
         for (final Stretch stretch : roads.in(tile)) {
             final Shared shared = roads.shared(stretch);
@@ -26,7 +39,10 @@ public final class Sheets {
             new Carrying(roads, shared).on(cast);
             new Banked(shared).on(new Drawing(earth, tile), cast);
             new Boxed(roads, shared.piece()).on(cast, new Drawing(lamps, tile));
-            roads.barriers(shared).forEach(barrier -> new Barred(barrier).on(new Drawing(metal, tile), cast));
+            roads.barriers(shared).forEach(barrier -> {
+                new Barred(barrier).on(new Drawing(metal, tile), cast);
+                linings.on(stretch.road(), barrier).ifPresent(lining -> new Lined(barrier, lining).on(lined, tile));
+            });
         }
     }
 
@@ -65,6 +81,11 @@ public final class Sheets {
     /** The banks of the earth made up under roads. */
     public Sheet earth() {
         return earth;
+    }
+
+    /** The panels on tunnels' walls: each course's that there is in any lining, in that order. */
+    public List<Sheet> lined() {
+        return List.copyOf(lined.values());
     }
 
     /** The lamps in tunnels. */

@@ -6,6 +6,7 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.road.tiles.Ground;
 import melons.innocent.road.tiles.Key;
+import melons.innocent.road.tiles.Linings;
 import melons.innocent.road.tiles.Roads;
 
 import java.util.Comparator;
@@ -37,6 +38,7 @@ final class TiledRoads implements AutoCloseable {
     private final Card card;
     private final Laid laid;
     private final Roads roads;
+    private final Linings linings;
     private final List<Key> all;
     private final Looks looks;
     private final GroundDrawn ground;
@@ -51,12 +53,13 @@ final class TiledRoads implements AutoCloseable {
     private double atX = Double.NaN;
     private double atZ = Double.NaN;
 
-    TiledRoads(final Card card, final Laid laid, final Roads roads) {
+    TiledRoads(final Card card, final Laid laid, final Roads roads, final Linings linings) {
         this.card = card;
         this.laid = laid;
         this.roads = roads;
         this.all = roads.tiles();
-        this.looks = new Looks(card, laid);
+        this.linings = linings;
+        this.looks = new Looks(card, laid, linings.courses());
         try {
             this.ground = new GroundDrawn(card, laid, new Ground(roads, ISLAND));
         } catch (final RuntimeException refused) {
@@ -72,7 +75,8 @@ final class TiledRoads implements AutoCloseable {
             atZ = z;
             all.stream().filter(tile -> tile.from(x, z) < SEEN && !drawn.containsKey(tile)
                     && !making.containsKey(tile)).sorted(Comparator.comparingDouble(tile -> tile.from(x, z)))
-                    .forEach(tile -> making.put(tile, CompletableFuture.supplyAsync(() -> new TileMade(roads, tile),
+                    .forEach(tile -> making.put(tile, CompletableFuture.supplyAsync(() ->
+                            new TileMade(roads, tile, linings),
                             makers)));
             dropped(x, z);
         }
