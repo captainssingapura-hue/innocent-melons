@@ -4,6 +4,8 @@ import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.space.Vec3;
 
+import melons.innocent.core.motion.Carried;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -17,6 +19,12 @@ public interface Grounding {
 
     /** Where the figure is after a step {@code told} taken on foot from {@code before}; nothing, if it flies it. */
     Optional<Aloft> walked(Aloft before, Step told, double seconds);
+
+    /**
+     * The figure was carried along by what it is on since its last step: all that is kept of where it is goes along.
+     */
+    default void carried(final Carried by) {
+    }
 
     /** Whether the figure is on its feet now. */
     boolean afoot();

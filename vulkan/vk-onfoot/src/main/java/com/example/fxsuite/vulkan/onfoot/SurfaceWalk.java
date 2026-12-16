@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Carried;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.moves.Automatic;
 import melons.innocent.core.moves.Falling;
@@ -41,6 +42,8 @@ public final class SurfaceWalk implements WalkEngine {
     /** How far round the figure things are gathered, and how far it goes before they are gathered again. */
     private static final double ROUND = 600;
     private static final double AGAIN = 150;
+    /** How far over its feet a surface is looked for that has come up to them, in centimetres. */
+    private static final double RISEN = 30;
 
     private final Setting setting;
     private final Leap leap = new Leap();
@@ -82,6 +85,28 @@ public final class SurfaceWalk implements WalkEngine {
                     before.going().z())), seconds), yaw, before));
         }
         return Optional.of(at(afoot(told, wanted(told, yaw), seconds), yaw, before));
+    }
+
+    @Override
+    public Optional<Walkable> bearer() {
+        return doing == Doing.ON_ITS_JETS ? Optional.empty()
+                : going.map(now -> now.under().map(under -> switch (under) {
+            case Going.Under.Across across -> across.striding().onto().on();
+            case Going.Under.Up up -> up.onto().on();
+        }).orElse(now.on().on()));
+    }
+
+    @Override
+    public void carried(final Carried by) {
+        going.ifPresent(now -> {
+            gather(by.spot(now.feet()));
+            going = Optional.of(now.carried(by, around));
+        });
+    }
+
+    /** {@code fell} with the going besides of what it has just left. */
+    private Fell with(final Walkable left, final Fell fell) {
+        return new Fell(fell.feet(), fell.going().plus(setting.going(left, fell.feet())));
     }
 
     /** What is round the figure gathered, unless it has been and the figure has not gone far since. */
@@ -137,8 +162,8 @@ public final class SurfaceWalk implements WalkEngine {
             if (told.held().contains("SPACE") || told.pressed().contains("SPACE")) {
                 readied += seconds;
             } else if (readied > 0) {
-                final Fell leapt = leap.leapt(new Trod(now.feet(), now.going()), wanted, jumps * setting.scale(),
-                        leap.share(readied - seconds));
+                final Fell leapt = with(now.on().on(), leap.leapt(new Trod(now.feet(), now.going()), wanted,
+                        jumps * setting.scale(), leap.share(readied - seconds)));
                 dropped();
                 return fallen(leapt, seconds);
             }
@@ -146,7 +171,7 @@ public final class SurfaceWalk implements WalkEngine {
         final SurfaceMoves.Came came = new SurfaceMoves(limits, new Automatic()).stepped(now, wanted, around, seconds);
         if (came.left().isPresent()) {
             dropped();
-            return came.left().get();
+            return with(now.on().on(), came.left().get());
         }
         final Going next = came.now().orElseThrow();
         strode += Math.hypot(next.feet().across() - now.feet().across(), next.feet().along() - now.feet().along());
@@ -155,9 +180,25 @@ public final class SurfaceWalk implements WalkEngine {
     }
 
     private Fell fallen(final Fell fell, final double seconds) {
-        final SurfaceMoves.Came came = new Falling(limits, PULL).stepped(fell, around, seconds);
-        came.now().ifPresent(this::on);
+        final SurfaceMoves.Came came = met(fell, seconds).map(now -> new SurfaceMoves.Came(Optional.of(now),
+                Optional.empty())).orElseGet(() -> new Falling(limits, PULL).stepped(fell, around, seconds));
+        came.now().map(this::onto).ifPresent(this::on);
         return came.now().map(now -> new Fell(now.feet(), now.going())).orElseGet(() -> came.left().orElseThrow());
+    }
+
+    /** A surface that has come up to its feet since the last step, faster than they go up: it is on that. */
+    private Optional<Going> met(final Fell fell, final double seconds) {
+        return around.top(fell.feet(), fell.feet().up() + RISEN, RISEN).filter(found -> {
+            final double up = setting.going(found.on(), fell.feet()).up();
+            return up > 0 && up >= fell.going().up() && found.high() - fell.feet().up() <= 2 * up * seconds;
+        }).map(found -> new Going(new Spot(fell.feet().across(), found.high(), fell.feet().along()),
+                new Spot(fell.going().across(), 0, fell.going().along()), found));
+    }
+
+    /** {@code come}, just come down on something: how it goes is from now on to that, which may itself be going. */
+    private Going onto(final Going come) {
+        final Spot goes = setting.going(come.on().on(), come.feet());
+        return new Going(come.feet(), come.going().minus(new Spot(goes.across(), 0, goes.along())), come.on());
     }
 
     private Aloft at(final Fell now, final double yaw, final Aloft before) {

@@ -22,6 +22,11 @@ public record Pair(double high, double rest, Is is, double up) {
         this(high, rest, Is.HELD, 0);
     }
 
+    /** The same so much higher. */
+    Pair raised(final double by) {
+        return new Pair(high + by, rest, is, up);
+    }
+
     /** Whether it is held up by what is under it. */
     public boolean held() {
         return is == Is.HELD;

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.core</groupId>
+        <artifactId>core-engine</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>core-moving</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        Things that move in the scene graph, and whatever rides them: an object whose parts slide and turn, as it is in a
+        pose; a motion, which gives the next pose and knows of no solid; and the one place where each is taken a tick on,
+        all that is attached to what moved going with it, and what is in the way of a part told to its motion.
+    </description>
+
+    <dependencies>
+        <!-- the scene: where things are, how each is otherwise than its design, and its one question -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-scene</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -2,6 +2,7 @@ package com.example.fxsuite.vulkan.onfoot;
 
 import com.example.fxsuite.vulkan.flight.Grounding;
 import melons.innocent.core.index.Bounds;
+import melons.innocent.core.subworld.Walkable;
 
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +35,11 @@ public interface WalkEngine extends Grounding {
      * its setting has.
      */
     default Optional<List<Bounds>> bodies() {
+        return Optional.empty();
+    }
+
+    /** The surface that bears the figure now, or that it is coming onto; nothing, in the air. */
+    default Optional<Walkable> bearer() {
         return Optional.empty();
     }
 

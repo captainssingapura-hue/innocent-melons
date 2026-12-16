@@ -64,6 +64,14 @@ public interface Setting {
         return 0;
     }
 
+    /**
+     * How fast {@code on} goes where {@code spot} of the world is on it, in centimetres a second: nowhere, in a setting
+     * where nothing moves.
+     */
+    default Spot going(final Walkable on, final Spot spot) {
+        return new Spot(0, 0, 0);
+    }
+
     /** What is within {@code perimeter}, found once for a tick: coarsely, then finely, then the room there. */
     Rooms.Near around(Bounds perimeter);
 

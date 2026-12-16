@@ -5,12 +5,15 @@ import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Carried;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.moves.Arms;
 import melons.innocent.core.moves.Folding;
 import melons.innocent.core.moves.FoldingDrone;
+import melons.innocent.core.moves.Found;
 import melons.innocent.core.moves.Long;
 import melons.innocent.core.moves.OnFours;
+import melons.innocent.core.moves.Pair;
 import melons.innocent.core.moves.Reading;
 import melons.innocent.core.moves.Surroundings;
 import melons.innocent.core.subworld.Hovering;
@@ -25,6 +28,7 @@ import java.util.OptionalDouble;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.stream.DoubleStream;
+import java.util.stream.Stream;
 
 /**
  * A robot dog as a walk engine, which is a figure of its own too: moved by the core's engines for a long body on its
@@ -86,6 +90,24 @@ public final class FourWalk implements WalkEngine {
         final Spot going = is.going();
         return Optional.of(new Aloft(new Vec3(is.feet().across(), is.feet().up(), is.feet().along()), is.yaw(),
                 new Vec3(going.across(), going.up(), going.along()), from.gear(), 0));
+    }
+
+    @Override
+    public Optional<Walkable> bearer() {
+        return now.filter(is -> !is.flying() && !is.on().falling()).flatMap(is -> Stream.of(is.on().front(), is.on()
+                .rear()).filter(Pair::held).findFirst().flatMap(held -> {
+                    final double half = new Long(size).span() / 2;
+                    final Spot spot = is.on().along(held == is.on().front() ? half : -half, 2 * half);
+                    return around.top(spot, held.high() + 1, 2).map(Found::on);
+                }));
+    }
+
+    @Override
+    public void carried(final Carried by) {
+        now = now.map(is -> is.carried(by));
+        posed = posed.map(is -> is.carried(by));
+        before = before.map(is -> is.carried(by));
+        now.ifPresent(is -> gather(is.feet()));
     }
 
     private FoldingDrone drone() {

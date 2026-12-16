@@ -1,6 +1,7 @@
 package com.example.fxsuite.vulkan.onfoot;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.core.motion.Carried;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.moves.Folding;
 import melons.innocent.core.moves.Long;
@@ -63,6 +64,12 @@ record Posed(Spot feet, double yaw, Spot up, Paws paws, double flew, double tuck
                 flies ? 1 : Math.max(0, flew - TUCKS * seconds),
                 tuck + Math.clamp(drawn - tuck, -TUCKS * seconds, TUCKS * seconds), is.arms().far(),
                 spun + SPINS * seconds * (flies ? 1 : Math.max(0, is.arms().far() - BEGINS)));
+    }
+
+    /** It carried along by what it is on; as it is, where it flies. */
+    Posed carried(final Carried by) {
+        return flew >= 1 ? this : new Posed(by.spot(feet), yaw + by.degrees(), by.way(up), paws.carried(by), flew, tuck,
+                arms, spun);
     }
 
     /** The way up through its back on its feet: square to the line through its two pairs. */

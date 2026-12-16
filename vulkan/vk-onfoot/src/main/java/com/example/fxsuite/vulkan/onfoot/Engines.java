@@ -5,6 +5,8 @@ import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Carried;
+import melons.innocent.core.subworld.Walkable;
 
 import java.util.List;
 import java.util.Optional;
@@ -154,6 +156,16 @@ public final class Engines implements WalkEngine {
     @Override
     public Optional<List<Bounds>> bodies() {
         return now().bodies();
+    }
+
+    @Override
+    public Optional<Walkable> bearer() {
+        return now().bearer();
+    }
+
+    @Override
+    public void carried(final Carried by) {
+        now().carried(by);
     }
 
     @Override

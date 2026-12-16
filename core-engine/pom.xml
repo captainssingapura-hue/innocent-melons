@@ -47,6 +47,8 @@
         <module>core-interaction</module>
         <!-- What moves only as it is made to: a thing on a hinge, a door's leaf first. -->
         <module>core-mechanism</module>
+        <!-- Things that move in the scene, whole parts of them at a time, and what rides them carried by it. -->
+        <module>core-moving</module>
         <!-- Things worked where they stand in the scene: what is at hand, its next state, and what it waits for. -->
         <module>core-working</module>
         <!-- What a mover is on: the question it asks of a surface, and the answer its provider gives. -->

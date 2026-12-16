@@ -25,6 +25,19 @@
             <groupId>melons.innocent.core</groupId>
             <artifactId>core-working</artifactId>
         </dependency>
+        <!-- what moves of itself, and whoever rides it carried by the scene -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-moving</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-mechanism</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-moves</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-drawing</artifactId>

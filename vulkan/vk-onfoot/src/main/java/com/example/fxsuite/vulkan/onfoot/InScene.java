@@ -40,10 +40,14 @@ public final class InScene implements Setting {
     private Scene scene;
     private long changed;
     private double scale = 1;
+    /** As it was before what moves in it last did, and how long before. */
+    private Scene before;
+    private double ticked = 1;
 
     /** Going about in {@code scene}. */
     public InScene(final Scene scene) {
         this.scene = scene;
+        this.before = scene;
     }
 
     /** The scene as it now is. */
@@ -58,6 +62,18 @@ public final class InScene implements Setting {
             standing.clear();
             changed++;
         }
+    }
+
+    /** It is {@code other}, in which nobody's way is other than it was: only whoever goes about in it has moved. */
+    public void borne(final Scene other) {
+        scene = other;
+    }
+
+    /** It is {@code other}, in which things have moved, so many {@code seconds} after what it was. */
+    public void moved(final Scene other, final double seconds) {
+        before = scene;
+        ticked = seconds;
+        become(other);
     }
 
     /** From now on a figure is taken to be {@code share} of its full size. */
@@ -80,6 +96,17 @@ public final class InScene implements Setting {
     @Override
     public long changed() {
         return changed;
+    }
+
+    @Override
+    public Spot going(final Walkable on, final Spot spot) {
+        if (before == scene || !(on instanceof Solidly solidly)
+                || !before.things().containsKey(solidly.solid().path().thing())
+                || !scene.things().containsKey(solidly.solid().path().thing())) {
+            return new Spot(0, 0, 0);
+        }
+        final Path path = solidly.solid().path();
+        return spot.minus(before.frame(path).outward(scene.frame(path).inward(spot))).times(1 / ticked);
     }
 
     @Override

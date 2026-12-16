@@ -1,5 +1,6 @@
 package melons.innocent.core.moves;
 
+import melons.innocent.core.motion.Carried;
 import melons.innocent.core.motion.Spot;
 
 /**
@@ -12,6 +13,13 @@ import melons.innocent.core.motion.Spot;
  * @param rear   its rear pair
  */
 public record OnFours(Spot middle, double yaw, Spot going, Pair front, Pair rear) {
+
+    /** It carried along by what it is on, which goes up and down and turns about the upright. */
+    public OnFours carried(final Carried by) {
+        final Spot to = by.spot(middle);
+        final double risen = to.up() - middle.up();
+        return new OnFours(to, yaw + by.degrees(), by.way(going), front.raised(risen), rear.raised(risen));
+    }
 
     /** Whether either end of it is falling. */
     public boolean falling() {

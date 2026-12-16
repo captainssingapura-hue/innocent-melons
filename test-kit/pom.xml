@@ -90,6 +90,21 @@
             </dependency>
             <dependency>
                 <groupId>melons.innocent.core</groupId>
+                <artifactId>core-mechanism</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-moves</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-moving</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
                 <artifactId>core-sheet</artifactId>
                 <version>${core.version}</version>
             </dependency>

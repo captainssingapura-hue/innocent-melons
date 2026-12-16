@@ -1,5 +1,6 @@
 package melons.innocent.core.moves;
 
+import melons.innocent.core.motion.Carried;
 import melons.innocent.core.motion.Spot;
 
 import java.util.List;
@@ -30,6 +31,12 @@ public record Paws(List<Paw> feet) {
         public boolean down() {
             return swung >= 1;
         }
+    }
+
+    /** All of them carried along by what they are on. */
+    public Paws carried(final Carried by) {
+        return new Paws(feet.stream().map(paw -> new Paw(by.spot(paw.at()), by.spot(paw.from()), by.spot(paw.to()),
+                paw.swung())).toList());
     }
 
     public Paws {

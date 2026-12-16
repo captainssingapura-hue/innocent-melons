@@ -18,6 +18,7 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.motion.Carried;
 import melons.innocent.core.motion.Motion;
 import melons.innocent.core.motion.Moving;
 import melons.innocent.core.motion.Spot;
@@ -136,6 +137,21 @@ public final class Flown implements Roaming {
                         + stood + ", and the kept run has it at " + kept + "; a rule has changed since it was kept");
             }
         });
+    }
+
+    /** Both as it is and as it was a step before, so that it is drawn where it is on what carries it. */
+    @Override
+    public void carried(final Carried by) {
+        grounding.carried(by);
+        now = carried(now, by);
+        before = carried(before, by);
+    }
+
+    private Aloft carried(final Aloft is, final Carried by) {
+        final Spot to = by.spot(spot(is));
+        final Spot going = by.way(new Spot(is.going().x(), is.going().y(), is.going().z()));
+        return new Aloft(new Vec3(to.across(), to.up(), to.along()), is.yaw() + by.degrees(),
+                new Vec3(going.across(), going.up(), going.along()), is.gear(), is.thrust());
     }
 
     @Override
