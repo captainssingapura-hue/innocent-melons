@@ -33,14 +33,14 @@ import melons.innocent.building.generic.GenericPointBlock;
 import melons.innocent.building.generic.GenericSlabBlock;
 import melons.innocent.forms.Tint;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
  * What the bench offers to build, each thing by its default implementation and a specification to build it from at
  * first: anyone's house of today; the slab block and the point block of the modern era's public housing, their
- * structure and its cover; and the Northern Song's buildings and works, as their tests build them. One to a
- * thing; other civilizations and eras later.
+ * structure and its cover; and the Northern Song's buildings and works, as their tests build them.
  *
  * @param offered each thing offered
  */
@@ -71,6 +71,18 @@ public record Catalogue(List<Offered> offered) {
                 new Offered(new SongFestiveGate(), new FestiveGate(600, 160, 700)),
                 new Offered(new SongWovenArch(), new WovenArch(2_000, 800, 360, 1_250, -170, 400, 21, 45, 40, 23,
                         900))));
+    }
+
+    /** The same, and {@code more} besides: a thing already offered is then built in more ways than one. */
+    public Catalogue with(final List<Offered> more) {
+        final List<Offered> all = new ArrayList<>(offered);
+        all.addAll(more);
+        return new Catalogue(all);
+    }
+
+    /** Each way {@code thing} is offered built, the first what it is picked as. */
+    public List<Offered> ways(final Leaf<?> thing) {
+        return offered.stream().filter(one -> one.thing().equals(thing)).toList();
     }
 
     /** What is offered to build {@code thing}, if anything is. */

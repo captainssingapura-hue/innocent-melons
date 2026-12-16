@@ -52,8 +52,11 @@ public final class Stand {
 
     /** Where a figure begins that is to come up to the subject from its front: some way off it, on the ground. */
     public Spot before() {
+        final Frame stands = scene.frame(new Path(subject.name()));
         final Bounds round = scene.place(new Path(subject.name())).round();
-        return new Spot(round.middle().across(), 0, round.most().along() + BEFORE);
+        return new Spot(subject.in().isEmpty() ? round.middle().across()
+                : stands.outward(new Spot(subject.in().getAsDouble(), 0, subject.umbrella().bounds().most().along()))
+                .across(), 0, round.most().along() + BEFORE);
     }
 
     /** What is worked on. */

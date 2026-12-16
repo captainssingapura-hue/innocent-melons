@@ -19,7 +19,6 @@ import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import melons.innocent.building.walk.Meshed;
-import melons.innocent.building.walk.WalkRound;
 import melons.innocent.forms.Facets;
 
 import javax.imageio.ImageIO;
@@ -52,29 +51,44 @@ public final class Inspector {
 
     private final BlockingQueue<Optional<Asked>> asked = new LinkedBlockingQueue<>();
     private final LabLooks looks = new LabLooks();
+    private final Explorer explorer;
     /** A file to save what is first looked into to, and then end: {@code -Dbench.inspectSnapshot=}; none, at first. */
     private final String shot = System.getProperty("bench.inspectSnapshot", "");
 
     /** The walk now going on, while one is: so that it can be asked to stop from the bench's thread. */
     private final AtomicReference<Walk> walking = new AtomicReference<>();
 
-    /** A building asked to be looked into, or walked round: what it is called, it, and which. */
-    private record Asked(String title, Structure structure, boolean walked) {
+    /** A building asked to be looked into, or gone about: what it is called, it, and the walk about it if so. */
+    private record Asked(String title, Structure structure, Optional<Offered> walked) {
+    }
+
+    /** One that has what it is asked for walked round by the game engine as it was. */
+    public Inspector() {
+        this(new Explorer.Round());
+    }
+
+    /** One that has what it is asked for gone about as {@code explorer} does. */
+    public Inspector(final Explorer explorer) {
+        this.explorer = explorer;
+    }
+
+    /** How what is asked for is gone about. */
+    Explorer explorer() {
+        return explorer;
     }
 
     /** {@code structure} looked into, in a window called {@code title}: from any thread. */
     public void ask(final String title, final Structure structure) {
         walking().ifPresent(Walk::stop);
-        asked.add(Optional.of(new Asked(title, structure, false)));
+        asked.add(Optional.of(new Asked(title, structure, Optional.empty())));
     }
 
     /**
-     * {@code structure} walked round and into, on the test kit, by the game engine's avatar ({@link WalkRound}):
-     * from any thread. What is open closes for it.
+     * {@code structure}, which is {@code offered} as built, gone about: from any thread. What is open closes for it.
      */
-    public void walk(final String title, final Structure structure) {
+    public void walk(final Offered offered, final Structure structure) {
         walking().ifPresent(Walk::stop);
-        asked.add(Optional.of(new Asked(title, structure, true)));
+        asked.add(Optional.of(new Asked(offered.title(), structure, Optional.of(offered))));
     }
 
     /** No more asked: the one open closed, and the serving ended. */
@@ -89,11 +103,11 @@ public final class Inspector {
     }
 
     /**
-     * {@code it} walked round till its walk is closed or something else is asked; what is asked next. With
+     * {@code structure} gone about till its walk is closed or something else is asked; what is asked next. With
      * {@code -Dbench.walk=true}, a run with nobody watching, nothing more is served once the walk has ended.
      */
-    private Optional<Asked> walked(final Asked it) throws InterruptedException {
-        final Walk walk = new WalkRound(it.title(), it.structure(), looks::surface).walk();
+    private Optional<Asked> walked(final Offered offered, final Structure structure) throws InterruptedException {
+        final Walk walk = explorer.about(offered, structure);
         walking.set(walk);
         try {
             walk.run();
@@ -113,7 +127,8 @@ public final class Inspector {
         Optional<Asked> next = asked.take();
         while (next.isPresent()) {
             try {
-                next = next.get().walked() ? walked(next.get()) : inspected(next.get());
+                next = next.get().walked().isPresent()
+                        ? walked(next.get().walked().get(), next.get().structure()) : inspected(next.get());
             } catch (final RuntimeException refused) {
                 System.err.println("Not looked into: " + next.get().title());
                 refused.printStackTrace();

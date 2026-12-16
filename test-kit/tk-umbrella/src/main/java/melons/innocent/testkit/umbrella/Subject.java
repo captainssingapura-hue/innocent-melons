@@ -7,6 +7,7 @@ import melons.innocent.core.scene.Umbrella;
 
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
 
 /**
  * What is worked on: an umbrella object, what is put on it to begin with, and what it is drawn as, where that is said.
@@ -17,12 +18,14 @@ import java.util.Map;
  * @param put      what is put on it and on its parts, in order
  * @param worn     what it is drawn as in its materials, by the thing or the part whose frame each is in; nothing, where
  *                 it is only drawn as the engine is told of it
+ * @param in       how far across it its way in is, where a figure is set down before it; before its middle, if it has
+ *                  none
  */
-public record Subject(String name, Umbrella umbrella, List<Put> put, Map<Path, List<Worn>> worn) {
+public record Subject(String name, Umbrella umbrella, List<Put> put, Map<Path, List<Worn>> worn, OptionalDouble in) {
 
     /** One that is drawn only as the engine is told of it. */
     public Subject(final String name, final Umbrella umbrella, final List<Put> put) {
-        this(name, umbrella, put, Map.of());
+        this(name, umbrella, put, Map.of(), OptionalDouble.empty());
     }
 
     /**

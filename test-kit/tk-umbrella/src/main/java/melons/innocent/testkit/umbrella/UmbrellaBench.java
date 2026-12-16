@@ -6,6 +6,7 @@ import com.example.fxsuite.vulkan.onfoot.FourWalk;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
+import com.example.fxsuite.vulkan.bench.Walk;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.testkit.BaseMap;
 import melons.innocent.testkit.TestKit;
@@ -29,6 +30,11 @@ public record UmbrellaBench(String title, List<Subject> subjects) {
 
     /** Opened, and worked at until it is closed. */
     public void opened() throws IOException {
+        walk().run();
+    }
+
+    /** It not yet opened, for another bench to open beside its own window. */
+    public Walk walk() {
         final InScene setting = new InScene(new Scene());
         final Engines engines = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
         final Stand stand = new Stand(subjects.get(Math.clamp(Integer.getInteger("umbrella.subject", 1) - 1, 0,
@@ -36,8 +42,8 @@ public record UmbrellaBench(String title, List<Subject> subjects) {
         final String from = String.format(Locale.ENGLISH, "%.2f,%.2f,180,1", stand.before().across() / 100,
                 stand.before().along() / 100);
         final AtWork work = new AtWork(stand, setting, engines);
-        new TestKit(title, new BaseMap())
+        return new TestKit(title, new BaseMap())
                 .with((card, laid) -> new UmbrellaPlace(card, laid, subjects, stand, setting, engines))
-                .walked(work.told(new Flying((x, z) -> 0, from, new KeptOut(setting), engines)));
+                .walk(work.told(new Flying((x, z) -> 0, from, new KeptOut(setting), engines)));
     }
 }

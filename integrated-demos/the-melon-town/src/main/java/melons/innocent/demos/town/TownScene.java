@@ -1,11 +1,11 @@
 package melons.innocent.demos.town;
 
-import com.example.fxsuite.avatar.build.Solid;
 import com.example.fxsuite.building.Structure;
+import com.example.fxsuite.existence.Buildings;
+import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.building.scene.BuildingInScene;
 import melons.innocent.building.scene.PartShape;
-import melons.innocent.building.scenes.HungDoors;
-import melons.innocent.core.index.Bounds;
+import melons.innocent.building.scenes.Doorways;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Changes;
 import melons.innocent.core.scene.Frame;
@@ -19,9 +19,7 @@ import melons.innocent.doors.swing.Wood;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.TreeMap;
-import java.util.function.Function;
 
 /**
  * Melon town as a scene: every block of flats and every road a thing of it, standing in the world itself. The blocks
@@ -41,31 +39,11 @@ record TownScene(Town town, List<Umbrella> designs) {
     TownScene(final Town town) {
         this(town, new ArrayList<>());
         for (int design = 0; design < town.designs().size(); design++) {
-            designs.add(new BuildingInScene(town.designs().get(design), new Doors(middle(town.designs().get(design)),
-                    design < new Designs().slabs())).umbrella());
-        }
-    }
-
-    /** The middle of what is built, over the ground. */
-    private Spot middle(final Structure built) {
-        return built.solids().stream().flatMap(solid -> solid.corners().stream())
-                .map(corner -> new Spot(corner.across(), corner.up(), corner.along()))
-                .map(corner -> new Bounds(corner, corner)).reduce(Bounds::and).orElseThrow().middle();
-    }
-
-    /**
-     * What is hung in a block's doorways, its front to whoever comes to it: a slab's doors along its corridor, so
-     * outward, but for a corner flat's, which is across the corridor's end; a point block's round the lobby within it.
-     *
-     * @param middle the block's middle
-     * @param slab   whether it is a slab
-     */
-    private record Doors(Spot middle, boolean slab) implements Function<Solid, Optional<Umbrella.Fitted>> {
-
-        @Override
-        public Optional<Umbrella.Fitted> apply(final Solid board) {
-            return new HungDoors(new Design.Solid(new Wood.Varnished(), Fittings.STEEL, 0, 0), middle,
-                    slab && !board.name().startsWith("corner")).apply(board);
+            final Structure built = town.designs().get(design);
+            final Leaf<?> thing = design < new Designs().slabs() ? new Buildings.SlabBlock()
+                    : new Buildings.PointBlock();
+            designs.add(new BuildingInScene(built, new Doorways(thing, new Design.Solid(new Wood.Varnished(),
+                    Fittings.STEEL, 0, 0), built)).umbrella());
         }
     }
 

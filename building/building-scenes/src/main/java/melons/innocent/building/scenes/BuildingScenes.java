@@ -6,22 +6,20 @@ import com.example.fxsuite.building.spec.FarmhouseSpec;
 import com.example.fxsuite.building.spec.HouseSpec;
 import com.example.fxsuite.building.spec.PointBlockSpec;
 import com.example.fxsuite.building.spec.Roofing;
+import com.example.fxsuite.existence.Buildings;
+import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.building.container.ContainerHouse;
 import melons.innocent.building.container.ContainerHouseSpec;
 import melons.innocent.building.container.Finish;
 import melons.innocent.building.container.Size;
 import melons.innocent.building.generic.GenericHouse;
 import melons.innocent.building.generic.GenericPointBlock;
-import melons.innocent.building.scene.BuildingInScene;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Umbrella;
-import melons.innocent.doors.swing.Design;
-import melons.innocent.doors.swing.Fittings;
-import melons.innocent.doors.swing.Wood;
 import melons.innocent.testkit.umbrella.Subject;
 import melons.innocent.testkit.umbrella.UmbrellaBench;
 
@@ -42,28 +40,17 @@ public final class BuildingScenes {
 
     /** What there is to work on. */
     List<Subject> subjects() {
-        return List.of(house(), plain("the container house", new ContainerHouse().build(new ContainerHouseSpec<>(
-                        Size.FORTY, 250, 500, Finish.CREAM, Finish.GUN_METAL, Finish.TITANIUM))),
-                plain("the farmhouse", new SongFarmhouse().build(new FarmhouseSpec<>(3, 330, 600, Roofing.THATCH,
-                        800))),
-                block());
+        return List.of(house(), thing("the container house", new Buildings.House(),
+                        new ContainerHouse().build(new ContainerHouseSpec<>(Size.FORTY, 250, 500,
+                                Finish.CREAM, Finish.GUN_METAL, Finish.TITANIUM))),
+                thing("the farmhouse", new Buildings.Farmhouse(), new SongFarmhouse().build(
+                        new FarmhouseSpec<>(3, 330, 600, Roofing.THATCH, 800))),
+                thing("the point block", new Buildings.PointBlock(), new GenericPointBlock().build(
+                        new PointBlockSpec<>(20, 900))));
     }
 
-    /** The block of flats, a door hung in each flat's doorway, its front to the lobby. */
-    private Subject block() {
-        final Structure built = new GenericPointBlock().build(new PointBlockSpec<>(20, 900));
-        final HungDoors doors = new HungDoors(new Design.Solid(new Wood.Varnished(), Fittings.STEEL, 2, 3),
-                new Spot(0, 0, 0), false);
-        return drawn("the point block", built, new BuildingInScene(built, doors).umbrella(), List.of());
-    }
-
-    private Subject plain(final String name, final Structure built) {
-        return drawn(name, built, new BuildingInScene(built).umbrella(), List.of());
-    }
-
-    private Subject drawn(final String name, final Structure built, final Umbrella umbrella,
-                          final List<Subject.Put> put) {
-        return new Subject(name, umbrella, put, new InMaterials(name, built, umbrella).worn());
+    private Subject thing(final String name, final Leaf<?> kind, final Structure built) {
+        return new Explored().subject(name, kind, built, List.of());
     }
 
     private Umbrella box(final double wide, final double high, final double deep) {
@@ -76,9 +63,7 @@ public final class BuildingScenes {
     private Subject house() {
         final Path slab = new Path("the house", "ground floor", "ground slab");
         final Structure built = new GenericHouse().build(new HouseSpec<>(900, 700, 2, 300, 3));
-        final HungDoors doors = new HungDoors(new Design.Solid(new Wood.Varnished(), Fittings.STEEL, 2, 3),
-                new Spot(0, 0, 0), true);
-        return drawn("the house", built, new BuildingInScene(built, doors).umbrella(), List.of(
+        return new Explored().subject("the house", new Buildings.House(), built, List.of(
                 new Subject.Put("the table", box(140, 76, 80), slab, new Frame(new Spot(250, 0, -100), 12)),
                 new Subject.Put("the cup", box(8, 10, 8), new Path("the table"), new Frame(new Spot(30, 76, 10), 15)),
                 new Subject.Put("the crate", box(60, 60, 60), slab, new Frame(new Spot(330, 0, 200), 30))));
