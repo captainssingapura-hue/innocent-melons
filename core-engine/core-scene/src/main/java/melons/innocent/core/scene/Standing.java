@@ -31,6 +31,8 @@ public record Standing(Path path, Form form, Frame frame, Bounds round) {
     private static final int NEARER = 60;
     /** How much a top faces upward at the least: less, and it is a side. */
     private static final double UPWARD = 0.05;
+    /** How deep it is under a top at the least, come on beside an edge: less, and it is the tip of a corner. */
+    private static final double SLIVER = 0.2;
 
     /** The solid of the shape {@code form}, all within {@code bounds} of its {@code frame}. */
     Standing(final Path path, final Form form, final Bounds bounds, final Frame frame) {
@@ -149,6 +151,23 @@ public record Standing(Path path, Form form, Frame frame, Bounds round) {
         return 1;
     }
 
+    /** Where its surface is crossed going down from {@code over}, out of it, to {@code under}, in it, if by a top. */
+    private Optional<Top> crossed(final double across, final double along, final double over, final double under) {
+        double out = over;
+        double in = under;
+        while (out - in > AT) {
+            final double middle = (out + in) / 2;
+            if (off(new Spot(across, middle, along)).far() <= AT) {
+                in = middle;
+            } else {
+                out = middle;
+            }
+        }
+        final Spot faces = off(new Spot(across, out, along)).out();
+        return faces.up() > UPWARD && off(new Spot(across, out - SLIVER, along)).far() <= AT
+                ? Optional.of(new Top(out, faces)) : Optional.empty();
+    }
+
     /**
      * The highest of its tops over or under a place, no higher than {@code from} and no more than {@code reach} under
      * that: going down, each time as far as it says there is nothing, through it where one begins within it, till its
@@ -161,21 +180,30 @@ public record Standing(Path path, Form form, Frame frame, Bounds round) {
         }
         double high = Math.max(from - reach, Math.min(from, round.most().up() + ON));
         boolean within = false;
+        double last = high;
         for (int step = 0; step < STEPS && high >= from - reach; step++) {
             final Form.Off off = off(new Spot(across, high, along));
             final boolean upward = off.out().up() > UPWARD;
             if (Math.abs(off.far()) <= AT && upward && !(within && step > 0)) {
                 return Optional.of(new Top(Math.min(from, high - off.far() / off.out().up()), off.out()));
             }
-            if (off.far() < 0) {
+            // exactly on a side of it counts as in it, or one who stands on the join of two would be on neither
+            if (off.far() <= AT) {
                 if (!within && step > 0 && upward) {
                     // come into it over its edge by the least that is gone on: its top is just over
                     return Optional.of(new Top(Math.min(from, high - off.far() / off.out().up()), off.out()));
                 }
+                // come into it beside an edge it is nearer to a side of it than to its top, which is just over
+                final Optional<Top> crossed = within || step == 0 ? Optional.empty()
+                        : crossed(across, along, last, high);
+                if (crossed.isPresent()) {
+                    return crossed;
+                }
                 within = true;
-            } else if (off.far() > AT) {
+            } else {
                 within = false;
             }
+            last = high;
             high -= Math.max(ON, Math.abs(off.far()));
         }
         return Optional.empty();

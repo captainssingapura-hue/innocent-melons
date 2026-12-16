@@ -6,6 +6,7 @@ import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.onfoot.FourWalk;
+import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.onfoot.Engines;
@@ -29,10 +30,9 @@ import java.util.TreeSet;
  * Melon town as a map to look round: its roads drawn as the village draws a building, each street and each
  * part of the elevated road a thing of its own, and its housing drawn as copies of its few designs, which may be
  * drawn down-sampled. Round every figure flying about, each cell of the spatial index it reaches into is drawn, the
- * metre cells and the ten-metre cells, a metre cell red where something has a block in it; and the place says what
+ * metre cells and the ten-metre cells, a metre cell red where something solid is in it; and the place says what
  * is in them and what the figures meet. The cells may be hidden, and how many fly may be changed, each by a list in
- * the walk's window. No engine of the game is attached: what keeps a figure out of the blocks of flats and the
- * elevated road is the flight's own, asked of the same index.
+ * the walk's window. All of that, and what keeps a figure out and bears it, is asked of the town as one scene.
  */
 public final class TownPlace implements Place {
 
@@ -47,7 +47,8 @@ public final class TownPlace implements Place {
     private static final int NAMED = 12;
 
     private final Town town;
-    private final Indexed indexed;
+    private final InScene setting;
+    private final Cells reaching = new Cells();
     private final Group group;
     private final Engines walking;
     /** Whether the cells are drawn, and how many fly: each a list in the walk's window. */
@@ -61,6 +62,7 @@ public final class TownPlace implements Place {
     private final Dial figure;
     private BuiltDrawn roads;
     private HousingDrawn housing;
+    private DoorsDrawn doors;
     private CellsDrawn cells;
     /** Where the feet of the one flown are. */
     private Spot feet = new Spot(0, 0, 0);
@@ -72,20 +74,24 @@ public final class TownPlace implements Place {
 
     /** The town said. */
     public TownPlace(final Card card, final Laid laid, final Town town) {
-        this(card, laid, town, new Indexed(town));
+        this(card, laid, new TownScene(town));
     }
 
-    private TownPlace(final Card card, final Laid laid, final Town town, final Indexed indexed) {
-        this(card, laid, town, indexed, new Group(new KeptOut(indexed), 1),
-                new Engines(indexed, List.of(new SurfaceWalk(indexed), new FourWalk(indexed))));
+    private TownPlace(final Card card, final Laid laid, final TownScene town) {
+        this(card, laid, town, new InScene(town.scene()));
     }
 
-    /** The town said, in the index it was already entered into, with the group that flies in it. */
-    TownPlace(final Card card, final Laid laid, final Town town, final Indexed indexed, final Group group,
+    private TownPlace(final Card card, final Laid laid, final TownScene town, final InScene setting) {
+        this(card, laid, town, setting, new Group(new KeptOut(setting), 1),
+                new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting))));
+    }
+
+    /** The town said, gone about in {@code setting}, which is a scene of it, with the group that flies in it. */
+    TownPlace(final Card card, final Laid laid, final TownScene scene, final InScene setting, final Group group,
               final Engines walking) {
         this.walking = walking;
-        this.town = town;
-        this.indexed = indexed;
+        this.town = scene.town();
+        this.setting = setting;
         this.group = group;
         final List<String> sizes = List.of("1", "10", "25", "50", "100");
         final List<String> kinds = List.of("the bot", "the robot dog");
@@ -104,6 +110,7 @@ public final class TownPlace implements Place {
             this.cells = new CellsDrawn(card, laid);
             this.housing = new HousingDrawn(card, laid, town.designs(), town.housing(),
                     Double.parseDouble(System.getProperty("town.finest", String.valueOf(FINEST))));
+            this.doors = new DoorsDrawn(card, laid, scene);
         } catch (final RuntimeException refused) {
             close();
             throw refused;
@@ -124,7 +131,8 @@ public final class TownPlace implements Place {
     public void readied(final Camera camera) {
         group.sized(Integer.parseInt(sized.steps().get(sized.step())));
         group.scaled(size.value() / 100);
-        indexed.sized(size.value() / 100);
+        setting.sized(size.value() / 100);
+        doors.readied(setting.scene());
         walking.chosen(figure.step());
         walking.jumping(jump.value() * 100);
     }
@@ -137,9 +145,9 @@ public final class TownPlace implements Place {
     /** The box round every figure: the one flown first, then each of its group. */
     private List<Bounds> figures() {
         final List<Bounds> figures = new ArrayList<>();
-        figures.add(indexed.figure(feet));
+        figures.add(setting.figure(feet));
         for (final Vec3 follower : group.followers()) {
-            figures.add(indexed.figure(new Spot(follower.x(), follower.y(), follower.z())));
+            figures.add(setting.figure(new Spot(follower.x(), follower.y(), follower.z())));
         }
         return figures;
     }
@@ -148,7 +156,7 @@ public final class TownPlace implements Place {
     private Set<Bounds> reached(final List<Bounds> figures, final double size) {
         final Set<Bounds> reached = new LinkedHashSet<>();
         for (final Bounds figure : figures) {
-            reached.addAll(indexed.cells(figure, size));
+            reached.addAll(reaching.cells(figure, size));
         }
         return reached;
     }
@@ -162,8 +170,8 @@ public final class TownPlace implements Place {
         final SortedSet<String> met = new TreeSet<>();
         int meeting = 0;
         for (final Bounds figure : figures) {
-            coarse.addAll(indexed.in(figure, CellsDrawn.LARGE));
-            final SortedSet<String> one = indexed.met(figure);
+            coarse.addAll(near(figure, CellsDrawn.LARGE));
+            final SortedSet<String> one = setting.barring(figure);
             meeting += one.isEmpty() ? 0 : 1;
             met.addAll(one);
         }
@@ -171,16 +179,27 @@ public final class TownPlace implements Place {
         return "Melon town: " + Math.round(town.cell() / 100) + " m across, " + town.housing().size()
                 + " blocks of flats, " + town.roads().streets().size() + " stretches of street, an elevated road and "
                 + town.roads().spirals().size() + " spiral ramps; "
-                + housing.triangles() / 1_000 + " thousand triangles of housing" + line
-                + "The index, blocks at each level, stepping by ten to a metre: " + indexed.said() + line
+                + housing.triangles() / 1_000 + " thousand triangles of housing and " + doors.triangles() / 1_000
+                + " thousand of doors" + line + "One scene of " + setting.scene().things().size() + " things, "
+                + setting.scene().stated().size() + " doors not shut" + line
                 + walking.said() + line
                 + String.format(Locale.ENGLISH, "%d flying; the feet of the one flown are at %.1f, %.1f, %.1f m"
-                        + " (across, up, along); asking the index of them all took %.0f millionths of a second",
+                        + " (across, up, along); asking the scene of them all took %.0f millionths of a second",
                         figures.size(), feet.across() / 100, feet.up() / 100, feet.along() / 100, micros) + line
                 + listed("10 m", reached(figures, CellsDrawn.LARGE).size(), coarse) + line
                 + listed("1 m", reached(figures, CellsDrawn.SMALL).size(), met) + line
-                + (met.isEmpty() ? "None of them meets anything, by the metre blocks"
-                        : meeting + " OF THEM MEET SOMETHING, by the metre blocks: " + String.join(", ", met));
+                + (met.isEmpty() ? "None of them meets anything"
+                        : meeting + " OF THEM MEET SOMETHING: " + String.join(", ", met));
+    }
+
+    /**
+     * What has anything solid, as near as its box tells, in the cells of {@code size} that {@code figure} reaches into.
+     */
+    private SortedSet<String> near(final Bounds figure, final double size) {
+        final SortedSet<String> names = new TreeSet<>();
+        reaching.cells(figure, size).forEach(cell -> setting.scene()
+                .solids(new melons.innocent.core.scene.Place(cell), 0).forEach(path -> names.add(path.thing())));
+        return names;
     }
 
     /** How many cells of a size the figures reach into and what they meet in them, said in a line. */
@@ -199,6 +218,7 @@ public final class TownPlace implements Place {
     public void drawn(final Pass pass, final Camera camera) {
         roads.drawn(pass, camera);
         housing.drawn(pass, camera);
+        doors.drawn(pass, camera);
         if (pass.gathers() || lines.step() != 0) {
             return;
         }
@@ -207,7 +227,8 @@ public final class TownPlace implements Place {
             cells.large(pass, camera, cell);
         }
         for (final Bounds cell : reached(figures, CellsDrawn.SMALL)) {
-            cells.small(pass, camera, cell, !indexed.in(cell.middle(), CellsDrawn.SMALL).isEmpty());
+            cells.small(pass, camera, cell, !setting.scene()
+                    .solids(new melons.innocent.core.scene.Place(cell), 0).isEmpty());
         }
     }
 
@@ -222,6 +243,10 @@ public final class TownPlace implements Place {
         if (cells != null) {
             cells.close();
             cells = null;
+        }
+        if (doors != null) {
+            doors.close();
+            doors = null;
         }
         if (housing != null) {
             housing.close();

@@ -25,7 +25,7 @@ import java.util.function.Function;
  * @param out    whether the doors' fronts are away from that, as a house's is toward its street, or toward it, as those
  *               of flats round a lobby are
  */
-record HungDoors(Design design, Spot middle, boolean out) implements Function<Solid, Optional<Umbrella.Fitted>> {
+public record HungDoors(Design design, Spot middle, boolean out) implements Function<Solid, Optional<Umbrella.Fitted>> {
 
     private static final double THICK = 4.4;
     /** A leaf of some size, by which how much a doorway is wider and higher than its leaf is found. */

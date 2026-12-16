@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.flight.Flown;
 import com.example.fxsuite.vulkan.onfoot.Doing;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.onfoot.FourWalk;
+import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -30,12 +31,12 @@ class DogFliesTest {
     }
 
     private Came flown(final double size, final Vec3 from, final double yaw, final String script) {
-        final Indexed indexed = new Indexed(town);
-        indexed.sized(size);
-        final Engines engines = new Engines(indexed, List.of(new SurfaceWalk(indexed), new FourWalk(indexed)));
+        final InScene setting = new InScene(new TownScene(town).scene());
+        setting.sized(size);
+        final Engines engines = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
         engines.chosen(DOG);
         final Flown flown = new Flown(new Scripted(script), Optional.empty(), Optional.empty(), (x, z) -> 0,
-                new Bot(), new Aloft(from, yaw, 3), new KeptOut(indexed), engines);
+                new Bot(), new Aloft(from, yaw, 3), new KeptOut(setting), engines);
         final List<Doing> did = new ArrayList<>();
         while (!flown.over()) {
             flown.stepped(1.0 / 120);

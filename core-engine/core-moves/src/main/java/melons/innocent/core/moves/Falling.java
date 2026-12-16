@@ -20,7 +20,7 @@ public record Falling(Limits limits, double pull) {
     private static final double NEAR = 0.01;
 
     /** How fast it is put clear of what it has come into, in centimetres a second, how finely a way is looked for, in
-     * centimetres and degrees, and how much lower it is to be able to go. */
+     * centimetres and degrees, and how much lower it is to be able to go at the least. */
     private static final double CLEARS = 300;
     private static final double APART = 1;
     private static final double ROUND = 45;
@@ -41,8 +41,10 @@ public record Falling(Limits limits, double pull) {
         final boolean held = now.going().up() <= 0 && fallen.fell().going().up() == 0;
         final SurfaceMoves.Came came = come(now, fallen.fell(), around);
         if (held && came.now().isEmpty()) {
-            // a part of it has come down on something its feet are past: it is put aside to where it can go on down
-            return out(around, now.feet(), UNDER).map(way -> new SurfaceMoves.Came(Optional.empty(),
+            // a part of it has come down on something its feet are past: it is put aside to where it can go down by
+            // as much as it is about to fall, or a way would do that lets it go no lower
+            final double falls = (pull * seconds - now.going().up()) * seconds;
+            return out(around, now.feet(), Math.max(UNDER, falls)).map(way -> new SurfaceMoves.Came(Optional.empty(),
                     Optional.of(put(now, way, seconds)))).orElse(came);
         }
         return came;

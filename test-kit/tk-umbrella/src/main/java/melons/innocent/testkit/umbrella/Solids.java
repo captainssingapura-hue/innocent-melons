@@ -7,7 +7,6 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.core.motion.Turn;
 import melons.innocent.core.scene.Boxed;
 import melons.innocent.core.scene.Form;
 import melons.innocent.core.scene.Frame;
@@ -69,12 +68,6 @@ record Solids(Umbrella umbrella) {
 
     /** What takes a spot of {@code frame} to where it is in the outer one. */
     Mat4 matrix(final Frame frame) {
-        final Turn back = frame.turned().back();
-        return new Mat4(way(frame.at())).times(new Mat4(way(back.turned(new Spot(1, 0, 0))),
-                way(back.turned(new Spot(0, 1, 0))), way(back.turned(new Spot(0, 0, 1)))));
-    }
-
-    private Vec3 way(final Spot spot) {
-        return new Vec3(spot.across(), spot.up(), spot.along());
+        return new Stands(frame).matrix();
     }
 }

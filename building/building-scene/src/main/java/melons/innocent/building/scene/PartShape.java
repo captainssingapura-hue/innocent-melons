@@ -10,6 +10,7 @@ import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Umbrella;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * A part of a building by its own shape: a box where it stands square, and else the solid its eight corners make, as a
@@ -17,7 +18,7 @@ import java.util.List;
  *
  * @param solid the part, as it is drawn
  */
-record PartShape(Solid solid) {
+public record PartShape(Solid solid) {
 
     /** How far off a corner of the box round it a corner may be for it to be that box, in centimetres. */
     private static final double SQUARE = 1e-6;
@@ -50,14 +51,30 @@ record PartShape(Solid solid) {
     }
 
     /** It as an umbrella object. */
-    Umbrella umbrella() {
+    public Umbrella umbrella() {
         if (square()) {
             return new Plain(round());
         }
         // a corner's number says, a bit for each of its three edges, at which end of that it is
-        final Faceted faceted = new Faceted(List.of(face(0, 1, 2), face(4, 1, 2), face(0, 1, 4), face(2, 1, 4),
-                face(0, 2, 4), face(1, 2, 4)));
+        final Faceted faceted = new Faceted(Stream.of(face(0, 1, 2), face(4, 1, 2), face(0, 1, 4), face(2, 1, 4),
+                face(0, 2, 4), face(1, 2, 4)).flatMap(this::flat).toList());
         return new Plain(faceted.bounds(), faceted);
+    }
+
+    /**
+     * A face as flat ones: itself, or where its corners lie in no one plane, as a piece of a spiral's deck has it, the two
+     * triangles it bulges outward by.
+     */
+    private Stream<List<Spot>> flat(final List<Spot> face) {
+        final Spot out = face.get(1).minus(face.get(0)).cross(face.get(2).minus(face.get(0)));
+        final double off = face.get(3).minus(face.get(0)).dot(out);
+        if (Math.abs(off) <= SQUARE * out.length()) {
+            return Stream.of(face);
+        }
+        final boolean outward = out.dot(face.get(0).minus(round().middle())) > 0;
+        final int from = outward == off < 0 ? 0 : 1;
+        return Stream.of(List.of(face.get(from), face.get(from + 1), face.get(from + 2)),
+                List.of(face.get(from + 2), face.get((from + 3) % 4), face.get(from)));
     }
 
     private List<Spot> face(final int from, final int one, final int other) {

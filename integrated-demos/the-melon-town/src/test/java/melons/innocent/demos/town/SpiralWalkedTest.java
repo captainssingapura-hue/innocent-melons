@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.bench.play.Scripted;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.flight.Flown;
+import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -31,16 +32,16 @@ class SpiralWalkedTest {
      * the ramp, on nothing else, and never having gone up or down by more than {@code jump} centimetres in a step.
      */
     private Vec3 walked(final Aloft first, final String script, final double jump) {
-        final Indexed indexed = new Indexed(town);
-        final SurfaceWalk walking = new SurfaceWalk(indexed);
+        final InScene setting = new InScene(new TownScene(town).scene());
+        final SurfaceWalk walking = new SurfaceWalk(setting);
         final Flown flown = new Flown(new Scripted(script), Optional.empty(), Optional.empty(), (x, z) -> 0,
-                new Bot(), first, new KeptOut(indexed), walking);
+                new Bot(), first, new KeptOut(setting), walking);
         boolean reached = false;
         double last = Double.NaN;
         while (!flown.over()) {
             flown.stepped(1.0 / 120);
             final String said = walking.said();
-            final boolean onIt = said.startsWith(ON + "spiral ramp 1,");
+            final boolean onIt = said.startsWith(ON + "spiral ramp 1 / ");
             final double high = flown.shown(1).feet().y();
             if (reached) {
                 assertTrue(onIt, "on the ramp at every step once on it: " + said);

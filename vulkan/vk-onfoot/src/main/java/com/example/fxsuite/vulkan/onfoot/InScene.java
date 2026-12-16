@@ -46,6 +46,11 @@ public final class InScene implements Setting {
         this.scene = scene;
     }
 
+    /** The scene as it now is. */
+    public Scene scene() {
+        return scene;
+    }
+
     /** It is {@code other} from now on, if it is another. */
     public void become(final Scene other) {
         if (other != scene) {

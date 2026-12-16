@@ -10,12 +10,14 @@ import melons.innocent.core.interaction.Hands;
 import melons.innocent.core.interaction.Offer;
 import melons.innocent.core.motion.Motion;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Scene;
 import melons.innocent.core.working.AtHand;
 import melons.innocent.core.working.Working;
 import melons.innocent.testkit.Stepping;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * The figure's hands on the bench, and all that goes on of itself there: kept in step with the walk, a tick to a step.
@@ -28,7 +30,7 @@ public final class AtWork {
     /** How high the hands are, of how high the eyes are. */
     private static final double HANDS = 0.65;
 
-    private final Stand stand;
+    private final Consumer<Scene> told;
     private final InScene setting;
     private final Engines engines;
     private final Working working = new Working(new Handled().bindings());
@@ -36,9 +38,14 @@ public final class AtWork {
 
     /** The hands of whatever figure {@code engines} move about {@code setting}, at work on what {@code stand} has. */
     public AtWork(final Stand stand, final InScene setting, final Engines engines) {
-        this.stand = stand;
+        this(setting, engines, stand::worked);
+    }
+
+    /** At work on the scene that {@code setting} is, {@code told} being told of each that comes of it. */
+    public AtWork(final InScene setting, final Engines engines, final Consumer<Scene> told) {
         this.setting = setting;
         this.engines = engines;
+        this.told = told;
     }
 
     /** {@code roamer} with these in step with it. */
@@ -52,17 +59,17 @@ public final class AtWork {
         final double eyes = going.head(1).y() - feet.up();
         hands = Optional.of(new Hands(feet.plus(new Spot(0, eyes * HANDS, 0)), going.yaw(1)));
         if (step.pressed().contains("T")) {
-            atHand().ifPresent(hand -> stand.worked(working.worked(stand.scene(), hand.path(),
+            atHand().ifPresent(hand -> setting.become(working.worked(setting.scene(), hand.path(),
                     hand.offered().getFirst().action())));
         }
-        stand.worked(working.ticked(stand.scene(), engines.bodies().orElseGet(
+        setting.become(working.ticked(setting.scene(), engines.bodies().orElseGet(
                 () -> List.of(setting.figure(feet))), TICK));
-        setting.become(stand.scene());
+        told.accept(setting.scene());
     }
 
     /** What is at hand now: looked for when it is asked, and not at every step. */
     private Optional<AtHand> atHand() {
-        return hands.flatMap(reaching -> working.atHand(stand.scene(), reaching));
+        return hands.flatMap(reaching -> working.atHand(setting.scene(), reaching));
     }
 
     /** What is at hand, and what T does with it. */

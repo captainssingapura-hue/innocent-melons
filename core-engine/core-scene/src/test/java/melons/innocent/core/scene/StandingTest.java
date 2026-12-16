@@ -121,4 +121,19 @@ class StandingTest {
         }
         assertTrue(tops > 800, "tops found: " + tops);
     }
+
+    /** Two boards side by side: wherever one comes down on them, on the join too, one of them tells its top. */
+    @Test
+    void nobodyFallsThroughTheJoinOfTwoBoards() {
+        final Scene scene = new Scene().changes()
+                .rooted("left", new Plain(new Bounds(new Spot(-100, 0, 0), new Spot(0, 10, 100))), new Frame())
+                .rooted("right", new Plain(new Bounds(new Spot(0, 0, 0), new Spot(100, 10, 100))), new Frame()).scene();
+        for (double aside = -0.05; aside <= 0.05; aside += 0.0005) {
+            final double across = Math.abs(aside) < 0.0004 ? 0 : aside;
+            final double high = java.util.stream.Stream.of("left", "right").map(name -> scene.standing(new Path(name))
+                    .top(across, 50, 63.3, 100)).flatMap(java.util.Optional::stream).mapToDouble(Standing.Top::high)
+                    .max().orElseThrow();
+            assertEquals(10, high, 1e-3, "at " + across);
+        }
+    }
 }
