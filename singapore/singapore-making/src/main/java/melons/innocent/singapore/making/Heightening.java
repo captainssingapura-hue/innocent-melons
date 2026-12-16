@@ -1,6 +1,8 @@
 package melons.innocent.singapore.making;
 
+import melons.innocent.road.design.Fault;
 import melons.innocent.road.design.Layout;
+import melons.innocent.road.design.Soundness;
 import melons.innocent.road.rising.FlatLand;
 import melons.innocent.road.rising.Levels;
 import melons.innocent.road.rising.Raising;
@@ -17,6 +19,8 @@ import melons.innocent.singapore.roads.StatedText;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 import java.util.List;
 
 /**
@@ -51,5 +55,8 @@ public final class Heightening {
         Files.write(kept, new RoadText().written(raised.network()));
         System.out.printf("%d roads, %d forks, %d crossings, of which left level %s; not as high as is said %s%n",
                 level.roads().size(), level.forks().size(), level.separations().size(), raised.left(), raised.unmet());
+        // what whoever builds it would have to put right, and should not
+        System.out.println("wrong between them: " + new Soundness(standards).faults(raised.network()).stream().collect(
+                Collectors.groupingBy(Fault::kind, TreeMap::new, Collectors.counting())));
     }
 }
