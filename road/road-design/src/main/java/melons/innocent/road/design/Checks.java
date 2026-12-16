@@ -21,7 +21,7 @@ import java.util.stream.Stream;
 /**
  * What is wrong with roads as they are asked to be, found with no land under them: too steep at an edge, folded over
  * in a bend, asking more grip than there is, standing in water, its changes too close together, or too low over what
- * it crosses for a bridge.
+ * it crosses for a bridge; and with more lanes than the road it leaves or joins, or coming out beside those it joins.
  *
  * @param standards what they are built to
  */
@@ -32,15 +32,35 @@ public record Checks(Standards standards) implements StatelessFunctionalObject {
     /** How many times its depth a bridge's deck spans. */
     private static final double SLENDER = 20;
     private static final double PERCENT = 100;
+    /** How far off the lanes it joins a road may come out. */
+    private static final double ASTRAY = 10;
 
     /**
      * What is wrong with {@code network}'s roads, which nothing is wrong with between themselves. A road some of whose
      * lengths are still to be derived is not looked at.
      */
     public List<Finding> findings(final Network network) {
-        return network.roads().stream().filter(road -> road.length().isPresent())
+        final List<Finding> findings = new ArrayList<>(network.roads().stream()
+                .filter(road -> road.length().isPresent())
                 .flatMap(road -> findings(road, standards.rules(road.asked(), network.over(road)).orElseThrow())
-                        .stream()).toList();
+                        .stream()).toList());
+        findings.addAll(forks(new Layout(network, standards)));
+        return findings;
+    }
+
+    /** What is wrong where one road leaves or joins another: more lanes than there are, or an end off its lanes. */
+    private List<Finding> forks(final Layout layout) {
+        final List<Finding> findings = new ArrayList<>();
+        layout.network().forks().forEach(fork -> layout.forked(fork).filter(f -> f.lanes() > f.beside()[0])
+                .ifPresent(f -> findings.add(new Finding(f.branch().road().name(), Finding.Kind.LANES, f.leaving() ? 0
+                        : f.branch().length(), f.leaving() ? 0 : f.branch().length(), f.lanes() - f.beside()[0], 0))));
+        for (final Layout.Joined joined : layout.joined()) {
+            if (joined.off() > ASTRAY) {
+                final double end = layout.lines().get(joined.road()).road().length();
+                findings.add(new Finding(joined.road(), Finding.Kind.ASTRAY, end, end, joined.off(), ASTRAY));
+            }
+        }
+        return findings;
     }
 
     /** What is wrong with {@code road}, built to {@code rules}. */
@@ -114,7 +134,7 @@ public record Checks(Standards standards) implements StatelessFunctionalObject {
             final Strip strip = worked.road().strips().listed().get(k);
             if ((strip instanceof Strip.Lane || strip instanceof Strip.Shoulder)
                     && worked.widths().get(k).at(s).wide() > 0) {
-                least = Math.min(least, Math.hypot(worked.slope().at(s).percent(),
+                least = Math.min(least, StrictMath.hypot(worked.slope().at(s).percent(),
                         worked.falls().get(k).at(s).percent()));
             }
         }

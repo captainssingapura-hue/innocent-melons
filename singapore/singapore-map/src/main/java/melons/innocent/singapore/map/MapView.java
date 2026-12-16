@@ -28,13 +28,17 @@ final class MapView {
     static final List<Color> COLOURS = List.of(Color.web("#2f9e62"), Color.web("#a9c03a"), Color.web("#eda12b"),
             Color.web("#d63a2f"));
     private static final double METRE = 100;
+    /** How near the map must be for roads to be drawn as they lie, and not as lines. */
+    private static final double SHAPED = 0.25;
 
     private final Canvas canvas;
     private final Island island;
+    private final Marks marks;
 
     MapView(final Canvas canvas, final Island island) {
         this.canvas = canvas;
         this.island = island;
+        this.marks = new Marks(canvas, island);
     }
 
     /** Draws it, looked at so, so much of it shown. */
@@ -49,9 +53,15 @@ final class MapView {
         for (final Drawn.Carried carried : new Drawn.Carried[] {Drawn.Carried.TUNNEL, Drawn.Carried.GROUND,
             Drawn.Carried.BRIDGE}) {
             for (final boolean casing : new boolean[] {true, false}) {
-                seen.forEach(road -> road(g, road, at, shown, carried, casing));
+                seen.forEach(road -> {
+                    road(g, road, at, shown, carried, casing);
+                    if (!casing && at.scale() > Marks.LINED) {
+                        marks.lanes(g, road, at, carried);
+                    }
+                });
             }
         }
+        marks.gores(g, at);
         if (shown.real()) {
             seen.forEach(road -> real(g, road, at));
         }
@@ -59,7 +69,7 @@ final class MapView {
             seen.forEach(road -> wrong(g, road, at));
         }
         if (shown.meets() && at.scale() > 0.05) {
-            meets(g, at);
+            marks.meets(g, at);
         }
         names(g, seen, at);
         scale(g, at);
@@ -95,12 +105,36 @@ final class MapView {
                 g.setStroke(colour);
                 g.setLineWidth(wide);
             }
-            if (carried == on && (!casing || at.scale() > 0.03)) {
+            if (carried == on && at.scale() > SHAPED) {
+                shape(g, places.subList(from, to + 1), at, casing, colour);
+            } else if (carried == on && (!casing || at.scale() > 0.03)) {
                 line(g, places, from, to, step, at);
             }
             from = to;
         }
         g.setGlobalAlpha(1);
+    }
+
+    /** A stretch of road as it lies, from its right edge to its left; or its outline. */
+    private void shape(final GraphicsContext g, final List<Drawn.At> places, final Looking at, final boolean outline,
+                       final Color colour) {
+        final int n = places.size();
+        final double[] x = new double[2 * n];
+        final double[] y = new double[2 * n];
+        for (int k = 0; k < n; k++) {
+            final Drawn.At place = places.get(k);
+            x[k] = at.across(place.x(), canvas.getWidth());
+            y[k] = at.down(place.z(), canvas.getHeight());
+            x[2 * n - 1 - k] = at.across(place.x() - Math.cos(place.heading()) * place.wide(), canvas.getWidth());
+            y[2 * n - 1 - k] = at.down(place.z() + Math.sin(place.heading()) * place.wide(), canvas.getHeight());
+        }
+        if (outline) {
+            g.setLineWidth(places.getFirst().carried() == Drawn.Carried.BRIDGE ? 2.6 : 1.2);
+            g.strokePolygon(x, y, 2 * n);
+        } else {
+            g.setFill(colour);
+            g.fillPolygon(x, y, 2 * n);
+        }
     }
 
     private void line(final GraphicsContext g, final List<Drawn.At> places, final int from, final int to,
@@ -160,19 +194,6 @@ final class MapView {
             line(g, road.places(), Math.clamp((int) (finding.from() / METRE / apart), 0, last),
                     Math.clamp((int) Math.ceil(finding.to() / METRE / apart), 0, last), 1, at);
         });
-    }
-
-    private void meets(final GraphicsContext g, final Looking at) {
-        final double size = Math.clamp(6 * Math.sqrt(at.scale()), 3, 9);
-        g.setStroke(INK);
-        g.setFill(Color.WHITE);
-        g.setLineWidth(1.2);
-        for (final double[] place : island.meets()) {
-            final double x = at.across(place[0], canvas.getWidth()) - size / 2;
-            final double y = at.down(place[1], canvas.getHeight()) - size / 2;
-            g.fillOval(x, y, size, size);
-            g.strokeOval(x, y, size, size);
-        }
     }
 
     /** Each expressway's name, at the middle of its longest carriageway in sight. */

@@ -22,7 +22,7 @@ public record Taper(Width lower, Width higher) implements RoadTransition<Width> 
 
     @Override
     public Width at(final double along) {
-        final double eased = (1 - Math.cos(Math.PI * TRANSITIONS.along(along))) / 2;
+        final double eased = (1 - StrictMath.cos(Math.PI * TRANSITIONS.along(along))) / 2;
         return new Width(lower.wide() + (higher.wide() - lower.wide()) * eased);
     }
 

@@ -1,0 +1,151 @@
+package melons.innocent.road.tiles;
+
+import hue.captains.singapura.tao.ontology.Scalar;
+
+import java.util.List;
+import java.util.stream.IntStream;
+
+/**
+ * A piece of road with those it shares ground with, so that each spot of that ground has one surface; and what carries
+ * it, which is a matter of what is beneath. A spot belongs to whichever road it lies further within. Where two are as
+ * good as level, as where a slip road leaves, the surface goes over from the one's height to the other's as the edges
+ * of each are left behind, so nothing that rolls from road to road meets a step; the less level they are the less it
+ * does, till each keeps its own.
+ *
+ * @param piece   it
+ * @param others  the pieces whose boxes meet its own
+ * @param carried what carries each of its lengths from row to row
+ */
+public record Shared(Piece piece, List<Piece> others, List<Carried> carried) implements Scalar {
+
+    /** How far apart two surfaces are, up and down, where neither heeds the other's height, in centimetres. */
+    private static final double LEVEL = 40;
+    /** And where the one passes over the other. */
+    private static final double OVER = 300;
+    /** How high a tunnel is inside, and how thick its roof is. */
+    public static final double INSIDE = 500;
+    static final double ROOF = 80;
+    /** How far apart room for a bank is looked for. */
+    private static final double FELT = 50;
+
+    public Shared {
+        others = List.copyOf(others);
+        carried = List.copyOf(carried);
+    }
+
+    Shared(final Piece piece, final List<Piece> others) {
+        this(piece, others, IntStream.range(1, piece.rows().size()).mapToObj(k -> new Lying(piece, others).on(k))
+                .toList());
+    }
+
+    /** What is under a piece, for what carries it to be told. */
+    private record Lying(Piece piece, List<Piece> others) {
+
+        Carried on(final int k) {
+            final Row one = piece.rows().get(k - 1);
+            final Row other = piece.rows().get(k);
+            if (piece.roofed(k)) {
+                return Carried.TUNNEL;
+            } else if (Math.min(one.up(), other.up()) > Piece.DECKED || over(one) || over(other)) {
+                return Carried.DECK;
+            }
+            return piece.open(k) ? Carried.TRENCH : Carried.EARTH;
+        }
+
+        /** Whether another road runs beneath one of its rows, not in a tunnel. */
+        private boolean over(final Row row) {
+            for (final double u : new double[] {row.left(), (row.left() + row.edge()) / 2, row.edge()}) {
+                for (final Piece other : others) {
+                    final Piece.Spot spot = other.spot(row.x(u), row.z(u));
+                    if (spot != null && spot.up() < row.up() - OVER && !other.roofed(spot.length())) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+    }
+
+    /** What carries its {@code k}th length, from 1. */
+    Carried on(final int k) {
+        return carried.get(k - 1);
+    }
+
+    /** How high the surface is at a place of its own, on it, under its barrier or on its bank; or not a number. */
+    public double top(final double x, final double z) {
+        final Piece.Spot own = piece.spot(x, z);
+        if (own == null || own.within() < -Piece.LIP && on(own.length()) != Carried.EARTH) {
+            return Double.NaN;
+        }
+        double sum = own.up() * Math.max(0, own.within());
+        double weight = Math.max(0, own.within());
+        for (final Piece other : others) {
+            final Piece.Spot spot = other.spot(x, z);
+            if (spot == null || Math.abs(spot.up() - own.up()) > OVER
+                    || other.roofed(spot.length()) != piece.roofed(own.length())) {
+                continue;
+            }
+            if (spot.within() > own.within() || spot.within() == own.within() && senior(other)) {
+                return Double.NaN;
+            }
+            final double heeded = Math.max(0, 1 - Math.abs(spot.up() - own.up()) / LEVEL) * Math.max(0, spot.within());
+            sum += spot.up() * heeded;
+            weight += heeded;
+        }
+        return weight > 0 ? sum / weight : own.up();
+    }
+
+    /** Which of two roads a spot as far within both belongs to: that does not matter, so long as it is one of them. */
+    private boolean senior(final Piece other) {
+        return other.stretch().road().compareTo(piece.stretch().road()) < 0;
+    }
+
+    /** How high its underside is there: its deck's or its floor's, or the ground. */
+    public double underside(final double x, final double z) {
+        final double top = top(x, z);
+        final Piece.Spot own = piece.spot(x, z);
+        return own != null && on(own.length()) == Carried.EARTH ? Math.min(top, 0) : top - Piece.DEEP;
+    }
+
+    /** Whether any of it is in a tunnel. */
+    public boolean roofed() {
+        return carried.contains(Carried.TUNNEL);
+    }
+
+    /** How high the ceiling of its tunnel is at a place; not a number, where it is in none. */
+    public double ceiling(final double x, final double z) {
+        final Piece.Spot own = piece.spot(x, z);
+        return own == null || own.within() < -Piece.LIP || !piece.roofed(own.length()) ? Double.NaN
+                : own.up() + INSIDE;
+    }
+
+    /**
+     * How high the ground over its tunnel is at a place: level; or where another road is dug into that, under its
+     * floor. Not a number, where it is in no tunnel.
+     */
+    public double cover(final double x, final double z) {
+        final double ceiling = ceiling(x, z);
+        double cover = Double.isNaN(ceiling) ? Double.NaN : 0;
+        for (final Piece other : others) {
+            final double dug = other.dug(x, z);
+            cover = dug < cover && dug > ceiling ? dug : cover;
+        }
+        return cover;
+    }
+
+    /** How far out the bank beside a row may run before another road is in its way; all of it, if none is. */
+    double room(final Row row, final boolean right) {
+        final double run = piece.bank(row.up());
+        for (double out = 0; out < run; out += FELT) {
+            final double u = right ? row.edge() + Piece.LIP + out : row.left() - Piece.LIP - out;
+            for (final Piece other : others) {
+                final Piece.Spot spot = other.spot(row.x(u), row.z(u));
+                if (spot != null && spot.within() >= -Piece.LIP && spot.up() < row.up() + OVER
+                        && !other.roofed(spot.length())) {
+                    return Math.max(0, out - FELT);
+                }
+            }
+        }
+        return run;
+    }
+}

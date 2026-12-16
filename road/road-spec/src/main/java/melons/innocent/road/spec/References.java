@@ -24,6 +24,10 @@ record References(Network network) {
             ends(road).forEach(gate -> gate(road, gate, problems));
         });
         network.junctions().forEach(junction -> junction(junction, problems));
+        network.forks().forEach(fork -> {
+            met(fork.name(), fork.gate(), problems);
+            on(fork.name(), fork.road(), fork.at(), problems);
+        });
         network.separations().forEach(s -> List.of(s.upper(), s.lower()).stream()
                 .filter(r -> network.road(r).isEmpty())
                 .forEach(r -> problems.add(s.name() + " is of " + r + ", which is no road")));
@@ -34,6 +38,12 @@ record References(Network network) {
     }
 
     private void gate(final Road road, final End.Gate gate, final List<String> problems) {
+        if (network.fork(gate.piece()).isPresent()) {
+            if (!gate.gate().equals(Fork.GATE)) {
+                problems.add(road.name() + " runs to " + gate.gate() + " of " + gate.piece() + ", a fork");
+            }
+            return;
+        }
         final Optional<Junction> junction = network.junction(gate.piece());
         if (junction.isEmpty()) {
             if (network.landmarks().stream().noneMatch(l -> l.name().equals(gate.piece()))) {
@@ -46,20 +56,11 @@ record References(Network network) {
 
     private void junction(final Junction junction, final List<String> problems) {
         for (final Arm arm : junction.arms()) {
-            final long met = network.roads().stream().flatMap(r -> ends(r).stream())
-                    .filter(new End.Gate(junction.name(), arm.name())::equals).count();
-            if (met != 1) {
-                problems.add(junction.name() + "'s " + arm.name() + " is run to by " + met + " roads' ends, not one");
-            }
+            met(junction.name() + "'s " + arm.name(), new End.Gate(junction.name(), arm.name()), problems);
             approach(junction, arm, problems);
         }
         if (junction.heights() instanceof Heights.Through through) {
-            final Optional<Road> road = network.road(through.road());
-            if (road.isEmpty()) {
-                problems.add(junction.name() + " is on " + through.road() + ", which is no road");
-            } else if (through.at() > road.get().length().orElse(Double.POSITIVE_INFINITY)) {
-                problems.add(junction.name() + " is past the end of " + through.road());
-            }
+            on(junction.name(), through.road(), through.at(), problems);
         }
         if (junction.heights() instanceof Heights.Level) {
             junction.arms().stream().filter(arm -> junction.next(arm, Side.RIGHT).left().stated().isPresent()
@@ -75,6 +76,24 @@ record References(Network network) {
         if (junction.rightOfWay().stated().orElse(null) instanceof RightOfWay.GiveWay give) {
             give.legs().stream().filter(leg -> !junction.legs().contains(leg))
                     .forEach(leg -> problems.add(junction.name() + " has no leg " + leg + " to give way"));
+        }
+    }
+
+    /** Whether one road's end is at {@code gate}, and no more. */
+    private void met(final String what, final End.Gate gate, final List<String> problems) {
+        final long met = network.roads().stream().flatMap(r -> ends(r).stream()).filter(gate::equals).count();
+        if (met != 1) {
+            problems.add(what + " is run to by " + met + " roads' ends, not one");
+        }
+    }
+
+    /** Whether a piece is on a road there is, and not past its end. */
+    private void on(final String what, final String called, final double at, final List<String> problems) {
+        final Optional<Road> road = network.road(called);
+        if (road.isEmpty()) {
+            problems.add(what + " is on " + called + ", which is no road");
+        } else if (at > road.get().length().orElse(Double.POSITIVE_INFINITY) + 1e-6) {
+            problems.add(what + " is past the end of " + called);
         }
     }
 

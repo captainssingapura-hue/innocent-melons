@@ -21,6 +21,9 @@ import java.util.function.ToDoubleFunction;
  */
 public record Eased<A extends RoadProfileAttribute<A>>(A first, List<Seam<A>> seams) implements Vector<A> {
 
+    /** How near one place along a road is to another to be the same, in centimetres. */
+    private static final double NEAR = 1;
+
     public Eased {
         Objects.requireNonNull(first, "first");
         seams = List.copyOf(seams);
@@ -76,6 +79,12 @@ public record Eased<A extends RoadProfileAttribute<A>>(A first, List<Seam<A>> se
         return new Eased<>(first, seams.stream().map(seam -> new Seam<>(seam.at(), seam.transition(), seam.rising(),
                 least.stream().filter(other -> Math.abs(other.at() - seam.at()) < 1e-6).mapToDouble(Seam::length)
                         .reduce(seam.length(), Math::max))).toList());
+    }
+
+    /** The same, each change within {@code NEAR} of one of {@code places} made there at once. */
+    public Eased<A> broken(final List<Double> places) {
+        return new Eased<>(first, seams.stream().map(seam -> places.stream().anyMatch(at -> Math.abs(at - seam.at())
+                < NEAR) ? new Seam<>(seam.at(), seam.transition(), seam.rising(), 0) : seam).toList());
     }
 
     /** How its changes are made. */

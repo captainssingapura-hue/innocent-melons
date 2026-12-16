@@ -1,0 +1,74 @@
+package melons.innocent.road.tiles;
+
+/**
+ * A tile of road to be drawn: its surface, its lines, and what carries it and stands along it, parted by what each is
+ * made of, every sheet in the tile's own frame from its near left corner, as high as the map. Made whole, and then
+ * only read.
+ */
+public final class Sheets {
+
+    private final Key tile;
+    private final Sheet surface = new Sheet();
+    private final Sheet lines = new Sheet();
+    private final Sheet concrete = new Sheet();
+    private final Sheet metal = new Sheet();
+    private final Sheet earth = new Sheet();
+    private final Sheet lamps = new Sheet();
+
+    /** {@code tile} of {@code roads}. */
+    public Sheets(final Roads roads, final Key tile) {
+        this.tile = tile;
+        final Drawing cast = new Drawing(concrete, tile);
+        for (final Stretch stretch : roads.in(tile)) {
+            final Shared shared = roads.shared(stretch);
+            surfaced(shared.piece());
+            new Painted(roads, shared.piece()).on(lines, tile);
+            new Carrying(roads, shared).on(cast);
+            new Banked(shared).on(new Drawing(earth, tile), cast);
+            new Boxed(roads, shared.piece()).on(cast, new Drawing(lamps, tile));
+            roads.barriers(shared).forEach(barrier -> new Barred(barrier).on(new Drawing(metal, tile), cast));
+        }
+    }
+
+    private void surfaced(final Piece piece) {
+        final Drawing laid = new Drawing(surface, tile);
+        for (int k = 1; k < piece.rows().size(); k++) {
+            final Row one = piece.rows().get(k - 1);
+            final Row other = piece.rows().get(k);
+            laid.level(one, one.left() - Piece.LIP, one.edge() + Piece.LIP, one.up(), other, other.left() - Piece.LIP,
+                    other.edge() + Piece.LIP, other.up(), 1);
+        }
+    }
+
+    public Key tile() {
+        return tile;
+    }
+
+    public Sheet surface() {
+        return surface;
+    }
+
+    public Sheet lines() {
+        return lines;
+    }
+
+    /** Decks, piers, walls, tunnels and the barriers on them. */
+    public Sheet concrete() {
+        return concrete;
+    }
+
+    /** Rails and their posts. */
+    public Sheet metal() {
+        return metal;
+    }
+
+    /** The banks of the earth made up under roads. */
+    public Sheet earth() {
+        return earth;
+    }
+
+    /** The lamps in tunnels. */
+    public Sheet lamps() {
+        return lamps;
+    }
+}

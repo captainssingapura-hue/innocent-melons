@@ -3,6 +3,7 @@ package melons.innocent.road.standard;
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
 import melons.innocent.road.spec.Approach;
 import melons.innocent.road.spec.Arm;
+import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Given;
 import melons.innocent.road.spec.Heights;
 import melons.innocent.road.spec.Junction;
@@ -14,8 +15,8 @@ import java.util.Optional;
 
 /**
  * A whole network settled by its standards: each road by its own rules ({@link Settling}); each corner of a junction
- * as far round as the longest vehicle allowed on both the roads it is between; and each approach its road's landing
- * and speed.
+ * as far round as the longest vehicle allowed on both the roads it is between; each approach its road's landing and
+ * speed; and each fork its road's nose.
  *
  * @param standards what there is to build to
  */
@@ -26,7 +27,9 @@ public record Settled(Standards standards) implements StatelessFunctionalObject 
         return new Network(network.governed(), network.roads().stream()
                 .map(road -> new Settling(rules(network, road)).settled(road)).toList(),
                 network.junctions().stream().map(junction -> junction(network, junction)).toList(),
-                network.separations(), network.landmarks());
+                network.forks().stream().map(fork -> new Fork(fork.name(), fork.road(), fork.at(), fork.side(),
+                        new Given.Stated<>(fork.nose().or(rules(network, network.road(fork.road()).orElseThrow())
+                                .room().nose())))).toList(), network.separations(), network.landmarks());
     }
 
     private Junction junction(final Network network, final Junction junction) {

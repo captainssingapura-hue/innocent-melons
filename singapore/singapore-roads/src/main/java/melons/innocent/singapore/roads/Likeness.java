@@ -2,10 +2,7 @@ package melons.innocent.singapore.roads;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
 import melons.innocent.road.design.Alignment;
-import melons.innocent.road.design.Worked;
-import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Pose;
-import melons.innocent.road.standard.Standards;
 import melons.innocent.road.tracing.Trace;
 
 import java.util.ArrayList;
@@ -14,20 +11,12 @@ import java.util.List;
 /**
  * How near a road of the map lies to the real one: its line, as its rules ease it, against every place the real line
  * was mapped at.
- *
- * @param standards what the roads are built to
  */
-public record Likeness(Standards standards) implements StatelessFunctionalObject {
+public record Likeness() implements StatelessFunctionalObject {
 
     /** How far apart the line is looked at, and how far from where it should be a place is looked for. */
     private static final double LOOK = 1_000;
     private static final double NEAR = 10_000;
-
-    /** {@code mapped}'s line, as {@code network}'s standards have it. */
-    public Alignment line(final Mapped mapped, final Network network) {
-        return new Alignment(new Worked(mapped.road(), standards.rules(mapped.road().asked(),
-                network.over(mapped.road())).orElseThrow()), mapped.start());
-    }
 
     /** How far each place of the real line is off {@code line}, in centimetres. */
     public List<Double> misses(final Mapped mapped, final Alignment line) {
@@ -47,6 +36,19 @@ public record Likeness(Standards standards) implements StatelessFunctionalObject
                     Math.min(steps, middle + near)));
         }
         return misses;
+    }
+
+    /** How far {@code line} ever is from the real one, as straight from each place it was mapped at to the next. */
+    public double strays(final Mapped mapped, final Alignment line) {
+        final List<Pose> real = mapped.real().places().stream().map(place -> new Pose(place.x(), place.z(), 0, 0))
+                .toList();
+        final double length = line.road().length();
+        double most = 0;
+        for (double s = 0; s <= length; s += LOOK / 2) {
+            final Pose at = line.at(s);
+            most = Math.max(most, nearest(new Trace.Place(at.x(), at.z()), real, 0, real.size() - 1));
+        }
+        return most;
     }
 
     private double nearest(final Trace.Place place, final List<Pose> along, final int from, final int to) {

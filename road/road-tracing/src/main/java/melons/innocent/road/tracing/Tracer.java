@@ -7,6 +7,7 @@ import melons.innocent.road.spec.Side;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Makes a trace into the straights and curves of a road that passes its places within {@code within}, or as near as it
@@ -28,18 +29,26 @@ public record Tracer(Easing easing, double within) implements StatelessFunctiona
     private static final double LATEST = 0.85;
     /** How gentle a curve is that is made a straight, if the line still passes near enough. */
     private static final double STRAIGHT = 800_000;
+    /** How much worse it is to miss a fixed end than a place, and to head aside of it, for a radian. */
+    private static final double THERE = 5;
+    private static final double ASIDE = 1e4;
     /** What a piece more may cost, the most first. */
     private static final double[] COSTS = {1e6, 3e5, 1e5, 4e4, 1.5e4, 6e3, 2.5e3, 1e3, 400, 150};
 
     /** {@code trace} made into a road's line. */
     public Traced traced(final Trace trace) {
+        return traced(trace, Optional.empty(), Optional.empty());
+    }
+
+    /** The same, starting as {@code starts} says and running into {@code finish}, where those are said. */
+    public Traced traced(final Trace trace, final Optional<Fixed> starts, final Optional<Fixed> finish) {
         final List<double[]> settled = new ArrayList<>();
-        double[] start = null;
+        double[] start = starts.map(Fixed::start).orElse(null);
         Trace left = trace;
-        double[] from = null;
-        double bend = 0;
+        double[] from = start;
+        double bend = starts.map(Fixed::curvature).orElse(0.0);
         while (left != null) {
-            final Reached reached = reached(left, start, bend);
+            final Reached reached = reached(left, start, bend, finish);
             final int last = reached.last();
             final boolean ends = last == left.places().size() - 1;
             final Arcs arcs = reached.arcs();
@@ -63,12 +72,13 @@ public record Tracer(Easing easing, double within) implements StatelessFunctiona
     }
 
     /** The longest stretch from the trace's start whose line passes near enough; or whichever passes nearest. */
-    private Reached reached(final Trace trace, final double[] start, final double bend) {
+    private Reached reached(final Trace trace, final double[] start, final double bend,
+                            final Optional<Fixed> finish) {
         Reached nearest = null;
         for (final double shorter : SHORTER) {
             final int last = reach(trace, STRETCH * shorter);
             final Trace part = trace.part(0, last);
-            final Arcs arcs = fitted(part, start, bend);
+            final Arcs arcs = fitted(part, start, bend, last == trace.places().size() - 1 ? finish : Optional.empty());
             final Reached reached = new Reached(last, arcs, new Misses(arcs.line(), part, part.stations())
                     .furthest());
             if (reached.furthest() <= 2 * within) {
@@ -90,26 +100,49 @@ public record Tracer(Easing easing, double within) implements StatelessFunctiona
         return stations[n] - stations[last] < stretch / 3 ? n : last;
     }
 
-    /** The line of fewest pieces that passes near enough; the nearest, if none does. */
-    private Arcs fitted(final Trace trace, final double[] start, final double bend) {
-        Arcs nearest = null;
-        double least = Double.POSITIVE_INFINITY;
+    /** A line fitted, and how far off it is at most. */
+    private record Fitted(Arcs arcs, double furthest) {
+    }
+
+    /**
+     * The line of fewest pieces that passes near enough; the nearest, if none does. Between two fixed ends, where the
+     * trace's own places do not tell how it goes from the one to the other, a smooth curve between them is gone by.
+     */
+    private Arcs fitted(final Trace trace, final double[] start, final double bend, final Optional<Fixed> finish) {
+        final Fitted own = fitted(trace, trace, start, bend, finish);
+        if (own.furthest() <= within || start == null || finish.isEmpty()) {
+            return own.arcs();
+        }
+        final Trace smooth = new Smoothed(trace, start[2], Math.toRadians(finish.get().at().heading())).places();
+        final Fitted smoothed = fitted(trace, smooth, start, bend, finish);
+        return smoothed.furthest() < own.furthest() ? smoothed.arcs() : own.arcs();
+    }
+
+    /** The line past {@code trace}, first taken to be as {@code seed} is. */
+    private Fitted fitted(final Trace trace, final Trace seed, final double[] start, final double bend,
+                          final Optional<Fixed> finish) {
+        final Moving moving = new Moving(trace, finish);
+        Fitted nearest = null;
         for (final double cost : COSTS) {
-            final Arcs seed = new Pieces(trace, cost).arcs(start, bend, easing);
-            final Arcs loose = new Moving(trace).nearest(seed, start == null);
-            for (final Arcs arcs : List.of(new Moving(trace).nearest(loose.straightened(STRAIGHT), start == null),
-                    loose)) {
-                final double furthest = new Misses(arcs.line(), trace, trace.stations()).furthest();
-                if (furthest < least) {
-                    least = furthest;
-                    nearest = arcs;
-                }
-                if (furthest <= within) {
-                    return arcs;
+            final Arcs loose = moving.nearest(new Pieces(seed, cost).arcs(start, bend, easing), start == null);
+            for (final Arcs arcs : List.of(moving.nearest(loose.straightened(STRAIGHT), start == null), loose)) {
+                final Fitted fitted = new Fitted(arcs, Math.max(new Misses(arcs.line(), trace, trace.stations())
+                        .furthest(), finish.map(to -> missed(arcs, to)).orElse(0.0)));
+                nearest = nearest == null || fitted.furthest() < nearest.furthest() ? fitted : nearest;
+                if (nearest.furthest() <= within) {
+                    return nearest;
                 }
             }
         }
         return nearest;
+    }
+
+    /** How far a line's end is from where it should run in, counted as heavily as that matters. */
+    private double missed(final Arcs arcs, final Fixed finish) {
+        final double[][] line = arcs.line();
+        final double[] end = line[line.length - 1];
+        return THERE * Math.hypot(end[0] - finish.at().x(), end[1] - finish.at().z()) + ASIDE * Math.abs(
+                Math.IEEEremainder(end[2] - Math.toRadians(finish.at().heading()), 2 * Math.PI));
     }
 
     /**

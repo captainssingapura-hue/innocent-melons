@@ -26,6 +26,8 @@
         <module>road-standard</module>
         <module>road-design</module>
         <module>road-tracing</module>
+        <module>road-rising</module>
+        <module>road-tiles</module>
         <module>road-surface</module>
         <module>road-surface-bench</module>
         <module>road-bridges</module>

@@ -57,7 +57,7 @@ public record MeadowMap() implements StatelessFunctionalObject {
 
     /** Where the river's middle is, along, at {@code x} across: two gentle waves laid over each other. */
     public double riverAt(final double x) {
-        return 4_000 * Math.sin(x / 18_000 + 0.3) + 1_500 * Math.sin(x / 7_000 + 1.3) - 6_600;
+        return 4_000 * StrictMath.sin(x / 18_000 + 0.3) + 1_500 * StrictMath.sin(x / 7_000 + 1.3) - 6_600;
     }
 
     /** {@code way}'s spots added to {@code spots}, each joined to the next by a straight line in {@code lines}. */

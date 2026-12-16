@@ -19,6 +19,6 @@ public record Spot(double x, double z) implements Scalar {
 
     /** How far it is from {@code other}. */
     public double to(final Spot other) {
-        return Math.hypot(other.x - x, other.z - z);
+        return StrictMath.hypot(other.x - x, other.z - z);
     }
 }

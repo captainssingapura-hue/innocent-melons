@@ -33,7 +33,8 @@ import javax.imageio.ImageIO;
  * at a road to be told of it, and click twice to see the whole island again.
  *
  * <p>For a run with nobody at it: {@code -Dmap.snapshot=} a file its picture is saved to before it closes,
- * {@code -Dmap.at=} where it is looked at, metres east and north of the island's middle and points to a metre.
+ * {@code -Dmap.at=} where it is looked at, metres east and north of the island's middle and points to a metre;
+ * {@code -Dmap.plain=true} its roads in their own colours to begin with, and {@code -Dmap.all=true} all of it shown.
  */
 public final class ExpresswayMap extends Application {
 
@@ -49,9 +50,9 @@ public final class ExpresswayMap extends Application {
     private final Label pointed = new Label();
     private final CheckBox real = box("The real roads' lines", true);
     private final CheckBox slips = box("Slip roads", true);
-    private final CheckBox near = box("How near to the real ones", true);
+    private final CheckBox near = box("How near to the real ones", !Boolean.getBoolean("map.plain"));
     private final CheckBox wrong = box("Off the common standard", false);
-    private final CheckBox meets = box("Junctions", false);
+    private final CheckBox meets = box("Where roads fork", false);
     private Looking at = looking(System.getProperty("map.at", ""));
     private double heldX;
     private double heldY;

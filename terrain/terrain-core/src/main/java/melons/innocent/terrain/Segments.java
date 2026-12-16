@@ -44,7 +44,7 @@ final class Segments {
             minZ = Math.min(minZ, zs[k]);
             maxX = Math.max(maxX, xs[k]);
             maxZ = Math.max(maxZ, zs[k]);
-            length += Math.hypot(xs[next(k)] - xs[k], zs[next(k)] - zs[k]);
+            length += StrictMath.hypot(xs[next(k)] - xs[k], zs[next(k)] - zs[k]);
         }
         minX = Math.min(minX, xs[xs.length - 1]);
         minZ = Math.min(minZ, zs[zs.length - 1]);

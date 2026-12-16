@@ -152,6 +152,6 @@ public final class Surveyor {
         final double dz = b.z() - a.z();
         final double square = dx * dx + dz * dz;
         final double t = square == 0 ? 0 : Math.clamp(((p.x() - a.x()) * dx + (p.z() - a.z()) * dz) / square, 0, 1);
-        return Math.hypot(p.x() - a.x() - t * dx, p.z() - a.z() - t * dz);
+        return StrictMath.hypot(p.x() - a.x() - t * dx, p.z() - a.z() - t * dz);
     }
 }

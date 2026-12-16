@@ -35,7 +35,7 @@ final class Traced {
         for (int i = 0; i < points.size(); i++) {
             xs[i] = points.get(i)[0];
             zs[i] = points.get(i)[1];
-            stations[i] = i == 0 ? 0 : stations[i - 1] + Math.hypot(xs[i] - xs[i - 1], zs[i] - zs[i - 1]);
+            stations[i] = i == 0 ? 0 : stations[i - 1] + StrictMath.hypot(xs[i] - xs[i - 1], zs[i] - zs[i - 1]);
             box[0] = Math.min(box[0], xs[i]);
             box[1] = Math.min(box[1], zs[i]);
             box[2] = Math.max(box[2], xs[i]);
@@ -59,7 +59,8 @@ final class Traced {
 
     /** How far ({@code x}, {@code z}) is from the nearest point of the box round it, nothing inside it. */
     double outside(final double x, final double z) {
-        return Math.hypot(Math.max(0, Math.max(box[0] - x, x - box[2])), Math.max(0, Math.max(box[1] - z, z - box[3])));
+        return StrictMath.hypot(Math.max(0, Math.max(box[0] - x, x - box[2])),
+                Math.max(0, Math.max(box[1] - z, z - box[3])));
     }
 
     /**
@@ -74,7 +75,7 @@ final class Traced {
             final double dx = xs[i + 1] - xs[i];
             final double dz = zs[i + 1] - zs[i];
             final double t = Math.clamp(((x - xs[i]) * dx + (z - zs[i]) * dz) / (dx * dx + dz * dz), 0, 1);
-            final double distance = Math.hypot(x - xs[i] - t * dx, z - zs[i] - t * dz);
+            final double distance = StrictMath.hypot(x - xs[i] - t * dx, z - zs[i] - t * dz);
             if (distance <= within) {
                 least = Math.min(least, measure.of(distance, stations[i] + t * (stations[i + 1] - stations[i])));
             }
@@ -117,7 +118,7 @@ final class Traced {
             final double dx = xs[i + 1] - xs[i];
             final double dz = zs[i + 1] - zs[i];
             final double t = Math.clamp(((x - xs[i]) * dx + (z - zs[i]) * dz) / (dx * dx + dz * dz), 0, 1);
-            final double distance = Math.hypot(x - xs[i] - t * dx, z - zs[i] - t * dz);
+            final double distance = StrictMath.hypot(x - xs[i] - t * dx, z - zs[i] - t * dz);
             if (distance < bestDistance) {
                 best = i;
                 bestT = t;
@@ -146,7 +147,7 @@ final class Traced {
     private double left(final int i, final double dx, final double dz) {
         final double ux = xs[i + 1] - xs[i];
         final double uz = zs[i + 1] - zs[i];
-        return (ux * dz - uz * dx) / Math.hypot(ux, uz);
+        return (ux * dz - uz * dx) / StrictMath.hypot(ux, uz);
     }
 
     /** The line from {@code from} to {@code to} on {@code map}, followed, its points after {@code from} added. */

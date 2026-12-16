@@ -80,6 +80,10 @@ public record Section(Given<Double> length, Grade slope, Bend bend, List<Laid> l
     }
 
     private double wide(final List<Laid> laid) {
-        return laid.stream().mapToDouble(Laid::wide).sum();
+        double wide = 0;
+        for (final Laid strip : laid) {
+            wide += strip.wide();
+        }
+        return wide;
     }
 }

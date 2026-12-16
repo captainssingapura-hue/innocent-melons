@@ -96,10 +96,12 @@ final class DriveViews {
      * {@code chasing} leaves it looking at {@code head}.
      */
     Camera camera(final Chasing chasing, final Vec3 head, final Place at, final double tilt, final double roll) {
+        // kept over level ground; under it, in a tunnel, over the road the car is on
+        final double floor = Math.min(0, at.height() - chassis.ride());
         return switch (view) {
-            case CHASE_FAR -> behind(chasing).camera(head, at.yaw(), (x, z) -> 0);
+            case CHASE_FAR -> behind(chasing).camera(head, at.yaw(), (x, z) -> floor);
             case CHASE_NEAR -> behind(new Chasing(chasing.round(), NEAR_DOWN, chasing.distance() * NEAR))
-                    .camera(head, at.yaw(), (x, z) -> 0);
+                    .camera(head, at.yaw(), (x, z) -> floor);
             case HOOD -> onIt(back ? TAIL : HOOD, at, tilt, roll);
             case COCKPIT -> onIt(EYES, at, tilt, roll);
             case BUMPER -> onIt(back ? new Vec3(0, BUMPER.y(), TAIL.z() - 20) : BUMPER, at, tilt, roll);

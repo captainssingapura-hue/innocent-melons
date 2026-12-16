@@ -55,7 +55,7 @@ public final class BreakLine {
         for (int i = 0; i < n; i++) {
             xs[i] = this.spots.get(i).x();
             zs[i] = this.spots.get(i).z();
-            stations[i] = i == 0 ? 0 : stations[i - 1] + Math.hypot(xs[i] - xs[i - 1], zs[i] - zs[i - 1]);
+            stations[i] = i == 0 ? 0 : stations[i - 1] + StrictMath.hypot(xs[i] - xs[i - 1], zs[i] - zs[i - 1]);
             knots.add(new Knot(stations[i], this.heights.get(i)));
             box[0] = Math.min(box[0], xs[i]);
             box[1] = Math.min(box[1], zs[i]);
@@ -100,7 +100,8 @@ public final class BreakLine {
 
     /** How far ({@code x}, {@code z}) is from the box round it, nothing inside it. */
     public double outside(final double x, final double z) {
-        return Math.hypot(Math.max(0, Math.max(box[0] - x, x - box[2])), Math.max(0, Math.max(box[1] - z, z - box[3])));
+        return StrictMath.hypot(Math.max(0, Math.max(box[0] - x, x - box[2])),
+                Math.max(0, Math.max(box[1] - z, z - box[3])));
     }
 
     /** Where on it ({@code x}, {@code z}) is nearest: how far off that is, and how high the ground is there. */
