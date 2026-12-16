@@ -1,4 +1,4 @@
-package melons.innocent.building.walk;
+package melons.innocent.building.scenes;
 
 import com.example.fxsuite.building.Structure;
 import com.example.fxsuite.building.chinese.SongFarmhouse;
@@ -19,6 +19,9 @@ import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Umbrella;
+import melons.innocent.doors.swing.Design;
+import melons.innocent.doors.swing.Fittings;
+import melons.innocent.doors.swing.Wood;
 import melons.innocent.testkit.umbrella.Subject;
 import melons.innocent.testkit.umbrella.UmbrellaBench;
 
@@ -28,7 +31,8 @@ import java.util.List;
 /**
  * Buildings on the bench for umbrella objects: a house with a table, a cup and a crate in it, a house of containers
  * raised over the ground, a farmhouse under a thatched roof, and a tall block of flats over its void deck. Each is made
- * such an object by the one adapter for all buildings. {@code -Dumbrella.subject=2} begins with the second.
+ * such an object by the one adapter for all buildings, and drawn in its materials. The house has a front door, to be
+ * opened and shut; the doorways of the others stand open. {@code -Dumbrella.subject=2} begins with the second.
  */
 public final class BuildingScenes {
 
@@ -45,25 +49,34 @@ public final class BuildingScenes {
     }
 
     private Subject plain(final String name, final Structure built) {
-        return new Subject(name, new BuildingInScene(built).umbrella(), List.of());
+        return drawn(name, built, new BuildingInScene(built).umbrella(), List.of());
+    }
+
+    private Subject drawn(final String name, final Structure built, final Umbrella umbrella,
+                          final List<Subject.Put> put) {
+        return new Subject(name, umbrella, put, new InMaterials(name, built, umbrella).worn());
     }
 
     private Umbrella box(final double wide, final double high, final double deep) {
         return new Plain(new Bounds(new Spot(-wide / 2, 0, -deep / 2), new Spot(wide / 2, high, deep / 2)));
     }
 
-    /** The house, and things in it: on the ground slab, which the ground floor has no other floor than. */
+    /**
+     * The house, its front door hung, and things in it, on the ground slab, which is all its ground floor stands on.
+     */
     private Subject house() {
         final Path slab = new Path("the house", "ground floor", "ground slab");
-        return new Subject("the house", new BuildingInScene(new GenericHouse().build(new HouseSpec<>(900, 700, 2, 300,
-                3))).umbrella(), List.of(
+        final Structure built = new GenericHouse().build(new HouseSpec<>(900, 700, 2, 300, 3));
+        final HungDoors doors = new HungDoors(new Design.Solid(new Wood.Varnished(), Fittings.STEEL, 2, 3),
+                new Spot(0, 0, 0));
+        return drawn("the house", built, new BuildingInScene(built, doors).umbrella(), List.of(
                 new Subject.Put("the table", box(140, 76, 80), slab, new Frame(new Spot(250, 0, -100), 12)),
                 new Subject.Put("the cup", box(8, 10, 8), new Path("the table"), new Frame(new Spot(30, 76, 10), 15)),
                 new Subject.Put("the crate", box(60, 60, 60), slab, new Frame(new Spot(330, 0, 200), 30))));
     }
 
     public static void main(final String[] args) throws IOException {
-        new UmbrellaBench("Buildings on the bench: what the engine is told", new BuildingScenes().subjects(),
-                "0,11,180,1").opened();
+        new UmbrellaBench("Buildings on the bench: in their materials, and as the engine is told",
+                new BuildingScenes().subjects(), "0,11,180,1").opened();
     }
 }

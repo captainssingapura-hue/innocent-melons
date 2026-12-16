@@ -58,6 +58,11 @@ public final class Stand {
         return scene;
     }
 
+    /** Everything is as {@code worked} has it from now on, which is a scene come of this one's. */
+    void worked(final Scene worked) {
+        scene = worked;
+    }
+
     /** The whole of it stands so in the world, and all that is on it with it. */
     public void standing(final Frame stands) {
         if (!scene.thing(subject.name()).attached().stands().equals(stands)) {

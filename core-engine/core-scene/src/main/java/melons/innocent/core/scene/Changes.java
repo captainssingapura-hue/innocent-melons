@@ -1,5 +1,7 @@
 package melons.innocent.core.scene;
 
+import melons.innocent.core.index.Bounds;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -7,9 +9,10 @@ import java.util.Optional;
 import java.util.TreeMap;
 
 /**
- * The one place where what is attached to what is changed. A thing given another parent is, in the world, where it was
- * and turned as it was, and only what its place is measured from is another. Nothing comes to be beneath itself. What
- * was attached to a thing that is gone goes to whatever that was attached to.
+ * The one place where what is attached to what is changed, and how each thing is otherwise than its design. A thing
+ * given another parent is, in the world, where it was and turned as it was, and only what its place is measured from is
+ * another. Nothing comes to be beneath itself. What was attached to a thing that is gone goes to whatever that was
+ * attached to.
  *
  * <p>It is what the next scene is worked out in and then thrown away: {@link #scene} gives the scene.
  */
@@ -23,7 +26,7 @@ public final class Changes {
 
     Changes(final Known from) {
         this.known = new Known(new TreeMap<>(from.things()), from.roots().copy(),
-                new HashMap<>(from.unders()));
+                new HashMap<>(from.unders()), new HashMap<>(from.states()));
         this.beneath = new Beneath(known);
     }
 
@@ -75,6 +78,25 @@ public final class Changes {
     }
 
     /**
+     * The thing or the part at {@code path} is in {@code state} from now on, or with none as it was designed. What is
+     * attached to a part of it goes where that part goes.
+     */
+    public Changes state(final Path path, final Optional<State> state) {
+        final Bounds design = known.umbrella(path).bounds();
+        final States states = known.states(path.thing()).with(path.parts(), state);
+        if (states.none()) {
+            known.states().remove(path.thing());
+        } else {
+            known.states().put(path.thing(), states);
+        }
+        if (!known.umbrella(path).bounds().equals(design)) {
+            throw new IllegalArgumentException(path + " is not within the same bounds in another state, " + state);
+        }
+        beneath.otherwise(path);
+        return this;
+    }
+
+    /**
      * The space it is in is found afresh from where its middle is: it stays in the one it is in until it is some way
      * out of that, so one who stands in a doorway does not go to and fro. A root is in none, whatever it stands in.
      */
@@ -103,6 +125,7 @@ public final class Changes {
             attach(other, new Attached(now.held(), now.on(), now.in().or(its::in), now.stands()));
         }
         known.things().remove(name);
+        known.states().remove(name);
         known.roots().lost(name);
         its.parent().ifPresent(parent -> beneath.lost(parent, name));
         left.forEach(this::spaced);

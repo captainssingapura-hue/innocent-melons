@@ -28,6 +28,15 @@ public interface Umbrella {
      */
     Optional<Form> form();
 
+    /**
+     * The same object as it is in {@code state}, which is one of its own: a door, its leaf swung so far. It has the
+     * same parts by the same names and is within the same {@link #bounds}, whatever its state, since it is first looked
+     * for by those. One that has no states is as it is.
+     */
+    default Umbrella as(final State state) {
+        return this;
+    }
+
     /** Its own parts that may reach into {@code where}, in order of name: too many perhaps, and never one too few. */
     List<String> parts(Bounds where);
 

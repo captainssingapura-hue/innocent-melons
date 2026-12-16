@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.core</groupId>
+        <artifactId>core-engine</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>core-working</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        Things worked where they stand in the scene: a thing that can be worked says what kind it is and gives its
+        own next state, worked or a tick on; which of them is at hand, and what is offered of it, by the operation
+        model; and the one place where each is taken a tick on, what would swing into a body waiting for it.
+    </description>
+
+    <dependencies>
+        <!-- the scene: where things are, how each is otherwise than its design, and its one question -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-scene</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- the operation model: what can be done with a kind of thing, and what hands reach -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-interaction</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

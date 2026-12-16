@@ -37,10 +37,12 @@ final class Search {
 
     private void look(final String name, final Frame outer) {
         final Thing thing = known.thing(name);
-        look(new Path(name), thing.umbrella(), outer.with(thing.attached().stands()));
+        look(new Path(name), thing.umbrella(), outer.with(thing.attached().stands()), known.states(name));
     }
 
-    private void look(final Path path, final Umbrella umbrella, final Frame frame) {
+    /** Looks into what is at {@code path}, its {@code design} being as {@code states} have it. */
+    private void look(final Path path, final Umbrella design, final Frame frame, final States states) {
+        final Umbrella umbrella = states.of(design);
         final Optional<Under> under = Optional.ofNullable(known.unders().get(path));
         final Bounds own = umbrella.bounds();
         final Bounds full = under.map(any -> own.and(any.round())).orElse(own);
@@ -51,18 +53,19 @@ final class Search {
             found.add(path);
         }
         final List<String> reached = umbrella.parts(asked(frame));
-        reached.forEach(name -> part(path, umbrella, frame, name));
+        reached.forEach(name -> part(path, umbrella, frame, name, states));
         under.ifPresent(any -> {
             // a part may be out of reach itself, and what sticks out of it within it
             any.parts().stream().filter(name -> !reached.contains(name))
-                    .forEach(name -> part(path, umbrella, frame, name));
+                    .forEach(name -> part(path, umbrella, frame, name, states));
             any.things().forEach(name -> look(name, frame));
         });
     }
 
-    private void part(final Path path, final Umbrella umbrella, final Frame frame, final String name) {
+    private void part(final Path path, final Umbrella umbrella, final Frame frame, final String name,
+                      final States states) {
         final Umbrella.Fitted part = umbrella.part(name);
-        look(path.down(name), part.umbrella(), frame.with(part.stands()));
+        look(path.down(name), part.umbrella(), frame.with(part.stands()), states.down(name));
     }
 
     /** The upright box of {@code frame} round everywhere within the distance of the place. */

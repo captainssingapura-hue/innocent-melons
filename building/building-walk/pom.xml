@@ -36,32 +36,11 @@
             <artifactId>forms-data</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
-        <!-- the bench for umbrella objects, and buildings as such -->
-        <dependency>
-            <groupId>melons.innocent.testkit</groupId>
-            <artifactId>tk-umbrella</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>com.example.fxsuite</groupId>
-            <artifactId>building-scene</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <!-- the buildings it is opened on -->
         <dependency>
             <groupId>com.example.fxsuite</groupId>
             <artifactId>building-generic</artifactId>
             <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.example.fxsuite</groupId>
-            <artifactId>building-container</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.example.fxsuite</groupId>
-            <artifactId>fxsuite-building-chinese</artifactId>
-            <version>${project.version}</version>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -69,18 +48,4 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
-
-    <build>
-        <plugins>
-            <plugin>
-                <!-- mvn -pl building-walk exec:java opens the bench for umbrella objects on buildings -->
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <version>3.6.3</version>
-                <configuration>
-                    <mainClass>melons.innocent.building.walk.BuildingScenes</mainClass>
-                </configuration>
-            </plugin>
-        </plugins>
-    </build>
 </project>

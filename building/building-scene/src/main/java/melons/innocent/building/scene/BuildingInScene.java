@@ -15,19 +15,28 @@ import melons.innocent.physics.existences.SubWorlds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.Function;
 
 /**
  * A building as an umbrella object: its storeys and its roof, and in each the parts of it by their own shapes, named
  * as they were named when it was built, and the rooms the building says it has, each a space to be in. The storeys are
  * found from the building's floors where its rooms do not tell them. Nothing is said of any one building.
  *
- * <p>No door opens yet, so a door is left out and every doorway stands open. A pane of glass is there, and bars whoever
+ * <p>A building says only that there is a door in a doorway, and fills it with a board. What is hung there is for
+ * whoever asks to say, and where they hang nothing the doorway stands open. A pane of glass is there, and bars whoever
  * comes at it.
  *
  * @param structure what was built
+ * @param doors     what is hung in a doorway filled with such a board, and how it stands in the building; or nothing
  */
-public record BuildingInScene(Structure structure) {
+public record BuildingInScene(Structure structure, Function<Solid, Optional<Umbrella.Fitted>> doors) {
+
+    /** What was built, every doorway standing open. */
+    public BuildingInScene(final Structure structure) {
+        this(structure, board -> Optional.empty());
+    }
 
     /** How near two floors are to be one storey's, and how far under its floor a storey still has parts. */
     private static final double ONE = 120;
@@ -67,11 +76,11 @@ public record BuildingInScene(Structure structure) {
         final List<Double> levels = storeys();
         final Map<String, Map<String, Umbrella.Fitted>> storeys = new TreeMap<>();
         for (final Structure.Part part : structure.parts()) {
-            if (part.element() instanceof Elements.Door) {
-                continue;
-            }
-            named(storeys.computeIfAbsent(over(part) ? "roof" : called(storey(levels, part.solid())),
-                    empty -> new TreeMap<>()), part.solid().name(), new PartShape(part.solid()).umbrella());
+            final Optional<Umbrella.Fitted> fitted = part.element() instanceof Elements.Door
+                    ? doors.apply(part.solid())
+                    : Optional.of(new Umbrella.Fitted(new Frame(), new PartShape(part.solid()).umbrella()));
+            fitted.ifPresent(is -> named(storeys.computeIfAbsent(over(part) ? "roof"
+                    : called(storey(levels, part.solid())), empty -> new TreeMap<>()), part.solid().name(), is));
         }
         for (final Structure.Room room : structure.rooms()) {
             int at = 0;
@@ -79,7 +88,7 @@ public record BuildingInScene(Structure structure) {
                 at++;
             }
             named(storeys.computeIfAbsent(called(at), empty -> new TreeMap<>()), "room",
-                    new Plain(bounds(room), new SubWorlds.GenericBuilding()));
+                    new Umbrella.Fitted(new Frame(), new Plain(bounds(room), new SubWorlds.GenericBuilding())));
         }
         final Map<String, Umbrella.Fitted> all = new TreeMap<>();
         storeys.forEach((name, parts) -> all.put(name, new Umbrella.Fitted(new Frame(), new Made(parts))));
@@ -101,12 +110,13 @@ public record BuildingInScene(Structure structure) {
     }
 
     /** Puts a part among {@code parts} by its name, and by a number besides where there is one of that name. */
-    private void named(final Map<String, Umbrella.Fitted> parts, final String name, final Umbrella part) {
+    private void named(final Map<String, Umbrella.Fitted> parts, final String name,
+                       final Umbrella.Fitted part) {
         String unused = name;
         for (int number = 2; parts.containsKey(unused); number++) {
             unused = name + " " + number;
         }
-        parts.put(unused, new Umbrella.Fitted(new Frame(), part));
+        parts.put(unused, part);
     }
 
     /** The box a room fills: round its floor's outline, and up to the lowest of whatever lies over its middle. */

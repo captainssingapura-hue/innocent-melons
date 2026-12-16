@@ -1,4 +1,4 @@
-package melons.innocent.building.walk;
+package melons.innocent.building.scenes;
 
 import com.example.fxsuite.vulkan.bench.play.Scripted;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
@@ -13,6 +13,10 @@ import com.example.fxsuite.vulkan.onfoot.WalkEngine;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Frame;
+import melons.innocent.core.scene.Path;
+import melons.innocent.core.scene.Scene;
+import melons.innocent.doors.swing.Ajar;
+import melons.innocent.doors.swing.DoorInScene;
 import melons.innocent.testkit.umbrella.Stand;
 import org.junit.jupiter.api.Test;
 
@@ -26,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Buildings gone about as umbrella objects, with no window, standing square and turned by 30 degrees: in at the house's
- * door, up its stair to the room above, stopped by its glass, and over its parapet onto its roof; up the container
+ * open door, up its stair to the room above, stopped by its glass, and over its parapet onto its roof; up the container
  * house's outer stair onto its deck; and the robot dog in at the door. The scene names the room at each.
  */
 class HouseGoneAboutTest {
@@ -36,11 +40,17 @@ class HouseGoneAboutTest {
     private record Ended(WalkEngine engine, Spot feet, Optional<String> room) {
     }
 
+    /** {@code scene} with the front door standing open. */
+    private Scene opened(final Scene scene) {
+        final Path door = new Path("the house", "ground floor", "front wall door");
+        return scene.changes().state(door, Optional.of(new Ajar(((DoorInScene) scene.umbrella(door)).door()))).scene();
+    }
+
     private Ended gone(final int which, final Frame stands, final Function<InScene, WalkEngine> by, final Spot from,
                        final double yaw, final String script) {
         final Stand stand = new Stand(new BuildingScenes().subjects().get(which));
         stand.standing(stands);
-        final InScene setting = new InScene(stand.scene());
+        final InScene setting = new InScene(which == 0 ? opened(stand.scene()) : stand.scene());
         final WalkEngine engine = by.apply(setting);
         final Spot at = stands.outward(from);
         final Spot ahead = stands.turned().turned(new Spot(0, 0, 1));

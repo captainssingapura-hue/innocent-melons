@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.core.index.Bounds;
 
 import java.util.List;
 import java.util.Optional;
@@ -148,6 +149,11 @@ public final class Engines implements WalkEngine {
     @Override
     public void left() {
         now().left();
+    }
+
+    @Override
+    public Optional<List<Bounds>> bodies() {
+        return now().bodies();
     }
 
     @Override

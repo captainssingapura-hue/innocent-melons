@@ -37,11 +37,14 @@ final class Solids {
 
     private void look(final String name, final Frame outer, final boolean all) {
         final Thing thing = known.thing(name);
-        look(new Path(name), thing.umbrella(), outer.with(thing.attached().stands()), all);
+        look(new Path(name), thing.umbrella(), outer.with(thing.attached().stands()), known.states(name),
+                all);
     }
 
     /** Looks into what is at {@code path}, and names {@code all} its solids where it has been settled that it may. */
-    private void look(final Path path, final Umbrella umbrella, final Frame frame, final boolean all) {
+    private void look(final Path path, final Umbrella design, final Frame frame, final States states,
+                      final boolean all) {
+        final Umbrella umbrella = states.of(design);
         final Optional<Under> under = Optional.ofNullable(known.unders().get(path));
         final Bounds own = umbrella.bounds();
         final Bounds full = under.map(any -> own.and(any.round())).orElse(own);
@@ -58,7 +61,7 @@ final class Solids {
             reached = List.of();
         } else {
             reached = umbrella.parts(every ? own : asked(frame));
-            reached.forEach(name -> part(path, umbrella, frame, name, every));
+            reached.forEach(name -> part(path, umbrella, frame, name, states, every));
         }
         under.ifPresent(any -> {
             // what is attached to a part is looked for even where the part itself is not
@@ -66,7 +69,7 @@ final class Solids {
                 if (umbrella.form().isPresent()) {
                     attached(path.down(name), umbrella.part(name), frame, every);
                 } else {
-                    part(path, umbrella, frame, name, every);
+                    part(path, umbrella, frame, name, states, every);
                 }
             });
             any.things().forEach(name -> look(name, frame, every));
@@ -74,9 +77,9 @@ final class Solids {
     }
 
     private void part(final Path path, final Umbrella umbrella, final Frame frame, final String name,
-                      final boolean all) {
+                      final States states, final boolean all) {
         final Umbrella.Fitted part = umbrella.part(name);
-        look(path.down(name), part.umbrella(), frame.with(part.stands()), all);
+        look(path.down(name), part.umbrella(), frame.with(part.stands()), states.down(name), all);
     }
 
     /** Only what is attached to a part, or to a part of it, of something that is solid as a whole and is named so. */

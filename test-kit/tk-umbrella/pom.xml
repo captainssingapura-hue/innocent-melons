@@ -20,6 +20,11 @@
     </description>
 
     <dependencies>
+        <!-- things worked where they stand: a door opened and shut -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-working</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-drawing</artifactId>

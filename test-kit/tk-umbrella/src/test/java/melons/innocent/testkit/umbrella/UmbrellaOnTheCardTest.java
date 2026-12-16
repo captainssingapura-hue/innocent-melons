@@ -52,7 +52,8 @@ class UmbrellaOnTheCardTest {
         final InScene setting = new InScene(new Scene());
         final Engines engines = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
         final TestKit kit = new TestKit("tried", new BaseMap(Outline.CIRCLE, 60, Grounds.TURF))
-                .with((card, laying) -> new UmbrellaPlace(card, laying, subjects, setting, engines));
+                .with((card, laying) -> new UmbrellaPlace(card, laying, subjects, new Stand(subjects.getFirst()),
+                        setting, engines));
         final List<Spot> feet = List.of(new Spot(60, 0, 70), new Spot(-60, 0, 0), new Spot(-690, 270, 100));
         final List<Camera> seen = List.of(new Orbit(new Vec3(0, 60, 0), 30, 25, 420).camera(48, 10),
                 new Orbit(new Vec3(0, 100, 0), 205, 40, 1_400).camera(48, 10),

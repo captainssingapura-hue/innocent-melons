@@ -6,15 +6,24 @@ import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Umbrella;
 
 import java.util.List;
+import java.util.Map;
 
 /**
- * What is worked on: an umbrella object, and what is put on it to begin with. This is all the bench is told of it.
+ * What is worked on: an umbrella object, what is put on it to begin with, and what it is drawn as, where that is said.
+ * This is all the bench is told of it.
  *
  * @param name     what it is called in the scene
  * @param umbrella the object
  * @param put      what is put on it and on its parts, in order
+ * @param worn     what it is drawn as in its materials, by the thing or the part whose frame each is in; nothing, where
+ *                 it is only drawn as the engine is told of it
  */
-public record Subject(String name, Umbrella umbrella, List<Put> put) {
+public record Subject(String name, Umbrella umbrella, List<Put> put, Map<Path, List<Worn>> worn) {
+
+    /** One that is drawn only as the engine is told of it. */
+    public Subject(final String name, final Umbrella umbrella, final List<Put> put) {
+        this(name, umbrella, put, Map.of());
+    }
 
     /**
      * A thing put on what is at a path.
@@ -29,6 +38,7 @@ public record Subject(String name, Umbrella umbrella, List<Put> put) {
 
     public Subject {
         put = List.copyOf(put);
+        worn = Map.copyOf(worn);
     }
 
     /** It come into the scene {@code changes} make, standing so in the world, and all that is put on it. */

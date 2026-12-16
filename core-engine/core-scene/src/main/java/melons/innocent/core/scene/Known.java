@@ -18,19 +18,29 @@ import java.util.Set;
  * @param things every thing, by its name
  * @param roots  those that stand in the world itself, each with how far it reaches
  * @param unders what is attached at each place that has anything at or beneath it
+ * @param states how each thing is otherwise than its design, of those that are
  */
-record Known(Map<String, Thing> things, Listing roots, Map<Path, Under> unders) {
+record Known(Map<String, Thing> things, Listing roots, Map<Path, Under> unders,
+             Map<String, States> states) {
 
     Thing thing(final String name) {
         return Optional.ofNullable(things.get(name)).orElseThrow(
                 () -> new NoSuchElementException("nothing is called " + name));
     }
 
-    /** The design of the thing or the part at {@code path}. */
+    /** How the thing called {@code name} is otherwise than its design. */
+    States states(final String name) {
+        final States its = states.get(name);
+        return its == null ? new States() : its;
+    }
+
+    /** The thing or the part at {@code path}, as it is. */
     Umbrella umbrella(final Path path) {
-        Umbrella umbrella = thing(path.thing()).umbrella();
+        States states = states(path.thing());
+        Umbrella umbrella = states.of(thing(path.thing()).umbrella());
         for (final String part : path.parts()) {
-            umbrella = umbrella.part(part).umbrella();
+            states = states.down(part);
+            umbrella = states.of(umbrella.part(part).umbrella());
         }
         return umbrella;
     }
@@ -40,11 +50,13 @@ record Known(Map<String, Thing> things, Listing roots, Map<Path, Under> unders) 
         final Thing thing = thing(path.thing());
         final Frame stands = thing.attached().stands();
         Frame frame = thing.attached().parent().map(parent -> frame(parent).with(stands)).orElse(stands);
-        Umbrella umbrella = thing.umbrella();
+        States states = states(path.thing());
+        Umbrella umbrella = states.of(thing.umbrella());
         for (final String name : path.parts()) {
             final Umbrella.Fitted part = umbrella.part(name);
             frame = frame.with(part.stands());
-            umbrella = part.umbrella();
+            states = states.down(name);
+            umbrella = states.of(part.umbrella());
         }
         return frame;
     }

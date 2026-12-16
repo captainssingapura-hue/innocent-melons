@@ -32,8 +32,11 @@ public record UmbrellaBench(String title, List<Subject> subjects, String from) {
     public void opened() throws IOException {
         final InScene setting = new InScene(new Scene());
         final Engines engines = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
+        final Stand stand = new Stand(subjects.get(Math.clamp(Integer.getInteger("umbrella.subject", 1) - 1, 0,
+                subjects.size() - 1)));
+        final AtWork work = new AtWork(stand, setting, engines);
         new TestKit(title, new BaseMap())
-                .with((card, laid) -> new UmbrellaPlace(card, laid, subjects, setting, engines))
-                .walked(new Flying((x, z) -> 0, from, new KeptOut(setting), engines));
+                .with((card, laid) -> new UmbrellaPlace(card, laid, subjects, stand, setting, engines))
+                .walked(work.told(new Flying((x, z) -> 0, from, new KeptOut(setting), engines)));
     }
 }

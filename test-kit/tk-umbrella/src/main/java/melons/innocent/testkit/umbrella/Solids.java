@@ -16,6 +16,7 @@ import melons.innocent.core.scene.Umbrella;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * What the engine is told of an umbrella object, as one mesh in the object's own frame: each solid of it by its own
@@ -30,19 +31,30 @@ record Solids(Umbrella umbrella) {
     private static final int CELLS = 128;
 
     Optional<Mesh> mesh() {
+        return mesh(Set.of());
+    }
+
+    /** It without the parts that {@code without} lead down to, which are drawn apart. */
+    Optional<Mesh> mesh(final Set<List<String>> without) {
         final List<Merged.Placed> boxes = new ArrayList<>();
-        gathered(umbrella, new Frame(), boxes);
+        gathered(umbrella, new Frame(), List.of(), without, boxes);
         return boxes.isEmpty() ? Optional.empty() : Optional.of(new Merged(boxes).mesh());
     }
 
-    private void gathered(final Umbrella whole, final Frame frame, final List<Merged.Placed> boxes) {
+    private void gathered(final Umbrella whole, final Frame frame, final List<String> way,
+                          final Set<List<String>> without, final List<Merged.Placed> boxes) {
+        if (without.contains(way)) {
+            return;
+        }
         if (whole.form().isPresent()) {
             boxes.add(shown(whole.form().get(), whole.bounds(), frame));
             return;
         }
         whole.parts(whole.bounds()).forEach(name -> {
             final Umbrella.Fitted part = whole.part(name);
-            gathered(part.umbrella(), frame.with(part.stands()), boxes);
+            final List<String> down = new ArrayList<>(way);
+            down.add(name);
+            gathered(part.umbrella(), frame.with(part.stands()), down, without, boxes);
         });
     }
 

@@ -12,7 +12,8 @@ import java.util.SortedSet;
 import java.util.TreeMap;
 
 /**
- * The scene graph: every thing there is and what each is attached to, as a value. Where a thing is in the world, what
+ * The scene graph: every thing there is, what each is attached to and how each is otherwise than its design, as a
+ * value. Where a thing is in the world, what
  * is near a place and which space a spot is in are worked out when asked. Nothing in a scene changes;
  * {@link #changes} begins the next one from it.
  */
@@ -23,14 +24,14 @@ public final class Scene {
 
     /** Nothing anywhere. */
     public Scene() {
-        this(new Known(Map.of(), new Listing(), Map.of()));
+        this(new Known(Map.of(), new Listing(), Map.of(), Map.of()));
     }
 
     /** What {@code worked} has come to, so that nothing done to it since is seen here. */
     Scene(final Known worked) {
         this.things = Collections.unmodifiableSortedMap(new TreeMap<>(worked.things()));
         this.known = new Known(things, worked.roots().copy(),
-                Map.copyOf(worked.unders()));
+                Map.copyOf(worked.unders()), Map.copyOf(worked.states()));
     }
 
     /** Every thing, by its name. */
@@ -48,7 +49,27 @@ public final class Scene {
         return known.thing(name);
     }
 
-    /** The design of the thing or the part at {@code path}. */
+    /** How the thing called {@code name} is otherwise than its design: as a tree, with only what differs in it. */
+    public States states(final String name) {
+        return known.states(name);
+    }
+
+    /** The state of the thing or the part at {@code path} itself; nothing, where it is as it was designed. */
+    public Optional<State> state(final Path path) {
+        States states = known.states(path.thing());
+        for (final String part : path.parts()) {
+            states = states.down(part);
+        }
+        return states.own();
+    }
+
+    /** Every thing and every part of one that has a state of its own, in order. */
+    public List<Path> stated() {
+        return known.states().keySet().stream().sorted()
+                .flatMap(name -> known.states(name).stated(new Path(name)).stream()).toList();
+    }
+
+    /** The thing or the part at {@code path}, as it is: its design, in whatever state it is in. */
     public Umbrella umbrella(final Path path) {
         return known.umbrella(path);
     }

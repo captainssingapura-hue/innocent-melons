@@ -1,17 +1,12 @@
 package melons.innocent.testkit.umbrella;
 
 import com.example.fxsuite.avatar.sim.Obstacles;
-import com.example.fxsuite.texture.materials.Materials;
-import com.example.fxsuite.texture.materials.Shades;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.onfoot.InScene;
-import com.example.fxsuite.vulkan.render.Looked;
-import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.shade.Laid;
-import com.example.fxsuite.vulkan.shade.Look;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.index.Bounds;
@@ -21,19 +16,16 @@ import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Laws;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Place;
-import melons.innocent.core.scene.Thing;
-import melons.innocent.core.scene.Umbrella;
 
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * The bench on the card: the solids of whatever is stood on it, each by its own shape, the subject grey and what is put
- * on it amber. The solids near the figure's middle have the boxes they are first looked for by lit, and a light at the
+ * The bench on the card: whatever is stood on it, in its materials or as the engine is told of it, which is each solid
+ * by its own shape, the subject grey and what is put on it amber. As the engine is told, the solids near the figure's
+ * middle have the boxes they are first looked for by lit, and a light at the
  * nearest spot of each, as it answered: red where the middle is within it. At choice the spaces are shown,
  * blue-green, and how far each thing reaches with all attached to it, white. The console turns and moves
  * the subject, asks how near, puts a crate where the figure is, takes the nearest thing away, and
@@ -65,27 +57,28 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
             "how far each thing reaches with all on it", "both"), Integer.getInteger("umbrella.shown", 1) - 1);
     private final Dial doing = new Dial("Do", List.of("put a crate where the figure is",
             "take away the thing nearest the figure", "begin again"));
-    private final Card card;
-    private final Laid laid;
-    /** Each design's solid parts on the card, made when it is first stood; nothing, of one that is all space. */
-    private final Map<Umbrella, Optional<Shaped>> shapes = new IdentityHashMap<>();
-    private Looked painted;
+    private final Dial materials = new Dial("The subject is drawn",
+            List.of("in its materials", "as the engine is told"),
+            Integer.getInteger("umbrella.drawn", 1) - 1);
+    private Told told;
+    private Dressed dressed;
     private Edges edges;
     private long done;
     private int stood;
     private List<String> problems;
     private Spot feet = new Spot(0, 0, -500);
 
-    /** {@code subjects} to choose from, on {@code card}, gone about in {@code setting} by one of {@code engines}. */
-    UmbrellaPlace(final Card card, final Laid laid, final List<Subject> subjects, final InScene setting,
-                  final Engines engines) {
+    /**
+     * {@code subjects} to choose from, one of which {@code stand} has, on {@code card}, gone about in {@code setting}
+     * by one of {@code engines}.
+     */
+    UmbrellaPlace(final Card card, final Laid laid, final List<Subject> subjects, final Stand stand,
+                  final InScene setting, final Engines engines) {
         this.setting = setting;
         this.engines = engines;
-        this.card = card;
-        this.laid = laid;
         this.subjects = List.copyOf(subjects);
-        this.stood = Math.clamp(Integer.getInteger("umbrella.subject", 1) - 1, 0, subjects.size() - 1);
-        this.stand = new Stand(this.subjects.get(stood));
+        this.stood = this.subjects.indexOf(stand.subject());
+        this.stand = stand;
         // a list is of two things at least, and one subject alone is offered beside itself
         final List<String> names = this.subjects.stream().map(Subject::name).toList();
         this.subject = new Dial("What is worked on", names.size() > 1 ? names
@@ -97,7 +90,8 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
         setting.become(stand.scene());
         this.problems = new Laws(stand.subject().umbrella(), ASKS).problems();
         try {
-            painted = new Looked(card, new Look(laid, new Shades().of(new Materials.GlossPaint())));
+            told = new Told(card, laid);
+            dressed = new Dressed(card, laid);
             edges = new Edges(card, laid);
         } catch (final RuntimeException refused) {
             close();
@@ -113,7 +107,7 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
 
     @Override
     public List<Dial> dials() {
-        return List.of(subject, turned, aside, raised, near, shown, doing, figured, size);
+        return List.of(subject, turned, aside, raised, near, shown, doing, figured, size, materials);
     }
 
     @Override
@@ -151,25 +145,36 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
         setting.sized(size.value() / 100);
         setting.become(stand.scene());
         engines.chosen(figured.step());
-        for (final Thing thing : stand.scene().things().values()) {
-            if (!shapes.containsKey(thing.umbrella())) {
-                shapes.put(thing.umbrella(), new Solids(thing.umbrella()).mesh().map(
-                        mesh -> new Shaped(card, laid, mesh)));
-            }
+        told.readied(stand.scene(), clothed() ? Optional.of(stand.subject().name()) : Optional.empty());
+        if (clothed()) {
+            dressed.readied(stand.subject());
+        }
+    }
+
+    /** Whether the subject is drawn in its materials: where it has any, and that is what is chosen. */
+    private boolean clothed() {
+        return materials.step() == 0 && !stand.subject().worn().isEmpty();
+    }
+
+    @Override
+    public void seenThrough(final Pass pass, final Camera camera) {
+        if (clothed()) {
+            dressed.drawn(pass, camera, stand.scene(), true);
         }
     }
 
     @Override
     public void drawn(final Pass pass, final Camera camera) {
-        stand.scene().things().forEach((name, thing) -> shapes.get(thing.umbrella()).ifPresent(
-                shape -> painted.drawn(pass, shape, new Solids(thing.umbrella()).matrix(
-                                stand.scene().frame(new Path(name))), camera, 1,
-                        name.equals(stand.subject().name()) ? new Vec3(0.55, 0.57, 0.6) : new Vec3(0.85, 0.55, 0.15))));
-        stand.asked(middle(), near.value() * METRE).stream().limit(MOST).forEach(asked -> {
-            final Vec3 colour = asked.off().far() > 0 ? new Vec3(1, 0.7, 0.1) : new Vec3(1, 0.1, 0.1);
-            edges.drawn(pass, camera, stand.scene().place(asked.path()), 0.8, colour);
-            edges.drawn(pass, camera, new Place(new Bounds(asked.near(), 1.5)), 3, colour);
-        });
+        told.drawn(pass, camera, stand.subject().name());
+        if (clothed()) {
+            dressed.drawn(pass, camera, stand.scene(), false);
+        } else {
+            stand.asked(middle(), near.value() * METRE).stream().limit(MOST).forEach(asked -> {
+                final Vec3 colour = asked.off().far() > 0 ? new Vec3(1, 0.7, 0.1) : new Vec3(1, 0.1, 0.1);
+                edges.drawn(pass, camera, stand.scene().place(asked.path()), 0.8, colour);
+                edges.drawn(pass, camera, new Place(new Bounds(asked.near(), 1.5)), 3, colour);
+            });
+        }
         if (shown.step() % 2 == 1) {
             stand.spaces().forEach(path -> edges.drawn(pass, camera, stand.scene().place(path), 3,
                     new Vec3(0.2, 0.9, 0.8)));
@@ -191,14 +196,14 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
                 + "The figure is in " + stand.scene().space(middle())
                 .map(Path::toString).orElse("no space") + line
                 + (asked.isEmpty() ? "No solid is as near as that to its middle"
-                        : asked.stream().limit(LINES / 3).map(this::told).collect(Collectors.joining(line))) + line
+                        : asked.stream().limit(LINES / 3).map(this::answered).collect(Collectors.joining(line))) + line
                 + String.format(Locale.ENGLISH, "Within %.1f m of it, %d: ", near.value(), found.size()) + few(found)
                 + line + "What is attached to what:" + line
                 + String.join(line, stand.tree().stream().limit(LINES).map(told -> "  " + told).toList()) + line
                 + engines.said();
     }
 
-    private String told(final Stand.Asked asked) {
+    private String answered(final Stand.Asked asked) {
         return String.format(Locale.ENGLISH, "%s: %.1f cm %s, out is %.2f right, %.2f up, %.2f ahead", asked.path(),
                 Math.abs(asked.off().far()), asked.off().far() > 0 ? "off" : "deep", asked.off().out().across(),
                 asked.off().out().up(), asked.off().out().along());
@@ -211,15 +216,17 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
 
     @Override
     public void close() {
-        shapes.values().forEach(shape -> shape.ifPresent(Shaped::close));
-        shapes.clear();
+        if (dressed != null) {
+            dressed.close();
+            dressed = null;
+        }
         if (edges != null) {
             edges.close();
             edges = null;
         }
-        if (painted != null) {
-            painted.close();
-            painted = null;
+        if (told != null) {
+            told.close();
+            told = null;
         }
     }
 }

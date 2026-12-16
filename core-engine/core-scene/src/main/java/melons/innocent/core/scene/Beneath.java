@@ -35,6 +35,13 @@ record Beneath(Known known) {
         known.roots().has(name, known.thing(name).attached().stands().outward(known.full(new Path(name))));
     }
 
+    /** What is at {@code path} is in another state, so what is attached to a part of it may be elsewhere. */
+    void otherwise(final Path path) {
+        if (known.unders().containsKey(path)) {
+            work(path, things(path), parts(path));
+        }
+    }
+
     private SortedSet<String> things(final Path path) {
         return new TreeSet<>(Optional.ofNullable(known.unders().get(path)).map(Under::things).orElse(new TreeSet<>()));
     }
