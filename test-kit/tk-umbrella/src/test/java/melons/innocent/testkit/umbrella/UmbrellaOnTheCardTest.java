@@ -1,0 +1,83 @@
+package melons.innocent.testkit.umbrella;
+
+import com.example.fxsuite.texture.materials.Grounds;
+import com.example.fxsuite.vulkan.bench.Dial;
+import com.example.fxsuite.vulkan.bench.Place;
+import com.example.fxsuite.vulkan.device.Canvas;
+import com.example.fxsuite.vulkan.device.Card;
+import com.example.fxsuite.vulkan.render.Framed;
+import com.example.fxsuite.vulkan.shade.Laid;
+import com.example.fxsuite.vulkan.space.Vec3;
+import com.example.fxsuite.vulkan.view.Camera;
+import com.example.fxsuite.vulkan.view.Orbit;
+import com.example.fxsuite.vulkan.worked.Daylight;
+import com.example.fxsuite.vulkan.worked.Picture;
+import melons.innocent.core.motion.Motion;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.testkit.BaseMap;
+import melons.innocent.testkit.Outline;
+import melons.innocent.testkit.TestKit;
+import org.junit.jupiter.api.Test;
+
+import javax.imageio.ImageIO;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * The bench on the card, with nothing said by the validation layer: each subject stood, turned, a crate put on it and
+ * taken away, by the console alone. Its pictures are written to {@code target/card/umbrella-*.png}, for the eye.
+ */
+class UmbrellaOnTheCardTest {
+
+    private static final int WIDTH = 1_280;
+    private static final int HEIGHT = 720;
+
+    private final Daylight day = new Daylight();
+    private final Laid laid = new Laid();
+
+    @Test
+    void everySubjectIsShownAndWorkedOnByTheConsole() throws IOException {
+        Files.createDirectories(Path.of("target", "card"));
+        final List<Subject> subjects = new Subjects().all();
+        final TestKit kit = new TestKit("tried", new BaseMap(Outline.CIRCLE, 60, Grounds.TURF))
+                .with((card, laying) -> new UmbrellaPlace(card, laying, subjects));
+        final List<Spot> feet = List.of(new Spot(60, 0, 70), new Spot(-60, 0, 0), new Spot(-690, 160, 100));
+        final List<Camera> seen = List.of(new Orbit(new Vec3(0, 60, 0), 30, 25, 420).camera(48, 10),
+                new Orbit(new Vec3(0, 100, 0), 205, 40, 1_400).camera(48, 10),
+                new Orbit(new Vec3(0, 300, 0), 40, 25, 2_900).camera(48, 10));
+        try (Card card = new Card(); Canvas canvas = card.canvas(WIDTH, HEIGHT);
+             Place place = kit.placing().apply(card, laid)) {
+            final List<Dial> dials = place.dials();
+            assertEquals(subjects.stream().map(Subject::name).toList(), dials.get(0).steps());
+            for (int which = 0; which < subjects.size(); which++) {
+                dials.get(0).set(which);
+                dials.get(1).set(30);
+                dials.get(5).set(which == 1 ? 3 : 1);
+                place.moving(new Motion(feet.get(which), new Spot(0, 0, 0), 0));
+                pictured(canvas, place, seen.get(which), String.valueOf(which + 1));
+                assertTrue(place.said().contains("it holds to all of them"), place.said());
+                dials.get(6).chosen(0);
+                pictured(canvas, place, seen.get(which), (which + 1) + "-with-a-crate");
+                assertTrue(place.said().contains("crate 1, on its"), place.said());
+                dials.get(6).chosen(1);
+                place.readied(seen.get(which));
+                assertTrue(!place.said().contains("crate 1"), place.said());
+            }
+            assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
+        }
+    }
+
+    private void pictured(final Canvas canvas, final Place place, final Camera seen, final String name)
+            throws IOException {
+        place.readied(seen);
+        canvas.drawn(day.sky(), new Framed(laid, seen, day.light()).filling((double) WIDTH / HEIGHT),
+                pass -> place.drawn(pass, seen));
+        ImageIO.write(new Picture(canvas.width(), canvas.pixels()).image(), "png",
+                Path.of("target", "card", "umbrella-" + name + ".png").toFile());
+    }
+}
