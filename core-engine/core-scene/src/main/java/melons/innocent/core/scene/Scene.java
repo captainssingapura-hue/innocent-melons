@@ -97,11 +97,15 @@ public final class Scene {
      * and which way is out, in the world.
      */
     public Form.Off off(final Path path, final Spot spot) {
-        final Frame frame = frame(path);
-        final Form form = umbrella(path).form().orElseThrow(
-                () -> new IllegalArgumentException(path + " is not solid, or only in its parts"));
-        final Form.Off off = form.off(frame.inward(spot));
-        return new Form.Off(off.far(), frame.turned().turned(off.out()));
+        return standing(path).off(spot);
+    }
+
+    /** The solid at {@code path} where it stands in the world, for whoever is to ask it many things. */
+    public Standing standing(final Path path) {
+        final Umbrella umbrella = umbrella(path);
+        return new Standing(path, umbrella.form().orElseThrow(
+                () -> new IllegalArgumentException(path + " is not solid, or only in its parts")),
+                umbrella.bounds(), frame(path));
     }
 
     /**

@@ -1,7 +1,7 @@
 package com.example.fxsuite.vulkan.onfoot;
 
 import melons.innocent.core.index.Bounds;
-import melons.innocent.core.moves.Solid;
+import melons.innocent.core.moves.Barring;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.subworld.Rooms;
 import melons.innocent.core.subworld.Walkable;
@@ -46,7 +46,15 @@ public interface Setting {
     List<Walkable> within(SortedSet<String> names);
 
     /** Each thing among {@code names} as it stands in a walker's way, and the surface it truly is. */
-    List<Solid> solids(SortedSet<String> names);
+    List<? extends Barring> solids(SortedSet<String> names);
+
+    /**
+     * How often what stands in it has been changed: whoever keeps what it was told gathers it again when this is
+     * another. Nothing in most settings ever changes.
+     */
+    default long changed() {
+        return 0;
+    }
 
     /** What is within {@code perimeter}, found once for a tick: coarsely, then finely, then the room there. */
     Rooms.Near around(Bounds perimeter);

@@ -5,6 +5,10 @@ import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
+import com.example.fxsuite.vulkan.onfoot.Engines;
+import com.example.fxsuite.vulkan.onfoot.FourWalk;
+import com.example.fxsuite.vulkan.onfoot.InScene;
+import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.render.Framed;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -14,6 +18,7 @@ import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import melons.innocent.core.motion.Motion;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Scene;
 import melons.innocent.testkit.BaseMap;
 import melons.innocent.testkit.Outline;
 import melons.innocent.testkit.TestKit;
@@ -44,8 +49,10 @@ class UmbrellaOnTheCardTest {
     void everySubjectIsShownAndWorkedOnByTheConsole() throws IOException {
         Files.createDirectories(Path.of("target", "card"));
         final List<Subject> subjects = new Subjects().all();
+        final InScene setting = new InScene(new Scene());
+        final Engines engines = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
         final TestKit kit = new TestKit("tried", new BaseMap(Outline.CIRCLE, 60, Grounds.TURF))
-                .with((card, laying) -> new UmbrellaPlace(card, laying, subjects));
+                .with((card, laying) -> new UmbrellaPlace(card, laying, subjects, setting, engines));
         final List<Spot> feet = List.of(new Spot(60, 0, 70), new Spot(-60, 0, 0), new Spot(-690, 270, 100));
         final List<Camera> seen = List.of(new Orbit(new Vec3(0, 60, 0), 30, 25, 420).camera(48, 10),
                 new Orbit(new Vec3(0, 100, 0), 205, 40, 1_400).camera(48, 10),

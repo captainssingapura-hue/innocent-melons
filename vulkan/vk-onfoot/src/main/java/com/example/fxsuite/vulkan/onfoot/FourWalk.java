@@ -44,6 +44,7 @@ public final class FourWalk implements WalkEngine {
 
     private final Setting setting;
     private Optional<Spot> gathered = Optional.empty();
+    private long changed;
     private Surroundings around = new Surroundings(List.of(), List.of());
     private Optional<Folding> now = Optional.empty();
     /** As it is drawn after the last tick and the one before: kept while it is taken up. */
@@ -91,7 +92,7 @@ public final class FourWalk implements WalkEngine {
     }
 
     private void gather(final Spot feet) {
-        if (gathered.isPresent() && gathered.get().minus(feet).length() < AGAIN) {
+        if (gathered.isPresent() && gathered.get().minus(feet).length() < AGAIN && changed == setting.changed()) {
             return;
         }
         final Spot round = new Spot(ROUND, ROUND, ROUND);
@@ -100,6 +101,7 @@ public final class FourWalk implements WalkEngine {
         surfaces.addAll(setting.within(names));
         around = new Surroundings(surfaces, setting.solids(names));
         gathered = Optional.of(feet);
+        changed = setting.changed();
     }
 
     private FoldingDrone.Asked asked(final Step told, final double yaw) {

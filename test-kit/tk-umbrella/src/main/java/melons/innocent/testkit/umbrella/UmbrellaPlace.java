@@ -6,6 +6,8 @@ import com.example.fxsuite.texture.materials.Shades;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.onfoot.Engines;
+import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -35,13 +37,11 @@ import java.util.stream.Collectors;
  * nearest spot of each, as it answered: red where the middle is within it. At choice the spaces are shown,
  * blue-green, and how far each thing reaches with all attached to it, white. The console turns and moves
  * the subject, asks how near, puts a crate where the figure is, takes the nearest thing away, and
- * says what is attached to what.
+ * says what is attached to what. The figure, on two legs or on four, is barred and borne by all of it.
  */
 public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Place {
 
-    /** How big the figure is taken to be, and how many times each law is asked of a subject. */
-    private static final double WIDE = 64;
-    private static final double TALL = 188;
+    /** How many times each law is asked of a subject. */
     private static final int ASKS = 40;
     /** The most edges lit, and the most lines said of what is found and of what is attached. */
     private static final int MOST = 80;
@@ -49,7 +49,13 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
     private static final double METRE = 100;
 
     private final List<Subject> subjects;
+    private final InScene setting;
+    private final Engines engines;
     private final Stand stand;
+    private final Dial figured = new Dial("The figure", List.of("the bot", "the robot dog"),
+            Integer.getInteger("umbrella.figure", 1) - 1);
+    private final Dial size = new Dial("The figure's size, percent of full", 20, 100,
+            Double.parseDouble(System.getProperty("umbrella.size", "100")));
     private final Dial subject;
     private final Dial turned;
     private final Dial aside;
@@ -70,8 +76,11 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
     private List<String> problems;
     private Spot feet = new Spot(0, 0, -500);
 
-    /** {@code subjects} to choose from, on {@code card}. */
-    public UmbrellaPlace(final Card card, final Laid laid, final List<Subject> subjects) {
+    /** {@code subjects} to choose from, on {@code card}, gone about in {@code setting} by one of {@code engines}. */
+    UmbrellaPlace(final Card card, final Laid laid, final List<Subject> subjects, final InScene setting,
+                  final Engines engines) {
+        this.setting = setting;
+        this.engines = engines;
         this.card = card;
         this.laid = laid;
         this.subjects = List.copyOf(subjects);
@@ -85,6 +94,7 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
                 "0")));
         this.aside = new Dial("Moved to its right, metres", -10, 10, 0);
         this.raised = new Dial("Raised, metres", 0, 10, 0);
+        setting.become(stand.scene());
         this.problems = new Laws(stand.subject().umbrella(), ASKS).problems();
         try {
             painted = new Looked(card, new Look(laid, new Shades().of(new Materials.GlossPaint())));
@@ -97,13 +107,13 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
 
     @Override
     public Obstacles inTheWay() {
-        // nothing bars the figure yet: that is for the objects' own answers
+        // nothing is said for the old engine: what is in the way is asked of the solids themselves
         return Obstacles.NONE;
     }
 
     @Override
     public List<Dial> dials() {
-        return List.of(subject, turned, aside, raised, near, shown, doing);
+        return List.of(subject, turned, aside, raised, near, shown, doing, figured, size);
     }
 
     @Override
@@ -113,13 +123,12 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
 
     /** The figure's middle: what its solids are asked about. */
     private Spot middle() {
-        return feet.plus(new Spot(0, TALL / 2, 0));
+        return feet.plus(new Spot(0, setting.tall() / 2, 0));
     }
 
     /** The box round the figure. */
     private Place figure() {
-        return new Place(new Bounds(feet.minus(new Spot(WIDE / 2, 0, WIDE / 2)),
-                feet.plus(new Spot(WIDE / 2, TALL, WIDE / 2))));
+        return new Place(setting.figure(feet));
     }
 
     @Override
@@ -139,6 +148,9 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
                 default -> stand.stood(stand.subject());
             }
         }
+        setting.sized(size.value() / 100);
+        setting.become(stand.scene());
+        engines.chosen(figured.step());
         for (final Thing thing : stand.scene().things().values()) {
             if (!shapes.containsKey(thing.umbrella())) {
                 shapes.put(thing.umbrella(), new Solids(thing.umbrella()).mesh().map(
@@ -182,7 +194,8 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
                         : asked.stream().limit(LINES / 3).map(this::told).collect(Collectors.joining(line))) + line
                 + String.format(Locale.ENGLISH, "Within %.1f m of it, %d: ", near.value(), found.size()) + few(found)
                 + line + "What is attached to what:" + line
-                + String.join(line, stand.tree().stream().limit(LINES).map(told -> "  " + told).toList());
+                + String.join(line, stand.tree().stream().limit(LINES).map(told -> "  " + told).toList()) + line
+                + engines.said();
     }
 
     private String told(final Stand.Asked asked) {

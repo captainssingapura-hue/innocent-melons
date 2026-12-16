@@ -47,6 +47,11 @@
             <artifactId>core-index</artifactId>
             <version>${core.version}</version>
         </dependency>
+        <!-- the engines a figure goes about by, on two legs and on four -->
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-onfoot</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-flight</artifactId>

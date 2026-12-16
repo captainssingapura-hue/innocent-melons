@@ -16,7 +16,7 @@ import java.util.Optional;
  * @param pieces its pieces
  * @param lying  its surface as it truly lies, where that is said apart from its pieces
  */
-public record Solid(Pieces pieces, Optional<Walkable> lying) {
+public record Solid(Pieces pieces, Optional<Walkable> lying) implements Barring {
 
     /** How far a piece's top may stand over or under the surface it bears, in centimetres. */
     private static final double BEARS = 30;
@@ -24,10 +24,10 @@ public record Solid(Pieces pieces, Optional<Walkable> lying) {
     private static final double WITHIN = 0.05;
 
     /**
-     * Whether any of it is in the way of {@code box}, a part of a body standing at {@code feet} that steps up so
-     * much: any piece in it, but one whose top, where it is nearest the feet, is no higher than a step over them and
+     * Any piece in it, but one whose top, where it is nearest the feet, is no higher than a step over them and
      * as much more as a surface rising by {@code rises} for a run may have risen by there: nothing, for one in the air.
      */
+    @Override
     public boolean bars(final Bounds box, final Spot feet, final double steps, final double rises) {
         for (final Bounds piece : pieces.in(box)) {
             final double x = nearest(feet.across(), piece.least().across(), piece.most().across());

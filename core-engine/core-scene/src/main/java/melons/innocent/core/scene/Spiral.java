@@ -25,6 +25,9 @@ public record Spiral(double inner, double outer, double thick, double rise, doub
     /** How many cuts of a turn are tried before the best is closed in on, and how often it is closed in on. */
     private static final int CUTS = 16;
     private static final int CLOSER = 44;
+    private static final int FEW = 4;
+    /** How near together two cuts are, at the spot, for nothing to come of closing in further, in centimetres. */
+    private static final double FINE = 1e-5;
     private static final double GOLDEN = (Math.sqrt(5) - 1) / 2;
 
     public Spiral {
@@ -88,17 +91,29 @@ public record Spiral(double inner, double outer, double thick, double rise, doub
         return spot(across(spot, round), round, Math.clamp(spot.up(), top(round) - thick, top(round)));
     }
 
-    /** The nearest to {@code spot} of all that {@code at} gives for how far round: on each turn that may hold it. */
+    /**
+     * The nearest to {@code spot} of all that {@code at} gives for how far round. The cut that {@code spot} lies in
+     * itself is tried first, on each turn; nothing is nearer than that but what is as few degrees from it as that is far off,
+     * so by the ramp only a little of it is gone through, and far from it all.
+     */
     private Spot nearest(final Spot spot, final Lying lying, final DoubleFunction<Spot> at) {
         final double all = turns * ROUND;
         Spot best = at.apply(Math.clamp(lying.round(), 0, all));
         double least = best.minus(spot).length();
+        for (double here = lying.round() + ROUND; here < all; here += ROUND) {
+            final Spot other = at.apply(here);
+            if (other.minus(spot).length() < least) {
+                best = other;
+                least = other.minus(spot).length();
+            }
+        }
         // from a turn before the first: just short of where the ramp begins is as near to it as just past
         for (double here = lying.round() - ROUND; here < all + ROUND; here += ROUND) {
-            // no nearer than the turn's own heights are, half a turn either way
-            final double over = Math.max(top(here) - thick - rise / 2 - lying.up(), lying.up() - top(here) - rise / 2);
-            final double from = Math.max(0, here - Math.PI);
-            final double to = Math.min(all, here + Math.PI);
+            final double round = least < lying.out() ? Math.asin(least / lying.out()) + 1e-9 : Math.PI;
+            final double from = Math.max(0, here - round);
+            final double to = Math.min(all, here + round);
+            // no nearer than the turn's own heights are over so much of it
+            final double over = Math.max(top(here - round) - thick - lying.up(), lying.up() - top(here + round));
             if (over < least && from <= to) {
                 final Spot found = nearest(spot, at, from, to);
                 if (found.minus(spot).length() < least) {
@@ -111,10 +126,11 @@ public record Spiral(double inner, double outer, double thick, double rise, doub
     }
 
     private Spot nearest(final Spot spot, final DoubleFunction<Spot> at, final double from, final double to) {
-        final double step = (to - from) / CUTS;
+        final int cuts = to - from > 1 ? CUTS : FEW;
+        final double step = (to - from) / cuts;
         double best = from;
         double least = Double.POSITIVE_INFINITY;
-        for (int cut = 0; cut <= CUTS; cut++) {
+        for (int cut = 0; cut <= cuts; cut++) {
             final double far = at.apply(from + cut * step).minus(spot).length();
             if (far < least) {
                 least = far;
@@ -127,7 +143,7 @@ public record Spiral(double inner, double outer, double thick, double rise, doub
         double other = low + (high - low) * GOLDEN;
         double ones = at.apply(one).minus(spot).length();
         double others = at.apply(other).minus(spot).length();
-        for (int closer = 0; closer < CLOSER; closer++) {
+        for (int closer = 0; closer < CLOSER && (high - low) * lying(spot) > FINE; closer++) {
             if (ones < others) {
                 high = other;
                 other = one;
@@ -155,6 +171,10 @@ public record Spiral(double inner, double outer, double thick, double rise, doub
         }
         best = nearer(spot, best, nearest(spot, lying, at -> spot(across(spot, at), at, top(at))));
         return nearer(spot, best, nearest(spot, lying, at -> spot(across(spot, at), at, top(at) - thick)));
+    }
+
+    private double lying(final Spot spot) {
+        return Math.max(inner, Math.hypot(spot.across(), spot.along()));
     }
 
     private Spot nearer(final Spot spot, final Spot one, final Spot other) {
