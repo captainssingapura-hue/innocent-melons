@@ -6,7 +6,6 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.road.tiles.Ground;
 import melons.innocent.road.tiles.Key;
-import melons.innocent.road.tiles.Linings;
 import melons.innocent.road.tiles.Roads;
 
 import java.util.Comparator;
@@ -38,10 +37,10 @@ final class TiledRoads implements AutoCloseable {
     private final Card card;
     private final Laid laid;
     private final Roads roads;
-    private final Linings linings;
     private final List<Key> all;
     private final Looks looks;
     private final GroundDrawn ground;
+    private final TreesDrawn trees;
     private final ExecutorService makers = Executors.newFixedThreadPool(Math.clamp(Runtime.getRuntime()
             .availableProcessors() - 2, 1, 4), task -> {
                 final Thread thread = new Thread(task, "road tiles");
@@ -52,17 +51,25 @@ final class TiledRoads implements AutoCloseable {
     private final Map<Key, TileDrawn> drawn = new HashMap<>();
     private double atX = Double.NaN;
     private double atZ = Double.NaN;
+    /** Whether a tile with trees on it has come or gone since they were last planted. */
+    private boolean changed;
 
-    TiledRoads(final Card card, final Laid laid, final Roads roads, final Linings linings) {
+    TiledRoads(final Card card, final Laid laid, final Roads roads) {
         this.card = card;
         this.laid = laid;
         this.roads = roads;
         this.all = roads.tiles();
-        this.linings = linings;
-        this.looks = new Looks(card, laid, linings.courses());
+        this.looks = new Looks(card, laid, roads.furnished().courses());
+        GroundDrawn round = null;
         try {
-            this.ground = new GroundDrawn(card, laid, new Ground(roads, ISLAND));
+            round = new GroundDrawn(card, laid, new Ground(roads, ISLAND));
+            this.ground = round;
+            this.trees = new TreesDrawn(card, laid, roads.furnished().trees().stream().map(name ->
+                    new Grown(name).kind()).toList());
         } catch (final RuntimeException refused) {
+            if (round != null) {
+                round.close();
+            }
             looks.close();
             throw refused;
         }
@@ -76,11 +83,15 @@ final class TiledRoads implements AutoCloseable {
             all.stream().filter(tile -> tile.from(x, z) < SEEN && !drawn.containsKey(tile)
                     && !making.containsKey(tile)).sorted(Comparator.comparingDouble(tile -> tile.from(x, z)))
                     .forEach(tile -> making.put(tile, CompletableFuture.supplyAsync(() ->
-                            new TileMade(roads, tile, linings),
+                            new TileMade(roads, tile),
                             makers)));
             dropped(x, z);
         }
         put(x, z);
+        if (changed) {
+            trees.standing(drawn.values().stream().flatMap(tile -> tile.trees().stream()).toList());
+            changed = false;
+        }
     }
 
     private void dropped(final double x, final double z) {
@@ -88,6 +99,7 @@ final class TiledRoads implements AutoCloseable {
         while (on.hasNext()) {
             final Map.Entry<Key, TileDrawn> tile = on.next();
             if (tile.getKey().from(x, z) > SEEN + BACK) {
+                changed |= !tile.getValue().trees().isEmpty();
                 tile.getValue().close();
                 on.remove();
             }
@@ -103,13 +115,16 @@ final class TiledRoads implements AutoCloseable {
             if (System.nanoTime() - began > PUTTING) {
                 return;
             }
-            drawn.put(tile, new TileDrawn(card, laid, making.remove(tile).join()));
+            final TileDrawn on = new TileDrawn(card, laid, making.remove(tile).join());
+            drawn.put(tile, on);
+            changed |= !on.trees().isEmpty();
         }
     }
 
     void drawn(final Pass pass, final Camera camera) {
         ground.drawn(pass, looks, camera);
         drawn.values().forEach(tile -> tile.drawn(pass, looks, camera));
+        trees.drawn(pass, camera);
     }
 
     /** Whether everything wanted is on the card. */
@@ -119,7 +134,8 @@ final class TiledRoads implements AutoCloseable {
 
     /** How many tiles are on the card, and how many are still being made. */
     String said() {
-        return drawn.size() + " tiles of road on the card, " + making.size() + " being made";
+        return drawn.size() + " tiles of road on the card, " + making.size() + " being made; " + trees.standing()
+                + " trees";
     }
 
     @Override
@@ -127,6 +143,7 @@ final class TiledRoads implements AutoCloseable {
         makers.shutdownNow();
         drawn.values().forEach(TileDrawn::close);
         drawn.clear();
+        trees.close();
         ground.close();
         looks.close();
     }

@@ -15,9 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What each sheet of a tile is drawn in: asphalt, road paint, concrete, the steel of barriers, the grass of banks and
- * the light of lamps; the panels on tunnels' walls, a course to each; and the ground, after them all; each built once
- * for every tile.
+ * What each sheet of a tile is drawn in: asphalt, road paint, concrete, the steel of barriers, the grass of banks,
+ * the light of lamps and hedges in flower; the panels on tunnels' walls, a course to each; and the
+ * ground, after them all; each built once for every tile.
  */
 final class Looks implements AutoCloseable {
 
@@ -38,7 +38,7 @@ final class Looks implements AutoCloseable {
             final List<Surface> surfaces = new ArrayList<>(List.of(shades.of(new Materials.Asphalt()),
                     shades.of(new Materials.RoadPaint()), shades.of(new Materials.Concrete()),
                     plain(STEEL), plain(BANK),
-                    plain(LAMP).glowing(LAMP)));
+                    plain(LAMP).glowing(LAMP), new FlowersLook().surface()));
             courses.forEach(course -> surfaces.add(new PanelLook(course).surface()));
             surfaces.add(plain(GRASS));
             for (final Surface surface : surfaces) {

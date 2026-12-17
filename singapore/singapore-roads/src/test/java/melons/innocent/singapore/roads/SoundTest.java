@@ -6,10 +6,8 @@ import melons.innocent.road.design.Finding;
 import melons.innocent.road.design.Soundness;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.standard.Standards;
-import melons.innocent.road.standard.common.CommonStandard;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -23,7 +21,7 @@ class SoundTest {
 
     private static final Set<Finding.Kind> BETWEEN = Set.of(Finding.Kind.ASTRAY, Finding.Kind.LANES);
 
-    private final Standards standards = new Standards(List.of(new CommonStandard()));
+    private final Standards standards = new SingaporeDefaults().standards();
 
     @Test
     void nothingWrongBetweenThem() {

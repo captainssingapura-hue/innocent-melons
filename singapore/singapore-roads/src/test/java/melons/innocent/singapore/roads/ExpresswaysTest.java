@@ -5,7 +5,6 @@ import melons.innocent.road.design.Layout;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.standard.Standards;
-import melons.innocent.road.standard.common.CommonStandard;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -27,7 +26,7 @@ class ExpresswaysTest {
 
     private final Expressways expressways = new Expressways();
     private final Network network = expressways.network();
-    private final Standards standards = new Standards(List.of(new CommonStandard()));
+    private final Standards standards = new SingaporeDefaults().standards();
     private final Likeness likeness = new Likeness();
     private final Layout layout = new Layout(network, standards);
 

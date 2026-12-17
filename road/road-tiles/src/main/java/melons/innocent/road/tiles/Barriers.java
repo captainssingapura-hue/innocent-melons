@@ -1,18 +1,20 @@
-package melons.innocent.road.tiles;
+package melons.innocent.road.tiles;import hue.captains.singapura.tao.ontology.Scalar;
 
-import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.road.spec.BarrierType;
+import melons.innocent.road.spec.CarrierType;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Where a piece of road has barriers: all along its edges, but where another road as good as level with it goes on from
- * the edge, unless that is one with traffic the other way. Each ends where that road begins, not at the row before, so
- * that the one road's runs on into the other's.
+ * Where a piece of road has barriers: all along its edges, unless it is said to have none, but where another road as
+ * good as level with it goes on from the edge, unless that is one with traffic the other way. Each ends where that road
+ * begins, not at the row before, so that the one road's runs on into the other's.
  *
- * @param shared it, with those it shares ground with
+ * @param shared    it, with those it shares ground with
+ * @param furnished what says what they are
  */
-record Barriers(Shared shared) implements Scalar {
+record Barriers(Shared shared, Furnished furnished) implements Scalar {
 
     /** Where out from a road's edge another is looked for: no further than two barriers take up between them. */
     private static final double[] OUT = {Barrier.WIDE, 2 * Barrier.WIDE};
@@ -40,15 +42,20 @@ record Barriers(Shared shared) implements Scalar {
     private void along(final int k, final boolean right, final List<Barrier> barriers) {
         final Row one = shared.piece().rows().get(k - 1);
         final Row other = shared.piece().rows().get(k);
-        final Carried on = shared.on(k);
+        final CarrierType on = shared.on(k);
+        final BarrierType type = furnished.barrier(shared.piece().stretch().road(), one, other, on);
+        if (type == BarrierType.NONE && !on.dug()) {
+            return;
+        }
         final boolean first = open(one, right);
         final boolean last = open(other, right);
         if (!first && !last) {
-            barriers.add(new Barrier(one, other, right, on, under(one, other, right, on)));
+            barriers.add(new Barrier(one, other, right, on, type, under(one, other, right, on)));
         } else if (first != last) {
             final Row met = met(one, other, right);
-            final Barrier some = first ? new Barrier(met, other, right, on, under(met, other, right, on))
-                    : new Barrier(one, met, right, on, under(one, met, right, on));
+            final Barrier some = first ? new Barrier(met, other, right, on, type, under(met, other, right,
+                    on))
+                    : new Barrier(one, met, right, on, type, under(one, met, right, on));
             if (some.along() > Barrier.WIDE) {
                 barriers.add(some);
             }
@@ -56,7 +63,7 @@ record Barriers(Shared shared) implements Scalar {
     }
 
     /** How high the underside is of any road that passes over a wall there. */
-    private double under(final Row one, final Row other, final boolean right, final Carried on) {
+    private double under(final Row one, final Row other, final boolean right, final CarrierType on) {
         double under = Double.POSITIVE_INFINITY;
         if (on.dug()) {
             for (final Row row : new Row[] {one, one.toward(other, 0.5), other}) {

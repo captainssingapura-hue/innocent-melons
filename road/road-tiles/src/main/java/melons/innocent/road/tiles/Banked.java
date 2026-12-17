@@ -1,6 +1,7 @@
 package melons.innocent.road.tiles;
 
 import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.road.spec.CarrierType;
 
 /**
  * The earth made up under a low piece of road, as far as it is seen: a bank down to the ground along each edge, and
@@ -13,7 +14,7 @@ record Banked(Shared shared) implements Scalar {
     void on(final Drawing earth, final Drawing concrete) {
         for (final boolean right : new boolean[] {false, true}) {
             for (int k = 1; k < shared.piece().rows().size(); k++) {
-                if (shared.on(k) == Carried.EARTH) {
+                if (shared.on(k) == CarrierType.EARTH) {
                     bank(earth, concrete, k, right);
                 }
             }

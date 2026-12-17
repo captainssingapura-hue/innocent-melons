@@ -5,8 +5,8 @@ import melons.innocent.road.design.Checks;
 import melons.innocent.road.design.Finding;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.standard.Standards;
-import melons.innocent.road.standard.common.CommonStandard;
 import melons.innocent.singapore.roads.Expressways;
+import melons.innocent.singapore.roads.SingaporeDefaults;
 
 import java.util.List;
 import java.util.Map;
@@ -28,7 +28,7 @@ record Island(List<Drawn> roads, List<Gore> gores, Map<String, List<Finding>> wr
 
     /** {@code expressways}. */
     Island(final Expressways expressways) {
-        this(expressways, new Standards(List.of(new CommonStandard())));
+        this(expressways, new SingaporeDefaults().standards());
     }
 
     private Island(final Expressways expressways, final Standards standards) {

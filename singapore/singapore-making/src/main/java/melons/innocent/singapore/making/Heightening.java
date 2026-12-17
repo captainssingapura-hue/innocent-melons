@@ -10,11 +10,11 @@ import melons.innocent.road.rising.Stated;
 import melons.innocent.road.rising.Unsaid;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.standard.Standards;
-import melons.innocent.road.standard.common.CommonStandard;
 import melons.innocent.road.survey.Spacing;
 import melons.innocent.singapore.roads.Done;
 import melons.innocent.singapore.roads.Expressways;
 import melons.innocent.singapore.roads.RoadText;
+import melons.innocent.singapore.roads.SingaporeDefaults;
 import melons.innocent.singapore.roads.StatedText;
 
 import java.io.IOException;
@@ -22,7 +22,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -47,7 +46,7 @@ public final class Heightening {
     }
 
     private void made(final Path kept) throws IOException {
-        final Standards standards = new Standards(List.of(new CommonStandard()));
+        final Standards standards = new SingaporeDefaults().standards();
         final Expressways expressways = new Expressways();
         final Network done = new Done().of(expressways, new Layout(expressways.network(), standards));
         final Unsaid unsaid = new Unsaid(done, standards);

@@ -8,6 +8,7 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.road.tiles.Stood;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +33,11 @@ final class TileDrawn implements AutoCloseable {
             close();
             throw refused;
         }
+    }
+
+    /** The trees that stand on it. */
+    List<Stood> trees() {
+        return made.trees();
     }
 
     void drawn(final Pass pass, final Looks looks, final Camera camera) {

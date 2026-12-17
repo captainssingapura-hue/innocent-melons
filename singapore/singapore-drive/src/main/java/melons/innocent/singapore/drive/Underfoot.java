@@ -6,12 +6,15 @@ import com.example.fxsuite.avatar.sim.Obstacles;
 import com.example.fxsuite.avatar.sim.Pavement;
 import com.example.fxsuite.avatar.sim.Terrain;
 import com.example.fxsuite.avatar.sim.Volume;
+import melons.innocent.plants.tree.Habit;
+import melons.innocent.road.tiles.Avenue;
 import melons.innocent.road.tiles.Barrier;
 import melons.innocent.road.tiles.Dug;
 import melons.innocent.road.tiles.Piece;
 import melons.innocent.road.tiles.Portal;
 import melons.innocent.road.tiles.Roads;
 import melons.innocent.road.tiles.Shared;
+import melons.innocent.road.tiles.Stood;
 import melons.innocent.road.tiles.Stretch;
 
 import java.util.ArrayList;
@@ -67,6 +70,11 @@ final class Underfoot {
         for (final Barrier barrier : roads.barriers(shared)) {
             blocks.add(new Block(barrier.x(), barrier.z(), Barrier.WIDE / 2, barrier.along() / 2, barrier.heading(),
                     barrier.low() - DOWN, barrier.top()));
+        }
+        for (final Stood tree : new Avenue(roads, stretch.road(), roads.paddings(shared)).stood()) {
+            final Habit habit = new Grown(tree.name()).kind().habit();
+            blocks.add(new Block(tree.x(), tree.z(), habit.trunkThick(), habit.trunkThick(), 0, tree.up() - DOWN,
+                    tree.up() + habit.trunkTall()));
         }
         for (final Portal portal : roads.portals(shared)) {
             blocks.add(new Block(portal.x(), portal.z(), portal.wide() / 2, Portal.THICK / 2, portal.heading(),

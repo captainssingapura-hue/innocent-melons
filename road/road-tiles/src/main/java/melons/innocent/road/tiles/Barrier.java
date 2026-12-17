@@ -1,18 +1,21 @@
-package melons.innocent.road.tiles;
+package melons.innocent.road.tiles;import hue.captains.singapura.tao.ontology.Scalar;
 
-import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.road.spec.BarrierType;
+import melons.innocent.road.spec.CarrierType;
 
 /**
- * A length of barrier along an edge of a road, straight from row to row, outside the edge, on what carries the road: a
- * metal rail on posts where that is earth, and concrete where it is.
+ * A length of barrier along an edge of a road, straight from row to row, outside the edge, on what carries the road;
+ * and with it, where the road is dug into the ground, the wall behind it, which is there though there be no barrier.
  *
  * @param one   the row it begins at
  * @param other the row it ends at
  * @param right whether it is along the right edge
  * @param on    what carries the road there
+ * @param type  what it is
  * @param under how high it may come, at most: to the underside of a road that passes over there, where one does
  */
-public record Barrier(Row one, Row other, boolean right, Carried on, double under) implements Scalar {
+public record Barrier(Row one, Row other, boolean right, CarrierType on, BarrierType type,
+                      double under) implements Scalar {
 
     /** How wide a barrier is, and how high one stands over the road: a concrete one, and a metal one. */
     public static final double WIDE = 30;
@@ -51,15 +54,18 @@ public record Barrier(Row one, Row other, boolean right, Carried on, double unde
     public double top() {
         final double up = Math.max(one.up(), other.up());
         return switch (on) {
-            case EARTH -> up + RAIL;
-            case DECK -> up + HIGH;
+            case EARTH, DECK -> up + switch (type) {
+                case NONE -> 0;
+                case RAIL -> RAIL;
+                case CONCRETE -> HIGH;
+            };
             case TRENCH, TUNNEL -> Math.max(wall(one), wall(other));
         };
     }
 
     /** How high the wall is at a row that holds the ground back behind it, where the road is dug into it. */
     double wall(final Row row) {
-        return Math.min(under, on == Carried.TUNNEL ? row.up() + Shared.INSIDE : Math.max(row.up(), 0) + HIGH);
+        return Math.min(under, on == CarrierType.TUNNEL ? row.up() + Shared.INSIDE : Math.max(row.up(), 0) + HIGH);
     }
 
     /** How long it is. */

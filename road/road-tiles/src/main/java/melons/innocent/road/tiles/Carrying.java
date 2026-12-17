@@ -1,6 +1,7 @@
 package melons.innocent.road.tiles;
 
 import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.road.spec.CarrierType;
 
 /**
  * What carries a piece of road where that is a deck: its sides and its underside, the wall the earth before it and
@@ -24,13 +25,13 @@ record Carrying(Roads roads, Shared shared) implements Scalar {
         for (int k = 1; k <= lengths; k++) {
             final Row one = shared.piece().rows().get(k - 1);
             final Row other = shared.piece().rows().get(k);
-            if (shared.on(k) == Carried.DECK) {
+            if (shared.on(k) == CarrierType.DECK) {
                 deck(concrete, one, other);
-            } else if (shared.on(k) == Carried.EARTH) {
-                if (k == 1 ? ends(one, -1) : shared.on(k - 1) == Carried.DECK) {
+            } else if (shared.on(k) == CarrierType.EARTH) {
+                if (k == 1 ? ends(one, -1) : shared.on(k - 1) == CarrierType.DECK) {
                     abutment(concrete, one, -1);
                 }
-                if (k == lengths ? ends(other, 1) : shared.on(k + 1) == Carried.DECK) {
+                if (k == lengths ? ends(other, 1) : shared.on(k + 1) == CarrierType.DECK) {
                     abutment(concrete, other, 1);
                 }
             }

@@ -1,11 +1,10 @@
 package melons.innocent.singapore.navigator;
 
 import melons.innocent.road.design.Layout;
-import melons.innocent.road.standard.Standards;
-import melons.innocent.road.standard.common.CommonStandard;
 import melons.innocent.road.tiles.Roads;
 import melons.innocent.road.tiles.Row;
 import melons.innocent.singapore.roads.RoadText;
+import melons.innocent.singapore.roads.SingaporeDefaults;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -23,7 +22,7 @@ class FinderTest {
     private static final double ROWS = 8 * METRE;
 
     private final Roads roads = new Roads(new Layout(new RoadText().raised(),
-            new Standards(List.of(new CommonStandard()))));
+            new SingaporeDefaults().standards()));
     private final Finder finder = new Finder(new Plan(roads));
     private final Called called = new Called(roads.layout());
 

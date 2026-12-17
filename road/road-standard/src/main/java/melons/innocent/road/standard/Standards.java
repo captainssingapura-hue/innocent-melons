@@ -31,6 +31,11 @@ public record Standards(List<Standard<?>> all) implements StatelessFunctionalObj
 
     /** The rules a road asked to be {@code asked}, governed so, keeps; nothing if no standard knows its class. */
     public Optional<Rules> rules(final Requirement asked, final Governed governed) {
+        return type(asked, governed).map(RoadType::rules);
+    }
+
+    /** The type of a road asked to be {@code asked}, governed so; nothing if no standard knows its class. */
+    public Optional<RoadType<?>> type(final Requirement asked, final Governed governed) {
         Optional<Authority> authority = Optional.of(governed.by());
         while (authority.isPresent()) {
             final Authority by = authority.get();
@@ -39,7 +44,7 @@ public record Standards(List<Standard<?>> all) implements StatelessFunctionalObj
                             && !s.from().isAfter(governed.in()))
                     .max(Comparator.comparing(Standard::from));
             if (standard.isPresent()) {
-                return Optional.of(rules(standard.get(), asked));
+                return Optional.of(type(standard.get(), asked));
             }
             authority = by.within();
         }
@@ -53,7 +58,7 @@ public record Standards(List<Standard<?>> all) implements StatelessFunctionalObj
                         + " had a standard for in " + network.over(road).in()).toList();
     }
 
-    private <A extends Requirement> Rules rules(final Standard<A> standard, final Requirement asked) {
-        return standard.rules(standard.knows().cast(asked));
+    private <A extends Requirement> RoadType<A> type(final Standard<A> standard, final Requirement asked) {
+        return new RoadType<>(standard, standard.knows().cast(asked));
     }
 }

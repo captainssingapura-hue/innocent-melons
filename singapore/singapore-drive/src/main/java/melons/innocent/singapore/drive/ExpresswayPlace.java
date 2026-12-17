@@ -37,7 +37,7 @@ final class ExpresswayPlace implements Place {
         this.underfoot = new Underfoot(roads);
         this.eyeX = x;
         this.eyeZ = z;
-        this.roads = new TiledRoads(card, laid, roads, new Kept().linings());
+        this.roads = new TiledRoads(card, laid, roads);
     }
 
     @Override

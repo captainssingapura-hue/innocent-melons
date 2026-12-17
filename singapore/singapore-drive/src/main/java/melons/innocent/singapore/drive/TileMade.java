@@ -3,10 +3,10 @@ package melons.innocent.singapore.drive;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.road.tiles.Key;
-import melons.innocent.road.tiles.Linings;
 import melons.innocent.road.tiles.Roads;
 import melons.innocent.road.tiles.Sheet;
 import melons.innocent.road.tiles.Sheets;
+import melons.innocent.road.tiles.Stood;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -16,18 +16,19 @@ import java.util.stream.Stream;
  *
  * @param tile   which
  * @param meshes them
+ * @param trees  the trees that stand on it
  */
-record TileMade(Key tile, List<Mesh> meshes) {
+record TileMade(Key tile, List<Mesh> meshes, List<Stood> trees) {
 
-    /** {@code tile} of {@code roads}, their tunnels lined as {@code linings} says. */
-    TileMade(final Roads roads, final Key tile, final Linings linings) {
-        this(new Sheets(roads, tile, linings));
+    /** {@code tile} of {@code roads}. */
+    TileMade(final Roads roads, final Key tile) {
+        this(new Sheets(roads, tile));
     }
 
     private TileMade(final Sheets sheets) {
         this(sheets.tile(), Stream.concat(Stream.of(sheets.surface(), sheets.lines(), sheets.concrete(), sheets.metal(),
-                sheets.earth(), sheets.lamps()), sheets.lined().stream()).map(sheet ->
-                        new Formed(sheet, sheets.tile()).mesh()).toList());
+                sheets.earth(), sheets.lamps(), sheets.flowers()), sheets.lined().stream()).map(sheet ->
+                        new Formed(sheet, sheets.tile()).mesh()).toList(), sheets.trees());
     }
 
     /** A sheet as the card has a form, its pattern running on from tile to tile. */

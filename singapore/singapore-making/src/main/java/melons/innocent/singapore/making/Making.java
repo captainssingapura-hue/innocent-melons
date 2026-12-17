@@ -8,11 +8,11 @@ import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Parting;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.standard.Standards;
-import melons.innocent.road.standard.common.CommonStandard;
 import melons.innocent.singapore.roads.Expressways;
 import melons.innocent.singapore.roads.Likeness;
 import melons.innocent.singapore.roads.Mapped;
 import melons.innocent.singapore.roads.RoadText;
+import melons.innocent.singapore.roads.SingaporeDefaults;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -37,7 +37,7 @@ public final class Making {
     private static final double METRE = 100;
     private static final double NOSE = 150;
 
-    private final Standards standards = new Standards(List.of(new CommonStandard()));
+    private final Standards standards = new SingaporeDefaults().standards();
     private final Likeness likeness = new Likeness();
 
     private Making() {

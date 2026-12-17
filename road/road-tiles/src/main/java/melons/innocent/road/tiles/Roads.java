@@ -9,6 +9,7 @@ import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Side;
 import melons.innocent.road.spec.Strip;
+import melons.innocent.road.standard.defaults.Lookup;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -42,6 +43,7 @@ public final class Roads {
     static final double STEP = 1;
 
     private final Layout layout;
+    private final Furnished furnished;
     private final Beside beside;
     private final Easing easing;
     private final Narrowing narrowing;
@@ -51,8 +53,14 @@ public final class Roads {
 
     /** The roads of {@code layout}, between which nothing is to be wrong: it is not for what builds them to mend. */
     public Roads(final Layout layout) {
+        this(layout, new Furnishing());
+    }
+
+    /** The same, with what is said of the things along them. */
+    public Roads(final Layout layout, final Furnishing furnishing) {
         sound(layout);
         this.layout = layout;
+        this.furnished = new Furnished(new Lookup(layout.network(), layout.standards()), furnishing);
         this.beside = new Beside(layout);
         this.easing = new Easing(layout);
         this.narrowing = new Narrowing(layout);
@@ -132,7 +140,18 @@ public final class Roads {
 
     /** The barriers along {@code shared}: wherever no other road goes on from its edge. */
     public List<Barrier> barriers(final Shared shared) {
-        return new Barriers(shared).barriers();
+        return new Barriers(shared, furnished).barriers();
+    }
+
+    /** The things along them. */
+    public Furnished furnished() {
+        return furnished;
+    }
+
+    /** The ground along {@code shared} that it has between it and the other way, as it is laid. */
+    public List<Padded> paddings(final Shared shared) {
+        return new Paddings(shared, new Facing(this, shared.piece(), furnished.inner(shared.piece().stretch().road())),
+                furnished).padded();
     }
 
     /** The mouths of tunnels along {@code shared}. */
