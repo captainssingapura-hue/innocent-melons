@@ -53,7 +53,7 @@ public final class Sheets {
         final Drawing hedges = new Drawing(flowers, tile);
         for (int k = 0; k < lengths.size(); k++) {
             final Padded one = lengths.get(k);
-            one.on(new Drawing(earth, tile), hedges);
+            one.on(new Drawing(earth, tile), new Drawing(concrete, tile), hedges);
             if (k == 0 || !one.on(lengths.get(k - 1))) {
                 one.ended(true, new Drawing(concrete, tile), hedges);
             }

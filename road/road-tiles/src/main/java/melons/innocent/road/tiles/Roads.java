@@ -199,11 +199,6 @@ public final class Roads {
                 && s < tunnel[1]);
     }
 
-    /** How high the surface of {@code junction} is. */
-    public double up(final String junction) {
-        return layout.network().junction(junction).orElseThrow().up() + PAVED;
-    }
-
     /** Where another road runs beside, in one carriageway. */
     Beside beside() {
         return beside;

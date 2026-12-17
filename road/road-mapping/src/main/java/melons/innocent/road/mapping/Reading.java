@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * Reads the expressways from the text they are kept as: a {@code road}, its sections, what carries it where the map
  * says, and the real line it was made from, or only its {@code end}, which ends it; a {@code fork}, where one road
- * leaves another or joins it; and one road {@code over} another. One reading, once.
+ * leaves another or joins it; one road {@code over} another; and junctions ({@link Joints}). One reading, once.
  */
 final class Reading {
 
@@ -38,6 +38,7 @@ final class Reading {
     private final List<Separation> separations = new ArrayList<>();
     private final List<Section> sections = new ArrayList<>();
     private final List<Stretch> carried = new ArrayList<>();
+    private final Joints joints = new Joints();
     private String[] road = {};
 
     /** Of roads that are {@code governed} so. */
@@ -47,20 +48,24 @@ final class Reading {
 
     MappedRoads read(final List<String> lines) {
         all(lines);
-        return new MappedRoads(governed, roads, forks, separations);
+        return new MappedRoads(governed, roads, forks, separations, joints.all());
     }
 
     /** Roads that have been raised, which say nothing of the real ones. */
     Network raised(final List<String> lines) {
         all(lines);
-        return new Network(governed, raised, List.of(),
-                forks, separations, List.of());
+        return new Network(governed, raised, joints.all(), forks, separations, List.of());
     }
 
     private void all(final List<String> lines) {
         for (final String line : lines) {
             if (!line.startsWith("#") && !line.isBlank()) {
-                said(line.split("\t"));
+                final String[] parts = line.split("\t");
+                if (joints.of(parts)) {
+                    joints.said(parts);
+                } else {
+                    said(parts);
+                }
             }
         }
     }

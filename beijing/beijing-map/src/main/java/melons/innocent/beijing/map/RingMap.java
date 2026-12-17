@@ -15,9 +15,11 @@ import melons.innocent.road.tracing.Trace;
 import java.io.File;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
- * The map of Beijing's 2nd Ring, its interchanges named: how it is looked at is said of {@link RoadMap}.
+ * The map of Beijing's 2nd Ring and the old city, its interchanges and junctions named: how it is looked at is said of
+ * {@link RoadMap}.
  *
  * <p>{@code -Dmap.under=} OpenStreetMap extracts, as it is made from, {@code ;} between them, shows every road in those
  * beneath, made or not.
@@ -34,12 +36,13 @@ public final class RingMap extends Application {
     @Override
     public void start(final Stage stage) throws Exception {
         final Rings rings = new Rings();
-        final List<Named> interchanges = rings.interchanges().entrySet().stream().map(one -> new Named(one.getKey(),
-                one.getValue().x() / METRE, one.getValue().z() / METRE)).toList();
+        final List<Named> named = Stream.of(rings.interchanges(), rings.junctions()).flatMap(some -> some.entrySet()
+                .stream()).map(one -> new Named(one.getKey(), one.getValue().x() / METRE, one.getValue().z() / METRE))
+                .toList();
         final String under = System.getProperty("map.under", "");
         final List<Trace> beneath = under.isBlank() ? List.of() : new Underlay(Rings.MIDDLE).of(
                 Arrays.stream(under.split(";")).map(File::new).toList());
-        new RoadMap(new Charted("Beijing within the 2nd Ring", rings.second(), new Standards(List.of(
-                new CommonStandard())), CITY, interchanges, beneath)).shown(stage);
+        new RoadMap(new Charted("Beijing within the 2nd Ring", rings.city(), new Standards(List.of(
+                new CommonStandard())), CITY, named, beneath)).shown(stage);
     }
 }

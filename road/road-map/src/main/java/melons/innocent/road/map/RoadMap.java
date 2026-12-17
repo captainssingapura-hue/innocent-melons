@@ -50,7 +50,7 @@ public final class RoadMap {
     private final CheckBox streets = box("Streets", true);
     private final CheckBox near = box("How near to the real ones", !Boolean.getBoolean("map.plain"));
     private final CheckBox wrong = box("Off the common standard", false);
-    private final CheckBox meets = box("Where roads fork", false);
+    private final CheckBox meets = box("Where roads fork, and ways through", false);
     private Looking at;
     private double heldX;
     private double heldY;

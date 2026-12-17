@@ -10,14 +10,15 @@ import com.example.fxsuite.vulkan.term.Colour;
 import com.example.fxsuite.vulkan.term.Surface;
 
 import melons.innocent.road.spec.Lining;
+import melons.innocent.road.spec.Padding;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What each sheet of a tile is drawn in: asphalt, road paint, concrete, the steel of barriers, the grass of banks,
- * the light of lamps and hedges in flower; the panels on tunnels' walls, a course to each; and the
- * ground, after them all; each built once for every tile.
+ * What each sheet of a tile is drawn in: asphalt, road paint, concrete, the steel of barriers, the grass of banks
+ * or what else the land is covered with, the light of lamps and hedges in flower; the panels on tunnels' walls, a
+ * course to each; and the ground, after them all; each built once for every tile.
  */
 final class Looks implements AutoCloseable {
 
@@ -32,15 +33,16 @@ final class Looks implements AutoCloseable {
 
     private final List<Looked> looks = new ArrayList<>();
 
-    Looks(final Card card, final Laid laid, final List<Lining.Course> courses) {
+    /** With a look for each of {@code courses}, on land covered so. */
+    Looks(final Card card, final Laid laid, final List<Lining.Course> courses, final Padding.Cover land) {
         final Shades shades = new Shades();
         try {
             final List<Surface> surfaces = new ArrayList<>(List.of(shades.of(new Materials.Asphalt()),
                     shades.of(new Materials.RoadPaint()), shades.of(new Materials.Concrete()),
-                    plain(STEEL), plain(BANK),
+                    plain(STEEL), land == Padding.Cover.PAVED ? shades.of(new Materials.Concrete()) : plain(BANK),
                     plain(LAMP).glowing(LAMP), new FlowersLook().surface()));
             courses.forEach(course -> surfaces.add(new PanelLook(course).surface()));
-            surfaces.add(plain(GRASS));
+            surfaces.add(land == Padding.Cover.PAVED ? shades.of(new Materials.Concrete()) : plain(GRASS));
             for (final Surface surface : surfaces) {
                 looks.add(new Looked(card, new Look(laid, surface)));
             }

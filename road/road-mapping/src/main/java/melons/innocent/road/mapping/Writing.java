@@ -1,9 +1,11 @@
 package melons.innocent.road.mapping;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
+import melons.innocent.road.spec.Arm;
 import melons.innocent.road.spec.Carrier;
 import melons.innocent.road.spec.End;
 import melons.innocent.road.spec.Fork;
+import melons.innocent.road.spec.Junction;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Road;
@@ -48,6 +50,7 @@ record Writing(String called, int digits) implements StatelessFunctionalObject {
                     p.x(), p.z())).collect(Collectors.joining(" "))));
         }
         lines.addAll(between(made.forks(), made.separations()));
+        made.junctions().forEach(junction -> lines.addAll(junction(junction)));
         return lines;
     }
 
@@ -59,6 +62,7 @@ record Writing(String called, int digits) implements StatelessFunctionalObject {
             lines.add("end");
         }
         lines.addAll(between(network.forks(), network.separations()));
+        network.junctions().forEach(junction -> lines.addAll(junction(junction)));
         return lines;
     }
 
@@ -69,6 +73,17 @@ record Writing(String called, int digits) implements StatelessFunctionalObject {
         }
         for (final Separation over : separations) {
             lines.add(line("over", over.name(), over.upper(), over.lower(), number(over.near().or(0.0))));
+        }
+        return lines;
+    }
+
+    private List<String> junction(final Junction junction) {
+        final List<String> lines = new ArrayList<>(List.of(line("junction", junction.name(), number(junction.x()),
+                number(junction.z()), number(junction.up()))));
+        for (final Arm arm : junction.arms()) {
+            lines.add(line("arm", arm.name(), number(arm.corner().or(0.0))));
+            arm.mouths().forEach(mouth -> lines.add(line("mouth", mouth.name(), number(mouth.x()), number(mouth.z()),
+                    String.format(Locale.ROOT, "%.9f", mouth.facing()))));
         }
         return lines;
     }

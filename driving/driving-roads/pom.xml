@@ -15,7 +15,7 @@
 
     <description>
         A place's roads driven by the GLM test drive's car: made in tiles round it as it goes, raised, on flyovers and
-        in tunnels, on flat ground. By whoever sits at the wheel, or by itself; and tried with nothing drawn.
+        in tunnels, on flat ground. By whoever sits at the wheel, or by itself.
     </description>
 
     <dependencies>

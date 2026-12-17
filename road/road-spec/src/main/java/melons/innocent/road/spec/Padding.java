@@ -22,7 +22,9 @@ public record Padding(String name, List<Layer> layers) implements Scalar {
         /** Grass. */
         GRASS,
         /** Shrubs in flower, cut as a hedge. */
-        FLOWERS
+        FLOWERS,
+        /** Concrete, or slabs of it. */
+        PAVED
     }
 
     /**

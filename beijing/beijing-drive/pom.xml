@@ -14,9 +14,14 @@
     <packaging>jar</packaging>
 
     <description>
-        Beijing's 2nd Ring driven, round and round, with the streets that cross it: over some and under others, on flat
-        ground, traffic keeping right, by the GLM test drive's car.
+        Beijing driven by the GLM test drive's car, traffic keeping right, on flat ground: the 2nd Ring, round and round,
+        over some of the streets that cross it and under others; and Chang'an Avenue, through its junctions.
     </description>
+
+    <properties>
+        <!-- or AvenueDrive, on Chang'an Avenue -->
+        <exec.mainClass>melons.innocent.beijing.drive.RingDrive</exec.mainClass>
+    </properties>
 
     <dependencies>
         <dependency>
@@ -43,9 +48,6 @@
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>
-                <configuration>
-                    <mainClass>melons.innocent.beijing.drive.RingDrive</mainClass>
-                </configuration>
             </plugin>
         </plugins>
     </build>

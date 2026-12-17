@@ -47,7 +47,7 @@ public record Padded(Row one, Facing.Across from, Row other, Facing.Across to, b
                 one.z(u(one, a)) * (1 - on) + other.z(u(other, b)) * on);
     }
 
-    void on(final Drawing grass, final Drawing flowers) {
+    void on(final Drawing grass, final Drawing paved, final Drawing flowers) {
         final List<Double> a = padding.widths(from.gap());
         final List<Double> b = padding.widths(to.gap());
         double atA = 0;
@@ -55,7 +55,8 @@ public record Padded(Row one, Facing.Across from, Row other, Facing.Across to, b
         for (int k = 0; k < padding.layers().size(); k++) {
             final Padding.Layer layer = padding.layers().get(k);
             final boolean last = k == padding.layers().size() - 1;
-            laid(grass, atA, atA + a.get(k) + (last ? UNDER : 0), atB, atB + b.get(k) + (last ? UNDER : 0));
+            laid(layer.cover() == Padding.Cover.PAVED ? paved : grass, atA, atA + a.get(k) + (last ? UNDER : 0), atB,
+                    atB + b.get(k) + (last ? UNDER : 0));
             if (layer.cover() == Padding.Cover.FLOWERS) {
                 hedge(flowers, layer.high(), new double[] {atA, a.get(k), atB, b.get(k)});
             }
@@ -93,10 +94,10 @@ public record Padded(Row one, Facing.Across from, Row other, Facing.Across to, b
         }
     }
 
-    private void laid(final Drawing grass, final double fromA, final double toA, final double fromB,
+    private void laid(final Drawing cover, final double fromA, final double toA, final double fromB,
                       final double toB) {
-        grass.sheet().face(corner(grass, one, from, fromA, 0), corner(grass, one, from, toA, 0),
-                corner(grass, other, to, toB, 0), corner(grass, other, to, fromB, 0), new Sheet.Point(0, 1, 0));
+        cover.sheet().face(corner(cover, one, from, fromA, 0), corner(cover, one, from, toA, 0),
+                corner(cover, other, to, toB, 0), corner(cover, other, to, fromB, 0), new Sheet.Point(0, 1, 0));
     }
 
     private void hedge(final Drawing flowers, final double high, final double[] at) {

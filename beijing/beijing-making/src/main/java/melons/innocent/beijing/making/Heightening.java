@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Makes the specification of the 2nd Ring that is kept and built from, and writes it: the ring and the streets that
@@ -43,13 +44,13 @@ public final class Heightening {
     private void made(final Path kept) throws IOException {
         final Standards standards = new Standards(List.of(new CommonStandard()));
         final Rings rings = new Rings();
-        final Crossed crossed = new Crossed(new Layout(rings.second().network(), standards));
+        final Crossed crossed = new Crossed(new Layout(rings.second().network(), standards), Set.of());
         final Unsaid unsaid = new Unsaid(crossed.network(), standards);
         final Spacing spacing = new Spacing(unsaid.across(), standards);
         final Network level = spacing.network();
         final Raising.Raised raised = new Raising(standards, new Levels(CLEAR, RAISED)).raised(level,
                 unsaid.guessed(), new Stated(new Dipping(new Layout(level, standards), crossed.ring(),
-                        crossed.level()).elevations(), new FlatLand()));
+                        crossed.level(), Set.of()).elevations(), new FlatLand()));
         Files.write(kept, rings.raised(raised.network()));
         System.out.printf("%d roads, %d crossings, of which left level %s; not as high as is said %s%n",
                 level.roads().size(), level.separations().size(), raised.left(), raised.unmet());

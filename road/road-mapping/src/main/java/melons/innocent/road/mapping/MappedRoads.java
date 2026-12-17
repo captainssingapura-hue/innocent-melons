@@ -3,6 +3,7 @@ package melons.innocent.road.mapping;
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Governed;
+import melons.innocent.road.spec.Junction;
 import melons.innocent.road.spec.Mirrored;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Separation;
@@ -19,8 +20,10 @@ import java.util.Objects;
  * @param roads       them
  * @param forks       where one leaves another or joins it
  * @param separations where one passes over another
+ * @param junctions   where they meet on the level
  */
-public record MappedRoads(Governed governed, List<Mapped> roads, List<Fork> forks, List<Separation> separations)
+public record MappedRoads(Governed governed, List<Mapped> roads, List<Fork> forks, List<Separation> separations,
+                          List<Junction> junctions)
         implements Scalar {
 
     public MappedRoads {
@@ -28,11 +31,18 @@ public record MappedRoads(Governed governed, List<Mapped> roads, List<Fork> fork
         roads = List.copyOf(roads);
         forks = List.copyOf(forks);
         separations = List.copyOf(separations);
+        junctions = List.copyOf(junctions);
+    }
+
+    /** Roads that meet nowhere on the level, or where that is not said. */
+    public MappedRoads(final Governed governed, final List<Mapped> roads, final List<Fork> forks,
+                       final List<Separation> separations) {
+        this(governed, roads, forks, separations, List.of());
     }
 
     /** Them as a network of roads. */
     public Network network() {
-        return new Network(governed, roads.stream().map(Mapped::road).toList(), List.of(), forks, separations,
+        return new Network(governed, roads.stream().map(Mapped::road).toList(), junctions, forks, separations,
                 List.of());
     }
 
@@ -41,6 +51,7 @@ public record MappedRoads(Governed governed, List<Mapped> roads, List<Fork> fork
         final Network mirrored = new Mirrored(network()).network();
         return new MappedRoads(mirrored.governed(), roads.stream().map(mapped -> new Mapped(mirrored.road(mapped.road()
                 .name()).orElseThrow(), new Trace(mapped.real().places().stream().map(place -> new Trace.Place(
-                        -place.x(), place.z())).toList()))).toList(), mirrored.forks(), mirrored.separations());
+                        -place.x(), place.z())).toList()))).toList(), mirrored.forks(), mirrored.separations(),
+                mirrored.junctions());
     }
 }

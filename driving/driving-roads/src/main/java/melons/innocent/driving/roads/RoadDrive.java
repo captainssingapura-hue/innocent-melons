@@ -7,6 +7,7 @@ import hue.captains.singapura.tao.ontology.Scalar;
 import javafx.application.Platform;
 import melons.innocent.driving.navigator.Navigator;
 import melons.innocent.glm.testdrive.GlmDrive;
+import melons.innocent.road.spec.Padding;
 import melons.innocent.road.tiles.Roads;
 
 import java.io.IOException;
@@ -27,12 +28,18 @@ import java.util.List;
  * @param place the place's name, in what a run says
  * @param road  the road it starts on, unless the run says another
  * @param at    how far along it, in metres
+ * @param land  what the land round its roads is covered with
  */
-public record RoadDrive(String title, String place, String road, double at) implements Scalar {
+public record RoadDrive(String title, String place, String road, double at, Padding.Cover land) implements Scalar {
 
     private static final double METRE = 100;
     private static final double KMH = METRE / 3.6;
     private static final double SLOW = 60;
+
+    /** Where the land is grass. */
+    public RoadDrive(final String title, final String place, final String road, final double at) {
+        this(title, place, road, at, Padding.Cover.GRASS);
+    }
 
     /** It driven on {@code roads}, until its window is closed. */
     public void driven(final Roads roads) throws IOException {
@@ -43,8 +50,8 @@ public record RoadDrive(String title, String place, String road, double at) impl
         final double seconds = said("guided", 0);
         final Tracked tracked = new Tracked(seconds > 0
                 ? new Guided(roamer, guide, said("speed", SLOW) * KMH, seconds) : roamer);
-        final Walk walk = new Walk(title, (card, laid) -> new RoadsPlace(card, laid, roads, start[0], start[1],
-                tracked::read), tracked);
+        final Walk walk = new Walk(title, (card, laid) -> new RoadsPlace(card, laid, roads, land, start[0],
+                start[1], tracked::read), tracked);
         // a film has no windows
         if (System.getProperty("bench.film", "").isBlank() && !"false".equals(told("map", "true"))) {
             mapped(walk, new Navigator(roads, tracked::last, place));

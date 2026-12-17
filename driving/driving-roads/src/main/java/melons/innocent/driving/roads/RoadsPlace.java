@@ -6,6 +6,7 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.road.spec.Padding;
 import melons.innocent.road.tiles.Roads;
 
 import java.util.Optional;
@@ -28,16 +29,16 @@ final class RoadsPlace implements Place {
     private double saidZ;
 
     /**
-     * {@code roads} on {@code card}, looked at first from ({@code x}, {@code z}); {@code each} done once a frame, on
-     * the thread that draws it and moves what is on it.
+     * {@code roads} over {@code land} on {@code card}, looked at first from ({@code x}, {@code z}); {@code each} done
+     * once a frame, on the thread that draws it and moves what is on it.
      */
-    RoadsPlace(final Card card, final Laid laid, final Roads roads, final double x, final double z,
-                    final Runnable each) {
+    RoadsPlace(final Card card, final Laid laid, final Roads roads, final Padding.Cover land, final double x,
+               final double z, final Runnable each) {
         this.each = each;
         this.underfoot = new Underfoot(roads);
         this.eyeX = x;
         this.eyeZ = z;
-        this.roads = new TiledRoads(card, laid, roads);
+        this.roads = new TiledRoads(card, laid, roads, land);
     }
 
     @Override

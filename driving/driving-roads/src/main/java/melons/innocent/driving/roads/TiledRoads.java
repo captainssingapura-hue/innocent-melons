@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.road.spec.Padding;
 import melons.innocent.road.tiles.Ground;
 import melons.innocent.road.tiles.Key;
 import melons.innocent.road.tiles.Roads;
@@ -54,12 +55,12 @@ final class TiledRoads implements AutoCloseable {
     /** Whether a tile with trees on it has come or gone since they were last planted. */
     private boolean changed;
 
-    TiledRoads(final Card card, final Laid laid, final Roads roads) {
+    TiledRoads(final Card card, final Laid laid, final Roads roads, final Padding.Cover land) {
         this.card = card;
         this.laid = laid;
         this.roads = roads;
         this.all = roads.tiles();
-        this.looks = new Looks(card, laid, roads.furnished().courses());
+        this.looks = new Looks(card, laid, roads.furnished().courses(), land);
         GroundDrawn round = null;
         try {
             round = new GroundDrawn(card, laid, new Ground(roads, FAR));

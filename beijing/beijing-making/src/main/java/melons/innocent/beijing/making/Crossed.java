@@ -41,8 +41,8 @@ final class Crossed {
     private final Map<String, Part> parts = new LinkedHashMap<>();
     private final Set<String> level = new TreeSet<>();
 
-    /** Out of {@code layout}, whose ring is its expressways. */
-    Crossed(final Layout layout) {
+    /** Out of {@code layout}, whose ring is its expressways; none of {@code but}. */
+    Crossed(final Layout layout, final Set<String> but) {
         this.layout = layout;
         this.ring = layout.network().roads().stream().filter(road -> road.asked() instanceof CommonRoad.Expressway)
                 .map(Road::name).collect(Collectors.toCollection(TreeSet::new));
@@ -50,7 +50,8 @@ final class Crossed {
                 != ring.contains(over.lower()) && !(layout.network().road(street(over)).orElseThrow().asked()
                         instanceof CommonRoad.Slip)).toList();
         final List<Pose> round = ring.stream().flatMap(road -> along(layout.lines().get(road)).stream()).toList();
-        crossings.stream().map(this::street).distinct().forEach(street -> cut(street, round));
+        crossings.stream().map(this::street).distinct().filter(street -> !but.contains(street)).forEach(street ->
+                cut(street, round));
     }
 
     /** Them, each street no longer than it is made. */

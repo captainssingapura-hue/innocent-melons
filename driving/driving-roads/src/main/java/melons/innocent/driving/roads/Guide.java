@@ -54,6 +54,7 @@ public final class Guide {
     private static final double TURNING = 250;
     private static final double SLOWING = 200;
     private static final double BRAKING = 15_000;
+    private static final double LOOKED = 500;
 
     private final Roads roads;
     private final List<Leg> legs;
@@ -79,15 +80,6 @@ public final class Guide {
         return leg == legs.size() - 1 && along >= legs.getLast().to() - STEP;
     }
 
-    /** Which road it is on, and how far along. */
-    String road() {
-        return legs.get(leg).road();
-    }
-
-    double along() {
-        return along;
-    }
-
     /** How the wheel is turned, right above nothing, by a car at a place, headed {@code yaw}, at {@code speed}. */
     double wheel(final double x, final double z, final double yaw, final double speed) {
         follow(x, z);
@@ -96,17 +88,20 @@ public final class Guide {
         return Math.clamp(TURNED * Math.IEEEremainder(wanted - yaw, 360), -1, 1);
     }
 
-    /** How far ahead it can look and not cut a corner by more than so much: one it is in, or is about to come to. */
+    /** How far ahead it can look and not cut a bend by more than so much: one it is in, or is about to come to. */
     private double seen() {
-        final boolean near = leg < legs.size() - 1 && legs.get(leg).to() - along < AHEAD;
-        return legs.subList(leg, near ? leg + 2 : leg + 1).stream().flatMap(next -> next.through().stream())
-                .mapToDouble(through -> Math.max(NEAREST, Math.sqrt(2 * CUTS * through.sweep().tightest()))).min()
-                .orElse(Double.POSITIVE_INFINITY);
-    }
-
-    /** How high the road is where it is, or the junction. */
-    double up() {
-        return legs.get(leg).through().isPresent() ? roads.up(road()) : roads.row(road(), along).up();
+        double tightest = Double.POSITIVE_INFINITY;
+        double s = along;
+        int on = leg;
+        for (double far = 0; far < AHEAD; far += LOOKED / 5) {
+            while (s > legs.get(on).to() && on < legs.size() - 1) {
+                s = legs.get(on + 1).from() + s - legs.get(on).to();
+                on++;
+            }
+            tightest = Math.min(tightest, round(legs.get(on), Math.min(s, legs.get(on).to())));
+            s += LOOKED / 5;
+        }
+        return Math.max(NEAREST, Math.sqrt(2 * CUTS * tightest));
     }
 
     /** How fast it goes, in centimetres a second, that would go {@code speed}: no faster than it can turn ahead. */
@@ -115,18 +110,20 @@ public final class Guide {
         double far = -along;
         for (int on = leg; on < legs.size() && far < BRAKING; on++) {
             final Leg next = legs.get(on);
-            final double left = Math.max(0, on == leg ? 0 : far);
-            fit = next.through().isEmpty() ? fit : Math.min(fit, Math.sqrt(TURNING * next.through().get().sweep()
-                    .tightest() + 2 * SLOWING * left));
+            final double begins = on == leg ? along : next.from();
+            for (double s = begins; s <= next.to() && s - begins + Math.max(0, far) < BRAKING; s += LOOKED) {
+                fit = Math.min(fit, Math.sqrt(TURNING * round(next, s) + 2 * SLOWING * (Math.max(0, far) + s
+                        - begins)));
+            }
             far += next.to() - (on == leg ? 0 : next.from());
         }
         return fit;
     }
 
-    /** How far from its lane's middle a place is. */
-    double off(final double x, final double z) {
-        final double[] at = place(leg, along);
-        return Math.hypot(x - at[0], z - at[1]);
+    /** How far round a leg goes there. */
+    private double round(final Leg on, final double s) {
+        return on.through().map(through -> through.sweep().tightest()).orElseGet(() -> 1 / Math.max(1e-9, Math.abs(
+                roads.layout().lines().get(on.road()).road().bend().at(s).value())));
     }
 
     private void follow(final double x, final double z) {

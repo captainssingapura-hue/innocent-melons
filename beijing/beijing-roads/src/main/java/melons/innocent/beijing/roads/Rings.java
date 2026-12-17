@@ -39,6 +39,9 @@ public record Rings() implements StatelessFunctionalObject {
 
     private static final String SECOND = "second-ring.txt";
     private static final String RAISED = "second-ring-raised.txt";
+    private static final String JOINED = "ring-and-avenue.txt";
+    private static final String CITY = "old-city.txt";
+    private static final String JUNCTIONS = "old-city-junctions.txt";
     private static final String INTERCHANGES = "second-ring-interchanges.txt";
 
     /** The 2nd Ring: its two carriageways, each going all the way round. */
@@ -51,15 +54,37 @@ public record Rings() implements StatelessFunctionalObject {
         return text().read(lines);
     }
 
+    /** The 2nd Ring and the old city's streets, those done so far ending at the junctions where they meet. */
+    public MappedRoads city() {
+        return text().read(kept(CITY));
+    }
+
     /** The 2nd Ring and the streets that cross it, each as high as it lies: what is built. */
     public Network raised() {
         return text().raised(kept(RAISED));
     }
 
+    /**
+     * The 2nd Ring and Chang'an Avenue, with its junctions and the streets that meet it there, joined by the slip roads
+     * at Fuxingmen and Jianguomen, each as high as it lies: what is built.
+     */
+    public Network joined() {
+        return text().raised(kept(JOINED));
+    }
+
     /** Where its interchanges are, by their names, going with the clock. */
     public Map<String, Trace.Place> interchanges() {
+        return places(INTERCHANGES);
+    }
+
+    /** Where the old city's junctions are that have a name of their own. */
+    public Map<String, Trace.Place> junctions() {
+        return places(JUNCTIONS);
+    }
+
+    private Map<String, Trace.Place> places(final String name) {
         final Map<String, Trace.Place> places = new LinkedHashMap<>();
-        kept(INTERCHANGES).stream().filter(line -> !line.startsWith("#")).map(line -> line.split("\t"))
+        kept(name).stream().filter(line -> !line.startsWith("#")).map(line -> line.split("\t"))
                 .forEach(line -> places.put(line[0], MIDDLE.place(Double.parseDouble(line[1]),
                         Double.parseDouble(line[2]))));
         return places;

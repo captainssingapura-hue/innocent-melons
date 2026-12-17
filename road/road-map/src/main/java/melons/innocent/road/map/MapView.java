@@ -60,6 +60,7 @@ final class MapView {
             }
         }
         marks.gores(g, at);
+        marks.junctions(g, at, shown.meets());
         if (shown.real()) {
             seen.forEach(road -> real(g, road, at));
         }

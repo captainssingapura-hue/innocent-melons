@@ -1,5 +1,6 @@
 package melons.innocent.beijing.drive;
 
+import melons.innocent.beijing.roads.BeijingDefaults;
 import melons.innocent.driving.roads.RoadDrive;
 
 import java.io.IOException;
@@ -20,6 +21,6 @@ public final class RingDrive {
     }
 
     public static void main(final String[] args) throws IOException {
-        new RoadDrive(TITLE, "beijing", "2nd Ring 1", AT).driven(new Kept().roads());
+        new RoadDrive(TITLE, "beijing", "2nd Ring 1", AT, BeijingDefaults.LAND).driven(new Kept().roads());
     }
 }
