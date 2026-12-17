@@ -15,4 +15,9 @@ import melons.innocent.lifts.motion.Going;
  * @param way      which way it last went: one, up; less than nothing, down; nothing, neither
  */
 public record LiftState(Pose pose, Going going, Requests requests, int way) implements Posing {
+
+    /** The same, asked to come to {@code landing} too. */
+    LiftState asked(final int landing) {
+        return new LiftState(pose, going, requests.with(landing), way);
+    }
 }

@@ -7,10 +7,12 @@ import com.example.fxsuite.vulkan.form.Merged;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.lifts.spec.Finish;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,12 +45,15 @@ public record Clad(List<Facing> facings) {
     }
 
     public List<Piece> pieces() {
-        final Map<Alike, List<Merged.Placed>> gathered = new LinkedHashMap<>();
+        final Map<Alike, List<Facing>> gathered = new LinkedHashMap<>();
         facings.forEach(facing -> gathered.computeIfAbsent(new Alike(facing.with(), facing.of()),
-                any -> new ArrayList<>()).add(laid(facing)));
+                any -> new ArrayList<>()).add(facing));
+        // what is of the same boxes is one mesh, however many parts go by it, as all the leaves of a bank's landings do
+        final Map<List<Bounds>, Mesh> meshes = new HashMap<>();
         final List<Piece> pieces = new ArrayList<>();
-        gathered.forEach((alike, boxes) -> pieces.add(new Piece(alike.with(), material(alike.of().of()),
-                tint(alike.of().colour()), new Merged(boxes).mesh())));
+        gathered.forEach((alike, its) -> pieces.add(new Piece(alike.with(), material(alike.of().of()),
+                tint(alike.of().colour()), meshes.computeIfAbsent(its.stream().map(Facing::box).toList(),
+                any -> new Merged(its.stream().map(this::laid).toList()).mesh()))));
         return pieces;
     }
 

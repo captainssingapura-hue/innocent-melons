@@ -10,11 +10,12 @@ import java.util.stream.IntStream;
  * @param shaft    its own share of the shaft
  * @param landings where it stops, the lowest first
  * @param car      its car
- * @param doorway  the car's opening, and each landing's
+ * @param doorway  the car's opening
+ * @param opening  each landing's, as wide as that or wider
  * @param works    what moves it
  * @param lining   what it is lined with
  */
-public record Lift(Shaft shaft, List<Landing> landings, Car car, Doorway doorway, Works works,
+public record Lift(Shaft shaft, List<Landing> landings, Car car, Doorway doorway, Doorway opening, Works works,
                    Lining lining) {
 
     public Lift {

@@ -15,8 +15,8 @@ import java.util.List;
 
 /**
  * A lift as it is drawn, lined as it says: every part it is built of in its finish, with what is put up inside its
- * car and what is round its landings' doorways. The parts are the model's own, so what is walked into is as it was; what
- * is added lies on them.
+ * car and what is round its landings' doorways. The parts are the model's own, so what is walked into is as it was;
+ * what is added lies on them.
  *
  * @param lift the lift
  * @param wall how thick the shaft's front wall is, in centimetres, through which its doorways go
@@ -84,7 +84,7 @@ public record Lined(Lift lift, double wall) {
 
     /** Round the doorway of {@code landing}: on the wall beside it and over it, and within its thickness. */
     private void surround(final Landing landing, final List<Facing> all) {
-        final Doorway door = lift.doorway();
+        final Doorway door = lift.opening();
         final double left = door.middle() - door.wide() / 2;
         final double right = door.middle() + door.wide() / 2;
         final double low = landing.high();

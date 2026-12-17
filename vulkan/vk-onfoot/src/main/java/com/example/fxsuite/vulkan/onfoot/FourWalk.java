@@ -120,8 +120,9 @@ public final class FourWalk implements WalkEngine {
         }
         final Spot round = new Spot(ROUND, ROUND, ROUND);
         final SortedSet<String> names = setting.named(new Bounds(feet.minus(round), feet.plus(round)));
-        final List<Walkable> surfaces = new ArrayList<>(setting.surfaces(names));
-        surfaces.addAll(setting.within(names));
+        // things before the ground: where a thing is level with it, one is on the thing, and goes with it if it moves
+        final List<Walkable> surfaces = new ArrayList<>(setting.within(names));
+        surfaces.addAll(setting.surfaces(names));
         around = new Surroundings(surfaces, setting.solids(names));
         gathered = Optional.of(feet);
         changed = setting.changed();

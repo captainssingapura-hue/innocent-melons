@@ -54,6 +54,17 @@ class DerivingTest {
     }
 
     @Test
+    void aCarIsNoHigherThanThereIsRoomForOverTheHighestLanding() {
+        final List<Landing> landings = List.of(new Landing("1", 0), new Landing("2", 305));
+        assertEquals(240, new Deriving(new Bank(new Shaft(280, 230), landings, 1, new Stated())).lifts().getFirst()
+                .lift().car().high(), 1e-9);
+        assertEquals(230, new Deriving(new Bank(new Shaft(280, 230, 240), landings, 1, new Stated())).lifts().getFirst()
+                .lift().car().high(), 1e-9);
+        assertThrows(IllegalArgumentException.class, () -> new Deriving(new Bank(new Shaft(280, 230, 215), landings, 1,
+                new Stated())).lifts());
+    }
+
+    @Test
     void theLiningGoesByWhatTheLiftsAreForUnlessItIsStated() {
         final Linings linings = new Linings();
         assertEquals(linings.plain(), lined(new Stated()));
@@ -68,8 +79,8 @@ class DerivingTest {
     void aLiningChangesNothingElseOfALift() {
         final Lift plain = new Deriving(bank(280, 230, 1, 400, new Stated())).lifts().getFirst().lift();
         final Lift rich = new Deriving(bank(280, 230, 1, 400, new Stated(Use.HOTEL))).lifts().getFirst().lift();
-        assertEquals(new Lift(plain.shaft(), plain.landings(), plain.car(), plain.doorway(), plain.works(),
-                rich.lining()), rich);
+        assertEquals(new Lift(plain.shaft(), plain.landings(), plain.car(), plain.doorway(), plain.opening(),
+                plain.works(), rich.lining()), rich);
     }
 
     private Lining lined(final Stated stated) {

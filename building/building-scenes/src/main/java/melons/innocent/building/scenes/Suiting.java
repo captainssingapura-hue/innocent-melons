@@ -28,6 +28,7 @@ public record Suiting(Leaf<?> thing) {
             case Buildings.OfficeTower tower -> Site.CITY;
             case Buildings.HotelTower tower -> Site.CITY;
             case Buildings.MixedTower tower -> Site.CITY;
+            case Buildings.IconicTower tower -> Site.CITY;
             case Buildings.Commerce commerce -> Site.VILLAGE;
             case Buildings.Temple temple -> Site.COURT;
             case Buildings.Church church -> Site.PARK;

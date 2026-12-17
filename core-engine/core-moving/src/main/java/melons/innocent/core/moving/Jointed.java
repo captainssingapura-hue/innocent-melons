@@ -24,6 +24,8 @@ public final class Jointed implements Umbrella {
 
     private final SortedMap<String, Fitted> made;
     private final SortedMap<String, Freedom> freedoms;
+    /** The box round each part where none has moved, and the same for all that are this object in another pose. */
+    private final SortedMap<String, Bounds> round;
     private final Bounds bounds;
     private final Pose pose;
 
@@ -34,6 +36,9 @@ public final class Jointed implements Umbrella {
         if (!this.made.keySet().containsAll(this.freedoms.keySet())) {
             throw new IllegalArgumentException("only a part can move: " + freedoms.keySet());
         }
+        final SortedMap<String, Bounds> all = new TreeMap<>();
+        this.made.forEach((name, part) -> all.put(name, part.round()));
+        this.round = Collections.unmodifiableSortedMap(all);
         this.bounds = this.made.entrySet().stream().map(part -> Optional.ofNullable(this.freedoms.get(part.getKey()))
                 .map(free -> free.swept(part.getValue().round())).orElse(part.getValue().round()))
                 .reduce(Bounds::and).orElseThrow(() -> new IllegalArgumentException("made of nothing"));
@@ -43,6 +48,7 @@ public final class Jointed implements Umbrella {
     private Jointed(final Jointed design, final Pose pose) {
         this.made = design.made;
         this.freedoms = design.freedoms;
+        this.round = design.round;
         this.bounds = design.bounds;
         this.pose = pose;
     }
@@ -74,7 +80,12 @@ public final class Jointed implements Umbrella {
 
     @Override
     public List<String> parts(final Bounds where) {
-        return made.keySet().stream().filter(name -> part(name).round().overlaps(where)).toList();
+        return made.keySet().stream().filter(name -> round(name).overlaps(where)).toList();
+    }
+
+    /** The box round a part where it is: what moves within the part itself does not change that. */
+    private Bounds round(final String name) {
+        return freedoms.containsKey(name) && pose.of(name) != 0 ? part(name).round() : round.get(name);
     }
 
     @Override

@@ -6,19 +6,25 @@ import com.example.fxsuite.vulkan.bench.Walk;
 import melons.innocent.building.bench.Explorer;
 import melons.innocent.building.bench.Offered;
 import melons.innocent.building.scene.BuildingInScene;
+import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.doors.swing.Design;
 import melons.innocent.doors.swing.Fittings;
 import melons.innocent.doors.swing.Wood;
 import melons.innocent.testkit.umbrella.Subject;
 import melons.innocent.testkit.umbrella.UmbrellaBench;
+import melons.innocent.testkit.umbrella.Worn;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Whatever is built on a bench gone about by the core engine, on the bench for umbrella objects: made one by the one
- * adapter for all buildings, a door hung in each of its doorways, drawn in its materials; walked and flown about by the
- * bot or the robot dog, in at its doors, up its stairs and over its roof.
+ * adapter for all buildings, a door hung in each of its doorways and lifts put in its wells, drawn
+ * in its materials; walked and flown about by the bot or the robot dog, in at its doors, up its stairs and over its
+ * roof.
  */
 public record Explored() implements Explorer {
 
@@ -31,8 +37,14 @@ public record Explored() implements Explorer {
     public Subject subject(final String name, final Leaf<?> thing, final Structure built, final List<Subject.Put> put) {
         final Doorways doors = new Doorways(thing, new Design.Solid(new Wood.Varnished(), Fittings.STEEL, 2, 3), built);
         final Umbrella umbrella = new BuildingInScene(built, doors).umbrella();
-        return new Subject(name, umbrella, put, new InMaterials(name, built, umbrella, doors).worn(),
-                built.waysIn().stream().mapToDouble(Structure.WayIn::across).findFirst(), new Suiting(thing).site());
+        final Installed lifts = new Installed(built.wells());
+        final List<Subject.Put> all = new ArrayList<>(put);
+        all.addAll(lifts.put(name));
+        final Map<Path, List<Worn>> worn = new HashMap<>(new InMaterials(name, built, umbrella, doors).worn());
+        worn.putAll(lifts.worn());
+        return new Subject(name, umbrella, all, worn,
+                built.waysIn().stream().mapToDouble(Structure.WayIn::across).findFirst(), new Suiting(thing).site(),
+                lifts.motions());
     }
 
     @Override

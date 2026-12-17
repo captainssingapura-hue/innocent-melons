@@ -23,6 +23,9 @@ public record Deriving(Bank bank) {
     private static final double NARROW = 80;
     private static final double HIGH = 210;
     private static final double OVER = 30;
+    /** The least there is over a doorway in its car, and how much is spared over a car's roof. */
+    private static final double LINTEL = 5;
+    private static final double SPARED = 5;
     /** How much a storey has over its doorway for its floor and its beam. */
     private static final double BEAM = 50;
     /** How long the whole way may take at speed, in seconds, and the slowest and the fastest. */
@@ -54,7 +57,7 @@ public record Deriving(Bank bank) {
     public List<Placed> lifts() {
         final int cars = bank.cars();
         final double each = (bank.shaft().wide() - BETWEEN * (cars - 1)) / cars;
-        final Lift lift = lift(new Shaft(each, bank.shaft().deep()));
+        final Lift lift = lift(new Shaft(each, bank.shaft().deep(), bank.shaft().over()));
         final List<Placed> lifts = new ArrayList<>();
         for (int at = 0; at < cars; at++) {
             lifts.add(new Placed((at - (cars - 1) / 2.0) * (each + BETWEEN), lift));
@@ -74,14 +77,20 @@ public record Deriving(Bank bank) {
             throw new IllegalArgumentException(String.format("a car %.0f by %.0f cm, and none is made larger than %.0f:"
                     + " more cars, or a smaller shaft", wide, deep, MOST));
         }
-        final double high = Math.min(HIGH, storey() - BEAM);
-        if (high < HIGH - OVER) {
-            throw new IllegalArgumentException(String.format("storeys %.0f cm apart leave no room for a doorway",
-                    storey()));
+        final double high = bank.stated().opening().map(Opening::high).orElse(Math.min(HIGH, storey() - BEAM));
+        if (high < HIGH - OVER || high > storey() - BEAM) {
+            throw new IllegalArgumentException(String.format("storeys %.0f cm apart leave no room for a doorway"
+                    + " %.0f high", storey(), high));
         }
-        final Car car = new Car(wide, deep, high + OVER);
-        return new Lift(shaft, bank.landings(), car, doorway(car, high), works(car), bank.stated().lining()
-                .orElseGet(() -> new Linings().of(bank.stated().use().orElse(Use.HOMES))));
+        final double over = shaft.over() - Car.ROOF - SPARED;
+        if (over < high + LINTEL) {
+            throw new IllegalArgumentException(String.format("%.0f cm over the highest landing leave no room for a car"
+                    + " with a doorway %.0f high", shaft.over(), high));
+        }
+        final Car car = new Car(wide, deep, Math.min(high + OVER, over));
+        final Doorway doorway = doorway(car, high);
+        return new Lift(shaft, bank.landings(), car, doorway, opening(shaft, doorway), works(car),
+                bank.stated().lining().orElseGet(() -> new Linings().of(bank.stated().use().orElse(Use.HOMES))));
     }
 
     /** How far apart the two nearest landings are. */
@@ -98,12 +107,26 @@ public record Deriving(Bank bank) {
         final double inside = car.wide() - 2 * Car.WALL;
         final double aside = Math.min(WIDE, inside * 2 / 3);
         final Doors doors = bank.stated().doors().orElse(parting >= NARROW ? Doors.PARTING : Doors.ONE_SIDE);
-        final double wide = doors == Doors.PARTING ? parting : aside;
+        final double most = doors == Doors.PARTING ? car.wide() / 2 : inside * 2 / 3;
+        final double wide = bank.stated().opening().map(left -> Math.min(left.wide(), most))
+                .orElse(doors == Doors.PARTING ? parting : aside);
         if (wide < NARROW) {
             throw new IllegalArgumentException(String.format("doors that open so, %s, leave %.0f cm to go through in a"
                     + " car %.0f wide, and %.0f is the least", doors, wide, car.wide(), NARROW));
         }
         return new Doorway(doors == Doors.PARTING ? 0 : (inside - wide) / 2, wide, high, doors);
+    }
+
+    /** A landing's opening: the hole that is left there, or as wide as the car's, where that is not said. */
+    private Doorway opening(final Shaft shaft, final Doorway doorway) {
+        final double wide = bank.stated().opening().map(Opening::wide).orElse(doorway.wide());
+        // its leaves part within the shaft, at least as far as the car's do
+        if (doorway.doors() == Doors.PARTING && shaft.wide() - wide < doorway.wide() - 1e-6
+                || wide < doorway.wide() - 1e-6) {
+            throw new IllegalArgumentException(String.format("a hole %.0f cm wide at each landing, before a doorway"
+                    + " %.0f wide in a shaft %.0f wide", wide, doorway.wide(), shaft.wide()));
+        }
+        return new Doorway(doorway.middle(), wide, doorway.high(), doorway.doors());
     }
 
     private Works works(final Car car) {

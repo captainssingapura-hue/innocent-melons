@@ -1,78 +1,134 @@
 package melons.innocent.testkit.umbrella;
 
 import com.example.fxsuite.vulkan.device.Card;
+import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.form.Mesh;
+import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Look;
+import com.example.fxsuite.vulkan.space.Mat4;
+import com.example.fxsuite.vulkan.space.Vec3;
+import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
-import melons.innocent.core.scene.Plain;
-import melons.innocent.core.index.Bounds;
-import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Scene;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Subjects on the card in their materials, each put there when it is first shown. What goes with a part is drawn where
- * the scene has that part, so a door's leaf is seen where it bars.
+ * the scene has that part, so a door's leaf is seen where it bars. Parts that are drawn as the very same mesh, in the
+ * same surface and colour, are copies of one, so that a tower's hundreds of lift doors are a draw or two.
  */
 final class Dressed implements AutoCloseable {
 
-    /** Some of a subject on the card, and what it goes with. */
-    private record Piece(Path path, Worn worn, Looked look, Shaped shape) {
+    /** The name of the field a copy is told where it stands by. */
+    private static final String COPIED = "copied";
+
+    /** All that is drawn alike, and what each of it goes with. */
+    private static final class Alike {
+
+        private final Looked look;
+        private final Shaped shape;
+        private final Vec3 tint;
+        private final List<Path> paths = new ArrayList<>();
+        private Copies copies;
+        private List<Frame> stand = List.of();
+
+        private Alike(final Looked look, final Shaped shape, final Vec3 tint) {
+            this.look = look;
+            this.shape = shape;
+            this.tint = tint;
+        }
     }
 
     private final Card card;
     private final Laid laid;
-    private final Map<String, List<Piece>> pieces = new HashMap<>();
-    private List<Piece> shown = List.of();
+    private final Map<String, List<Alike>> all = new HashMap<>();
+    private final Map<Surface, Looked> looks = new IdentityHashMap<>();
+    private final Map<Mesh, Shaped> shapes = new IdentityHashMap<>();
+    private List<Alike> shown = List.of();
+    private Scene scene = new Scene();
 
     Dressed(final Card card, final Laid laid) {
         this.card = card;
         this.laid = laid;
     }
 
-    /** {@code subject} is what is shown from now on. */
-    void readied(final Subject subject) {
-        if (!pieces.containsKey(subject.name())) {
-            final List<Piece> its = new ArrayList<>();
-            pieces.put(subject.name(), its);
-            subject.worn().forEach((path, all) -> all.forEach(worn -> {
-                final Looked look = new Looked(card, new Look(laid, worn.surface()));
-                its.add(new Piece(path, worn, look, shaped(look, worn)));
-            }));
+    /** {@code subject} is what is shown from now on, as {@code now} has it. */
+    void readied(final Subject subject, final Scene now) {
+        if (!all.containsKey(subject.name())) {
+            all.put(subject.name(), gathered(subject));
         }
-        shown = pieces.get(subject.name());
-    }
-
-    private Shaped shaped(final Looked look, final Worn worn) {
-        try {
-            return new Shaped(card, laid, worn.mesh());
-        } catch (final RuntimeException refused) {
-            look.close();
-            throw refused;
+        final boolean other = shown != all.get(subject.name()) || scene != now;
+        shown = all.get(subject.name());
+        scene = now;
+        if (other) {
+            shown.stream().filter(alike -> alike.paths.size() > 1).forEach(this::filled);
         }
     }
 
-    /** What is seen {@code through}, or all else, each where {@code scene} has what it goes with. */
-    void drawn(final Pass pass, final Camera camera, final Scene scene, final boolean through) {
-        final Solids placing = new Solids(new Plain(new Bounds(new Spot(0, 0, 0), 1)));
-        shown.stream().filter(piece -> piece.look().seenThrough() == through).forEach(piece -> piece.look().drawn(
-                pass, piece.shape(), placing.matrix(scene.frame(piece.path())), camera, 1, piece.worn().tint()));
+    private List<Alike> gathered(final Subject subject) {
+        final List<Alike> its = new ArrayList<>();
+        subject.worn().forEach((path, pieces) -> pieces.forEach(worn -> {
+            final Looked look = looks.computeIfAbsent(worn.surface(), any -> new Looked(card, new Look(laid, any)));
+            final Shaped shape = shapes.computeIfAbsent(worn.mesh(), any -> new Shaped(card, laid, any));
+            its.stream().filter(one -> one.look == look && one.shape == shape && one.tint.equals(worn.tint()))
+                    .findFirst().orElseGet(() -> {
+                        its.add(new Alike(look, shape, worn.tint()));
+                        return its.getLast();
+                    }).paths.add(path);
+        }));
+        return its;
+    }
+
+    private Mat4 stands(final Path path) {
+        return new Stands(scene.frame(path)).matrix();
+    }
+
+    private void filled(final Alike alike) {
+        final List<Frame> stand = alike.paths.stream().map(scene::frame).toList();
+        if (stand.equals(alike.stand)) {
+            return;
+        }
+        if (alike.copies == null) {
+            alike.copies = card.copies(laid, stand.size());
+        }
+        alike.stand = stand;
+        alike.copies.filled(stand.stream().map(one -> new Filling(laid.copy()).with(COPIED,
+                new Stands(one).matrix().columns())).toList());
+    }
+
+    /** What is seen {@code through}, or all else, each where the scene has what it goes with. */
+    void drawn(final Pass pass, final Camera camera, final boolean through) {
+        for (final Alike alike : shown) {
+            if (alike.look.seenThrough() != through) {
+                continue;
+            }
+            if (alike.paths.size() > 1) {
+                alike.look.drawn(pass, alike.shape, new Mat4(), camera, 1, alike.tint, alike.copies);
+            } else {
+                alike.look.drawn(pass, alike.shape, stands(alike.paths.getFirst()), camera, 1, alike.tint);
+            }
+        }
     }
 
     @Override
     public void close() {
-        pieces.values().forEach(its -> its.forEach(piece -> {
-            piece.shape().close();
-            piece.look().close();
-        }));
-        pieces.clear();
+        all.values().forEach(its -> its.stream().filter(alike -> alike.copies != null)
+                .forEach(alike -> alike.copies.close()));
+        shapes.values().forEach(Shaped::close);
+        looks.values().forEach(Looked::close);
+        all.clear();
+        shapes.clear();
+        looks.clear();
     }
 }

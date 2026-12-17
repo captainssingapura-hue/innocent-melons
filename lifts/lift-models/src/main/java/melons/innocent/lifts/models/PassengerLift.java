@@ -59,13 +59,14 @@ public record PassengerLift(Lift lift) {
     private record Leaf(String name, double left, double right, double slides, double plane) {
     }
 
-    private List<Leaf> leaves() {
-        final Doorway door = lift.doorway();
+    private List<Leaf> leaves(final Doorway door) {
         final double left = door.middle() - door.wide() / 2;
         final double right = door.middle() + door.wide() / 2;
+        // where the shaft is too narrow for leaves as wide as these to part wholly, they part as far as there is room
+        final double slides = Math.min(door.wide() / 2, (lift.shaft().wide() - door.wide()) / 2);
         return door.doors() == Doors.PARTING
-                ? List.of(new Leaf("left leaf", left, door.middle(), -door.wide() / 2, 0),
-                        new Leaf("right leaf", door.middle(), right, door.wide() / 2, 0))
+                ? List.of(new Leaf("left leaf", left, door.middle(), -slides, 0),
+                        new Leaf("right leaf", door.middle(), right, slides, 0))
                 : List.of(new Leaf("left leaf", left, door.middle(), -door.wide() / 2, 0),
                         new Leaf("right leaf", door.middle(), right, -door.wide(), BEHIND));
     }
@@ -74,6 +75,13 @@ public record PassengerLift(Lift lift) {
                                 final double back, final double front) {
         return new Umbrella.Fitted(new Frame(), new Plain(new Bounds(new Spot(left, low, back),
                 new Spot(right, high, front))));
+    }
+
+    /** A leaf, in a frame of its own at its foot, so that all that are as wide and as high are one thing. */
+    private Umbrella.Fitted hung(final Leaf leaf, final double low, final double high, final double back) {
+        final double half = (leaf.right() - leaf.left()) / 2;
+        return new Umbrella.Fitted(new Frame(new Spot(leaf.left() + half, low, back)), new Plain(new Bounds(
+                new Spot(-half, 0, 0), new Spot(half, high, LEAF))));
     }
 
     private Freedom freedom(final Leaf leaf) {
@@ -88,7 +96,7 @@ public record PassengerLift(Lift lift) {
     public Jointed made() {
         final double low = lift.landings().getFirst().high();
         final double front = lift.shaft().deep() / 2;
-        final Doorway door = lift.doorway();
+        final Doorway door = lift.opening();
         final Map<String, Umbrella.Fitted> parts = new HashMap<>();
         final Map<String, Freedom> free = new HashMap<>();
         parts.put(CAR, new Umbrella.Fitted(new Frame(new Spot(0, low, 0)), car()));
@@ -97,10 +105,10 @@ public record PassengerLift(Lift lift) {
             final double high = landing.high();
             parts.put(landing(landing) + ", sill", box(door.middle() - door.wide() / 2, door.middle() + door.wide() / 2,
                     high - THICK, high, front - SILL, front));
-            for (final Leaf leaf : leaves()) {
+            for (final Leaf leaf : leaves(door)) {
                 final String name = landing(landing) + ", " + leaf.name();
                 final double face = front - OFF - leaf.plane();
-                parts.put(name, box(leaf.left(), leaf.right(), high + UNDER, high + door.high(), face - LEAF, face));
+                parts.put(name, hung(leaf, high + UNDER, door.high() - UNDER, face - LEAF));
                 free.put(name, freedom(leaf));
             }
         }
@@ -132,9 +140,9 @@ public record PassengerLift(Lift lift) {
             parts.put("front, right", box(right, a - Car.WALL, 0, door.high(), in, front));
         }
         final Map<String, Freedom> free = new HashMap<>();
-        for (final Leaf leaf : leaves()) {
+        for (final Leaf leaf : leaves(door)) {
             final double face = front + OFF + leaf.plane();
-            parts.put(leaf.name(), box(leaf.left(), leaf.right(), UNDER, door.high(), face, face + LEAF));
+            parts.put(leaf.name(), hung(leaf, UNDER, door.high() - UNDER, face));
             free.put(leaf.name(), freedom(leaf));
         }
         return new Jointed(parts, free);
@@ -148,11 +156,9 @@ public record PassengerLift(Lift lift) {
         final Map<String, Double> moved = new HashMap<>(Map.of(CAR, far));
         // eased at both ends, as whoever pushes a door pushes it
         final double share = open * open * (3 - 2 * open);
-        for (final Leaf leaf : leaves()) {
-            moved.put(CAR + "/" + leaf.name(), share * Math.abs(leaf.slides()));
-            at.ifPresent(landing -> moved.put(landing(lift.landings().get(landing)) + ", " + leaf.name(),
-                    share * Math.abs(leaf.slides())));
-        }
+        leaves(lift.doorway()).forEach(leaf -> moved.put(CAR + "/" + leaf.name(), share * Math.abs(leaf.slides())));
+        at.ifPresent(landing -> leaves(lift.opening()).forEach(leaf -> moved.put(landing(lift.landings().get(landing))
+                + ", " + leaf.name(), share * Math.abs(leaf.slides()))));
         return new Pose(moved);
     }
 

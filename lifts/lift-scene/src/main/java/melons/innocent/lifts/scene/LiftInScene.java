@@ -34,6 +34,7 @@ public final class LiftInScene implements Answering {
     /** How long its doors take to open and to shut, and how long they stand open, in seconds. */
     private static final double OPENS = 1.8;
     private static final double WAITS = 4;
+    private static final String CALLED = "THE LIFT";
 
     private final Lift lift;
     private final PassengerLift model;
@@ -66,17 +67,31 @@ public final class LiftInScene implements Answering {
                 new Collecting());
     }
 
+    LiftState state() {
+        return state;
+    }
+
+    /** Whether {@code spot} is in its car. */
+    boolean within(final Spot spot) {
+        return model.within(spot, far());
+    }
+
+    /** The landing before whose doors {@code spot} is, if any. */
+    OptionalInt before(final Spot spot) {
+        return model.before(spot);
+    }
+
     private double far() {
         return state.pose().of(PassengerLift.CAR);
     }
 
-    /** Where it is, in words. */
-    private String said() {
+    /** Where it is, in words, by what it is {@code called}. */
+    String said(final String called) {
         return switch (state.going()) {
-            case Going.Standing standing -> "THE LIFT IS AT " + name(standing.at());
-            case Going.Running running -> "THE LIFT IS AT " + name(passing()) + ", GOING TO "
+            case Going.Standing standing -> called + " IS AT " + name(standing.at());
+            case Going.Running running -> called + " IS AT " + name(passing()) + ", GOING TO "
                     + name(running.to());
-            case Going.Stopped stopped -> "THE LIFT HAS STOPPED FOR SOMETHING IN ITS WAY";
+            case Going.Stopped stopped -> called + " HAS STOPPED FOR SOMETHING IN ITS WAY";
         };
     }
 
@@ -97,9 +112,10 @@ public final class LiftInScene implements Answering {
     @Override
     public Optional<Asking> at(final Spot spot) {
         if (model.within(spot, far())) {
-            return Optional.of(new Asking(said(), "GO TO A FLOOR", true));
+            return Optional.of(new Asking(said(CALLED), "GO TO A FLOOR", true));
         }
-        return model.before(spot).isPresent() ? Optional.of(new Asking(said(), "CALL IT", false)) : Optional.empty();
+        return model.before(spot).isPresent() ? Optional.of(new Asking(said(CALLED), "CALL IT", false))
+                : Optional.empty();
     }
 
     @Override
@@ -109,8 +125,7 @@ public final class LiftInScene implements Answering {
             return new Answer(Optional.empty(), "IT STOPS AT " + String.join(" ",
                     lift.landings().stream().map(Landing::name).toList()));
         }
-        return new Answer(Optional.of(new LiftState(state.pose(), state.going(),
-                state.requests().with(to.getAsInt()), state.way())), "");
+        return new Answer(Optional.of(state.asked(to.getAsInt())), "");
     }
 
     @Override
