@@ -1,7 +1,6 @@
 package melons.innocent.demos.town;
 
 import com.example.fxsuite.texture.materials.Material;
-import com.example.fxsuite.texture.materials.Shades;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
@@ -13,13 +12,11 @@ import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.testkit.umbrella.Dressed;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,7 +43,6 @@ final class LiftsDrawn implements AutoCloseable {
     private final TownLifts lifts;
     private final Dressed moving;
     private final Looks looks;
-    private final Map<Material, Surface> surfaces = new HashMap<>();
     private final List<Coat> coats = new ArrayList<>();
     private List<String> in = List.of();
 
@@ -57,11 +53,13 @@ final class LiftsDrawn implements AutoCloseable {
         this.laid = laid;
         this.town = town;
         this.lifts = lifts;
-        this.moving = new Dressed(card, laid);
+        this.moving = new Dressed(card, laid, looks);
         try {
             for (int design = 0; design < town.designs().size(); design++) {
                 made(design, landings.get(design));
             }
+            // what they are lined with inside too, which nobody sees before a lift comes: then nobody waits for it
+            lifts.surfaces().all().forEach(looks::of);
         } catch (final RuntimeException refused) {
             close();
             throw refused;
@@ -74,14 +72,10 @@ final class LiftsDrawn implements AutoCloseable {
                 any -> new ArrayList<>()).add(new Merged.Placed(at.piece().mesh(), at.placed())));
         final int many = (int) town.housing().stream().filter(block -> block.design() == design).count();
         leaves.forEach((alike, pieces) -> {
-            coats.add(new Coat(design, looks.of(surface(alike.of())), new Shaped(card, laid,
+            coats.add(new Coat(design, looks.of(lifts.surfaces().of(alike.of())), new Shaped(card, laid,
                     new Merged(pieces).mesh()), card.copies(laid, Math.max(1, many)), alike.tint()));
             filled(coats.getLast());
         });
-    }
-
-    private Surface surface(final Material of) {
-        return surfaces.computeIfAbsent(of, new Shades()::of);
     }
 
     /** A copy for each building of the design whose lifts are not in the scene. */

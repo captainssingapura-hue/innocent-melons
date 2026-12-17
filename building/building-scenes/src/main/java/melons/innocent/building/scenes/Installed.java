@@ -1,8 +1,6 @@
 package melons.innocent.building.scenes;
 
-import com.example.fxsuite.texture.materials.Material;
-import com.example.fxsuite.texture.materials.Shades;
-import com.example.fxsuite.vulkan.term.Surface;
+import com.example.fxsuite.texture.materials.Surfaced;
 import melons.innocent.core.moving.Mover;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Frame;
@@ -56,8 +54,12 @@ public record Installed(List<Well> wells) {
 
     /** What each is drawn as, as it is lined. */
     public Map<Path, List<Worn>> worn() {
+        return worn(new Surfaced());
+    }
+
+    /** The same, in the surfaces of a place that has {@code surfaces}, and perhaps other lifts in them. */
+    public Map<Path, List<Worn>> worn(final Surfaced surfaces) {
         final Map<Path, List<Worn>> worn = new HashMap<>();
-        final Map<Material, Surface> surfaces = new HashMap<>();
         // lifts that are the same are drawn as the very same meshes
         final Map<Lined, List<Clad.Piece>> clad = new HashMap<>();
         for (final Well well : wells) {
@@ -69,7 +71,7 @@ public record Installed(List<Well> wells) {
                     final List<String> parts = new ArrayList<>(lift.parts());
                     parts.addAll(piece.with());
                     worn.computeIfAbsent(new Path(lift.thing(), parts), any -> new ArrayList<>()).add(new Worn(
-                            surfaces.computeIfAbsent(piece.of(), new Shades()::of), piece.tint(), piece.mesh()));
+                            surfaces.of(piece.of()), piece.tint(), piece.mesh()));
                 }
             }
         }

@@ -65,7 +65,7 @@ public final class Card implements AutoCloseable {
     }
 
     private Card(final Compiler compiler, final Optional<Desk> desk, final boolean checked) {
-        this.compiler = compiler;
+        this.compiler = new Remembered(compiler);
         this.desk = desk;
         try {
             final Opening opening = new Opening(said, desk.map(Desk::needed).orElse(List.of()), checked);

@@ -115,7 +115,8 @@ public final class TownPlace implements Place {
                     .toList();
             this.cells = new CellsDrawn(card, laid);
             this.buildings = new BuildingsDrawn(card, laid, town, landings,
-                    Double.parseDouble(System.getProperty("town.finest", String.valueOf(FINEST))), looks);
+                    Double.parseDouble(System.getProperty("town.finest", String.valueOf(FINEST))), looks,
+                    installed.surfaces());
             this.doors = new DoorsDrawn(card, laid, scene);
             this.lifts = new LiftsDrawn(card, laid, town, installed, landings, looks);
         } catch (final RuntimeException refused) {

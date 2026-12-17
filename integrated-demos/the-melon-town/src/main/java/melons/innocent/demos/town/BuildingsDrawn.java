@@ -1,7 +1,6 @@
 package melons.innocent.demos.town;
 
-import com.example.fxsuite.texture.materials.Material;
-import com.example.fxsuite.texture.materials.Shades;
+import com.example.fxsuite.texture.materials.Surfaced;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
@@ -11,7 +10,6 @@ import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.building.bench.LabLooks;
 import melons.innocent.building.walk.Doorless;
@@ -20,9 +18,7 @@ import melons.innocent.demos.village.Built;
 import melons.innocent.forms.Facets;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
@@ -43,13 +39,15 @@ final class BuildingsDrawn implements AutoCloseable {
     private final Laid laid;
     private final Looks looks;
     private final LabLooks lab = new LabLooks();
-    private final Map<Material, Surface> linings = new HashMap<>();
     private final List<Stood> all = new ArrayList<>();
     private long triangles;
 
-    /** Those of {@code town}, every solid no bigger than {@code finest} centimetres left out; drawn in {@code looks}. */
+    /**
+     * Those of {@code town}, every solid no bigger than {@code finest} centimetres left out, drawn in
+     * {@code looks}; what is round its lifts in {@code linings}.
+     */
     BuildingsDrawn(final Card card, final Laid laid, final Town town, final List<Landings> landings,
-                   final double finest, final Looks looks) {
+                   final double finest, final Looks looks, final Surfaced linings) {
         this.card = card;
         this.laid = laid;
         this.looks = looks;
@@ -58,8 +56,8 @@ final class BuildingsDrawn implements AutoCloseable {
                 final int which = design;
                 final List<Whole.Piece> pieces = pieces(new Facets(new Doorless(town.designs().get(design)
                         .structure()).solids(), finest));
-                landings.get(design).round().forEach(at -> pieces.add(new Whole.Piece(looks.of(linings.computeIfAbsent(
-                        at.piece().of(), new Shades()::of)), at.piece().tint(), at.piece().mesh(), at.placed())));
+                landings.get(design).round().forEach(at -> pieces.add(new Whole.Piece(looks.of(linings.of(
+                        at.piece().of())), at.piece().tint(), at.piece().mesh(), at.placed())));
                 stood(pieces, town.housing().stream().filter(block -> block.design() == which)
                         .map(block -> block.built().placed()).toList());
             }

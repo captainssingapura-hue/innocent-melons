@@ -6,12 +6,11 @@ import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.render.Looked;
+import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.shade.Laid;
-import com.example.fxsuite.vulkan.shade.Look;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
@@ -55,15 +54,28 @@ public final class Dressed implements AutoCloseable {
     private final Card card;
     private final Laid laid;
     private final Map<String, List<Alike>> all = new HashMap<>();
-    private final Map<Surface, Looked> looks = new IdentityHashMap<>();
+    private final Looks looks;
+    /** Whether the looks are its own, to be closed with it. */
+    private final boolean own;
     private final Map<Mesh, Shaped> shapes = new IdentityHashMap<>();
     private List<Alike> shown = List.of();
     private Set<String> names = Set.of();
     private Scene scene = new Scene();
 
     public Dressed(final Card card, final Laid laid) {
+        this(card, laid, new Looks(card, laid), true);
+    }
+
+    /** In {@code looks}, which are lent: whoever lends them closes them, after this. */
+    public Dressed(final Card card, final Laid laid, final Looks looks) {
+        this(card, laid, looks, false);
+    }
+
+    private Dressed(final Card card, final Laid laid, final Looks looks, final boolean own) {
         this.card = card;
         this.laid = laid;
+        this.looks = looks;
+        this.own = own;
     }
 
     /** {@code subject} is what is shown from now on, as {@code now} has it. */
@@ -91,7 +103,7 @@ public final class Dressed implements AutoCloseable {
     private List<Alike> gathered(final Map<Path, List<Worn>> whole) {
         final List<Alike> its = new ArrayList<>();
         whole.forEach((path, pieces) -> pieces.forEach(worn -> {
-            final Looked look = looks.computeIfAbsent(worn.surface(), any -> new Looked(card, new Look(laid, any)));
+            final Looked look = looks.of(worn.surface());
             final Shaped shape = shapes.computeIfAbsent(worn.mesh(), any -> new Shaped(card, laid, any));
             its.stream().filter(one -> one.look == look && one.shape == shape && one.tint.equals(worn.tint()))
                     .findFirst().orElseGet(() -> {
@@ -138,9 +150,10 @@ public final class Dressed implements AutoCloseable {
         all.values().forEach(its -> its.stream().filter(alike -> alike.copies != null)
                 .forEach(alike -> alike.copies.close()));
         shapes.values().forEach(Shaped::close);
-        looks.values().forEach(Looked::close);
+        if (own) {
+            looks.close();
+        }
         all.clear();
         shapes.clear();
-        looks.clear();
     }
 }

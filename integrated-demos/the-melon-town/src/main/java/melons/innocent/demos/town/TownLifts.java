@@ -1,5 +1,6 @@
 package melons.innocent.demos.town;
 
+import com.example.fxsuite.texture.materials.Surfaced;
 import melons.innocent.building.scenes.Installed;
 import melons.innocent.core.moving.Mover;
 import melons.innocent.core.motion.Spot;
@@ -31,6 +32,7 @@ final class TownLifts {
 
     private final Town town;
     private final String figure;
+    private final Surfaced surfaces = new Surfaced();
     private final List<Own> own;
     private final Map<String, Housing.Block> in = new TreeMap<>();
     private Map<String, Mover> motions = Map.of();
@@ -42,7 +44,7 @@ final class TownLifts {
         this.figure = figure;
         // all at the start, as many at once as there are processors, so that nobody who comes near waits for it
         this.own = town.designs().parallelStream().map(design -> new Installed(design.structure().wells()))
-                .map(lifts -> new Own(lifts.put(""), lifts.motions(), lifts.worn())).toList();
+                .map(lifts -> new Own(lifts.put(""), lifts.motions(), lifts.worn(surfaces))).toList();
     }
 
     /** {@code scene} with the lifts that are to be in it, now that the figure is where it is: the same, if they are. */
@@ -79,6 +81,11 @@ final class TownLifts {
     /** What those that are in are drawn as, by the name of their building. */
     Map<String, Map<Path, List<Worn>>> worn() {
         return worn;
+    }
+
+    /** The surfaces they are drawn in, for whatever else of them is drawn. */
+    Surfaced surfaces() {
+        return surfaces;
     }
 
     /** Whether the lifts of {@code block} are in the scene. */
