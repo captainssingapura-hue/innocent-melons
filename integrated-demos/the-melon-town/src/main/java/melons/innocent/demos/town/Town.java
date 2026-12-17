@@ -3,44 +3,44 @@ package melons.innocent.demos.town;
 import melons.innocent.demos.village.Built;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
- * Melon town: a square kilometre of a high-rise town, unless another size is said, the first cell of the stress
- * world. Its roads, a grid of streets and an elevated road across its middle, and its buildings on the land between the
- * streets: every building there is, once, with blocks of flats among them ({@link Everything}); or flats alone. All that
- * is drawn is made from this one description, the same every time for the same seed. Its middle is the world's.
+ * Melon town: a kilometre and more of a high-rise town, the first cell of the stress world. City streets in an even
+ * grid, every building there is, once, each on a block of its own or a few small ones together, blocks of flats where
+ * there is room, and a park with the spiral ramps in its middle ({@link Everything}); or, as it was first, flats
+ * alone between a few long streets ({@link Flats}). All that is drawn is made from this one description, the same
+ * every time for the same seed. Its middle is the world's.
  *
- * @param cell    how far across it is, in centimetres
  * @param roads   its roads
  * @param designs each design of its buildings, built once
  * @param housing its buildings
+ * @param paving  what else its ground is laid with
  */
-public record Town(double cell, Roads roads, List<Design> designs, List<Housing.Block> housing) {
+public record Town(Network roads, List<Design> designs, List<Housing.Block> housing, List<Paving.Laid> paving) {
 
-    /** How far across the town is unless said, a kilometre. */
-    private static final double KILOMETRE = 100_000;
-
-    /** Melon town, a kilometre across. */
+    /** Melon town with every building there is. */
     public Town() {
-        this(KILOMETRE);
+        this(new Everything());
     }
 
-    /** Melon town, so many centimetres across. */
-    public Town(final double cell) {
-        this(cell, new Everything());
-    }
-
-    /** A town a kilometre across in which {@code estate} stands. */
+    /** The town {@code estate} is laid out as. */
     Town(final Estate estate) {
-        this(KILOMETRE, estate);
+        this(estate.town());
     }
 
-    private Town(final double cell, final Estate estate) {
-        this(cell, new Roads(cell), estate.designs(), estate.blocks(cell, new Roads(cell)));
+    private Town(final Town town) {
+        this(town.roads, town.designs, town.housing, town.paving);
     }
 
-    /** Every road of it as built: its streets, its elevated road, its spiral ramps. */
-    public List<Built> roadsBuilt() {
-        return roads.ways().stream().map(Roads.Way::built).toList();
+    /** How far across it is, in centimetres. */
+    public double cell() {
+        return roads.cell();
+    }
+
+    /** Every road of it and all else that is laid on its ground, as built. */
+    public List<Built> laidOut() {
+        return Stream.concat(roads.ways().stream().map(Roads.Way::built), paving.stream().map(Paving.Laid::built))
+                .toList();
     }
 }

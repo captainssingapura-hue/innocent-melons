@@ -26,17 +26,18 @@ public final class TownWalk {
     }
 
     public static void main(final String[] args) throws IOException {
-        final TownScene town = new TownScene("flats".equals(System.getProperty("town.estate", ""))
-                ? new Town(new Flats()) : new Town());
+        final boolean flats = "flats".equals(System.getProperty("town.estate", ""));
+        final TownScene town = new TownScene(flats ? new Town(new Flats()) : new Town());
         final InScene setting = new InScene(town.scene());
         final KeptOut kept = new KeptOut(setting);
         final TownLifts lifts = new TownLifts(town.town(), AtWork.FIGURE);
         final Group group = new Group(kept, Integer.parseInt(System.getProperty("town.group", "1")));
         final Engines walking = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
-        new Walk("Melon town: every building there is on a square kilometre, its doors to be "
+        final String from = flats ? "4.5,-424.5,0,3" : "112.3,-480,0,3";
+        new Walk("Melon town: every building there is, on city blocks, its doors to be "
                 + "opened and its lifts to be ridden",
                 (card, laid) -> new TownPlace(card, laid, town, setting, group, walking, lifts),
                 new AtWork(setting, walking, scene -> setting.become(lifts.near(scene)), lifts::motions).told(
-                        new Grouped(new Flying((x, z) -> 0, "4.5,-424.5,0,3", kept, walking), group))).run();
+                        new Grouped(new Flying((x, z) -> 0, from, kept, walking), group))).run();
     }
 }

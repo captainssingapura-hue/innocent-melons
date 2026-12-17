@@ -201,7 +201,7 @@ public final class TownPlace implements Place {
         }
         final double micros = (System.nanoTime() - began) / 1_000.0;
         return "Melon town: " + Math.round(town.cell() / 100) + " m across, " + town.housing().size()
-                + " buildings, " + town.roads().streets().size() + " stretches of street, an elevated road and "
+                + " buildings, " + town.roads().streets().size() + " stretches of street and "
                 + town.roads().spirals().size() + " spiral ramps; "
                 + buildings.triangles() / 1_000 + " thousand triangles of buildings and roads and "
                 + doors.triangles() / 1_000 + " thousand of doors" + line

@@ -16,8 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What is seen of a building's lifts while they stand still: round each doorway, which never moves and is drawn with the
- * building; and the doors on its landings, shut.
+ * What is seen of a building's lifts while they stand still: round each doorway, which never moves and is drawn with
+ * the building; and the doors on its landings, shut.
  */
 final class Landings {
 

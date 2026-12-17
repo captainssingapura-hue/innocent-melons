@@ -10,10 +10,12 @@ import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Made;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
+import melons.innocent.demos.village.Built;
 import melons.innocent.doors.swing.Design.Solid;
 import melons.innocent.doors.swing.Fittings;
 import melons.innocent.doors.swing.Wood;
 
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -40,8 +42,11 @@ record TownScene(Town town, List<Umbrella> designs) {
 
     /** How {@code block} stands in the world. */
     Frame stands(final Housing.Block block) {
-        return new Frame(new Spot(block.built().stands().x(), block.built().stands().y() + LIFT,
-                block.built().stands().z()), block.built().turned());
+        return stands(block.built());
+    }
+
+    private Frame stands(final Built built) {
+        return new Frame(new Spot(built.stands().x(), built.stands().y() + LIFT, built.stands().z()), built.turned());
     }
 
     /** The whole town, every door shut. */
@@ -49,13 +54,20 @@ record TownScene(Town town, List<Umbrella> designs) {
         final Changes changes = new Scene().changes();
         town.housing().forEach(block -> changes.rooted(block.name(), designs.get(block.design()),
                 stands(block)));
-        town.roads().ways().forEach(way -> changes.rooted(way.name(), road(way.built().structure()),
-                new Frame(new Spot(0, LIFT, 0))));
+        // the same street is laid again and again, and is one umbrella object
+        final Map<Structure, Umbrella> laid = new IdentityHashMap<>();
+        town.roads().ways().forEach(way -> changes.rooted(way.name(), laid.computeIfAbsent(way.built().structure(),
+                this::laid), stands(way.built())));
+        town.paving().forEach(one -> changes.rooted(one.name(), laid(one.built().structure()),
+                stands(one.built())));
         return changes.scene();
     }
 
-    /** A road as the parts it is built of, each by its own shape, numbered where there are several of a name. */
-    private Umbrella road(final Structure built) {
+    /**
+     * A road, or whatever else the ground is laid with, as the parts it is built of, each by its own shape, numbered
+     * where there are several of a name.
+     */
+    private Umbrella laid(final Structure built) {
         final Map<String, Umbrella.Fitted> parts = new TreeMap<>();
         final Map<String, Integer> numbers = new TreeMap<>();
         built.parts().forEach(part -> parts.put(part.solid().name() + " " + numbers.merge(part.solid().name(), 1,

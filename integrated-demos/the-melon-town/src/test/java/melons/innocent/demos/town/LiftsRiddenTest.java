@@ -70,7 +70,7 @@ class LiftsRiddenTest {
 
     @Test
     void whoeverGoesThroughTheTownHasTheLiftsOfWhatIsNearAndOfNothingElse() {
-        final Roaming going = going(new Spot(-15_000, 0, -48_000), 0, "SPACE:1;SHIFT+UP;SHIFT+UP;W:45");
+        final Roaming going = going(new Spot(11_230, 0, -48_000), 0, "SPACE:1;SHIFT+UP;SHIFT+UP;W:45");
         int most = 0;
         while (!going.over()) {
             going.stepped(TICK);

@@ -11,6 +11,7 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import com.example.fxsuite.building.Structure;
 import melons.innocent.building.bench.LabLooks;
 import melons.innocent.building.walk.Doorless;
 import melons.innocent.building.walk.Meshed;
@@ -18,13 +19,15 @@ import melons.innocent.demos.village.Built;
 import melons.innocent.forms.Facets;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
- * The town's buildings and its roads on the card, each design one mesh with its colours in its points, and each building
- * a copy of its design's. So a building stands in the way of the sun as one thing, and may be drawn, or not, by itself.
- * What never moves of its lifts is drawn with it.
+ * The town's buildings and its roads on the card, each design one mesh with its colours in its points, and each
+ * building a copy of its design's. So a building stands in the way of the sun as one thing, and may be drawn, or not,
+ * by itself. What never moves of its lifts is drawn with it.
  */
 final class BuildingsDrawn implements AutoCloseable {
 
@@ -61,9 +64,11 @@ final class BuildingsDrawn implements AutoCloseable {
                 stood(pieces, town.housing().stream().filter(block -> block.design() == which)
                         .map(block -> block.built().placed()).toList());
             }
-            for (final Built road : town.roadsBuilt()) {
-                stood(pieces(new Facets(road.solids(), 0)), List.of(road.placed()));
-            }
+            // a street that is the same as another is a copy of it
+            final Map<Structure, List<Built>> streets = new IdentityHashMap<>();
+            town.laidOut().forEach(one -> streets.computeIfAbsent(one.structure(), any -> new ArrayList<>()).add(one));
+            streets.values().forEach(alike -> stood(pieces(new Facets(alike.getFirst().solids(), 0)), alike.stream()
+                    .map(Built::placed).toList()));
         } catch (final RuntimeException refused) {
             close();
             throw refused;

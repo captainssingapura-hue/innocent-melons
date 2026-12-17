@@ -20,6 +20,8 @@ import java.util.Optional;
 record Flats(List<Design> designs, long seed) implements Estate {
 
     private static final long SEED = 1_964;
+    /** How far across its town is, a kilometre. */
+    private static final double CELL = 100_000;
 
     /** How deep a slab is and its corridor, how high its first storey and the rest, how wide a point block's lobby. */
     private static final double WIDE = 1_205;
@@ -36,8 +38,9 @@ record Flats(List<Design> designs, long seed) implements Estate {
     }
 
     @Override
-    public List<Housing.Block> blocks(final double cell, final Roads roads) {
-        return new Housing(cell, roads, designs, SLABS, seed).blocks();
+    public Town town() {
+        final Roads roads = new Roads(CELL);
+        return new Town(roads, designs, new Housing(CELL, roads, designs, SLABS, seed).blocks(), List.of());
     }
 
     /** The designs as they are built. */
