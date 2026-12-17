@@ -128,8 +128,10 @@ public final class Redrawing {
         final Rules rules = layout.standards().rules(road.asked(), layout.network().over(road)).orElseThrow();
         final Pins pinning = new Pins(rules.motion().speed());
         final Optional<Pose> begins = gate(road.start(), was);
-        final Optional<Pose> finish = gate(road.finish(), was);
         final List<Pin> pins = new ArrayList<>(pinning.of(length, s -> aside.of(road.name(), s)));
+        // one that goes round is to come back to wherever it begins now
+        final Optional<Pose> finish = road.finish() instanceof End.Round ? Optional.of(begins.orElse(pins.getFirst()
+                .beside(was.start()))) : gate(road.finish(), was);
         begins.ifPresent(at -> ended(pins, 0, pin(at, was, 0), pinning));
         finish.ifPresent(at -> ended(pins, length, pin(at, was, length), pinning));
         final List<Pin> asked = List.copyOf(pins);

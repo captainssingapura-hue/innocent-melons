@@ -1,11 +1,8 @@
 package melons.innocent.singapore.drive;
 
-import com.example.fxsuite.avatar.sim.Controls;
-import com.example.fxsuite.avatar.sim.Lift;
-import com.example.fxsuite.avatar.sim.Obstacles;
-import com.example.fxsuite.avatar.sim.Place;
-import melons.innocent.glm.testdrive.GlmChassis;
-import melons.innocent.glm.testdrive.GlmDrive;
+import melons.innocent.driving.roads.Guide;
+import melons.innocent.driving.roads.Trial;
+import melons.innocent.driving.roads.Way;
 import melons.innocent.road.tiles.Roads;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class LoopsTest {
 
-    private static final double STEP = 1 / 120.0;
+    /** How long a turn may take, in seconds. */
+    private static final double LONG = 180;
     private static final double KMH = 100 / 3.6;
     private static final double KM = 100_000;
     /** How far before a turn it is begun, and how far after it is ended. */
@@ -52,7 +50,7 @@ class LoopsTest {
                     "BKE 1", "slip Woodlands", "BKE 2", "slip 109", "slip 129", "SLE 1", "CTE 1"));
 
     private final Roads roads = new Kept().roads();
-    private final GlmChassis chassis = new GlmDrive(false).chassis();
+    private final Trial trial = new Trial(roads);
 
     @Test
     void everyTurnOfEveryLoop() {
@@ -88,32 +86,8 @@ class LoopsTest {
 
     /** What is wrong with how the car goes along {@code legs}; nothing, if nothing is. */
     private String driven(final List<Guide.Leg> legs) {
-        final Guide guide = new Guide(roads, legs);
-        final double[] start = guide.start();
-        Lift car = new Lift(-1, chassis.chassis(), new Place(start[0], start[1], start[2] + chassis.ride(), start[3]),
-                0, 0, 0, true, true, 0, 0, 0, 0);
-        final Underfoot under = new Underfoot(roads);
-        Obstacles world = under.at(start[0], start[1]);
-        double saidX = start[0];
-        double saidZ = start[1];
-        double off = 0;
-        double over = 0;
-        for (int step = 0; step < 120 * 180 && !guide.over(); step++) {
-            final Place at = car.place();
-            if (Math.hypot(at.x() - saidX, at.z() - saidZ) > 5_000) {
-                saidX = at.x();
-                saidZ = at.z();
-                world = under.at(saidX, saidZ);
-            }
-            car = car.step(new Controls(car.ahead() < 60 * KMH ? 1 : 0, guide.wheel(at.x(), at.z(), at.yaw(),
-                    car.ahead()), 0, 0, true, false, 0, List.of()), STEP, world, List.of());
-            off = Math.max(off, guide.off(car.place().x(), car.place().z()));
-            over = Math.max(over, Math.abs(car.place().height() - chassis.ride() - roads.row(guide.road(),
-                    guide.along()).up()));
-        }
-        return guide.over() && off < 250 && over < 30 ? "" : String.format(
-                "%s to %s: %s at %.0f m of %s, %.1f m off its lane, %.2f m off its surface", legs.getFirst().road(),
-                legs.getLast().road(), guide.over() ? "there" : "stopped", guide.along() / 100, guide.road(), off / 100,
-                over / 100);
+        final Trial.Run run = trial.driven(legs, 60 * KMH, LONG);
+        return run.there() && run.off() < 250 && run.over() < 30 ? "" : legs.getFirst().road() + " to " + legs.getLast()
+                .road() + ": " + run;
     }
 }

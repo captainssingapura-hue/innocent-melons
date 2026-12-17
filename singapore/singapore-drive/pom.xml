@@ -25,33 +25,8 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.singapore</groupId>
-            <artifactId>singapore-navigator</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.road</groupId>
-            <artifactId>road-tiles</artifactId>
-            <version>${road.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.example.fxsuite.vulkan</groupId>
-            <artifactId>vk-bench</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>com.example.fxsuite.texture</groupId>
-            <artifactId>tx-materials</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-test-drive</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.plants</groupId>
-            <artifactId>plants-walk</artifactId>
+            <groupId>melons.innocent.driving</groupId>
+            <artifactId>driving-roads</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
         <dependency>

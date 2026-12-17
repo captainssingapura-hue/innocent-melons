@@ -6,6 +6,7 @@ import melons.innocent.road.mapping.Middle;
 import melons.innocent.road.mapping.RoadLines;
 import melons.innocent.road.spec.Authority;
 import melons.innocent.road.spec.Governed;
+import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Side;
 import melons.innocent.road.standard.common.CommonStandard;
 import melons.innocent.road.tracing.Trace;
@@ -37,6 +38,7 @@ public record Rings() implements StatelessFunctionalObject {
     public static final Middle MIDDLE = new Middle(39.904, 116.39, 11_103_500);
 
     private static final String SECOND = "second-ring.txt";
+    private static final String RAISED = "second-ring-raised.txt";
     private static final String INTERCHANGES = "second-ring-interchanges.txt";
 
     /** The 2nd Ring: its two carriageways, each going all the way round. */
@@ -47,6 +49,11 @@ public record Rings() implements StatelessFunctionalObject {
     /** What {@code lines} say of it. */
     public MappedRoads second(final List<String> lines) {
         return text().read(lines);
+    }
+
+    /** The 2nd Ring and the streets that cross it, each as high as it lies: what is built. */
+    public Network raised() {
+        return text().raised(kept(RAISED));
     }
 
     /** Where its interchanges are, by their names, going with the clock. */
@@ -61,6 +68,11 @@ public record Rings() implements StatelessFunctionalObject {
     /** {@code made} of it, as lines. */
     public List<String> written(final MappedRoads made) {
         return text().written(made);
+    }
+
+    /** The {@code network} of it that has been raised, as lines. */
+    public List<String> raised(final Network network) {
+        return text().written(network);
     }
 
     private RoadLines text() {

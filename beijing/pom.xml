@@ -25,6 +25,7 @@
         <module>beijing-roads</module>
         <module>beijing-making</module>
         <module>beijing-map</module>
+        <module>beijing-drive</module>
     </modules>
 
     <dependencyManagement>

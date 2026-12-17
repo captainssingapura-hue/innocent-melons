@@ -48,6 +48,10 @@ record Closing(Drawn road, Reach reach, List<Integer> first, List<Integer> then)
             // no more at once than that, all of it alike: it is only together that they bring it there
             final double most = Math.max(Math.max(Math.abs(by[0]), Math.abs(by[1])) / SHARPEST, Math.abs(by[2])
                     / LONGEST);
+            if (!Double.isFinite(most)) {
+                // so short a length of it goes the same way however it is bent
+                return size(off);
+            }
             for (int k = 0; k < by.length; k++) {
                 by[k] /= Math.max(1, most);
             }

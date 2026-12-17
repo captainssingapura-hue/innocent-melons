@@ -1,7 +1,9 @@
 package melons.innocent.road.rising;
 
+import melons.innocent.road.design.Fault;
 import melons.innocent.road.design.Forking;
 import melons.innocent.road.design.Layout;
+import melons.innocent.road.design.Soundness;
 import melons.innocent.road.spec.Carrier;
 import melons.innocent.road.spec.Given;
 import melons.innocent.road.spec.Network;
@@ -18,6 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /**
  * Finds where one road passes over another and nothing says so: where the two lie over the same ground and are at no
@@ -45,6 +48,7 @@ public final class Unsaid {
     private static final double NOSE = 150;
 
     private final Network network;
+    private final Standards standards;
     private final List<Sampled> roads = new ArrayList<>();
     private final Forking forking;
     private final Set<String> guessed = new HashSet<>();
@@ -67,6 +71,7 @@ public final class Unsaid {
 
     public Unsaid(final Network network, final Standards standards) {
         this.network = network;
+        this.standards = standards;
         final Layout layout = new Layout(network, standards);
         this.forking = new Forking(layout, NOSE);
         network.roads().forEach(road -> roads.add(new Sampled(layout.lines().get(road.name()),
@@ -98,6 +103,16 @@ public final class Unsaid {
         undecided.forEach(meeting -> again(meeting, all).ifPresent(all::add));
         return new Network(network.governed(), network.roads(), network.junctions(), network.forks(), all,
                 network.landmarks());
+    }
+
+    /** The same, but for what it found to be over another where the two only touch. */
+    public Network across() {
+        final Set<Set<String>> across = new Soundness(standards).faults(network).stream().filter(fault -> fault.kind()
+                == Fault.Kind.UNSAID).map(fault -> Set.of(fault.road(), fault.other())).collect(Collectors.toSet());
+        final Network said = said();
+        return new Network(said.governed(), said.roads(), said.junctions(), said.forks(), said.separations().stream()
+                .filter(over -> network.separations().contains(over) || across.contains(Set.of(over.upper(),
+                        over.lower()))).toList(), said.landmarks());
     }
 
     /** Two that cross once more, where nothing tells which is over: the same one, it is guessed, as is elsewhere. */

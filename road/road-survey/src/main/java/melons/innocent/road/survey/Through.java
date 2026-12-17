@@ -43,7 +43,7 @@ final class Through {
             cuts.addAll(List.of(from, to));
             TURNS.forEach(turn -> cuts.add(from + turn * (to - from)));
         }
-        this.drawn = new Drawn(road, rules, begins.orElseGet(() -> beside(was.start(), pins.getFirst())),
+        this.drawn = new Drawn(road, rules, begins.orElseGet(() -> pins.getFirst().beside(was.start())),
                 cuts, forks);
         double left = 0;
         for (int k = 0; k + 1 < pins.size(); k++) {
@@ -77,13 +77,14 @@ final class Through {
         final boolean on = to.still() && k + 2 < pins.size() && !goes(k + 1);
         final double at = on ? (to.s() + pins.get(k + 2).s()) / 2 : to.s();
         final Pose there = finish.filter(end -> k + 2 == pins.size()).orElseGet(() -> on ? was.at(at)
-                : beside(was.at(at), to));
+                : to.beside(was.at(at)));
         final double[][] kept = drawn.kept();
         double left = Double.MAX_VALUE;
         double best = TURNS.getFirst();
         for (final double turn : TURNS) {
             if (left > MET) {
-                final double now = closing(from, to.s(), turn).brought(at, there);
+                final double now = closing(from, to.s(), turn).map(closing -> closing.brought(at, there))
+                        .orElse(Double.MAX_VALUE);
                 best = now < left ? turn : best;
                 left = Math.min(now, left);
                 if (now > MET) {
@@ -92,26 +93,25 @@ final class Through {
             }
         }
         if (left > MET) {
-            closing(from, to.s(), best).brought(at, there);
+            closing(from, to.s(), best).ifPresent(closing -> closing.brought(at, there));
         }
         return left;
     }
 
-    /** The bringing of it over from one place to another, turning back {@code turn} of the way. */
-    private Closing closing(final double from, final double to, final double turn) {
+    /**
+     * The bringing of it over from one place to another, turning back {@code turn} of the way; nothing, if it is too
+     * short there to be bent both ways.
+     */
+    private Optional<Closing> closing(final double from, final double to, final double turn) {
         final double middle = from + turn * (to - from);
         final List<Integer> first = within(from, middle);
-        return new Closing(drawn, new Reach(drawn, first.getFirst()), first, within(middle, to));
+        final List<Integer> then = within(middle, to);
+        return first.isEmpty() || then.isEmpty() ? Optional.empty()
+                : Optional.of(new Closing(drawn, new Reach(drawn, first.getFirst()), first, then));
     }
 
     private List<Integer> within(final double from, final double to) {
         return IntStream.range(0, drawn.pieces()).filter(k -> (drawn.begins(k) + drawn.ends(k)) / 2 > from
                 && (drawn.begins(k) + drawn.ends(k)) / 2 < to).boxed().toList();
-    }
-
-    private Pose beside(final Pose at, final Pin pin) {
-        final double heading = Math.toRadians(at.heading());
-        return new Pose(at.x() - pin.by() * StrictMath.cos(heading), at.z() + pin.by() * StrictMath.sin(heading),
-                at.up(), at.heading() - Math.toDegrees(StrictMath.atan(pin.slope())));
     }
 }

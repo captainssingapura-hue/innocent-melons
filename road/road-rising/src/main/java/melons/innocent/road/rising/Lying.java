@@ -46,13 +46,20 @@ record Lying(Collection<Sampled> roads, List<double[]> middle, Levels levels, Ma
         final List<double[]> tunnels = tunnels();
         for (final Sampled road : roads) {
             final int last = road.first() + road.count() - 1;
-            if (road.line().road().road().start() instanceof End.Placed && under(road, 0) == 0
+            if (road.line().road().road().start() instanceof End.Placed && under(road, 0) == 0 && !(road.line()
+                    .road().road().finish() instanceof End.Round)
                     && !beside.contains(road.first()) && !stated.containsKey(road.first())) {
                 wishes.add(new Wishes.Wish(new int[] {road.first()}, new double[] {1}, 0, SAME, false));
             }
             if (road.line().road().road().finish() instanceof End.Free && under(road, road.length()) == 0
                     && !beside.contains(last) && !stated.containsKey(last)) {
                 wishes.add(new Wishes.Wish(new int[] {last}, new double[] {1}, 0, SAME, false));
+            }
+            if (road.line().road().road().finish() instanceof End.Round) {
+                // where it comes back to its start it is as high, and slopes as much
+                wishes.add(new Wishes.Wish(new int[] {road.first(), last}, new double[] {1, -1}, 0, SAME, false));
+                wishes.add(new Wishes.Wish(new int[] {road.first() + 1, road.first(), last, last - 1}, new double[] {1,
+                    -1, -1, 1}, 0, SAME, false));
             }
             for (int k = 0; k < road.count(); k++) {
                 lying(wishes, road, k, tunnels);

@@ -28,6 +28,16 @@
             <artifactId>beijing-roads</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-survey</artifactId>
+            <version>${road.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-rising</artifactId>
+            <version>${road.version}</version>
+        </dependency>
     </dependencies>
 
     <build>

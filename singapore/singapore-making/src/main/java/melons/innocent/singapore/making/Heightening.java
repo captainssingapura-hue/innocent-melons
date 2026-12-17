@@ -22,7 +22,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
-import java.util.Set;
 
 /**
  * Makes the specification of the expressways done so far ({@link Done}) that is kept and built from, and writes it:
@@ -50,7 +49,7 @@ public final class Heightening {
         final Expressways expressways = new Expressways();
         final Network done = new Done().of(expressways, new Layout(expressways.network(), standards));
         final Unsaid unsaid = new Unsaid(done, standards);
-        final Spacing spacing = new Spacing(across(done, unsaid.said(), standards), standards, new StatedText()
+        final Spacing spacing = new Spacing(unsaid.across(), standards, new StatedText()
                 .asides());
         final Network level = spacing.network();
         final Raising.Raised raised = new Raising(standards, new Levels(CLEAR, RAISED)).raised(level,
@@ -62,14 +61,5 @@ public final class Heightening {
         System.out.println("not brought to where they are to be: " + spacing.unmet() + "; wrong between them: "
                 + new Soundness(standards).faults(raised.network()).stream().collect(
                 Collectors.groupingBy(Fault::kind, TreeMap::new, Collectors.counting())));
-    }
-
-    /** {@code said} without what it says is over another and {@code network} does not, where they only touch. */
-    private Network across(final Network network, final Network said, final Standards standards) {
-        final Set<Set<String>> across = new Soundness(standards).faults(network).stream().filter(fault -> fault.kind()
-                == Fault.Kind.UNSAID).map(fault -> Set.of(fault.road(), fault.other())).collect(Collectors.toSet());
-        return new Network(said.governed(), said.roads(), said.junctions(), said.forks(), said.separations().stream()
-                .filter(over -> network.separations().contains(over) || across.contains(Set.of(over.upper(),
-                        over.lower()))).toList(), said.landmarks());
     }
 }
