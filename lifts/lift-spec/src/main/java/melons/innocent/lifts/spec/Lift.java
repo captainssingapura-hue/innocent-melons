@@ -12,8 +12,10 @@ import java.util.stream.IntStream;
  * @param car      its car
  * @param doorway  the car's opening, and each landing's
  * @param works    what moves it
+ * @param lining   what it is lined with
  */
-public record Lift(Shaft shaft, List<Landing> landings, Car car, Doorway doorway, Works works) {
+public record Lift(Shaft shaft, List<Landing> landings, Car car, Doorway doorway, Works works,
+                   Lining lining) {
 
     public Lift {
         landings = List.copyOf(landings);

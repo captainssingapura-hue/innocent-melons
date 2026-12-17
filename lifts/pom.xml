@@ -19,6 +19,8 @@
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <core.version>0.1.0-SNAPSHOT</core.version>
+        <vulkan.version>0.1.0-SNAPSHOT</vulkan.version>
+        <lab.version>0.1.0-SNAPSHOT</lab.version>
     </properties>
 
     <modules>
@@ -30,12 +32,24 @@
         <module>lift-dispatch</module>
         <!-- How each model of lift is built, at any size its shaft gives it, and which of its parts slide. -->
         <module>lift-models</module>
+        <!-- What each lining is drawn as, on a lift of any size; the only module that knows of materials. -->
+        <module>lift-linings</module>
         <!-- A lift put in a scene: the one module that knows both how it is built and how it moves. -->
         <module>lift-scene</module>
     </modules>
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-drawing</artifactId>
+                <version>${vulkan.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.texture</groupId>
+                <artifactId>tx-materials</artifactId>
+                <version>${lab.version}</version>
+            </dependency>
             <dependency>
                 <groupId>melons.innocent.core</groupId>
                 <artifactId>core-motion</artifactId>

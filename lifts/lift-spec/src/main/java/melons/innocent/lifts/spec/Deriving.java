@@ -80,7 +80,8 @@ public record Deriving(Bank bank) {
                     storey()));
         }
         final Car car = new Car(wide, deep, high + OVER);
-        return new Lift(shaft, bank.landings(), car, doorway(car, high), works(car));
+        return new Lift(shaft, bank.landings(), car, doorway(car, high), works(car), bank.stated().lining()
+                .orElseGet(() -> new Linings().of(bank.stated().use().orElse(Use.HOMES))));
     }
 
     /** How far apart the two nearest landings are. */

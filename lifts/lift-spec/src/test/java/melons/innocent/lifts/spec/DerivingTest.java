@@ -54,6 +54,29 @@ class DerivingTest {
     }
 
     @Test
+    void theLiningGoesByWhatTheLiftsAreForUnlessItIsStated() {
+        final Linings linings = new Linings();
+        assertEquals(linings.plain(), lined(new Stated()));
+        assertEquals(linings.plain(), lined(new Stated(Use.OFFICES)));
+        assertEquals(linings.luxury(), lined(new Stated(Use.HOTEL)));
+        assertEquals(linings.industrial(), lined(new Stated(Use.INDUSTRY)));
+        assertEquals(linings.luxury(), lined(new Stated(Optional.empty(), Optional.empty(), Optional.of(Use.OFFICES),
+                Optional.of(linings.luxury()))));
+    }
+
+    @Test
+    void aLiningChangesNothingElseOfALift() {
+        final Lift plain = new Deriving(bank(280, 230, 1, 400, new Stated())).lifts().getFirst().lift();
+        final Lift rich = new Deriving(bank(280, 230, 1, 400, new Stated(Use.HOTEL))).lifts().getFirst().lift();
+        assertEquals(new Lift(plain.shaft(), plain.landings(), plain.car(), plain.doorway(), plain.works(),
+                rich.lining()), rich);
+    }
+
+    private Lining lined(final Stated stated) {
+        return new Deriving(bank(280, 230, 1, 400, stated)).lifts().getFirst().lift().lining();
+    }
+
+    @Test
     void aFloorIsFoundByItsNameHoweverItIsWritten() {
         final Lift lift = new Deriving(new Bank(new Shaft(200, 200), List.of(new Landing("B1", -300),
                 new Landing("G", 0), new Landing("2", 400)), 1, new Stated())).lifts().getFirst().lift();
