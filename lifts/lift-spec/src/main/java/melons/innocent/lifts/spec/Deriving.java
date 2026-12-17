@@ -120,9 +120,10 @@ public record Deriving(Bank bank) {
     /** A landing's opening: the hole that is left there, or as wide as the car's, where that is not said. */
     private Doorway opening(final Shaft shaft, final Doorway doorway) {
         final double wide = bank.stated().opening().map(Opening::wide).orElse(doorway.wide());
-        // its leaves part within the shaft, at least as far as the car's do
-        if (doorway.doors() == Doors.PARTING && shaft.wide() - wide < doorway.wide() - 1e-6
-                || wide < doorway.wide() - 1e-6) {
+        // its leaves stay within the shaft, and leave at least as much to go through as the car's do
+        final boolean held = doorway.doors() == Doors.PARTING ? shaft.wide() - wide >= doorway.wide() - 1e-6
+                : doorway.middle() - wide >= -shaft.wide() / 2 && doorway.middle() + wide / 2 <= shaft.wide() / 2;
+        if (!held || wide < doorway.wide() - 1e-6) {
             throw new IllegalArgumentException(String.format("a hole %.0f cm wide at each landing, before a doorway"
                     + " %.0f wide in a shaft %.0f wide", wide, doorway.wide(), shaft.wide()));
         }

@@ -89,7 +89,8 @@ public record Structure(List<Part> parts, List<Volume> shape, List<Room> rooms, 
      * Everything wrong with it as a thing that works, all of it; none if nothing is. It is made of something; each
      * part is an element, each space a kind of space for a use, as the taxonomy has them; a space people spend their
      * time in ({@link Occupied}) is reached, by a way in or by a stair from a space that is; a space gone through
-     * ({@link Through}) has two ways in, its ends.
+     * ({@link Through}) has two ways in, its ends; and each well it offers for
+     * lifts is as it says ({@link WellHeld}).
      */
     public List<String> problems() {
         final List<String> problems = new ArrayList<>();
@@ -115,6 +116,7 @@ public record Structure(List<Part> parts, List<Volume> shape, List<Room> rooms, 
                 problems.add(what + ": gone through, and it has " + ways + " of its two ends");
             }
         }
+        wells.forEach(well -> problems.addAll(new WellHeld(well, solids()).problems()));
         return problems;
     }
 
