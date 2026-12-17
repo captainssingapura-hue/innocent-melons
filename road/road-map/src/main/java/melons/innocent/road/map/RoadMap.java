@@ -47,6 +47,7 @@ public final class RoadMap {
     private final Label pointed = new Label();
     private final CheckBox real = box("The real roads' lines", true);
     private final CheckBox slips = box("Slip roads", true);
+    private final CheckBox streets = box("Streets", true);
     private final CheckBox near = box("How near to the real ones", !Boolean.getBoolean("map.plain"));
     private final CheckBox wrong = box("Off the common standard", false);
     private final CheckBox meets = box("Where roads fork", false);
@@ -68,7 +69,7 @@ public final class RoadMap {
         canvas.heightProperty().bind(map.heightProperty());
         canvas.widthProperty().addListener((seen, was, now) -> draw());
         canvas.heightProperty().addListener((seen, was, now) -> draw());
-        List.of(real, slips, near, wrong, meets).forEach(box -> box.setOnAction(set -> draw()));
+        List.of(real, slips, streets, near, wrong, meets).forEach(box -> box.setOnAction(set -> draw()));
         final StackPane whole = new StackPane(map, beside(), said());
         moved();
         stage.setTitle(chart.of().title());
@@ -87,7 +88,7 @@ public final class RoadMap {
 
     /** What may be shown, and what the colours mean. */
     private VBox beside() {
-        final VBox beside = new VBox(7, title(chart.of().title()), real, slips, near, wrong, meets,
+        final VBox beside = new VBox(7, title(chart.of().title()), real, slips, streets, near, wrong, meets,
                 title("Off the real line by"));
         for (int k = 0; k < MapView.COLOURS.size(); k++) {
             final Rectangle colour = new Rectangle(26, 6, MapView.COLOURS.get(k));
@@ -98,6 +99,9 @@ public final class RoadMap {
             row.setAlignment(Pos.CENTER_LEFT);
             beside.getChildren().add(row);
         }
+        // there may be none
+        streets.setManaged(chart.roads().stream().anyMatch(Drawn::street));
+        streets.setVisible(streets.isManaged());
         beside.setPadding(new Insets(12, 14, 12, 14));
         beside.setStyle("-fx-background-color: rgba(255,255,255,0.93); -fx-background-radius: 8;");
         beside.setMaxSize(VBox.USE_PREF_SIZE, VBox.USE_PREF_SIZE);
@@ -157,8 +161,8 @@ public final class RoadMap {
     }
 
     private Shown shown() {
-        return new Shown(real.isSelected(), slips.isSelected(), near.isSelected(), wrong.isSelected(),
-                meets.isSelected());
+        return new Shown(real.isSelected(), slips.isSelected(), streets.isSelected(), near.isSelected(),
+                wrong.isSelected(), meets.isSelected());
     }
 
     private Looking looking(final String said) {

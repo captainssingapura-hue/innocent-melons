@@ -22,6 +22,8 @@ record Straying(Trace real, double ends) implements StatelessFunctionalObject {
     private static final double LOOK = 500;
     /** How much of a road either end is, at most. */
     private static final double THIRD = 3;
+    /** How many times as long as the real one a line is that goes another way. */
+    private static final double LONGER = 1.25;
 
     /** How far {@code line} is off at its worst. */
     double worst(final Alignment line) {
@@ -42,7 +44,8 @@ record Straying(Trace real, double ends) implements StatelessFunctionalObject {
                 worst = Math.max(worst, off(place, laid));
             }
         }
-        return worst;
+        // one that goes round and round on its way is never far from it, but a good deal longer
+        return length > LONGER * real.length() ? Math.max(worst, length - real.length()) : worst;
     }
 
     /** How far a place is from a line through others. */

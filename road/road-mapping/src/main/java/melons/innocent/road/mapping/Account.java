@@ -8,7 +8,9 @@ import melons.innocent.road.design.Forked;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Parting;
 import melons.innocent.road.spec.Fork;
+import melons.innocent.road.spec.Road;
 import melons.innocent.road.standard.Standards;
+import melons.innocent.road.standard.common.CommonRoad;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -37,16 +39,21 @@ public record Account(Standards standards) implements StatelessFunctionalObject 
         System.out.printf("%d of %d roads laid out from what they say; %d forks, %d crossings, %d not said%n",
                 layout.lines().size(), whole.roads().size(), whole.forks().size(), whole.separations().size(),
                 unsaid.size());
-        whole.roads().stream().collect(Collectors.partitioningBy(road -> !road.road().name().startsWith("slip")))
-                .forEach((main, roads) -> near(main ? "carriageways" : "slip roads", roads, layout));
+        whole.roads().stream().collect(Collectors.groupingBy(road -> sort(road.road()), TreeMap::new, Collectors
+                .toList())).forEach((sort, roads) -> near(sort, roads, layout));
         whole.roads().stream().sorted(Comparator.comparingDouble(road -> -furthest(road, layout))).limit(10)
                 .forEach(road -> System.out.printf(Locale.ROOT, "  %s is %.1f m off at most, %.0f m long%n",
                         road.road().name(), furthest(road, layout) / METRE,
                         road.road().length().orElseThrow() / METRE));
         forks(whole, layout);
         System.out.println("findings: " + new Checks(standards).findings(whole.network()).stream()
-                .collect(Collectors.groupingBy((Finding f) -> (f.road().startsWith("slip") ? "slip " : "main ")
+                .collect(Collectors.groupingBy((Finding f) -> sort(whole.network().road(f.road()).orElseThrow()) + " "
                         + f.kind(), TreeMap::new, Collectors.counting())));
+    }
+
+    private String sort(final Road road) {
+        return road.asked() instanceof CommonRoad.Expressway ? "carriageways" : road.asked() instanceof CommonRoad.Slip
+                ? "slip roads" : "streets";
     }
 
     private void near(final String what, final List<Mapped> roads, final Layout layout) {

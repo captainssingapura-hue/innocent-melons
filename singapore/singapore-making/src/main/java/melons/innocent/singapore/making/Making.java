@@ -36,7 +36,7 @@ public final class Making {
     /** Its expressways are motorways on the map, by the names they are signed with: all it says is meant so. */
     private void made(final File extract, final Path kept) throws Exception {
         final List<String> unsaid = new ArrayList<>();
-        final MappedRoads made = new Maker(ISLAND, Optional::of, Expressways.GOVERNED).made(extract, unsaid);
+        final MappedRoads made = new Maker(ISLAND, Optional::of, Expressways.GOVERNED).made(List.of(extract), unsaid);
         final RoadText text = new RoadText();
         final List<String> lines = text.written(new Expressways(made));
         Files.write(kept, lines);

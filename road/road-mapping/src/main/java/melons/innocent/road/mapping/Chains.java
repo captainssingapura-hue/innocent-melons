@@ -13,7 +13,8 @@ import java.util.stream.Collectors;
 
 /**
  * Joins stretches into roads: where several meet, the one road that goes on through is a carriageway of one
- * expressway before a slip road, and of those the straightest; every other ends there or begins. One that goes round
+ * expressway before a slip road, and of those the straightest, or of streets the widest; every other ends there or
+ * begins. One that goes round
  * with no end, as a ring road does, is cut open.
  */
 record Chains() implements StatelessFunctionalObject {
@@ -28,8 +29,13 @@ record Chains() implements StatelessFunctionalObject {
             return Math.abs(Math.IEEEremainder(out.heading(true) - in.heading(false), 2 * Math.PI));
         }
 
+        /** The fewer lanes a street comes with, and goes on with, the less it is the one that goes through. */
+        int narrow() {
+            return in.street() ? -in.lanes() - out.lanes() : 0;
+        }
+
         boolean alike() {
-            return in != out && in.main() == out.main() && (in.called().equals(out.called()) || in.called().isEmpty()
+            return in != out && in.like(out) && (in.called().equals(out.called()) || in.called().isEmpty()
                     || out.called().isEmpty()) && turn() < TURN;
         }
     }
@@ -40,7 +46,8 @@ record Chains() implements StatelessFunctionalObject {
         final Map<String, List<Way>> in = ways.stream().collect(Collectors.groupingBy(w -> w.nodes().getLast()));
         in.forEach((node, coming) -> coming.stream().flatMap(a -> out.getOrDefault(node, List.of()).stream()
                 .map(b -> new Going(a, b))).filter(Going::alike)
-                .min(Comparator.comparing((Going g) -> !g.in().main()).thenComparing(Going::turn))
+                .min(Comparator.comparing((Going g) -> !g.in().main()).thenComparing(Going::narrow)
+                        .thenComparing(Going::turn))
                 .ifPresent(going -> next.put(going.in(), going.out())));
         final Set<Way> later = new HashSet<>(next.values());
         final List<Joined> joined = new ArrayList<>();
@@ -99,8 +106,9 @@ record Chains() implements StatelessFunctionalObject {
         final Map<String, Integer> used = new HashMap<>();
         return joined.stream().map(one -> {
             final List<Way> ways = one.ways();
-            final String called = !ways.getFirst().main() ? "slip" : ways.stream().map(Way::called)
-                    .filter(name -> !name.isEmpty()).findFirst().orElse("expressway");
+            final boolean street = ways.getFirst().street();
+            final String called = !street && !ways.getFirst().main() ? "slip" : ways.stream().map(Way::called)
+                    .filter(name -> !name.isEmpty()).findFirst().orElse(street ? "street" : "expressway");
             return new Chain(called + " " + used.merge(called, 1, Integer::sum), ways, one.round());
         }).toList();
     }

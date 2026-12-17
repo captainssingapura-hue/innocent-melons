@@ -29,7 +29,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
@@ -52,15 +51,20 @@ record Fitting(Chain chain) implements StatelessFunctionalObject {
     /** How soon such a one is clear of another road, and how late at most: each is tried. */
     static final double SOON = 4_000;
     private static final double[] CLEAR = {SOON, 8_000, 15_000, 29_999};
-    /** How near a road that goes round comes to where it begins, and how often that is tried at most. */
-    private static final double CLOSED = 1;
-    private static final int ROUNDS = 12;
     /** How far along the other road from where it seems to leave or join it is tried, the nearest first. */
     private static final double[] BY = {0, -2_500, 2_500, -5_000, 5_000, -9_000};
     private static final double[] NEARBY = {0, -1_500, 1_500};
 
-    /** A line tried: it, where it leaves and joins, and how far off it is at its worst. */
-    record Tried(Line line, Optional<Peeling.Peeled> start, Optional<Peeling.Peeled> finish, double worst) {
+    /** How far off one is that cannot be as the map has it and leave and join others besides. */
+    private static final double LOST = 400;
+
+    /** A line tried: it, where it leaves and joins, and how far off it is at its worst; and what it is let go of. */
+    record Tried(Line line, Optional<Peeling.Peeled> start, Optional<Peeling.Peeled> finish, double worst,
+                 Loose loose) {
+    }
+
+    /** Which of its ends a road is let go of at, to lie as the map has it, and neither leave nor join another there. */
+    record Loose(boolean start, boolean finish) {
     }
 
     /** It laid, leaving {@code from} and joining {@code to}, if it does. */
@@ -69,18 +73,45 @@ record Fitting(Chain chain) implements StatelessFunctionalObject {
             return laid(asked(), from, to);
         }
         // the fastest, and as soon or as late clear of the others, as comes out like the map
-        final List<Tried> tried = slower().stream().flatMap(asked -> Arrays.stream(CLEAR).mapToObj(far ->
-                (Supplier<Tried>) () -> laid(asked, from.map(peeling -> peeling.within(far)), to.map(peeling ->
-                        peeling.within(far))))).toList().parallelStream().map(Supplier::get).map(this::likened)
-                .toList();
-        return tried.stream().filter(one -> one.worst() <= NEAR).findFirst().orElseGet(() -> tried.stream()
-                .min(Comparator.comparingDouble(Tried::worst)).orElseThrow());
+        final List<Tried> tried = new ArrayList<>();
+        for (final CommonRoad asked : slower()) {
+            tried.addAll(Arrays.stream(CLEAR).boxed().toList().parallelStream().map(far -> likened(laid(asked,
+                    from.map(peeling -> peeling.within(far)), to.map(peeling -> peeling.within(far))))).toList());
+            final Optional<Tried> near = tried.stream().filter(one -> one.worst() <= NEAR).findFirst();
+            if (near.isPresent()) {
+                return near.get();
+            }
+        }
+        return let(nearest(tried), from, to);
+    }
+
+    /**
+     * {@code nearest}, or if that cannot be as the map has it and leave and join others besides, let go of at one end,
+     * the one at no road made for speed if there is one, or else at both.
+     */
+    private Tried let(final Tried nearest, final Optional<Peeling> from, final Optional<Peeling> to) {
+        Tried best = nearest;
+        final boolean first = from.filter(peeling -> peeling.on().chain().main()).isEmpty();
+        for (final Loose loose : List.of(new Loose(first, !first), new Loose(!first, first), new Loose(true, true))) {
+            final boolean less = loose.start() && from.isPresent() || loose.finish() && to.isPresent();
+            if (best.worst() > LOST && less) {
+                final Tried tried = nearest(slower().stream().map(asked -> likened(laid(asked, loose.start()
+                        ? Optional.empty() : from, loose.finish() ? Optional.empty() : to))).toList());
+                best = tried.worst() < best.worst() / 2 ? new Tried(tried.line(), tried.start(), tried.finish(),
+                        tried.worst(), loose) : best;
+            }
+        }
+        return best;
+    }
+
+    private Tried nearest(final List<Tried> tried) {
+        return tried.stream().min(Comparator.comparingDouble(Tried::worst)).orElseThrow();
     }
 
     /** {@code tried}, how far off it is told by all the map has of it. */
     private Tried likened(final Tried tried) {
         return new Tried(tried.line(), tried.start(), tried.finish(), new Straying(chain.edge(), SOON)
-                .worst(tried.line().alignment()));
+                .worst(tried.line().alignment()), tried.loose());
     }
 
     private double[] by() {
@@ -140,44 +171,16 @@ record Fitting(Chain chain) implements StatelessFunctionalObject {
         final double worst = new Likeness().misses(new Mapped(road, real), line).stream().mapToDouble(m -> m).max()
                 .orElse(0);
         return new Tried(new Line(chain, traced, line, real), leaves, joins, Math.max(worst,
-                joins.map(end -> off(line.end(), end.end())).orElse(0.0)));
+                joins.map(end -> off(line.end(), end.end())).orElse(0.0)), new Loose(false, false));
     }
 
     private Traced traced(final Trace real, final CommonRoad asked, final Optional<Fixed> begins,
                           final Optional<Fixed> ends) {
-        final Easing easing = easing(new CommonStandard().rules(asked));
-        if (chain.fine()) {
-            return new Finer(easing, WITHIN, FINER).traced(real, begins, ends);
-        }
-        final Tracer tracer = new Tracer(easing, WITHIN);
-        return chain.round() ? round(tracer, real, asked) : tracer.traced(real, begins, ends);
-    }
-
-    /**
-     * {@code real} traced round to where it begins, as it lies and heads there, cut open where it runs straight. By
-     * what it misses that it is aimed aside, and traced again, until it comes out there.
-     */
-    private Traced round(final Tracer tracer, final Trace real, final CommonRoad asked) {
-        final Pose there = tracer.traced(real, Optional.empty(), Optional.empty()).start();
-        Pose aim = there;
-        Traced nearest = null;
-        double least = Double.POSITIVE_INFINITY;
-        for (int round = 0; round < ROUNDS && least > CLOSED; round++) {
-            final List<Trace.Place> places = new ArrayList<>(real.places());
-            places.set(places.size() - 1, new Trace.Place(aim.x(), aim.z()));
-            final Traced traced = tracer.traced(new Trace(places), Optional.of(new Fixed(there, 0)),
-                    Optional.of(new Fixed(aim, 0)));
-            final Pose end = new Alignment(new Worked(plain(traced, asked), new CommonStandard().rules(asked)),
-                    traced.start()).end();
-            final double off = off(end, new Fixed(there, 0));
-            if (off < least) {
-                least = off;
-                nearest = traced;
-            }
-            aim = new Pose(aim.x() + there.x() - end.x(), aim.z() + there.z() - end.z(), 0, aim.heading()
-                    + Math.IEEEremainder(there.heading() - end.heading(), 360));
-        }
-        return nearest;
+        final Easing easing = easing(asked);
+        final Rounding.Tracing tracer = chain.fine() ? new Finer(easing, WITHIN, FINER)::traced
+                : new Tracer(easing, WITHIN)::traced;
+        return chain.round() ? new Rounding(tracer, road -> plain(road, asked)).traced(real)
+                : tracer.traced(real, begins, ends);
     }
 
     private double off(final Pose end, final Fixed to) {
@@ -187,7 +190,7 @@ record Fitting(Chain chain) implements StatelessFunctionalObject {
 
     /** It with as many lanes all along as it has at most: for its line, which its lanes do not move. */
     private Road plain(final Traced traced, final CommonRoad asked) {
-        final Carriageways carriageways = new Carriageways();
+        final Carriageways carriageways = chain.carriageways(asked);
         final int most = chain.mostLanes();
         final List<Section> sections = traced.pieces().stream().map(piece -> new Section(piece.length(),
                 carriageways.laid(most, most)).bending(piece.bend())).toList();
@@ -198,6 +201,10 @@ record Fitting(Chain chain) implements StatelessFunctionalObject {
     /** The class of road nearest what it may be driven at, and for an expressway never a slower. */
     CommonRoad asked() {
         final double limit = chain.mostly(Way::limit);
+        if (chain.street()) {
+            return new CommonRoad.Street(CommonRoad.Role.ARTERIAL, limit >= 60 ? CommonRoad.Street.Speed.KMH_60
+                    : CommonRoad.Street.Speed.KMH_50);
+        }
         if (chain.main()) {
             return new CommonRoad.Expressway(limit > 80 ? CommonRoad.Expressway.Speed.KMH_100
                     : CommonRoad.Expressway.Speed.KMH_80);
@@ -209,14 +216,18 @@ record Fitting(Chain chain) implements StatelessFunctionalObject {
     /** That and slower ones, which turn the sharper. */
     private List<CommonRoad> slower() {
         final CommonRoad asked = asked();
-        return Stream.of(CommonRoad.Slip.Speed.values()).<CommonRoad>map(CommonRoad.Slip::new)
-                .filter(slip -> slip.speed() <= asked.speed()).toList();
+        final Stream<CommonRoad> all = chain.street() ? Stream.concat(Stream.of(CommonRoad.Street.Speed.values())
+                .map(speed -> new CommonRoad.Street(CommonRoad.Role.ARTERIAL, speed)), Stream.of(new CommonRoad.Lane(
+                        CommonRoad.Lane.Speed.KMH_20))) : Stream.of(CommonRoad.Slip.Speed.values())
+                                .map(CommonRoad.Slip::new);
+        return all.filter(road -> road.speed() <= asked.speed()).toList();
     }
 
     /** How long a change of bend takes, as the road will be eased: its spiral's length, or its banking's. */
-    private Easing easing(final Rules rules) {
+    private Easing easing(final CommonRoad asked) {
+        final Rules rules = new CommonStandard().rules(asked);
         final Settling settling = new Settling(rules);
-        final Design design = new Design(rules.motion().speed(), 2 * new Carriageways().wide(chain.mostLanes()));
+        final Design design = new Design(rules.motion().speed(), 2 * chain.carriageways(asked).wide(chain.mostLanes()));
         return (one, other) -> {
             if (one == other) {
                 return 0;

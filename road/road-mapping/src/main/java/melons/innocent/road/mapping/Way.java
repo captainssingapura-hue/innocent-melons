@@ -17,6 +17,7 @@ import java.util.Map;
 record Way(Map<String, String> tags, List<String> nodes, List<Trace.Place> places) implements Scalar {
 
     private static final int LANES = 2;
+    private static final double METRE = 100;
 
     Way {
         tags = Map.copyOf(tags);
@@ -29,8 +30,26 @@ record Way(Map<String, String> tags, List<String> nodes, List<Trace.Place> place
         return "motorway".equals(tags.get("highway"));
     }
 
-    /** The expressway it is of, as it is signed; or nothing. */
+    /** Whether it is neither, but a street. */
+    boolean street() {
+        return !tags.getOrDefault("highway", "").startsWith("motorway");
+    }
+
+    /** Whether it is one of the main ones of those. */
+    boolean chief() {
+        return street() && "yes".equals(tags.get(Telling.CHIEF));
+    }
+
+    /** Whether it is the same sort of road as another: both carriageways, both slip roads, or both streets. */
+    boolean like(final Way other) {
+        return main() == other.main() && street() == other.street();
+    }
+
+    /** The expressway it is of, as it is signed, or the street, as it is named; or nothing. */
     String called() {
+        if (street()) {
+            return tags.getOrDefault("name", "");
+        }
         final String ref = tags.get("ref");
         if (ref != null && main()) {
             return ref.split(";")[0];
@@ -47,6 +66,11 @@ record Way(Map<String, String> tags, List<String> nodes, List<Trace.Place> place
     /** How many lanes it has. */
     int lanes() {
         return (int) number("lanes", LANES);
+    }
+
+    /** How wide its shoulder is away from the median, in centimetres; below nothing, where that is not said. */
+    double shoulder() {
+        return METRE * number(Telling.SHOULDER, -1);
     }
 
     /** How fast it may be driven, in km/h; nothing where it is not said. */

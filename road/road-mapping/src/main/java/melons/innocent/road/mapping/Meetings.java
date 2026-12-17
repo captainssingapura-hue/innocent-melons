@@ -37,6 +37,8 @@ final class Meetings {
 
     private final Map<String, Chain> through = new HashMap<>();
     private final Map<String, List<Ending>> endings = new HashMap<>();
+    /** Roads that begin of themselves where others leave off, by where that is: those run into them. */
+    private final Map<String, Chain> begun = new HashMap<>();
 
     Meetings(final List<Chain> chains) {
         for (final Chain chain : chains) {
@@ -57,9 +59,18 @@ final class Meetings {
                 .turned());
     }
 
+    /** Has {@code chain} begin of itself, and whatever ends there run into it. */
+    void begins(final Chain chain) {
+        begun.put(chain.first(), chain);
+    }
+
     private Optional<Meeting> met(final Chain chain, final boolean starting) {
         final String node = starting ? chain.first() : chain.last();
         final Trace.Place place = starting ? chain.places().getFirst() : chain.places().getLast();
+        if (begun.containsKey(node) && (begun.get(node) == chain || !starting)) {
+            return begun.get(node) == chain && starting ? Optional.empty() : Optional.of(new Meeting(begun.get(node),
+                    Where.START, place));
+        }
         if (through.containsKey(node)) {
             return Optional.of(new Meeting(through.get(node), Where.PAST, place));
         }
@@ -68,7 +79,7 @@ final class Meetings {
         final List<Ending> out = there.stream().filter(Ending::starting).toList();
         final List<Ending> from = !in.isEmpty() && (in.size() == 1 || out.size() != 1) ? in : out;
         final Ending on = from.stream().max(Comparator.comparing((Ending e) -> e.chain().main())
-                .thenComparing(e -> e.chain().length())).orElseThrow();
+                .thenComparing(e -> e.chain().street()).thenComparing(e -> e.chain().length())).orElseThrow();
         return there.size() < 2 || on.chain() == chain && on.starting() == starting ? Optional.empty()
                 : Optional.of(new Meeting(on.chain(), on.starting() ? Where.START : Where.FINISH, place));
     }

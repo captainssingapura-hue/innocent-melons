@@ -28,8 +28,10 @@ import java.util.List;
  */
 final class Reading {
 
+    /** Which part of a road's line says how wide its shoulder is, if any does. */
+    private static final int SHOULDERED = 6;
+
     private final Governed governed;
-    private final Carriageways carriageways;
     private final List<Mapped> roads = new ArrayList<>();
     private final List<Road> raised = new ArrayList<>();
     private final List<Fork> forks = new ArrayList<>();
@@ -41,7 +43,6 @@ final class Reading {
     /** Of roads that are {@code governed} so. */
     Reading(final Governed governed) {
         this.governed = governed;
-        this.carriageways = new Carriageways(governed.by().keeps());
     }
 
     MappedRoads read(final List<String> lines) {
@@ -71,7 +72,7 @@ final class Reading {
                 sections.clear();
                 carried.clear();
             }
-            case "section" -> sections.add(new Section(number(line[1]), carriageways.laid(Integer.parseInt(line[3]),
+            case "section" -> sections.add(new Section(number(line[1]), carriageways().laid(Integer.parseInt(line[3]),
                     most())).bending(bend(number(line[2]))).rising(new Grade(line.length > 4 ? number(line[4]) : 0)));
             case "carried" -> carried.add(new Stretch(number(line[1]), number(line[2]), line[3].equals("tunnel")
                     ? new Carrier.Tunnel() : new Carrier.Bridge()));
@@ -87,12 +88,24 @@ final class Reading {
 
     private Road road() {
         return new Road(road[1], asked(road[2].split(" ")), new Given.Derived<>(), new Given.Derived<>(),
-                carriageways.strips(most()), end(road[4]), end(road[5]), sections, List.of(), carried);
+                carriageways().strips(most()), end(road[4]), end(road[5]), sections, List.of(), carried);
+    }
+
+    private Carriageways carriageways() {
+        final Side keeps = governed.by().keeps();
+        return road.length > SHOULDERED ? new Carriageways(keeps, number(road[SHOULDERED].split(" ")[1]))
+                : new Carriageways(keeps, asked(road[2].split(" ")));
     }
 
     private CommonRoad asked(final String[] asked) {
-        return asked[0].equals("slip") ? new CommonRoad.Slip(CommonRoad.Slip.Speed.valueOf(asked[1]))
-                : new CommonRoad.Expressway(CommonRoad.Expressway.Speed.valueOf(asked[1]));
+        return switch (asked[0]) {
+            case "slip" -> new CommonRoad.Slip(CommonRoad.Slip.Speed.valueOf(asked[1]));
+            case "expressway" -> new CommonRoad.Expressway(CommonRoad.Expressway.Speed.valueOf(asked[1]));
+            case "street" -> new CommonRoad.Street(CommonRoad.Role.ARTERIAL, CommonRoad.Street.Speed.valueOf(
+                    asked[1]));
+            case "lane" -> new CommonRoad.Lane(CommonRoad.Lane.Speed.valueOf(asked[1]));
+            default -> throw new IllegalArgumentException("no road here is a " + asked[0]);
+        };
     }
 
     private End end(final String end) {

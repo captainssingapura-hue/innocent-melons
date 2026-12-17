@@ -24,7 +24,7 @@ record Pointed(Chart chart) implements StatelessFunctionalObject {
         double least = within;
         for (final Drawn road : chart.roads()) {
             final double[] m = road.middle();
-            if ((shown.slips() || road.main()) && x > m[0] - 60 && x < m[1] + 60 && z > m[2] - 60 && z < m[3] + 60) {
+            if (shown.shows(road) && x > m[0] - 60 && x < m[1] + 60 && z > m[2] - 60 && z < m[3] + 60) {
                 for (final Drawn.At at : road.places()) {
                     final double off = Math.max(0, Math.hypot(at.middleX() - x, at.middleZ() - z) - at.wide() / 2);
                     if (off < least) {

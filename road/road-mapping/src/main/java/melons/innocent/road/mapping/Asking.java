@@ -7,6 +7,7 @@ import melons.innocent.road.spec.Given;
 import melons.innocent.road.spec.Road;
 import melons.innocent.road.spec.Section;
 import melons.innocent.road.spec.Stretch;
+import melons.innocent.road.standard.common.CommonRoad;
 import melons.innocent.road.tracing.Traced;
 
 import java.util.ArrayList;
@@ -24,10 +25,14 @@ record Asking(Line line) implements StatelessFunctionalObject {
     /** The road, its ends at {@code start} and {@code finish}. */
     Mapped asked(final End start, final End finish) {
         final Chain chain = line.chain();
-        final Carriageways carriageways = new Carriageways();
+        final Carriageways carriageways = carriageways();
         return new Mapped(new Road(chain.name(), line.alignment().road().road().asked(), new Given.Derived<>(),
                 new Given.Derived<>(), carriageways.strips(chain.mostLanes()), start, finish, sections(), List.of(),
                 carried()), line.real());
+    }
+
+    private Carriageways carriageways() {
+        return line.chain().carriageways((CommonRoad) line.alignment().road().road().asked());
     }
 
     private List<Section> sections() {
@@ -47,7 +52,7 @@ record Asking(Line line) implements StatelessFunctionalObject {
         double from = 0;
         for (final double to : cuts) {
             final double middle = (from + to) / 2;
-            final Section section = new Section(to - from, new Carriageways().laid(line.lanes(middle),
+            final Section section = new Section(to - from, carriageways().laid(line.lanes(middle),
                     line.chain().mostLanes())).bending(piece(middle).bend());
             if (!sections.isEmpty() && sections.getLast().carriesOn(section)) {
                 sections.add(section.then(sections.removeLast().length().or(0.0) + to - from));

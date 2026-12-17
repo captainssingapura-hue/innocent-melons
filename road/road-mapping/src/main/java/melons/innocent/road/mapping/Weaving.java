@@ -91,11 +91,22 @@ final class Weaving {
         return finishes.get(chain.name());
     }
 
-    /** The chains that wait on nothing; or the first whose start is laid, if there is none. */
+    /**
+     * The chains that wait on nothing; or the first whose start is laid, if there is none. If each begins at another
+     * round and round, the longest that another only goes on as begins of itself, and that one runs into it.
+     */
     private List<Chain> ready(final List<Chain> waiting) {
         final List<Chain> ready = waiting.stream().filter(chain -> laid(chain, true) && laid(chain, false)).toList();
-        return !ready.isEmpty() ? ready : List.of(waiting.stream().filter(chain -> laid(chain, true))
-                .max(Comparator.comparing(Chain::main).thenComparing(Chain::length)).orElseThrow());
+        final Comparator<Chain> first = Comparator.comparing(Chain::main).thenComparing(Chain::length);
+        if (!ready.isEmpty()) {
+            return ready;
+        }
+        return List.of(waiting.stream().filter(chain -> laid(chain, true)).max(first).orElseGet(() -> {
+            final Chain begins = waiting.stream().filter(chain -> meetings.at(chain, true).filter(meeting ->
+                    meeting.where() == Meetings.Where.FINISH).isPresent()).max(first).orElseThrow();
+            meetings.begins(begins);
+            return begins;
+        }));
     }
 
     private boolean laid(final Chain chain, final boolean starting) {
@@ -117,6 +128,12 @@ final class Weaving {
     /** A line laid, taken in: its forks put where it leaves and joins. */
     private void woven(final Fitting.Tried tried) {
         final Chain chain = tried.line().chain();
+        if (tried.loose().start()) {
+            starts.put(chain.name(), new End.Placed(tried.line().alignment().start()));
+        }
+        if (tried.loose().finish()) {
+            finishes.put(chain.name(), new End.Free());
+        }
         tried.start().ifPresent(peeled -> starts.put(chain.name(), fork(chain, peeling(chain, true).orElseThrow(),
                 peeled)));
         tried.finish().ifPresent(peeled -> finishes.put(chain.name(), fork(chain, peeling(chain, false)

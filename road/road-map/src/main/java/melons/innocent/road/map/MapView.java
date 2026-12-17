@@ -18,6 +18,7 @@ final class MapView {
     private static final Color CASING = Color.web("#5b6670");
     private static final Color PLAIN = Color.web("#e0912f");
     private static final Color SLIP = Color.web("#edc98f");
+    private static final Color STREET = Color.web("#b9c3cc");
     private static final Color WRONG = Color.web("#b3189b");
     /** How near to the real line, in metres, and the colour of it. */
     static final double[] NEAR = {1, 2, 4};
@@ -46,8 +47,7 @@ final class MapView {
         g.setLineCap(StrokeLineCap.BUTT);
         g.setLineJoin(StrokeLineJoin.ROUND);
         under(g, at);
-        final List<Drawn> seen = chart.roads().stream().filter(road -> (shown.slips() || road.main())
-                && inSight(road, at)).toList();
+        final List<Drawn> seen = chart.roads().stream().filter(road -> shown.shows(road) && inSight(road, at)).toList();
         for (final Drawn.Carried carried : new Drawn.Carried[] {Drawn.Carried.TUNNEL, Drawn.Carried.GROUND,
             Drawn.Carried.BRIDGE}) {
             for (final boolean casing : new boolean[] {true, false}) {
@@ -163,7 +163,7 @@ final class MapView {
 
     private Color colour(final Drawn road, final Drawn.At at, final Shown shown) {
         if (!shown.near()) {
-            return road.main() ? PLAIN : SLIP;
+            return road.main() ? PLAIN : road.street() ? STREET : SLIP;
         }
         int k = 0;
         while (k < NEAR.length && at.off() > NEAR[k]) {

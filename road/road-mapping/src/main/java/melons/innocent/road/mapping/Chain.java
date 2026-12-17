@@ -1,6 +1,8 @@
 package melons.innocent.road.mapping;
 
 import hue.captains.singapura.tao.ontology.Vector;
+import melons.innocent.road.spec.Side;
+import melons.innocent.road.standard.common.CommonRoad;
 import melons.innocent.road.tracing.Trace;
 
 import java.util.ArrayList;
@@ -38,9 +40,19 @@ record Chain(String name, List<Way> ways, boolean round) implements Vector<Way> 
         return ways.getFirst().main();
     }
 
+    boolean street() {
+        return ways.getFirst().street();
+    }
+
+    /** What lies across it, made as a road {@code asked} for as that: its shoulder as wide as is said, if it is. */
+    Carriageways carriageways(final CommonRoad asked) {
+        final double shoulder = ways.getFirst().shoulder();
+        return shoulder < 0 ? new Carriageways(Side.LEFT, asked) : new Carriageways(Side.LEFT, shoulder);
+    }
+
     /** Whether it turns as sharply as streets do, and is laid the more finely for it. */
     boolean fine() {
-        return ways.getFirst().sharp();
+        return street() || ways.getFirst().sharp();
     }
 
     /**

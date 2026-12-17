@@ -9,6 +9,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,14 +27,19 @@ import javax.xml.parsers.DocumentBuilderFactory;
  */
 record Extract(Middle middle, Telling telling, boolean mirrored) implements StatelessFunctionalObject {
 
-    List<Way> ways(final File extract) throws Exception {
-        final NodeList listed = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(extract)
-                .getElementsByTagName("way");
-        final List<Way> ways = new ArrayList<>();
-        for (int k = 0; k < listed.getLength(); k++) {
-            way((Element) listed.item(k)).filter(way -> way.nodes().size() > 1).ifPresent(ways::add);
+    /** Those in {@code extracts}, one that is in more than one of them but once. */
+    List<Way> ways(final List<File> extracts) throws Exception {
+        final Map<String, Way> ways = new LinkedHashMap<>();
+        for (final File extract : extracts) {
+            final NodeList listed = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(extract)
+                    .getElementsByTagName("way");
+            for (int k = 0; k < listed.getLength(); k++) {
+                final Element element = (Element) listed.item(k);
+                way(element).filter(way -> way.nodes().size() > 1).ifPresent(way ->
+                        ways.putIfAbsent(element.getAttribute("id"), way));
+            }
         }
-        return parted(ways);
+        return parted(List.copyOf(ways.values()));
     }
 
     private Optional<Way> way(final Element element) {

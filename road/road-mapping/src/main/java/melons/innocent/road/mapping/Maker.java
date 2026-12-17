@@ -20,13 +20,21 @@ import java.util.List;
  * @param middle   where the map's middle is
  * @param telling  what the place's map means by what it says
  * @param governed whose roads they are
+ * @param streets  which of the streets it tells of are made
  */
-public record Maker(Middle middle, Telling telling, Governed governed) implements StatelessFunctionalObject {
+public record Maker(Middle middle, Telling telling, Governed governed, Flanking streets)
+        implements StatelessFunctionalObject {
 
-    /** The roads in {@code extract}; and to {@code unsaid}, each crossing the map does not say which is over. */
-    public MappedRoads made(final File extract, final List<String> unsaid) throws Exception {
+    /** Of a map that tells of no streets. */
+    public Maker(final Middle middle, final Telling telling, final Governed governed) {
+        this(middle, telling, governed, new Flanking(1));
+    }
+
+    /** The roads in {@code extracts}; and to {@code unsaid}, each crossing the map does not say which is over. */
+    public MappedRoads made(final List<File> extracts, final List<String> unsaid) throws Exception {
         final boolean mirrored = governed.by().keeps() == Side.RIGHT;
-        final List<Chain> chains = new Chains().of(new Extract(middle, telling, mirrored).ways(extract));
+        final List<Chain> chains = new Chains().of(streets.kept(new Extract(middle, telling, mirrored)
+                .ways(extracts)));
         final Weaving weaving = new Weaving(chains);
         final List<Mapped> roads = chains.stream().map(chain -> new Asking(weaving.lines().get(chain.name()))
                 .asked(weaving.start(chain), chain.round() ? new End.Round() : weaving.finish(chain))).toList();

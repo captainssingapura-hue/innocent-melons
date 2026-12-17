@@ -9,6 +9,7 @@ import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Side;
 import melons.innocent.road.spec.Stretch;
 import melons.innocent.road.spec.Strip;
+import melons.innocent.road.standard.common.CommonRoad;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -71,7 +72,12 @@ record Drawn(Mapped mapped, List<At> places, double[] middle) implements Scalar 
 
     /** Whether it is an expressway's carriageway, and not a slip road. */
     boolean main() {
-        return !mapped.road().name().startsWith("slip");
+        return mapped.road().asked() instanceof CommonRoad.Expressway;
+    }
+
+    /** Whether it is a street, and neither. */
+    boolean street() {
+        return !main() && !(mapped.road().asked() instanceof CommonRoad.Slip);
     }
 
     /** A road's places worked out. */

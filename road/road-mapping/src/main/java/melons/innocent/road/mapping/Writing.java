@@ -9,6 +9,7 @@ import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Road;
 import melons.innocent.road.spec.Section;
 import melons.innocent.road.spec.Separation;
+import melons.innocent.road.spec.Side;
 import melons.innocent.road.spec.Stretch;
 import melons.innocent.road.standard.common.CommonRoad;
 
@@ -76,6 +77,13 @@ record Writing(String called, int digits) implements StatelessFunctionalObject {
         final List<String> lines = new ArrayList<>(List.of(line("road", road.name(), asked(road.asked()
                 instanceof CommonRoad common ? common : null), "" + (road.strips().count() - 2), end(road.start()),
                 end(road.finish()))));
+        // only where it is not as wide as on most such roads
+        final Carriageways most = new Carriageways(road.strips().lined() == Side.RIGHT ? Side.LEFT : Side.RIGHT,
+                (CommonRoad) road.asked());
+        final double outer = most.outer(road.sections().getFirst());
+        if (outer != most.outer()) {
+            lines.set(0, line(lines.getFirst(), "shoulder " + number(outer)));
+        }
         for (final Section section : road.sections()) {
             final String laid = line("section", number(section.length().or(0.0)), String.format(Locale.ROOT, "%.12e",
                     section.bend().curvature()), "" + (section.laid().stream().filter(l -> l.wide() > 0).count() - 2));
@@ -93,6 +101,8 @@ record Writing(String called, int digits) implements StatelessFunctionalObject {
         return switch (road) {
             case CommonRoad.Expressway expressway -> "expressway " + expressway.at();
             case CommonRoad.Slip slip -> "slip " + slip.at();
+            case CommonRoad.Street street -> "street " + street.at();
+            case CommonRoad.Lane lane -> "lane " + lane.at();
             case null, default -> throw new IllegalArgumentException("not a road written here: " + road);
         };
     }

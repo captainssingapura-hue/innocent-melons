@@ -8,15 +8,15 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Every road in an OpenStreetMap extract as the map has it, made or not: to be seen beneath those that are.
+ * Every road in OpenStreetMap extracts as the map has it, made or not: to be seen beneath those that are.
  *
  * @param middle where the map's middle is
  */
 public record Underlay(Middle middle) implements StatelessFunctionalObject {
 
     /** Their lines, in centimetres from the middle. */
-    public List<Trace> of(final File extract) throws Exception {
-        return new Extract(middle, Optional::of, false).ways(extract).stream().map(way -> new Trace(way.places()))
+    public List<Trace> of(final List<File> extracts) throws Exception {
+        return new Extract(middle, Optional::of, false).ways(extracts).stream().map(way -> new Trace(way.places()))
                 .toList();
     }
 }
