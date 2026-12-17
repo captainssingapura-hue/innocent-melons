@@ -3,6 +3,7 @@ package melons.innocent.road.survey;
 import melons.innocent.road.design.Alignment;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Soundness;
+import melons.innocent.road.spec.Authority;
 import melons.innocent.road.spec.Bend;
 import melons.innocent.road.spec.Carrier;
 import melons.innocent.road.spec.End;
@@ -10,6 +11,7 @@ import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Given;
 import melons.innocent.road.spec.Governed;
 import melons.innocent.road.spec.Laid;
+import melons.innocent.road.spec.Mirrored;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Road;
@@ -26,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Year;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -65,6 +68,20 @@ class SpacingTest {
         assertEquals(middle, was.lines().get("south").at(LENGTH / 2).x() - now.lines().get("south").at(LENGTH / 2).x(),
                 60);
         assertTrue(Math.abs(now.lines().get("north").at(0).x()) < 20, "it gives way where there is room");
+    }
+
+    /** Over each other by more than half of either, as a map has them, and where traffic keeps right: to its right. */
+    @Test
+    void twoThatGoOppositeWaysWhereTrafficKeepsRight() {
+        final Network network = new Network(new Governed(new Authority("a country", Optional.of(CommonStandard.ANYONE),
+                Side.LEFT), Year.of(2026)), List.of(north, road("south", FAST, at(0, LENGTH, 181), List.of(
+                        bending(LENGTH, -2_865_000)), List.of())), List.of(), List.of(), List.of(), List.of());
+        final Layout left = new Layout(spaced(network), standards);
+        final Layout right = new Layout(spaced(new Mirrored(network).network()), standards);
+        for (double s = 0; s < LENGTH; s += 5_000) {
+            assertEquals(-left.lines().get("north").at(s).x(), right.lines().get("north").at(s).x(), 1);
+            assertEquals(-left.lines().get("south").at(s).x(), right.lines().get("south").at(s).x(), 1);
+        }
     }
 
     @Test

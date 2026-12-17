@@ -8,7 +8,6 @@ import melons.innocent.road.spec.Carrier;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Side;
-import melons.innocent.road.spec.Strip;
 import melons.innocent.road.standard.defaults.Lookup;
 
 import java.util.ArrayList;
@@ -35,8 +34,6 @@ public final class Roads {
     private static final double ROUND = 800;
     /** How high a road's surface is over what it is laid on. */
     static final double PAVED = 5;
-    /** A lane narrower than this is none yet, or no more. */
-    private static final double LANE = 200;
     /** How far from where it joins another a road may come out, in centimetres. */
     private static final double ASTRAY = 10;
     /** How near a fork a road has a row, before it and after it: there its edge steps in or out by a lane. */
@@ -164,12 +161,12 @@ public final class Roads {
         final Alignment line = layout.lines().get(road);
         final Pose at = line.at(s);
         final double heading = Math.toRadians(at.heading());
-        final double wider = easing.wider(road, s) - narrowing.left(road, s);
-        final double in = narrowing.right(road, s);
+        final double wider = easing.wider(road, Side.LEFT, s) - narrowing.left(road, s);
+        final double in = narrowing.right(road, s) - easing.wider(road, Side.RIGHT, s);
         final Row.Way right = new Row.Way(StrictMath.cos(heading), -StrictMath.sin(heading));
         return new Row(s, at.x(), at.z(), at.up() + PAVED, right,
                 -line.road().edge(Side.LEFT, s) - wider, line.road().edge(Side.RIGHT, s) - in,
-                roofed(road, s, at.up()), lines(line, s, wider, in));
+                roofed(road, s, at.up()), new LaneLines(line).at(s, wider, in));
     }
 
     /** Whether {@code road} goes on in a tunnel {@code s} along it: where it is said to, and is deep enough. */
@@ -181,36 +178,6 @@ public final class Roads {
     /** Where another road runs beside, in one carriageway. */
     Beside beside() {
         return beside;
-    }
-
-    /**
-     * The edges of its lanes {@code s} along it, from the right, the first of them {@code in} by so much and the last
-     * {@code wider} out; with none of those between that would leave a lane too narrow to be one.
-     */
-    private List<Double> lines(final Alignment line, final double s, final double wider, final double in) {
-        final List<Double> lines = new ArrayList<>();
-        final List<Strip> strips = line.road().road().strips().listed();
-        double across = line.road().edge(Side.RIGHT, s);
-        for (int k = strips.size() - 1; k >= 0; k--) {
-            final double wide = line.road().widths().get(k).at(s).wide();
-            if (strips.get(k) instanceof Strip.Lane && wide > LANE) {
-                if (lines.isEmpty()) {
-                    lines.add(across);
-                }
-                lines.add(across - wide);
-            }
-            across -= wide;
-        }
-        if (lines.isEmpty() || wider == 0 && in == 0) {
-            return lines;
-        }
-        final double first = lines.getFirst() - in;
-        final double last = lines.getLast() - wider;
-        final List<Double> moved = new ArrayList<>(List.of(first));
-        lines.subList(1, lines.size() - 1).stream().filter(at -> at < first - LANE && at > last + LANE)
-                .forEach(moved::add);
-        moved.add(last);
-        return moved;
     }
 
     private void parted(final Alignment line) {

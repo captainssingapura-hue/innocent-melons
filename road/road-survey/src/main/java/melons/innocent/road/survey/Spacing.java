@@ -21,7 +21,7 @@ import java.util.stream.IntStream;
 
 /**
  * Finds room between roads that a map has on top of each other, or with none between them, and draws them again that
- * far aside. Of two that go opposite ways each gives way to its left, as traffic keeps left, half of what is wanted.
+ * far aside. Of two that go opposite ways each gives way to the side traffic keeps to, half of what is wanted.
  * Of two that go the same way the slower gives way, away from the other. Near where it leaves or joins a road no
  * faster than it, that road gives way with it, as it has to come out there. What of it is still wanting once they are
  * drawn is found again, and added, and they are drawn again from where they were, until nothing is. A road between
@@ -134,7 +134,8 @@ public final class Spacing {
 
     private Place place(final Layout now, final String road, final double s) {
         final Alignment line = now.lines().get(road);
-        return new Place(road, s, line.at(s), line.road().edge(Side.LEFT, s), line.road().edge(Side.RIGHT, s));
+        return new Place(road, s, line.at(s), line.road().edge(Side.LEFT, s), line.road().edge(Side.RIGHT, s),
+                now.network().over(line.road().road()).by().keeps());
     }
 
     /** How much further to its left each road is to go, all along it, each of any two given its share. */
