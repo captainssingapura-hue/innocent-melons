@@ -9,6 +9,7 @@ import com.example.fxsuite.existence.Spaces;
 import com.example.fxsuite.existence.Through;
 import com.example.fxsuite.existence.Uses;
 import com.example.fxsuite.taxonomy.Leaf;
+import melons.innocent.lifts.spec.Well;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,9 +24,10 @@ import java.util.List;
  * @param rooms  its spaces
  * @param waysIn where it is come into from outside
  * @param stairs its stairs, each from a space to the one over it
+ * @param wells  the rooms it offers for lifts, each for a bank of them
  */
 public record Structure(List<Part> parts, List<Volume> shape, List<Room> rooms, List<WayIn> waysIn,
-                        List<Stair> stairs) {
+                        List<Stair> stairs, List<Well> wells) {
 
     /** How near a way in must be to a space's edge to be a way into it. */
     static final double NEAR = 50;
@@ -58,8 +60,15 @@ public record Structure(List<Part> parts, List<Volume> shape, List<Room> rooms, 
         this(parts, shape, rooms, waysIn, List.of());
     }
 
+    /** One with no room for lifts. */
+    public Structure(final List<Part> parts, final List<Volume> shape, final List<Room> rooms,
+                     final List<WayIn> waysIn, final List<Stair> stairs) {
+        this(parts, shape, rooms, waysIn, stairs, List.of());
+    }
+
     public Structure {
         stairs = List.copyOf(stairs);
+        wells = List.copyOf(wells);
         parts = List.copyOf(parts);
         shape = List.copyOf(shape);
         rooms = List.copyOf(rooms);
@@ -80,7 +89,8 @@ public record Structure(List<Part> parts, List<Volume> shape, List<Room> rooms, 
      * Everything wrong with it as a thing that works, all of it; none if nothing is. It is made of something; each
      * part is an element, each space a kind of space for a use, as the taxonomy has them; a space people spend their
      * time in ({@link Occupied}) is reached, by a way in or by a stair from a space that is; a space gone through
-     * ({@link Through}) has two ways in, its ends.
+     * ({@link Through}) has two ways in, its ends; and each well it offers for
+     * lifts is as it says ({@link WellHeld}).
      */
     public List<String> problems() {
         final List<String> problems = new ArrayList<>();
@@ -106,6 +116,7 @@ public record Structure(List<Part> parts, List<Volume> shape, List<Room> rooms, 
                 problems.add(what + ": gone through, and it has " + ways + " of its two ends");
             }
         }
+        wells.forEach(well -> problems.addAll(new WellHeld(well, solids()).problems()));
         return problems;
     }
 

@@ -1,6 +1,7 @@
 package melons.innocent.testkit.umbrella;
 
 import java.io.IOException;
+import java.util.stream.Stream;
 
 /**
  * The bench opened: the figure goes about what is worked on, which is chosen in the walk's window, as is whether it is
@@ -14,6 +15,8 @@ public final class UmbrellaWalk {
     }
 
     public static void main(final String[] args) throws IOException {
-        new UmbrellaBench("The bench for umbrella objects: what the engine is told", new Subjects().all()).opened();
+        new UmbrellaBench("The bench for umbrella objects: what the engine is told",
+                Stream.concat(new Subjects().all().stream(),
+                new Machines().all().stream()).toList()).opened();
     }
 }

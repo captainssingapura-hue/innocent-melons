@@ -10,6 +10,7 @@ import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.motion.Carried;
 import melons.innocent.core.motion.Motion;
 
 import java.util.List;
@@ -69,6 +70,10 @@ public interface Roaming {
      */
     default List<Courier.Placed> seen(final double blend) {
         return figures(blend);
+    }
+
+    /** The lead was carried along by what it is on since its last step: nothing, to one that is never carried. */
+    default void carried(final Carried by) {
     }
 
     /** How the lead is moving, as the core engine detects it from the run's steps: not known, of most. */

@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The core's surface moves in the town, with no window: its ramps and spirals gone up by figures of any size. */
 class SurfaceMovesWalkedTest {
 
-    private final Town town = new Town();
+    private final Town town = new Town(new Flats());
 
     private Vec3 walked(final double size, final Aloft first, final String script) {
         final InScene setting = new InScene(new TownScene(town).scene());

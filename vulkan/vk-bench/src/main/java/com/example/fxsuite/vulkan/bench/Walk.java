@@ -57,7 +57,8 @@ import java.util.function.Function;
  * JavaFX window beside it says so. For a run with nobody at the keys: {@code -Dbench.script=} a script as the engine
  * writes them drives the avatar and ends the run when it ends, {@code -Dbench.settle=} so many thousandths of a
  * second ends it after that long, and {@code -Dbench.snapshot=} a file saves, as it ends, the picture the card draws
- * for its window.
+ * for its window. {@code -Dbench.checks=false} has nothing the card is told looked over as it is told, for playing and
+ * for measuring how fast a place is drawn; a place being made is walked with it looked over, which finds its mistakes.
  *
  * <p>A run can be kept and played again, and filmed ({@link Run}, {@link Filming}). {@code -Dbench.record=} a file
  * keeps each step of the run as it is taken, whoever drives it; {@code -Dbench.replay=} a file plays a kept run
@@ -193,7 +194,7 @@ public final class Walk {
     /** The walk in its windows, the card's and JavaFX's, until it ends. */
     private void walked(final Roaming roaming) throws IOException {
         try (Desk desk = new Desk();
-             Card card = new Card(desk);
+             Card card = new Card(desk, !"false".equals(System.getProperty("bench.checks", "true")));
              Window window = card.window(title + ", drawn on " + card.name(), WIDTH, HEIGHT);
              Place place = placing.apply(card, laid = new Laid().asking(card.rays()));
              Cast cast = new Cast(card, laid);

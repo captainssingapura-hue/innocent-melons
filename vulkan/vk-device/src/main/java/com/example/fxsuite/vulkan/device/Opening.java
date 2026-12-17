@@ -21,25 +21,28 @@ import static org.lwjgl.vulkan.VK13.*;
  * asked for by name, and where it is not installed nothing is opened at all. {@code windowed} is whatever more a
  * window needs of the way in; nothing, for a card that only draws pictures.
  */
-record Opening(Said said, List<String> windowed) {
+record Opening(Said said, List<String> windowed, boolean checked) {
 
     private static final String LAYER = "VK_LAYER_KHRONOS_validation";
     private static final String CALLED = "fxsuite";
 
-    /** The way in, kept by {@code owner}, with the layer heard from its very making. */
+    /** The way in, kept by {@code owner}; where it is {@code checked}, with the layer heard from its very making. */
     VkInstance opened(final Owner owner) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            layered(stack);
             final PointerBuffer extensions = stack.mallocPointer(windowed.size() + 1);
-            extensions.put(stack.UTF8(VK_EXT_DEBUG_UTILS_EXTENSION_NAME));
+            if (checked) {
+                layered(stack);
+                extensions.put(stack.UTF8(VK_EXT_DEBUG_UTILS_EXTENSION_NAME));
+            }
             windowed.forEach(extension -> extensions.put(stack.UTF8(extension)));
             final VkApplicationInfo told = VkApplicationInfo.calloc(stack).sType$Default()
                     .pApplicationName(stack.UTF8(CALLED)).apiVersion(VK_API_VERSION_1_3);
             final VkInstanceCreateInfo asked = VkInstanceCreateInfo.calloc(stack).sType$Default()
-                    .pNext(said.asked(stack).address())
                     .pApplicationInfo(told)
-                    .ppEnabledLayerNames(stack.pointers(stack.UTF8(LAYER)))
                     .ppEnabledExtensionNames(extensions.flip());
+            if (checked) {
+                asked.pNext(said.asked(stack).address()).ppEnabledLayerNames(stack.pointers(stack.UTF8(LAYER)));
+            }
             final PointerBuffer made = stack.mallocPointer(1);
             new Checked("vkCreateInstance").of(vkCreateInstance(asked, null, made));
             final VkInstance instance = new VkInstance(made.get(0), asked);
@@ -66,8 +69,8 @@ record Opening(Said said, List<String> windowed) {
         final VkLayerProperties.Buffer layers = VkLayerProperties.malloc(count.get(0), stack);
         new Checked("vkEnumerateInstanceLayerProperties").of(vkEnumerateInstanceLayerProperties(count, layers));
         if (layers.stream().noneMatch(layer -> layer.layerNameString().equals(LAYER))) {
-            throw new Refused("vkCreateInstance", LAYER + " is not installed, and nothing is drawn without it:"
-                    + " it comes with the Vulkan SDK");
+            throw new Refused("vkCreateInstance", LAYER + " is not installed, and nothing is drawn without it"
+                    + " unless that is asked for: it comes with the Vulkan SDK");
         }
     }
 }

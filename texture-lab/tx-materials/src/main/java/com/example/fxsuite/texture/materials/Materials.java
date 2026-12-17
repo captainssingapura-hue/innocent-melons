@@ -32,7 +32,7 @@ public record Materials() {
     /** The tree, read from its leaves, each node with its meaning. */
     public Taxonomy tree() {
         return new Taxonomy("materials", new Matter(), List.of(new Gold(), new Bronze(),
-                new Titanium(), new Gunmetal(), new Steel(), new Aluminium(), new CommonRedBrick(),
+                new Titanium(), new Gunmetal(), new Steel(), new BrushedSteel(), new Aluminium(), new CommonRedBrick(),
                 new ChineseGreyBrick(), new Adobe(), new Rubble(), new DressedStone(), new Concrete(), new Asphalt(),
                 new RoadPaint(),
                 new Enamel(), new Rubber(), new GlossPaint(), new MetallicPaint(), new Glass(), new LitGlass(),
@@ -56,6 +56,7 @@ public record Materials() {
     public record Titanium() implements Leaf<Metal>, Material { public Metal parent() { return new Metal(); } }
     public record Gunmetal() implements Leaf<Metal>, Material { public Metal parent() { return new Metal(); } }
     public record Steel() implements Leaf<Metal>, Material { public Metal parent() { return new Metal(); } }
+    public record BrushedSteel() implements Leaf<Metal>, Material { public Metal parent() { return new Metal(); } }
     public record Aluminium() implements Leaf<Metal>, Material { public Metal parent() { return new Metal(); } }
 
     // Masonry: laid piece on piece

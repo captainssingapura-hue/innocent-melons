@@ -6,6 +6,7 @@ import com.example.fxsuite.vulkan.form.Panel;
 import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Look;
+import com.example.fxsuite.vulkan.shade.Shader;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Colour;
 import com.example.fxsuite.vulkan.term.Surface;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.lwjgl.system.Configuration;
 import org.lwjgl.system.MemoryUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -56,6 +58,22 @@ class CardTest {
             near(picture, 40, 23, 26, 51, 77, "in the square's other half, the sky");
             near(picture, 2, 2, 26, 51, 77, "in a corner, the sky");
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say of it");
+        }
+    }
+
+    @Test
+    void twoShadersWithTheSameWordsAreCompiledOnce() {
+        final List<Shader> asked = new ArrayList<>();
+        final Compiler counted = shader -> {
+            asked.add(shader);
+            return new Standard().compiled(shader);
+        };
+        try (Card card = new Card(counted)) {
+            final Picture first = drawn(card);
+            assertEquals(2, asked.size(), "where its points are, and their colours");
+            final Picture again = drawn(card);
+            assertEquals(2, asked.size(), "and the same look made again has nothing compiled");
+            assertEquals(first.at(23, 40), again.at(23, 40), "and draws as the first did");
         }
     }
 

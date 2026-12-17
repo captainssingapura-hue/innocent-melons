@@ -34,6 +34,8 @@ public final class GenericPointBlock
     static final double SHAFT_WALL = 20;
     static final double SHAFT_ACROSS = 400;
     static final double SHAFT_ALONG = 250;
+    /** How many lifts are in it. */
+    static final int CARS = 2;
     /** How wide the stair is at most. */
     static final double STAIR_WIDE = 295;
 
@@ -61,7 +63,8 @@ public final class GenericPointBlock
                 (ExecutiveFlat.DOOR_FROM + ExecutiveFlat.DOOR_TO) / 2 - c, 0);
         final List<Structure.WayIn> ways = IntStream.of(3, 0, 1, 2).mapToObj(q -> new Turned(q, 0, 0).way(west))
                 .toList();
-        return new Structure(raised.parts(), raised.shape(), raised.rooms(), ways, raised.stairs());
+        return new Structure(raised.parts(), raised.shape(), raised.rooms(), ways, raised.stairs(),
+                raised.wells());
     }
 
     /**
@@ -88,7 +91,8 @@ public final class GenericPointBlock
         slabs.add(new FloorPlan.Slab(-c, -c, c, c));
         final DogLeg stair = stair(c);
         cores.addAll(stairWalls(c, stair));
-        return new FloorPlan(walls, cores, slabs, covers, List.of(stair));
+        return new FloorPlan(walls, cores, slabs, covers, List.of(stair), List.of(new LiftShaft("the lifts", 0, 0, 180,
+                SHAFT_ACROSS - 2 * SHAFT_WALL, SHAFT_ALONG - 2 * SHAFT_WALL, SHAFT_WALL, CARS)));
     }
 
     /**
@@ -150,14 +154,13 @@ public final class GenericPointBlock
                 CORE_WALL, "front door"), FloorPlan.Kind.DOOR);
     }
 
-    /** The lifts' shaft, at the lobby's middle, closed all round. */
+    /** The walls of the lifts' shaft, at the lobby's middle, but for its front, to the south, which its lifts open. */
     private List<FloorPlan.Wall> shaft() {
         final double a = (SHAFT_ACROSS - SHAFT_WALL) / 2;
         final double b = (SHAFT_ALONG - SHAFT_WALL) / 2;
         return List.of(
-                new FloorPlan.Wall(-a - SHAFT_WALL / 2, -b, a + SHAFT_WALL / 2, -b, SHAFT_WALL, "lift shaft"),
                 new FloorPlan.Wall(-a - SHAFT_WALL / 2, b, a + SHAFT_WALL / 2, b, SHAFT_WALL, "lift shaft"),
-                new FloorPlan.Wall(-a, -b + SHAFT_WALL / 2, -a, b - SHAFT_WALL / 2, SHAFT_WALL, "lift shaft"),
-                new FloorPlan.Wall(a, -b + SHAFT_WALL / 2, a, b - SHAFT_WALL / 2, SHAFT_WALL, "lift shaft"));
+                new FloorPlan.Wall(-a, -b - SHAFT_WALL / 2, -a, b - SHAFT_WALL / 2, SHAFT_WALL, "lift shaft"),
+                new FloorPlan.Wall(a, -b - SHAFT_WALL / 2, a, b - SHAFT_WALL / 2, SHAFT_WALL, "lift shaft"));
     }
 }

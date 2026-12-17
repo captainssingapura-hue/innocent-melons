@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Melon town on the card: every street, the elevated road and every block of flats drawn with the validation layer
- * silent, pictured from high over it, from over a corner, along the elevated road and from a street, written to
+ * Melon town on the card: every street, the elevated road and every building drawn with the validation layer silent,
+ * pictured from high over it, from over a corner, along the elevated road and from a street, written to
  * {@code target/card}.
  */
 class TownOnTheCardTest {
@@ -39,7 +39,7 @@ class TownOnTheCardTest {
         Files.createDirectories(Path.of("target", "card"));
         try (Card card = new Card(); Canvas canvas = card.canvas(WIDTH, HEIGHT);
              Place place = new TownPlace(card, laid)) {
-            assertTrue(place.said().contains("blocks of flats"), place.said());
+            assertTrue(place.said().contains(" buildings, "), place.said());
             System.out.println(place.said());
             pictured(canvas, place, new Orbit(new Vec3(0, 0, 0), 30, 55, 140_000), "town-from-high");
             pictured(canvas, place, new Orbit(new Vec3(-20_000, 2_000, -20_000), 225, 25, 60_000), "town-a-corner");

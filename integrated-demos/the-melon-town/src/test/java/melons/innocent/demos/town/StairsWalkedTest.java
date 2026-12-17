@@ -35,7 +35,7 @@ class StairsWalkedTest {
     private static final double GROUND = 2;
     private static final double STOREY = 362;
 
-    private final Town town = new Town();
+    private final Town town = new Town(new Flats());
 
     /** Steps that walk a figure from spot to spot over the ground, turning to face each, and then stand. */
     private static final class Along implements Source {

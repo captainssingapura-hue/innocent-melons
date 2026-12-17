@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class FloorsWalkedTest {
 
-    private final Town town = new Town();
+    private final Town town = new Town(new Flats());
 
     /** Every surface the figure was on, in turn, flown as {@code script} says from {@code first}. */
     private List<String> walked(final InScene setting, final Aloft first, final String script) {

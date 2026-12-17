@@ -19,6 +19,7 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.motion.Carried;
 import melons.innocent.core.motion.Motion;
 
 import java.util.ArrayList;
@@ -74,6 +75,11 @@ record Grouped(Flying flying, Group group) implements Roamer {
             flown.motion().ifPresent(motion -> group.led(new Vec3(motion.at().across(), motion.at().up(),
                     motion.at().along()), flown.yaw(1)));
             return blend;
+        }
+
+        @Override
+        public void carried(final Carried by) {
+            flown.carried(by);
         }
 
         @Override

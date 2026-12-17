@@ -6,17 +6,18 @@ import java.util.List;
  * A storey's plan: its structure, its shear walls, each a straight line in plan so thick, its cores' among them
  * apart, the walls round its stairs and lifts, and its slabs, each a rectangle in plan; and its cover, the walls that
  * close it in from outside and hold nothing up, each a straight run in plan, so thick, of its kind; and its stairs,
- * each up from every storey to the next ({@link DogLeg}). The same plan, storey on storey, is the building
- * ({@link Raised}). In centimetres, across and along, its front toward along.
+ * each up from every storey to the next ({@link DogLeg}); and its shafts for lifts ({@link LiftShaft}). The same plan,
+ * storey on storey, is the building ({@link Raised}). In centimetres, across and along, its front toward along.
  *
  * @param walls  its shear walls but its cores'
  * @param cores  its cores' shear walls, round its stairs and lifts
  * @param slabs  its slabs
  * @param covers its cover
  * @param stairs its stairs
+ * @param lifts  its shafts for lifts
  */
 public record FloorPlan(List<Wall> walls, List<Wall> cores, List<Slab> slabs, List<Cover> covers,
-                        List<DogLeg> stairs) {
+                        List<DogLeg> stairs, List<LiftShaft> lifts) {
 
     public FloorPlan {
         walls = List.copyOf(walls);
@@ -24,6 +25,13 @@ public record FloorPlan(List<Wall> walls, List<Wall> cores, List<Slab> slabs, Li
         slabs = List.copyOf(slabs);
         covers = List.copyOf(covers);
         stairs = List.copyOf(stairs);
+        lifts = List.copyOf(lifts);
+    }
+
+    /** One with no lifts. */
+    public FloorPlan(final List<Wall> walls, final List<Wall> cores, final List<Slab> slabs, final List<Cover> covers,
+                     final List<DogLeg> stairs) {
+        this(walls, cores, slabs, covers, stairs, List.of());
     }
 
     /** One with no cores nor stairs. */

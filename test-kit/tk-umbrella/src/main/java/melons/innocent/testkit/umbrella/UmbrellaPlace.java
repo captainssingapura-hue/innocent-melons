@@ -24,6 +24,7 @@ import melons.innocent.testkit.SiteDrawn;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -156,9 +157,10 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
         setting.sized(size.value() / 100);
         setting.become(stand.scene());
         engines.chosen(figured.step());
-        told.readied(stand.scene(), clothed() ? Optional.of(stand.subject().name()) : Optional.empty());
+        told.readied(stand.scene(), clothed() ? stand.subject().worn().keySet().stream().map(Path::thing)
+                .collect(Collectors.toSet()) : Set.of());
         if (clothed()) {
-            dressed.readied(stand.subject());
+            dressed.readied(stand.subject(), stand.scene());
         }
         final Subject on = stand.subject();
         final Bounds round = on.umbrella().bounds();
@@ -181,7 +183,7 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
     @Override
     public void seenThrough(final Pass pass, final Camera camera) {
         if (clothed()) {
-            dressed.drawn(pass, camera, stand.scene(), true);
+            dressed.drawn(pass, camera, true);
         }
     }
 
@@ -192,7 +194,7 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
                 .matrix(), camera);
         told.drawn(pass, camera, stand.subject().name());
         if (clothed()) {
-            dressed.drawn(pass, camera, stand.scene(), false);
+            dressed.drawn(pass, camera, false);
         } else {
             stand.asked(middle(), near.value() * METRE).stream().limit(MOST).forEach(asked -> {
                 final Vec3 colour = asked.off().far() > 0 ? new Vec3(1, 0.7, 0.1) : new Vec3(1, 0.1, 0.1);

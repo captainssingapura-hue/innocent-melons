@@ -25,7 +25,7 @@ class SpiralWalkedTest {
 
     private static final String ON = "The one flown is on its feet on ";
 
-    private final Town town = new Town();
+    private final Town town = new Town(new Flats());
 
     /**
      * Where the figure's feet are at the end, flown as {@code script} says from {@code first}; having been, once on

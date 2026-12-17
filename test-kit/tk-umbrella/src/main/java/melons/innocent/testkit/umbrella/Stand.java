@@ -2,6 +2,7 @@ package melons.innocent.testkit.umbrella;
 
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.moving.Body;
 import melons.innocent.core.scene.Form;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
@@ -95,6 +96,7 @@ public final class Stand {
     public Optional<String> taken(final Place place) {
         final Optional<String> nearest = scene.things().keySet().stream()
                 .filter(name -> !name.equals(subject.name()) && !name.equals(GROUND))
+                .filter(name -> !(scene.thing(name).umbrella() instanceof Body))
                 .min(Comparator.comparingDouble(name -> scene.far(place, new Path(name))));
         nearest.ifPresent(name -> scene = scene.changes().gone(name).scene());
         return nearest;

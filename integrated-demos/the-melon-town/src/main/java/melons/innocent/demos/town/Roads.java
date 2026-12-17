@@ -8,13 +8,9 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.demos.village.Built;
 import melons.innocent.physics.existences.SubWorlds;
 import melons.innocent.road.bridge.Bridge;
-import melons.innocent.road.bridge.Carried;
 import melons.innocent.road.bridge.Flat;
-import melons.innocent.road.bridge.GenericSpiralRamp;
 import melons.innocent.road.bridge.Helix;
 import melons.innocent.road.bridge.Piers;
-import melons.innocent.road.bridge.Spiral;
-import melons.innocent.road.bridge.SpiralRampSpec;
 import melons.innocent.road.surface.Course;
 import melons.innocent.road.surface.Placed;
 import melons.innocent.road.surface.Section;
@@ -40,7 +36,7 @@ import java.util.List;
  *
  * @param cell how far across the town is, in centimetres
  */
-record Roads(double cell) {
+record Roads(double cell) implements Network {
 
     /** How many lanes each way a street has and how wide each is. */
     private static final int LANES = 2;
@@ -97,7 +93,8 @@ record Roads(double cell) {
     }
 
     /** Every road there is: the streets, the elevated road, the spirals. */
-    List<Way> ways() {
+    @Override
+    public List<Way> ways() {
         final List<Way> ways = new ArrayList<>(streets());
         ways.addAll(elevatedRoad());
         ways.addAll(spirals());
@@ -105,7 +102,8 @@ record Roads(double cell) {
     }
 
     /** Every street, where it runs. */
-    List<Way> streets() {
+    @Override
+    public List<Way> streets() {
         final List<Way> streets = new ArrayList<>();
         final double half = cell / 2;
         final double side = street() / 2;
@@ -150,15 +148,11 @@ record Roads(double cell) {
                         under, Piers.SINGLE, new Flat(0)).structure())));
     }
 
-    /**
-     * Three spiral ramps, each by itself on a plot among the housing: a tight one of two turns round a core; a wide
-     * one of a single turn on columns, as high as the viaduct; and a tall one of four turns on columns.
-     */
-    List<Way> spirals() {
-        return List.of(
-                spiral(1, new SpiralRampSpec<>(1, 350, 50, 1_400, 700, 2, Carried.CORE), -8_000, -30_000),
-                spiral(2, new SpiralRampSpec<>(2, 350, 100, 3_000, 800, 1, Carried.COLUMNS), 8_500, -30_000),
-                spiral(3, new SpiralRampSpec<>(1, 350, 50, 1_800, 800, 4, Carried.COLUMNS), -8_000, 30_000));
+    /** The spiral ramps, each by itself on a plot among the housing; the wide one is as high as the viaduct. */
+    @Override
+    public List<Way> spirals() {
+        final Ramps ramps = new Ramps(0);
+        return List.of(ramps.way(1, -8_000, -30_000), ramps.way(2, 8_500, -30_000), ramps.way(3, -8_000, 30_000));
     }
 
     /** The ground each spiral stands on, kept clear of housing. */
@@ -167,15 +161,6 @@ record Roads(double cell) {
             final Placed<?> line = (Placed<?>) way.course();
             return new Plot(line.across(), line.along(), ((Helix) line.course()).radius() + ROUND);
         }).toList();
-    }
-
-    private Way spiral(final int number, final SpiralRampSpec<Civilization, CommonEras.Contemporary> spec,
-                       final double across, final double along) {
-        final Spiral own = new GenericSpiralRamp().spiral(spec);
-        final Placed<Helix> line = new Placed<>(own.helix(), 0, across, along);
-        final Spiral placed = new Spiral(own.section(), line, own.depth(), own.carried(), new Flat(0));
-        return new Way("spiral ramp " + number, new SubWorlds.GenericElevatedRoad(), placed.section(), line,
-                standing(placed.structure()));
     }
 
     private Way street(final int number, final double length, final Vec3 at, final double turned) {

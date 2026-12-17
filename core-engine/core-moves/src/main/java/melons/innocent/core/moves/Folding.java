@@ -1,5 +1,6 @@
 package melons.innocent.core.moves;
 
+import melons.innocent.core.motion.Carried;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.subworld.Hovering;
 
@@ -19,6 +20,11 @@ public record Folding(OnFours on, Optional<Hovering> air, Arms arms, int gear, b
     /** On its feet or falling, its arms folded, in the second of its gears. */
     public Folding(final OnFours on) {
         this(on, Optional.empty(), new Arms(), 1, false);
+    }
+
+    /** It carried along by what it is on; as it is, where it flies. */
+    public Folding carried(final Carried by) {
+        return flying() ? this : new Folding(on.carried(by), air, arms, gear, cramped);
     }
 
     /** Whether its propellers hold it up. */

@@ -23,19 +23,24 @@ public record Surroundings(List<Walkable> surfaces, List<? extends Barring> soli
     /** How much lower the next surface is looked for from under one just found, and how many are looked through. */
     private static final double UNDER = 0.5;
     private static final int MOST = 8;
+    /** How much higher a surface must be than another to be over it: less, and they are level. */
+    private static final double LEVEL = 1e-6;
 
     public Surroundings {
         surfaces = List.copyOf(surfaces);
         solids = List.copyOf(solids);
     }
 
-    /** The highest surface at {@code spot} no higher than {@code from} and no more than {@code reach} under that. */
+    /**
+     * The highest surface at {@code spot} no higher than {@code from} and no more than {@code reach} under that; the
+     * first, of those that are level.
+     */
     public Optional<Found> top(final Spot spot, final double from, final double reach) {
         Optional<Found> best = Optional.empty();
         for (final Walkable surface : surfaces) {
             final Optional<Footing> there = surface.under(spot.across(), spot.along(), from, reach);
             if (there.isPresent() && there.get().high() <= from && there.get().high() >= from - reach
-                    && (best.isEmpty() || there.get().high() > best.get().high())) {
+                    && (best.isEmpty() || there.get().high() > best.get().high() + LEVEL)) {
                 best = Optional.of(new Found(surface, there.get()));
             }
         }

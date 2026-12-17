@@ -136,7 +136,7 @@ final class DoorsDrawn implements AutoCloseable {
     /** The copies of {@code coat}: every block of its design, but for shut leaves one that has some door not so. */
     private void filled(final Coat coat) {
         coat.copies().filled(housing.stream().filter(block -> block.design() == coat.design())
-                .filter(block -> !coat.leaf() || !opened.contains(TownScene.BLOCK + block.number()))
+                .filter(block -> !coat.leaf() || !opened.contains(block.name()))
                 .map(block -> new Filling(laid.copy()).with(COPIED, block.built().placed().columns())).toList());
     }
 
@@ -160,14 +160,14 @@ final class DoorsDrawn implements AutoCloseable {
     }
 
     private boolean opened(final Housing.Block block) {
-        return opened.contains(TownScene.BLOCK + block.number());
+        return opened.contains(block.name());
     }
 
     void drawn(final Pass pass, final Camera camera) {
         coats.stream().filter(coat -> coat.copies().count() > 0).forEach(coat -> coat.look().drawn(pass, coat.shape(),
                 new Mat4(), camera, 1, coat.tint(), coat.copies()));
         housing.stream().filter(this::opened).forEach(block -> hung.get(block.design()).forEach(door -> {
-            final Mat4 stands = new Stands(scene.frame(new Path(TownScene.BLOCK + block.number(), door.way())
+            final Mat4 stands = new Stands(scene.frame(new Path(block.name(), door.way())
                     .down("leaf"))).matrix();
             leaves.get(door.door().door()).forEach(leaf -> leaf.look().drawn(pass, leaf.shape(), stands, camera, 1,
                     leaf.tint()));

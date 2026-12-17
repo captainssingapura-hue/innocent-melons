@@ -1,5 +1,6 @@
 package melons.innocent.testkit.umbrella;
 
+import melons.innocent.core.moving.Mover;
 import melons.innocent.core.scene.Changes;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
@@ -22,9 +23,16 @@ import java.util.OptionalDouble;
  * @param in       how far across it its way in is, where a figure is set down before it; before its middle, if it has
  *                  none
  * @param site     what it stands in unless another is chosen
+ * @param motions  what moves it and what is put on it, by the thing's name, of those that move
  */
 public record Subject(String name, Umbrella umbrella, List<Put> put, Map<Path, List<Worn>> worn, OptionalDouble in,
-                      Site site) {
+                      Site site, Map<String, Mover> motions) {
+
+    /** One that does not move of itself. */
+    public Subject(final String name, final Umbrella umbrella, final List<Put> put, final Map<Path, List<Worn>> worn,
+                   final OptionalDouble in, final Site site) {
+        this(name, umbrella, put, worn, in, site, Map.of());
+    }
 
     /** One that is drawn only as the engine is told of it. */
     public Subject(final String name, final Umbrella umbrella, final List<Put> put) {
@@ -45,6 +53,7 @@ public record Subject(String name, Umbrella umbrella, List<Put> put, Map<Path, L
     public Subject {
         put = List.copyOf(put);
         worn = Map.copyOf(worn);
+        motions = Map.copyOf(motions);
     }
 
     /** It come into the scene {@code changes} make, standing so in the world, and all that is put on it. */

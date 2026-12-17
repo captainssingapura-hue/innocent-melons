@@ -58,6 +58,27 @@ public record Working(Bindings bindings) {
         return nearest;
     }
 
+    /** The nearest to {@code hands}, by its solids, of what may be asked for something where they are, and what. */
+    public Optional<Path> answering(final Scene scene, final Hands hands) {
+        final List<Path> solids = scene.solids(new Place(hands.at()), hands.reach());
+        return scene.near(new Place(hands.at()), hands.reach()).stream()
+                .filter(path -> asking(scene, path, hands).isPresent())
+                .filter(path -> solids.stream().filter(solid -> beneath(solid, path))
+                        .anyMatch(solid -> reached(scene, solids, path, hands, scene.off(solid, hands.at()))))
+                .findFirst();
+    }
+
+    /** What may be asked of what is at {@code path} by {@code hands} where they are. */
+    public Optional<Asking> asking(final Scene scene, final Path path, final Hands hands) {
+        return scene.things().containsKey(path.thing()) && scene.umbrella(path) instanceof Answering answering
+                ? answering.at(scene.frame(path).inward(hands.at())) : Optional.empty();
+    }
+
+    /** What is at {@code path} asked, with {@code word}, by {@code hands} where they are. */
+    public Answering.Answer asked(final Scene scene, final Path path, final Hands hands, final String word) {
+        return ((Answering) scene.umbrella(path)).asked(scene.frame(path).inward(hands.at()), word);
+    }
+
     /** Whether the hands reach the nearest of a solid of what is at {@code path}, with none of any other between. */
     private boolean reached(final Scene scene, final List<Path> solids, final Path path, final Hands hands,
                             final Form.Off off) {

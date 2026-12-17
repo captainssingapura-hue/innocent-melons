@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class TownSceneTest {
 
-    private final Town town = new Town();
+    private final Town town = new Town(new Flats());
     private final TownScene made = new TownScene(town);
     private final Scene scene = made.scene();
 
@@ -90,12 +90,12 @@ class TownSceneTest {
         final Housing.Block one = town.housing().getFirst();
         final Housing.Block other = town.housing().stream().skip(1).filter(block -> block.design() == one.design())
                 .findFirst().orElseThrow();
-        final Path door = door(new Path("block " + one.number()), made.designs().get(one.design())).orElseThrow();
+        final Path door = door(new Path(one.name()), made.designs().get(one.design())).orElseThrow();
         final Scene open = new Working(new Handled().bindings()).worked(scene, door, Action.OPEN);
         assertEquals(List.of(door), open.stated());
-        assertTrue(open.states("block " + other.number()).none() && scene.stated().isEmpty());
-        assertEquals(scene.frame(new Path("block " + other.number(), door.parts())),
-                open.frame(new Path("block " + other.number(), door.parts())));
+        assertTrue(open.states(other.name()).none() && scene.stated().isEmpty());
+        assertEquals(scene.frame(new Path(other.name(), door.parts())),
+                open.frame(new Path(other.name(), door.parts())));
     }
 
     /** On a slab's corridor, at a storey up: a door's front is to the corridor, along it and at its end alike. */

@@ -30,6 +30,7 @@ public record Shades() {
             case Materials.Titanium titanium -> Tone.TITANIUM.surface();
             case Materials.Gunmetal gunmetal -> Tone.GUNMETAL.surface();
             case Materials.Steel steel -> Tone.STEEL.surface();
+            case Materials.BrushedSteel steel -> new BrushedMetal().surface();
             case Materials.Aluminium aluminium -> aluminium();
             case Materials.CommonRedBrick brick -> Brickwork.COMMON_RED.wall().surface();
             case Materials.ChineseGreyBrick brick -> Brickwork.CHINESE_GREY.wall().surface();

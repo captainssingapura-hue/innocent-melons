@@ -37,6 +37,17 @@
             <artifactId>door-swing</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
+        <!-- the lifts put in where a building has room for them, and what they are lined with -->
+        <dependency>
+            <groupId>melons.innocent.lifts</groupId>
+            <artifactId>lift-scene</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.lifts</groupId>
+            <artifactId>lift-linings</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <!-- what each material of a building is drawn in, and its solids as meshes -->
         <dependency>
             <groupId>com.example.fxsuite</groupId>

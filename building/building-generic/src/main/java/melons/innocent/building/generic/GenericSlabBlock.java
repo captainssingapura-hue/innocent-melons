@@ -40,7 +40,7 @@ public final class GenericSlabBlock
     static final double WIDEST = 1_250;
     /** How many bays at most between two cores. */
     static final int RUN = 6;
-    /** How wide a core's stair is, its two flights and the wall between; how deep its lifts' shaft. */
+    /** How wide a core's stair is, its two flights and the wall between; how deep its lift's shaft. */
     static final double STAIR_WIDE = 250;
     static final double LIFTS = 250;
 
@@ -70,7 +70,8 @@ public final class GenericSlabBlock
         // come into at each core, from the corridor's edge
         final List<Structure.WayIn> ways = bays(s.length()).stream().filter(Bay::core)
                 .map(b -> new Structure.WayIn((b.x0() + b.x1()) / 2, s.corridor(), 0)).toList();
-        return finished.of(new Structure(raised.parts(), raised.shape(), raised.rooms(), ways, raised.stairs()));
+        return finished.of(new Structure(raised.parts(), raised.shape(), raised.rooms(), ways, raised.stairs(),
+                raised.wells()));
     }
 
     /**
@@ -84,6 +85,7 @@ public final class GenericSlabBlock
         final List<Box> pillars = new ArrayList<>();
         final List<FloorPlan.Wall> cores = new ArrayList<>();
         final List<DogLeg> stairs = new ArrayList<>();
+        final List<LiftShaft> lifts = new ArrayList<>();
         final double stairDeep = Math.max(new Flights(s.ground()).run(), new Flights(s.storey()).run())
                 + (STAIR_WIDE - DogLeg.CENTRE) / 2;
         for (final Bay b : bays) {
@@ -92,7 +94,10 @@ public final class GenericSlabBlock
                 final double inside = b.x0() + SlabBay.PILLAR / 2 + WALL;
                 stairs.add(new DogLeg(inside + STAIR_WIDE / 2, -CORE_DEEP + WALL / 2 + stairDeep, 0, -1,
                         STAIR_WIDE, stairDeep));
-                cores.addAll(lifts(b, inside + STAIR_WIDE, stairDeep));
+                final double side = inside + STAIR_WIDE;
+                cores.add(new FloorPlan.Wall(side + WALL / 2, -CORE_DEEP + WALL / 2, side + WALL / 2, -CORE_DEEP
+                        + WALL / 2 + stairDeep, WALL, "stair's side wall"));
+                lifts.add(shaft(b, side + WALL, lifts.size() + 1));
             } else {
                 pillars.addAll(bay.inside(b.x0(), b.x1() - b.x0(), -deep, deep, b.mirrored()));
             }
@@ -113,21 +118,17 @@ public final class GenericSlabBlock
         cores.forEach(w -> standing.add(box(w)));
         return new FloorPlan(pillars.stream().map(p -> p.wall("pillar")).toList(), cores,
                 List.of(new FloorPlan.Slab(-s.length() / 2, -deep, s.length() / 2, s.corridor())),
-                new SlabCover(bays, deep, s.corridor()).of(standing), stairs);
+                new SlabCover(bays, deep, s.corridor()).of(standing), stairs, lifts);
     }
 
     /**
-     * Beside {@code core}'s stair, from {@code from} across to the core's far wall: a wall along the stair's side, from
-     * the core's back wall to the stair's front edge, {@code stair} in; and the lifts' shaft behind, {@link #LIFTS}
-     * deep, closed in front by a wall across it.
+     * The lift's shaft beside {@code core}'s stair, from {@code from} across to the core's far wall, {@link #LIFTS}
+     * deep from the core's back wall, its front toward the corridor: the {@code number}th of the block.
      */
-    private List<FloorPlan.Wall> lifts(final Bay core, final double from, final double stair) {
-        final double back = -CORE_DEEP + WALL / 2;
-        final double side = from + WALL / 2;
+    private LiftShaft shaft(final Bay core, final double from, final int number) {
         final double far = core.x1() - SlabBay.PILLAR / 2 - WALL;
-        return List.of(new FloorPlan.Wall(side, back, side, back + stair, WALL, "stair's side wall"),
-                new FloorPlan.Wall(from + WALL, back + LIFTS + WALL / 2, far, back + LIFTS + WALL / 2, WALL,
-                        "lift shaft"));
+        return new LiftShaft("the lift of core " + number, (from + far) / 2, -CORE_DEEP + (WALL + LIFTS) / 2, 0,
+                far - from, LIFTS, WALL, 1);
     }
 
     /**

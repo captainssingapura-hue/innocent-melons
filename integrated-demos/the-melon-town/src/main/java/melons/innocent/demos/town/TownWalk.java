@@ -14,8 +14,9 @@ import java.util.List;
 
 /**
  * Melon town, flown round and walked about, with the camera behind the figure as on every walk. The town is one scene:
- * every block of flats and every road a thing of it, asked of by its own shape wherever the figure goes, so it goes in
- * under a block, up its stair, in at a flat's front door, opened by T, and out on its roof. It begins three metres up
+ * every building and every road a thing of it, asked of by its own shape wherever the figure goes, so it goes in at a
+ * tower's lobby and up by its lifts, or under a block of flats, up its stair, in at a front door, opened by T, and
+ * out on its roof. {@code -Dtown.estate=flats} is the town of flats alone. It begins three metres up
  * in the town, facing north, unless {@code -Dbench.at=x,z,yaw,height} says where; as the bot, or with
  * {@code -Dtown.figure=dog} as the robot dog, and either may be chosen while it goes.
  */
@@ -25,14 +26,18 @@ public final class TownWalk {
     }
 
     public static void main(final String[] args) throws IOException {
-        final TownScene town = new TownScene(new Town());
+        final boolean flats = "flats".equals(System.getProperty("town.estate", ""));
+        final TownScene town = new TownScene(flats ? new Town(new Flats()) : new Town());
         final InScene setting = new InScene(town.scene());
         final KeptOut kept = new KeptOut(setting);
+        final TownLifts lifts = new TownLifts(town.town(), AtWork.FIGURE);
         final Group group = new Group(kept, Integer.parseInt(System.getProperty("town.group", "1")));
         final Engines walking = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
-        new Walk("Melon town: a square kilometre of high-rise flats, every door of them to be opened",
-                (card, laid) -> new TownPlace(card, laid, town, setting, group, walking),
-                new AtWork(setting, walking, scene -> { }).told(
-                        new Grouped(new Flying((x, z) -> 0, "4.5,-424.5,0,3", kept, walking), group))).run();
+        final String from = flats ? "4.5,-424.5,0,3" : "112.3,-480,0,3";
+        new Walk("Melon town: every building there is, on city blocks, its doors to be "
+                + "opened and its lifts to be ridden",
+                (card, laid) -> new TownPlace(card, laid, town, setting, group, walking, lifts),
+                new AtWork(setting, walking, scene -> setting.become(lifts.near(scene)), lifts::motions).told(
+                        new Grouped(new Flying((x, z) -> 0, from, kept, walking), group))).run();
     }
 }

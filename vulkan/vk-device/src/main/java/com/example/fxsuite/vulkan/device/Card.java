@@ -47,21 +47,32 @@ public final class Card implements AutoCloseable {
 
     /** The card, to draw pictures on with no window; its shaders compiled by {@code compiler}. */
     public Card(final Compiler compiler) {
-        this(compiler, Optional.empty());
+        this(compiler, Optional.empty(), true);
     }
 
     /** The card, to draw in windows on {@code desk} as well; its shaders compiled by the standard compiler. */
     public Card(final Desk desk) {
-        this(new Standard(), Optional.of(desk));
+        this(desk, true);
     }
 
-    private Card(final Compiler compiler, final Optional<Desk> desk) {
-        this.compiler = compiler;
+    /**
+     * The same; where not {@code checked}, the validation layer is neither asked for nor needed, and nothing says what
+     * is done wrong. For playing, and for measuring how fast a thing is drawn: never for a test, nor while anything is
+     * being made. Every draw costs some three times as much to say while it is checked.
+     */
+    public Card(final Desk desk, final boolean checked) {
+        this(new Standard(), Optional.of(desk), checked);
+    }
+
+    private Card(final Compiler compiler, final Optional<Desk> desk, final boolean checked) {
+        this.compiler = new Remembered(compiler);
         this.desk = desk;
         try {
-            final Opening opening = new Opening(said, desk.map(Desk::needed).orElse(List.of()));
+            final Opening opening = new Opening(said, desk.map(Desk::needed).orElse(List.of()), checked);
             final VkInstance instance = opening.opened(own);
-            opening.hearing(instance, own);
+            if (checked) {
+                opening.hearing(instance, own);
+            }
             final List<String> shown = desk.isPresent() ? List.of(VK_KHR_SWAPCHAIN_EXTENSION_NAME) : List.of();
             final String wanted = System.getProperty("vulkan.card", "");
             this.reach = new Reach(new Choosing(instance, wanted).chosen(), shown, own, theirs);

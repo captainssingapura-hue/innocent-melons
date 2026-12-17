@@ -36,6 +36,10 @@ public final class Pass {
     private final Set<Drawing> told = new HashSet<>();
     /** Whether a look that is mixed with what is drawn has been drawn with: after one, nothing is written over. */
     private boolean mixing;
+    /** What was last told to the card, which keeps to it: what is the same for the next draw is not said again. */
+    private Drawing drawn;
+    private Sent meshed;
+    private Copies copied;
     private boolean ended;
 
     /**
@@ -66,7 +70,7 @@ public final class Pass {
      * are refused.
      */
     public void draw(final Drawing drawing, final Sent mesh, final Filling placed) {
-        draw(drawing, mesh, placed, Optional.empty());
+        draw(drawing, mesh, whole(mesh), placed, Optional.empty());
     }
 
     /**
@@ -75,10 +79,30 @@ public final class Pass {
      * drawn. Gathered for rays, each copy stands of itself.
      */
     public void draw(final Drawing drawing, final Sent mesh, final Filling placed, final Copies copies) {
-        draw(drawing, mesh, placed, Optional.of(copies));
+        draw(drawing, mesh, whole(mesh), placed, Optional.of(copies));
     }
 
-    private void draw(final Drawing drawing, final Sent mesh, final Filling placed, final Optional<Copies> asked) {
+    /**
+     * {@code part} of {@code mesh} and nothing else of it, otherwise as above. A mesh stands whole in the way of a
+     * ray, so what gathers for rays is not asked for a part.
+     */
+    public void draw(final Drawing drawing, final Sent mesh, final Part part, final Filling placed,
+                     final Copies copies) {
+        if (gathers()) {
+            throw new IllegalStateException("a mesh stands whole in the way of a ray, and not a part of it");
+        }
+        if (part.from() + part.many() > mesh.count()) {
+            throw new IllegalArgumentException(part + " of a mesh of " + mesh.count() + " corners");
+        }
+        draw(drawing, mesh, part, placed, Optional.of(copies));
+    }
+
+    private Part whole(final Sent mesh) {
+        return new Part(0, mesh.count());
+    }
+
+    private void draw(final Drawing drawing, final Sent mesh, final Part part, final Filling placed,
+                      final Optional<Copies> asked) {
         if (ended) {
             throw new IllegalStateException("drawing on this picture has ended, and nothing more is drawn on it");
         }
@@ -114,17 +138,31 @@ public final class Pass {
             with.told(frame, read);
         }
         try (MemoryStack stack = MemoryStack.stackPush()) {
+            settled(with, mesh, copies, stack);
             final ByteBuffer telling = placed.filled();
             final ByteBuffer pushed = stack.malloc(telling.remaining()).put(telling).flip();
+            vkCmdPushConstants(commands, with.telling().raw(), Described.PUSHED, 0, pushed);
+            vkCmdDrawIndexed(commands, part.many(), copies.count(), part.from(), 0, 0);
+        }
+    }
+
+    /** The card told what it draws with and what it draws, where that is not what it was last told. */
+    private void settled(final Drawing with, final Sent mesh, final Copies copies, final MemoryStack stack) {
+        if (with != drawn) {
             vkCmdBindPipeline(commands, VK_PIPELINE_BIND_POINT_GRAPHICS, with.pipeline().raw());
             vkCmdBindDescriptorSets(commands, VK_PIPELINE_BIND_POINT_GRAPHICS, with.telling().raw(), 0,
                     stack.longs(with.bound().raw()), null);
+            drawn = with;
+        }
+        if (mesh != meshed || copies != copied) {
             vkCmdBindVertexBuffers(commands, 0,
                     stack.longs(mesh.points().buffer().raw(), copies.bytes().buffer().raw()), stack.longs(0, 0));
-            vkCmdBindIndexBuffer(commands, mesh.corners().buffer().raw(), 0, VK_INDEX_TYPE_UINT32);
-            vkCmdPushConstants(commands, with.telling().raw(), Described.PUSHED, 0, pushed);
-            vkCmdDrawIndexed(commands, mesh.count(), copies.count(), 0, 0, 0);
         }
+        if (mesh != meshed) {
+            vkCmdBindIndexBuffer(commands, mesh.corners().buffer().raw(), 0, VK_INDEX_TYPE_UINT32);
+        }
+        meshed = mesh;
+        copied = copies;
     }
 
     /**

@@ -56,6 +56,17 @@ class WindowTest {
     }
 
     @Test
+    void aCardThatIsNotCheckedDrawsToAWindowAllTheSame() {
+        try (Desk desk = new Desk(); Card card = new Card(desk, false);
+             Window window = card.window("a window never shown", 64, 64);
+             Drawing drawing = card.drawing(laid, look.vertex(), look.fragment());
+             Sent mesh = card.sent(new Packed(laid.point(), square))) {
+            window.drawn(sky, frame(1), pass -> pass.draw(drawing, mesh, told()));
+            assertEquals(List.of(), card.heard(), "nobody is there to say anything");
+        }
+    }
+
+    @Test
     void aLookBuiltOnceDrawsToAWindowAndToAPictureAlike() {
         try (Desk desk = new Desk(); Card card = new Card(desk)) {
             try (Window window = card.window("a window never shown", 64, 64);

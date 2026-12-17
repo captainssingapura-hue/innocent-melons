@@ -1,22 +1,28 @@
 package melons.innocent.demos.town;
 
 import com.example.fxsuite.avatar.sim.Obstacles;
+import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.form.Cuboid;
+import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.onfoot.FourWalk;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
-import com.example.fxsuite.vulkan.onfoot.Engines;
+import com.example.fxsuite.vulkan.render.Looked;
+import com.example.fxsuite.vulkan.render.Looks;
+import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.shade.Laid;
+import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Motion;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.demos.village.BuiltDrawn;
+import melons.innocent.testkit.umbrella.AtWork;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -43,6 +49,10 @@ public final class TownPlace implements Place {
      */
     private static final double FINEST = 0;
 
+    /** How far its ground reaches each way, on past the town to the skyline, and how thick it is, in centimetres. */
+    private static final double GROUND = 500_000;
+    private static final double THICK = 100;
+
     /** How many names a line says. */
     private static final int NAMED = 12;
 
@@ -60,9 +70,14 @@ public final class TownPlace implements Place {
     private final Dial jump;
     /** Which figure it is: the bot, or the robot dog. */
     private final Dial figure;
-    private BuiltDrawn roads;
-    private HousingDrawn housing;
+    /** What everything that stands in it is drawn in. */
+    private Looks looks;
+    private BuildingsDrawn buildings;
+    /** The ground it stands on, its top where height is nothing. */
+    private Shaped ground;
+    private Looked paved;
     private DoorsDrawn doors;
+    private LiftsDrawn lifts;
     private CellsDrawn cells;
     /** Where the feet of the one flown are. */
     private Spot feet = new Spot(0, 0, 0);
@@ -83,12 +98,13 @@ public final class TownPlace implements Place {
 
     private TownPlace(final Card card, final Laid laid, final TownScene town, final InScene setting) {
         this(card, laid, town, setting, new Group(new KeptOut(setting), 1),
-                new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting))));
+                new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting))),
+                new TownLifts(town.town(), AtWork.FIGURE));
     }
 
     /** The town said, gone about in {@code setting}, which is a scene of it, with the group that flies in it. */
     TownPlace(final Card card, final Laid laid, final TownScene scene, final InScene setting, final Group group,
-              final Engines walking) {
+              final Engines walking, final TownLifts installed) {
         this.walking = walking;
         this.town = scene.town();
         this.setting = setting;
@@ -106,11 +122,18 @@ public final class TownPlace implements Place {
         this.jump = new Dial("The jump: straight up from a stand, metres a second", 2, 8,
                 Double.parseDouble(System.getProperty("town.jump", "4")));
         try {
-            this.roads = new BuiltDrawn(card, laid, town.roadsBuilt());
+            this.looks = new Looks(card, laid);
+            this.paved = looks.of(installed.surfaces().of(new Materials.Concrete()));
+            // as large as it is drawn, and not stretched to be, so that its slabs are their own size; for no ray
+            this.ground = new Shaped(card, laid, new Cuboid(2 * GROUND, THICK, 2 * GROUND).formed(), false);
+            final List<Landings> landings = town.designs().stream().map(design -> new Landings(design.structure()))
+                    .toList();
             this.cells = new CellsDrawn(card, laid);
-            this.housing = new HousingDrawn(card, laid, town.designs(), town.housing(),
-                    Double.parseDouble(System.getProperty("town.finest", String.valueOf(FINEST))));
+            this.buildings = new BuildingsDrawn(card, laid, town, landings,
+                    Double.parseDouble(System.getProperty("town.finest", String.valueOf(FINEST))), looks,
+                    installed.surfaces());
             this.doors = new DoorsDrawn(card, laid, scene);
+            this.lifts = new LiftsDrawn(card, laid, town, installed, landings, looks);
         } catch (final RuntimeException refused) {
             close();
             throw refused;
@@ -133,6 +156,7 @@ public final class TownPlace implements Place {
         group.scaled(size.value() / 100);
         setting.sized(size.value() / 100);
         doors.readied(setting.scene());
+        lifts.readied(setting.scene());
         walking.chosen(figure.step());
         walking.jumping(jump.value() * 100);
     }
@@ -177,10 +201,11 @@ public final class TownPlace implements Place {
         }
         final double micros = (System.nanoTime() - began) / 1_000.0;
         return "Melon town: " + Math.round(town.cell() / 100) + " m across, " + town.housing().size()
-                + " blocks of flats, " + town.roads().streets().size() + " stretches of street, an elevated road and "
+                + " buildings, " + town.roads().streets().size() + " stretches of street and "
                 + town.roads().spirals().size() + " spiral ramps; "
-                + housing.triangles() / 1_000 + " thousand triangles of housing and " + doors.triangles() / 1_000
-                + " thousand of doors" + line + "One scene of " + setting.scene().things().size() + " things, "
+                + buildings.triangles() / 1_000 + " thousand triangles of buildings and roads and "
+                + doors.triangles() / 1_000 + " thousand of doors" + line
+                + "One scene of " + setting.scene().things().size() + " things, "
                 + setting.scene().stated().size() + " doors not shut" + line
                 + walking.said() + line
                 + String.format(Locale.ENGLISH, "%d flying; the feet of the one flown are at %.1f, %.1f, %.1f m"
@@ -214,11 +239,20 @@ public final class TownPlace implements Place {
                 + (names.size() > NAMED ? ", and " + (names.size() - NAMED) + " more" : "");
     }
 
+    /** It brings its own, of concrete: a town is paved between its buildings. */
+    @Override
+    public boolean onTheFlat() {
+        return false;
+    }
+
     @Override
     public void drawn(final Pass pass, final Camera camera) {
-        roads.drawn(pass, camera);
-        housing.drawn(pass, camera);
+        if (!pass.gathers()) {
+            paved.drawn(pass, ground, new Mat4(new Vec3(0, -THICK / 2, 0)), camera, 1);
+        }
+        buildings.drawn(pass, camera);
         doors.drawn(pass, camera);
+        lifts.drawn(pass, camera);
         if (pass.gathers() || lines.step() != 0) {
             return;
         }
@@ -234,8 +268,7 @@ public final class TownPlace implements Place {
 
     @Override
     public void seenThrough(final Pass pass, final Camera camera) {
-        roads.seenThrough(pass, camera);
-        housing.seenThrough(pass, camera);
+        buildings.seenThrough(pass, camera);
     }
 
     @Override
@@ -244,17 +277,25 @@ public final class TownPlace implements Place {
             cells.close();
             cells = null;
         }
+        if (lifts != null) {
+            lifts.close();
+            lifts = null;
+        }
         if (doors != null) {
             doors.close();
             doors = null;
         }
-        if (housing != null) {
-            housing.close();
-            housing = null;
+        if (buildings != null) {
+            buildings.close();
+            buildings = null;
         }
-        if (roads != null) {
-            roads.close();
-            roads = null;
+        if (ground != null) {
+            ground.close();
+            ground = null;
+        }
+        if (looks != null) {
+            looks.close();
+            looks = null;
         }
     }
 }

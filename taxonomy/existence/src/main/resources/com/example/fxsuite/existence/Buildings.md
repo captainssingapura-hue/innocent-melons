@@ -78,6 +78,14 @@ A hotel's rooms stacked over its lobby and its halls.
 
 A tower of more than one use, stacked: offices under homes or a hotel.
 
+## IconicTower
+
+A tower there is only one of, known by its own name: each is as it is, and nothing of it varies.
+
+## RepublicPlaza
+
+Republic Plaza, at Raffles Place in Singapore: offices in an octagon 66 storeys high.
+
 ## Sacred
 
 Built to worship in.

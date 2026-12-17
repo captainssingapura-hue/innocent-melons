@@ -40,7 +40,8 @@ public record Made() implements L0 {
             new Buildings.HomesTower(), new Buildings.SlabBlock(), new Buildings.PointBlock(),
             new Buildings.ShopHouse(), new Buildings.WineHouse(), new Buildings.TeaHouse(),
             new Buildings.Stall(), new Buildings.Warehouse(), new Buildings.FestiveGateway(),
-            new Buildings.OfficeTower(), new Buildings.HotelTower(), new Buildings.MixedTower(), new Buildings.Temple(),
+            new Buildings.OfficeTower(), new Buildings.HotelTower(), new Buildings.MixedTower(),
+            new Buildings.RepublicPlaza(), new Buildings.Temple(),
             new Buildings.Church(), new Buildings.Pavilion(), new Buildings.Courthouse(), new Buildings.Quay(),
             new Buildings.GateTower()),
             Stream.of(Made.class, Highways.class, Bridges.class, Tunnels.class, Earthworks.class, Buildings.class)

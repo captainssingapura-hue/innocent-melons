@@ -3,6 +3,7 @@ package com.example.fxsuite.vulkan.render;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Drawing;
+import com.example.fxsuite.vulkan.device.Part;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -98,6 +99,11 @@ public final class Looked implements AutoCloseable {
     /** {@code form} drawn as every one of {@code copies} in one draw, told what {@code told} says. */
     public void drawn(final Pass pass, final Shaped form, final Filling told, final Copies copies) {
         pass.draw(drawing, form.sent(), told, copies);
+    }
+
+    /** {@code part} of {@code form} drawn as every one of {@code copies} in one draw, told what {@code told} says. */
+    public void drawn(final Pass pass, final Shaped form, final Part part, final Filling told, final Copies copies) {
+        pass.draw(drawing, form.sent(), part, told, copies);
     }
 
     @Override

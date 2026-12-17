@@ -1,11 +1,13 @@
 package com.example.fxsuite.vulkan.device;
 
+import com.example.fxsuite.vulkan.form.Merged;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.form.Packed;
 import com.example.fxsuite.vulkan.form.Panel;
 import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Look;
+import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Colour;
 import com.example.fxsuite.vulkan.term.Surface;
@@ -101,6 +103,36 @@ class CopiesTest {
             }
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say of it");
         }
+    }
+
+    @Test
+    void aPartOfAMeshIsDrawnAndNothingElseOfItAndOneThatItHasNotIsRefused() {
+        final Look look = look(plain);
+        try (Card card = new Card(); Canvas canvas = card.canvas(SIZE, SIZE);
+             Drawing drawing = card.drawing(plain, look.vertex(), look.fragment());
+             Sent two = card.sent(new Packed(plain.point(), new Merged(List.of(new Merged.Placed(face, at(-2)),
+                     new Merged.Placed(face, at(2)))).mesh()));
+             Copies once = card.copies(plain, 1)) {
+            once.filled(List.of(moved(plain, 0, 2.5, -1)));
+            final int half = two.count() / 2;
+            canvas.drawn(sky, frame(plain), pass -> pass.draw(drawing, two, new Part(half, half), told(plain), once));
+            final Picture right = new Picture(SIZE, canvas.pixels());
+            assertEquals(right.at(1, 1), right.at(14, 17), "the part to the left was not asked for");
+            assertNotEquals(right.at(1, 1), right.at(50, 17), "the part to the right");
+            canvas.drawn(sky, frame(plain), pass -> {
+                pass.draw(drawing, two, new Part(half, half), told(plain), once);
+                pass.draw(drawing, two, new Part(0, half), told(plain), once);
+            });
+            assertNotEquals(right.at(1, 1), new Picture(SIZE, canvas.pixels()).at(14, 17), "each after the other");
+            assertThrows(IllegalArgumentException.class, () -> canvas.drawn(sky, frame(plain), pass ->
+                    pass.draw(drawing, two, new Part(half, 2 * half), told(plain), once)));
+            assertThrows(IllegalArgumentException.class, () -> new Part(1, 3), "not from the midst of a triangle");
+            card.heard();
+        }
+    }
+
+    private Mat4 at(final double across) {
+        return new Mat4(new Vec3(across, 0, 0));
     }
 
     private Look look(final Laid layouts) {

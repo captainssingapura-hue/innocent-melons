@@ -2,6 +2,7 @@ package com.example.fxsuite.existence;
 
 import com.example.fxsuite.taxonomy.L1;
 import com.example.fxsuite.taxonomy.L2;
+import com.example.fxsuite.taxonomy.L3;
 import com.example.fxsuite.taxonomy.Leaf;
 
 /**
@@ -39,6 +40,11 @@ public final class Buildings {
     public record OfficeTower() implements Leaf<Commerce> { public Commerce parent() { return new Commerce(); } }
     public record HotelTower() implements Leaf<Commerce> { public Commerce parent() { return new Commerce(); } }
     public record MixedTower() implements Leaf<Commerce> { public Commerce parent() { return new Commerce(); } }
+    // a tower there is only one of, of which nothing varies: each is a kind by itself
+    public record IconicTower() implements L3<Commerce> { public Commerce parent() { return new Commerce(); } }
+    public record RepublicPlaza() implements Leaf<IconicTower> {
+        public IconicTower parent() { return new IconicTower(); }
+    }
 
     // Sacred
     public record Sacred() implements L2<Building> { public Building parent() { return new Building(); } }
