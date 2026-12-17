@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A tile of road to be drawn: its surface, its lines, and what carries it and stands along it, parted by what each is
- * made of, every sheet in the tile's own frame from its near left corner, as high as the map. Made whole, and then
- * only read.
+ * A tile of road to be drawn, with its junctions: its surface, its lines, and what carries it and stands along it,
+ * parted by what each is made of, every sheet in the tile's own frame from its near left corner, as high as the map.
+ * Made whole, and then only read.
  */
 public final class Sheets {
 
@@ -30,6 +30,7 @@ public final class Sheets {
         this.tile = tile;
         roads.furnished().courses().forEach(course -> lined.put(course, new Sheet()));
         final Drawing cast = new Drawing(concrete, tile);
+        roads.plates(tile).forEach(plate -> plate.on(surface, concrete, lines, tile));
         for (final Stretch stretch : roads.in(tile)) {
             final Shared shared = roads.shared(stretch);
             surfaced(shared.piece());

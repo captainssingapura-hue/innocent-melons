@@ -11,6 +11,7 @@ import melons.innocent.road.tiles.Avenue;
 import melons.innocent.road.tiles.Barrier;
 import melons.innocent.road.tiles.Dug;
 import melons.innocent.road.tiles.Piece;
+import melons.innocent.road.tiles.Plate;
 import melons.innocent.road.tiles.Portal;
 import melons.innocent.road.tiles.Roads;
 import melons.innocent.road.tiles.Shared;
@@ -22,6 +23,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * What a car stands on: the roads near it, each piece solid from its underside to its surface, so it is driven on and
@@ -59,7 +61,8 @@ public final class Underfoot {
     public Obstacles at(final double x, final double z) {
         final List<Made> near = roads.near(x, z, NEAR).stream().map(stretch -> made.computeIfAbsent(stretch,
                 this::made)).toList();
-        final List<Volume> solid = near.stream().flatMap(piece -> piece.solid().stream()).toList();
+        final List<Volume> solid = Stream.concat(near.stream().flatMap(piece -> piece.solid().stream()), roads.plates(x,
+                z, NEAR).stream().map(plate -> new Pavement(new Flat(plate)))).toList();
         return new Obstacles(near.stream().flatMap(piece -> piece.blocks().stream()).toList()).on(ground)
                 .with(solid, Collections.nCopies(solid.size(), 0));
     }
@@ -145,6 +148,35 @@ public final class Underfoot {
         @Override
         public double high() {
             return shared.piece().highest();
+        }
+    }
+
+    /** A junction as the engine knows it. */
+    private record Flat(Plate plate) implements Pavement.Laid {
+
+        @Override
+        public double top(final double x, final double z) {
+            return plate.top(x, z);
+        }
+
+        @Override
+        public double underside(final double x, final double z) {
+            return Double.isNaN(plate.top(x, z)) ? Double.NaN : plate.low();
+        }
+
+        @Override
+        public Volume.Bounds bounds() {
+            return new Volume.Bounds(plate.box().x0(), plate.box().x1(), plate.box().z0(), plate.box().z1());
+        }
+
+        @Override
+        public double low() {
+            return plate.low();
+        }
+
+        @Override
+        public double high() {
+            return plate.up();
         }
     }
 

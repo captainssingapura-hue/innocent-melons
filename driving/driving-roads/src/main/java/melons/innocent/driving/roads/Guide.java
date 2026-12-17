@@ -1,9 +1,12 @@
 package melons.innocent.driving.roads;
 
+import melons.innocent.road.design.Passage;
+import melons.innocent.road.design.Sweep;
 import melons.innocent.road.tiles.Roads;
 import melons.innocent.road.tiles.Row;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Knows the way along one road after another, in each one's right-hand lane, and how a driver would turn the wheel to
@@ -11,8 +14,25 @@ import java.util.List;
  */
 public final class Guide {
 
-    /** A road gone along, from where to where, in centimetres. */
-    public record Leg(String road, double from, double to) {
+    /**
+     * A road gone along, from where to where, in centimetres; or a junction gone through.
+     *
+     * @param road    which, by name
+     * @param from    from where along it, or along the way through it
+     * @param to      to where
+     * @param through the way through it, if it is a junction
+     */
+    public record Leg(String road, double from, double to, Optional<Passage> through) {
+
+        /** A road's. */
+        public Leg(final String road, final double from, final double to) {
+            this(road, from, to, Optional.empty());
+        }
+
+        /** A junction's. */
+        public Leg(final Passage through) {
+            this(through.junction(), 0, through.length(), Optional.of(through));
+        }
     }
 
     /** How far ahead a driver looks: so far, and so many seconds' more. */
@@ -24,10 +44,16 @@ public final class Guide {
     private static final double SEARCHED = 1_500;
     private static final double HALF = 175;
     private static final double JUST = 5;
-    /** How far in from a road's left edge the middle of its left lane is: its shoulder, and half the lane. */
-    private static final double IN = 425;
     /** Over how long it goes from one lane to another, at most, where it leaves a road or has come onto one. */
     private static final double OVER = 30_000;
+
+    /** How much of a corner it may cut, and how near it looks at the nearest, in centimetres. */
+    private static final double CUTS = 25;
+    private static final double NEAREST = 220;
+    /** How hard it turns and slows down, in centimetres a second a second; and how far ahead it looks for a turn. */
+    private static final double TURNING = 250;
+    private static final double SLOWING = 200;
+    private static final double BRAKING = 15_000;
 
     private final Roads roads;
     private final List<Leg> legs;
@@ -65,9 +91,36 @@ public final class Guide {
     /** How the wheel is turned, right above nothing, by a car at a place, headed {@code yaw}, at {@code speed}. */
     double wheel(final double x, final double z, final double yaw, final double speed) {
         follow(x, z);
-        final double[] target = ahead(AHEAD + SECONDS * Math.abs(speed));
+        final double[] target = ahead(Math.min(AHEAD + SECONDS * Math.abs(speed), seen()));
         final double wanted = Math.toDegrees(Math.atan2(target[0] - x, target[1] - z));
         return Math.clamp(TURNED * Math.IEEEremainder(wanted - yaw, 360), -1, 1);
+    }
+
+    /** How far ahead it can look and not cut a corner by more than so much: one it is in, or is about to come to. */
+    private double seen() {
+        final boolean near = leg < legs.size() - 1 && legs.get(leg).to() - along < AHEAD;
+        return legs.subList(leg, near ? leg + 2 : leg + 1).stream().flatMap(next -> next.through().stream())
+                .mapToDouble(through -> Math.max(NEAREST, Math.sqrt(2 * CUTS * through.sweep().tightest()))).min()
+                .orElse(Double.POSITIVE_INFINITY);
+    }
+
+    /** How high the road is where it is, or the junction. */
+    double up() {
+        return legs.get(leg).through().isPresent() ? roads.up(road()) : roads.row(road(), along).up();
+    }
+
+    /** How fast it goes, in centimetres a second, that would go {@code speed}: no faster than it can turn ahead. */
+    double speed(final double speed) {
+        double fit = speed;
+        double far = -along;
+        for (int on = leg; on < legs.size() && far < BRAKING; on++) {
+            final Leg next = legs.get(on);
+            final double left = Math.max(0, on == leg ? 0 : far);
+            fit = next.through().isEmpty() ? fit : Math.min(fit, Math.sqrt(TURNING * next.through().get().sweep()
+                    .tightest() + 2 * SLOWING * left));
+            far += next.to() - (on == leg ? 0 : next.from());
+        }
+        return fit;
     }
 
     /** How far from its lane's middle a place is. */
@@ -107,19 +160,32 @@ public final class Guide {
     /** Where it goes, so far along a road of its way: in its lane, but for where it goes over to another. */
     private double[] place(final int on, final double s) {
         final Leg at = legs.get(on);
+        if (at.through().isPresent()) {
+            final Sweep.Spot spot = at.through().get().at(s);
+            return new double[] {spot.x(), spot.z()};
+        }
         final Row row = roads.row(at.road(), s);
         double u = lane(row);
         final double over = Math.min(OVER, (at.to() - at.from()) / 2);
         if (on < legs.size() - 1 && !joining(on + 1) && at.to() - s < over) {
             // to the lanes the next road leaves by, before it does, as far as there are any here
-            final Row next = roads.row(legs.get(on + 1).road(), legs.get(on + 1).from());
-            final double there = across(at, at.to(), new double[] {next.x(lane(next)), next.z(lane(next))});
-            u = mixed(Math.clamp(there, Math.min(row.left() + IN, u), u), u, (at.to() - s) / over);
+            final double there = across(at, at.to(), begins(legs.get(on + 1)));
+            u = mixed(Math.clamp(there, Math.min(furthest(row), u), u), u, (at.to() - s) / over);
         } else if (on > 0 && s - at.from() < over) {
             // from where the one before was left, just short of which it still has its lanes
             u = mixed(across(at, at.from(), place(on - 1, legs.get(on - 1).to() - JUST)), u, (s - at.from()) / over);
         }
         return new double[] {row.x(u), row.z(u)};
+    }
+
+    /** Where a leg is begun: in its lane, or by the way through. */
+    private double[] begins(final Leg next) {
+        if (next.through().isPresent()) {
+            final Sweep.Spot spot = next.through().get().at(0);
+            return new double[] {spot.x(), spot.z()};
+        }
+        final Row row = roads.row(next.road(), next.from());
+        return new double[] {row.x(lane(row)), row.z(lane(row))};
     }
 
     /** Whether a road is come onto somewhere along it, and not where it leaves the one before. */
@@ -137,6 +203,12 @@ public final class Guide {
     private double mixed(final double from, final double to, final double on) {
         final double share = Math.clamp(on, 0, 1);
         return from + (to - from) * share * share * (3 - 2 * share);
+    }
+
+    /** The middle of its left-hand lane; of it all, if it has none. */
+    private double furthest(final Row row) {
+        return row.lines().size() > 1 ? row.lines().getLast() + Math.min(HALF, (row.lines().getFirst() - row.lines()
+                .getLast()) / 2) : (row.left() + row.edge()) / 2;
     }
 
     /** The middle of its right-hand lane, or half a lane in from where that closes; of it all, if it has none. */

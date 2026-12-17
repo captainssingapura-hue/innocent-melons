@@ -67,9 +67,10 @@ record Guided(Roamer car, Guide guide, double speed, double seconds) implements 
             before = at;
             final double wheel = guide.wheel(at.x(), at.z(), car.yaw(1), going);
             final Set<String> held = new HashSet<>();
-            if (going < speed) {
+            final double fit = guide.speed(speed);
+            if (going < fit) {
                 held.add("W");
-            } else if (going > 1.1 * speed) {
+            } else if (going > 1.1 * fit) {
                 held.add("S");
             }
             if (Math.abs(wheel) > TOUCHED) {

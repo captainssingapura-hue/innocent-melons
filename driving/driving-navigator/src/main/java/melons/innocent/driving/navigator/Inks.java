@@ -29,6 +29,11 @@ record Inks() implements StatelessFunctionalObject {
                 ? "#22303c" : "#66717c");
     }
 
+    /** A junction's ground, {@code here} if it is the one the car is on. */
+    Color junction(final boolean here) {
+        return Color.web(here ? "#3f86d8" : "#e3a04a");
+    }
+
     /** A road's surface, {@code here} if it is the one the car is on. */
     Color road(final Length length, final boolean here) {
         final boolean under = length.lies() == Length.Lies.TUNNEL;

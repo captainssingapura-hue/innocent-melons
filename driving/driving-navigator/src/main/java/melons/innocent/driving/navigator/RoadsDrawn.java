@@ -4,6 +4,8 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.shape.StrokeLineJoin;
+import melons.innocent.road.design.Sweep;
+import melons.innocent.road.tiles.Plate;
 import melons.innocent.road.tiles.Row;
 
 import java.util.Comparator;
@@ -35,6 +37,8 @@ record RoadsDrawn(Plan plan) {
         g.setLineJoin(StrokeLineJoin.ROUND);
         final Inks inks = new Inks();
         final boolean shaped = at.scale() > SHAPED;
+        plan.plates().stream().filter(plate -> plate.box().from(at.x(), at.z()) < at.reach()).forEach(plate ->
+                ground(g, at, plate, inks.junction(plate.area().junction().name().equals(road))));
         seen(at).collect(Collectors.groupingBy(Length::layer, TreeMap::new, Collectors.toList())).values()
                 .forEach(layer -> {
                     if (shaped) {
@@ -68,6 +72,13 @@ record RoadsDrawn(Plan plan) {
         across(g, at, length.rows(), Row::left);
         across(g, at, length.rows(), Row::edge);
         g.stroke();
+    }
+
+    private void ground(final GraphicsContext g, final Looking at, final Plate plate, final Color colour) {
+        final List<Sweep.Spot> round = plate.outline().points();
+        g.setFill(colour);
+        g.fillPolygon(round.stream().mapToDouble(spot -> at.across(spot.x(), spot.z())).toArray(), round.stream()
+                .mapToDouble(spot -> at.down(spot.x(), spot.z())).toArray(), round.size());
     }
 
     private void surface(final GraphicsContext g, final Looking at, final Length length, final Color colour) {

@@ -1,6 +1,7 @@
 package melons.innocent.road.tiles;
 
 import melons.innocent.road.design.Alignment;
+import melons.innocent.road.design.Area;
 import melons.innocent.road.design.Fault;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Soundness;
@@ -47,6 +48,7 @@ public final class Roads {
     private final Map<String, List<Fork>> forks;
     private final Map<String, List<double[]>> tunnels = new HashMap<>();
     private final Map<Key, List<Stretch>> tiles = new HashMap<>();
+    private final Map<Key, List<Plate>> plates = new HashMap<>();
 
     /** The roads of {@code layout}, between which nothing is to be wrong: it is not for what builds them to mend. */
     public Roads(final Layout layout) {
@@ -66,14 +68,20 @@ public final class Roads {
                 carried.carrier() instanceof Carrier.Tunnel).map(carried -> new double[] {carried.from(), carried.to()})
                 .toList()));
         layout.lines().values().forEach(this::parted);
+        layout.network().junctions().stream().map(junction -> new Plate(new Area(layout, junction))).forEach(plate ->
+                plates.computeIfAbsent(new Key(plate.area().junction().x(), plate.area().junction().z()), key ->
+                        new ArrayList<>()).add(plate));
     }
 
     /** Refuses {@code layout} if its specification leaves anything between its roads to be decided here. */
     private void sound(final Layout layout) {
-        final List<String> wrong = Stream.concat(new Soundness(layout.standards()).faults(layout.network()).stream()
+        final List<String> wrong = Stream.of(new Soundness(layout.standards()).faults(layout.network()).stream()
                 .map(Fault::said), layout.joined().stream().filter(joined -> joined.off() > ASTRAY).map(joined ->
                 joined.road() + " ends " + Math.round(joined.off()) + " cm from where it joins "
-                        + joined.fork().road())).toList();
+                        + joined.fork().road()), layout.arrived().stream().filter(one -> one.off() > ASTRAY
+                        || Math.abs(one.over()) > ASTRAY).map(one -> one.road() + " ends " + Math.round(one.off())
+                                + " cm from its mouth at " + one.junction() + ", and " + Math.round(one.over())
+                                + " cm over it")).flatMap(said -> said).toList();
         if (!wrong.isEmpty()) {
             throw new IllegalArgumentException("not to be built as it is said: " + String.join("; ", wrong));
         }
@@ -84,9 +92,25 @@ public final class Roads {
         return layout;
     }
 
-    /** The tiles any road crosses. */
+    /** The tiles any road crosses, or a junction is in. */
     public List<Key> tiles() {
-        return List.copyOf(tiles.keySet());
+        return Stream.concat(tiles.keySet().stream(), plates.keySet().stream()).distinct().toList();
+    }
+
+    /** Every junction. */
+    public List<Plate> plates() {
+        return plates.values().stream().flatMap(List::stream).toList();
+    }
+
+    /** The junctions whose middles are in {@code tile}. */
+    public List<Plate> plates(final Key tile) {
+        return plates.getOrDefault(tile, List.of());
+    }
+
+    /** The junctions any of which is within {@code reach} of a place. */
+    public List<Plate> plates(final double x, final double z, final double reach) {
+        return plates.values().stream().flatMap(List::stream).filter(plate -> plate.box().from(x, z) <= reach)
+                .toList();
     }
 
     /** The stretches whose middles are in {@code tile}. */
@@ -173,6 +197,11 @@ public final class Roads {
     private boolean roofed(final String road, final double s, final double up) {
         return up < -Shared.INSIDE - Shared.ROOF / 2 && tunnels.get(road).stream().anyMatch(tunnel -> s >= tunnel[0]
                 && s < tunnel[1]);
+    }
+
+    /** How high the surface of {@code junction} is. */
+    public double up(final String junction) {
+        return layout.network().junction(junction).orElseThrow().up() + PAVED;
     }
 
     /** Where another road runs beside, in one carriageway. */

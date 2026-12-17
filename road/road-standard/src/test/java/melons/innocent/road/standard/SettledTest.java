@@ -7,8 +7,8 @@ import melons.innocent.road.spec.Bend;
 import melons.innocent.road.spec.End;
 import melons.innocent.road.spec.Given;
 import melons.innocent.road.spec.Governed;
-import melons.innocent.road.spec.Heights;
 import melons.innocent.road.spec.Junction;
+import melons.innocent.road.spec.Mouth;
 import melons.innocent.road.spec.Laid;
 import melons.innocent.road.spec.Limits;
 import melons.innocent.road.spec.Network;
@@ -77,18 +77,20 @@ class SettledTest {
         final Section section = new Section(10_000, laid);
         final Road side = new Road("mews", access, new Given.Derived<>(), new Given.Derived<>(), strips,
                 new End.Gate("corner", "mews"), new End.Free(), List.of(section), List.of(), List.of());
-        final Arm arm = new Arm("mews", 90, new Given.Stated<>(900.0), new Given.Derived<>(), new Given.Derived<>());
-        final Network network = new Network(anyone, List.of(road("high street", arterial, new End.Free(), section),
-                side), List.of(new Junction("corner", new Heights.Through("high street", 5_000), List.of(arm))),
-                List.of(), List.of());
+        final Network network = new Network(anyone, List.of(new Road("high street", arterial, new Given.Derived<>(),
+                new Given.Derived<>(), strips, new End.Placed(new Pose(0, 0, 0, 0)),
+                new End.Gate("corner", "high street"), List.of(section), List.of(), List.of()), side),
+                List.of(new Junction("corner", 0, 11_000, 0, List.of(
+                        new Arm("mews", List.of(new Mouth("mews", 1_000, 0, 90)), new Given.Stated<>(900.0)),
+                        new Arm(new Mouth("high street", 0, -1_000, 180))))), List.of(), List.of());
         assertEquals(List.of(), network.problems());
         assertEquals(List.of(), standards.problems(network));
         final Network settled = new Settled(standards).network(network);
-        final Arm now = settled.junctions().getFirst().arms().getFirst();
-        assertEquals(900, now.left().or(0.0));
-        assertEquals(600, now.right().or(0.0));
+        final List<Arm> now = settled.junctions().getFirst().arms();
+        assertEquals(900, now.getFirst().corner().or(0.0));
+        assertEquals(600, now.getLast().corner().or(0.0));
         assertEquals(new Approach.Eased(new Given.Stated<>(300.0), new Given.Stated<>(30.0)),
-                now.approach().stated().orElseThrow());
+                now.getFirst().mouths().getFirst().approach().stated().orElseThrow());
         assertEquals(settled, new Settled(standards).network(settled));
     }
 

@@ -2,6 +2,7 @@ package melons.innocent.driving.navigator;
 
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.spec.Fork;
+import melons.innocent.road.tiles.Plate;
 import melons.innocent.road.tiles.Roads;
 import melons.innocent.road.tiles.Row;
 
@@ -17,12 +18,14 @@ import java.util.stream.Collectors;
  *
  * @param lengths them, each road's one after another, the lowest first
  * @param roads   how long each road is, in centimetres, by name
+ * @param plates  its junctions
  */
-record Plan(List<Length> lengths, Map<String, Double> roads) implements Scalar {
+record Plan(List<Length> lengths, Map<String, Double> roads, List<Plate> plates) implements Scalar {
 
     Plan {
         lengths = List.copyOf(lengths);
         roads = Map.copyOf(roads);
+        plates = List.copyOf(plates);
     }
 
     /** The plan of {@code roads}: some seconds' work at most, to be done away from a window's thread. */
@@ -30,7 +33,7 @@ record Plan(List<Length> lengths, Map<String, Double> roads) implements Scalar {
         this(roads.layout().lines().keySet().parallelStream().flatMap(road -> new Cutting(roads, road).lengths()
                 .stream()).sorted((one, other) -> Integer.compare(one.layer(), other.layer())).toList(),
                 roads.layout().lines().entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, line ->
-                        line.getValue().road().length())));
+                        line.getValue().road().length())), roads.plates());
     }
 
     /** One road being cut. */

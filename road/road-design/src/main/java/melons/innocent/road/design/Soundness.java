@@ -45,6 +45,7 @@ public record Soundness(Standards standards) implements StatelessFunctionalObjec
         network.separations().stream().filter(over -> !there.contains(over)).forEach(over -> faults.add(new Fault(
                 Fault.Kind.NOWHERE, over.upper(), over.lower(), over.near().or(0.0), over.near().or(0.0), 0, 0)));
         faults.addAll(new Stopping(layout).faults());
+        faults.addAll(new Joining(layout).faults());
         return faults;
     }
 

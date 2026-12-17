@@ -59,9 +59,9 @@ public record Network(Governed governed, List<Road> roads, List<Junction> juncti
         return forks.stream().filter(f -> f.name().equals(name)).findFirst();
     }
 
-    /** The road run to a junction's arm. */
-    public Optional<Road> at(final String junction, final String arm) {
-        final End.Gate gate = new End.Gate(junction, arm);
+    /** The road run to a gate of a piece, by their names: a fork's, or a junction's mouth. */
+    public Optional<Road> at(final String piece, final String called) {
+        final End.Gate gate = new End.Gate(piece, called);
         return roads.stream().filter(r -> gate.equals(r.start()) || gate.equals(r.finish())).findFirst();
     }
 
@@ -79,11 +79,11 @@ public record Network(Governed governed, List<Road> roads, List<Junction> juncti
     }
 
     /**
-     * Its landmarks, junctions, forks and roads in an order each can be laid out in, after every piece that says
-     * where it is: a road after what it starts at, and what its far end is at too, if that settles a length left open
-     * or where the road is at all; a junction or a fork after the road it is on. A road whose every length is stated
-     * runs to its far end and is looked at there, waiting on nothing. Nothing if they go round; it has no problem but
-     * that one when it is asked.
+     * Its landmarks, junctions, forks and roads in an order each can be laid out in, after every piece that says where
+     * it is: a road after what it starts at, and what its far end is at too, if that settles a length left open or
+     * where the road is at all; a fork after the road it is on; a junction after nothing. A road whose every length is
+     * stated runs to its far end and is looked at there, waiting on nothing. Nothing if they go round; it has no
+     * problem but that one when it is asked.
      */
     public Optional<List<String>> order() {
         final List<Piece> pieces = Stream.of(landmarks.stream().map(Landmark::name),
@@ -98,11 +98,6 @@ public record Network(Governed governed, List<Road> roads, List<Junction> juncti
                     .map(End.Gate::piece).distinct().forEach(piece -> after.add(after(piece, road.name())));
         }
         forks.forEach(fork -> after.add(after(fork.road(), fork.name())));
-        for (final Junction junction : junctions) {
-            if (junction.heights() instanceof Heights.Through through) {
-                after.add(after(through.road(), junction.name()));
-            }
-        }
         return new Graph<>(pieces, after).order().map(order -> order.stream().map(Piece::name).toList());
     }
 

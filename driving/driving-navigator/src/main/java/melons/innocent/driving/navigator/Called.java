@@ -5,6 +5,7 @@ import melons.innocent.road.design.Alignment;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.spec.End;
 import melons.innocent.road.spec.Fork;
+import melons.innocent.road.spec.Junction;
 import melons.innocent.road.spec.Pose;
 
 import java.util.List;
@@ -26,6 +27,10 @@ record Called(Layout layout, String place) implements Scalar {
 
     /** Where {@code road} goes: which way, or which way round, or from which road to which. */
     String going(final String road) {
+        final Optional<Junction> junction = layout.network().junction(road);
+        if (junction.isPresent()) {
+            return "a junction of " + junction.get().arms().size() + " ways";
+        }
         final Alignment line = layout.lines().get(road);
         if (!road.startsWith("slip ")) {
             if (line.road().road().finish() instanceof End.Round) {
@@ -43,6 +48,10 @@ record Called(Layout layout, String place) implements Scalar {
 
     /** How far along its road {@code spot} is, and in which lane. */
     String along(final Spot spot) {
+        if (!layout.lines().containsKey(spot.road())) {
+            return "at " + Math.round(layout.network().junction(spot.road()).orElseThrow().x() / METRE) + " m east, "
+                    + Math.round(layout.network().junction(spot.road()).orElseThrow().z() / METRE) + " m north";
+        }
         final double length = layout.lines().get(spot.road()).road().length();
         final String along = length < KM ? String.format(Locale.ROOT, "%.0f m of %.0f m", spot.along() / METRE, length
                 / METRE) : String.format(Locale.ROOT, "%.2f km of %.2f km", spot.along() / KM, length / KM);
@@ -71,6 +80,9 @@ record Called(Layout layout, String place) implements Scalar {
 
     /** {@code spot} as it can be told to someone else, and as a run is told to start there. */
     String told(final Spot spot) {
+        if (!layout.lines().containsKey(spot.road())) {
+            return spot.road() + ", " + going(spot.road()) + ", " + along(spot);
+        }
         final long metres = Math.round(spot.along() / METRE);
         return String.format(Locale.ROOT, "%s at %d m, lane %d of %d (\"-D%s.road=%s\" -D%s.at=%d)",
                 spot.road(), metres, spot.lane(), spot.lanes(), place, spot.road(), place, metres);

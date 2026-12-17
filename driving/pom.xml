@@ -23,6 +23,8 @@
     <modules>
         <module>driving-navigator</module>
         <module>driving-roads</module>
+        <!-- A few made-up streets, for junctions to be tried on. -->
+        <module>driving-town</module>
     </modules>
 
     <dependencyManagement>

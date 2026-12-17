@@ -5,18 +5,16 @@ import melons.innocent.road.spec.Approach;
 import melons.innocent.road.spec.Arm;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Given;
-import melons.innocent.road.spec.Heights;
 import melons.innocent.road.spec.Junction;
+import melons.innocent.road.spec.Mouth;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Road;
-import melons.innocent.road.spec.Side;
 
-import java.util.Optional;
 
 /**
  * A whole network settled by its standards: each road by its own rules ({@link Settling}); each corner of a junction
- * as far round as the longest vehicle allowed on both the roads it is between; each approach its road's landing and
- * speed; and each fork its road's nose.
+ * as far round as the longest vehicle allowed on all the roads of both arms it is between; each approach its road's
+ * landing and speed; and each fork its road's nose.
  *
  * @param standards what there is to build to
  */
@@ -33,40 +31,27 @@ public record Settled(Standards standards) implements StatelessFunctionalObject 
     }
 
     private Junction junction(final Network network, final Junction junction) {
-        return new Junction(junction.name(), junction.heights(), junction.arms().stream()
-                .map(arm -> arm(network, junction, arm)).toList(), junction.movements(), junction.rightOfWay());
+        return junction.with(junction.arms().stream().map(arm -> new Arm(arm.name(), arm.mouths().stream()
+                .map(mouth -> mouth(network, junction, mouth)).toList(), new Given.Stated<>(arm.corner().or(Math.min(
+                        corner(network, junction, arm), corner(network, junction, junction.next(arm))))))).toList());
     }
 
-    private Arm arm(final Network network, final Junction junction, final Arm arm) {
-        final Rules rules = rules(network, road(network, junction, arm));
-        final Approach approach = arm.approach().stated().orElse(new Approach.Eased(new Given.Derived<>(),
+    private Mouth mouth(final Network network, final Junction junction, final Mouth mouth) {
+        final Rules rules = rules(network, network.at(junction.name(), mouth.name()).orElseThrow());
+        final Approach approach = mouth.approach().stated().orElse(new Approach.Eased(new Given.Derived<>(),
                 new Given.Derived<>()));
-        return new Arm(arm.name(), arm.bearing(), corner(network, junction, arm, Side.LEFT),
-                corner(network, junction, arm, Side.RIGHT), new Given.Stated<>(switch (approach) {
-                    case Approach.Eased eased -> new Approach.Eased(
-                            new Given.Stated<>(eased.landing().or(rules.room().landing())),
-                            new Given.Stated<>(eased.speed().or(rules.motion().speed())));
-                    case Approach.Whole whole -> whole;
-                }));
-    }
-
-    /** A corner, as it is stated by either arm it is between; or as both their roads allow. */
-    private Given<Double> corner(final Network network, final Junction junction, final Arm arm, final Side side) {
-        final Optional<Double> own = (side == Side.LEFT ? arm.left() : arm.right()).stated();
-        final double here = rules(network, road(network, junction, arm)).room().corner();
-        return new Given.Stated<>(own.orElseGet(() -> switch (junction.heights()) {
-            case Heights.Through through -> Math.min(here, rules(network, network.road(through.road()).orElseThrow())
-                    .room().corner());
-            case Heights.Level level -> {
-                final Arm next = junction.next(arm, side);
-                yield (side == Side.LEFT ? next.right() : next.left()).or(Math.min(here,
-                        rules(network, road(network, junction, next)).room().corner()));
-            }
+        return new Mouth(mouth.name(), mouth.x(), mouth.z(), mouth.facing(), new Given.Stated<>(switch (approach) {
+            case Approach.Eased eased -> new Approach.Eased(
+                    new Given.Stated<>(eased.landing().or(rules.room().landing())),
+                    new Given.Stated<>(eased.speed().or(rules.motion().speed())));
+            case Approach.Whole whole -> whole;
         }));
     }
 
-    private Road road(final Network network, final Junction junction, final Arm arm) {
-        return network.at(junction.name(), arm.name()).orElseThrow();
+    /** How far round the longest vehicle allowed on all the roads of {@code arm} turns. */
+    private double corner(final Network network, final Junction junction, final Arm arm) {
+        return arm.mouths().stream().mapToDouble(mouth -> rules(network, network.at(junction.name(), mouth.name())
+                .orElseThrow()).room().corner()).min().orElseThrow();
     }
 
     private Rules rules(final Network network, final Road road) {

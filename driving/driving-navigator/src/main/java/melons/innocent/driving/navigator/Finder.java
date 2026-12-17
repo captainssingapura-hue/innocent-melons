@@ -1,6 +1,7 @@
 package melons.innocent.driving.navigator;
 
 import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.road.tiles.Plate;
 import melons.innocent.road.tiles.Row;
 
 import java.util.List;
@@ -18,11 +19,19 @@ record Finder(Plan plan) implements Scalar {
     private static final double REACH = 10_000;
     /** How much worse it is to be so far off a road's surface than so far off to its side. */
     private static final double HEIGHT = 5;
+    /** How far over a junction's ground a car on it is, at most. */
+    private static final double STANDS = 200;
     /** How far off a road, all told, still counts as on it. */
     private static final double ON = 400;
 
     /** Where {@code fix} is on the roads, having been on the road {@code before}; nothing, far from any. */
     Optional<Spot> spot(final Fix fix, final Optional<String> before) {
+        final Optional<Plate> on = plan.plates().stream().filter(plate -> Math.abs(plate.top(fix.x(), fix.z())
+                - fix.up()) < STANDS).findFirst();
+        if (on.isPresent()) {
+            return on.map(plate -> new Spot(plate.area().junction().name(), 0, 0, 0, 0, Length.Lies.GROUND,
+                    plate.up()));
+        }
         Optional<Found> best = Optional.empty();
         for (final Length length : plan.lengths()) {
             if (length.box().near(fix.x(), fix.z(), REACH)) {

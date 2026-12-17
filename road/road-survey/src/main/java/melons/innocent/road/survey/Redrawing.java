@@ -107,19 +107,24 @@ public final class Redrawing {
     }
 
     private boolean known(final End end) {
-        return !(end instanceof End.Gate gate) || layout.network().fork(gate.piece()).map(Fork::road)
-                .filter(lines::containsKey).isPresent();
+        return !(end instanceof End.Gate gate) || layout.network().junction(gate.piece()).isPresent()
+                || layout.network().fork(gate.piece()).map(Fork::road).filter(lines::containsKey).isPresent();
     }
 
     private Fork moved(final Fork fork) {
         return new Fork(fork.name(), fork.road(), drawn.get(fork.road()).of(fork.at()), fork.side(), fork.nose());
     }
 
-    /** Where an end of a road is by the road it is at, if it is at one: as that was, if it is not drawn yet. */
+    /**
+     * Where an end of a road is by what it is at, if it is at anything: a road, as that was, if it is not drawn yet; or
+     * a junction, which stays where it is.
+     */
     private Optional<Pose> gate(final End end, final Alignment was) {
         return end instanceof End.Gate gate ? layout.network().fork(gate.piece()).map(fork -> new Forked(known(end)
                 ? moved(fork) : fork, lines.getOrDefault(fork.road(), layout.lines().get(fork.road())), was.road())
-                .gate()) : Optional.empty();
+                .gate()).or(() -> layout.network().junction(gate.piece()).flatMap(junction -> junction.mouth(gate
+                        .gate()).map(junction::pose)).map(at -> end.equals(was.road().road().start()) ? at
+                                : new Pose(at.x(), at.z(), at.up(), at.heading() + 180))) : Optional.empty();
     }
 
     private Made made(final Road road) {

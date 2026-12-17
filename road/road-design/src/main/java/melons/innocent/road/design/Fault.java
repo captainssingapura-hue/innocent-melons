@@ -30,7 +30,15 @@ public record Fault(Kind kind, String road, String other, double from, double to
         /** One is said to pass over another and does not go across it there. */
         NOWHERE("is said to pass over %2$s, and does not go across it there"),
         /** It ends, or begins, with more lanes than go on, and is too short for them to close, or open. */
-        STOPS("is %.1f m wider than what goes on from it at %s, and has room to close %.1f");
+        STOPS("is %.1f m wider than what goes on from it at %s, and has room to close %.1f"),
+        /** The corner from it to the next at a junction is tighter than is asked. */
+        CORNER("has a corner of %.1f m to %s at its junction, and is to have %.1f"),
+        /** The edge round the junction it ends at goes over itself. */
+        FOLDED("ends at %2$s, whose edge goes over itself"),
+        /** A way through the junction it ends at leaves that. */
+        ASTRAY("has a way through its junction to %2$s that leaves it by %1$.1f m"),
+        /** It lies in a junction that it does not end at. */
+        WITHIN("lies %.1f m within %s, a junction");
 
         private final String said;
 

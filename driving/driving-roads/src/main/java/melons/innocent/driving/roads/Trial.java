@@ -72,8 +72,9 @@ public record Trial(Roads roads, GlmChassis chassis) implements Scalar {
                 world = under.at(saidX, saidZ);
             }
             final double wheel = guide.wheel(at.x(), at.z(), at.yaw(), car.ahead());
-            car = car.step(new Controls(car.ahead() < speed ? 1 : 0, wheel, 0, 0, true, false, 0, List.of()),
-                    1.0 / STEPS, world, List.of());
+            final double fit = guide.speed(speed);
+            car = car.step(new Controls(car.ahead() < fit ? 1 : car.ahead() > 1.1 * fit ? -1 : 0, wheel, 0, 0,
+                    true, false, 0, List.of()), 1.0 / STEPS, world, List.of());
             run = after(run, guide, car.place());
         }
         return run;
@@ -83,7 +84,7 @@ public record Trial(Roads roads, GlmChassis chassis) implements Scalar {
     private Run after(final Run run, final Guide guide, final Place place) {
         final double off = guide.off(place.x(), place.z());
         final double bottom = place.height() - chassis.ride();
-        final double over = Math.abs(bottom - roads.row(guide.road(), guide.along()).up());
+        final double over = Math.abs(bottom - guide.up());
         return new Run(guide.over(), guide.road(), guide.along(), Math.max(off, run.off()), off > run.off()
                 ? guide.along() : run.offAt(), Math.max(over, run.over()), over > run.over() ? guide.along()
                 : run.overAt(), Math.max(run.highest(), place.height()), Math.min(run.lowest(), bottom));
