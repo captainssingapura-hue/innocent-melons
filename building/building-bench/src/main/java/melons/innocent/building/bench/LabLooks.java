@@ -3,6 +3,7 @@ package melons.innocent.building.bench;
 import com.example.fxsuite.avatar.build.Material;
 import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.texture.materials.Shades;
+import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Colour;
 import com.example.fxsuite.vulkan.term.Surface;
 import javafx.scene.paint.Color;
@@ -10,7 +11,9 @@ import melons.innocent.forms.Facets;
 import melons.innocent.forms.Tint;
 import melons.innocent.forms.fx.Hues;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -24,6 +27,11 @@ public final class LabLooks {
 
     private final Shades shades = new Shades();
     private final Hues hues = new Hues();
+    /** The one paint and the one tinted glass there are, each told its colour with whatever is drawn in it. */
+    private final Surface paint = plain(new com.example.fxsuite.vulkan.term.Tint().colour());
+    private final Surface glass = tinted(shades.of(new Materials.Glass()),
+            new com.example.fxsuite.vulkan.term.Tint().colour());
+    private final Map<Material, Surface> bare = new EnumMap<>(Material.class);
 
     /** The lab's material {@code material} is, if it has one. */
     public Optional<com.example.fxsuite.texture.materials.Material> lab(final Material material) {
@@ -45,6 +53,32 @@ public final class LabLooks {
         });
     }
 
+    /**
+     * A surface, and the colour it is to be told.
+     *
+     * @param surface the surface: the very same for all that differ in colour only
+     * @param tint    the colour
+     */
+    public record Told(Surface surface, Vec3 tint) {
+    }
+
+    /**
+     * What {@code coat} is drawn in, as {@link #surface} has it, but with its colour told and not written into it. A
+     * look is slow to make ready, and so however many colours there are there is one for all paint and one for glass.
+     */
+    public Told told(final Facets.Coat coat) {
+        if (coat.tint().isPresent()) {
+            final Tint tint = coat.tint().get();
+            return new Told(coat.material() == Material.GLASS ? glass : paint, new Vec3(tint.red(), tint.green(),
+                    tint.blue()));
+        }
+        if (lab(coat.material()).isEmpty()) {
+            final Color hue = hues.of(coat.material());
+            return new Told(paint, new Vec3(hue.getRed(), hue.getGreen(), hue.getBlue()));
+        }
+        return new Told(bare.computeIfAbsent(coat.material(), this::surface), new Vec3(1, 1, 1));
+    }
+
     /** The surface {@code coat} is drawn in: painted, a plain one in its paint; glass tinted, glass in its tint. */
     public Surface surface(final Facets.Coat coat) {
         return coat.tint().map(t -> coat.material() == Material.GLASS ? tinted(surface(coat.material()), t)
@@ -53,7 +87,11 @@ public final class LabLooks {
 
     /** {@code glass}, or a paint, its own colour {@code tint}: as much let through, mirrored and glancing as it is. */
     private Surface tinted(final Surface glass, final Tint tint) {
-        final Surface tinted = new Surface(new Colour(tint.red(), tint.green(), tint.blue()), glass.terms(),
+        return tinted(glass, new Colour(tint.red(), tint.green(), tint.blue()));
+    }
+
+    private Surface tinted(final Surface glass, final Colour colour) {
+        final Surface tinted = new Surface(colour, glass.terms(),
                 glass.shine(), glass.tightness()).mirroring(glass.mirror()).clear(glass.through());
         return glass.glance().map(tinted::glancing).orElse(tinted);
     }
@@ -73,7 +111,11 @@ public final class LabLooks {
 
     /** {@code colour} as a plain surface, a little shine. */
     private Surface plain(final Color colour) {
-        return new Surface(new Colour(colour.getRed(), colour.getGreen(), colour.getBlue()), List.of(),
+        return plain(new Colour(colour.getRed(), colour.getGreen(), colour.getBlue()));
+    }
+
+    private Surface plain(final Colour colour) {
+        return new Surface(colour, List.of(),
                 new Colour(0.05, 0.05, 0.05), 8);
     }
 }

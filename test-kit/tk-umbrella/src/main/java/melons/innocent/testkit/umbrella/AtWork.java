@@ -47,7 +47,7 @@ public final class AtWork {
     private static final double HANDS = 0.65;
 
     /** What the figure is called in the scene, and how heavy the bot and the robot dog are. */
-    private static final String FIGURE = "the figure";
+    public static final String FIGURE = "the figure";
     private static final double BOT = 90;
     private static final double DOG = 40;
     /** How finely a body's sizes are told, so that it is the same body as it goes: so many to a centimetre. */
@@ -74,7 +74,8 @@ public final class AtWork {
         this(setting, engines, told, Map::of);
     }
 
-    private AtWork(final InScene setting, final Engines engines, final Consumer<Scene> told,
+    /** At work on a scene in which what {@code motions} says, at each tick, moves of itself. */
+    public AtWork(final InScene setting, final Engines engines, final Consumer<Scene> told,
                    final Supplier<Map<String, Mover>> motions) {
         this.motions = motions;
         this.setting = setting;

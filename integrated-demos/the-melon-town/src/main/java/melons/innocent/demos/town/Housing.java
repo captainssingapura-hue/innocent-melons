@@ -1,6 +1,5 @@
 package melons.innocent.demos.town;
 
-import com.example.fxsuite.building.Structure;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.demos.village.Built;
 
@@ -21,26 +20,28 @@ import java.util.Random;
  * @param slabs   how many of the designs are slabs, which come first
  * @param seed    the town's seed
  */
-record Housing(double cell, Roads roads, List<Structure> designs, int slabs, long seed) {
+record Housing(double cell, Roads roads, List<Design> designs, int slabs, long seed) {
 
     /** How far a building is kept from a street's kerb or the elevated road, and from the next along or across. */
     private static final double SETBACK = 1_000;
     private static final double BESIDE = 2_500;
     private static final double BEHIND = 3_500;
+    /** What a block is called, before its number. */
+    private static final String BLOCK = "block ";
 
     /**
-     * One building of the housing: its number, which is its own whatever else stands or does not; which design; and
-     * where it stands.
+     * One building of the housing: what it is called, which is its own whatever else stands or does not; which design;
+     * and where it stands.
      */
-    record Block(int number, int design, Built built, Footprint footprint) {
+    record Block(String name, int design, Built built, Footprint footprint) {
     }
 
     /** Every building, block of land by block of land. */
     List<Block> blocks() {
         final Random chance = new Random(seed);
         // each design's footprint in its own frame, found once: placed, it is only turned and moved
-        final List<Footprint> own = designs.stream().map(design -> new Footprint(new Built(design, new Vec3(0, 0, 0),
-                0))).toList();
+        final List<Footprint> own = designs.stream()
+                .map(design -> new Footprint(new Built(design.structure(), new Vec3(0, 0, 0), 0))).toList();
         final List<Block> blocks = new ArrayList<>();
         final List<Double> lines = roads.lines();
         final double side = roads.street() / 2 + SETBACK;
@@ -74,7 +75,7 @@ record Housing(double cell, Roads roads, List<Structure> designs, int slabs, lon
         for (int block = 0; block < blocks.size(); block++) {
             final Block laid = blocks.get(block);
             if (plots.stream().noneMatch(plot -> laid.footprint().meets(plot, 0))) {
-                standing.add(new Block(block + 1, laid.design(), laid.built(), laid.footprint()));
+                standing.add(new Block(BLOCK + (block + 1), laid.design(), laid.built(), laid.footprint()));
             }
         }
         return standing;
@@ -91,13 +92,13 @@ record Housing(double cell, Roads roads, List<Structure> designs, int slabs, lon
                 final int design = chance.nextInt(designs.size());
                 final double turned = design < slabs ? lengthways(footprints.get(design)) + 180 * chance.nextInt(2)
                         : 90 * chance.nextInt(4);
-                final Footprint own = footprints.get(design).placed(new Built(designs.get(design), new Vec3(0, 0, 0),
-                        turned).placed());
+                final Footprint own = footprints.get(design).placed(new Built(
+                        designs.get(design).structure(), new Vec3(0, 0, 0), turned).placed());
                 final Footprint there = own.moved(across - own.across0(), along - own.along0());
                 if (there.across1() > land.across1() || there.along1() > land.along1()) {
                     continue;
                 }
-                blocks.add(new Block(0, design, new Built(designs.get(design),
+                blocks.add(new Block("", design, new Built(designs.get(design).structure(),
                         new Vec3(across - own.across0(), 0, along - own.along0()), turned), there));
                 across = there.across1() + BESIDE;
                 deepest = Math.max(deepest, there.deep());

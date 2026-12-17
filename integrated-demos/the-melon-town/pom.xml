@@ -79,6 +79,11 @@
             <version>${project.version}</version>
         </dependency>
         <!-- the public housing's slab and point blocks -->
+        <!-- every building there is -->
+        <dependency>
+            <groupId>melons.innocent.demos</groupId>
+            <artifactId>the-buildings</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.example.fxsuite</groupId>
             <artifactId>building-generic</artifactId>

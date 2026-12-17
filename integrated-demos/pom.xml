@@ -30,6 +30,8 @@
     </properties>
 
     <modules>
+        <!-- every building there is, for whoever offers or stands them -->
+        <module>the-buildings</module>
         <!-- The melons' village: eight melon houses in walled yards, a lake, and a car park with a hundred cars. -->
         <module>the-melons-village</module>
         <!-- Melon town: a square kilometre of high-rise blocks, its streets and an elevated road across it. -->
@@ -103,6 +105,11 @@
                 <version>${buildings.version}</version>
             </dependency>
             <!-- the places: the walls a yard is walled with -->
+            <dependency>
+                <groupId>melons.innocent.demos</groupId>
+                <artifactId>the-buildings</artifactId>
+                <version>${project.version}</version>
+            </dependency>
             <dependency>
                 <groupId>com.example.fxsuite.places</groupId>
                 <artifactId>pl-yard</artifactId>

@@ -22,13 +22,15 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * Subjects on the card in their materials, each put there when it is first shown. What goes with a part is drawn where
- * the scene has that part, so a door's leaf is seen where it bars. Parts that are drawn as the very same mesh, in the
- * same surface and colour, are copies of one, so that a tower's hundreds of lift doors are a draw or two.
+ * Things of a scene on the card in their materials, each put there when it is first shown. What goes with a part is
+ * drawn where the scene has that part, so a door's leaf is seen where it bars. Parts that are drawn as the very same
+ * mesh, in the same surface and colour, are copies of one, so that a tower's hundreds of lift doors are a draw or
+ * two.
  */
-final class Dressed implements AutoCloseable {
+public final class Dressed implements AutoCloseable {
 
     /** The name of the field a copy is told where it stands by. */
     private static final String COPIED = "copied";
@@ -56,29 +58,39 @@ final class Dressed implements AutoCloseable {
     private final Map<Surface, Looked> looks = new IdentityHashMap<>();
     private final Map<Mesh, Shaped> shapes = new IdentityHashMap<>();
     private List<Alike> shown = List.of();
+    private Set<String> names = Set.of();
     private Scene scene = new Scene();
 
-    Dressed(final Card card, final Laid laid) {
+    public Dressed(final Card card, final Laid laid) {
         this.card = card;
         this.laid = laid;
     }
 
     /** {@code subject} is what is shown from now on, as {@code now} has it. */
     void readied(final Subject subject, final Scene now) {
-        if (!all.containsKey(subject.name())) {
-            all.put(subject.name(), gathered(subject));
+        readied(Map.of(subject.name(), subject.worn()), now);
+    }
+
+    /**
+     * What is shown from now on, as {@code now} has it: by a name for each, which is always of the same,
+     * what it is drawn as.
+     */
+    public void readied(final Map<String, Map<Path, List<Worn>>> worn, final Scene now) {
+        worn.forEach((name, its) -> all.computeIfAbsent(name, any -> gathered(its)));
+        final boolean other = !names.equals(worn.keySet()) || scene != now;
+        if (!names.equals(worn.keySet())) {
+            names = Set.copyOf(worn.keySet());
+            shown = names.stream().sorted().flatMap(name -> all.get(name).stream()).toList();
         }
-        final boolean other = shown != all.get(subject.name()) || scene != now;
-        shown = all.get(subject.name());
         scene = now;
         if (other) {
             shown.stream().filter(alike -> alike.paths.size() > 1).forEach(this::filled);
         }
     }
 
-    private List<Alike> gathered(final Subject subject) {
+    private List<Alike> gathered(final Map<Path, List<Worn>> whole) {
         final List<Alike> its = new ArrayList<>();
-        subject.worn().forEach((path, pieces) -> pieces.forEach(worn -> {
+        whole.forEach((path, pieces) -> pieces.forEach(worn -> {
             final Looked look = looks.computeIfAbsent(worn.surface(), any -> new Looked(card, new Look(laid, any)));
             final Shaped shape = shapes.computeIfAbsent(worn.mesh(), any -> new Shaped(card, laid, any));
             its.stream().filter(one -> one.look == look && one.shape == shape && one.tint.equals(worn.tint()))
@@ -108,7 +120,7 @@ final class Dressed implements AutoCloseable {
     }
 
     /** What is seen {@code through}, or all else, each where the scene has what it goes with. */
-    void drawn(final Pass pass, final Camera camera, final boolean through) {
+    public void drawn(final Pass pass, final Camera camera, final boolean through) {
         for (final Alike alike : shown) {
             if (alike.look.seenThrough() != through) {
                 continue;

@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DogFliesTest {
 
     private static final int DOG = 1;
-    private final Town town = new Town();
+    private final Town town = new Town(new Flats());
 
     /** What it was doing, in turn, and where it came to. */
     private record Came(List<Doing> did, Vec3 feet) {

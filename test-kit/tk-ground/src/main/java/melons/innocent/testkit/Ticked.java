@@ -11,6 +11,7 @@ import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.motion.Carried;
 import melons.innocent.core.motion.Motion;
 
 import java.util.List;
@@ -49,6 +50,11 @@ final class Ticked implements Roaming {
     @Override
     public void inTheWay(final Obstacles blocks) {
         going.inTheWay(blocks);
+    }
+
+    @Override
+    public void carried(final Carried by) {
+        going.carried(by);
     }
 
     @Override

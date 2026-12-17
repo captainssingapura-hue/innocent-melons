@@ -1,13 +1,17 @@
 package melons.innocent.demos.town;
 
+import com.example.fxsuite.avatar.build.Point;
 import com.example.fxsuite.avatar.sim.Prism;
 import com.example.fxsuite.avatar.sim.Vec2;
 import com.example.fxsuite.avatar.sim.Volume;
+import com.example.fxsuite.building.Structure;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.demos.village.Built;
 
+import java.util.DoubleSummaryStatistics;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Where a building stands on the ground, seen from above: the least and the most it reaches across and along, in
@@ -23,6 +27,24 @@ record Footprint(double across0, double across1, double along0, double along1) {
     /** Where {@code built} stands, worked out from what of it is in the way, wherever it stands and however turned. */
     Footprint(final Built built) {
         this(new Corners(built.inTheWay()));
+    }
+
+    /** What {@code structure} covers of the ground in its own frame, by all that it is made of. */
+    Footprint(final Structure structure) {
+        this(new Reaching(structure).over(Point::across), new Reaching(structure).over(Point::along));
+    }
+
+    private Footprint(final DoubleSummaryStatistics across, final DoubleSummaryStatistics along) {
+        this(across.getMin(), across.getMax(), along.getMin(), along.getMax());
+    }
+
+    /** How far the corners of a structure reach, one way or another. */
+    private record Reaching(Structure structure) {
+
+        DoubleSummaryStatistics over(final ToDoubleFunction<Point> way) {
+            return structure.solids().stream().flatMap(solid -> solid.corners().stream()).mapToDouble(way)
+                    .summaryStatistics();
+        }
     }
 
     private Footprint(final Corners corners) {
