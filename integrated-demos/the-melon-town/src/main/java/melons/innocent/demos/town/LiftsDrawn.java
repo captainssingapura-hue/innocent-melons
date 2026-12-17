@@ -8,23 +8,15 @@ import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Merged;
 import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.render.Looked;
+import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.view.Camera;
-import melons.innocent.core.motion.Spot;
-import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Scene;
-import melons.innocent.core.scene.Umbrella;
-import melons.innocent.lifts.linings.Clad;
-import melons.innocent.lifts.linings.Lined;
-import melons.innocent.lifts.models.PassengerLift;
-import melons.innocent.lifts.spec.Deriving;
-import melons.innocent.lifts.spec.Well;
 import melons.innocent.testkit.umbrella.Dressed;
-import melons.innocent.testkit.umbrella.Stands;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -34,8 +26,7 @@ import java.util.Map;
 
 /**
  * A town's lifts on the card. Those that are in the scene are drawn where that has them, cars, doors and all. Of every
- * other building the doors are drawn shut, all of a design's as one mesh to each material and colour; and what is round
- * every doorway is drawn with all else that stands still.
+ * other building the doors are drawn shut, all of a design's as one mesh to each material and colour.
  */
 final class LiftsDrawn implements AutoCloseable {
 
@@ -54,14 +45,14 @@ final class LiftsDrawn implements AutoCloseable {
     private final Town town;
     private final TownLifts lifts;
     private final Dressed moving;
-    private final Merging merging;
+    private final Looks looks;
     private final Map<Material, Surface> surfaces = new HashMap<>();
     private final List<Coat> coats = new ArrayList<>();
     private List<String> in = List.of();
 
     LiftsDrawn(final Card card, final Laid laid, final Town town, final TownLifts lifts,
-               final Merging merging) {
-        this.merging = merging;
+               final List<Landings> landings, final Looks looks) {
+        this.looks = looks;
         this.card = card;
         this.laid = laid;
         this.town = town;
@@ -69,7 +60,7 @@ final class LiftsDrawn implements AutoCloseable {
         this.moving = new Dressed(card, laid);
         try {
             for (int design = 0; design < town.designs().size(); design++) {
-                made(design);
+                made(design, landings.get(design));
             }
         } catch (final RuntimeException refused) {
             close();
@@ -77,31 +68,14 @@ final class LiftsDrawn implements AutoCloseable {
         }
     }
 
-    private void made(final int design) {
+    private void made(final int design, final Landings landings) {
         final Map<Alike, List<Merged.Placed>> leaves = new LinkedHashMap<>();
-        final List<Mat4> stood = town.housing().stream().filter(block -> block.design() == design)
-                .map(block -> block.built().placed()).toList();
-        for (final Well well : town.designs().get(design).structure().wells()) {
-            final Frame stands = new Frame(new Spot(well.across(), 0, well.along()), well.turned());
-            for (final Deriving.Placed placed : new Deriving(well.bank()).lifts()) {
-                final Frame shaft = stands.with(new Frame(new Spot(placed.across(), 0, 0)));
-                final Umbrella lift = new PassengerLift(placed.lift()).made();
-                for (final Clad.Piece piece : new Clad(new Lined(placed.lift(), well.wall()).facings()).pieces()) {
-                    if (piece.with().isEmpty()) {
-                        final Mat4 there = new Stands(shaft).matrix();
-                        stood.forEach(block -> merging.put(surface(piece.of()), piece.tint(), piece.mesh(),
-                                block.times(there)));
-                    } else if (!piece.with().contains(PassengerLift.CAR)) {
-                        leaves.computeIfAbsent(new Alike(piece.of(), piece.tint()), any -> new ArrayList<>()).add(
-                                new Merged.Placed(piece.mesh(), new Stands(shaft.with(lift.part(piece.with().getFirst())
-                                        .stands())).matrix()));
-                    }
-                }
-            }
-        }
+        landings.doors().forEach(at -> leaves.computeIfAbsent(new Alike(at.piece().of(), at.piece().tint()),
+                any -> new ArrayList<>()).add(new Merged.Placed(at.piece().mesh(), at.placed())));
+        final int many = (int) town.housing().stream().filter(block -> block.design() == design).count();
         leaves.forEach((alike, pieces) -> {
-            coats.add(new Coat(design, merging.look(surface(alike.of())), new Shaped(card, laid,
-                    new Merged(pieces).mesh()), card.copies(laid, Math.max(1, stood.size())), alike.tint()));
+            coats.add(new Coat(design, looks.of(surface(alike.of())), new Shaped(card, laid,
+                    new Merged(pieces).mesh()), card.copies(laid, Math.max(1, many)), alike.tint()));
             filled(coats.getLast());
         });
     }

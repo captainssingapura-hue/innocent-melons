@@ -86,15 +86,19 @@ final class TownLifts {
         return in.containsKey(block.name());
     }
 
+    private Map<Path, List<Worn>> worn(final Housing.Block block) {
+        final Map<Path, List<Worn>> its = new HashMap<>();
+        own(block).worn().forEach((path, pieces) -> its.put(new Path(called(block, path.thing()), path.parts()),
+                pieces));
+        return its;
+    }
+
     private void told() {
         final Map<String, Mover> moving = new TreeMap<>();
         final Map<String, Map<Path, List<Worn>>> drawn = new TreeMap<>();
         in.forEach((name, block) -> {
             own(block).motions().forEach((lift, mover) -> moving.put(called(block, lift), mover));
-            final Map<Path, List<Worn>> its = new HashMap<>();
-            own(block).worn().forEach((path, pieces) -> its.put(new Path(called(block, path.thing()), path.parts()),
-                    pieces));
-            drawn.put(name, its);
+            drawn.put(name, worn(block));
         });
         motions = moving;
         worn = drawn;

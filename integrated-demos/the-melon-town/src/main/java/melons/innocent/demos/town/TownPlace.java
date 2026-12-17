@@ -10,15 +10,13 @@ import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.onfoot.Engines;
+import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
-import melons.innocent.building.bench.LabLooks;
-import melons.innocent.building.walk.Meshed;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Motion;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.forms.Facets;
 import melons.innocent.testkit.umbrella.AtWork;
 
 import java.util.ArrayList;
@@ -63,9 +61,9 @@ public final class TownPlace implements Place {
     private final Dial jump;
     /** Which figure it is: the bot, or the robot dog. */
     private final Dial figure;
-    /** Its roads, what stands once, and what is round its lifts' doors: all that stands still. */
-    private Merging still;
-    private HousingDrawn housing;
+    /** What everything that stands in it is drawn in. */
+    private Looks looks;
+    private BuildingsDrawn buildings;
     private DoorsDrawn doors;
     private LiftsDrawn lifts;
     private CellsDrawn cells;
@@ -112,16 +110,14 @@ public final class TownPlace implements Place {
         this.jump = new Dial("The jump: straight up from a stand, metres a second", 2, 8,
                 Double.parseDouble(System.getProperty("town.jump", "4")));
         try {
-            this.still = new Merging(card, laid);
-            final LabLooks lab = new LabLooks();
-            town.roadsBuilt().forEach(road -> new Facets(road.solids(), 0).sheets().forEach((coat, sheet) -> still.put(
-                    lab.told(coat).surface(), lab.told(coat).tint(), new Meshed(sheet).mesh(), road.placed())));
+            this.looks = new Looks(card, laid);
+            final List<Landings> landings = town.designs().stream().map(design -> new Landings(design.structure()))
+                    .toList();
             this.cells = new CellsDrawn(card, laid);
-            this.housing = new HousingDrawn(card, laid, town,
-                    Double.parseDouble(System.getProperty("town.finest", String.valueOf(FINEST))), still, lab);
+            this.buildings = new BuildingsDrawn(card, laid, town, landings,
+                    Double.parseDouble(System.getProperty("town.finest", String.valueOf(FINEST))), looks);
             this.doors = new DoorsDrawn(card, laid, scene);
-            this.lifts = new LiftsDrawn(card, laid, town, installed, still);
-            still.sent();
+            this.lifts = new LiftsDrawn(card, laid, town, installed, landings, looks);
         } catch (final RuntimeException refused) {
             close();
             throw refused;
@@ -191,7 +187,7 @@ public final class TownPlace implements Place {
         return "Melon town: " + Math.round(town.cell() / 100) + " m across, " + town.housing().size()
                 + " buildings, " + town.roads().streets().size() + " stretches of street, an elevated road and "
                 + town.roads().spirals().size() + " spiral ramps; "
-                + (still.triangles() + housing.triangles()) / 1_000 + " thousand triangles of buildings and roads and "
+                + buildings.triangles() / 1_000 + " thousand triangles of buildings and roads and "
                 + doors.triangles() / 1_000 + " thousand of doors" + line
                 + "One scene of " + setting.scene().things().size() + " things, "
                 + setting.scene().stated().size() + " doors not shut" + line
@@ -229,8 +225,7 @@ public final class TownPlace implements Place {
 
     @Override
     public void drawn(final Pass pass, final Camera camera) {
-        still.drawn(pass, camera, false);
-        housing.drawn(pass, camera);
+        buildings.drawn(pass, camera);
         doors.drawn(pass, camera);
         lifts.drawn(pass, camera);
         if (pass.gathers() || lines.step() != 0) {
@@ -248,8 +243,7 @@ public final class TownPlace implements Place {
 
     @Override
     public void seenThrough(final Pass pass, final Camera camera) {
-        still.drawn(pass, camera, true);
-        housing.seenThrough(pass, camera);
+        buildings.seenThrough(pass, camera);
     }
 
     @Override
@@ -266,13 +260,13 @@ public final class TownPlace implements Place {
             doors.close();
             doors = null;
         }
-        if (housing != null) {
-            housing.close();
-            housing = null;
+        if (buildings != null) {
+            buildings.close();
+            buildings = null;
         }
-        if (still != null) {
-            still.close();
-            still = null;
+        if (looks != null) {
+            looks.close();
+            looks = null;
         }
     }
 }

@@ -3,6 +3,7 @@ package melons.innocent.building.bench;
 import com.example.fxsuite.avatar.build.Material;
 import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.texture.materials.Shades;
+import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Colour;
 import com.example.fxsuite.vulkan.term.Surface;
@@ -27,10 +28,9 @@ public final class LabLooks {
 
     private final Shades shades = new Shades();
     private final Hues hues = new Hues();
-    /** The one paint and the one tinted glass there are, each told its colour with whatever is drawn in it. */
-    private final Surface paint = plain(new com.example.fxsuite.vulkan.term.Tint().colour());
-    private final Surface glass = tinted(shades.of(new Materials.Glass()),
-            new com.example.fxsuite.vulkan.term.Tint().colour());
+    /** The one paint and the one tinted glass there are, each of the colour its mesh says at each point. */
+    private final Surface paint = plain(new InItsPoints().colour());
+    private final Surface glass = tinted(shades.of(new Materials.Glass()), new InItsPoints().colour());
     private final Map<Material, Surface> bare = new EnumMap<>(Material.class);
 
     /** The lab's material {@code material} is, if it has one. */
@@ -54,29 +54,35 @@ public final class LabLooks {
     }
 
     /**
-     * A surface, and the colour it is to be told.
+     * A surface, and the colour that a mesh drawn in it is to have written in its points.
      *
      * @param surface the surface: the very same for all that differ in colour only
-     * @param tint    the colour
+     * @param colour  the colour, where the surface takes it from the points
      */
-    public record Told(Surface surface, Vec3 tint) {
+    public record Told(Surface surface, Optional<Vec3> colour) {
+
+        /** {@code mesh}, with the colour in its points where the surface takes it from there. */
+        public Mesh mesh(final Mesh mesh) {
+            return colour.map(in -> new InItsPoints().mesh(mesh, in)).orElse(mesh);
+        }
     }
 
     /**
-     * What {@code coat} is drawn in, as {@link #surface} has it, but with its colour told and not written into it. A
-     * look is slow to make ready, and so however many colours there are there is one for all paint and one for glass.
+     * What {@code coat} is drawn in, as {@link #surface} has it, but with its colour in the mesh and not in the surface.
+     * A look is slow to make ready, and each is a draw of its own: so there is one for all paint and one for all tinted
+     * glass, however many colours there are, and all the paint of a building is one draw.
      */
     public Told told(final Facets.Coat coat) {
         if (coat.tint().isPresent()) {
             final Tint tint = coat.tint().get();
-            return new Told(coat.material() == Material.GLASS ? glass : paint, new Vec3(tint.red(), tint.green(),
-                    tint.blue()));
+            return new Told(coat.material() == Material.GLASS ? glass : paint, Optional.of(new Vec3(tint.red(),
+                    tint.green(), tint.blue())));
         }
         if (lab(coat.material()).isEmpty()) {
             final Color hue = hues.of(coat.material());
-            return new Told(paint, new Vec3(hue.getRed(), hue.getGreen(), hue.getBlue()));
+            return new Told(paint, Optional.of(new Vec3(hue.getRed(), hue.getGreen(), hue.getBlue())));
         }
-        return new Told(bare.computeIfAbsent(coat.material(), this::surface), new Vec3(1, 1, 1));
+        return new Told(bare.computeIfAbsent(coat.material(), this::surface), Optional.empty());
     }
 
     /** The surface {@code coat} is drawn in: painted, a plain one in its paint; glass tinted, glass in its tint. */
