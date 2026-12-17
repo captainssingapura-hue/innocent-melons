@@ -1,17 +1,22 @@
 package melons.innocent.demos.town;
 
 import com.example.fxsuite.avatar.sim.Obstacles;
+import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.form.Cuboid;
+import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.onfoot.FourWalk;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
-import com.example.fxsuite.vulkan.onfoot.Engines;
+import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Looks;
+import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.shade.Laid;
+import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.index.Bounds;
@@ -44,6 +49,10 @@ public final class TownPlace implements Place {
      */
     private static final double FINEST = 0;
 
+    /** How far its ground reaches each way, on past the town to the skyline, and how thick it is, in centimetres. */
+    private static final double GROUND = 500_000;
+    private static final double THICK = 100;
+
     /** How many names a line says. */
     private static final int NAMED = 12;
 
@@ -64,6 +73,9 @@ public final class TownPlace implements Place {
     /** What everything that stands in it is drawn in. */
     private Looks looks;
     private BuildingsDrawn buildings;
+    /** The ground it stands on, its top where height is nothing. */
+    private Shaped ground;
+    private Looked paved;
     private DoorsDrawn doors;
     private LiftsDrawn lifts;
     private CellsDrawn cells;
@@ -111,6 +123,9 @@ public final class TownPlace implements Place {
                 Double.parseDouble(System.getProperty("town.jump", "4")));
         try {
             this.looks = new Looks(card, laid);
+            this.paved = looks.of(installed.surfaces().of(new Materials.Concrete()));
+            // as large as it is drawn, and not stretched to be, so that its slabs are their own size; for no ray
+            this.ground = new Shaped(card, laid, new Cuboid(2 * GROUND, THICK, 2 * GROUND).formed(), false);
             final List<Landings> landings = town.designs().stream().map(design -> new Landings(design.structure()))
                     .toList();
             this.cells = new CellsDrawn(card, laid);
@@ -224,8 +239,17 @@ public final class TownPlace implements Place {
                 + (names.size() > NAMED ? ", and " + (names.size() - NAMED) + " more" : "");
     }
 
+    /** It brings its own, of concrete: a town is paved between its buildings. */
+    @Override
+    public boolean onTheFlat() {
+        return false;
+    }
+
     @Override
     public void drawn(final Pass pass, final Camera camera) {
+        if (!pass.gathers()) {
+            paved.drawn(pass, ground, new Mat4(new Vec3(0, -THICK / 2, 0)), camera, 1);
+        }
         buildings.drawn(pass, camera);
         doors.drawn(pass, camera);
         lifts.drawn(pass, camera);
@@ -264,6 +288,10 @@ public final class TownPlace implements Place {
         if (buildings != null) {
             buildings.close();
             buildings = null;
+        }
+        if (ground != null) {
+            ground.close();
+            ground = null;
         }
         if (looks != null) {
             looks.close();
