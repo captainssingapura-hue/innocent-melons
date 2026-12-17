@@ -20,6 +20,7 @@ import melons.innocent.road.surface.RoadSpec;
 import melons.innocent.road.surface.RoadSurface;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -92,7 +93,7 @@ public final class RoadForestPlace implements Place {
     /** The forest of {@code samples} samples on {@code card}, with {@code road} through it. */
     public RoadForestPlace(final Card card, final Laid laid, final Road road, final int samples,
                            final Reaches reaches) {
-        for (final Kind kind : Kind.values()) {
+        for (final Kind kind : Arrays.stream(Kind.values()).filter(Kind::hardy).toList()) {
             for (int number = 1; number <= EACH; number++) {
                 grown.add(new WoodDrawn.Grown(kind, kind.tree(number)));
             }

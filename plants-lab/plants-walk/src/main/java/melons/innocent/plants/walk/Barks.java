@@ -19,6 +19,7 @@ public record Barks() {
             case POPLAR -> new Materials.PoplarBark();
             case WILLOW -> new Materials.WillowBark();
             case PLANE -> new Materials.PlaneBark();
+            case RAIN_TREE -> new Materials.RainTreeBark();
         };
     }
 }

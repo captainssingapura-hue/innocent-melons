@@ -35,7 +35,13 @@ public enum Kind {
      * A plane (悬铃木, Platanus): tall and broad, a heavy straight trunk carrying a high wide crown of stout boughs,
      * its bark in patches of cream, olive and brown.
      */
-    PLANE("Plane", new Habit(340, 40, 1.4, 0.95, 0.8, 34, 0.1, 0.07, 0.55, 0.8, 0, 0));
+    PLANE("Plane", new Habit(340, 40, 1.4, 0.95, 0.8, 34, 0.1, 0.07, 0.55, 0.8, 0, 0)),
+    /**
+     * A rain tree (雨树, Samanea saman) as it stands along Singapore's roads: a stout trunk kept clear to well over a
+     * lorry's height, forking there into a few heavy limbs near alike, that spread into a crown wider than the tree is
+     * high. Its boughs clear the road under it by the way it grows here, and not by being cut.
+     */
+    RAIN_TREE("Rain tree", new Habit(560, 45, 1.35, 0.95, 0.78, 34, 0.1, 0.06, 0.8, 0.62, 0, 0));
 
     private final String said;
     private final Habit habit;
@@ -53,6 +59,11 @@ public enum Kind {
     /** The habit it grows by. */
     public Habit habit() {
         return habit;
+    }
+
+    /** Whether it grows where winters are cold, as the woods without end are. */
+    public boolean hardy() {
+        return this != RAIN_TREE;
     }
 
     /** A tree of this kind, the {@code number}th: the same number is the same tree. */
