@@ -1,0 +1,117 @@
+package melons.innocent.road.mapping;
+
+import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
+import melons.innocent.road.spec.Carrier;
+import melons.innocent.road.spec.End;
+import melons.innocent.road.spec.Fork;
+import melons.innocent.road.spec.Network;
+import melons.innocent.road.spec.Pose;
+import melons.innocent.road.spec.Road;
+import melons.innocent.road.spec.Section;
+import melons.innocent.road.spec.Separation;
+import melons.innocent.road.spec.Stretch;
+import melons.innocent.road.standard.common.CommonRoad;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
+
+/**
+ * Writes the expressways as the text they are kept as ({@link Reading}), and a network of them that has been raised.
+ *
+ * @param called what they are
+ * @param digits how exactly what is in centimetres is written: to how many digits after the point
+ */
+record Writing(String called, int digits) implements StatelessFunctionalObject {
+
+    /** To a hundredth, as they are made from a map; what is raised is in many more and shorter lengths. */
+    private static final int MADE = 2;
+    private static final int RAISED = 5;
+    private static final String WHOSE = "# Map data (c) OpenStreetMap contributors, available under the Open Database"
+            + " License (ODbL).";
+
+    Writing(final String called, final boolean raised) {
+        this(called, raised ? RAISED : MADE);
+    }
+
+    private List<String> headed() {
+        return new ArrayList<>(List.of("# " + called + ", worked out from OpenStreetMap.", WHOSE));
+    }
+
+    List<String> written(final MappedRoads made) {
+        final List<String> lines = headed();
+        for (final Mapped mapped : made.roads()) {
+            lines.addAll(road(mapped.road()));
+            lines.add(line("real", mapped.real().places().stream().map(p -> String.format(Locale.ROOT, "%.0f,%.0f",
+                    p.x(), p.z())).collect(Collectors.joining(" "))));
+        }
+        lines.addAll(between(made.forks(), made.separations()));
+        return lines;
+    }
+
+    /** A network of them, its sections rising and falling, with nothing of the real roads they were made from. */
+    List<String> written(final Network network) {
+        final List<String> lines = headed();
+        for (final Road road : network.roads()) {
+            lines.addAll(road(road));
+            lines.add("end");
+        }
+        lines.addAll(between(network.forks(), network.separations()));
+        return lines;
+    }
+
+    private List<String> between(final List<Fork> forks, final List<Separation> separations) {
+        final List<String> lines = new ArrayList<>();
+        for (final Fork fork : forks) {
+            lines.add(line("fork", fork.name(), fork.road(), number(fork.at()), fork.side().name()));
+        }
+        for (final Separation over : separations) {
+            lines.add(line("over", over.name(), over.upper(), over.lower(), number(over.near().or(0.0))));
+        }
+        return lines;
+    }
+
+    private List<String> road(final Road road) {
+        final List<String> lines = new ArrayList<>(List.of(line("road", road.name(), asked(road.asked()
+                instanceof CommonRoad common ? common : null), "" + (road.strips().count() - 2), end(road.start()),
+                end(road.finish()))));
+        for (final Section section : road.sections()) {
+            final String laid = line("section", number(section.length().or(0.0)), String.format(Locale.ROOT, "%.12e",
+                    section.bend().curvature()), "" + (section.laid().stream().filter(l -> l.wide() > 0).count() - 2));
+            final double slope = section.slope().percent();
+            lines.add(slope == 0 ? laid : line(laid, String.format(Locale.ROOT, "%.9f", slope)));
+        }
+        for (final Stretch stretch : road.carried()) {
+            lines.add(line("carried", number(stretch.from()), number(stretch.to()),
+                    stretch.carrier() instanceof Carrier.Tunnel ? "tunnel" : "bridge"));
+        }
+        return lines;
+    }
+
+    private String asked(final CommonRoad road) {
+        return switch (road) {
+            case CommonRoad.Expressway expressway -> "expressway " + expressway.at();
+            case CommonRoad.Slip slip -> "slip " + slip.at();
+            case null, default -> throw new IllegalArgumentException("not a road written here: " + road);
+        };
+    }
+
+    private String end(final End end) {
+        return switch (end) {
+            case End.Gate(final String piece, final String gate) -> piece + "/" + gate;
+            case End.Free free -> "free";
+            case End.Placed(final Pose at) -> "at " + number(at.x()) + " " + number(at.z()) + String.format(Locale.ROOT,
+                    " %.9f", at.heading()) + (at.up() == 0 ? "" : " " + number(at.up()));
+            case End.Round round -> "round";
+        };
+    }
+
+    private String number(final double number) {
+        return String.format(Locale.ROOT, "%." + digits + "f", number);
+    }
+
+    private String line(final String... parts) {
+        return String.join("\t", parts);
+    }
+}

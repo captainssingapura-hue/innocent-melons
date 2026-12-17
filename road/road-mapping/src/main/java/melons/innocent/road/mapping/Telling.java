@@ -1,0 +1,16 @@
+package melons.innocent.road.mapping;
+
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * What a place's map means by what it says of a stretch of road, put as OpenStreetMap says it of an expressway: a
+ * {@code motorway} and its {@code ref} for one of the roads that are to be made, and a {@code motorway_link} for a slip
+ * road. The only thing about a place that making its specification has to be told, but for where it is.
+ */
+@FunctionalInterface
+public interface Telling {
+
+    /** What {@code tags} say of a stretch, put so; nothing, for one that is not to be made. */
+    Optional<Map<String, String>> told(Map<String, String> tags);
+}

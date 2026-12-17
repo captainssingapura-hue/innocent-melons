@@ -1,6 +1,7 @@
 package melons.innocent.singapore.roads;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
+import melons.innocent.road.mapping.RoadLines;
 
 import melons.innocent.road.spec.Network;
 
@@ -20,6 +21,7 @@ public record RoadText() implements StatelessFunctionalObject {
 
     private static final String KEPT = "expressways.txt";
     private static final String RAISED = "raised.txt";
+    private static final RoadLines LINES = new RoadLines("Singapore's expressways", Expressways.GOVERNED);
 
     /** What is kept with this module. */
     public Expressways kept() {
@@ -31,7 +33,7 @@ public record RoadText() implements StatelessFunctionalObject {
      * which takes a minute or more, and kept.
      */
     public Network raised() {
-        return new Reading().raised(lines(RAISED));
+        return raised(lines(RAISED));
     }
 
     private List<String> lines(final String kept) {
@@ -45,21 +47,21 @@ public record RoadText() implements StatelessFunctionalObject {
 
     /** What {@code lines} say. */
     public Expressways read(final List<String> lines) {
-        return new Reading().read(lines);
+        return new Expressways(LINES.read(lines));
     }
 
     /** {@code expressways} as lines. */
     public List<String> written(final Expressways expressways) {
-        return new Writing(false).written(expressways);
+        return LINES.written(expressways.mapped());
     }
 
     /** A network of them that has been raised, as lines. */
     public List<String> written(final Network raised) {
-        return new Writing(true).written(raised);
+        return LINES.written(raised);
     }
 
     /** What such lines say. */
     public Network raised(final List<String> lines) {
-        return new Reading().raised(lines);
+        return LINES.raised(lines);
     }
 }

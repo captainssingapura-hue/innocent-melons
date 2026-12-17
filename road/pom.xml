@@ -26,6 +26,8 @@
         <module>road-standard</module>
         <module>road-design</module>
         <module>road-tracing</module>
+        <!-- What a map says of roads, made into a specification of them. -->
+        <module>road-mapping</module>
         <module>road-survey</module>
         <module>road-rising</module>
         <module>road-tiles</module>

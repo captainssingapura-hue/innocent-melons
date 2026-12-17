@@ -2,6 +2,7 @@ package melons.innocent.singapore.roads;
 
 import melons.innocent.road.design.Forked;
 import melons.innocent.road.design.Layout;
+import melons.innocent.road.mapping.Likeness;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.standard.Standards;

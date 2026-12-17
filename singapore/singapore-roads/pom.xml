@@ -21,7 +21,7 @@
     <dependencies>
         <dependency>
             <groupId>melons.innocent.road</groupId>
-            <artifactId>road-tracing</artifactId>
+            <artifactId>road-mapping</artifactId>
             <version>${road.version}</version>
         </dependency>
         <dependency>

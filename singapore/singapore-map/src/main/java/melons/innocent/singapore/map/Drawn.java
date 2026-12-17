@@ -2,13 +2,13 @@ package melons.innocent.singapore.map;
 
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.design.Alignment;
+import melons.innocent.road.mapping.Likeness;
+import melons.innocent.road.mapping.Mapped;
 import melons.innocent.road.spec.Carrier;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Side;
 import melons.innocent.road.spec.Stretch;
 import melons.innocent.road.spec.Strip;
-import melons.innocent.singapore.roads.Likeness;
-import melons.innocent.singapore.roads.Mapped;
 
 import java.util.ArrayList;
 import java.util.List;
