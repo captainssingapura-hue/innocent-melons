@@ -4,7 +4,6 @@ import melons.innocent.beijing.roads.Rings;
 import melons.innocent.road.mapping.Account;
 import melons.innocent.road.mapping.Maker;
 import melons.innocent.road.mapping.MappedRoads;
-import melons.innocent.road.mapping.Middle;
 import melons.innocent.road.standard.Standards;
 import melons.innocent.road.standard.common.CommonStandard;
 
@@ -22,8 +21,6 @@ import java.util.List;
  */
 public final class Making {
 
-    /** The middle of the city, near the Forbidden City's south gate. */
-    private static final Middle CITY = new Middle(39.904, 116.39, 11_103_500);
     /** How many lanes the 2nd Ring has where the map does not say: as many as wherever it does. */
     private static final int LANES = 3;
 
@@ -36,7 +33,7 @@ public final class Making {
 
     private void made(final File extract, final Path kept) throws Exception {
         final List<String> unsaid = new ArrayList<>();
-        final MappedRoads made = new Maker(CITY, new RingTelling("二环", "2nd Ring", LANES), Rings.GOVERNED)
+        final MappedRoads made = new Maker(Rings.MIDDLE, new RingTelling("二环", "2nd Ring", LANES), Rings.GOVERNED)
                 .made(extract, unsaid);
         final List<String> lines = new Rings().written(made);
         Files.write(kept, lines);

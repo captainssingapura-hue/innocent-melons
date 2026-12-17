@@ -1,19 +1,15 @@
-package melons.innocent.singapore.map;
+package melons.innocent.road.map;
 
-import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.shape.StrokeLineJoin;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
-import javafx.scene.text.TextAlignment;
 import melons.innocent.road.tracing.Trace;
 
 import java.util.List;
 
-/** Draws the island's expressways as they are looked at: our roads over the real ones' lines. */
+/** Draws a map's roads as they are looked at: our roads over the real ones' lines. */
 final class MapView {
 
     private static final Color PAPER = Color.web("#f4f2ec");
@@ -27,18 +23,19 @@ final class MapView {
     static final double[] NEAR = {1, 2, 4};
     static final List<Color> COLOURS = List.of(Color.web("#2f9e62"), Color.web("#a9c03a"), Color.web("#eda12b"),
             Color.web("#d63a2f"));
+    private static final Color UNDER = Color.web("#d3cec1");
     private static final double METRE = 100;
     /** How near the map must be for roads to be drawn as they lie, and not as lines. */
     private static final double SHAPED = 0.25;
 
     private final Canvas canvas;
-    private final Island island;
+    private final Chart chart;
     private final Marks marks;
 
-    MapView(final Canvas canvas, final Island island) {
+    MapView(final Canvas canvas, final Chart chart) {
         this.canvas = canvas;
-        this.island = island;
-        this.marks = new Marks(canvas, island);
+        this.chart = chart;
+        this.marks = new Marks(canvas, chart);
     }
 
     /** Draws it, looked at so, so much of it shown. */
@@ -48,7 +45,8 @@ final class MapView {
         g.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         g.setLineCap(StrokeLineCap.BUTT);
         g.setLineJoin(StrokeLineJoin.ROUND);
-        final List<Drawn> seen = island.roads().stream().filter(road -> (shown.slips() || road.main())
+        under(g, at);
+        final List<Drawn> seen = chart.roads().stream().filter(road -> (shown.slips() || road.main())
                 && inSight(road, at)).toList();
         for (final Drawn.Carried carried : new Drawn.Carried[] {Drawn.Carried.TUNNEL, Drawn.Carried.GROUND,
             Drawn.Carried.BRIDGE}) {
@@ -71,8 +69,19 @@ final class MapView {
         if (shown.meets() && at.scale() > 0.05) {
             marks.meets(g, at);
         }
-        names(g, seen, at);
-        scale(g, at);
+        new Lettering(canvas, chart).lettered(g, seen, at);
+    }
+
+    /** Other roads there, as the map they come from has them. */
+    private void under(final GraphicsContext g, final Looking at) {
+        g.setStroke(UNDER);
+        g.setLineWidth(Math.clamp(6 * at.scale(), 1, 7));
+        for (final Trace trace : chart.of().under()) {
+            g.beginPath();
+            trace.places().forEach(place -> g.lineTo(at.across(place.x() / METRE, canvas.getWidth()),
+                    at.down(place.z() / METRE, canvas.getHeight())));
+            g.stroke();
+        }
     }
 
     private boolean inSight(final Drawn road, final Looking at) {
@@ -188,7 +197,7 @@ final class MapView {
     private void wrong(final GraphicsContext g, final Drawn road, final Looking at) {
         g.setStroke(WRONG);
         g.setLineWidth(Math.max(2.5, 2 * at.scale()));
-        island.wrong().getOrDefault(road.mapped().road().name(), List.of()).forEach(finding -> {
+        chart.wrong().getOrDefault(road.mapped().road().name(), List.of()).forEach(finding -> {
             final double apart = road.places().getLast().s() / (road.places().size() - 1);
             final int last = road.places().size() - 1;
             line(g, road.places(), Math.clamp((int) (finding.from() / METRE / apart), 0, last),
@@ -196,47 +205,4 @@ final class MapView {
         });
     }
 
-    /** Each expressway's name, at the middle of its longest carriageway in sight. */
-    private void names(final GraphicsContext g, final List<Drawn> seen, final Looking at) {
-        g.setFont(Font.font("Segoe UI", FontWeight.BOLD, 13));
-        g.setTextAlign(TextAlignment.CENTER);
-        g.setTextBaseline(VPos.CENTER);
-        for (final Drawn road : seen) {
-            final String name = road.mapped().road().name();
-            if (road.main() && name.endsWith(" 1") && name.length() < 7) {
-                final List<Drawn.At> within = road.places().stream().filter(p -> Math.abs(at.across(p.x(),
-                        canvas.getWidth()) - canvas.getWidth() / 2) < canvas.getWidth() / 2 - 40
-                        && Math.abs(at.down(p.z(), canvas.getHeight()) - canvas.getHeight() / 2)
-                        < canvas.getHeight() / 2 - 30).toList();
-                if (!within.isEmpty()) {
-                    final Drawn.At middle = within.get(within.size() / 2);
-                    final double x = at.across(middle.middleX(), canvas.getWidth());
-                    final double y = at.down(middle.middleZ(), canvas.getHeight());
-                    g.setFill(INK);
-                    g.fillRoundRect(x - 21, y - 11, 42, 22, 8, 8);
-                    g.setFill(Color.WHITE);
-                    g.fillText(name.substring(0, name.length() - 2), x, y);
-                }
-            }
-        }
-    }
-
-    private void scale(final GraphicsContext g, final Looking at) {
-        double metres = 10_000;
-        while (metres * at.scale() > 220) {
-            metres /= 10;
-        }
-        if (metres * 5 * at.scale() < 220) {
-            metres *= 5;
-        }
-        final double y = canvas.getHeight() - 22;
-        g.setStroke(INK);
-        g.setLineWidth(2);
-        g.strokeLine(20, y, 20 + metres * at.scale(), y);
-        g.setFill(INK);
-        g.setTextAlign(TextAlignment.LEFT);
-        g.setFont(Font.font("Segoe UI", 12));
-        g.fillText(metres >= 1_000 ? String.format("%.0f km", metres / 1_000) : String.format("%.0f m", metres), 20,
-                y - 11);
-    }
 }

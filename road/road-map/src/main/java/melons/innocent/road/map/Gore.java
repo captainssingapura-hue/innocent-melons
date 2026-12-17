@@ -1,4 +1,4 @@
-package melons.innocent.singapore.map;
+package melons.innocent.road.map;
 
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.design.Alignment;

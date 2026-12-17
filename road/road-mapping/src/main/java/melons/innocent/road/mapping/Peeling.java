@@ -19,20 +19,24 @@ import java.util.List;
  * @param leaving whether it leaves; or it joins
  * @param lanes   how many lanes it has there
  * @param mostly  how many it has most of the way: what its line is beside the middle of
+ * @param far     how far along it it is looked at: as far as it is surely still beside the other
  */
-record Peeling(Line on, Meetings.Meeting meeting, boolean leaving, int lanes, int mostly)
+record Peeling(Line on, Meetings.Meeting meeting, boolean leaving, int lanes, int mostly, double far)
         implements StatelessFunctionalObject {
 
     /** How far out from where it starts it is told to be apart. */
     private static final double APART = 100;
-    /** How far along it it is looked at: as far as it is surely still beside the other. */
-    private static final double FAR = 30_000;
+    /** How far along a road made for speed it is looked at. */
+    static final double FAR = 30_000;
     /** How far apart the two roads' middles are where it is plain which side it is on. */
     private static final double CLEAR = 1_000;
     /** How far from where the map has them meet they may. */
     private static final double MOST = 25_000;
     /** How gentle a curve takes a road away, where nothing says. */
     private static final double GENTLE = 60_000;
+    /** Both for one that turns as streets do, which part and come together in much less room. */
+    private static final double NEARER = 4_000;
+    private static final double SHARPER = 8_000;
     /** How far from where another stretch's lanes change this one's may. */
     private static final double ROOM = 200;
     /** How near such a change is just where it starts. */
@@ -61,11 +65,24 @@ record Peeling(Line on, Meetings.Meeting meeting, boolean leaving, int lanes, in
         final double[] between = stretch < 0 ? new double[] {0, on.length()} : on.between(stretch);
         final double room = stretch < 0 ? 0 : Math.min(ROOM, (between[1] - between[0]) / 3);
         final double about = Math.clamp(began(out, node, side, across(side, most)) + by,
-                Math.max(between[0] + room, Math.min(node - MOST, between[1] - room)),
-                Math.min(between[1] - room, Math.max(node + MOST, between[0] + room)));
+                Math.max(between[0] + room, Math.min(node - most(), between[1] - room)),
+                Math.min(between[1] - room, Math.max(node + most(), between[0] + room)));
         final double at = stretch < 0 ? off(about, beyond) : about;
         return new Peeled(at, side, stretch, end(at, across(side, stretch >= 0 ? most
                 : on.lanes(Math.clamp(at + beyond, 0, on.length() - 1)))));
+    }
+
+    /** The same, looked at only so far along it. */
+    Peeling within(final double along) {
+        return new Peeling(on, meeting, leaving, lanes, mostly, along);
+    }
+
+    private boolean sharp() {
+        return far < FAR;
+    }
+
+    private double most() {
+        return sharp() ? NEARER : MOST;
     }
 
     /** {@code at}, or a little on from it to where the two run together, if lanes not its own change just there. */
@@ -92,7 +109,7 @@ record Peeling(Line on, Meetings.Meeting meeting, boolean leaving, int lanes, in
                 final double off = peeled.side().sign() * (on.across(place, along) - across(peeled));
                 final double gone = leaving ? along - peeled.at() : peeled.at() - along;
                 apart = off > APART && gone > 1_000 || Math.hypot(place.x() - peeled.end().at().x(),
-                        place.z() - peeled.end().at().z()) > FAR;
+                        place.z() - peeled.end().at().z()) > far;
             }
             if (apart) {
                 clear.add(place);
@@ -134,7 +151,7 @@ record Peeling(Line on, Meetings.Meeting meeting, boolean leaving, int lanes, in
             along = on.beside(place, along);
             final double across = on.across(place, along) - carriageways.beside(mostly) + carriageways.beside(most);
             furthest = Math.abs(across) > Math.abs(furthest) ? across : furthest;
-            if (Math.abs(furthest) > CLEAR || Math.abs(along - node) > FAR) {
+            if (Math.abs(furthest) > CLEAR || Math.abs(along - node) > far) {
                 break;
             }
         }
@@ -153,7 +170,7 @@ record Peeling(Line on, Meetings.Meeting meeting, boolean leaving, int lanes, in
             along = on.beside(place, along);
             final double off = side.sign() * (on.across(place, along) - across);
             final double gone = way * (along - node);
-            if (gone > FAR) {
+            if (gone > far) {
                 break;
             }
             if (first != null && off > 1.5 * first[1] && gone > first[0] + 500) {
@@ -165,7 +182,8 @@ record Peeling(Line on, Meetings.Meeting meeting, boolean leaving, int lanes, in
                 first = new double[] {gone, off};
             }
         }
-        return first == null ? node : node + way * (first[0] - Math.sqrt(2 * first[1] * GENTLE));
+        return first == null ? node : node + way * (first[0] - Math.sqrt(2 * first[1] * (sharp() ? SHARPER
+                : GENTLE)));
     }
 
     private Fixed end(final double at, final double across) {

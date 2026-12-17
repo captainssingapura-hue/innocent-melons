@@ -48,8 +48,16 @@ final class Meetings {
         }
     }
 
-    /** What {@code chain} leaves where it starts, or joins where it ends; nothing, if no other is there. */
+    /**
+     * What {@code chain} leaves where it starts, or joins where it ends; nothing, if no other is there, or if it is one
+     * that turns sharply and it turns a corner there ({@link Corner}).
+     */
     Optional<Meeting> at(final Chain chain, final boolean starting) {
+        return met(chain, starting).filter(meeting -> !chain.fine() || !new Corner(chain, meeting.on(), starting)
+                .turned());
+    }
+
+    private Optional<Meeting> met(final Chain chain, final boolean starting) {
         final String node = starting ? chain.first() : chain.last();
         final Trace.Place place = starting ? chain.places().getFirst() : chain.places().getLast();
         if (through.containsKey(node)) {

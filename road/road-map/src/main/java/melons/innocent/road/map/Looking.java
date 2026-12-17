@@ -1,21 +1,21 @@
-package melons.innocent.singapore.map;
+package melons.innocent.road.map;
 
 import hue.captains.singapura.tao.ontology.Scalar;
 
 /**
  * Where the map is looked at and how near: what is in the middle of the window, and how many of its points a metre of
- * the island takes. North is up.
+ * the ground takes. North is up.
  *
- * @param x     how far east of the island's middle, in metres
+ * @param x     how far east of the map's middle, in metres
  * @param z     how far north
  * @param scale points to a metre
  */
-record Looking(double x, double z, double scale) implements Scalar {
+public record Looking(double x, double z, double scale) implements Scalar {
 
     private static final double NEAREST = 12;
     private static final double FURTHEST = 0.008;
 
-    Looking {
+    public Looking {
         scale = Math.clamp(scale, FURTHEST, NEAREST);
     }
 

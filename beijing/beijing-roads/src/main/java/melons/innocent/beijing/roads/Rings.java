@@ -2,11 +2,13 @@ package melons.innocent.beijing.roads;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
 import melons.innocent.road.mapping.MappedRoads;
+import melons.innocent.road.mapping.Middle;
 import melons.innocent.road.mapping.RoadLines;
 import melons.innocent.road.spec.Authority;
 import melons.innocent.road.spec.Governed;
 import melons.innocent.road.spec.Side;
 import melons.innocent.road.standard.common.CommonStandard;
+import melons.innocent.road.tracing.Trace;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -14,7 +16,9 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Year;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -29,16 +33,29 @@ public record Rings() implements StatelessFunctionalObject {
     /** Whose they are, in the year the map they were made from is of. */
     public static final Governed GOVERNED = new Governed(BEIJING, Year.of(2026));
 
+    /** The map's middle: the city's, near the Forbidden City's south gate. */
+    public static final Middle MIDDLE = new Middle(39.904, 116.39, 11_103_500);
+
     private static final String SECOND = "second-ring.txt";
+    private static final String INTERCHANGES = "second-ring-interchanges.txt";
 
     /** The 2nd Ring: its two carriageways, each going all the way round. */
     public MappedRoads second() {
-        return second(kept());
+        return second(kept(SECOND));
     }
 
     /** What {@code lines} say of it. */
     public MappedRoads second(final List<String> lines) {
         return text().read(lines);
+    }
+
+    /** Where its interchanges are, by their names, going with the clock. */
+    public Map<String, Trace.Place> interchanges() {
+        final Map<String, Trace.Place> places = new LinkedHashMap<>();
+        kept(INTERCHANGES).stream().filter(line -> !line.startsWith("#")).map(line -> line.split("\t"))
+                .forEach(line -> places.put(line[0], MIDDLE.place(Double.parseDouble(line[1]),
+                        Double.parseDouble(line[2]))));
+        return places;
     }
 
     /** {@code made} of it, as lines. */
@@ -50,8 +67,8 @@ public record Rings() implements StatelessFunctionalObject {
         return new RoadLines("Beijing's 2nd Ring", GOVERNED);
     }
 
-    private List<String> kept() {
-        try (BufferedReader text = new BufferedReader(new InputStreamReader(Rings.class.getResourceAsStream(SECOND),
+    private List<String> kept(final String name) {
+        try (BufferedReader text = new BufferedReader(new InputStreamReader(Rings.class.getResourceAsStream(name),
                 StandardCharsets.UTF_8))) {
             return text.lines().toList();
         } catch (final IOException unread) {

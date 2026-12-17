@@ -1,4 +1,4 @@
-package melons.innocent.singapore.map;
+package melons.innocent.road.map;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
 import melons.innocent.road.spec.Bend;
@@ -11,9 +11,9 @@ import java.util.Locale;
 /**
  * What the map says of the road pointed at: which it is, what it is asked to be there, and how near it lies.
  *
- * @param island what is drawn
+ * @param chart what is drawn
  */
-record Pointed(Island island) implements StatelessFunctionalObject {
+record Pointed(Chart chart) implements StatelessFunctionalObject {
 
     private static final double METRE = 100;
 
@@ -22,7 +22,7 @@ record Pointed(Island island) implements StatelessFunctionalObject {
         Drawn nearest = null;
         Drawn.At there = null;
         double least = within;
-        for (final Drawn road : island.roads()) {
+        for (final Drawn road : chart.roads()) {
             final double[] m = road.middle();
             if ((shown.slips() || road.main()) && x > m[0] - 60 && x < m[1] + 60 && z > m[2] - 60 && z < m[3] + 60) {
                 for (final Drawn.At at : road.places()) {
@@ -52,7 +52,7 @@ record Pointed(Island island) implements StatelessFunctionalObject {
                 + "line%s", road.mapped().road().name(), at.s() / 1_000, road.places().getLast().s() / 1_000, asked,
                 lanes, lanes == 1 ? "" : "s", bend, at.carried() == Drawn.Carried.GROUND ? ""
                         : "on a " + at.carried().name().toLowerCase(Locale.ROOT) + "   ", at.off(),
-                island.wrong(road, at.s()).map(f -> "\n" + f.said()).orElse(""));
+                chart.wrong(road, at.s()).map(f -> "\n" + f.said()).orElse(""));
     }
 
     private Section section(final Drawn road, final double s) {

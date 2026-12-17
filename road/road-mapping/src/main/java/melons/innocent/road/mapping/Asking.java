@@ -25,7 +25,7 @@ record Asking(Line line) implements StatelessFunctionalObject {
     Mapped asked(final End start, final End finish) {
         final Chain chain = line.chain();
         final Carriageways carriageways = new Carriageways();
-        return new Mapped(new Road(chain.name(), new Fitting(chain).asked(), new Given.Derived<>(),
+        return new Mapped(new Road(chain.name(), line.alignment().road().road().asked(), new Given.Derived<>(),
                 new Given.Derived<>(), carriageways.strips(chain.mostLanes()), start, finish, sections(), List.of(),
                 carried()), line.real());
     }

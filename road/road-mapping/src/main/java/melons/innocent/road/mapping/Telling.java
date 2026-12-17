@@ -11,6 +11,9 @@ import java.util.Optional;
 @FunctionalInterface
 public interface Telling {
 
+    /** What is said besides, with {@code yes}, of a slip road that turns as sharply as streets do, and is so made. */
+    String SHARP = "sharp";
+
     /** What {@code tags} say of a stretch, put so; nothing, for one that is not to be made. */
     Optional<Map<String, String>> told(Map<String, String> tags);
 }

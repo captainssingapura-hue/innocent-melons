@@ -1,12 +1,9 @@
-package melons.innocent.singapore.map;
+package melons.innocent.road.map;
 
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.design.Checks;
 import melons.innocent.road.design.Finding;
 import melons.innocent.road.design.Layout;
-import melons.innocent.road.standard.Standards;
-import melons.innocent.singapore.roads.Expressways;
-import melons.innocent.singapore.roads.SingaporeDefaults;
 
 import java.util.List;
 import java.util.Map;
@@ -21,28 +18,25 @@ import java.util.stream.Collectors;
  * @param roads them
  * @param gores where one leaves another or joins it
  * @param wrong what is wrong with each road, by its name
+ * @param of    what it is of
  */
-record Island(List<Drawn> roads, List<Gore> gores, Map<String, List<Finding>> wrong) implements Scalar {
+record Chart(List<Drawn> roads, List<Gore> gores, Map<String, List<Finding>> wrong, Charted of) implements Scalar {
 
     private static final double METRE = 100;
 
-    /** {@code expressways}. */
-    Island(final Expressways expressways) {
-        this(expressways, new SingaporeDefaults().standards());
+    /** {@code charted}, worked out. */
+    Chart(final Charted charted) {
+        this(charted, new Layout(charted.roads().network(), charted.standards()));
     }
 
-    private Island(final Expressways expressways, final Standards standards) {
-        this(expressways, standards, new Layout(expressways.network(), standards));
-    }
-
-    private Island(final Expressways expressways, final Standards standards, final Layout layout) {
-        this(expressways.roads().parallelStream().map(road -> new Drawn(road, layout.lines().get(road.road().name())))
-                .sorted((a, b) -> Boolean.compare(a.main(), b.main())).toList(),
-                expressways.forks().parallelStream().flatMap(fork -> layout.forked(fork).stream())
+    private Chart(final Charted charted, final Layout layout) {
+        this(charted.roads().roads().parallelStream().map(road -> new Drawn(road, layout.lines().get(road.road()
+                .name()))).sorted((a, b) -> Boolean.compare(a.main(), b.main())).toList(),
+                charted.roads().forks().parallelStream().flatMap(fork -> layout.forked(fork).stream())
                         .map(forked -> new Gore(forked, layout.lines().get(forked.branch().road().name()))).toList(),
-                new Checks(standards).findings(expressways.network()).stream()
+                new Checks(charted.standards()).findings(charted.roads().network()).stream()
                         .filter(finding -> finding.kind() != Finding.Kind.UNDRAINED)
-                        .collect(Collectors.groupingBy(Finding::road)));
+                        .collect(Collectors.groupingBy(Finding::road)), charted);
     }
 
     /** What is wrong with a road so far along it. */

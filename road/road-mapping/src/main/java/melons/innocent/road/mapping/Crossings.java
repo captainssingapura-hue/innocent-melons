@@ -18,7 +18,7 @@ import java.util.Set;
  */
 record Crossings() implements StatelessFunctionalObject {
 
-    /** How large the squares are that the island is looked through by. */
+    /** How large the squares are that the map is looked through by. */
     private static final double SQUARE = 20_000;
 
     /** A chord of a chain's line, and the layer it is on. */

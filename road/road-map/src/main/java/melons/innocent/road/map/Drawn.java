@@ -1,4 +1,4 @@
-package melons.innocent.singapore.map;
+package melons.innocent.road.map;
 
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.design.Alignment;
@@ -92,8 +92,11 @@ record Drawn(Mapped mapped, List<At> places, double[] middle) implements Scalar 
                 }
                 final double off = Math.max(misses.get(near), misses.get(Math.min(near + 1, misses.size() - 1)));
                 final Pose at = line.at(s);
-                places.add(new At(s / METRE, at.x() / METRE, at.z() / METRE, Math.toRadians(at.heading()),
-                        line.road().edge(Side.LEFT, s) / METRE, off / METRE, carried(s), lanes(line, s)));
+                final double heading = Math.toRadians(at.heading());
+                final double right = line.road().edge(Side.RIGHT, s);
+                places.add(new At(s / METRE, (at.x() + Math.cos(heading) * right) / METRE, (at.z() - Math.sin(heading)
+                        * right) / METRE, heading, (line.road().edge(Side.LEFT, s) + right) / METRE, off / METRE,
+                        carried(s), lanes(line, s)));
             }
             return places;
         }

@@ -1,4 +1,4 @@
-package melons.innocent.singapore.map;
+package melons.innocent.road.map;
 
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -6,7 +6,7 @@ import javafx.scene.paint.Color;
 
 import java.util.List;
 
-/** Draws what is painted on the island's roads and between them: their lanes' lines, and the ground where two part. */
+/** Draws what is painted on a map's roads and between them: their lanes' lines, and the ground where two part. */
 final class Marks {
 
     /** How near the map must be for lanes to be drawn, in points to a metre. */
@@ -16,11 +16,11 @@ final class Marks {
     private static final Color LINES = Color.web("#ffffff", 0.85);
 
     private final Canvas canvas;
-    private final Island island;
+    private final Chart chart;
 
-    Marks(final Canvas canvas, final Island island) {
+    Marks(final Canvas canvas, final Chart chart) {
         this.canvas = canvas;
-        this.island = island;
+        this.chart = chart;
     }
 
     /** The ground painted between two roads that part, where it is near enough to be seen. */
@@ -29,7 +29,7 @@ final class Marks {
             return;
         }
         g.setFill(PAINTED);
-        for (final Gore gore : island.gores()) {
+        for (final Gore gore : chart.gores()) {
             final List<double[]> edges = gore.edges();
             g.fillPolygon(edges.stream().mapToDouble(p -> at.across(p[0], canvas.getWidth())).toArray(),
                     edges.stream().mapToDouble(p -> at.down(p[1], canvas.getHeight())).toArray(), edges.size());
@@ -69,7 +69,7 @@ final class Marks {
         final double size = Math.clamp(6 * Math.sqrt(at.scale()), 3, 9);
         g.setStroke(INK);
         g.setLineWidth(1.2);
-        for (final Gore gore : island.gores()) {
+        for (final Gore gore : chart.gores()) {
             for (final double[] place : new double[][] {gore.gate(), gore.nose()}) {
                 if (place.length > 0) {
                     final double x = at.across(place[0], canvas.getWidth()) - size / 2;

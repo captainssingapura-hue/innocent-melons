@@ -52,7 +52,7 @@ final class Weaving {
      */
     private void last(final Chain chain, final Peeling peeling) {
         if (forks.stream().anyMatch(fork -> fork.road().equals(chain.name())) || chain.main()) {
-            final Trace real = new Trace(chain.places()).beside(new Carriageways().beside(chain.mostly(Way::lanes)));
+            final Trace real = chain.edge();
             final Pose end = lines.get(chain.name()).alignment().end();
             final double at = peeling.peeled(real, 0).at();
             final double beside = peeling.on().beside(new Trace.Place(end.x(), end.z()), at);
@@ -108,9 +108,10 @@ final class Weaving {
 
     /** How {@code chain} leaves a road where it starts, or joins one where it ends, if that one is laid. */
     private Optional<Peeling> peeling(final Chain chain, final boolean starting) {
+        final int lanes = (starting ? chain.ways().getFirst() : chain.ways().getLast()).lanes();
         return meetings.at(chain, starting).filter(meeting -> lines.containsKey(meeting.on().name()))
-                .map(meeting -> new Peeling(lines.get(meeting.on().name()), meeting, starting, (starting
-                        ? chain.ways().getFirst() : chain.ways().getLast()).lanes(), chain.mostly(Way::lanes)));
+                .map(meeting -> new Peeling(lines.get(meeting.on().name()), meeting, starting, lanes, chain.fine()
+                        ? lanes : chain.mostly(Way::lanes), chain.fine() ? Fitting.SOON : Peeling.FAR));
     }
 
     /** A line laid, taken in: its forks put where it leaves and joins. */

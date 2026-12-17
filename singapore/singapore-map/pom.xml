@@ -14,8 +14,7 @@
     <packaging>jar</packaging>
 
     <description>
-        The map of the expressways, to be looked at and not changed: drawn as their specifications have them, over the
-        real lines they were made from, each in the colour of how near it lies to the real one.
+        The map of the expressways, to be looked at and not changed.
     </description>
 
     <dependencies>
@@ -25,22 +24,9 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-controls</artifactId>
-            <version>25</version>
-            <classifier>win</classifier>
-        </dependency>
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-graphics</artifactId>
-            <version>25</version>
-            <classifier>win</classifier>
-        </dependency>
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-base</artifactId>
-            <version>25</version>
-            <classifier>win</classifier>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-map</artifactId>
+            <version>${road.version}</version>
         </dependency>
     </dependencies>
 

@@ -39,6 +39,11 @@ record Way(Map<String, String> tags, List<String> nodes, List<Trace.Place> place
         return name == null || !main() ? "" : name;
     }
 
+    /** Whether it is a slip road that turns as sharply as streets do. */
+    boolean sharp() {
+        return !main() && "yes".equals(tags.get(Telling.SHARP));
+    }
+
     /** How many lanes it has. */
     int lanes() {
         return (int) number("lanes", LANES);

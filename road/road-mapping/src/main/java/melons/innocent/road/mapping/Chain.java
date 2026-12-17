@@ -4,10 +4,12 @@ import hue.captains.singapura.tao.ontology.Vector;
 import melons.innocent.road.tracing.Trace;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 
 /**
  * Stretches joined end to end into one road.
@@ -17,6 +19,8 @@ import java.util.function.Function;
  * @param round whether it comes round to where it begins: there it is cut open, its two ends not called the same
  */
 record Chain(String name, List<Way> ways, boolean round) implements Vector<Way> {
+
+    private static final double UNIT = 100;
 
     Chain {
         ways = List.copyOf(ways);
@@ -32,6 +36,37 @@ record Chain(String name, List<Way> ways, boolean round) implements Vector<Way> 
 
     boolean main() {
         return ways.getFirst().main();
+    }
+
+    /** Whether it turns as sharply as streets do, and is laid the more finely for it. */
+    boolean fine() {
+        return ways.getFirst().sharp();
+    }
+
+    /**
+     * Where its line runs: beside its places, which are its middle, as far as half the lanes are wide that it has for
+     * most of its length; or, where it is {@link #fine}, that it has at each.
+     */
+    Trace edge() {
+        final Carriageways carriageways = new Carriageways();
+        final Trace middle = new Trace(places());
+        if (!fine()) {
+            return middle.beside(carriageways.beside(mostly(Way::lanes)));
+        }
+        final List<Double> by = new ArrayList<>(List.of(carriageways.beside(ways.getFirst().lanes())));
+        ways.forEach(way -> {
+            // where its lanes change it is between the two
+            by.set(by.size() - 1, (by.getLast() + carriageways.beside(way.lanes())) / 2);
+            by.addAll(Collections.nCopies(way.places().size() - 1, carriageways.beside(way.lanes())));
+        });
+        final List<Trace.Place> out = middle.beside(UNIT).places();
+        return new Trace(IntStream.range(0, by.size()).mapToObj(k -> out(middle.places().get(k), out.get(k), by.get(k)
+                / UNIT)).toList());
+    }
+
+    /** {@code by} as far from {@code from} as {@code to} is, the same way. */
+    private Trace.Place out(final Trace.Place from, final Trace.Place to, final double by) {
+        return new Trace.Place(from.x() + by * (to.x() - from.x()), from.z() + by * (to.z() - from.z()));
     }
 
     /** Its places, its ways' joined. */
