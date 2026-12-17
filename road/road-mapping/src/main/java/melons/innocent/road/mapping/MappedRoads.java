@@ -6,6 +6,7 @@ import melons.innocent.road.spec.Governed;
 import melons.innocent.road.spec.Junction;
 import melons.innocent.road.spec.Mirrored;
 import melons.innocent.road.spec.Network;
+import melons.innocent.road.spec.SectionValues;
 import melons.innocent.road.spec.Separation;
 import melons.innocent.road.tracing.Trace;
 
@@ -21,9 +22,10 @@ import java.util.Objects;
  * @param forks       where one leaves another or joins it
  * @param separations where one passes over another
  * @param junctions   where they meet on the level
+ * @param names       what streets are called along them, where the map says
  */
 public record MappedRoads(Governed governed, List<Mapped> roads, List<Fork> forks, List<Separation> separations,
-                          List<Junction> junctions)
+                          List<Junction> junctions, SectionValues<String> names)
         implements Scalar {
 
     public MappedRoads {
@@ -32,12 +34,13 @@ public record MappedRoads(Governed governed, List<Mapped> roads, List<Fork> fork
         forks = List.copyOf(forks);
         separations = List.copyOf(separations);
         junctions = List.copyOf(junctions);
+        Objects.requireNonNull(names, "names");
     }
 
     /** Roads that meet nowhere on the level, or where that is not said. */
     public MappedRoads(final Governed governed, final List<Mapped> roads, final List<Fork> forks,
                        final List<Separation> separations) {
-        this(governed, roads, forks, separations, List.of());
+        this(governed, roads, forks, separations, List.of(), new SectionValues<>());
     }
 
     /** Them as a network of roads. */
@@ -52,6 +55,6 @@ public record MappedRoads(Governed governed, List<Mapped> roads, List<Fork> fork
         return new MappedRoads(mirrored.governed(), roads.stream().map(mapped -> new Mapped(mirrored.road(mapped.road()
                 .name()).orElseThrow(), new Trace(mapped.real().places().stream().map(place -> new Trace.Place(
                         -place.x(), place.z())).toList()))).toList(), mirrored.forks(), mirrored.separations(),
-                mirrored.junctions());
+                mirrored.junctions(), names);
     }
 }

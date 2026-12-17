@@ -22,6 +22,11 @@ record Kept() implements StatelessFunctionalObject {
         return roads(new Rings().joined());
     }
 
+    /** Chaoyangmen's roundabout over the ring, by itself. */
+    Roads chaoyangmen() {
+        return roads(new Rings().chaoyangmen());
+    }
+
     private Roads roads(final Network network) {
         final BeijingDefaults beijing = new BeijingDefaults();
         return new Roads(new Layout(network, beijing.standards()), new Furnishing(beijing.barriers(),

@@ -1,20 +1,17 @@
 package melons.innocent.beijing.making;
 
+import melons.innocent.beijing.roads.BeijingDefaults;
 import melons.innocent.beijing.roads.Rings;
 import melons.innocent.road.design.Alignment;
 import melons.innocent.road.design.Fault;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Soundness;
-import melons.innocent.road.mapping.Likeness;
 import melons.innocent.road.mapping.Mapped;
 import melons.innocent.road.mapping.MappedRoads;
 import melons.innocent.road.spec.Network;
-import melons.innocent.road.spec.Road;
+import melons.innocent.road.spec.SectionValues;
 import melons.innocent.road.standard.Standards;
-import melons.innocent.road.standard.common.CommonRoad;
-import melons.innocent.road.standard.common.CommonStandard;
 import melons.innocent.road.survey.Crossroads;
-import melons.innocent.road.survey.Meets;
 import melons.innocent.road.tracing.Trace;
 
 import java.io.IOException;
@@ -22,34 +19,19 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /**
- * Makes the old city's streets end at junctions where they meet, those done so far, and writes them: Chang'an Avenue
- * from Fuxingmen to Jianguomen, and every street that meets it on the level.
+ * Makes the old city's streets end at junctions where they meet, all of them, and writes them: whichever goes on
+ * through another, or ends on it, on the level.
  *
  * <pre>mvn -pl beijing-making exec:java -Dexec.mainClass=melons.innocent.beijing.making.Streets
  *     -Dexec.args="old-city.txt"</pre>
  */
 public final class Streets {
 
-    /** The streets whose junctions are made. */
-    private static final List<String> DONE = List.of("复兴门内大街", "西长安街", "东长安街",
-            "建国门内大街");
-    /** What class of road they are. */
-    private static final CommonRoad QUICK = new CommonRoad.Street(CommonRoad.Role.ARTERIAL,
-            CommonRoad.Street.Speed.KMH_50);
-    /** What streets the map has no name for are called. */
-    private static final String UNNAMED = "street";
-    /** How near two spots where streets meet are to be one junction, in centimetres. */
-    private static final double APART = 3_500;
-    /** How near where a junction of some name is one is to be it. */
-    private static final double KNOWN = 5_000;
-
-    private final Standards standards = new Standards(List.of(new CommonStandard()));
+    private final Standards standards = new BeijingDefaults().standards();
     private final Rings rings = new Rings();
 
     private Streets() {
@@ -61,54 +43,20 @@ public final class Streets {
 
     private void made(final Path kept) throws IOException {
         final MappedRoads was = rings.second();
-        final Layout layout = quick(new Layout(was.network(), standards));
-        final Set<String> streets = was.roads().stream().map(Mapped::road).filter(road -> !(road.asked()
-                instanceof CommonRoad.Expressway) && !(road.asked() instanceof CommonRoad.Slip)).map(Road::name)
-                .collect(Collectors.toCollection(TreeSet::new));
-        final Crossroads crossroads = new Crossroads(layout, new Meets(layout, streets, APART).places(streets.stream()
-                .filter(street -> DONE.contains(called(street))).collect(Collectors.toCollection(TreeSet::new))),
-                this::called, this::known);
+        final OldCity city = new OldCity(was);
+        final Layout layout = city.layout();
+        final Crossroads crossroads = city.crossroads(city.streets());
         final Network network = crossroads.network();
         final MappedRoads made = new MappedRoads(was.governed(), crossroads.pieces().stream().map(piece -> new Mapped(
                 network.road(piece.road().name()).orElseThrow(), real(was, layout, piece))).toList(), network.forks(),
-                network.separations(), network.junctions());
+                network.separations(), network.junctions(), new SectionValues<>());
         Files.write(kept, rings.written(made));
-        network.junctions().forEach(junction -> System.out.println(junction.name() + ": " + junction.arms().stream()
-                .map(arm -> arm.name() + " (" + arm.mouths().size() + ")").collect(Collectors.joining(", "))));
-        final Layout laid = new Layout(made.network(), standards);
-        made.roads().stream().filter(one -> DONE.contains(called(one.road().name().replace(" back", ""))))
-                .forEach(one ->
-                System.out.printf("%s: %.0f m, off the map's by %.1f m at most%n", one.road().name(), one.road()
-                        .length().orElseThrow() / 100, new Likeness().misses(one, laid.lines().get(one.road().name()))
-                        .stream().mapToDouble(Double::doubleValue).max().orElseThrow() / 100));
-        System.out.println("to be seen to: " + crossroads.said() + "; " + new Soundness(standards).faults(network)
-                .stream().filter(fault -> Set.of(Fault.Kind.CORNER, Fault.Kind.FOLDED, Fault.Kind.ASTRAY,
-                        Fault.Kind.WITHIN).contains(fault.kind())).map(Fault::said).toList());
-    }
-
-    /**
-     * {@code layout}, its streets lying as they do, but those that are done as quick as such streets are: one tight
-     * place had made all of a street slow, and it is only a part of it now.
-     */
-    private Layout quick(final Layout layout) {
-        final Network network = layout.network();
-        return new Layout(new Network(network.governed(), network.roads().stream().map(road -> DONE.contains(called(
-                road.name())) ? new Road(road.name(), QUICK, road.governed(), road.headroom(), road.strips(),
-                road.start(), road.finish(), road.sections(), road.crossings(), road.carried()) : road).toList(),
-                network.junctions(), network.forks(), network.separations(), network.landmarks()), standards,
-                layout.lines());
-    }
-
-    /** What the street is called that a road is of: nothing, if the map does not say. */
-    private String called(final String road) {
-        final int number = road.lastIndexOf(' ');
-        final String called = number < 0 ? road : road.substring(0, number);
-        return called.equals(UNNAMED) ? "" : called;
-    }
-
-    private Optional<String> known(final Meets.Place place) {
-        return rings.junctions().entrySet().stream().filter(one -> Math.hypot(one.getValue().x() - place.x(),
-                one.getValue().z() - place.z()) < KNOWN).map(one -> one.getKey()).findFirst();
+        System.out.println(network.junctions().size() + " junctions, by how many ways: " + network.junctions().stream()
+                .collect(Collectors.groupingBy(junction -> junction.arms().size(), TreeMap::new,
+                        Collectors.counting())));
+        crossroads.said().forEach(System.out::println);
+        new Soundness(standards).faults(network).stream().filter(fault -> fault.kind() != Fault.Kind.CLOSE).map(
+                Fault::said).forEach(System.out::println);
     }
 
     /** As much of the real line as {@code piece} is of its road: from its one end, by what is between, to its other. */

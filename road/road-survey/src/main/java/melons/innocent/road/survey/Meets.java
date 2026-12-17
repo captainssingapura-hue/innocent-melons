@@ -8,9 +8,9 @@ import melons.innocent.road.spec.Separation;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 
@@ -25,6 +25,8 @@ import java.util.TreeMap;
 public record Meets(Layout layout, Set<String> streets, double apart) implements Scalar {
 
     private static final double EVERY = 200;
+    /** How wide a square the places along streets are sorted into: no less than an end may be from what it is on. */
+    private static final double SQUARE = 1_500;
     /** How near another's line a street's end is on it. */
     private static final double ON = 1_200;
     /** Two that turn from each other by less go alongside: the sine of it. */
@@ -40,6 +42,14 @@ public record Meets(Layout layout, Set<String> streets, double apart) implements
      * @param spots how far along each street that meets there it does: from where to where, by its name
      */
     public record Place(double x, double z, Map<String, double[]> spots) implements Scalar {
+
+        /** It and {@code other} as one place. */
+        Place with(final Place other) {
+            final Map<String, double[]> both = new TreeMap<>(spots);
+            other.spots.forEach((road, along) -> both.merge(road, along, (a, b) -> new double[] {Math.min(a[0], b[0]),
+                Math.max(a[1], b[1])}));
+            return new Place((x + other.x) / 2, (z + other.z) / 2, both);
+        }
     }
 
     /** A spot where two meet, and how far along each. */
@@ -48,52 +58,72 @@ public record Meets(Layout layout, Set<String> streets, double apart) implements
 
     /** The places where any of {@code along} meets another street, in order along the map. */
     public List<Place> places(final Set<String> along) {
+        final Map<String, List<double[]>> places = new TreeMap<>();
+        streets.forEach(street -> places.put(street, places(layout.lines().get(street))));
+        final Map<Long, List<Step>> squares = new HashMap<>();
+        places.forEach((street, all) -> {
+            for (int k = 0; k < all.size(); k++) {
+                squares.computeIfAbsent(square(all.get(k), 0, 0), square -> new ArrayList<>()).add(new Step(street, k));
+            }
+        });
         final List<Spot> spots = new ArrayList<>();
-        for (final String one : along.stream().sorted().toList()) {
-            for (final String other : streets.stream().sorted().toList()) {
-                if (!along.contains(other)) {
-                    spots.addAll(spots(one, other));
+        places.forEach((street, all) -> {
+            for (int k = 0; k < all.size(); k++) {
+                final Step step = new Step(street, k);
+                final List<Step> near = near(squares, all.get(k)).stream().filter(other -> !other.street().equals(
+                        street) && (along.contains(street) || along.contains(other.street()))).toList();
+                near.stream().filter(other -> street.compareTo(other.street()) < 0).forEach(other ->
+                        crossed(places, step, other, spots));
+                if (k == 0 || k == all.size() - 1) {
+                    ended(places, step, near, spots);
                 }
             }
-        }
-        return gathered(spots).stream().map(this::place).toList();
+        });
+        return gathered(spots).stream().map(this::place).sorted(Comparator.comparingDouble(Place::x)
+                .thenComparingDouble(Place::z)).toList();
     }
 
-    private List<Spot> spots(final String one, final String other) {
-        final Alignment line = layout.lines().get(one);
-        final Alignment across = layout.lines().get(other);
-        final List<Spot> spots = new ArrayList<>();
-        if (from(line.at(0), across.at(0)) > line.road().length() + across.road().length()) {
-            return spots;
-        }
-        final List<double[]> places = places(line);
-        final List<double[]> others = places(across);
-        for (int k = 1; k < places.size(); k++) {
-            final double[] a = places.get(k - 1);
-            for (int j = 1; j < others.size(); j++) {
-                final double[] b = others.get(j - 1);
-                if (near(a, b) && crosses(a, places.get(k), b, others.get(j))) {
-                    met(one, a, other, b, spots);
-                }
+    /** A step along a street: the so many-eth place of it. */
+    private record Step(String street, int k) implements Scalar {
+    }
+
+    private long square(final double[] place, final int i, final int j) {
+        return (long) Math.floor(place[1] / SQUARE) + i << 32 ^ (long) Math.floor(place[2] / SQUARE) + j & 0xFFFFFFFFL;
+    }
+
+    private List<Step> near(final Map<Long, List<Step>> squares, final double[] place) {
+        final List<Step> near = new ArrayList<>();
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                near.addAll(squares.getOrDefault(square(place, i, j), List.of()));
             }
         }
-        for (final double[] end : List.of(others.getFirst(), others.getLast())) {
-            on(places, end).ifPresent(place -> met(one, place, other, end, spots));
-        }
-        for (final double[] end : List.of(places.getFirst(), places.getLast())) {
-            on(others, end).ifPresent(place -> met(one, end, other, place, spots));
-        }
-        return spots;
+        return near;
     }
 
-    private boolean near(final double[] a, final double[] b) {
-        return Math.abs(a[1] - b[1]) < 2 * EVERY && Math.abs(a[2] - b[2]) < 2 * EVERY;
+    /** They meet there, if the one's way on from there goes over the other's. */
+    private void crossed(final Map<String, List<double[]>> places, final Step one, final Step other,
+                         final List<Spot> spots) {
+        final List<double[]> a = places.get(one.street());
+        final List<double[]> b = places.get(other.street());
+        if (one.k() < a.size() - 1 && other.k() < b.size() - 1 && crosses(a.get(one.k()), a.get(one.k() + 1),
+                b.get(other.k()), b.get(other.k() + 1))) {
+            met(one.street(), a.get(one.k()), other.street(), b.get(other.k()), spots);
+        }
     }
 
-    /** The place of {@code places} a street's end is on, if it is on any. */
-    private Optional<double[]> on(final List<double[]> places, final double[] end) {
-        return places.stream().min(Comparator.comparingDouble(place -> far(place, end))).filter(place -> far(place,
-                end) < ON);
+    /** They meet where the one ends or begins, if that is on another. */
+    private void ended(final Map<String, List<double[]>> places, final Step end, final List<Step> near,
+                       final List<Spot> spots) {
+        final double[] at = places.get(end.street()).get(end.k());
+        final Map<String, double[]> nearest = new TreeMap<>();
+        near.forEach(step -> nearest.merge(step.street(), places.get(step.street()).get(step.k()), (was, now) ->
+                far(now, at) < far(was, at) ? now : was));
+        nearest.forEach((other, place) -> {
+            if (far(place, at) < ON) {
+                met(end.street(), at, other, place, spots);
+            }
+        });
     }
 
     private double far(final double[] a, final double[] b) {
@@ -144,12 +174,14 @@ public record Meets(Layout layout, Set<String> streets, double apart) implements
         return false;
     }
 
-    /** {@code spots} parted into those near together, each near some other of its own. */
+    /** {@code spots} parted into those near together, each near some other of its own with no expressway between. */
     private List<List<Spot>> gathered(final List<Spot> spots) {
+        final Parting parting = new Parting(layout);
         final List<List<Spot>> gathered = new ArrayList<>();
         for (final Spot spot : spots) {
             final List<List<Spot>> near = gathered.stream().filter(some -> some.stream().anyMatch(one ->
-                    StrictMath.hypot(one.x() - spot.x(), one.z() - spot.z()) < apart)).toList();
+                    StrictMath.hypot(one.x() - spot.x(), one.z() - spot.z()) < apart && !parting.between(one.x(), one
+                            .z(), spot.x(), spot.z()))).toList();
             final List<Spot> all = new ArrayList<>(List.of(spot));
             near.forEach(all::addAll);
             gathered.removeAll(near);
@@ -179,7 +211,4 @@ public record Meets(Layout layout, Set<String> streets, double apart) implements
         return new double[] {Math.min(one[0], other[0]), Math.max(one[1], other[1])};
     }
 
-    private double from(final Pose one, final Pose other) {
-        return StrictMath.hypot(one.x() - other.x(), one.z() - other.z());
-    }
 }

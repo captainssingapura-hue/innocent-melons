@@ -182,7 +182,8 @@ class NetworkTest {
     private List<String> problems(final List<Movement> movements, final String givesWay) {
         final Junction tee = examples.tee();
         return examples.ferryCross(new Junction(tee.name(), tee.x(), tee.z(), tee.up(), tee.arms(),
-                new Given.Stated<>(movements), new Given.Stated<>(new RightOfWay.GiveWay(List.of(givesWay)))),
+                new Given.Stated<>(movements), new Given.Stated<>(new RightOfWay.GiveWay(List.of(givesWay))), tee
+                        .round()),
                 examples.millLane("ferry cross", "mill lane")).problems();
     }
 

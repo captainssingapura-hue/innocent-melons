@@ -10,7 +10,9 @@ import melons.innocent.road.spec.Governed;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Road;
+import melons.innocent.road.spec.RoadSection;
 import melons.innocent.road.spec.Section;
+import melons.innocent.road.spec.SectionValues;
 import melons.innocent.road.spec.Separation;
 import melons.innocent.road.spec.Side;
 import melons.innocent.road.spec.Stretch;
@@ -24,7 +26,8 @@ import java.util.List;
 /**
  * Reads the expressways from the text they are kept as: a {@code road}, its sections, what carries it where the map
  * says, and the real line it was made from, or only its {@code end}, which ends it; a {@code fork}, where one road
- * leaves another or joins it; one road {@code over} another; and junctions ({@link Joints}). One reading, once.
+ * leaves another or joins it; one road {@code over} another; what a road is by {@code name}, from where to where
+ * along it; and junctions ({@link Joints}). One reading, once.
  */
 final class Reading {
 
@@ -39,6 +42,7 @@ final class Reading {
     private final List<Section> sections = new ArrayList<>();
     private final List<Stretch> carried = new ArrayList<>();
     private final Joints joints = new Joints();
+    private final List<SectionValues.Said<String>> names = new ArrayList<>();
     private String[] road = {};
 
     /** Of roads that are {@code governed} so. */
@@ -48,7 +52,7 @@ final class Reading {
 
     MappedRoads read(final List<String> lines) {
         all(lines);
-        return new MappedRoads(governed, roads, forks, separations, joints.all());
+        return new MappedRoads(governed, roads, forks, separations, joints.all(), new SectionValues<>(names));
     }
 
     /** Roads that have been raised, which say nothing of the real ones. */
@@ -85,6 +89,8 @@ final class Reading {
                     .toList())));
             case "end" -> raised.add(road());
             case "fork" -> forks.add(new Fork(line[1], line[2], number(line[3]), Side.valueOf(line[4])));
+            case "name" -> names.add(new SectionValues.Said<>(new RoadSection(line[1], number(line[2]), number(
+                    line[3])), line[4]));
             case "over" -> separations.add(new Separation(line[1], line[2], line[3],
                     new Given.Stated<>(number(line[4])), new Given.Derived<>()));
             default -> throw new IllegalArgumentException("nothing here is a " + line[0]);

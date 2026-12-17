@@ -29,7 +29,7 @@ class JoinedTest {
     @Test
     void nothingWrongBetweenThem() {
         assertEquals(List.of(), network.problems());
-        assertEquals(7, network.junctions().size());
+        assertEquals(55, network.junctions().size());
         assertEquals(List.of(), new Soundness(standards).faults(network).stream().map(Fault::said).toList());
     }
 

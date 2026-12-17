@@ -19,20 +19,22 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The old city's streets end at junctions where they meet, those that are done. */
+/** The old city's streets end at junctions where they meet. */
 class CityTest {
 
     private final Standards standards = new Standards(List.of(new CommonStandard()));
     private final MappedRoads city = new Rings().city();
     private final Network network = city.network();
 
-    /** Chang'an Avenue's, from Fuxingmen to Jianguomen, each by the name it is known by, and as many ways as it has. */
+    /** Chang'an Avenue's by the names they are known by, as many ways as each has; and all the others. */
     @Test
     void theAvenuesJunctions() {
         assertEquals(List.of(), network.problems());
         assertEquals(Map.of("金融大街路口", 3, "闹市口", 4, "西单", 4, "广场西侧路口", 3, "广场东侧路口", 3, "东单", 4,
-                "北京站口", 4), network.junctions().stream().collect(Collectors.toMap(Junction::name, junction ->
+                "北京站口", 4), network.junctions().stream().filter(junction -> new Rings().junctions().containsKey(junction
+                .name())).collect(Collectors.toMap(Junction::name, junction ->
                 junction.arms().size())));
+        assertEquals(76, network.junctions().size());
     }
 
     @Test
@@ -43,7 +45,7 @@ class CityTest {
                 Fault.Kind.CORNER, Fault.Kind.FOLDED, Fault.Kind.ASTRAY, Fault.Kind.WITHIN).contains(fault.kind()))
                 .map(Fault::said).toList());
         assertTrue(network.junctions().stream().mapToInt(junction -> new Area(layout, junction).passages().size())
-                .sum() > 500);
+                .sum() > 1_500);
     }
 
     /** Written and read again it is the same. */

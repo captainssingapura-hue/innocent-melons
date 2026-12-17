@@ -39,8 +39,9 @@ public record Rings() implements StatelessFunctionalObject {
 
     private static final String SECOND = "second-ring.txt";
     private static final String RAISED = "second-ring-raised.txt";
-    private static final String JOINED = "ring-and-avenue.txt";
+    private static final String JOINED = "ring-and-avenues.txt";
     private static final String CITY = "old-city.txt";
+    private static final String CHAOYANGMEN = "chaoyangmen.txt";
     private static final String JUNCTIONS = "old-city-junctions.txt";
     private static final String INTERCHANGES = "second-ring-interchanges.txt";
 
@@ -54,7 +55,7 @@ public record Rings() implements StatelessFunctionalObject {
         return text().read(lines);
     }
 
-    /** The 2nd Ring and the old city's streets, those done so far ending at the junctions where they meet. */
+    /** The 2nd Ring and the old city's streets, ending at the junctions where they meet. */
     public MappedRoads city() {
         return text().read(kept(CITY));
     }
@@ -65,11 +66,16 @@ public record Rings() implements StatelessFunctionalObject {
     }
 
     /**
-     * The 2nd Ring and Chang'an Avenue, with its junctions and the streets that meet it there, joined by the slip roads
-     * at Fuxingmen and Jianguomen, each as high as it lies: what is built.
+     * The 2nd Ring and the old city's avenues, with their junctions, joined by the slip roads at Fuxingmen and
+     * Jianguomen, each as high as it lies: what is built.
      */
     public Network joined() {
         return text().raised(kept(JOINED));
+    }
+
+    /** Chaoyangmen's roundabout over the ring with only what is round it, each road as high as it lies. */
+    public Network chaoyangmen() {
+        return text().raised(kept(CHAOYANGMEN));
     }
 
     /** Where its interchanges are, by their names, going with the clock. */

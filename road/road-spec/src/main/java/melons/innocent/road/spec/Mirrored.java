@@ -40,7 +40,8 @@ public record Mirrored(Network of) implements Scalar {
                     before.corner()));
         }
         return new Junction(junction.name(), -junction.x(), junction.z(), junction.up(), arms, junction.movements(),
-                junction.rightOfWay());
+                junction.rightOfWay(), junction.round().as(round -> new Round(-round.x(), round.z(), round
+                        .radius())));
     }
 
     private Approach approach(final Approach approach) {

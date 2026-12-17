@@ -6,11 +6,13 @@ import melons.innocent.road.spec.Junction;
 import melons.innocent.road.spec.Movement;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Road;
+import melons.innocent.road.spec.Round;
 import melons.innocent.road.standard.Standards;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.DoubleStream;
+import java.util.stream.Stream;
 
 /**
  * A junction laid out: its mouths with the roads that end there, the one edge round its ground, and the ways through.
@@ -28,8 +30,12 @@ public record Area(Junction junction, List<Opening> openings, List<Sweep> edges,
     /** How far round a way through goes, the widest first; what is wider has the whole of the room there is. */
     private static final List<Double> ROUND = List.of(1e9, 6_000.0, 4_000.0, 3_000.0, 2_000.0, 1_500.0, 1_200.0,
             1_000.0, 800.0, 600.0, 400.0);
+    /** How far from a round's outer edge a way goes round it, the nearest first. */
+    private static final List<Double> WITHIN = List.of(250.0, 400.0, 550.0, 700.0, 850.0, 1_000.0, 1_150.0, 1_300.0);
     /** How far from the edge of the ground the middle of a way through is, for a car to go by: but at its ends. */
     private static final double CLEAR = 120;
+    /** Places on its edge nearer than this are one, in centimetres. */
+    private static final double SAME = 0.1;
     /** Two edges that turn from each other by less have no corner between them: the sine of it. */
     private static final double TURNS = StrictMath.sin(Math.toRadians(4));
 
@@ -67,8 +73,11 @@ public record Area(Junction junction, List<Opening> openings, List<Sweep> edges,
             for (int k = 0; k < openings.size(); k++) {
                 final Opening one = openings.get(k);
                 final Opening next = openings.get((k + 1) % openings.size());
-                edges.add(new Sweep(one.at(one.right()), one.way().back(), next.at(next.left()), next.way(),
-                        corners.get(k) > 0 ? corners.get(k) : Double.POSITIVE_INFINITY));
+                final double corner = corners.get(k) > 0 ? corners.get(k) : Double.POSITIVE_INFINITY;
+                edges.add(junction.round().stated().filter(round -> corner < Double.POSITIVE_INFINITY).flatMap(round ->
+                        new Rim(new Sweep.Spot(junction.x() + round.x(), junction.z() + round.z()), round.radius())
+                                .edge(one, next, corner)).orElseGet(() -> new Sweep(one.at(one.right()), one.way()
+                                        .back(), next.at(next.left()), next.way(), corner)));
             }
             return edges;
         }
@@ -101,9 +110,9 @@ public record Area(Junction junction, List<Opening> openings, List<Sweep> edges,
         final List<Sweep.Spot> round = new ArrayList<>();
         for (int k = 0; k < openings.size(); k++) {
             final Opening opening = openings.get(k);
-            round.add(opening.at(opening.left()));
             final List<Sweep.Spot> edge = edges.get(k).points();
-            round.addAll(edge.subList(0, edge.size() - 1));
+            Stream.concat(Stream.of(opening.at(opening.left())), edge.subList(0, edge.size() - 1).stream()).filter(
+                    spot -> round.isEmpty() || spot.from(round.getLast()) > SAME).forEach(round::add);
         }
         return new Outline(round);
     }
@@ -145,6 +154,20 @@ public record Area(Junction junction, List<Opening> openings, List<Sweep> edges,
                 return sweep;
             }
         }
+        for (final double in : junction.round().stated().isPresent() ? WITHIN : List.<Double>of()) {
+            final Sweep sweep = rim().within(from.at(lane.across()), from.way().back(), to.at(onto.across()), to.way(),
+                    junction.round().stated().orElseThrow().radius() - in);
+            final double clear = outline.clear(sweep, CLEAR);
+            if (clear > clearest + 1) {
+                clearest = clear;
+                best = sweep;
+            }
+        }
         return best;
+    }
+
+    private Rim rim() {
+        final Round round = junction.round().stated().orElseThrow();
+        return new Rim(new Sweep.Spot(junction.x() + round.x(), junction.z() + round.z()), round.radius());
     }
 }

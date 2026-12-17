@@ -4,6 +4,7 @@ import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.spec.CarrierType;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 
 /**
@@ -28,6 +29,8 @@ public record Shared(Piece piece, List<Piece> others, List<CarrierType> carried)
     static final double ROOF = 80;
     /** How far apart room for a bank is looked for. */
     private static final double FELT = 50;
+    /** How far apart two roads dug into the ground are, at most, to be dug into it together. */
+    private static final double APART = 1_500;
 
     public Shared {
         others = List.copyOf(others);
@@ -132,6 +135,31 @@ public record Shared(Piece piece, List<Piece> others, List<CarrierType> carried)
             cover = dug < cover && dug > ceiling ? dug : cover;
         }
         return cover;
+    }
+
+    /**
+     * Another road beside it that is dug into the ground too, near enough for the ground between them to be dug away
+     * with them: how far out from a row's edge that one's edge is, and how high that is there.
+     *
+     * @param out how far out, in centimetres
+     * @param up  how high
+     */
+    record Sunk(double out, double up) implements Scalar {
+    }
+
+    /** Such a road beside a row, on its right or its left, if there is one. */
+    Optional<Sunk> sunk(final Row row, final boolean right) {
+        for (double out = 2 * Barrier.WIDE; out <= APART; out += FELT) {
+            final double u = right ? row.edge() + out : row.left() - out;
+            for (final Piece other : others) {
+                final Piece.Spot spot = other.spot(row.x(u), row.z(u));
+                if (spot != null && spot.within() >= -Piece.LIP && !Double.isNaN(other.dug(row.x(u), row.z(u)))
+                        && Math.abs(spot.up() - row.up()) < OVER) {
+                    return Optional.of(new Sunk(out, spot.up()));
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     /** How far out the bank beside a row may run before another road is in its way; all of it, if none is. */

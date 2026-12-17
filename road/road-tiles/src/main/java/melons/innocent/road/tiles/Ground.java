@@ -26,18 +26,23 @@ public final class Ground {
         for (final Key tile : roads.tiles()) {
             for (final Stretch stretch : roads.in(tile)) {
                 final Piece piece = roads.piece(stretch);
+                final Shared shared = roads.shared(stretch);
                 for (int k = 1; k < piece.rows().size(); k++) {
                     if (piece.open(k)) {
-                        opened(piece.rows().get(k - 1), piece.rows().get(k));
+                        opened(shared, piece.rows().get(k - 1), piece.rows().get(k));
                     }
                 }
             }
         }
     }
 
-    private void opened(final Row one, final Row other) {
-        final double[][] hole = {place(one, one.left() - PAST), place(one, one.edge() + PAST), place(other,
-                other.edge() + PAST), place(other, other.left() - PAST)};
+    /** Open from row to row, and half way to another road dug into the ground beside it, which opens the rest. */
+    private void opened(final Shared shared, final Row one, final Row other) {
+        final Row middle = one.toward(other, 0.5);
+        final double left = PAST + shared.sunk(middle, false).map(sunk -> sunk.out() / 2).orElse(0.0);
+        final double right = PAST + shared.sunk(middle, true).map(sunk -> sunk.out() / 2).orElse(0.0);
+        final double[][] hole = {place(one, one.left() - left), place(one, one.edge() + right), place(other,
+                other.edge() + right), place(other, other.left() - left)};
         final Set<Key> over = new HashSet<>();
         for (final double[] corner : hole) {
             over.add(new Key(corner[0], corner[1]));

@@ -21,9 +21,10 @@ import java.util.Optional;
  * @param arms       its arms, going round with the clock
  * @param movements  the ways through it; unless stated, from every lane coming in to every other arm
  * @param rightOfWay who goes first; unless stated, nobody is said to
+ * @param round      what traffic goes round there; unless stated, nothing, and it goes straight across
  */
 public record Junction(String name, double x, double z, double up, List<Arm> arms, Given<List<Movement>> movements,
-                       Given<RightOfWay> rightOfWay) implements Scalar {
+                       Given<RightOfWay> rightOfWay, Given<Round> round) implements Scalar {
 
     public Junction {
         Measure.INSTANCE.named(name, "a junction");
@@ -33,6 +34,7 @@ public record Junction(String name, double x, double z, double up, List<Arm> arm
         arms = List.copyOf(arms);
         movements = movements.as(List::copyOf);
         Objects.requireNonNull(rightOfWay, "rightOfWay");
+        Objects.requireNonNull(round, "round");
         if (arms.size() < 2) {
             throw new IllegalArgumentException(name + " brings nothing together: " + arms);
         }
@@ -45,12 +47,17 @@ public record Junction(String name, double x, double z, double up, List<Arm> arm
 
     /** Its arms coming to it so, the rest derived. */
     public Junction(final String name, final double x, final double z, final double up, final List<Arm> arms) {
-        this(name, x, z, up, arms, new Given.Derived<>(), new Given.Derived<>());
+        this(name, x, z, up, arms, new Given.Derived<>(), new Given.Derived<>(), new Given.Derived<>());
+    }
+
+    /** The same, traffic going round {@code round} there. */
+    public Junction round(final Round round) {
+        return new Junction(name, x, z, up, arms, movements, rightOfWay, new Given.Stated<>(round));
     }
 
     /** The same, with other arms. */
     public Junction with(final List<Arm> arms) {
-        return new Junction(name, x, z, up, arms, movements, rightOfWay);
+        return new Junction(name, x, z, up, arms, movements, rightOfWay, round);
     }
 
     /** Its mouths, going round with the clock. */

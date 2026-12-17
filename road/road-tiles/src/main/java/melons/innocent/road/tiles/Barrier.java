@@ -13,14 +13,22 @@ import melons.innocent.road.spec.CarrierType;
  * @param on    what carries the road there
  * @param type  what it is
  * @param under how high it may come, at most: to the underside of a road that passes over there, where one does
+ * @param floor how high the ground is behind it, where it is dug away together with another road's beside it; not
+ *              a number, where it is not
+ * @param apart and how far out from the road's edge that other road's is
  */
 public record Barrier(Row one, Row other, boolean right, CarrierType on, BarrierType type,
-                      double under) implements Scalar {
+                      double under, double floor, double apart) implements Scalar {
 
     /** How wide a barrier is, and how high one stands over the road: a concrete one, and a metal one. */
     public static final double WIDE = 30;
     public static final double HIGH = 90;
     public static final double RAIL = 75;
+
+    /** Whether the ground behind it is dug away together with another road's beside it. */
+    boolean shared() {
+        return !Double.isNaN(floor);
+    }
 
     /** How far across from a row's line its inner face is; and {@code out} further out than that. */
     double inner(final Row row) {
@@ -65,7 +73,8 @@ public record Barrier(Row one, Row other, boolean right, CarrierType on, Barrier
 
     /** How high the wall is at a row that holds the ground back behind it, where the road is dug into it. */
     double wall(final Row row) {
-        return Math.min(under, on == CarrierType.TUNNEL ? row.up() + Shared.INSIDE : Math.max(row.up(), 0) + HIGH);
+        final double ground = Double.isNaN(floor) ? 0 : floor;
+        return Math.min(under, on == CarrierType.TUNNEL ? row.up() + Shared.INSIDE : Math.max(row.up(), ground) + HIGH);
     }
 
     /** How long it is. */

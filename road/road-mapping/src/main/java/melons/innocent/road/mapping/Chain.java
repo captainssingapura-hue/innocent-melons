@@ -88,6 +88,28 @@ record Chain(String name, List<Way> ways, boolean round) implements Vector<Way> 
         return places;
     }
 
+    /**
+     * What it is called from where to where along it, where the map says, as parts of its whole length: one name goes
+     * on over a stretch with none, if it is the same after that.
+     */
+    List<Named> names() {
+        final List<Named> names = new ArrayList<>();
+        double from = 0;
+        for (final Way way : ways) {
+            final double to = from + way.length() / length();
+            if (!way.called().isEmpty()) {
+                final boolean same = !names.isEmpty() && names.getLast().name().equals(way.called());
+                names.add(new Named(same ? names.removeLast().from() : from, to, way.called()));
+            }
+            from = to;
+        }
+        return names;
+    }
+
+    /** A name, and from where to where it is. */
+    record Named(double from, double to, String name) {
+    }
+
     /** How long it is, along its places. */
     double length() {
         return ways.stream().mapToDouble(Way::length).sum();

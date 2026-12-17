@@ -26,7 +26,9 @@ record Dipping(Layout layout, Set<String> ring, Set<String> level, Set<String> o
 
     /** How high over the ground such a street lies, and how far under it the ring: a deck and headroom between. */
     private static final Elevation STREET = new Elevation.Relative(Elevation.Level.GROUND, 120);
-    private static final Elevation UNDER = new Elevation.Relative(Elevation.Level.GROUND, -540);
+    private static final double UNDER = -540;
+    private static final double RAISED = 120;
+    private static final double DECK = 120;
     /** How far from a street's line the ring is down already. */
     private static final double NEAR = 900;
     /** How far from the ring's lines a street is over it that goes on. */
@@ -42,11 +44,17 @@ record Dipping(Layout layout, Set<String> ring, Set<String> level, Set<String> o
         final List<Pose> streets = Stream.concat(level.stream(), on.stream()).flatMap(street -> along(layout.lines()
                 .get(street)).stream()).toList();
         ring.forEach(road -> down(road, streets).forEach(section -> said.add(new SectionValues.Said<>(section,
-                UNDER))));
+                under(road)))));
         level.forEach(street -> said.add(new SectionValues.Said<>(new RoadSection(street, 0, layout.lines()
                 .get(street).road().length()), STREET)));
         on.forEach(street -> over(street).ifPresent(section -> said.add(new SectionValues.Said<>(section, STREET))));
         return new SectionValues<>(said);
+    }
+
+    /** How far under the ground a road of the ring goes: as far as its headroom says, where it says, and a deck. */
+    private Elevation under(final String road) {
+        return new Elevation.Relative(Elevation.Level.GROUND, layout.network().road(road).orElseThrow().headroom()
+                .stated().map(headroom -> RAISED - headroom - DECK).orElse(UNDER));
     }
 
     /** As much of {@code street} as is over the ring, and a little more. */

@@ -9,13 +9,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /**
  * Joins stretches into roads: where several meet, the one road that goes on through is a carriageway of one
- * expressway before a slip road, and of those the straightest, or of streets the widest; every other ends there or
- * begins. One that goes round
- * with no end, as a ring road does, is cut open.
+ * expressway before a slip road, and of those the straightest; every other ends there or begins. Streets go on as long
+ * as they go straight, whatever they come to be called, and so may several that cross at one place: the widest first.
+ * One that goes round with no end, as a ring road does, is cut open.
  */
 record Chains() implements StatelessFunctionalObject {
 
@@ -35,8 +36,8 @@ record Chains() implements StatelessFunctionalObject {
         }
 
         boolean alike() {
-            return in != out && in.like(out) && (in.called().equals(out.called()) || in.called().isEmpty()
-                    || out.called().isEmpty()) && turn() < TURN;
+            return in != out && in.like(out) && (in.street() || in.called().equals(out.called())
+                    || in.called().isEmpty() || out.called().isEmpty()) && turn() < TURN;
         }
     }
 
@@ -44,11 +45,7 @@ record Chains() implements StatelessFunctionalObject {
         final Map<String, List<Way>> out = ways.stream().collect(Collectors.groupingBy(w -> w.nodes().getFirst()));
         final Map<Way, Way> next = new HashMap<>();
         final Map<String, List<Way>> in = ways.stream().collect(Collectors.groupingBy(w -> w.nodes().getLast()));
-        in.forEach((node, coming) -> coming.stream().flatMap(a -> out.getOrDefault(node, List.of()).stream()
-                .map(b -> new Going(a, b))).filter(Going::alike)
-                .min(Comparator.comparing((Going g) -> !g.in().main()).thenComparing(Going::narrow)
-                        .thenComparing(Going::turn))
-                .ifPresent(going -> next.put(going.in(), going.out())));
+        in.forEach((node, coming) -> through(coming, out.getOrDefault(node, List.of()), next));
         final Set<Way> later = new HashSet<>(next.values());
         final List<Joined> joined = new ArrayList<>();
         final Set<Way> taken = new HashSet<>();
@@ -66,6 +63,22 @@ record Chains() implements StatelessFunctionalObject {
             }
         }
         return named(joined);
+    }
+
+    /** Which of those {@code coming} to a place go on there as which of those {@code going} from it. */
+    private void through(final List<Way> coming, final List<Way> going, final Map<Way, Way> next) {
+        final List<Going> all = coming.stream().flatMap(a -> going.stream().map(b -> new Going(a, b)))
+                .filter(Going::alike).sorted(Comparator.comparing((Going g) -> !g.in().main())
+                        .thenComparing(Going::narrow).thenComparing(Going::turn)).toList();
+        final Set<Way> on = new HashSet<>();
+        for (final Going one : all) {
+            // but of roads made for speed, and their slip roads, no more than one
+            if (on.isEmpty() || one.in().street() && !next.containsKey(one.in()) && !on.contains(one.out())
+                    && on.stream().allMatch(Way::street)) {
+                next.put(one.in(), one.out());
+                on.add(one.out());
+            }
+        }
     }
 
     /** {@code way} and all it goes on as, none of them {@code taken} before. */
@@ -107,9 +120,17 @@ record Chains() implements StatelessFunctionalObject {
         return joined.stream().map(one -> {
             final List<Way> ways = one.ways();
             final boolean street = ways.getFirst().street();
-            final String called = !street && !ways.getFirst().main() ? "slip" : ways.stream().map(Way::called)
-                    .filter(name -> !name.isEmpty()).findFirst().orElse(street ? "street" : "expressway");
+            final String called = !street && !ways.getFirst().main() ? "slip" : street ? longest(ways) : ways.stream()
+                    .map(Way::called).filter(name -> !name.isEmpty()).findFirst().orElse("expressway");
             return new Chain(called + " " + used.merge(called, 1, Integer::sum), ways, one.round());
         }).toList();
+    }
+
+    /** What most of a street is called that has any name. */
+    private String longest(final List<Way> ways) {
+        final Map<String, Double> lengths = new TreeMap<>();
+        ways.stream().filter(way -> !way.called().isEmpty()).forEach(way -> lengths.merge(way.called(), way.length(),
+                Double::sum));
+        return lengths.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse("street");
     }
 }

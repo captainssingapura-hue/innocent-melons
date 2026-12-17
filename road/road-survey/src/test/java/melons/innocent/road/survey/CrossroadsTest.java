@@ -67,8 +67,8 @@ class CrossroadsTest {
     }
 
     private Crossroads crossroads(final Layout layout) {
-        return new Crossroads(layout, places(layout), road -> road.substring(0, road.indexOf(' ')), place ->
-                Optional.empty());
+        return new Crossroads(layout, places(layout), (road, s) -> road.substring(0, road.indexOf(' ')), place ->
+                Optional.empty(), road -> road);
     }
 
     @Test
@@ -83,14 +83,14 @@ class CrossroadsTest {
         assertEquals(Set.of("East x North", "East x Side"), network.junctions().stream().map(Junction::name)
                 .collect(Collectors.toSet()));
         // each way along is cut at both; the side street, which begins at the one, has one piece
-        assertEquals(List.of("East 1-1", "East 1-2", "East 1-3", "East 2-1", "East 2-2", "East 2-3", "North 1-1",
-                "North 1-2", "North 2-1", "North 2-2", "Side 1-1"), network.roads().stream().map(Road::name).sorted()
-                .toList());
+        assertEquals(List.of("East 1", "East 2", "East 3", "East 4", "East 5", "East 6", "North 1", "North 2",
+                "North 3", "North 4", "Side 1"), network.roads().stream().map(Road::name).sorted().toList());
         final Layout now = new Layout(network, standards);
         assertTrue(now.arrived().stream().allMatch(one -> one.off() < 0.1), "each comes to its mouth");
-        network.roads().forEach(road -> {
+        crossroads.pieces().forEach(piece -> {
+            final Road road = piece.road();
             final Pose at = now.lines().get(road.name()).at(2_000);
-            final String was = road.name().substring(0, road.name().indexOf('-'));
+            final String was = piece.was();
             assertEquals(layout.lines().get(was).at(0).heading(), at.heading(), 1e-6, road.name());
             assertEquals(0, Math.abs(Math.sin(Math.toRadians(at.heading()))) > 0.5 ? at.z() - layout.lines().get(was)
                     .at(0).z() : at.x() - layout.lines().get(was).at(0).x(), 1e-3, road.name() + " lies where it did");

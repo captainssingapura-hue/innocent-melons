@@ -24,15 +24,15 @@ class BeijingDefaultsTest {
     /** Nothing along a street on the ground; but something where it is on a bridge, and along the ring. */
     @Test
     void noRailsInTheCity() {
-        assertEquals(BarrierType.NONE, barrier("西长安街 1-1", CarrierType.EARTH));
-        assertEquals(BarrierType.CONCRETE, barrier("西长安街 1-1", CarrierType.DECK));
+        assertEquals(BarrierType.NONE, barrier("西长安街 1", CarrierType.EARTH));
+        assertEquals(BarrierType.CONCRETE, barrier("西长安街 1", CarrierType.DECK));
         assertEquals(BarrierType.RAIL, barrier("2nd Ring 1", CarrierType.EARTH));
         assertEquals(BarrierType.RAIL, barrier("slip 43", CarrierType.EARTH));
     }
 
     @Test
     void pavedBetweenTheTwoWays() {
-        final Padding between = lookup.at(beijing.paddings(), new Place("西长安街 1-1", 5_000, CarrierType.EARTH))
+        final Padding between = lookup.at(beijing.paddings(), new Place("西长安街 1", 5_000, CarrierType.EARTH))
                 .value();
         assertEquals(Padding.Cover.PAVED, between.layers().getFirst().cover());
     }

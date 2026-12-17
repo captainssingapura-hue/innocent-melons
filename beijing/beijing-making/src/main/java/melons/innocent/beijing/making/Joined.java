@@ -1,29 +1,24 @@
 package melons.innocent.beijing.making;
 
+import melons.innocent.beijing.roads.BeijingDefaults;
 import melons.innocent.beijing.roads.Rings;
 import melons.innocent.road.design.Fault;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Soundness;
-import melons.innocent.road.mapping.Carriageways;
 import melons.innocent.road.rising.FlatLand;
 import melons.innocent.road.rising.Levels;
 import melons.innocent.road.rising.Raising;
 import melons.innocent.road.rising.Stated;
-import melons.innocent.road.spec.End;
-import melons.innocent.road.spec.Given;
-import melons.innocent.road.spec.Junction;
 import melons.innocent.road.spec.Network;
+import melons.innocent.road.spec.Requirement;
 import melons.innocent.road.spec.Road;
-import melons.innocent.road.spec.Section;
-import melons.innocent.road.spec.Separation;
 import melons.innocent.road.standard.Standards;
 import melons.innocent.road.standard.common.CommonRoad;
-import melons.innocent.road.standard.common.CommonStandard;
+import melons.innocent.road.survey.Crossroads;
 import melons.innocent.road.survey.Knitting;
+import melons.innocent.road.survey.Loose;
+import melons.innocent.road.survey.Redrawing;
 import melons.innocent.road.survey.Spacing;
-import melons.innocent.road.tracing.Trace;
-import melons.innocent.road.tracing.Traced;
-import melons.innocent.road.tracing.Tracer;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -32,41 +27,27 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
- * Makes the specification of the 2nd Ring and Chang'an Avenue joined, which is kept and built from, and writes it: the
- * ring with the streets that cross it ({@link Crossed}), the avenue with its junctions, and at Fuxingmen and
- * Jianguomen the slip roads from either way of the ring onto the avenue into the city, and from that onto either.
+ * Makes the specification of the 2nd Ring and the old city's avenues that is kept and built from, and writes it: the
+ * ring, every avenue with its junctions, over the ring or under it where it crosses that, and at Fuxingmen and
+ * Jianguomen the slip roads from either way of the ring onto Chang'an Avenue into the city, and from that onto either.
+ * The streets that run beside the ring are not in it yet: where they meet the avenues the ring is under them.
  *
  * <pre>mvn -pl beijing-making exec:java -Dexec.mainClass=melons.innocent.beijing.making.Joined
- *     -Dexec.args="ring-and-avenue.txt"</pre>
+ *     -Dexec.args="ring-and-avenues.txt"</pre>
  */
 public final class Joined {
 
+    /** How much higher a road passing over another is, in metres: a deck, and headroom for a lorry under it. */
     private static final double CLEAR = 6.6;
+    /** How high over the ground one lies of itself, on earth made up under it. */
     private static final double RAISED = 1.2;
     private static final double METRE = 100;
-    /** The avenue's four roads that go on over the ring, each by the name of the part that is in the city. */
-    private static final String WEST_IN = "复兴门内大街 1-1";
-    private static final String WEST_OUT = "复兴门内大街 2-3";
-    private static final String EAST_IN = "建国门内大街 2-1";
-    private static final String EAST_OUT = "建国门内大街 1-2";
-    private static final List<List<String>> AVENUE = List.of(List.of("复兴门外大街 2", "复兴门桥 2", WEST_IN),
-            List.of(WEST_OUT, "复兴门桥 1", "复兴门外大街 1"), List.of("建国门桥 2", EAST_IN),
-            List.of(EAST_OUT, "建国门桥 1"));
-    /** The slip roads and streets between it and the ring, whole. */
-    private static final List<String> LINKS = List.of("slip 261", "slip 19", "slip 164",
-            "复兴门南大街 2", "slip 111", "slip 90", "复兴门北大街 2", "slip 231", "slip 107", "slip 192", "slip 43",
-            "slip 94", "slip 81", "slip 49", "slip 194");
-    /** What the map has of the way from the avenue round onto the ring going south, and no road was made of. */
-    private static final String MISSING = "slip 19 on";
-    private static final Trace LEFT_OUT = new Trace(List.of(new Trace.Place(-339_200, 9_900), new Trace.Place(-339_400,
-            8_100), new Trace.Place(-339_700, 6_600), new Trace.Place(-340_600, 5_700), new Trace.Place(-341_500,
-                    5_100), new Trace.Place(-342_600, 4_400), new Trace.Place(-343_300, 3_600), new Trace.Place(
-                            -343_600, 2_600)));
+    /** How much road it takes to climb over the ring, at least, from a junction or a street's end. */
+    private static final double CLIMB = 16_000;
 
-    private final Standards standards = new Standards(List.of(new CommonStandard()));
+    private final Standards standards = new BeijingDefaults().standards();
 
     private Joined() {
     }
@@ -75,62 +56,64 @@ public final class Joined {
         new Joined().made(Path.of(args[0]));
     }
 
-    private void made(final Path kept) throws IOException {
-        final Network city = new Rings().city().network();
-        final Layout layout = new Layout(city, standards);
-        final Set<String> avenue = AVENUE.stream().flatMap(List::stream).collect(Collectors.toCollection(TreeSet::new));
-        final Crossed crossed = new Crossed(layout, avenue);
+    private void made(final Path written) throws IOException {
+        final OldCity city = new OldCity(new Rings().second());
+        final Set<String> avenues = city.avenues();
+        final Crossroads crossroads = city.crossroads(avenues);
+        final Network cut = crossroads.network();
+        final Layout layout = new Layout(cut, standards);
         final Knitting knitting = new Knitting(layout);
-        crossed.ring().forEach(knitting::with);
-        AVENUE.forEach(parts -> knitting.chained(parts.stream().filter(Set.of(WEST_IN, WEST_OUT, EAST_IN, EAST_OUT)
-                ::contains).findFirst().orElseThrow(), parts));
-        final Set<String> junctions = city.junctions().stream().map(Junction::name).collect(Collectors.toSet());
-        city.roads().stream().filter(road -> !avenue.contains(road.name()) && (at(road.start(), junctions)
-                || at(road.finish(), junctions))).forEach(road -> knitting.with(road.name()));
-        LINKS.forEach(knitting::with);
-        linked(knitting);
-        final Network joined = with(knitting.network(), crossed.network());
+        final List<Crossroads.Piece> pieces = crossroads.pieces();
+        pieces.stream().filter(piece -> piece.road().asked() instanceof CommonRoad.Expressway).forEach(piece ->
+                knitting.with(piece.road().name()));
+        final Set<String> streets = pieces.stream().filter(piece -> avenues.contains(piece.was())).map(piece ->
+                piece.road().name()).collect(Collectors.toCollection(TreeSet::new));
+        final Loose loose = new Loose(layout, streets);
+        streets.forEach(street -> {
+            final Loose.Kept kept = loose.kept(street);
+            knitting.with(street, kept.from(), kept.to());
+        });
+        new Links(layout).knitted(knitting);
+        final Network joined = new Camber().unsaid(knitting.network());
+        knitting.said().forEach(System.out::println);
         final Spacing spacing = new Spacing(joined, standards);
-        final Network level = spacing.network();
+        // once more, as a street that leaves another and joins it again moved after that had been brought to it
+        final Network level = new Redrawing(new Layout(spacing.network(), standards), (road, s) -> 0).network();
+        final Set<String> ring = level.roads().stream().filter(road -> road.asked() instanceof CommonRoad.Expressway)
+                .map(Road::name).collect(Collectors.toCollection(TreeSet::new));
+        final Set<String> low = low(level, ring);
         final Raising.Raised raised = new Raising(standards, new Levels(CLEAR, RAISED)).raised(level, Set.of(),
-                new Stated(new Dipping(new Layout(level, standards), crossed.ring(), crossed.level(), Set.of(WEST_IN,
-                        WEST_OUT)).elevations(), new FlatLand()));
-        Files.write(kept, new Rings().raised(raised.network()));
-        System.out.printf("%d roads, %d forks, %d crossings, of which left level %s; not as high as is said %s%n",
-                level.roads().size(), level.forks().size(), level.separations().size(), raised.left(), raised.unmet());
-        System.out.println("not brought to where they are to be: " + spacing.unmet() + "; wrong between them: "
-                + new Soundness(standards).faults(raised.network()).stream().map(Fault::said).toList());
+                new Stated(new Dipping(new Layout(level, standards), ring, Set.of(), low).elevations(),
+                        new FlatLand()));
+        Files.write(written, new Rings().raised(raised.network()));
+        System.out.printf("%d roads, %.0f km, %d junctions, %d forks, %d crossings, of which left level %s%n",
+                level.roads().size(), level.roads().stream().mapToDouble(road -> road.length().orElseThrow()).sum()
+                        / 1_000 / METRE, level.junctions().size(), level.forks().size(), level.separations().size(),
+                raised.left());
+        System.out.println("the ring goes down under " + String.join(", ", low));
+        System.out.println("not as high as is said: " + raised.unmet() + "; not brought to where they are to be: "
+                + spacing.unmet() + "; wrong between them:");
+        new Soundness(standards).faults(raised.network()).stream().map(Fault::said).forEach(System.out::println);
     }
 
-    /** Where the links come out and begin that no fork says; and one from the bridge, once it is past the ring. */
-    private void linked(final Knitting knitting) {
-        final Traced traced = new Tracer((one, other) -> one == other ? 0 : 1_000, METRE).traced(LEFT_OUT);
-        final Carriageways lanes = new Carriageways(Rings.BEIJING.keeps(), METRE / 2);
-        knitting.with(new Road(MISSING, new CommonRoad.Slip(CommonRoad.Slip.Speed.KMH_20), new Given.Derived<>(),
-                new Given.Derived<>(), lanes.strips(1), new End.Placed(traced.start()), new End.Free(), traced.pieces()
-                .stream().map(piece -> new Section(piece.length(), lanes.laid(1, 1)).bending(piece.bend())).toList(),
-                List.of(), List.of()))
-                // the streets they come out on, from there; and the ring's own slip road, as far as the next
-                .with("复兴门北大街 1", 0, 57_500).with("复兴门南大街 1", 1_500, Double.POSITIVE_INFINITY).with("slip 6", 0, 32_500)
-                .with("建国门南大街 2", 3_800, Double.POSITIVE_INFINITY)
-                .joining("slip 261", "复兴门北大街 1").leaving("slip 19", "复兴门北大街 1").joining("slip 19", WEST_IN)
-                .joining("slip 111", WEST_IN).leaving("slip 90", WEST_OUT).leaving("slip 107", WEST_OUT, -2_000)
-                .joining("slip 107", "slip 19").leaving(MISSING, "slip 19").joining(MISSING, "复兴门南大街 1")
-                .joining("slip 94", EAST_IN).leaving("slip 81", EAST_OUT, 1_000)
-                .leaving("slip 6", "2nd Ring 2").joining("slip 6", "建国门南大街 2");
+    /** Whether a street bends too tightly for as short a climb as there is. */
+    private boolean slow(final Requirement asked) {
+        return asked instanceof CommonRoad.Lane || asked instanceof CommonRoad.Street street && street.at()
+                == CommonRoad.Street.Speed.KMH_30;
     }
 
-    private boolean at(final End end, final Set<String> junctions) {
-        return end instanceof End.Gate(final String piece, final String gate) && junctions.contains(piece);
-    }
-
-    /** {@code joined}, and those of {@code crossed} that are not in it. */
-    private Network with(final Network joined, final Network crossed) {
-        final Set<String> names = joined.roads().stream().map(Road::name).collect(Collectors.toSet());
-        final Set<String> said = joined.separations().stream().map(Separation::name).collect(Collectors.toSet());
-        return new Network(joined.governed(), Stream.concat(joined.roads().stream(), crossed.roads().stream().filter(
-                road -> !names.contains(road.name()))).toList(), joined.junctions(), joined.forks(), Stream.concat(
-                        joined.separations().stream(), crossed.separations().stream().filter(one -> !said.contains(one
-                                .name()))).toList(), List.of());
+    /** The streets over the ring that have no road to climb it by, and those that slip roads come to by it. */
+    private Set<String> low(final Network network, final Set<String> ring) {
+        final Set<String> low = new TreeSet<>(Links.LEVEL);
+        network.separations().stream().filter(over -> ring.contains(over.lower()) && !ring.contains(over.upper())
+                && !(network.road(over.upper()).orElseThrow().asked() instanceof CommonRoad.Slip))
+                .forEach(over -> {
+                    final Road street = network.road(over.upper()).orElseThrow();
+                    final double near = over.near().or(0.0);
+                    if (slow(street.asked()) || near < CLIMB || street.length().orElseThrow() - near < CLIMB) {
+                        low.add(street.name());
+                    }
+                });
+        return low;
     }
 }

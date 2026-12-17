@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 /**
  * A junction made where streets that are laid out already meet: each is left as it lies and only cut, as near the
@@ -22,6 +21,8 @@ import java.util.function.Function;
  */
 final class Mouthed {
 
+    /** What an arm is called whose street has no name. */
+    private static final String UNNAMED = "unnamed";
     /** How little of a street is left of it to be no road, in centimetres. */
     private static final double SHORT = 1_500;
     /** How much further out a street is cut each time, how far at most, and at least past where they meet. */
@@ -38,9 +39,9 @@ final class Mouthed {
     private final Meets.Place place;
     private final Layout layout;
     private final List<List<Cuts.Cut>> arms = new ArrayList<>();
-    private final Cuts at;
-    private final double[] far;
-    private final double[] round;
+    private Cuts at;
+    private double[] far;
+    private double[] round;
 
     /** Where {@code place} is on {@code layout}. */
     Mouthed(final String name, final Meets.Place place, final Layout layout) {
@@ -57,6 +58,31 @@ final class Mouthed {
                 cuts.add(new Cuts.Cut(road, false, along[1], line.at(along[1] + SHORT).heading()));
             }
         });
+        arranged(cuts);
+        // a street that the corners leave next to nothing of does not come there, and the others make room without it
+        for (List<Cuts.Cut> gone = used(); !gone.isEmpty(); gone = used()) {
+            cuts.removeAll(gone);
+            arranged(cuts);
+        }
+    }
+
+    /** The streets there is next to nothing left of, once they are cut. */
+    private List<Cuts.Cut> used() {
+        final List<Cuts.Cut> used = new ArrayList<>();
+        for (int k = 0; k < arms.size(); k++) {
+            for (final Cuts.Cut cut : arms.get(k)) {
+                final double along = at.along(k, cut);
+                if ((cut.in() ? along : layout.lines().get(cut.road()).road().length() - along) < SHORT) {
+                    used.add(cut);
+                }
+            }
+        }
+        return used;
+    }
+
+    /** {@code cuts} put to arms, and those as far out as their corners ask. */
+    private void arranged(final List<Cuts.Cut> cuts) {
+        arms.clear();
         armed(cuts);
         this.far = new double[arms.size()];
         this.at = new Cuts(layout, place, arms, far);
@@ -158,13 +184,17 @@ final class Mouthed {
     }
 
     /** It, its arms called as {@code called} has the streets. */
-    Junction junction(final Function<String, String> called) {
+    Junction junction(final Crossroads.Called called) {
         final List<Arm> made = new ArrayList<>();
         for (int k = 0; k < arms.size(); k++) {
             final int arm = k;
-            final String street = called.apply(arms.get(k).getFirst().road());
-            final boolean again = made.stream().anyMatch(one -> one.name().equals(street));
-            made.add(new Arm(again ? street + " on" : street, arms.get(k).stream().map(cut -> {
+            final Cuts.Cut first = arms.get(k).getFirst();
+            final String street = called.at(first.road(), first.in() ? first.from() - SHORT : first.from() + SHORT);
+            final String known = street.isEmpty() ? UNNAMED : street;
+            final long again = made.stream().filter(one -> one.name().equals(known) || one.name().startsWith(known
+                    + " on")).count();
+            final String name = again == 0 ? known : known + " on" + (again == 1 ? "" : " " + again);
+            made.add(new Arm(name, arms.get(k).stream().map(cut -> {
                 final Pose mouth = at.at(arm, cut);
                 return new Mouth(cut.mouth(), mouth.x() - place.x(), mouth.z() - place.z(), mouth.heading());
             }).toList(), new Given.Stated<>(round[k])));

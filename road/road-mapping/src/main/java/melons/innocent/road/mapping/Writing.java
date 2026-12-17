@@ -50,6 +50,8 @@ record Writing(String called, int digits) implements StatelessFunctionalObject {
                     p.x(), p.z())).collect(Collectors.joining(" "))));
         }
         lines.addAll(between(made.forks(), made.separations()));
+        made.names().said().forEach(one -> lines.add(line("name", one.section().road(), number(one.section().from()),
+                number(one.section().to()), one.value())));
         made.junctions().forEach(junction -> lines.addAll(junction(junction)));
         return lines;
     }
@@ -78,8 +80,10 @@ record Writing(String called, int digits) implements StatelessFunctionalObject {
     }
 
     private List<String> junction(final Junction junction) {
-        final List<String> lines = new ArrayList<>(List.of(line("junction", junction.name(), number(junction.x()),
-                number(junction.z()), number(junction.up()))));
+        final String plain = line("junction", junction.name(), number(junction.x()), number(junction.z()), number(
+                junction.up()));
+        final List<String> lines = new ArrayList<>(List.of(junction.round().stated().map(round -> line(plain, number(
+                round.x()), number(round.z()), number(round.radius()))).orElse(plain)));
         for (final Arm arm : junction.arms()) {
             lines.add(line("arm", arm.name(), number(arm.corner().or(0.0))));
             arm.mouths().forEach(mouth -> lines.add(line("mouth", mouth.name(), number(mouth.x()), number(mouth.z()),

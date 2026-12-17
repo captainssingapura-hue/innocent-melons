@@ -80,8 +80,17 @@ record Barred(Barrier barrier) implements Scalar {
         concrete.wall(one, barrier.across(one, near), one.up(), topOne, other, barrier.across(other, near), other.up(),
                 topOther, -way);
         if (barrier.on() == CarrierType.TRENCH) {
-            concrete.wall(one, barrier.across(one, far), -Barrier.WIDE, topOne, other, barrier.across(other, far),
-                    -Barrier.WIDE, topOther, way);
+            final double foot = barrier.shared() ? barrier.floor() : -Barrier.WIDE;
+            concrete.wall(one, barrier.across(one, far), foot, topOne, other, barrier.across(other, far), foot,
+                    topOther, way);
+            if (barrier.shared() && barrier.apart() / 2 > far) {
+                // as far as half way to the other road's, which has the rest
+                final double half = barrier.apart() / 2;
+                concrete.level(one, Math.min(barrier.across(one, far), barrier.across(one, half)), Math.max(barrier
+                        .across(one, far), barrier.across(one, half)), foot, other, Math.min(barrier.across(other, far),
+                        barrier.across(other, half)), Math.max(barrier.across(other, far), barrier.across(other, half)),
+                        foot, 1);
+            }
             concrete.level(one, barrier.across(one, near), barrier.across(one, far), topOne, other,
                     barrier.across(other, near), barrier.across(other, far), topOther, 1);
             for (final double on : new double[] {-1, 1}) {
@@ -91,5 +100,4 @@ record Barred(Barrier barrier) implements Scalar {
             }
         }
     }
-
 }

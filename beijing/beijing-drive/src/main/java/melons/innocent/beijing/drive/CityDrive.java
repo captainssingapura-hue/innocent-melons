@@ -15,7 +15,7 @@ import java.util.Map;
  */
 public final class CityDrive {
 
-    private static final String TITLE = "Beijing: the 2nd Ring and Chang'an Avenue"
+    private static final String TITLE = "Beijing: the 2nd Ring and the old city's avenues"
             + "  (map data © OpenStreetMap contributors)";
 
     /** A road to start on, and how far along it, in metres. */
@@ -24,8 +24,9 @@ public final class CityDrive {
 
     /** Streets' names do not come through every console, and so there are plain ways to say where. */
     private static final Map<String, Start> STARTS = Map.of("ring", new Start("2nd Ring 1", 22_700), "back",
-            new Start("2nd Ring 2", 28_900), "east", new Start("复兴门内大街 1-1", 150), "west",
-            new Start("建国门内大街 2-1", 150));
+            new Start("2nd Ring 2", 28_900), "east", new Start("复兴门外大街 1", 50), "west", new Start("建国门桥 2",
+                    50), "north", new Start("崇文门内大街 2", 50), "south", new Start("西单北大街 2", 50), "pingan",
+            new Start("平安里西大街 2", 50));
 
     private CityDrive() {
     }

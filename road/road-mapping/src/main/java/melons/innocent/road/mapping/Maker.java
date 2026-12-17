@@ -5,9 +5,12 @@ import melons.innocent.road.spec.End;
 import melons.innocent.road.spec.Governed;
 import melons.innocent.road.spec.Mirrored;
 import melons.innocent.road.spec.Network;
+import melons.innocent.road.spec.RoadSection;
+import melons.innocent.road.spec.SectionValues;
 import melons.innocent.road.spec.Side;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -39,8 +42,23 @@ public record Maker(Middle middle, Telling telling, Governed governed, Flanking 
         final List<Mapped> roads = chains.stream().map(chain -> new Asking(weaving.lines().get(chain.name()))
                 .asked(weaving.start(chain), chain.round() ? new End.Round() : weaving.finish(chain))).toList();
         final MappedRoads made = new MappedRoads(mirrored ? keepingLeft() : governed, roads, weaving.forks(),
-                new Crossings().of(chains, weaving.lines(), unsaid));
+                new Crossings().of(chains, weaving.lines(), unsaid), List.of(), names(chains, roads));
         return mirrored ? made.mirrored() : made;
+    }
+
+    /** What the streets are called along them, as they came to be made. */
+    private SectionValues<String> names(final List<Chain> chains, final List<Mapped> roads) {
+        final List<SectionValues.Said<String>> names = new ArrayList<>();
+        for (int k = 0; k < chains.size(); k++) {
+            final double length = roads.get(k).road().length().orElseThrow();
+            final String road = roads.get(k).road().name();
+            if (chains.get(k).street()) {
+                chains.get(k).names().stream().filter(one -> one.to() > one.from()).forEach(one -> names.add(
+                        new SectionValues.Said<>(new RoadSection(road, one.from() * length, Math.min(1, one.to())
+                                * length), one.name())));
+            }
+        }
+        return new SectionValues<>(names);
     }
 
     private Governed keepingLeft() {

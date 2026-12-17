@@ -5,6 +5,7 @@ import melons.innocent.road.spec.CarrierType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Where a piece of road has barriers: all along its edges, unless it is said to have none, but where another road as
@@ -50,16 +51,27 @@ record Barriers(Shared shared, Furnished furnished) implements Scalar {
         final boolean first = open(one, right);
         final boolean last = open(other, right);
         if (!first && !last) {
-            barriers.add(new Barrier(one, other, right, on, type, under(one, other, right, on)));
+            barriers.add(barrier(one, other, right, on, type));
         } else if (first != last) {
             final Row met = met(one, other, right);
-            final Barrier some = first ? new Barrier(met, other, right, on, type, under(met, other, right,
-                    on))
-                    : new Barrier(one, met, right, on, type, under(one, met, right, on));
+            final Barrier some = first ? barrier(met, other, right, on, type)
+                    : barrier(one, met, right, on, type);
             if (some.along() > Barrier.WIDE) {
                 barriers.add(some);
             }
         }
+    }
+
+    /**
+     * One from {@code one} to {@code other}: what passes over its wall, and the ground behind that dug away with
+     * another road's, if it is in a trench beside that one.
+     */
+    private Barrier barrier(final Row one, final Row other, final boolean right, final CarrierType on,
+                            final BarrierType type) {
+        final Row middle = one.toward(other, 0.5);
+        final Optional<Shared.Sunk> sunk = on == CarrierType.TRENCH ? shared.sunk(middle, right) : Optional.empty();
+        return new Barrier(one, other, right, on, type, under(one, other, right, on), sunk.map(beside -> Math.min(0,
+                Math.max(middle.up(), beside.up()))).orElse(Double.NaN), sunk.map(Shared.Sunk::out).orElse(0.0));
     }
 
     /** How high the underside is of any road that passes over a wall there. */

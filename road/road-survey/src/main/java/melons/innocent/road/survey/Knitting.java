@@ -70,6 +70,11 @@ public final class Knitting {
         return this;
     }
 
+    /** Whether {@code road} is among them already. */
+    public boolean has(final String road) {
+        return of.containsKey(road);
+    }
+
     /** A road of the same class that no layout has. */
     public Knitting with(final Road road) {
         roads.put(road.name(), road);
