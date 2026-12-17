@@ -9,9 +9,12 @@ import com.example.fxsuite.building.Structure.Part;
 import com.example.fxsuite.building.Timbers;
 import com.example.fxsuite.existence.Elements;
 import melons.innocent.forms.Tint;
+import melons.innocent.lifts.spec.Car;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * A floor plan raised into a building: on a ground slab under its slabs, storey on storey, the first {@code ground}
@@ -20,8 +23,9 @@ import java.util.List;
  * {@code open}, left open as a void deck, its cover ({@link Covered}). A wall square to the plan or not, every one is a
  * box of its own eight corners ({@link Along}), so it stands along its line, so thick. Its cores' walls, round its
  * stairs and lifts, painted {@link #CORES} and its stairs {@link #STAIRS}, as the board marks its blocks' cores out,
- * so where they are, and the way in to them, shows from outside. Each floor finished on top in {@link #FLOORS}, so
- * it is told from the walls standing on it, painted or bare.
+ * so where they are, and the way in to them, shows from outside. Its lifts' shafts go through every floor but the roof,
+ * with a pit under the lowest, and have an opening before each lift on every storey ({@link Shafts}). Each floor
+ * finished on top in {@link #FLOORS}, so it is told from the walls standing on it, painted or bare.
  *
  * @param slab    how thick every slab is, in centimetres
  * @param open    how many of the lowest storeys are left uncovered
@@ -53,10 +57,16 @@ public record Raised(double slab, int open, Covered covered) {
         final Along along = new Along();
         final List<Part> parts = new ArrayList<>();
         final List<Structure.Stair> stairs = new ArrayList<>();
-        final List<FloorPlan.Slab> holed = new Wells(plan.stairs().stream().map(DogLeg::well).toList())
-                .of(plan.slabs());
-        for (final FloorPlan.Slab s : plan.slabs()) {
+        final Shafts shafts = new Shafts(plan.lifts(), IntStream.range(0, storeys).mapToObj(k -> k == 0 ? 0.0
+                : ground + (k - 1) * typical).toList(), (storeys == 1 ? ground : typical) - slab);
+        final List<FloorPlan.Slab> holed = new Wells(Stream.concat(plan.stairs().stream().map(DogLeg::well),
+                shafts.boxes().stream()).toList()).of(plan.slabs());
+        for (final FloorPlan.Slab s : new Wells(shafts.boxes()).of(plan.slabs())) {
             parts.addAll(floor("ground slab", Role.BASE, s, -slab, 0));
+        }
+        for (final Box pit : shafts.boxes()) {
+            parts.add(new Part(new Elements.Platform(), slab("lift pit", Role.BASE, new FloorPlan.Slab(pit.x0(),
+                    pit.z0(), pit.x1(), pit.z1()), -Math.max(slab, Car.PIT + FINISH), -Car.PIT).tinted(FLOORS)));
         }
         double floor = 0;
         for (int k = 0; k < storeys; k++) {
@@ -76,6 +86,7 @@ public record Raised(double slab, int open, Covered covered) {
                 parts.add(new Part(new Elements.BearingWall(), along.whole(wall.name(), Role.STRUCTURE,
                         Material.CONCRETE, wall, floor, top - slab).tinted(CORES)));
             }
+            parts.addAll(shafts.fronts(floor, top - slab));
             if (k >= open) {
                 for (final FloorPlan.Cover cover : plan.covers()) {
                     parts.addAll(covered.parts(cover, floor, top - slab));
@@ -92,7 +103,7 @@ public record Raised(double slab, int open, Covered covered) {
             floor = top;
         }
         return new Structure(parts, StandIns.prisms(parts.stream().map(Part::solid).toList()), List.of(), List.of(),
-                stairs);
+                stairs, shafts.wells());
     }
 
     /**

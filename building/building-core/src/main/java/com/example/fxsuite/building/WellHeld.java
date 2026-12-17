@@ -39,11 +39,11 @@ public record WellHeld(Well well, List<Solid> solids) {
             return List.of(well.name() + ": " + refused.getMessage());
         }
         final Lift first = lifts.getFirst().lift();
-        final double low = first.landings().getFirst().high() - Car.FLOOR;
+        final double low = first.landings().getFirst().high() - Car.PIT;
         final double top = first.landings().getLast().high();
         final double wide = well.bank().shaft().wide() / 2 + well.wall();
         final double deep = well.bank().shaft().deep() / 2;
-        final Hull round = new Hull(new double[] {-wide, low - IN, -deep - well.wall()}, new double[] {wide,
+        final Hull round = new Hull(new double[] {-wide, low, -deep - well.wall()}, new double[] {wide,
                 top + TALL + Math.min(well.bank().shaft().over(), first.car().high()), deep + well.wall() + FLOOR});
         final List<Hull> near = solids.stream().map(this::here).filter(solid -> solid.near(round)).toList();
         final List<String> problems = new ArrayList<>();

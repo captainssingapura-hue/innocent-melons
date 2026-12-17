@@ -46,18 +46,19 @@ class BlocksTest {
         final FloorPlan plan = new GenericSlabBlock().plan(slab);
         // as long as twelve of the board's bays and two cores: a corner, two bays, a core, six bays, a core, two bays
         // and a corner. Each bay nine pillars of its own; on each run's lines, its ends' too, bays mirrored in turn,
-        // two pillars and three by turns; each core three walls of its own, and two by its stair: along its side, and
-        // across its lifts
+        // two pillars and three by turns; each core three walls of its own, and one by its stair
         assertEquals(12, new GenericSlabBlock().count(slab.length()));
         assertEquals(12 * 9 + 2 * (2 * 2 + 2 * 3) + (4 * 2 + 3 * 3), plan.walls().size());
-        assertEquals(2 * (3 + 2), plan.cores().size());
+        assertEquals(2 * (3 + 1), plan.cores().size());
         final List<FloorPlan.Wall> pillars = plan.walls().stream().filter(w -> w.name().equals("pillar")).toList();
         assertTrue(pillars.stream().allMatch(w -> w.thick() == SlabBay.PILLAR && w.length() <= 180),
                 "blades 30 cm thick, none longer than 1.8 m");
-        assertEquals(12 * (plan.walls().size() + plan.cores().size()),
+        // and on each storey each lift's front wall in three, either side of its opening and over it
+        assertEquals(12 * (plan.walls().size() + plan.cores().size() + 2 * 3),
                 block.solids(new Elements.BearingWall()).size());
-        assertEquals(2 * (1 + 11 * 7), block.solids(new Elements.Floor()).size(),
-                "a slab over each storey but the top, in seven pieces round the cores' two wells, each finished");
+        assertEquals(2 * (7 + 11 * 13), block.solids(new Elements.Floor()).size(),
+                "a slab over each storey but the top, in thirteen pieces round the cores' two stairs"
+                + " and two lifts, the ground in seven round the lifts, each finished");
         assertEquals(1, block.solids(new Elements.Roof()).size());
         final double[] size = size(block.solids());
         assertEquals(13_440, size[0], 1e-6, "as long as asked, its end pillars flush");
@@ -114,10 +115,11 @@ class BlocksTest {
         assertTrue(pillars.stream().allMatch(w -> w.thick() == ExecutiveFlat.PILLAR && w.length() <= 180),
                 "blades 30 cm thick, none longer than 1.8 m");
         // each flat's pillars; and its core's: the lobby's wall each side, in two, either side of its door, the shaft's
-        // four, and the wall behind the stair
+        // three but its front, and the wall behind the stair; that front, on each storey, in five pieces round two
+        // openings
         assertEquals(4 * pillars.size(), plan.walls().size());
-        assertEquals(4 * 2 + 4 + 1, plan.cores().size());
-        assertEquals(20 * (plan.walls().size() + plan.cores().size()),
+        assertEquals(4 * 2 + 3 + 1, plan.cores().size());
+        assertEquals(20 * (plan.walls().size() + plan.cores().size() + 5),
                 block.solids(new Elements.BearingWall()).size());
         final List<FloorPlan.Slab> slabs = plan.slabs();
         for (int i = 0; i < slabs.size(); i++) {

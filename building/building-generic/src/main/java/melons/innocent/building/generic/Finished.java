@@ -28,7 +28,8 @@ record Finished(Finish finish) {
     /** {@code structure} finished. */
     Structure of(final Structure structure) {
         return new Structure(structure.parts().stream().map(p -> new Structure.Part(p.element(), of(p)))
-                .toList(), structure.shape(), structure.rooms(), structure.waysIn(), structure.stairs());
+                .toList(), structure.shape(), structure.rooms(), structure.waysIn(), structure.stairs(),
+                structure.wells());
     }
 
     /** {@code part}'s solid finished. */

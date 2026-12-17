@@ -13,4 +13,6 @@ public record Car(double wide, double deep, double high) {
     public static final double WALL = 4;
     public static final double FLOOR = 10;
     public static final double ROOF = 5;
+    /** How deep a pit is under the lowest landing: for its floor, and some to spare. */
+    public static final double PIT = 15;
 }
