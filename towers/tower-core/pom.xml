@@ -21,6 +21,14 @@
     <dependencies>
         <dependency>
             <groupId>melons.innocent.core</groupId>
+            <artifactId>core-working</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-interaction</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
             <artifactId>core-attributes</artifactId>
         </dependency>
         <dependency>

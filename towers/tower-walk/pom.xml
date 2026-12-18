@@ -20,6 +20,14 @@
 
     <dependencies>
         <dependency>
+            <groupId>melons.innocent.testkit</groupId>
+            <artifactId>tk-umbrella</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-onfoot</artifactId>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.towers</groupId>
             <artifactId>tower-core</artifactId>
         </dependency>

@@ -17,17 +17,19 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
-import melons.innocent.core.faces.Faces;
+import melons.innocent.core.scene.Scene;
+import melons.innocent.core.scene.States;
 import melons.innocent.towers.core.Matrix;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.Supplier;
 
 /**
  * The matrix of towers on the card, on concrete: each tower one mesh made from how its faces and its panels' are laid
- * out, towers laid out alike sharing one. Nothing here knows what a tower is, or what state a panel is in.
+ * out as they are in the scene, and made again when a panel of it is in another state. Nothing here knows what a tower
+ * is, or what states a panel has.
  */
 final class TowersPlace implements Place {
 
@@ -35,45 +37,97 @@ final class TowersPlace implements Place {
     private static final double GROUND = 200_000;
     private static final double THICK = 100;
 
-    /** One tower's mesh, and where each tower of it stands. */
-    private record Stood(Whole whole, Copies copies) {
+    /** A tower's mesh, where it stands, and the states of its parts that the mesh was made for. */
+    private record Stood(Whole whole, Copies copies, States made) {
     }
 
-    private final List<Stood> all = new ArrayList<>();
-    private final String said;
+    private final Card card;
+    private final Laid laid;
+    private final Stand stand;
+    private final Supplier<Scene> scene;
+    private final Map<String, Stood> all = new TreeMap<>();
+    private Meshing meshing;
     private Looks looks;
     private Shaped ground;
     private Looked paved;
+    private int remade;
 
+    /** The matrix as it is set beforehand, nothing of it ever changed. */
     TowersPlace(final Card card, final Laid laid, final Stand stand) {
+        this(card, laid, stand, new Fixed(stand.scene()));
+    }
+
+    /** The matrix as it is in whatever scene {@code scene} gives, asked before each frame. */
+    TowersPlace(final Card card, final Laid laid, final Stand stand, final Supplier<Scene> scene) {
+        this.card = card;
+        this.laid = laid;
+        this.stand = stand;
+        this.scene = scene;
         try {
             looks = new Looks(card, laid);
             final Surfaced surfaces = new Surfaced();
-            final Meshing meshing = new Meshing(looks, surfaces);
+            meshing = new Meshing(looks, surfaces);
             stand.fits(meshing.needs());
             paved = looks.of(surfaces.of(new Materials.Concrete()));
             ground = new Shaped(card, laid, new Cuboid(2 * GROUND, THICK, 2 * GROUND).formed(), false);
-            final Map<Faces, List<Mat4>> alike = new HashMap<>();
-            stand.matrix().stood().forEach(one -> alike.computeIfAbsent(stand.faces(one), any -> new ArrayList<>())
-                    .add(new Mat4(new Vec3(one.across(), 0, one.along()))));
-            long triangles = 0;
-            for (final Map.Entry<Faces, List<Mat4>> one : alike.entrySet()) {
-                final Whole whole = new Whole(card, laid, meshing.pieces(one.getKey()));
-                all.add(new Stood(whole, card.copies(laid, one.getValue().size()).filled(one.getValue().stream()
-                        .map(placed -> new Filling(laid.copy()).with("copied", placed.columns())).toList())));
-                triangles += (long) whole.triangles() * one.getValue().size();
-            }
-            said = said(stand, triangles);
+            followed();
+            remade = 0;
         } catch (final RuntimeException refused) {
             close();
             throw refused;
         }
     }
 
-    private String said(final Stand stand, final long triangles) {
-        final StringBuilder lines = new StringBuilder(stand.matrix().stood().size() + " towers of one skeleton, as "
-                + all.size() + " meshes, " + triangles + " triangles in " + all.stream().mapToInt(one ->
-                one.whole().draws()).sum() + " draws");
+    /** The scene that never changes. */
+    private record Fixed(Scene scene) implements Supplier<Scene> {
+
+        @Override
+        public Scene get() {
+            return scene;
+        }
+    }
+
+    /** Makes again the mesh of each tower whose parts are in other states than its mesh was made for. */
+    private void followed() {
+        final Scene now = scene.get();
+        for (final Matrix.Stood one : stand.matrix().stood()) {
+            final String name = stand.name(one);
+            final States states = now.states(name);
+            final Stood before = all.get(name);
+            if (before == null || !before.made().equals(states)) {
+                final Whole whole = new Whole(card, laid, meshing.pieces(stand.faces(one, now)));
+                final Copies copies = card.copies(laid, 1).filled(List.of(new Filling(laid.copy()).with("copied",
+                        new Mat4(new Vec3(one.across(), 0, one.along())).columns())));
+                all.put(name, new Stood(whole, copies, states));
+                if (before != null) {
+                    before.whole().close();
+                    before.copies().close();
+                }
+                remade++;
+            }
+        }
+    }
+
+    /** How many times a tower's mesh has been made again since the first. */
+    int remade() {
+        return remade;
+    }
+
+    /** How many triangles they are drawn with. */
+    long triangles() {
+        return all.values().stream().mapToLong(one -> one.whole().triangles()).sum();
+    }
+
+    @Override
+    public void readied(final Camera camera) {
+        followed();
+    }
+
+    @Override
+    public String said() {
+        final StringBuilder lines = new StringBuilder(all.size() + " towers of one skeleton, " + triangles()
+                + " triangles in " + all.values().stream().mapToInt(one -> one.whole().draws()).sum() + " draws; "
+                + scene.get().stated().size() + " panels changed in play, " + remade + " meshes made again");
         String row = "";
         for (final Matrix.Stood one : stand.matrix().stood()) {
             lines.append(one.row().equals(row) ? ", " : "\n" + one.row() + ": ").append(one.said());
@@ -93,24 +147,19 @@ final class TowersPlace implements Place {
     }
 
     @Override
-    public String said() {
-        return said;
-    }
-
-    @Override
     public void drawn(final Pass pass, final Camera camera) {
         paved.drawn(pass, ground, new Mat4(new Vec3(0, -THICK / 2, 0)), camera, 1);
-        all.forEach(one -> one.whole().drawn(pass, camera, one.copies()));
+        all.values().forEach(one -> one.whole().drawn(pass, camera, one.copies()));
     }
 
     @Override
     public void seenThrough(final Pass pass, final Camera camera) {
-        all.forEach(one -> one.whole().seenThrough(pass, camera, one.copies()));
+        all.values().forEach(one -> one.whole().seenThrough(pass, camera, one.copies()));
     }
 
     @Override
     public void close() {
-        all.forEach(one -> {
+        all.values().forEach(one -> {
             one.whole().close();
             one.copies().close();
         });

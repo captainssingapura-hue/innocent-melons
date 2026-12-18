@@ -10,10 +10,10 @@ import java.util.function.Function;
  * A panel as it is made, in its own frame: across along the wall from its edge, up from its floor, and along out of
  * the building. It knows neither which side it is on nor how high up.
  */
-record Glazed(Cell cell) {
+public record Glazed(Cell cell) {
 
     /** Its pieces in {@code state}. */
-    List<Panel> pieces(final PanelState state) {
+    public List<Panel> pieces(final PanelState state) {
         return switch (state) {
             case Intact intact -> whole();
             case Nothing nothing -> List.of();

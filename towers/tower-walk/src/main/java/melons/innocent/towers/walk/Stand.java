@@ -13,6 +13,15 @@ import melons.innocent.core.faces.Panel;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Boxes;
+import melons.innocent.core.scene.Changes;
+import melons.innocent.core.scene.Frame;
+import melons.innocent.core.scene.Path;
+import melons.innocent.core.scene.Scene;
+import melons.innocent.core.scene.Umbrella;
+import melons.innocent.towers.core.Cell;
+import melons.innocent.towers.core.PanelInScene;
+import melons.innocent.towers.core.PanelState;
+import melons.innocent.towers.core.TowerInScene;
 import melons.innocent.towers.core.Matrix;
 import melons.innocent.towers.core.Panels;
 import melons.innocent.towers.core.Seated;
@@ -22,6 +31,7 @@ import melons.innocent.towers.core.WallPanel;
 import melons.innocent.towers.core.Where;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -59,6 +69,8 @@ record Stand(Tower tower, WallPanel panel, Matrix matrix, Resolved resolved) {
             for (final Where at : wheres) {
                 asks.add(new Ask(panel.id(id, at), panel.faces()));
                 asks.add(new Ask(panel.id(id, at), panel.boxes()));
+                asks.add(new Ask(panel.id(id, at), panel.cell()));
+                asks.add(new Ask(panel.id(id, at), panel.state()));
             }
         }
         return asks;
@@ -110,6 +122,44 @@ record Stand(Tower tower, WallPanel panel, Matrix matrix, Resolved resolved) {
         }
         final Spot by = new Spot(one.across(), 0, one.along());
         return all.stream().map(box -> new Bounds(box.least().plus(by), box.most().plus(by))).toList();
+    }
+
+    /** {@code one} as an umbrella object of the scene, each panel in the state it is set in beforehand. */
+    Umbrella umbrella(final Matrix.Stood one) {
+        final Id id = one.existence().id();
+        final Skeleton skeleton = had(new Ask(id, tower.skeleton()), Skeleton.class);
+        final Map<Where, PanelInScene> panels = new HashMap<>();
+        for (final Where where : wheres(id)) {
+            panels.put(where, new PanelInScene(had(new Ask(panel.id(id, where), panel.cell()), Cell.class),
+                    new Seated(skeleton, where), had(new Ask(panel.id(id, where), panel.state()), PanelState.class)));
+        }
+        return new TowerInScene(had(new Ask(id, tower.boxes()), Boxes.class).all(), panels).umbrella();
+    }
+
+    /** What {@code one} is called in the scene. */
+    String name(final Matrix.Stood one) {
+        return one.existence().id().address();
+    }
+
+    /** All of them in one scene, each a root where it stands, nothing yet changed in play. */
+    Scene scene() {
+        Changes changes = new Scene().changes();
+        for (final Matrix.Stood one : matrix.stood()) {
+            changes = changes.rooted(name(one), umbrella(one), new Frame(new Spot(one.across(), 0, one.along())));
+        }
+        return changes.scene();
+    }
+
+    /** How {@code one}'s own faces and those of its panels are laid out as they are in {@code scene}, in its frame. */
+    Faces faces(final Matrix.Stood one, final Scene scene) {
+        final Id id = one.existence().id();
+        final List<Panel> all = new ArrayList<>(had(new Ask(id, tower.faces()), Faces.class).panels());
+        for (final Where where : wheres(id)) {
+            if (scene.umbrella(new Path(name(one), where.toString())) instanceof PanelInScene now) {
+                all.addAll(now.faces());
+            }
+        }
+        return new Faces(all);
     }
 
     /** The first look at what a flight among them meets. */

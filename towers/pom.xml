@@ -37,6 +37,26 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-working</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-interaction</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.testkit</groupId>
+                <artifactId>tk-umbrella</artifactId>
+                <version>${kit.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-onfoot</artifactId>
+                <version>${vulkan.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>com.example.fxsuite.vulkan</groupId>
                 <artifactId>vk-drawing</artifactId>
                 <version>${vulkan.version}</version>

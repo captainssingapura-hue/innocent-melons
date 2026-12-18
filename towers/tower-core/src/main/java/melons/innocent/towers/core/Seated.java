@@ -17,7 +17,7 @@ public record Seated(Skeleton skeleton, Where where) {
     }
 
     /** The opening it fills, in {@code envelope}. */
-    Cell cell(final Envelope envelope) {
+    public Cell cell(final Envelope envelope) {
         final List<Double> lines = where.side().across() ? skeleton.across() : skeleton.along();
         return new Cell(lines.get(where.bay() + 1) - lines.get(where.bay()), skeleton.levels().get(where.storey() + 1)
                 - skeleton.levels().get(where.storey()), envelope);

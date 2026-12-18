@@ -2,10 +2,19 @@ package melons.innocent.towers.walk;
 
 import com.example.fxsuite.vulkan.bench.Walk;
 import com.example.fxsuite.vulkan.flight.Flying;
+import com.example.fxsuite.vulkan.onfoot.Engines;
+import com.example.fxsuite.vulkan.onfoot.InScene;
+import com.example.fxsuite.vulkan.onfoot.KeptOut;
+import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
+import melons.innocent.testkit.umbrella.AtWork;
 
 import java.io.IOException;
+import java.util.List;
 
-/** A flight round the matrix of towers: the same tower being built, in each envelope, and abandoned. */
+/**
+ * A flight and a walk among the matrix of towers, all of it one scene: the same tower being built, in each envelope,
+ * and abandoned, any panel of which is crushed by the hands.
+ */
 public final class TowersWalk {
 
     private TowersWalk() {
@@ -13,8 +22,11 @@ public final class TowersWalk {
 
     public static void main(final String[] args) throws IOException {
         final Stand stand = new Stand();
-        new Walk("Towers: one skeleton being built, in each envelope, and abandoned",
-                (card, laid) -> new TowersPlace(card, laid, stand),
-                new Flying((x, z) -> 0, "0,-90,0,30", stand.look())).run();
+        final InScene setting = new InScene(stand.scene());
+        final Engines walking = new Engines(setting, List.of(new SurfaceWalk(setting)));
+        new Walk("Towers: one skeleton being built, in each envelope, and abandoned; T crushes the panel at hand",
+                (card, laid) -> new TowersPlace(card, laid, stand, setting::scene),
+                new AtWork(setting, walking, scene -> { }).told(new Flying((x, z) -> 0, "0,-90,0,30",
+                        new KeptOut(setting), walking))).run();
     }
 }
