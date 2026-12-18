@@ -16,7 +16,9 @@ import java.util.Optional;
 /**
  * A flight and a walk among the matrix of towers, all of it one scene: the same tower being built, in each envelope,
  * and abandoned, any panel of which is crushed by the hands. As the bot or, with
- * {@code -Dtowers.figure=dog} or by the list in its window, as the robot dog.
+ * {@code -Dtowers.figure=dog} or by the list in its window, as the robot dog. With
+ * {@code -Dtowers.many=100} (or 400, or any number) it is that many towers varied by chance, in rows of twenty, in
+ * place of the matrix: for finding out what many cost.
  */
 public final class TowersWalk {
 
@@ -24,7 +26,7 @@ public final class TowersWalk {
     }
 
     public static void main(final String[] args) throws IOException {
-        final Stand stand = new Stand();
+        final Stand stand = new Stand(Integer.getInteger("towers.many", 0));
         final InScene setting = new InScene(stand.scene());
         final Engines walking = new Engines(setting, List.of(new SurfaceWalk(setting),
                 new FourWalk(setting)));

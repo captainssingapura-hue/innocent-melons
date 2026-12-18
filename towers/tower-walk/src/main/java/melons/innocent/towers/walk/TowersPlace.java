@@ -40,6 +40,9 @@ final class TowersPlace implements Place {
     private static final double GROUND = 200_000;
     private static final double THICK = 100;
 
+    /** How many towers are still said one by one in the walk's window. */
+    private static final int LISTED = 20;
+
     /** A tower's mesh, where it stands, and the states of its parts that the mesh was made for. */
     private record Stood(Whole whole, Copies copies, States made) {
     }
@@ -143,11 +146,14 @@ final class TowersPlace implements Place {
 
     @Override
     public String said() {
-        final StringBuilder lines = new StringBuilder(all.size() + " towers of one skeleton, " + triangles()
+        final String what = all.size() > LISTED ? " varied towers, " : " towers of one skeleton, ";
+        final StringBuilder lines = new StringBuilder(all.size() + what + triangles()
                 + " triangles in " + all.values().stream().mapToInt(one -> one.whole().draws()).sum() + " draws; "
                 + scene.get().stated().size() + " panels changed in play, " + remade + " meshes made again");
         String row = "";
-        for (final Matrix.Stood one : stand.matrix().stood()) {
+        // of a great many, how many says enough
+        final List<Matrix.Stood> said = all.size() > LISTED ? List.of() : stand.matrix().stood();
+        for (final Matrix.Stood one : said) {
             lines.append(one.row().equals(row) ? ", " : "\n" + one.row() + ": ").append(one.said());
             row = one.row();
         }

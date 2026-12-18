@@ -45,11 +45,16 @@ import java.util.Set;
 record Stand(Tower tower, Matrix matrix, Resolved resolved) {
 
     Stand() {
-        this(new Tower());
+        this(0);
     }
 
-    private Stand(final Tower tower) {
-        this(tower, new Matrix(tower));
+    /** The matrix; or, where {@code many} is more than none, so many towers that vary by chance. */
+    Stand(final int many) {
+        this(new Tower(), many);
+    }
+
+    private Stand(final Tower tower, final int many) {
+        this(tower, new Matrix(tower, many));
     }
 
     private Stand(final Tower tower, final Matrix matrix) {

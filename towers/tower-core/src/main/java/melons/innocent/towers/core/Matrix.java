@@ -17,7 +17,7 @@ import java.util.Optional;
  * on; in each envelope; and abandoned, its panels gone here and there or blown in about one place. Each says only
  * what is otherwise with it than is usual, the state of its panels as one status.
  */
-public record Matrix(Tower tower) {
+public record Matrix(Tower tower, int many) {
 
     /** How far apart they stand, each way. */
     private static final double APART = 7_500;
@@ -30,7 +30,16 @@ public record Matrix(Tower tower) {
         this(new Tower());
     }
 
+    /** The matrix itself, its rows as they are written. */
+    public Matrix(final Tower tower) {
+        this(tower, 0);
+    }
+
+    /** Those of the matrix; or, where {@code many} is said, so many towers that vary by chance in their place. */
     public List<Stood> stood() {
+        if (many > 0) {
+            return new Varied(tower, many).stood();
+        }
         final List<Stood> stood = new ArrayList<>();
         // its core, its frame and its envelope, each so many hundredths built
         final int[][] rising = {{25, 15, 0}, {50, 40, 10}, {75, 65, 35}, {100, 90, 60}, {100, 100, 85}};

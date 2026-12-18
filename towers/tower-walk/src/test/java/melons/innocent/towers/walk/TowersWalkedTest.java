@@ -94,6 +94,17 @@ class TowersWalkedTest {
     }
 
     @Test
+    void aHundredTowersVariedByChanceAllFitEveryAskerAndStandInOneSceneWithNothingWrittenForAny() {
+        final Stand many = new Stand(100);
+        assertEquals(100, many.matrix().stood().size());
+        assertEquals(100, many.matrix().stood().stream().map(one -> many.faces(one)).distinct().count(),
+                "no two alike");
+        assertEquals(100, many.scene().roots().size(), "having fitted what goes about on foot");
+        many.look();
+        assertEquals(many.matrix().stood(), new Stand(100).matrix().stood(), "and the same every time");
+    }
+
+    @Test
     void theRobotDogGoesAboutThemTooStoppedByAPanelAndOffAnOpenEdgeToTheGround() {
         final Vec3 stopped = walked(stand.scene(), 2_400, 10, true);
         assertEquals(2_400, stopped.y(), 1, "still on its floor");
