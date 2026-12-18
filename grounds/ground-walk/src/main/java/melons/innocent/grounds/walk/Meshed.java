@@ -24,9 +24,9 @@ import java.util.List;
  * What makes a thing's mesh from how its faces are laid out and from nothing else of it: a box to each flat piece, its
  * pattern lying as each face lies, and two triangles to each patch of a sheet, its pattern laid as on the flat.
  */
-record Meshed(Looks looks, Surfaced surfaces) {
+public record Meshed(Looks looks, Surfaced surfaces) {
 
-    List<Whole.Piece> pieces(final Faces faces) {
+    public List<Whole.Piece> pieces(final Faces faces) {
         final List<Whole.Piece> pieces = new ArrayList<>();
         for (final Panel panel : faces.panels()) {
             final Bounds box = panel.box();

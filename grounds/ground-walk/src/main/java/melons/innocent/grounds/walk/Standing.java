@@ -8,9 +8,9 @@ import melons.innocent.core.scene.Frame;
  * Where a thing stands, as the scene says it, for the card: the matrix that takes a point of the thing's own frame to
  * where it is in the world, moved and turned exactly as the scene's frame moves and turns it.
  */
-record Standing(Frame frame) {
+public record Standing(Frame frame) {
 
-    Mat4 matrix() {
+    public Mat4 matrix() {
         final Spot at = frame.outward(new Spot(0, 0, 0));
         final Spot right = frame.outward(new Spot(1, 0, 0)).minus(at);
         final Spot up = frame.outward(new Spot(0, 1, 0)).minus(at);

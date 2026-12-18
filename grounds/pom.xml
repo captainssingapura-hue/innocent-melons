@@ -31,6 +31,8 @@
         <module>ground-core</module>
         <!-- Pitches on the card, flown over and walked on. -->
         <module>ground-walk</module>
+        <!-- Fixtures installed on towers' roofs. -->
+        <module>ground-roofs</module>
     </modules>
 
     <dependencyManagement>

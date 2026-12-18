@@ -27,6 +27,7 @@ import melons.innocent.towers.core.AttachedKind;
 import melons.innocent.towers.core.Attachments;
 import melons.innocent.towers.core.Faced;
 import melons.innocent.towers.core.Matrix;
+import melons.innocent.towers.core.Skeleton;
 import melons.innocent.towers.core.Tower;
 import melons.innocent.towers.core.TowerInScene;
 
@@ -42,7 +43,7 @@ import java.util.Set;
  * it asked for, of each tower and of each thing attached to it, put where the tower seats it. Nothing here knows which
  * kinds of thing are attached to a tower, nor what any of them is like: it asks each by what its kind offers.
  */
-record Stand(Tower tower, Matrix matrix, Resolved resolved) {
+public record Stand(Tower tower, Matrix matrix, Resolved resolved) {
 
     Stand() {
         this(0);
@@ -57,7 +58,8 @@ record Stand(Tower tower, Matrix matrix, Resolved resolved) {
         this(tower, new Matrix(tower, many));
     }
 
-    private Stand(final Tower tower, final Matrix matrix) {
+    /** Those towers of {@code matrix}. */
+    public Stand(final Tower tower, final Matrix matrix) {
         this(tower, matrix, new Resolver(new Plan(tower.all()), matrix.existences()).resolved(new Stand(tower,
                 matrix, new Resolved(Map.of())).asks()));
     }
@@ -84,7 +86,7 @@ record Stand(Tower tower, Matrix matrix, Resolved resolved) {
     }
 
     /** That a tower and each kind of thing attached to one give {@code needs} what it asks for, or why not. */
-    void fits(final Needs needs) {
+    public void fits(final Needs needs) {
         final Plan plan = new Plan(tower.all());
         final List<String> problems = new ArrayList<>(plan.problems());
         final Fit fit = new Fit(tower.contracts(), plan);
@@ -153,12 +155,12 @@ record Stand(Tower tower, Matrix matrix, Resolved resolved) {
     }
 
     /** What {@code one} is called in the scene. */
-    String name(final Matrix.Stood one) {
+    public String name(final Matrix.Stood one) {
         return one.existence().id().address();
     }
 
     /** All of them in one scene, each a root where it stands, nothing yet changed in play. */
-    Scene scene() {
+    public Scene scene() {
         fits(moves());
         Changes changes = new Scene().changes();
         for (final Matrix.Stood one : matrix.stood()) {
@@ -168,6 +170,11 @@ record Stand(Tower tower, Matrix matrix, Resolved resolved) {
     }
 
     /** How {@code one}'s own faces and those of what is attached to it are laid out as they are in {@code scene}. */
+    /** The skeleton of {@code one}: its lines, its levels and its core. */
+    public Skeleton skeleton(final Matrix.Stood one) {
+        return had(new Ask(one.existence().id(), tower.skeleton()), Skeleton.class);
+    }
+
     Faces faces(final Matrix.Stood one, final Scene scene) {
         final Id id = one.existence().id();
         final List<Panel> all = new ArrayList<>(had(new Ask(id, tower.faces()), Faces.class).panels());

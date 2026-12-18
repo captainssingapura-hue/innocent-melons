@@ -53,10 +53,10 @@ import java.util.TreeMap;
  * into. Each asker is held against what each kind and its fittings offer before anything is made, and then told only
  * the aspect it asked for. Nothing here knows which kind any of them is.
  */
-record Laid(List<Stood> stood, Resolved resolved) {
+public record Laid(List<Stood> stood, Resolved resolved) {
 
     /** A fixture, of what kind it is, what is said of it, and where the middle of its ground's top is. */
-    record Stood(Fixture kind, Existence existence, String said, Spot at) {
+    public record Stood(Fixture kind, Existence existence, String said, Spot at) {
     }
 
     /** A pitch so long and wide with such a margin, in centimetres; the small one beside it; and the garden. */
@@ -65,7 +65,7 @@ record Laid(List<Stood> stood, Resolved resolved) {
     }
 
     /** Those fixtures, wherever each is. */
-    Laid(final List<Stood> stood) {
+    public Laid(final List<Stood> stood) {
         this(stood, new Laid(stood, new Resolved(Map.of())).all());
     }
 
@@ -132,7 +132,7 @@ record Laid(List<Stood> stood, Resolved resolved) {
     }
 
     /** That every kind laid out, and what is fitted to it, gives {@code needs} what it asks for, or why not. */
-    void fits(final Needs needs) {
+    public void fits(final Needs needs) {
         final Plan plan = new Plan(slots());
         final List<String> problems = new ArrayList<>(plan.problems());
         for (final Fixture kind : stood.stream().map(Stood::kind).distinct().toList()) {
@@ -165,12 +165,12 @@ record Laid(List<Stood> stood, Resolved resolved) {
     }
 
     /** What {@code one} is said piecewise as. */
-    Pieces pieces(final Stood one) {
+    public Pieces pieces(final Stood one) {
         return had(new Ask(one.existence().id(), one.kind().pieces()), Pieces.class);
     }
 
     /** How the faces of {@code one} and of what is fitted to it are laid out, in the pitch's frame. */
-    Faces faces(final Stood one) {
+    public Faces faces(final Stood one) {
         final Id id = one.existence().id();
         final Faces own = had(new Ask(id, one.kind().offers().aspects().get(new Aspects.SurfaceLayout())),
                 Faces.class);
@@ -185,18 +185,18 @@ record Laid(List<Stood> stood, Resolved resolved) {
     }
 
     /** The box {@code one} is, with what holds it, in its own frame. */
-    Bounds box(final Stood one) {
+    public Bounds box(final Stood one) {
         return had(new Ask(one.existence().id(), one.kind().offers().aspects().get(new Aspects.BoxModel())),
                 Boxes.class).round();
     }
 
     /** What going about on foot needs to be told of a thing. */
-    Needs moves() {
+    public Needs moves() {
         return new Needs(new Askers.SurfaceMoves(), Set.of(new Aspects.SolidShape()));
     }
 
     /** {@code one} as an umbrella object of the scene: a part to each block of it and of what is fitted to it. */
-    Umbrella umbrella(final Stood one) {
+    public Umbrella umbrella(final Stood one) {
         final Id id = one.existence().id();
         final Map<String, Umbrella.Fitted> parts = new TreeMap<>();
         final List<Umbrella> solids = had(new Ask(id, one.kind().offers().aspects().get(new Aspects.SolidShape())),

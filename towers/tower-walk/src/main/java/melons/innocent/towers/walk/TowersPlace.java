@@ -34,7 +34,7 @@ import java.util.function.Supplier;
  * out as they are in the scene, and made again when a panel of it is in another state. Nothing here knows what a tower
  * is, or what states a panel has.
  */
-final class TowersPlace implements Place {
+public final class TowersPlace implements Place {
 
     /** How far the ground reaches each way and how thick it is, in centimetres. */
     private static final double GROUND = 200_000;
@@ -71,7 +71,7 @@ final class TowersPlace implements Place {
      * The matrix as it is in whatever scene {@code scene} gives, asked before each frame; whichever figure is chosen in
      * the walk's window is the one of {@code walking} that goes about.
      */
-    TowersPlace(final Card card, final Laid laid, final Stand stand, final Supplier<Scene> scene,
+    public TowersPlace(final Card card, final Laid laid, final Stand stand, final Supplier<Scene> scene,
                 final Optional<Engines> walking) {
         this.walking = walking;
         this.card = card;
