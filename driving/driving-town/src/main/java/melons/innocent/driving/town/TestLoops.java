@@ -12,6 +12,8 @@ record TestLoops() implements StatelessFunctionalObject {
         return List.of(
                 new Loop("the ring, as drawn", List.of("Ring Road 1")),
                 new Loop("the ring, the other way", List.of("Ring Road 2")),
+                new Loop("the 2nd Ring, as drawn", List.of("2nd Ring 1")),
+                new Loop("the 2nd Ring, the other way", List.of("2nd Ring 2")),
                 new Loop("old town to market", List.of("Long Avenue 1", "Market Avenue 1", "South Road 2")),
                 new Loop("round the market", List.of("Grand Avenue 1", "Mill Street 1", "High Street 2",
                         "Park Street 2")),

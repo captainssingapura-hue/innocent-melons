@@ -33,7 +33,7 @@ import java.util.Map;
  */
 public final class TestMapView extends Application {
 
-    private static final Looking WHOLE = new Looking(1_100, 250, 0.22);
+    private static final Looking WHOLE = new Looking(1_100, 250, 0.1);
     private static final double METRE = 100;
     private static final double EVERY = 1_000;
     /** How near two heights said alike are to be labelled once, in centimetres. */

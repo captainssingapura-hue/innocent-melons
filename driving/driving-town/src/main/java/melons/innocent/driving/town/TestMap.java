@@ -22,10 +22,11 @@ import java.util.Set;
 /**
  * A made-up map for roads of every kind to be tried on, where traffic keeps right: the old town's junctions of three
  * ways to six, a market district of a divided avenue and side streets, a roundabout north of it, slip roads past the
- * corners of one of its squares, and an expressway round all of it, which one street crosses at a diamond of ramps on
- * and off, another passes over with no way on, a third goes round over it, and a fourth is come on to from it by
- * loops and slips. Each road comes to a junction at both its ends, or goes round, so that it may be driven for ever,
- * by the loops it names. Of no place, and flat: drawn in plan alone, and built up batch by batch.
+ * corners of one of its squares, an expressway round all of it, and the 2nd Ring round that. One street crosses the
+ * first ring at a diamond of ramps on and off, another passes over it with no way on, a third goes round over it, and
+ * a fourth is come on to from it by loops and slips. Each road comes to a junction at both its ends, or goes round, so
+ * that it may be driven for ever, by the loops it names. Of no place: drawn in plan, how high its roads are said where
+ * they cross, and built up batch by batch.
  */
 public record TestMap() implements StatelessFunctionalObject {
 
@@ -39,6 +40,8 @@ public record TestMap() implements StatelessFunctionalObject {
     private static final CommonRoad.Street BACK = new CommonRoad.Street(CommonRoad.Role.ACCESS,
             CommonRoad.Street.Speed.KMH_30);
     private static final CommonRoad.Expressway FAST = new CommonRoad.Expressway(CommonRoad.Expressway.Speed.KMH_80);
+    private static final CommonRoad.Expressway FASTER = new CommonRoad.Expressway(
+            CommonRoad.Expressway.Speed.KMH_100);
     private static final CommonRoad.Street ROUND = new CommonRoad.Street(CommonRoad.Role.COLLECTOR,
             CommonRoad.Street.Speed.KMH_30);
 
@@ -138,6 +141,11 @@ public record TestMap() implements StatelessFunctionalObject {
             new Sweep.Spot(-800, -900), new Sweep.Spot(3_000, -900), new Sweep.Spot(3_000, 1_400),
             new Sweep.Spot(-800, 1_400)), 450);
 
+    /** The 2nd Ring, round the first some 2 km out: of nothing yet but itself. */
+    private static final Ring SECOND = new Ring(new Street("2nd Ring", FASTER, 3, 400), List.of(
+            new Sweep.Spot(-2_800, -2_900), new Sweep.Spot(5_000, -2_900), new Sweep.Spot(5_000, 3_400),
+            new Sweep.Spot(-2_800, 3_400)), 800);
+
     /** The ways round that it is to be driven by. */
     public List<Loop> loops() {
         return new TestLoops().all();
@@ -156,7 +164,7 @@ public record TestMap() implements StatelessFunctionalObject {
         final Map<String, Sweep.Spot> places = new LinkedHashMap<>();
         PLACES.forEach(place -> places.put(place.getKey(), place.getValue()));
         final OffAndOn offAndOn = new OffAndOn();
-        return new Levels(standards(), offAndOn.dips()).levelled(new Plan(ANYONE, places, LINKS, List.of(RING),
+        return new Levels(standards(), offAndOn.dips()).levelled(new Plan(ANYONE, places, LINKS, List.of(RING, SECOND),
                 List.of(CIRCLE), List.of(MILL_CIRCUS), offAndOn.slips(), offAndOn.ramps(), offAndOn.over())
                 .network(standards()));
     }
