@@ -94,7 +94,7 @@ final class TestDriven implements Roaming {
         before = now;
         chased = chasing;
         final Controls asked = controls(told);
-        now = now.step(asked, Clock.STEP, world, List.of());
+        now = new Glancing(world).stepped(now, asked);
         rolledBefore = rolled;
         rolled += now.ahead() * Clock.STEP;
         engine.driven(now.ahead(), asked.forward());
