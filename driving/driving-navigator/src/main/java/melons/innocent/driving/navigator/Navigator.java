@@ -11,6 +11,8 @@ import java.util.function.Supplier;
  * on in its own colour, going by under it; and in words, which road that is, how far along it, in which lane and how
  * high. The wheel brings the map nearer and takes it further off, dragging it looks elsewhere, and clicking it twice
  * goes back to the car. It turns as the car does, or keeps north up. In a corner, all of the roads, and where on them.
+ * Clicking a road with the right button leads the car there: the way drawn over the roads, and over the map what to
+ * do next, how far ahead, and how far and how long there is still to go; a new way, if the car leaves it.
  *
  * <p>It may be made on any thread, before JavaFX has begun.
  */

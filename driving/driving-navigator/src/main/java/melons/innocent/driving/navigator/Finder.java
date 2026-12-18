@@ -46,6 +46,28 @@ record Finder(Plan plan) implements Scalar {
         return best.map(Found::spot);
     }
 
+    /**
+     * The road at a place on the map, as it is seen from above, and where on it: the nearest, so long as it is no
+     * further than {@code within}; of two the place is on, the higher. Junctions are not roads, and are passed over.
+     */
+    Optional<Spot> picked(final double x, final double z, final double within) {
+        final Fix at = new Fix(x, z, 0, 0, 0);
+        Optional<Spot> best = Optional.empty();
+        for (final Length length : plan.lengths()) {
+            if (length.box().near(x, z, REACH)) {
+                for (int k = 1; k < length.rows().size(); k++) {
+                    final Optional<Spot> found = between(length, k, at).map(Found::spot).filter(spot -> spot.off()
+                            <= within);
+                    if (found.isPresent() && (best.isEmpty() || found.get().off() < best.get().off()
+                            || found.get().off() == best.get().off() && found.get().up() > best.get().up())) {
+                        best = found;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
     /** Somewhere on the roads, and how far it is, all told, from where it was looked for. */
     private record Found(Spot spot, double far) implements Scalar {
 
