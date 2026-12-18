@@ -21,6 +21,10 @@
     <modules>
         <!-- What an existence is, worked out before play: attributes given or derived, and what resolves them. -->
         <module>core-attributes</module>
+        <!-- Contracts: the aspects an engine needs and a kind of thing offers, matched before anything runs. -->
+        <module>core-aspects</module>
+        <!-- How a thing's faces are laid out and what they are of: what meshes are made from. -->
+        <module>core-faces</module>
         <!-- The world's one ticker: the tick as a count, and the calendar worked out from it. -->
         <module>core-tick</module>
         <!-- The one shape of an engine: state, tick and events in; the next state and its explanation out. -->

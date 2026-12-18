@@ -1,0 +1,200 @@
+package melons.innocent.towers.walk;
+
+import com.example.fxsuite.avatar.sim.Obstacles;
+import com.example.fxsuite.texture.materials.Materials;
+import com.example.fxsuite.texture.materials.Surfaced;
+import com.example.fxsuite.vulkan.bench.Dial;
+import com.example.fxsuite.vulkan.bench.Place;
+import com.example.fxsuite.vulkan.device.Card;
+import com.example.fxsuite.vulkan.device.Copies;
+import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.form.Cuboid;
+import com.example.fxsuite.vulkan.layout.Filling;
+import com.example.fxsuite.vulkan.onfoot.Engines;
+import com.example.fxsuite.vulkan.render.Looked;
+import com.example.fxsuite.vulkan.render.Looks;
+import com.example.fxsuite.vulkan.render.Shaped;
+import com.example.fxsuite.vulkan.render.Whole;
+import com.example.fxsuite.vulkan.shade.Laid;
+import com.example.fxsuite.vulkan.space.Mat4;
+import com.example.fxsuite.vulkan.space.Vec3;
+import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.scene.Scene;
+import melons.innocent.core.scene.States;
+import melons.innocent.towers.core.Matrix;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.function.Supplier;
+
+/**
+ * The matrix of towers on the card, on concrete: each tower one mesh made from how its faces and its panels' are laid
+ * out as they are in the scene, and made again when a panel of it is in another state. Nothing here knows what a tower
+ * is, or what states a panel has.
+ */
+final class TowersPlace implements Place {
+
+    /** How far the ground reaches each way and how thick it is, in centimetres. */
+    private static final double GROUND = 200_000;
+    private static final double THICK = 100;
+
+    /** How many towers are still said one by one in the walk's window. */
+    private static final int LISTED = 20;
+
+    /** A tower's mesh, where it stands, and the states of its parts that the mesh was made for. */
+    private record Stood(Whole whole, Copies copies, States made) {
+    }
+
+    private final Card card;
+    private final Laid laid;
+    private final Stand stand;
+    private final Supplier<Scene> scene;
+    private final Optional<Engines> walking;
+    /** Which figure goes about: the bot, or the robot dog. */
+    private final Dial figure = new Dial("The figure", List.of("the bot", "the robot dog"),
+            "dog".equals(System.getProperty("towers.figure", "bot")) ? 1 : 0);
+    private final Map<String, Stood> all = new TreeMap<>();
+    private Meshing meshing;
+    private Looks looks;
+    private Shaped ground;
+    private Looked paved;
+    private int remade;
+
+    /** The matrix as it is set beforehand, nothing of it ever changed. */
+    TowersPlace(final Card card, final Laid laid, final Stand stand) {
+        this(card, laid, stand, new Fixed(stand.scene()), Optional.empty());
+    }
+
+    /**
+     * The matrix as it is in whatever scene {@code scene} gives, asked before each frame; whichever figure is chosen in
+     * the walk's window is the one of {@code walking} that goes about.
+     */
+    TowersPlace(final Card card, final Laid laid, final Stand stand, final Supplier<Scene> scene,
+                final Optional<Engines> walking) {
+        this.walking = walking;
+        this.card = card;
+        this.laid = laid;
+        this.stand = stand;
+        this.scene = scene;
+        try {
+            looks = new Looks(card, laid);
+            final Surfaced surfaces = new Surfaced();
+            meshing = new Meshing(looks, surfaces);
+            stand.fits(meshing.needs());
+            paved = looks.of(surfaces.of(new Materials.Concrete()));
+            ground = new Shaped(card, laid, new Cuboid(2 * GROUND, THICK, 2 * GROUND).formed(), false);
+            followed();
+            remade = 0;
+        } catch (final RuntimeException refused) {
+            close();
+            throw refused;
+        }
+    }
+
+    /** The scene that never changes. */
+    private record Fixed(Scene scene) implements Supplier<Scene> {
+
+        @Override
+        public Scene get() {
+            return scene;
+        }
+    }
+
+    /** Makes again the mesh of each tower whose parts are in other states than its mesh was made for. */
+    private void followed() {
+        final Scene now = scene.get();
+        for (final Matrix.Stood one : stand.matrix().stood()) {
+            final String name = stand.name(one);
+            final States states = now.states(name);
+            final Stood before = all.get(name);
+            if (before == null || !before.made().equals(states)) {
+                final Whole whole = new Whole(card, laid, meshing.pieces(stand.faces(one, now)));
+                final Copies copies = card.copies(laid, 1).filled(List.of(new Filling(laid.copy()).with("copied",
+                        new Mat4(new Vec3(one.across(), 0, one.along())).columns())));
+                all.put(name, new Stood(whole, copies, states));
+                if (before != null) {
+                    before.whole().close();
+                    before.copies().close();
+                }
+                remade++;
+            }
+        }
+    }
+
+    /** How many times a tower's mesh has been made again since the first. */
+    int remade() {
+        return remade;
+    }
+
+    /** How many triangles they are drawn with. */
+    long triangles() {
+        return all.values().stream().mapToLong(one -> one.whole().triangles()).sum();
+    }
+
+    @Override
+    public List<Dial> dials() {
+        return walking.isPresent() ? List.of(figure) : List.of();
+    }
+
+    @Override
+    public void readied(final Camera camera) {
+        walking.ifPresent(engines -> engines.chosen(figure.step()));
+        followed();
+    }
+
+    @Override
+    public String said() {
+        final String what = all.size() > LISTED ? " varied towers, " : " towers of one skeleton, ";
+        final StringBuilder lines = new StringBuilder(all.size() + what + triangles()
+                + " triangles in " + all.values().stream().mapToInt(one -> one.whole().draws()).sum() + " draws; "
+                + scene.get().stated().size() + " panels changed in play, " + remade + " meshes made again");
+        String row = "";
+        // of a great many, how many says enough
+        final List<Matrix.Stood> said = all.size() > LISTED ? List.of() : stand.matrix().stood();
+        for (final Matrix.Stood one : said) {
+            lines.append(one.row().equals(row) ? ", " : "\n" + one.row() + ": ").append(one.said());
+            row = one.row();
+        }
+        return lines.toString();
+    }
+
+    @Override
+    public Obstacles inTheWay() {
+        return Obstacles.NONE;
+    }
+
+    @Override
+    public boolean onTheFlat() {
+        return false;
+    }
+
+    @Override
+    public void drawn(final Pass pass, final Camera camera) {
+        paved.drawn(pass, ground, new Mat4(new Vec3(0, -THICK / 2, 0)), camera, 1);
+        all.values().forEach(one -> one.whole().drawn(pass, camera, one.copies()));
+    }
+
+    @Override
+    public void seenThrough(final Pass pass, final Camera camera) {
+        all.values().forEach(one -> one.whole().seenThrough(pass, camera, one.copies()));
+    }
+
+    @Override
+    public void close() {
+        all.values().forEach(one -> {
+            one.whole().close();
+            one.copies().close();
+        });
+        all.clear();
+        if (ground != null) {
+            ground.close();
+            ground = null;
+        }
+        if (looks != null) {
+            looks.close();
+            looks = null;
+        }
+    }
+}

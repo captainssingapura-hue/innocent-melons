@@ -1,5 +1,6 @@
 package melons.innocent.core.interaction;
 
+import com.example.fxsuite.existence.Elements;
 import com.example.fxsuite.existence.Things;
 
 /**
@@ -21,6 +22,7 @@ public record Handled() {
                 .bound(new Things.Plaything(), new Binding.Adding(Action.CARRY, Action.THROW))
                 .bound(new Things.Container(), new Binding.Adding(Action.CARRY))
                 .bound(new Things.Piece(), new Binding.Adding(Action.CARRY))
-                .bound(new Things.Door(), new Binding.Adding(Action.OPEN));
+                .bound(new Things.Door(), new Binding.Adding(Action.OPEN))
+                .bound(new Elements.Window(), new Binding.Adding(Action.CRUSH));
     }
 }
