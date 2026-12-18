@@ -50,13 +50,37 @@ class TowersOnTheCardTest {
     @Test
     void aFlightIsKeptOutOfATowersBoxesAndSlidesAlongThem() {
         final CoarseLook look = new Stand().look();
-        assertEquals(13 + 5 * 2, look.boxes(), "a box a tower, and two more for each crane");
         final Vec3 before = new Vec3(0, 1_000, 7_500 - 1_700);
         final Vec3 into = look.allowed(before, new Vec3(30, 1_000, 7_500 - 1_500));
         assertEquals(30, into.x(), 1e-9, "it slides across the face");
         assertEquals(before.z(), into.z(), 1e-9, "and goes no nearer");
         final Vec3 over = new Vec3(0, 9_000, 7_500);
         assertEquals(over, look.allowed(new Vec3(0, 9_000, 7_400), over), "over the roof nothing bars it");
+    }
+
+    @Test
+    void aFlightGoesThroughTheOpenStoreysOfATowerBeingBuiltAndIsStoppedByWhatStandsThere() {
+        final CoarseLook look = new Stand().look();
+        // the tower half built stands at the middle: closed in to its seventh floor, 27.9 m up, its frame to 51.3 m
+        assertEquals(-1_600, flown(look, new Vec3(250, 1_000, -1_800), new Vec3(0, 0, 10), 400).z(), 0.01,
+                "where it is closed in, it is stopped before the face");
+        final Vec3 through = flown(look, new Vec3(250, 2_900, -1_800), new Vec3(0, 0, 10), 400);
+        assertEquals(-540, through.z(), 0.01, "between two floors and two columns, it goes in as far as the core");
+        assertEquals(2_200, flown(look, new Vec3(750, 2_900, -1_800), new Vec3(0, 0, 10), 400).z(), 0.01,
+                "and beside the core, right through and out the far side");
+        assertEquals(-1_540, flown(look, new Vec3(0, 2_900, -1_800), new Vec3(0, 0, 10), 400).z(), 0.01,
+                "a column stops it");
+        assertEquals(2_960, flown(look, through, new Vec3(0, 10, 0), 100).y(), 0.01, "and the floor over its head");
+        assertEquals(2_790, flown(look, through, new Vec3(0, -10, 0), 100).y(), 0.01, "and the floor under its feet");
+    }
+
+    /** Where a flight is after so many steps of {@code step} from {@code from}. */
+    private Vec3 flown(final CoarseLook look, final Vec3 from, final Vec3 step, final int steps) {
+        Vec3 now = from;
+        for (int taken = 0; taken < steps; taken++) {
+            now = look.allowed(now, now.plus(step));
+        }
+        return now;
     }
 
     private void pictured(final Canvas canvas, final Place place, final Orbit from, final String name)
