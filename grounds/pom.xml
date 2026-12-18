@@ -35,6 +35,8 @@
         <module>ground-roofs</module>
         <!-- Groundwork between a building and the land: a block, or pillars down to the solid layer. -->
         <module>ground-works</module>
+        <!-- Land from real elevation data, kept in a cache outside the repository: Mount Everest. -->
+        <module>ground-real</module>
     </modules>
 
     <dependencyManagement>

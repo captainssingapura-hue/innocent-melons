@@ -4,6 +4,7 @@ import hue.captains.singapura.tao.ontology.Scalar;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The shape of a square of natural land, said sparsely, all in centimetres: level where height is nothing, but for a
@@ -23,10 +24,11 @@ import java.util.List;
  * @param valleyHead how far inside the plateau's edge the valley begins
  * @param soft       how deep the soft ground is over the solid layer, everywhere
  * @param pads       what is cut into it for things to stand on
+ * @param heights    its shape had from elsewhere, in place of all the figures of plateau, basin and valley
  */
 public record Relief(double side, double tile, double apart, double high, double reach, double scarp, double basinOut,
                      double basinDeep, double valleyWide, double valleyHead, double soft,
-                     List<Pad> pads) implements Scalar {
+                     List<Pad> pads, Optional<Heights> heights) implements Scalar {
 
     public Relief {
         pads = List.copyOf(pads);
@@ -38,8 +40,21 @@ public record Relief(double side, double tile, double apart, double high, double
      * 3 km, to the basin's deepest.
      */
     public Relief() {
-        this(320_000, 20_000, 1_000, 40_000, 110_000, 30_000, 130_000, 9_000, 12_000, 90_000, 800, List.of());
+        this(320_000, 20_000, 1_000, 40_000, 110_000, 30_000, 130_000, 9_000, 12_000, 90_000, 800, List.of(), Optional.empty());
     }
+
+    /** A land whose shape is heights had from elsewhere: so far from edge to edge, in tiles and points so large. */
+    public Relief(final Heights heights, final double side, final double tile, final double apart) {
+        this(side, tile, apart, 0, 0, 1, 1, 0, 1, 0, 800, List.of(), Optional.of(heights));
+    }
+
+    /** What covers the land where it is so high and faces so much upward: grass where gentle, rock where steep. */
+    public Ground cover(final double high, final double upward) {
+        return heights.map(had -> had.cover(high, upward)).orElse(upward >= GENTLE ? Ground.GRASS : Ground.ROCK);
+    }
+
+    /** How much upward the land faces at least, to be gentle enough for grass. */
+    private static final double GENTLE = 0.8;
 
     private double bell(final double share) {
         return share >= 1 ? 0 : 0.5 * (1 + Math.cos(Math.PI * share));
@@ -50,7 +65,7 @@ public record Relief(double side, double tile, double apart, double high, double
         final List<Pad> more = new ArrayList<>(pads);
         more.add(pad);
         return new Relief(side, tile, apart, high, reach, scarp, basinOut, basinDeep, valleyWide, valleyHead, soft,
-                more);
+                more, heights);
     }
 
     /** How high the land is at the spot so far across and along, with whatever is cut into it. */
@@ -69,6 +84,9 @@ public record Relief(double side, double tile, double apart, double high, double
 
     /** How high the land was at that spot before anything was cut into it. */
     public double natural(final double across, final double along) {
+        if (heights.isPresent()) {
+            return heights.get().high(across, along);
+        }
         final double fromX = side / 2 - across;
         final double fromZ = side / 2 - along;
         final double fall = Math.clamp((Math.hypot(fromX, fromZ) - reach) / scarp, 0, 1);

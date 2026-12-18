@@ -1,20 +1,20 @@
 package melons.innocent.grounds.core;
 
-import com.example.fxsuite.texture.materials.Materials;
 import hue.captains.singapura.tao.ontology.ValueObject;
 import melons.innocent.core.attributes.Attribute;
 import melons.innocent.core.attributes.Derivation;
 import melons.innocent.core.attributes.Own;
 import melons.innocent.core.attributes.Stage;
 import melons.innocent.core.attributes.Told;
-import melons.innocent.core.faces.Cover;
 import melons.innocent.core.faces.Faces;
 import melons.innocent.core.faces.Patch;
 import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.motion.Spot;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * How a tile's faces are laid out: as much of the land's surface as lies in its layer, in patches from point to point,
@@ -25,7 +25,6 @@ import java.util.List;
 public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) implements Derivation {
 
     /** How far a surface may lean and still be grass: the least its facing is upward. */
-    private static final double GENTLE = 0.8;
 
     @Override
     public String name() {
@@ -45,8 +44,9 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
         final Surface top = (Surface) given.get(2);
         final Lattice rows = top.lattice();
         final double size = land.tile();
-        final List<Patch> grass = new ArrayList<>();
-        final List<Patch> rock = new ArrayList<>();
+        final Map<Ground, List<Patch>> covered = new EnumMap<>(Ground.class);
+        final List<Patch> rock = covered.computeIfAbsent(Ground.ROCK, cover -> new ArrayList<>());
+        final double level = new Stack(land).corner(at).up();
         for (int row = 0; row + 1 < rows.rows(); row++) {
             for (int column = 0; column + 1 < rows.columns(); column++) {
                 final List<Spot> corners = List.of(top.point(column, row), top.point(column + 1, row),
@@ -55,8 +55,9 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
                 if (mean > 0 && mean <= size) {
                     final List<Spot> facings = corners.stream().map(corner -> top.facing(corner.across(),
                             corner.along())).toList();
-                    (facings.stream().allMatch(faces -> faces.up() >= GENTLE) ? grass : rock).add(new Patch(corners,
-                            facings));
+                    final double upward = facings.stream().mapToDouble(Spot::up).min().orElseThrow();
+                    covered.computeIfAbsent(land.cover(level + mean, upward), cover -> new ArrayList<>()).add(
+                            new Patch(corners, facings));
                 }
             }
         }
@@ -77,8 +78,8 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
                         new Spot(1, 0, 0), size);
             }
         }
-        return new Faces(List.of(), List.of(new Sheet(grass, new Cover(new Materials.Turf())), new Sheet(rock,
-                new Cover(new Materials.Bedrock()))));
+        return new Faces(List.of(), covered.entrySet().stream().map(one -> new Sheet(one.getValue(),
+                one.getKey().cover())).toList());
     }
 
     /** The cut face under the surface's edge from {@code one} to {@code other}, as much of it as is in the tile. */

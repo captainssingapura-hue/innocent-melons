@@ -1,0 +1,16 @@
+# Whose the elevation data is
+
+This module reads the Earth's heights from the **Copernicus DEM GLO-30**. None of that data is in this repository:
+the files are fetched into a cache folder in the user's home (`~/.innocent-melons/elevation/copernicus-glo30`, or
+wherever `-Delevation.cache=` says) by `Fetch`, from the Copernicus DEM's public store on Amazon
+(`copernicus-dem-30m`).
+
+That store says of it: GLO-30 Public is available on a free basis for the general public under the terms and
+conditions of the Copernicus DEM licence, published at
+`https://spacedata.copernicus.eu/en/web/guest/collections/copernicus-digital-elevation-model/#Licencing`.
+
+The notice the licence asks to be shown with anything made from the data, as remembered and **to be checked against
+the licence's own text before anything made from it is given to anyone else**:
+
+> produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided
+> under COPERNICUS by the European Union and ESA; all rights reserved.

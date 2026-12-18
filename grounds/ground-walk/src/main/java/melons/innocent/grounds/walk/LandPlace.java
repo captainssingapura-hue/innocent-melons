@@ -43,6 +43,13 @@ public final class LandPlace implements Place {
     private Looks looks;
 
     public LandPlace(final Card card, final Laid laid, final Stacked land, final Optional<Engines> walking) {
+        this(card, laid, land, walking, String.format("a basin, a plateau %.0f m up, a valley between",
+                land.relief().high() / 100));
+    }
+
+    /** As the other, saying of the land {@code what} it is. */
+    public LandPlace(final Card card, final Laid laid, final Stacked land, final Optional<Engines> walking,
+                     final String what) {
         this.walking = walking;
         try {
             looks = new Looks(card, laid);
@@ -61,9 +68,8 @@ public final class LandPlace implements Place {
                 }
             }
             said = String.format("a square of land %.1f km each way in %d tiles of %.0f m, %d of them drawn, %d"
-                    + " triangles: a basin, a plateau %.0f m up, a valley between", land.relief().side() / 100_000,
-                    land.tiles().size(), land.relief().tile() / 100, all.size(), triangles,
-                    land.relief().high() / 100);
+                    + " triangles: %s", land.relief().side() / 100_000,
+                    land.tiles().size(), land.relief().tile() / 100, all.size(), triangles, what);
         } catch (final RuntimeException refused) {
             close();
             throw refused;
