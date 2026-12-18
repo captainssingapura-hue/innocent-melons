@@ -80,7 +80,12 @@ public final class Stacked {
     }
 
     private <V extends ValueObject> V asked(final TileAt at, final Attribute what, final Class<V> as) {
-        final Existence one = tile.existence(at.toString(), Map.of(tile.relief(), relief, tile.at(), at));
+        return asked(relief, at, what, as);
+    }
+
+    private <V extends ValueObject> V asked(final Relief of, final TileAt at, final Attribute what,
+                                            final Class<V> as) {
+        final Existence one = tile.existence(at.toString(), Map.of(tile.relief(), of, tile.at(), at));
         final Ask ask = new Ask(one.id(), what);
         final Resolved answer = new Resolver(plan, wanted -> Map.of(one.id(), one)).resolved(List.of(ask));
         if (!answer.problems().isEmpty()) {
@@ -92,6 +97,23 @@ public final class Stacked {
     /** A tile's faces, in its own frame: worked out now, and kept by whoever asked. */
     public Faces faces(final TileAt at) {
         return asked(at, tile.offers().aspects().get(new Aspects.SurfaceLayout()), Faces.class);
+    }
+
+    /**
+     * The land in blocks {@code times} as large as its tiles: where each is, as a stack of that size has them.
+     * Nothing of any is worked out for this.
+     */
+    public Stack blocks(final int times) {
+        return new Stack(relief.blocks(times));
+    }
+
+    /**
+     * The faces of one of the land's blocks {@code times} as large as its tiles, in the block's own frame: the same
+     * land had more coarsely, for the picture of what is far off. What is met is always the tiles as they are.
+     */
+    public Faces faces(final TileAt at, final int times) {
+        return times == 1 ? faces(at) : asked(relief.blocks(times), at, tile.offers().aspects().get(
+                new Aspects.SurfaceLayout()), Faces.class);
     }
 
     /** A tile's shape as it is met, in its own frame: worked out the first time it is asked. */

@@ -45,7 +45,6 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
         final Lattice rows = top.lattice();
         final double size = land.tile();
         final Map<Ground, List<Patch>> covered = new EnumMap<>(Ground.class);
-        final List<Patch> rock = covered.computeIfAbsent(Ground.ROCK, cover -> new ArrayList<>());
         final double level = new Stack(land).corner(at).up();
         for (int row = 0; row + 1 < rows.rows(); row++) {
             for (int column = 0; column + 1 < rows.columns(); column++) {
@@ -62,34 +61,48 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
             }
         }
         final int last = new Stack(land).across() - 1;
+        final int far = new Stack(land).along() - 1;
+        final double skirt = land.skirt();
+        final double rim = Math.max(land.rim(), skirt * 1.01);
         for (int point = 0; point + 1 < rows.columns(); point++) {
-            if (at.row() == 0) {
-                cut(rock, top.point(point + 1, 0), top.point(point, 0), new Spot(0, 0, -1), size);
-            }
-            if (at.row() == last) {
-                cut(rock, top.point(point, rows.rows() - 1), top.point(point + 1, rows.rows() - 1), new Spot(0, 0, 1),
-                        size);
-            }
-            if (at.column() == 0) {
-                cut(rock, top.point(0, point), top.point(0, point + 1), new Spot(-1, 0, 0), size);
-            }
-            if (at.column() == last) {
-                cut(rock, top.point(rows.columns() - 1, point + 1), top.point(rows.columns() - 1, point),
-                        new Spot(1, 0, 0), size);
-            }
+            cut(covered, land, level, top, top.point(point + 1, 0), top.point(point, 0), new Spot(0, 0, -1), size,
+                    at.row() == 0 ? rim : skirt);
+            cut(covered, land, level, top, top.point(point, rows.rows() - 1), top.point(point + 1,
+                    rows.rows() - 1), new Spot(0, 0, 1), size, at.row() == far ? rim : skirt);
+            cut(covered, land, level, top, top.point(0, point), top.point(0, point + 1), new Spot(-1, 0, 0), size,
+                    at.column() == 0 ? rim : skirt);
+            cut(covered, land, level, top, top.point(rows.columns() - 1, point + 1), top.point(
+                    rows.columns() - 1, point), new Spot(1, 0, 0), size, at.column() == last ? rim : skirt);
         }
         return new Faces(List.of(), covered.entrySet().stream().map(one -> new Sheet(one.getValue(),
                 one.getKey().cover())).toList());
     }
 
     /** The cut face under the surface's edge from {@code one} to {@code other}, as much of it as is in the tile. */
-    private void cut(final List<Patch> rock, final Spot one, final Spot other, final Spot out, final double size) {
+    /**
+     * A face straight down from the surface's edge between two points, so far down and no further than the tile's
+     * foot. At the map's edge it is the land's cut face, of rock and facing out. At an edge shared with another tile
+     * it is a skirt, seen only where the two tiles are looked at differently and their edges part: it is covered
+     * and faces as the surface it hangs from, so it is told from that surface as little as may be.
+     */
+    private void cut(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
+                     final Surface top, final Spot one, final Spot other, final Spot out, final double size,
+                     final double down) {
+        final double rim = Math.max(land.rim(), land.skirt() * 1.01);
         final double first = Math.clamp(one.up(), 0, size);
         final double second = Math.clamp(other.up(), 0, size);
-        if (first > 0 || second > 0) {
-            rock.add(new Patch(List.of(new Spot(one.across(), 0, one.along()), new Spot(other.across(), 0,
-                    other.along()), new Spot(other.across(), second, other.along()), new Spot(one.across(), first,
-                    one.along())), List.of(out, out, out, out)));
+        final double under = Math.clamp(one.up() - down, 0, size);
+        final double beneath = Math.clamp(other.up() - down, 0, size);
+        if (first > under || second > beneath) {
+            final boolean skirt = down < rim;
+            final Spot faces = top.facing(one.across(), one.along());
+            final Spot facing = top.facing(other.across(), other.along());
+            final Ground cover = skirt ? land.cover(level + (one.up() + other.up()) / 2, Math.min(faces.up(),
+                    facing.up())) : Ground.ROCK;
+            covered.computeIfAbsent(cover, ground -> new ArrayList<>()).add(new Patch(List.of(new Spot(one.across(),
+                    under, one.along()), new Spot(other.across(), beneath, other.along()), new Spot(other.across(),
+                    second, other.along()), new Spot(one.across(), first, one.along())), skirt ? List.of(faces,
+                    facing, facing, faces) : List.of(out, out, out, out)));
         }
     }
 }

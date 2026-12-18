@@ -18,6 +18,11 @@ public record Stack(Relief relief) {
     }
 
     /** The lowest layer: as far down as holds the lowest of the land. */
+    /** How many tiles it is along. */
+    public int along() {
+        return (int) Math.round(relief.deep() / relief.tile());
+    }
+
     public int lowest() {
         return (int) Math.floor(-relief.basinDeep() / relief.tile() - 1e-9);
     }
@@ -25,7 +30,7 @@ public record Stack(Relief relief) {
     /** Where a tile's least corner, at its bottom, lies in the map. */
     public Spot corner(final TileAt at) {
         return new Spot(at.column() * relief.tile() - relief.side() / 2, at.layer() * relief.tile(),
-                at.row() * relief.tile() - relief.side() / 2);
+                at.row() * relief.tile() - relief.deep() / 2);
     }
 
     /** The highest the land is over a column, looked for at the points its tiles' surfaces have. */
@@ -46,7 +51,7 @@ public record Stack(Relief relief) {
     public List<TileAt> tiles() {
         final List<TileAt> tiles = new ArrayList<>();
         for (int column = 0; column < across(); column++) {
-            for (int row = 0; row < across(); row++) {
+            for (int row = 0; row < along(); row++) {
                 final double most = most(column, row);
                 for (int layer = lowest(); layer * relief.tile() < most - 1e-6; layer++) {
                     tiles.add(new TileAt(column, row, layer));

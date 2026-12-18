@@ -108,6 +108,12 @@ class ReliefTest {
         }
     }
 
+    private long surfaced(final TileAt where) {
+        return its(where, tile.faces(), Faces.class).sheets().stream().flatMap(sheet -> sheet.patches().stream())
+                .filter(patch -> patch.corners().getFirst().across() != patch.corners().getLast().across()
+                        || patch.corners().getFirst().along() != patch.corners().getLast().along()).count();
+    }
+
     @Test
     void tilesBesideEachOtherMeetAlongTheirEdgeAndEachPatchOfTheLandIsDrawnByOneTile() {
         final Surface one = its(new TileAt(13, 12, 0), tile.surface(), Surface.class);
@@ -117,12 +123,12 @@ class ReliefTest {
             assertEquals(one.point(20, point).up(), next.point(0, point).up(), 1e-9, "the same along the shared edge");
             assertEquals(one.point(point, 7).up(), over.point(point, 7).up() + 20_000, 1e-9, "and through the stack");
         }
-        final int low = its(new TileAt(13, 12, 0), tile.faces(), Faces.class).sheets().stream().mapToInt(sheet ->
-                sheet.patches().size()).sum();
-        final int high = its(new TileAt(13, 12, 1), tile.faces(), Faces.class).sheets().stream().mapToInt(sheet ->
-                sheet.patches().size()).sum();
+        // of the surface: a skirt hangs straight down from each tile's edges besides, its first corner under its last
+        final long low = surfaced(new TileAt(13, 12, 0));
+        final long high = surfaced(new TileAt(13, 12, 1));
         assertEquals(400, low + high, "the column's 400 patches, each once: " + low + " and " + high);
         // at the map's edge the cut ground is drawn too
-        assertTrue(its(new TileAt(15, 15, 1), tile.faces(), Faces.class).sheets().get(1).patches().size() >= 40);
+        assertTrue(its(new TileAt(15, 15, 1), tile.faces(), Faces.class).sheets().stream().mapToInt(
+                sheet -> sheet.patches().size()).sum() >= 40);
     }
 }

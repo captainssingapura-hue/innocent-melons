@@ -6,39 +6,37 @@ import melons.innocent.grounds.core.Heights;
 /**
  * A square of the Earth's heights taken once from the elevation files, as a land's shape: a point every so far each
  * way, in centimetres over a base level a whole number of kilometres over the sea, so the land's lowest is a little
- * over nothing. Between points it is the four round a spot weighed by how near each is. What covers it goes by how
- * high over the sea and how steep: snow high up wherever it can lie, scree below the snow, grass lower still, and bare
- * rock wherever it is too steep for any of them.
+ * over nothing. Between points it is the four round a spot weighed by how near each is. What covers it is its
+ * place's to say, by how high over the sea and how steep.
  */
 public final class Sampled implements Heights {
 
-    /** Over the sea, in metres: where snow lies all year, and under which there is grass. Rough figures. */
-    private static final double SNOW_LINE = 5_600;
-    private static final double GRASS_LINE = 4_900;
-    /** How much upward a slope must face for snow to lie on it, and for scree or grass. */
-    private static final double SNOW_LIES = 0.62;
-    private static final double GENTLE = 0.78;
-
-    private final int points;
+    private final int columns;
+    private final int rows;
     private final double apart;
-    private final double side;
+    private final double wide;
+    private final double deep;
     private final double base;
     private final float[] high;
     private final double most;
+    private final Covering covering;
 
     /** The heights of {@code place}, a point every {@code apart} centimetres, read from {@code elevation} now. */
     public Sampled(final Place place, final double apart, final Elevation elevation) {
         this.apart = apart;
-        this.side = place.side() * 100;
-        this.points = (int) Math.round(side / apart) + 1;
-        final float[] metres = new float[points * points];
+        this.covering = place.covering();
+        this.wide = place.wide() * 100;
+        this.deep = place.deep() * 100;
+        this.columns = (int) Math.round(wide / apart) + 1;
+        this.rows = (int) Math.round(deep / apart) + 1;
+        final float[] metres = new float[columns * rows];
         double least = Double.MAX_VALUE;
         double top = -Double.MAX_VALUE;
-        for (int row = 0; row < points; row++) {
-            for (int column = 0; column < points; column++) {
-                final double one = elevation.metres(place.north((row * apart - side / 2) / 100), place.east(
-                        (column * apart - side / 2) / 100));
-                metres[row * points + column] = (float) one;
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                final double one = elevation.metres(place.north((row * apart - deep / 2) / 100), place.east(
+                        (column * apart - wide / 2) / 100));
+                metres[row * columns + column] = (float) one;
                 least = Math.min(least, one);
                 top = Math.max(top, one);
             }
@@ -67,31 +65,24 @@ public final class Sampled implements Heights {
         for (int point = 1; point < high.length; point++) {
             best = high[point] > high[best] ? point : best;
         }
-        return new double[] {(best % points) * apart - side / 2, high[best], (best / points) * apart - side / 2};
+        return new double[] {(best % columns) * apart - wide / 2, high[best], (best / columns) * apart - deep / 2};
     }
 
     @Override
     public double high(final double across, final double along) {
-        final double x = Math.clamp((across + side / 2) / apart, 0, points - 1);
-        final double z = Math.clamp((along + side / 2) / apart, 0, points - 1);
-        final int column = Math.min((int) x, points - 2);
-        final int row = Math.min((int) z, points - 2);
+        final double x = Math.clamp((across + wide / 2) / apart, 0, columns - 1);
+        final double z = Math.clamp((along + deep / 2) / apart, 0, rows - 1);
+        final int column = Math.min((int) x, columns - 2);
+        final int row = Math.min((int) z, rows - 2);
         final double fx = x - column;
         final double fz = z - row;
-        final int at = row * points + column;
+        final int at = row * columns + column;
         return (1 - fz) * ((1 - fx) * high[at] + fx * high[at + 1])
-                + fz * ((1 - fx) * high[at + points] + fx * high[at + points + 1]);
+                + fz * ((1 - fx) * high[at + columns] + fx * high[at + columns + 1]);
     }
 
     @Override
     public Ground cover(final double over, final double upward) {
-        final double sea = base + over / 100;
-        if (sea >= SNOW_LINE && upward >= SNOW_LIES) {
-            return Ground.SNOW;
-        }
-        if (upward < GENTLE) {
-            return Ground.ROCK;
-        }
-        return sea >= GRASS_LINE ? Ground.SCREE : Ground.GRASS;
+        return covering.cover(base + over / 100, upward);
     }
 }

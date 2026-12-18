@@ -122,6 +122,7 @@ final class WorksPlace implements Place {
             now = groundwork.step();
             setting.become(shown.scenes().get(now));
         }
+        land.readied(camera);
         towers.readied(camera);
         if (rays()) {
             final Sighted sight = sighted.get(now);
@@ -139,6 +140,11 @@ final class WorksPlace implements Place {
     /** Whether a thing is drawn: always, unless only what returns a ray is. */
     private boolean seen(final String name) {
         return !rays() || sighted.get(now).sees(name);
+    }
+
+    @Override
+    public boolean settled() {
+        return land.settled();
     }
 
     @Override

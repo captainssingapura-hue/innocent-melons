@@ -12,7 +12,8 @@ import java.util.Optional;
  * and on across the level ground into the basin. One function says how high the land is at any spot; no tile and no
  * grid is in it. The map's middle is where across and along are nothing; the plateau's corner is where both are most.
  *
- * @param side       how far the map reaches from edge to edge
+ * @param side       how far the map reaches from edge to edge, across
+ * @param deep       how far it reaches from edge to edge, along: as far as across, for a square
  * @param tile       how large a tile of it is, each way and high
  * @param apart      how far apart the points of a tile's surface are
  * @param high       how high the plateau is
@@ -25,10 +26,11 @@ import java.util.Optional;
  * @param soft       how deep the soft ground is over the solid layer, everywhere
  * @param pads       what is cut into it for things to stand on
  * @param heights    its shape had from elsewhere, in place of all the figures of plateau, basin and valley
+ * @param grown      how many times as large its blocks are as its tiles: one, for the land as it is
  */
-public record Relief(double side, double tile, double apart, double high, double reach, double scarp, double basinOut,
-                     double basinDeep, double valleyWide, double valleyHead, double soft,
-                     List<Pad> pads, Optional<Heights> heights) implements Scalar {
+public record Relief(double side, double deep, double tile, double apart, double high, double reach, double scarp,
+                     double basinOut, double basinDeep, double valleyWide, double valleyHead, double soft,
+                     List<Pad> pads, Optional<Heights> heights, int grown) implements Scalar {
 
     public Relief {
         pads = List.copyOf(pads);
@@ -40,12 +42,14 @@ public record Relief(double side, double tile, double apart, double high, double
      * 3 km, to the basin's deepest.
      */
     public Relief() {
-        this(320_000, 20_000, 1_000, 40_000, 110_000, 30_000, 130_000, 9_000, 12_000, 90_000, 800, List.of(), Optional.empty());
+        this(320_000, 320_000, 20_000, 1_000, 40_000, 110_000, 30_000, 130_000, 9_000, 12_000, 90_000, 800,
+                List.of(), Optional.empty(), 1);
     }
 
-    /** A land whose shape is heights had from elsewhere: so far from edge to edge, in tiles and points so large. */
-    public Relief(final Heights heights, final double side, final double tile, final double apart) {
-        this(side, tile, apart, 0, 0, 1, 1, 0, 1, 0, 800, List.of(), Optional.of(heights));
+    /** A land whose shape is heights had from elsewhere: so far across and along, in tiles and points so large. */
+    public Relief(final Heights heights, final double side, final double deep, final double tile,
+                  final double apart) {
+        this(side, deep, tile, apart, 0, 0, 1, 1, 0, 1, 0, 800, List.of(), Optional.of(heights), 1);
     }
 
     /** What covers the land where it is so high and faces so much upward: grass where gentle, rock where steep. */
@@ -64,8 +68,31 @@ public record Relief(double side, double tile, double apart, double high, double
     public Relief with(final Pad pad) {
         final List<Pad> more = new ArrayList<>(pads);
         more.add(pad);
-        return new Relief(side, tile, apart, high, reach, scarp, basinOut, basinDeep, valleyWide, valleyHead, soft,
-                more, heights);
+        return new Relief(side, deep, tile, apart, high, reach, scarp, basinOut, basinDeep, valleyWide, valleyHead,
+                soft, more, heights, grown);
+    }
+
+    /**
+     * This land in blocks {@code times} as large each way and high, the points of their surfaces as many times as
+     * far apart: the same shape in fewer, coarser blocks, as it is had from far off. A block has as many points as a
+     * tile has, and its points are among the tiles' own, so the two agree wherever both have one.
+     */
+    public Relief blocks(final int times) {
+        return new Relief(side, deep, tile * times, apart * times, high, reach, scarp, basinOut, basinDeep, valleyWide,
+                valleyHead, soft, pads, heights, grown * times);
+    }
+
+    /** How far down the land's cut face goes at the map's edge: a tile of the land as it is, however large a block. */
+    public double rim() {
+        return tile / grown;
+    }
+
+    /**
+     * How far down a skirt hangs from each edge of a tile's surface: a face straight down, seen only where a tile
+     * meets one looked at more coarsely and the two edges part.
+     */
+    public double skirt() {
+        return 0.35 * tile;
     }
 
     /** How high the land is at the spot so far across and along, with whatever is cut into it. */

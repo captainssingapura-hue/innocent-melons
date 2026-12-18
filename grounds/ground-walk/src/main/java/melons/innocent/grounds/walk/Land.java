@@ -62,10 +62,11 @@ final class Land implements Umbrella {
         // that only touches a face touches too: no tile is looked at one by one
         final double tile = land.relief().tile();
         final double half = land.relief().side() / 2;
+        final double back = land.relief().deep() / 2;
         final List<String> parts = new ArrayList<>();
         for (int column = cell(where.least().across() + half, tile) - 1; column <= cell(where.most().across() + half,
                 tile); column++) {
-            for (int row = cell(where.least().along() + half, tile) - 1; row <= cell(where.most().along() + half,
+            for (int row = cell(where.least().along() + back, tile) - 1; row <= cell(where.most().along() + back,
                     tile); row++) {
                 for (int layer = cell(where.least().up(), tile) - 1; layer <= cell(where.most().up(), tile); layer++) {
                     final TileAt at = new TileAt(column, row, layer);
