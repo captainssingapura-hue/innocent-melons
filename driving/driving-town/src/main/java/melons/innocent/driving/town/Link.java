@@ -42,17 +42,25 @@ record Link(Street street, String from, String to, List<Sweep.Spot> corners, dou
         return heading(first ? start : finish, next);
     }
 
-    /** Both its ways, between {@code one} and {@code other}. */
-    List<Road> roads(final Junction one, final Junction other) {
+    /** Both its ways, between {@code one} and {@code other}, each kept on its lines however its bends are eased. */
+    List<Road> roads(final Junction one, final Junction other, final Eases eases) {
         final List<Sweep.Spot> way = new ArrayList<>(List.of(new Sweep.Spot(one.x() / METRE, one.z() / METRE)));
         way.addAll(corners);
         way.add(new Sweep.Spot(other.x() / METRE, other.z() / METRE));
-        return List.of(road(street.there(), one, other, way), road(street.back(), other, one, way.reversed()));
+        return List.of(road(street.there(), one, other, way, eases), road(street.back(), other, one, way.reversed(),
+                eases));
     }
 
-    private Road road(final String name, final Junction one, final Junction other, final List<Sweep.Spot> way) {
+    /** It drawn as if its bends were not eased, and then again as they are. */
+    private Road road(final String name, final Junction one, final Junction other, final List<Sweep.Spot> way,
+                      final Eases eases) {
+        return road(name, one, other, way, eases.of(road(name, one, other, way, List.<Double>of())));
+    }
+
+    private Road road(final String name, final Junction one, final Junction other, final List<Sweep.Spot> way,
+                      final List<Double> eased) {
         final List<Section> sections = new Course(way, round).sections(street.gap() / 2, far(one, street.out(name)),
-                far(other, street.in(name)), street.laid());
+                far(other, street.in(name)), street.laid(), eased);
         return new Road(name, street.asked(), new Given.Derived<>(), new Given.Derived<>(), street.strips(),
                 new End.Gate(one.name(), street.out(name)), new End.Gate(other.name(), street.in(name)), sections,
                 List.of(), List.of());

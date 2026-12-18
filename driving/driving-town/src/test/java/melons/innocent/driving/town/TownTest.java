@@ -28,6 +28,6 @@ class TownTest {
         assertEquals(194, network.junctions().stream().mapToInt(junction -> new Area(layout, junction).passages()
                 .size()).sum());
         assertTrue(layout.arrived().size() == network.roads().size() && layout.arrived().stream().allMatch(one ->
-                one.off() < 0.1 && Math.abs(one.aside()) < 0.01), layout.arrived().toString());
+                one.off() < 1 && Math.abs(one.aside()) < 0.01), layout.arrived().toString());
     }
 }

@@ -86,8 +86,8 @@ record Roundabout(String name, Sweep.Spot middle, double radius, double round, S
                 .movements(), new Given.Stated<>(new RightOfWay.GiveWay(streets)), junction.round());
     }
 
-    /** Its roads, each from one of its junctions to the next. */
-    List<Road> roads(final Map<String, Junction> junctions) {
+    /** Its roads, each from one of its junctions to the next, kept on their lines however their bends are eased. */
+    List<Road> roads(final Map<String, Junction> junctions, final Eases eases) {
         final List<Road> roads = new ArrayList<>();
         for (int k = 0; k < arms.size(); k++) {
             final Arm from = arms.get(k);
@@ -101,16 +101,21 @@ record Roundabout(String name, Sweep.Spot middle, double radius, double round, S
             final Junction other = junctions.get(at(to));
             final Sweep.Spot corner = out(from.bearing() - turned / 2, radius / StrictMath.cos(Math.toRadians(turned
                     / 2)));
-            final Course course = new Course(List.of(out(from.bearing(), radius), corner, out(to.bearing(), radius)),
-                    round);
             final String name = road(k);
-            roads.add(new Road(name, street.asked(), new Given.Derived<>(), new Given.Derived<>(), street.strips(),
-                    new End.Gate(one.name(), street.out(name)), new End.Gate(other.name(), street.in(name)),
-                    course.sections(-street.wide() / 2, course.out(one.mouth(street.out(name)).orElseThrow()),
-                            course.out(other.mouth(street.in(name)).orElseThrow()), street.laid()), List.of(),
-                    List.of()));
+            final List<Sweep.Spot> way = List.of(out(from.bearing(), radius), corner, out(to.bearing(), radius));
+            roads.add(road(name, one, other, way, eases.of(road(name, one, other, way, List.of()))));
         }
         return roads;
+    }
+
+    private Road road(final String name, final Junction one, final Junction other, final List<Sweep.Spot> way,
+                      final List<Double> eased) {
+        final Course course = new Course(way, round);
+        return new Road(name, street.asked(), new Given.Derived<>(), new Given.Derived<>(), street.strips(),
+                new End.Gate(one.name(), street.out(name)), new End.Gate(other.name(), street.in(name)),
+                course.sections(-street.wide() / 2, course.out(one.mouth(street.out(name)).orElseThrow()),
+                        course.out(other.mouth(street.in(name)).orElseThrow()), street.laid(), eased), List.of(),
+                List.of());
     }
 
     /** What the road from the {@code k}th junction to the next is called. */

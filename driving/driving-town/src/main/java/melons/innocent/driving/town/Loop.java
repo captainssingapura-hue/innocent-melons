@@ -46,8 +46,9 @@ record Loop(String name, List<String> roads) implements Scalar {
     /** Whether {@code one} goes on into {@code next}. */
     private boolean on(final Layout layout, final Road one, final Road next) {
         final Network network = layout.network();
+        // a road that goes round goes on into itself, or into what leaves it
         if (one.finish() instanceof End.Round) {
-            return one.equals(next);
+            return one.equals(next) || joins(network, next.start(), one);
         }
         if (one.finish() instanceof End.Gate(final String piece, final String in)
                 && next.start() instanceof End.Gate(final String same, final String out) && piece.equals(same)) {
@@ -65,7 +66,7 @@ record Loop(String name, List<String> roads) implements Scalar {
                 .filter(road.name()::equals).isPresent();
     }
 
-    /** How long it is, once round, in metres: of a road it is on only from where it joins to where it leaves. */
+    /** How long it is, once round, in metres: of a road it is on only from where it joins it to where it leaves. */
     double length(final Layout layout) {
         final Network network = layout.network();
         double length = 0;
@@ -74,7 +75,9 @@ record Loop(String name, List<String> roads) implements Scalar {
             final End joins = network.road(roads.get((k + roads.size() - 1) % roads.size())).orElseThrow().finish();
             final End leaves = network.road(roads.get((k + 1) % roads.size())).orElseThrow().start();
             final double whole = layout.lines().get(road).road().length();
-            length += at(network, road, leaves).orElse(whole) - at(network, road, joins).orElse(0);
+            final double along = at(network, road, leaves).orElse(whole) - at(network, road, joins).orElse(0);
+            // on a road that goes round, past where it begins and on to where it is left
+            length += along < 0 ? along + whole : along;
         }
         return length / 100;
     }
