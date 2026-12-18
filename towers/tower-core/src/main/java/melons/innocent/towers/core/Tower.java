@@ -18,9 +18,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The tower as a kind of existence: its attributes, where each comes from, and which of them answer which aspect. Six
- * are leaves, each with what is usual, so a tower says only what is otherwise with it; the skeleton is worked out
- * from three of them, and every aspect from the skeleton and the rest, none from another aspect.
+ * The tower as a kind of existence: its attributes, where each comes from, and which of them answer which aspect. Its
+ * leaves each have what is usual, so a tower says only what is otherwise with it; the skeleton is worked out from
+ * three of them, and every aspect from the skeleton and the rest, none from another aspect. A tower is what holds it
+ * up alone: what closes it in is its panels, each an existence attached to it, of which it says where they are and,
+ * in one status, the state each is set in.
  */
 public record Tower() {
 
@@ -48,8 +50,12 @@ public record Tower() {
         return its("built");
     }
 
-    public Attribute wear() {
-        return its("wear");
+    public Attribute status() {
+        return its("status");
+    }
+
+    public Attribute panels() {
+        return its("panels");
     }
 
     public Attribute skeleton() {
@@ -76,13 +82,20 @@ public record Tower() {
         slots.put(core(), new Slot(CoreSize.class, new Source.Usual(new CoreSize(1_000, 1_000))));
         slots.put(envelope(), new Slot(Envelope.class, new Source.Usual(new Envelope.CurtainWall())));
         slots.put(built(), new Slot(Built.class, new Source.Usual(new Built(1))));
-        slots.put(wear(), new Slot(Wear.class, new Source.Usual(new Wear(0, 1))));
+        slots.put(status(), new Slot(Status.class, new Source.Usual(new Status.All(new Intact()))));
+        slots.put(panels(), new Slot(Panels.class, new Source.Derived(new PanelsOf(skeleton()))));
         slots.put(skeleton(), new Slot(Skeleton.class, new Source.Derived(new SkeletonOf(footprint(), storeys(),
                 core()))));
         slots.put(boxes(), new Slot(Boxes.class, new Source.Derived(new BoxesOf(skeleton(), built()))));
-        slots.put(faces(), new Slot(Faces.class, new Source.Derived(new FacesOf(skeleton(), envelope(), built(),
-                wear()))));
+        slots.put(faces(), new Slot(Faces.class, new Source.Derived(new FacesOf(skeleton(), built()))));
         return slots;
+    }
+
+    /** Its attributes and its panels', together: the plan of all there is to a tower. */
+    public Map<Attribute, Slot> all() {
+        final Map<Attribute, Slot> all = new HashMap<>(slots());
+        all.putAll(new WallPanel(this).slots());
+        return all;
     }
 
     /** Which aspects it offers, and by which attribute. */

@@ -4,8 +4,6 @@ import com.example.fxsuite.vulkan.flight.Barred;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.aspects.Needs;
 import melons.innocent.core.index.Bounds;
-import melons.innocent.core.motion.Spot;
-import melons.innocent.core.scene.Boxes;
 import melons.innocent.physics.existences.Askers;
 import melons.innocent.physics.existences.Aspects;
 
@@ -14,9 +12,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The first, coarse look at what a flight meets: by the boxes of the things that stand about and nothing else of
- * them. A flight is kept out of every box, a way at a time, so it slides along one; what is already in one goes where
- * it will.
+ * The first look at what a flight meets, by boxes alone: the one box round a thing and all that is attached to it, and
+ * only where that is met the boxes within it. A flight is kept out of every box, a way at a time, so it slides along
+ * one; what is already in one goes where it will.
  */
 final class CoarseLook implements Barred {
 
@@ -24,29 +22,37 @@ final class CoarseLook implements Barred {
     private static final double ROUND = 40;
     private static final double TALL = 190;
 
-    private final List<Bounds> boxes = new ArrayList<>();
+    /** A thing and what is attached to it: the one box round all of it, and the boxes within. */
+    private record Held(Bounds round, List<Bounds> within) {
+    }
+
+    private final List<Held> things = new ArrayList<>();
 
     /** What it needs to be told of a thing. */
     Needs needs() {
         return new Needs(new Askers.CoarseCollision(), Set.of(new Aspects.BoxModel()));
     }
 
-    /** That a thing of those boxes stands so far across and along. */
-    void stood(final Boxes of, final double across, final double along) {
-        final Spot by = new Spot(across, 0, along);
-        of.all().forEach(box -> boxes.add(new Bounds(box.least().plus(by), box.most().plus(by))));
+    /** That a thing stands there, it and what is attached to it inside {@code boxes}. */
+    void stood(final List<Bounds> boxes) {
+        things.add(new Held(boxes.stream().reduce(Bounds::and).orElseThrow(), List.copyOf(boxes)));
     }
 
-    /** How many boxes it looks at. */
+    /** How many boxes it has in all. */
     int boxes() {
-        return boxes.size();
+        return things.stream().mapToInt(one -> one.within().size()).sum();
     }
 
+    private boolean meets(final Bounds box, final Vec3 feet) {
+        return feet.x() + ROUND > box.least().across() && feet.x() - ROUND < box.most().across()
+                && feet.y() + TALL > box.least().up() && feet.y() < box.most().up()
+                && feet.z() + ROUND > box.least().along() && feet.z() - ROUND < box.most().along();
+    }
+
+    /** Whether a figure with its feet there meets anything: a thing's own box first, and only then what is within. */
     private boolean met(final Vec3 feet) {
-        return boxes.stream().anyMatch(box -> feet.x() + ROUND > box.least().across()
-                && feet.x() - ROUND < box.most().across() && feet.y() + TALL > box.least().up()
-                && feet.y() < box.most().up() && feet.z() + ROUND > box.least().along()
-                && feet.z() - ROUND < box.most().along());
+        return things.stream().anyMatch(one -> meets(one.round(), feet) && one.within().stream().anyMatch(
+                box -> meets(box, feet)));
     }
 
     @Override

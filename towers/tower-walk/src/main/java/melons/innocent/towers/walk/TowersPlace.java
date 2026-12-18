@@ -26,8 +26,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The matrix of towers on the card, on concrete: each tower one mesh made from how its faces are laid out, towers laid
- * out alike sharing one. Nothing here knows what a tower is.
+ * The matrix of towers on the card, on concrete: each tower one mesh made from how its faces and its panels' are laid
+ * out, towers laid out alike sharing one. Nothing here knows what a tower is, or what state a panel is in.
  */
 final class TowersPlace implements Place {
 

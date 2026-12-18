@@ -62,7 +62,7 @@ class TowersOnTheCardTest {
     void aFlightGoesThroughTheOpenStoreysOfATowerBeingBuiltAndIsStoppedByWhatStandsThere() {
         final CoarseLook look = new Stand().look();
         // the tower half built stands at the middle: closed in to its seventh floor, 27.9 m up, its frame to 51.3 m
-        assertEquals(-1_600, flown(look, new Vec3(250, 1_000, -1_800), new Vec3(0, 0, 10), 400).z(), 0.01,
+        assertEquals(-1_550, flown(look, new Vec3(250, 1_000, -1_800), new Vec3(0, 0, 10), 400).z(), 0.01,
                 "where it is closed in, it is stopped before the face");
         final Vec3 through = flown(look, new Vec3(250, 2_900, -1_800), new Vec3(0, 0, 10), 400);
         assertEquals(-540, through.z(), 0.01, "between two floors and two columns, it goes in as far as the core");
@@ -72,6 +72,19 @@ class TowersOnTheCardTest {
                 "a column stops it");
         assertEquals(2_960, flown(look, through, new Vec3(0, 10, 0), 100).y(), 0.01, "and the floor over its head");
         assertEquals(2_790, flown(look, through, new Vec3(0, -10, 0), 100).y(), 0.01, "and the floor under its feet");
+    }
+
+    @Test
+    void aFlightGoesInWhereAPanelIsGoneAndIsStoppedWhereOneIsWhole() {
+        final Stand stand = new Stand();
+        final CoarseLook look = stand.look();
+        // the last of the abandoned row, 75 m across and 150 m along, blown in about floor 10 on the start's side
+        final Vec3 before = new Vec3(7_500 + 250, 4_050, 15_000 - 1_800);
+        assertEquals(15_000 - 540, flown(look, before, new Vec3(0, 0, 10), 400).z(), 0.01,
+                "through where the panels are gone, in as far as the core");
+        assertEquals(15_000 - 1_550, flown(look, new Vec3(7_500 + 250, 1_000, 15_000 - 1_800), new Vec3(0, 0, 10),
+                400).z(), 0.01, "and stopped by a whole panel lower down");
+        assertTrue(look.boxes() > 13 * 49 + 4_000, "a box a piece of a frame and of a panel: " + look.boxes());
     }
 
     /** Where a flight is after so many steps of {@code step} from {@code from}. */

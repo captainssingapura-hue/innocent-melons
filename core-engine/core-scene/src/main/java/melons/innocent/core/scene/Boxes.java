@@ -7,17 +7,14 @@ import melons.innocent.core.motion.Spot;
 import java.util.List;
 
 /**
- * A thing as a few boxes in its own frame that all of it is inside: the answer to the first, coarse look for what may
- * be met, seen or wanted. It may be more than the thing and is never less, so that what misses every box misses the
- * thing.
+ * A thing as a few boxes in its own frame that all of it is inside, none where there is nothing of it: the answer to
+ * the first, coarse look for what may be met, seen or wanted. It may be more than the thing and is never less, so
+ * that what misses every box misses the thing.
  */
 public record Boxes(List<Bounds> all) implements Scalar {
 
     public Boxes {
         all = List.copyOf(all);
-        if (all.isEmpty()) {
-            throw new IllegalArgumentException("a thing is inside one box at least");
-        }
     }
 
     /** Whether {@code spot} is in one of them, or on its face. */
