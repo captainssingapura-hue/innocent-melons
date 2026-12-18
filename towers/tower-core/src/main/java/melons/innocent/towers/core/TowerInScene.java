@@ -15,14 +15,14 @@ import java.util.TreeMap;
  * panels a part by the name of where it is. Made from what the tower and its panels have already answered; it asks
  * nothing.
  */
-public record TowerInScene(List<Bounds> frame, Map<Where, PanelInScene> panels) {
+public record TowerInScene(List<Bounds> frame, Map<String, Umbrella> attached) {
 
     /** What a piece of its frame is called, before its number. */
     private static final String FRAME = "frame ";
 
     public TowerInScene {
         frame = List.copyOf(frame);
-        panels = Map.copyOf(panels);
+        attached = Map.copyOf(attached);
     }
 
     public Umbrella umbrella() {
@@ -30,7 +30,7 @@ public record TowerInScene(List<Bounds> frame, Map<Where, PanelInScene> panels) 
         for (int piece = 0; piece < frame.size(); piece++) {
             parts.put(FRAME + piece, new Umbrella.Fitted(new Frame(), new Plain(frame.get(piece))));
         }
-        panels.forEach((where, panel) -> parts.put(where.toString(), new Umbrella.Fitted(new Frame(), panel)));
+        attached.forEach((name, part) -> parts.put(name, new Umbrella.Fitted(new Frame(), part)));
         return new Made(parts);
     }
 }

@@ -27,6 +27,7 @@ class TowerTest {
 
     private final Tower tower = new Tower();
     private final WallPanel panel = new WallPanel(tower);
+    private final WallPanel pane = new WallPanel(tower, Half.GLASS);
     private final Matrix matrix = new Matrix(tower);
     private final Plan plan = new Plan(tower.all());
 
@@ -40,6 +41,7 @@ class TowerTest {
             for (final Where where : wheres()) {
                 asks.add(new Ask(panel.id(id, where), panel.faces()));
                 asks.add(new Ask(panel.id(id, where), panel.boxes()));
+                asks.add(new Ask(pane.id(id, where), pane.faces()));
             }
         }
         return new Resolver(plan, matrix.existences()).resolved(asks);
@@ -51,10 +53,15 @@ class TowerTest {
                 .value(new Ask(any, tower.panels()), Panels.class).orElseThrow().all();
     }
 
-    /** How many of {@code one}'s panels are there at all. */
+    /** How many of {@code one}'s panels have their wall there. */
     private long there(final Resolved resolved, final Matrix.Stood one) {
-        return wheres().stream().filter(where -> !resolved.value(new Ask(panel.id(one.existence().id(), where),
-                panel.faces()), Faces.class).orElseThrow().panels().isEmpty()).count();
+        return there(resolved, one, panel);
+    }
+
+    /** How many of {@code one}'s panels have that half of them there. */
+    private long there(final Resolved resolved, final Matrix.Stood one, final WallPanel half) {
+        return wheres().stream().filter(where -> !resolved.value(new Ask(half.id(one.existence().id(), where),
+                half.faces()), Faces.class).orElseThrow().panels().isEmpty()).count();
     }
 
     @Test
@@ -114,6 +121,7 @@ class TowerTest {
         final int[] closed = {0, 2, 7, 12, 17};
         for (int at = 0; at < closed.length; at++) {
             assertEquals(closed[at] * 24L, there(resolved, matrix.stood().get(at)), matrix.stood().get(at).said());
+            assertEquals(closed[at] * 24L, there(resolved, matrix.stood().get(at), pane), "and as many panes");
         }
         final Id half = matrix.stood().get(2).existence().id();
         assertEquals(new Intact(), resolved.value(new Ask(panel.id(half, new Where(Side.FRONT, 6, 0)), panel.state()),
@@ -123,11 +131,12 @@ class TowerTest {
     }
 
     @Test
-    void anAbandonedTowerHasLostAboutSoManyOfItsPanelsAndABlastTakesThoseRoundOnePlace() {
+    void anAbandonedTowerHasLostAboutSoMuchOfItsGlassAndNoWallAndABlastTakesBothRoundOnePlace() {
         final Resolved resolved = all();
         final double[] gone = {0.1, 0.3, 0.6};
         for (int at = 0; at < gone.length; at++) {
-            assertEquals(1 - gone[at], there(resolved, matrix.stood().get(9 + at)) / 480.0, 0.05);
+            assertEquals(1 - gone[at], there(resolved, matrix.stood().get(9 + at), pane) / 480.0, 0.05);
+            assertEquals(480, there(resolved, matrix.stood().get(9 + at)), "every wall still stands");
         }
         final Id blown = matrix.stood().get(12).existence().id();
         for (final Where where : wheres()) {
@@ -138,6 +147,53 @@ class TowerTest {
             }
         }
         assertTrue(there(resolved, matrix.stood().get(12)) < 480 - 40);
+    }
+
+    @Test
+    void whatIsAttachedToATowerIsItsPanelsAndItsTrimsEachMadeFromItsNameAndFittingEveryAsker() {
+        final Id on = matrix.stood().get(15).existence().id();
+        final Ask ask = new Ask(on, tower.attached());
+        final List<Attached> all = new Resolver(plan, matrix.existences()).resolved(List.of(ask))
+                .value(ask, Attachments.class).orElseThrow().all();
+        assertEquals(2 * 480 + 4 + 4, all.size(), "a wall and a pane a cell, a top a side, and four corners");
+        final Fit fit = new Fit(tower.contracts(), plan);
+        for (final AttachedKind kind : tower.kinds()) {
+            for (final var aspect : List.of(new Aspects.BoxModel(), new Aspects.SolidShape(),
+                    new Aspects.SurfaceLayout())) {
+                assertEquals(List.of(), fit.problems(new Needs(new Askers.MeshGenerator(), Set.of(aspect)),
+                        kind.offers()));
+            }
+        }
+        final WallTrim trim = new WallTrim(tower);
+        final List<Ask> faces = all.stream().filter(one -> one.kind().equals(trim.kind())).map(one -> new Ask(
+                trim.id(on, one.name()), trim.faces())).toList();
+        final Resolved resolved = new Resolver(plan, matrix.existences()).resolved(faces);
+        assertEquals(List.of(), resolved.problems());
+        final Skeleton skeleton = resolved.value(new Ask(on, tower.skeleton()), Skeleton.class).orElseThrow();
+        long pieces = 0;
+        for (final Attached one : all.stream().filter(one -> one.kind().equals(trim.kind())).toList()) {
+            for (final Panel piece : resolved.value(new Ask(trim.id(on, one.name()), trim.faces()), Faces.class)
+                    .orElseThrow().panels()) {
+                final var seated = one.seat().out(piece.box());
+                assertTrue(seated.most().up() <= skeleton.levels().getLast() + 20 && seated.least().up() >= 0);
+                assertTrue(Math.abs(seated.most().across()) <= skeleton.wide() + 70
+                        && Math.abs(seated.least().across()) <= skeleton.wide() + 70, one.name() + ": " + seated);
+                pieces++;
+            }
+        }
+        assertEquals(4 * 4 + 4 * Math.round(skeleton.levels().getLast() / 30), pieces,
+                "four steps of cornice a side, and a stone a course a corner");
+        // while it is being built its corners go up with its envelope, and it has no top yet
+        final Id rising = matrix.stood().get(2).existence().id();
+        final Resolved part = new Resolver(plan, matrix.existences()).resolved(all.stream().filter(one ->
+                one.kind().equals(trim.kind())).map(one -> new Ask(trim.id(rising, one.name()), trim.faces()))
+                .toList());
+        for (final Attached one : all.stream().filter(one -> one.kind().equals(trim.kind())).toList()) {
+            final List<Panel> its = part.value(new Ask(trim.id(rising, one.name()), trim.faces()), Faces.class)
+                    .orElseThrow().panels();
+            assertEquals(one.name().startsWith("top") ? 0 : 1, its.size(), one.name());
+            its.forEach(piece -> assertEquals(skeleton.levels().get(7), piece.box().most().up(), 1e-9));
+        }
     }
 
     @Test

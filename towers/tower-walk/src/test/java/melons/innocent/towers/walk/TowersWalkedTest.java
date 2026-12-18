@@ -108,7 +108,8 @@ class TowersWalkedTest {
         final Vec3 stopped = walked(stand.scene(), 2_400, 8);
         assertEquals(2_400, stopped.y(), 1, "still on its floor");
         assertTrue(stopped.z() > EDGE && stopped.z() < EDGE + 120, "before the panel: " + stopped);
-        final Scene crushed = new Working(new Handled().bindings()).worked(stand.scene(), new Path(TOWER, "back 6 4"),
+        final Scene crushed = new Working(new Handled().bindings()).worked(stand.scene(),
+                new Path(TOWER, "pane back 6 4"),
                 Action.CRUSH);
         final Vec3 through = walked(crushed, 2_400, 8);
         assertTrue(through.z() < EDGE, "through where it was: " + through);

@@ -16,6 +16,7 @@ import melons.innocent.core.scene.Blocks;
 import melons.innocent.physics.existences.Aspects;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -55,6 +56,18 @@ public record Tower() {
         return its("status");
     }
 
+    public Attribute top() {
+        return its("top");
+    }
+
+    public Attribute corners() {
+        return its("corners");
+    }
+
+    public Attribute attached() {
+        return its("attached");
+    }
+
     public Attribute panels() {
         return its("panels");
     }
@@ -89,6 +102,10 @@ public record Tower() {
         slots.put(built(), new Slot(Built.class, new Source.Usual(new Built(1))));
         slots.put(status(), new Slot(Status.class, new Source.Usual(new Status.All(new Intact()))));
         slots.put(panels(), new Slot(Panels.class, new Source.Derived(new PanelsOf(skeleton()))));
+        slots.put(top(), new Slot(Top.class, new Source.Usual(new Top.Coping())));
+        slots.put(corners(), new Slot(Corners.class, new Source.Usual(new Corners.Plain())));
+        slots.put(attached(), new Slot(Attachments.class, new Source.Derived(new AttachedOf(skeleton(), panels(),
+                new WallPanel(this).kind(), new WallPanel(this, Half.GLASS).kind(), new WallTrim(this).kind()))));
         slots.put(skeleton(), new Slot(Skeleton.class, new Source.Derived(new SkeletonOf(footprint(), storeys(),
                 core()))));
         slots.put(boxes(), new Slot(Boxes.class, new Source.Derived(new BoxesOf(skeleton(), built()))));
@@ -100,8 +117,13 @@ public record Tower() {
     /** Its attributes and its panels', together: the plan of all there is to a tower. */
     public Map<Attribute, Slot> all() {
         final Map<Attribute, Slot> all = new HashMap<>(slots());
-        all.putAll(new WallPanel(this).slots());
+        kinds().forEach(kind -> all.putAll(kind.slots()));
         return all;
+    }
+
+    /** The kinds of thing that are attached to it: another is another here, and a line in {@link AttachedOf}. */
+    public List<AttachedKind> kinds() {
+        return List.of(new WallPanel(this), new WallPanel(this, Half.GLASS), new WallTrim(this));
     }
 
     /** Which aspects it offers, and by which attribute. */

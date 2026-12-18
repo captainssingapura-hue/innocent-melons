@@ -7,6 +7,13 @@ import java.util.List;
 /** Where a tower's panel lies in the tower: what a panel says in its own frame, said in the tower's. */
 public record Seated(Skeleton skeleton, Where where) {
 
+    /** Where it is seated, as a value that needs the skeleton no more. */
+    public Seat seat() {
+        final Side side = where.side();
+        return new Seat(side, (side.across() ? skeleton.across() : skeleton.along()).get(where.bay()),
+                skeleton.levels().get(where.storey()), side.across() ? skeleton.deep() : skeleton.wide());
+    }
+
     /** {@code own}, a box in the panel's frame, in the tower's. */
     public Bounds out(final Bounds own) {
         final Side side = where.side();

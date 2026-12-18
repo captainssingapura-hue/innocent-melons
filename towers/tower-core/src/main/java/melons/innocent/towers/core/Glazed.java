@@ -12,12 +12,13 @@ import java.util.function.Function;
  */
 public record Glazed(Cell cell) {
 
-    /** Its pieces in {@code state}. */
-    public List<Panel> pieces(final PanelState state) {
+    /** The pieces of one half of it, that half being in {@code state}: its wall's, or its pane's. */
+    public List<Panel> pieces(final PanelState state, final Half half) {
         return switch (state) {
-            case Intact intact -> whole();
+            case Intact intact -> whole().stream().filter(piece -> piece.cover().clear() == (half == Half.GLASS))
+                    .toList();
             case Nothing nothing -> List.of();
-            default -> throw new IllegalArgumentException("a panel of glass is whole or gone, not " + state);
+            default -> throw new IllegalArgumentException("a half of a panel is whole or gone, not " + state);
         };
     }
 

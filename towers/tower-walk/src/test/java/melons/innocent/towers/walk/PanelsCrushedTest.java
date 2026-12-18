@@ -10,6 +10,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.working.AtHand;
+import melons.innocent.core.working.Operated;
 import melons.innocent.core.working.Working;
 import melons.innocent.towers.core.Nothing;
 import melons.innocent.towers.core.PanelInScene;
@@ -37,7 +38,7 @@ class PanelsCrushedTest {
     /** How far along a figure gets, walking at the face from two metres before it. */
     private double reached(final Scene scene) {
         final KeptOut kept = new KeptOut(new InScene(scene));
-        Vec3 now = new Vec3(-15_000 + 250, 5, FACE - 200);
+        Vec3 now = new Vec3(-15_000 + 250, 150, FACE - 200);
         for (int step = 0; step < 60; step++) {
             now = kept.allowed(now, now.plus(new Vec3(0, 0, 10)));
         }
@@ -47,10 +48,11 @@ class PanelsCrushedTest {
     @Test
     void theWholeMatrixIsOneSceneWithNothingInItChangedAndEveryPanelAPartOfItsTower() {
         final Scene scene = stand.scene();
-        assertEquals(13, scene.roots().size());
+        assertEquals(17, scene.roots().size());
         assertEquals(List.of(), scene.stated(), "what is set beforehand is the design, and no state of the scene's");
-        assertTrue(scene.umbrella(new Path(TOWER, "back 0 3")) instanceof PanelInScene);
-        assertTrue(scene.umbrella(new Path("being built 1", "back 0 3")) instanceof PanelInScene none
+        assertTrue(scene.umbrella(new Path(TOWER, "pane back 0 3")) instanceof PanelInScene);
+        assertTrue(!(scene.umbrella(new Path(TOWER, "back 0 3")) instanceof Operated), "a wall is not worked");
+        assertTrue(scene.umbrella(new Path("being built 1", "pane back 0 3")) instanceof PanelInScene none
                 && none.faces().isEmpty(), "a panel not yet put in is there, and has nothing to it");
     }
 
@@ -58,7 +60,7 @@ class PanelsCrushedTest {
     void aPanelAtHandIsOfferedToBeCrushedAndCrushedItIsAStateOfTheScenesAndNoLongerInTheWay() {
         final Scene before = stand.scene();
         final AtHand hand = working.atHand(before, hands).orElseThrow();
-        assertEquals(new Path(TOWER, "back 0 3"), hand.path());
+        assertEquals(new Path(TOWER, "pane back 0 3"), hand.path());
         assertEquals(Action.CRUSH, hand.offered().getFirst().action());
         assertTrue(reached(before) < FACE, "whole, it stops whoever walks at it: " + reached(before));
 
@@ -66,11 +68,13 @@ class PanelsCrushedTest {
         assertEquals(List.of(hand.path()), after.stated(), "the one thing the scene keeps");
         assertEquals(Optional.of(new Nothing()), after.state(hand.path()));
         assertTrue(((PanelInScene) after.umbrella(hand.path())).faces().isEmpty());
-        assertTrue(!((PanelInScene) after.umbrella(new Path(TOWER, "back 0 2"))).faces().isEmpty(),
+        assertTrue(!((PanelInScene) after.umbrella(new Path(TOWER, "pane back 0 2"))).faces().isEmpty(),
                 "its neighbour is whole");
-        assertTrue(reached(after) > FACE + 100, "gone, it lets them in: " + reached(after));
-        assertEquals(stand.faces(stand.matrix().stood().get(5), before).panels().size() - 3,
-                stand.faces(stand.matrix().stood().get(5), after).panels().size(), "and three pieces fewer are drawn");
+        assertTrue(reached(after) > FACE + 100, "gone, it lets in whoever flies at it: " + reached(after));
+        assertEquals(after, working.worked(after, new Path(TOWER, "back 0 3"), Action.CRUSH),
+                "and the wall under it is crushed by nobody");
+        assertEquals(stand.faces(stand.matrix().stood().get(5), before).panels().size() - 1,
+                stand.faces(stand.matrix().stood().get(5), after).panels().size(), "and one piece fewer is drawn");
     }
 
     @Test
@@ -78,7 +82,7 @@ class PanelsCrushedTest {
         final Scene scene = stand.scene();
         final Hands empty = new Hands(new Spot(-15_000 + 250, 150, -1_500 - 80), 0);
         assertEquals(Optional.empty(), working.atHand(scene, empty), "the tower a tenth built has no panels in");
-        final Path path = new Path("being built 1", "back 0 3");
+        final Path path = new Path("being built 1", "pane back 0 3");
         assertEquals(List.of(), working.worked(scene, path, Action.CRUSH).stated(),
                 "crushed, it is as it was set, which the scene does not keep");
     }

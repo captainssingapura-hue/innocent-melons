@@ -13,8 +13,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The same tower under different settings, in rows: being built, so much of its frame up and its panels in to some
- * floor; in each envelope; and abandoned, its panels gone here and there or blown in about one place. Each says only
+ * The same tower under different settings, in rows: being built, its core, its frame and its envelope each so far
+ * on; in each envelope; and abandoned, its panels gone here and there or blown in about one place. Each says only
  * what is otherwise with it than is usual, the state of its panels as one status.
  */
 public record Matrix(Tower tower) {
@@ -32,11 +32,11 @@ public record Matrix(Tower tower) {
 
     public List<Stood> stood() {
         final List<Stood> stood = new ArrayList<>();
-        final int[][] rising = {{10, 0}, {30, 2}, {50, 7}, {70, 12}, {90, 17}};
+        // its core, its frame and its envelope, each so many hundredths built
+        final int[][] rising = {{25, 15, 0}, {50, 40, 10}, {75, 65, 35}, {100, 90, 60}, {100, 100, 85}};
         for (final int[] one : rising) {
-            stood.add(one(stood, 0, "being built", one[0] + "% built, closed in to floor " + one[1], Map.of(
-                    tower.built(), new Built(one[0] / 100.0), tower.status(), new Status.UpTo(new Status.All(
-                            new Nothing()), one[1], new Intact()))));
+            stood.add(one(stood, 0, "being built", "core " + one[0] + "%, frame " + one[1] + "%, envelope " + one[2]
+                    + "%", Map.of(tower.built(), new Built(one[0] / 100.0, one[1] / 100.0, one[2] / 100.0))));
         }
         final List<Envelope> envelopes = List.of(new Envelope.CurtainWall(), new Envelope.Banded(),
                 new Envelope.Punched(), new Envelope.Finned());
@@ -47,12 +47,21 @@ public record Matrix(Tower tower) {
         final Status whole = new Status.All(new Intact());
         final double[] gone = {0.1, 0.3, 0.6};
         for (final double share : gone) {
-            stood.add(one(stood, 2, "abandoned", Math.round(share * 100) + "% of its panels gone", Map.of(
-                    tower.status(), new Status.Scattered(whole, share, 7, new Nothing()))));
+            stood.add(one(stood, 2, "abandoned", Math.round(share * 100) + "% of its glass gone", Map.of(
+                    tower.status(), new Status.Scattered(whole, share, 7, new Unglazed()))));
         }
         stood.add(one(stood, 2, "abandoned", "blown in about floor 10 of one side", Map.of(tower.status(),
-                new Status.Blast(new Status.Scattered(whole, 0.05, 3, new Nothing()), new Where(Side.BACK, 10, 3),
+                new Status.Blast(new Status.Scattered(whole, 0.05, 3, new Unglazed()), new Where(Side.BACK, 10, 3),
                         4.2, new Nothing()))));
+        final Envelope brick = new Envelope.Punched();
+        stood.add(one(stood, 3, "dressed", "brick with a cornice", Map.of(tower.envelope(), brick, tower.top(),
+                new Top.Cornice())));
+        stood.add(one(stood, 3, "dressed", "brick with corner stones", Map.of(tower.envelope(), brick,
+                tower.corners(), new Corners.Stones())));
+        stood.add(one(stood, 3, "dressed", "brick with both", Map.of(tower.envelope(), brick, tower.top(),
+                new Top.Cornice(), tower.corners(), new Corners.Stones())));
+        stood.add(one(stood, 3, "dressed", "banded concrete with both", Map.of(tower.envelope(),
+                new Envelope.Banded(), tower.top(), new Top.Cornice(), tower.corners(), new Corners.Stones())));
         return stood;
     }
 
@@ -63,15 +72,15 @@ public record Matrix(Tower tower) {
                 row * APART);
     }
 
-    /** Where they are had from, and their panels, each of which is made from its name when it is asked for. */
+    /** Where they are had from, and what is attached to them, each made from its name when it is asked for. */
     public Existences existences() {
         final Map<Id, Existence> all = new HashMap<>();
         stood().forEach(one -> all.put(one.existence().id(), one.existence()));
-        final WallPanel panel = new WallPanel(tower);
         return wanted -> {
             final Map<Id, Existence> found = new HashMap<>();
             for (final Id id : wanted) {
-                Optional.ofNullable(all.get(id)).or(() -> panel.made(id)).ifPresent(one -> found.put(id, one));
+                Optional.ofNullable(all.get(id)).or(() -> tower.kinds().stream().flatMap(kind -> kind.made(id).stream())
+                        .findFirst()).ifPresent(one -> found.put(id, one));
             }
             return found;
         };

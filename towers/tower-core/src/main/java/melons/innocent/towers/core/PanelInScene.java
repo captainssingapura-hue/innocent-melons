@@ -19,11 +19,12 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 /**
- * A panel of a tower's wall as a thing of the scene, a part of its tower: the opening it fills, where it is seated, the
- * state it was set in beforehand, which is its design, and the state it is in. Its pieces are its parts, each a solid;
- * crushed, it is not there. The scene keeps its state only where that is other than the one it was set in.
+ * The pane of a panel of a tower's wall as a thing of the scene, a part of its tower: the opening it fills, where it
+ * is seated, the state it was set in beforehand, which is its design, and the state it is in. Its pieces are its
+ * parts, each a solid; crushed, it is not there. The scene keeps its state only where that is other than the one it
+ * was set in.
  */
-public record PanelInScene(Cell cell, Seated seated, PanelState preset, PanelState state) implements Operated {
+public record PanelInScene(Cell cell, Seat seated, PanelState preset, PanelState state) implements Operated, Faced {
 
     /** What a piece of it is called, before its number. */
     private static final String PIECE = "piece ";
@@ -32,19 +33,20 @@ public record PanelInScene(Cell cell, Seated seated, PanelState preset, PanelSta
     private static final double OUT = 60;
 
     /** As it was set beforehand. */
-    public PanelInScene(final Cell cell, final Seated seated, final PanelState preset) {
+    public PanelInScene(final Cell cell, final Seat seated, final PanelState preset) {
         this(cell, seated, preset, preset);
     }
 
     /** Its faces as it is now, in its tower's frame. */
+    @Override
     public List<Panel> faces() {
-        return new Glazed(cell).pieces(state).stream().map(piece -> new Panel(seated.out(piece.box()),
+        return new Glazed(cell).pieces(state, Half.GLASS).stream().map(piece -> new Panel(seated.out(piece.box()),
                 piece.cover())).toList();
     }
 
     @Override
     public Node kind() {
-        return new Elements.CurtainWall();
+        return new Elements.Window();
     }
 
     @Override

@@ -12,11 +12,11 @@ import melons.innocent.core.scene.Boxes;
 import java.util.List;
 
 /** The boxes a panel is inside, in its own frame: one round each piece of it, and none where it is not there. */
-public record PanelBoxesOf(Attribute cell, Attribute state) implements Derivation {
+public record PanelBoxesOf(Attribute cell, Attribute state, Half half) implements Derivation {
 
     @Override
     public String name() {
-        return "the boxes of a wall panel";
+        return "the boxes of a panel's " + half.name().toLowerCase();
     }
 
     @Override
@@ -27,7 +27,7 @@ public record PanelBoxesOf(Attribute cell, Attribute state) implements Derivatio
     @Override
     public ValueObject computed(final Told told) {
         final List<ValueObject> given = told.all(0, ValueObject.class);
-        return new Boxes(new Glazed((Cell) given.get(0)).pieces((PanelState) given.get(1)).stream().map(
+        return new Boxes(new Glazed((Cell) given.get(0)).pieces((PanelState) given.get(1), half).stream().map(
                 piece -> piece.box()).toList());
     }
 }

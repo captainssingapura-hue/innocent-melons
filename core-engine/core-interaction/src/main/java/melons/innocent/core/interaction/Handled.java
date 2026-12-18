@@ -23,6 +23,6 @@ public record Handled() {
                 .bound(new Things.Container(), new Binding.Adding(Action.CARRY))
                 .bound(new Things.Piece(), new Binding.Adding(Action.CARRY))
                 .bound(new Things.Door(), new Binding.Adding(Action.OPEN))
-                .bound(new Elements.CurtainWall(), new Binding.Adding(Action.CRUSH));
+                .bound(new Elements.Window(), new Binding.Adding(Action.CRUSH));
     }
 }

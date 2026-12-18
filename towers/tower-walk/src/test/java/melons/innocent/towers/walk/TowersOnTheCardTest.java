@@ -40,12 +40,14 @@ class TowersOnTheCardTest {
         try (Card card = new Card(); Canvas canvas = card.canvas(WIDTH, HEIGHT);
              Place place = new TowersPlace(card, laid, new Stand())) {
             System.out.println(place.said());
-            assertTrue(place.said().startsWith("13 towers of one skeleton, "), place.said());
+            assertTrue(place.said().startsWith("17 towers of one skeleton, "), place.said());
             pictured(canvas, place, new Orbit(new Vec3(0, 3_000, 7_500), 200, 22, 34_000), "towers-all");
             pictured(canvas, place, new Orbit(new Vec3(0, 3_500, 0), 185, 10, 20_000), "towers-being-built");
             pictured(canvas, place, new Orbit(new Vec3(-3_750, 3_500, 7_500), 185, 10, 17_000), "towers-envelopes");
             pictured(canvas, place, new Orbit(new Vec3(-3_750, 3_500, 15_000), 185, 10, 17_000), "towers-abandoned");
             pictured(canvas, place, new Orbit(new Vec3(0, 3_000, 0), 215, 8, 6_000), "tower-half-built-close");
+            pictured(canvas, place, new Orbit(new Vec3(0, 1_200, 6_000), 140, 6, 2_600), "tower-brick-corner");
+            pictured(canvas, place, new Orbit(new Vec3(-3_750, 4_000, 22_500), 200, 10, 17_000), "towers-dressed");
             pictured(canvas, place, new Orbit(new Vec3(3_750, 4_000, 15_000), 215, 5, 5_000), "tower-abandoned-close");
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
         }
@@ -63,12 +65,12 @@ class TowersOnTheCardTest {
             assertEquals(0, place.remade(), "nothing changed, nothing made again");
             scene[0] = new Working(new Handled().bindings()).worked(scene[0],
                     new melons.innocent.core.scene.Path("envelopes 1",
-                    "back 0 3"),
+                    "pane back 0 3"),
                     Action.CRUSH);
             place.readied(seen);
             place.readied(seen);
             assertEquals(1, place.remade(), "the one tower, once");
-            assertEquals(before - 3 * 12, place.triangles(), "three boxes fewer");
+            assertEquals(before - 12, place.triangles(), "one box fewer");
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
         }
     }

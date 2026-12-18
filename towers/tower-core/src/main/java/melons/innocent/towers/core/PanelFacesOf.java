@@ -12,11 +12,11 @@ import melons.innocent.core.faces.Faces;
 import java.util.List;
 
 /** How a panel's faces are laid out in its own frame, from the opening it fills and its state. */
-public record PanelFacesOf(Attribute cell, Attribute state) implements Derivation {
+public record PanelFacesOf(Attribute cell, Attribute state, Half half) implements Derivation {
 
     @Override
     public String name() {
-        return "the faces of a wall panel";
+        return "the faces of a panel's " + half.name().toLowerCase();
     }
 
     @Override
@@ -27,6 +27,6 @@ public record PanelFacesOf(Attribute cell, Attribute state) implements Derivatio
     @Override
     public ValueObject computed(final Told told) {
         final List<ValueObject> given = told.all(0, ValueObject.class);
-        return new Faces(new Glazed((Cell) given.get(0)).pieces((PanelState) given.get(1)));
+        return new Faces(new Glazed((Cell) given.get(0)).pieces((PanelState) given.get(1), half));
     }
 }
