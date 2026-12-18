@@ -33,7 +33,7 @@ public final class Sheets {
         roads.plates(tile).forEach(plate -> plate.on(surface, concrete, lines, tile));
         for (final Stretch stretch : roads.in(tile)) {
             final Shared shared = roads.shared(stretch);
-            surfaced(shared.piece());
+            new Surfaced(shared).on(new Drawing(surface, tile));
             new Painted(roads, shared.piece()).on(lines, tile);
             new Carrying(roads, shared).on(cast);
             new Banked(shared).on(new Drawing(earth, tile), cast);
@@ -60,16 +60,6 @@ public final class Sheets {
             if (k == lengths.size() - 1 || !lengths.get(k + 1).on(one)) {
                 one.ended(false, new Drawing(concrete, tile), hedges);
             }
-        }
-    }
-
-    private void surfaced(final Piece piece) {
-        final Drawing laid = new Drawing(surface, tile);
-        for (int k = 1; k < piece.rows().size(); k++) {
-            final Row one = piece.rows().get(k - 1);
-            final Row other = piece.rows().get(k);
-            laid.level(one, one.left() - Piece.LIP, one.edge() + Piece.LIP, one.up(), other, other.left() - Piece.LIP,
-                    other.edge() + Piece.LIP, other.up(), 1);
         }
     }
 
