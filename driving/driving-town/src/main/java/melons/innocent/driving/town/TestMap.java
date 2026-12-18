@@ -1,0 +1,113 @@
+package melons.innocent.driving.town;
+
+import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
+import melons.innocent.road.design.Sweep;
+import melons.innocent.road.spec.Authority;
+import melons.innocent.road.spec.Governed;
+import melons.innocent.road.spec.Network;
+import melons.innocent.road.spec.Side;
+import melons.innocent.road.standard.Standards;
+import melons.innocent.road.standard.common.CommonRoad;
+import melons.innocent.road.standard.common.CommonStandard;
+
+import java.time.Year;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * A made-up map for roads of every kind to be tried on, where traffic keeps right: the old town's junctions of three
+ * ways to six, a market district of a divided avenue and side streets, and an expressway round both. Each road comes
+ * to a junction at both its ends, or goes round, so that it may be driven for ever, by the loops it names. Of no place,
+ * and flat: drawn in plan alone, and built up batch by batch.
+ */
+public record TestMap() implements StatelessFunctionalObject {
+
+    private static final Governed ANYONE = new Governed(new Authority("a made-up map", Optional.of(
+            CommonStandard.ANYONE), Side.RIGHT), Year.of(2026));
+
+    private static final CommonRoad.Street MAIN = new CommonRoad.Street(CommonRoad.Role.ARTERIAL,
+            CommonRoad.Street.Speed.KMH_50);
+    private static final CommonRoad.Street SIDE = new CommonRoad.Street(CommonRoad.Role.COLLECTOR,
+            CommonRoad.Street.Speed.KMH_40);
+    private static final CommonRoad.Street BACK = new CommonRoad.Street(CommonRoad.Role.ACCESS,
+            CommonRoad.Street.Speed.KMH_30);
+    private static final CommonRoad.Expressway FAST = new CommonRoad.Expressway(CommonRoad.Expressway.Speed.KMH_80);
+
+    // the old town
+    private static final String CROSS = "Crossroads";
+    private static final String TEE = "T Junction";
+    private static final String FIVE = "Five Ways";
+    private static final String SIX = "Six Ways";
+    // the market district
+    private static final String MARKET = "Market Cross";
+    private static final String MILL = "Mill Corner";
+    private static final String STATION = "Station Corner";
+    private static final String PARK = "Park Corner";
+    private static final String SQUARE = "Mill Square";
+    private static final String TERMINUS = "Terminus Corner";
+
+    /** Where each junction's middle is, in metres, east and north. */
+    private static final List<Map.Entry<String, Sweep.Spot>> PLACES = List.of(
+            Map.entry(CROSS, new Sweep.Spot(0, 0)), Map.entry(TEE, new Sweep.Spot(420, 0)),
+            Map.entry(FIVE, new Sweep.Spot(0, 380)), Map.entry(SIX, new Sweep.Spot(420, 380)),
+            Map.entry(MARKET, new Sweep.Spot(1_200, 0)), Map.entry(MILL, new Sweep.Spot(1_700, 0)),
+            Map.entry(STATION, new Sweep.Spot(2_200, 0)), Map.entry(PARK, new Sweep.Spot(1_200, 500)),
+            Map.entry(SQUARE, new Sweep.Spot(1_700, 500)), Map.entry(TERMINUS, new Sweep.Spot(2_200, 500)));
+
+    /** Its streets. */
+    private static final List<Link> LINKS = List.of(
+            // the old town, as the made-up town has it, but that South Road goes on to the market
+            new Link(new Street("Long Avenue", MAIN, 3, 400), CROSS, TEE),
+            new Link(new Street("Middle Street", SIDE, 2, 300), CROSS, FIVE),
+            new Link(new Street("North Street", SIDE, 2, 300), FIVE, SIX),
+            new Link(new Street("East Street", SIDE, 2, 300), TEE, SIX),
+            new Link(new Street("South Road", BACK, 2, 600), CROSS, MARKET, List.of(new Sweep.Spot(0, -140),
+                    new Sweep.Spot(1_200, -140)), 60),
+            new Link(new Street("West Road", BACK, 2, 600), CROSS, FIVE, List.of(new Sweep.Spot(-160, 0),
+                    new Sweep.Spot(-160, 380)), 60),
+            new Link(new Street("Top Loop", BACK, 1, 600), FIVE, FIVE, List.of(new Sweep.Spot(-103, 503),
+                    new Sweep.Spot(103, 503)), 35),
+            new Link(new Street("Hill Loop", BACK, 1, 600), SIX, SIX, List.of(new Sweep.Spot(345, 510),
+                    new Sweep.Spot(495, 510)), 35),
+            new Link(new Street("East Loop", BACK, 1, 600), SIX, SIX, List.of(new Sweep.Spot(569, 420),
+                    new Sweep.Spot(547, 291)), 35),
+            // the market district
+            new Link(new Street("Market Avenue", MAIN, 3, 400), TEE, MARKET),
+            new Link(new Street("Grand Avenue", MAIN, 3, 800), MARKET, MILL),
+            new Link(new Street("Grand Avenue East", MAIN, 3, 800), MILL, STATION),
+            new Link(new Street("Park Street", SIDE, 2, 300), MARKET, PARK),
+            new Link(new Street("Mill Street", SIDE, 2, 300), MILL, SQUARE),
+            new Link(new Street("Station Road", SIDE, 2, 300), STATION, TERMINUS),
+            new Link(new Street("High Street", SIDE, 2, 300), PARK, SQUARE),
+            new Link(new Street("High Street East", SIDE, 2, 300), SQUARE, TERMINUS));
+
+    /** The expressway round it all. */
+    private static final Ring RING = new Ring(new Street("Ring Road", FAST, 3, 400), List.of(
+            new Sweep.Spot(-800, -900), new Sweep.Spot(3_000, -900), new Sweep.Spot(3_000, 1_400),
+            new Sweep.Spot(-800, 1_400)), 450);
+
+    /** The ways round that it is to be driven by. */
+    public List<Loop> loops() {
+        return List.of(
+                new Loop("the ring, as drawn", List.of("Ring Road 1")),
+                new Loop("the ring, the other way", List.of("Ring Road 2")),
+                new Loop("old town to market", List.of("Long Avenue 1", "Market Avenue 1", "South Road 2")),
+                new Loop("round the market", List.of("Grand Avenue 1", "Mill Street 1", "High Street 2",
+                        "Park Street 2")),
+                new Loop("old town", List.of("Middle Street 1", "North Street 1", "East Street 2", "Long Avenue 2")));
+    }
+
+    /** What its roads are built to. */
+    public Standards standards() {
+        return new Standards(List.of(new CommonStandard()));
+    }
+
+    /** Its roads and junctions, each street brought exactly to its mouths. */
+    public Network network() {
+        final Map<String, Sweep.Spot> places = new LinkedHashMap<>();
+        PLACES.forEach(place -> places.put(place.getKey(), place.getValue()));
+        return new Plan(ANYONE, places, LINKS, List.of(RING)).network(standards());
+    }
+}
