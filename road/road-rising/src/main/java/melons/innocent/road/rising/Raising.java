@@ -75,9 +75,17 @@ public record Raising(Standards standards, Levels levels) implements StatelessFu
         final Crossings crossings = new Crossings(asked, together, levels, guessed);
         final Map<Integer, Double> said = stated.places(network, roads.values());
         final double[] heights = heights(asked, together, crossings, new Lying(roads.values(), asked.middle(), levels,
-                said), first);
+                said, junctions(network)), first);
         return new Raised(met(new Graded(crossings.said(network), roads, heights, Map.of())), crossings.left(),
                 stated.unmet(roads.values(), said, heights));
+    }
+
+    /** How high each mouth of a junction is, in metres. */
+    private Map<End, Double> junctions(final Network network) {
+        final Map<End, Double> gates = new HashMap<>();
+        network.junctions().forEach(junction -> junction.mouths().forEach(mouth -> gates.put(junction.gate(mouth),
+                junction.up() / METRE)));
+        return gates;
     }
 
     /** {@code graded} again and again, each road's ends as high as the roads it leaves and joins have come to be. */
@@ -85,7 +93,7 @@ public record Raising(Standards standards, Levels levels) implements StatelessFu
         Network network = graded.raised();
         for (int time = 0; time < TIMES; time++) {
             final Layout layout = new Layout(network, standards);
-            final Map<End, Double> gates = new HashMap<>();
+            final Map<End, Double> gates = new HashMap<>(junctions(network));
             network.forks().forEach(fork -> gates.put(fork.gate(), layout.forked(fork).orElseThrow().gate().up()
                     / METRE));
             network = graded.meeting(gates).raised();

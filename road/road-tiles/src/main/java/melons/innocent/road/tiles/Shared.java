@@ -1,8 +1,10 @@
 package melons.innocent.road.tiles;
 
 import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.road.spec.CarrierType;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 
 /**
@@ -16,7 +18,7 @@ import java.util.stream.IntStream;
  * @param others  the pieces whose boxes meet its own
  * @param carried what carries each of its lengths from row to row
  */
-public record Shared(Piece piece, List<Piece> others, List<Carried> carried) implements Scalar {
+public record Shared(Piece piece, List<Piece> others, List<CarrierType> carried) implements Scalar {
 
     /** How far apart two surfaces are, up and down, where neither heeds the other's height, in centimetres. */
     private static final double LEVEL = 40;
@@ -27,6 +29,8 @@ public record Shared(Piece piece, List<Piece> others, List<Carried> carried) imp
     static final double ROOF = 80;
     /** How far apart room for a bank is looked for. */
     private static final double FELT = 50;
+    /** How far apart two roads dug into the ground are, at most, to be dug into it together. */
+    private static final double APART = 1_500;
 
     public Shared {
         others = List.copyOf(others);
@@ -41,15 +45,15 @@ public record Shared(Piece piece, List<Piece> others, List<Carried> carried) imp
     /** What is under a piece, for what carries it to be told. */
     private record Lying(Piece piece, List<Piece> others) {
 
-        Carried on(final int k) {
+        CarrierType on(final int k) {
             final Row one = piece.rows().get(k - 1);
             final Row other = piece.rows().get(k);
             if (piece.roofed(k)) {
-                return Carried.TUNNEL;
+                return CarrierType.TUNNEL;
             } else if (Math.min(one.up(), other.up()) > Piece.DECKED || over(one) || over(other)) {
-                return Carried.DECK;
+                return CarrierType.DECK;
             }
-            return piece.open(k) ? Carried.TRENCH : Carried.EARTH;
+            return piece.open(k) ? CarrierType.TRENCH : CarrierType.EARTH;
         }
 
         /** Whether another road runs beneath one of its rows, not in a tunnel. */
@@ -67,14 +71,14 @@ public record Shared(Piece piece, List<Piece> others, List<Carried> carried) imp
     }
 
     /** What carries its {@code k}th length, from 1. */
-    Carried on(final int k) {
+    CarrierType on(final int k) {
         return carried.get(k - 1);
     }
 
     /** How high the surface is at a place of its own, on it, under its barrier or on its bank; or not a number. */
     public double top(final double x, final double z) {
         final Piece.Spot own = piece.spot(x, z);
-        if (own == null || own.within() < -Piece.LIP && on(own.length()) != Carried.EARTH) {
+        if (own == null || own.within() < -Piece.LIP && on(own.length()) != CarrierType.EARTH) {
             return Double.NaN;
         }
         double sum = own.up() * Math.max(0, own.within());
@@ -104,12 +108,12 @@ public record Shared(Piece piece, List<Piece> others, List<Carried> carried) imp
     public double underside(final double x, final double z) {
         final double top = top(x, z);
         final Piece.Spot own = piece.spot(x, z);
-        return own != null && on(own.length()) == Carried.EARTH ? Math.min(top, 0) : top - Piece.DEEP;
+        return own != null && on(own.length()) == CarrierType.EARTH ? Math.min(top, 0) : top - Piece.DEEP;
     }
 
     /** Whether any of it is in a tunnel. */
     public boolean roofed() {
-        return carried.contains(Carried.TUNNEL);
+        return carried.contains(CarrierType.TUNNEL);
     }
 
     /** How high the ceiling of its tunnel is at a place; not a number, where it is in none. */
@@ -131,6 +135,31 @@ public record Shared(Piece piece, List<Piece> others, List<Carried> carried) imp
             cover = dug < cover && dug > ceiling ? dug : cover;
         }
         return cover;
+    }
+
+    /**
+     * Another road beside it that is dug into the ground too, near enough for the ground between them to be dug away
+     * with them: how far out from a row's edge that one's edge is, and how high that is there.
+     *
+     * @param out how far out, in centimetres
+     * @param up  how high
+     */
+    record Sunk(double out, double up) implements Scalar {
+    }
+
+    /** Such a road beside a row, on its right or its left, if there is one. */
+    Optional<Sunk> sunk(final Row row, final boolean right) {
+        for (double out = 2 * Barrier.WIDE; out <= APART; out += FELT) {
+            final double u = right ? row.edge() + out : row.left() - out;
+            for (final Piece other : others) {
+                final Piece.Spot spot = other.spot(row.x(u), row.z(u));
+                if (spot != null && spot.within() >= -Piece.LIP && !Double.isNaN(other.dug(row.x(u), row.z(u)))
+                        && Math.abs(spot.up() - row.up()) < OVER) {
+                    return Optional.of(new Sunk(out, spot.up()));
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     /** How far out the bank beside a row may run before another road is in its way; all of it, if none is. */

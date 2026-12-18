@@ -22,6 +22,7 @@ import melons.innocent.plants.tree.Bough;
 import melons.innocent.plants.tree.Kind;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -100,7 +101,7 @@ public final class EndlessForestPlace implements Place {
      */
     public EndlessForestPlace(final Card card, final Laid laid, final int samples, final double side,
                               final Reaches reaches, final double shadows, final boolean beforehand) {
-        for (final Kind kind : Kind.values()) {
+        for (final Kind kind : Arrays.stream(Kind.values()).filter(Kind::hardy).toList()) {
             for (int number = 1; number <= EACH; number++) {
                 grown.add(new WoodDrawn.Grown(kind, kind.tree(number)));
                 trunks.add(grown.getLast().tree().boughs().getFirst());

@@ -21,10 +21,11 @@ import java.util.Set;
  * @param middle where the middle of each place's carriageway is, by the place's number
  * @param levels how high they are to lie
  * @param stated how high each place is whose elevation is said, by the place's number: it is that, and asks nothing
- * else
+ *               else
+ * @param gates  how high the ends of roads are that are at junctions, in metres
  */
-record Lying(Collection<Sampled> roads, List<double[]> middle, Levels levels, Map<Integer, Double> stated)
-        implements Scalar {
+record Lying(Collection<Sampled> roads, List<double[]> middle, Levels levels, Map<Integer, Double> stated,
+             Map<End, Double> gates) implements Scalar {
 
     /** How dearly an end on the ground is wished, the ground, a tunnel and the steepest slope, beside a bend. */
     private static final double SAME = 1e3;
@@ -46,7 +47,10 @@ record Lying(Collection<Sampled> roads, List<double[]> middle, Levels levels, Ma
         final List<double[]> tunnels = tunnels();
         for (final Sampled road : roads) {
             final int last = road.first() + road.count() - 1;
-            if (road.line().road().road().start() instanceof End.Placed && under(road, 0) == 0
+            at(wishes, gates.get(road.line().road().road().start()), road.first(), road.first() + 1);
+            at(wishes, gates.get(road.line().road().road().finish()), last, last - 1);
+            if (road.line().road().road().start() instanceof End.Placed && under(road, 0) == 0 && !(road.line()
+                    .road().road().finish() instanceof End.Round)
                     && !beside.contains(road.first()) && !stated.containsKey(road.first())) {
                 wishes.add(new Wishes.Wish(new int[] {road.first()}, new double[] {1}, 0, SAME, false));
             }
@@ -54,10 +58,24 @@ record Lying(Collection<Sampled> roads, List<double[]> middle, Levels levels, Ma
                     && !beside.contains(last) && !stated.containsKey(last)) {
                 wishes.add(new Wishes.Wish(new int[] {last}, new double[] {1}, 0, SAME, false));
             }
+            if (road.line().road().road().finish() instanceof End.Round) {
+                // where it comes back to its start it is as high, and slopes as much
+                wishes.add(new Wishes.Wish(new int[] {road.first(), last}, new double[] {1, -1}, 0, SAME, false));
+                wishes.add(new Wishes.Wish(new int[] {road.first() + 1, road.first(), last, last - 1}, new double[] {1,
+                    -1, -1, 1}, 0, SAME, false));
+            }
             for (int k = 0; k < road.count(); k++) {
                 lying(wishes, road, k, tunnels);
                 sloping(wishes, road, k);
             }
+        }
+    }
+
+    /** An end at a junction is as high as that, and level there. */
+    private void at(final Wishes wishes, final Double up, final int end, final int next) {
+        if (up != null) {
+            wishes.add(new Wishes.Wish(new int[] {end}, new double[] {1}, up, SAID, false));
+            wishes.add(new Wishes.Wish(new int[] {end, next}, new double[] {1, -1}, 0, SAME, false));
         }
     }
 

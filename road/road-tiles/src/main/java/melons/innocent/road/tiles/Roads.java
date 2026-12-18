@@ -1,12 +1,15 @@
 package melons.innocent.road.tiles;
 
 import melons.innocent.road.design.Alignment;
+import melons.innocent.road.design.Area;
+import melons.innocent.road.design.Fault;
 import melons.innocent.road.design.Layout;
+import melons.innocent.road.design.Soundness;
 import melons.innocent.road.spec.Carrier;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Side;
-import melons.innocent.road.spec.Strip;
+import melons.innocent.road.standard.defaults.Lookup;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -17,6 +20,7 @@ import java.util.Map;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * A network's roads, laid out and parted into stretches, found by where they are; each stretch made into a piece when
@@ -31,34 +35,56 @@ public final class Roads {
     private static final double ROUND = 800;
     /** How high a road's surface is over what it is laid on. */
     static final double PAVED = 5;
-    /** A lane narrower than this is none yet, or no more. */
-    private static final double LANE = 200;
+    /** How far from where it joins another a road may come out, in centimetres. */
+    private static final double ASTRAY = 10;
     /** How near a fork a road has a row, before it and after it: there its edge steps in or out by a lane. */
     static final double STEP = 1;
 
     private final Layout layout;
+    private final Furnished furnished;
     private final Beside beside;
     private final Easing easing;
     private final Narrowing narrowing;
-    private final Mending mending;
-    private final Apart apart;
     private final Map<String, List<Fork>> forks;
     private final Map<String, List<double[]>> tunnels = new HashMap<>();
     private final Map<Key, List<Stretch>> tiles = new HashMap<>();
+    private final Map<Key, List<Plate>> plates = new HashMap<>();
 
-    /** The roads of {@code layout}. */
+    /** The roads of {@code layout}, between which nothing is to be wrong: it is not for what builds them to mend. */
     public Roads(final Layout layout) {
+        this(layout, new Furnishing());
+    }
+
+    /** The same, with what is said of the things along them. */
+    public Roads(final Layout layout, final Furnishing furnishing) {
+        sound(layout);
         this.layout = layout;
+        this.furnished = new Furnished(new Lookup(layout.network(), layout.standards()), furnishing);
         this.beside = new Beside(layout);
         this.easing = new Easing(layout);
         this.narrowing = new Narrowing(layout);
-        this.mending = new Mending(layout);
-        this.apart = new Apart(layout, mending);
         this.forks = layout.network().forks().stream().collect(Collectors.groupingBy(Fork::road));
         layout.network().roads().forEach(road -> tunnels.put(road.name(), road.carried().stream().filter(carried ->
                 carried.carrier() instanceof Carrier.Tunnel).map(carried -> new double[] {carried.from(), carried.to()})
                 .toList()));
         layout.lines().values().forEach(this::parted);
+        layout.network().junctions().stream().map(junction -> new Plate(new Area(layout, junction))).forEach(plate ->
+                plates.computeIfAbsent(new Key(plate.area().junction().x(), plate.area().junction().z()), key ->
+                        new ArrayList<>()).add(plate));
+    }
+
+    /** Refuses {@code layout} if its specification leaves anything between its roads to be decided here. */
+    private void sound(final Layout layout) {
+        final List<String> wrong = Stream.of(new Soundness(layout.standards()).faults(layout.network()).stream()
+                .map(Fault::said), layout.joined().stream().filter(joined -> joined.off() > ASTRAY).map(joined ->
+                joined.road() + " ends " + Math.round(joined.off()) + " cm from where it joins "
+                        + joined.fork().road()), layout.arrived().stream().filter(one -> one.off() > ASTRAY
+                        || Math.abs(one.over()) > ASTRAY).map(one -> one.road() + " ends " + Math.round(one.off())
+                                + " cm from its mouth at " + one.junction() + ", and " + Math.round(one.over())
+                                + " cm over it")).flatMap(said -> said).toList();
+        if (!wrong.isEmpty()) {
+            throw new IllegalArgumentException("not to be built as it is said: " + String.join("; ", wrong));
+        }
     }
 
     /** The layout they are of. */
@@ -66,9 +92,25 @@ public final class Roads {
         return layout;
     }
 
-    /** The tiles any road crosses. */
+    /** The tiles any road crosses, or a junction is in. */
     public List<Key> tiles() {
-        return List.copyOf(tiles.keySet());
+        return Stream.concat(tiles.keySet().stream(), plates.keySet().stream()).distinct().toList();
+    }
+
+    /** Every junction. */
+    public List<Plate> plates() {
+        return plates.values().stream().flatMap(List::stream).toList();
+    }
+
+    /** The junctions whose middles are in {@code tile}. */
+    public List<Plate> plates(final Key tile) {
+        return plates.getOrDefault(tile, List.of());
+    }
+
+    /** The junctions any of which is within {@code reach} of a place. */
+    public List<Plate> plates(final double x, final double z, final double reach) {
+        return plates.values().stream().flatMap(List::stream).filter(plate -> plate.box().from(x, z) <= reach)
+                .toList();
     }
 
     /** The stretches whose middles are in {@code tile}. */
@@ -119,7 +161,18 @@ public final class Roads {
 
     /** The barriers along {@code shared}: wherever no other road goes on from its edge. */
     public List<Barrier> barriers(final Shared shared) {
-        return new Barriers(shared).barriers();
+        return new Barriers(shared, furnished).barriers();
+    }
+
+    /** The things along them. */
+    public Furnished furnished() {
+        return furnished;
+    }
+
+    /** The ground along {@code shared} that it has between it and the other way, as it is laid. */
+    public List<Padded> paddings(final Shared shared) {
+        return new Paddings(shared, new Facing(this, shared.piece(), furnished.inner(shared.piece().stretch().road())),
+                furnished).padded();
     }
 
     /** The mouths of tunnels along {@code shared}. */
@@ -132,14 +185,12 @@ public final class Roads {
         final Alignment line = layout.lines().get(road);
         final Pose at = line.at(s);
         final double heading = Math.toRadians(at.heading());
-        final double wider = easing.wider(road, s) - narrowing.left(road, s);
-        final double in = narrowing.right(road, s);
+        final double wider = easing.wider(road, Side.LEFT, s) - narrowing.left(road, s);
+        final double in = narrowing.right(road, s) - easing.wider(road, Side.RIGHT, s);
         final Row.Way right = new Row.Way(StrictMath.cos(heading), -StrictMath.sin(heading));
-        final double aside = apart.aside(road, s);
-        return new Row(s, at.x() + mending.x(road, s) - aside * right.x(), at.z() + mending.z(road, s) - aside
-                * right.z(), at.up() + PAVED, right,
+        return new Row(s, at.x(), at.z(), at.up() + PAVED, right,
                 -line.road().edge(Side.LEFT, s) - wider, line.road().edge(Side.RIGHT, s) - in,
-                roofed(road, s, at.up()), lines(line, s, wider, in));
+                roofed(road, s, at.up()), new LaneLines(line).at(s, wider, in));
     }
 
     /** Whether {@code road} goes on in a tunnel {@code s} along it: where it is said to, and is deep enough. */
@@ -151,36 +202,6 @@ public final class Roads {
     /** Where another road runs beside, in one carriageway. */
     Beside beside() {
         return beside;
-    }
-
-    /**
-     * The edges of its lanes {@code s} along it, from the right, the first of them {@code in} by so much and the last
-     * {@code wider} out; with none of those between that would leave a lane too narrow to be one.
-     */
-    private List<Double> lines(final Alignment line, final double s, final double wider, final double in) {
-        final List<Double> lines = new ArrayList<>();
-        final List<Strip> strips = line.road().road().strips().listed();
-        double across = line.road().edge(Side.RIGHT, s);
-        for (int k = strips.size() - 1; k >= 0; k--) {
-            final double wide = line.road().widths().get(k).at(s).wide();
-            if (strips.get(k) instanceof Strip.Lane && wide > LANE) {
-                if (lines.isEmpty()) {
-                    lines.add(across);
-                }
-                lines.add(across - wide);
-            }
-            across -= wide;
-        }
-        if (lines.isEmpty() || wider == 0 && in == 0) {
-            return lines;
-        }
-        final double first = lines.getFirst() - in;
-        final double last = lines.getLast() - wider;
-        final List<Double> moved = new ArrayList<>(List.of(first));
-        lines.subList(1, lines.size() - 1).stream().filter(at -> at < first - LANE && at > last + LANE)
-                .forEach(moved::add);
-        moved.add(last);
-        return moved;
     }
 
     private void parted(final Alignment line) {

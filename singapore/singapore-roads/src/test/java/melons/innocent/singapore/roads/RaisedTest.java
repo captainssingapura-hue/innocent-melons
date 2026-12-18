@@ -11,10 +11,12 @@ import melons.innocent.road.spec.Road;
 import melons.innocent.road.spec.RoadSection;
 import melons.innocent.road.spec.SectionValues;
 import melons.innocent.road.standard.Standards;
-import melons.innocent.road.standard.common.CommonStandard;
+import melons.innocent.road.standard.defaults.Defaults;
+import melons.innocent.road.standard.defaults.Lookup;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -22,12 +24,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The expressways kept with their heights are those there are, all of each, and lie where they lie level: so text left
- * behind by a change to the others is found out. They are written as they are read.
+ * The expressways kept with their heights are those there are, all of each, and lie where the map has them but for what
+ * little each was moved aside to have room: so text left behind by a change to the others is found out. They are
+ * written as they are read.
  */
 class RaisedTest {
 
-    private final Standards standards = new Standards(List.of(new CommonStandard()));
+    /** How far a road may end from where the map has it, and how far along another it may leave it, in centimetres. */
+    private static final double ASIDE = 2_000;
+
+    private final Standards standards = new SingaporeDefaults().standards();
     private final Expressways expressways = new Expressways();
     private final Layout whole = new Layout(expressways.network(), standards);
     private final Network level = new Done().of(expressways, whole);
@@ -35,7 +41,7 @@ class RaisedTest {
     private final Network raised = text.raised();
 
     @Test
-    void theSameRoadsWhereTheyLieLevel() {
+    void theSameRoadsAllButWhereTheMapHasThem() {
         assertEquals(level.roads().stream().map(Road::name).toList(), raised.roads().stream().map(Road::name)
                 .toList());
         assertEquals(level.forks().size(), raised.forks().size());
@@ -43,14 +49,14 @@ class RaisedTest {
             final Fork flat = level.forks().get(k);
             final Fork high = raised.forks().get(k);
             assertEquals(flat.gate() + flat.road() + flat.side(), high.gate() + high.road() + high.side());
-            assertEquals(flat.at(), high.at(), 0.01, flat.name());
+            assertEquals(flat.at(), high.at(), ASIDE, flat.name());
         }
         final Layout low = new Layout(level, standards);
         final Layout laid = new Layout(raised, standards);
         for (final Alignment line : laid.lines().values()) {
             final Alignment flat = low.lines().get(line.road().road().name());
-            assertEquals(flat.end().x(), line.end().x(), 5, line.road().road().name());
-            assertEquals(flat.end().z(), line.end().z(), 5, line.road().road().name());
+            assertEquals(flat.end().x(), line.end().x(), ASIDE, line.road().road().name());
+            assertEquals(flat.end().z(), line.end().z(), ASIDE, line.road().road().name());
         }
         assertTrue(laid.lines().get("CTE 1").at(1_250_000).up() < -1_000, "not under the ground in its tunnel");
     }
@@ -76,17 +82,19 @@ class RaisedTest {
     /** Each tunnel said to be lined is there, and what it is lined with is said; one that is not said is refused. */
     @Test
     void linedWhereThereAreTunnels() {
-        final SectionValues<Lining> said = new StatedText().linings();
-        assertEquals(List.of(), said.problems(level));
-        assertEquals(14, said.said().size());
-        for (final SectionValues.Said<Lining> one : said.said()) {
-            final RoadSection section = one.section();
-            assertTrue(raised.road(section.road()).orElseThrow().carried().stream().anyMatch(stretch ->
-                    stretch.carrier() instanceof Carrier.Tunnel && stretch.from() < section.to()
-                            && section.from() < stretch.to()), section.road() + " is in no tunnel there");
+        final Defaults<Optional<Lining>> said = new StatedText().linings();
+        assertEquals(List.of(), new Lookup(raised, standards).problems(said));
+        assertEquals(14, said.roads().size());
+        for (final String road : said.roads().keySet()) {
+            assertTrue(raised.road(road).orElseThrow().carried().stream().anyMatch(stretch ->
+                    stretch.carrier() instanceof Carrier.Tunnel), road + " is in no tunnel");
         }
         assertThrows(IllegalArgumentException.class, () -> new StatedText().linings(List.of(
-                "lined\tKPE 1\t3084\t11535\tgold")));
+                "lined\tKPE 1\tgold")));
+        final List<String> twice = List.of("lining\twhite\t1\t2 3 #ffffff 0", "lined\tKPE 1, KPE 2\twhite",
+                "lined\tKPE 2\twhite");
+        assertEquals(2, new StatedText().linings(twice.subList(0, 2)).roads().size());
+        assertThrows(IllegalArgumentException.class, () -> new StatedText().linings(twice));
     }
 
     @Test

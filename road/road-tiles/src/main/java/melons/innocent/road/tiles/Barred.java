@@ -1,6 +1,7 @@
 package melons.innocent.road.tiles;
 
 import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.road.spec.CarrierType;
 
 /**
  * A length of barrier as it looks: a steel rail, pressed in two ribs, on posts; or concrete, its foot wider than its
@@ -23,15 +24,19 @@ record Barred(Barrier barrier) implements Scalar {
         {Barrier.WIDE, 0}};
 
     void on(final Drawing metal, final Drawing concrete) {
-        if (!barrier.on().built()) {
-            metal.along(barrier, RAIL);
-            metal.along(barrier, BACK);
-            post(metal, barrier.one());
-            return;
+        switch (barrier.type()) {
+            case NONE -> { }
+            case RAIL -> {
+                metal.along(barrier, RAIL);
+                metal.along(barrier, BACK);
+                post(metal, barrier.one());
+            }
+            case CONCRETE -> {
+                concrete.along(barrier, CAST);
+                ended(concrete, barrier.one(), -1);
+                ended(concrete, barrier.other(), 1);
+            }
         }
-        concrete.along(barrier, CAST);
-        ended(concrete, barrier.one(), -1);
-        ended(concrete, barrier.other(), 1);
         if (barrier.on().dug()) {
             walled(concrete);
         }
@@ -74,9 +79,18 @@ record Barred(Barrier barrier) implements Scalar {
         final double topOther = barrier.wall(other);
         concrete.wall(one, barrier.across(one, near), one.up(), topOne, other, barrier.across(other, near), other.up(),
                 topOther, -way);
-        if (barrier.on() == Carried.TRENCH) {
-            concrete.wall(one, barrier.across(one, far), -Barrier.WIDE, topOne, other, barrier.across(other, far),
-                    -Barrier.WIDE, topOther, way);
+        if (barrier.on() == CarrierType.TRENCH) {
+            final double foot = barrier.shared() ? barrier.floor() : -Barrier.WIDE;
+            concrete.wall(one, barrier.across(one, far), foot, topOne, other, barrier.across(other, far), foot,
+                    topOther, way);
+            if (barrier.shared() && barrier.apart() / 2 > far) {
+                // as far as half way to the other road's, which has the rest
+                final double half = barrier.apart() / 2;
+                concrete.level(one, Math.min(barrier.across(one, far), barrier.across(one, half)), Math.max(barrier
+                        .across(one, far), barrier.across(one, half)), foot, other, Math.min(barrier.across(other, far),
+                        barrier.across(other, half)), Math.max(barrier.across(other, far), barrier.across(other, half)),
+                        foot, 1);
+            }
             concrete.level(one, barrier.across(one, near), barrier.across(one, far), topOne, other,
                     barrier.across(other, near), barrier.across(other, far), topOther, 1);
             for (final double on : new double[] {-1, 1}) {
@@ -86,5 +100,4 @@ record Barred(Barrier barrier) implements Scalar {
             }
         }
     }
-
 }

@@ -2,6 +2,7 @@ package melons.innocent.singapore.roads;
 
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.design.Layout;
+import melons.innocent.road.mapping.Carriageways;
 import melons.innocent.road.spec.Bend;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Given;

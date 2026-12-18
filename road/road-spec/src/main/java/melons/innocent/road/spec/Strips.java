@@ -36,4 +36,12 @@ public record Strips(List<Strip> listed, int line) implements Vector<Strip> {
     public Optional<Strip> called(final String name) {
         return listed.stream().filter(strip -> strip.name().equals(name)).findFirst();
     }
+
+    /**
+     * The side of most of them the line is on: for one carriageway of two, the side towards the other. Lanes are added
+     * and taken away on the other side.
+     */
+    public Side lined() {
+        return 2 * line >= listed.size() ? Side.RIGHT : Side.LEFT;
+    }
 }

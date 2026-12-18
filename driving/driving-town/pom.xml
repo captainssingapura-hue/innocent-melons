@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.driving</groupId>
+        <artifactId>driving</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>driving-town</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        A few made-up streets and their junctions, of three ways to six, to be driven about: nowhere's, and flat.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-survey</artifactId>
+            <version>${road.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.driving</groupId>
+            <artifactId>driving-roads</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <!-- mvn -pl driving-town exec:java drives the car about the town -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.3</version>
+                <configuration>
+                    <mainClass>melons.innocent.driving.town.TownDrive</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

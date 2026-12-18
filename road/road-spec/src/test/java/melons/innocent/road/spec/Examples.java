@@ -38,23 +38,32 @@ record Examples() {
                 List.of(new Crossing("the river", 35_000, 60, 4_000, 100, 600, bridge)), List.of());
     }
 
-    /** A lane 9 m wide up from a junction's arm, climbing away. */
-    Road millLane(final String junction, final String arm) {
+    /** A lane 9 m wide up from a junction's mouth, climbing away. */
+    Road millLane(final String junction, final String mouth) {
         return new Road("mill lane", new Asked(40), new Given.Derived<>(), new Given.Derived<>(), twoWay(),
-                new End.Gate(junction, arm), new End.Free(),
+                new End.Gate(junction, mouth), new End.Free(),
                 List.of(new Section(20_000, nineMetres()).rising(new Grade(5))), List.of(), List.of());
     }
 
-    /** The ferry road and the mill lane meeting it. */
-    Network ferryCross(final Junction junction, final Road lane) {
-        return new Network(anyone(), List.of(ferryRoad(new Given.Derived<>()), lane), List.of(junction), List.of(),
-                List.of());
+    /** The road on from the ferry's, level. */
+    Road quayRoad() {
+        return new Road("quay road", new Asked(60), new Given.Derived<>(), new Given.Derived<>(), twoWay(),
+                new End.Gate("ferry cross", "quay"), new End.Free(), List.of(new Section(20_000, nineMetres())),
+                List.of(), List.of());
     }
 
-    /** A T, the mill lane giving way. */
+    /** The ferry road and the quay's on from it, and a lane, meeting. */
+    Network ferryCross(final Junction junction, final Road lane) {
+        final Road ferry = ferryRoad(new Given.Derived<>());
+        return new Network(anyone(), List.of(new Road(ferry.name(), ferry.asked(), ferry.governed(), ferry.headroom(),
+                ferry.strips(), ferry.start(), new End.Gate("ferry cross", "ferry"), ferry.sections(),
+                ferry.crossings(), ferry.carried()), quayRoad(), lane), List.of(junction), List.of(), List.of());
+    }
+
+    /** A T, where the ferry road ends: the mill lane gives way. */
     Junction tee() {
-        return new Junction("ferry cross", new Heights.Through("ferry road", 60_000),
-                List.of(new Arm("mill lane", 70)));
+        return new Junction("ferry cross", 71_500, 0, 400, List.of(new Arm(new Mouth("mill lane", 500, 1_500, 20)),
+                new Arm(new Mouth("quay", 1_500, 0, 90)), new Arm(new Mouth("ferry", -1_500, 0, 270))));
     }
 
     /** The test drive's track: up 6% to 11 m, level 120 m, and down a spiral a turn and a half, 18 m round. */

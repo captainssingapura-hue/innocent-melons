@@ -17,7 +17,8 @@ import java.util.stream.Collectors;
  *
  * <p>Where a carriageway ends at what is no expressway, at Tuas, at Woodlands and at Changi, there is a way on that is
  * on no map, made up so that nobody comes to the end of the road: round to the carriageway that comes back; and from
- * the Pan-Island's west end onto the Ayer Rajah, which runs by there.
+ * the Pan-Island's west end onto the Ayer Rajah, which runs by there. What the map leaves wrong with them is settled
+ * last ({@link Settled}).
  */
 public record Done() implements StatelessFunctionalObject {
 
@@ -32,7 +33,7 @@ public record Done() implements StatelessFunctionalObject {
     public Network of(final Expressways expressways, final Layout layout) {
         final Set<String> whole = new Entire(WHOLE).of(expressways, layout).roads().stream().map(Road::name)
                 .collect(Collectors.toSet());
-        return new Turning(layout.standards()).with(new Heads(layout).off(new Tails(whole, layout).off(
+        final Network turned = new Turning(layout.standards()).with(new Heads(layout).off(new Tails(whole, layout).off(
                 new Entire(WHOLE, THROUGH).of(expressways, layout))), List.of(
                 round("slip Tuas", 3, "AYE 1", "AYE 2", 3_000, 3_000),
                 round("slip Woodlands", 2, "BKE 1", "BKE 2", 2_000, 3_000),
@@ -40,6 +41,7 @@ public record Done() implements StatelessFunctionalObject {
                 new Turn("slip Tuas link", 2, "PIE 1", Side.LEFT, "AYE 2", ONTO, Side.LEFT, List.of(
                         new Turn.Part(0, 20_000, true), new Turn.Part(-ASIDE, 44_000, true),
                         new Turn.Part(0, 20_000, true)))));
+        return new Settled(layout.standards()).in(turned);
     }
 
     /** Right round from the end of one carriageway to the start of the other: out to the left, round, and back in. */

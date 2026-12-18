@@ -1,0 +1,8 @@
+# The old city's junctions that are known by a name of their own: each its name, and how many degrees north and east.
+金融大街路口	39.90592	116.35308
+闹市口	39.90584	116.35703
+西单	39.90577	116.36783
+广场西侧路口	39.90614	116.38951
+广场东侧路口	39.90626	116.39302
+东单	39.90686	116.41178
+北京站口	39.90703	116.42080

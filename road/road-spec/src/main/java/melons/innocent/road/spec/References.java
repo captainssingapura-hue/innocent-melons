@@ -49,33 +49,23 @@ record References(Network network) {
             if (network.landmarks().stream().noneMatch(l -> l.name().equals(gate.piece()))) {
                 problems.add(road.name() + " runs to " + gate.piece() + ", which is not there");
             }
-        } else if (!junction.get().has(gate.gate())) {
-            problems.add(road.name() + " runs to " + gate.gate() + " of " + gate.piece() + ", which has no such arm");
+        } else if (junction.get().mouth(gate.gate()).isEmpty()) {
+            problems.add(road.name() + " runs to " + gate.gate() + " of " + gate.piece() + ", which has no such mouth");
         }
     }
 
     private void junction(final Junction junction, final List<String> problems) {
-        for (final Arm arm : junction.arms()) {
-            met(junction.name() + "'s " + arm.name(), new End.Gate(junction.name(), arm.name()), problems);
-            approach(junction, arm, problems);
-        }
-        if (junction.heights() instanceof Heights.Through through) {
-            on(junction.name(), through.road(), through.at(), problems);
-        }
-        if (junction.heights() instanceof Heights.Level) {
-            junction.arms().stream().filter(arm -> junction.next(arm, Side.RIGHT).left().stated().isPresent()
-                            && arm.right().stated().isPresent()
-                            && !arm.right().equals(junction.next(arm, Side.RIGHT).left()))
-                    .forEach(arm -> problems.add(junction.name() + "'s corner to the right of " + arm.name()
-                            + " is stated twice, and not alike"));
+        for (final Mouth mouth : junction.mouths()) {
+            met(junction.name() + "'s " + mouth.name(), junction.gate(mouth), problems);
+            approach(junction, mouth, problems);
         }
         for (final Movement movement : junction.movements().or(List.of())) {
             place(junction, movement.from(), true, problems);
             place(junction, movement.to(), false, problems);
         }
         if (junction.rightOfWay().stated().orElse(null) instanceof RightOfWay.GiveWay give) {
-            give.legs().stream().filter(leg -> !junction.legs().contains(leg))
-                    .forEach(leg -> problems.add(junction.name() + " has no leg " + leg + " to give way"));
+            give.arms().stream().filter(arm -> junction.arms().stream().noneMatch(one -> one.name().equals(arm)))
+                    .forEach(arm -> problems.add(junction.name() + " has no arm " + arm + " to give way"));
         }
     }
 
@@ -98,11 +88,11 @@ record References(Network network) {
     }
 
     /** An approach stated as a whole lays the strips its road has. */
-    private void approach(final Junction junction, final Arm arm, final List<String> problems) {
-        if (arm.approach().stated().orElse(null) instanceof Approach.Whole whole) {
-            at(junction, arm.name()).map(Leg::road)
+    private void approach(final Junction junction, final Mouth mouth, final List<String> problems) {
+        if (mouth.approach().stated().orElse(null) instanceof Approach.Whole whole) {
+            network.at(junction.name(), mouth.name())
                     .filter(road -> whole.sections().stream().anyMatch(s -> s.laid().size() != road.strips().count()))
-                    .ifPresent(road -> problems.add(junction.name() + "'s approach to " + arm.name()
+                    .ifPresent(road -> problems.add(junction.name() + "'s approach to " + mouth.name()
                             + " lays other strips than " + road.name() + " has"));
         }
     }
@@ -110,29 +100,18 @@ record References(Network network) {
     /** Whether {@code place} is a lane there, going into the junction or out of it as {@code in} says. */
     private void place(final Junction junction, final Movement.Place place, final boolean in,
                        final List<String> problems) {
-        final boolean there = at(junction, place.leg()).filter(leg -> leg.road().strips().called(place.lane())
-                .filter(s -> s instanceof Strip.Lane lane && (lane.way() == leg.in()) == in).isPresent()).isPresent();
+        final boolean there = network.at(junction.name(), place.mouth()).filter(road -> road.strips()
+                .called(place.lane()).filter(s -> s instanceof Strip.Lane lane && (lane.way() == inward(junction, road,
+                        place.mouth())) == in).isPresent()).isPresent();
         if (!there) {
             problems.add(junction.name() + " has no lane " + place.lane() + " going " + (in ? "in" : "out") + " by "
-                    + place.leg());
+                    + place.mouth());
         }
     }
 
-    /** A leg of a junction: the road it is of, and which way along that road goes into the junction. */
-    private record Leg(Road road, Strip.Way in) {
-    }
-
-    private Optional<Leg> at(final Junction junction, final String leg) {
-        if (junction.heights() instanceof Heights.Through through && !junction.has(leg)) {
-            return switch (leg) {
-                case Junction.BACK -> network.road(through.road()).map(r -> new Leg(r, Strip.Way.WITH));
-                case Junction.AHEAD -> network.road(through.road()).map(r -> new Leg(r, Strip.Way.AGAINST));
-                default -> Optional.empty();
-            };
-        }
-        final End.Gate gate = new End.Gate(junction.name(), leg);
-        return network.at(junction.name(), leg)
-                .map(r -> new Leg(r, gate.equals(r.finish()) ? Strip.Way.WITH : Strip.Way.AGAINST));
+    /** Which way along {@code road} goes into the junction at its mouth. */
+    private Strip.Way inward(final Junction junction, final Road road, final String mouth) {
+        return new End.Gate(junction.name(), mouth).equals(road.finish()) ? Strip.Way.WITH : Strip.Way.AGAINST;
     }
 
     private List<End.Gate> ends(final Road road) {

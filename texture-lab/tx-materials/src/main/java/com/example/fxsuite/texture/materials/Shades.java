@@ -86,6 +86,8 @@ public record Shades() {
                     .marked(new Slender("#c9a53a", 0.5, 2.2).term());
             case Materials.PlaneBark bark -> new MottledBark().surface()
                     .marked(new Slender("#7c7f52", 0.6, 2.5).term());
+            // a rain tree's is dark and deeply furrowed, its ridges a dull grey-brown
+            case Materials.RainTreeBark bark -> new FurrowedBark("#5f574c", "#756c5f", "#48413a", "#211d19").surface();
             default -> throw new IllegalArgumentException(material.title() + " is in no tree of materials that is"
                     + " shaded here");
         };

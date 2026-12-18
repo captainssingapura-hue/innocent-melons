@@ -51,6 +51,17 @@ class KindTest {
     }
 
     @Test
+    void theRainTreeIsWiderThanItIsHighAndClearOfTheRoadUnderIt() {
+        for (int number = 1; number <= 30; number++) {
+            final Tree rain = Kind.RAIN_TREE.tree(number);
+            assertTrue(2 * rain.reach() > rain.height(), "as wide as it is high: " + number);
+            final double low = rain.boughs().stream().flatMap(bough -> bough.points().stream())
+                    .filter(point -> Math.hypot(point.x(), point.z()) > 200).mapToDouble(Vec3::y).min().orElseThrow();
+            assertTrue(low > 550, "number " + number + " hangs to " + low);
+        }
+    }
+
+    @Test
     void theBirchsTrunkRunsOnUpAsALeaderThroughItsCrown() {
         final List<Bough> boughs = Kind.BIRCH.tree(1).boughs();
         // from the trunk, follow the thicker of each fork: it runs on nearly straight up for many forks

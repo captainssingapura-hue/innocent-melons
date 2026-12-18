@@ -9,7 +9,8 @@ import java.util.Optional;
 /**
  * The lines painted on a piece of road: unbroken along its outermost lanes' edges, broken between its lanes. Where
  * another road runs beside it in one carriageway, the line between the two is broken along the road gone on along, and
- * the one that leaves or joins has none there.
+ * the one that leaves or joins has none there. They are counted from the side the road has its own line on, as lanes
+ * are added and taken away on the other.
  *
  * @param roads the roads it is of
  * @param piece it
@@ -30,7 +31,7 @@ record Painted(Roads roads, Piece piece) implements Scalar {
             final boolean same = one.lines().size() == other.lines().size();
             for (int line = 0; line < lines; line++) {
                 final boolean edge = line == 0 || line == lines - 1 && same;
-                if (edge && unbroken(one.s(), line == 0 ? Side.RIGHT : Side.LEFT)) {
+                if (edge && unbroken(one.s(), side(line == 0))) {
                     laid(sheet, tile, one, other, line);
                 }
             }
@@ -52,11 +53,21 @@ record Painted(Roads roads, Piece piece) implements Scalar {
             }
             for (int line = 0; line < lines.size(); line++) {
                 final boolean edge = line == 0 || line == lines.size() - 1;
-                if (!edge || broken(s, line == 0 ? Side.RIGHT : Side.LEFT)) {
+                if (!edge || broken(s, side(line == 0))) {
                     laid(sheet, tile, one, other, line);
                 }
             }
         }
+    }
+
+    /** The side the first line is on, or else the last. */
+    private Side side(final boolean first) {
+        final Side lined = lined();
+        return first ? lined : lined == Side.RIGHT ? Side.LEFT : Side.RIGHT;
+    }
+
+    private Side lined() {
+        return roads.layout().lines().get(piece.stretch().road()).road().road().strips().lined();
     }
 
     private boolean unbroken(final double s, final Side side) {
@@ -72,10 +83,15 @@ record Painted(Roads roads, Piece piece) implements Scalar {
     }
 
     private void laid(final Sheet sheet, final Key tile, final Row one, final Row other, final int line) {
-        final double a = one.lines().get(line);
-        final double b = other.lines().get(line);
+        final double a = across(one, line);
+        final double b = across(other, line);
         sheet.face(point(tile, one, a - WIDE / 2), point(tile, one, a + WIDE / 2), point(tile, other, b + WIDE / 2),
                 point(tile, other, b - WIDE / 2), new Sheet.Point(0, 1, 0));
+    }
+
+    /** Where across a row its {@code line}th line is. */
+    private double across(final Row row, final int line) {
+        return row.lines().get(lined() == Side.RIGHT ? line : row.lines().size() - 1 - line);
     }
 
     private Sheet.Point point(final Key tile, final Row row, final double u) {

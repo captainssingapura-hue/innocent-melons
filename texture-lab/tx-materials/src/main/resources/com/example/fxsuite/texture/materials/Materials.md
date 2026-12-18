@@ -168,6 +168,10 @@ and slender, as its hanging twigs are.
 A plane tree's bark: smooth and shed in flakes, a patchwork of pale cream, olive and grey-brown, and olive where its
 wood is young and slender.
 
+## RainTreeBark
+
+The bark of a rain tree: dark, and furrowed deep into long narrow plates.
+
 ## Liquid
 
 What flows, and lies level where it is held.

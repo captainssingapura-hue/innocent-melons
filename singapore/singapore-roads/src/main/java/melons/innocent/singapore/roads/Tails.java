@@ -30,6 +30,8 @@ record Tails(Set<String> kept, Layout layout) implements Scalar {
 
     /** A slip road no longer than this is none. */
     private static final double SHORT = 5_000;
+    /** No more of a section than this is nothing of it. */
+    private static final double HAIR = 0.001;
 
     Tails {
         kept = Set.copyOf(kept);
@@ -89,7 +91,7 @@ record Tails(Set<String> kept, Layout layout) implements Scalar {
         double gone = 0;
         for (final Section section : road.sections()) {
             final double length = section.length().or(0.0);
-            if (gone < at) {
+            if (gone < at - HAIR) {
                 sections.add(section.then(Math.min(length, at - gone)));
             }
             gone += length;

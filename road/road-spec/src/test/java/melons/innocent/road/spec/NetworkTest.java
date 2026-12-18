@@ -5,8 +5,8 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Year;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,48 +22,46 @@ class NetworkTest {
     private final Examples examples = new Examples();
 
     @Test
-    void aTeeSoundItsThroughRoadLaidOutFirst() {
+    void aTeeSoundEveryRoadLaidOutAfterIt() {
         final Network network = examples.ferryCross(examples.tee(), examples.millLane("ferry cross", "mill lane"));
         assertEquals(List.of(), network.problems());
-        assertEquals(Optional.of(List.of("ferry road", "ferry cross", "mill lane")), network.order());
+        final List<String> order = network.order().orElseThrow();
+        assertTrue(order.indexOf("ferry cross") < order.indexOf("mill lane"));
+        assertTrue(order.indexOf("ferry cross") < order.indexOf("quay road"));
     }
 
     @Test
-    void twoRoadsEachRunningToTheOtherLaidOutUnlessBothLeaveALengthOpen() {
+    void twoRoadsEachLeavingTheOtherLaidOutUnlessBothLeaveALengthOpen() {
         final Section on = new Section(10_000, examples.nineMetres());
         assertEquals(List.of(), facing(on).problems());
         assertTrue(facing(on.then()).order().isEmpty());
     }
 
-    /** Two roads, each ending on the other, each {@code on}. */
+    /** Two roads, each joining the other, each {@code on}. */
     private Network facing(final Section on) {
-        final Road one = road("one", new End.Placed(new Pose(0, 0, 0, 0)), new End.Gate("on two", "one"))
+        final Road one = road("one", new End.Placed(new Pose(0, 0, 0, 0)), new End.Gate("on two", Fork.GATE))
                 .laid(List.of(on));
-        final Road two = road("two", new End.Placed(new Pose(0, 0, 0, 0)), new End.Gate("on one", "two"))
+        final Road two = road("two", new End.Placed(new Pose(0, 0, 0, 0)), new End.Gate("on one", Fork.GATE))
                 .laid(List.of(on));
-        return new Network(examples.anyone(), List.of(one, two), List.of(
-                new Junction("on two", new Heights.Through("two", 5_000), List.of(new Arm("one", 0))),
-                new Junction("on one", new Heights.Through("one", 5_000), List.of(new Arm("two", 0)))), List.of(),
-                List.of());
+        return new Network(examples.anyone(), List.of(one, two), List.of(), List.of(new Fork("on two", "two", 5_000,
+                Side.LEFT), new Fork("on one", "one", 5_000, Side.LEFT)), List.of(), List.of());
     }
 
+    /** Roads going round, from each junction to the next. */
     @Test
-    void aRoundaboutARoadRoundWithAJunctionForEachArm() {
-        final double round = 2 * Math.PI * 2_000;
-        final Road ring = new Road("the ring", new Asked(30), new Given.Derived<>(), new Given.Derived<>(),
-                examples.track().strips(),
-                new End.Placed(new Pose(0, 0, 0, 0)), new End.Round(), List.of(new Section(round,
-                examples.nineMetres()).bending(new Bend.Curve(2_000, Side.RIGHT))), List.of(), List.of());
-        final List<Road> roads = new ArrayList<>(List.of(ring));
+    void aRoundaboutRoadsRoundFromEachJunctionToTheNext() {
+        final List<Road> roads = new ArrayList<>();
         final List<Junction> junctions = new ArrayList<>();
         for (int k = 0; k < 4; k++) {
-            junctions.add(new Junction("ring " + k, new Heights.Through("the ring", round * k / 4),
-                    List.of(new Arm("road " + k, 270 + 90 * k))));
-            roads.add(road("road " + k, new End.Gate("ring " + k, "road " + k), new End.Free()));
+            junctions.add(new Junction("ring " + k, 0, 0, 0, List.of(new Arm(new Mouth("on", 500, 0, 90)),
+                    new Arm(new Mouth("out", 0, 500, 0)), new Arm(new Mouth("back", -500, 0, 270)))));
+            roads.add(road("ring road " + k, new End.Gate("ring " + k, "on"), new End.Gate("ring " + (k + 1) % 4,
+                    "back")));
+            roads.add(road("road " + k, new End.Gate("ring " + k, "out"), new End.Free()));
         }
         final Network network = new Network(examples.anyone(), roads, junctions, List.of(), List.of());
         assertEquals(List.of(), network.problems());
-        assertEquals("the ring", network.order().orElseThrow().getFirst());
+        assertTrue(network.order().isPresent());
     }
 
     @Test
@@ -73,8 +71,7 @@ class NetworkTest {
                 examples.twoWay(), new End.Gate("old bridge",
                 "north"), new End.Gate("square", "west"), List.of(on, on.bending(new Bend.Curve(9_000, Side.LEFT)),
                 on.rising(new Grade(2))), List.of(), List.of());
-        final Junction square = new Junction("square", new Heights.Level(50_000, 80_000, 500, new Given.Derived<>()),
-                List.of(new Arm("west", 270), new Arm("north", 0), new Arm("east", 90)));
+        final Junction square = new Junction("square", 50_000, 80_000, 500, arms("west", "north", "east"));
         final Network network = new Network(examples.anyone(), List.of(link, road("n", new End.Gate("square", "north"),
                 new End.Free()), road("e", new End.Gate("square", "east"), new End.Free())), List.of(square),
                 List.of(new Separation("over", "n", "link", new Given.Derived<>(), new Given.Derived<>())),
@@ -87,13 +84,14 @@ class NetworkTest {
 
     @Test
     void waysThroughGoingTheWayTheirLanesDo() {
-        // the mill lane starts at its arm: traffic comes into the junction against it, and leaves with it
-        final Movement in = movement("mill lane", "back", Junction.AHEAD, "out");
-        final Movement out = movement(Junction.BACK, "out", "mill lane", "out");
+        // the mill lane starts at its mouth: traffic comes into the junction against it, and leaves with it
+        final Movement in = movement("mill lane", "back", "quay", "out");
+        // and the ferry road ends at its own, and comes in with it
+        final Movement out = movement("ferry", "out", "mill lane", "out");
         assertEquals(List.of(), problems(List.of(in, out), "mill lane"));
-        assertEquals(1, problems(List.of(movement("mill lane", "out", Junction.AHEAD, "out")), "mill lane").size());
-        assertEquals(1, problems(List.of(movement(Junction.AHEAD, "out", "mill lane", "out")), "mill lane").size());
-        assertEquals(1, problems(List.of(movement(Junction.BACK, "left shoulder", "mill lane", "out")), "mill lane")
+        assertEquals(1, problems(List.of(movement("mill lane", "out", "quay", "out")), "mill lane").size());
+        assertEquals(1, problems(List.of(movement("quay", "out", "mill lane", "out")), "mill lane").size());
+        assertEquals(1, problems(List.of(movement("ferry", "left shoulder", "mill lane", "out")), "mill lane")
                 .size());
         assertEquals(1, problems(List.of(in), "quay street").size());
     }
@@ -113,22 +111,42 @@ class NetworkTest {
         assertEquals(1, examples.ferryCross(examples.tee(), examples.millLane("ferry crossing", "mill lane"))
                 .problems().stream().filter(p -> p.contains("not there")).count());
         assertEquals(1, examples.ferryCross(examples.tee(), examples.millLane("ferry cross", "mill road"))
-                .problems().stream().filter(p -> p.contains("no such arm")).count());
-        assertEquals(1, examples.ferryCross(new Junction("ferry cross", new Heights.Through("ferry road", 71_000),
-                examples.tee().arms()), lane).problems().size());
-        assertEquals(1, examples.ferryCross(new Junction("ferry cross", new Heights.Through("quay road", 0),
-                examples.tee().arms()), lane).problems().size());
-        // a road whose own end is at a junction it goes through
-        assertEquals(1, examples.ferryCross(new Junction("ferry cross", new Heights.Through("mill lane", 0),
-                examples.tee().arms()), lane).problems().stream().filter(p -> p.contains("go round")).count());
+                .problems().stream().filter(p -> p.contains("no such mouth")).count());
+        assertThrows(IllegalArgumentException.class, () -> examples.tee().with(examples.tee().arms().subList(0, 1)));
+        assertThrows(IllegalArgumentException.class, () -> examples.tee().with(arms("west", "west")));
         final Network twice = new Network(examples.anyone(), List.of(lane, lane), List.of(), List.of(), List.of());
         assertTrue(twice.problems().contains("two pieces are called mill lane"));
     }
 
+    /** Six ways are one piece as three are; and the next of the last is the first. */
     @Test
-    void aCornerStatedByTheTwoArmsItIsBetweenAlike() {
-        assertEquals(List.of(), cornered(900, 900));
-        assertEquals(1, cornered(900, 600).size());
+    void asManyWaysAsComeToIt() {
+        final String[] names = {"a", "b", "c", "d", "e", "f"};
+        final Junction six = new Junction("six ways", 0, 0, 0, arms(names));
+        final List<Road> roads = Arrays.stream(names).map(name -> road(name + " road", new End.Gate("six ways", name),
+                new End.Free())).toList();
+        assertEquals(List.of(), new Network(examples.anyone(), roads, List.of(six), List.of(), List.of()).problems());
+        assertEquals(1, new Network(examples.anyone(), roads.subList(1, 6), List.of(six), List.of(), List.of())
+                .problems().size());
+        assertEquals("a", six.next(six.arms().getLast()).name());
+        assertEquals("c", six.arm("c").orElseThrow().name());
+    }
+
+    /** One seen in a mirror goes round the other way, each corner between the same two arms; and back again. */
+    @Test
+    void mirrored() {
+        final List<Arm> arms = new ArrayList<>(examples.tee().arms());
+        arms.set(0, new Arm("mill lane", arms.getFirst().mouths(), new Given.Stated<>(700.0)));
+        final Network network = examples.ferryCross(examples.tee().with(arms), examples.millLane("ferry cross",
+                "mill lane"));
+        final Network mirrored = new Mirrored(network).network();
+        assertEquals(List.of(), mirrored.problems());
+        final Junction there = mirrored.junctions().getFirst();
+        final Arm quay = there.arm("quay").orElseThrow();
+        assertEquals(700, quay.corner().or(0.0));
+        assertEquals("mill lane", there.next(quay).name());
+        assertEquals(-500, there.mouth("mill lane").orElseThrow().x());
+        assertEquals(network, new Mirrored(mirrored).network());
     }
 
     @Test
@@ -143,28 +161,29 @@ class NetworkTest {
         assertEquals(examples.anyone(), network.over(lane));
     }
 
-    /** A junction of three arms, the corner between its first and the next round stated by both. */
-    private List<String> cornered(final double right, final double left) {
-        final Arm north = new Arm("north", 0, new Given.Derived<>(), new Given.Stated<>(right),
-                new Given.Derived<>());
-        final Arm east = new Arm("east", 90, new Given.Stated<>(left), new Given.Derived<>(), new Given.Derived<>());
-        return new Network(examples.anyone(), List.of(road("n", new End.Gate("square", "north"), new End.Free()),
-                road("e", new End.Gate("square", "east"), new End.Free()),
-                road("w", new End.Gate("square", "west"), new End.Free())), List.of(new Junction("square",
-                new Heights.Level(0, 0, 0, new Given.Derived<>()), List.of(new Arm("west", 270), north, east))),
-                List.of(), List.of()).problems();
+    /** Arms of one road each, called so, going round evenly. */
+    private List<Arm> arms(final String... names) {
+        final List<Arm> arms = new ArrayList<>();
+        for (int k = 0; k < names.length; k++) {
+            final double facing = 360.0 * k / names.length;
+            arms.add(new Arm(new Mouth(names[k], 3_000 * Math.sin(Math.toRadians(facing)),
+                    3_000 * Math.cos(Math.toRadians(facing)), facing)));
+        }
+        return arms;
     }
 
     private List<String> approached(final Approach approach) {
-        final Arm arm = new Arm("mill lane", 70, new Given.Derived<>(), new Given.Stated<>(1_000.0),
-                new Given.Stated<>(approach));
-        return examples.ferryCross(new Junction("ferry cross", examples.tee().heights(), List.of(arm)),
-                examples.millLane("ferry cross", "mill lane")).problems();
+        final List<Arm> arms = new ArrayList<>(examples.tee().arms());
+        arms.set(0, new Arm(new Mouth("mill lane", 500, 1_500, 20, new Given.Stated<>(approach))));
+        return examples.ferryCross(examples.tee().with(arms), examples.millLane("ferry cross", "mill lane"))
+                .problems();
     }
 
     private List<String> problems(final List<Movement> movements, final String givesWay) {
-        return examples.ferryCross(new Junction("ferry cross", examples.tee().heights(), examples.tee().arms(),
-                new Given.Stated<>(movements), new Given.Stated<>(new RightOfWay.GiveWay(List.of(givesWay)))),
+        final Junction tee = examples.tee();
+        return examples.ferryCross(new Junction(tee.name(), tee.x(), tee.z(), tee.up(), tee.arms(),
+                new Given.Stated<>(movements), new Given.Stated<>(new RightOfWay.GiveWay(List.of(givesWay))), tee
+                        .round()),
                 examples.millLane("ferry cross", "mill lane")).problems();
     }
 

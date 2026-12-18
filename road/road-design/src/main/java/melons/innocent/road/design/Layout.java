@@ -3,6 +3,8 @@ package melons.innocent.road.design;
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.spec.End;
 import melons.innocent.road.spec.Fork;
+import melons.innocent.road.spec.Junction;
+import melons.innocent.road.spec.Mouth;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Road;
@@ -72,6 +74,36 @@ public record Layout(Network network, Standards standards, Map<String, Alignment
         return joined;
     }
 
+    /**
+     * A road that finishes at a junction, and how far its end is from the mouth it should come to.
+     *
+     * @param road     the road, by name
+     * @param junction the junction
+     * @param off      how far across the map, in centimetres
+     * @param over     how much higher its end is
+     * @param aside    how far round from the way the mouth faces its end heads, in degrees
+     */
+    public record Arrived(String road, String junction, double off, double over, double aside) implements Scalar {
+    }
+
+    /** Every road that finishes at a junction, and how far out it comes. */
+    public List<Arrived> arrived() {
+        final List<Arrived> arrived = new ArrayList<>();
+        for (final Junction junction : network.junctions()) {
+            for (final Mouth mouth : junction.mouths()) {
+                network.at(junction.name(), mouth.name()).filter(road -> junction.gate(mouth).equals(road.finish()))
+                        .map(Road::name).map(lines::get).ifPresent(line -> {
+                            final Pose there = junction.pose(mouth);
+                            arrived.add(new Arrived(line.road().road().name(), junction.name(), StrictMath.hypot(line
+                                    .end().x() - there.x(), line.end().z() - there.z()), line.end().up()
+                                            - there.up(), Math.IEEEremainder(line.end().heading() - there.heading()
+                                                    - 180, 360)));
+                        });
+            }
+        }
+        return arrived;
+    }
+
     /** The laying of it, road after road. */
     private record Laying(Network network, Standards standards) {
 
@@ -95,7 +127,9 @@ public record Layout(Network network, Standards standards, Map<String, Alignment
             return switch (road.start()) {
                 case End.Placed(final Pose at) -> Optional.of(at);
                 case End.Gate gate -> network.fork(gate.piece()).filter(fork -> lines.containsKey(fork.road()))
-                        .map(fork -> new Forked(fork, lines.get(fork.road()), worked).gate());
+                        .map(fork -> new Forked(fork, lines.get(fork.road()), worked).gate())
+                        .or(() -> network.junction(gate.piece()).flatMap(junction -> junction.mouth(gate.gate())
+                                .map(junction::pose)));
                 case End.Free free -> Optional.empty();
                 case End.Round round -> Optional.empty();
             };

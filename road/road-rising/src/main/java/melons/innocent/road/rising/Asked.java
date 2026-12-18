@@ -25,7 +25,7 @@ import java.util.stream.IntStream;
  * @param layout the network laid out level
  * @param roads  its roads looked at, by name
  * @param middle where the middle of each place's carriageway is, and half as wide as that is, by the place's number
- * @param clear  how much higher a road passing over another is, in metres
+ * @param clear  how much higher a road passing over another is, in metres, unless its headroom is said
  */
 record Asked(Layout layout, Map<String, Sampled> roads, List<double[]> middle, double clear)
         implements Scalar {
@@ -38,6 +38,9 @@ record Asked(Layout layout, Map<String, Sampled> roads, List<double[]> middle, d
     /** How far apart the edges of two roads that run together are where they do no more. */
     private static final double NOSE = 150;
     private static final int EVERY = 5;
+    private static final double METRE = 100;
+    /** How deep a deck is, in metres. */
+    private static final double DECK = 1.2;
     /** How many places along a road there are between two parts of it that are each under another, at least. */
     private static final int APART = 4;
     /** Two roads that turn from each other by no more than this run along each other. */
@@ -88,7 +91,7 @@ record Asked(Layout layout, Map<String, Sampled> roads, List<double[]> middle, d
         final List<int[]> over = lying(crossing, together, forking);
         return over.stream().anyMatch(at -> onto(upper, lower, at)) ? List.of() : across(upper, lower, over,
                 near(crossing)).stream().map(at -> new Wishes.Wish(new int[] {upper.first() + at[0], lower.first()
-                + at[1]}, new double[] {1, -1}, clear, ROOM, true)).toList();
+                + at[1]}, new double[] {1, -1}, room(crossing), ROOM, true)).toList();
     }
 
     /**
@@ -102,6 +105,12 @@ record Asked(Layout layout, Map<String, Sampled> roads, List<double[]> middle, d
         final List<int[]> over = lying(crossing, together, forking);
         return over.stream().anyMatch(at -> onto(upper, lower, at)) ? Set.of() : over.stream().map(at ->
                 pair(upper.first() + at[0], lower.first() + at[1])).collect(Collectors.toSet());
+    }
+
+    /** How much higher the upper road is to be: by the lower one's headroom, where that is said, and a deck. */
+    private double room(final Separation crossing) {
+        return layout.network().road(crossing.lower()).orElseThrow().headroom().stated().map(headroom -> headroom
+                / METRE + DECK).orElse(clear);
     }
 
     private double near(final Separation crossing) {

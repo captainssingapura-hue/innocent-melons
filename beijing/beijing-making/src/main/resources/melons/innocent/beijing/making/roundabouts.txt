@@ -1,0 +1,75 @@
+# Beijing's 2nd Ring: its roundabouts over the ring, as photographs and maps have them. In metres on the map.
+# round: what it is kept as, its name, middle across and along, which way the ring runs (degrees), how long the bridges are, how far apart
+#   their inner edges, how far out the junctions' middles are, the corner between a bridge and what is beside it,
+#   lanes on a bridge, which ends go round (left, right of the way the ring runs), and how far out from the
+#   bridges' ends its outer edge reaches.
+# come: which end, its arm, the road, in or out, about where it is cut, and the piece's name if not the road's.
+# under: a road that goes on under it, and its headroom as signs there say. gone: a road that was made of it.
+# leave: a road that begins from another, so far on; join: one that comes out on another. missing: a road no map road was made of, its lanes and places.
+# also: a road round it, as it is, made with it when it is made by itself.
+
+round	chaoyangmen	朝阳门桥	3268	2115	-1	50	61	28	4.5	4	left,right	45.5
+come	left	avenue	朝阳门内大街 2	in	3188	2109
+come	left	avenue	朝阳门内大街 1	out	3188	2118
+come	left	slip in	slip 88	in	3236	2182
+come	left	slip out	slip 97	out	3240	2048
+come	right	avenue	朝阳门外大街 1	in	3352	2123
+come	right	avenue	朝阳门外大街 2	out	3352	2116
+come	right	slip in	slip 68	in	3310	2046
+come	right	slip out	slip 74	out	3298	2182
+gone	朝阳门桥 1
+under	2nd Ring 1	4
+under	2nd Ring 2	4
+under	slip 15	3
+under	slip 17	3
+leave	slip 17	slip 88	0
+leave	德胜门西大街 1	slip 15	-50
+missing	朝阳门外大街 2	3	3340,2112 3368,2120 3424,2122 3479,2121 3538,2113
+
+round	dongsishitiao	东四十条桥	3236	3143	-2	50	86	28	3	4	left,right	51
+come	left	avenue	东四十条 1	in	3150	3139
+come	left	avenue	东四十条 2	out	3150	3144
+come	left	slip in	slip 73	in	3199	3216
+come	left	slip out	slip 93	out	3205	3080
+come	right	avenue	工人体育场北路 1	in	3332	3151
+come	right	avenue	工人体育场北路 2	out	3332	3137
+come	right	slip in	slip 102	in	3271	3082
+come	right	slip out	slip 95	out	3268	3212
+under	2nd Ring 1	4
+under	2nd Ring 2	4
+under	安定门东大街 1	3
+under	德胜门西大街 1	3
+leave	slip 73	安定门东大街 1	0
+missing	工人体育场北路 1	3	3480,3151 3400,3151 3318,3150
+missing	工人体育场北路 2	3	3320,3137 3400,3137 3480,3137
+
+round	dongzhimen	东直门桥	3208	3963.5	-1	50	58	28	3	4	left,right	39
+come	left	avenue	东直门内大街 1	in	3125	3958
+come	left	avenue	东直门内大街 2	out	3125	3962
+come	left	slip in	东直门 northwest	in	3176	4015
+come	left	slip out	东直门 southwest	out	3176	3912
+come	right	avenue	东直门内大街 2	in	3300	3969	东直门外大街 2
+come	right	avenue	东直门内大街 1	out	3300	3959	东直门外大街 1
+come	right	slip in	东直门 southeast	in	3240	3912
+come	right	slip out	东直门 northeast	out	3240	4015
+gone	东直门桥 1
+gone	slip 405
+gone	slip 429
+gone	slip 453
+gone	slip 468
+gone	slip 336
+gone	slip 337
+gone	slip 339
+gone	slip 346
+under	2nd Ring 1	4
+under	2nd Ring 2	4
+under	安定门东大街 1	3
+under	德胜门西大街 1	3
+leave	东直门 northwest	安定门东大街 1	0
+join	东直门 southwest	安定门东大街 1
+leave	东直门 southeast	德胜门西大街 1	0
+join	东直门 northeast	德胜门西大街 1
+missing	东直门 northwest	1	3188,4120 3184,4070 3178,4030 3176,4010	slip
+missing	东直门 southwest	1	3176,3918 3180,3880 3186,3840 3190,3800	slip
+missing	东直门 southeast	1	3228,3800 3233,3850 3238,3890 3240,3918	slip
+missing	东直门 northeast	1	3240,4010 3236,4050 3230,4090 3226,4130	slip

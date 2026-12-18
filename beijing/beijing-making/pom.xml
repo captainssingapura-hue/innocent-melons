@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.beijing</groupId>
+        <artifactId>beijing</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>beijing-making</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The ring roads made from an OpenStreetMap extract, kept outside this repository, and written as text. Run by
+        hand when the map has changed.
+    </description>
+
+    <properties>
+        <exec.mainClass>melons.innocent.beijing.making.Making</exec.mainClass>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.beijing</groupId>
+            <artifactId>beijing-roads</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-survey</artifactId>
+            <version>${road.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-rising</artifactId>
+            <version>${road.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <!-- mvn -pl beijing-making exec:java -Dexec.args="second-ring.osm second-ring.txt" -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.3</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
