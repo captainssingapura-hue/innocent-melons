@@ -4,28 +4,28 @@ import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
 import melons.innocent.road.design.Sweep;
 import melons.innocent.road.spec.Authority;
 import melons.innocent.road.spec.Governed;
-import melons.innocent.road.spec.Given;
 import melons.innocent.road.spec.Network;
-import melons.innocent.road.spec.Separation;
+import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Side;
 import melons.innocent.road.standard.Standards;
 import melons.innocent.road.standard.common.CommonRoad;
 import melons.innocent.road.standard.common.CommonStandard;
+import melons.innocent.road.survey.RoundOver;
 
 import java.time.Year;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * A made-up map for roads of every kind to be tried on, where traffic keeps right: the old town's junctions of three
  * ways to six, a market district of a divided avenue and side streets, a roundabout north of it, slip roads past the
  * corners of one of its squares, and an expressway round all of it, which one street crosses at a diamond of ramps on
- * and off and another passes over with no way on. Each road comes to a junction at both its ends, or goes round, so
- * that it may be driven for ever, by the loops it names. Of no place, and flat: drawn in plan alone, and built up batch
- * by batch.
+ * and off, another passes over with no way on, a third goes round over it, and a fourth is come on to from it by
+ * loops and slips. Each road comes to a junction at both its ends, or goes round, so that it may be driven for ever,
+ * by the loops it names. Of no place, and flat: drawn in plan alone, and built up batch by batch.
  */
 public record TestMap() implements StatelessFunctionalObject {
 
@@ -41,8 +41,6 @@ public record TestMap() implements StatelessFunctionalObject {
     private static final CommonRoad.Expressway FAST = new CommonRoad.Expressway(CommonRoad.Expressway.Speed.KMH_80);
     private static final CommonRoad.Street ROUND = new CommonRoad.Street(CommonRoad.Role.COLLECTOR,
             CommonRoad.Street.Speed.KMH_30);
-    private static final CommonRoad.Slip TURN = new CommonRoad.Slip(CommonRoad.Slip.Speed.KMH_30);
-    private static final CommonRoad.Slip RAMP = new CommonRoad.Slip(CommonRoad.Slip.Speed.KMH_40);
 
     // the old town
     private static final String CROSS = "Crossroads";
@@ -65,6 +63,10 @@ public record TestMap() implements StatelessFunctionalObject {
     // the diamond where the street north crosses the expressway, inside it and outside
     private static final String ROSE_GATE = "Rose Gate";
     private static final String FAR_GATE = "Far Gate";
+    // the roundabout over the expressway south of the market
+    private static final String CIRCUS = "Mill Circus";
+    // where Station Avenue comes over the expressway, the loops and slips off it below
+    private static final String EAST_GATE = "East Gate";
 
     /** Where each junction's middle is, in metres, east and north. */
     private static final List<Map.Entry<String, Sweep.Spot>> PLACES = List.of(
@@ -73,7 +75,8 @@ public record TestMap() implements StatelessFunctionalObject {
             Map.entry(MARKET, new Sweep.Spot(1_200, 0)), Map.entry(MILL, new Sweep.Spot(1_700, 0)),
             Map.entry(STATION, new Sweep.Spot(2_200, 0)), Map.entry(PARK, new Sweep.Spot(1_200, 500)),
             Map.entry(SQUARE, new Sweep.Spot(1_700, 500)), Map.entry(TERMINUS, new Sweep.Spot(2_200, 500)),
-            Map.entry(ROSE_GATE, new Sweep.Spot(1_700, 1_300)), Map.entry(FAR_GATE, new Sweep.Spot(1_700, 1_500)));
+            Map.entry(ROSE_GATE, new Sweep.Spot(1_700, 1_300)), Map.entry(FAR_GATE, new Sweep.Spot(1_700, 1_500)),
+            Map.entry(EAST_GATE, new Sweep.Spot(3_300, 0)));
 
     /** Its streets. */
     private static final List<Link> LINKS = List.of(
@@ -110,7 +113,20 @@ public record TestMap() implements StatelessFunctionalObject {
             // over the expressway, and back over it with no way on or off
             new Link(new Street("Rose Bridge", SIDE, 2, 300), ROSE_GATE, FAR_GATE),
             new Link(new Street("Far Road", SIDE, 2, 300), FAR_GATE, TERMINUS, List.of(new Sweep.Spot(1_700, 1_600),
-                    new Sweep.Spot(2_500, 1_600), new Sweep.Spot(2_500, 500)), 60));
+                    new Sweep.Spot(2_500, 1_600), new Sweep.Spot(2_500, 500)), 60),
+            // south to the roundabout over the expressway, and a lane round outside it
+            new Link(new Street("Mill Road", SIDE, 2, 300), MILL, CIRCUS + " left"),
+            new Link(new Street("Mill Lane", BACK, 1, 600), CIRCUS + " right", CIRCUS + " right", List.of(
+                    new Sweep.Spot(1_650, -1_120), new Sweep.Spot(1_750, -1_120)), 35),
+            // east over the expressway, and a lane round beyond it
+            new Link(new Street("Station Avenue", SIDE, 2, 300), STATION, EAST_GATE),
+            new Link(new Street("East Lane", BACK, 1, 600), EAST_GATE, EAST_GATE, List.of(new Sweep.Spot(3_420, 70),
+                    new Sweep.Spot(3_420, -70)), 35));
+
+    /** Where traffic goes round over the expressway, south of the market: its junctions north and south of it. */
+    private static final Interchange MILL_CIRCUS = new Interchange(new RoundOver(CIRCUS, new Pose(170_000, -90_000, 0,
+            90), 4_000, 5_000, 1_200, 600, new RoundOver.Deck(SIDE, new Street(CIRCUS, SIDE, 2, 0).strips(),
+                    new Street(CIRCUS, SIDE, 2, 0).laid()), Side.RIGHT, 3_300, Set.of(Side.LEFT, Side.RIGHT)), 4_000);
 
     /** Where traffic goes round, north of the market. */
     private static final Roundabout CIRCLE = new Roundabout(ROSE, new Sweep.Spot(1_700, 1_000), 60, 25,
@@ -124,31 +140,7 @@ public record TestMap() implements StatelessFunctionalObject {
 
     /** The ways round that it is to be driven by. */
     public List<Loop> loops() {
-        return List.of(
-                new Loop("the ring, as drawn", List.of("Ring Road 1")),
-                new Loop("the ring, the other way", List.of("Ring Road 2")),
-                new Loop("old town to market", List.of("Long Avenue 1", "Market Avenue 1", "South Road 2")),
-                new Loop("round the market", List.of("Grand Avenue 1", "Mill Street 1", "High Street 2",
-                        "Park Street 2")),
-                new Loop("old town", List.of("Middle Street 1", "North Street 1", "East Street 2", "Long Avenue 2")),
-                new Loop("round the rose", List.of("Park Lane 1", "Rose Circle, west to south",
-                        "Rose Circle, south to east", "Terminus Road 2", "High Street East 2", "High Street 2")),
-                new Loop("out over the ring", List.of("Rose Road 1", "Rose Bridge 1", "Far Road 1", "Terminus Road 1",
-                        "Rose Circle, east to north")),
-                new Loop("on and off at Rose Gate", List.of("Rose Road 1", "Rose Gate on", "Ring Road 2",
-                        "Rose Gate off", "Rose Road 2", "Rose Circle, north to west", "Rose Circle, west to south",
-                        "Rose Circle, south to east", "Rose Circle, east to north")),
-                new Loop("on and off at Far Gate", List.of("Far Road 2", "Far Gate on", "Ring Road 1", "Far Gate off",
-                        "Rose Bridge 2", "Rose Road 2", "Rose Circle, north to west", "Rose Circle, west to south",
-                        "Rose Circle, south to east", "Terminus Road 2")),
-                new Loop("the slip south-west", List.of("High Street 1", "Mill Square south-west", "Mill Street 2",
-                        "Grand Avenue 2", "Park Street 1")),
-                new Loop("the slip north-west", List.of("Rose Street 2", "Mill Square north-west", "High Street 2",
-                        "Park Lane 1", "Rose Circle, west to south")),
-                new Loop("the slip north-east", List.of("High Street East 2", "Mill Square north-east",
-                        "Rose Street 1", "Rose Circle, south to east", "Terminus Road 2")),
-                new Loop("the slip south-east", List.of("Mill Street 1", "Mill Square south-east",
-                        "High Street East 1", "Station Road 2", "Grand Avenue East 2")));
+        return new TestLoops().all();
     }
 
     /** What its roads are built to. */
@@ -160,46 +152,7 @@ public record TestMap() implements StatelessFunctionalObject {
     public Network network() {
         final Map<String, Sweep.Spot> places = new LinkedHashMap<>();
         PLACES.forEach(place -> places.put(place.getKey(), place.getValue()));
-        return new Plan(ANYONE, places, LINKS, List.of(RING), List.of(CIRCLE), slips(), ramps(), over())
-                .network(standards());
-    }
-
-    /** The ways off the expressway and on to it, at either end of Rose Bridge. */
-    private List<Ramp> ramps() {
-        return List.of(ramp("Rose Gate off", "Ring Road 2", 1_400, 1_390, ROSE_GATE, 270, true),
-                ramp("Rose Gate on", "Ring Road 2", 2_000, 1_390, ROSE_GATE, 90, false),
-                ramp("Far Gate off", "Ring Road 1", 2_000, 1_410, FAR_GATE, 90, true),
-                ramp("Far Gate on", "Ring Road 1", 1_400, 1_410, FAR_GATE, 270, false));
-    }
-
-    private Ramp ramp(final String name, final String road, final double x, final double z, final String junction,
-                      final double bearing, final boolean leaves) {
-        return new Ramp(new Street(name, RAMP, 1, 0), road, new Sweep.Spot(x, z), junction, bearing, leaves, 15_000,
-                30);
-    }
-
-    /** Where the streets north pass over the expressway, each of their ways over each of its. */
-    private List<Separation> over() {
-        final List<Separation> over = new ArrayList<>();
-        for (final String upper : List.of("Rose Bridge 1", "Rose Bridge 2", "Far Road 1", "Far Road 2")) {
-            for (final String lower : List.of("Ring Road 1", "Ring Road 2")) {
-                over.add(new Separation(upper + " over " + lower, upper, lower, new Given.Derived<>(),
-                        new Given.Derived<>()));
-            }
-        }
-        return over;
-    }
-
-    /** A turn to the right past each corner of Mill Square. */
-    private List<Slip> slips() {
-        return List.of(slip("south-west", "High Street 1", "Mill Street 2"),
-                slip("north-west", "Rose Street 2", "High Street 2"),
-                slip("north-east", "High Street East 2", "Rose Street 1"),
-                slip("south-east", "Mill Street 1", "High Street East 1"));
-    }
-
-    /** The road past a corner of Mill Square, from one of its streets to the next. */
-    private Slip slip(final String corner, final String from, final String to) {
-        return new Slip(new Street(SQUARE + " " + corner, TURN, 1, 0), from, to, 7_000, 7_000, 6_000);
+        return new Plan(ANYONE, places, LINKS, List.of(RING), List.of(CIRCLE), List.of(MILL_CIRCUS),
+                new OffAndOn().slips(), new OffAndOn().ramps(), new OffAndOn().over()).network(standards());
     }
 }

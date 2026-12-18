@@ -21,20 +21,22 @@ import java.util.Map;
 
 /**
  * Made-up roads as they are drawn: junctions where their middles are, streets between them, rings that go round on
- * their own, roundabouts, slip roads past corners, and ramps on and off; and which passes over which. All of it drawn
- * flat, and of no place.
+ * their own, roundabouts at grade and over other roads, slip roads past corners, and ramps on and off; and which
+ * passes over which. All of it drawn flat, and of no place.
  *
- * @param governed    whose standards they are built to
- * @param places      where each junction's middle is, by its name, in metres; besides the roundabouts' own
- * @param links       the streets, each from one junction to another or back to the same
- * @param rings       the roads that go round
- * @param roundabouts where traffic goes round an island
- * @param slips       the roads that turn before a junction, leaving one of its streets and joining another
- * @param ramps       the roads off a carriageway to a junction, or from one on to it
- * @param over        where one road passes over another
+ * @param governed     whose standards they are built to
+ * @param places       where each junction's middle is, by its name, in metres; besides the roundabouts' own
+ * @param links        the streets, each from one junction to another or back to the same
+ * @param rings        the roads that go round
+ * @param roundabouts  where traffic goes round an island
+ * @param interchanges where traffic goes round over a road that goes on under it
+ * @param slips        the roads that turn before a junction, leaving one of its streets and joining another
+ * @param ramps        the roads off a carriageway to a junction, or from one on to it
+ * @param over         where one road passes over another
  */
 record Plan(Governed governed, Map<String, Sweep.Spot> places, List<Link> links, List<Ring> rings,
-            List<Roundabout> roundabouts, List<Slip> slips, List<Ramp> ramps, List<Separation> over)
+            List<Roundabout> roundabouts, List<Interchange> interchanges, List<Slip> slips, List<Ramp> ramps,
+            List<Separation> over)
         implements Scalar {
 
     private static final double METRE = 100;
@@ -45,10 +47,12 @@ record Plan(Governed governed, Map<String, Sweep.Spot> places, List<Link> links,
     Plan {
         final Map<String, Sweep.Spot> all = new LinkedHashMap<>(places);
         roundabouts.forEach(roundabout -> all.putAll(roundabout.places()));
+        interchanges.forEach(interchange -> all.putAll(interchange.places()));
         places = Collections.unmodifiableMap(all);
         links = List.copyOf(links);
         rings = List.copyOf(rings);
         roundabouts = List.copyOf(roundabouts);
+        interchanges = List.copyOf(interchanges);
         slips = List.copyOf(slips);
         ramps = List.copyOf(ramps);
         over = List.copyOf(over);
@@ -57,7 +61,7 @@ record Plan(Governed governed, Map<String, Sweep.Spot> places, List<Link> links,
     /** Streets and rings alone. */
     Plan(final Governed governed, final Map<String, Sweep.Spot> places, final List<Link> links,
          final List<Ring> rings) {
-        this(governed, places, links, rings, List.of(), List.of(), List.of(), List.of());
+        this(governed, places, links, rings, List.of(), List.of(), List.of(), List.of(), List.of());
     }
 
     /** Its roads and junctions, each street brought exactly to its mouths. */
@@ -70,12 +74,11 @@ record Plan(Governed governed, Map<String, Sweep.Spot> places, List<Link> links,
                 eases)));
         rings.forEach(ring -> roads.addAll(ring.roads(eases)));
         roundabouts.forEach(roundabout -> roads.addAll(roundabout.roads(junctions, eases)));
+        interchanges.forEach(interchange -> roads.addAll(interchange.roads()));
         final List<Fork> forks = new ArrayList<>();
         if (!slips.isEmpty() || !ramps.isEmpty()) {
-            final Map<String, Road> named = new LinkedHashMap<>();
-            roads.forEach(road -> named.put(road.name(), road));
-            slips.forEach(slip -> forks.addAll(slip.forks(named)));
             final Layout flat = new Layout(network(roads, junctions, List.of()), standards);
+            slips.forEach(slip -> forks.addAll(slip.forks(flat)));
             ramps.forEach(ramp -> forks.add(ramp.fork(flat)));
             // where the roads off and on are to go is known once the roads they leave and join are laid out
             final List<Road> unknown = new ArrayList<>(roads);
@@ -107,6 +110,11 @@ record Plan(Governed governed, Map<String, Sweep.Spot> places, List<Link> links,
         }
         roundabouts.forEach(roundabout -> streets.addAll(roundabout.streets(name, CORNER)));
         ramps.forEach(ramp -> streets.addAll(ramp.streets(name, CORNER)));
+        for (final Interchange interchange : interchanges) {
+            if (interchange.owns(name)) {
+                return interchange.junction(name, streets);
+            }
+        }
         final Sweep.Spot at = places.get(name);
         Junction junction = new Gathering(name, at.x() * METRE, at.z() * METRE, 0, streets, LEAST).junction();
         for (final Roundabout roundabout : roundabouts) {
