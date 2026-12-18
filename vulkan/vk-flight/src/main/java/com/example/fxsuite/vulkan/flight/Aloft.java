@@ -52,6 +52,11 @@ public record Aloft(Vec3 feet, double yaw, Vec3 going, int gear, double thrust) 
         return CLEAR;
     }
 
+    /** How many speeds it has. */
+    public int gears() {
+        return GEARS;
+    }
+
     /** How fast it flies, at the speed it is set to, in centimetres a second. */
     public double speed() {
         return FASTEST / Math.pow(2, GEARS - 1 - gear);

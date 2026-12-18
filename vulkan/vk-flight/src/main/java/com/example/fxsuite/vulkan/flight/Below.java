@@ -18,4 +18,12 @@ public interface Below {
     default double under(final double x, final double z, final double from) {
         return under(x, z);
     }
+
+    /**
+     * How high over the sea the level is where height is nothing, in centimetres: what is added to a height to say
+     * an elevation. Nothing, unless what is below is a piece of the Earth that knows.
+     */
+    default double datum() {
+        return 0;
+    }
 }

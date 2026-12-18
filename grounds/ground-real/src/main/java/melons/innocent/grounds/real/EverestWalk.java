@@ -31,8 +31,9 @@ public final class EverestWalk {
         final Stacked land = everest.land();
         final InScene setting = new InScene(land.scene(), false);
         final Engines walking = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
+        final OverTheSea below = new OverTheSea(new Underneath(setting, -30_000), everest.heights().base());
         new Walk("Mount Everest, from real elevation data", (card, look) -> new LandPlace(card, look, land,
                 Optional.of(walking), everest.said()), new AtWork(setting, walking, scene -> { }).told(new Flying(
-                new Underneath(setting, -30_000), "-7000,-7000,45,600", new KeptOut(setting), walking))).run();
+                below, "-7000,-7000,45,600", new KeptOut(setting), walking))).run();
     }
 }

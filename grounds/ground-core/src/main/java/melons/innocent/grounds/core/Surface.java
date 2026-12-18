@@ -12,7 +12,11 @@ import melons.innocent.core.motion.Spot;
  */
 public record Surface(Graph<Corner, Straight> graph, Lattice lattice) implements Scalar {
 
-    /** How high it is over the spot so far across and along; beyond its edge, as at its edge. */
+    /**
+     * How high it is over the spot so far across and along; beyond its edge, as at its edge. Between four of its
+     * points it is two flat triangles, parted along the line from the first of them to the one opposite: the very
+     * triangles it is drawn as, so nobody stands over or under what is seen.
+     */
     public double high(final double across, final double along) {
         final double u = Math.clamp((across - lattice.across()) / lattice.wide(), 0, lattice.columns() - 1);
         final double v = Math.clamp((along - lattice.along()) / lattice.deep(), 0, lattice.rows() - 1);
@@ -20,8 +24,12 @@ public record Surface(Graph<Corner, Straight> graph, Lattice lattice) implements
         final int row = Math.min((int) v, lattice.rows() - 2);
         final double s = u - column;
         final double t = v - row;
-        return (1 - t) * ((1 - s) * lattice.high(column, row) + s * lattice.high(column + 1, row))
-                + t * ((1 - s) * lattice.high(column, row + 1) + s * lattice.high(column + 1, row + 1));
+        final double first = lattice.high(column, row);
+        final double beside = lattice.high(column + 1, row);
+        final double beyond = lattice.high(column, row + 1);
+        final double opposite = lattice.high(column + 1, row + 1);
+        return s >= t ? first + s * (beside - first) + t * (opposite - beside)
+                : first + s * (opposite - beyond) + t * (beyond - first);
     }
 
     /** Which way it faces over that spot: upward, leaning down its slope. */

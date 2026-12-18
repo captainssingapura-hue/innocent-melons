@@ -14,6 +14,8 @@ import com.example.fxsuite.vulkan.bench.play.Where;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.bench.subject.Tone;
+import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -221,6 +223,14 @@ public final class Flown implements Roaming {
         final Avatar flying = new Avatar(body, false);
         final Chasing looking = chasing.between(chased, blend);
         return sized(bot.placed(body, shown.thrust(), Gait.of(flying, shown.yaw(), -looking.down())), shown.feet());
+    }
+
+    /** What the flight is told by over its picture: see {@link Readout}. */
+    @Override
+    public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
+        final Aloft shown = shown(blend);
+        new Readout(shown, moving.motion().hourly(), grounding.afoot(), below.under(shown.feet().x(),
+                shown.feet().z(), shown.feet().y() + 1), below.datum()).drawn(pass, over);
     }
 
     @Override
