@@ -125,6 +125,7 @@ public record Road(String name, Requirement asked, Given<Governed> governed, Giv
         crossings.stream().filter(c -> c.bridge().stated().isPresent())
                 .filter(c -> carried.stream().anyMatch(s -> s.from() <= c.at() && c.at() <= s.to()))
                 .forEach(c -> problems.add(name + " has two carriers stated where it crosses " + c.over()));
+        problems.addAll(new Profile(this).problems());
         return List.copyOf(problems);
     }
 

@@ -3,6 +3,7 @@ package melons.innocent.road.mapping;
 import melons.innocent.road.core.Grade;
 import melons.innocent.road.spec.Bend;
 import melons.innocent.road.spec.Carrier;
+import melons.innocent.road.spec.Elevation;
 import melons.innocent.road.spec.End;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Given;
@@ -81,8 +82,7 @@ final class Reading {
                 sections.clear();
                 carried.clear();
             }
-            case "section" -> sections.add(new Section(number(line[1]), carriageways().laid(Integer.parseInt(line[3]),
-                    most())).bending(bend(number(line[2]))).rising(new Grade(line.length > 4 ? number(line[4]) : 0)));
+            case "section" -> sections.add(section(line));
             case "carried" -> carried.add(new Stretch(number(line[1]), number(line[2]), line[3].equals("tunnel")
                     ? new Carrier.Tunnel() : new Carrier.Bridge()));
             case "real" -> roads.add(new Mapped(road(), new Trace(Arrays.stream(line[1].split(" ")).map(this::place)
@@ -95,6 +95,20 @@ final class Reading {
                     new Given.Stated<>(number(line[4])), new Given.Derived<>()));
             default -> throw new IllegalArgumentException("nothing here is a " + line[0]);
         }
+    }
+
+    /**
+     * A section as a line says it: so long, bending so, so many lanes; so steep, level if it does not say, or left to
+     * be derived; and so high where it begins and ends, where it says.
+     */
+    private Section section(final String[] line) {
+        final Section section = new Section(number(line[1]), carriageways().laid(Integer.parseInt(line[3]), most()))
+                .bending(bend(number(line[2])));
+        final Section sloped = line.length > 4 && line[4].equals(Writing.UNSAID) ? section : section.rising(new Grade(
+                line.length > 4 ? number(line[4]) : 0));
+        final Section begun = line.length > 5 && !line[5].equals(Writing.UNSAID) ? sloped.from(new Elevation(number(
+                line[5]))) : sloped;
+        return line.length > 6 && !line[6].equals(Writing.UNSAID) ? begun.to(new Elevation(number(line[6]))) : begun;
     }
 
     private Road road() {

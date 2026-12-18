@@ -19,7 +19,7 @@ import java.util.List;
  * @param lanes how many lanes each way has
  * @param gap   how far apart the two are, in centimetres
  */
-record Street(String name, CommonRoad.Street asked, int lanes, double gap) implements Scalar {
+record Street(String name, CommonRoad asked, int lanes, double gap) implements Scalar {
 
     private static final double LANE = 350;
     private static final double SHOULDER = 50;

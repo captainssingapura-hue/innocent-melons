@@ -2,8 +2,8 @@ package melons.innocent.singapore.roads;
 
 import melons.innocent.road.design.Alignment;
 import melons.innocent.road.design.Layout;
+import melons.innocent.road.rising.Height;
 import melons.innocent.road.spec.Carrier;
-import melons.innocent.road.spec.Elevation;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Lining;
 import melons.innocent.road.spec.Network;
@@ -64,18 +64,18 @@ class RaisedTest {
     /** Each section whose elevation is said by hand lies so, told as it is from where the flat ground is. */
     @Test
     void asHighAsIsSaidByHand() {
-        final SectionValues<Elevation> said = new StatedText().elevations();
+        final SectionValues<Height> said = new StatedText().elevations();
         assertEquals(List.of(), said.problems(level));
         assertEquals(2, said.said().size());
         final Layout laid = new Layout(raised, standards);
-        for (final SectionValues.Said<Elevation> one : said.said()) {
+        for (final SectionValues.Said<Height> one : said.said()) {
             final RoadSection section = one.section();
             for (double s = section.from() + 2_000; s <= section.to() - 2_000; s += 1_000) {
-                assertEquals(((Elevation.Absolute) one.value()).up(), laid.lines().get(section.road()).at(s).up(), 30,
-                        section.road() + " at " + s);
+                assertEquals(((Height.Up) one.value()).elevation().up(), laid.lines().get(section.road()).at(s).up(),
+                        30, section.road() + " at " + s);
             }
         }
-        assertEquals(new Elevation.Relative(Elevation.Level.SEABED, -1_400), new StatedText().elevations(List.of(
+        assertEquals(new Height.Over(Height.Level.SEABED, -1_400), new StatedText().elevations(List.of(
                 "# a note", "elevation\tMCE 1\t2040\t2460\tseabed\t-14")).said().getFirst().value());
     }
 

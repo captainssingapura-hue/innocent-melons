@@ -2,14 +2,12 @@ package melons.innocent.driving.town;
 
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.design.Sweep;
-import melons.innocent.road.spec.Bend;
 import melons.innocent.road.spec.End;
 import melons.innocent.road.spec.Given;
 import melons.innocent.road.spec.Junction;
 import melons.innocent.road.spec.Mouth;
 import melons.innocent.road.spec.Road;
 import melons.innocent.road.spec.Section;
-import melons.innocent.road.spec.Side;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,34 +42,25 @@ record Link(Street street, String from, String to, List<Sweep.Spot> corners, dou
         return heading(first ? start : finish, next);
     }
 
-    /** Both its ways, between {@code one} and {@code other}. */
-    List<Road> roads(final Junction one, final Junction other) {
+    /** Both its ways, between {@code one} and {@code other}, each kept on its lines however its bends are eased. */
+    List<Road> roads(final Junction one, final Junction other, final Eases eases) {
         final List<Sweep.Spot> way = new ArrayList<>(List.of(new Sweep.Spot(one.x() / METRE, one.z() / METRE)));
         way.addAll(corners);
         way.add(new Sweep.Spot(other.x() / METRE, other.z() / METRE));
-        return List.of(road(street.there(), one, other, way), road(street.back(), other, one, way.reversed()));
+        return List.of(road(street.there(), one, other, way, eases), road(street.back(), other, one, way.reversed(),
+                eases));
     }
 
-    private Road road(final String name, final Junction one, final Junction other, final List<Sweep.Spot> way) {
-        final List<Section> sections = new ArrayList<>();
-        // each way begins and ends where its mouths are, and not at the junctions' middles
-        double cut = far(one, street.out(name));
-        for (int k = 1; k < way.size(); k++) {
-            final double straight = METRE * Math.hypot(way.get(k).x() - way.get(k - 1).x(), way.get(k).z()
-                    - way.get(k - 1).z());
-            final double turn = k == way.size() - 1 ? 0 : Math.IEEEremainder(heading(way.get(k), way.get(k + 1))
-                    - heading(way.get(k - 1), way.get(k)), 360);
-            final double taken = round * METRE * Math.tan(Math.toRadians(Math.abs(turn)) / 2);
-            final double end = k == way.size() - 1 ? far(other, street.in(name)) : taken;
-            sections.add(new Section(straight - cut - end, street.laid()));
-            if (turn != 0) {
-                // what keeps to the right of the middle goes round less to the right, and more to the left
-                final double radius = round * METRE - Math.signum(turn) * street.gap() / 2;
-                sections.add(new Section(radius * Math.toRadians(Math.abs(turn)), street.laid()).bending(
-                        new Bend.Curve(radius, turn > 0 ? Side.RIGHT : Side.LEFT)));
-            }
-            cut = taken;
-        }
+    /** It drawn as if its bends were not eased, and then again as they are. */
+    private Road road(final String name, final Junction one, final Junction other, final List<Sweep.Spot> way,
+                      final Eases eases) {
+        return road(name, one, other, way, eases.of(road(name, one, other, way, List.<Double>of())));
+    }
+
+    private Road road(final String name, final Junction one, final Junction other, final List<Sweep.Spot> way,
+                      final List<Double> eased) {
+        final List<Section> sections = new Course(way, round).sections(street.gap() / 2, far(one, street.out(name)),
+                far(other, street.in(name)), street.laid(), eased);
         return new Road(name, street.asked(), new Given.Derived<>(), new Given.Derived<>(), street.strips(),
                 new End.Gate(one.name(), street.out(name)), new End.Gate(other.name(), street.in(name)), sections,
                 List.of(), List.of());

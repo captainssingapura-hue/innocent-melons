@@ -3,8 +3,10 @@ package melons.innocent.road.mapping;
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
 import melons.innocent.road.spec.Arm;
 import melons.innocent.road.spec.Carrier;
+import melons.innocent.road.spec.Elevation;
 import melons.innocent.road.spec.End;
 import melons.innocent.road.spec.Fork;
+import melons.innocent.road.spec.Given;
 import melons.innocent.road.spec.Junction;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Pose;
@@ -31,6 +33,8 @@ record Writing(String called, int digits) implements StatelessFunctionalObject {
     /** To a hundredth, as they are made from a map; what is raised is in many more and shorter lengths. */
     private static final int MADE = 2;
     private static final int RAISED = 5;
+    /** What is written where something is not said, and left to be derived. */
+    static final String UNSAID = "~";
     private static final String WHOSE = "# Map data (c) OpenStreetMap contributors, available under the Open Database"
             + " License (ODbL).";
 
@@ -106,8 +110,13 @@ record Writing(String called, int digits) implements StatelessFunctionalObject {
         for (final Section section : road.sections()) {
             final String laid = line("section", number(section.length().or(0.0)), String.format(Locale.ROOT, "%.12e",
                     section.bend().curvature()), "" + (section.laid().stream().filter(l -> l.wide() > 0).count() - 2));
-            final double slope = section.slope().percent();
-            lines.add(slope == 0 ? laid : line(laid, String.format(Locale.ROOT, "%.9f", slope)));
+            // a slope only where it is stated and not level, or left to be derived; how high, only where that is said
+            final String slope = section.slope().stated().map(grade -> String.format(Locale.ROOT, "%.9f", grade
+                    .percent())).orElse(UNSAID);
+            final boolean high = section.start().stated().isPresent() || section.end().stated().isPresent();
+            lines.add(high ? line(laid, slope, up(section.start()), up(section.end()))
+                    : section.slope().stated().filter(grade -> grade.percent() == 0).isPresent() ? laid
+                    : line(laid, slope));
         }
         for (final Stretch stretch : road.carried()) {
             lines.add(line("carried", number(stretch.from()), number(stretch.to()),
@@ -134,6 +143,11 @@ record Writing(String called, int digits) implements StatelessFunctionalObject {
                     " %.9f", at.heading()) + (at.up() == 0 ? "" : " " + number(at.up()));
             case End.Round round -> "round";
         };
+    }
+
+    /** How high a section is said to be, or that it is not said. */
+    private String up(final Given<Elevation> said) {
+        return said.stated().map(elevation -> number(elevation.up())).orElse(UNSAID);
     }
 
     private String number(final double number) {

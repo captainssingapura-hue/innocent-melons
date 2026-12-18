@@ -24,6 +24,11 @@
             <version>${road.version}</version>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-map</artifactId>
+            <version>${road.version}</version>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.driving</groupId>
             <artifactId>driving-roads</artifactId>
             <version>${project.version}</version>

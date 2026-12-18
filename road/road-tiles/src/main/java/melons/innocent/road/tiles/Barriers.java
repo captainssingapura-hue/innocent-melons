@@ -2,6 +2,7 @@ package melons.innocent.road.tiles;import hue.captains.singapura.tao.ontology.Sc
 
 import melons.innocent.road.spec.BarrierType;
 import melons.innocent.road.spec.CarrierType;
+import melons.innocent.road.spec.Side;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,13 +10,15 @@ import java.util.Optional;
 
 /**
  * Where a piece of road has barriers: all along its edges, unless it is said to have none, but where another road as
- * good as level with it goes on from the edge, unless that is one with traffic the other way. Each ends where that road
- * begins, not at the row before, so that the one road's runs on into the other's.
+ * good as level with it goes on from the edge, unless that is one with traffic the other way; and where a road leaving
+ * it or joining it runs beside it as one carriageway, however high either is there, until their edges part. Each ends
+ * where that road begins, not at the row before, so that the one road's runs on into the other's.
  *
  * @param shared    it, with those it shares ground with
  * @param furnished what says what they are
+ * @param beside    where roads leaving and joining others run beside them
  */
-record Barriers(Shared shared, Furnished furnished) implements Scalar {
+record Barriers(Shared shared, Furnished furnished, Beside beside) implements Scalar {
 
     /** Where out from a road's edge another is looked for: no further than two barriers take up between them. */
     private static final double[] OUT = {Barrier.WIDE, 2 * Barrier.WIDE};
@@ -107,8 +110,14 @@ record Barriers(Shared shared, Furnished furnished) implements Scalar {
         return one.toward(other, (from + to) / 2);
     }
 
-    /** Whether another road goes on from an edge of one, as good as level with it, and not against it. */
+    /**
+     * Whether another road goes on from an edge of one: one leaving or joining it, running beside it there; or one as
+     * good as level with it, and not against it.
+     */
     private boolean open(final Row row, final boolean right) {
+        if (beside.at(shared.piece().stretch().road(), row.s(), right ? Side.RIGHT : Side.LEFT).isPresent()) {
+            return true;
+        }
         for (final double out : OUT) {
             final double u = right ? row.edge() + out : row.left() - out;
             for (final Piece other : shared.others()) {

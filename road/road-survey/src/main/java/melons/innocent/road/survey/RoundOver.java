@@ -67,7 +67,9 @@ public record RoundOver(String name, Pose middle, double span, double apart, dou
         final List<Coming> all = new ArrayList<>(coming);
         all.add(new Coming(FAR, FAR, facing(beside(side, span / 2, apart / 2), inward)));
         all.add(new Coming(NEAR, NEAR, facing(beside(side, span / 2, -apart / 2), inward)));
-        final List<Coming> round = all.stream().sorted(Comparator.comparingDouble(one -> way(at, one.at()))).toList();
+        // with the clock from the road under it, between the bridges, where no arm comes: none goes either side of it
+        final List<Coming> round = all.stream().sorted(Comparator.comparingDouble(one -> ((way(at, one.at()) - inward)
+                % 360 + 360) % 360)).toList();
         final List<Arm> arms = new ArrayList<>();
         final List<String> named = round.stream().map(Coming::arm).distinct().toList();
         for (final String arm : named) {

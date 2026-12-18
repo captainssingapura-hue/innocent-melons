@@ -1,7 +1,6 @@
 package melons.innocent.driving.town;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
-import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Sweep;
 import melons.innocent.road.spec.Authority;
 import melons.innocent.road.spec.Governed;
@@ -12,11 +11,8 @@ import melons.innocent.road.spec.Side;
 import melons.innocent.road.standard.Standards;
 import melons.innocent.road.standard.common.CommonRoad;
 import melons.innocent.road.standard.common.CommonStandard;
-import melons.innocent.road.survey.Gathering;
-import melons.innocent.road.survey.Redrawing;
 
 import java.time.Year;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,9 +29,6 @@ public record Town() implements StatelessFunctionalObject {
     private static final Governed ANYONE = new Governed(new Authority("a made-up town", Optional.of(
             CommonStandard.ANYONE), Side.RIGHT), Year.of(2026));
     private static final double METRE = 100;
-    private static final double CORNER = 10 * METRE;
-    /** How near its middle a junction's mouths are, at least. */
-    private static final double LEAST = 12 * METRE;
 
     private static final CommonRoad.Street MAIN = new CommonRoad.Street(CommonRoad.Role.ARTERIAL,
             CommonRoad.Street.Speed.KMH_50);
@@ -77,28 +70,8 @@ public record Town() implements StatelessFunctionalObject {
 
     /** Them and their junctions, each street brought exactly to its mouths. */
     public Network network() {
-        final Map<String, Junction> junctions = new LinkedHashMap<>();
-        List.of(CROSS, TEE, FIVE, SIX).forEach(name -> junctions.put(name, junction(name)));
-        final List<Road> roads = new ArrayList<>();
-        LINKS.forEach(link -> roads.addAll(link.roads(junctions.get(link.from()), junctions.get(link.to()))));
-        return new Redrawing(new Layout(new Network(ANYONE, roads, List.copyOf(junctions.values()), List.of(),
-                List.of()), standards()), (road, s) -> 0).network();
-    }
-
-    private Junction junction(final String name) {
-        final List<Gathering.Street> streets = new ArrayList<>();
-        for (final Link link : LINKS) {
-            final Sweep.Spot from = PLACES.get(link.from());
-            final Sweep.Spot to = PLACES.get(link.to());
-            if (link.from().equals(name)) {
-                streets.add(link.street().at(link.street().name(), link.bearing(true, from, to), true, CORNER));
-            }
-            if (link.to().equals(name)) {
-                streets.add(link.street().at(link.street().name() + " back", link.bearing(false, from, to), false,
-                        CORNER));
-            }
-        }
-        final Sweep.Spot at = PLACES.get(name);
-        return new Gathering(name, at.x() * METRE, at.z() * METRE, 0, streets, LEAST).junction();
+        final Map<String, Sweep.Spot> places = new LinkedHashMap<>();
+        List.of(CROSS, TEE, FIVE, SIX).forEach(name -> places.put(name, PLACES.get(name)));
+        return new Plan(ANYONE, places, LINKS, List.of()).network(standards());
     }
 }

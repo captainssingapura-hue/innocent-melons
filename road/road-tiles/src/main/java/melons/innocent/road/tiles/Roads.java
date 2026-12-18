@@ -161,7 +161,7 @@ public final class Roads {
 
     /** The barriers along {@code shared}: wherever no other road goes on from its edge. */
     public List<Barrier> barriers(final Shared shared) {
-        return new Barriers(shared, furnished).barriers();
+        return new Barriers(shared, furnished, beside).barriers();
     }
 
     /** The things along them. */

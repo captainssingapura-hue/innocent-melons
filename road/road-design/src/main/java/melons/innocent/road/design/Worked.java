@@ -13,6 +13,7 @@ import melons.innocent.road.core.Taper;
 import melons.innocent.road.core.VerticalCurve;
 import melons.innocent.road.core.Width;
 import melons.innocent.road.spec.Given;
+import melons.innocent.road.spec.Profile;
 import melons.innocent.road.spec.Road;
 import melons.innocent.road.spec.Section;
 import melons.innocent.road.spec.Side;
@@ -21,6 +22,7 @@ import melons.innocent.road.standard.Settling;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
@@ -56,7 +58,8 @@ public record Worked(Road road, Eased<Grade> slope, Eased<Curvature> bend, List<
      * wide as it is to be at once, the lanes going on beside it.
      */
     public Worked(final Road road, final Rules rules, final List<Double> handed) {
-        this(new Easing(new Settling(rules).settled(road), rules, handed));
+        this(new Easing(new Settling(rules).settled(new Profile(road).graded(OptionalDouble.empty(),
+                OptionalDouble.empty())), rules, handed));
     }
 
     private Worked(final Easing easing) {
@@ -118,7 +121,7 @@ public record Worked(Road road, Eased<Grade> slope, Eased<Curvature> bend, List<
         }
 
         Eased<Grade> slope() {
-            return new Eased<>(starts(), through(Section::slope), VerticalCurve::new,
+            return new Eased<>(starts(), through(section -> section.slope().or(new Grade(0))), VerticalCurve::new,
                     (curve, rising) -> rising ? curve.sag(design()) : curve.crest(design()));
         }
 

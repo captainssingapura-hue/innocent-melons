@@ -3,7 +3,6 @@ package melons.innocent.road.rising;
 import melons.innocent.road.design.Alignment;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.spec.Carrier;
-import melons.innocent.road.spec.Elevation;
 import melons.innocent.road.spec.End;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Given;
@@ -109,7 +108,7 @@ class RaisingTest {
     /** An elevation said is kept, whatever else there is; the road comes to it and from it as gently as it may. */
     @Test
     void asHighAsItIsSaidToBe() {
-        final Raising.Raised raised = raised("under", 50_000, 70_000, new Elevation.Absolute(-1_500));
+        final Raising.Raised raised = raised("under", 50_000, 70_000, new Height.Up(-1_500));
         assertEquals(List.of(), raised.left());
         assertEquals(List.of(), raised.unmet());
         final Layout layout = new Layout(raised.network(), standards);
@@ -123,23 +122,23 @@ class RaisingTest {
         // with so much room under it already, the other need not rise
         assertEquals(0, layout.lines().get("over").at(LENGTH / 2).up(), 30);
         // told from the ground it is the same, while that is flat
-        assertEquals(raised.network(), raised("under", 50_000, 70_000, new Elevation.Relative(Elevation.Level.GROUND,
+        assertEquals(raised.network(), raised("under", 50_000, 70_000, new Height.Over(Height.Level.GROUND,
                 -1_500)).network());
     }
 
     @Test
     void whatCannotBeSaidSoAndWhatCannotBeKnown() {
         // 20 m up 100 m from where it begins on the ground: it is there, as is said, and told to be too steep
-        final Raising.Raised raised = raised("over", 10_000, 30_000, new Elevation.Absolute(2_000));
+        final Raising.Raised raised = raised("over", 10_000, 30_000, new Height.Up(2_000));
         assertEquals(2_000, new Layout(raised.network(), standards).lines().get("over").at(20_000).up(), 150);
         assertEquals(1, raised.unmet().size());
         assertTrue(raised.unmet().getFirst().startsWith("over is as steep as"), raised.unmet().getFirst());
-        assertThrows(IllegalArgumentException.class, () -> raised("under", 50_000, 70_000, new Elevation.Relative(
-                Elevation.Level.SEABED, -1_400)));
-        assertThrows(IllegalArgumentException.class, () -> raised("no road", 0, 10, new Elevation.Absolute(0)));
+        assertThrows(IllegalArgumentException.class, () -> raised("under", 50_000, 70_000, new Height.Over(
+                Height.Level.SEABED, -1_400)));
+        assertThrows(IllegalArgumentException.class, () -> raised("no road", 0, 10, new Height.Up(0)));
     }
 
-    private Raising.Raised raised(final String road, final double from, final double to, final Elevation elevation) {
+    private Raising.Raised raised(final String road, final double from, final double to, final Height elevation) {
         return raising.raised(network(List.of(under, over), List.of(), List.of("over")), Set.of(), new Stated(
                 new SectionValues<>(List.of(new SectionValues.Said<>(new RoadSection(road, from, to), elevation))),
                 new FlatLand()));
