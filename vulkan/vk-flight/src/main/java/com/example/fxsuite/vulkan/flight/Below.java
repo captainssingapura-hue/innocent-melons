@@ -9,4 +9,13 @@ public interface Below {
 
     /** How high whatever lies at ({@code x}, {@code z}) reaches. */
     double under(double x, double z);
+
+    /**
+     * How high whatever lies at ({@code x}, {@code z}) reaches at or under the height {@code from}: what is below
+     * something that is itself so high, which under a roof is the floor and not the roof. The top of all there is,
+     * unless what is below says otherwise, as open land need not.
+     */
+    default double under(final double x, final double z, final double from) {
+        return under(x, z);
+    }
 }

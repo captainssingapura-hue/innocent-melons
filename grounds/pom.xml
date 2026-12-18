@@ -33,6 +33,8 @@
         <module>ground-walk</module>
         <!-- Fixtures installed on towers' roofs. -->
         <module>ground-roofs</module>
+        <!-- Groundwork between a building and the land: a block, or pillars down to the solid layer. -->
+        <module>ground-works</module>
     </modules>
 
     <dependencyManagement>

@@ -76,6 +76,11 @@ public record Tower() {
         return its("skeleton");
     }
 
+    /** Where it bears on what is under it: asked by whatever holds it up, and offered to no engine. */
+    public Attribute bears() {
+        return its("bears");
+    }
+
     public Attribute boxes() {
         return its("boxes");
     }
@@ -108,6 +113,7 @@ public record Tower() {
                 new WallPanel(this).kind(), new WallPanel(this, Half.GLASS).kind(), new WallTrim(this).kind()))));
         slots.put(skeleton(), new Slot(Skeleton.class, new Source.Derived(new SkeletonOf(footprint(), storeys(),
                 core()))));
+        slots.put(bears(), new Slot(Bearings.class, new Source.Derived(new BearingsOf(skeleton()))));
         slots.put(boxes(), new Slot(Boxes.class, new Source.Derived(new BoxesOf(skeleton(), built()))));
         slots.put(solid(), new Slot(Blocks.class, new Source.Derived(new SolidOf(skeleton(), built()))));
         slots.put(faces(), new Slot(Faces.class, new Source.Derived(new FacesOf(skeleton(), built()))));

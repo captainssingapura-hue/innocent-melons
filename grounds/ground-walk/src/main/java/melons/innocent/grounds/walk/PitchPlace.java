@@ -10,14 +10,12 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Block;
-import com.example.fxsuite.vulkan.form.Cuboid;
 import com.example.fxsuite.vulkan.form.Forming;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Looks;
-import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
@@ -38,15 +36,11 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The pitches on the card, on concrete: each one mesh made from how its faces and its fittings' are laid out, every
- * piece a box whose faces lay their material's pattern as they lie. Nothing here knows what a pitch is.
+ * The fixtures on the card, and the ground they stand on or in, drawn as the slab with pits that it is: each one mesh
+ * made from how its faces and its fittings' are laid out, every piece a box whose faces lay their material's pattern
+ * as they lie. Nothing here knows what a pitch is.
  */
 final class PitchPlace implements Place {
-
-    /** How far the ground reaches each way, how thick it is, and how far under where height is nothing its top is. */
-    private static final double GROUND = 200_000;
-    private static final double THICK = 100;
-    private static final double UNDER = 2;
 
     private record Drawn(Whole whole, Copies copies) {
     }
@@ -57,7 +51,6 @@ final class PitchPlace implements Place {
             "dog".equals(System.getProperty("pitch.figure", "bot")) ? 1 : 0);
     private final String said;
     private Looks looks;
-    private Shaped ground;
     private Looked paved;
 
     PitchPlace(final Card card, final Laid laid, final melons.innocent.grounds.walk.Laid pitches,
@@ -68,7 +61,14 @@ final class PitchPlace implements Place {
             final Surfaced surfaces = new Surfaced();
             pitches.fits(new Needs(new Askers.MeshGenerator(), Set.of(new Aspects.SurfaceLayout())));
             paved = looks.of(surfaces.of(new Materials.Concrete()));
-            ground = new Shaped(card, laid, new Cuboid(2 * GROUND, THICK, 2 * GROUND).formed(), false);
+            final List<Whole.Piece> slabs = new ArrayList<>();
+            for (final Bounds slab : pitches.yard().pieces()) {
+                slabs.add(new Whole.Piece(paved, new Vec3(1, 1, 1), new Block(new Vec3(slab.least().across(),
+                        slab.least().up(), slab.least().along()), new Vec3(slab.most().across(), slab.most().up(),
+                        slab.most().along())).formed(), new Mat4()));
+            }
+            all.add(new Drawn(new Whole(card, laid, slabs), card.copies(laid, 1).filled(List.of(new Filling(
+                    laid.copy()).with("copied", new Mat4().columns())))));
             final StringBuilder lines = new StringBuilder();
             for (final melons.innocent.grounds.walk.Laid.Stood one : pitches.stood()) {
                 final List<Whole.Piece> pieces = new ArrayList<>();
@@ -149,7 +149,6 @@ final class PitchPlace implements Place {
 
     @Override
     public void drawn(final Pass pass, final Camera camera) {
-        paved.drawn(pass, ground, new Mat4(new Vec3(0, -THICK / 2 - UNDER, 0)), camera, 1);
         all.forEach(one -> one.whole().drawn(pass, camera, one.copies()));
     }
 
@@ -165,10 +164,6 @@ final class PitchPlace implements Place {
             one.copies().close();
         });
         all.clear();
-        if (ground != null) {
-            ground.close();
-            ground = null;
-        }
         if (looks != null) {
             looks.close();
             looks = null;

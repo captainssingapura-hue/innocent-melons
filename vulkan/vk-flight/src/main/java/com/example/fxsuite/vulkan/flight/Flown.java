@@ -202,7 +202,7 @@ public final class Flown implements Roaming {
     @Override
     public Vec3 foot(final double blend) {
         final Vec3 feet = shown(blend).feet();
-        return new Vec3(feet.x(), below.under(feet.x(), feet.z()), feet.z());
+        return new Vec3(feet.x(), below.under(feet.x(), feet.z(), feet.y() + 1), feet.z());
     }
 
     @Override

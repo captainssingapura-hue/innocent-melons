@@ -34,7 +34,10 @@ public final class InScene implements Setting {
     /** How much room there is to be round a line of sight, in centimetres. */
     private static final double ROOM = 12;
 
-    private final Walkable ground = new Level("the ground", new SubWorlds.GenericOpenGround(), 0, GRIPS);
+    /**
+     * The level ground under everything, where the scene is taken to stand on one; none, where the ground is its own.
+     */
+    private final List<Walkable> ground;
     /** The solids that have been asked about in this scene, each where it stands. */
     private final Map<String, Solidly> standing = new TreeMap<>();
     private Scene scene;
@@ -44,8 +47,19 @@ public final class InScene implements Setting {
     private Scene before;
     private double ticked = 1;
 
-    /** Going about in {@code scene}. */
+    /** Going about in {@code scene}, over level ground where height is nothing. */
     public InScene(final Scene scene) {
+        this(scene, true);
+    }
+
+    /**
+     * Going about in {@code scene}: over level ground where height is nothing if {@code grounded}; else with nothing
+     * under anything but what the scene itself has, so that whatever is to be stood on is a thing of the scene, and
+     * where there is none a figure falls.
+     */
+    public InScene(final Scene scene, final boolean grounded) {
+        this.ground = grounded ? List.of(new Level("the ground", new SubWorlds.GenericOpenGround(), 0, GRIPS))
+                : List.of();
         this.scene = scene;
         this.before = scene;
     }
@@ -132,7 +146,7 @@ public final class InScene implements Setting {
 
     @Override
     public List<Walkable> surfaces() {
-        return List.of(ground);
+        return ground;
     }
 
     @Override

@@ -137,12 +137,12 @@ public record Stand(Tower tower, Matrix matrix, Resolved resolved) {
     }
 
     /** What going about them on foot needs to be told of a thing: its own shape, from which what bears it is found. */
-    Needs moves() {
+    public Needs moves() {
         return new Needs(new Askers.SurfaceMoves(), Set.of(new Aspects.SolidShape()));
     }
 
     /** {@code one} as an umbrella object of the scene, each thing attached to it as it is set beforehand. */
-    Umbrella umbrella(final Matrix.Stood one) {
+    public Umbrella umbrella(final Matrix.Stood one) {
         final Id id = one.existence().id();
         final Map<String, Umbrella> parts = new HashMap<>();
         for (final Attached attached : attached(id)) {
