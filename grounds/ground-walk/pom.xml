@@ -18,6 +18,11 @@
         and walked on.
     </description>
 
+    <properties>
+        <!-- which walk exec:java opens: PitchWalk, or RideWalk with -Dground.main=RideWalk -->
+        <ground.main>PitchWalk</ground.main>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>melons.innocent.testkit</groupId>
@@ -66,7 +71,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>
                 <configuration>
-                    <mainClass>melons.innocent.grounds.walk.PitchWalk</mainClass>
+                    <mainClass>melons.innocent.grounds.walk.${ground.main}</mainClass>
                 </configuration>
             </plugin>
             <plugin>

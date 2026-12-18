@@ -64,7 +64,8 @@ record Laid(List<Stood> stood, Resolved resolved) {
         this(new Laid(List.of(), new Resolved(Map.of())).laid(size, new Pitch(), new Garden()));
     }
 
-    private Laid(final List<Stood> stood) {
+    /** Those fixtures, wherever each is. */
+    Laid(final List<Stood> stood) {
         this(stood, new Laid(stood, new Resolved(Map.of())).all());
     }
 
@@ -195,7 +196,7 @@ record Laid(List<Stood> stood, Resolved resolved) {
     }
 
     /** {@code one} as an umbrella object of the scene: a part to each block of it and of what is fitted to it. */
-    private Umbrella umbrella(final Stood one) {
+    Umbrella umbrella(final Stood one) {
         final Id id = one.existence().id();
         final Map<String, Umbrella.Fitted> parts = new TreeMap<>();
         final List<Umbrella> solids = had(new Ask(id, one.kind().offers().aspects().get(new Aspects.SolidShape())),

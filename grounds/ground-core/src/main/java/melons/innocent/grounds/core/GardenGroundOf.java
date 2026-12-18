@@ -35,7 +35,7 @@ public record GardenGroundOf(Attribute size, Attribute shaping, boolean piecewis
         final double across = garden.width() / 2;
         final double along = garden.length() / 2;
         final Surface surface = new Lined(new Bounds(new Spot(-across, 0, -along), new Spot(across, 0, along)),
-                shaped.apart(), shaped::high).surface();
+                shaped.apart(), (x, z) -> shaped.high(x, z, garden)).surface();
         if (!piecewise) {
             return surface;
         }

@@ -1,0 +1,66 @@
+package melons.innocent.grounds.walk;
+
+import com.example.fxsuite.texture.materials.Material;
+import com.example.fxsuite.texture.materials.Surfaced;
+import com.example.fxsuite.vulkan.form.Block;
+import com.example.fxsuite.vulkan.form.Forming;
+import com.example.fxsuite.vulkan.form.Mesh;
+import com.example.fxsuite.vulkan.render.Looks;
+import com.example.fxsuite.vulkan.render.Whole;
+import com.example.fxsuite.vulkan.space.Mat4;
+import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.core.faces.Cover;
+import melons.innocent.core.faces.Faces;
+import melons.innocent.core.faces.Panel;
+import melons.innocent.core.faces.Patch;
+import melons.innocent.core.faces.Sheet;
+import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * What makes a thing's mesh from how its faces are laid out and from nothing else of it: a box to each flat piece, its
+ * pattern lying as each face lies, and two triangles to each patch of a sheet, its pattern laid as on the flat.
+ */
+record Meshed(Looks looks, Surfaced surfaces) {
+
+    List<Whole.Piece> pieces(final Faces faces) {
+        final List<Whole.Piece> pieces = new ArrayList<>();
+        for (final Panel panel : faces.panels()) {
+            final Bounds box = panel.box();
+            pieces.add(piece(panel.cover(), new Block(new Vec3(box.least().across(), box.least().up(),
+                    box.least().along()), new Vec3(box.most().across(), box.most().up(), box.most().along()))
+                    .formed()));
+        }
+        for (final Sheet sheet : faces.sheets()) {
+            if (!sheet.patches().isEmpty()) {
+                pieces.add(piece(sheet.cover(), formed(sheet)));
+            }
+        }
+        return pieces;
+    }
+
+    private Whole.Piece piece(final Cover cover, final Mesh mesh) {
+        return new Whole.Piece(looks.of(surfaces.of((Material) cover.material())), new Vec3(cover.red(), cover.green(),
+                cover.blue()), mesh, new Mat4());
+    }
+
+    private Mesh formed(final Sheet sheet) {
+        final Forming forming = new Forming(new Vec3(0, 0, 0));
+        for (final Patch patch : sheet.patches()) {
+            int first = -1;
+            for (int corner = 0; corner < 4; corner++) {
+                final Spot at = patch.corners().get(corner);
+                final Spot faces = patch.facings().get(corner);
+                final int point = forming.point(new Vec3(at.across(), at.up(), at.along()), new Vec3(faces.across(),
+                        faces.up(), faces.along()), new Vec3(at.across(), at.along(), at.up()));
+                first = corner == 0 ? point : first;
+            }
+            forming.faced(first, first + 1, first + 2);
+            forming.faced(first, first + 2, first + 3);
+        }
+        return forming.formed();
+    }
+}

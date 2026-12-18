@@ -20,9 +20,9 @@ import java.util.Optional;
  * @param stops  how far along each stop is, in the order they come
  * @param waits  how long it stands at each, in seconds
  */
-record ToAndFro(String part, Confined engine, List<Double> stops, double waits) implements Mover {
+public record ToAndFro(String part, Confined engine, List<Double> stops, double waits) implements Mover {
 
-    ToAndFro {
+    public ToAndFro {
         stops = List.copyOf(stops);
     }
 

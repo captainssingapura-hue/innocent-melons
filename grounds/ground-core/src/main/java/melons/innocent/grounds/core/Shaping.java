@@ -17,8 +17,8 @@ public record Shaping(double deep, double apart, List<Mound> mounds) implements 
         }
     }
 
-    /** How high the ground is at a spot. */
-    public double high(final double across, final double along) {
-        return mounds.stream().mapToDouble(mound -> mound.at(across, along)).sum();
+    /** How high the ground is at a spot of a garden of that size. */
+    public double high(final double across, final double along, final GardenSize of) {
+        return mounds.stream().mapToDouble(mound -> mound.at(across, along, of)).sum();
     }
 }

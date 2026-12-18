@@ -80,10 +80,11 @@ public record Garden() implements Fixture {
      * promontory standing out into it from the near side, where a pavilion would stand; and behind the pond a hill of
      * two rises, with a shoulder coming down beside the water.
      */
-    private Shaping usual() {
-        return new Shaping(350, 100, List.of(new Mound(0, -400, 1_500, -160), new Mound(-700, -1_300, 900, -120),
-                new Mound(800, 500, 800, -110), new Mound(900, -1_500, 600, 150), new Mound(-600, 2_000, 950, 500),
-                new Mound(500, 2_200, 750, 350), new Mound(-1_400, 600, 550, 180)));
+    public Shaping usual() {
+        return new Shaping(350, 100, List.of(new Mound(0, -4.0 / 30, 0.75, -0.08),
+                new Mound(-0.35, -13.0 / 30, 0.45, -0.06), new Mound(0.4, 5.0 / 30, 0.4, -0.055),
+                new Mound(0.45, -0.5, 0.3, 0.075), new Mound(-0.3, 20.0 / 30, 0.475, 0.25),
+                new Mound(0.25, 22.0 / 30, 0.375, 0.175), new Mound(-0.7, 0.2, 0.275, 0.09)));
     }
 
     @Override
