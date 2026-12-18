@@ -3,12 +3,14 @@ package melons.innocent.towers.walk;
 import com.example.fxsuite.avatar.sim.Obstacles;
 import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.texture.materials.Surfaced;
+import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Cuboid;
 import com.example.fxsuite.vulkan.layout.Filling;
+import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Shaped;
@@ -23,6 +25,7 @@ import melons.innocent.towers.core.Matrix;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.Supplier;
 
@@ -45,6 +48,10 @@ final class TowersPlace implements Place {
     private final Laid laid;
     private final Stand stand;
     private final Supplier<Scene> scene;
+    private final Optional<Engines> walking;
+    /** Which figure goes about: the bot, or the robot dog. */
+    private final Dial figure = new Dial("The figure", List.of("the bot", "the robot dog"),
+            "dog".equals(System.getProperty("towers.figure", "bot")) ? 1 : 0);
     private final Map<String, Stood> all = new TreeMap<>();
     private Meshing meshing;
     private Looks looks;
@@ -54,11 +61,16 @@ final class TowersPlace implements Place {
 
     /** The matrix as it is set beforehand, nothing of it ever changed. */
     TowersPlace(final Card card, final Laid laid, final Stand stand) {
-        this(card, laid, stand, new Fixed(stand.scene()));
+        this(card, laid, stand, new Fixed(stand.scene()), Optional.empty());
     }
 
-    /** The matrix as it is in whatever scene {@code scene} gives, asked before each frame. */
-    TowersPlace(final Card card, final Laid laid, final Stand stand, final Supplier<Scene> scene) {
+    /**
+     * The matrix as it is in whatever scene {@code scene} gives, asked before each frame; whichever figure is chosen in
+     * the walk's window is the one of {@code walking} that goes about.
+     */
+    TowersPlace(final Card card, final Laid laid, final Stand stand, final Supplier<Scene> scene,
+                final Optional<Engines> walking) {
+        this.walking = walking;
         this.card = card;
         this.laid = laid;
         this.stand = stand;
@@ -119,7 +131,13 @@ final class TowersPlace implements Place {
     }
 
     @Override
+    public List<Dial> dials() {
+        return walking.isPresent() ? List.of(figure) : List.of();
+    }
+
+    @Override
     public void readied(final Camera camera) {
+        walking.ifPresent(engines -> engines.chosen(figure.step()));
         followed();
     }
 

@@ -17,6 +17,9 @@ import melons.innocent.core.scene.Changes;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
+import melons.innocent.core.scene.Blocks;
+import melons.innocent.physics.existences.Askers;
+import melons.innocent.physics.existences.Aspects;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.towers.core.Cell;
 import melons.innocent.towers.core.PanelInScene;
@@ -34,6 +37,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The matrix of towers as whoever asks of them has it, with no card: each asker is first held against what a tower
@@ -65,10 +69,12 @@ record Stand(Tower tower, WallPanel panel, Matrix matrix, Resolved resolved) {
         final List<Ask> asks = new ArrayList<>();
         for (final Matrix.Stood one : matrix.stood()) {
             final Id id = one.existence().id();
-            asks.addAll(List.of(new Ask(id, tower.faces()), new Ask(id, tower.boxes()), new Ask(id, tower.panels())));
+            asks.addAll(List.of(new Ask(id, tower.faces()), new Ask(id, tower.boxes()), new Ask(id, tower.panels()),
+                    new Ask(id, tower.solid())));
             for (final Where at : wheres) {
                 asks.add(new Ask(panel.id(id, at), panel.faces()));
                 asks.add(new Ask(panel.id(id, at), panel.boxes()));
+                asks.add(new Ask(panel.id(id, at), panel.solid()));
                 asks.add(new Ask(panel.id(id, at), panel.cell()));
                 asks.add(new Ask(panel.id(id, at), panel.state()));
             }
@@ -124,6 +130,11 @@ record Stand(Tower tower, WallPanel panel, Matrix matrix, Resolved resolved) {
         return all.stream().map(box -> new Bounds(box.least().plus(by), box.most().plus(by))).toList();
     }
 
+    /** What going about them on foot needs to be told of a thing: its own shape, from which what bears it is found. */
+    Needs moves() {
+        return new Needs(new Askers.SurfaceMoves(), Set.of(new Aspects.SolidShape()));
+    }
+
     /** {@code one} as an umbrella object of the scene, each panel in the state it is set in beforehand. */
     Umbrella umbrella(final Matrix.Stood one) {
         final Id id = one.existence().id();
@@ -133,7 +144,7 @@ record Stand(Tower tower, WallPanel panel, Matrix matrix, Resolved resolved) {
             panels.put(where, new PanelInScene(had(new Ask(panel.id(id, where), panel.cell()), Cell.class),
                     new Seated(skeleton, where), had(new Ask(panel.id(id, where), panel.state()), PanelState.class)));
         }
-        return new TowerInScene(had(new Ask(id, tower.boxes()), Boxes.class).all(), panels).umbrella();
+        return new TowerInScene(had(new Ask(id, tower.solid()), Blocks.class).all(), panels).umbrella();
     }
 
     /** What {@code one} is called in the scene. */
@@ -143,6 +154,7 @@ record Stand(Tower tower, WallPanel panel, Matrix matrix, Resolved resolved) {
 
     /** All of them in one scene, each a root where it stands, nothing yet changed in play. */
     Scene scene() {
+        fits(moves());
         Changes changes = new Scene().changes();
         for (final Matrix.Stood one : matrix.stood()) {
             changes = changes.rooted(name(one), umbrella(one), new Frame(new Spot(one.across(), 0, one.along())));

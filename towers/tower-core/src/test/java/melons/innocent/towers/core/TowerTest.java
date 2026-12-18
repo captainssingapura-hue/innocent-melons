@@ -70,9 +70,9 @@ class TowerTest {
         assertEquals(List.of("the surface-moves and a office-tower: nobody has said what answers walkable-surfaces"),
                 fit.problems(new Needs(new Askers.SurfaceMoves(), Set.of(new Aspects.WalkableSurfaces(),
                         new Aspects.BoxModel())), tower.offers()));
-        assertEquals(List.of("the fine-collision and a curtain-wall: it needs its solid-shape, which is not offered"),
-                new Fit(tower.contracts().and(new Aspects.SolidShape(), Boxes.class), plan).problems(new Needs(
-                        new Askers.FineCollision(), Set.of(new Aspects.SolidShape())), panel.offers()));
+        final Needs moves = new Needs(new Askers.SurfaceMoves(), Set.of(new Aspects.SolidShape()));
+        assertEquals(List.of(), fit.problems(moves, tower.offers()));
+        assertEquals(List.of(), fit.problems(moves, panel.offers()));
         assertEquals(List.of("the mesh-generator and a office-tower: surface-layout is answered by a Boxes, and the"
                 + " faces of a tower is a Faces"), new Fit(tower.contracts().and(new Aspects.SurfaceLayout(),
                 Boxes.class),

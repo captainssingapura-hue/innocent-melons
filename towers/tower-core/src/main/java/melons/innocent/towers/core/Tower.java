@@ -12,6 +12,7 @@ import melons.innocent.core.attributes.Slot;
 import melons.innocent.core.attributes.Source;
 import melons.innocent.core.faces.Faces;
 import melons.innocent.core.scene.Boxes;
+import melons.innocent.core.scene.Blocks;
 import melons.innocent.physics.existences.Aspects;
 
 import java.util.HashMap;
@@ -66,6 +67,10 @@ public record Tower() {
         return its("boxes");
     }
 
+    public Attribute solid() {
+        return its("solid");
+    }
+
     public Attribute faces() {
         return its("faces");
     }
@@ -87,6 +92,7 @@ public record Tower() {
         slots.put(skeleton(), new Slot(Skeleton.class, new Source.Derived(new SkeletonOf(footprint(), storeys(),
                 core()))));
         slots.put(boxes(), new Slot(Boxes.class, new Source.Derived(new BoxesOf(skeleton(), built()))));
+        slots.put(solid(), new Slot(Blocks.class, new Source.Derived(new SolidOf(skeleton(), built()))));
         slots.put(faces(), new Slot(Faces.class, new Source.Derived(new FacesOf(skeleton(), built()))));
         return slots;
     }
@@ -101,12 +107,13 @@ public record Tower() {
     /** Which aspects it offers, and by which attribute. */
     public Offers offers() {
         return new Offers(new Buildings.OfficeTower(), Map.of(new Aspects.BoxModel(), boxes(),
-                new Aspects.SurfaceLayout(), faces()));
+                new Aspects.SolidShape(), solid(), new Aspects.SurfaceLayout(), faces()));
     }
 
     /** What answers each aspect that there is a contract for so far. */
     public Contracts contracts() {
-        return new Contracts().and(new Aspects.BoxModel(), Boxes.class).and(new Aspects.SurfaceLayout(), Faces.class);
+        return new Contracts().and(new Aspects.BoxModel(), Boxes.class).and(new Aspects.SolidShape(), Blocks.class)
+                .and(new Aspects.SurfaceLayout(), Faces.class);
     }
 
     /** One of them, called {@code address}, with what is otherwise with it than is usual. */

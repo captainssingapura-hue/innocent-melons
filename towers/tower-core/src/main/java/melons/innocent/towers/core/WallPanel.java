@@ -10,6 +10,7 @@ import melons.innocent.core.attributes.Slot;
 import melons.innocent.core.attributes.Source;
 import melons.innocent.core.faces.Faces;
 import melons.innocent.core.scene.Boxes;
+import melons.innocent.core.scene.Blocks;
 import melons.innocent.physics.existences.Aspects;
 
 import java.util.HashMap;
@@ -51,6 +52,10 @@ public record WallPanel(Tower tower) {
         return its("faces");
     }
 
+    public Attribute solid() {
+        return its("solid");
+    }
+
     public Attribute boxes() {
         return its("boxes");
     }
@@ -69,6 +74,7 @@ public record WallPanel(Tower tower) {
         slots.put(state(), new Slot(PanelState.class, new Source.Derived(new StateOf(of(), where(),
                 tower.status()))));
         slots.put(faces(), new Slot(Faces.class, new Source.Derived(new PanelFacesOf(cell(), state()))));
+        slots.put(solid(), new Slot(Blocks.class, new Source.Derived(new PanelSolidOf(cell(), state()))));
         slots.put(boxes(), new Slot(Boxes.class, new Source.Derived(new PanelBoxesOf(cell(), state()))));
         return slots;
     }
@@ -76,7 +82,7 @@ public record WallPanel(Tower tower) {
     /** Which aspects it offers, and by which attribute. */
     public Offers offers() {
         return new Offers(new Elements.CurtainWall(), Map.of(new Aspects.BoxModel(), boxes(),
-                new Aspects.SurfaceLayout(), faces()));
+                new Aspects.SolidShape(), solid(), new Aspects.SurfaceLayout(), faces()));
     }
 
     /** Who the panel at {@code where} on {@code on} is. */

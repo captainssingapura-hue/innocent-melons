@@ -55,7 +55,8 @@ class TowersOnTheCardTest {
     void theMeshOfATowerIsMadeAgainWhenAPanelOfItIsCrushedAndOfNoOther() {
         final Stand stand = new Stand();
         final Scene[] scene = {stand.scene()};
-        try (Card card = new Card(); TowersPlace place = new TowersPlace(card, laid, stand, () -> scene[0])) {
+        try (Card card = new Card(); TowersPlace place = new TowersPlace(card, laid, stand, () -> scene[0],
+                java.util.Optional.empty())) {
             final long before = place.triangles();
             final Camera seen = new Orbit(new Vec3(0, 3_000, 7_500), 200, 22, 34_000).camera(48, 10);
             place.readied(seen);

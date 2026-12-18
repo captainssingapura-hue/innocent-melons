@@ -67,6 +67,11 @@ public record PanelInScene(Cell cell, Seated seated, PanelState preset, PanelSta
         return other instanceof PanelState next ? new PanelInScene(cell, seated, preset, next) : this;
     }
 
+    /** What it is made of as it is now, as solids in its tower's frame: what its own solids are, seated. */
+    public List<Bounds> solids() {
+        return faces().stream().map(Panel::box).toList();
+    }
+
     @Override
     public List<String> parts(final Bounds where) {
         final List<Panel> faces = faces();
