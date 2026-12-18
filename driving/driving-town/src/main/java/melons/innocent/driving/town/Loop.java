@@ -68,18 +68,27 @@ record Loop(String name, List<String> roads) implements Scalar {
 
     /** How long it is, once round, in metres: of a road it is on only from where it joins it to where it leaves. */
     double length(final Layout layout) {
-        final Network network = layout.network();
         double length = 0;
         for (int k = 0; k < roads.size(); k++) {
-            final String road = roads.get(k);
-            final End joins = network.road(roads.get((k + roads.size() - 1) % roads.size())).orElseThrow().finish();
-            final End leaves = network.road(roads.get((k + 1) % roads.size())).orElseThrow().start();
-            final double whole = layout.lines().get(road).road().length();
-            final double along = at(network, road, leaves).orElse(whole) - at(network, road, joins).orElse(0);
-            // on a road that goes round, past where it begins and on to where it is left
-            length += along < 0 ? along + whole : along;
+            final double[] stretch = stretch(layout, k);
+            length += stretch[1] - stretch[0];
         }
         return length / 100;
+    }
+
+    /**
+     * How far along its {@code k}th road it comes on to it, and how far along it leaves, in centimetres: on a road that
+     * goes round, past where that begins, if it must, and on to where it is left, as far again as the road is long.
+     */
+    double[] stretch(final Layout layout, final int k) {
+        final Network network = layout.network();
+        final String road = roads.get(k);
+        final End joins = network.road(roads.get((k + roads.size() - 1) % roads.size())).orElseThrow().finish();
+        final End leaves = network.road(roads.get((k + 1) % roads.size())).orElseThrow().start();
+        final double whole = layout.lines().get(road).road().length();
+        final double from = at(network, road, joins).orElse(0);
+        final double to = at(network, road, leaves).orElse(whole);
+        return new double[] {from, to < from ? to + whole : to};
     }
 
     /** How far along {@code road} the fork is that {@code end} is at, if it is at one on it. */

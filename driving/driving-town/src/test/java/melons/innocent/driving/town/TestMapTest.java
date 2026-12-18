@@ -3,24 +3,24 @@ package melons.innocent.driving.town;
 import melons.innocent.road.design.Fault;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Soundness;
-import melons.innocent.road.spec.Junction;
 import melons.innocent.road.spec.Network;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
-import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The made-up map is sound, every road ends where it is to, and every loop it names goes round. */
+/** The made-up map is sound, its roads end where they are to, and its loops go round and drive every road. */
 class TestMapTest {
 
     private final TestMap map = new TestMap();
     private final Network network = map.network();
     private final Layout layout = new Layout(network, map.standards());
+    private final Report report = new Report(layout, map.loops());
 
     @Test
     void sound() {
@@ -35,14 +35,17 @@ class TestMapTest {
         assertEquals(List.of(), map.loops().stream().flatMap(loop -> loop.breaks(layout).stream()).toList());
     }
 
-    /** What there is of it, for whoever reads the test's output. */
     @Test
-    void told() {
-        final Map<Integer, Long> ways = network.junctions().stream().collect(Collectors.groupingBy(junction ->
-                junction.arms().size(), TreeMap::new, Collectors.counting()));
-        System.out.printf("%d roads, %.1f km; junctions by ways: %s%n", network.roads().size(), network.roads()
-                .stream().mapToDouble(road -> layout.lines().get(road.name()).road().length()).sum() / 100_000, ways);
-        map.loops().forEach(loop -> System.out.printf("  %s: %.0f m round%n", loop.name(), loop.length(layout)));
-        assertTrue(network.junctions().stream().map(Junction::name).count() >= 10);
+    void everyRoadIsDriven() {
+        assertEquals(List.of(), report.undriven());
+    }
+
+    /** What there is of it, for whoever reads the test's output, and in a file beside it. */
+    @Test
+    void told() throws IOException {
+        final List<String> lines = report.lines();
+        lines.forEach(System.out::println);
+        Files.write(Path.of("target", "test-map.txt"), lines);
+        assertTrue(lines.size() > map.loops().size());
     }
 }

@@ -54,6 +54,21 @@ record TestLoops() implements StatelessFunctionalObject {
                         "Station Avenue 2", "Grand Avenue East 2", "Mill Road 1", "Mill Circus west on")),
                 new Loop("off by the slip south-east", List.of("Ring Road 1", "Station slip south-east",
                         "Station Avenue 1", "East Lane 1", "Station Avenue 2", "Grand Avenue East 2", "Mill Road 1",
-                        "Mill Circus 2", "Mill Circus east on")));
+                        "Mill Circus 2", "Mill Circus east on")),
+                new Loop("old town the other way", List.of("Middle Street 2", "Long Avenue 1", "East Street 1",
+                        "North Street 2")),
+                new Loop("west and round every loop lane", List.of("West Road 1", "Top Loop 1", "North Street 1",
+                        "Hill Loop 1", "East Loop 1", "East Street 2", "Long Avenue 2")),
+                new Loop("every loop lane the other way", List.of("Long Avenue 1", "East Street 1", "East Loop 2",
+                        "Hill Loop 2", "North Street 2", "Top Loop 2", "West Road 2")),
+                new Loop("market to old town", List.of("Market Avenue 2", "Long Avenue 2", "South Road 1")),
+                new Loop("round by the station", List.of("Grand Avenue East 1", "Station Road 1", "High Street East 2",
+                        "Mill Street 2")),
+                new Loop("round the rose to Park Lane", List.of("Park Lane 2", "Park Street 2", "Grand Avenue 1",
+                        "Mill Street 1", "Rose Street 1", "Rose Circle, south to east", "Rose Circle, east to north",
+                        "Rose Circle, north to west")),
+                new Loop("both lanes round beyond the ring", List.of("Grand Avenue East 1", "Station Avenue 1",
+                        "East Lane 2", "Station Avenue 2", "Grand Avenue East 2", "Mill Road 1", "Mill Circus 2",
+                        "Mill Lane 2", "Mill Circus 1", "Mill Road 2")));
     }
 }
