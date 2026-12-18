@@ -18,6 +18,8 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Made-up roads as they are drawn: junctions where their middles are, streets between them, rings that go round on
@@ -76,19 +78,38 @@ record Plan(Governed governed, Map<String, Sweep.Spot> places, List<Link> links,
         roundabouts.forEach(roundabout -> roads.addAll(roundabout.roads(junctions, eases)));
         interchanges.forEach(interchange -> roads.addAll(interchange.roads()));
         final List<Fork> forks = new ArrayList<>();
-        if (!slips.isEmpty() || !ramps.isEmpty()) {
-            final Layout flat = new Layout(network(roads, junctions, List.of()), standards);
-            slips.forEach(slip -> forks.addAll(slip.forks(flat)));
-            ramps.forEach(ramp -> forks.add(ramp.fork(flat)));
-            // where the roads off and on are to go is known once the roads they leave and join are laid out
-            final List<Road> unknown = new ArrayList<>(roads);
-            slips.forEach(slip -> unknown.add(slip.unknown()));
-            ramps.forEach(ramp -> unknown.add(ramp.unknown()));
-            final Layout laid = new Layout(network(unknown, junctions, forks), standards);
-            slips.forEach(slip -> roads.add(slip.road(laid)));
-            ramps.forEach(ramp -> roads.add(ramp.road(laid, List.copyOf(junctions.values()))));
+        // the ramps, and the slips off and on roads that are there already; then those off and on those, and so on
+        final List<Slip> pending = new ArrayList<>(slips);
+        boolean first = true;
+        while (first && !ramps.isEmpty() || !pending.isEmpty()) {
+            final Set<String> there = roads.stream().map(Road::name).collect(Collectors.toSet());
+            final List<Slip> ready = pending.stream().filter(slip -> there.contains(slip.from()) && there.contains(
+                    slip.to())).toList();
+            if (ready.isEmpty() && !(first && !ramps.isEmpty())) {
+                throw new IllegalArgumentException("slip roads off or on no road: " + pending);
+            }
+            stage(roads, junctions, forks, ready, first ? ramps : List.of(), standards);
+            pending.removeAll(ready);
+            first = false;
         }
         return new Redrawing(new Layout(network(roads, junctions, forks), standards), (road, s) -> 0).network();
+    }
+
+    /**
+     * {@code slips} and {@code ramps} added to {@code roads}, and their forks to {@code forks}: where each goes is
+     * known once the roads it leaves and joins are laid out.
+     */
+    private void stage(final List<Road> roads, final Map<String, Junction> junctions, final List<Fork> forks,
+                       final List<Slip> slips, final List<Ramp> ramps, final Standards standards) {
+        final Layout flat = new Layout(network(roads, junctions, forks), standards);
+        slips.forEach(slip -> forks.addAll(slip.forks(flat)));
+        ramps.forEach(ramp -> forks.add(ramp.fork(flat)));
+        final List<Road> unknown = new ArrayList<>(roads);
+        slips.forEach(slip -> unknown.add(slip.unknown()));
+        ramps.forEach(ramp -> unknown.add(ramp.unknown()));
+        final Layout laid = new Layout(network(unknown, junctions, forks), standards);
+        slips.forEach(slip -> roads.add(slip.road(laid)));
+        ramps.forEach(ramp -> roads.add(ramp.road(laid, List.copyOf(junctions.values()))));
     }
 
     private Network network(final List<Road> roads, final Map<String, Junction> junctions, final List<Fork> forks) {

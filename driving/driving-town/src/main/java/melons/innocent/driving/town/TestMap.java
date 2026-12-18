@@ -1,6 +1,7 @@
 package melons.innocent.driving.town;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
+import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Sweep;
 import melons.innocent.road.spec.Authority;
 import melons.innocent.road.spec.Governed;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * A made-up map for roads of every kind to be tried on, where traffic keeps right: the old town's junctions of three
@@ -90,8 +92,8 @@ public record TestMap() implements StatelessFunctionalObject {
             Map.entry(ROSE_GATE, new Sweep.Spot(1_700, 1_300)), Map.entry(FAR_GATE, new Sweep.Spot(1_700, 1_500)),
             Map.entry(EAST_GATE, new Sweep.Spot(3_300, 0)), Map.entry(SW_GATE, new Sweep.Spot(-300, -400)),
             Map.entry(SW_END, new Sweep.Spot(-3_273, -3_373)), Map.entry(NE_GATE, new Sweep.Spot(2_500, 900)),
-            Map.entry(NE_END, new Sweep.Spot(5_473, 3_873)), Map.entry(NW_END, new Sweep.Spot(-3_700, 2_567)),
-            Map.entry(SE_END, new Sweep.Spot(5_900, -2_067)));
+            Map.entry(NE_END, new Sweep.Spot(5_473, 3_873)), Map.entry(NW_END, new Sweep.Spot(-4_601, 3_002)),
+            Map.entry(SE_END, new Sweep.Spot(6_801, -2_502)));
 
     /** Its streets. */
     private static final List<Link> LINKS = List.of(
@@ -149,10 +151,10 @@ public record TestMap() implements StatelessFunctionalObject {
                     4_053), new Sweep.Spot(5_653, 3_923)), 35),
             // the diagonal from corner to corner, over all it crosses, and a lane round at either end
             new Link(new Street("Diagonal", FASTER, 3, 600), NW_END, SE_END),
-            new Link(new Street("North-West Lane", BACK, 1, 600), NW_END, NW_END, List.of(new Sweep.Spot(-3_880,
-                    2_617), new Sweep.Spot(-3_750, 2_747)), 35),
-            new Link(new Street("South-East Lane", BACK, 1, 600), SE_END, SE_END, List.of(new Sweep.Spot(6_080,
-                    -2_117), new Sweep.Spot(5_950, -2_247)), 35));
+            new Link(new Street("North-West Lane", BACK, 1, 600), NW_END, NW_END, List.of(new Sweep.Spot(-4_781,
+                    3_052), new Sweep.Spot(-4_651, 3_182)), 35),
+            new Link(new Street("South-East Lane", BACK, 1, 600), SE_END, SE_END, List.of(new Sweep.Spot(6_981,
+                    -2_552), new Sweep.Spot(6_851, -2_682)), 35));
 
     /** Where traffic goes round over the expressway, south of the market: its junctions north and south of it. */
     private static final Interchange MILL_CIRCUS = new Interchange(new RoundOver(CIRCUS, new Pose(170_000, -90_000, 0,
@@ -169,10 +171,14 @@ public record TestMap() implements StatelessFunctionalObject {
             new Sweep.Spot(-800, -900), new Sweep.Spot(3_000, -900), new Sweep.Spot(3_000, 1_400),
             new Sweep.Spot(-800, 1_400)), 450);
 
-    /** The 2nd Ring, round the first some 2 km out: of nothing yet but itself. */
+    /** The 2nd Ring, round the first some 2 km out, its corners 500 m round: room for a stack each side of them. */
     private static final Ring SECOND = new Ring(new Street("2nd Ring", FASTER, 3, 400), List.of(
             new Sweep.Spot(-2_800, -2_900), new Sweep.Spot(5_000, -2_900), new Sweep.Spot(5_000, 3_400),
-            new Sweep.Spot(-2_800, 3_400)), 800);
+            new Sweep.Spot(-2_800, 3_400)), 500);
+
+    /** Where the diagonal crosses the 2nd Ring on its west side: a stack, every way on and off. */
+    private static final Stack WEST_STACK = new Stack("West Stack", "2nd Ring", "Diagonal", new Sweep.Spot(-2_800,
+            2_133), 90_000, 1_800, 14_000);
 
     /** The ways round that it is to be driven by. */
     public List<Loop> loops() {
@@ -185,15 +191,30 @@ public record TestMap() implements StatelessFunctionalObject {
     }
 
     /**
-     * Its roads and junctions, each street brought exactly to its mouths; the diagonal said to pass over all it
-     * crosses; and how high its roads are where one passes over another said.
+     * Its roads and junctions, each street brought exactly to its mouths; the stack's ways off and on where they are
+     * to go once the rest is laid out, and which of its roads passes over which; the diagonal said to pass over all
+     * else it crosses; and how high its roads are where one passes over another said.
      */
     public Network network() {
+        final OffAndOn offAndOn = new OffAndOn();
+        final List<Slip> rights = WEST_STACK.rights(new Layout(plan(offAndOn, List.of()).network(standards()),
+                standards()));
+        final List<Slip> stacked = WEST_STACK.slips(new Layout(plan(offAndOn, rights).network(standards()),
+                standards()), rights);
+        final Network drawn = plan(offAndOn, stacked).network(standards());
+        final Stack.Stacked said = WEST_STACK.stacked(new Layout(drawn, standards()), stacked);
+        final Network over = new Overpass(standards(), "Diagonal").over(new Network(drawn.governed(), drawn.roads(),
+                drawn.junctions(), drawn.forks(), Stream.concat(drawn.separations().stream(), said.over().stream())
+                        .toList(), drawn.landmarks()));
+        return new Flyovers(standards(), said.levels()).raised(new Levels(standards(), offAndOn.dips(), said.levels()
+                .keySet()).levelled(over));
+    }
+
+    /** Its plan, with the ways off and on of {@code offAndOn} and {@code more}. */
+    private Plan plan(final OffAndOn offAndOn, final List<Slip> more) {
         final Map<String, Sweep.Spot> places = new LinkedHashMap<>();
         PLACES.forEach(place -> places.put(place.getKey(), place.getValue()));
-        final OffAndOn offAndOn = new OffAndOn();
-        final Network drawn = new Plan(ANYONE, places, LINKS, List.of(RING, SECOND), List.of(CIRCLE), List.of(
-                MILL_CIRCUS), offAndOn.slips(), offAndOn.ramps(), offAndOn.over()).network(standards());
-        return new Levels(standards(), offAndOn.dips()).levelled(new Overpass(standards(), "Diagonal").over(drawn));
+        return new Plan(ANYONE, places, LINKS, List.of(RING, SECOND), List.of(CIRCLE), List.of(MILL_CIRCUS),
+                Stream.concat(offAndOn.slips().stream(), more.stream()).toList(), offAndOn.ramps(), offAndOn.over());
     }
 }

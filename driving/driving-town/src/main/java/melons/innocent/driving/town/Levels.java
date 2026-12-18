@@ -2,17 +2,15 @@ package melons.innocent.driving.town;
 
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.design.Layout;
-import melons.innocent.road.spec.Elevation;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Road;
-import melons.innocent.road.spec.Section;
 import melons.innocent.road.spec.Separation;
 import melons.innocent.road.standard.Standards;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -23,8 +21,9 @@ import java.util.TreeMap;
  * @param standards what they are built to
  * @param dips      how far below the ground each road under lies where another passes over it, by the two roads'
  *                  names, the one under first; where it is not asked, on the ground
+ * @param elsewhere the roads how high they are over others is said elsewhere: a stack's flyovers
  */
-record Levels(Standards standards, Map<List<String>, Double> dips) implements Scalar {
+record Levels(Standards standards, Map<List<String>, Double> dips, Set<String> elsewhere) implements Scalar {
 
     /** How far a road over another is over it: the room kept clear over that, its deck, and a little besides. */
     static final double CLEAR = 700;
@@ -42,6 +41,7 @@ record Levels(Standards standards, Map<List<String>, Double> dips) implements Sc
 
     Levels {
         dips = Map.copyOf(dips);
+        elsewhere = Set.copyOf(elsewhere);
     }
 
     /** {@code network}, how high its roads are where one passes over another said. */
@@ -49,7 +49,8 @@ record Levels(Standards standards, Map<List<String>, Double> dips) implements Sc
         final Layout layout = new Layout(network, standards);
         final Map<String, TreeMap<Double, Double>> said = new LinkedHashMap<>();
         final Map<String, TreeMap<Double, Double>> under = new LinkedHashMap<>();
-        for (final Separation over : network.separations()) {
+        for (final Separation over : network.separations().stream().filter(one -> !elsewhere.contains(one.upper()))
+                .toList()) {
             final double[] at = new Crossings(layout).at(over);
             final double dip = dips.getOrDefault(List.of(over.lower(), over.upper()), 0.0);
             for (final double side : new double[] {-1, 1}) {
@@ -60,8 +61,8 @@ record Levels(Standards standards, Map<List<String>, Double> dips) implements Sc
             }
         }
         under.forEach((road, crossed) -> lowered(said, road, crossed, layout));
-        final List<Road> roads = network.roads().stream().map(road -> said.containsKey(road.name()) ? at(road,
-                said.get(road.name())) : road).toList();
+        final List<Road> roads = network.roads().stream().map(road -> said.containsKey(road.name()) ? new Heights()
+                .on(road, said.get(road.name())) : road).toList();
         return new Network(network.governed(), roads, network.junctions(), network.forks(), network.separations(),
                 network.landmarks());
     }
@@ -107,32 +108,4 @@ record Levels(Standards standards, Map<List<String>, Double> dips) implements Sc
         return said.computeIfAbsent(road, name -> new TreeMap<>());
     }
 
-    /**
-     * {@code road}, so high at each place so far along it as {@code heights} says: each the end of a section, cut there
-     * if it is not one already. A section cut keeps how high it is said to begin in its first piece, and how high it is
-     * said to end in its last.
-     */
-    private Road at(final Road road, final TreeMap<Double, Double> heights) {
-        final List<Section> sections = new ArrayList<>();
-        double begins = 0;
-        for (final Section section : road.sections()) {
-            final double ends = begins + section.length().or(0.0);
-            double from = begins;
-            for (final Map.Entry<Double, Double> height : heights.subMap(begins, false, ends, true).entrySet()) {
-                final Section piece = from == begins && height.getKey() == ends ? section
-                        : section.then(height.getKey() - from);
-                final Section begun = from == begins ? section.start().stated().map(piece::from).orElse(piece) : piece;
-                sections.add(begun.to(new Elevation(height.getValue())));
-                from = height.getKey();
-            }
-            if (from == begins) {
-                sections.add(section);
-            } else if (from < ends) {
-                final Section rest = section.then(ends - from);
-                sections.add(section.end().stated().map(rest::to).orElse(rest));
-            }
-            begins = ends;
-        }
-        return road.laid(sections);
-    }
 }

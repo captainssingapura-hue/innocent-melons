@@ -88,6 +88,29 @@ record TestLoops() implements StatelessFunctionalObject {
                 new Loop("along the diagonal", List.of("Diagonal 1", "South-East Lane 1", "Diagonal 2",
                         "North-West Lane 1")),
                 new Loop("along the diagonal, round the other way", List.of("Diagonal 1", "South-East Lane 2",
-                        "Diagonal 2", "North-West Lane 2")));
+                        "Diagonal 2", "North-West Lane 2")),
+                stacked("2nd Ring 1 to Diagonal 1, by the flyovers", List.of("2nd Ring 1", "2nd Ring 1 to Diagonal 2",
+                        "2nd Ring 1 to Diagonal 1", "2nd Ring 2 to Diagonal 1", "Diagonal 1", "South-East Lane 1",
+                        "Diagonal 2", "Diagonal 2 to 2nd Ring 2", "Diagonal 2 to 2nd Ring 1",
+                        "Diagonal 1 to 2nd Ring 1")),
+                stacked("2nd Ring 1 to Diagonal 2, round the corners", List.of("2nd Ring 1",
+                        "2nd Ring 1 to Diagonal 2", "Diagonal 2", "North-West Lane 1", "Diagonal 1",
+                        "Diagonal 1 to 2nd Ring 1")),
+                stacked("2nd Ring 2 to Diagonal 1, round the corners", List.of("2nd Ring 2",
+                        "2nd Ring 2 to Diagonal 1", "Diagonal 1", "South-East Lane 2", "Diagonal 2",
+                        "Diagonal 2 to 2nd Ring 2")),
+                stacked("2nd Ring 2 to Diagonal 2, by the flyovers", List.of("2nd Ring 2", "2nd Ring 2 to Diagonal 1",
+                        "2nd Ring 2 to Diagonal 2", "2nd Ring 1 to Diagonal 2", "Diagonal 2", "North-West Lane 2",
+                        "Diagonal 1", "Diagonal 1 to 2nd Ring 1", "Diagonal 1 to 2nd Ring 2",
+                        "Diagonal 2 to 2nd Ring 2")));
+    }
+
+    /**
+     * Through the West Stack and back, called {@code name}: {@code roads} as they are called, each way off, on or over
+     * of the stack by which expressway it is from and which to.
+     */
+    private Loop stacked(final String name, final List<String> roads) {
+        return new Loop("through the West Stack, " + name, roads.stream().map(road -> road.contains(" to ")
+                ? "West Stack, " + road : road).toList());
     }
 }
