@@ -1,8 +1,8 @@
 package melons.innocent.singapore.roads;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
+import melons.innocent.road.rising.Height;
 import melons.innocent.road.spec.CarrierType;
-import melons.innocent.road.spec.Elevation;
 import melons.innocent.road.spec.Lining;
 import melons.innocent.road.spec.RoadSection;
 import melons.innocent.road.spec.SectionValues;
@@ -43,12 +43,12 @@ public record StatedText() implements StatelessFunctionalObject {
     private static final String AND = ", ";
 
     /** The elevations kept with this module. */
-    public SectionValues<Elevation> elevations() {
+    public SectionValues<Height> elevations() {
         return elevations(kept());
     }
 
     /** Those in {@code lines}. */
-    public SectionValues<Elevation> elevations(final List<String> lines) {
+    public SectionValues<Height> elevations(final List<String> lines) {
         return new SectionValues<>(said(lines, ELEVATION).map(line -> new SectionValues.Said<>(section(line),
                 elevation(line))).toList());
     }
@@ -119,9 +119,9 @@ public record StatedText() implements StatelessFunctionalObject {
         return new RoadSection(line[1], metres(line[2]), metres(line[3]));
     }
 
-    private Elevation elevation(final String[] line) {
-        return line[4].equals(DATUM) ? new Elevation.Absolute(metres(line[5])) : new Elevation.Relative(
-                Elevation.Level.valueOf(line[4].toUpperCase(Locale.ROOT)), metres(line[5]));
+    private Height elevation(final String[] line) {
+        return line[4].equals(DATUM) ? new Height.Up(metres(line[5])) : new Height.Over(
+                Height.Level.valueOf(line[4].toUpperCase(Locale.ROOT)), metres(line[5]));
     }
 
     private double metres(final String number) {

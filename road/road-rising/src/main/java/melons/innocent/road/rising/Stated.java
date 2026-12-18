@@ -21,7 +21,7 @@ import java.util.stream.IntStream;
  * @param elevations them
  * @param datum      how high what they are told from is
  */
-public record Stated(SectionValues<Elevation> elevations, Datum datum) implements Scalar {
+public record Stated(SectionValues<Height> elevations, Datum datum) implements Scalar {
 
     private static final double METRE = 100;
     /** How far off what is said a road may be, in metres, and how much steeper than it may be, and nothing be said. */
@@ -83,10 +83,10 @@ public record Stated(SectionValues<Elevation> elevations, Datum datum) implement
         return unmet;
     }
 
-    private double height(final Sampled road, final double s, final Elevation said) {
+    private double height(final Sampled road, final double s, final Height said) {
         return switch (said) {
-            case Elevation.Absolute(final double up) -> up;
-            case Elevation.Relative(final Elevation.Level level, final double over) -> {
+            case Height.Up(final Elevation elevation) -> elevation.up();
+            case Height.Over(final Height.Level level, final double over) -> {
                 final Pose at = road.line().at(s);
                 yield over + datum.height(level, at.x(), at.z()).orElseThrow(() -> new IllegalArgumentException(
                         road.name() + " is said to lie so far from the " + level.name().toLowerCase(Locale.ROOT)

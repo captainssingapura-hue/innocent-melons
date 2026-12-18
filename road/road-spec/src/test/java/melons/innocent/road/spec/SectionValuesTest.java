@@ -23,11 +23,11 @@ class SectionValuesTest {
 
     @Test
     void saidWhereItIsAndNowhereElse() {
-        final SectionValues<Elevation> said = values(said("road", 20_000, 30_000, new Elevation.Absolute(-2_000)),
-                said("road", 50_000, 60_000, new Elevation.Relative(Elevation.Level.SEABED, -1_400)));
+        final SectionValues<Elevation> said = values(said("road", 20_000, 30_000, new Elevation(-2_000)),
+                said("road", 50_000, 60_000, new Elevation(-1_400)));
         assertEquals(Optional.empty(), said.at("road", 10_000));
-        assertEquals(Optional.of(new Elevation.Absolute(-2_000)), said.at("road", 25_000));
-        assertEquals(Optional.of(new Elevation.Relative(Elevation.Level.SEABED, -1_400)), said.at("road", 60_000));
+        assertEquals(Optional.of(new Elevation(-2_000)), said.at("road", 25_000));
+        assertEquals(Optional.of(new Elevation(-1_400)), said.at("road", 60_000));
         assertEquals(Optional.empty(), said.at("another", 25_000));
         assertEquals(List.of(), said.problems(network));
         assertEquals(List.of(), new SectionValues<Elevation>().problems(network));
@@ -35,7 +35,7 @@ class SectionValuesTest {
 
     @Test
     void wrongOfNoRoadOrPastItsEndOrTwice() {
-        final Elevation up = new Elevation.Absolute(0);
+        final Elevation up = new Elevation(0);
         assertEquals(1, values(said("another", 0, 10, up)).problems(network).size());
         assertEquals(1, values(said("road", 90_000, 110_000, up)).problems(network).size());
         assertEquals(1, values(said("road", 0, 20_000, up), said("road", 10_000, 30_000, up)).problems(network).size());
@@ -47,7 +47,7 @@ class SectionValuesTest {
     void aSectionRunsOn() {
         assertThrows(IllegalArgumentException.class, () -> new RoadSection("road", 10, 10));
         assertThrows(IllegalArgumentException.class, () -> new RoadSection("", 0, 10));
-        assertThrows(IllegalArgumentException.class, () -> new Elevation.Absolute(Double.NaN));
+        assertThrows(IllegalArgumentException.class, () -> new Elevation(Double.NaN));
     }
 
     @SafeVarargs

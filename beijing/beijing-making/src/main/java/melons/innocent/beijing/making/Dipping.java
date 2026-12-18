@@ -3,7 +3,7 @@ package melons.innocent.beijing.making;
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.design.Alignment;
 import melons.innocent.road.design.Layout;
-import melons.innocent.road.spec.Elevation;
+import melons.innocent.road.rising.Height;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.RoadSection;
 import melons.innocent.road.spec.SectionValues;
@@ -25,7 +25,7 @@ import java.util.stream.Stream;
 record Dipping(Layout layout, Set<String> ring, Set<String> level, Set<String> on) implements Scalar {
 
     /** How high over the ground such a street lies, and how far under it the ring: a deck and headroom between. */
-    private static final Elevation STREET = new Elevation.Relative(Elevation.Level.GROUND, 120);
+    private static final Height STREET = new Height.Over(Height.Level.GROUND, 120);
     private static final double UNDER = -540;
     private static final double RAISED = 120;
     private static final double DECK = 120;
@@ -39,8 +39,8 @@ record Dipping(Layout layout, Set<String> ring, Set<String> level, Set<String> o
     private static final double STREETS = 300;
 
     /** How high they lie. */
-    SectionValues<Elevation> elevations() {
-        final List<SectionValues.Said<Elevation>> said = new ArrayList<>();
+    SectionValues<Height> elevations() {
+        final List<SectionValues.Said<Height>> said = new ArrayList<>();
         final List<Pose> streets = Stream.concat(level.stream(), on.stream()).flatMap(street -> along(layout.lines()
                 .get(street)).stream()).toList();
         ring.forEach(road -> down(road, streets).forEach(section -> said.add(new SectionValues.Said<>(section,
@@ -52,8 +52,8 @@ record Dipping(Layout layout, Set<String> ring, Set<String> level, Set<String> o
     }
 
     /** How far under the ground a road of the ring goes: as far as its headroom says, where it says, and a deck. */
-    private Elevation under(final String road) {
-        return new Elevation.Relative(Elevation.Level.GROUND, layout.network().road(road).orElseThrow().headroom()
+    private Height under(final String road) {
+        return new Height.Over(Height.Level.GROUND, layout.network().road(road).orElseThrow().headroom()
                 .stated().map(headroom -> RAISED - headroom - DECK).orElse(UNDER));
     }
 

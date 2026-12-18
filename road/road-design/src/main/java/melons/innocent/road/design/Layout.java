@@ -7,6 +7,7 @@ import melons.innocent.road.spec.Junction;
 import melons.innocent.road.spec.Mouth;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Pose;
+import melons.innocent.road.spec.Profile;
 import melons.innocent.road.spec.Road;
 import melons.innocent.road.standard.Standards;
 
@@ -16,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 /**
  * A whole network laid out over the map from what it says alone: each road from where it is placed, or from the fork it
@@ -110,10 +112,9 @@ public record Layout(Network network, Standards standards, Map<String, Alignment
         Map<String, Alignment> lines() {
             final Map<String, Alignment> lines = new LinkedHashMap<>();
             for (final String name : network.order().orElseThrow()) {
-                network.road(name).filter(road -> road.length().isPresent()).ifPresent(road -> {
-                    final Worked worked = worked(road);
-                    start(road, worked, lines).ifPresent(start -> lines.put(name, new Alignment(worked, start)));
-                });
+                network.road(name).filter(road -> road.length().isPresent()).ifPresent(road -> start(road,
+                        worked(road), lines).ifPresent(start -> lines.put(name, new Alignment(worked(new Profile(road)
+                                .graded(OptionalDouble.of(start.up()), finish(road, start, lines))), start))));
             }
             return lines;
         }
@@ -121,6 +122,22 @@ public record Layout(Network network, Standards standards, Map<String, Alignment
         private Worked worked(final Road road) {
             return new Worked(road, standards.rules(road.asked(), network.over(road)).orElseThrow(),
                     network.forks().stream().filter(fork -> fork.road().equals(road.name())).map(Fork::at).toList());
+        }
+
+        /**
+         * How high {@code road}'s far end is, where that is known before it is laid: the junction's, the road it
+         * joins, where that is laid, or its own start, where it comes round to it.
+         */
+        private OptionalDouble finish(final Road road, final Pose start, final Map<String, Alignment> lines) {
+            return switch (road.finish()) {
+                case End.Placed(final Pose at) -> OptionalDouble.of(at.up());
+                case End.Gate gate -> network.fork(gate.piece()).filter(fork -> lines.containsKey(fork.road()))
+                        .map(fork -> OptionalDouble.of(lines.get(fork.road()).at(fork.at()).up())).orElseGet(() ->
+                                network.junction(gate.piece()).map(junction -> OptionalDouble.of(junction.up()))
+                                        .orElse(OptionalDouble.empty()));
+                case End.Free free -> OptionalDouble.empty();
+                case End.Round round -> OptionalDouble.of(start.up());
+            };
         }
 
         private Optional<Pose> start(final Road road, final Worked worked, final Map<String, Alignment> lines) {

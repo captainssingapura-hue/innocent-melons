@@ -51,7 +51,18 @@ record References(Network network) {
             }
         } else if (junction.get().mouth(gate.gate()).isEmpty()) {
             problems.add(road.name() + " runs to " + gate.gate() + " of " + gate.piece() + ", which has no such mouth");
+        } else {
+            level(road, gate, junction.get(), problems);
         }
+    }
+
+    /** Whether {@code road}, where it is said how high it is at {@code gate}, is as high there as the junction is. */
+    private void level(final Road road, final End.Gate gate, final Junction junction, final List<String> problems) {
+        final boolean starts = gate.equals(road.start());
+        final Given<Elevation> said = starts ? road.sections().getFirst().start() : road.sections().getLast().end();
+        said.stated().filter(up -> Math.abs(up.up() - junction.up()) > 1).ifPresent(up -> problems.add(road.name()
+                + " is said to be " + up.up() / 100 + " m high where it " + (starts ? "begins" : "ends") + " at "
+                + junction.name() + ", which is " + junction.up() / 100 + " m high"));
     }
 
     private void junction(final Junction junction, final List<String> problems) {

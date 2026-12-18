@@ -25,6 +25,11 @@
             <version>${road.version}</version>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-rising</artifactId>
+            <version>${road.version}</version>
+        </dependency>
+        <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
