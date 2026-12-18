@@ -33,13 +33,15 @@ class PitchTest {
     private final Pitch pitch = new Pitch();
     private final Plan plan = new Plan(pitch.all());
     private final Existence usual = pitch.existence("the usual", Map.of());
+    private final Map<Id, Existence> all = new HashMap<>();
     private final Existence small = pitch.existence("five a side", Map.of(pitch.size(),
             new PitchSize(4_000, 2_000, 200),
             pitch.layers(), new Layers(List.of(new Layer(Ground.GRASS, 6), new Layer(Ground.ROOTZONE, 44),
                     new Layer(Ground.SUBSOIL, 150)))));
 
     private Resolved resolved(final List<Ask> asks) {
-        final Map<Id, Existence> all = new HashMap<>(Map.of(usual.id(), usual, small.id(), small));
+        all.put(usual.id(), usual);
+        all.put(small.id(), small);
         return new Resolver(plan, wanted -> {
             final Map<Id, Existence> found = new HashMap<>();
             for (final Id id : wanted) {
@@ -122,16 +124,33 @@ class PitchTest {
     @Test
     void itsSurfaceIsAGraphOfItsFourCornersAndItsAspectsAreItsBoxItsLayersAndTheirFaces() {
         final Surface surface = its(small, pitch.surface(), Surface.class);
-        assertEquals(List.of("near left", "near right", "far right", "far left"),
+        assertEquals(List.of("row 0 point 0", "row 0 point 1", "row 1 point 0", "row 1 point 1"),
                 surface.graph().vertices().listed().stream().map(Corner::name).toList());
         assertEquals(4, surface.graph().edges().listed().size());
         assertEquals(0, surface.high(300, -700), 1e-9);
         final Pieces said = its(small, pitch.pieces(), Pieces.class);
         assertEquals(List.of(said.box()), its(small, pitch.boxes(), Boxes.class).all());
-        assertEquals(said.all().stream().map(Piece::shape).toList(), its(small, pitch.solid(), Blocks.class).all());
+        assertEquals(said.all().stream().map(Piece::shape).toList(), its(small, pitch.solid(), Heap.class).blocks());
+        assertEquals(3, its(small, pitch.solid(), Heap.class).solids().size(), "a solid a layer, and held by nothing");
         final List<Panel> faces = its(small, pitch.faces(), Faces.class).panels();
         assertEquals(3, faces.size());
         assertEquals(Ground.GRASS.material(), faces.getFirst().cover().material());
+    }
+
+    @Test
+    void heldInAnEnclosureItIsALargerBoxWithAFloorAndFourWallsAndItsGroundIsAsItWas() {
+        final Existence held = pitch.existence("held", Map.of(pitch.size(), new PitchSize(4_000, 2_000, 200),
+                pitch.holding(), new Holding.Enclosed(25, 30, 10)));
+        all.put(held.id(), held);
+        final Bounds ground = its(held, pitch.pieces(), Pieces.class).box();
+        assertEquals(new Bounds(ground.least().minus(new Spot(30, 25, 30)), new Spot(ground.most().across() + 30, 10,
+                ground.most().along() + 30)), its(held, pitch.boxes(), Boxes.class).round());
+        final List<Panel> faces = its(held, pitch.faces(), Faces.class).panels();
+        assertEquals(4 + 5, faces.size(), "its four layers, and a floor and four walls");
+        final Boxes box = its(held, pitch.boxes(), Boxes.class);
+        faces.forEach(piece -> assertTrue(box.hold(piece.box()), piece.toString()));
+        assertEquals(4 + 5, its(held, pitch.solid(), Heap.class).solids().size());
+        assertEquals(Ground.GRASS, its(held, pitch.pieces(), Pieces.class).at(new Spot(0, -1, 0)));
     }
 
     @Test

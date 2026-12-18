@@ -24,7 +24,8 @@ public record Pieces(Bounds box, List<Piece> all) implements Scalar {
 
     /** What is at {@code spot}. */
     public Ground at(final Spot spot) {
-        return all.stream().filter(piece -> within(piece.shape(), spot)).map(Piece::of).findFirst()
+        return all.stream().filter(piece -> within(piece.shape(), spot) && piece.top().stream().allMatch(
+                top -> spot.up() < top.high(spot.across(), spot.along()))).map(Piece::of).findFirst()
                 .orElse(Ground.NOTHING);
     }
 
@@ -34,9 +35,18 @@ public record Pieces(Bounds box, List<Piece> all) implements Scalar {
         double filled = 0;
         for (final Piece piece : all) {
             final double shared = shared(piece.shape(), cell);
-            if (shared > 0) {
+            if (shared > 0 && piece.top().isEmpty()) {
                 held.add(piece.of());
                 filled += shared;
+            } else if (shared > 0) {
+                // under a surface: all of what is shared, none of it, or a part, by where the surface is over the cell
+                final Bounds reach = piece.top().getFirst().reach(cell);
+                final double foot = Math.max(cell.least().up(), piece.shape().least().up());
+                final double head = Math.min(cell.most().up(), piece.shape().most().up());
+                if (reach.most().up() > foot + TOUCH) {
+                    held.add(piece.of());
+                    filled += reach.least().up() >= head ? shared : 0;
+                }
             }
         }
         if (filled < volume(cell) * (1 - TOUCH)) {

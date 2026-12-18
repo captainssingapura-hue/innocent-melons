@@ -11,6 +11,8 @@ import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Block;
 import com.example.fxsuite.vulkan.form.Cuboid;
+import com.example.fxsuite.vulkan.form.Forming;
+import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.render.Looked;
@@ -23,6 +25,9 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.aspects.Needs;
 import melons.innocent.core.faces.Panel;
+import melons.innocent.core.faces.Patch;
+import melons.innocent.core.faces.Sheet;
+import melons.innocent.core.motion.Spot;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.physics.existences.Askers;
 import melons.innocent.physics.existences.Aspects;
@@ -74,12 +79,19 @@ final class PitchPlace implements Place {
                             box.least().across(), box.least().up(), box.least().along()), new Vec3(box.most().across(),
                             box.most().up(), box.most().along())).formed(), new Mat4()));
                 }
+                for (final Sheet sheet : pitches.faces(one).sheets()) {
+                    if (!sheet.patches().isEmpty()) {
+                        pieces.add(new Whole.Piece(looks.of(surfaces.of((Material) sheet.cover().material())),
+                                new Vec3(sheet.cover().red(), sheet.cover().green(), sheet.cover().blue()),
+                                formed(sheet), new Mat4()));
+                    }
+                }
                 all.add(new Drawn(new Whole(card, laid, pieces), card.copies(laid, 1).filled(List.of(new Filling(
                         laid.copy()).with("copied", new Mat4(new Vec3(one.at().across(), one.at().up(),
                         one.at().along())).columns())))));
-                final Bounds box = pitches.pieces(one).box();
+                final Bounds box = pitches.box(one);
                 lines.append(lines.isEmpty() ? "" : "\n").append(String.format("%s, %.0f by %.0f m and %.2f m deep in"
-                        + " %d layers, %s", one.existence().id().address(), (box.most().along() - box.least().along())
+                        + " %d pieces, %s", one.existence().id().address(), (box.most().along() - box.least().along())
                         / 100, (box.most().across() - box.least().across()) / 100, (box.most().up() - box.least().up())
                         / 100, pitches.pieces(one).all().size(), one.said()));
             }
@@ -88,6 +100,26 @@ final class PitchPlace implements Place {
             close();
             throw refused;
         }
+    }
+
+    /**
+     * A sheet as a mesh: two triangles a patch, each point facing as the sheet says, its pattern laid as on the flat.
+     */
+    private Mesh formed(final Sheet sheet) {
+        final Forming forming = new Forming(new Vec3(0, 0, 0));
+        for (final Patch patch : sheet.patches()) {
+            int first = -1;
+            for (int corner = 0; corner < 4; corner++) {
+                final Spot at = patch.corners().get(corner);
+                final Spot faces = patch.facings().get(corner);
+                final int point = forming.point(new Vec3(at.across(), at.up(), at.along()), new Vec3(faces.across(),
+                        faces.up(), faces.along()), new Vec3(at.across(), at.along(), at.up()));
+                first = corner == 0 ? point : first;
+            }
+            forming.faced(first, first + 1, first + 2);
+            forming.faced(first, first + 2, first + 3);
+        }
+        return forming.formed();
     }
 
     @Override

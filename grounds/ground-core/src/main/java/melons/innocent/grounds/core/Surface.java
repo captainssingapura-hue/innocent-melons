@@ -2,15 +2,57 @@ package melons.innocent.grounds.core;
 
 import com.example.fxsuite.math.graph.Graph;
 import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
 
 /**
  * The top of a piece of ground as a shape of its own: the graph of its named points and the lines between them, the
- * surface being filled in between. Of a pitch, four points and the flat they bound.
+ * surface being filled in between, straight from point to point. Of a pitch, four points and the flat they bound; of a
+ * garden, rows of points over its hill and its pond. Asked more coarsely it is the same surface at fewer of its points.
  */
-public record Surface(Graph<Corner, Straight> graph) implements Scalar {
+public record Surface(Graph<Corner, Straight> graph, Lattice lattice) implements Scalar {
 
-    /** How high it is over the spot so far across and along: so far that of its points, being flat between them. */
+    /** How high it is over the spot so far across and along; beyond its edge, as at its edge. */
     public double high(final double across, final double along) {
-        return graph.vertices().listed().stream().mapToDouble(corner -> corner.at().up()).average().orElseThrow();
+        final double u = Math.clamp((across - lattice.across()) / lattice.wide(), 0, lattice.columns() - 1);
+        final double v = Math.clamp((along - lattice.along()) / lattice.deep(), 0, lattice.rows() - 1);
+        final int column = Math.min((int) u, lattice.columns() - 2);
+        final int row = Math.min((int) v, lattice.rows() - 2);
+        final double s = u - column;
+        final double t = v - row;
+        return (1 - t) * ((1 - s) * lattice.high(column, row) + s * lattice.high(column + 1, row))
+                + t * ((1 - s) * lattice.high(column, row + 1) + s * lattice.high(column + 1, row + 1));
+    }
+
+    /** Which way it faces over that spot: upward, leaning down its slope. */
+    public Spot facing(final double across, final double along) {
+        final double by = Math.min(lattice.wide(), lattice.deep()) / 2;
+        return new Spot((high(across - by, along) - high(across + by, along)) / (2 * by), 1,
+                (high(across, along - by) - high(across, along + by)) / (2 * by)).unit();
+    }
+
+    /** How high the point in that column of that row is, and where. */
+    public Spot point(final int column, final int row) {
+        return new Spot(lattice.across() + column * lattice.wide(), lattice.high(column, row),
+                lattice.along() + row * lattice.deep());
+    }
+
+    /** The least and the most it is high over {@code over}'s footprint, as that box's up. */
+    public Bounds reach(final Bounds over) {
+        double least = Double.POSITIVE_INFINITY;
+        double most = Double.NEGATIVE_INFINITY;
+        final int from = (int) Math.floor((over.least().across() - lattice.across()) / lattice.wide());
+        final int to = (int) Math.ceil((over.most().across() - lattice.across()) / lattice.wide());
+        final int first = (int) Math.floor((over.least().along() - lattice.along()) / lattice.deep());
+        final int last = (int) Math.ceil((over.most().along() - lattice.along()) / lattice.deep());
+        // between its points it is straight: over a footprint it is highest and lowest at a point of the rows round
+        for (int row = first; row <= last; row++) {
+            for (int column = from; column <= to; column++) {
+                least = Math.min(least, lattice.high(column, row));
+                most = Math.max(most, lattice.high(column, row));
+            }
+        }
+        return new Bounds(new Spot(over.least().across(), least, over.least().along()), new Spot(over.most().across(),
+                most, over.most().along()));
     }
 }

@@ -105,6 +105,34 @@ class PitchWalkedTest {
     }
 
     @Test
+    void inTheGardenAFigureOnTwoLegsAndOneOnFourFollowItsGroundUpItsHillAndDownIntoItsPondsBasin() {
+        final Laid.Stood garden = laid.stood().get(2);
+        final melons.innocent.grounds.core.Surface top = laid.pieces(garden).all().getFirst().top().getFirst();
+        for (final boolean dog : new boolean[] {false, true}) {
+            // a body a metre long says where it is by one spot of it, which on a slope is not over its middle
+            final double near = dog ? 60 : 6;
+            // from the level ground at its side, ahead over the shoulder that comes down beside the water
+            final double base = garden.at().up();
+            final Vec3 start = new Vec3(garden.at().across() - 1_300, base + 2, garden.at().along() + 300);
+            double highest = 0;
+            for (final double seconds : new double[] {1, 2, 3, 4, 5}) {
+                final Vec3 feet = walked(start, seconds, dog);
+                final double ground = top.high(feet.x() - garden.at().across(), feet.z() - garden.at().along());
+                assertEquals(base + ground, feet.y(), near, (dog ? "the dog" : "the bot")
+                        + " is on its ground at " + feet);
+                highest = Math.max(highest, feet.y() - base);
+            }
+            assertTrue(highest > 80, "and has been up its hill: " + highest);
+            // and from beside its pond, ahead down into the basin
+            final Vec3 down = walked(new Vec3(garden.at().across(), base + 2, garden.at().along() - 1_900),
+                    dog ? 11 : 5, dog);
+            assertTrue(down.y() < base - 40, "down in the basin: " + down);
+            assertEquals(base + top.high(down.x() - garden.at().across(), down.z() - garden.at().along()), down.y(),
+                    near);
+        }
+    }
+
+    @Test
     void pitchesOfTwoSizesAreDrawnFromTheirFacesAlone() throws IOException {
         Files.createDirectories(Path.of("target", "card"));
         final Daylight day = new Daylight();
@@ -112,7 +140,7 @@ class PitchWalkedTest {
         try (Card card = new Card(); Canvas canvas = card.canvas(1_600, 900);
              Place place = new PitchPlace(card, look, laid, Optional.empty())) {
             System.out.println(place.said());
-            assertTrue(place.said().startsWith("the pitch, 113 by 76 m and 1.50 m deep in 4 layers"), place.said());
+            assertTrue(place.said().startsWith("the pitch, 113 by 76 m and 1.50 m deep in 4 pieces"), place.said());
             final List<Orbit> views = List.of(new Orbit(new Vec3(-1_500, 0, 6_500), 215, 28, 19_000),
                     new Orbit(new Vec3(-6_700, 100, 4_000), 240, 12, 5_500),
                     new Orbit(new Vec3(0, 100, 1_900), 200, 10, 2_200));
