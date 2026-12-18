@@ -41,7 +41,6 @@ public record Rings() implements StatelessFunctionalObject {
     private static final String RAISED = "second-ring-raised.txt";
     private static final String JOINED = "ring-and-avenues.txt";
     private static final String CITY = "old-city.txt";
-    private static final String CHAOYANGMEN = "chaoyangmen.txt";
     private static final String JUNCTIONS = "old-city-junctions.txt";
     private static final String INTERCHANGES = "second-ring-interchanges.txt";
 
@@ -73,9 +72,9 @@ public record Rings() implements StatelessFunctionalObject {
         return text().raised(kept(JOINED));
     }
 
-    /** Chaoyangmen's roundabout over the ring with only what is round it, each road as high as it lies. */
-    public Network chaoyangmen() {
-        return text().raised(kept(CHAOYANGMEN));
+    /** One of its interchanges with only what is round it, by what it is kept as, each road as high as it lies. */
+    public Network interchange(final String key) {
+        return text().raised(kept(key + ".txt"));
     }
 
     /** Where its interchanges are, by their names, going with the clock. */

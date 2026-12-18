@@ -19,9 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RoundsTest {
 
     private final Network was = new Rings().second().network();
-    private final Network with = new Rounds().chaoyangmen().network(new Network(was.governed(), Stream
-            .concat(was.roads().stream(), new Rounds().missing().stream()).toList(), was.junctions(), was.forks(), was
-                    .separations(), was.landmarks()));
+    private final Network with = new Rounds().one("chaoyangmen").network(was);
 
     @Test
     void chaoyangmen() {

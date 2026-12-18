@@ -18,6 +18,7 @@ import melons.innocent.road.spec.Strips;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 /**
  * A roundabout over a road that goes on under it: two bridges across that, each one way, and a junction at either side
@@ -32,9 +33,12 @@ import java.util.List;
  * @param corner how far round the corner is between a bridge and the road beside it
  * @param bridge how its bridges are made
  * @param keeps  which side traffic keeps to: where that is the right it goes round against the clock
+ * @param reach  how far out its outer edge reaches, round either end, from the bridges' ends
+ * @param rounds at which ends traffic goes round from the one bridge to the other; at another, the bridges go
+ *               straight on into what comes to them
  */
 public record RoundOver(String name, Pose middle, double span, double apart, double out, double corner, Deck bridge,
-                        Side keeps) implements Scalar {
+                        Side keeps, double reach, Set<Side> rounds) implements Scalar {
 
     private static final String FAR = "over far";
     private static final String NEAR = "over near";
@@ -73,9 +77,13 @@ public record RoundOver(String name, Pose middle, double span, double apart, dou
                     ? new Given.Stated<>(corner)
                     : new Given.Derived<>()));
         }
-        final Pose ends = beside(side, span / 2, 0);
-        return new Junction(called(side), at.x(), at.z(), at.up(), arms).round(new Round(ends.x() - at.x(), ends.z()
-                - at.z(), apart / 2 + wide()));
+        // a circle through the bridges' outer corners that reaches so far out
+        final double half = apart / 2 + wide();
+        final double in = (half * half - reach * reach) / (2 * reach);
+        final Pose ends = beside(side, span / 2 - in, 0);
+        final Junction junction = new Junction(called(side), at.x(), at.z(), at.up(), arms);
+        return rounds.contains(side) ? junction.round(new Round(ends.x() - at.x(), ends.z() - at.z(), in + reach))
+                : junction;
     }
 
     /** Its two bridges, each from the junction on the one side to that on the other. */

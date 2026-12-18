@@ -195,7 +195,9 @@ public final class Crossroads {
                 .flatMap(upper -> lower(one).map(lower -> new Separation(one.name(), upper.road().name(), lower.road()
                         .name(), new Given.Stated<>(one.near().or(0.0) - upper.from()), one.bridge()))).stream())
                 .toList();
-        return new Redrawing(new Layout(new Network(was.governed(), roads, junctions, forks, over, was.landmarks()),
+        // and those there were already
+        return new Redrawing(new Layout(new Network(was.governed(), roads, Stream.concat(was.junctions().stream(),
+                junctions.stream()).toList(), forks, over, was.landmarks()),
                 layout.standards()), (road, s) -> 0).network();
     }
 

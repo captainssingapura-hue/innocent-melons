@@ -22,9 +22,9 @@ record Kept() implements StatelessFunctionalObject {
         return roads(new Rings().joined());
     }
 
-    /** Chaoyangmen's roundabout over the ring, by itself. */
-    Roads chaoyangmen() {
-        return roads(new Rings().chaoyangmen());
+    /** One of the ring's interchanges, by itself, by what it is kept as. */
+    Roads interchange(final String key) {
+        return roads(new Rings().interchange(key));
     }
 
     private Roads roads(final Network network) {

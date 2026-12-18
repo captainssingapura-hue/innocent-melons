@@ -71,14 +71,41 @@ record Rim(Sweep.Spot middle, double radius) implements Scalar {
         return new Sweep(points, Double.POSITIVE_INFINITY);
     }
 
+    /**
+     * The edge of the island from {@code one}'s right to {@code next}'s left, where both are within it: round its
+     * middle, as far from that as the two are, the way {@code toward} is. Nothing, where either is not within it.
+     */
+    Optional<Sweep> island(final Opening one, final Opening next, final Sweep.Spot toward) {
+        final Sweep.Spot from = one.at(one.right());
+        final Sweep.Spot to = next.at(next.left());
+        if (from.from(middle) > radius - HAIR || to.from(middle) > radius - HAIR) {
+            return Optional.empty();
+        }
+        final double start = way(middle, from);
+        final double shorter = Math.IEEEremainder(way(middle, to) - start, 2 * Math.PI);
+        final double half = start + shorter / 2;
+        final boolean away = StrictMath.sin(half) * (toward.x() - middle.x()) + StrictMath.cos(half) * (toward.z()
+                - middle.z()) < 0;
+        final double turn = away ? shorter - Math.signum(shorter) * 2 * Math.PI : shorter;
+        final int steps = (int) Math.max(1, Math.ceil(Math.abs(turn) / TURN));
+        final List<Sweep.Spot> points = new ArrayList<>();
+        for (int k = 0; k <= steps; k++) {
+            final double far = from.from(middle) + (to.from(middle) - from.from(middle)) * k / steps;
+            final double way = start + turn * k / steps;
+            points.add(new Sweep.Spot(middle.x() + far * StrictMath.sin(way), middle.z() + far * StrictMath.cos(way)));
+        }
+        return Optional.of(new Sweep(points, Double.POSITIVE_INFINITY));
+    }
+
     /** A corner {@code round} from an edge that goes {@code in} from {@code at}, what is past it being {@code out}. */
     private Optional<Corner> corner(final Sweep.Spot at, final Sweep.Way in, final Sweep.Way out, final double round) {
         final Sweep.Spot start = at.toward(out, round);
         final Sweep.Way over = new Sweep.Way(start.x() - middle.x(), start.z() - middle.z());
         final double half = over.along(in);
         final double under = half * half - over.along(over) + (radius + round) * (radius + round);
-        final double on = -half - StrictMath.sqrt(Math.max(0, under));
-        if (under < 0 || on < -HAIR) {
+        // a mouth a little within the rim begins its corner where it is
+        final double on = Math.max(0, -half - StrictMath.sqrt(Math.max(0, under)));
+        if (under < 0 || -half - StrictMath.sqrt(Math.max(0, under)) < -round) {
             return Optional.empty();
         }
         final Sweep.Spot turns = start.toward(in, on);

@@ -3,7 +3,9 @@ package melons.innocent.road.survey;
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.design.Alignment;
 import melons.innocent.road.design.Layout;
+import melons.innocent.road.spec.End;
 import melons.innocent.road.spec.Pose;
+import melons.innocent.road.spec.Road;
 import melons.innocent.road.spec.Separation;
 
 import java.util.ArrayList;
@@ -74,7 +76,8 @@ public record Meets(Layout layout, Set<String> streets, double apart) implements
                         street) && (along.contains(street) || along.contains(other.street()))).toList();
                 near.stream().filter(other -> street.compareTo(other.street()) < 0).forEach(other ->
                         crossed(places, step, other, spots));
-                if (k == 0 || k == all.size() - 1) {
+                // an end at a junction there is already meets nothing more
+                if ((k == 0 || k == all.size() - 1) && !junction(street, k == 0)) {
                     ended(places, step, near, spots);
                 }
             }
@@ -124,6 +127,13 @@ public record Meets(Layout layout, Set<String> streets, double apart) implements
                 met(end.street(), at, other, place, spots);
             }
         });
+    }
+
+    /** Whether {@code street} begins, or ends, at a junction's mouth. */
+    private boolean junction(final String street, final boolean starts) {
+        final Road road = layout.network().road(street).orElseThrow();
+        return (starts ? road.start() : road.finish()) instanceof End.Gate(final String piece, final String gate)
+                && layout.network().junction(piece).isPresent();
     }
 
     private double far(final double[] a, final double[] b) {

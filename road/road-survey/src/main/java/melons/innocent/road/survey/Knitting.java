@@ -70,6 +70,16 @@ public final class Knitting {
         return this;
     }
 
+    /** {@code road}, but only {@code from} so far along it {@code to} there, as a road of its own called so. */
+    public Knitting with(final String road, final double from, final double to, final String called) {
+        final Alignment line = layout.lines().get(road);
+        final Road was = layout.network().road(road).orElseThrow();
+        final Road part = new Part(line, from, Math.min(to, line.road().length())).road();
+        added(road, called, was, line.at(from), from <= 0 ? was.start() : new End.Free(), to >= line.road().length()
+                ? was.finish() : new End.Free(), part.sections());
+        return this;
+    }
+
     /** Whether {@code road} is among them already. */
     public boolean has(final String road) {
         return of.containsKey(road);

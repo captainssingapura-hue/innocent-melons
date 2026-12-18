@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Chaoyangmen's roundabout over the ring, by itself, as it is kept: nothing wrong in it, the ring low under it. */
 class ChaoyangmenTest {
 
-    private final Network network = new Rings().chaoyangmen();
+    private final Network network = new Rings().interchange("chaoyangmen");
     private final BeijingDefaults beijing = new BeijingDefaults();
 
     @Test

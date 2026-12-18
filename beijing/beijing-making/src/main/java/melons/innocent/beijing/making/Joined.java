@@ -5,6 +5,7 @@ import melons.innocent.beijing.roads.Rings;
 import melons.innocent.road.design.Fault;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Soundness;
+import melons.innocent.road.mapping.MappedRoads;
 import melons.innocent.road.rising.FlatLand;
 import melons.innocent.road.rising.Levels;
 import melons.innocent.road.rising.Raising;
@@ -57,7 +58,9 @@ public final class Joined {
     }
 
     private void made(final Path written) throws IOException {
-        final OldCity city = new OldCity(new Rings().second());
+        final Roundabouts rounds = new Roundabouts(List.copyOf(new Rounds().all().values()));
+        final MappedRoads with = rounds.in(new Rings().second(), standards);
+        final OldCity city = new OldCity(with);
         final Set<String> avenues = city.avenues();
         final Crossroads crossroads = city.crossroads(avenues);
         final Network cut = crossroads.network();
@@ -74,16 +77,20 @@ public final class Joined {
             knitting.with(street, kept.from(), kept.to());
         });
         new Links(layout).knitted(knitting);
-        final Network joined = new Camber().unsaid(knitting.network());
+        rounds.knitted(knitting, with.network(), layout, pieces);
+        final Network joined = new Widening().widening(new Camber().unsaid(knitting.network()));
         knitting.said().forEach(System.out::println);
         final Spacing spacing = new Spacing(joined, standards);
         // once more, as a street that leaves another and joins it again moved after that had been brought to it
         final Network level = new Redrawing(new Layout(spacing.network(), standards), (road, s) -> 0).network();
         final Set<String> ring = level.roads().stream().filter(road -> road.asked() instanceof CommonRoad.Expressway)
                 .map(Road::name).collect(Collectors.toCollection(TreeSet::new));
+        final Set<String> down = new TreeSet<>(ring);
+        rounds.under(with.network(), layout, pieces).stream().filter(road -> level.road(road).isPresent())
+                .forEach(down::add);
         final Set<String> low = low(level, ring);
         final Raising.Raised raised = new Raising(standards, new Levels(CLEAR, RAISED)).raised(level, Set.of(),
-                new Stated(new Dipping(new Layout(level, standards), ring, Set.of(), low).elevations(),
+                new Stated(new Dipping(new Layout(level, standards), down, Set.of(), low).elevations(),
                         new FlatLand()));
         Files.write(written, new Rings().raised(raised.network()));
         System.out.printf("%d roads, %.0f km, %d junctions, %d forks, %d crossings, of which left level %s%n",

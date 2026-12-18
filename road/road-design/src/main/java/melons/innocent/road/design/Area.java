@@ -11,6 +11,7 @@ import melons.innocent.road.standard.Standards;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.DoubleStream;
 import java.util.stream.Stream;
 
@@ -74,10 +75,12 @@ public record Area(Junction junction, List<Opening> openings, List<Sweep> edges,
                 final Opening one = openings.get(k);
                 final Opening next = openings.get((k + 1) % openings.size());
                 final double corner = corners.get(k) > 0 ? corners.get(k) : Double.POSITIVE_INFINITY;
-                edges.add(junction.round().stated().filter(round -> corner < Double.POSITIVE_INFINITY).flatMap(round ->
-                        new Rim(new Sweep.Spot(junction.x() + round.x(), junction.z() + round.z()), round.radius())
-                                .edge(one, next, corner)).orElseGet(() -> new Sweep(one.at(one.right()), one.way()
-                                        .back(), next.at(next.left()), next.way(), corner)));
+                final Optional<Rim> rim = junction.round().stated().map(round -> new Rim(new Sweep.Spot(junction.x()
+                        + round.x(), junction.z() + round.z()), round.radius()));
+                edges.add(rim.flatMap(round -> corner < Double.POSITIVE_INFINITY ? round.edge(one, next, corner)
+                        : round.island(one, next, new Sweep.Spot(junction.x(), junction.z()))).orElseGet(() ->
+                                new Sweep(one.at(one.right()), one.way().back(),
+                                        next.at(next.left()), next.way(), corner)));
             }
             return edges;
         }
