@@ -17,7 +17,21 @@ import java.util.Optional;
  * on; in each envelope; and abandoned, its panels gone here and there or blown in about one place. Each says only
  * what is otherwise with it than is usual, the state of its panels as one status.
  */
-public record Matrix(Tower tower, int many) {
+public record Matrix(Tower tower, int many, List<Stood> said) {
+
+    public Matrix {
+        said = List.copyOf(said);
+    }
+
+    /** The matrix, or so many towers varied by chance. */
+    public Matrix(final Tower tower, final int many) {
+        this(tower, many, List.of());
+    }
+
+    /** Those towers and no others, each where it is said to stand. */
+    public Matrix(final Tower tower, final List<Stood> said) {
+        this(tower, 0, said);
+    }
 
     /** How far apart they stand, each way. */
     private static final double APART = 7_500;
@@ -37,6 +51,9 @@ public record Matrix(Tower tower, int many) {
 
     /** Those of the matrix; or, where {@code many} is said, so many towers that vary by chance in their place. */
     public List<Stood> stood() {
+        if (!said.isEmpty()) {
+            return said;
+        }
         if (many > 0) {
             return new Varied(tower, many).stood();
         }

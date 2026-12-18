@@ -17,7 +17,7 @@ import java.util.Optional;
  * @param engine what turns it
  * @param wanted how fast it is to turn, in degrees a second
  */
-record RoundAndRound(String part, Spun engine, double wanted) implements Mover {
+public record RoundAndRound(String part, Spun engine, double wanted) implements Mover {
 
     /** As it is: the part, and how it stands and turns. */
     record Turning(String part, Swung swung) implements Posing {
