@@ -18,7 +18,7 @@ public record Existences() {
     public List<Taxonomy> trees() {
         return List.of(new Shapes().tree(), new Movers().tree(), new Surfaces().tree(), new Conditions().tree(),
                 new BodyPlans().tree(), new BodyParts().tree(), new Postures().tree(), new Movements().tree(),
-                new SubWorlds().tree(), new SubEngines().tree());
+                new SubWorlds().tree(), new SubEngines().tree(), new Aspects().tree(), new Askers().tree());
     }
 
     /** Everything wrong with the generic leaves of the trees that have them; none if nothing is. */
