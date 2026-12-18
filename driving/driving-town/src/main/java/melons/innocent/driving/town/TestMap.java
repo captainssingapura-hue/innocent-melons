@@ -148,11 +148,16 @@ public record TestMap() implements StatelessFunctionalObject {
         return new Standards(List.of(new CommonStandard()));
     }
 
-    /** Its roads and junctions, each street brought exactly to its mouths. */
+    /**
+     * Its roads and junctions, each street brought exactly to its mouths, and how high its roads are where one passes
+     * over another said.
+     */
     public Network network() {
         final Map<String, Sweep.Spot> places = new LinkedHashMap<>();
         PLACES.forEach(place -> places.put(place.getKey(), place.getValue()));
-        return new Plan(ANYONE, places, LINKS, List.of(RING), List.of(CIRCLE), List.of(MILL_CIRCUS),
-                new OffAndOn().slips(), new OffAndOn().ramps(), new OffAndOn().over()).network(standards());
+        final OffAndOn offAndOn = new OffAndOn();
+        return new Levels(standards(), offAndOn.dips()).levelled(new Plan(ANYONE, places, LINKS, List.of(RING),
+                List.of(CIRCLE), List.of(MILL_CIRCUS), offAndOn.slips(), offAndOn.ramps(), offAndOn.over())
+                .network(standards()));
     }
 }

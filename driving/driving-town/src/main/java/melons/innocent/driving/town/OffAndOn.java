@@ -7,7 +7,9 @@ import melons.innocent.road.spec.Separation;
 import melons.innocent.road.standard.common.CommonRoad;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The made-up map's ways off one road and on to another, and where one passes over another: the slip roads past the
@@ -60,6 +62,22 @@ record OffAndOn() implements StatelessFunctionalObject {
             }
         }
         return over;
+    }
+
+    /**
+     * How far below the ground the expressway lies where a road passes over it, by the two roads' names, the one under
+     * first: under Rose Bridge, so that the bridge need not rise too steeply from its junctions, so near either side of
+     * it; and under Mill Circus, whose junctions are on the ground.
+     */
+    Map<List<String>, Double> dips() {
+        final Map<List<String>, Double> dips = new LinkedHashMap<>();
+        for (final String ring : List.of("Ring Road 1", "Ring Road 2")) {
+            for (final String way : List.of(" 1", " 2")) {
+                dips.put(List.of(ring, "Rose Bridge" + way), -250.0);
+                dips.put(List.of(ring, CIRCUS + way), -700.0);
+            }
+        }
+        return dips;
     }
 
     private Slip slip(final String name, final String from, final double offX, final double offZ, final String to,
