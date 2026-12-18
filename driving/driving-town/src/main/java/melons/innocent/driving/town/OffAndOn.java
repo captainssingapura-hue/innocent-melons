@@ -51,17 +51,27 @@ record OffAndOn() implements StatelessFunctionalObject {
                 ramp(CIRCUS + " west on", "Ring Road 2", 1_400, -890, CIRCUS + " left", 270, false, 15));
     }
 
-    /** Where the streets pass over the expressway, each of their ways over each of its. */
+    /**
+     * Where the streets pass over the first ring, each of their ways over each of its; and the radial expressways over
+     * both rings.
+     */
     List<Separation> over() {
         final List<Separation> over = new ArrayList<>();
-        for (final String upper : List.of("Rose Bridge 1", "Rose Bridge 2", "Far Road 1", "Far Road 2", CIRCUS + " 1",
-                CIRCUS + " 2", "Station Avenue 1", "Station Avenue 2")) {
-            for (final String lower : List.of("Ring Road 1", "Ring Road 2")) {
-                over.add(new Separation(upper + " over " + lower, upper, lower, new Given.Derived<>(),
-                        new Given.Derived<>()));
+        over(over, List.of("Rose Bridge", "Far Road", CIRCUS, "Station Avenue", "South-West Radial",
+                "North-East Radial"), "Ring Road");
+        over(over, List.of("South-West Radial", "North-East Radial"), "2nd Ring");
+        return over;
+    }
+
+    private void over(final List<Separation> over, final List<String> uppers, final String lower) {
+        for (final String upper : uppers) {
+            for (final String way : List.of(" 1", " 2")) {
+                for (final String under : List.of(lower + " 1", lower + " 2")) {
+                    over.add(new Separation(upper + way + " over " + under, upper + way, under,
+                            new Given.Derived<>(), new Given.Derived<>()));
+                }
             }
         }
-        return over;
     }
 
     /**

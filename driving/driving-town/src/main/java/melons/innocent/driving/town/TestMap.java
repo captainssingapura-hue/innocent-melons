@@ -70,6 +70,15 @@ public record TestMap() implements StatelessFunctionalObject {
     private static final String CIRCUS = "Mill Circus";
     // where Station Avenue comes over the expressway, the loops and slips off it below
     private static final String EAST_GATE = "East Gate";
+    // where the radial expressways begin in town, on the diagonal through both rings' corners, and where they end
+    private static final String SW_GATE = "South-West Gate";
+    private static final String SW_END = "South-West End";
+    private static final String NE_GATE = "North-East Gate";
+    private static final String NE_END = "North-East End";
+    // where the diagonal viaduct ends, past the 2nd Ring at either end: on the line through the first ring's north-west
+    // and south-east corners' middles
+    private static final String NW_END = "North-West End";
+    private static final String SE_END = "South-East End";
 
     /** Where each junction's middle is, in metres, east and north. */
     private static final List<Map.Entry<String, Sweep.Spot>> PLACES = List.of(
@@ -79,7 +88,10 @@ public record TestMap() implements StatelessFunctionalObject {
             Map.entry(STATION, new Sweep.Spot(2_200, 0)), Map.entry(PARK, new Sweep.Spot(1_200, 500)),
             Map.entry(SQUARE, new Sweep.Spot(1_700, 500)), Map.entry(TERMINUS, new Sweep.Spot(2_200, 500)),
             Map.entry(ROSE_GATE, new Sweep.Spot(1_700, 1_300)), Map.entry(FAR_GATE, new Sweep.Spot(1_700, 1_500)),
-            Map.entry(EAST_GATE, new Sweep.Spot(3_300, 0)));
+            Map.entry(EAST_GATE, new Sweep.Spot(3_300, 0)), Map.entry(SW_GATE, new Sweep.Spot(-300, -400)),
+            Map.entry(SW_END, new Sweep.Spot(-3_273, -3_373)), Map.entry(NE_GATE, new Sweep.Spot(2_500, 900)),
+            Map.entry(NE_END, new Sweep.Spot(5_473, 3_873)), Map.entry(NW_END, new Sweep.Spot(-3_700, 2_567)),
+            Map.entry(SE_END, new Sweep.Spot(5_900, -2_067)));
 
     /** Its streets. */
     private static final List<Link> LINKS = List.of(
@@ -115,8 +127,10 @@ public record TestMap() implements StatelessFunctionalObject {
             new Link(new Street("Rose Road", SIDE, 2, 300), ROSE_N, ROSE_GATE),
             // over the expressway, and back over it with no way on or off
             new Link(new Street("Rose Bridge", SIDE, 2, 300), ROSE_GATE, FAR_GATE),
-            new Link(new Street("Far Road", SIDE, 2, 300), FAR_GATE, TERMINUS, List.of(new Sweep.Spot(1_700, 1_600),
-                    new Sweep.Spot(2_500, 1_600), new Sweep.Spot(2_500, 500)), 60),
+            new Link(new Street("Far Road", SIDE, 2, 300), FAR_GATE, NE_GATE, List.of(new Sweep.Spot(1_700, 1_600),
+                    new Sweep.Spot(2_500, 1_600)), 60),
+            new Link(new Street("Terminus Way", SIDE, 2, 300), NE_GATE, TERMINUS, List.of(new Sweep.Spot(2_500, 500)),
+                    60),
             // south to the roundabout over the expressway, and a lane round outside it
             new Link(new Street("Mill Road", SIDE, 2, 300), MILL, CIRCUS + " left"),
             new Link(new Street("Mill Lane", BACK, 1, 600), CIRCUS + " right", CIRCUS + " right", List.of(
@@ -124,7 +138,21 @@ public record TestMap() implements StatelessFunctionalObject {
             // east over the expressway, and a lane round beyond it
             new Link(new Street("Station Avenue", SIDE, 2, 300), STATION, EAST_GATE),
             new Link(new Street("East Lane", BACK, 1, 600), EAST_GATE, EAST_GATE, List.of(new Sweep.Spot(3_420, 70),
-                    new Sweep.Spot(3_420, -70)), 35));
+                    new Sweep.Spot(3_420, -70)), 35),
+            // the radial expressways, diagonally out through both rings, and a lane round at the end of each
+            new Link(new Street("Gate Road", MAIN, 2, 400), CROSS, SW_GATE),
+            new Link(new Street("South-West Radial", FASTER, 3, 600), SW_GATE, SW_END),
+            new Link(new Street("South-West Lane", BACK, 1, 600), SW_END, SW_END, List.of(new Sweep.Spot(-3_323,
+                    -3_553), new Sweep.Spot(-3_453, -3_423)), 35),
+            new Link(new Street("North-East Radial", FASTER, 3, 600), NE_GATE, NE_END),
+            new Link(new Street("North-East Lane", BACK, 1, 600), NE_END, NE_END, List.of(new Sweep.Spot(5_523,
+                    4_053), new Sweep.Spot(5_653, 3_923)), 35),
+            // the diagonal from corner to corner, over all it crosses, and a lane round at either end
+            new Link(new Street("Diagonal", FASTER, 3, 600), NW_END, SE_END),
+            new Link(new Street("North-West Lane", BACK, 1, 600), NW_END, NW_END, List.of(new Sweep.Spot(-3_880,
+                    2_617), new Sweep.Spot(-3_750, 2_747)), 35),
+            new Link(new Street("South-East Lane", BACK, 1, 600), SE_END, SE_END, List.of(new Sweep.Spot(6_080,
+                    -2_117), new Sweep.Spot(5_950, -2_247)), 35));
 
     /** Where traffic goes round over the expressway, south of the market: its junctions north and south of it. */
     private static final Interchange MILL_CIRCUS = new Interchange(new RoundOver(CIRCUS, new Pose(170_000, -90_000, 0,
@@ -157,15 +185,15 @@ public record TestMap() implements StatelessFunctionalObject {
     }
 
     /**
-     * Its roads and junctions, each street brought exactly to its mouths, and how high its roads are where one passes
-     * over another said.
+     * Its roads and junctions, each street brought exactly to its mouths; the diagonal said to pass over all it
+     * crosses; and how high its roads are where one passes over another said.
      */
     public Network network() {
         final Map<String, Sweep.Spot> places = new LinkedHashMap<>();
         PLACES.forEach(place -> places.put(place.getKey(), place.getValue()));
         final OffAndOn offAndOn = new OffAndOn();
-        return new Levels(standards(), offAndOn.dips()).levelled(new Plan(ANYONE, places, LINKS, List.of(RING, SECOND),
-                List.of(CIRCLE), List.of(MILL_CIRCUS), offAndOn.slips(), offAndOn.ramps(), offAndOn.over())
-                .network(standards()));
+        final Network drawn = new Plan(ANYONE, places, LINKS, List.of(RING, SECOND), List.of(CIRCLE), List.of(
+                MILL_CIRCUS), offAndOn.slips(), offAndOn.ramps(), offAndOn.over()).network(standards());
+        return new Levels(standards(), offAndOn.dips()).levelled(new Overpass(standards(), "Diagonal").over(drawn));
     }
 }
