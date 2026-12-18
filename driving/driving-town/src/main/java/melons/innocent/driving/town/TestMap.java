@@ -1,7 +1,6 @@
 package melons.innocent.driving.town;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
-import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Sweep;
 import melons.innocent.road.spec.Authority;
 import melons.innocent.road.spec.Governed;
@@ -91,8 +90,8 @@ public record TestMap() implements StatelessFunctionalObject {
             Map.entry(SQUARE, new Sweep.Spot(1_700, 500)), Map.entry(TERMINUS, new Sweep.Spot(2_200, 500)),
             Map.entry(ROSE_GATE, new Sweep.Spot(1_700, 1_300)), Map.entry(FAR_GATE, new Sweep.Spot(1_700, 1_500)),
             Map.entry(EAST_GATE, new Sweep.Spot(3_300, 0)), Map.entry(SW_GATE, new Sweep.Spot(-300, -400)),
-            Map.entry(SW_END, new Sweep.Spot(-3_273, -3_373)), Map.entry(NE_GATE, new Sweep.Spot(2_500, 900)),
-            Map.entry(NE_END, new Sweep.Spot(5_473, 3_873)), Map.entry(NW_END, new Sweep.Spot(-4_601, 3_002)),
+            Map.entry(SW_END, new Sweep.Spot(-4_068, -4_168)), Map.entry(NE_GATE, new Sweep.Spot(2_500, 900)),
+            Map.entry(NE_END, new Sweep.Spot(6_268, 4_668)), Map.entry(NW_END, new Sweep.Spot(-4_601, 3_002)),
             Map.entry(SE_END, new Sweep.Spot(6_801, -2_502)));
 
     /** Its streets. */
@@ -144,11 +143,11 @@ public record TestMap() implements StatelessFunctionalObject {
             // the radial expressways, diagonally out through both rings, and a lane round at the end of each
             new Link(new Street("Gate Road", MAIN, 2, 400), CROSS, SW_GATE),
             new Link(new Street("South-West Radial", FASTER, 3, 600), SW_GATE, SW_END),
-            new Link(new Street("South-West Lane", BACK, 1, 600), SW_END, SW_END, List.of(new Sweep.Spot(-3_323,
-                    -3_553), new Sweep.Spot(-3_453, -3_423)), 35),
+            new Link(new Street("South-West Lane", BACK, 1, 600), SW_END, SW_END, List.of(new Sweep.Spot(-4_118,
+                    -4_348), new Sweep.Spot(-4_248, -4_218)), 35),
             new Link(new Street("North-East Radial", FASTER, 3, 600), NE_GATE, NE_END),
-            new Link(new Street("North-East Lane", BACK, 1, 600), NE_END, NE_END, List.of(new Sweep.Spot(5_523,
-                    4_053), new Sweep.Spot(5_653, 3_923)), 35),
+            new Link(new Street("North-East Lane", BACK, 1, 600), NE_END, NE_END, List.of(new Sweep.Spot(6_318,
+                    4_848), new Sweep.Spot(6_448, 4_718)), 35),
             // the diagonal from corner to corner, over all it crosses, and a lane round at either end
             new Link(new Street("Diagonal", FASTER, 3, 600), NW_END, SE_END),
             new Link(new Street("North-West Lane", BACK, 1, 600), NW_END, NW_END, List.of(new Sweep.Spot(-4_781,
@@ -176,9 +175,14 @@ public record TestMap() implements StatelessFunctionalObject {
             new Sweep.Spot(-2_800, -2_900), new Sweep.Spot(5_000, -2_900), new Sweep.Spot(5_000, 3_400),
             new Sweep.Spot(-2_800, 3_400)), 500);
 
-    /** Where the diagonal crosses the 2nd Ring on its west side: a stack, every way on and off. */
-    private static final Stack WEST_STACK = new Stack("West Stack", "2nd Ring", "Diagonal", new Sweep.Spot(-2_800,
-            2_133), 90_000, 1_800, 14_000);
+    /** Where the diagonal crosses the 2nd Ring on its west side and its east, and the radials at its corners. */
+    private static final List<Stack> STACKS = List.of(
+            new Stack("West Stack", "2nd Ring", "Diagonal", new Sweep.Spot(-2_800, 2_133), 90_000, 1_800, 14_000),
+            new Stack("East Stack", "2nd Ring", "Diagonal", new Sweep.Spot(5_000, -1_633), 90_000, 1_800, 15_000),
+            new Stack("South-West Stack", "2nd Ring", "South-West Radial", new Sweep.Spot(-2_654, -2_754), 120_000,
+                    1_800, 14_000),
+            new Stack("North-East Stack", "2nd Ring", "North-East Radial", new Sweep.Spot(4_854, 3_254), 120_000,
+                    1_800, 14_000));
 
     /** The ways round that it is to be driven by. */
     public List<Loop> loops() {
@@ -197,17 +201,11 @@ public record TestMap() implements StatelessFunctionalObject {
      */
     public Network network() {
         final OffAndOn offAndOn = new OffAndOn();
-        final List<Slip> rights = WEST_STACK.rights(new Layout(plan(offAndOn, List.of()).network(standards()),
+        final Stacks.Built built = new Stacks(STACKS, standards()).built(more -> plan(offAndOn, more).network(
                 standards()));
-        final List<Slip> stacked = WEST_STACK.slips(new Layout(plan(offAndOn, rights).network(standards()),
-                standards()), rights);
-        final Network drawn = plan(offAndOn, stacked).network(standards());
-        final Stack.Stacked said = WEST_STACK.stacked(new Layout(drawn, standards()), stacked);
-        final Network over = new Overpass(standards(), "Diagonal").over(new Network(drawn.governed(), drawn.roads(),
-                drawn.junctions(), drawn.forks(), Stream.concat(drawn.separations().stream(), said.over().stream())
-                        .toList(), drawn.landmarks()));
-        return new Flyovers(standards(), said.levels()).raised(new Levels(standards(), offAndOn.dips(), said.levels()
-                .keySet()).levelled(over));
+        final Network over = new Overpass(standards(), "Diagonal").over(built.network());
+        return new Flyovers(standards(), built.levels()).raised(new Levels(standards(), offAndOn.dips(), built
+                .levels().keySet()).levelled(over));
     }
 
     /** Its plan, with the ways off and on of {@code offAndOn} and {@code more}. */

@@ -89,28 +89,81 @@ record TestLoops() implements StatelessFunctionalObject {
                         "North-West Lane 1")),
                 new Loop("along the diagonal, round the other way", List.of("Diagonal 1", "South-East Lane 2",
                         "Diagonal 2", "North-West Lane 2")),
-                stacked("2nd Ring 1 to Diagonal 1, by the flyovers", List.of("2nd Ring 1", "2nd Ring 1 to Diagonal 2",
+                stacked("West Stack", "2nd Ring 1 to Diagonal 1, by the flyovers", List.of("2nd Ring 1",
+                        "2nd Ring 1 to Diagonal 2",
                         "2nd Ring 1 to Diagonal 1", "2nd Ring 2 to Diagonal 1", "Diagonal 1", "South-East Lane 1",
                         "Diagonal 2", "Diagonal 2 to 2nd Ring 2", "Diagonal 2 to 2nd Ring 1",
                         "Diagonal 1 to 2nd Ring 1")),
-                stacked("2nd Ring 1 to Diagonal 2, round the corners", List.of("2nd Ring 1",
+                stacked("West Stack", "2nd Ring 1 to Diagonal 2, round the corners", List.of("2nd Ring 1",
                         "2nd Ring 1 to Diagonal 2", "Diagonal 2", "North-West Lane 1", "Diagonal 1",
                         "Diagonal 1 to 2nd Ring 1")),
-                stacked("2nd Ring 2 to Diagonal 1, round the corners", List.of("2nd Ring 2",
+                stacked("West Stack", "2nd Ring 2 to Diagonal 1, round the corners", List.of("2nd Ring 2",
                         "2nd Ring 2 to Diagonal 1", "Diagonal 1", "South-East Lane 2", "Diagonal 2",
                         "Diagonal 2 to 2nd Ring 2")),
-                stacked("2nd Ring 2 to Diagonal 2, by the flyovers", List.of("2nd Ring 2", "2nd Ring 2 to Diagonal 1",
+                stacked("West Stack", "2nd Ring 2 to Diagonal 2, by the flyovers", List.of("2nd Ring 2",
+                        "2nd Ring 2 to Diagonal 1",
                         "2nd Ring 2 to Diagonal 2", "2nd Ring 1 to Diagonal 2", "Diagonal 2", "North-West Lane 2",
                         "Diagonal 1", "Diagonal 1 to 2nd Ring 1", "Diagonal 1 to 2nd Ring 2",
-                        "Diagonal 2 to 2nd Ring 2")));
+                        "Diagonal 2 to 2nd Ring 2")),
+                stacked("East Stack", "2nd Ring 1 to Diagonal 1, round the corners", List.of("2nd Ring 1",
+                        "2nd Ring 1 to Diagonal 1", "Diagonal 1", "South-East Lane 1", "Diagonal 2",
+                        "Diagonal 2 to 2nd Ring 1")),
+                stacked("East Stack", "2nd Ring 1 to Diagonal 2, by the flyovers", List.of("2nd Ring 1",
+                        "2nd Ring 1 to Diagonal 1", "2nd Ring 1 to Diagonal 2", "2nd Ring 2 to Diagonal 2",
+                        "Diagonal 2", "North-West Lane 1", "Diagonal 1", "Diagonal 1 to 2nd Ring 2",
+                        "Diagonal 1 to 2nd Ring 1", "Diagonal 2 to 2nd Ring 1")),
+                stacked("East Stack", "2nd Ring 2 to Diagonal 2, round the corners", List.of("2nd Ring 2",
+                        "2nd Ring 2 to Diagonal 2", "Diagonal 2", "North-West Lane 2", "Diagonal 1",
+                        "Diagonal 1 to 2nd Ring 2")),
+                stacked("East Stack", "2nd Ring 2 to Diagonal 1, by the flyovers", List.of("2nd Ring 2",
+                        "2nd Ring 2 to Diagonal 2", "2nd Ring 2 to Diagonal 1", "2nd Ring 1 to Diagonal 1",
+                        "Diagonal 1", "South-East Lane 2", "Diagonal 2", "Diagonal 2 to 2nd Ring 1",
+                        "Diagonal 2 to 2nd Ring 2", "Diagonal 1 to 2nd Ring 2")),
+                stacked("South-West Stack", "2nd Ring 1 to South-West Radial 1, round the corners", List.of(
+                        "2nd Ring 1", "2nd Ring 1 to South-West Radial 1", "South-West Radial 1", "South-West Lane 1",
+                        "South-West Radial 2", "South-West Radial 2 to 2nd Ring 1")),
+                stacked("South-West Stack", "2nd Ring 1 to South-West Radial 2, by the flyovers", List.of(
+                        "2nd Ring 1", "2nd Ring 1 to South-West Radial 1", "2nd Ring 1 to South-West Radial 2",
+                        "2nd Ring 2 to South-West Radial 2", "South-West Radial 2", "Gate Road 2", "Long Avenue 1",
+                        "East Street 1", "North Street 2", "Middle Street 2", "Gate Road 1", "South-West Radial 1",
+                        "South-West Radial 1 to 2nd Ring 2", "South-West Radial 1 to 2nd Ring 1",
+                        "South-West Radial 2 to 2nd Ring 1")),
+                stacked("South-West Stack", "2nd Ring 2 to South-West Radial 2, round the corners", List.of(
+                        "2nd Ring 2", "2nd Ring 2 to South-West Radial 2", "South-West Radial 2", "Gate Road 2",
+                        "Long Avenue 1", "East Street 1", "North Street 2", "Middle Street 2", "Gate Road 1",
+                        "South-West Radial 1", "South-West Radial 1 to 2nd Ring 2")),
+                stacked("South-West Stack", "2nd Ring 2 to South-West Radial 1, by the flyovers", List.of(
+                        "2nd Ring 2", "2nd Ring 2 to South-West Radial 2", "2nd Ring 2 to South-West Radial 1",
+                        "2nd Ring 1 to South-West Radial 1", "South-West Radial 1", "South-West Lane 2",
+                        "South-West Radial 2", "South-West Radial 2 to 2nd Ring 1", "South-West Radial 2 to 2nd Ring 2",
+                        "South-West Radial 1 to 2nd Ring 2")),
+                stacked("North-East Stack", "2nd Ring 1 to North-East Radial 1, round the corners", List.of(
+                        "2nd Ring 1", "2nd Ring 1 to North-East Radial 1", "North-East Radial 1", "North-East Lane 1",
+                        "North-East Radial 2", "North-East Radial 2 to 2nd Ring 1")),
+                stacked("North-East Stack", "2nd Ring 1 to North-East Radial 2, by the flyovers", List.of(
+                        "2nd Ring 1", "2nd Ring 1 to North-East Radial 1", "2nd Ring 1 to North-East Radial 2",
+                        "2nd Ring 2 to North-East Radial 2", "North-East Radial 2", "Terminus Way 1", "Station Road 2",
+                        "Grand Avenue East 2", "Mill Street 1", "High Street East 1", "Terminus Way 2",
+                        "North-East Radial 1", "North-East Radial 1 to 2nd Ring 2", "North-East Radial 1 to 2nd Ring 1",
+                        "North-East Radial 2 to 2nd Ring 1")),
+                stacked("North-East Stack", "2nd Ring 2 to North-East Radial 2, round the corners", List.of(
+                        "2nd Ring 2", "2nd Ring 2 to North-East Radial 2", "North-East Radial 2", "Terminus Way 1",
+                        "Station Road 2", "Grand Avenue East 2", "Mill Street 1", "High Street East 1",
+                        "Terminus Way 2",
+                        "North-East Radial 1", "North-East Radial 1 to 2nd Ring 2")),
+                stacked("North-East Stack", "2nd Ring 2 to North-East Radial 1, by the flyovers", List.of(
+                        "2nd Ring 2", "2nd Ring 2 to North-East Radial 2", "2nd Ring 2 to North-East Radial 1",
+                        "2nd Ring 1 to North-East Radial 1", "North-East Radial 1", "North-East Lane 2",
+                        "North-East Radial 2", "North-East Radial 2 to 2nd Ring 1", "North-East Radial 2 to 2nd Ring 2",
+                        "North-East Radial 1 to 2nd Ring 2")));
     }
 
     /**
-     * Through the West Stack and back, called {@code name}: {@code roads} as they are called, each way off, on or over
+     * Through {@code stack} and back, called {@code name}: {@code roads} as they are called, each way off, on or over
      * of the stack by which expressway it is from and which to.
      */
-    private Loop stacked(final String name, final List<String> roads) {
-        return new Loop("through the West Stack, " + name, roads.stream().map(road -> road.contains(" to ")
-                ? "West Stack, " + road : road).toList());
+    private Loop stacked(final String stack, final String name, final List<String> roads) {
+        return new Loop("through the " + stack + ", " + name, roads.stream().map(road -> road.contains(" to ")
+                ? stack + ", " + road : road).toList());
     }
 }

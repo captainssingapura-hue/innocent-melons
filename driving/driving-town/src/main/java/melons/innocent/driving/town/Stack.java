@@ -207,6 +207,10 @@ record Stack(String name, String under, String over, Sweep.Spot near, double out
      * along it, going {@code way}: before it, below nothing, or after it; so that none leaves or joins on a curve.
      */
     private double room(final Alignment line, final double s, final int way) {
+        if (Math.abs(line.road().bend().at(s).value()) >= BENT) {
+            // where they cross on a curve, as far as is asked: there is no straight to keep to
+            return 1;
+        }
         double straight = 0;
         while (straight < out && Math.abs(line.road().bend().at(s + way * straight).value()) < BENT) {
             straight += STEP;
