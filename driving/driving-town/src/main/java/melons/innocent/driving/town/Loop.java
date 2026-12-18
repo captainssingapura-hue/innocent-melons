@@ -11,6 +11,7 @@ import melons.innocent.road.spec.Road;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 /**
  * A way round, to be driven for ever: roads one after another, each going on into the next and the last into the first,
@@ -64,8 +65,23 @@ record Loop(String name, List<String> roads) implements Scalar {
                 .filter(road.name()::equals).isPresent();
     }
 
-    /** How long it is, once round, in metres. */
+    /** How long it is, once round, in metres: of a road it is on only from where it joins to where it leaves. */
     double length(final Layout layout) {
-        return roads.stream().mapToDouble(road -> layout.lines().get(road).road().length()).sum() / 100;
+        final Network network = layout.network();
+        double length = 0;
+        for (int k = 0; k < roads.size(); k++) {
+            final String road = roads.get(k);
+            final End joins = network.road(roads.get((k + roads.size() - 1) % roads.size())).orElseThrow().finish();
+            final End leaves = network.road(roads.get((k + 1) % roads.size())).orElseThrow().start();
+            final double whole = layout.lines().get(road).road().length();
+            length += at(network, road, leaves).orElse(whole) - at(network, road, joins).orElse(0);
+        }
+        return length / 100;
+    }
+
+    /** How far along {@code road} the fork is that {@code end} is at, if it is at one on it. */
+    private OptionalDouble at(final Network network, final String road, final End end) {
+        return network.forks().stream().filter(fork -> fork.road().equals(road) && fork.gate().equals(end))
+                .mapToDouble(Fork::at).findFirst();
     }
 }
