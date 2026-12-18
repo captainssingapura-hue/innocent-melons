@@ -36,6 +36,7 @@
         <module>vehicles-lab</module>
         <module>glm-platform</module>
         <module>towers</module>
+        <module>grounds</module>
         <module>integrated-demos</module>
         <module>lifts-lab</module>
         <module>buildings-lab</module>

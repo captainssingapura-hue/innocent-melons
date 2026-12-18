@@ -1,0 +1,145 @@
+package melons.innocent.grounds.walk;
+
+import com.example.fxsuite.avatar.sim.Obstacles;
+import com.example.fxsuite.texture.materials.Material;
+import com.example.fxsuite.texture.materials.Materials;
+import com.example.fxsuite.texture.materials.Surfaced;
+import com.example.fxsuite.vulkan.bench.Dial;
+import com.example.fxsuite.vulkan.bench.Place;
+import com.example.fxsuite.vulkan.device.Card;
+import com.example.fxsuite.vulkan.device.Copies;
+import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.form.Block;
+import com.example.fxsuite.vulkan.form.Cuboid;
+import com.example.fxsuite.vulkan.layout.Filling;
+import com.example.fxsuite.vulkan.onfoot.Engines;
+import com.example.fxsuite.vulkan.render.Looked;
+import com.example.fxsuite.vulkan.render.Looks;
+import com.example.fxsuite.vulkan.render.Shaped;
+import com.example.fxsuite.vulkan.render.Whole;
+import com.example.fxsuite.vulkan.shade.Laid;
+import com.example.fxsuite.vulkan.space.Mat4;
+import com.example.fxsuite.vulkan.space.Vec3;
+import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.aspects.Needs;
+import melons.innocent.core.faces.Panel;
+import melons.innocent.core.index.Bounds;
+import melons.innocent.physics.existences.Askers;
+import melons.innocent.physics.existences.Aspects;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * The pitches on the card, on concrete: each one mesh made from how its faces and its fittings' are laid out, every
+ * piece a box whose faces lay their material's pattern as they lie. Nothing here knows what a pitch is.
+ */
+final class PitchPlace implements Place {
+
+    /** How far the ground reaches each way, how thick it is, and how far under where height is nothing its top is. */
+    private static final double GROUND = 200_000;
+    private static final double THICK = 100;
+    private static final double UNDER = 2;
+
+    private record Drawn(Whole whole, Copies copies) {
+    }
+
+    private final List<Drawn> all = new ArrayList<>();
+    private final Optional<Engines> walking;
+    private final Dial figure = new Dial("The figure", List.of("the bot", "the robot dog"),
+            "dog".equals(System.getProperty("pitch.figure", "bot")) ? 1 : 0);
+    private final String said;
+    private Looks looks;
+    private Shaped ground;
+    private Looked paved;
+
+    PitchPlace(final Card card, final Laid laid, final melons.innocent.grounds.walk.Laid pitches,
+               final Optional<Engines> walking) {
+        this.walking = walking;
+        try {
+            looks = new Looks(card, laid);
+            final Surfaced surfaces = new Surfaced();
+            pitches.fits(new Needs(new Askers.MeshGenerator(), Set.of(new Aspects.SurfaceLayout())));
+            paved = looks.of(surfaces.of(new Materials.Concrete()));
+            ground = new Shaped(card, laid, new Cuboid(2 * GROUND, THICK, 2 * GROUND).formed(), false);
+            final StringBuilder lines = new StringBuilder();
+            for (final melons.innocent.grounds.walk.Laid.Stood one : pitches.stood()) {
+                final List<Whole.Piece> pieces = new ArrayList<>();
+                for (final Panel panel : pitches.faces(one).panels()) {
+                    final Bounds box = panel.box();
+                    pieces.add(new Whole.Piece(looks.of(surfaces.of((Material) panel.cover().material())), new Vec3(
+                            panel.cover().red(), panel.cover().green(), panel.cover().blue()), new Block(new Vec3(
+                            box.least().across(), box.least().up(), box.least().along()), new Vec3(box.most().across(),
+                            box.most().up(), box.most().along())).formed(), new Mat4()));
+                }
+                all.add(new Drawn(new Whole(card, laid, pieces), card.copies(laid, 1).filled(List.of(new Filling(
+                        laid.copy()).with("copied", new Mat4(new Vec3(one.at().across(), one.at().up(),
+                        one.at().along())).columns())))));
+                final Bounds box = pitches.pieces(one).box();
+                lines.append(lines.isEmpty() ? "" : "\n").append(String.format("%s, %.0f by %.0f m and %.2f m deep in"
+                        + " %d layers, %s", one.existence().id().address(), (box.most().along() - box.least().along())
+                        / 100, (box.most().across() - box.least().across()) / 100, (box.most().up() - box.least().up())
+                        / 100, pitches.pieces(one).all().size(), one.said()));
+            }
+            said = lines.toString();
+        } catch (final RuntimeException refused) {
+            close();
+            throw refused;
+        }
+    }
+
+    @Override
+    public Obstacles inTheWay() {
+        return Obstacles.NONE;
+    }
+
+    @Override
+    public boolean onTheFlat() {
+        return false;
+    }
+
+    @Override
+    public String said() {
+        return said;
+    }
+
+    @Override
+    public List<Dial> dials() {
+        return walking.isPresent() ? List.of(figure) : List.of();
+    }
+
+    @Override
+    public void readied(final Camera camera) {
+        walking.ifPresent(engines -> engines.chosen(figure.step()));
+    }
+
+    @Override
+    public void drawn(final Pass pass, final Camera camera) {
+        paved.drawn(pass, ground, new Mat4(new Vec3(0, -THICK / 2 - UNDER, 0)), camera, 1);
+        all.forEach(one -> one.whole().drawn(pass, camera, one.copies()));
+    }
+
+    @Override
+    public void seenThrough(final Pass pass, final Camera camera) {
+        all.forEach(one -> one.whole().seenThrough(pass, camera, one.copies()));
+    }
+
+    @Override
+    public void close() {
+        all.forEach(one -> {
+            one.whole().close();
+            one.copies().close();
+        });
+        all.clear();
+        if (ground != null) {
+            ground.close();
+            ground = null;
+        }
+        if (looks != null) {
+            looks.close();
+            looks = null;
+        }
+    }
+}
