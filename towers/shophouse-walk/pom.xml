@@ -30,6 +30,11 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.towers</groupId>
+            <artifactId>tenancy-lettings</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.testkit</groupId>
             <artifactId>tk-umbrella</artifactId>
         </dependency>

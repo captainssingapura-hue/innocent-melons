@@ -175,7 +175,9 @@ public record Standing(Path path, Form form, Frame frame, Bounds round) {
      */
     public Optional<Top> top(final double across, final double along, final double from, final double reach) {
         if (across < round.least().across() || across > round.most().across() || along < round.least().along()
-                || along > round.most().along() || from < round.least().up()) {
+                || along > round.most().along() || from < round.least().up()
+                // all of it lower than is looked: nothing of it is come to, so it is not gone down to at all
+                || from - reach > round.most().up() + ON) {
             return Optional.empty();
         }
         double high = Math.max(from - reach, Math.min(from, round.most().up() + ON));

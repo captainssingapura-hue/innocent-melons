@@ -2,13 +2,18 @@ package melons.innocent.shophouses.walk;
 
 import hue.captains.singapura.tao.ontology.ValueObject;
 import melons.innocent.core.attributes.Attribute;
+import melons.innocent.core.attributes.Existence;
 import melons.innocent.shophouses.core.Arcade;
 import melons.innocent.shophouses.core.Finish;
 import melons.innocent.shophouses.core.Row;
 import melons.innocent.shophouses.core.ShopHouse;
-import melons.innocent.shophouses.core.Shopfront;
 import melons.innocent.shophouses.core.Signs;
-import melons.innocent.shophouses.core.Upper;
+import melons.innocent.shophouses.core.Walls;
+import melons.innocent.tenancies.core.FastFood;
+import melons.innocent.tenancies.lettings.Letting;
+import melons.innocent.tenancies.lettings.Lettings;
+import melons.innocent.tenancies.lettings.Tenants;
+import melons.innocent.tenancies.lettings.Throughout;
 import melons.innocent.towers.core.Matrix;
 import melons.innocent.towers.core.Storeys;
 
@@ -18,9 +23,10 @@ import java.util.Map;
 
 /**
  * Rows of shop houses in their variations, each differing from the usual row in what its line of the grid is
- * about: how many storeys; its arcade and how deep; its finish and how the flats front the street; and how many
- * shops it has and how large. Their fronts face the walk's start. A row is given only what differs: the rest is as
- * usual.
+ * about: how many storeys; its arcade and how deep; its finish; how many bays it has and how large; and how its shear
+ * walls run. Each row is structure alone, and every unit of it is let: a plain shop in each bay of its ground storey
+ * and a flat in each over it, but for a two-storey restaurant let in two rows over three bays and over two. Their
+ * fronts face the walk's start. A row is given only what differs: the rest is as usual.
  */
 public record Variations(ShopHouse kind) {
 
@@ -32,7 +38,8 @@ public record Variations(ShopHouse kind) {
         this(new ShopHouse());
     }
 
-    public List<Matrix.Stood> stood() {
+    /** Each row as it is asked, before it is told which of its floors are left out. */
+    private List<Matrix.Stood> asked() {
         final List<Matrix.Stood> all = new ArrayList<>();
         for (int storeys = 2; storeys <= 6; storeys++) {
             all.add(one(all, 0, "storeys", storeys + " storeys", Map.of(kind.storeys(), new Storeys(storeys, 420,
@@ -41,32 +48,63 @@ public record Variations(ShopHouse kind) {
         all.add(one(all, 1, "arcade", "no arcade", Map.of()));
         all.add(one(all, 1, "arcade", "an arcade 2.4 m deep", Map.of(kind.arcade(), new Arcade.Walk(240))));
         all.add(one(all, 1, "arcade", "an arcade 3.6 m deep", Map.of(kind.arcade(), new Arcade.Walk(360))));
-        all.add(one(all, 1, "arcade", "an arcade, balconies over it", Map.of(kind.arcade(), new Arcade.Walk(300),
-                kind.upper(), new Upper.Balconies())));
-        all.add(one(all, 1, "arcade", "an arcade, the shops shuttered", Map.of(kind.arcade(), new Arcade.Walk(300),
-                kind.front(), new Shopfront.Shuttered())));
-        all.add(one(all, 2, "finish", "brick, windows", Map.of(kind.finish(), new Finish.Brick())));
-        all.add(one(all, 2, "finish", "brick, balconies", Map.of(kind.finish(), new Finish.Brick(), kind.upper(),
-                new Upper.Balconies())));
+        all.add(one(all, 1, "arcade", "an arcade, a restaurant in it", Map.of(kind.arcade(), new Arcade.Walk(300))));
+        all.add(one(all, 2, "finish", "brick", Map.of(kind.finish(), new Finish.Brick())));
         all.add(one(all, 2, "finish", "terracotta render", Map.of(kind.finish(), new Finish.Painted(0.78, 0.45,
-                0.32), kind.upper(), new Upper.Balconies())));
+                0.32))));
         all.add(one(all, 2, "finish", "pale blue render", Map.of(kind.finish(), new Finish.Painted(0.62, 0.74,
                 0.82))));
-        all.add(one(all, 2, "finish", "mint render, no boards", Map.of(kind.finish(), new Finish.Painted(0.66, 0.82,
-                0.70), kind.signs(), new Signs.None())));
-        all.add(one(all, 3, "size", "three wide shops", Map.of(kind.row(), new Row(3, 600, 1_200))));
-        all.add(one(all, 3, "size", "four shops, shallow", Map.of(kind.row(), new Row(4, 450, 900))));
-        all.add(one(all, 3, "size", "eight narrow shops", Map.of(kind.row(), new Row(8, 400, 1_200))));
-        all.add(one(all, 3, "size", "five shops, deep", Map.of(kind.row(), new Row(5, 500, 1_500))));
-        all.add(one(all, 3, "size", "two shops, two storeys", Map.of(kind.row(), new Row(2, 500, 1_000),
-                kind.storeys(), new Storeys(2, 400, 300))));
+        all.add(one(all, 3, "size", "three wide bays", Map.of(kind.row(), new Row(3, 600, 1_200))));
+        all.add(one(all, 3, "size", "four bays, shallow", Map.of(kind.row(), new Row(4, 450, 900))));
+        all.add(one(all, 3, "size", "eight narrow bays", Map.of(kind.row(), new Row(8, 400, 1_200))));
+        all.add(one(all, 3, "size", "five bays, deep", Map.of(kind.row(), new Row(5, 500, 1_500))));
+        all.add(one(all, 4, "walls", "walls the whole depth", Map.of(kind.walls(), new Walls.Through())));
+        all.add(one(all, 4, "walls", "walls from 4 m back", Map.of(kind.walls(), new Walls.Back(400))));
+        all.add(one(all, 4, "walls", "walls with openings, a restaurant", Map.of()));
         return all;
+    }
+
+    /** What is let in them all. */
+    public Lettings lettings() {
+        final List<Letting> all = new ArrayList<>();
+        final List<Letting> restaurants = List.of(new Letting("arcade 4", 0, 3, 0, 2, "the restaurant in the"
+                + " arcade", new FastFood(new Signs.Board("BURGER HALL", 0.78, 0.06, 0.05))), new Letting("walls 3",
+                2, 2, 0, 2, "the restaurant between the walls", new FastFood(new Signs.Board("FRIED CHICKEN", 0.76,
+                0.06, 0.1))));
+        for (final Matrix.Stood one : asked()) {
+            final String name = one.existence().id().address();
+            final Row laid = (Row) one.existence().given().getOrDefault(kind.row(), new Row(6, 450, 1_200));
+            final Storeys high = (Storeys) one.existence().given().getOrDefault(kind.storeys(), new Storeys(4, 420,
+                    300));
+            all.addAll(new Throughout(name, laid.bays(), high.count(), boards(), one.row().equals("finish"))
+                    .around(restaurants.stream().filter(it -> it.host().equals(name)).toList()));
+        }
+        return new Lettings(all);
+    }
+
+    /** Each row as it stands, told which of its floors are left out for what is let in it. */
+    public List<Matrix.Stood> stood() {
+        final Lettings lettings = lettings();
+        return asked().stream().map(one -> new Matrix.Stood(lettings.opened(one.existence(), kind), one.row(),
+                one.said(), one.across(), one.along())).toList();
+    }
+
+    /** Every tenancy let in them. */
+    public Tenants tenants() {
+        return lettings().let(kind, stood().stream().map(Matrix.Stood::existence).toList());
+    }
+
+    private List<Signs.Board> boards() {
+        return List.of(new Signs.Board("BAKERY", 0.72, 0.12, 0.10), new Signs.Board("TEA", 0.10, 0.30, 0.55),
+                new Signs.Board("NOODLES", 0.95, 0.80, 0.25), new Signs.Board("HARDWARE", 0.12, 0.42, 0.25),
+                new Signs.Board("BOOKS", 0.90, 0.90, 0.86), new Signs.Board("PHONES", 0.15, 0.15, 0.17),
+                new Signs.Board("FRUIT", 0.2, 0.6, 0.2), new Signs.Board("LAUNDRY", 0.3, 0.5, 0.8));
     }
 
     private Matrix.Stood one(final List<Matrix.Stood> before, final int row, final String called, final String said,
                              final Map<Attribute, ValueObject> given) {
         final int column = (int) before.stream().filter(other -> other.row().equals(called)).count();
-        return new Matrix.Stood(kind.existence(called + " " + (column + 1), given), called, said, (column - 2)
-                * ACROSS, row * ALONG);
+        final Existence existence = kind.existence(called + " " + (column + 1), given);
+        return new Matrix.Stood(existence, called, said, (column - 2) * ACROSS, row * ALONG);
     }
 }

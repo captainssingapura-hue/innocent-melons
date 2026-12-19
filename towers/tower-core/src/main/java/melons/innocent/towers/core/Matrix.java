@@ -103,12 +103,20 @@ public record Matrix(Tower tower, int many, List<Stood> said) {
 
     /** Where they are had from, and what is attached to them, each made from its name when it is asked for. */
     public Existences existences() {
+        return existences(tower);
+    }
+
+    /**
+     * Where they are had from where they are buildings of {@code of}, which need not be a tower, and what is attached
+     * to them by the kinds {@code of} has attached, each made from its name when it is asked for.
+     */
+    public Existences existences(final Standable of) {
         final Map<Id, Existence> all = new HashMap<>();
         stood().forEach(one -> all.put(one.existence().id(), one.existence()));
         return wanted -> {
             final Map<Id, Existence> found = new HashMap<>();
             for (final Id id : wanted) {
-                Optional.ofNullable(all.get(id)).or(() -> tower.kinds().stream().flatMap(kind -> kind.made(id).stream())
+                Optional.ofNullable(all.get(id)).or(() -> of.kinds().stream().flatMap(kind -> kind.made(id).stream())
                         .findFirst()).ifPresent(one -> found.put(id, one));
             }
             return found;

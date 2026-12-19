@@ -40,6 +40,16 @@ public record Camp(RealLand real, Tower tower) {
                 + " at the foot of the Khumbu icefall", ACROSS, ALONG, Optional.of(new Filled.Pillars(20)));
     }
 
+    /** Where the tower's middle is across, from the summit, centimetres. */
+    public double across() {
+        return ACROSS;
+    }
+
+    /** Where the tower's middle is along, from the summit, centimetres. */
+    public double along() {
+        return ALONG;
+    }
+
     /** Where a walk begins: in the air 250 m south of the tower, facing it. */
     public String start() {
         return String.format(java.util.Locale.ROOT, "%.0f,%.0f,0,40", ACROSS / 100, ALONG / 100 - 250);

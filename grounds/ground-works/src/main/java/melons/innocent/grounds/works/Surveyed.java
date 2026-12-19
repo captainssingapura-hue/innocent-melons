@@ -32,7 +32,7 @@ public record Surveyed(Sited sited, boolean works) {
                     land.tile()))), 1 - full(land, corner)));
         }
         for (final Sited.Plot plot : sited.plots()) {
-            final Skeleton frame = sited.towers().skeleton(plot.stood());
+            final Skeleton frame = sited.skeleton(plot);
             final Spot at = new Spot(plot.site().across(), plot.site().foot(), plot.site().along());
             blocks.add(new Passing(plot.name(), new Bounds(at.plus(new Spot(-frame.wide(), 0, -frame.deep())),
                     at.plus(new Spot(frame.wide(), frame.levels().getLast(), frame.deep()))), GLAZED));

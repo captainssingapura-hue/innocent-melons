@@ -15,7 +15,7 @@ import melons.innocent.core.scene.Blocks;
 import melons.innocent.core.scene.Boxes;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.physics.existences.Aspects;
-import melons.innocent.towers.core.Tower;
+import melons.innocent.towers.core.Generic;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -26,7 +26,7 @@ import java.util.Map;
  * answers each place with an anchor down to the solid layer; the building knows nothing of it, and the land knows
  * only the pad cut for it.
  */
-public record Groundwork(Tower tower) {
+public record Groundwork(Generic building) {
 
     public Kind kind() {
         return new Kind("groundwork");
@@ -76,7 +76,7 @@ public record Groundwork(Tower tower) {
         slots.put(land(), new Slot(Relief.class, new Source.Given()));
         slots.put(filled(), new Slot(Filled.class, new Source.Usual(new Filled.Pillars(20))));
         slots.put(anchors(), new Slot(Anchors.class, new Source.Derived(new AnchorsOf(of(), site(), land(), filled(),
-                tower.bears(), tower.skeleton()))));
+                building.bears(), building.skeleton()))));
         slots.put(boxes(), new Slot(Boxes.class, new Source.Derived(new WorkAspectOf(anchors(), filled(),
                 WorkAspectOf.Which.BOXES))));
         slots.put(solid(), new Slot(Blocks.class, new Source.Derived(new WorkAspectOf(anchors(), filled(),

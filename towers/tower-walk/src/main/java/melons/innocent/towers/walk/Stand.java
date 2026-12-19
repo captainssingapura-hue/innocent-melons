@@ -29,6 +29,7 @@ import melons.innocent.towers.core.Faced;
 import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.core.Matrix;
 import melons.innocent.towers.core.Skeleton;
+import melons.innocent.towers.core.Standable;
 import melons.innocent.towers.core.Tower;
 import melons.innocent.towers.core.TowerInScene;
 
@@ -44,7 +45,7 @@ import java.util.Set;
  * it asked for, of each tower and of each thing attached to it, put where the tower seats it. Nothing here knows which
  * kinds of thing are attached to a tower, nor what any of them is like: it asks each by what its kind offers.
  */
-public record Stand(Generic tower, Matrix matrix, Resolved resolved) {
+public record Stand(Standable tower, Matrix matrix, Resolved resolved) {
 
     Stand() {
         this(0);
@@ -60,8 +61,8 @@ public record Stand(Generic tower, Matrix matrix, Resolved resolved) {
     }
 
     /** Those towers of {@code matrix}. */
-    public Stand(final Generic tower, final Matrix matrix) {
-        this(tower, matrix, new Resolver(new Plan(tower.all()), matrix.existences()).resolved(new Stand(tower,
+    public Stand(final Standable tower, final Matrix matrix) {
+        this(tower, matrix, new Resolver(new Plan(tower.all()), matrix.existences(tower)).resolved(new Stand(tower,
                 matrix, new Resolved(Map.of())).asks()));
     }
 
@@ -69,7 +70,7 @@ public record Stand(Generic tower, Matrix matrix, Resolved resolved) {
     private List<Ask> asks() {
         final List<Ask> towers = matrix.stood().stream().map(one -> new Ask(one.existence().id(), tower.attached()))
                 .toList();
-        final Resolved first = new Resolver(new Plan(tower.all()), matrix.existences()).resolved(towers);
+        final Resolved first = new Resolver(new Plan(tower.all()), matrix.existences(tower)).resolved(towers);
         final List<Ask> asks = new ArrayList<>(towers);
         for (final Ask one : towers) {
             tower.offers().aspects().values().forEach(aspect -> asks.add(new Ask(one.of(), aspect)));
@@ -115,14 +116,15 @@ public record Stand(Generic tower, Matrix matrix, Resolved resolved) {
     }
 
     /** How the faces of {@code one} and of all that is attached to it are laid out, in the tower's frame. */
-    Faces faces(final Matrix.Stood one) {
+    public Faces faces(final Matrix.Stood one) {
         final Id id = one.existence().id();
-        final List<Panel> all = new ArrayList<>(had(new Ask(id, tower.faces()), Faces.class).panels());
+        final Faces own = had(new Ask(id, tower.faces()), Faces.class);
+        final List<Panel> all = new ArrayList<>(own.panels());
         for (final Attached attached : attached(id)) {
             answer(id, attached, new Aspects.SurfaceLayout(), Faces.class).panels().forEach(piece -> all.add(
                     new Panel(attached.seat().out(piece.box()), piece.cover())));
         }
-        return new Faces(all);
+        return new Faces(all, own.sheets());
     }
 
     /** The boxes of {@code one} and of all that is attached to it, where it stands. */
@@ -170,21 +172,25 @@ public record Stand(Generic tower, Matrix matrix, Resolved resolved) {
         return changes.scene();
     }
 
-    /** How {@code one}'s own faces and those of what is attached to it are laid out as they are in {@code scene}. */
-    /** The skeleton of {@code one}: its lines, its levels and its core. */
+    /** The skeleton of {@code one}: its lines, its levels and its core; only a building has one. */
     public Skeleton skeleton(final Matrix.Stood one) {
-        return had(new Ask(one.existence().id(), tower.skeleton()), Skeleton.class);
+        if (!(tower instanceof Generic building)) {
+            throw new IllegalStateException("a " + tower.kind() + " is no building, and has no skeleton");
+        }
+        return had(new Ask(one.existence().id(), building.skeleton()), Skeleton.class);
     }
 
-    Faces faces(final Matrix.Stood one, final Scene scene) {
+    /** How {@code one}'s own faces and those of what is attached to it are laid out as they are in {@code scene}. */
+    public Faces faces(final Matrix.Stood one, final Scene scene) {
         final Id id = one.existence().id();
-        final List<Panel> all = new ArrayList<>(had(new Ask(id, tower.faces()), Faces.class).panels());
+        final Faces own = had(new Ask(id, tower.faces()), Faces.class);
+        final List<Panel> all = new ArrayList<>(own.panels());
         for (final Attached attached : attached(id)) {
             if (scene.umbrella(new Path(name(one), attached.name())) instanceof Faced now) {
                 all.addAll(now.faces());
             }
         }
-        return new Faces(all);
+        return new Faces(all, own.sheets());
     }
 
     /** The first look at what a flight among them meets. */

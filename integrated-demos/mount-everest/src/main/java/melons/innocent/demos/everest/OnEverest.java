@@ -3,21 +3,41 @@ package melons.innocent.demos.everest;
 import melons.innocent.grounds.real.Camp;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.works.Sited;
+import melons.innocent.tenancies.lettings.Lettings;
+import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.core.Tower;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What is built on Mount Everest: a tower of glass at the base camp. To build more there, add to this list; each
- * thing asked is set on the land where it says, the land cut for it.
+ * What is built on Mount Everest: a tower of glass at the base camp, and a commercial street of shop houses north of
+ * it. To build more there, add to this list; each thing asked is set on the land where it says, the land cut for it,
+ * and is of one of the kinds said here.
  */
-public record OnEverest(Camp camp) {
+public record OnEverest(Camp camp, CampStreet street) {
 
     public OnEverest(final RealLand real, final Tower tower) {
         this(new Camp(real, tower));
     }
 
+    private OnEverest(final Camp camp) {
+        this(camp, new CampStreet(camp.real().relief(), camp.across(), camp.along()));
+    }
+
+    /** The kinds of building there are on it. */
+    public List<Generic> kinds() {
+        return List.of(camp.tower(), street.kind());
+    }
+
+    /** What is let in what is built, as the map's set-up says: the street's shops, restaurants and flats. */
+    public Lettings lettings() {
+        return street.lettings();
+    }
+
     public List<Sited.Asked> composed() {
-        return List.of(camp.asked());
+        final List<Sited.Asked> all = new ArrayList<>(List.of(camp.asked()));
+        all.addAll(street.asked());
+        return all;
     }
 }

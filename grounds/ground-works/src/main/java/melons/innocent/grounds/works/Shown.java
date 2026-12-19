@@ -11,17 +11,18 @@ import java.util.List;
 public record Shown(List<String> names, List<Sited> sited, List<Scene> scenes, List<Boolean> works) {
 
     public Shown(final Sited piers) {
-        this(piers, piers.filled(new Filled.Solid()));
+        this(piers, piers.filled(new Filled.Solid()), piers.filled(new Filled.Earth(20, 150)));
     }
 
-    private Shown(final Sited piers, final Sited block) {
-        this(List.of("piers to the solid layer", "a solid block", "not shown"), List.of(piers, block, piers),
-                List.of(piers.scene(), block.scene(), piers.scene(false)), List.of(true, true, false));
+    private Shown(final Sited piers, final Sited block, final Sited earth) {
+        this(List.of("piers to the solid layer", "a solid block", "not shown", "earth in a stone wall, piers within"),
+                List.of(piers, block, piers, earth), List.of(piers.scene(), block.scene(), piers.scene(false),
+                        earth.scene()), List.of(true, true, false, true));
     }
 
     /** Which is begun with: {@code -Dworks.shown=} piers, block or none. */
     public int first() {
         final String asked = System.getProperty("works.shown", "piers");
-        return asked.startsWith("b") ? 1 : asked.startsWith("n") ? 2 : 0;
+        return asked.startsWith("b") ? 1 : asked.startsWith("n") ? 2 : asked.startsWith("e") ? 3 : 0;
     }
 }

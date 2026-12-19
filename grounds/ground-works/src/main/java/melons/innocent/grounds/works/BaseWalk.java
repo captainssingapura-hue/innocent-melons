@@ -21,7 +21,8 @@ import java.util.Optional;
 public record BaseWalk(Base base) {
 
     public void walked() throws IOException {
-        final Shown shown = new Shown(new Sited(base.natural(), base.tower(), base.composed()));
+        final Shown shown = new Shown(new Sited(base.natural(), base.kinds(), base.composed(),
+                base.lettings()));
         final InScene setting = new InScene(shown.scenes().get(shown.first()), false);
         final Engines walking = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
         new Walk(base.title(), (card, look) -> new WorksPlace(card, look, shown, setting, Optional.of(walking),

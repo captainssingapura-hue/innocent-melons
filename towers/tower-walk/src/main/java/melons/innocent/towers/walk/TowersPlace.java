@@ -19,6 +19,7 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Scene;
@@ -51,7 +52,7 @@ public final class TowersPlace implements Place {
 
     private final Card card;
     private final Laid laid;
-    private final Stand stand;
+    private final List<Stand> stands;
     private final Supplier<Scene> scene;
     private final Optional<Engines> walking;
     /** Which figure goes about: the bot, or the robot dog. */
@@ -82,17 +83,26 @@ public final class TowersPlace implements Place {
     /** As the other, drawing the level ground under the towers only where {@code grounded}. */
     public TowersPlace(final Card card, final Laid laid, final Stand stand, final Supplier<Scene> scene,
                 final Optional<Engines> walking, final boolean grounded) {
+        this(card, laid, List.of(stand), scene, walking, grounded);
+    }
+
+    /**
+     * As the other, the buildings of each of {@code stands}, which may each be of another kind, drawn together as
+     * one place.
+     */
+    public TowersPlace(final Card card, final Laid laid, final List<Stand> stands, final Supplier<Scene> scene,
+                final Optional<Engines> walking, final boolean grounded) {
         this.grounded = grounded;
         this.walking = walking;
         this.card = card;
         this.laid = laid;
-        this.stand = stand;
+        this.stands = List.copyOf(stands);
         this.scene = scene;
         try {
             looks = new Looks(card, laid);
             final Surfaced surfaces = new Surfaced();
             meshing = new Meshing(looks, surfaces);
-            stand.fits(meshing.needs());
+            stands.forEach(stand -> stand.fits(meshing.needs()));
             paved = looks.of(surfaces.of(new Materials.Concrete()));
             ground = new Shaped(card, laid, new Cuboid(2 * GROUND, THICK, 2 * GROUND).formed(), false);
             followed();
@@ -115,24 +125,43 @@ public final class TowersPlace implements Place {
     /** Makes again the mesh of each tower whose parts are in other states than its mesh was made for. */
     private void followed() {
         final Scene now = scene.get();
-        for (final Matrix.Stood one : stand.matrix().stood()) {
-            final String name = stand.name(one);
-            final States states = now.states(name);
-            final Stood before = all.get(name);
-            if (before == null || !before.made().equals(states)) {
-                final Whole whole = new Whole(card, laid, meshing.pieces(stand.faces(one, now)));
-                // where the scene has it, whatever it stands on
-                final Spot at = now.frame(new Path(name)).outward(new Spot(0, 0, 0));
-                final Copies copies = card.copies(laid, 1).filled(List.of(new Filling(laid.copy()).with("copied",
-                        new Mat4(new Vec3(at.across(), at.up(), at.along())).columns())));
-                all.put(name, new Stood(whole, copies, states));
-                if (before != null) {
-                    before.whole().close();
-                    before.copies().close();
-                }
-                remade++;
+        for (final Stand stand : stands) {
+            for (final Matrix.Stood one : stand.matrix().stood()) {
+                followed(now, stand, one);
             }
         }
+    }
+
+    /** Makes the mesh of {@code one} of {@code stand} again if its parts are in other states than it was made for. */
+    private void followed(final Scene now, final Stand stand, final Matrix.Stood one) {
+        final String name = stand.name(one);
+        final States states = now.states(name);
+        final Stood before = all.get(name);
+        if (before == null || !before.made().equals(states)) {
+            final Whole whole = new Whole(card, laid, meshing.pieces(stand.faces(one, now)));
+            // where the scene has it, whatever it stands on, and turned as it is there
+            final Copies copies = card.copies(laid, 1).filled(List.of(new Filling(laid.copy()).with("copied",
+                    placed(now.frame(new Path(name))).columns())));
+            all.put(name, new Stood(whole, copies, states));
+            if (before != null) {
+                before.whole().close();
+                before.copies().close();
+            }
+            remade++;
+        }
+    }
+
+    /** The matrix that takes a point of a thing's own frame to where {@code frame} puts it, moved and turned. */
+    private Mat4 placed(final Frame frame) {
+        final Spot at = frame.outward(new Spot(0, 0, 0));
+        final Spot right = frame.outward(new Spot(1, 0, 0)).minus(at);
+        final Spot up = frame.outward(new Spot(0, 1, 0)).minus(at);
+        final Spot ahead = frame.outward(new Spot(0, 0, 1)).minus(at);
+        // each of the frame's own ways is a column, so a point's share of each is carried along it
+        return new Mat4(new double[] {right.across(), up.across(), ahead.across(), at.across(),
+                right.up(), up.up(), ahead.up(), at.up(),
+                right.along(), up.along(), ahead.along(), at.along(),
+                0, 0, 0, 1});
     }
 
     /** How many times a tower's mesh has been made again since the first. */
@@ -164,7 +193,8 @@ public final class TowersPlace implements Place {
                 + scene.get().stated().size() + " panels changed in play, " + remade + " meshes made again");
         String row = "";
         // of a great many, how many says enough
-        final List<Matrix.Stood> said = all.size() > LISTED ? List.of() : stand.matrix().stood();
+        final List<Matrix.Stood> said = all.size() > LISTED ? List.of() : stands.stream().flatMap(stand -> stand
+                .matrix().stood().stream()).toList();
         for (final Matrix.Stood one : said) {
             lines.append(one.row().equals(row) ? ", " : "\n" + one.row() + ": ").append(one.said());
             row = one.row();

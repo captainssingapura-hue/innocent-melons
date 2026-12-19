@@ -6,14 +6,16 @@ import melons.innocent.core.attributes.Derivation;
 import melons.innocent.core.attributes.Own;
 import melons.innocent.core.attributes.Stage;
 import melons.innocent.core.attributes.Told;
-import melons.innocent.core.faces.Faces;
 import melons.innocent.towers.core.Skeleton;
 
 import java.util.List;
 
-/** The faces of a row of shop houses: every piece it is raised of, each in what it is made of. */
-public record RowFacesOf(Attribute skeleton, Attribute arcade, Attribute front, Attribute upper, Attribute finish,
-                         Attribute signs) implements Derivation {
+/**
+ * The faces of a row of shop houses: every piece of the structure it is raised of, each in what it is made of. Nothing
+ * that is let in it is among them.
+ */
+public record RowFacesOf(Attribute skeleton, Attribute arcade, Attribute finish, Attribute walls, Attribute open,
+                         Attribute fronts) implements Derivation {
 
     @Override
     public String name() {
@@ -22,13 +24,14 @@ public record RowFacesOf(Attribute skeleton, Attribute arcade, Attribute front, 
 
     @Override
     public List<Stage> stages() {
-        return List.of(new Own(List.of(skeleton, arcade, front, upper, finish, signs)));
+        return List.of(new Own(List.of(skeleton, arcade, finish, walls, open, fronts)));
     }
 
     @Override
     public ValueObject computed(final Told told) {
         final List<ValueObject> given = told.all(0, ValueObject.class);
-        return new Faces(new Raised((Skeleton) given.get(0), (Arcade) given.get(1), (Shopfront) given.get(2),
-                (Upper) given.get(3), (Finish) given.get(4), (Signs) given.get(5)).pieces());
+        return new Raised(new Bays((Skeleton) given.get(0), (Arcade) given.get(1),
+                given.get(5) instanceof Fronts.TowardMore), (Finish) given.get(2), (Walls) given.get(3),
+                (Open) given.get(4)).faces();
     }
 }
