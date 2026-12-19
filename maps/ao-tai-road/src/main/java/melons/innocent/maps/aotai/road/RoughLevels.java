@@ -6,8 +6,9 @@ import java.util.List;
 
 /**
  * The road's heights, planned roughly along the ridge's crest, for both carriageways alike: from the level ground by
- * the top of Ao to the shoulder under the top of Tai. Nowhere steeper than 5%, and over the dips no more than 100 m
- * above the crest; where it is below the crest it is to go round the mountainside. At four places it winds up or down,
+ * the top of Ao, by the shoulder under the top of Tai, where the village and its landing field are to be, to where it
+ * turns back just below that top, which is left as it is. Nowhere steeper than 5%, and over the dips no more than 100 m
+ * above the crest; where it is below the crest it is to go round the mountainside. At five places it winds up or down,
  * so that it is near the crest again sooner than its slope would have it. Corners are not rounded yet.
  *
  * @param spiral what it winds up and down on
@@ -42,6 +43,9 @@ public record RoughLevels(Spiral spiral) {
                 new Plan.Level(30_800, 3_282),
                 new Plan.Level(30_800, 3_402),
                 new Plan.Level(32_600, 3_492),
-                new Plan.Level(34_400, 3_486)), spiral.rise());
+                new Plan.Level(34_400, 3_486),
+                new Plan.Level(35_000, 3_516),
+                new Plan.Level(35_000, 3_606),
+                new Plan.Level(37_800, 3_746)), spiral.rise());
     }
 }
