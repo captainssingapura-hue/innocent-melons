@@ -6,43 +6,76 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
  * The things of a frame as they are gathered to be kept for rays: each a mesh and where it stands, taken from what
  * the thing is told when it is drawn. Written out, each is as Vulkan reads one piece of the frame: where it stands,
- * row by row; that any ray may meet it, from either side; and where on the card its mesh's triangles are kept.
+ * row by row; that any ray may meet it, from either side; and where on the card its mesh's triangles are kept. And
+ * a table of what each group of each thing's triangles answers a ray that meets it: a colour and a glow to a group,
+ * each three colours of eight bits, the groups of one thing one after another; what Vulkan keeps with each thing
+ * for whoever asks of it is where in the table its groups begin. Copies of one thing share their groups.
  */
 final class Gathered {
 
-    /** How many bytes one thing is written in. */
+    /** How many bytes one thing is written in, and one group of the table. */
     static final int EACH = 64;
+    static final int ENTRY = 2 * Integer.BYTES;
     private static final int ROWS = 3;
     private static final int ACROSS = 4;
     /** Met by every ray, in the last byte of its fourth number. */
     private static final int ANY_RAY = 0xff << 24;
     /** Met from either side: Vulkan's own flag for it, in the last byte of its fifth number. */
     private static final int EITHER_SIDE = 1 << 24;
+    /** The most a thing's first group may be: twenty-four bits. */
+    private static final int MOST = (1 << 24) - 1;
 
-    private record Stood(long kept, float[] placed, int answers) {
+    private record Stood(long kept, float[] placed, int first) {
+    }
+
+    /** Three colours, each from nothing to one, kept to eight bits each in twenty-four: red highest. */
+    record Eight() {
+
+        int of(final double red, final double green, final double blue) {
+            return (int) Math.round(Math.clamp(red, 0, 1) * 255) << 16 | (int) Math.round(Math.clamp(green, 0, 1)
+                    * 255) << 8 | (int) Math.round(Math.clamp(blue, 0, 1) * 255);
+        }
     }
 
     private final List<Stood> all = new ArrayList<>();
+    private int[] table = new int[64];
+    private int filled;
 
     /**
      * {@code mesh} added once for each of {@code copies}, each standing where {@code placed} says the whole does,
-     * after its copy has taken it there: read as a look laid out by {@code laid} is told.
+     * after its copy has taken it there: read as a look laid out by {@code laid} is told. Its groups answer a ray as
+     * {@code groups} say, one to each, in order: the colour and glow of the look each is drawn with, each scaled by
+     * the colour that group is told.
      */
     void stood(final Laid laid, final Sent mesh, final Filling placed, final List<Filling> copies,
-               final int answers) {
+               final List<Answered> groups) {
         if (!placed.layout().equals(laid.draw())) {
             throw new IllegalArgumentException("a thing is told what is laid out as " + laid.draw() + ", not as "
                     + placed.layout());
         }
+        if (groups.size() != mesh.groups()) {
+            throw new IllegalArgumentException("a thing of " + mesh.groups() + " groups is told how " + groups.size()
+                    + " answer");
+        }
         final Structured solid = mesh.solid().orElseThrow(() -> new IllegalStateException(
                 "the mesh was not kept for rays to be asked of"));
         final double[] whole = matrix(placed.filled(), placed.layout().blockAt(laid.stands()));
-        final int told = tinted(answers, placed.filled(), placed.layout().blockAt(laid.tinted()));
+        final int first = filled / 2;
+        if (first > MOST) {
+            throw new IllegalStateException("more groups stand than twenty-four bits can count");
+        }
+        for (final Answered group : groups) {
+            final Filling told = group.told();
+            final int at = told.layout().blockAt(group.drawing().laid().tinted());
+            final ByteBuffer bytes = told.filled();
+            added(tinted(group.drawing().answers(), bytes, at), tinted(group.drawing().glows(), bytes, at));
+        }
         for (final Filling copy : copies) {
             final double[] each = matrix(copy.filled(), 0);
             final float[] rows = new float[ROWS * ACROSS];
@@ -55,13 +88,22 @@ final class Gathered {
                     rows[row * ACROSS + across] = (float) sum;
                 }
             }
-            all.add(new Stood(solid.address(), rows, told));
+            all.add(new Stood(solid.address(), rows, first));
         }
+    }
+
+    /** A group's colour and glow added to the table. */
+    private void added(final int colour, final int glow) {
+        if (filled + 2 > table.length) {
+            table = Arrays.copyOf(table, 2 * table.length);
+        }
+        table[filled++] = colour;
+        table[filled++] = glow;
     }
 
     /**
      * {@code answers}, three colours of eight bits, each scaled by the colour told from {@code at} on in
-     * {@code told}: what a ray that meets the thing reads, in the twenty-four bits Vulkan keeps with each thing.
+     * {@code told}.
      */
     private int tinted(final int answers, final ByteBuffer told, final int at) {
         int all = 0;
@@ -89,15 +131,30 @@ final class Gathered {
         return all.size();
     }
 
-    /** All of them, written out, in room for {@code most}: what is left over is nothing. */
+    /** How many groups the table holds. */
+    int entries() {
+        return filled / 2;
+    }
+
+    /**
+     * All of them, written out, in room for {@code most}: what is left over is nothing. What Vulkan keeps with each
+     * thing for whoever asks of it is where its groups begin in the table.
+     */
     ByteBuffer written(final int most) {
         final ByteBuffer bytes = ByteBuffer.allocate(EACH * most).order(ByteOrder.LITTLE_ENDIAN);
         for (final Stood one : all) {
             for (final float number : one.placed()) {
                 bytes.putFloat(number);
             }
-            bytes.putInt(ANY_RAY | one.answers()).putInt(EITHER_SIDE).putLong(one.kept());
+            bytes.putInt(ANY_RAY | one.first()).putInt(EITHER_SIDE).putLong(one.kept());
         }
+        return bytes.rewind();
+    }
+
+    /** The table, written out, in room for {@code most} groups: each its colour and then its glow. */
+    ByteBuffer table(final int most) {
+        final ByteBuffer bytes = ByteBuffer.allocate(ENTRY * most).order(ByteOrder.LITTLE_ENDIAN);
+        bytes.asIntBuffer().put(table, 0, filled);
         return bytes.rewind();
     }
 }

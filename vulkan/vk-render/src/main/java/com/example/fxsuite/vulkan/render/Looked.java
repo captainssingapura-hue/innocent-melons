@@ -1,5 +1,6 @@
 package com.example.fxsuite.vulkan.render;
 
+import com.example.fxsuite.vulkan.device.Answered;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Drawing;
@@ -10,6 +11,7 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Look;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
+import com.example.fxsuite.vulkan.term.Colour;
 import com.example.fxsuite.vulkan.term.Reckoning;
 import com.example.fxsuite.vulkan.term.Seen;
 import com.example.fxsuite.vulkan.term.Tint;
@@ -37,17 +39,20 @@ public final class Looked implements AutoCloseable {
         this.laid = look.laid();
         this.drawing = look.mixed() ? card.mixing(laid, look.vertex(), look.fragment())
                 : card.drawing(laid, look.vertex(), look.fragment());
-        final Vec3 afar = afar(look);
+        final Vec3 afar = afar(look.surface().colour());
         drawing.answering(afar.x(), afar.y(), afar.z());
+        final Vec3 glows = afar(look.surface().glow());
+        drawing.glowing(glows.x(), glows.y(), glows.z());
     }
 
     /**
-     * The look's own colour from afar, a white thing wearing it: its surface's colour where a pixel covers some
-     * metres, so every pattern in it has come to its average, taken over a few places. It is what a thing drawn
-     * with the look answers a ray that meets it, scaled by the thing's own colour.
+     * One of the look's colours from afar, a white thing wearing it: its surface's own colour, or its glow, where a
+     * pixel covers some metres, so every pattern in it has come to its average, taken over a few places. It is what
+     * a thing drawn with the look answers a ray that meets it, scaled by the thing's own colour: the first lit as the
+     * thing is where it is met, the glow as it is, lit by nothing.
      */
-    private Vec3 afar(final Look look) {
-        final Reckoning colour = new Reckoning(look.surface().colour().node());
+    private Vec3 afar(final Colour of) {
+        final Reckoning colour = new Reckoning(of.node());
         Vec3 sum = new Vec3(0, 0, 0);
         for (int place = 0; place < PLACES; place++) {
             final double[] there = colour.at(new Tint().given(new Seen().sample(new Vec3(37.0 * place, 53.0
@@ -118,6 +123,15 @@ public final class Looked implements AutoCloseable {
                 .with(PLACED, camera.placed(new Vec3(0, 0, 0)).times(stands).columns())
                 .with(COARSENED, coarsened)
                 .with(TINT, tint.x(), tint.y(), tint.z());
+    }
+
+    /**
+     * How a group of a thing's triangles drawn with this look in the colour {@code tint} answers a ray that meets
+     * it: as this look does, scaled by that colour.
+     */
+    public Answered answered(final Vec3 tint) {
+        return new Answered(drawing, new Filling(laid.draw()).with(PLACED, new Mat4().columns()).with(COARSENED, 1)
+                .with(TINT, tint.x(), tint.y(), tint.z()));
     }
 
     /** {@code form} drawn as every one of {@code copies} in one draw, told what {@code told} says. */

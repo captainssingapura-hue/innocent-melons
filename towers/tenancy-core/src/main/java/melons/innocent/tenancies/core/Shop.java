@@ -2,7 +2,6 @@ package melons.innocent.tenancies.core;
 
 import hue.captains.singapura.tao.ontology.ValueObject;
 import melons.innocent.core.attributes.Attribute;
-import melons.innocent.shophouses.core.Signs;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,10 +12,10 @@ import java.util.Map;
  * shuttered, with its way in in the middle under its board, and nothing in it but its sides closed where its building
  * leaves them open.
  *
- * @param board     its board: its name and colour
+ * @param board     its signage: what it says and how its sign looks
  * @param shuttered whether a shutter stands each side of its way in in place of glass
  */
-public record Shop(Signs.Board board, boolean shuttered) implements Standard {
+public record Shop(Signage board, boolean shuttered) implements Standard {
 
     /** How wide its way in is, how high its fascia begins, the least room under the ceiling, and the least width. */
     private static final double DOOR = 140;
@@ -26,7 +25,7 @@ public record Shop(Signs.Board board, boolean shuttered) implements Standard {
 
     @Override
     public String said() {
-        return "a plain shop, " + board.name();
+        return "a plain shop, " + board.said();
     }
 
     @Override

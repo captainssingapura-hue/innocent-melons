@@ -35,8 +35,13 @@ public final class Drawing implements AutoCloseable {
     /** The picture of depths it is set to look things up in, once it has been set to one. */
     private Optional<Depths> looked = Optional.empty();
     private int answers = 0x808080;
+    private int glows;
     /** What it is set to ask rays of, as the card has it, once it has been set to any. */
-    private Optional<Kept<Of.Structure>> asked = Optional.empty();
+    private Optional<Asked> asked = Optional.empty();
+
+    /** What stands in a frame and the table of what it answers, as a look is set to ask rays of them. */
+    private record Asked(Kept<Of.Structure> structure, Bytes answers) {
+    }
 
     /**
      * The look of {@code vertex} and, where it colours anything, {@code fragment}; where {@code mixed}, what it
@@ -73,13 +78,26 @@ public final class Drawing implements AutoCloseable {
      * colour the thing is told, for a look that asks what a ray met. A middling grey, until it is said.
      */
     public Drawing answering(final double red, final double green, final double blue) {
-        answers = (int) Math.round(Math.clamp(red, 0, 1) * 255) << 16 | (int) Math.round(Math.clamp(green, 0, 1)
-                * 255) << 8 | (int) Math.round(Math.clamp(blue, 0, 1) * 255);
+        answers = new Gathered.Eight().of(red, green, blue);
         return this;
     }
 
     int answers() {
         return answers;
+    }
+
+    /**
+     * This, answering a ray that meets what is drawn with it with a glow of {@code red}, {@code green} and
+     * {@code blue} besides, each from nothing to one and kept to eight bits: what the thing gives of its own, lit by
+     * nothing, scaled by the colour the thing is told as its colour is. Nothing, until it is said.
+     */
+    public Drawing glowing(final double red, final double green, final double blue) {
+        glows = new Gathered.Eight().of(red, green, blue);
+        return this;
+    }
+
+    int glows() {
+        return glows;
     }
 
     public boolean mixes() {
@@ -93,7 +111,8 @@ public final class Drawing implements AutoCloseable {
      */
     void told(final Filling filling, final Optional<Read> read) {
         final Optional<Depths> depths = read.map(Read::depths);
-        final Optional<Kept<Of.Structure>> stood = read.flatMap(Read::standing).map(Standing::structure);
+        final Optional<Asked> stood = read.flatMap(Read::standing).map(standing -> new Asked(standing
+                .structure(), standing.table()));
         if (!filling.layout().equals(laid.frame())) {
             throw new IllegalArgumentException("the look reads a frame laid out as " + laid.frame() + ", not as "
                     + filling.layout());
@@ -104,7 +123,7 @@ public final class Drawing implements AutoCloseable {
             looked = depths;
         }
         if (laid.rays() && stood.isPresent() && !stood.equals(asked)) {
-            described.asked(bound, stood.get());
+            described.asked(bound, stood.get().structure(), stood.get().answers());
             asked = stood;
         }
     }

@@ -3,6 +3,7 @@ package melons.innocent.demos.everest;
 import melons.innocent.grounds.real.Camp;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.works.Sited;
+import melons.innocent.tenancies.brands.Overrides;
 import melons.innocent.tenancies.lettings.Lettings;
 import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.core.Tower;
@@ -18,11 +19,16 @@ import java.util.List;
 public record OnEverest(Camp camp, CampStreet street) {
 
     public OnEverest(final RealLand real, final Tower tower) {
-        this(new Camp(real, tower));
+        this(real, tower, new Overrides());
     }
 
-    private OnEverest(final Camp camp) {
-        this(camp, new CampStreet(camp.real().relief(), camp.across(), camp.along()));
+    /** The same, its street's signs as {@code overrides} say where they say otherwise. */
+    public OnEverest(final RealLand real, final Tower tower, final Overrides overrides) {
+        this(new Camp(real, tower), overrides);
+    }
+
+    private OnEverest(final Camp camp, final Overrides overrides) {
+        this(camp, new CampStreet(camp.real().relief(), camp.across(), camp.along(), overrides));
     }
 
     /** The kinds of building there are on it. */

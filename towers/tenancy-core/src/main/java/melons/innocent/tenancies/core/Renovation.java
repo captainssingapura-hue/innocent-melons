@@ -6,7 +6,7 @@ import melons.innocent.core.faces.Faces;
 import melons.innocent.core.faces.Panel;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.shophouses.core.Signs;
+import melons.innocent.signs.lettering.Glyphs;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,12 +14,13 @@ import java.util.List;
 /**
  * A tenancy's fit-out, worked out as renovation is, from its room, what it may not touch and what it is to have, all
  * in its own frame and nothing else: a floor of its own at each of its levels over the lowest, cut round whatever it
- * may not touch and left open over its stair; its stair; its front and its board; a partition along each side the
+ * may not touch and left open over its stair; its stair; its front and its signage; a partition along each side the
  * building leaves open; and what its fit-out puts in. And the check of it by geometry alone, in words: nothing it
- * builds lies outside its room, runs into what it may not touch or into another thing it builds, and its way in, where
- * it has one, is wide enough to go through.
+ * builds lies outside its room, but that its sign may stand before its front as far as its style says; nothing runs
+ * into what it may not touch or into another thing it builds; and its way in, where it has one, is wide enough to go
+ * through.
  */
-public record Renovation(Room room, Kept kept, Levels levels, Front front, Stair stair, Signs.Board sign,
+public record Renovation(Room room, Kept kept, Levels levels, Front front, Stair stair, Signage sign,
                          Fitout fitout) {
 
     /** How thick a floor the tenancy builds is, under its top. */
@@ -33,7 +34,7 @@ public record Renovation(Room room, Kept kept, Levels levels, Front front, Stair
         if (stair instanceof Stair.Straight straight) {
             all.addAll(new Flights(straight, levels).works());
         }
-        final Fronting fronting = new Fronting(room, levels, front, sign);
+        final Fronting fronting = new Fronting(room, levels, front, sign, new Glyphs());
         all.addAll(fronting.works());
         all.addAll(new Sides(room, kept, levels, fronting.deep()).works());
         all.addAll(new Furnishing(fitout).works());
@@ -60,10 +61,28 @@ public record Renovation(Room room, Kept kept, Levels levels, Front front, Stair
         return all;
     }
 
-    /** How its faces are laid out: every piece it builds, and the name on its board. */
+    /**
+     * How its faces are laid out: every piece it builds and the pieces of its sign that are met, and what of its sign
+     * is drawn only, its lettering among it.
+     */
     public Faces faces() {
-        return new Faces(works().stream().map(Work::panel).toList(), new Fronting(room, levels, front, sign)
-                .sheets());
+        return faces(new Glyphs());
+    }
+
+    /**
+     * As {@link #faces()}, its lettering taken from {@code glyphs}, which keeps each character it has worked out, so
+     * many tenancies' signs made together work each out once.
+     */
+    public Faces faces(final Glyphs glyphs) {
+        final Fronting fronting = new Fronting(room, levels, front, sign, glyphs);
+        final List<Panel> panels = new ArrayList<>(works().stream().map(Work::panel).toList());
+        fronting.signed().forEach(piece -> panels.add(piece.panel()));
+        return new Faces(panels, fronting.sheets());
+    }
+
+    /** The pieces of its sign that are met, which stand before its front: a projecting sign's, or none. */
+    List<Work> signed() {
+        return new Fronting(room, levels, front, sign, new Glyphs()).signed();
     }
 
     /** What is wrong with it, in words: nothing, where it may be built as it is said. */
@@ -76,12 +95,17 @@ public record Renovation(Room room, Kept kept, Levels levels, Front front, Stair
             problems.add("it has a stair and only one floor");
         }
         final Cut cut = new Cut();
-        final List<Work> works = works();
+        final List<Work> works = new ArrayList<>(works());
+        final int fitted = works.size();
+        works.addAll(signed());
+        final Bounds proudly = new Bounds(new Spot(room.box().least().across(), room.box().least().up(),
+                room.box().least().along() - sign.proud()), room.box().most());
         for (int one = 0; one < works.size(); one++) {
             final Work work = works.get(one);
             final Bounds at = work.panel().box();
-            if (!cut.within(at, room.box())) {
-                problems.add("the " + work.name() + " lies outside its room");
+            if (!cut.within(at, one < fitted ? room.box() : proudly)) {
+                problems.add("the " + work.name() + (one < fitted ? " lies outside its room"
+                        : " stands further before its front than its sign may"));
             }
             for (int other = 0; other < kept.all().size(); other++) {
                 if (cut.into(at, kept.all().get(other))) {

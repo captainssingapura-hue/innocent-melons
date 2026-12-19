@@ -5,7 +5,9 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkCommandBuffer;
 
 import java.nio.ByteBuffer;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -116,7 +118,8 @@ public final class Pass {
         }
         if (gathered.isPresent()) {
             if (copies.stands() && mesh.solid().isPresent()) {
-                gathered.get().stood(drawing.laid(), mesh, placed, copies.each(), drawing.answers());
+                gathered.get().stood(drawing.laid(), mesh, placed, copies.each(), Collections.nCopies(mesh.groups(),
+                        new Answered(drawing, placed)));
             }
             return;
         }
@@ -163,6 +166,23 @@ public final class Pass {
         }
         meshed = mesh;
         copied = copies;
+    }
+
+    /**
+     * {@code mesh}, gathered for rays, standing as {@code placed} says once for each of {@code copies}, each of its
+     * groups answering a ray that meets it as the one of {@code groups} in its place does: for a thing of several
+     * parts, each drawn in a look of its own. Drawing on a picture, this draws nothing; what is seen through, or none
+     * of {@code copies}, or a mesh not kept for rays, stands for none.
+     */
+    public void stood(final Sent mesh, final Filling placed, final List<Answered> groups, final Copies copies) {
+        if (ended) {
+            throw new IllegalStateException("drawing on this picture has ended, and nothing more is drawn on it");
+        }
+        if (gathered.isEmpty() || groups.isEmpty() || groups.getFirst().drawing().mixes() || copies.count() == 0
+                || !copies.stands() || mesh.solid().isEmpty()) {
+            return;
+        }
+        gathered.get().stood(groups.getFirst().drawing().laid(), mesh, placed, copies.each(), groups);
     }
 
     /**

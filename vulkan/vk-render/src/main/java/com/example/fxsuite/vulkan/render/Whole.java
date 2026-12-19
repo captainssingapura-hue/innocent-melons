@@ -1,5 +1,6 @@
 package com.example.fxsuite.vulkan.render;
 
+import com.example.fxsuite.vulkan.device.Answered;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Part;
@@ -20,7 +21,9 @@ import java.util.Map;
 /**
  * A thing of many pieces and several materials, a building, as one mesh on the card: what is of one look and one colour
  * lies together in it and is a draw. So it stands in the way of a ray as one thing with its own bounds, and a ray that
- * passes it by looks at none of it. What of it is seen through is a mesh of its own, which casts no shadow.
+ * passes it by looks at none of it; what lies together is a group of it to a ray as well, so a ray that meets it
+ * is answered in the colour and glow of the very part it met. What of it is seen through is a mesh of its own,
+ * which casts no shadow.
  */
 public final class Whole implements AutoCloseable {
 
@@ -45,6 +48,11 @@ public final class Whole implements AutoCloseable {
 
     /** One of its two meshes: what is seen through, or all else. */
     private record Lying(Shaped shape, List<Drawn> draws) {
+
+        /** How each of its draws answers a ray, in order: the same every frame, so worked out once. */
+        private List<Answered> answers() {
+            return draws.stream().map(one -> one.alike().look().answered(one.alike().tint())).toList();
+        }
     }
 
     /** What lies together as one mesh, and the draws it is: worked out, and not yet on the card. */
@@ -87,6 +95,7 @@ public final class Whole implements AutoCloseable {
 
     private final List<Lying> solid = new ArrayList<>();
     private final List<Lying> clear = new ArrayList<>();
+    private final List<List<Answered>> answers = new ArrayList<>();
     private final int triangles;
     private final boolean standing;
 
@@ -102,8 +111,10 @@ public final class Whole implements AutoCloseable {
         this.triangles = prepared.triangles();
         this.standing = standing;
         try {
-            prepared.solid().forEach(lain -> solid.add(new Lying(new Shaped(card, laid, lain.mesh(), standing),
+            prepared.solid().forEach(lain -> solid.add(new Lying(standing ? new Shaped(card, laid, lain.mesh(),
+                    lain.draws().stream().map(Drawn::part).toList()) : new Shaped(card, laid, lain.mesh(), false),
                     lain.draws())));
+            solid.forEach(lying -> answers.add(lying.answers()));
             prepared.clear().forEach(lain -> clear.add(new Lying(new Shaped(card, laid, lain.mesh(), false),
                     lain.draws())));
         } catch (final RuntimeException refused) {
@@ -129,8 +140,12 @@ public final class Whole implements AutoCloseable {
             if (!standing) {
                 return;
             }
-            solid.forEach(lying -> lying.draws().getFirst().alike().look().drawn(pass, lying.shape(), new Mat4(),
-                    camera, 1, new Vec3(1, 1, 1), copies));
+            for (int which = 0; which < solid.size(); which++) {
+                final Lying lying = solid.get(which);
+                final Alike first = lying.draws().getFirst().alike();
+                pass.stood(lying.shape().sent(), first.look().told(new Mat4(), camera, 1, first.tint()),
+                        answers.get(which), copies);
+            }
         } else {
             drawn(pass, camera, copies, solid);
         }

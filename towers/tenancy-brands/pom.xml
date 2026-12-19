@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.towers</groupId>
+        <artifactId>towers</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>tenancy-brands</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        Brands for the signs over shops: each a name to refer to it by and the design of its signage, its wording, its
+        colours and its style. A catalogue in code of invented look-alikes, each in the place of a chain of the kind a
+        street has, and never any real brand's name or mark; and the overrides a map's own file outside the
+        repository may make of any sign, by a tenancy's address or a brand's name. No card and no mesh.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.towers</groupId>
+            <artifactId>tenancy-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.towers</groupId>
+            <artifactId>shophouse-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

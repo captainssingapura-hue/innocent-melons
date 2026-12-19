@@ -1,6 +1,7 @@
 package melons.innocent.tenancies.lettings;
 
 import melons.innocent.shophouses.core.Signs;
+import melons.innocent.tenancies.core.Signage;
 import melons.innocent.tenancies.core.Flat;
 import melons.innocent.tenancies.core.Shop;
 import melons.innocent.tenancies.core.Standard;
@@ -17,10 +18,10 @@ import java.util.List;
  * @param host      the row's name
  * @param bays      how many bays it has
  * @param storeys   how many storeys
- * @param boards    the shops' boards, from the street's left; a shop past the last has a plain one
+ * @param boards    the shops' signage, from the street's left; a shop past the last has a plain blank board
  * @param balconies whether its flats have balconies
  */
-public record Throughout(String host, int bays, int storeys, List<Signs.Board> boards, boolean balconies) {
+public record Throughout(String host, int bays, int storeys, List<Signage> boards, boolean balconies) {
 
     public Throughout {
         boards = List.copyOf(boards);
@@ -36,7 +37,7 @@ public record Throughout(String host, int bays, int storeys, List<Signs.Board> b
                 final int on = storey;
                 if (taken.stream().noneMatch(one -> one.host().equals(host) && one.takes(at, on))) {
                     final Standard standard = storey > 0 ? new Flat(balconies) : new Shop(shop < boards.size()
-                            ? boards.get(shop) : new Signs.Board("", 0.9, 0.9, 0.86), bay % 3 == 2);
+                            ? boards.get(shop) : new Signage(new Signs.Board("", 0.9, 0.9, 0.86)), bay % 3 == 2);
                     shop += storey == 0 ? 1 : 0;
                     all.add(new Letting(host, bay, storey, host + ": bay " + (bay + 1) + " of storey " + (storey + 1),
                             standard));

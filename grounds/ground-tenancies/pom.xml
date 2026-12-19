@@ -47,6 +47,11 @@
         </dependency>
         <dependency>
             <groupId>melons.innocent.towers</groupId>
+            <artifactId>tenancy-brands</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.towers</groupId>
             <artifactId>shophouse-core</artifactId>
             <version>${project.version}</version>
         </dependency>

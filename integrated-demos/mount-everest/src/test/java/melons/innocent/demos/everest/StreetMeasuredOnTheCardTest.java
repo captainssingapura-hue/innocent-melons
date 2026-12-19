@@ -1,0 +1,94 @@
+package melons.innocent.demos.everest;
+
+import com.example.fxsuite.vulkan.device.Canvas;
+import com.example.fxsuite.vulkan.device.Card;
+import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.onfoot.InScene;
+import com.example.fxsuite.vulkan.render.Framed;
+import com.example.fxsuite.vulkan.render.Shaded;
+import com.example.fxsuite.vulkan.render.Shadowing;
+import com.example.fxsuite.vulkan.shade.Laid;
+import com.example.fxsuite.vulkan.space.Vec3;
+import com.example.fxsuite.vulkan.view.Beam;
+import com.example.fxsuite.vulkan.view.Camera;
+import com.example.fxsuite.vulkan.worked.Daylight;
+import melons.innocent.grounds.works.Shown;
+import melons.innocent.grounds.works.WorksPlace;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * What the camp's street costs a frame by night, with no window: before the fast-food row at 1,920 by 1,080, by rays,
+ * with mirrors showing only the sky and the ground and with them showing what stands; and how long the place takes
+ * to make. It says figures and holds nothing but that it ran. Passed over where the elevation cache is empty.
+ */
+class StreetMeasuredOnTheCardTest {
+
+    private static final int WARMED = 15;
+    private static final int TIMED = 60;
+
+    private double timed(final Runnable frame) {
+        for (int warm = 0; warm < WARMED; warm++) {
+            frame.run();
+        }
+        final long began = System.nanoTime();
+        for (int picture = 0; picture < TIMED; picture++) {
+            frame.run();
+        }
+        return (System.nanoTime() - began) / 1e6 / TIMED;
+    }
+
+    @Test
+    void theStreetByNightBeforeTheFastFoodRowIsMeasured() throws InterruptedException {
+        Assumptions.assumeTrue(new Cached().has(), "the elevation cache has not the files");
+        final Street street = new Street();
+        final Shown shown = new Shown(street.sited());
+        final InScene setting = new InScene(shown.scenes().get(shown.first()), false);
+        final Vec3 eye = new Vec3(-668_600, 231_650, 190_300);
+        final Daylight night = new Daylight().night();
+        try (Card card = new Card(); Canvas full = card.canvas(1_920, 1_080)) {
+            Assumptions.assumeTrue(card.rays(), "the card answers no rays");
+            final Laid laid = new Laid().asking(true);
+            final long making = System.nanoTime();
+            try (WorksPlace place = new WorksPlace(card, laid, shown, setting, Optional.empty(), Optional.of(
+                    street.built().camp().real().said())); Shaded shadows = new Shaded(card, laid, 4_096)) {
+                final Camera camera = new Camera(eye, new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, 1), 48,
+                        10);
+                place.readied(camera);
+                for (int waited = 0; !place.settled() && waited < 4_000; waited++) {
+                    Thread.sleep(4);
+                    place.readied(camera);
+                }
+                final double made = (System.nanoTime() - making) / 1e6;
+                final Consumer<Pass> all = pass -> {
+                    place.drawn(pass, camera);
+                    place.seenThrough(pass, camera);
+                };
+                final Framed framed = new Framed(laid, camera, night.light());
+                final Beam beam = new Beam(new Vec3(eye.x(), 0, eye.z()), night.light().sunTowards(), 12_000,
+                        12_000);
+                final Runnable without = () -> shadows.drawn(full, night.sky(), framed.mirroring(false),
+                        Shadowing.RAYS, beam, all, all);
+                final Runnable with = () -> shadows.drawn(full, night.sky(), framed.mirroring(true),
+                        Shadowing.RAYS, beam, all, all);
+                timed(without);
+                for (int turn = 0; turn < 3; turn++) {
+                    final double plain = timed(without);
+                    final double mirrored = timed(with);
+                    System.out.printf("STREET made %.0f ms; by night, mirrors showing the sky only %.2f ms, what"
+                            + " stands %.2f ms (+%.2f); %s%n", made, plain, mirrored, mirrored - plain,
+                            card.memory().said());
+                }
+                assertTrue(made > 0);
+            }
+            assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
+        }
+    }
+}

@@ -142,11 +142,14 @@ final class Strokes {
         moved(depths.image(), Move.TO_BE_LOOKED_UP);
     }
 
-    /** What {@code asked} describes built: pieces a ray can be asked of, {@code count} of them. */
-    void built(final VkAccelerationStructureBuildGeometryInfoKHR.Buffer asked, final int count) {
+    /** What {@code asked} describes built: pieces a ray can be asked of, {@code count[n]} of them in group n. */
+    void built(final VkAccelerationStructureBuildGeometryInfoKHR.Buffer asked, final int[] count) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             final VkAccelerationStructureBuildRangeInfoKHR.Buffer all = VkAccelerationStructureBuildRangeInfoKHR
-                    .calloc(1, stack).primitiveCount(count);
+                    .calloc(count.length, stack);
+            for (int group = 0; group < count.length; group++) {
+                all.get(group).primitiveCount(count[group]);
+            }
             vkCmdBuildAccelerationStructuresKHR(commands, asked, stack.pointers(all.address()));
         }
     }
