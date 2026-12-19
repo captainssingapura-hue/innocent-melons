@@ -7,40 +7,51 @@ import melons.innocent.road.sections.RoadMap;
 import melons.innocent.road.sections.making.Trace;
 import melons.innocent.road.spec.Given;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
- * The road along the ridge as it is specified so far: both carriageways from its west end, by 鳌山, to its first
- * ramp, and down round that. One road, its two carriageways two rows of sections. Nothing here knows the land: what is
- * said was chosen with it in mind, and is kept.
+ * The road along the ridge as it is specified so far, from its west end by 鳌山: a stretch along the mountain to each
+ * ramp, and round that. One road, its two carriageways two rows of sections. Nothing here knows the land: what is said
+ * was chosen with it in mind, and is kept.
  */
 public record RidgeRoads() implements StatelessFunctionalObject {
 
     /** What the road is called. */
     public static final String NAME = "Ao-Tai Road";
-    private static final String RAMP = " round ramp 1";
+    private static final String RAMP = " round ramp ";
+    /** How many stretches there are yet. */
+    private static final int STRETCHES = 2;
 
-    /** The first ramp, which both carriageways come to. */
-    public Ramp ramp() {
-        return new Ramp();
+    /** Its ramps, from the west: down at the crest's km 9.9, and up at its km 17.875. */
+    public List<Ramp> ramps() {
+        return List.of(new Ramp(-3_488.9, -3_306.7, 120, 3_350, 3_230, 7, 60, 76), new Ramp(3_297.7, -4_703.9, 127,
+                3_086, 3_284, 12, 60, 76));
     }
 
-    /** South of the crest, going east. */
-    public Carriageway eastbound() {
-        return new Written().read("eastbound-1.txt", "Eastbound", false);
+    /** The {@code k}th stretch from the west of one carriageway, counted from one: as far as the {@code k}th ramp. */
+    public Carriageway stretch(final int k, final boolean westbound) {
+        final String way = westbound ? "Westbound" : "Eastbound";
+        return new Written().read(way.toLowerCase(Locale.ROOT) + "-" + k + ".txt", way + " " + k, westbound);
     }
 
-    /** North of it, going west. */
-    public Carriageway westbound() {
-        return new Written().read("westbound-1.txt", "Westbound", true);
+    /** That as it goes between its ramps. */
+    public Trace trace(final int k, final boolean westbound) {
+        return stretch(k, westbound).trace(k > 1 ? Optional.of(ramps().get(k - 2)) : Optional.empty(), ramps().get(k
+                - 1));
     }
 
-    /** The carriageway going east or west, the way it goes: along the mountain, and round the ramp. */
+    /** The carriageway going east or west, the way it goes: along the mountain, and round each ramp. */
     public List<Trace> along(final boolean westbound) {
-        final Trace mountain = (westbound ? westbound() : eastbound()).trace(ramp());
-        final Trace round = ramp().wound(mountain.name() + RAMP, westbound);
-        return westbound ? List.of(round, mountain) : List.of(mountain, round);
+        final List<Trace> along = new ArrayList<>();
+        for (int k = 1; k <= STRETCHES; k++) {
+            along.add(trace(k, westbound));
+            along.add(ramps().get(k - 1).wound((westbound ? "Westbound" : "Eastbound") + RAMP + k, westbound));
+        }
+        return westbound ? along.reversed() : along;
     }
 
     /** All of it, in sections: those round a ramp of the class that winds. */
@@ -48,7 +59,7 @@ public record RidgeRoads() implements StatelessFunctionalObject {
         final Owned.Owner road = new Owned.Owner.OfRoad(NAME);
         return new RoadMap(List.of(new Road(NAME, RidgeRoad.ALONG)), List.of(), Stream.of(false, true).flatMap(way ->
                 along(way).stream()).flatMap(trace -> trace.cut(List.of(), road).sections().stream().map(one -> trace
-                        .name().endsWith(RAMP) ? new Owned(one.section(), road, new Given.Stated<>(RidgeRoad.WINDING))
+                        .name().contains(RAMP) ? new Owned(one.section(), road, new Given.Stated<>(RidgeRoad.WINDING))
                         : one)).toList());
     }
 }

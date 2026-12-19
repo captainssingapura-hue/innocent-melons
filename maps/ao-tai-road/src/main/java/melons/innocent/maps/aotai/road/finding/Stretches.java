@@ -1,0 +1,35 @@
+package melons.innocent.maps.aotai.road.finding;
+
+import melons.innocent.maps.aotai.road.Ramp;
+import melons.innocent.maps.aotai.road.RidgeRoads;
+import melons.innocent.maps.land.Plan;
+
+import java.util.List;
+import java.util.Optional;
+
+/** The stretches that lines are known to be wanted for, and how high each is to be. */
+record Stretches() {
+
+    /** The {@code number}th from the west, counted from one. */
+    Stretch stretch(final int number) {
+        final List<Ramp> ramps = new RidgeRoads().ramps();
+        final Plan plan = switch (number) {
+            case 1 -> plan("to the first ramp", 700, 3_448, 2_900, 3_338, 6_500, 3_446, 7_500, 3_396, 8_300, 3_420,
+                    9_900, 3_350);
+            case 2 -> plan("from the first ramp to the second", 9_900, 3_230, 10_800, 3_191, 12_300, 3_217, 16_400,
+                    3_020, 17_875, 3_086);
+            default -> throw new IllegalArgumentException("no stretch " + number + " is planned yet");
+        };
+        return new Stretch(number, number > 1 ? Optional.of(ramps.get(number - 2)) : Optional.empty(), ramps.get(number
+                - 1), plan);
+    }
+
+    /** Heights by the crest, {@code told} how far along it and how high in turn, in metres. */
+    private Plan plan(final String name, final double... told) {
+        final Plan.Level[] levels = new Plan.Level[told.length / 2];
+        for (int k = 0; k < levels.length; k++) {
+            levels[k] = new Plan.Level(told[2 * k], told[2 * k + 1]);
+        }
+        return new Plan(name, List.of(levels));
+    }
+}

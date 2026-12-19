@@ -21,7 +21,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The first ramp, and both carriageways wound round it. */
+/** The ramps, and both carriageways wound round each. */
 class RampTest {
 
     private static final Owned.Owner ROAD = new Owned.Owner.OfRoad(RidgeRoads.NAME);
@@ -29,7 +29,10 @@ class RampTest {
 
     @Test
     void itComesOutAlongTheLineItWentInBy() {
-        final Ramp ramp = roads.ramp();
+        roads.ramps().forEach(this::comesOut);
+    }
+
+    private void comesOut(final Ramp ramp) {
         for (final boolean westbound : new boolean[] {false, true}) {
             final Trace round = ramp.wound("round", westbound);
             final End out = round.cut(List.of(), ROAD).out();
@@ -72,8 +75,8 @@ class RampTest {
     @Test
     void oneWoundTooCloseIsFound() {
         // so many turns for as much height that there are six metres from each to the next
-        final Ramp ramp = roads.ramp();
-        assertEquals(List.of(), sharing(ramp));
+        roads.ramps().forEach(ramp -> assertEquals(List.of(), sharing(ramp)));
+        final Ramp ramp = roads.ramps().getFirst();
         assertTrue(sharing(new Ramp(ramp.x(), ramp.z(), ramp.way(), ramp.west(), ramp.east(), 20, ramp.inner(), ramp
                 .outer())).stream().anyMatch(one -> one.startsWith("Eastbound") && one.contains("at one place, 5.")));
     }
@@ -94,9 +97,11 @@ class RampTest {
                 "the elevation cache has not the file");
         final AoTai ridge = new AoTai();
         final OverLand over = new OverLand(ridge.chart().base().natural(), ridge.chart().base().called().datum());
-        for (final boolean westbound : new boolean[] {false, true}) {
-            final Deck deck = over.deck("a ramp", List.of(roads.ramp().wound("round", westbound)));
-            deck.stops().forEach(stop -> assertTrue(stop.over() > 8, "too near the ground at " + stop));
+        for (final Ramp ramp : roads.ramps()) {
+            for (final boolean westbound : new boolean[] {false, true}) {
+                over.deck("a ramp", List.of(ramp.wound("round", westbound))).stops().forEach(stop -> assertTrue(stop
+                        .over() > 8, "too near the ground at " + stop));
+            }
         }
     }
 }

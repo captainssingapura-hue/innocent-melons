@@ -43,11 +43,6 @@ public record Ramp(double x, double z, double way, double west, double east, int
     private static final double EASY = 1.02;
     private static final double BANKED = 3;
 
-    /** The first, at the crest's km 9.9, down eastward. */
-    public Ramp() {
-        this(-3_488.9, -3_306.7, 120, 3_350, 3_230, 7, 60, 76);
-    }
-
     /** How far round a carriageway's left edge goes, the one toward the middle, in centimetres. */
     private double edge(final boolean westbound) {
         return (westbound ? outer : inner) * METRE - LANES.width() / 2;
@@ -63,6 +58,11 @@ public record Ramp(double x, double z, double way, double west, double east, int
     public double slope(final boolean westbound) {
         final double length = 2 * StrictMath.PI * edge(westbound) * turns + eased(westbound);
         return (westbound ? west - east : east - west) * METRE / length * PERCENT;
+    }
+
+    /** How a carriageway rises on it told eastward, whichever way it goes, as a share. */
+    public double rises(final boolean westbound) {
+        return (westbound ? -1 : 1) * slope(westbound) / PERCENT;
     }
 
     /** Where a carriageway comes to it from the west, or leaves it westward: the road's end there, the way it goes. */

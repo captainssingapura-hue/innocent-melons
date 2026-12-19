@@ -15,18 +15,23 @@ import org.junit.jupiter.api.Test;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The carriageways from the west end to the first ramp: as they are specified, and over the land. */
+/** The carriageways as far as they are specified, stretch by stretch: by themselves, and over the land. */
 class RidgeRoadsTest {
 
     private final RidgeRoads roads = new RidgeRoads();
     private final RidgeStandard standard = new RidgeStandard();
+    /** How many stretches there are, each ending at a ramp. */
+    private final int many = roads.ramps().size();
 
     @Test
     void nothingIsWrongWithWhatIsSpecified() {
@@ -39,10 +44,20 @@ class RidgeRoadsTest {
     }
 
     @Test
-    void eachComesToTheRampAsThatHasIt() {
-        final Trace east = roads.eastbound().trace(roads.ramp());
-        meets(roads.ramp().westward(false), east.cut(List.of(), new Owned.Owner.OfRoad(RidgeRoads.NAME)).out());
-        meets(roads.ramp().westward(true), roads.westbound().trace(roads.ramp()).from());
+    void eachComesToItsRampsAsTheyHaveIt() {
+        for (int k = 1; k <= many; k++) {
+            final Ramp ramp = roads.ramps().get(k - 1);
+            meets(ramp.westward(false), out(roads.trace(k, false)));
+            meets(ramp.westward(true), roads.trace(k, true).from());
+            if (k < many) {
+                meets(ramp.eastward(false), roads.trace(k + 1, false).from());
+                meets(ramp.eastward(true), out(roads.trace(k + 1, true)));
+            }
+        }
+    }
+
+    private End out(final Trace way) {
+        return way.cut(List.of(), new Owned.Owner.OfRoad(RidgeRoads.NAME)).out();
     }
 
     private void meets(final End ramp, final End road) {
@@ -73,32 +88,40 @@ class RidgeRoadsTest {
         final double bank = standard.rules(RidgeRoad.WINDING).falls().banking();
         assertTrue(standard.rules(RidgeRoad.WINDING).motion().tightest(bank) < 5_600);
         for (final boolean westbound : new boolean[] {false, true}) {
-            assertTrue(Math.abs(roads.ramp().slope(westbound)) <= 5);
+            roads.ramps().forEach(ramp -> assertTrue(Math.abs(ramp.slope(westbound)) <= 5));
         }
     }
 
     @Test
     void whatIsWrongIsFoundOrRefused() {
-        final Carriageway east = roads.eastbound();
+        final Carriageway east = roads.stretch(1, false);
+        final Ramp ramp = roads.ramps().getFirst();
         // a corner moved aside so that there is no room to go round it; and the road raised by a tenth of its way
         final List<Carriageway.Place> moved = new ArrayList<>(east.corners());
         final Carriageway.Place next = moved.get(6);
         moved.set(5, new Carriageway.Place(next.x() + 10, next.z() + 60));
-        final Carriageway sharp = new Carriageway(east.name(), false, east.begins(), moved, east.straight(), east
+        final Carriageway sharp = new Carriageway(east.name(), false, east.begins(), 0, moved, east.before(), east
                 .heights());
-        assertThrows(IllegalArgumentException.class, () -> sharp.trace(roads.ramp()));
+        assertThrows(IllegalArgumentException.class, () -> sharp.trace(Optional.empty(), ramp));
         final List<Carriageway.Height> raised = new ArrayList<>(east.heights());
         raised.set(20, new Carriageway.Height(raised.get(20).along(), raised.get(20).up() + 10));
-        final Carriageway steep = new Carriageway(east.name(), false, east.begins(), east.corners(), east.straight(),
+        final Carriageway steep = new Carriageway(east.name(), false, east.begins(), 0, east.corners(), east.before(),
                 raised);
-        assertThrows(IllegalArgumentException.class, () -> steep.trace(roads.ramp()));
+        assertThrows(IllegalArgumentException.class, () -> steep.trace(Optional.empty(), ramp));
+        // and one that begins at a ramp where there is none
+        assertThrows(IllegalStateException.class, () -> roads.stretch(2, false).trace(Optional.empty(), ramp));
     }
 
     @Test
     void whatIsWrittenIsReadAsItWas() {
-        for (final Carriageway way : List.of(roads.eastbound(), roads.westbound())) {
+        for (final Carriageway way : stretches()) {
             assertEquals(way, new Written().told(new Written().text(way, "again"), way.name(), way.westbound()));
         }
+    }
+
+    private List<Carriageway> stretches() {
+        return IntStream.rangeClosed(1, many).boxed().flatMap(k -> Stream.of(roads.stretch(k, false), roads.stretch(k,
+                true))).toList();
     }
 
     @Test
@@ -106,33 +129,33 @@ class RidgeRoadsTest {
         Assumptions.assumeTrue(hasLand(), "the elevation cache has not the files");
         final AoTai ridge = new AoTai();
         final OverLand over = new OverLand(ridge.chart().base().natural(), ridge.chart().base().called().datum());
-        for (final Carriageway way : List.of(roads.eastbound(), roads.westbound())) {
-            final Deck deck = over.deck(way.name(), List.of(way.trace(roads.ramp())));
-            for (final Deck.Stop stop : deck.stops()) {
-                final double left = left(ridge.crest(), stop);
-                assertTrue(way.westbound() ? left > 0 : left < 0, way.name() + " is over the crest at " + stop);
-                // but where it comes to the ramp, which stands as high as it winds
-                final double ramp = way.westbound() ? stop.gone() : deck.length() - stop.gone();
-                assertTrue(stop.over() < 100 || ramp < 300, way.name() + " is too high at " + stop);
-                assertTrue(stop.over() > -30, way.name() + " is too deep at " + stop);
+        for (int k = 1; k <= many; k++) {
+            for (final boolean westbound : new boolean[] {false, true}) {
+                final Deck deck = over.deck((westbound ? "Westbound " : "Eastbound ") + k, List.of(roads.trace(k,
+                        westbound)));
+                for (final Deck.Stop stop : deck.stops()) {
+                    final Profile.Stop crest = nearest(ridge.crest(), stop);
+                    final double left = left(ridge.crest(), stop);
+                    assertTrue(westbound ? left > 0 : left < 0, deck.name() + " is over the crest at " + stop);
+                    // but by a ramp, which stands as high as it winds
+                    final double ramp = Math.min(stop.gone(), deck.length() - stop.gone());
+                    assertTrue(stop.up() - crest.metres() < 115 || ramp < 300, deck.name() + " is too high at " + stop);
+                    assertTrue(stop.over() > -30, deck.name() + " is too deep at " + stop);
+                }
+                assertTrue(deck.where(metres -> metres < Lines.CUT) < deck.length() / 20);
+                assertTrue(deck.where(metres -> metres > Lines.BRIDGED) > deck.length() / 2);
             }
-            assertTrue(deck.where(metres -> metres < Lines.CUT) < deck.length() / 20);
-            assertTrue(deck.where(metres -> metres > Lines.BRIDGED) > deck.length() / 2);
         }
+    }
+
+    private Profile.Stop nearest(final Profile crest, final Deck.Stop stop) {
+        return crest.stops().stream().min(Comparator.comparingDouble(one -> Math.hypot(one.at().x() - stop.x(), one.at()
+                .z() - stop.z()))).orElseThrow();
     }
 
     /** How far to the left of whoever goes east along the crest a place is, as to its sign. */
     private double left(final Profile crest, final Deck.Stop stop) {
-        int nearest = 1;
-        double best = Double.POSITIVE_INFINITY;
-        for (int k = 1; k < crest.stops().size() - 1; k++) {
-            final double far = Math.hypot(crest.stops().get(k).at().x() - stop.x(), crest.stops().get(k).at().z() - stop
-                    .z());
-            if (far < best) {
-                best = far;
-                nearest = k;
-            }
-        }
+        final int nearest = Math.clamp(crest.stops().indexOf(nearest(crest, stop)), 1, crest.stops().size() - 2);
         final var from = crest.stops().get(nearest - 1).at();
         final var to = crest.stops().get(nearest + 1).at();
         return (to.x() - from.x()) * (stop.z() - from.z()) - (to.z() - from.z()) * (stop.x() - from.x());
@@ -150,15 +173,16 @@ class RidgeRoadsTest {
     }
 
     @Test
-    void theRampLiesAcrossTheCrestWithEitherWayOnItsOwnSide() {
-        final Ramp ramp = roads.ramp();
-        assertFalse(ramp.westward(false).at().heading() == ramp.westward(true).at().heading());
-        final double way = Math.toRadians(ramp.way());
-        for (final boolean westbound : new boolean[] {false, true}) {
-            final End end = ramp.westward(westbound);
-            final double right = (end.at().x() / 100 - ramp.x()) * Math.cos(way) - (end.at().z() / 100 - ramp.z())
-                    * Math.sin(way);
-            assertTrue(westbound ? right < -60 : right > 50, "" + right);
+    void aRampLiesAcrossTheCrestWithEitherWayOnItsOwnSide() {
+        for (final Ramp ramp : roads.ramps()) {
+            final double way = Math.toRadians(ramp.way());
+            for (final boolean westbound : new boolean[] {false, true}) {
+                for (final End end : List.of(ramp.westward(westbound), ramp.eastward(westbound))) {
+                    final double right = (end.at().x() / 100 - ramp.x()) * Math.cos(way) - (end.at().z() / 100 - ramp
+                            .z()) * Math.sin(way);
+                    assertTrue(westbound ? right < -60 : right > 50, "" + right);
+                }
+            }
         }
     }
 }

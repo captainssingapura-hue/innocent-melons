@@ -9,10 +9,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
- * A carriageway as it is written down, a line to each thing said of it: where it {@code begins}, each {@code corner},
- * how far it is {@code straight}, and each {@code height} it comes to. This is the specification; what found it is not.
+ * A carriageway as it is written down, a line to each thing said of it: where it {@code begins} or how far from a ramp
+ * it {@code leaves} straight, each {@code corner}, how far it is {@code straight} before the next ramp, and each
+ * {@code height} it comes to. This is the specification; what found it is not.
  */
 public record Written() {
 
@@ -29,29 +31,33 @@ public record Written() {
     }
 
     Carriageway told(final String text, final String name, final boolean westbound) {
-        final List<Place> places = new ArrayList<>();
+        final List<Place> corners = new ArrayList<>();
+        Optional<Place> begins = Optional.empty();
+        double leaves = 0;
         final List<Height> heights = new ArrayList<>();
         double straight = 0;
         for (final String line : text.lines().filter(one -> !one.isBlank() && !one.startsWith("#")).toList()) {
             final String[] said = line.trim().split("\\s+");
             final double first = Double.parseDouble(said[1]);
             switch (said[0]) {
-                case "begins" -> places.addFirst(new Place(first, Double.parseDouble(said[2])));
-                case "corner" -> places.add(new Place(first, Double.parseDouble(said[2])));
+                case "begins" -> begins = Optional.of(new Place(first, Double.parseDouble(said[2])));
+                case "leaves" -> leaves = first;
+                case "corner" -> corners.add(new Place(first, Double.parseDouble(said[2])));
                 case "straight" -> straight = first;
                 case "height" -> heights.add(new Height(first, Double.parseDouble(said[2])));
                 default -> throw new IllegalArgumentException("not said of a carriageway: " + line);
             }
         }
-        return new Carriageway(name, westbound, places.getFirst(), places.subList(1, places.size()), straight, heights);
+        return new Carriageway(name, westbound, begins, leaves, corners, straight, heights);
     }
 
     /** {@code carriageway} as it is written, {@code said} of it first. */
     public String text(final Carriageway carriageway, final String said) {
         final StringBuilder text = new StringBuilder("# " + said + "\n");
-        text.append(line("begins", carriageway.begins().x(), carriageway.begins().z()));
+        carriageway.begins().ifPresentOrElse(place -> text.append(line("begins", place.x(), place.z())), () -> text
+                .append(String.format(Locale.ROOT, "leaves %.1f%n", carriageway.after())));
         carriageway.corners().forEach(corner -> text.append(line("corner", corner.x(), corner.z())));
-        text.append(String.format(Locale.ROOT, "straight %.1f%n", carriageway.straight()));
+        text.append(String.format(Locale.ROOT, "straight %.1f%n", carriageway.before()));
         carriageway.heights().forEach(height -> text.append(line("height", height.along(), height.up())));
         return text.toString().replace("\r\n", "\n");
     }

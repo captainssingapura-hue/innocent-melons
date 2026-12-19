@@ -60,8 +60,10 @@ record Search(Country country, Plan plan, int side) {
         }
     }
 
-    /** From {@code from} to {@code to}, coming to that heading {@code way}, in degrees from along the map. */
-    List<Spot> found(final Spot from, final Spot to, final double way) {
+    /**
+     * From {@code from}, heading about {@code first}, to {@code to}, heading {@code way}: degrees from along the map.
+     */
+    List<Spot> found(final Spot from, final double first, final double widely, final Spot to, final double way) {
         final Grid grid = grid(from, to);
         final float[] cost = new float[grid.ground().length * WAYS * HEIGHTS];
         Arrays.fill(cost, Float.MAX_VALUE);
@@ -69,7 +71,7 @@ record Search(Country country, Plan plan, int side) {
         final PriorityQueue<long[]> next = new PriorityQueue<>((one, other) -> Long.compare(one[0], other[0]));
         final int begun = nearest(grid, from);
         for (int k = 0; k < WAYS; k++) {
-            if (STEPS[k][0] > 0) {
+            if (Math.abs(Math.IEEEremainder(heads(k) - first, 360)) <= widely) {
                 final int state = (begun * WAYS + k) * HEIGHTS + level(from.up());
                 cost[state] = 0;
                 came[state] = -1;
@@ -91,6 +93,10 @@ record Search(Country country, Plan plan, int side) {
             }
         }
         throw new IllegalStateException("no line goes from " + from + " to " + to);
+    }
+
+    private double heads(final int way) {
+        return Math.toDegrees(Math.atan2(STEPS[way][0], STEPS[way][1]));
     }
 
     private long asked(final double cost) {
@@ -140,10 +146,8 @@ record Search(Country country, Plan plan, int side) {
     }
 
     private boolean arrived(final Grid grid, final int state, final Spot to, final double way) {
-        final int[] step = STEPS[state / HEIGHTS % WAYS];
-        final double heads = Math.toDegrees(Math.atan2(step[0], step[1]));
-        return grid.far(state / HEIGHTS / WAYS, to) <= NEAR && Math.abs(Math.IEEEremainder(heads - way, 360)) <= 20
-                && Math.abs(state % HEIGHTS - level(to.up())) <= 1;
+        return grid.far(state / HEIGHTS / WAYS, to) <= NEAR && Math.abs(Math.IEEEremainder(heads(state / HEIGHTS % WAYS)
+                - way, 360)) <= 20 && Math.abs(state % HEIGHTS - level(to.up())) <= 1;
     }
 
     /** One step on from {@code state}, turned so many ways round, to each height it can come to by then. */
