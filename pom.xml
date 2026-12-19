@@ -38,6 +38,8 @@
         <module>towers</module>
         <module>grounds</module>
         <module>integrated-demos</module>
+        <!-- the same bases seen from straight above -->
+        <module>maps</module>
         <!-- maps set aside: the village, the town and the forest road, on level ground -->
         <module>legacy</module>
         <module>lifts-lab</module>
