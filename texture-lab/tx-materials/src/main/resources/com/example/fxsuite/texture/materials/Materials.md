@@ -104,6 +104,11 @@ wide and soft where gloss paint only glints, and glitters seen close.
 
 Sand melted and cooled clear, rolled into sheets.
 
+## CoatedGlass
+
+Sheet glass with a thin coat of metal on it, as a tower's curtain wall is glazed with: it mirrors much of what
+is before it and lets through little of what is behind.
+
 ## Luminous
 
 What gives light of its own.

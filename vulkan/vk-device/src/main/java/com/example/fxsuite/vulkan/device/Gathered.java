@@ -24,7 +24,7 @@ final class Gathered {
     /** Met from either side: Vulkan's own flag for it, in the last byte of its fifth number. */
     private static final int EITHER_SIDE = 1 << 24;
 
-    private record Stood(long kept, float[] placed) {
+    private record Stood(long kept, float[] placed, int answers) {
     }
 
     private final List<Stood> all = new ArrayList<>();
@@ -33,7 +33,8 @@ final class Gathered {
      * {@code mesh} added once for each of {@code copies}, each standing where {@code placed} says the whole does,
      * after its copy has taken it there: read as a look laid out by {@code laid} is told.
      */
-    void stood(final Laid laid, final Sent mesh, final Filling placed, final List<Filling> copies) {
+    void stood(final Laid laid, final Sent mesh, final Filling placed, final List<Filling> copies,
+               final int answers) {
         if (!placed.layout().equals(laid.draw())) {
             throw new IllegalArgumentException("a thing is told what is laid out as " + laid.draw() + ", not as "
                     + placed.layout());
@@ -41,6 +42,7 @@ final class Gathered {
         final Structured solid = mesh.solid().orElseThrow(() -> new IllegalStateException(
                 "the mesh was not kept for rays to be asked of"));
         final double[] whole = matrix(placed.filled(), placed.layout().blockAt(laid.stands()));
+        final int told = tinted(answers, placed.filled(), placed.layout().blockAt(laid.tinted()));
         for (final Filling copy : copies) {
             final double[] each = matrix(copy.filled(), 0);
             final float[] rows = new float[ROWS * ACROSS];
@@ -53,8 +55,22 @@ final class Gathered {
                     rows[row * ACROSS + across] = (float) sum;
                 }
             }
-            all.add(new Stood(solid.address(), rows));
+            all.add(new Stood(solid.address(), rows, told));
         }
+    }
+
+    /**
+     * {@code answers}, three colours of eight bits, each scaled by the colour told from {@code at} on in
+     * {@code told}: what a ray that meets the thing reads, in the twenty-four bits Vulkan keeps with each thing.
+     */
+    private int tinted(final int answers, final ByteBuffer told, final int at) {
+        int all = 0;
+        for (int part = 0; part < ROWS; part++) {
+            final int own = answers >> 8 * (ROWS - 1 - part) & 0xff;
+            final long scaled = Math.round(own * Math.clamp(told.getFloat(at + Float.BYTES * part), 0f, 1f));
+            all = all << 8 | (int) scaled;
+        }
+        return all;
     }
 
     /** The matrix told from {@code at} on in {@code told}, a column at a time: as rows, four numbers to a row. */
@@ -80,7 +96,7 @@ final class Gathered {
             for (final float number : one.placed()) {
                 bytes.putFloat(number);
             }
-            bytes.putInt(ANY_RAY).putInt(EITHER_SIDE).putLong(one.kept());
+            bytes.putInt(ANY_RAY | one.answers()).putInt(EITHER_SIDE).putLong(one.kept());
         }
         return bytes.rewind();
     }

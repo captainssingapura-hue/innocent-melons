@@ -108,6 +108,19 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
         return new Surface(base, terms, shine, tightness, light, mirror, glance, flakes, through, haze);
     }
 
+    /**
+     * Whether it mirrors its surroundings at all, seen from anywhere: what a look goes by, to ask what a mirror at
+     * each point would show only of a surface that shows any of it.
+     */
+    public boolean mirrors() {
+        return !dark(mirror) || glance.map(atGlance -> !dark(atGlance)).orElse(false);
+    }
+
+    private boolean dark(final Colour colour) {
+        return colour.node().folded() instanceof Constant constant && constant.numbers().stream().allMatch(
+                part -> part == 0);
+    }
+
     /** Its colour at a point, unlit: the terms laid over the base, what is of constants alone worked out already. */
     public Colour colour() {
         Colour colour = base;

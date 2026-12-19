@@ -108,12 +108,15 @@ final class BlockMaker implements AutoCloseable {
         return done;
     }
 
-    /** Puts a block that has been worked out on the card. Only a block of tiles as they are stands for rays. */
+    /**
+     * Puts a block that has been worked out on the card. Every block stands for rays, the far ones too: a far
+     * mountain casts its shadow, and shows in whatever mirrors it.
+     */
     void put(final Block block, final Worked done) {
         final long began = System.nanoTime();
         final Spot base = done.base();
         block.made(done.prepared().triangles() == 0 ? Optional.empty() : Optional.of(new Whole(card, laid,
-                done.prepared(), block.times() == 1)), card.copies(laid, 1).filled(List.of(new Filling(laid.copy())
+                done.prepared(), true)), card.copies(laid, 1).filled(List.of(new Filling(laid.copy())
                 .with("copied", new Mat4(new Vec3(base.across(), base.up(), base.along())).columns()))));
         made++;
         final long took = System.nanoTime() - began;

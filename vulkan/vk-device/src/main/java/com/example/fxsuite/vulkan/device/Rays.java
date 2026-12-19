@@ -6,6 +6,7 @@ import org.lwjgl.vulkan.VkPhysicalDevice;
 import org.lwjgl.vulkan.VkPhysicalDeviceAccelerationStructureFeaturesKHR;
 import org.lwjgl.vulkan.VkPhysicalDeviceFeatures2;
 import org.lwjgl.vulkan.VkPhysicalDeviceRayQueryFeaturesKHR;
+import org.lwjgl.vulkan.VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR;
 import org.lwjgl.vulkan.VkPhysicalDeviceVulkan12Features;
 
 import java.nio.ByteBuffer;
@@ -17,6 +18,7 @@ import java.util.Set;
 import static org.lwjgl.vulkan.KHRAccelerationStructure.VK_KHR_ACCELERATION_STRUCTURE_EXTENSION_NAME;
 import static org.lwjgl.vulkan.KHRDeferredHostOperations.VK_KHR_DEFERRED_HOST_OPERATIONS_EXTENSION_NAME;
 import static org.lwjgl.vulkan.KHRRayQuery.VK_KHR_RAY_QUERY_EXTENSION_NAME;
+import static org.lwjgl.vulkan.KHRRayTracingPositionFetch.VK_KHR_RAY_TRACING_POSITION_FETCH_EXTENSION_NAME;
 import static org.lwjgl.vulkan.VK13.*;
 
 /**
@@ -30,7 +32,7 @@ record Rays(VkPhysicalDevice card) {
     /** The extensions a card is opened with to answer rays. */
     List<String> needed() {
         return List.of(VK_KHR_ACCELERATION_STRUCTURE_EXTENSION_NAME, VK_KHR_RAY_QUERY_EXTENSION_NAME,
-                VK_KHR_DEFERRED_HOST_OPERATIONS_EXTENSION_NAME);
+                VK_KHR_DEFERRED_HOST_OPERATIONS_EXTENSION_NAME, VK_KHR_RAY_TRACING_POSITION_FETCH_EXTENSION_NAME);
     }
 
     /** Whether the card has every one of them, and what each brings. */
@@ -63,6 +65,10 @@ record Rays(VkPhysicalDevice card) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             final VkPhysicalDeviceRayQueryFeaturesKHR asks = VkPhysicalDeviceRayQueryFeaturesKHR.calloc(stack)
                     .sType$Default();
+            // and says, of the triangle a ray met, where its corners are
+            final VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR reads =
+                    VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR.calloc(stack).sType$Default();
+            asks.pNext(reads.address());
             final VkPhysicalDeviceAccelerationStructureFeaturesKHR keeps =
                     VkPhysicalDeviceAccelerationStructureFeaturesKHR.calloc(stack).sType$Default()
                             .pNext(asks.address());
@@ -70,7 +76,8 @@ record Rays(VkPhysicalDevice card) {
                     .sType$Default().pNext(keeps.address());
             vkGetPhysicalDeviceFeatures2(card,
                     VkPhysicalDeviceFeatures2.calloc(stack).sType$Default().pNext(addressed.address()));
-            return asks.rayQuery() && keeps.accelerationStructure() && addressed.bufferDeviceAddress();
+            return asks.rayQuery() && keeps.accelerationStructure() && addressed.bufferDeviceAddress()
+                    && reads.rayTracingPositionFetch();
         }
     }
 }

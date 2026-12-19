@@ -7,6 +7,7 @@ import java.nio.ByteBuffer;
 import java.util.Optional;
 
 import static org.lwjgl.vulkan.KHRAccelerationStructure.*;
+import static org.lwjgl.vulkan.KHRRayTracingPositionFetch.VK_BUILD_ACCELERATION_STRUCTURE_ALLOW_DATA_ACCESS_KHR;
 import static org.lwjgl.vulkan.VK13.*;
 
 /**
@@ -82,7 +83,8 @@ public final class Sent implements AutoCloseable {
         final int each = layout.packedBytes();
         final Structured made = new Structured(reach, "a mesh's triangles",
                 VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR,
-                VK_BUILD_ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT_KHR, count / 3, of -> {
+                VK_BUILD_ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT_KHR
+                        | VK_BUILD_ACCELERATION_STRUCTURE_ALLOW_DATA_ACCESS_KHR, count / 3, of -> {
                     of.geometryType(VK_GEOMETRY_TYPE_TRIANGLES_KHR);
                     of.geometry().triangles().sType$Default().vertexFormat(VK_FORMAT_R32G32B32_SFLOAT)
                             .vertexStride(each).maxVertex(many - 1).indexType(VK_INDEX_TYPE_UINT32);

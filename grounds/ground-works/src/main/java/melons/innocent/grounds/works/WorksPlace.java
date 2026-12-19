@@ -30,7 +30,7 @@ import java.util.function.Supplier;
  * The land, the buildings sited on it and their groundworks, on the card: the land by its own place, the buildings
  * by the towers' own, and each groundwork drawn where the scene has it.
  */
-final class WorksPlace implements Place {
+public final class WorksPlace implements Place {
 
     private record Drawn(Whole whole, Copies copies) {
     }
@@ -50,6 +50,12 @@ final class WorksPlace implements Place {
 
     WorksPlace(final Card card, final Laid laid, final Shown shown, final InScene setting,
                final Optional<Engines> walking) {
+        this(card, laid, shown, setting, walking, Optional.empty());
+    }
+
+    /** As the other, saying of the land {@code what} it is where that is said. */
+    public WorksPlace(final Card card, final Laid laid, final Shown shown, final InScene setting,
+                      final Optional<Engines> walking, final Optional<String> what) {
         this.shown = shown;
         this.setting = setting;
         this.now = shown.first();
@@ -57,7 +63,8 @@ final class WorksPlace implements Place {
         final Sited first = shown.sited().getFirst();
         final Supplier<Scene> scene = setting::scene;
         try {
-            land = new LandPlace(card, laid, first.land(), Optional.empty());
+            land = what.isPresent() ? new LandPlace(card, laid, first.land(), Optional.empty(), what.get())
+                    : new LandPlace(card, laid, first.land(), Optional.empty());
             towers = new TowersPlace(card, laid, first.towers(), scene, walking, false);
             looks = new Looks(card, laid);
             final Meshed meshed = new Meshed(looks, new Surfaced());

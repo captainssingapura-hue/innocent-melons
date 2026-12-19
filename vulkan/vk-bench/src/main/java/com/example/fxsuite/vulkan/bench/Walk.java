@@ -170,6 +170,7 @@ public final class Walk {
         asked.clocked(Boolean.getBoolean("bench.sky"));
         asked.quickened(said("bench.sky.speed", asked.quickened()));
         asked.shadowing(System.getProperty("bench.shadows.mode", ""));
+        asked.mirrored(!"false".equals(System.getProperty("bench.mirrors", "true")));
         asked.almanac(asked.almanac().told(System.getProperty("bench.sky.at", ""),
                 System.getProperty("bench.sky.when", ""), System.getProperty("bench.sky.zone", "")));
         final String kept = System.getProperty("bench.record", "");
@@ -334,7 +335,7 @@ public final class Walk {
         final double aspect = (double) target.width() / target.height();
         final Daylight time = skies.lit();
         final Light lit = time.light();
-        final Framed framed = new Framed(laid, camera, lit);
+        final Framed framed = new Framed(laid, camera, lit).mirroring(asked.mirrored());
         final Function<List<Courier.Placed>, Consumer<Pass>> stood = figures -> pass -> {
             staged.place().drawn(pass, camera);
             staged.cast().figure(pass, figures, camera);

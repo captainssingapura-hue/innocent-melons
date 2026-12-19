@@ -13,7 +13,7 @@ import com.example.fxsuite.vulkan.view.Camera;
  * given shape, since the camera's flattening depends on how wide the picture is for its height; with shadows, or
  * with none; or filled for the sun's own picture of the frame, which is drawn first where there are shadows.
  */
-public record Framed(Laid laid, Camera camera, Light light) {
+public record Framed(Laid laid, Camera camera, Light light, boolean mirrors) {
 
     /** How many of the sun's picture's pixels a point is eased the way its surface faces, before it is looked up. */
     private static final double EASED = 2;
@@ -23,6 +23,19 @@ public record Framed(Laid laid, Camera camera, Light light) {
     private static final double RAY_EASED = 0.5;
     /** How far a ray toward the sun reaches, in centimetres: ten kilometres. */
     private static final double RAY_REACHES = 1_000_000;
+
+    /** A frame in which what mirrors shows what stands across from it, wherever rays are asked. */
+    public Framed(final Laid laid, final Camera camera, final Light light) {
+        this(laid, camera, light, true);
+    }
+
+    /**
+     * The same frame, in which what mirrors shows what stands across from it or, {@code shown} being false, only
+     * the sky and the ground as it did before rays were asked of mirrors. It tells only a frame drawn by rays.
+     */
+    public Framed mirroring(final boolean shown) {
+        return new Framed(laid, camera, light, shown);
+    }
 
     /** The frame's block, filled, for a picture {@code aspect} times as wide as it is tall, with no shadows. */
     public Filling filling(final double aspect) {
@@ -61,12 +74,13 @@ public record Framed(Laid laid, Camera camera, Light light) {
             throw new IllegalStateException("these looks are laid out to ask no rays");
         }
         return lit(camera.seen(aspect)).with("beam", new double[16]).with("eased", 0, 0)
-                .with("rays", RAY_EASED, RAY_REACHES);
+                .with("rays", RAY_EASED, RAY_REACHES).with("mirrors", mirrors ? 1 : 0);
     }
 
     private Filling lit(final Mat4 seen) {
         return new Filling(laid.frame())
                 .with("rays", 0, 0)
+                .with("mirrors", 0)
                 .with("seen", seen.columns())
                 .with("sunTowards", three(light.sunTowards()))
                 .with("sun", three(light.sun()))

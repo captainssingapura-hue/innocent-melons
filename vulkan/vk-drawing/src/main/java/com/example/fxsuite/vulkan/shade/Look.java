@@ -23,7 +23,8 @@ public record Look(Laid laid, Surface surface) {
     private static final String DRAW = "draw";
     private static final String DEPTHS = "depths";
     /** What a look that asks rays is written in: the version and the extension that have them. */
-    private static final String RAYED = "#version 460\n#extension GL_EXT_ray_query : require";
+    private static final String RAYED = "#version 460\n#extension GL_EXT_ray_query : require\n"
+            + "#extension GL_EXT_ray_tracing_position_fetch : require";
     private static final String STANDING = "standing";
 
     public Look {
@@ -110,6 +111,9 @@ public record Look(Laid laid, Surface surface) {
         lines.add("    float " + lighting().sunlit() + " = texture(" + DEPTHS
                 + ", vec3(inBeam.xy * 0.5 + 0.5, clamp(inBeam.z + frame.eased.y, 0.0, 1.0)));");
         lines.addAll(rayed());
+        lines.add("    float " + lighting().met() + " = 0.0;");
+        lines.add("    vec3 " + lighting().shows() + " = vec3(0.0);");
+        lines.addAll(mirrored());
         // laid over what is already drawn as far as it hides it: wholly, unless its surface is seen through
         final String hidden = mixed() ? "clamp(" + writing.named(hides()) + ", 0.0, 1.0)" : "1.0";
         writing.lines().forEach(line -> lines.add("    " + line));
@@ -139,6 +143,55 @@ public record Look(Laid laid, Surface surface) {
                 "        }",
                 "        " + sunlit + " = rayQueryGetIntersectionTypeEXT(asked, true)"
                         + " == gl_RayQueryCommittedIntersectionNoneEXT ? 1.0 : 0.0;",
+                "    }");
+    }
+
+    /**
+     * The fragment shader's lines for what a mirror at the point shows, where the look asks rays and its surface
+     * mirrors anything: in a frame that says how far a ray reaches and that mirrors show what stands, a ray is
+     * sent from the point the way a mirror there sends the eye. What it meets first answers with its own colour
+     * from afar, which is what stands with it for rays; a second ray from there toward the sun says whether the
+     * sun reaches it; and so the mirror shows that colour in the ambient light and, where the sun reaches, the
+     * sun's as it falls on the triangle met, whose corners the ray reads. Meeting nothing, the mirror
+     * shows the sky or the ground as it did.
+     */
+    private List<String> mirrored() {
+        if (!laid.rays() || !surface.mirrors()) {
+            return List.of();
+        }
+        final String none = "gl_RayQueryCommittedIntersectionNoneEXT";
+        return List.of(
+                "    if (frame.rays.y > 0.0 && frame.mirrors > 0.0) {",
+                "        vec3 outward = normalize(faces);",
+                "        outward = dot(outward, from) > 0.0 ? -outward : outward;",
+                "        vec3 sent = reflect(normalize(from), outward);",
+                "        vec3 leaving = from + outward * frame.rays.x;",
+                "        rayQueryEXT mirror;",
+                "        rayQueryInitializeEXT(mirror, " + STANDING + ", gl_RayFlagsOpaqueEXT, 0xFF, leaving, 0.0,"
+                        + " sent, frame.rays.y);",
+                "        while (rayQueryProceedEXT(mirror)) {",
+                "        }",
+                "        if (rayQueryGetIntersectionTypeEXT(mirror, true) != " + none + ") {",
+                "            int told = rayQueryGetIntersectionInstanceCustomIndexEXT(mirror, true);",
+                "            float far = rayQueryGetIntersectionTEXT(mirror, true);",
+                "            vec3 there = leaving + sent * (far - max(frame.rays.x, far * 0.002));",
+                "            vec3 corners[3];",
+                "            rayQueryGetIntersectionTriangleVertexPositionsEXT(mirror, true, corners);",
+                "            vec3 turned = normalize(mat3(rayQueryGetIntersectionObjectToWorldEXT(mirror, true))"
+                        + " * cross(corners[1] - corners[0], corners[2] - corners[0]));",
+                "            turned = dot(turned, sent) > 0.0 ? -turned : turned;",
+                "            float falls = max(dot(turned, -normalize(frame.sunTowards)), 0.0);",
+                "            rayQueryEXT sunned;",
+                "            rayQueryInitializeEXT(sunned, " + STANDING + ", gl_RayFlagsTerminateOnFirstHitEXT"
+                        + " | gl_RayFlagsOpaqueEXT, 0xFF, there, 0.0, -normalize(frame.sunTowards), frame.rays.y);",
+                "            while (rayQueryProceedEXT(sunned)) {",
+                "            }",
+                "            float reached = rayQueryGetIntersectionTypeEXT(sunned, true) == " + none
+                        + " ? falls : 0.0;",
+                "            " + lighting().shows() + " = vec3((told >> 16) & 255, (told >> 8) & 255, told & 255)"
+                        + " / 255.0 * (frame.ambient + frame.sun * reached);",
+                "            " + lighting().met() + " = 1.0;",
+                "        }",
                 "    }");
     }
 

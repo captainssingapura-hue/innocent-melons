@@ -13,6 +13,10 @@ public sealed interface Envelope extends Scalar {
     }
 
     /** Bands of precast concrete, and between them a ribbon of glass. */
+    /** A curtain wall glazed with coated glass, which mirrors what stands across from it. */
+    record Mirrored() implements Envelope {
+    }
+
     record Banded() implements Envelope {
     }
 

@@ -45,6 +45,7 @@ public record Shades() {
             case Materials.GlossPaint paint -> new Lacquer().surface();
             case Materials.MetallicPaint paint -> new FlakedLacquer().surface();
             case Materials.Glass glass -> new SheetGlass().surface();
+            case Materials.CoatedGlass glass -> new MirrorGlass().surface();
             case Materials.LitGlass glass -> Tone.VISOR.surface();
             case Materials.Flame flame -> Tone.FLAME.surface();
             case Materials.LitPaper paper -> new PaperLantern().surface();
