@@ -43,7 +43,10 @@ public record AnchorsOf(Attribute of, Attribute site, Attribute land, Attribute 
         final List<ValueObject> own = told.all(0, ValueObject.class);
         final Site stands = (Site) own.get(1);
         final Relief ground = (Relief) own.get(2);
-        final double grown = own.get(3) instanceof Filled.Pillars(double beyond) ? beyond : 0;
+        final Filled with = (Filled) own.get(3);
+        final double grown = with instanceof Filled.Pillars(double beyond) ? beyond
+                : with instanceof Filled.Earth earth ? earth.grown() : 0;
+        final double apron = with.apron();
         final List<ValueObject> theirs = told.all(1, ValueObject.class);
         final Skeleton frame = (Skeleton) theirs.get(1);
         final List<Bounds> piers = new ArrayList<>();
@@ -57,12 +60,12 @@ public record AnchorsOf(Attribute of, Attribute site, Attribute land, Attribute 
             piers.add(new Bounds(new Spot(least.across(), down, least.along()), most));
         }
         double lowest = -LEAST;
-        for (double x = -frame.wide(); x <= frame.wide(); x += LOOKED) {
-            for (double z = -frame.deep(); z <= frame.deep(); z += LOOKED) {
+        for (double x = -frame.wide() - apron; x <= frame.wide() + apron; x += LOOKED) {
+            for (double z = -frame.deep() - apron; z <= frame.deep() + apron; z += LOOKED) {
                 lowest = Math.min(lowest, ground.solid(stands.across() + x, stands.along() + z) - stands.foot());
             }
         }
-        return new Anchors(new Bounds(new Spot(-frame.wide(), lowest, -frame.deep()), new Spot(frame.wide(), 0,
-                frame.deep())), piers);
+        return new Anchors(new Bounds(new Spot(-frame.wide() - apron, lowest, -frame.deep() - apron), new Spot(
+                frame.wide() + apron, 0, frame.deep() + apron)), piers);
     }
 }

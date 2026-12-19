@@ -49,6 +49,8 @@ public final class Sited {
     private static final double LOOKED = 250;
 
     private final Tower tower;
+    private final Relief natural;
+    private final List<Asked> asked;
     private final Groundwork work;
     private final Stand towers;
     private final List<Plot> plots;
@@ -82,6 +84,8 @@ public final class Sited {
 
     public Sited(final Relief natural, final Tower tower, final List<Asked> asked) {
         this.tower = tower;
+        this.natural = natural;
+        this.asked = List.copyOf(asked);
         this.work = new Groundwork(tower);
         this.towers = new Stand(tower, new Matrix(tower, asked.stream().map(one -> new Matrix.Stood(one.building(),
                 "sited", one.said(), one.across(), one.along())).toList()));
@@ -93,7 +97,9 @@ public final class Sited {
             final Site site = new Site(stood.across(), stood.along(), level(natural, stood, frame));
             found.add(new Plot(stood, site, asked.get(which).filled()));
             if (asked.get(which).filled().isPresent()) {
-                cut = cut.with(new Pad(site.across(), site.along(), frame.wide(), frame.deep(), site.foot()));
+                final double apron = asked.get(which).filled().get().apron();
+                cut = cut.with(new Pad(site.across(), site.along(), frame.wide() + apron, frame.deep() + apron,
+                        site.foot()));
             }
         }
         this.plots = List.copyOf(found);
@@ -104,6 +110,8 @@ public final class Sited {
 
     private Sited(final Sited other, final Filled filled) {
         this.tower = other.tower;
+        this.natural = other.natural;
+        this.asked = other.asked;
         this.work = other.work;
         this.towers = other.towers;
         this.plots = other.plots.stream().map(plot -> new Plot(plot.stood(), plot.site(), plot.filled().map(
@@ -115,7 +123,10 @@ public final class Sited {
 
     /** The same buildings on the same land, every groundwork there is filled otherwise. */
     public Sited filled(final Filled filled) {
-        return new Sited(this, filled);
+        // an earthwork reaches beyond its building, so the land is cut for it afresh
+        return filled.apron() > 0 ? new Sited(natural, tower, asked.stream().map(one -> new Asked(one.building(),
+                one.said(), one.across(), one.along(), one.filled().map(was -> filled))).toList())
+                : new Sited(this, filled);
     }
 
     /** The level a building's foot is put at: the mean of the land as it lies under it. */

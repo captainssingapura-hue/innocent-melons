@@ -26,6 +26,8 @@ public record WorkAspectOf(Attribute anchors, Attribute filled, Which which) imp
 
     /** How far within the building's own sides a solid block's faces are drawn, so the two do not lie in one plane. */
     private static final double WITHIN = 1;
+    /** How thick an earthwork's stone wall is. */
+    private static final double WALL = 60;
 
     /** Which aspect. */
     public enum Which { BOXES, SOLID, FACES }
@@ -44,13 +46,35 @@ public record WorkAspectOf(Attribute anchors, Attribute filled, Which which) imp
     public ValueObject computed(final Told told) {
         final List<ValueObject> own = told.all(0, ValueObject.class);
         final Anchors worked = (Anchors) own.get(0);
-        final List<Bounds> shape = own.get(1) instanceof Filled.Solid ? List.of(worked.block()) : worked.piers();
+        final boolean whole = own.get(1) instanceof Filled.Solid || own.get(1) instanceof Filled.Earth;
+        final List<Bounds> shape = whole ? List.of(worked.block()) : worked.piers();
         return switch (which) {
             case BOXES -> new Boxes(List.of(worked.block()));
             case SOLID -> new Blocks(shape);
-            case FACES -> new Faces(shape.stream().map(box -> new Panel(within(box), new Cover(
-                    new Materials.Concrete()))).toList());
+            case FACES -> own.get(1) instanceof Filled.Earth ? new Faces(earthwork(worked.block()))
+                    : new Faces(shape.stream().map(box -> new Panel(within(box), new Cover(
+                            new Materials.Concrete()))).toList());
         };
+    }
+
+    /**
+     * An earthwork as it is seen: a wall of dressed stone on each of its four sides, from its top down to its
+     * foot on the solid layer, and the earth it holds between them. Its piers are within the earth and are not
+     * seen.
+     */
+    private List<Panel> earthwork(final Bounds block) {
+        final Spot least = block.least();
+        final Spot most = block.most();
+        final Cover stone = new Cover(new Materials.DressedStone());
+        return List.of(new Panel(new Bounds(least, new Spot(most.across(), most.up(), least.along() + WALL)), stone),
+                new Panel(new Bounds(new Spot(least.across(), least.up(), most.along() - WALL), most), stone),
+                new Panel(new Bounds(new Spot(least.across(), least.up(), least.along() + WALL), new Spot(
+                        least.across() + WALL, most.up(), most.along() - WALL)), stone),
+                new Panel(new Bounds(new Spot(most.across() - WALL, least.up(), least.along() + WALL), new Spot(
+                        most.across(), most.up(), most.along() - WALL)), stone),
+                new Panel(new Bounds(new Spot(least.across() + WALL, least.up(), least.along() + WALL), new Spot(
+                        most.across() - WALL, most.up() - WITHIN, most.along() - WALL)), new Cover(
+                                new Materials.Topsoil())));
     }
 
     private Bounds within(final Bounds box) {
