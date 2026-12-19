@@ -201,6 +201,7 @@ public final class Walk {
              Cast cast = new Cast(card, laid);
              Shaded shadows = new Shaded(card, laid, Integer.getInteger("bench.shadows.pixels", 4096));
              Overlay overlay = new Overlay(card, laid);
+             Heavenly heavens = new Heavenly(card, laid);
              Carded carded = new Carded(roaming, card, laid);
              Hearing hearing = Hearing.open(roaming.ends() || settle >= 0)) {
             final Guide guide = new Guide(asked, card.name(), roamer.keys(), place.dials());
@@ -209,7 +210,7 @@ public final class Walk {
             arranged = new Arranged(!roaming.ends() && settle < 0, LEFT, TOP, BESIDE);
             try (Shown shown = new Shown(guide, beside, arranged)) {
                 arranged.shown(window, desk);
-                final Staged staged = new Staged(place, cast, shadows, overlay);
+                final Staged staged = new Staged(place, cast, shadows, overlay, heavens);
                 drawn(desk, card, window, staged, guide, hearing, roaming);
                 final String snapshot = System.getProperty("bench.snapshot", "");
                 if (!snapshot.isEmpty()) {
@@ -286,10 +287,11 @@ public final class Walk {
              Cast cast = new Cast(card, laid);
              Shaded shadows = new Shaded(card, laid, Integer.getInteger("bench.shadows.pixels", 4096));
              Overlay overlay = new Overlay(card, laid);
+             Heavenly heavens = new Heavenly(card, laid);
              Carded carded = new Carded(roaming, card, laid);
              Encoder encoder = filming.encoder(film, System.getProperty("bench.film.ffmpeg", "ffmpeg"))) {
             asked.offered(shadows.offered());
-            final Staged staged = new Staged(place, cast, shadows, overlay);
+            final Staged staged = new Staged(place, cast, shadows, overlay, heavens);
             roaming.inTheWay(place.inTheWay());
             filming.filmed(card, roaming, encoder, (target, camera, blend) -> {
                 settled(place, camera);
@@ -345,6 +347,7 @@ public final class Walk {
         };
         final Consumer<Pass> standing = stood.apply(whole);
         final Consumer<Pass> all = pass -> {
+            staged.heavens().drawn(pass, camera, skies.orbs(), time.sky());
             if (staged.place().onTheFlat()) {
                 staged.cast().ground(pass, camera);
             }
@@ -378,6 +381,6 @@ public final class Walk {
     }
 
     /** What a frame is drawn of, on the card: the place, the avatar's boxes and the ground, and the shadows. */
-    private record Staged(Place place, Cast cast, Shaded shadows, Overlay overlay) {
+    private record Staged(Place place, Cast cast, Shaded shadows, Overlay overlay, Heavenly heavens) {
     }
 }

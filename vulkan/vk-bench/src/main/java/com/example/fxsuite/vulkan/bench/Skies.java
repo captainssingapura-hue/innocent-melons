@@ -9,6 +9,8 @@ import com.example.fxsuite.vulkan.worked.Daylight;
 
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -27,6 +29,11 @@ public final class Skies {
     /** The sign for degrees. */
     private static final char DEGREE = 0xb0;
 
+    /** How far under level the sun or the moon is still drawn, degrees, and under how high the sun reddens. */
+    private static final double UNDER = -1;
+    private static final double REDDENS = 12;
+
+    private final Vec3 moon = new Vec3(0.93, 0.94, 0.96);
     private final Asked asked;
     /** The bench's day and its night, each over grass as it lights it. */
     private final Daylight day;
@@ -81,6 +88,41 @@ public final class Skies {
         final Daylight time = asked.night() ? night : day;
         final Light set = time.light().sunAt(asked.sun().high(), asked.sun().round());
         return new Daylight(set, time.sky());
+    }
+
+    /**
+     * The sun and the moon as they are seen in this frame's sky. By the clock, each that is up, or no more than a
+     * degree under level, where it truly stands, the moon as much lit as it is and paler by day; set by hand, the
+     * one that lights the frame, where it is set: the sun, or by night the moon, at the full.
+     */
+    public List<Orb> orbs() {
+        if (!asked.clocked()) {
+            final Vec3 toward = toward(asked.sun().high(), asked.sun().round());
+            return List.of(asked.night() ? new Orb(toward, moon, 1, toward) : new Orb(toward,
+                    sun(asked.sun().high()), 1, toward));
+        }
+        final Sky sky = sky();
+        final Vec3 sun = toward(sky.sun().high(), sky.sun().round());
+        final List<Orb> seen = new ArrayList<>();
+        if (sky.sun().high() > UNDER) {
+            seen.add(new Orb(sun, sun(sky.sun().high()), 1, sun));
+        }
+        if (sky.moon().high() > UNDER) {
+            final Vec3 pale = sky.sun().up() ? moon.plus(lit().sky()).times(0.5) : moon;
+            seen.add(new Orb(toward(sky.moon().high(), sky.moon().round()), pale, sky.moonLit(), sun));
+        }
+        return seen;
+    }
+
+    /** The way to what stands {@code high} degrees above level and {@code round} degrees round. */
+    private Vec3 toward(final double high, final double round) {
+        return day.light().sunAt(high, round).sunTowards().times(-1);
+    }
+
+    /** The sun's own colour as it is seen so high: white with a little yellow, and orange near the level. */
+    private Vec3 sun(final double high) {
+        final double low = 1 - Math.clamp(high / REDDENS, 0, 1);
+        return new Vec3(1, 0.98 - 0.4 * low, 0.9 - 0.62 * low);
     }
 
     /** The moment by the place's clocks, and where the sun and the moon stand at it, said in two lines. */
