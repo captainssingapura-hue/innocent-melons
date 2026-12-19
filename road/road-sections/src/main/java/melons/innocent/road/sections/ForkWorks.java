@@ -15,7 +15,7 @@ import java.util.OptionalDouble;
  * at any place, and the ways through it. A fork where roads come together is one where they part, gone through the
  * other way, so there is one working out for both.
  */
-public final class ForkWorks {
+public final class ForkWorks implements Works {
 
     private final ForkSection spec;
     private final Parted parted;
@@ -42,6 +42,7 @@ public final class ForkWorks {
         }
     }
 
+    @Override
     public ForkSection spec() {
         return spec;
     }
@@ -60,32 +61,55 @@ public final class ForkWorks {
         return backward ? parted.branch(spec.branch().reversed()).reversed() : parted.branch(spec.branch());
     }
 
-    /** How high its surface is at a place on the map, in centimetres; nothing, where it is not. */
+    @Override
+    public List<Gate> comes() {
+        final Gate main = new Gate(Way.Road.MAIN, in());
+        return backward ? List.of(main, new Gate(Way.Road.BRANCH, branch())) : List.of(main);
+    }
+
+    @Override
+    public List<Gate> goes() {
+        final Gate main = new Gate(Way.Road.MAIN, out());
+        return backward ? List.of(main) : List.of(main, new Gate(Way.Road.BRANCH, branch()));
+    }
+
+    @Override
+    public double length() {
+        return spec.run().length();
+    }
+
+    @Override
     public OptionalDouble height(final double x, final double z) {
         return parted.height(x, z);
     }
 
-    /** Its edge all the way round, places no further apart than {@code apart}, each as high as it is there. */
+    @Override
     public List<Pose> outline(final double apart) {
-        final double length = parted.spine().length();
-        final int steps = (int) Math.max(1, Math.ceil(length / apart));
-        final Branch branch = parted.branch();
-        final List<Spine.Spot> round = new ArrayList<>();
-        for (int k = 0; k <= steps; k++) {
-            round.add(parted.spine().at(length * k / steps, 0));
-        }
-        round.add(parted.spine().at(length, branch.edge(length)));
-        for (int k = steps; k >= 0; k--) {
-            final double s = length * k / steps;
-            if (k == steps) {
-                round.add(parted.across(s, 0));
-            }
-            round.add(parted.across(s, branch.wide(s)));
-        }
-        return round.stream().map(this::standing).toList();
+        final List<List<Pose>> sides = sides(apart);
+        final List<Pose> round = new ArrayList<>(sides.get(0));
+        round.addAll(sides.get(1));
+        round.addAll(sides.get(2).reversed());
+        return List.copyOf(round);
     }
 
-    /** Every way through it: each lane that comes in, and each that it may go out by. */
+    /** The edge away from the branch; the nose, across from the one road to the other; and the branch's outer edge. */
+    @Override
+    public List<List<Pose>> sides(final double apart) {
+        final double length = length();
+        final int steps = (int) Math.max(1, Math.ceil(length / apart));
+        final Branch branch = parted.branch();
+        final List<Pose> far = new ArrayList<>();
+        final List<Pose> outer = new ArrayList<>();
+        for (int k = 0; k <= steps; k++) {
+            final double s = length * k / steps;
+            far.add(standing(parted.spine().at(s, 0)));
+            outer.add(standing(parted.across(s, branch.wide(s))));
+        }
+        return List.of(far, List.of(standing(parted.spine().at(length, branch.edge(length))), standing(parted.across(
+                length, 0))), outer);
+    }
+
+    @Override
     public List<Way> ways() {
         final boolean right = spec.side() == Side.RIGHT;
         final int alone = (backward ? spec.from().lanes() : spec.main()).count();
@@ -106,7 +130,7 @@ public final class ForkWorks {
         return backward ? new Way(road, own, Way.Road.MAIN, one) : new Way(Way.Road.MAIN, one, road, own);
     }
 
-    /** The middle of the lane {@code way} goes by, from where it comes in, places no further apart than that. */
+    @Override
     public List<Pose> path(final Way way, final double apart) {
         final double length = parted.spine().length();
         final int steps = (int) Math.max(1, Math.ceil(length / apart));

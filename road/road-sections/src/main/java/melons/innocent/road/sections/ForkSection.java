@@ -1,6 +1,5 @@
 package melons.innocent.road.sections;
 
-import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.core.Crossfall;
 import melons.innocent.road.spec.Side;
 
@@ -23,7 +22,7 @@ import java.util.Objects;
  * @param nose   how far apart the two roads' edges are there, in centimetres
  */
 public record ForkSection(String name, Kind kind, End from, Run run, Lanes main, Side side, Lanes branch,
-                          Crossfall banked, double nose) implements Scalar {
+                          Crossfall banked, double nose) implements Section {
 
     /** Whether one road becomes two, or two become one. */
     public enum Kind {
@@ -48,6 +47,11 @@ public record ForkSection(String name, Kind kind, End from, Run run, Lanes main,
             throw new IllegalArgumentException(name + " has " + together + " lanes where its roads are one: " + alone
                     + " of the one and " + branch.count() + " of the other are too many or too few for that");
         }
+    }
+
+    @Override
+    public Works works() {
+        return new ForkWorks(this);
     }
 
     /** How many lanes the two roads both have where they are one: none, each lane is the one's or the other's. */

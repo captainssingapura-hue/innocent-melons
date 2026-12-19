@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Forks held to the common standard: a sound one has nothing found, and each way one can be wrong is found. */
-class ForkChecksTest {
+/** Sections held to the common standard: a sound one has nothing found, and each way one can be wrong is found. */
+class WorksChecksTest {
 
     private final Forks forks = new Forks();
     private final CommonStandard standard = new CommonStandard();
@@ -89,7 +89,7 @@ class ForkChecksTest {
     }
 
     private List<Finding> found(final ForkSection fork) {
-        return new ForkChecks(standard.rules(new CommonRoad.Expressway(CommonRoad.Expressway.Speed.KMH_80)), slip).of(
+        return new WorksChecks(standard.rules(new CommonRoad.Expressway(CommonRoad.Expressway.Speed.KMH_80)), slip).of(
                 new ForkWorks(fork));
     }
 }

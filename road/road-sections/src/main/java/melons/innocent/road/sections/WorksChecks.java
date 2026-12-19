@@ -13,14 +13,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Whether a fork can be driven as its roads' standards have it: how steep it is along each way through it, whether its
- * slopes and its bends change over length enough, how far it is banked, whether its bends can be held, and whether
+ * Whether a section can be driven as its roads' standards have it: how steep it is along each way through it, whether
+ * its slopes and its bends change over length enough, how far it is banked, whether its bends can be held, and whether
  * water runs off it.
  *
- * @param main   what the road that leads keeps to
- * @param branch what the branch does
+ * @param main   what its road keeps to, the one that leads at a fork
+ * @param branch what the branch does, if it has one
  */
-public record ForkChecks(Rules main, Rules branch) implements Scalar {
+public record WorksChecks(Rules main, Rules branch) implements Scalar {
 
     private static final double METRE = 100;
     private static final double PERCENT = 100;
@@ -31,31 +31,37 @@ public record ForkChecks(Rules main, Rules branch) implements Scalar {
     private static final double HAIR = 1e-3;
     /** A slope changing by less than so many percent does not change. */
     private static final double SAME = 0.05;
+    /**
+     * A change of slope of a hundred percent: what it asks for, a smaller one asks for its share of. A curve by itself
+     * is to have some length however little it changes; but a section's may go on in the next.
+     */
+    private static final VerticalCurve MANY = new VerticalCurve(new Grade(0), new Grade(PERCENT));
 
-    /** Everything found wrong with {@code fork}; nothing, if it is sound. */
-    public List<Finding> of(final ForkWorks fork) {
+    /** Everything found wrong with {@code works}; nothing, if it is sound. */
+    public List<Finding> of(final Works works) {
         final List<Finding> found = new ArrayList<>();
-        for (final Way way : fork.ways()) {
-            final Rules rules = way.turns() ? branch : main;
-            final String name = (way.turns() ? "the branch, lane " : "the road, lane ") + (fork.spec().kind()
-                    == ForkSection.Kind.JOINING ? way.in() : way.out());
-            sloped(name, fork, way, rules, found);
+        for (final Way way : works.ways()) {
+            final int lane = way.comes() == Way.Road.BRANCH ? way.in() : way.out();
+            sloped((way.turns() ? "the branch, lane " : "the road, lane ") + lane, works, way, way.turns() ? branch
+                    : main, found);
         }
-        banked("the road where it comes in", fork.in(), main, found);
-        banked("the road where it goes out", fork.out(), main, found);
-        banked("the branch at the nose", fork.branch(), branch, found);
-        drained(fork, found);
-        bent("the road", fork.in(), fork.out(), fork, main, found);
-        bent("the branch", fork.spec().kind() == ForkSection.Kind.JOINING ? fork.out() : fork.in(), fork.branch(),
-                fork, branch, found);
+        banked("the road where it comes in", works.in(Way.Road.MAIN), main, found);
+        banked("the road where it goes out", works.out(Way.Road.MAIN), main, found);
+        bent("the road", works.in(Way.Road.MAIN), works.out(Way.Road.MAIN), works, main, found);
+        if (works instanceof ForkWorks fork) {
+            banked("the branch at the nose", fork.branch(), branch, found);
+            drained(fork, found);
+            bent("the branch", fork.spec().kind() == ForkSection.Kind.JOINING ? fork.out() : fork.in(), fork.branch(),
+                    fork, branch, found);
+        }
         return List.copyOf(found);
     }
 
-    private void sloped(final String name, final ForkWorks fork, final Way way, final Rules rules,
+    private void sloped(final String name, final Works works, final Way way, final Rules rules,
                         final List<Finding> found) {
-        final List<Pose> path = fork.path(way, APART);
-        final End in = way.comes() == Way.Road.MAIN ? fork.in() : fork.branch();
-        final End out = way.goes() == Way.Road.MAIN ? fork.out() : fork.branch();
+        final List<Pose> path = works.path(way, APART);
+        final End in = works.in(way.comes());
+        final End out = works.out(way.goes());
         double least = Double.POSITIVE_INFINITY;
         double most = Double.NEGATIVE_INFINITY;
         int lowest = 0;
@@ -71,12 +77,10 @@ public record ForkChecks(Rules main, Rules branch) implements Scalar {
         }
         over(name + " is steep", Math.max(Math.abs(least), Math.abs(most)), rules.falls().steepest(), "%", found);
         if (most - least > SAME) {
-            final VerticalCurve curve = new VerticalCurve(new Grade(least), new Grade(most));
-            final Design design = new Design(rules.motion().speed(), fork.out().lanes().width());
-            final double asks = highest < lowest ? curve.crest(design) : curve.sag(design);
-            final double has = fork.spec().run().length();
-            under(name + (highest < lowest ? " goes over a crest in" : " goes through a dip in"), has / METRE, asks
-                    / METRE, "m", found);
+            final Design design = new Design(rules.motion().speed(), out.lanes().width());
+            final double asks = (highest < lowest ? MANY.crest(design) : MANY.sag(design)) * (most - least) / PERCENT;
+            under(name + (highest < lowest ? " goes over a crest in" : " goes through a dip in"), works.length()
+                    / METRE, asks / METRE, "m", found);
         }
     }
 
@@ -101,14 +105,14 @@ public record ForkChecks(Rules main, Rules branch) implements Scalar {
                 .fall().percent(), -side * fork.branch().fall().percent()), 0, "%", found);
     }
 
-    private void bent(final String name, final End one, final End other, final ForkWorks fork, final Rules rules,
+    private void bent(final String name, final End one, final End other, final Works works, final Rules rules,
                       final List<Finding> found) {
         final double least = Math.min(one.bend().value(), other.bend().value());
         final double most = Math.max(one.bend().value(), other.bend().value());
         if (most > least) {
             final double asks = new Spiral(new Curvature(least), new Curvature(most)).length(new Design(rules.motion()
                     .speed(), other.lanes().width()));
-            under(name + " comes to its bend in", fork.spec().run().length() / METRE, asks / METRE, "m", found);
+            under(name + " comes to its bend in", works.length() / METRE, asks / METRE, "m", found);
         }
     }
 
