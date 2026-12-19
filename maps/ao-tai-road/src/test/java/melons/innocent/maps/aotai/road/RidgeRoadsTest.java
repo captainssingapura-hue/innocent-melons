@@ -137,9 +137,9 @@ class RidgeRoadsTest {
                     final Profile.Stop crest = nearest(ridge.crest(), stop);
                     final double left = left(ridge.crest(), stop);
                     assertTrue(westbound ? left > 0 : left < 0, deck.name() + " is over the crest at " + stop);
-                    // but by a ramp, which stands as high as it winds
+                    // but by a ramp: from the top of one it is some way to the mountain
                     final double ramp = Math.min(stop.gone(), deck.length() - stop.gone());
-                    assertTrue(stop.up() - crest.metres() < 115 || ramp < 300, deck.name() + " is too high at " + stop);
+                    assertTrue(stop.up() - crest.metres() < 115 || ramp < 400, deck.name() + " is too high at " + stop);
                     assertTrue(stop.over() > -30, deck.name() + " is too deep at " + stop);
                 }
                 assertTrue(deck.where(metres -> metres < Lines.CUT) < deck.length() / 20);

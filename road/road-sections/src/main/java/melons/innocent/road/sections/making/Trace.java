@@ -27,9 +27,10 @@ import java.util.TreeSet;
  */
 public final class Trace {
 
-    /** How near two places along it are to be one, in centimetres: more than two ends may be apart and be one place. */
-    private static final double SAME = 1.5;
+    /** How near two places along it are to be one, in centimetres: so near that nothing is out by it further on. */
+    private static final double SAME = 0.1;
     private static final double METRE = 100;
+    private static final double TENTHS = 10;
     /** How far apart the first places are that the nearest is sought at. */
     private static final double COARSE = 10_000;
 
@@ -160,7 +161,7 @@ public final class Trace {
                 }
             }
             places.removeIf(place -> place > 0 && place < length() && (Math.abs(place - fork.from()) <= SAME ||
-                    Math.abs( place - fork.from() - fork.length()) <= SAME));
+                    Math.abs(place - fork.from() - fork.length()) <= SAME));
             places.add(fork.from());
             places.add(fork.from() + fork.length());
         }
@@ -171,9 +172,9 @@ public final class Trace {
         for (final double next : places.tailSet(0.0, false)) {
             final double begun = s;
             final Forked fork = forks.stream().filter(one -> one.from() == begun).findFirst().orElse(null);
-            final Section section = fork == null ? run(name + ", " + Math.round(s) / METRE + " m along", at, next - s,
-                    value(bends, bend(), next, false), value(slopes, slope(), next, false), value(falls, from.fall()
-                            .percent(), next, true), at.lanes()) : forked(fork, at, next);
+            final Section section = fork == null ? run(name + ", " + Math.round(s * TENTHS) / (METRE * TENTHS) +
+                    " m along", at, next - s, value(bends, bend(), next, false), value(slopes, slope(), next, false),
+                            value(falls, from.fall().percent(), next, true), at.lanes()) : forked(fork, at, next);
             sections.add(new Owned(section, fork == null ? road : fork.of()));
             if (fork != null) {
                 ends.put(fork.where(), fork.kind() == ForkSection.Kind.PARTING ? section.works().out(Way.BRANCH)

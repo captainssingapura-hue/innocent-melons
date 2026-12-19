@@ -23,13 +23,12 @@ public record RidgeRoads() implements StatelessFunctionalObject {
     /** What the road is called. */
     public static final String NAME = "Ao-Tai Road";
     private static final String RAMP = " round ramp ";
-    /** How many stretches there are yet. */
-    private static final int STRETCHES = 2;
 
-    /** Its ramps, from the west: down at the crest's km 9.9, and up at its km 17.875. */
+    /** Its ramps, from the west: down at the crest's km 9.9, and up at its km 17.875 and its km 25.85. */
     public List<Ramp> ramps() {
-        return List.of(new Ramp(-3_488.9, -3_306.7, 120, 3_350, 3_230, 7, 60, 76), new Ramp(3_297.7, -4_703.9, 127,
-                3_086, 3_284, 12, 60, 76));
+        return List.of(new Ramp(-3_488.9, -3_306.7, 120, 3_350, 3_230, 7, 60, 76),
+                new Ramp(3_297.7, -4_703.9, 127, 3_086, 3_284, 12, 60, 76),
+                new Ramp(10_308.3, -5_656.3, 95, 3_251, 3_333, 5, 60, 76));
     }
 
     /** The {@code k}th stretch from the west of one carriageway, counted from one: as far as the {@code k}th ramp. */
@@ -47,7 +46,7 @@ public record RidgeRoads() implements StatelessFunctionalObject {
     /** The carriageway going east or west, the way it goes: along the mountain, and round each ramp. */
     public List<Trace> along(final boolean westbound) {
         final List<Trace> along = new ArrayList<>();
-        for (int k = 1; k <= STRETCHES; k++) {
+        for (int k = 1; k <= ramps().size(); k++) {
             along.add(trace(k, westbound));
             along.add(ramps().get(k - 1).wound((westbound ? "Westbound" : "Eastbound") + RAMP + k, westbound));
         }

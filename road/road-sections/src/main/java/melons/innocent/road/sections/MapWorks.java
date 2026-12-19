@@ -74,12 +74,12 @@ public final class MapWorks {
 
     /** Where {@code end}, going out of a section, goes on into another: the end that one comes in by. */
     public Optional<Joint> next(final Joint end) {
-        return comes.stream().filter(one -> near(one.end().at(), end.end().at())).findFirst();
+        return nearest(comes, end);
     }
 
     /** What goes on into {@code end}, which a section comes in by. */
     public Optional<Joint> before(final Joint end) {
-        return goes.stream().filter(one -> near(one.end().at(), end.end().at())).findFirst();
+        return nearest(goes, end);
     }
 
     /** The ends that come in by nothing on the map; and those that go out into nothing. */
@@ -185,6 +185,14 @@ public final class MapWorks {
             }
         });
         return heights;
+    }
+
+    /**
+     * Which of {@code ends} is where {@code end} is: the nearest, for a section may be shorter than ends may be off.
+     */
+    private Optional<Joint> nearest(final List<Joint> ends, final Joint end) {
+        return ends.stream().filter(one -> near(one.end().at(), end.end().at())).min(Comparator.comparingDouble(one ->
+                Math.abs(one.end().at().x() - end.end().at().x()) + Math.abs(one.end().at().z() - end.end().at().z())));
     }
 
     private boolean near(final Pose one, final Pose other) {
