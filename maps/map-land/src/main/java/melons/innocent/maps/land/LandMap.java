@@ -29,7 +29,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -68,13 +67,13 @@ public final class LandMap {
     private double heldX;
     private double heldY;
 
-    /** The map of {@code base}, {@code layers} over its land, a course's profile under it, and whose all that is. */
-    public LandMap(final Base base, final List<Layer> layers, final Optional<Profile> profile, final String credit) {
-        this.base = base;
+    /** The map of all that is on {@code chart}. */
+    public LandMap(final Chart chart) {
+        this.base = chart.base();
         this.told = new Told(base);
-        this.profile = profile;
-        this.credit = credit;
-        layers.forEach(layer -> this.layers.put(layer, box(layer.name())));
+        this.profile = chart.profile();
+        this.credit = String.join("   ", chart.credits());
+        chart.layers().forEach(layer -> this.layers.put(layer, box(layer.name())));
     }
 
     /** Shows it in {@code stage}. */

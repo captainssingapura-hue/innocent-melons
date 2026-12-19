@@ -46,7 +46,7 @@ class SameLandTest {
 
     @Test
     void whoeverStandsOnItInTheWalkStandsAsHighAsTheMapSays() throws IOException {
-        final Base base = ridge().base();
+        final Base base = ridge().chart().base();
         final Underneath walked = new Underneath(new InScene(new Sited(base.natural(), base.tower(), base.composed())
                 .scene(), false), -100_000);
         // at the land's own points: between them the walk's land is flat pieces and the map's is not quite
@@ -65,11 +65,11 @@ class SameLandTest {
         Assumptions.assumeTrue(!peaks.named().isEmpty(), "the peaks' names have not been fetched");
         final Spot highest = peaks.named().getFirst();
         assertEquals("拔仙台", highest.name());
-        final Place place = ridge.real().place();
+        final Place place = ridge.map().real().place();
         assertEquals(33.955, place.north(highest.z()), 0.01);
         assertEquals(107.765, place.east(highest.x()), 0.012);
-        assertTrue(Math.abs(ridge.real().heights().most() - highest.metres().orElseThrow()) < 60, "the land's highest: "
-                + ridge.real().heights().most());
+        final double most = ridge.map().real().heights().most();
+        assertTrue(Math.abs(most - highest.metres().orElseThrow()) < 60, "the land's highest: " + most);
     }
 
     @Test
@@ -77,7 +77,7 @@ class SameLandTest {
         final AoTai ridge = ridge();
         final Peaks peaks = ridge.peaks();
         Assumptions.assumeTrue(!peaks.named().isEmpty(), "the peaks' names have not been fetched");
-        final List<String> passed = ridge.crest(peaks).passed().stream().map(Profile.Passed::name).toList();
+        final List<String> passed = ridge.crest().passed().stream().map(Profile.Passed::name).toList();
         final List<String> known = List.of("鳌山", "荞麦梁", "飞机梁", "金字塔", "塔1", "塔2", "塔3", "太白梁", "三官殿峰", "拔仙台");
         assertEquals(known, passed.stream().filter(known::contains).toList());
     }

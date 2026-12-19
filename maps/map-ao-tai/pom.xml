@@ -14,18 +14,15 @@
     <packaging>jar</packaging>
 
     <description>
-        The map of the Ao-Tai ridge: the base its walk opens, its land from the same elevation data and the same list of
-        what is built there, with its peaks named as they are written on the spot.
+        The base map of the Ao-Tai ridge: the base its walk opens, its land from the same elevation data and the same list
+        of what is built there, with its peaks named as they are written on the spot, and its crest. What is designed
+        for the ridge is laid over it, from modules of their own.
     </description>
 
     <dependencies>
         <dependency>
             <groupId>melons.innocent.maps</groupId>
-            <artifactId>map-land</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.grounds</groupId>
-            <artifactId>ground-real</artifactId>
+            <artifactId>map-real</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.demos</groupId>

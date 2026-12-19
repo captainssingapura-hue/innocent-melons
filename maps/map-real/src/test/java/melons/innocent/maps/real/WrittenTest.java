@@ -1,4 +1,4 @@
-package melons.innocent.maps.aotai;
+package melons.innocent.maps.real;
 
 import melons.innocent.grounds.real.Names;
 import org.junit.jupiter.api.Test;
