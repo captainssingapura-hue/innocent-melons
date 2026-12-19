@@ -19,6 +19,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <grounds.version>0.1.0-SNAPSHOT</grounds.version>
         <demos.version>0.1.0-SNAPSHOT</demos.version>
+        <road.version>0.1.0-SNAPSHOT</road.version>
         <javafx.version>25</javafx.version>
     </properties>
 
@@ -50,6 +51,16 @@
                 <groupId>melons.innocent.maps</groupId>
                 <artifactId>map-ao-tai</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.road</groupId>
+                <artifactId>road-sections</artifactId>
+                <version>${road.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.road</groupId>
+                <artifactId>road-standard</artifactId>
+                <version>${road.version}</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.grounds</groupId>

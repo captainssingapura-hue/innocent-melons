@@ -55,6 +55,48 @@ public record Profile(double speed, double steep) implements Scalar {
         return steps;
     }
 
+    /**
+     * A height a road comes to, where its slope changes.
+     *
+     * @param along how far along the road, in centimetres
+     * @param up    how high its two slopes would meet there, if they went on to each other with no curve between
+     */
+    public record Met(double along, double up) implements Scalar {
+    }
+
+    /**
+     * At an even slope from each of {@code met} to the next, the first where the road begins and the last where it
+     * ends, and over from the one slope to the other in a curve as long as its speed asks, half of it either side.
+     */
+    public List<Step> through(final List<Met> met) {
+        final List<Step> steps = new ArrayList<>();
+        double gone = met.getFirst().along();
+        double slope = slope(met, 1);
+        for (int k = 1; k < met.size(); k++) {
+            final double next = k + 1 < met.size() ? slope(met, k + 1) : slope;
+            final double half = next == slope ? 0 : change(slope, next) / 2;
+            final double straight = met.get(k).along() - half - gone;
+            if (straight < 0 || Math.abs(next) > steep) {
+                throw new IllegalArgumentException("no room for its change of slope at " + met.get(k) +
+                        ", or too steep: " + -straight / PERCENT + " m, " + next + " %");
+            }
+            steps.add(new Step(straight, slope));
+            steps.add(new Step(2 * half, next));
+            gone = met.get(k).along() + half;
+            slope = next;
+        }
+        return steps;
+    }
+
+    private double slope(final List<Met> met, final int k) {
+        return (met.get(k).up() - met.get(k - 1).up()) / (met.get(k).along() - met.get(k - 1).along()) * PERCENT;
+    }
+
+    /** How long the curve from the one slope to the other is made, in centimetres; both in percent. */
+    public double curve(final double one, final double other) {
+        return change(one, other);
+    }
+
     /** Along {@code road} from how it begins, level at {@code high} as far as may be, to {@code up} and so steep. */
     public List<Step> over(final Trace road, final double high, final double up, final double slope) {
         return over(road.from().at().up(), road.from().slope().percent(), high, up, slope, road.length());

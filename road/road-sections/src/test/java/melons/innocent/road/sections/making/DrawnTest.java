@@ -8,6 +8,7 @@ import melons.innocent.road.sections.JunctionChecks;
 import melons.innocent.road.sections.JunctionWorks;
 import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.Owned;
+import melons.innocent.road.sections.Way;
 import melons.innocent.road.spec.Pose;
 import org.junit.jupiter.api.Test;
 
@@ -49,6 +50,41 @@ class DrawnTest {
         assertThrows(IllegalArgumentException.class, () -> wide.trace(flat -> List.of()));
         final Drawn off = drawn(from, end(-30_000, 15_000, 170, 0), List.of(corners.getFirst()), 5_000);
         assertThrows(IllegalArgumentException.class, () -> off.trace(flat -> List.of(new Step(-1, 0))));
+    }
+
+    @Test
+    void itIsBankedInABendAndNotInAWideOne() {
+        final List<Corner> corners = List.of(new Corner(0, 60_000), new Corner(-60_000, 60_000));
+        for (final double wide : new double[] {10_000, 4_000}) {
+            final Drawn drawn = new Drawn("a road", end(0, 0, 0, 0), end(-60_000, 10_000, 180, 0), corners, 5_000,
+                    5_000, 3_000, 40, 2.5, 4, wide);
+            final double most = drawn.trace(flat -> List.of()).cut(List.of(), new Owned.Owner.OfRoad("a road"))
+                    .sections().stream().mapToDouble(one -> one.section().works().out(Way.MAIN).fall().percent()).min()
+                    .orElseThrow();
+            // it turns left both times, and so is banked to the left, less than nothing
+            assertEquals(wide > 5_000 ? -4 : 0, most, 1e-9);
+        }
+    }
+
+    @Test
+    void itGoesFromHeightToHeightWithItsCornersRounded() {
+        final Profile profile = new Profile(60, 5);
+        final List<Profile.Met> met = List.of(new Profile.Met(0, 0), new Profile.Met(40_000, 1_600), new Profile.Met(
+                80_000, 0));
+        double up = 0;
+        double slope = 4;
+        double length = 0;
+        for (final Step step : profile.through(met)) {
+            up += step.length() * (slope + step.to()) / 200;
+            slope = step.to();
+            length += step.length();
+        }
+        assertEquals(80_000, length, 1e-6);
+        assertEquals(0, up, 1e-6);
+        assertEquals(-4, slope, 1e-9);
+        // two corners nearer each other than their curves are long
+        assertThrows(IllegalArgumentException.class, () -> profile.through(List.of(new Profile.Met(0, 0),
+                new Profile.Met(10_000, 400), new Profile.Met(12_000, 320), new Profile.Met(30_000, 1_000))));
     }
 
     @Test

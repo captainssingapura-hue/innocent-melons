@@ -132,8 +132,8 @@ final class ProfileView extends Pane {
 
     private void headed(final GraphicsContext g, final Scaled scaled) {
         plan.ifPresent(one -> {
-            key(g, 0, Line.INK, "the crest");
-            key(g, 110, PlanDrawn.INK, one.plan().name() + ": shaded where it is over the crest, on bridges; where it "
+            key(g, 0, Line.INK, "the ground");
+            key(g, 110, PlanDrawn.INK, one.plan().name() + ": shaded where it is over the ground, on bridges; where it "
                     + "is under, it goes round the mountainside" + (one.plan().turn() > 0 ? "; coils are spiral ramps"
                     : ""));
         });
@@ -167,7 +167,7 @@ final class ProfileView extends Pane {
                 stop.gone() / THOUSAND, stop.metres(), 100 * profile.steep(stop.gone(), OVER)));
         plan.ifPresent(one -> one.plan().metres(stop.gone()).ifPresent(metres -> {
             one.dot(g, x, scaled.down(metres));
-            key(g, 0, PlanDrawn.INK, String.format(Locale.ROOT, "%s: %,.0f m, %.0f m %s the crest", one.plan().name(),
+            key(g, 0, PlanDrawn.INK, String.format(Locale.ROOT, "%s: %,.0f m, %.0f m %s the ground", one.plan().name(),
                     metres, Math.abs(metres - stop.metres()), metres > stop.metres() ? "over" : "under"));
         }));
     }
