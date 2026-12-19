@@ -6,7 +6,6 @@ import melons.innocent.core.attributes.Derivation;
 import melons.innocent.core.attributes.Own;
 import melons.innocent.core.attributes.Stage;
 import melons.innocent.core.attributes.Told;
-import melons.innocent.shophouses.core.Signs;
 
 import java.util.List;
 
@@ -31,6 +30,6 @@ public record TenancyFacesOf(Attribute room, Attribute kept, Attribute levels, A
     public ValueObject computed(final Told told) {
         final List<ValueObject> given = told.all(0, ValueObject.class);
         return new Renovation((Room) given.get(0), (Kept) given.get(1), (Levels) given.get(2), (Front) given.get(3),
-                (Stair) given.get(4), (Signs.Board) given.get(5), (Fitout) given.get(6)).faces();
+                (Stair) given.get(4), (Signage) given.get(5), (Fitout) given.get(6)).faces();
     }
 }

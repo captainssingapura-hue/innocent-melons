@@ -4,7 +4,10 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.grounds.walk.OnTheRide;
+import melons.innocent.tenancies.brands.Brands;
+import melons.innocent.tenancies.core.FastFood;
 import melons.innocent.tenancies.core.Restaurant;
+import melons.innocent.tenancies.core.Tenancy;
 import melons.innocent.tenancies.lettings.Let;
 import melons.innocent.towers.core.Matrix;
 import melons.innocent.towers.core.Tower;
@@ -32,8 +35,10 @@ public record RestaurantRide(Restaurant restaurant, Stand stand, Shell shell, On
     /** How far out the turntable reaches beyond the shell's farthest corner, for room to stand round it. */
     private static final double ROOM = 270;
 
+    /** The restaurant trading as the invented McDaniels. */
     public RestaurantRide() {
-        this(new Restaurant());
+        this(new Restaurant(new Tenancy(), new FastFood(new Brands().named("McDaniels").orElseThrow().design()
+                .signage())));
     }
 
     private RestaurantRide(final Restaurant restaurant) {

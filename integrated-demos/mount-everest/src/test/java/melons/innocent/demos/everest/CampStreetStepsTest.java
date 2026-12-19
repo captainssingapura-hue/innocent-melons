@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * How long a step of the engine takes in the camp's street, a hundred and twenty to a second, with no window: the bot
- * standing in the gap, walking along a line of shops, walking into the McDonald's and up its stair, and turning about
+ * standing in the gap, walking along a line of shops, walking into the McDaniels and up its stair, and turning about
  * upstairs. Each is said, its mean and its worst; and none is to come near a picture's whole time.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -51,7 +51,7 @@ class CampStreetStepsTest {
 
     @Test
     void aStepInTheStreetIsWellWithinAPictureStandingWalkingClimbingAndTurningAbout() {
-        final Tenanted mcdonalds = street.tenancy("MCDONALDS at the camp street");
+        final Tenanted mcdonalds = street.tenancy("McDaniels at the camp street");
         final double face = mcdonalds.room().least().along();
         // once to warm, not counted
         street.walked(0, mcdonalds, new Spot(0, 0, face - 60), UP, stepped -> { });
@@ -60,7 +60,7 @@ class CampStreetStepsTest {
                         step -> step > 120),
                 timed("walking along a line of shops", street.tenancy("the camp street's north side: tea: bay 1 of"
                         + " storey 1"), new Spot(0, 0, face - 120), 90, "CONTROL:0.3;SHIFT+W:7", step -> step > 120),
-                timed("walking into the McDonald's and up its stair", mcdonalds, new Spot(0, 0, face - 60), 0, UP,
+                timed("walking into the McDaniels and up its stair", mcdonalds, new Spot(0, 0, face - 60), 0, UP,
                         step -> step > 60),
                 timed("turning about upstairs", mcdonalds, new Spot(0, 0, face - 60), 0, UP + ABOUT,
                         step -> step > CLIMBED));

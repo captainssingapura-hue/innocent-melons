@@ -4,7 +4,6 @@ import hue.captains.singapura.tao.ontology.ValueObject;
 import melons.innocent.core.attributes.Attribute;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.shophouses.core.Signs;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,9 +18,9 @@ import java.util.Optional;
  * clear room for, upstairs where it has an upstairs, else before its counter. Every place is said from its room's
  * sides, face and back, and nothing is put where its building keeps anything.
  *
- * @param board its board: its name and colour
+ * @param board its signage: what it says and how its sign looks
  */
-public record FastFood(Signs.Board board) implements Standard {
+public record FastFood(Signage board) implements Standard {
 
     /** How far its stair's middle is from its room's left, how wide, each tread, and how far behind its front. */
     private static final double SIDE = 90;
@@ -60,7 +59,7 @@ public record FastFood(Signs.Board board) implements Standard {
 
     @Override
     public String said() {
-        return "the standard fast-food restaurant " + board.name();
+        return "the standard fast-food restaurant " + board.said();
     }
 
     @Override

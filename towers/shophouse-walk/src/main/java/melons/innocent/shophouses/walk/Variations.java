@@ -8,6 +8,10 @@ import melons.innocent.shophouses.core.Finish;
 import melons.innocent.shophouses.core.Row;
 import melons.innocent.shophouses.core.ShopHouse;
 import melons.innocent.shophouses.core.Signs;
+import melons.innocent.tenancies.core.Colour;
+import melons.innocent.tenancies.core.Sign;
+import melons.innocent.tenancies.core.Signage;
+import melons.innocent.tenancies.core.Wording;
 import melons.innocent.shophouses.core.Walls;
 import melons.innocent.tenancies.core.FastFood;
 import melons.innocent.tenancies.lettings.Letting;
@@ -20,6 +24,7 @@ import melons.innocent.towers.core.Storeys;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * Rows of shop houses in their variations, each differing from the usual row in what its line of the grid is
@@ -68,9 +73,10 @@ public record Variations(ShopHouse kind) {
     public Lettings lettings() {
         final List<Letting> all = new ArrayList<>();
         final List<Letting> restaurants = List.of(new Letting("arcade 4", 0, 3, 0, 2, "the restaurant in the"
-                + " arcade", new FastFood(new Signs.Board("BURGER HALL", 0.78, 0.06, 0.05))), new Letting("walls 3",
-                2, 2, 0, 2, "the restaurant between the walls", new FastFood(new Signs.Board("FRIED CHICKEN", 0.76,
-                0.06, 0.1))));
+                + " arcade", new FastFood(new Signage(new Sign.LitBox(new Wording("Burger Hall", "汉堡堂"),
+                new Colour(0.78, 0.06, 0.05), new Colour(1, 1, 1), new Colour(1, 0.85, 0.2), new Colour(0.1, 0.1,
+                0.1))))), new Letting("walls 3", 2, 2, 0, 2, "the restaurant between the walls", new FastFood(
+                new Signage(new Signs.Board("FRIED CHICKEN", 0.76, 0.06, 0.1)))));
         for (final Matrix.Stood one : asked()) {
             final String name = one.existence().id().address();
             final Row laid = (Row) one.existence().given().getOrDefault(kind.row(), new Row(6, 450, 1_200));
@@ -94,11 +100,12 @@ public record Variations(ShopHouse kind) {
         return lettings().let(kind, stood().stream().map(Matrix.Stood::existence).toList());
     }
 
-    private List<Signs.Board> boards() {
-        return List.of(new Signs.Board("BAKERY", 0.72, 0.12, 0.10), new Signs.Board("TEA", 0.10, 0.30, 0.55),
+    private List<Signage> boards() {
+        return Stream.of(new Signs.Board("BAKERY", 0.72, 0.12, 0.10), new Signs.Board("TEA", 0.10, 0.30, 0.55),
                 new Signs.Board("NOODLES", 0.95, 0.80, 0.25), new Signs.Board("HARDWARE", 0.12, 0.42, 0.25),
                 new Signs.Board("BOOKS", 0.90, 0.90, 0.86), new Signs.Board("PHONES", 0.15, 0.15, 0.17),
-                new Signs.Board("FRUIT", 0.2, 0.6, 0.2), new Signs.Board("LAUNDRY", 0.3, 0.5, 0.8));
+                new Signs.Board("FRUIT", 0.2, 0.6, 0.2), new Signs.Board("LAUNDRY", 0.3, 0.5, 0.8)).map(Signage::new)
+                .toList();
     }
 
     private Matrix.Stood one(final List<Matrix.Stood> before, final int row, final String called, final String said,

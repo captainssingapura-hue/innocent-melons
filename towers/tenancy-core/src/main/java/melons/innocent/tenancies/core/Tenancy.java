@@ -103,7 +103,8 @@ public record Tenancy() implements Standable {
         slots.put(levels(), new Slot(Levels.class, new Source.Given()));
         slots.put(front(), new Slot(Front.class, new Source.Usual(new Front.Glazed(140, 0, 300))));
         slots.put(stair(), new Slot(Stair.class, new Source.Usual(new Stair.None())));
-        slots.put(sign(), new Slot(Signs.Board.class, new Source.Usual(new Signs.Board("", 0.9, 0.9, 0.86))));
+        slots.put(sign(), new Slot(Signage.class, new Source.Usual(new Signage(new Signs.Board("", 0.9,
+                0.9, 0.86)))));
         slots.put(fitout(), new Slot(Fitout.class, new Source.Usual(new Fitout.Bare())));
         slots.put(attached(), new Slot(Attachments.class, new Source.Usual(new Attachments(List.of()))));
         slots.put(faces(), new Slot(Faces.class, new Source.Derived(new TenancyFacesOf(room(), kept(), levels(),
@@ -138,7 +139,7 @@ public record Tenancy() implements Standable {
     /** The renovation one of them is, told its own attributes by {@code its}: for the check of it, before it is let. */
     public Renovation renovation(final Function<Attribute, ValueObject> its) {
         return new Renovation((Room) its.apply(room()), (Kept) its.apply(kept()), (Levels) its.apply(levels()),
-                (Front) its.apply(front()), (Stair) its.apply(stair()), (Signs.Board) its.apply(sign()),
+                (Front) its.apply(front()), (Stair) its.apply(stair()), (Signage) its.apply(sign()),
                 (Fitout) its.apply(fitout()));
     }
 }

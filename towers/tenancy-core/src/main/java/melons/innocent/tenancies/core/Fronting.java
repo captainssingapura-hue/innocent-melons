@@ -7,18 +7,20 @@ import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.shophouses.core.Lettered;
-import melons.innocent.shophouses.core.Signs;
+import melons.innocent.signs.lettering.Glyphs;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * A tenancy's front, set within its room at the face toward the least along. A shop's: on its lowest floor glass or
- * a shutter each side of its way in, a steel post at each side of the gap, and a fascia over them with its board
- * before it, its name written on the board; on each floor above, glass from its floor to a spandrel under the floor or
- * ceiling over it. A flat's: a wall with a window in it, or a rail at the face and a glazed wall behind a balcony.
+ * a shutter each side of its way in, a steel post at each side of the gap, and a fascia over them with its sign on
+ * it, as its signage says: a plain board with its name written on it, a lit box, or letters standing off the fascia,
+ * and a projecting sign at its left end or none; on each floor above, glass from its floor to a spandrel under the
+ * floor or ceiling over it. A flat's: a wall with a window in it, or a rail at the face and a glazed wall behind a
+ * balcony; a flat has no sign.
  */
-record Fronting(Room room, Levels levels, Front front, Signs.Board sign) {
+record Fronting(Room room, Levels levels, Front front, Signage sign, Glyphs glyphs) {
 
     /** How far back the glass stands from the room's front, how thick it is, and how deep a fascia or a post is. */
     private static final double BACK = 8;
@@ -27,7 +29,7 @@ record Fronting(Room room, Levels levels, Front front, Signs.Board sign) {
     private static final double POST = 6;
     /** How high a spandrel is, and how far a board keeps within its fascia. */
     private static final double SPANDREL = 80;
-    private static final double MARGIN = 10;
+    static final double MARGIN = 10;
     /** How wide a board is at the most, and how much it leaves of the front each side. */
     private static final double BOARD = 900;
     private static final double SIDE = 50;
@@ -94,10 +96,32 @@ record Fronting(Room room, Levels levels, Front front, Signs.Board sign) {
         all.add(new Work("the post right of the way in", new Panel(box(right, right + POST, low, top, face() + BACK
                 - POST, face() + BACK + PANE + POST), steel())));
         all.add(new Work("the fascia", new Panel(box(x0(), x1(), top, over(0), face() + BACK, face() + BACK
-                + FASCIA), render())));
-        all.add(new Work("the board", new Panel(board(head), new Cover(new Materials.GlossPaint(), sign.red(),
-                sign.green(), sign.blue(), false))));
+                + FASCIA), signboard(head).fascia(render()))));
+        if (sign.sign() instanceof Sign.Plain plain) {
+            all.add(new Work("the board", new Panel(board(head), new Cover(new Materials.GlossPaint(),
+                    plain.board().red(), plain.board().green(), plain.board().blue(), false))));
+        }
         return all;
+    }
+
+    /** The sign on the fascia over a way in under a fascia beginning {@code head} over the lowest floor. */
+    private Signboard signboard(final double head) {
+        final double top = levels.tops().getFirst() + head;
+        return new Signboard(new Zone(x0(), x1(), top, over(0), face() + BACK, face()), sign, glyphs);
+    }
+
+    /** How high the fascia begins over the lowest floor; nothing, where it is no shop's front. */
+    private double head() {
+        return switch (front) {
+            case Front.Glazed glazed -> glazed.head();
+            case Front.Shuttered shut -> shut.head();
+            default -> -1;
+        };
+    }
+
+    /** The pieces of its sign that are met, which are no part of its fit-out: a projecting sign's, or none. */
+    List<Work> signed() {
+        return head() < 0 ? List.of() : signboard(head()).pieces();
     }
 
     /** A flat's wall across its face, a window in its middle. */
@@ -145,13 +169,20 @@ record Fronting(Room room, Levels levels, Front front, Signs.Board sign) {
         return box(middle - half, middle + half, top + MARGIN, over(0) - MARGIN, face(), face() + BACK);
     }
 
-    /** The name on its board, as glowing strokes just before it; nothing, where it is no shop's front. */
+    /**
+     * What of its sign is drawn only: a plain board's name as glowing strokes just before it, or the sheets of a lit
+     * box or of letters standing off, the main line's faces first; nothing, where it is no shop's front.
+     */
     List<Sheet> sheets() {
-        return switch (front) {
-            case Front.Glazed glazed -> List.of(new Lettered(sign, board(glazed.head()), false).sheet());
-            case Front.Shuttered shut -> List.of(new Lettered(sign, board(shut.head()), false).sheet());
-            default -> List.of();
-        };
+        if (head() < 0) {
+            return List.of();
+        }
+        final List<Sheet> all = new ArrayList<>();
+        if (sign.sign() instanceof Sign.Plain plain) {
+            all.add(new Lettered(plain.board(), board(head()), false).sheet());
+        }
+        all.addAll(signboard(head()).sheets());
+        return all;
     }
 
     private Work pane(final String name, final Cover cover, final double from, final double to, final double low,

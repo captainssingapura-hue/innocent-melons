@@ -17,6 +17,7 @@ import melons.innocent.shophouses.core.Open;
 import melons.innocent.shophouses.core.Row;
 import melons.innocent.shophouses.core.ShopHouse;
 import melons.innocent.shophouses.core.Signs;
+import melons.innocent.tenancies.core.Signage;
 import melons.innocent.tenancies.core.FastFood;
 import melons.innocent.tenancies.core.Flat;
 import melons.innocent.tenancies.core.Shop;
@@ -41,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LettingsTest {
 
     private final ShopHouse rows = new ShopHouse();
-    private final Signs.Board red = new Signs.Board("BURGERS", 0.8, 0.1, 0.1);
+    private final Signage red = new Signage(new Signs.Board("BURGERS", 0.8, 0.1, 0.1));
 
     private Existence row(final String name, final int bays, final double bay, final int storeys,
                           final Fronts fronts) {
@@ -120,7 +121,7 @@ class LettingsTest {
     void inARowThatFrontsTheOtherWayATenancyIsTurnedSoItsBoardFacesTheStreetAndReadsFromItsLeft() {
         final Existence mirrored = row("the row", 4, 450, 2, new Fronts.TowardMore());
         final Tenants tenants = new Lettings(List.of(new Letting("the row", 0, 0, "the first shop", new Shop(
-                new Signs.Board("ABCDEF", 0.1, 0.1, 0.1), false)))).let(rows, List.of(mirrored));
+                new Signage(new Signs.Board("ABCDEF", 0.1, 0.1, 0.1)), false)))).let(rows, List.of(mirrored));
         final Tenanted shop = tenants.all().getFirst();
         // the street's left of a mirrored row, seen from the street at its most along, is its most across
         assertTrue(shop.frame().at().across() > 0, "the street's left bay: " + shop.frame());

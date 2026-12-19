@@ -34,10 +34,14 @@
         <module>tower-walk</module>
         <!-- the second kind of generic building: a row of shop houses on shear walls, and a walk round some -->
         <module>shophouse-core</module>
+        <!-- lettering for signs from a font installed on the machine, as triangles; java.desktop for fonts alone -->
+        <module>sign-lettering</module>
         <!-- a tenancy within a building, fitted out in its own frame as renovation is; no card -->
         <module>tenancy-core</module>
         <!-- lettings: which units of which building are let to which tenancy, set in the scene in its building -->
         <module>tenancy-lettings</module>
+        <!-- brands for shops' signs: invented look-alikes in code, and overrides from a file outside the repository -->
+        <module>tenancy-brands</module>
         <module>shophouse-walk</module>
     </modules>
 

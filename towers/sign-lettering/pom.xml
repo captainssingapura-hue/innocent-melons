@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.towers</groupId>
+        <artifactId>towers</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>sign-lettering</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        Lettering for signs from a font installed on the machine, as flat triangles and the walls round them: a line of
+        text in bold Latin of either case and in Chinese, each letter taken from the first font asked for that has it,
+        its outline flattened and cut into trapezoids, fitted to a box. Nothing is shipped: the fonts are the
+        machine's own, ending in Java's logical sans serif. The only module of the towers that uses java.desktop, and
+        that only for fonts, never a window. No card and no mesh.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

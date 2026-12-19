@@ -57,7 +57,7 @@ public record Flat(boolean balcony) implements Standard {
         final Layout layout = new Layout(room, kept, levels);
         return Map.of(kind.room(), room, kind.kept(), kept, kind.levels(), levels, kind.front(), balcony
                 ? new Front.Balcony(DEEP, DOOR) : new Front.Windowed(SHARE, SILL, HEAD), kind.stair(),
-                new Stair.None(), kind.sign(), new Signs.Board("", 1, 1, 1), kind.fitout(),
+                new Stair.None(), kind.sign(), new Signage(new Signs.Board("", 1, 1, 1)), kind.fitout(),
                 new Fitout.Partitioned(partition(layout)));
     }
 

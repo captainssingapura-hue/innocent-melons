@@ -10,8 +10,12 @@ import melons.innocent.shophouses.core.Finish;
 import melons.innocent.shophouses.core.Fronts;
 import melons.innocent.shophouses.core.Row;
 import melons.innocent.shophouses.core.ShopHouse;
-import melons.innocent.shophouses.core.Signs;
 import melons.innocent.tenancies.core.FastFood;
+import melons.innocent.tenancies.core.Shop;
+import melons.innocent.tenancies.core.Signage;
+import melons.innocent.tenancies.brands.Brand;
+import melons.innocent.tenancies.brands.Brands;
+import melons.innocent.tenancies.brands.Overrides;
 import melons.innocent.tenancies.lettings.Letting;
 import melons.innocent.tenancies.lettings.Lettings;
 import melons.innocent.tenancies.lettings.Throughout;
@@ -24,6 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * A commercial street at Everest's base camp, as such streets are in old towns: the chains of milk tea, coffee, ice
@@ -36,10 +41,11 @@ import java.util.Set;
  * gap runs east and west some 110 m north of the glass tower, where the land falls least, about two metres over all of
  * it. Every row stands at one level, just over the highest the land comes there, each on an earthwork of its own, so
  * their stone walls stand as high over the land as it falls under each, and go down to the solid layer as far as it
- * lies under each. There is no road in the gap yet. The names are written on the boards in plain letters, nothing of
- * any brand's own marks.
+ * lies under each. There is no road in the gap yet. Each shop trades under one of the invented look-alike brands, its
+ * sign as its brand designs it (a lit box, letters standing off a fascia, a projecting disc), unless the map's own file
+ * of signs, outside the repository, says otherwise ({@link Overrides}); no real brand's name or mark is in it.
  */
-public record CampStreet(Relief natural, ShopHouse kind, double across, double along) {
+public record CampStreet(Relief natural, ShopHouse kind, double across, double along, Overrides overrides) {
 
     /** Where the street begins and ends across, and where its middle is along, from the tower's middle, centimetres. */
     private static final double WEST = -8_000;
@@ -56,42 +62,40 @@ public record CampStreet(Relief natural, ShopHouse kind, double across, double a
     /** How far apart the land is looked at under the street, to find its level; and to what its level is rounded. */
     private static final double LOOKED = 250;
     private static final double ROUNDED = 10;
+    /** The addresses of the two restaurants. */
+    private static final String MCDANIELS = "McDaniels at the camp street";
+    private static final String KFG = "KFG at the camp street";
 
-    /** One row as it is planned: its side and what it is called, its size and looks, and its shops' boards. */
+    /** One row as it is planned: its side and what it is called, its size and looks, and its shops' brands. */
     private record Line(String side, String called, int bays, Storeys storeys, Arcade arcade, Finish finish,
-                        boolean balconies, List<Signs.Board> boards) {
+                        boolean balconies, List<Brand> brands) {
     }
 
     /** The street beside a tower whose middle is at {@code across}, {@code along}, on the land {@code natural}. */
     public CampStreet(final Relief natural, final double across, final double along) {
-        this(natural, new ShopHouse(), across, along);
+        this(natural, across, along, new Overrides());
+    }
+
+    /** The same, its signs as {@code overrides} say where they say otherwise of any. */
+    public CampStreet(final Relief natural, final double across, final double along, final Overrides overrides) {
+        this(natural, new ShopHouse(), across, along, overrides);
     }
 
     private List<Line> lines() {
+        final Brands brands = new Brands();
         return List.of(new Line("north", "tea", 6, new Storeys(3, 420, 300), new Arcade.None(), new Finish.Painted(
-                        0.78, 0.45, 0.32), false, List.of(board("MIXUE", 0.84, 0.08, 0.12), board("GUMING", 0.18,
-                        0.32, 0.62), board("CHABAIDAO", 0.10, 0.10, 0.12), board("AUNTEA JENNY", 0.90, 0.36, 0.52),
-                        board("SHUYI", 0.95, 0.78, 0.20), board("YIHETANG", 0.18, 0.55, 0.30))),
+                        0.78, 0.45, 0.32), false, brands.tea()),
                 new Line("north", "coffee", 5, new Storeys(4, 420, 300), new Arcade.Walk(300), new Finish.Brick(), true,
-                        List.of(board("COCO", 0.92, 0.62, 0.10), board("CHAGEE", 0.12, 0.12, 0.14),
-                                board("LUCKIN COFFEE", 0.10, 0.24, 0.62), board("COTTI COFFEE", 0.92, 0.44, 0.10),
-                                board("LUCKY CUP", 0.88, 0.12, 0.16))),
+                        brands.coffee()),
                 new Line("north", "fast food", 8, new Storeys(3, 420, 300), new Arcade.None(), new Finish.Painted(0.62,
-                        0.74, 0.82), false, List.of(board("DQ", 0.80, 0.10, 0.14), board("WALLACE", 0.86, 0.16,
-                        0.12), board("TASTIEN", 0.95, 0.80, 0.25))),
+                        0.74, 0.82), false, brands.food()),
                 new Line("south", "snacks", 6, new Storeys(2, 420, 300), new Arcade.Walk(240), new Finish.Brick(),
-                        false,
-                        List.of(board("ONE METRE SKEWER", 0.20, 0.14, 0.10), board("CHICKEN WING RICE", 0.95, 0.80,
-                                0.25), board("GIANT SQUID", 0.10, 0.30, 0.55), board("CHANGSHA SAUSAGE", 0.72,
-                                0.12, 0.10), board("STINKY TOFU", 0.12, 0.42, 0.25))),
+                        false, brands.stalls()),
                 new Line("south", "convenience", 5, new Storeys(3, 420, 300), new Arcade.None(), new Finish.Painted(
-                        0.66, 0.82, 0.70), true, List.of(board("MEIYIJIA", 0.90, 0.20, 0.12), board("LAWSON", 0.20,
-                        0.40, 0.75), board("FAMILYMART", 0.10, 0.50, 0.35), board("7-ELEVEN", 0.10, 0.42, 0.28),
-                        board("SUMMIT OUTFITTERS", 0.15, 0.15, 0.18))),
+                        0.66, 0.82, 0.70), true, Stream.concat(brands.convenience().stream(),
+                        brands.outdoor().stream().limit(1)).toList()),
                 new Line("south", "outdoor", 4, new Storeys(4, 420, 300), new Arcade.Walk(300), new Finish.Painted(
-                        0.74, 0.74, 0.72), false, List.of(board("KHUMBU GEAR", 0.90, 0.42, 0.08),
-                        board("BASE CAMP EQUIPMENT", 0.12, 0.20, 0.36), board("HIGH PASS APPAREL", 0.30, 0.45,
-                                0.20), board("ICEFALL TREKKING", 0.86, 0.88, 0.90))));
+                        0.74, 0.74, 0.72), false, brands.outdoor().subList(1, 5)));
     }
 
     /** What a row is called in the scene. */
@@ -132,19 +136,43 @@ public record CampStreet(Relief natural, ShopHouse kind, double across, double a
      */
     public Lettings lettings() {
         final String food = name("north", "fast food");
-        final List<Letting> taken = List.of(new Letting(food, 0, 3, 0, 2, "MCDONALDS at the camp street",
-                new FastFood(board("MCDONALDS", 0.80, 0.08, 0.08))), new Letting(food, 3, 2, 0, 2,
-                "KFC at the camp street", new FastFood(board("KFC", 0.76, 0.06, 0.10))));
+        final List<Brand> chains = new Brands().restaurants();
+        final List<Letting> taken = List.of(new Letting(food, 0, 3, 0, 2, MCDANIELS, new FastFood(
+                overrides.signage(MCDANIELS, chains.get(0)))), new Letting(food, 3, 2, 0, 2, KFG, new FastFood(
+                overrides.signage(KFG, chains.get(1)))));
         final Set<String> unlet = Set.of(name("south", "snacks") + ": bay 6 of storey 1", name("south", "outdoor")
                 + ": bay 2 of storey 4", name("north", "tea") + ": bay 5 of storey 3");
         final List<Letting> all = new ArrayList<>();
         for (final Line line : lines()) {
             final String name = name(line.side(), line.called());
-            new Throughout(name, line.bays(), line.storeys().count(), line.boards(), line.balconies())
+            final List<Signage> usual = line.brands().stream().map(brand -> brand.design().signage()).toList();
+            new Throughout(name, line.bays(), line.storeys().count(), usual, line.balconies())
                     .around(taken.stream().filter(one -> one.host().equals(name)).toList()).stream()
-                    .filter(one -> !unlet.contains(one.address())).forEach(all::add);
+                    .filter(one -> !unlet.contains(one.address())).map(one -> signed(one, line, usual))
+                    .forEach(all::add);
         }
         return new Lettings(all);
+    }
+
+    /** A shop let in {@code line} with its signage as the overrides say, the brand's where they say nothing of it. */
+    private Letting signed(final Letting letting, final Line line, final List<Signage> usual) {
+        if (!(letting.standard() instanceof Shop shop) || !usual.contains(shop.board())) {
+            return letting;
+        }
+        final Brand brand = line.brands().get(usual.indexOf(shop.board()));
+        return new Letting(letting.host(), letting.bay(), letting.bays(), letting.storey(), letting.storeys(),
+                letting.address(), new Shop(overrides.signage(letting.address(), brand), shop.shuttered()));
+    }
+
+    /**
+     * What is wrong with what the overrides say, in words: lines that cannot be read, and lines that name no brand
+     * and no address of the street. Nothing, where they say nothing or all of it is right.
+     */
+    public List<String> unread() {
+        final List<String> all = new ArrayList<>(overrides.problems());
+        all.addAll(overrides.missed(Set.copyOf(new Brands().all().stream().map(Brand::name).toList()),
+                Set.copyOf(lettings().all().stream().map(Letting::address).toList())));
+        return all;
     }
 
     /**
@@ -166,7 +194,4 @@ public record CampStreet(Relief natural, ShopHouse kind, double across, double a
         return Math.ceil(most / ROUNDED) * ROUNDED;
     }
 
-    private Signs.Board board(final String name, final double red, final double green, final double blue) {
-        return new Signs.Board(name, red, green, blue);
-    }
 }

@@ -16,9 +16,9 @@ import java.util.Map;
  * wide, 12 m deep and two storeys high, of 4.2 m and 3.6 m; through it two shear walls on the bay lines from 50 cm
  * behind its middle to its back, leaving its front open across all three bays; about it the walls at its ends and
  * its back and the slabs under and over it, which are what it is let in and may not touch. It is the standard
- * fast-food restaurant let there, told nothing but that room, its levels and what is kept, and its board, red with its
- * name on it and nothing else: no mark of anybody's. All of it is in the tenancy's own frame, the building having no
- * say in it but the boxes it hands over.
+ * fast-food restaurant let there, told nothing but that room, its levels and what is kept, and its sign, unless said a
+ * red board saying BURGERS and nothing else: no mark of anybody's. All of it is in the tenancy's own frame, the
+ * building having no say in it but the boxes it hands over.
  */
 public record Restaurant(Tenancy kind, FastFood standard) {
 
@@ -34,7 +34,7 @@ public record Restaurant(Tenancy kind, FastFood standard) {
     private static final double WALLS = -50;
 
     public Restaurant() {
-        this(new Tenancy(), new FastFood(new Signs.Board("MCDONALDS", 0.78, 0.06, 0.05)));
+        this(new Tenancy(), new FastFood(new Signage(new Signs.Board("BURGERS", 0.78, 0.06, 0.05))));
     }
 
     /** How high its upper floor is over its lower. */
