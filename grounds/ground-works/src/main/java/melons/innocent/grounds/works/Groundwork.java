@@ -13,6 +13,7 @@ import melons.innocent.core.attributes.Source;
 import melons.innocent.core.faces.Faces;
 import melons.innocent.core.scene.Blocks;
 import melons.innocent.core.scene.Boxes;
+import melons.innocent.grounds.core.Pad;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.physics.existences.Aspects;
 import melons.innocent.towers.core.Generic;
@@ -22,9 +23,9 @@ import java.util.Map;
 
 /**
  * Groundwork: what fills the gap between a building's box and the land's. An existence of its own, given only which
- * building it bears, where that stands, and the land; all else follows. It asks the building where it bears and
- * answers each place with an anchor down to the solid layer; the building knows nothing of it, and the land knows
- * only the pad cut for it.
+ * building it bears, where that stands, and the land as it lies; all else follows. It asks the building where it bears
+ * and answers each place with an anchor down to the solid layer, and it says itself what it cuts out of the land. The
+ * building knows nothing of it, and the land only what is cut.
  */
 public record Groundwork(Generic building) {
 
@@ -65,6 +66,11 @@ public record Groundwork(Generic building) {
         return its("faces");
     }
 
+    /** What it cuts out of the land. */
+    public Attribute cut() {
+        return its("cut");
+    }
+
     private Attribute its(final String name) {
         return new Attribute(kind(), name);
     }
@@ -77,6 +83,7 @@ public record Groundwork(Generic building) {
         slots.put(filled(), new Slot(Filled.class, new Source.Usual(new Filled.Pillars(20))));
         slots.put(anchors(), new Slot(Anchors.class, new Source.Derived(new AnchorsOf(of(), site(), land(), filled(),
                 building.bears(), building.skeleton()))));
+        slots.put(cut(), new Slot(Pad.class, new Source.Derived(new CutOf(anchors(), site(), land()))));
         slots.put(boxes(), new Slot(Boxes.class, new Source.Derived(new WorkAspectOf(anchors(), filled(),
                 WorkAspectOf.Which.BOXES))));
         slots.put(solid(), new Slot(Blocks.class, new Source.Derived(new WorkAspectOf(anchors(), filled(),

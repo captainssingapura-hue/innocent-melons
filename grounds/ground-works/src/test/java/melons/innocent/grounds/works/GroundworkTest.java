@@ -9,6 +9,7 @@ import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.walk.Stacked;
+import melons.innocent.towers.core.Tower;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -85,6 +86,24 @@ class GroundworkTest {
         }
         assertEquals(natural.natural(plot.site().across() + 3_000, plot.site().along()), piers.relief().high(
                 plot.site().across() + 3_000, plot.site().along()), 1e-9, "and 30 m off the land is as it lay");
+    }
+
+    @Test
+    void whatIsCutOutOfTheLandIsTheGroundworksOwnAndGoesWithItsBlock() {
+        for (final Sited sited : List.of(piers, piers.filled(new Filled.Solid()), piers.filled(new Filled.Earth(20,
+                150)), piers.filled(new Filled.Earth(20, 150)).filled(new Filled.Solid()))) {
+            assertEquals(sited.plots().stream().map(sited::cut).toList(), sited.relief().pads());
+            for (final Sited.Plot one : sited.plots()) {
+                assertEquals(sited.block(one).most().across() + 150, sited.cut(one).wide(), 1e-9);
+                assertEquals(sited.block(one).most().along() + 150, sited.cut(one).deep(), 1e-9);
+                assertEquals(one.site().foot(), sited.cut(one).level(), 1e-9);
+            }
+        }
+        // a building with no groundwork has nothing cut for it
+        final Sited.Plot one = piers.plots().getFirst();
+        final Sited bare = new Sited(natural, new Tower(), List.of(new Sited.Asked(one.stood().existence(), "bare", one
+                .site().across(), one.site().along(), Optional.empty())));
+        assertEquals(List.of(), bare.relief().pads());
     }
 
     @Test

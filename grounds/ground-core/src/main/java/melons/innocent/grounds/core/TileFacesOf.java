@@ -20,7 +20,8 @@ import java.util.Map;
  * How a tile's faces are laid out: as much of the land's surface as lies in its layer, in patches from point to point,
  * grass where it is gentle and rock where it is steep; and, where the tile is at the map's edge, the cut face of the
  * ground there, from the surface down to the tile's bottom. Each patch of the surface is of one tile's and no other's,
- * so tiles stacked on each other draw nothing twice.
+ * so tiles stacked on each other draw nothing twice. Where something is dug, the surface is cut to its very edge and
+ * its floor and sides are drawn in place of it.
  */
 public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) implements Derivation {
 
@@ -51,8 +52,12 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
                 final List<Spot> corners = List.of(top.point(column, row), top.point(column + 1, row),
                         top.point(column + 1, row + 1), top.point(column, row + 1));
                 final double mean = corners.stream().mapToDouble(Spot::up).average().orElseThrow();
-                if (mean > 0 && mean <= size) {
-                    final List<Spot> facings = corners.stream().map(corner -> top.facing(corner.across(),
+                final List<Cell.Flat> pieces = mean > 0 && mean <= size ? new Cell(top, column, row).pieces()
+                        : List.of();
+                if (!pieces.isEmpty()) {
+                    dug(covered, land, level, top, pieces);
+                } else if (mean > 0 && mean <= size) {
+                    final List<Spot> facings = corners.stream().map(corner -> top.leaning(corner.across(),
                             corner.along())).toList();
                     final double upward = facings.stream().mapToDouble(Spot::up).min().orElseThrow();
                     covered.computeIfAbsent(land.cover(level + mean, upward), cover -> new ArrayList<>()).add(
@@ -78,7 +83,25 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
                 one.getKey().cover())).toList());
     }
 
-    /** The cut face under the surface's edge from {@code one} to {@code other}, as much of it as is in the tile. */
+    /** The surface where something is dug in it, each flat piece as patches of four corners, covered as it lies. */
+    private void dug(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
+                     final Surface top, final List<Cell.Flat> pieces) {
+        for (final Cell.Flat piece : pieces) {
+            final List<Spot> corners = piece.corners();
+            final List<Spot> facings = corners.stream().map(corner -> piece.dug().map(Plane::facing).orElseGet(
+                    () -> top.leaning(corner.across(), corner.along()))).toList();
+            final double mean = corners.stream().mapToDouble(Spot::up).average().orElseThrow();
+            final Ground cover = land.cover(level + mean, facings.stream().mapToDouble(Spot::up).min().orElseThrow());
+            for (int corner = 1; corner + 1 < corners.size(); corner += 2) {
+                final int last = Math.min(corner + 2, corners.size() - 1);
+                covered.computeIfAbsent(cover, ground -> new ArrayList<>()).add(new Patch(List.of(corners.getFirst(),
+                        corners.get(corner), corners.get(corner + 1), corners.get(last)), List.of(facings.getFirst(),
+                        facings.get(corner), facings.get(corner + 1), facings.get(last))));
+            }
+        }
+    }
+
+    /** As the other, from one point of the surface to the next, its edge going down into whatever is dug across it. */
     /**
      * A face straight down from the surface's edge between two points, so far down and no further than the tile's
      * foot. At the map's edge it is the land's cut face, of rock and facing out. At an edge shared with another tile
@@ -88,6 +111,15 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
     private void cut(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
                      final Surface top, final Spot one, final Spot other, final Spot out, final double size,
                      final double down) {
+        final List<Spot> along = new Edge(top).from(one, other);
+        for (int point = 0; point + 1 < along.size(); point++) {
+            straight(covered, land, level, top, along.get(point), along.get(point + 1), out, size, down);
+        }
+    }
+
+    private void straight(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
+                          final Surface top, final Spot one, final Spot other, final Spot out, final double size,
+                          final double down) {
         final double rim = Math.max(land.rim(), land.skirt() * 1.01);
         final double first = Math.clamp(one.up(), 0, size);
         final double second = Math.clamp(other.up(), 0, size);

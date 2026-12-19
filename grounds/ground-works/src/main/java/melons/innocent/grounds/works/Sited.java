@@ -34,9 +34,10 @@ import java.util.TreeMap;
 
 /**
  * Buildings sited on a land, of whatever kinds: each standing level where it is said, with whatever groundwork it is
- * given between it and the land. The land is cut to each groundwork's pad, the groundwork is attached to the land, and
- * the building to its groundwork; a building given none is set on the land as it is, a block stacked blindly. Neither
- * the building nor the land is told of the other, and the buildings of each kind are worked out apart.
+ * given between it and the land. Each groundwork says itself what it cuts out of the land, which is only passed on
+ * here; it is attached to the land, and the building to it. A building given none is set on the land as it is, a block
+ * stacked blindly. Neither the building nor the land is told of the other, and the buildings of each kind are worked
+ * out apart.
  */
 public final class Sited {
 
@@ -134,7 +135,6 @@ public final class Sited {
         this.tenants = new Letted(this.kinds, lettings).tenants(asked);
         this.stands = stands(this.kinds, this.asked);
         final List<Plot> found = new ArrayList<>();
-        Relief cut = natural;
         for (final Asked one : this.asked) {
             final Stand stand = stands.get(one.building().id().kind());
             final Matrix.Stood stood = stand.matrix().stood().stream().filter(it -> it.existence().equals(
@@ -143,17 +143,11 @@ public final class Sited {
             final Site site = new Site(stood.across(), stood.along(), one.level().orElseGet(() -> level(natural,
                     stood, frame)));
             found.add(new Plot(stood, site, one.filled()));
-            if (one.filled().isPresent()) {
-                final double apron = one.filled().get().apron();
-                final double ahead = (one.filled().get().more() - one.filled().get().less()) / 2;
-                final double deep = frame.deep() + apron + (one.filled().get().more() + one.filled().get().less()) / 2;
-                cut = cut.with(new Pad(site.across(), site.along() + ahead, frame.wide() + apron, deep, site.foot()));
-            }
         }
         this.plots = List.copyOf(found);
-        this.relief = cut;
-        this.land = new Stacked(cut);
         this.worked = worked();
+        this.relief = cut();
+        this.land = new Stacked(relief);
     }
 
     private Sited(final Sited other, final Filled filled) {
@@ -167,9 +161,14 @@ public final class Sited {
         this.stands = other.stands;
         this.plots = other.plots.stream().map(plot -> new Plot(plot.stood(), plot.site(), plot.filled().map(
                 was -> filled))).toList();
-        this.relief = other.relief;
-        this.land = other.land;
         this.worked = worked();
+        this.relief = cut();
+        this.land = relief.equals(other.relief) ? other.land : new Stacked(relief);
+    }
+
+    /** The land with whatever the groundworks cut out of it, each what it says itself. */
+    private Relief cut() {
+        return natural.with(plots.stream().filter(plot -> plot.filled().isPresent()).map(this::cut).toList());
     }
 
     /** A stand for each kind there is a building of, in the order the kinds are said. */
@@ -197,7 +196,7 @@ public final class Sited {
             final Stand stand = stands.get(kind.kind());
             if (stand != null) {
                 all.put(kind.kind(), new Kinded(kind, stand, plots.stream().filter(plot -> plot.kind().equals(
-                        kind.kind())).toList(), relief));
+                        kind.kind())).toList(), natural));
             }
         }
         return all;
@@ -205,7 +204,7 @@ public final class Sited {
 
     /** The same buildings on the same land, every groundwork there is filled otherwise. */
     public Sited filled(final Filled filled) {
-        // an earthwork reaches beyond its building, so the land is cut for it afresh
+        // an earthwork reaches beyond its building, and how it is filled is then asked of each afresh
         return filled.apron() > 0 ? new Sited(natural, kinds, asked.stream().map(one -> one.filled(filled)).toList(),
                 lettings, furniture)
                 : new Sited(this, filled);
@@ -267,6 +266,23 @@ public final class Sited {
     /** A plot's groundwork worked out; asked only of a plot that has one. */
     public Anchors anchors(final Plot plot) {
         return kinded(plot).anchors(plot);
+    }
+
+    /** What a plot's groundwork cuts out of the land. */
+    public Pad cut(final Plot plot) {
+        return kinded(plot).cut(plot);
+    }
+
+    /** A plot's groundwork as whoever asks about a spot has it, in the land's frame. */
+    public Work work(final Plot plot) {
+        final Spot at = new Spot(plot.site().across(), plot.site().foot(), plot.site().along());
+        return new Work(plot.work(), cut(plot), solid(plot).stream().map(box -> new Bounds(box.least().plus(at), box
+                .most().plus(at))).toList());
+    }
+
+    /** What there is at any spot, of the land and of the groundworks in it, those asked first. */
+    public Earthly earthly() {
+        return new Earthly(natural, plots.stream().filter(plot -> plot.filled().isPresent()).map(this::work).toList());
     }
 
     /** A plot's groundwork in the box model: its block. */

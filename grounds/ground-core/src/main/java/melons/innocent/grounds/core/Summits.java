@@ -5,10 +5,10 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The summits of a land, found from its own height and nothing else: each spot that is the highest for
- * {@code round} centimetres every way and stands {@code clear} centimetres over the land that far off, taken
- * round it. Looked for on points {@code step} apart and then put on the highest of the land's own points beside
- * it. The highest first.
+ * The summits of a land, found from its own height as nature left it and nothing else: each spot that is the highest
+ * for {@code round} centimetres every way and stands {@code clear} centimetres over the land that far off, taken round
+ * it. Looked for on points {@code step} apart and then put on the highest of the land's own points beside it. The
+ * highest first.
  */
 public record Summits(Relief relief, double step, double round, double clear) {
 
@@ -29,7 +29,7 @@ public record Summits(Relief relief, double step, double round, double clear) {
         final double[] high = new double[columns * rows];
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
-                high[row * columns + column] = relief.high(across(column), along(row));
+                high[row * columns + column] = relief.natural(across(column), along(row));
             }
         }
         final int reach = (int) Math.ceil(round / step);
@@ -73,10 +73,10 @@ public record Summits(Relief relief, double step, double round, double clear) {
         double about = 0;
         for (int way = 0; way < RING; way++) {
             final double turned = 2 * Math.PI * way / RING;
-            about += relief.high(within(across(column) + round * Math.cos(turned), relief.side()), within(
+            about += relief.natural(within(across(column) + round * Math.cos(turned), relief.side()), within(
                     along(row) + round * Math.sin(turned), relief.deep()));
         }
-        return relief.high(across(column), along(row)) - about / RING >= clear;
+        return relief.natural(across(column), along(row)) - about / RING >= clear;
     }
 
     private double within(final double at, final double whole) {
@@ -85,13 +85,13 @@ public record Summits(Relief relief, double step, double round, double clear) {
 
     /** The highest of the land's own points within a step of a spot. */
     private Summit topped(final double across, final double along) {
-        Summit best = new Summit(across, along, relief.high(across, along));
+        Summit best = new Summit(across, along, relief.natural(across, along));
         final int about = (int) Math.round(step / relief.apart());
         for (int z = -about; z <= about; z++) {
             for (int x = -about; x <= about; x++) {
                 final double there = within(across + x * relief.apart(), relief.side());
                 final double then = within(along + z * relief.apart(), relief.deep());
-                final double high = relief.high(there, then);
+                final double high = relief.natural(there, then);
                 best = high > best.high() ? new Summit(there, then, high) : best;
             }
         }

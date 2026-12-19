@@ -25,7 +25,9 @@ record Frame(Skeleton skeleton, Progress progress) {
         final double deep = skeleton.deep();
         for (int floor = 0; floor <= progress.frame(); floor++) {
             final double top = skeleton.levels().get(floor);
-            panels.add(made.concrete(made.box(-wide, wide, top - Skeleton.SLAB, top, -deep, deep)));
+            // the lowest is what it is joined to its groundwork by
+            final double thick = floor == 0 ? new Glue().thick() : Skeleton.SLAB;
+            panels.add(made.concrete(made.box(-wide, wide, top - thick, top, -deep, deep)));
         }
         final double half = Skeleton.COLUMN / 2;
         if (progress.frame() > 0) {
