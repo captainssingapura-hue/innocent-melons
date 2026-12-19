@@ -100,7 +100,7 @@ public final class MapWorks {
     public List<Course> courses(final String road) {
         final Owned.Owner of = new Owned.Owner.OfRoad(road);
         final List<Course> courses = new ArrayList<>(entries().stream().filter(end ->
-                owned.get(end.section()).of().equals( of)).map(end -> straight(road, end)).toList());
+                owned.get(end.section()).of().equals(of)).map(end -> straight(road, end)).toList());
         final Set<String> gone = new HashSet<>();
         courses.forEach(course -> course.steps().forEach(step -> gone.add(step.section())));
         // what is left of it goes round, and comes on to the map nowhere
@@ -111,6 +111,9 @@ public final class MapWorks {
                 courses.add(course);
             }
         }
+        // one that begins where another comes to in going on is the rest of that
+        courses.removeIf(one -> courses.stream().anyMatch(other -> other.steps().indexOf(one.steps().getFirst()) > 0
+                && !one.steps().contains(other.steps().getFirst())));
         return List.copyOf(courses);
     }
 

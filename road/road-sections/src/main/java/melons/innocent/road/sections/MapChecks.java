@@ -113,17 +113,18 @@ public final class MapChecks {
                 found.add(road.name() + " has no sections that it comes on to the map by");
             }
             for (final MapWorks.Course course : courses) {
-                final String last = course.steps().getLast().section();
-                if (!map.owned(last).of().equals(new Owned.Owner.OfRoad(road.name()))) {
-                    found.add(road.name() + " ends at " + last);
-                }
-                final End end = map.works().get(last).out(Way.MAIN);
-                if (map.next(new Joint(last, Way.MAIN, end)).isPresent()) {
+                final MapWorks.Course.Step last = course.steps().getLast();
+                final End end = map.works().get(last.section()).out(last.goes());
+                if (map.next(new Joint(last.section(), last.goes(), end)).filter(on -> on.section().equals(course
+                        .steps().getFirst().section())).isPresent()) {
                     continue; // it goes round, and on into itself
                 }
-                courses.stream().map(other -> other.steps().getFirst().section()).filter(first -> ahead(end, map.works()
-                        .get(first).in(Way.MAIN))).forEach(first -> found.add(road.name() + " ends at " + last
-                                + ", and begins again at " + first));
+                if (!map.owned(last.section()).of().equals(new Owned.Owner.OfRoad(road.name()))) {
+                    found.add(road.name() + " ends at " + last.section());
+                }
+                courses.stream().map(other -> other.steps().getFirst()).filter(first -> ahead(end, map.works().get(first
+                        .section()).in(first.comes()))).forEach(first -> found.add(road.name() + " ends at " + last
+                                .section() + ", and begins again at " + first.section()));
             }
         }
         return found;

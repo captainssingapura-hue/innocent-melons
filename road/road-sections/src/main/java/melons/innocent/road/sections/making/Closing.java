@@ -23,7 +23,7 @@ import java.util.List;
  * @param eased  how long it is eased, in and out, on the average, in centimetres
  * @param banked how it falls across round the curve, to the right
  */
-record Closing(String name, End from, End to, double eased, Crossfall banked) implements Scalar {
+public record Closing(String name, End from, End to, double eased, Crossfall banked) implements Scalar {
 
     private static final double PERCENT = 100;
     private static final int ROUNDS = 60;
@@ -32,7 +32,7 @@ record Closing(String name, End from, End to, double eased, Crossfall banked) im
     private static final double LEVER = 1_000;
 
     /** Its three sections, the curve turning {@code turned} degrees to the right or so in all, about so tight. */
-    List<PlainSection> sections(final double turned, final double radius) {
+    public List<PlainSection> sections(final double turned, final double radius) {
         double[] tried = {1 / radius, 0, 0};
         tried[1] = round(tried[0], turned);
         double[] off = off(tried);

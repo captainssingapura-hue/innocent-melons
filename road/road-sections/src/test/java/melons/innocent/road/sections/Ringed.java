@@ -3,6 +3,7 @@ package melons.innocent.road.sections;
 import melons.innocent.road.core.Crossfall;
 import melons.innocent.road.core.Curvature;
 import melons.innocent.road.core.Grade;
+import melons.innocent.road.sections.making.Corner;
 import melons.innocent.road.sections.making.Cornered;
 import melons.innocent.road.sections.making.Stack;
 import melons.innocent.road.sections.making.Step;
@@ -37,8 +38,8 @@ record Ringed(double second, double third, double fourth) {
 
     /** The ring by itself. */
     Cornered ring() {
-        return new Cornered(RING, List.of(new Cornered.Corner(-380_000, -390_000), new Cornered.Corner(600_000,
-                -390_000), new Cornered.Corner(600_000, 440_000), new Cornered.Corner(-380_000, 440_000)), 50_000,
+        return new Cornered(RING, List.of(new Corner(-380_000, -390_000), new Corner(600_000,
+                -390_000), new Corner(600_000, 440_000), new Corner(-380_000, 440_000)), 50_000,
                 THREE, 400, 0, 100, 2.5, 5);
     }
 
