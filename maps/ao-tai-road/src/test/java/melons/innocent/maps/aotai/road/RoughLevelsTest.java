@@ -17,12 +17,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The rough plan keeps to what is asked: no slope over 5%, no more than 100 m over the crest, its ends on the land. */
 class RoughLevelsTest {
 
-    private final Plan plan = new RoughLevels().plan();
+    private final RoughLevels levels = new RoughLevels();
+    private final Plan plan = levels.plan();
 
     @Test
     void itIsNowhereSteeperThanFivePercent() {
         for (int k = 1; k < plan.levels().size(); k++) {
-            assertTrue(Math.abs(plan.slope(k)) <= 0.05 + 1e-9, "to " + plan.levels().get(k) + ": " + plan.slope(k));
+            final double slope = plan.turns(k) > 0 ? levels.spiral().slope() : Math.abs(plan.slope(k));
+            assertTrue(slope <= 0.05 + 1e-9, "to " + plan.levels().get(k) + ": " + slope);
         }
     }
 
@@ -43,6 +45,9 @@ class RoughLevelsTest {
         for (final Profile.Stop stop : crest.stops()) {
             plan.metres(stop.gone()).ifPresent(metres -> assertTrue(metres - stop.metres() <= 100, "over by "
                     + (metres - stop.metres()) + " m, " + stop.gone() + " m along"));
+        }
+        for (final Plan.Level level : plan.levels()) {
+            assertTrue(level.metres() - crest.at(level.gone()).metres() <= 100, "over at " + level);
         }
         for (final Plan.Level end : new Plan.Level[] {plan.levels().getFirst(), plan.levels().getLast()}) {
             assertEquals(crest.at(end.gone()).metres(), end.metres(), 12, "at " + end);

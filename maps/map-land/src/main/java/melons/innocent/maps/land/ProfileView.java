@@ -134,7 +134,8 @@ final class ProfileView extends Pane {
         plan.ifPresent(one -> {
             key(g, 0, Line.INK, "the crest");
             key(g, 110, PlanDrawn.INK, one.plan().name() + ": shaded where it is over the crest, on bridges; where it "
-                    + "is under, it goes round the mountainside");
+                    + "is under, it goes round the mountainside" + (one.plan().turn() > 0 ? "; coils are spiral ramps"
+                    : ""));
         });
         said(g, String.format(Locale.ROOT, "%s   ·   %.1f km   ·   from %,.0f m to %,.0f m over the sea   ·   "
                 + "heights drawn %.0f times as large as distances", profile.name(), profile.length() / THOUSAND,
