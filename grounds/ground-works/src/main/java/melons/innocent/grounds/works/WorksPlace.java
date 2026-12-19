@@ -18,6 +18,7 @@ import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.walk.Edge;
 import melons.innocent.grounds.walk.LandPlace;
+import melons.innocent.grounds.walk.Called;
 import melons.innocent.grounds.walk.Meshed;
 import melons.innocent.grounds.walk.Standing;
 import melons.innocent.towers.walk.TowersPlace;
@@ -58,6 +59,12 @@ public final class WorksPlace implements Place {
     /** As the other, saying of the land {@code what} it is where that is said. */
     public WorksPlace(final Card card, final Laid laid, final Shown shown, final InScene setting,
                       final Optional<Engines> walking, final Optional<String> what) {
+        this(card, laid, shown, setting, walking, what, new Called());
+    }
+
+    /** As the other, its land's peaks called as {@code called} says. */
+    public WorksPlace(final Card card, final Laid laid, final Shown shown, final InScene setting,
+                      final Optional<Engines> walking, final Optional<String> what, final Called called) {
         this.shown = shown;
         this.setting = setting;
         this.now = shown.first();
@@ -66,8 +73,8 @@ public final class WorksPlace implements Place {
         this.edge = new Edge(first.land(), setting);
         final Supplier<Scene> scene = setting::scene;
         try {
-            land = what.isPresent() ? new LandPlace(card, laid, first.land(), Optional.empty(), what.get())
-                    : new LandPlace(card, laid, first.land(), Optional.empty());
+            land = new LandPlace(card, laid, first.land(), Optional.empty(), what.orElse("a basin, a plateau and"
+                    + " a valley between"), Optional.empty(), called);
             towers = new TowersPlace(card, laid, first.towers(), scene, walking, false);
             looks = new Looks(card, laid);
             final Meshed meshed = new Meshed(looks, new Surfaced());
@@ -121,6 +128,7 @@ public final class WorksPlace implements Place {
     @Override
     public List<Dial> dials() {
         final List<Dial> dials = new ArrayList<>(towers.dials());
+        dials.addAll(land.dials());
         dials.add(groundwork);
         dials.add(edge.dial());
         dials.add(drawn);

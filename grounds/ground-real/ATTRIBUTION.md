@@ -14,3 +14,12 @@ the licence's own text before anything made from it is given to anyone else**:
 
 > produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided
 > under COPERNICUS by the European Union and ESA; all rights reserved.
+
+# Whose the peaks' names are
+
+The names of peaks come from **OpenStreetMap**. None of that data is in this repository either: `NamesFetch` asks
+the public Overpass service for the peaks within a place's corners and keeps the answer in a cache folder in the
+user's home (`~/.innocent-melons/names/osm-peaks`, or wherever `-Dnames.cache=` says).
+
+OpenStreetMap's data is © OpenStreetMap contributors, available under the Open Database Licence
+(`https://www.openstreetmap.org/copyright`). Anything shown that is made from it is to say so.

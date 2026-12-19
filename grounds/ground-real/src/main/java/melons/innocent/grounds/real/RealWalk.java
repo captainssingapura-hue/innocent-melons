@@ -10,6 +10,7 @@ import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
 import melons.innocent.grounds.walk.LandPlace;
 import melons.innocent.grounds.walk.Edge;
+import melons.innocent.grounds.walk.Called;
 import melons.innocent.grounds.walk.Stacked;
 import melons.innocent.grounds.works.Shown;
 import melons.innocent.grounds.works.WorksPlace;
@@ -46,9 +47,16 @@ public final class RealWalk {
         final OverTheSea below = new OverTheSea(new Underneath(setting, -30_000), real.heights().base(),
                 Optional.of(real.place()));
         new Walk(real.place().name() + ", from real elevation data", (card, look) -> new LandPlace(card, look, land,
-                Optional.of(walking), real.said(), Optional.of(new Edge(land, setting))),
+                Optional.of(walking), real.said(), Optional.of(new Edge(land, setting)),
+                new RealWalk().called(real)),
                 new AtWork(setting, walking, scene -> { }).told(new Flying(below, new Start(real).at(),
                         new KeptOut(setting), walking))).run();
+    }
+
+    /** What a real land's summits are called: by the map's peaks, where they have been fetched. */
+    private Called called(final RealLand real) {
+        return new Called(new Matched(real.place(), new Names(real.place()).peaks(), real.heights().base()),
+                100 * real.heights().base());
     }
 
     /** Everest with its base camp's tower: the land cut for it, the tower on its groundwork, walked as one scene. */
@@ -61,7 +69,8 @@ public final class RealWalk {
                 Optional.of(real.place()));
         new Walk(real.place().name() + ", from real elevation data, with a glass tower at its base camp",
                 (card, look) -> new WorksPlace(card, look, shown, setting, Optional.of(walking), Optional.of(
-                        real.said())), new AtWork(setting, walking, scene -> { }).told(new Flying(below,
-                        System.getProperty("real.at", camp.start()), new KeptOut(setting), walking))).run();
+                        real.said()), called(real)),
+                new AtWork(setting, walking, scene -> { }).told(new Flying(below, System.getProperty("real.at",
+                        camp.start()), new KeptOut(setting), walking))).run();
     }
 }

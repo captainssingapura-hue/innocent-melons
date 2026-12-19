@@ -49,6 +49,7 @@ public final class LandPlace implements Place {
     private final List<Block> shown = new ArrayList<>();
     private final Optional<Engines> walking;
     private final Optional<Edge> edge;
+    private PeakSigns peaks;
     private final Dial figure = new Dial("The figure", List.of("the bot", "the robot dog"),
             "dog".equals(System.getProperty("pitch.figure", "bot")) ? 1 : 0);
     private final Stacked land;
@@ -76,6 +77,12 @@ public final class LandPlace implements Place {
     /** As the other, with the land's {@code edge} where it has one: its list in the window, and told each picture. */
     public LandPlace(final Card card, final Laid laid, final Stacked land, final Optional<Engines> walking,
                      final String what, final Optional<Edge> edge) {
+        this(card, laid, land, walking, what, edge, new Called());
+    }
+
+    /** As the other, its peaks' signs saying what {@code called} has them called and how high over the sea. */
+    public LandPlace(final Card card, final Laid laid, final Stacked land, final Optional<Engines> walking,
+                     final String what, final Optional<Edge> edge, final Called called) {
         this.walking = walking;
         this.edge = edge;
         this.land = land;
@@ -92,6 +99,8 @@ public final class LandPlace implements Place {
             }
             roots.addAll(blocks(times).values());
             roots.forEach(root -> maker.put(root, maker.worked(root)));
+            peaks = new PeakSigns(card, laid, new Peaks(land.relief(), called.naming()), called.datum(),
+                    land.umbrella().bounds().most().up());
         } catch (final RuntimeException refused) {
             close();
             throw refused;
@@ -175,6 +184,7 @@ public final class LandPlace implements Place {
     public List<Dial> dials() {
         final List<Dial> dials = new ArrayList<>(walking.isPresent() ? List.of(figure) : List.of());
         edge.ifPresent(one -> dials.add(one.dial()));
+        dials.add(peaks.dial());
         return dials;
     }
 
@@ -188,6 +198,7 @@ public final class LandPlace implements Place {
     public void readied(final Camera camera) {
         walking.ifPresent(engines -> engines.chosen(figure.step()));
         edge.ifPresent(Edge::told);
+        peaks.from(camera.eye());
         shown.clear();
         final Spot soon = moving.map(observer -> observer.ahead(AHEAD)).orElse(new Spot(camera.eye().x(), 0,
                 camera.eye().z()));
@@ -248,6 +259,7 @@ public final class LandPlace implements Place {
                 block.whole().ifPresent(whole -> whole.drawn(pass, camera, block.copies().orElseThrow()));
             }
         }
+        peaks.drawn(pass, camera);
     }
 
     private void closed(final Block block) {
@@ -258,6 +270,10 @@ public final class LandPlace implements Place {
 
     @Override
     public void close() {
+        if (peaks != null) {
+            peaks.close();
+            peaks = null;
+        }
         if (maker != null) {
             maker.close();
             maker = null;
