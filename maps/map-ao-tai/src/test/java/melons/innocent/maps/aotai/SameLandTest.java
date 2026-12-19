@@ -6,6 +6,7 @@ import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.maps.land.Peaks;
+import melons.innocent.maps.land.Profile;
 import melons.innocent.maps.land.Spot;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
@@ -14,13 +15,15 @@ import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The map and the walk have one land: whoever stands on it in the walk stands as high as the map says; and its highest
- * named peak is where it is known to be. Passed over where the elevation files have not been fetched.
+ * The map and the walk have one land: whoever stands on it in the walk stands as high as the map says; its highest
+ * named peak is where it is known to be, and its crest goes by the others. Passed over where the elevation files have
+ * not been fetched.
  */
 class SameLandTest {
 
@@ -67,5 +70,15 @@ class SameLandTest {
         assertEquals(107.765, place.east(highest.x()), 0.012);
         assertTrue(Math.abs(ridge.real().heights().most() - highest.metres().orElseThrow()) < 60, "the land's highest: "
                 + ridge.real().heights().most());
+    }
+
+    @Test
+    void itsCrestGoesByThePeaksOfTheWalkInTheirOrder() throws IOException {
+        final AoTai ridge = ridge();
+        final Peaks peaks = ridge.peaks();
+        Assumptions.assumeTrue(!peaks.named().isEmpty(), "the peaks' names have not been fetched");
+        final List<String> passed = ridge.crest(peaks).passed().stream().map(Profile.Passed::name).toList();
+        final List<String> known = List.of("鳌山", "荞麦梁", "飞机梁", "金字塔", "塔1", "塔2", "塔3", "太白梁", "三官殿峰", "拔仙台");
+        assertEquals(known, passed.stream().filter(known::contains).toList());
     }
 }

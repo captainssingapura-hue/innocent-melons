@@ -12,11 +12,12 @@ import javafx.scene.control.Label;
 import javafx.scene.image.PixelFormat;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.TextAlignment;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import melons.innocent.grounds.works.Base;
@@ -30,11 +31,13 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * The map of a base in a window of its own, to be looked at and not changed: drag it to move it, scroll to come nearer,
  * point at a spot to be told of it, and click twice to see all of it again. Its land first, asked for its height as
- * whatever walks over it asks; then each of the layers over that, each shown if it is asked for.
+ * whatever walks over it asks; then each of the layers over that, each shown if it is asked for. Under it, if there is
+ * one, the profile of a course over it: what is pointed at there is marked on the map.
  *
  * <p>For a run with nobody at it: {@code -Dmap.snapshot=} a file its picture is saved to before it closes, and
  * {@code -Dmap.at=} where it is looked at, metres east and north of the map's middle and points to a metre.
@@ -57,15 +60,19 @@ public final class LandMap {
     private final Map<Layer, CheckBox> layers = new LinkedHashMap<>();
     private final Label spot = new Label();
     private final Label every = new Label();
+    private final Circle marked = new Circle(6, Color.web(Line.INK));
+    private final Optional<Profile> profile;
+    private Optional<Profile.Stop> pointed = Optional.empty();
     private Looking at;
     private boolean whole = true;
     private double heldX;
     private double heldY;
 
-    /** The map of {@code base}, {@code layers} over its land, and whose what it shows is. */
-    public LandMap(final Base base, final List<Layer> layers, final String credit) {
+    /** The map of {@code base}, {@code layers} over its land, a course's profile under it, and whose all that is. */
+    public LandMap(final Base base, final List<Layer> layers, final Optional<Profile> profile, final String credit) {
         this.base = base;
         this.told = new Told(base);
+        this.profile = profile;
         this.credit = credit;
         layers.forEach(layer -> this.layers.put(layer, box(layer.name())));
     }
@@ -78,13 +85,29 @@ public final class LandMap {
             at = new Looking(numbers[0], numbers[1], numbers[2]);
             whole = false;
         }
-        final Pane map = new Pane(canvas);
+        marked.setStroke(Color.WHITE);
+        marked.setStrokeWidth(2.5);
+        marked.setMouseTransparent(true);
+        marked.setVisible(false);
+        marked.setManaged(false);
+        final Pane map = new Pane(canvas, marked);
+        // a mark out of sight is not to make the window wider
+        final Rectangle sight = new Rectangle();
+        sight.widthProperty().bind(map.widthProperty());
+        sight.heightProperty().bind(map.heightProperty());
+        map.setClip(sight);
         canvas.widthProperty().bind(map.widthProperty());
         canvas.heightProperty().bind(map.heightProperty());
         canvas.widthProperty().addListener((seen, was, now) -> draw());
         canvas.heightProperty().addListener((seen, was, now) -> draw());
         moved();
-        final StackPane all = new StackPane(map, beside(), said());
+        final StackPane over = new StackPane(map, beside(), said());
+        VBox.setVgrow(over, Priority.ALWAYS);
+        final VBox all = new VBox(over);
+        profile.ifPresent(one -> all.getChildren().add(new ProfileView(one, stop -> {
+            pointed = stop;
+            mark();
+        })));
         stage.setTitle(base.title());
         stage.setScene(new Scene(all, WIDE, TALL));
         stage.show();
@@ -120,6 +143,7 @@ public final class LandMap {
         final GraphicsContext g = canvas.getGraphicsContext2D();
         g.drawImage(picture, 0, 0, wide, tall);
         final Sheet sheet = new Sheet(g, at, wide, tall);
+        scale(sheet, tall);
         layers.forEach((layer, shown) -> {
             if (shown.isSelected()) {
                 layer.draw(sheet);
@@ -129,24 +153,30 @@ public final class LandMap {
             new ContourHeights(seen, contours, fine).draw(sheet);
         }
         every.setText("Contours every " + contours.every() + " m");
-        scale(g, tall);
+        mark();
     }
 
-    private void scale(final GraphicsContext g, final double tall) {
+    private void mark() {
+        marked.setVisible(pointed.isPresent());
+        pointed.ifPresent(stop -> {
+            marked.setCenterX(at.across(stop.at().x(), canvas.getWidth()));
+            marked.setCenterY(at.down(stop.at().z(), canvas.getHeight()));
+        });
+    }
+
+    private void scale(final Sheet sheet, final double tall) {
         double metres = 10_000;
         while (metres * at.scale() > 220) {
             metres /= 10;
         }
         metres *= metres * 5 * at.scale() < 220 ? 5 : 1;
         final double y = tall - 36;
-        g.setStroke(INK);
-        g.setLineWidth(2);
-        g.strokeLine(20, y, 20 + metres * at.scale(), y);
-        g.setFill(INK);
-        g.setTextAlign(TextAlignment.LEFT);
-        g.setFont(Font.font("Segoe UI", 12));
-        g.fillText(metres >= 1_000 ? String.format("%.0f km", metres / 1_000) : String.format("%.0f m", metres), 20,
-                y - 11);
+        final double along = metres * at.scale();
+        sheet.on().setStroke(INK);
+        sheet.on().setLineWidth(2.5);
+        sheet.on().strokeLine(20, y, 20 + along, y);
+        sheet.write(metres >= 1_000 ? String.format("%.0f km", metres / 1_000) : String.format("%.0f m", metres), 20
+                + along / 2, y - 11, 0, 12, true, INK);
     }
 
     /** What may be shown. */
