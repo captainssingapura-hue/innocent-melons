@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>melons.innocent.legacy</groupId>
+    <artifactId>legacy</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <description>
+        Maps set aside: the demos that stand on level ground taken for granted and are no base for anything more.
+        They are kept as they were, build and run as before, and are worked on no further; what is built from now
+        on stands on the maps with proper terrain. Each keeps the name and the parent it had as an integrated
+        demo, so whoever depends on one finds it where it was.
+    </description>
+
+    <modules>
+        <!-- The melons' village: eight melon houses in walled yards, a lake, and a car park with a hundred cars. -->
+        <module>the-melons-village</module>
+        <!-- Melon town: every building there is on city blocks, on level ground. -->
+        <module>the-melon-town</module>
+        <!-- The forest road: the GLM platform's retro saloon driven through the plants lab's endless forest. -->
+        <module>the-forest-road</module>
+    </modules>
+</project>
