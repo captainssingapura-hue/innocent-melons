@@ -28,7 +28,8 @@ public final class LandWalk {
         final InScene setting = new InScene(land.scene(), false);
         final Engines walking = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
         new Walk("Natural land stacked in tiles: a basin, a plateau, and a valley between",
-                (card, look) -> new LandPlace(card, look, land, Optional.of(walking)),
+                (card, look) -> new LandPlace(card, look, land, Optional.of(walking), "a basin, a plateau and a"
+                        + " valley between", Optional.of(new Edge(land, setting))),
                 new AtWork(setting, walking, scene -> { }).told(new Flying(new Underneath(setting, -30_000),
                         "-400,-900,35,250", new KeptOut(setting), walking))).run();
     }

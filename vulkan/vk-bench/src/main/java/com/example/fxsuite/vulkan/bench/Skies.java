@@ -63,6 +63,11 @@ public final class Skies {
         return now;
     }
 
+    /** The place the clock began at: what the sky is reckoned over, and where an invented land is taken to lie. */
+    public Site site() {
+        return new Site(began.latitude(), began.longitude());
+    }
+
     /** Where the sun and the moon stand at that moment, over the place the clock began at. */
     public Sky sky() {
         return new Heavens(new Site(began.latitude(), began.longitude())).at(now);

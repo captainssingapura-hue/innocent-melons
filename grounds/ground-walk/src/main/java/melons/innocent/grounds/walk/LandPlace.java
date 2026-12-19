@@ -48,6 +48,7 @@ public final class LandPlace implements Place {
     private final List<Block> roots = new ArrayList<>();
     private final List<Block> shown = new ArrayList<>();
     private final Optional<Engines> walking;
+    private final Optional<Edge> edge;
     private final Dial figure = new Dial("The figure", List.of("the bot", "the robot dog"),
             "dog".equals(System.getProperty("pitch.figure", "bot")) ? 1 : 0);
     private final Stacked land;
@@ -69,7 +70,14 @@ public final class LandPlace implements Place {
     /** As the other, saying of the land {@code what} it is. */
     public LandPlace(final Card card, final Laid laid, final Stacked land, final Optional<Engines> walking,
                      final String what) {
+        this(card, laid, land, walking, what, Optional.empty());
+    }
+
+    /** As the other, with the land's {@code edge} where it has one: its list in the window, and told each picture. */
+    public LandPlace(final Card card, final Laid laid, final Stacked land, final Optional<Engines> walking,
+                     final String what, final Optional<Edge> edge) {
         this.walking = walking;
+        this.edge = edge;
         this.land = land;
         this.card = card;
         this.laid = laid;
@@ -165,7 +173,9 @@ public final class LandPlace implements Place {
 
     @Override
     public List<Dial> dials() {
-        return walking.isPresent() ? List.of(figure) : List.of();
+        final List<Dial> dials = new ArrayList<>(walking.isPresent() ? List.of(figure) : List.of());
+        edge.ifPresent(one -> dials.add(one.dial()));
+        return dials;
     }
 
     /** Told how its observer moves, so blocks are ready where the eye is going before it is there. */
@@ -177,6 +187,7 @@ public final class LandPlace implements Place {
     @Override
     public void readied(final Camera camera) {
         walking.ifPresent(engines -> engines.chosen(figure.step()));
+        edge.ifPresent(Edge::told);
         shown.clear();
         final Spot soon = moving.map(observer -> observer.ahead(AHEAD)).orElse(new Spot(camera.eye().x(), 0,
                 camera.eye().z()));

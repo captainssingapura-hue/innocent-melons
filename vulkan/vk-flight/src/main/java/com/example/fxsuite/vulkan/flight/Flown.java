@@ -225,12 +225,21 @@ public final class Flown implements Roaming {
         return sized(bot.placed(body, shown.thrust(), Gait.of(flying, shown.yaw(), -looking.down())), shown.feet());
     }
 
+    /**
+     * Where on the Earth {@code feet} are: as what is below says, where it is a place of the Earth; else taking the
+     * world's middle for the place the sky's clock was set at, so an invented land lies where the window says.
+     */
+    private Optional<double[]> onEarth(final Vec3 feet) {
+        return below.onEarth(feet.x(), feet.z()).or(() -> skies.map(sky -> sky.site().offset(feet.z() / 100,
+                feet.x() / 100)));
+    }
+
     /** What the flight is told by over its picture: see {@link Readout}. */
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
         final Aloft shown = shown(blend);
         new Readout(shown, moving.motion().hourly(), grounding.afoot(), below.under(shown.feet().x(),
-                shown.feet().z(), shown.feet().y() + 1), below.datum()).drawn(pass, over);
+                shown.feet().z(), shown.feet().y() + 1), below.datum(), onEarth(shown.feet())).drawn(pass, over);
     }
 
     @Override

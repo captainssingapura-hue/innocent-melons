@@ -1,5 +1,7 @@
 package com.example.fxsuite.vulkan.flight;
 
+import java.util.Optional;
+
 /**
  * What is below a point flown over: how high the top of whatever lies there is, the ground or the water over it,
  * whichever is higher, in centimetres, height counted up, in the renderer's frame. Read, never changed: the flight
@@ -25,5 +27,13 @@ public interface Below {
      */
     default double datum() {
         return 0;
+    }
+
+    /**
+     * Where on the Earth a spot of the world is, where what is below is a place of the Earth and knows: its
+     * latitude, degrees north, and its longitude, degrees east. Nothing, unless said.
+     */
+    default Optional<double[]> onEarth(final double x, final double z) {
+        return Optional.empty();
     }
 }

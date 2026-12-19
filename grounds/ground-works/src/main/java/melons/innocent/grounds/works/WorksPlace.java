@@ -16,6 +16,7 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
+import melons.innocent.grounds.walk.Edge;
 import melons.innocent.grounds.walk.LandPlace;
 import melons.innocent.grounds.walk.Meshed;
 import melons.innocent.grounds.walk.Standing;
@@ -40,6 +41,7 @@ public final class WorksPlace implements Place {
     private final Shown shown;
     private final InScene setting;
     private final Dial groundwork;
+    private final Edge edge;
     private final Dial drawn = new Dial("Drawn", List.of("everything", "only what returns a ray"),
             Boolean.getBoolean("works.rays") ? 1 : 0);
     private final List<Sighted> sighted = new ArrayList<>();
@@ -61,6 +63,7 @@ public final class WorksPlace implements Place {
         this.now = shown.first();
         this.groundwork = new Dial("The groundwork", shown.names(), now);
         final Sited first = shown.sited().getFirst();
+        this.edge = new Edge(first.land(), setting);
         final Supplier<Scene> scene = setting::scene;
         try {
             land = what.isPresent() ? new LandPlace(card, laid, first.land(), Optional.empty(), what.get())
@@ -119,6 +122,7 @@ public final class WorksPlace implements Place {
     public List<Dial> dials() {
         final List<Dial> dials = new ArrayList<>(towers.dials());
         dials.add(groundwork);
+        dials.add(edge.dial());
         dials.add(drawn);
         return dials;
     }
@@ -129,6 +133,7 @@ public final class WorksPlace implements Place {
             now = groundwork.step();
             setting.become(shown.scenes().get(now));
         }
+        edge.told();
         land.readied(camera);
         towers.readied(camera);
         if (rays()) {
