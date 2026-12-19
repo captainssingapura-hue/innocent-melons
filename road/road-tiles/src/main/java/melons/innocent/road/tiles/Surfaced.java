@@ -8,7 +8,9 @@ import java.util.List;
  * A piece's surface as it is driven on: only where the ground is its own, and as high as it is there, gone over towards
  * another's where the two are as good as level; so that what is seen is what wheels meet. A length whose ground no
  * other road shares is one sheet from row to row; one whose ground another shares is cut into small squares, each
- * drawn if its middle is the piece's own, its corners as high as the surface is there.
+ * drawn if its middle, a side or a corner of it is the piece's own, or as good as, its corners as high as the surface
+ * is there: so those of two roads, which do not lie one like the other, overlap where the one goes over into the
+ * other, and leave no gap.
  *
  * @param shared the piece, with those it shares ground with
  */
@@ -51,26 +53,41 @@ record Surfaced(Shared shared) implements Scalar {
         final double wide = Math.max(one.edge() - one.left(), other.edge() - other.left()) + 2 * Piece.LIP;
         final int along = (int) Math.max(1, Math.ceil(length / SMALL));
         final int across = (int) Math.max(1, Math.ceil(wide / SMALL));
+        Corner[] near = corners(laid, one, across);
         for (int i = 0; i < along; i++) {
-            final Row near = one.toward(other, (double) i / along);
-            final Row far = one.toward(other, (i + 1.0) / along);
+            final Corner[] far = corners(laid, one.toward(other, (i + 1.0) / along), across);
             final Row middle = one.toward(other, (i + 0.5) / along);
             for (int j = 0; j < across; j++) {
-                final double centre = u(middle, (j + 0.5) / across);
-                if (shared.mine(middle.x(centre), middle.z(centre))) {
-                    laid.sheet().face(corner(laid, near, (double) j / across),
-                            corner(laid, near, (j + 1.0) / across), corner(laid, far, (j + 1.0) / across),
-                            corner(laid, far, (double) j / across), new Sheet.Point(0, 1, 0));
+                if (near[j].mine() || near[j + 1].mine() || far[j].mine() || far[j + 1].mine()
+                        || mine(middle, j, across) || mine(middle, j + 0.5, across) || mine(middle, j + 1, across)) {
+                    laid.sheet().face(near[j].at(), near[j + 1].at(), far[j + 1].at(), far[j].at(),
+                            new Sheet.Point(0, 1, 0));
                 }
             }
+            near = far;
         }
     }
 
-    /** A corner of a square, so far across a row from its left, and as high as the surface is there. */
-    private Sheet.Point corner(final Drawing laid, final Row row, final double part) {
-        final double u = u(row, part);
-        final double up = shared.level(row.x(u), row.z(u));
-        return laid.at(row, u, Double.isNaN(up) ? row.up() : up);
+    /** Whether the ground is its own so many squares across a row of {@code across} of them. */
+    private boolean mine(final Row row, final double squares, final int across) {
+        final double u = u(row, squares / across);
+        return shared.nearly(row.x(u), row.z(u));
+    }
+
+    /** A corner of squares: where it is, as high as the surface is there, and whether the ground there is its own. */
+    private record Corner(Sheet.Point at, boolean mine) {
+    }
+
+    /** The corners across a row, lip to lip, {@code across} squares between them. */
+    private Corner[] corners(final Drawing laid, final Row row, final int across) {
+        final Corner[] corners = new Corner[across + 1];
+        for (int j = 0; j <= across; j++) {
+            final double u = u(row, (double) j / across);
+            final double up = shared.level(row.x(u), row.z(u));
+            corners[j] = new Corner(laid.at(row, u, Double.isNaN(up) ? row.up() : up), shared.nearly(row.x(u),
+                    row.z(u)));
+        }
+        return corners;
     }
 
     /** So far across a row, its lip and all, from its left: where across it that is. */

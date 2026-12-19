@@ -24,6 +24,8 @@ public record Shared(Piece piece, List<Piece> others, List<CarrierType> carried)
     private static final double LEVEL = 40;
     /** And where the one passes over the other. */
     private static final double OVER = 300;
+    /** How much further within one road than another a spot may be, and be as far within both, to look at. */
+    private static final double HAIR = 1;
     /** How high a tunnel is inside, and how thick its roof is. */
     public static final double INSIDE = 500;
     static final double ROOF = 80;
@@ -90,6 +92,24 @@ public record Shared(Piece piece, List<Piece> others, List<CarrierType> carried)
             final Piece.Spot spot = other.spot(x, z);
             if (heeds(own, other, spot) && (spot.within() > own.within() || spot.within() == own.within()
                     && senior(other))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Whether a place is its own, or as good as: no other is further within it by more than a hair. Where two roads lie
+     * one on the other, as they part, whose a spot is is a matter of hairs; what is drawn of either may have them all.
+     */
+    boolean nearly(final double x, final double z) {
+        final Piece.Spot own = piece.spot(x, z);
+        if (own == null || own.within() < -Piece.LIP) {
+            return false;
+        }
+        for (final Piece other : others) {
+            final Piece.Spot spot = other.spot(x, z);
+            if (heeds(own, other, spot) && spot.within() > own.within() + HAIR) {
                 return false;
             }
         }
