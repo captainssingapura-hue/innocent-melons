@@ -1,0 +1,24 @@
+package melons.innocent.demos.everest;
+
+import melons.innocent.grounds.real.Mapped;
+import melons.innocent.grounds.real.Place;
+import melons.innocent.grounds.real.RealLand;
+import melons.innocent.towers.core.Tower;
+import melons.innocent.grounds.works.BaseWalk;
+
+import java.io.IOException;
+
+/** Mount Everest, walked and flown over from its base camp, with what is built there. */
+public final class EverestWalk {
+
+    private EverestWalk() {
+    }
+
+    public static void main(final String[] args) throws IOException {
+        final RealLand real = new RealLand(new Place("everest"));
+        final Tower tower = new Tower();
+        final OnEverest built = new OnEverest(real, tower);
+        new BaseWalk(new Mapped(real).base("Mount Everest, from real elevation data, and what is built there",
+                tower, built.composed(), built.camp().start())).walked();
+    }
+}

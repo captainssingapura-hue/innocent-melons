@@ -175,11 +175,11 @@ public final class WorksPlace implements Place {
     @Override
     public void drawn(final Pass pass, final Camera camera) {
         land.drawn(pass, camera);
-        final Sited.Plot house = shown.sited().get(now).plots().getFirst();
-        if (seen(house.name())) {
+        final List<Sited.Plot> plots = shown.sited().get(now).plots();
+        if (plots.stream().anyMatch(plot -> seen(plot.name()))) {
             towers.drawn(pass, camera);
         }
-        if (seen(house.work())) {
+        if (plots.stream().anyMatch(plot -> seen(plot.work()))) {
             works.get(now).forEach(one -> one.whole().drawn(pass, camera, one.copies()));
         }
     }

@@ -26,7 +26,7 @@ import java.util.Map;
  * up alone: what closes it in is its panels, each an existence attached to it, of which it says where they are and,
  * in one status, the state each is set in.
  */
-public record Tower() {
+public record Tower() implements Generic {
 
     public Kind kind() {
         return new Kind("tower");

@@ -91,7 +91,8 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>
                 <configuration>
-                    <mainClass>melons.innocent.grounds.works.WorksWalk</mainClass>
+                    <!-- no main of its own: the base map is opened by the integrated demos' the-base-map -->
+                    <mainClass>none</mainClass>
                 </configuration>
             </plugin>
             <plugin>

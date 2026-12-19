@@ -28,10 +28,13 @@ public record Matrix(Tower tower, int many, List<Stood> said) {
         this(tower, many, List.of());
     }
 
-    /** Those towers and no others, each where it is said to stand. */
+    /** Those towers and no others, each where it is said to stand: none at all, where none is said. */
     public Matrix(final Tower tower, final List<Stood> said) {
-        this(tower, 0, said);
+        this(tower, said.isEmpty() ? NONE : 0, said);
     }
+
+    /** How many is said where no tower at all stands. */
+    private static final int NONE = -1;
 
     /** How far apart they stand, each way. */
     private static final double APART = 7_500;
@@ -51,7 +54,7 @@ public record Matrix(Tower tower, int many, List<Stood> said) {
 
     /** Those of the matrix; or, where {@code many} is said, so many towers that vary by chance in their place. */
     public List<Stood> stood() {
-        if (!said.isEmpty()) {
+        if (!said.isEmpty() || many == NONE) {
             return said;
         }
         if (many > 0) {

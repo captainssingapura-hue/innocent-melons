@@ -34,6 +34,7 @@ public record Materials() {
         return new Taxonomy("materials", new Matter(), List.of(new Gold(), new Bronze(),
                 new Titanium(), new Gunmetal(), new Steel(), new BrushedSteel(), new Aluminium(), new CommonRedBrick(),
                 new ChineseGreyBrick(), new Adobe(), new Rubble(), new DressedStone(), new Concrete(), new Asphalt(),
+                new Render(),
                 new RoadPaint(),
                 new Enamel(), new Rubber(), new GlossPaint(), new MetallicPaint(), new Glass(), new CoatedGlass(),
                 new LitGlass(),
@@ -71,6 +72,9 @@ public record Materials() {
     public record Adobe() implements Leaf<Masonry>, Material { public Masonry parent() { return new Masonry(); } }
     public record Rubble() implements Leaf<Masonry>, Material { public Masonry parent() { return new Masonry(); } }
     public record Concrete() implements Leaf<Masonry>, Material {
+        public Masonry parent() { return new Masonry(); }
+    }
+    public record Render() implements Leaf<Masonry>, Material {
         public Masonry parent() { return new Masonry(); }
     }
     public record Asphalt() implements Leaf<Masonry>, Material {

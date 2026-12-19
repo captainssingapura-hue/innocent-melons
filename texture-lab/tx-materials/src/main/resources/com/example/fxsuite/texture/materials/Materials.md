@@ -70,6 +70,11 @@ Stone cut square, to lie in courses.
 
 Cement, sand and stone poured wet and set hard, cast in slabs with a joint between each.
 
+## Render
+
+A coat of sand and cement over masonry, painted: the matt, coloured wall of a street's houses, weathered a
+little darker in patches.
+
 ## Asphalt
 
 Stones bound with tar and rolled flat, as a road is paved: dark grey, worn paler in patches, speckled with its

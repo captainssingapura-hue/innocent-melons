@@ -19,8 +19,8 @@
     </description>
 
     <properties>
-        <!-- which main exec:java runs: RealWalk, or Fetch with -Dground.main=Fetch -->
-        <ground.main>RealWalk</ground.main>
+        <!-- which main exec:java runs: Fetch, or NamesFetch with -Dground.main=NamesFetch; the walks are the demos' -->
+        <ground.main>Fetch</ground.main>
     </properties>
 
     <dependencies>

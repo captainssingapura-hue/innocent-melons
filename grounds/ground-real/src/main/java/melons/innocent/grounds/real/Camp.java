@@ -29,10 +29,15 @@ public record Camp(RealLand real, Tower tower) {
     }
 
     public Sited sited() {
-        return new Sited(real.relief(), tower, List.of(new Sited.Asked(tower.existence(TOWER, Map.of(
+        return new Sited(real.relief(), tower, List.of(asked()));
+    }
+
+    /** The tower, as it is asked to stand: what a base composes it by. */
+    public Sited.Asked asked() {
+        return new Sited.Asked(tower.existence(TOWER, Map.of(
                 tower.footprint(), new Footprint(5, 5, 625), tower.storeys(), new Storeys(8, 450, 390), tower.core(),
                 new CoreSize(1_000, 1_000), tower.envelope(), new Envelope.Mirrored())), "eight storeys of glass,"
-                + " at the foot of the Khumbu icefall", ACROSS, ALONG, Optional.of(new Filled.Pillars(20)))));
+                + " at the foot of the Khumbu icefall", ACROSS, ALONG, Optional.of(new Filled.Pillars(20)));
     }
 
     /** Where a walk begins: in the air 250 m south of the tower, facing it. */
