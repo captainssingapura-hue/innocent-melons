@@ -25,6 +25,8 @@
         <module>road-spec</module>
         <module>road-standard</module>
         <module>road-design</module>
+        <!-- Sections that carry a road's works, each a piece of its own with ends: a fork, to begin with. -->
+        <module>road-sections</module>
         <module>road-tracing</module>
         <!-- What a map says of roads, made into a specification of them. -->
         <module>road-mapping</module>
