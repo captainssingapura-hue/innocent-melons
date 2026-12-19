@@ -1,0 +1,137 @@
+package melons.innocent.road.sections;
+
+import melons.innocent.road.core.Crossfall;
+import melons.innocent.road.core.Curvature;
+import melons.innocent.road.core.Grade;
+import melons.innocent.road.spec.Pose;
+import melons.innocent.road.spec.Side;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.OptionalDouble;
+
+/**
+ * What can be told of a fork from its specification alone: its three ends, its edge all the way round, how high it is
+ * at any place, and the ways through it. A fork where roads come together is one where they part, gone through the
+ * other way, so there is one working out for both.
+ */
+public final class ForkWorks {
+
+    private final ForkSection spec;
+    private final Parted parted;
+    private final boolean backward;
+    private final End out;
+
+    public ForkWorks(final ForkSection spec) {
+        this.spec = spec;
+        this.backward = spec.kind() == ForkSection.Kind.JOINING;
+        final Run run = spec.run();
+        if (backward) {
+            // as it is come to from where the roads are one: first that end, then the same road back from it
+            final Side side = spec.side();
+            this.out = new Through(spec.from(), run, side).end(spec.main());
+            final End far = side == Side.RIGHT ? spec.from() : spec.from().along(spec.from().lanes().width());
+            this.parted = new Parted(out.reversed(), new Run(run.length(), new Curvature(-far.bend().value()),
+                    new Grade(-far.slope().percent()), new Crossfall(-far.fall().percent())), spec.from().lanes()
+                            .reversed(), side == Side.RIGHT ? Side.LEFT : Side.RIGHT, spec.branch().reversed(),
+                    new Crossfall(-spec.banked().percent()), spec.nose());
+        } else {
+            this.parted = new Parted(spec.from(), run, spec.main(), spec.side(), spec.branch(), spec.banked(), spec
+                    .nose());
+            this.out = parted.through().end(spec.main());
+        }
+    }
+
+    public ForkSection spec() {
+        return spec;
+    }
+
+    /** The end the road that leads comes in by; and the one it goes out by. */
+    public End in() {
+        return spec.from();
+    }
+
+    public End out() {
+        return out;
+    }
+
+    /** The branch's end, told the way its traffic goes: out of the fork where roads part, into it where they join. */
+    public End branch() {
+        return backward ? parted.branch(spec.branch().reversed()).reversed() : parted.branch(spec.branch());
+    }
+
+    /** How high its surface is at a place on the map, in centimetres; nothing, where it is not. */
+    public OptionalDouble height(final double x, final double z) {
+        return parted.height(x, z);
+    }
+
+    /** Its edge all the way round, places no further apart than {@code apart}, each as high as it is there. */
+    public List<Pose> outline(final double apart) {
+        final double length = parted.spine().length();
+        final int steps = (int) Math.max(1, Math.ceil(length / apart));
+        final Branch branch = parted.branch();
+        final List<Spine.Spot> round = new ArrayList<>();
+        for (int k = 0; k <= steps; k++) {
+            round.add(parted.spine().at(length * k / steps, 0));
+        }
+        round.add(parted.spine().at(length, branch.edge(length)));
+        for (int k = steps; k >= 0; k--) {
+            final double s = length * k / steps;
+            if (k == steps) {
+                round.add(parted.across(s, 0));
+            }
+            round.add(parted.across(s, branch.wide(s)));
+        }
+        return round.stream().map(this::standing).toList();
+    }
+
+    /** Every way through it: each lane that comes in, and each that it may go out by. */
+    public List<Way> ways() {
+        final boolean right = spec.side() == Side.RIGHT;
+        final int alone = (backward ? spec.from().lanes() : spec.main()).count();
+        final int together = (backward ? spec.main() : spec.from().lanes()).count();
+        final int branch = spec.branch().count();
+        final List<Way> ways = new ArrayList<>();
+        for (int k = 1; k <= alone; k++) {
+            ways.add(way(Way.Road.MAIN, k, right ? k : together - alone + k));
+        }
+        for (int k = 1; k <= branch; k++) {
+            ways.add(way(Way.Road.BRANCH, k, right ? together - branch + k : k));
+        }
+        return List.copyOf(ways);
+    }
+
+    /** The way between lane {@code own} of {@code road}, where it is by itself, and lane {@code one} of them both. */
+    private Way way(final Way.Road road, final int own, final int one) {
+        return backward ? new Way(road, own, Way.Road.MAIN, one) : new Way(Way.Road.MAIN, one, road, own);
+    }
+
+    /** The middle of the lane {@code way} goes by, from where it comes in, places no further apart than that. */
+    public List<Pose> path(final Way way, final double apart) {
+        final double length = parted.spine().length();
+        final int steps = (int) Math.max(1, Math.ceil(length / apart));
+        final List<Pose> path = new ArrayList<>();
+        for (int k = 0; k <= steps; k++) {
+            path.add(standing(middle(way, length * k / steps)));
+        }
+        return backward ? path.reversed() : path;
+    }
+
+    private Spine.Spot middle(final Way way, final double s) {
+        // the works count from the edge away from the branch, where the roads part; a way, from the left as it goes
+        final boolean right = spec.side() == Side.RIGHT;
+        final int own = backward ? way.in() : way.out();
+        final Branch branch = parted.branch();
+        if (way.turns()) {
+            final int k = right ? own : spec.branch().count() + 1 - own;
+            return parted.across(s, (branch.line(s, k - 1) + branch.line(s, k)) / 2);
+        }
+        final int alone = (backward ? spec.from().lanes() : spec.main()).count();
+        final int k = right ? own : alone + 1 - own;
+        return parted.spine().at(s, (branch.mainLine(s, k - 1) + branch.mainLine(s, k)) / 2);
+    }
+
+    private Pose standing(final Spine.Spot spot) {
+        return new Pose(spot.x(), spot.z(), parted.high(spot), 0);
+    }
+}
