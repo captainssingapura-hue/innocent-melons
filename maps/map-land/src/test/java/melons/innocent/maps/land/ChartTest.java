@@ -22,7 +22,8 @@ class ChartTest {
 
     private final Layer road = new Feature("road");
     private final Layer hotels = new Feature("hotels");
-    private final Chart place = new Chart(new Base("hill", "a hill", new Cone(0, 0, 4).land(), new Tower(), List.of(),
+    private final Chart place = new Chart(new Base("hill", "a hill", new Cone(0, 0, 4).land(),
+            List.of(new Tower()), List.of(),
             new Called(), below -> below, "0,0,0,0"), "the land's");
 
     @Test

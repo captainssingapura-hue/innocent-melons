@@ -47,7 +47,7 @@ class SameLandTest {
     @Test
     void whoeverStandsOnItInTheWalkStandsAsHighAsTheMapSays() throws IOException {
         final Base base = ridge().chart().base();
-        final Underneath walked = new Underneath(new InScene(new Sited(base.natural(), base.tower(), base.composed())
+        final Underneath walked = new Underneath(new InScene(new Sited(base.natural(), base.kinds(), base.composed())
                 .scene(), false), -100_000);
         // at the land's own points: between them the walk's land is flat pieces and the map's is not quite
         final double apart = base.natural().apart();

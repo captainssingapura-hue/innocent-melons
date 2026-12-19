@@ -4,6 +4,7 @@ import melons.innocent.demos.everest.OnEverest;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.maps.land.Spot;
+import melons.innocent.towers.core.Tower;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
@@ -40,7 +41,7 @@ class EverestTest {
     void whatIsBuiltInTheWalkIsOnTheMap() throws IOException {
         final Everest everest = everest();
         final Base base = everest.chart().base();
-        final List<Sited.Asked> walked = new OnEverest(everest.map().real(), base.tower()).composed();
+        final List<Sited.Asked> walked = new OnEverest(everest.map().real(), new Tower()).composed();
         assertEquals(walked.stream().map(Sited.Asked::said).toList(), base.composed().stream().map(Sited.Asked::said)
                 .toList());
         assertEquals(walked.getFirst().across(), base.composed().getFirst().across(), 1e-6);
