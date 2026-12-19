@@ -143,6 +143,11 @@ final class WorksPlace implements Place {
     }
 
     @Override
+    public void moving(final melons.innocent.core.motion.Motion observer) {
+        land.moving(observer);
+    }
+
+    @Override
     public boolean settled() {
         return land.settled();
     }

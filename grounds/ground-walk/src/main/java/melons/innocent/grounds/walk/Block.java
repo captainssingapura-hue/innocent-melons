@@ -7,6 +7,7 @@ import melons.innocent.grounds.core.TileAt;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.Future;
 
 /**
  * One block of a land as the picture has it: a square of the land so many tiles each way, every layer of it, drawn
@@ -24,6 +25,7 @@ final class Block {
     private Optional<Whole> whole = Optional.empty();
     private Optional<Copies> copies = Optional.empty();
     private final List<Block> children = new ArrayList<>();
+    private Optional<Future<BlockMaker.Worked>> working = Optional.empty();
     private boolean ready;
     private double away;
 
@@ -65,7 +67,17 @@ final class Block {
         return ready;
     }
 
+    /** What is being worked out for it on another thread, if it has been asked for and is not yet on the card. */
+    Optional<Future<BlockMaker.Worked>> working() {
+        return working;
+    }
+
+    void working(final Future<BlockMaker.Worked> begun) {
+        this.working = Optional.of(begun);
+    }
+
     void made(final Optional<Whole> now, final Copies placed) {
+        this.working = Optional.empty();
         this.whole = now;
         this.copies = Optional.of(placed);
         this.ready = true;
@@ -75,10 +87,17 @@ final class Block {
         return away;
     }
 
-    /** Reckons how far the spot ({@code x}, {@code z}) is from the nearest of it, over the ground; nothing within. */
-    void seenFrom(final double x, final double z) {
+    /**
+     * Reckons how far it is, over the ground, from the nearer of two spots: where the eye is and where it will soon
+     * be. Nothing, where either is within it.
+     */
+    void seenFrom(final double x, final double z, final double soonX, final double soonZ) {
+        this.away = Math.min(from(x, z), from(soonX, soonZ));
+    }
+
+    private double from(final double x, final double z) {
         final double dx = Math.max(Math.max(across - x, 0), x - across - size);
         final double dz = Math.max(Math.max(along - z, 0), z - along - size);
-        this.away = Math.hypot(dx, dz);
+        return Math.hypot(dx, dz);
     }
 }

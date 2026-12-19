@@ -35,10 +35,17 @@ class BlocksOnTheCardTest {
             land.readied(camera);
             final String first = land.said();
             int pictures = 1;
-            while (!land.settled() && pictures < 2_000) {
+            double worst = 0;
+            while (!land.settled() && pictures < 4_000) {
+                final long began = System.nanoTime();
                 land.readied(camera);
+                worst = Math.max(worst, (System.nanoTime() - began) / 1e6);
                 pictures++;
+                // as long as a picture is, so the other threads have their time
+                pause();
             }
+            System.out.printf("%s: the longest a picture waited for the land, %.1f ms%n", known, worst);
+            assertTrue(worst < 15, "a picture waited " + worst + " ms for the land");
             assertTrue(land.settled(), "it settles");
             System.out.println(known + " at the start: " + first);
             System.out.println(known + " after " + pictures + " pictures: " + land.said());
@@ -46,6 +53,14 @@ class BlocksOnTheCardTest {
             final int now = Integer.parseInt(said.replaceAll(".* in (\\d+) draws.*", "$1"));
             assertTrue(now <= draws, "draws: " + now);
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
+        }
+    }
+
+    private void pause() {
+        try {
+            Thread.sleep(4);
+        } catch (final InterruptedException stopped) {
+            Thread.currentThread().interrupt();
         }
     }
 
