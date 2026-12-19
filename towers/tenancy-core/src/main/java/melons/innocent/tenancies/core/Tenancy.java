@@ -101,7 +101,7 @@ public record Tenancy() implements Standable {
         slots.put(room(), new Slot(Room.class, new Source.Given()));
         slots.put(kept(), new Slot(Kept.class, new Source.Given()));
         slots.put(levels(), new Slot(Levels.class, new Source.Given()));
-        slots.put(front(), new Slot(Front.class, new Source.Usual(new Front(140, 0, 300))));
+        slots.put(front(), new Slot(Front.class, new Source.Usual(new Front.Glazed(140, 0, 300))));
         slots.put(stair(), new Slot(Stair.class, new Source.Usual(new Stair.None())));
         slots.put(sign(), new Slot(Signs.Board.class, new Source.Usual(new Signs.Board("", 0.9, 0.9, 0.86))));
         slots.put(fitout(), new Slot(Fitout.class, new Source.Usual(new Fitout.Bare())));

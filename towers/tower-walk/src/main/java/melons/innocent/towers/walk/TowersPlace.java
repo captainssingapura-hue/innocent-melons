@@ -19,6 +19,7 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Scene;
@@ -138,10 +139,9 @@ public final class TowersPlace implements Place {
         final Stood before = all.get(name);
         if (before == null || !before.made().equals(states)) {
             final Whole whole = new Whole(card, laid, meshing.pieces(stand.faces(one, now)));
-            // where the scene has it, whatever it stands on
-            final Spot at = now.frame(new Path(name)).outward(new Spot(0, 0, 0));
+            // where the scene has it, whatever it stands on, and turned as it is there
             final Copies copies = card.copies(laid, 1).filled(List.of(new Filling(laid.copy()).with("copied",
-                    new Mat4(new Vec3(at.across(), at.up(), at.along())).columns())));
+                    placed(now.frame(new Path(name))).columns())));
             all.put(name, new Stood(whole, copies, states));
             if (before != null) {
                 before.whole().close();
@@ -149,6 +149,19 @@ public final class TowersPlace implements Place {
             }
             remade++;
         }
+    }
+
+    /** The matrix that takes a point of a thing's own frame to where {@code frame} puts it, moved and turned. */
+    private Mat4 placed(final Frame frame) {
+        final Spot at = frame.outward(new Spot(0, 0, 0));
+        final Spot right = frame.outward(new Spot(1, 0, 0)).minus(at);
+        final Spot up = frame.outward(new Spot(0, 1, 0)).minus(at);
+        final Spot ahead = frame.outward(new Spot(0, 0, 1)).minus(at);
+        // each of the frame's own ways is a column, so a point's share of each is carried along it
+        return new Mat4(new double[] {right.across(), up.across(), ahead.across(), at.across(),
+                right.up(), up.up(), ahead.up(), at.up(),
+                right.along(), up.along(), ahead.along(), at.along(),
+                0, 0, 0, 1});
     }
 
     /** How many times a tower's mesh has been made again since the first. */

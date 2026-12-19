@@ -5,6 +5,7 @@ import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.grounds.walk.OnTheRide;
 import melons.innocent.tenancies.core.Restaurant;
+import melons.innocent.tenancies.lettings.Let;
 import melons.innocent.towers.core.Matrix;
 import melons.innocent.towers.core.Tower;
 import melons.innocent.towers.walk.Stand;
@@ -44,7 +45,8 @@ public record RestaurantRide(Restaurant restaurant, Stand stand, Shell shell, On
     private RestaurantRide(final Restaurant restaurant, final Stand stand, final Shell shell) {
         this(restaurant, stand, shell, new OnTheRide(shell.reach() + ROOM, (changes, table, top) -> changes
                 .set(SHELL, shell.umbrella(), table, new Frame(new Spot(0, top + shell.footing(), 0)))
-                .set(TENANCY, new Let(restaurant.room(), stand).umbrella(), new Path(SHELL), new Frame()),
+                .set(TENANCY, new Let(restaurant.room(), stand, stand.matrix().stood().getFirst()).umbrella(),
+                        new Path(SHELL), new Frame()),
                 List.of(new OnTheRide.Shown(new Path(SHELL), shell.faces()), new OnTheRide.Shown(new Path(TENANCY),
                         stand.faces(stand.matrix().stood().getFirst()))),
                 "a hypothetical two-storey restaurant, let in a plain shell"));

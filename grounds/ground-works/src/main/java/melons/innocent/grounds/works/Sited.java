@@ -15,6 +15,8 @@ import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.core.Pad;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.walk.Stacked;
+import melons.innocent.tenancies.lettings.Lettings;
+import melons.innocent.tenancies.lettings.Tenants;
 import melons.innocent.towers.core.Bearings;
 import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.core.Matrix;
@@ -49,6 +51,8 @@ public final class Sited {
     private final Relief relief;
     private final Stacked land;
     private final Map<Kind, Kinded> worked;
+    private final Lettings lettings;
+    private final Optional<Tenants> tenants;
 
     /**
      * What is asked for a building to be sited: the building, where its middle is, its groundwork if any, and the
@@ -99,15 +103,26 @@ public final class Sited {
         this(natural, List.<Generic>of(tower), asked);
     }
 
-    /** Buildings each of one of {@code kinds}, which every one asked must be. */
+    /** Buildings each of one of {@code kinds}, which every one asked must be, with nothing let in them. */
     public Sited(final Relief natural, final List<Generic> kinds, final List<Asked> asked) {
+        this(natural, kinds, asked, new Lettings());
+    }
+
+    /**
+     * Buildings each of one of {@code kinds}, which every one asked must be; and in the rows of shop houses among them
+     * whatever {@code lettings} lets, each row told which of its floors to leave out for it, every tenancy set in its
+     * row in the scene.
+     */
+    public Sited(final Relief natural, final List<Generic> kinds, final List<Asked> asked, final Lettings lettings) {
         this.kinds = List.copyOf(kinds);
         this.natural = natural;
-        this.asked = List.copyOf(asked);
+        this.lettings = lettings;
+        this.asked = new Letted(this.kinds, lettings).opened(List.copyOf(asked));
+        this.tenants = new Letted(this.kinds, lettings).tenants(asked);
         this.stands = stands(this.kinds, this.asked);
         final List<Plot> found = new ArrayList<>();
         Relief cut = natural;
-        for (final Asked one : asked) {
+        for (final Asked one : this.asked) {
             final Stand stand = stands.get(one.building().id().kind());
             final Matrix.Stood stood = stand.matrix().stood().stream().filter(it -> it.existence().equals(
                     one.building())).findFirst().orElseThrow();
@@ -131,6 +146,8 @@ public final class Sited {
         this.kinds = other.kinds;
         this.natural = other.natural;
         this.asked = other.asked;
+        this.lettings = other.lettings;
+        this.tenants = other.tenants;
         this.stands = other.stands;
         this.plots = other.plots.stream().map(plot -> new Plot(plot.stood(), plot.site(), plot.filled().map(
                 was -> filled))).toList();
@@ -173,7 +190,8 @@ public final class Sited {
     /** The same buildings on the same land, every groundwork there is filled otherwise. */
     public Sited filled(final Filled filled) {
         // an earthwork reaches beyond its building, so the land is cut for it afresh
-        return filled.apron() > 0 ? new Sited(natural, kinds, asked.stream().map(one -> one.filled(filled)).toList())
+        return filled.apron() > 0 ? new Sited(natural, kinds, asked.stream().map(one -> one.filled(filled)).toList(),
+                lettings)
                 : new Sited(this, filled);
     }
 
@@ -207,9 +225,16 @@ public final class Sited {
         return land;
     }
 
-    /** The buildings of each kind as they stand, a stand to each kind there is one of. */
+    /** The buildings of each kind as they stand, a stand to each kind there is one of, and what is let in them. */
     public List<Stand> stands() {
-        return List.copyOf(stands.values());
+        final List<Stand> all = new ArrayList<>(stands.values());
+        tenants.ifPresent(let -> all.add(let.stand()));
+        return List.copyOf(all);
+    }
+
+    /** What is let in them, as it is worked out; nothing, where nothing is let. */
+    public Optional<Tenants> tenants() {
+        return tenants;
     }
 
     /** The skeleton of a plot's building: its lines and levels, in its own frame. */
@@ -261,7 +286,7 @@ public final class Sited {
      * the scene at all, as it is when the groundwork is not shown.
      */
     public Scene scene(final boolean works) {
-        stands.values().forEach(stand -> stand.fits(stand.moves()));
+        stands().forEach(stand -> stand.fits(stand.moves()));
         Changes changes = land.scene().changes();
         for (final Plot plot : plots) {
             final Frame at = new Frame(new Spot(plot.site().across(), plot.site().foot(), plot.site().along()));
@@ -273,6 +298,7 @@ public final class Sited {
                 changes = changes.set(plot.name(), building, new Path(Stacked.LAND), at);
             }
         }
-        return changes.scene();
+        final Changes made = changes;
+        return tenants.map(let -> let.into(made)).orElse(made).scene();
     }
 }

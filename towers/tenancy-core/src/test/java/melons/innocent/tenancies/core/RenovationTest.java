@@ -108,7 +108,7 @@ class RenovationTest {
         final List<String> out = restaurant.renovation(new Stair.Straight(-400, 0, 120, 28)).problems();
         assertTrue(out.stream().anyMatch(one -> one.endsWith("lies outside its room")), String.join("\n", out));
         final Renovation narrow = new Renovation(new Room(restaurant.room()), new Kept(restaurant.kept()),
-                new Levels(List.of(0.0)), new Front(90, 0, 300), new Stair.None(),
+                new Levels(List.of(0.0)), new Front.Glazed(90, 0, 300), new Stair.None(),
                 new Signs.Board("", 1, 1, 1), new Fitout.Bare());
         assertEquals(List.of("its way in is 90.0 cm wide, and a way in is 110.0 cm wide at least"),
                 narrow.problems());

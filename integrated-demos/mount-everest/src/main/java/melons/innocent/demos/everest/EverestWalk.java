@@ -19,6 +19,6 @@ public final class EverestWalk {
         final Tower tower = new Tower();
         final OnEverest built = new OnEverest(real, tower);
         new BaseWalk(new Mapped(real).base("Mount Everest, from real elevation data, and what is built there",
-                built.kinds(), built.composed(), built.camp().start())).walked();
+                built.kinds(), built.composed(), built.lettings(), built.camp().start())).walked();
     }
 }

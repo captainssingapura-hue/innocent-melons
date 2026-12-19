@@ -37,11 +37,14 @@ class RestaurantRiddenTest {
     private static final double TICK = 1.0 / 120;
     private static final Path FIGURE = new Path("the figure");
     private static final Path TENANCY = new Path(RestaurantRide.TENANCY);
-    /** Where the bot is set down, just before the restaurant's way in, and how it is walked in and up. */
+    /**
+     * Where the bot is set down, just before the restaurant's way in, in the middle of its front; and how it is walked
+     * in, turned to its left, walked along to its stair at its left side, turned back and walked up.
+     */
     private static final String BEFORE = "0,-6.6,0,1";
-    private static final String UP = "CONTROL:0.3;SHIFT+W:3.6;:1";
+    private static final String UP = "CONTROL:0.3;SHIFT+W:0.6;@-90:0.5;SHIFT+W:1.85;@90:0.5;SHIFT+W:3.2;:1";
     /** The robot dog, which stops its propellers to come down and goes more slowly. */
-    private static final String DOG = "F;:0.8;SHIFT+W:9;:1";
+    private static final String DOG = "F;:0.8;SHIFT+W:2;@-90:1;SHIFT+W:4.6;@90:1;SHIFT+W:9;:1";
 
     private final RestaurantRide restaurant = new RestaurantRide();
     private final OnTheRide ride = restaurant.ride();
@@ -143,7 +146,7 @@ class RestaurantRiddenTest {
     @Test
     void aFigureUpstairsIsCarriedAndStaysOnTheUpperFloorWhileTheShuttleGoes() {
         final List<Scene> each = rode(0, BEFORE, UP + ";:14");
-        final Scene up = each.get(5);
+        final Scene up = each.get(7);
         final Scene last = each.getLast();
         final Spot was = within(up);
         final Spot is = within(last);

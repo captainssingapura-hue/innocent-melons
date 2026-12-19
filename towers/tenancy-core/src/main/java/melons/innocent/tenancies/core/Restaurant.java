@@ -7,6 +7,7 @@ import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.shophouses.core.Signs;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -14,12 +15,12 @@ import java.util.Map;
  * A hypothetical fast-food restaurant of two storeys as a tenancy, and what it is let: a room three bays of 4.5 m
  * wide, 12 m deep and two storeys high, of 4.2 m and 3.6 m; through it two shear walls on the bay lines from 50 cm
  * behind its middle to its back, leaving its front open across all three bays; about it the walls at its ends and
- * its back and the slabs under and over it, which are what it is let in and may not touch. Its own stair rises from
- * just inside its way in, in the middle bay; its counter and its kitchen are in the right bay, its tables upstairs
- * on either side. Its board is red with its name on it and nothing else: no mark of anybody's. All of it is in the
- * tenancy's own frame, the building having no say in it but the boxes it hands over.
+ * its back and the slabs under and over it, which are what it is let in and may not touch. It is the standard
+ * fast-food restaurant let there, told nothing but that room, its levels and what is kept, and its board, red with its
+ * name on it and nothing else: no mark of anybody's. All of it is in the tenancy's own frame, the building having no
+ * say in it but the boxes it hands over.
  */
-public record Restaurant(Tenancy kind) {
+public record Restaurant(Tenancy kind, FastFood standard) {
 
     /** Its room's half width and half depth, how high it is, and how thick what bounds it is. */
     private static final double WIDE = 675;
@@ -33,7 +34,7 @@ public record Restaurant(Tenancy kind) {
     private static final double WALLS = -50;
 
     public Restaurant() {
-        this(new Tenancy());
+        this(new Tenancy(), new FastFood(new Signs.Board("MCDONALDS", 0.78, 0.06, 0.05)));
     }
 
     /** How high its upper floor is over its lower. */
@@ -59,19 +60,21 @@ public record Restaurant(Tenancy kind) {
                 box(LINE - WALL / 2, LINE + WALL / 2, 0, HIGH, WALLS, DEEP));
     }
 
-    /** Its own stair: 1.2 m wide, in the middle bay, its first riser 1.2 m inside its front. */
-    public Stair stair() {
-        return new Stair.Straight(0, -DEEP + 120, 120, 28);
+    private Levels levels() {
+        return new Levels(List.of(0.0, UPPER));
     }
 
-    /** All that is said of it, but for its stair. */
+    /** Its own stair, as the standard puts it: along its left side. */
+    public Stair stair() {
+        return standard.stair(new Layout(new Room(room()), new Kept(kept()), levels())).orElseThrow();
+    }
+
+    /** All that is said of it, its stair {@code stair}. */
     public Map<Attribute, ValueObject> given(final Stair stair) {
-        return Map.of(kind.room(), new Room(room()), kind.kept(), new Kept(kept()), kind.levels(),
-                new Levels(List.of(0.0, UPPER)), kind.front(), new Front(140, 0, 300), kind.stair(), stair,
-                kind.sign(), new Signs.Board("MCDONALDS", 0.78, 0.06, 0.05), kind.fitout(), new Fitout.Eatery(
-                        box(300, 600, 0, 105, 0, 60), box(LINE + WALL / 2, 560, 0, UPPER - Renovation.SLAB, 300,
-                        312), List.of(new Spot(-450, UPPER, -300), new Spot(-450, UPPER, 0), new Spot(-450, UPPER,
-                        300), new Spot(450, UPPER, -300), new Spot(450, UPPER, 0), new Spot(450, UPPER, 300))));
+        final Map<Attribute, ValueObject> given = new HashMap<>(standard.given(kind, new Room(room()),
+                new Kept(kept()), levels()));
+        given.put(kind.stair(), stair);
+        return given;
     }
 
     /** It as an existence at {@code address}, its stair where it is meant to be. */

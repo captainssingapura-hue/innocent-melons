@@ -34,9 +34,11 @@
         <module>tower-walk</module>
         <!-- the second kind of generic building: a row of shop houses on shear walls, and a walk round some -->
         <module>shophouse-core</module>
-        <module>shophouse-walk</module>
         <!-- a tenancy within a building, fitted out in its own frame as renovation is; no card -->
         <module>tenancy-core</module>
+        <!-- lettings: which units of which building are let to which tenancy, set in the scene in its building -->
+        <module>tenancy-lettings</module>
+        <module>shophouse-walk</module>
     </modules>
 
     <dependencyManagement>

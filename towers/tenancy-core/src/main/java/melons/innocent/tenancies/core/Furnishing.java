@@ -24,13 +24,19 @@ record Furnishing(Fitout fitout) {
     private static final double GAP = 10;
 
     List<Work> works() {
+        if (fitout instanceof Fitout.Partitioned rooms) {
+            return rooms.walls().stream().map(wall -> new Work("the partition " + (rooms.walls().indexOf(wall) + 1),
+                    new Panel(wall, new Cover(new Materials.Render(), 0.95, 0.94, 0.9, false)))).toList();
+        }
         if (!(fitout instanceof Fitout.Eatery eatery)) {
             return List.of();
         }
         final List<Work> all = new ArrayList<>();
         all.add(new Work("the counter", new Panel(eatery.counter(), new Cover(new Materials.Timber()))));
-        all.add(new Work("the kitchen's partition", new Panel(eatery.kitchen(), new Cover(new Materials.Render(),
-                0.95, 0.95, 0.93, false))));
+        for (int piece = 0; piece < eatery.kitchen().size(); piece++) {
+            all.add(new Work("the kitchen's partition piece " + (piece + 1), new Panel(eatery.kitchen().get(piece),
+                    new Cover(new Materials.Render(), 0.95, 0.95, 0.93, false))));
+        }
         for (int which = 0; which < eatery.tables().size(); which++) {
             final Spot at = eatery.tables().get(which);
             final String table = "table " + (which + 1);

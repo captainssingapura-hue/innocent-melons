@@ -3,6 +3,7 @@ package melons.innocent.demos.everest;
 import melons.innocent.grounds.real.Camp;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.works.Sited;
+import melons.innocent.tenancies.lettings.Lettings;
 import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.core.Tower;
 
@@ -27,6 +28,11 @@ public record OnEverest(Camp camp, CampStreet street) {
     /** The kinds of building there are on it. */
     public List<Generic> kinds() {
         return List.of(camp.tower(), street.kind());
+    }
+
+    /** What is let in what is built, as the map's set-up says: the street's shops, restaurants and flats. */
+    public Lettings lettings() {
+        return street.lettings();
     }
 
     public List<Sited.Asked> composed() {
