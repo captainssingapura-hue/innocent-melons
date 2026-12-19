@@ -29,8 +29,8 @@ public final class CarriagewaysMap extends Application {
         final double datum = ridge.chart().base().called().datum();
         final RidgeRoads roads = new RidgeRoads();
         final OverLand over = new OverLand(land, datum);
-        final List<Deck> decks = List.of(over.deck(roads.eastbound(), roads.ramp()), over.deck(roads.westbound(), roads
-                .ramp()));
+        final List<Deck> decks = List.of(over.deck("Eastbound", roads.along(false)), over.deck("Westbound", roads
+                .along(true)));
         final Deck shown = decks.get("west".equals(System.getProperty("road.profile", "east")) ? 1 : 0);
         new LandMap(ridge.chart().with(new Lines(decks)).along(new Profile(land, datum, shown.course(), APART,
                 ridge.peaks().named(), NEAR)).planned(shown.plan())).shown(stage);

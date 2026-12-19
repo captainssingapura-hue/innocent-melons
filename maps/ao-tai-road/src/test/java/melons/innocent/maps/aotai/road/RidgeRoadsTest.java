@@ -57,8 +57,10 @@ class RidgeRoadsTest {
 
     @Test
     void noBendIsTighterThanAHundredAndFiftyMetres() {
-        roads.map().sections().forEach(one -> assertTrue(Math.abs(one.section().works().out(Way.MAIN).bend().value())
-                <= 1 / 15_000.0, one.section().name()));
+        // but round the ramp
+        roads.map().sections().stream().filter(one -> one.asked().stated().isEmpty()).forEach(one ->
+                assertTrue(Math.abs(one.section().works().out(Way.MAIN).bend().value()) <= 1 / 15_000.0,
+                        one.section().name()));
     }
 
     @Test
@@ -105,7 +107,7 @@ class RidgeRoadsTest {
         final AoTai ridge = new AoTai();
         final OverLand over = new OverLand(ridge.chart().base().natural(), ridge.chart().base().called().datum());
         for (final Carriageway way : List.of(roads.eastbound(), roads.westbound())) {
-            final Deck deck = over.deck(way, roads.ramp());
+            final Deck deck = over.deck(way.name(), List.of(way.trace(roads.ramp())));
             for (final Deck.Stop stop : deck.stops()) {
                 final double left = left(ridge.crest(), stop);
                 assertTrue(way.westbound() ? left > 0 : left < 0, way.name() + " is over the crest at " + stop);

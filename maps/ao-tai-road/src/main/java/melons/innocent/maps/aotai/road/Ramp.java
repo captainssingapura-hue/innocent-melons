@@ -10,8 +10,12 @@ import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.Run;
 import melons.innocent.road.sections.Way;
+import melons.innocent.road.sections.making.Step;
+import melons.innocent.road.sections.making.Trace;
 import melons.innocent.road.spec.Pose;
+import melons.innocent.road.spec.Side;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -37,6 +41,7 @@ public record Ramp(double x, double z, double way, double west, double east, int
     private static final double PERCENT = 100;
     private static final double BACK = 180;
     private static final double EASY = 1.02;
+    private static final double BANKED = 3;
 
     /** The first, at the crest's km 9.9, down eastward. */
     public Ramp() {
@@ -62,6 +67,16 @@ public record Ramp(double x, double z, double way, double west, double east, int
 
     /** Where a carriageway comes to it from the west, or leaves it westward: the road's end there, the way it goes. */
     public End westward(final boolean westbound) {
+        return end(westbound, westbound ? 1 : -1, west);
+    }
+
+    /** Where a carriageway leaves it eastward, or comes to it from the east. */
+    public End eastward(final boolean westbound) {
+        return end(westbound, westbound ? -1 : 1, east);
+    }
+
+    /** Where a carriageway goes into its ring, or out of that: so far behind the middle of it, or on past it. */
+    private End end(final boolean westbound, final int on, final double up) {
         final double edge = edge(westbound);
         // gone into the ring from nought, heading along the map: where its middle is from there
         final End in = new PlainSection("into a ring", new End(new Pose(0, 0, 0, 0), new Grade(0), new Crossfall(0),
@@ -69,12 +84,32 @@ public record Ramp(double x, double z, double way, double west, double east, int
                         new Crossfall(0)), LANES).works().out(Way.MAIN);
         final double turned = StrictMath.toRadians(in.at().heading());
         final double aside = edge * StrictMath.cos(turned) - in.at().x();
-        final double before = in.at().z() + edge * StrictMath.sin(turned);
+        final double along = on * (in.at().z() + edge * StrictMath.sin(turned));
         final double heading = westbound ? way + BACK : way;
-        final double on = StrictMath.toRadians(heading);
-        final double along = westbound ? before : -before;
-        return new End(new Pose(x * METRE + aside * StrictMath.cos(on) + along * StrictMath.sin(on), z * METRE - aside
-                * StrictMath.sin(on) + along * StrictMath.cos(on), west * METRE, heading), new Grade(slope(westbound)),
+        final double to = StrictMath.toRadians(heading);
+        return new End(new Pose(x * METRE + aside * StrictMath.cos(to) + along * StrictMath.sin(to), z * METRE - aside
+                * StrictMath.sin(to) + along * StrictMath.cos(to), up * METRE, heading), new Grade(slope(westbound)),
                 new Crossfall(CAMBER), new Curvature(0), LANES);
+    }
+
+    /**
+     * A carriageway round and round it, called {@code name}: eased into its ring, as many times round as it goes, and
+     * eased out along the line it came by. It comes off its camber as it is eased in, and is turned into the ring over
+     * a quarter round after that. It is told half a turn at a time, so that no piece of it lies over itself.
+     */
+    public Trace wound(final String name, final boolean westbound) {
+        final double bend = -1 / edge(westbound);
+        final double eased = eased(westbound);
+        final double half = (2 * StrictMath.PI * edge(westbound) * turns - eased) / (2 * turns);
+        final List<Step> bends = new ArrayList<>(List.of(new Step(eased, bend)));
+        for (int k = 0; k < 2 * turns; k++) {
+            bends.add(new Step(half, bend));
+        }
+        bends.add(new Step(eased, 0));
+        final double round = half * 2 * turns;
+        final List<Step> falls = List.of(new Step(eased, 0), new Step(half / 2, -BANKED), new Step(round - half,
+                -BANKED), new Step(half / 2, 0), new Step(eased, CAMBER));
+        final End from = westbound ? eastward(true) : westward(false);
+        return new Trace(name, from, Side.RIGHT, bends, List.of(new Step(round + 2 * eased, slope(westbound))), falls);
     }
 }

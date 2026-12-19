@@ -3,6 +3,7 @@ package melons.innocent.maps.aotai.road;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.road.sections.Owned;
 import melons.innocent.road.sections.Way;
+import melons.innocent.road.sections.making.Trace;
 import melons.innocent.road.spec.Pose;
 
 import java.util.ArrayList;
@@ -22,11 +23,12 @@ public record OverLand(Relief land, double datum) {
     /** Places nearer each other than this, where one section goes on from another, are one. */
     private static final double SAME = 1;
 
-    /** How {@code way} lies, between the west end and {@code ramp}. */
-    public Deck deck(final Carriageway way, final Ramp ramp) {
+    /** How a carriageway called {@code name} lies, gone along {@code road} one after another. */
+    public Deck deck(final String name, final List<Trace> road) {
         final List<Deck.Stop> stops = new ArrayList<>();
         double gone = 0;
-        for (final Owned one : way.trace(ramp).cut(List.of(), new Owned.Owner.OfRoad(RidgeRoads.NAME)).sections()) {
+        for (final Owned one : road.stream().flatMap(trace -> trace.cut(List.of(), new Owned.Owner.OfRoad(
+                RidgeRoads.NAME)).sections().stream()).toList()) {
             for (final Pose at : one.section().works().path(new Way(Way.MAIN, 1, Way.MAIN, 1), APART)) {
                 final double x = at.x() / METRE;
                 final double z = at.z() / METRE;
@@ -37,6 +39,6 @@ public record OverLand(Relief land, double datum) {
                 }
             }
         }
-        return new Deck(way.name(), stops);
+        return new Deck(name, stops);
     }
 }
