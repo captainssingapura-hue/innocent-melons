@@ -20,6 +20,8 @@ record Stretches() {
                     3_020, 17_875, 3_086);
             case 3 -> plan("from the second ramp to the third", 17_875, 3_284, 20_600, 3_402, 25_000, 3_222, 25_850,
                     3_251);
+            case 4 -> plan("from the third ramp to the fourth", 25_850, 3_333, 27_000, 3_378, 29_900, 3_245, 30_400,
+                    3_263);
             default -> throw new IllegalArgumentException("no stretch " + number + " is planned yet");
         };
         return new Stretch(number, number > 1 ? Optional.of(ramps.get(number - 2)) : Optional.empty(), ramps.get(number

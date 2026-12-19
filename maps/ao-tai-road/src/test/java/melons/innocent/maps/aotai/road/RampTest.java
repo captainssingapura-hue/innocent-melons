@@ -51,25 +51,34 @@ class RampTest {
 
     @Test
     void thereIsRoomForALorryUnderEveryTurnAndCrossing() {
-        final MapWorks works = new MapWorks(roads.map());
-        double least = Double.POSITIVE_INFINITY;
-        int over = 0;
-        for (final Owned one : roads.map().sections().stream().filter(section -> section.asked().stated().isPresent())
-                .toList()) {
-            for (final Pose at : one.section().works().path(new Way(Way.MAIN, 1, Way.MAIN, 1), 500)) {
-                final List<Double> heights = works.heights(at.x(), at.z()).values().stream().sorted().toList();
-                for (int k = 1; k < heights.size(); k++) {
-                    final double room = heights.get(k) - heights.get(k - 1);
-                    // where one piece goes on from another both are there, at one height
-                    if (room > 1) {
-                        least = Math.min(least, room);
-                        over++;
+        final RoadMap all = roads.map();
+        for (final Ramp ramp : roads.ramps()) {
+            final List<Owned> near = all.sections().stream().filter(one -> near(ramp, one)).toList();
+            final MapWorks works = new MapWorks(new RoadMap(all.roads(), List.of(), near));
+            double least = Double.POSITIVE_INFINITY;
+            int over = 0;
+            for (final Owned one : near) {
+                for (final Pose at : one.section().works().path(new Way(Way.MAIN, 1, Way.MAIN, 1), 500)) {
+                    final List<Double> heights = works.heights(at.x(), at.z()).values().stream().sorted().toList();
+                    for (int k = 1; k < heights.size(); k++) {
+                        final double room = heights.get(k) - heights.get(k - 1);
+                        // where one piece goes on from another both are there, at one height
+                        if (room > 1) {
+                            least = Math.min(least, room);
+                            over++;
+                        }
                     }
                 }
             }
+            assertTrue(over > 1_000, "" + over);
+            assertTrue(least > 900, "only " + least / 100 + " m at " + ramp);
         }
-        assertTrue(over > 1_000, "" + over);
-        assertTrue(least > 900, "only " + least / 100 + " m");
+    }
+
+    /** Whether a section comes near enough a ramp to pass over it, or under: none is as long as that is far. */
+    private boolean near(final Ramp ramp, final Owned one) {
+        return Stream.of(one.section().works().in(Way.MAIN), one.section().works().out(Way.MAIN)).anyMatch(end -> Math
+                .hypot(end.at().x() / 100 - ramp.x(), end.at().z() / 100 - ramp.z()) < 400);
     }
 
     @Test
