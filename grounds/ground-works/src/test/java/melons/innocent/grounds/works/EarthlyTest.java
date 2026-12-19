@@ -36,13 +36,12 @@ class EarthlyTest {
     }
 
     private final Rim rim = new Rim();
-    private final Sited piers = new Shown(new Sited(rim.natural(), rim.tower(), List.of(rim.asked()))).sited()
-            .getFirst();
+    private final List<Sited> ways = List.of(rim.sited(), rim.sited(new Filled.Solid()), rim.sited(new Filled.Earth(20,
+            150)));
 
     @Test
     void itIsAsTheLandIsWalkedOnAndTheGroundworksInItAreTogether() {
-        for (final Sited sited : List.of(piers, piers.filled(new Filled.Solid()), piers.filled(new Filled.Earth(20,
-                150)))) {
+        for (final Sited sited : ways) {
             final Earthly earthly = sited.earthly();
             // the land as it is walked on, with no building and no groundwork on it
             final Underneath below = new Underneath(new InScene(sited.land().scene(), false), -100_000);
@@ -90,8 +89,7 @@ class EarthlyTest {
 
     @Test
     void aBuildingIsSetInItsGroundworkByTheGlueAndNoDeeper() {
-        for (final Sited sited : List.of(piers, piers.filled(new Filled.Solid()), piers.filled(new Filled.Earth(20,
-                150)))) {
+        for (final Sited sited : ways) {
             assertEquals(List.of(), new Joined(sited).problems());
         }
         // and two that stand in each other's groundwork are found

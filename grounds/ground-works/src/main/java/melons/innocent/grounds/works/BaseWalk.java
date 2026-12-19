@@ -15,17 +15,16 @@ import java.util.Optional;
 
 /**
  * The walk over a base: its land with whatever is composed on it, each building on its groundwork, as one scene
- * gone about on foot and on the wing; the land's edge, its peaks' signs and the ways its groundwork is shown in the
- * walk's window. Every map is opened by this and by nothing of its own.
+ * gone about on foot and on the wing; the land's edge and its peaks' signs in the walk's window. Every map is opened by
+ * this and by nothing of its own.
  */
 public record BaseWalk(Base base) {
 
     public void walked() throws IOException {
-        final Shown shown = new Shown(new Sited(base.natural(), base.kinds(), base.composed(),
-                base.lettings()));
-        final InScene setting = new InScene(shown.scenes().get(shown.first()), false);
+        final Sited sited = new Sited(base.natural(), base.kinds(), base.composed(), base.lettings());
+        final InScene setting = new InScene(sited.scene(), false);
         final Engines walking = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
-        new Walk(base.title(), (card, look) -> new WorksPlace(card, look, shown, setting, Optional.of(walking),
+        new Walk(base.title(), (card, look) -> new WorksPlace(card, look, sited, setting, Optional.of(walking),
                 Optional.of(base.said()), base.called()), new AtWork(setting, walking, scene -> { }).told(
                         new Flying(base.over().apply(new Underneath(setting, -30_000)), base.start(), new KeptOut(
                                 setting), walking))).run();
