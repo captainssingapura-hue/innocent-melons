@@ -22,10 +22,13 @@ record Stretches() {
                     3_251);
             case 4 -> plan("from the third ramp to the fourth", 25_850, 3_333, 27_000, 3_378, 29_900, 3_245, 30_400,
                     3_263);
+            case 5 -> plan("from the fourth ramp to the fifth", 30_400, 3_378, 33_600, 3_500, 34_000, 3_500, 34_600,
+                    3_525);
+            case 6 -> plan("from the fifth ramp to where the road turns back", 34_600, 3_624, 37_700, 3_746);
             default -> throw new IllegalArgumentException("no stretch " + number + " is planned yet");
         };
-        return new Stretch(number, number > 1 ? Optional.of(ramps.get(number - 2)) : Optional.empty(), ramps.get(number
-                - 1), plan);
+        return new Stretch(number, number > 1 ? Optional.of(ramps.get(number - 2)) : Optional.empty(), new RidgeRoads()
+                .landings().get(number - 1), plan);
     }
 
     /** Heights by the crest, {@code told} how far along it and how high in turn, in metres. */

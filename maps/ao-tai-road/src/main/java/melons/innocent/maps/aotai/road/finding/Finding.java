@@ -2,6 +2,7 @@ package melons.innocent.maps.aotai.road.finding;
 
 import melons.innocent.maps.aotai.AoTai;
 import melons.innocent.maps.aotai.road.Carriageway;
+import melons.innocent.maps.aotai.road.Landing;
 import melons.innocent.maps.aotai.road.Ramp;
 import melons.innocent.maps.aotai.road.RidgeRoad;
 import melons.innocent.maps.aotai.road.Written;
@@ -71,9 +72,9 @@ public final class Finding {
 
     private Carriageway found(final Stretch stretch, final boolean westbound) {
         final int side = westbound ? 1 : -1;
-        final Ramp east = stretch.east();
-        final Meets last = new Meets(east.west(), east.rises(westbound), Carriageway.RUN);
-        final Spot to = spot(east.westward(westbound), east.west());
+        final Landing east = stretch.east();
+        final Meets last = new Meets(east.west(westbound), east.rises(westbound), Carriageway.RUN);
+        final Spot to = spot(east.westward(westbound), east.west(westbound));
         final Optional<Spot> ramp = stretch.west().map(west -> spot(west.eastward(westbound), west.east()));
         final Meets first = stretch.west().map(west -> new Meets(west.east(), west.rises(westbound), Carriageway.RUN))
                 .orElse(new Meets(FIRST, 0, 0));

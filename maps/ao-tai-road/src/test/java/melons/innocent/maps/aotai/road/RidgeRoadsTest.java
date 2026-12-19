@@ -30,15 +30,17 @@ class RidgeRoadsTest {
 
     private final RidgeRoads roads = new RidgeRoads();
     private final RidgeStandard standard = new RidgeStandard();
-    /** How many stretches there are, each ending at a ramp. */
-    private final int many = roads.ramps().size();
+    /** How many stretches there are, each ending at a ramp but the last, where the road turns back. */
+    private final int many = roads.landings().size();
 
     @Test
     void nothingIsWrongWithWhatIsSpecified() {
         final MapWorks works = new MapWorks(roads.map());
         assertEquals(List.of(), checks(works).found());
-        // two ways, each gone through from its one end to its other
-        assertEquals(2, works.courses(RidgeRoads.NAME).size());
+        // one way there and back, gone through from its one end to its other
+        assertEquals(1, works.courses(RidgeRoads.NAME).size());
+        assertEquals(1, works.entries().size());
+        assertEquals(1, works.exits().size());
         assertEquals(roads.map().sections().size(), works.courses(RidgeRoads.NAME).stream().mapToInt(course -> course
                 .steps().size()).sum());
     }
@@ -46,10 +48,10 @@ class RidgeRoadsTest {
     @Test
     void eachComesToItsRampsAsTheyHaveIt() {
         for (int k = 1; k <= many; k++) {
-            final Ramp ramp = roads.ramps().get(k - 1);
-            meets(ramp.westward(false), out(roads.trace(k, false)));
-            meets(ramp.westward(true), roads.trace(k, true).from());
-            if (k < many) {
+            final Landing landing = roads.landings().get(k - 1);
+            meets(landing.westward(false), out(roads.trace(k, false)));
+            meets(landing.westward(true), roads.trace(k, true).from());
+            if (landing instanceof Ramp ramp) {
                 meets(ramp.eastward(false), roads.trace(k + 1, false).from());
                 meets(ramp.eastward(true), out(roads.trace(k + 1, true)));
             }
@@ -183,6 +185,24 @@ class RidgeRoadsTest {
                     assertTrue(westbound ? right < -60 : right > 50, "" + right);
                 }
             }
+        }
+    }
+
+    @Test
+    void itTurnsBackBelowTheTopAndShortOfIt() {
+        final Turn turn = roads.turn();
+        final Trace round = turn.turned("round");
+        meets(turn.westward(false), round.from());
+        meets(turn.westward(true), out(round));
+        Assumptions.assumeTrue(hasLand(), "the elevation cache has not the files");
+        final AoTai ridge = new AoTai();
+        final Profile.Stop top = ridge.crest().stops().getLast();
+        final Deck deck = new OverLand(ridge.chart().base().natural(), ridge.chart().base().called().datum()).deck(
+                "round", List.of(round));
+        for (final Deck.Stop stop : deck.stops()) {
+            assertTrue(Math.hypot(stop.x() - top.at().x(), stop.z() - top.at().z()) > 200, "too near the top: " + stop);
+            assertTrue(stop.up() < top.metres() - 9, "too high by the top: " + stop);
+            assertTrue(stop.over() > 2, "in the ground: " + stop);
         }
     }
 }
