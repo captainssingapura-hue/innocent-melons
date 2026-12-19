@@ -18,7 +18,7 @@ record Turns() implements StatelessFunctionalObject {
     String turn(final double round) {
         final String side = round > 0 ? "right" : "left";
         final double far = Math.abs(round);
-        if (far < STRAIGHT) {
+        if (straight(round)) {
             return "Go straight on";
         } else if (far < BEAR) {
             return "Bear " + side;
@@ -28,6 +28,11 @@ record Turns() implements StatelessFunctionalObject {
             return "Turn sharp " + side;
         }
         return "Turn back";
+    }
+
+    /** Whether so far round is no turn at all, but straight on. */
+    boolean straight(final double round) {
+        return Math.abs(round) < STRAIGHT;
     }
 
     /** One, two, three... as first, second, third. */

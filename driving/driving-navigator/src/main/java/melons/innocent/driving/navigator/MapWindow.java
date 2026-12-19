@@ -30,6 +30,8 @@ final class MapWindow {
     private final Supplier<Optional<Fix>> car;
     private final Telling telling;
     private final Seated seated;
+    private final Led line;
+    private final Optional<Place> first;
     private final Canvas canvas = new Canvas();
     private final Stage stage = new Stage();
     private final AtomicReference<Plan> planned = new AtomicReference<>();
@@ -44,18 +46,22 @@ final class MapWindow {
     private double heldY;
 
     MapWindow(final Roads roads, final Supplier<Optional<Fix>> car, final Called called,
-              final Seated seated) {
+              final Seated seated, final Led line, final Optional<Place> first) {
         this.roads = roads;
         this.car = car;
         this.telling = new Telling(called);
         this.seated = seated;
+        this.line = line;
+        this.first = first;
     }
 
     /** It opened, its roads being made ready meanwhile on a thread of their own. */
     void shown() {
         Thread.ofPlatform().daemon().name("navigator plan").start(() -> {
             planned.set(new Plan(roads));
-            guide.set(new Guide(roads.layout()));
+            final Guide made = new Guide(roads.layout());
+            first.ifPresent(made::to);
+            guide.set(made);
         });
         final Pane middle = new Pane(canvas);
         middle.setMinSize(0, 0);
@@ -118,6 +124,9 @@ final class MapWindow {
         telling.told(fix.get(), spot);
         final Guide led = guide.get();
         telling.guided(led == null ? Optional.empty() : led.along(spot));
+        if (led != null) {
+            line.along(led.route(), led.lane());
+        }
         telling.back().setVisible(away.isPresent());
         final GraphicsContext g = canvas.getGraphicsContext2D();
         map.drawn(g, looking(fix.get()), fix.get(), before.orElse(""), (drawing, at) -> {

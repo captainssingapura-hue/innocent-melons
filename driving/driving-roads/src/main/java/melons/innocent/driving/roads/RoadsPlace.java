@@ -6,10 +6,13 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.driving.navigator.Fix;
+import melons.innocent.driving.navigator.Lead;
 import melons.innocent.road.spec.Padding;
 import melons.innocent.road.tiles.Roads;
 
 import java.util.Optional;
+import java.util.function.Supplier;
 
 /**
  * Roads over flat ground and under it, as a place to be driven round: drawn in tiles round the eye
@@ -22,6 +25,7 @@ final class RoadsPlace implements Place {
 
     private final TiledRoads roads;
     private final Underfoot underfoot;
+    private final Leading leading;
     private final Runnable each;
     private double eyeX;
     private double eyeZ;
@@ -30,15 +34,23 @@ final class RoadsPlace implements Place {
 
     /**
      * {@code roads} over {@code land} on {@code card}, looked at first from ({@code x}, {@code z}); {@code each} done
-     * once a frame, on the thread that draws it and moves what is on it.
+     * once a frame, on the thread that draws it and moves what is on it; the car that {@code car} says the place of led
+     * along the line that {@code lead} says.
      */
     RoadsPlace(final Card card, final Laid laid, final Roads roads, final Padding.Cover land, final double x,
-               final double z, final Runnable each) {
+               final double z, final Runnable each, final Supplier<Optional<Lead>> lead,
+               final Supplier<Optional<Fix>> car) {
         this.each = each;
         this.underfoot = new Underfoot(roads);
         this.eyeX = x;
         this.eyeZ = z;
         this.roads = new TiledRoads(card, laid, roads, land);
+        try {
+            this.leading = new Leading(card, laid, lead, car);
+        } catch (final RuntimeException refused) {
+            this.roads.close();
+            throw refused;
+        }
     }
 
     @Override
@@ -64,6 +76,7 @@ final class RoadsPlace implements Place {
         eyeZ = camera.eye().z();
         roads.readied(eyeX, eyeZ);
         each.run();
+        leading.readied();
     }
 
     @Override
@@ -79,10 +92,17 @@ final class RoadsPlace implements Place {
     @Override
     public void drawn(final Pass pass, final Camera camera) {
         roads.drawn(pass, camera);
+        leading.drawn(pass, camera);
+    }
+
+    @Override
+    public void seenThrough(final Pass pass, final Camera camera) {
+        leading.seenThrough(pass, camera);
     }
 
     @Override
     public void close() {
+        leading.close();
         roads.close();
     }
 }

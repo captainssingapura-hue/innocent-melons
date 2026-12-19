@@ -40,6 +40,7 @@ final class Guide {
     private int lost;
     private double come;
     private boolean there;
+    private int lane;
 
     Guide(final Layout layout) {
         this.layout = layout;
@@ -70,6 +71,11 @@ final class Guide {
         return route;
     }
 
+    /** Which lane the car was in where the route sets out, the first the rightmost; 0, in none. */
+    int lane() {
+        return lane;
+    }
+
     /** How far along the route the car has come, in centimetres. */
     double come() {
         return come;
@@ -82,10 +88,14 @@ final class Guide {
         }
         final Optional<Place> here = car.filter(spot -> layout.lines().containsKey(spot.road())).map(spot -> new Place(
                 spot.road(), spot.along()));
+        final Optional<Route> was = route;
         if (route.isEmpty()) {
             here.ifPresent(this::routed);
         } else if (here.isPresent() && !there && !followed(here.get()) && ++lost > LOST) {
             routed(here.get());
+        }
+        if (!route.equals(was)) {
+            lane = car.map(Spot::lane).orElse(0);
         }
         if (route.isEmpty()) {
             return Optional.of(new Told(here.isPresent() ? "No way there from here" : "Finding the way", 0, 0, 0));
