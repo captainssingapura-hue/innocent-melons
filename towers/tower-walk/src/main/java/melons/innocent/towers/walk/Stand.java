@@ -61,7 +61,7 @@ public record Stand(Generic tower, Matrix matrix, Resolved resolved) {
 
     /** Those towers of {@code matrix}. */
     public Stand(final Generic tower, final Matrix matrix) {
-        this(tower, matrix, new Resolver(new Plan(tower.all()), matrix.existences()).resolved(new Stand(tower,
+        this(tower, matrix, new Resolver(new Plan(tower.all()), matrix.existences(tower)).resolved(new Stand(tower,
                 matrix, new Resolved(Map.of())).asks()));
     }
 
@@ -69,7 +69,7 @@ public record Stand(Generic tower, Matrix matrix, Resolved resolved) {
     private List<Ask> asks() {
         final List<Ask> towers = matrix.stood().stream().map(one -> new Ask(one.existence().id(), tower.attached()))
                 .toList();
-        final Resolved first = new Resolver(new Plan(tower.all()), matrix.existences()).resolved(towers);
+        final Resolved first = new Resolver(new Plan(tower.all()), matrix.existences(tower)).resolved(towers);
         final List<Ask> asks = new ArrayList<>(towers);
         for (final Ask one : towers) {
             tower.offers().aspects().values().forEach(aspect -> asks.add(new Ask(one.of(), aspect)));
@@ -117,12 +117,13 @@ public record Stand(Generic tower, Matrix matrix, Resolved resolved) {
     /** How the faces of {@code one} and of all that is attached to it are laid out, in the tower's frame. */
     Faces faces(final Matrix.Stood one) {
         final Id id = one.existence().id();
-        final List<Panel> all = new ArrayList<>(had(new Ask(id, tower.faces()), Faces.class).panels());
+        final Faces own = had(new Ask(id, tower.faces()), Faces.class);
+        final List<Panel> all = new ArrayList<>(own.panels());
         for (final Attached attached : attached(id)) {
             answer(id, attached, new Aspects.SurfaceLayout(), Faces.class).panels().forEach(piece -> all.add(
                     new Panel(attached.seat().out(piece.box()), piece.cover())));
         }
-        return new Faces(all);
+        return new Faces(all, own.sheets());
     }
 
     /** The boxes of {@code one} and of all that is attached to it, where it stands. */
@@ -178,13 +179,14 @@ public record Stand(Generic tower, Matrix matrix, Resolved resolved) {
 
     Faces faces(final Matrix.Stood one, final Scene scene) {
         final Id id = one.existence().id();
-        final List<Panel> all = new ArrayList<>(had(new Ask(id, tower.faces()), Faces.class).panels());
+        final Faces own = had(new Ask(id, tower.faces()), Faces.class);
+        final List<Panel> all = new ArrayList<>(own.panels());
         for (final Attached attached : attached(id)) {
             if (scene.umbrella(new Path(name(one), attached.name())) instanceof Faced now) {
                 all.addAll(now.faces());
             }
         }
-        return new Faces(all);
+        return new Faces(all, own.sheets());
     }
 
     /** The first look at what a flight among them meets. */

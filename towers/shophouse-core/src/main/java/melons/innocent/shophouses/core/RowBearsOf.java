@@ -16,9 +16,10 @@ import java.util.List;
 
 /**
  * Where a row of shop houses bears on what is under it: a strip under each shear wall from its front to its back,
- * and one under its back wall. A row on shear walls bears along lines, where a tower bears on spots.
+ * and one under its back wall, wherever the row's back is. A row on shear walls bears along lines, where a tower
+ * bears on spots.
  */
-public record RowBearsOf(Attribute skeleton) implements Derivation {
+public record RowBearsOf(Attribute skeleton, Attribute fronts) implements Derivation {
 
     @Override
     public String name() {
@@ -27,12 +28,15 @@ public record RowBearsOf(Attribute skeleton) implements Derivation {
 
     @Override
     public List<Stage> stages() {
-        return List.of(new Own(List.of(skeleton)));
+        return List.of(new Own(List.of(skeleton, fronts)));
     }
 
     @Override
     public ValueObject computed(final Told told) {
-        final Skeleton frame = told.one(0, Skeleton.class);
+        final List<ValueObject> given = told.all(0, ValueObject.class);
+        final Skeleton frame = (Skeleton) given.get(0);
+        // its back is at its most along, or at its least where it fronts the other way
+        final double back = given.get(1) instanceof Fronts.TowardMore ? -frame.deep() : frame.deep() - Raised.WALL;
         final double wide = frame.wide();
         final double deep = frame.deep();
         final List<Bounds> feet = new ArrayList<>();
@@ -40,7 +44,7 @@ public record RowBearsOf(Attribute skeleton) implements Derivation {
             final double from = Math.clamp(line - Raised.WALL / 2, -wide, wide - Raised.WALL);
             feet.add(new Bounds(new Spot(from, 0, -deep), new Spot(from + Raised.WALL, 0, deep)));
         }
-        feet.add(new Bounds(new Spot(-wide, 0, deep - Raised.WALL), new Spot(wide, 0, deep)));
+        feet.add(new Bounds(new Spot(-wide, 0, back), new Spot(wide, 0, back + Raised.WALL)));
         return new Bearings(feet);
     }
 }

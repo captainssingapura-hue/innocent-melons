@@ -75,7 +75,7 @@ public final class WorksPlace implements Place {
         try {
             land = new LandPlace(card, laid, first.land(), Optional.empty(), what.orElse("a basin, a plateau and"
                     + " a valley between"), Optional.empty(), called);
-            towers = new TowersPlace(card, laid, first.towers(), scene, walking, false);
+            towers = new TowersPlace(card, laid, first.stands(), scene, walking, false);
             looks = new Looks(card, laid);
             final Meshed meshed = new Meshed(looks, new Surfaced());
             for (int way = 0; way < shown.names().size(); way++) {
