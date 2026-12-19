@@ -29,14 +29,15 @@ import java.util.List;
  * @param speed   how fast it is made for, in km/h
  * @param camber  how it falls across on a straight, to the right, in percent
  * @param banked  and in a curve, into it
+ * @param wide    how far round a curve goes at the least that is not banked, in centimetres
  */
 public record Drawn(String name, End from, End to, List<Corner> corners, double right, double left, double ended,
-                    double speed, double camber, double banked) implements Scalar {
+                    double speed, double camber, double banked, double wide) implements Scalar {
 
     /** Over how long at the least it comes from how an end falls across to its own fall, in centimetres. */
     private static final double LEANS = 2_000;
     /** And for each km/h twice over: the faster it is, the more gently. */
-    private static final double GENTLY = 1.2;
+    private static final double GENTLY = 1.7;
     private static final double SHARE = 0.49;
     /** How near it is to come to its end, in centimetres. */
     private static final double NEAR = 0.01;
@@ -44,6 +45,12 @@ public record Drawn(String name, End from, End to, List<Corner> corners, double 
 
     public Drawn {
         corners = List.copyOf(corners);
+    }
+
+    /** Banked in every curve, however wide. */
+    public Drawn(final String name, final End from, final End to, final List<Corner> corners, final double right,
+                 final double left, final double ended, final double speed, final double camber, final double banked) {
+        this(name, from, to, corners, right, left, ended, speed, camber, banked, Double.POSITIVE_INFINITY);
     }
 
     /**
@@ -54,7 +61,7 @@ public record Drawn(String name, End from, End to, List<Corner> corners, double 
         final End first = relaxed(from, Side.LEFT);
         final End last = relaxed(to.reversed(), Side.RIGHT).reversed();
         return new Drawn(name, from, to, List.of(on(first, far), on(last, -far)), right, left, ended, speed, camber,
-                banked);
+                banked, wide);
     }
 
     private Corner on(final End end, final double far) {
@@ -65,10 +72,10 @@ public record Drawn(String name, End from, End to, List<Corner> corners, double 
     /** It, rising and falling as {@code profile} has it. */
     public Trace trace(final Rising profile) {
         final List<Step> bends = new ArrayList<>(List.of(new Step(easing(from), 0)));
-        final List<Step> falls = new ArrayList<>();
+        final Leaning leaning = new Leaning(from.fall().percent(), camber, Math.max(LEANS, GENTLY * speed * speed));
         final Line line = line();
         double on = line.far(0);
-        double straight = easing(from) + on;
+        double gone = easing(from);
         for (int k = 1; k <= corners.size(); k++) {
             final Turning.Curve curve = curve(line, k);
             final double sign = Math.signum(line.turned(k));
@@ -78,20 +85,18 @@ public record Drawn(String name, End from, End to, List<Corner> corners, double 
             }
             bends.addAll(List.of(new Step(on - curve.taken(), 0), new Step(curve.eased(), sign / curve.radius()),
                     new Step(curve.round(), sign / curve.radius()), new Step(curve.eased(), 0)));
-            leans(falls, straight - curve.taken(), k == 1);
-            falls.addAll(List.of(new Step(curve.eased(), sign * banked), new Step(curve.round(), sign * banked),
-                    new Step(curve.eased(), camber)));
+            final double begun = gone + on - curve.taken() + curve.eased();
+            if (curve.radius() < wide) {
+                leaning.banked(begun, begun + curve.round(), sign * banked);
+            }
+            gone = begun + curve.round() + curve.eased();
             on = line.far(k) - curve.taken();
-            straight = on;
         }
         if (on < 0) {
             throw new IllegalArgumentException(name + " has no room after its last curve: " + -on / 100 + " m");
         }
         bends.addAll(List.of(new Step(on, 0), new Step(easing(to), to.bend().value())));
-        final double rest = straight + easing(to);
-        leans(falls, Math.max(0, rest - leaning()), corners.isEmpty());
-        falls.add(new Step(Math.min(rest, leaning()), to.fall().percent()));
-        return arrived(bends, falls, profile);
+        return arrived(bends, leaning.ended(gone + on + easing(to), to.fall().percent()), profile);
     }
 
     /** From where it is out of the bend at its one end, by its corners, to where it goes into that at the other. */
@@ -122,17 +127,6 @@ public record Drawn(String name, End from, End to, List<Corner> corners, double 
                     + " the lines its ends are on");
         }
         return new Trace(name, from, Side.RIGHT, bends, profile.slopes(flat), falls);
-    }
-
-    /** A straight so long; the first, its fall across coming from how its end is to its own. */
-    private void leans(final List<Step> falls, final double length, final boolean first) {
-        final double leaning = first ? Math.min(length, leaning()) : 0;
-        falls.add(new Step(leaning, camber));
-        falls.add(new Step(length - leaning, camber));
-    }
-
-    private double leaning() {
-        return Math.max(LEANS, GENTLY * speed * speed);
     }
 
     private double easing(final End end) {

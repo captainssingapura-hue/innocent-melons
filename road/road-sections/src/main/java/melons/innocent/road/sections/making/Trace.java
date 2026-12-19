@@ -27,8 +27,8 @@ import java.util.TreeSet;
  */
 public final class Trace {
 
-    /** How near two places along it are to be one, in centimetres. */
-    private static final double SAME = 1;
+    /** How near two places along it are to be one, in centimetres: more than two ends may be apart and be one place. */
+    private static final double SAME = 1.5;
     private static final double METRE = 100;
     /** How far apart the first places are that the nearest is sought at. */
     private static final double COARSE = 10_000;
