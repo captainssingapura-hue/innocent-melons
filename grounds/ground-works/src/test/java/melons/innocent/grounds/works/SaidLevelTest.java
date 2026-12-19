@@ -3,6 +3,7 @@ package melons.innocent.grounds.works;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalDouble;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,7 +29,9 @@ class SaidLevelTest {
         assertEquals(List.of(), new Borne(raised.bears(plot), raised.anchors(plot), raised.relief(), plot.site())
                 .problems());
         assertTrue(raised.block(plot).least().up() < -300, "down past where it would have stood");
-        final Sited earth = raised.filled(new Filled.Earth(20, 150));
-        assertEquals(said, earth.plots().getFirst().site().foot(), 1e-9, "the level kept, filled otherwise");
+        final Sited earth = new Sited(rim.natural(), rim.tower(), List.of(new Sited.Asked(usual.building(),
+                usual.said(), usual.across(), usual.along(), Optional.of(new Filled.Earth(20, 150)), OptionalDouble.of(
+                        said))));
+        assertEquals(said, earth.plots().getFirst().site().foot(), 1e-9, "the level as said, filled otherwise");
     }
 }

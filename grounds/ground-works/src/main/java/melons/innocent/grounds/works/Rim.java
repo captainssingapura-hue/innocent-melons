@@ -29,6 +29,13 @@ public record Rim(Relief natural, Tower tower) {
         return new Sited(natural, tower, List.of(asked()));
     }
 
+    /** The house on a groundwork filled {@code with} what is said, in place of its piers. */
+    Sited sited(final Filled with) {
+        final Sited.Asked usual = asked();
+        return new Sited(natural, tower, List.of(new Sited.Asked(usual.building(), usual.said(), usual.across(), usual
+                .along(), Optional.of(with))));
+    }
+
     /** The house, as it is asked to stand: what a base composes it by. */
     public Sited.Asked asked() {
         return new Sited.Asked(tower.existence(HOUSE, Map.of(tower.footprint(),

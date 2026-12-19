@@ -15,7 +15,7 @@ import java.util.List;
  * much it passes. A tile passes as much as is empty of it; a building as much as its windows are of its walls, said
  * roughly; a groundwork nothing where solid, and nearly all where it is piers.
  */
-public record Surveyed(Sited sited, boolean works) {
+public record Surveyed(Sited sited) {
 
     /** How much of a ray a building passes: its windows' share of its walls, roughly. */
     private static final double GLAZED = 0.3;
@@ -36,7 +36,7 @@ public record Surveyed(Sited sited, boolean works) {
             final Spot at = new Spot(plot.site().across(), plot.site().foot(), plot.site().along());
             blocks.add(new Passing(plot.name(), new Bounds(at.plus(new Spot(-frame.wide(), 0, -frame.deep())),
                     at.plus(new Spot(frame.wide(), frame.levels().getLast(), frame.deep()))), GLAZED));
-            if (works && plot.filled().isPresent()) {
+            if (plot.filled().isPresent()) {
                 final Bounds block = sited.block(plot);
                 double solid = 0;
                 for (final Bounds one : sited.solid(plot)) {

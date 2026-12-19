@@ -74,7 +74,7 @@ class LidarTest {
 
     @Test
     void overTheBaseMapNoTileBuriedUnderAFullOneReturnsAThinRayAndASweepIsCheap() {
-        final Lidar lidar = new Lidar(new Surveyed(new Rim().sited(), true).blocks());
+        final Lidar lidar = new Lidar(new Surveyed(new Rim().sited()).blocks());
         // from over the level ground, looking all round, thin rays and then wide
         final double[] thin = round(lidar, new Lidar.Fan(64, 36, 16.0 / 9, 0.02));
         final long began = System.nanoTime();

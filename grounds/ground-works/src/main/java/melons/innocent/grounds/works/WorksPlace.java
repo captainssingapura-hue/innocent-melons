@@ -37,73 +37,62 @@ public final class WorksPlace implements Place {
     private record Drawn(Whole whole, Copies copies) {
     }
 
-    private final List<List<Drawn>> works = new ArrayList<>();
-    private final List<String> said = new ArrayList<>();
-    private final Shown shown;
-    private final InScene setting;
-    private final Dial groundwork;
+    private final List<Drawn> works = new ArrayList<>();
+    private final String said;
+    private final Sited sited;
     private final Edge edge;
     private final Dial drawn = new Dial("Drawn", List.of("everything", "only what returns a ray"),
             Boolean.getBoolean("works.rays") ? 1 : 0);
-    private final List<Sighted> sighted = new ArrayList<>();
-    private int now;
+    private final Sighted sighted;
     private LandPlace land;
     private TowersPlace towers;
     private Looks looks;
 
-    WorksPlace(final Card card, final Laid laid, final Shown shown, final InScene setting,
+    WorksPlace(final Card card, final Laid laid, final Sited sited, final InScene setting,
                final Optional<Engines> walking) {
-        this(card, laid, shown, setting, walking, Optional.empty());
+        this(card, laid, sited, setting, walking, Optional.empty());
     }
 
     /** As the other, saying of the land {@code what} it is where that is said. */
-    public WorksPlace(final Card card, final Laid laid, final Shown shown, final InScene setting,
+    public WorksPlace(final Card card, final Laid laid, final Sited sited, final InScene setting,
                       final Optional<Engines> walking, final Optional<String> what) {
-        this(card, laid, shown, setting, walking, what, new Called());
+        this(card, laid, sited, setting, walking, what, new Called());
     }
 
     /** As the other, its land's peaks called as {@code called} says. */
-    public WorksPlace(final Card card, final Laid laid, final Shown shown, final InScene setting,
+    public WorksPlace(final Card card, final Laid laid, final Sited sited, final InScene setting,
                       final Optional<Engines> walking, final Optional<String> what, final Called called) {
-        this.shown = shown;
-        this.setting = setting;
-        this.now = shown.first();
-        this.groundwork = new Dial("The groundwork", shown.names(), now);
-        final Sited first = shown.sited().getFirst();
-        this.edge = new Edge(first.land(), setting);
+        this.sited = sited;
+        this.edge = new Edge(sited.land(), setting);
+        this.sighted = new Sighted(new Surveyed(sited).blocks());
         final Supplier<Scene> scene = setting::scene;
         try {
-            land = new LandPlace(card, laid, first.land(), Optional.empty(), what.orElse("a basin, a plateau and"
+            land = new LandPlace(card, laid, sited.land(), Optional.empty(), what.orElse("a basin, a plateau and"
                     + " a valley between"), Optional.empty(), called);
-            towers = new TowersPlace(card, laid, first.stands(), scene, walking, false);
+            towers = new TowersPlace(card, laid, sited.stands(), scene, walking, false);
             looks = new Looks(card, laid);
             final Meshed meshed = new Meshed(looks, new Surfaced());
-            for (int way = 0; way < shown.names().size(); way++) {
-                works.add(new ArrayList<>());
-                said.add(made(card, laid, meshed, way));
-                sighted.add(new Sighted(new Surveyed(shown.sited().get(way), shown.works().get(way)).blocks()));
-            }
+            said = made(card, laid, meshed, setting.scene());
         } catch (final RuntimeException refused) {
             close();
             throw refused;
         }
     }
 
-    /** One way's groundworks put on the card, and what is said of them. */
-    private String made(final Card card, final Laid laid, final Meshed meshed, final int way) {
-        final Sited sited = shown.sited().get(way);
+    /** The groundworks put on the card, each where {@code scene} has it, and what is said of them. */
+    private String made(final Card card, final Laid laid, final Meshed meshed, final Scene scene) {
         final StringBuilder lines = new StringBuilder();
         for (final Sited.Plot plot : sited.plots()) {
             lines.append(String.format("%n%s: its foot %.1f m up", plot.name(), plot.site().foot() / 100));
-            if (shown.works().get(way) && plot.filled().isPresent()) {
-                works.get(way).add(new Drawn(new Whole(card, laid, meshed.pieces(sited.faces(plot))), card.copies(laid,
-                        1).filled(List.of(new Filling(laid.copy()).with("copied", new Standing(shown.scenes().get(way)
-                                .frame(new Path(plot.work()))).matrix().columns())))));
+            if (plot.filled().isPresent()) {
+                works.add(new Drawn(new Whole(card, laid, meshed.pieces(sited.faces(plot))), card.copies(laid,
+                        1).filled(List.of(new Filling(laid.copy()).with("copied", new Standing(scene.frame(
+                                new Path(plot.work()))).matrix().columns())))));
                 lines.append(String.format(", on a block %.1f m deep, %s", -sited.block(plot).least().up() / 100,
                         plot.filled().get() instanceof Filled.Solid ? "solid" : sited.solid(plot).size()
                                 + " piers in it"));
             } else {
-                lines.append(", its groundwork not shown: on nothing but the land as it is cut");
+                lines.append(", on no groundwork: on the land as it lies");
             }
         }
         return lines.toString();
@@ -121,7 +110,7 @@ public final class WorksPlace implements Place {
 
     @Override
     public String said() {
-        return land.said() + said.get(now) + (rays() ? "\n" + sighted.get(now).said() + "; tiles drawn: "
+        return land.said() + said + (rays() ? "\n" + sighted.said() + "; tiles drawn: "
                 + land.drawing() : "");
     }
 
@@ -134,7 +123,6 @@ public final class WorksPlace implements Place {
     public List<Dial> dials() {
         final List<Dial> dials = new ArrayList<>(towers.dials());
         dials.addAll(land.dials());
-        dials.add(groundwork);
         dials.add(edge.dial());
         dials.add(drawn);
         return dials;
@@ -142,17 +130,12 @@ public final class WorksPlace implements Place {
 
     @Override
     public void readied(final Camera camera) {
-        if (groundwork.step() != now) {
-            now = groundwork.step();
-            setting.become(shown.scenes().get(now));
-        }
         edge.told();
         land.readied(camera);
         towers.readied(camera);
         if (rays()) {
-            final Sighted sight = sighted.get(now);
-            sight.looked(camera);
-            land.only(sight::sees);
+            sighted.looked(camera);
+            land.only(sighted::sees);
         } else {
             land.only(name -> true);
         }
@@ -164,7 +147,7 @@ public final class WorksPlace implements Place {
 
     /** Whether a thing is drawn: always, unless only what returns a ray is. */
     private boolean seen(final String name) {
-        return !rays() || sighted.get(now).sees(name);
+        return !rays() || sighted.sees(name);
     }
 
     @Override
@@ -180,12 +163,12 @@ public final class WorksPlace implements Place {
     @Override
     public void drawn(final Pass pass, final Camera camera) {
         land.drawn(pass, camera);
-        final List<Sited.Plot> plots = shown.sited().get(now).plots();
+        final List<Sited.Plot> plots = sited.plots();
         if (plots.stream().anyMatch(plot -> seen(plot.name()))) {
             towers.drawn(pass, camera);
         }
         if (plots.stream().anyMatch(plot -> seen(plot.work()))) {
-            works.get(now).forEach(one -> one.whole().drawn(pass, camera, one.copies()));
+            works.forEach(one -> one.whole().drawn(pass, camera, one.copies()));
         }
     }
 
@@ -196,10 +179,10 @@ public final class WorksPlace implements Place {
 
     @Override
     public void close() {
-        works.forEach(way -> way.forEach(one -> {
+        works.forEach(one -> {
             one.whole().close();
             one.copies().close();
-        }));
+        });
         works.clear();
         if (looks != null) {
             looks.close();

@@ -46,13 +46,11 @@ public final class Sited {
 
     private final List<Generic> kinds;
     private final Relief natural;
-    private final List<Asked> asked;
     private final Map<Kind, Stand> stands;
     private final List<Plot> plots;
     private final Relief relief;
     private final Stacked land;
     private final Map<Kind, Kinded> worked;
-    private final Lettings lettings;
     private final Optional<Tenants> tenants;
     private final Furniture furniture;
     private final Optional<Stand> furnished;
@@ -68,11 +66,6 @@ public final class Sited {
         public Asked(final Existence building, final String said, final double across, final double along,
                      final Optional<Filled> filled) {
             this(building, said, across, along, filled, OptionalDouble.empty());
-        }
-
-        /** The same, its groundwork filled as {@code with} where it has one. */
-        Asked filled(final Filled with) {
-            return new Asked(building, said, across, along, filled.map(was -> with), level);
         }
     }
 
@@ -130,12 +123,11 @@ public final class Sited {
         this.furnished = furniture.stand();
         this.kinds = List.copyOf(kinds);
         this.natural = natural;
-        this.lettings = lettings;
-        this.asked = new Letted(this.kinds, lettings).opened(List.copyOf(asked));
+        final List<Asked> opened = new Letted(this.kinds, lettings).opened(List.copyOf(asked));
         this.tenants = new Letted(this.kinds, lettings).tenants(asked);
-        this.stands = stands(this.kinds, this.asked);
+        this.stands = stands(this.kinds, opened);
         final List<Plot> found = new ArrayList<>();
-        for (final Asked one : this.asked) {
+        for (final Asked one : opened) {
             final Stand stand = stands.get(one.building().id().kind());
             final Matrix.Stood stood = stand.matrix().stood().stream().filter(it -> it.existence().equals(
                     one.building())).findFirst().orElseThrow();
@@ -148,22 +140,6 @@ public final class Sited {
         this.worked = worked();
         this.relief = cut();
         this.land = new Stacked(relief);
-    }
-
-    private Sited(final Sited other, final Filled filled) {
-        this.kinds = other.kinds;
-        this.natural = other.natural;
-        this.asked = other.asked;
-        this.lettings = other.lettings;
-        this.tenants = other.tenants;
-        this.furniture = other.furniture;
-        this.furnished = other.furnished;
-        this.stands = other.stands;
-        this.plots = other.plots.stream().map(plot -> new Plot(plot.stood(), plot.site(), plot.filled().map(
-                was -> filled))).toList();
-        this.worked = worked();
-        this.relief = cut();
-        this.land = relief.equals(other.relief) ? other.land : new Stacked(relief);
     }
 
     /** The land with whatever the groundworks cut out of it, each what it says itself. */
@@ -200,14 +176,6 @@ public final class Sited {
             }
         }
         return all;
-    }
-
-    /** The same buildings on the same land, every groundwork there is filled otherwise. */
-    public Sited filled(final Filled filled) {
-        // an earthwork reaches beyond its building, and how it is filled is then asked of each afresh
-        return filled.apron() > 0 ? new Sited(natural, kinds, asked.stream().map(one -> one.filled(filled)).toList(),
-                lettings, furniture)
-                : new Sited(this, filled);
     }
 
     /** The level a building's foot is put at: the mean of the land as it lies under it. */
@@ -311,20 +279,12 @@ public final class Sited {
 
     /** The land, each groundwork attached to it, and each building attached to its groundwork or set on the land. */
     public Scene scene() {
-        return scene(true);
-    }
-
-    /**
-     * As the other where {@code works}; else the land as it is cut and each building set on it with no groundwork in
-     * the scene at all, as it is when the groundwork is not shown.
-     */
-    public Scene scene(final boolean works) {
         stands().forEach(stand -> stand.fits(stand.moves()));
         Changes changes = land.scene().changes();
         for (final Plot plot : plots) {
             final Frame at = new Frame(new Spot(plot.site().across(), plot.site().foot(), plot.site().along()));
             final Umbrella building = stands.get(plot.kind()).umbrella(plot.stood());
-            if (works && plot.filled().isPresent()) {
+            if (plot.filled().isPresent()) {
                 changes = changes.set(plot.work(), umbrella(plot), new Path(Stacked.LAND), at)
                         .set(plot.name(), building, new Path(plot.work()), new Frame());
             } else {

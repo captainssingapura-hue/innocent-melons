@@ -18,14 +18,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class EarthworkTest {
 
-    private final Shown shown = new Shown(new Rim().sited());
-    private final Sited piers = shown.sited().get(0);
-    private final Sited earth = shown.sited().get(3);
+    private final Sited piers = new Rim().sited();
+    private final Sited earth = new Rim().sited(new Filled.Earth(20, 150));
 
     @Test
     void itsPiersAreThosePiersAloneWouldBeAndStillReachTheSolidLayerUnderAllThatBears() {
         final Sited.Plot plot = earth.plots().getFirst();
-        assertEquals("earth in a stone wall, piers within", shown.names().get(3));
         assertEquals(piers.anchors(piers.plots().getFirst()).piers(), earth.anchors(plot).piers());
         assertEquals(List.of(), new Borne(earth.bears(plot), earth.anchors(plot), earth.relief(), plot.site())
                 .problems());

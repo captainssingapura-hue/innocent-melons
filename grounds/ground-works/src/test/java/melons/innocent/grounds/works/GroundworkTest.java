@@ -21,15 +21,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A low house on the plateau's rim, 20 m square, where the land falls some 10 m across it, with no window: on a
- * groundwork of piers, on the same as a solid block, and with its groundwork not shown.
+ * groundwork of piers, on the same as a solid block, and on none.
  */
 class GroundworkTest {
 
-    private final Shown shown = new Shown(new Rim().sited());
-    private final Sited piers = shown.sited().get(0);
-    private final Sited block = shown.sited().get(1);
+    private final Sited piers = new Rim().sited();
+    private final Sited block = new Rim().sited(new Filled.Solid());
     private final Sited.Plot plot = piers.plots().getFirst();
     private final Relief natural = new Relief();
+    /** The same house, asked to stand with no groundwork. */
+    private final Sited bare = new Sited(natural, new Tower(), List.of(new Sited.Asked(new Rim().asked().building(),
+            "bare", plot.site().across(), plot.site().along(), Optional.empty())));
 
     @Test
     void theLandFallsAwayUnderTheHouseAndItsFootIsPutLevelBetweenTheHighSideAndTheLow() {
@@ -90,8 +92,7 @@ class GroundworkTest {
 
     @Test
     void whatIsCutOutOfTheLandIsTheGroundworksOwnAndGoesWithItsBlock() {
-        for (final Sited sited : List.of(piers, piers.filled(new Filled.Solid()), piers.filled(new Filled.Earth(20,
-                150)), piers.filled(new Filled.Earth(20, 150)).filled(new Filled.Solid()))) {
+        for (final Sited sited : List.of(piers, block, new Rim().sited(new Filled.Earth(20, 150)))) {
             assertEquals(sited.plots().stream().map(sited::cut).toList(), sited.relief().pads());
             for (final Sited.Plot one : sited.plots()) {
                 assertEquals(sited.block(one).most().across() + 150, sited.cut(one).wide(), 1e-9);
@@ -100,44 +101,41 @@ class GroundworkTest {
             }
         }
         // a building with no groundwork has nothing cut for it
-        final Sited.Plot one = piers.plots().getFirst();
-        final Sited bare = new Sited(natural, new Tower(), List.of(new Sited.Asked(one.stood().existence(), "bare", one
-                .site().across(), one.site().along(), Optional.empty())));
         assertEquals(List.of(), bare.relief().pads());
     }
 
     @Test
-    void theGroundworkIsAttachedToTheLandAndTheHouseToItAndNotShownTheHouseIsOnTheLandItself() {
-        for (int way = 0; way < 2; way++) {
-            final Scene scene = shown.scenes().get(way);
+    void theGroundworkIsAttachedToTheLandAndTheHouseToItAndWithNoneTheHouseIsOnTheLandItself() {
+        for (final Sited sited : List.of(piers, block)) {
+            final Scene scene = sited.scene();
             assertEquals(Optional.of(new Path(Stacked.LAND)), scene.thing(plot.work()).attached().parent());
             assertEquals(Optional.of(new Path(plot.work())), scene.thing(Rim.HOUSE).attached().parent());
             assertEquals(plot.site().foot(), scene.frame(new Path(Rim.HOUSE)).outward(new Spot(0, 0, 0)).up(), 1e-9);
         }
-        final Scene bare = shown.scenes().get(2);
-        assertEquals(Optional.of(new Path(Stacked.LAND)), bare.thing(Rim.HOUSE).attached().parent());
-        assertFalse(bare.things().containsKey(plot.work()), "and no groundwork is in the scene");
-        assertEquals(plot.site().foot(), bare.frame(new Path(Rim.HOUSE)).outward(new Spot(0, 0, 0)).up(), 1e-9);
+        final Scene alone = bare.scene();
+        assertEquals(Optional.of(new Path(Stacked.LAND)), alone.thing(Rim.HOUSE).attached().parent());
+        assertFalse(alone.things().containsKey(plot.work()), "and no groundwork is in the scene");
+        assertEquals(plot.site().foot(), alone.frame(new Path(Rim.HOUSE)).outward(new Spot(0, 0, 0)).up(), 1e-9);
     }
 
     @Test
     void theSceneIsChangedForAnotherWhileItIsWalkedAndWhatIsUnderASpotFollows() {
-        final InScene setting = new InScene(shown.scenes().get(0), false);
+        final InScene setting = new InScene(piers.scene(), false);
         final Underneath below = new Underneath(setting, -100_000);
         final double roof = plot.site().foot() + 450 + 3 * 390;
         // a spot under the house's low corner, between two piers: open to the land with piers, solid with the block
         final double x = plot.site().across() - 750;
         final double z = plot.site().along() - 750;
-        for (int way = 0; way < 3; way++) {
-            setting.become(shown.scenes().get(way));
-            assertEquals(roof, below.under(plot.site().across() + 700, plot.site().along()), 40, "its roof, " + way);
-            assertEquals(piers.relief().high(x - 2_000, z), below.under(x - 2_000, z), 60, "the land beside, " + way);
+        for (final Sited sited : List.of(piers, block, bare)) {
+            setting.become(sited.scene());
+            assertEquals(roof, below.under(plot.site().across() + 700, plot.site().along()), 40, "its roof");
+            assertEquals(sited.relief().high(x - 2_000, z), below.under(x - 2_000, z), 60, "the land beside");
         }
     }
 
     @Test
     void whatIsBelowAFlightInsideTheHouseIsTheFloorItIsOverAndNotTheRoof() {
-        final Underneath below = new Underneath(new InScene(shown.scenes().get(0), false), -100_000);
+        final Underneath below = new Underneath(new InScene(piers.scene(), false), -100_000);
         final double x = plot.site().across() + 700;
         final double z = plot.site().along();
         final double foot = plot.site().foot();
