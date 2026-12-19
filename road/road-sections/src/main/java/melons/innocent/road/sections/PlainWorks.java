@@ -19,7 +19,7 @@ public final class PlainWorks implements Works {
 
     public PlainWorks(final PlainSection spec) {
         this.spec = spec;
-        this.through = new Through(spec.from(), spec.run(), Side.RIGHT);
+        this.through = new Through(spec.from(), spec.run(), spec.along() == Side.LEFT ? Side.RIGHT : Side.LEFT);
         this.out = through.end(spec.lanes());
     }
 
@@ -71,7 +71,9 @@ public final class PlainWorks implements Works {
 
     @Override
     public List<List<Pose>> sides(final double apart) {
-        return List.of(line(apart, 0, 0), line(apart, spec.from().lanes().width(), spec.lanes().width()));
+        final List<Pose> along = line(apart, 0, 0);
+        final List<Pose> other = line(apart, spec.from().lanes().width(), spec.lanes().width());
+        return spec.along() == Side.LEFT ? List.of(along, other) : List.of(other, along);
     }
 
     @Override
@@ -82,7 +84,12 @@ public final class PlainWorks implements Works {
 
     @Override
     public List<Pose> path(final Way way, final double apart) {
-        return line(apart, spec.from().lanes().middle(way.in()), spec.lanes().middle(way.out()));
+        return line(apart, in(spec.from().lanes(), way.in()), in(spec.lanes(), way.out()));
+    }
+
+    /** How far in from the edge it is told along the middle of a lane is. */
+    private double in(final Lanes lanes, final int lane) {
+        return spec.along() == Side.LEFT ? lanes.middle(lane) : lanes.width() - lanes.middle(lane);
     }
 
     private List<Pose> line(final double apart, final double first, final double last) {

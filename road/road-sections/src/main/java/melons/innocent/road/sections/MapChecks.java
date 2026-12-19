@@ -118,6 +118,9 @@ public final class MapChecks {
                     found.add(road.name() + " ends at " + last);
                 }
                 final End end = map.works().get(last).out(Way.MAIN);
+                if (map.next(new Joint(last, Way.MAIN, end)).isPresent()) {
+                    continue; // it goes round, and on into itself
+                }
                 courses.stream().map(other -> other.steps().getFirst().section()).filter(first -> ahead(end, map.works()
                         .get(first).in(Way.MAIN))).forEach(first -> found.add(road.name() + " ends at " + last
                                 + ", and begins again at " + first));

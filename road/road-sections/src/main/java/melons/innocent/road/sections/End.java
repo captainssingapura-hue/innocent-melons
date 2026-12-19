@@ -43,7 +43,7 @@ public record End(Pose at, Grade slope, Crossfall fall, Curvature bend, Lanes la
      * The same road there told along a line {@code across} from its left edge: in a bend that line is shorter or longer
      * than the edge, and so bends otherwise, and rises as much over another length.
      */
-    End along(final double across) {
+    public End along(final double across) {
         final double shorter = 1 - bend.value() * across;
         return new End(across(across), new Grade(slope.percent() / shorter), fall, new Curvature(bend.value()
                 / shorter), lanes);

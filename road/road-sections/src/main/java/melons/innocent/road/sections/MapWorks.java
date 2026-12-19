@@ -94,18 +94,34 @@ public final class MapWorks {
     /**
      * The sections {@code road} goes on through, one after another, its own and its intersections': a course for each
      * way of it, from where it comes on to the map to where it goes off it. At a fork it is the road that leads; at a
-     * junction it goes out where a section of its own goes on, straight on if there are two.
+     * junction it goes out where a section of its own goes on, straight on if there are two. One that goes round has
+     * a course for each way round, from some section of it back to that.
      */
     public List<Course> courses(final String road) {
-        return entries().stream().filter(end -> owned.get(end.section()).of().equals(new Owned.Owner.OfRoad(road)))
-                .map(end -> straight(road, end)).toList();
+        final Owned.Owner of = new Owned.Owner.OfRoad(road);
+        final List<Course> courses = new ArrayList<>(entries().stream().filter(end ->
+                owned.get(end.section()).of().equals( of)).map(end -> straight(road, end)).toList());
+        final Set<String> gone = new HashSet<>();
+        courses.forEach(course -> course.steps().forEach(step -> gone.add(step.section())));
+        // what is left of it goes round, and comes on to the map nowhere
+        for (final Joint end : comes) {
+            if (owned.get(end.section()).of().equals(of) && !gone.contains(end.section())) {
+                final Course course = straight(road, end);
+                course.steps().forEach(step -> gone.add(step.section()));
+                courses.add(course);
+            }
+        }
+        return List.copyOf(courses);
     }
 
     private Course straight(final String road, final Joint entry) {
         final List<Course.Step> steps = new ArrayList<>();
         Optional<Joint> at = Optional.of(entry);
-        while (at.isPresent() && !at.get().road().equals(Way.BRANCH) && steps.size() <= works.size()) {
+        while (at.isPresent() && !at.get().road().equals(Way.BRANCH)) {
             final Joint in = at.get();
+            if (steps.stream().anyMatch(step -> step.section().equals(in.section()))) {
+                break;
+            }
             final Optional<Joint> out = works.get(in.section()) instanceof JunctionWorks junction ? through(road, in,
                     junction) : Optional.of(new Joint(in.section(), Way.MAIN, works.get(in.section()).out(Way.MAIN)));
             if (out.isEmpty()) {

@@ -28,6 +28,8 @@ record Spine(double x, double z, double way, int inward, double from, double to,
     private static final double[] LOOKS = {0, 0.538469310105683, 0.906179845938664};
     private static final double[] COUNTS = {0.568888888888889, 0.478628670499366, 0.236926885056189};
     private static final int CLOSER = 8;
+    /** Of how many knots one is looked at first. */
+    private static final int FEW = 32;
     private static final double CLOSE = 1e-9;
 
     /** A place on the map. */
@@ -70,15 +72,7 @@ record Spine(double x, double z, double way, int inward, double from, double to,
 
     /** A place on the map told from it: from the place of it nearest there. */
     Told told(final double px, final double pz) {
-        double s = 0;
-        double nearest = Double.POSITIVE_INFINITY;
-        for (int k = 0; k < knots.size(); k++) {
-            final double off = StrictMath.hypot(px - knots.get(k).x(), pz - knots.get(k).z());
-            if (off < nearest) {
-                nearest = off;
-                s = k * length / (knots.size() - 1);
-            }
-        }
+        double s = nearest(px, pz) * length / (knots.size() - 1);
         double in = 0;
         for (int k = 0; k < CLOSER; k++) {
             final Spot on = at(s, 0);
@@ -91,6 +85,32 @@ record Spine(double x, double z, double way, int inward, double from, double to,
             s += ahead / (1 - bend(s) * in);
         }
         return new Told(s, in);
+    }
+
+    /** Which of its knots is nearest to a place. */
+    private int nearest(final double px, final double pz) {
+        final double apart = Math.max(length / (knots.size() - 1), CLOSE);
+        int best = 0;
+        for (int k = 0; k < knots.size(); k += FEW) {
+            best = far(k, px, pz) < far(best, px, pz) ? k : best;
+        }
+        double nearest = far(best, px, pz);
+        for (int k = 0; k < knots.size();) {
+            final double off = far(k, px, pz);
+            if (off < nearest || off == nearest && k < best) {
+                nearest = off;
+                best = k;
+            }
+            // the next ones are nearer by no more than they are along, so none nearer than that is passed over
+            k += Math.max(1, (int) ((off - nearest) / apart));
+        }
+        return best;
+    }
+
+    private double far(final int knot, final double px, final double pz) {
+        final double dx = px - knots.get(knot).x();
+        final double dz = pz - knots.get(knot).z();
+        return Math.sqrt(dx * dx + dz * dz);
     }
 
     private List<Spot> laid() {
