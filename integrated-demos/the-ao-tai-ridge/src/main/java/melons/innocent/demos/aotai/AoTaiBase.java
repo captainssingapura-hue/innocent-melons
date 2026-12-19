@@ -1,0 +1,23 @@
+package melons.innocent.demos.aotai;
+
+import melons.innocent.grounds.real.Mapped;
+import melons.innocent.grounds.real.Place;
+import melons.innocent.grounds.real.RealLand;
+import melons.innocent.grounds.real.Start;
+import melons.innocent.grounds.works.Base;
+import melons.innocent.towers.core.Tower;
+
+import java.util.List;
+
+/**
+ * The Ao-Tai ridge as a base to build on, with what is built there: what its own walk opens, and what a variant of it
+ * begins from.
+ */
+public record AoTaiBase() {
+
+    public Base base() {
+        final RealLand real = new RealLand(new Place("aotai"));
+        return new Mapped(real).base("The Ao-Tai ridge, from real elevation data, and what is built there",
+                List.of(new Tower()), new OnAoTai().composed(), new Start(real).at());
+    }
+}
