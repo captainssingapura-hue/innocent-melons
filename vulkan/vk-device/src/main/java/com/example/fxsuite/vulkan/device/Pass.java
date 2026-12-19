@@ -116,7 +116,8 @@ public final class Pass {
         }
         if (gathered.isPresent()) {
             if (copies.stands() && mesh.solid().isPresent()) {
-                gathered.get().stood(drawing.laid(), mesh, placed, copies.each(), drawing.answers());
+                gathered.get().stood(drawing.laid(), mesh, placed, copies.each(), drawing.answers(),
+                        drawing.glows());
             }
             return;
         }

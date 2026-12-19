@@ -24,17 +24,27 @@ final class Gathered {
     /** Met from either side: Vulkan's own flag for it, in the last byte of its fifth number. */
     private static final int EITHER_SIDE = 1 << 24;
 
-    private record Stood(long kept, float[] placed, int answers) {
+    private record Stood(long kept, float[] placed, int answers, int glows) {
+    }
+
+    /** Three colours, each from nothing to one, kept to eight bits each in twenty-four: red highest. */
+    record Eight() {
+
+        int of(final double red, final double green, final double blue) {
+            return (int) Math.round(Math.clamp(red, 0, 1) * 255) << 16 | (int) Math.round(Math.clamp(green, 0, 1)
+                    * 255) << 8 | (int) Math.round(Math.clamp(blue, 0, 1) * 255);
+        }
     }
 
     private final List<Stood> all = new ArrayList<>();
 
     /**
      * {@code mesh} added once for each of {@code copies}, each standing where {@code placed} says the whole does,
-     * after its copy has taken it there: read as a look laid out by {@code laid} is told.
+     * after its copy has taken it there: read as a look laid out by {@code laid} is told. It answers a ray with
+     * {@code answers} and glows with {@code glows}, each three colours of eight bits, scaled by the colour it is told.
      */
     void stood(final Laid laid, final Sent mesh, final Filling placed, final List<Filling> copies,
-               final int answers) {
+               final int answers, final int glows) {
         if (!placed.layout().equals(laid.draw())) {
             throw new IllegalArgumentException("a thing is told what is laid out as " + laid.draw() + ", not as "
                     + placed.layout());
@@ -43,6 +53,7 @@ final class Gathered {
                 "the mesh was not kept for rays to be asked of"));
         final double[] whole = matrix(placed.filled(), placed.layout().blockAt(laid.stands()));
         final int told = tinted(answers, placed.filled(), placed.layout().blockAt(laid.tinted()));
+        final int glowing = tinted(glows, placed.filled(), placed.layout().blockAt(laid.tinted()));
         for (final Filling copy : copies) {
             final double[] each = matrix(copy.filled(), 0);
             final float[] rows = new float[ROWS * ACROSS];
@@ -55,7 +66,7 @@ final class Gathered {
                     rows[row * ACROSS + across] = (float) sum;
                 }
             }
-            all.add(new Stood(solid.address(), rows, told));
+            all.add(new Stood(solid.address(), rows, told, glowing));
         }
     }
 
@@ -89,14 +100,19 @@ final class Gathered {
         return all.size();
     }
 
-    /** All of them, written out, in room for {@code most}: what is left over is nothing. */
+    /**
+     * All of them, written out, in room for {@code most}: what is left over is nothing. A thing's colour is kept in
+     * the twenty-four bits Vulkan keeps for whoever asks of it, and its glow in the twenty-four that say where its
+     * shaders are in a table of them, which a ray asked from a fragment shader never reads; both are read back as
+     * they were written.
+     */
     ByteBuffer written(final int most) {
         final ByteBuffer bytes = ByteBuffer.allocate(EACH * most).order(ByteOrder.LITTLE_ENDIAN);
         for (final Stood one : all) {
             for (final float number : one.placed()) {
                 bytes.putFloat(number);
             }
-            bytes.putInt(ANY_RAY | one.answers()).putInt(EITHER_SIDE).putLong(one.kept());
+            bytes.putInt(ANY_RAY | one.answers()).putInt(EITHER_SIDE | one.glows()).putLong(one.kept());
         }
         return bytes.rewind();
     }
