@@ -14,9 +14,11 @@ import java.util.stream.Stream;
  * @param base    the base
  * @param layers  what is over its land, in the order it is drawn
  * @param profile how the land goes along a course over it
+ * @param plan    how high something is to go along that course, drawn over its profile
  * @param credits whose what is shown is, each said once
  */
-public record Chart(Base base, List<Layer> layers, Optional<Profile> profile, List<String> credits) {
+public record Chart(Base base, List<Layer> layers, Optional<Profile> profile, Optional<Plan> plan,
+                    List<String> credits) {
 
     public Chart {
         layers = List.copyOf(layers);
@@ -25,22 +27,27 @@ public record Chart(Base base, List<Layer> layers, Optional<Profile> profile, Li
 
     /** The land of {@code base} and nothing over it, and whose that is. */
     public Chart(final Base base, final String credit) {
-        this(base, List.of(), Optional.empty(), List.of(credit));
+        this(base, List.of(), Optional.empty(), Optional.empty(), List.of(credit));
     }
 
     /** It with one more layer, over the others. */
     public Chart with(final Layer layer) {
-        return new Chart(base, and(layers, layer), profile, credits);
+        return new Chart(base, and(layers, layer), profile, plan, credits);
     }
 
     /** It with {@code along} under it, instead of any profile it had. */
     public Chart along(final Profile along) {
-        return new Chart(base, layers, Optional.of(along), credits);
+        return new Chart(base, layers, Optional.of(along), plan, credits);
     }
 
     /** It with whose else something it shows is. */
     public Chart credited(final String credit) {
-        return new Chart(base, layers, profile, and(credits, credit));
+        return new Chart(base, layers, profile, plan, and(credits, credit));
+    }
+
+    /** It with what is planned along its profile's course, instead of any plan it had. */
+    public Chart planned(final Plan planned) {
+        return new Chart(base, layers, profile, Optional.of(planned), credits);
     }
 
     private <T> List<T> and(final List<T> all, final T more) {

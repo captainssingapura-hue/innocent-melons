@@ -30,6 +30,8 @@
         <!-- The base map of the Ao-Tai ridge, and that of Mount Everest. -->
         <module>map-ao-tai</module>
         <module>map-everest</module>
+        <!-- The road along the Ao-Tai ridge, on its base map. -->
+        <module>ao-tai-road</module>
     </modules>
 
     <dependencyManagement>
@@ -42,6 +44,11 @@
             <dependency>
                 <groupId>melons.innocent.maps</groupId>
                 <artifactId>map-real</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.maps</groupId>
+                <artifactId>map-ao-tai</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

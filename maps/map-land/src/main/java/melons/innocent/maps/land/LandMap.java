@@ -61,6 +61,7 @@ public final class LandMap {
     private final Label every = new Label();
     private final Circle marked = new Circle(6, Color.web(Line.INK));
     private final Optional<Profile> profile;
+    private final Optional<Plan> plan;
     private Optional<Profile.Stop> pointed = Optional.empty();
     private Looking at;
     private boolean whole = true;
@@ -72,6 +73,7 @@ public final class LandMap {
         this.base = chart.base();
         this.told = new Told(base);
         this.profile = chart.profile();
+        this.plan = chart.plan();
         this.credit = String.join("   ", chart.credits());
         chart.layers().forEach(layer -> this.layers.put(layer, box(layer.name())));
     }
@@ -103,7 +105,7 @@ public final class LandMap {
         final StackPane over = new StackPane(map, beside(), said());
         VBox.setVgrow(over, Priority.ALWAYS);
         final VBox all = new VBox(over);
-        profile.ifPresent(one -> all.getChildren().add(new ProfileView(one, stop -> {
+        profile.ifPresent(one -> all.getChildren().add(new ProfileView(one, plan, stop -> {
             pointed = stop;
             mark();
         })));
