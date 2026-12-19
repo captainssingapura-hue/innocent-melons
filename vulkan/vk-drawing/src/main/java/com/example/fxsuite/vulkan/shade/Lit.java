@@ -36,6 +36,8 @@ public record Lit(Layout passed, Layout frame, String held) {
     private static final String SKY = "sky";
     private static final String GROUND = "ground";
     private static final String SUNLIT = "sunlit";
+    private static final String MET = "mirrorMet";
+    private static final String SHOWS = "mirrorShows";
     /** A surface turned from the sun by any more than a hair has no highlight at all. */
     private static final double SHARPLY = 1000;
     /**
@@ -80,7 +82,9 @@ public record Lit(Layout passed, Layout frame, String held) {
         final Direction up = new Direction(new Constant(new double[] {0, 1, 0}));
         final Real upward = faces.mirrored(toEye).dot(up).times(HORIZON / 2).plus(new Real(0.5)).held(0, 1);
         final Colour around = new Colour(new Given(held + "." + GROUND, 3))
-                .mixed(new Colour(new Given(held + "." + SKY, 3)), upward);
+                .mixed(new Colour(new Given(held + "." + SKY, 3)), upward)
+                // and, where a ray sent the mirror's way met something, that thing as it is lit
+                .mixed(new Colour(new Given(SHOWS, 3)), new Real(new Given(MET, 1)));
         final Colour mirrored = mirrored(surface, faces, toEye);
         // with flakes of metal in it, its own colour is duller seen edge on; with none, it is as it is
         final Real square = faces.dot(toEye).most(new Real(0));
@@ -154,6 +158,20 @@ public record Lit(Layout passed, Layout frame, String held) {
     }
 
     /**
+     * What the shader calls whether a mirror at the point shows a thing and not the sky or the ground: one where a
+     * ray sent the way a mirror there sends the eye met something, nothing where it met none or none was sent. A
+     * number it has to have worked out first, as {@link #sunlit}.
+     */
+    public String met() {
+        return MET;
+    }
+
+    /** What the shader calls the thing such a ray met, as it is lit: its colour, read only where one was met. */
+    public String shows() {
+        return SHOWS;
+    }
+
+    /**
      * {@code sample}, and what the lighting reads there: the way the surface faces, where the point is, the light.
      * The thing drawn is white, for a surface that takes its colour from the thing.
      */
@@ -171,6 +189,8 @@ public record Lit(Layout passed, Layout frame, String held) {
                 .with(held + "." + AMBIENT, light.ambient().x(), light.ambient().y(), light.ambient().z())
                 .with(held + "." + SKY, light.sky().x(), light.sky().y(), light.sky().z())
                 .with(held + "." + GROUND, light.ground().x(), light.ground().y(), light.ground().z())
-                .with(SUNLIT, 1);
+                .with(SUNLIT, 1)
+                .with(MET, 0)
+                .with(SHOWS, 0, 0, 0);
     }
 }

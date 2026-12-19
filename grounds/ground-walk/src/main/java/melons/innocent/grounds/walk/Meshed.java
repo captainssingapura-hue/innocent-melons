@@ -42,12 +42,14 @@ public record Meshed(Looks looks, Surfaced surfaces) {
         return pieces;
     }
 
-    private Whole.Piece piece(final Cover cover, final Mesh mesh) {
+    /** A mesh as a piece in what covers it. It asks the card for the look, so it is for the card's thread alone. */
+    public Whole.Piece piece(final Cover cover, final Mesh mesh) {
         return new Whole.Piece(looks.of(surfaces.of((Material) cover.material())), new Vec3(cover.red(), cover.green(),
                 cover.blue()), mesh, new Mat4());
     }
 
-    private Mesh formed(final Sheet sheet) {
+    /** A sheet as a mesh: no card is asked, so it may be made on any thread. */
+    public Mesh formed(final Sheet sheet) {
         final Forming forming = new Forming(new Vec3(0, 0, 0));
         for (final Patch patch : sheet.patches()) {
             int first = -1;

@@ -26,6 +26,7 @@ import melons.innocent.towers.core.Attached;
 import melons.innocent.towers.core.AttachedKind;
 import melons.innocent.towers.core.Attachments;
 import melons.innocent.towers.core.Faced;
+import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.core.Matrix;
 import melons.innocent.towers.core.Skeleton;
 import melons.innocent.towers.core.Tower;
@@ -43,7 +44,7 @@ import java.util.Set;
  * it asked for, of each tower and of each thing attached to it, put where the tower seats it. Nothing here knows which
  * kinds of thing are attached to a tower, nor what any of them is like: it asks each by what its kind offers.
  */
-public record Stand(Tower tower, Matrix matrix, Resolved resolved) {
+public record Stand(Generic tower, Matrix matrix, Resolved resolved) {
 
     Stand() {
         this(0);
@@ -59,7 +60,7 @@ public record Stand(Tower tower, Matrix matrix, Resolved resolved) {
     }
 
     /** Those towers of {@code matrix}. */
-    public Stand(final Tower tower, final Matrix matrix) {
+    public Stand(final Generic tower, final Matrix matrix) {
         this(tower, matrix, new Resolver(new Plan(tower.all()), matrix.existences()).resolved(new Stand(tower,
                 matrix, new Resolved(Map.of())).asks()));
     }
@@ -137,12 +138,12 @@ public record Stand(Tower tower, Matrix matrix, Resolved resolved) {
     }
 
     /** What going about them on foot needs to be told of a thing: its own shape, from which what bears it is found. */
-    Needs moves() {
+    public Needs moves() {
         return new Needs(new Askers.SurfaceMoves(), Set.of(new Aspects.SolidShape()));
     }
 
     /** {@code one} as an umbrella object of the scene, each thing attached to it as it is set beforehand. */
-    Umbrella umbrella(final Matrix.Stood one) {
+    public Umbrella umbrella(final Matrix.Stood one) {
         final Id id = one.existence().id();
         final Map<String, Umbrella> parts = new HashMap<>();
         for (final Attached attached : attached(id)) {

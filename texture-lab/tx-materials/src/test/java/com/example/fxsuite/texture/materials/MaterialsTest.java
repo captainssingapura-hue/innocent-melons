@@ -25,8 +25,8 @@ class MaterialsTest {
     void fortyTwoLeavesUnderEightBranchesEveryNodeWithItsMeaning() {
         assertEquals(List.of(), tree.problems());
         assertEquals("materials", tree.name());
-        assertEquals(51, tree.leaves().size());
-        assertEquals(63, tree.nodes().size(), "the leaves, their eight branches, the three parts of two, and the root");
+        assertEquals(54, tree.leaves().size());
+        assertEquals(66, tree.nodes().size(), "the leaves, their eight branches, the three parts of two, and the root");
         for (final Node node : tree.nodes()) {
             assertFalse(tree.meaning(node).isBlank(), node.title() + " has its meaning");
         }
@@ -41,7 +41,8 @@ class MaterialsTest {
                 new Materials.Gold().lineage());
         assertEquals(List.of(new Materials.CommonRedBrick(), new Materials.ChineseGreyBrick(),
                 new Materials.Adobe(), new Materials.Rubble(),
-                new Materials.DressedStone(), new Materials.Concrete(), new Materials.Asphalt()),
+                new Materials.DressedStone(), new Materials.Concrete(), new Materials.Asphalt(),
+                new Materials.Render()),
                 tree.under(new Materials.Masonry()));
         assertEquals(List.of(new Materials.Water()), tree.under(new Materials.Liquid()));
     }
@@ -55,7 +56,8 @@ class MaterialsTest {
                         new Materials.Gunmetal(), new Materials.Steel(), new Materials.BrushedSteel(),
                         new Materials.Aluminium(),
                         new Materials.GlossPaint(), new Materials.MetallicPaint(),
-                        new Materials.Glass(), new Materials.Timber(), new Materials.Water(), new Materials.Cornea()),
+                        new Materials.Glass(), new Materials.CoatedGlass(), new Materials.Timber(),
+                        new Materials.Water(), new Materials.Cornea()),
                 tree.leaves().stream().filter(leaf -> leaf.answer(Mirroring.class).isPresent()).toList());
         assertEquals(List.of(new Materials.LitGlass(), new Materials.Flame(), new Materials.LitPaper()),
                 tree.leaves().stream().filter(leaf -> leaf.answer(Glowing.class).isPresent()).toList());

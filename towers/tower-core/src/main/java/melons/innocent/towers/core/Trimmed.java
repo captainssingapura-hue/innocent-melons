@@ -23,6 +23,7 @@ record Trimmed(double wide, double high, Envelope envelope, Top top, Corners cor
     private double out() {
         return switch (envelope) {
             case Envelope.CurtainWall wall -> 12;
+            case Envelope.Mirrored wall -> 12;
             case Envelope.Banded banded -> 20;
             case Envelope.Punched punched -> 25;
             case Envelope.Finned finned -> 60;
@@ -34,6 +35,7 @@ record Trimmed(double wide, double high, Envelope envelope, Top top, Corners cor
         final Made made = new Made();
         return switch (envelope) {
             case Envelope.CurtainWall wall -> made::steel;
+            case Envelope.Mirrored wall -> made::steel;
             case Envelope.Banded banded -> made::concrete;
             case Envelope.Punched punched -> made::brick;
             case Envelope.Finned finned -> made::bronze;
@@ -44,6 +46,7 @@ record Trimmed(double wide, double high, Envelope envelope, Top top, Corners cor
         final Made made = new Made();
         return switch (envelope) {
             case Envelope.CurtainWall wall -> made::steel;
+            case Envelope.Mirrored wall -> made::steel;
             case Envelope.Banded banded -> made::concrete;
             case Envelope.Punched punched -> box -> new Panel(box, new Cover(new Materials.DressedStone()));
             case Envelope.Finned finned -> made::bronze;

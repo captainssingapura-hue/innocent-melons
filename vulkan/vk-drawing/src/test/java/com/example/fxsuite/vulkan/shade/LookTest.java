@@ -44,16 +44,37 @@ class LookTest {
         assertTrue(code.contains("layout(location = 0) in vec3 point;\nlayout(location = 1) in vec3 facing;\n"));
         assertTrue(code.contains("layout(std140, set = 0, binding = 0) uniform Frame {\n    mat4 seen;\n"
                 + "    vec3 sunTowards;\n    vec3 sun;\n    vec3 ambient;\n    vec3 sky;\n    vec3 ground;\n"
-                + "    mat4 beam;\n    vec2 eased;\n    vec2 rays;\n} frame;\n"));
+                + "    mat4 beam;\n    vec2 eased;\n    vec2 rays;\n    float mirrors;\n} frame;\n"));
         assertTrue(code.contains("layout(push_constant) uniform Draw {\n    mat4 placed;\n    float coarsened;\n"
                 + "    vec3 tint;\n} draw;\n"));
         assertTrue(code.contains("gl_Position = frame.seen * seenFrom;"));
     }
 
     @Test
+    void onlyASurfaceThatMirrorsAsksARayTheWayAMirrorSendsTheEyeAndOnlyWhereTheLookAsksRays() {
+        final Surface plain = new Surface(new Colour("#808080"), List.of(), new Colour(0, 0, 0), 1);
+        final Surface mirror = plain.mirroring(new Colour(0.5, 0.5, 0.5));
+        final Surface glancing = plain.glancing(new Colour(0.9, 0.9, 0.9));
+        assertTrue(mirror.mirrors() && glancing.mirrors() && !plain.mirrors());
+        final Laid asking = new Laid().asking(true);
+        final String sent = "reflect(normalize(from), outward)";
+        assertTrue(new Look(asking, mirror).fragment().code().contains(sent));
+        assertTrue(new Look(asking, glancing).fragment().code().contains(sent), "mirroring only at a glance too");
+        assertTrue(!new Look(asking, plain).fragment().code().contains(sent), "what mirrors nothing asks nothing");
+        assertTrue(!new Look(new Laid(), mirror).fragment().code().contains(sent), "nor a look that asks no rays");
+        final String code = new Look(asking, mirror).fragment().code();
+        assertTrue(code.contains("    if (frame.rays.y > 0.0 && frame.mirrors > 0.0) {\n"),
+                "only in a frame that says a ray reaches, and that mirrors show what stands");
+        assertTrue(code.indexOf("float mirrorMet = 0.0;") < code.indexOf("mirrorMet = 1.0;")
+                && new Look(asking, plain).fragment().code().contains("float mirrorMet = 0.0;"),
+                "nothing is met until a ray says so, and the lighting is always given it");
+    }
+
+    @Test
     void aLookLaidOutToAskRaysAsksOneTowardTheSunWhereTheFrameSaysOneReachesAndAnotherAsksNone() {
         final String asking = new Look(new Laid().asking(true), look.surface()).fragment().code();
-        assertTrue(asking.startsWith("#version 460\n#extension GL_EXT_ray_query : require\n"));
+        assertTrue(asking.startsWith("#version 460\n#extension GL_EXT_ray_query : require\n"
+                + "#extension GL_EXT_ray_tracing_position_fetch : require\n"));
         assertTrue(asking.contains("layout(set = 0, binding = 2) uniform accelerationStructureEXT standing;\n"),
                 "what stands in the frame, beside the sun's picture");
         assertTrue(asking.contains("    if (frame.rays.y > 0.0) {\n"), "only in a frame that says a ray reaches");

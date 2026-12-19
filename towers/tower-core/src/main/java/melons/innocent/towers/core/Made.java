@@ -29,6 +29,10 @@ record Made() {
         return new Panel(box, new Cover(new Materials.Glass(), 1, 1, 1, true));
     }
 
+    Panel coated(final Bounds box) {
+        return new Panel(box, new Cover(new Materials.CoatedGlass(), 1, 1, 1, true));
+    }
+
     Panel painted(final Bounds box, final double red, final double green, final double blue) {
         return new Panel(box, new Cover(new Materials.GlossPaint(), red, green, blue, false));
     }

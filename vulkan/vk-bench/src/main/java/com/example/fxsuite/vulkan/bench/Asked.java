@@ -25,6 +25,7 @@ public final class Asked {
     private final AtomicBoolean first = new AtomicBoolean();
     private final AtomicReference<Double> further;
     private final AtomicBoolean shadowed;
+    private final AtomicBoolean mirrored = new AtomicBoolean(true);
     private final AtomicReference<Sun> sun;
     private final AtomicReference<Shadowing> shadowing = new AtomicReference<>(Shadowing.RAYS);
     /** The ways of finding shadows there are to choose from: every way, until the card's thread says which. */
@@ -169,6 +170,16 @@ public final class Asked {
     /** Asks for shadows to be drawn, or not, from the next frame on. */
     public void shadowed(final boolean drawn) {
         shadowed.set(drawn);
+    }
+
+    /** Asks for what mirrors to show what stands across from it, or only the sky and the ground. */
+    public void mirrored(final boolean shown) {
+        mirrored.set(shown);
+    }
+
+    /** Whether what mirrors was last asked to show what stands across from it: it is, until asked otherwise. */
+    public boolean mirrored() {
+        return mirrored.get();
     }
 
     /** Whether shadows were last asked to be drawn. */

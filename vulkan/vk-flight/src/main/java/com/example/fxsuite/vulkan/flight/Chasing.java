@@ -66,7 +66,7 @@ public record Chasing(double round, double down, double distance) {
     public Camera camera(final Vec3 head, final double yaw, final Below below) {
         final Camera orbit = new Orbit(head, yaw + round, down, distance).camera(FIELD, NEAR);
         final Vec3 eye = orbit.eye();
-        final double lowest = below.under(eye.x(), eye.z()) + CLEAR;
+        final double lowest = below.under(eye.x(), eye.z(), eye.y() + CLEAR) + CLEAR;
         if (eye.y() >= lowest) {
             return orbit;
         }

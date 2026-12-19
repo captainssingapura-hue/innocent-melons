@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.demos</groupId>
+        <artifactId>integrated-demos</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath>../../integrated-demos/pom.xml</relativePath>
+    </parent>
+
+    <artifactId>the-melon-town</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        Melon town: a square kilometre of a high-rise town, the first cell of the stress world. One network of streets
+        in a grid, an elevated road across the town's middle on its piers, climbing from the ground at each end, and
+        the blocks between the streets filled with the public housing's slab and point blocks. Looked round with
+        a free camera, no engine attached, its blocks of flats drawn down-sampled; drawn by the card.
+    </description>
+
+    <dependencies>
+        <!-- what is built as umbrella objects of the scene -->
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>building-scene</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- the doors hung in its doorways -->
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>building-scenes</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- the figure's hands, kept in step with the walk -->
+        <dependency>
+            <groupId>melons.innocent.testkit</groupId>
+            <artifactId>tk-umbrella</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-bench</artifactId>
+        </dependency>
+        <!-- the core engine's spatial index, which the town is entered into -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-moves</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-index</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- sub-worlds, and what each feeds an engine by the pair of their kinds -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-subworld</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- the free camera the town is looked round with -->
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-flight</artifactId>
+            <version>${vulkan.version}</version>
+        </dependency>
+        <!-- the walk engines, and what a figure kept on its feet is in -->
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-onfoot</artifactId>
+            <version>${vulkan.version}</version>
+        </dependency>
+        <!-- the village's way of standing a building and drawing it, used as it is -->
+        <dependency>
+            <groupId>melons.innocent.demos</groupId>
+            <artifactId>the-melons-village</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- the public housing's slab and point blocks -->
+        <!-- every building there is -->
+        <dependency>
+            <groupId>melons.innocent.demos</groupId>
+            <artifactId>the-buildings</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>building-generic</artifactId>
+            <version>${buildings.version}</version>
+        </dependency>
+        <!-- the road works' streets and bridges -->
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>road-surface</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>road-bridges</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- its sources in a jar beside its classes, installed with it: what the studio's checks read it by -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>sources</id>
+                        <goals>
+                            <goal>jar-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!-- mvn -pl the-melon-town exec:java opens the town -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.3</version>
+                <configuration>
+                    <mainClass>melons.innocent.demos.town.TownWalk</mainClass>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- LWJGL counting the native memory it is asked for, as in the renderer's own tests -->
+                    <argLine>-Dorg.lwjgl.util.DebugAllocator=true --enable-native-access=ALL-UNNAMED</argLine>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

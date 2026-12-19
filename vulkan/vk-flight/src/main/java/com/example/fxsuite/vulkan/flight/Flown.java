@@ -14,6 +14,8 @@ import com.example.fxsuite.vulkan.bench.play.Where;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.bench.subject.Tone;
+import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -202,7 +204,7 @@ public final class Flown implements Roaming {
     @Override
     public Vec3 foot(final double blend) {
         final Vec3 feet = shown(blend).feet();
-        return new Vec3(feet.x(), below.under(feet.x(), feet.z()), feet.z());
+        return new Vec3(feet.x(), below.under(feet.x(), feet.z(), feet.y() + 1), feet.z());
     }
 
     @Override
@@ -221,6 +223,23 @@ public final class Flown implements Roaming {
         final Avatar flying = new Avatar(body, false);
         final Chasing looking = chasing.between(chased, blend);
         return sized(bot.placed(body, shown.thrust(), Gait.of(flying, shown.yaw(), -looking.down())), shown.feet());
+    }
+
+    /**
+     * Where on the Earth {@code feet} are: as what is below says, where it is a place of the Earth; else taking the
+     * world's middle for the place the sky's clock was set at, so an invented land lies where the window says.
+     */
+    private Optional<double[]> onEarth(final Vec3 feet) {
+        return below.onEarth(feet.x(), feet.z()).or(() -> skies.map(sky -> sky.site().offset(feet.z() / 100,
+                feet.x() / 100)));
+    }
+
+    /** What the flight is told by over its picture: see {@link Readout}. */
+    @Override
+    public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
+        final Aloft shown = shown(blend);
+        new Readout(shown, moving.motion().hourly(), grounding.afoot(), below.under(shown.feet().x(),
+                shown.feet().z(), shown.feet().y() + 1), below.datum(), onEarth(shown.feet())).drawn(pass, over);
     }
 
     @Override

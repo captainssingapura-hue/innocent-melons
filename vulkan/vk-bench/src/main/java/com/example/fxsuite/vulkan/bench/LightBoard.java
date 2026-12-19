@@ -50,6 +50,10 @@ public final class LightBoard {
         shadows.setOnAction(ticked -> asked.shadowed(shadows.isSelected()));
         final ChoiceBox<Shadowing> by = found();
         by.disableProperty().bind(shadows.selectedProperty().not().or(Bindings.size(by.getItems()).lessThan(2)));
+        final CheckBox mirrors = new CheckBox("Mirrors and glass show what stands before them (by rays)");
+        mirrors.setSelected(asked.mirrored());
+        mirrors.setOnAction(ticked -> asked.mirrored(mirrors.isSelected()));
+        mirrors.disableProperty().bind(shadows.selectedProperty().not());
         final CheckBox night = new CheckBox("Night");
         night.setSelected(asked.night());
         night.setOnAction(ticked -> asked.night(night.isSelected()));
@@ -67,7 +71,7 @@ public final class LightBoard {
         for (final Node byHand : List.of(night, high, round)) {
             byHand.disableProperty().bind(sky.clocked().selectedProperty());
         }
-        return new VBox(GAP, shadows, new HBox(GAP, new Label("found by"), by), night, stands,
+        return new VBox(GAP, shadows, new HBox(GAP, new Label("found by"), by), mirrors, night, stands,
                 new Label("How high the sun is, or by night the moon:"), high,
                 new Label("Which way round it stands:"), round, new Separator(), sky.all());
     }

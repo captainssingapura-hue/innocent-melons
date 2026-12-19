@@ -34,8 +34,10 @@ public record Materials() {
         return new Taxonomy("materials", new Matter(), List.of(new Gold(), new Bronze(),
                 new Titanium(), new Gunmetal(), new Steel(), new BrushedSteel(), new Aluminium(), new CommonRedBrick(),
                 new ChineseGreyBrick(), new Adobe(), new Rubble(), new DressedStone(), new Concrete(), new Asphalt(),
+                new Render(),
                 new RoadPaint(),
-                new Enamel(), new Rubber(), new GlossPaint(), new MetallicPaint(), new Glass(), new LitGlass(),
+                new Enamel(), new Rubber(), new GlossPaint(), new MetallicPaint(), new Glass(), new CoatedGlass(),
+                new LitGlass(),
                 new Flame(), new LitPaper(),
                 new Rind(), new Timber(), new OakBark(), new WalnutBark(), new BirchBark(), new PoplarBark(),
                 new WillowBark(), new PlaneBark(), new RainTreeBark(), new Water(),
@@ -72,6 +74,9 @@ public record Materials() {
     public record Concrete() implements Leaf<Masonry>, Material {
         public Masonry parent() { return new Masonry(); }
     }
+    public record Render() implements Leaf<Masonry>, Material {
+        public Masonry parent() { return new Masonry(); }
+    }
     public record Asphalt() implements Leaf<Masonry>, Material {
         public Masonry parent() { return new Masonry(); }
     }
@@ -97,6 +102,9 @@ public record Materials() {
         public Synthetic parent() { return new Synthetic(); }
     }
     public record Glass() implements Leaf<Synthetic>, Material, Mirroring {
+        public Synthetic parent() { return new Synthetic(); }
+    }
+    public record CoatedGlass() implements Leaf<Synthetic>, Material, Mirroring {
         public Synthetic parent() { return new Synthetic(); }
     }
 

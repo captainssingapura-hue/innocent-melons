@@ -31,9 +31,12 @@ public final class Overlay implements AutoCloseable {
     /** How far in front of the eye the plane is, in centimetres; and how much of what is behind a stroke it hides. */
     private static final double AHEAD = 15;
     private static final double HIDES = 0.15;
+    /** How much of what is behind it a shade hides: enough for letters in light to be read over snow. */
+    private static final double SHADES = 0.62;
 
     private final Lettering lettering = new Lettering();
     private final Looked light;
+    private final Looked dark;
     private final Shaped bar;
     private final Map<Character, Shaped> letters = new HashMap<>();
     private final List<AutoCloseable> sent = new ArrayList<>();
@@ -43,6 +46,8 @@ public final class Overlay implements AutoCloseable {
         try {
             this.light = kept(new Looked(card, new Look(laid, new Surface(new Colour("#000000"), List.of(),
                     new Colour("#000000"), 1).glowing(new Tint().colour()).clear(1 - HIDES))));
+            this.dark = kept(new Looked(card, new Look(laid, new Surface(new Colour("#000000"), List.of(),
+                    new Colour("#000000"), 1).clear(1 - SHADES))));
             final Forming forming = new Forming(new Vec3(0, 0, -1));
             // a unit square, from nothing to one along and half either side across: a bar of no length, which its
             // square ends make a unit long (a bar a unit long would be two, half a unit past either end)
@@ -121,6 +126,15 @@ public final class Overlay implements AutoCloseable {
         }
 
         /** How wide {@code text} is when written {@code high}. */
+        /**
+         * A shade over the oblong from ({@code x0}, {@code y0}) to ({@code x1}, {@code y1}): what is behind it shows
+         * darker, so what is written over it in light can be read whatever is behind. Drawn before what is written.
+         */
+        public void shade(final Pass pass, final double x0, final double y0, final double x1, final double y1) {
+            dark.drawn(pass, bar, screen.times(new Mat4(new double[] {x1 - x0, 0, 0, x0, 0, y1 - y0, 0, (y0 + y1) / 2,
+                0, 0, 1, 0, 0, 0, 0, 1})), camera, 1, new Vec3(0, 0, 0));
+        }
+
         public double wide(final String text, final double high) {
             return text.length() * lettering.set() * high;
         }

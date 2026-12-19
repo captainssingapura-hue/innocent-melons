@@ -52,7 +52,9 @@ final class Solids {
         if (!all && !apart.within(place, whole, distance + SLACK)) {
             return;
         }
-        final boolean every = all || whole.half().length() <= place.half().length() + distance;
+        // all of it at once only where the place asked about holds the whole of it: a place that is long one way, as a
+        // column looked down, is no larger than a thing for being long
+        final boolean every = all || holds(asked(frame), full);
         final List<String> reached;
         if (umbrella.form().isPresent()) {
             if (every || under.isEmpty() || apart.within(place, new Place(own, frame), distance + SLACK)) {
@@ -88,6 +90,12 @@ final class Solids {
         final Under under = known.unders().get(path);
         under.parts().forEach(name -> attached(path.down(name), part.umbrella().part(name), frame, all));
         under.things().forEach(name -> look(name, frame, all));
+    }
+
+    private boolean holds(final Bounds outer, final Bounds inner) {
+        return outer.least().across() <= inner.least().across() && outer.least().up() <= inner.least().up()
+                && outer.least().along() <= inner.least().along() && outer.most().across() >= inner.most().across()
+                && outer.most().up() >= inner.most().up() && outer.most().along() >= inner.most().along();
     }
 
     /** The upright box of {@code frame} round everywhere within the distance of the place. */

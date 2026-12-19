@@ -9,6 +9,7 @@ import org.lwjgl.vulkan.VkInstance;
 import org.lwjgl.vulkan.VkPhysicalDevice;
 import org.lwjgl.vulkan.VkPhysicalDeviceAccelerationStructureFeaturesKHR;
 import org.lwjgl.vulkan.VkPhysicalDeviceRayQueryFeaturesKHR;
+import org.lwjgl.vulkan.VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR;
 import org.lwjgl.vulkan.VkPhysicalDeviceVulkan12Features;
 import org.lwjgl.vulkan.VkPhysicalDeviceVulkan13Features;
 import org.lwjgl.vulkan.VkQueue;
@@ -70,6 +71,10 @@ final class Reach {
     private long rayed(final MemoryStack stack) {
         final VkPhysicalDeviceRayQueryFeaturesKHR asks = VkPhysicalDeviceRayQueryFeaturesKHR.calloc(stack)
                 .sType$Default().rayQuery(true);
+        final VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR reads =
+                VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR.calloc(stack).sType$Default()
+                        .rayTracingPositionFetch(true);
+        asks.pNext(reads.address());
         final VkPhysicalDeviceAccelerationStructureFeaturesKHR keeps =
                 VkPhysicalDeviceAccelerationStructureFeaturesKHR.calloc(stack).sType$Default()
                         .accelerationStructure(true).pNext(asks.address());

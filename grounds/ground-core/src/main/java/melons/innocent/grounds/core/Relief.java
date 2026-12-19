@@ -1,0 +1,133 @@
+package melons.innocent.grounds.core;
+
+import hue.captains.singapura.tao.ontology.Scalar;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * The shape of a square of natural land, said sparsely, all in centimetres: level where height is nothing, but for a
+ * plateau over one corner, a basin in the corner opposite, and a river's valley cut from the plateau down its scarp
+ * and on across the level ground into the basin. One function says how high the land is at any spot; no tile and no
+ * grid is in it. The map's middle is where across and along are nothing; the plateau's corner is where both are most.
+ *
+ * @param side       how far the map reaches from edge to edge, across
+ * @param deep       how far it reaches from edge to edge, along: as far as across, for a square
+ * @param tile       how large a tile of it is, each way and high
+ * @param apart      how far apart the points of a tile's surface are
+ * @param high       how high the plateau is
+ * @param reach      how far from its corner the plateau's top reaches
+ * @param scarp      how far its edge takes to fall to the level ground
+ * @param basinOut   how far from the opposite corner the basin reaches
+ * @param basinDeep  how deep the basin is at that corner
+ * @param valleyWide how far each side of its middle line the valley is cut
+ * @param valleyHead how far inside the plateau's edge the valley begins
+ * @param soft       how deep the soft ground is over the solid layer, everywhere
+ * @param pads       what is cut into it for things to stand on
+ * @param heights    its shape had from elsewhere, in place of all the figures of plateau, basin and valley
+ * @param grown      how many times as large its blocks are as its tiles: one, for the land as it is
+ */
+public record Relief(double side, double deep, double tile, double apart, double high, double reach, double scarp,
+                     double basinOut, double basinDeep, double valleyWide, double valleyHead, double soft,
+                     List<Pad> pads, Optional<Heights> heights, int grown) implements Scalar {
+
+    public Relief {
+        pads = List.copyOf(pads);
+    }
+
+    /**
+     * The usual: 3.2 km square in tiles of 200 m, a plateau 400 m up, a basin 90 m deep and 1.3 km out, and a valley
+     * cut 1.2 km back into the plateau, coming down one in three to the foot of the scarp and from there gently, some
+     * 3 km, to the basin's deepest.
+     */
+    public Relief() {
+        this(320_000, 320_000, 20_000, 1_000, 40_000, 110_000, 30_000, 130_000, 9_000, 12_000, 90_000, 800,
+                List.of(), Optional.empty(), 1);
+    }
+
+    /** A land whose shape is heights had from elsewhere: so far across and along, in tiles and points so large. */
+    public Relief(final Heights heights, final double side, final double deep, final double tile,
+                  final double apart) {
+        this(side, deep, tile, apart, 0, 0, 1, 1, 0, 1, 0, 800, List.of(), Optional.of(heights), 1);
+    }
+
+    /** What covers the land where it is so high and faces so much upward: grass where gentle, rock where steep. */
+    public Ground cover(final double high, final double upward) {
+        return heights.map(had -> had.cover(high, upward)).orElse(upward >= GENTLE ? Ground.GRASS : Ground.ROCK);
+    }
+
+    /** How much upward the land faces at least, to be gentle enough for grass. */
+    private static final double GENTLE = 0.8;
+
+    private double bell(final double share) {
+        return share >= 1 ? 0 : 0.5 * (1 + Math.cos(Math.PI * share));
+    }
+
+    /** This land with {@code pad} cut into it besides. */
+    public Relief with(final Pad pad) {
+        final List<Pad> more = new ArrayList<>(pads);
+        more.add(pad);
+        return new Relief(side, deep, tile, apart, high, reach, scarp, basinOut, basinDeep, valleyWide, valleyHead,
+                soft, more, heights, grown);
+    }
+
+    /**
+     * This land in blocks {@code times} as large each way and high, the points of their surfaces as many times as
+     * far apart: the same shape in fewer, coarser blocks, as it is had from far off. A block has as many points as a
+     * tile has, and its points are among the tiles' own, so the two agree wherever both have one.
+     */
+    public Relief blocks(final int times) {
+        return new Relief(side, deep, tile * times, apart * times, high, reach, scarp, basinOut, basinDeep, valleyWide,
+                valleyHead, soft, pads, heights, grown * times);
+    }
+
+    /** How far down the land's cut face goes at the map's edge: a tile of the land as it is, however large a block. */
+    public double rim() {
+        return tile / grown;
+    }
+
+    /**
+     * How far down a skirt hangs from each edge of a tile's surface: a face straight down, seen only where a tile
+     * meets one looked at more coarsely and the two edges part.
+     */
+    public double skirt() {
+        return 0.35 * tile;
+    }
+
+    /** How high the land is at the spot so far across and along, with whatever is cut into it. */
+    public double high(final double across, final double along) {
+        double high = natural(across, along);
+        for (final Pad pad : pads) {
+            high = pad.holds(across, along) ? Math.min(high, pad.level()) : high;
+        }
+        return high;
+    }
+
+    /** How high the solid layer is under that spot: the land as nature left it, less the soft ground over it. */
+    public double solid(final double across, final double along) {
+        return natural(across, along) - soft;
+    }
+
+    /** How high the land was at that spot before anything was cut into it. */
+    public double natural(final double across, final double along) {
+        if (heights.isPresent()) {
+            return heights.get().high(across, along);
+        }
+        final double fromX = side / 2 - across;
+        final double fromZ = side / 2 - along;
+        final double fall = Math.clamp((Math.hypot(fromX, fromZ) - reach) / scarp, 0, 1);
+        final double basin = bell(Math.hypot(across + side / 2, along + side / 2) / basinOut);
+        final double land = high * (1 - fall * fall * (3 - 2 * fall)) - basinDeep * basin * basin;
+        // the valley: along the line from the plateau's corner to the basin's, its floor coming down evenly
+        final double down = (fromX + fromZ) / Math.sqrt(2);
+        final double beside = Math.abs(fromX - fromZ) / Math.sqrt(2);
+        final double head = reach - valleyHead;
+        final double foot = reach + scarp;
+        // beyond the scarp's foot it goes on down, evenly, to the basin's deepest at the corner opposite
+        final double far = side * Math.sqrt(2);
+        final double floor = down <= head ? high : down >= foot ? -basinDeep * (down - foot) / (far - foot)
+                : high * (1 - (down - head) / (foot - head));
+        return land + (Math.min(land, floor) - land) * bell(beside / valleyWide);
+    }
+}

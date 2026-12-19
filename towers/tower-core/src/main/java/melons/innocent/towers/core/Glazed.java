@@ -34,6 +34,8 @@ public record Glazed(Cell cell) {
         return switch (cell.envelope()) {
             case Envelope.CurtainWall wall -> List.of(at(made::steel, 0, w, 0, 90, 0, 6),
                     at(made::steel, 0, 8, 90, h, 0, 12), at(made::glass, 8, w, 90, h, 2, 4));
+            case Envelope.Mirrored wall -> List.of(at(made::steel, 0, w, 0, 90, 0, 6),
+                    at(made::steel, 0, 8, 90, h, 0, 12), at(made::coated, 8, w, 90, h, 2, 4));
             case Envelope.Banded banded -> List.of(at(made::concrete, 0, w, 0, 130, 0, 20),
                     at(made::concrete, 0, w, h - 40, h, 0, 20), at(made::glass, 0, w, 130, h - 40, 6, 8));
             case Envelope.Punched punched -> List.of(at(made::brick, 0, w, 0, 100, 0, 25),

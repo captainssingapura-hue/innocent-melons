@@ -19,6 +19,8 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.scene.Path;
+import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.States;
 import melons.innocent.towers.core.Matrix;
@@ -60,6 +62,7 @@ public final class TowersPlace implements Place {
     private Looks looks;
     private Shaped ground;
     private Looked paved;
+    private final boolean grounded;
     private int remade;
 
     /** The matrix as it is set beforehand, nothing of it ever changed. */
@@ -73,6 +76,13 @@ public final class TowersPlace implements Place {
      */
     public TowersPlace(final Card card, final Laid laid, final Stand stand, final Supplier<Scene> scene,
                 final Optional<Engines> walking) {
+        this(card, laid, stand, scene, walking, true);
+    }
+
+    /** As the other, drawing the level ground under the towers only where {@code grounded}. */
+    public TowersPlace(final Card card, final Laid laid, final Stand stand, final Supplier<Scene> scene,
+                final Optional<Engines> walking, final boolean grounded) {
+        this.grounded = grounded;
         this.walking = walking;
         this.card = card;
         this.laid = laid;
@@ -111,8 +121,10 @@ public final class TowersPlace implements Place {
             final Stood before = all.get(name);
             if (before == null || !before.made().equals(states)) {
                 final Whole whole = new Whole(card, laid, meshing.pieces(stand.faces(one, now)));
+                // where the scene has it, whatever it stands on
+                final Spot at = now.frame(new Path(name)).outward(new Spot(0, 0, 0));
                 final Copies copies = card.copies(laid, 1).filled(List.of(new Filling(laid.copy()).with("copied",
-                        new Mat4(new Vec3(one.across(), 0, one.along())).columns())));
+                        new Mat4(new Vec3(at.across(), at.up(), at.along())).columns())));
                 all.put(name, new Stood(whole, copies, states));
                 if (before != null) {
                     before.whole().close();
@@ -172,7 +184,9 @@ public final class TowersPlace implements Place {
 
     @Override
     public void drawn(final Pass pass, final Camera camera) {
-        paved.drawn(pass, ground, new Mat4(new Vec3(0, -THICK / 2, 0)), camera, 1);
+        if (grounded) {
+            paved.drawn(pass, ground, new Mat4(new Vec3(0, -THICK / 2, 0)), camera, 1);
+        }
         all.values().forEach(one -> one.whole().drawn(pass, camera, one.copies()));
     }
 

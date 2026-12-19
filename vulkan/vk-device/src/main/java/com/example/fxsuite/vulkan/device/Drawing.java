@@ -34,6 +34,7 @@ public final class Drawing implements AutoCloseable {
     private final Copies once;
     /** The picture of depths it is set to look things up in, once it has been set to one. */
     private Optional<Depths> looked = Optional.empty();
+    private int answers = 0x808080;
     /** What it is set to ask rays of, as the card has it, once it has been set to any. */
     private Optional<Kept<Of.Structure>> asked = Optional.empty();
 
@@ -66,6 +67,21 @@ public final class Drawing implements AutoCloseable {
      * Whether what it draws is mixed with what is already drawn. Such a look is drawn after every look that
      * writes over what is there, and leaves nothing in a picture of depths.
      */
+    /**
+     * This, answering a ray that meets what is drawn with it with {@code red}, {@code green} and {@code blue}, each
+     * from nothing to one and kept to eight bits: what stands for rays keeps this with each thing, scaled by the
+     * colour the thing is told, for a look that asks what a ray met. A middling grey, until it is said.
+     */
+    public Drawing answering(final double red, final double green, final double blue) {
+        answers = (int) Math.round(Math.clamp(red, 0, 1) * 255) << 16 | (int) Math.round(Math.clamp(green, 0, 1)
+                * 255) << 8 | (int) Math.round(Math.clamp(blue, 0, 1) * 255);
+        return this;
+    }
+
+    int answers() {
+        return answers;
+    }
+
     public boolean mixes() {
         return mixed;
     }

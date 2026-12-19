@@ -32,6 +32,9 @@
         <module>tower-core</module>
         <!-- The matrix of towers on the card, flown round. -->
         <module>tower-walk</module>
+        <!-- the second kind of generic building: a row of shop houses on shear walls, and a walk round some -->
+        <module>shophouse-core</module>
+        <module>shophouse-walk</module>
     </modules>
 
     <dependencyManagement>

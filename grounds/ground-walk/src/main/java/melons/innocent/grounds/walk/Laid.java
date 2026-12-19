@@ -55,6 +55,11 @@ import java.util.TreeMap;
  */
 public record Laid(List<Stood> stood, Resolved resolved) {
 
+    /** What the ground is called in the scene, how far it reaches each way and how deep it is, in centimetres. */
+    static final String GROUND = "the ground";
+    private static final double YARD = 60_000;
+    private static final double DEEP = 600;
+
     /** A fixture, of what kind it is, what is said of it, and where the middle of its ground's top is. */
     public record Stood(Fixture kind, Existence existence, String said, Spot at) {
     }
@@ -79,7 +84,7 @@ public record Laid(List<Stood> stood, Resolved resolved) {
                         new Layer(Ground.SUBSOIL, 77))))), "in its enclosure, standing on the ground",
                         new Spot(-beside - 3_000, 200, 4_000)),
                 new Stood(garden, garden.existence("the garden", Map.of()), "its ground alone, a hill and a pond's"
-                        + " basin, in its enclosure, standing on the ground", new Spot(beside + 4_000, 380, 5_000)));
+                        + " basin, in its enclosure, set into the ground", new Spot(beside + 4_000, 0, 5_000)));
     }
 
     private Resolver resolver() {
@@ -216,10 +221,24 @@ public record Laid(List<Stood> stood, Resolved resolved) {
         return new Made(parts);
     }
 
-    /** Both in one scene, each a root where it stands. */
+    /**
+     * The ground they stand on or in: a slab with a pit for each of them that reaches below where height is nothing.
+     */
+    public Yard yard() {
+        final List<Bounds> pits = new ArrayList<>();
+        for (final Stood one : stood) {
+            final Bounds box = box(one);
+            if (box.least().up() + one.at().up() < 0) {
+                pits.add(new Bounds(box.least().plus(one.at()), box.most().plus(one.at())));
+            }
+        }
+        return new Yard(YARD, DEEP, pits);
+    }
+
+    /** All of them in one scene, each a root where it stands, and the ground a root like them. */
     Scene scene() {
         fits(moves());
-        Changes changes = new Scene().changes();
+        Changes changes = new Scene().changes().rooted(GROUND, yard().umbrella(), new Frame());
         for (final Stood one : stood) {
             changes = changes.rooted(one.existence().id().address(), umbrella(one), new Frame(one.at()));
         }

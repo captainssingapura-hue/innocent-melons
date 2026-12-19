@@ -47,40 +47,69 @@ public final class Whole implements AutoCloseable {
     private record Lying(Shaped shape, List<Drawn> draws) {
     }
 
+    /** What lies together as one mesh, and the draws it is: worked out, and not yet on the card. */
+    record Lain(Mesh mesh, List<Drawn> draws) {
+    }
+
+    /**
+     * A whole worked out and not yet on the card: its pieces lain together into the meshes it will be. Making one
+     * touches no card, so it may be made on any thread, and only putting it on the card is left for the card's own.
+     */
+    public record Prepared(int triangles, List<Lain> solid, List<Lain> clear) {
+
+        public Prepared(final List<Piece> pieces) {
+            this(pieces.stream().mapToInt(piece -> piece.mesh().triangles()).sum(), new Laying(pieces, false).lain(),
+                    new Laying(pieces, true).lain());
+        }
+    }
+
+    private record Laying(List<Piece> pieces, boolean seenThrough) {
+
+        private List<Lain> lain() {
+            final Map<Alike, List<Merged.Placed>> together = new LinkedHashMap<>();
+            pieces.stream().filter(piece -> piece.look().seenThrough() == seenThrough && piece.mesh().triangles() > 0)
+                    .forEach(piece -> together.computeIfAbsent(new Alike(piece.look(), piece.tint()),
+                            any -> new ArrayList<>()).add(new Merged.Placed(piece.mesh(), piece.placed())));
+            if (together.isEmpty()) {
+                return List.of();
+            }
+            final List<Drawn> draws = new ArrayList<>();
+            int from = 0;
+            for (final Map.Entry<Alike, List<Merged.Placed>> one : together.entrySet()) {
+                final int many = one.getValue().stream().mapToInt(placed -> placed.mesh().corners().size()).sum();
+                draws.add(new Drawn(one.getKey(), new Part(from, many)));
+                from += many;
+            }
+            return List.of(new Lain(new Merged(together.values().stream().flatMap(List::stream).toList()).mesh(),
+                    draws));
+        }
+    }
+
     private final List<Lying> solid = new ArrayList<>();
     private final List<Lying> clear = new ArrayList<>();
     private final int triangles;
+    private final boolean standing;
 
-    /** {@code pieces}, on {@code card}, every look of them laid out by {@code laid}. */
     public Whole(final Card card, final Laid laid, final List<Piece> pieces) {
-        this.triangles = pieces.stream().mapToInt(piece -> piece.mesh().triangles()).sum();
+        this(card, laid, new Prepared(pieces), true);
+    }
+
+    /**
+     * One already worked out, put on the card. Where it is not {@code standing} it keeps nothing for rays and casts
+     * no shadow by them, as suits what is far off.
+     */
+    public Whole(final Card card, final Laid laid, final Prepared prepared, final boolean standing) {
+        this.triangles = prepared.triangles();
+        this.standing = standing;
         try {
-            lain(card, laid, pieces.stream().filter(piece -> !piece.look().seenThrough()).toList(), true, solid);
-            lain(card, laid, pieces.stream().filter(piece -> piece.look().seenThrough()).toList(), false, clear);
+            prepared.solid().forEach(lain -> solid.add(new Lying(new Shaped(card, laid, lain.mesh(), standing),
+                    lain.draws())));
+            prepared.clear().forEach(lain -> clear.add(new Lying(new Shaped(card, laid, lain.mesh(), false),
+                    lain.draws())));
         } catch (final RuntimeException refused) {
             close();
             throw refused;
         }
-    }
-
-    private void lain(final Card card, final Laid laid, final List<Piece> pieces, final boolean standing,
-                      final List<Lying> into) {
-        final Map<Alike, List<Merged.Placed>> together = new LinkedHashMap<>();
-        pieces.stream().filter(piece -> piece.mesh().triangles() > 0).forEach(piece -> together.computeIfAbsent(
-                new Alike(piece.look(), piece.tint()), any -> new ArrayList<>()).add(
-                new Merged.Placed(piece.mesh(), piece.placed())));
-        if (together.isEmpty()) {
-            return;
-        }
-        final List<Drawn> draws = new ArrayList<>();
-        int from = 0;
-        for (final Map.Entry<Alike, List<Merged.Placed>> one : together.entrySet()) {
-            final int many = one.getValue().stream().mapToInt(placed -> placed.mesh().corners().size()).sum();
-            draws.add(new Drawn(one.getKey(), new Part(from, many)));
-            from += many;
-        }
-        into.add(new Lying(new Shaped(card, laid, new Merged(together.values().stream().flatMap(List::stream).toList())
-                .mesh(), standing), draws));
     }
 
     /** How many triangles it has. */
@@ -97,6 +126,9 @@ public final class Whole implements AutoCloseable {
     /** It drawn as every one of {@code copies}, but what of it is seen through; or, gathered for rays, standing so. */
     public void drawn(final Pass pass, final Camera camera, final Copies copies) {
         if (pass.gathers()) {
+            if (!standing) {
+                return;
+            }
             solid.forEach(lying -> lying.draws().getFirst().alike().look().drawn(pass, lying.shape(), new Mat4(),
                     camera, 1, new Vec3(1, 1, 1), copies));
         } else {

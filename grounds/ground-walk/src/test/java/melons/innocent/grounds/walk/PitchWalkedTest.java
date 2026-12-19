@@ -13,12 +13,14 @@ import com.example.fxsuite.vulkan.onfoot.FourWalk;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
+import com.example.fxsuite.vulkan.onfoot.Underneath;
 import com.example.fxsuite.vulkan.render.Framed;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
+import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.core.PitchSize;
 import org.junit.jupiter.api.Test;
 
@@ -66,11 +68,16 @@ class PitchWalkedTest {
 
     /** Where a figure set down at {@code start} ends, having walked ahead for {@code seconds}. */
     private Vec3 walked(final Vec3 start, final double seconds, final boolean dog) {
-        final InScene setting = new InScene(laid.scene());
+        return walked(laid.scene(), start, seconds, dog);
+    }
+
+    /** The same in {@code scene}, with no level ground taken for granted: only what the scene has is stood on. */
+    private Vec3 walked(final Scene scene, final Vec3 start, final double seconds, final boolean dog) {
+        final InScene setting = new InScene(scene, false);
         final Engines engines = new Engines(setting, List.of(dog ? new FourWalk(setting) : new SurfaceWalk(setting)));
         engines.sent(start, 0);
         final Flown flown = new Flown(new Ahead((int) (120 * seconds)), Optional.empty(), Optional.empty(),
-                (x, z) -> 0, new Bot(), new Aloft(start, 0, 3), new KeptOut(setting), engines);
+                new Underneath(setting, -100_000), new Bot(), new Aloft(start, 0, 3), new KeptOut(setting), engines);
         while (!flown.over()) {
             flown.stepped(1.0 / 120);
         }
@@ -130,6 +137,25 @@ class PitchWalkedTest {
             assertEquals(base + top.high(down.x() - garden.at().across(), down.z() - garden.at().along()), down.y(),
                     near);
         }
+    }
+
+    @Test
+    void theGroundIsAThingOfTheSceneWithAPitForWhatIsSetIntoItAndNoLevelGroundIsTakenForGranted() {
+        final Yard yard = laid.yard();
+        assertEquals(2, yard.pits().size(), "a pit for the sunk pitch and one for the garden");
+        final InScene setting = new InScene(laid.scene(), false);
+        final Underneath below = new Underneath(setting, -100_000);
+        assertEquals(0, below.under(-9_000, -3_000), 1e-6, "on the yard");
+        assertEquals(0, below.under(0, 6_000), 1e-6, "on the sunk pitch's grass, level with it");
+        final Laid.Stood garden = laid.stood().get(2);
+        assertEquals(-160, below.under(garden.at().across(), garden.at().along() - 400), 1e-6,
+                "down in the garden's pond, 1.6 m under where height is nothing");
+        assertEquals(200, below.under(laid.stood().get(1).at().across(), 4_000), 1e-6, "on the held pitch");
+        assertEquals(-100_000, below.under(900_000, 0), 1e-6, "and beyond the yard there is nothing at all");
+        // with the yard taken away there is nothing under whoever steps off a fixture, and they fall
+        final Scene bare = laid.scene().changes().gone(Laid.GROUND).scene();
+        final Vec3 fell = walked(bare, new Vec3(-9_000, 2, -3_000), 3, false);
+        assertTrue(fell.y() < -1_000, "nothing holds them up: " + fell);
     }
 
     @Test

@@ -77,7 +77,15 @@ public record Laid(boolean rays) {
         return new Layout("Frame", List.of(new Field("seen", Kind.MATRIX), new Field("sunTowards", Kind.TRIPLE),
                 new Field("sun", Kind.TRIPLE), new Field("ambient", Kind.TRIPLE), new Field("sky", Kind.TRIPLE),
                 new Field("ground", Kind.TRIPLE), new Field("beam", Kind.MATRIX), new Field("eased", Kind.PAIR),
-                new Field("rays", Kind.PAIR)));
+                new Field("rays", Kind.PAIR), new Field("mirrors", Kind.REAL)));
+    }
+
+    /**
+     * Which of what a thing is told is its colour: what a thing that stands for rays answers a ray with is scaled
+     * by it, so a thing painted a colour of its own answers in that colour.
+     */
+    public String tinted() {
+        return "tint";
     }
 
     /** Where a look's frame is bound, as its shaders declare it and the card is told. */

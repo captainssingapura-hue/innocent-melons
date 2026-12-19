@@ -1,0 +1,152 @@
+package melons.innocent.grounds.walk;
+
+import hue.captains.singapura.tao.ontology.ValueObject;
+import melons.innocent.core.aspects.Fit;
+import melons.innocent.core.aspects.Needs;
+import melons.innocent.core.attributes.Ask;
+import melons.innocent.core.attributes.Attribute;
+import melons.innocent.core.attributes.Existence;
+import melons.innocent.core.attributes.Plan;
+import melons.innocent.core.attributes.Resolved;
+import melons.innocent.core.attributes.Resolver;
+import melons.innocent.core.faces.Faces;
+import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Frame;
+import melons.innocent.core.scene.Made;
+import melons.innocent.core.scene.Massed;
+import melons.innocent.core.scene.Scene;
+import melons.innocent.core.scene.Umbrella;
+import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Stack;
+import melons.innocent.grounds.core.Tile;
+import melons.innocent.grounds.core.TileAt;
+import melons.innocent.physics.existences.Askers;
+import melons.innocent.physics.existences.Aspects;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Natural land stacked in tiles, as one thing of the scene. A tile is known by where it is in the stack and nothing
+ * more: its box follows from that with no work, and anything else of it (its shape, its faces) is worked out only
+ * when it is asked, a tile at a time. A tile nobody reaches into is never made. What has been worked out of a tile's
+ * shape is kept; it could be forgotten at any time and would come out the same.
+ */
+public final class Stacked {
+
+    /** The land's name in the scene. */
+    public static final String LAND = "the land";
+
+    private final Relief relief;
+    private final Tile tile = new Tile();
+    private final Stack stack;
+    private final Plan plan;
+    private final List<TileAt> tiles;
+    private final Map<TileAt, Umbrella> shapes = new ConcurrentHashMap<>();
+
+    public Stacked() {
+        this(new Relief());
+    }
+
+    public Stacked(final Relief relief) {
+        this.relief = relief;
+        this.stack = new Stack(relief);
+        this.plan = new Plan(tile.all());
+        this.tiles = List.copyOf(stack.tiles());
+    }
+
+    public Relief relief() {
+        return relief;
+    }
+
+    public Stack stack() {
+        return stack;
+    }
+
+    /** Where every tile of it is; nothing of any is worked out for this. */
+    public List<TileAt> tiles() {
+        return tiles;
+    }
+
+    /** A tile's box in the land's frame, from where it is alone. */
+    public Bounds box(final TileAt at) {
+        final Spot corner = stack.corner(at);
+        return new Bounds(corner, corner.plus(new Spot(relief.tile(), relief.tile(), relief.tile())));
+    }
+
+    private <V extends ValueObject> V asked(final TileAt at, final Attribute what, final Class<V> as) {
+        return asked(relief, at, what, as);
+    }
+
+    private <V extends ValueObject> V asked(final Relief of, final TileAt at, final Attribute what,
+                                            final Class<V> as) {
+        final Existence one = tile.existence(at.toString(), Map.of(tile.relief(), of, tile.at(), at));
+        final Ask ask = new Ask(one.id(), what);
+        final Resolved answer = new Resolver(plan, wanted -> Map.of(one.id(), one)).resolved(List.of(ask));
+        if (!answer.problems().isEmpty()) {
+            throw new IllegalStateException(String.join("; ", answer.problems()));
+        }
+        return answer.value(ask, as).orElseThrow();
+    }
+
+    /** A tile's faces, in its own frame: worked out now, and kept by whoever asked. */
+    public Faces faces(final TileAt at) {
+        return asked(at, tile.offers().aspects().get(new Aspects.SurfaceLayout()), Faces.class);
+    }
+
+    /**
+     * The land in blocks {@code times} as large as its tiles: where each is, as a stack of that size has them.
+     * Nothing of any is worked out for this.
+     */
+    public Stack blocks(final int times) {
+        return new Stack(relief.blocks(times));
+    }
+
+    /**
+     * The faces of one of the land's blocks {@code times} as large as its tiles, in the block's own frame: the same
+     * land had more coarsely, for the picture of what is far off. What is met is always the tiles as they are.
+     */
+    public Faces faces(final TileAt at, final int times) {
+        return times == 1 ? faces(at) : asked(relief.blocks(times), at, tile.offers().aspects().get(
+                new Aspects.SurfaceLayout()), Faces.class);
+    }
+
+    /** A tile's shape as it is met, in its own frame: worked out the first time it is asked. */
+    public Umbrella shape(final TileAt at) {
+        return shapes.computeIfAbsent(at, where -> {
+            final List<Umbrella> solids = asked(where, tile.offers().aspects().get(new Aspects.SolidShape()),
+                    Massed.class).solids();
+            final Map<String, Umbrella.Fitted> parts = new TreeMap<>();
+            for (int solid = 0; solid < solids.size(); solid++) {
+                parts.put("solid " + (solid + 1), new Umbrella.Fitted(new Frame(), solids.get(solid)));
+            }
+            return new Made(parts);
+        });
+    }
+
+    /** How many tiles' shapes have been worked out so far. */
+    public int shaped() {
+        return shapes.size();
+    }
+
+    /** The land as one umbrella object, whose parts are its tiles. */
+    public Umbrella umbrella() {
+        return new Land(this);
+    }
+
+    /** The land alone in a scene. No tile is worked out for it; the contracts are held to by the plan alone. */
+    public Scene scene() {
+        final Needs moves = new Needs(new Askers.SurfaceMoves(), Set.of(new Aspects.SolidShape()));
+        final List<String> problems = new ArrayList<>(plan.problems());
+        problems.addAll(new Fit(tile.contracts(), plan).problems(moves, tile.offers()));
+        if (!problems.isEmpty()) {
+            throw new IllegalStateException(String.join("; ", problems));
+        }
+        return new Scene().changes().rooted(LAND, umbrella(), new Frame(new Spot(0, 0, 0))).scene();
+    }
+}

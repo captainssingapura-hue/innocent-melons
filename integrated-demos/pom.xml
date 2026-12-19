@@ -32,12 +32,11 @@
     <modules>
         <!-- every building there is, for whoever offers or stands them -->
         <module>the-buildings</module>
-        <!-- The melons' village: eight melon houses in walled yards, a lake, and a car park with a hundred cars. -->
-        <module>the-melons-village</module>
-        <!-- Melon town: a square kilometre of high-rise blocks, its streets and an elevated road across it. -->
-        <module>the-melon-town</module>
-        <!-- The forest road: the GLM platform's retro saloon driven through the plants lab's endless forest. -->
-        <module>the-forest-road</module>
+        <!-- The maps, each a base to build on: an invented land to try things on, and two real places. -->
+        <module>the-base-map</module>
+        <module>mount-everest</module>
+        <module>the-ao-tai-ridge</module>
+        <!-- The village, the town and the forest road are set aside in the legacy aggregator; their parent is this still. -->
     </modules>
 
     <dependencyManagement>

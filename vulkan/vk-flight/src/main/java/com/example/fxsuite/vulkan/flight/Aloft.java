@@ -23,6 +23,8 @@ public record Aloft(Vec3 feet, double yaw, Vec3 going, int gear, double thrust) 
 
     /** How far above whatever is below it the feet are kept, at least: half a metre. */
     private static final double CLEAR = 50;
+    /** How far over its feet a surface may be and still be what is below it: a step it is lifted over. */
+    private static final double OVER = 100;
     /** How many speeds it has, and the fastest, centimetres a second; each slower one is half the one above it. */
     private static final int GEARS = 8;
     private static final double FASTEST = 10_000;
@@ -48,6 +50,11 @@ public record Aloft(Vec3 feet, double yaw, Vec3 going, int gear, double thrust) 
     /** How far above whatever is below it the feet are kept, at least, in centimetres. */
     public double clear() {
         return CLEAR;
+    }
+
+    /** How many speeds it has. */
+    public int gears() {
+        return GEARS;
     }
 
     /** How fast it flies, at the speed it is set to, in centimetres a second. */
@@ -91,7 +98,8 @@ public record Aloft(Vec3 feet, double yaw, Vec3 going, int gear, double thrust) 
         final Vec3 now = going.plus(asked.minus(going).times(Math.min(1, seconds / EASING)));
         Vec3 at = feet.plus(now.times(seconds));
         Vec3 still = now;
-        final double lowest = below.under(at.x(), at.z()) + CLEAR;
+        // what is below it where it now is, not whatever is over it: under a roof, the floor
+        final double lowest = below.under(at.x(), at.z(), at.y() + OVER) + CLEAR;
         if (at.y() < lowest) {
             at = new Vec3(at.x(), lowest, at.z());
             still = new Vec3(now.x(), Math.max(0, now.y()), now.z());
