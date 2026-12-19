@@ -86,7 +86,7 @@ record Closing(String name, End from, End to, double eased, Crossfall banked) im
     }
 
     private End end(final PlainSection section) {
-        return section.works().out(Way.Road.MAIN);
+        return section.works().out(Way.MAIN);
     }
 
     /** How far off the other end it comes: across the map, along it, and round. */

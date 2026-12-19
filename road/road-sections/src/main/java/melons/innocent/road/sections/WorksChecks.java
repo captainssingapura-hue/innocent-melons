@@ -41,13 +41,13 @@ public record WorksChecks(Rules main, Rules branch) implements Scalar {
     public List<Finding> of(final Works works) {
         final List<Finding> found = new ArrayList<>();
         for (final Way way : works.ways()) {
-            final int lane = way.comes() == Way.Road.BRANCH ? way.in() : way.out();
+            final int lane = way.comes().equals(Way.BRANCH) ? way.in() : way.out();
             sloped((way.turns() ? "the branch, lane " : "the road, lane ") + lane, works, way, way.turns() ? branch
                     : main, found);
         }
-        banked("the road where it comes in", works.in(Way.Road.MAIN), main, found);
-        banked("the road where it goes out", works.out(Way.Road.MAIN), main, found);
-        bent("the road", works.in(Way.Road.MAIN), works.out(Way.Road.MAIN), works, main, found);
+        banked("the road where it comes in", works.in(Way.MAIN), main, found);
+        banked("the road where it goes out", works.out(Way.MAIN), main, found);
+        bent("the road", works.in(Way.MAIN), works.out(Way.MAIN), works, main, found);
         if (works instanceof ForkWorks fork) {
             banked("the branch at the nose", fork.branch(), branch, found);
             drained(fork, found);
@@ -79,8 +79,8 @@ public record WorksChecks(Rules main, Rules branch) implements Scalar {
         if (most - least > SAME) {
             final Design design = new Design(rules.motion().speed(), out.lanes().width());
             final double asks = (highest < lowest ? MANY.crest(design) : MANY.sag(design)) * (most - least) / PERCENT;
-            under(name + (highest < lowest ? " goes over a crest in" : " goes through a dip in"), works.length()
-                    / METRE, asks / METRE, "m", found);
+            under(name + (highest < lowest ? " goes over a crest in" : " goes through a dip in"), works.length(Way.MAIN,
+                    Way.MAIN) / METRE, asks / METRE, "m", found);
         }
     }
 
@@ -112,7 +112,7 @@ public record WorksChecks(Rules main, Rules branch) implements Scalar {
         if (most > least) {
             final double asks = new Spiral(new Curvature(least), new Curvature(most)).length(new Design(rules.motion()
                     .speed(), other.lanes().width()));
-            under(name + " comes to its bend in", works.length() / METRE, asks / METRE, "m", found);
+            under(name + " comes to its bend in", works.length(Way.MAIN, Way.MAIN) / METRE, asks / METRE, "m", found);
         }
     }
 

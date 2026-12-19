@@ -5,6 +5,7 @@ import melons.innocent.road.spec.Pose;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -32,7 +33,7 @@ public final class MapWorks {
     public record Course(List<Step> steps) {
 
         /** A section gone through. */
-        public record Step(String section, Way.Road comes, Way.Road goes) {
+        public record Step(String section, String comes, String goes) {
         }
 
         public Course {
@@ -92,22 +93,38 @@ public final class MapWorks {
 
     /**
      * The sections {@code road} goes on through, one after another, its own and its intersections': a course for each
-     * way of it, from where it comes on to the map to where it goes off it. At a fork it is the road that leads.
+     * way of it, from where it comes on to the map to where it goes off it. At a fork it is the road that leads; at a
+     * junction it goes out where a section of its own goes on, straight on if there are two.
      */
     public List<Course> courses(final String road) {
         return entries().stream().filter(end -> owned.get(end.section()).of().equals(new Owned.Owner.OfRoad(road)))
-                .map(this::straight).toList();
+                .map(end -> straight(road, end)).toList();
     }
 
-    private Course straight(final Joint entry) {
+    private Course straight(final String road, final Joint entry) {
         final List<Course.Step> steps = new ArrayList<>();
         Optional<Joint> at = Optional.of(entry);
-        while (at.isPresent() && at.get().road() == Way.Road.MAIN && steps.size() <= works.size()) {
-            final String section = at.get().section();
-            steps.add(new Course.Step(section, Way.Road.MAIN, Way.Road.MAIN));
-            at = next(new Joint(section, Way.Road.MAIN, works.get(section).out(Way.Road.MAIN)));
+        while (at.isPresent() && !at.get().road().equals(Way.BRANCH) && steps.size() <= works.size()) {
+            final Joint in = at.get();
+            final Optional<Joint> out = works.get(in.section()) instanceof JunctionWorks junction ? through(road, in,
+                    junction) : Optional.of(new Joint(in.section(), Way.MAIN, works.get(in.section()).out(Way.MAIN)));
+            if (out.isEmpty()) {
+                break;
+            }
+            steps.add(new Course.Step(in.section(), in.road(), out.get().road()));
+            at = next(out.get());
         }
         return new Course(steps);
+    }
+
+    /** Where {@code road}, come into {@code junction} by {@code in}, goes out of it; nothing, if it goes no further. */
+    private Optional<Joint> through(final String road, final Joint in, final JunctionWorks junction) {
+        return junction.goes().stream().filter(gate -> junction.ways().stream().anyMatch(way -> way.comes().equals(in
+                .road()) && way.goes().equals(gate.road()))).map(gate -> new Joint(in.section(), gate.road(),
+                        gate.end()))
+                .filter(out -> next(out).filter(on -> owned.get(on.section()).of().equals(new Owned.Owner.OfRoad(road)))
+                        .isPresent()).min(Comparator.comparingDouble(out -> Math.abs(Math.IEEEremainder(out.end().at()
+                                .heading() - in.end().at().heading(), 360))));
     }
 
     /** How to go from {@code entry} to {@code exit}, through the fewest sections; nothing, if there is no way there. */
@@ -118,7 +135,7 @@ public final class MapWorks {
         while (!tried.isEmpty()) {
             final Course course = tried.poll();
             final Course.Step last = course.steps().getLast();
-            if (last.section().equals(exit.section()) && last.goes() == exit.road()) {
+            if (last.section().equals(exit.section()) && last.goes().equals(exit.road())) {
                 return Optional.of(course);
             }
             if (seen.add(last.section() + last.goes())) {
@@ -129,13 +146,14 @@ public final class MapWorks {
         return Optional.empty();
     }
 
-    /** On from {@code end}, after {@code before}, by each road its section goes out on. */
+    /** On from {@code end}, after {@code before}, by each end of its section that there is a way to from there. */
     private void begun(final Joint end, final List<Course.Step> before, final Deque<Course> tried) {
-        for (final Works.Gate gate : works.get(end.section()).goes()) {
-            final List<Course.Step> steps = new ArrayList<>(before);
-            steps.add(new Course.Step(end.section(), end.road(), gate.road()));
-            tried.add(new Course(steps));
-        }
+        works.get(end.section()).ways().stream().filter(way -> way.comes().equals(end.road())).map(Way::goes).distinct()
+                .forEach(out -> {
+                    final List<Course.Step> steps = new ArrayList<>(before);
+                    steps.add(new Course.Step(end.section(), end.road(), out));
+                    tried.add(new Course(steps));
+                });
     }
 
     /** How high each section is that is at a place on the map, by its name: several, where some pass over others. */

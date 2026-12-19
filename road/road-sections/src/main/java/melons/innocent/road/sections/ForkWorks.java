@@ -63,17 +63,22 @@ public final class ForkWorks implements Works {
 
     @Override
     public List<Gate> comes() {
-        final Gate main = new Gate(Way.Road.MAIN, in());
-        return backward ? List.of(main, new Gate(Way.Road.BRANCH, branch())) : List.of(main);
+        final Gate main = new Gate(Way.MAIN, in());
+        return backward ? List.of(main, new Gate(Way.BRANCH, branch())) : List.of(main);
     }
 
     @Override
     public List<Gate> goes() {
-        final Gate main = new Gate(Way.Road.MAIN, out());
-        return backward ? List.of(main) : List.of(main, new Gate(Way.Road.BRANCH, branch()));
+        final Gate main = new Gate(Way.MAIN, out());
+        return backward ? List.of(main) : List.of(main, new Gate(Way.BRANCH, branch()));
     }
 
     @Override
+    public double length(final String comes, final String goes) {
+        return length();
+    }
+
+    /** How far on it goes, along the edge it is told by. */
     public double length() {
         return spec.run().length();
     }
@@ -117,17 +122,17 @@ public final class ForkWorks implements Works {
         final int branch = spec.branch().count();
         final List<Way> ways = new ArrayList<>();
         for (int k = 1; k <= alone; k++) {
-            ways.add(way(Way.Road.MAIN, k, right ? k : together - alone + k));
+            ways.add(way(Way.MAIN, k, right ? k : together - alone + k));
         }
         for (int k = 1; k <= branch; k++) {
-            ways.add(way(Way.Road.BRANCH, k, right ? together - branch + k : k));
+            ways.add(way(Way.BRANCH, k, right ? together - branch + k : k));
         }
         return List.copyOf(ways);
     }
 
     /** The way between lane {@code own} of {@code road}, where it is by itself, and lane {@code one} of them both. */
-    private Way way(final Way.Road road, final int own, final int one) {
-        return backward ? new Way(road, own, Way.Road.MAIN, one) : new Way(Way.Road.MAIN, one, road, own);
+    private Way way(final String road, final int own, final int one) {
+        return backward ? new Way(road, own, Way.MAIN, one) : new Way(Way.MAIN, one, road, own);
     }
 
     @Override

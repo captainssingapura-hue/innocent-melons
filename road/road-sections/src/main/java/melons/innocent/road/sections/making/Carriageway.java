@@ -45,7 +45,7 @@ final class Carriageway {
     void on(final String where, final double length, final double slope) {
         final PlainSection section = new PlainSection(name + ", " + where, at, run(length, slope), at.lanes());
         sections.add(new Owned(section, road));
-        at = section.works().out(Way.Road.MAIN);
+        at = section.works().out(Way.MAIN);
     }
 
     /** A branch {@code branch} wide off it, leaving {@code lanes} across it: the branch's end. */
@@ -65,8 +65,8 @@ final class Carriageway {
         final ForkSection fork = new ForkSection(name + ", " + where, kind, at, run(length, slope), lanes, Side.RIGHT,
                 branch, new Crossfall(banked), nose);
         sections.add(new Owned(fork, crossing));
-        at = fork.works().out(Way.Road.MAIN);
-        return kind == ForkSection.Kind.PARTING ? fork.works().out(Way.Road.BRANCH) : fork.works().in(Way.Road.BRANCH);
+        at = fork.works().out(Way.MAIN);
+        return kind == ForkSection.Kind.PARTING ? fork.works().out(Way.BRANCH) : fork.works().in(Way.BRANCH);
     }
 
     private Run run(final double length, final double slope) {

@@ -30,12 +30,12 @@ public final class PlainWorks implements Works {
 
     @Override
     public List<Gate> comes() {
-        return List.of(new Gate(Way.Road.MAIN, spec.from()));
+        return List.of(new Gate(Way.MAIN, spec.from()));
     }
 
     @Override
     public List<Gate> goes() {
-        return List.of(new Gate(Way.Road.MAIN, out));
+        return List.of(new Gate(Way.MAIN, out));
     }
 
     /** The end it goes out by. */
@@ -44,6 +44,11 @@ public final class PlainWorks implements Works {
     }
 
     @Override
+    public double length(final String comes, final String goes) {
+        return length();
+    }
+
+    /** How far on it goes, along the edge it is told by. */
     public double length() {
         return spec.run().length();
     }
@@ -71,7 +76,7 @@ public final class PlainWorks implements Works {
 
     @Override
     public List<Way> ways() {
-        return IntStream.rangeClosed(1, spec.lanes().count()).mapToObj(k -> new Way(Way.Road.MAIN, k, Way.Road.MAIN, k))
+        return IntStream.rangeClosed(1, spec.lanes().count()).mapToObj(k -> new Way(Way.MAIN, k, Way.MAIN, k))
                 .toList();
     }
 

@@ -23,6 +23,9 @@ public final class MapChecks {
     private static final double BENDS = 1e-7;
     /** How far round a road that has a gap in it may turn over the gap, in degrees. */
     private static final double ABOUT = 45;
+    /** How fast a junction is turned in, and gone straight through, in km/h. */
+    private static final double TURNING = 20;
+    private static final double THROUGH = 30;
 
     private final MapWorks map;
     private final Together together;
@@ -114,9 +117,9 @@ public final class MapChecks {
                 if (!map.owned(last).of().equals(new Owned.Owner.OfRoad(road.name()))) {
                     found.add(road.name() + " ends at " + last);
                 }
-                final End end = map.works().get(last).out(Way.Road.MAIN);
+                final End end = map.works().get(last).out(Way.MAIN);
                 courses.stream().map(other -> other.steps().getFirst().section()).filter(first -> ahead(end, map.works()
-                        .get(first).in(Way.Road.MAIN))).forEach(first -> found.add(road.name() + " ends at " + last
+                        .get(first).in(Way.MAIN))).forEach(first -> found.add(road.name() + " ends at " + last
                                 + ", and begins again at " + first));
             }
         }
@@ -138,12 +141,23 @@ public final class MapChecks {
     public List<String> driven() {
         final List<String> found = new ArrayList<>();
         map.works().forEach((name, works) -> {
-            final Rules main = standard.apply(asked(new Joint(name, Way.Road.MAIN, works.out(Way.Road.MAIN)), true));
-            final Rules branch = works instanceof ForkWorks fork ? standard.apply(asked(new Joint(name, Way.Road.BRANCH,
+            if (works instanceof JunctionWorks junction) {
+                new JunctionChecks(steepest(name, junction), TURNING, THROUGH).of(junction).forEach(one ->
+                        found.add(name + ": " + one.said()));
+                return;
+            }
+            final Rules main = standard.apply(asked(new Joint(name, Way.MAIN, works.out(Way.MAIN)), true));
+            final Rules branch = works instanceof ForkWorks fork ? standard.apply(asked(new Joint(name, Way.BRANCH,
                     fork.branch()), fork.spec().kind() == ForkSection.Kind.PARTING)) : main;
             new WorksChecks(main, branch).of(works).forEach(one -> found.add(name + ": " + one.said()));
         });
         return found;
+    }
+
+    /** How steep the steepest of the roads that come to a junction may be. */
+    private double steepest(final String name, final JunctionWorks junction) {
+        return junction.spec().mouths().stream().mapToDouble(mouth -> standard.apply(asked(new Joint(name, mouth.name(),
+                mouth.end()), !mouth.in())).falls().steepest()).max().orElseThrow();
     }
 
     /** What class of road goes on from an end: a fork has none of its own, but each of its roads goes on as one. */
@@ -157,9 +171,11 @@ public final class MapChecks {
             if (on.isEmpty()) {
                 break;
             }
-            final Way.Road road = on.get().road();
             final Works works = map.works().get(on.get().section());
-            at = new Joint(on.get().section(), road, out ? works.out(Way.Road.MAIN) : works.in(Way.Road.MAIN));
+            if (works instanceof JunctionWorks) {
+                break;
+            }
+            at = new Joint(on.get().section(), on.get().road(), out ? works.out(Way.MAIN) : works.in(Way.MAIN));
         }
         return map.spec().asked(map.owned(at.section()));
     }

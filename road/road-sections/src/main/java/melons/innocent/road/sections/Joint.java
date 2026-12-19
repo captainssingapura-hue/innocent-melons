@@ -9,5 +9,5 @@ import hue.captains.singapura.tao.ontology.Scalar;
  * @param road    which of its roads, at a fork
  * @param end     the end itself
  */
-public record Joint(String section, Way.Road road, End end) implements Scalar {
+public record Joint(String section, String road, End end) implements Scalar {
 }

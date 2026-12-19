@@ -122,8 +122,8 @@ class ForkTest {
             final boolean parts = fork.kind() == ForkSection.Kind.PARTING;
             final Set<String> used = new HashSet<>();
             for (final Way way : works.ways()) {
-                final End in = way.comes() == Way.Road.MAIN ? works.in() : works.branch();
-                final End out = way.goes() == Way.Road.MAIN ? works.out() : works.branch();
+                final End in = way.comes().equals(Way.MAIN) ? works.in() : works.branch();
+                final End out = way.goes().equals(Way.MAIN) ? works.out() : works.branch();
                 final List<Pose> path = works.path(way, 1_000);
                 near(in.across(in.lanes().middle(way.in())), path.getFirst(), fork.name() + way);
                 near(out.across(out.lanes().middle(way.out())), path.getLast(), fork.name() + way);

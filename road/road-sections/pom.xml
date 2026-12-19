@@ -22,7 +22,7 @@
     <dependencies>
         <dependency>
             <groupId>melons.innocent.road</groupId>
-            <artifactId>road-standard</artifactId>
+            <artifactId>road-design</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>

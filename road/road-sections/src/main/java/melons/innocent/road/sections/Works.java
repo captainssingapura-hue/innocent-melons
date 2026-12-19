@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.OptionalDouble;
 
 /** What can be told of a section from its specification alone, with no land under it and nothing beside it. */
-public sealed interface Works permits PlainWorks, ForkWorks {
+public sealed interface Works permits PlainWorks, ForkWorks, JunctionWorks {
 
     Section spec();
 
@@ -15,8 +15,8 @@ public sealed interface Works permits PlainWorks, ForkWorks {
 
     List<Gate> goes();
 
-    /** How long it is, in centimetres, along the edge it is told by. */
-    double length();
+    /** How far it is through it from one end to another, in centimetres: of a road, along the edge it is told by. */
+    double length(String comes, String goes);
 
     /** How high its surface is at a place on the map, in centimetres; nothing, where it is not. */
     OptionalDouble height(double x, double z);
@@ -34,15 +34,15 @@ public sealed interface Works permits PlainWorks, ForkWorks {
     List<Pose> path(Way way, double apart);
 
     /** The end traffic comes in by on {@code road}; and the one it goes out by. */
-    default End in(final Way.Road road) {
-        return comes().stream().filter(gate -> gate.road() == road).findFirst().orElseThrow().end();
+    default End in(final String road) {
+        return comes().stream().filter(gate -> gate.road().equals(road)).findFirst().orElseThrow().end();
     }
 
-    default End out(final Way.Road road) {
-        return goes().stream().filter(gate -> gate.road() == road).findFirst().orElseThrow().end();
+    default End out(final String road) {
+        return goes().stream().filter(gate -> gate.road().equals(road)).findFirst().orElseThrow().end();
     }
 
     /** An end of it, and which of its roads that is of. */
-    record Gate(Way.Road road, End end) {
+    record Gate(String road, End end) {
     }
 }

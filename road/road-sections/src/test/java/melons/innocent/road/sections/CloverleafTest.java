@@ -67,7 +67,7 @@ class CloverleafTest {
             assertEquals(2, courses.size());
             for (final MapWorks.Course course : courses) {
                 assertEquals(100_000, course.steps().stream().mapToDouble(step -> works.works().get(step.section())
-                        .length()).sum(), 0.1);
+                        .length(step.comes(), step.goes())).sum(), 0.1);
                 // four of its sections are forks, and the intersection's
                 assertEquals(4, course.steps().stream().filter(step -> works.owned(step.section()).of().equals(
                         CROSSING)).count());
