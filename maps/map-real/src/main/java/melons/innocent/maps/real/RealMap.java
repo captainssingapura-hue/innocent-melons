@@ -15,7 +15,8 @@ import melons.innocent.maps.land.Line;
 import melons.innocent.maps.land.Peaks;
 import melons.innocent.maps.land.Profile;
 import melons.innocent.maps.land.Spot;
-import melons.innocent.towers.core.Tower;
+import melons.innocent.tenancies.lettings.Lettings;
+import melons.innocent.towers.core.Generic;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -44,10 +45,19 @@ public record RealMap(RealLand real, Base base) {
     private static final double APART = 25;
     private static final double BY = 400;
 
-    /** The map of {@code real}, with what is composed there, its walk beginning at {@code start}. */
-    public RealMap(final RealLand real, final String title, final Tower tower, final List<Sited.Asked> composed,
-                   final String start) {
-        this(real, new Mapped(real).base(title, tower, composed, start));
+    /** The map of {@code real}, with what is composed there and nothing let, its walk beginning at {@code start}. */
+    public RealMap(final RealLand real, final String title, final List<Generic> kinds,
+                   final List<Sited.Asked> composed, final String start) {
+        this(real, title, kinds, composed, new Lettings(), start);
+    }
+
+    /**
+     * The map of {@code real}, with what is composed there, of those kinds of building, and what is let in it,
+     * its walk beginning at {@code start}.
+     */
+    public RealMap(final RealLand real, final String title, final List<Generic> kinds,
+                   final List<Sited.Asked> composed, final Lettings lettings, final String start) {
+        this(real, new Mapped(real).base(title, kinds, composed, lettings, start));
     }
 
     /** Its peaks by the names on the signs over them in its walk, which are in Latin letters. */

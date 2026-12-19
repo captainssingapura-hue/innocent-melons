@@ -10,6 +10,8 @@ import melons.innocent.maps.land.Profile;
 import melons.innocent.maps.real.RealMap;
 import melons.innocent.towers.core.Tower;
 
+import java.util.List;
+
 /**
  * The base map of the Ao-Tai ridge: the base its walk opens, its peaks by the names written there, and its crest.
  * Whatever is designed for the ridge is laid over its {@link #chart}, from a module of its own.
@@ -31,7 +33,8 @@ public record AoTai(RealMap map, Peaks peaks, Profile crest) {
     }
 
     private AoTai(final RealLand real) {
-        this(new RealMap(real, "鳌太线  The Ao-Tai ridge", new Tower(), new OnAoTai().composed(), new Start(real).at()));
+        this(new RealMap(real, "鳌太线  The Ao-Tai ridge", List.of(new Tower()), new OnAoTai().composed(),
+                new Start(real).at()));
     }
 
     private AoTai(final RealMap map) {

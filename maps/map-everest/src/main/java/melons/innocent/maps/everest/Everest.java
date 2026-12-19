@@ -24,7 +24,8 @@ public record Everest(RealMap map) {
     }
 
     private Everest(final RealLand real, final Tower tower, final OnEverest built) {
-        this(new RealMap(real, "Mount Everest", tower, built.composed(), built.camp().start()));
+        this(new RealMap(real, "Mount Everest", built.kinds(), built.composed(), built.lettings(),
+                built.camp().start()));
     }
 
     /** The base map, to add to. */
