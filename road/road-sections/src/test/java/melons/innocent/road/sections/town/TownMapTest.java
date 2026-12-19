@@ -130,8 +130,8 @@ class TownMapTest {
             final End from = section.from();
             final Pose at = from.at();
             return new PlainSection(section.name(), new End(new Pose(at.x(), at.z(), at.up() - lower, at.heading()),
-                    new Grade(from.slope().percent() + steeper), from.fall(), from.bend(), from.lanes()), section.run(),
-                    section.along(), section.lanes());
+                    new Grade(from.slope().percent() + steeper), from.fall(), from.bend(), from.lanes()), section
+                            .line(), section.along(), section.lanes());
         });
     }
 

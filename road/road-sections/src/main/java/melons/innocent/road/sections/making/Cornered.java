@@ -6,6 +6,7 @@ import melons.innocent.road.core.Curvature;
 import melons.innocent.road.core.Grade;
 import melons.innocent.road.sections.End;
 import melons.innocent.road.sections.Lanes;
+import melons.innocent.road.sections.Step;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Side;
 

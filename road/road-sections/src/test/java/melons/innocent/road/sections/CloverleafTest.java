@@ -117,7 +117,7 @@ class CloverleafTest {
             final End from = section.from();
             return new Owned(new PlainSection(section.name(), new End(new Pose(from.at().x(), from.at().z(), from.at()
                     .up() + 5, from.at().heading()), from.slope(), from.fall(), from.bend(), from.lanes()), section
-                            .run(), section.lanes()), one.of());
+                            .line(), section.along(), section.lanes()), one.of());
         });
         // 5 cm up at both its ends
         assertEquals(2, checks(raised).meeting().size());

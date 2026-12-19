@@ -11,16 +11,14 @@ import java.util.stream.IntStream;
 /** What can be told of a section with two ends. */
 public final class PlainWorks implements Works {
 
-    private static final double HAIR = 1e-3;
+    private static final double METRE = 100;
 
     private final PlainSection spec;
-    private final Through through;
-    private final End out;
+    private final Surfaced top;
 
     public PlainWorks(final PlainSection spec) {
         this.spec = spec;
-        this.through = new Through(spec.from(), spec.run(), spec.along() == Side.LEFT ? Side.RIGHT : Side.LEFT);
-        this.out = through.end(spec.lanes());
+        this.top = new Surfaced(spec);
     }
 
     @Override
@@ -35,12 +33,12 @@ public final class PlainWorks implements Works {
 
     @Override
     public List<Gate> goes() {
-        return List.of(new Gate(Way.MAIN, out));
+        return List.of(new Gate(Way.MAIN, top.out()));
     }
 
     /** The end it goes out by. */
     public End out() {
-        return out;
+        return top.out();
     }
 
     @Override
@@ -50,15 +48,36 @@ public final class PlainWorks implements Works {
 
     /** How far on it goes, along the edge it is told by. */
     public double length() {
-        return spec.run().length();
+        return top.length();
     }
 
+    /** How high its surface is at a place on the map: more than once, where it goes over itself. */
+    public List<Double> heights(final double x, final double z) {
+        return top.heights(x, z);
+    }
+
+    /**
+     * It as sections that each change the one way from end to end, as it is worked out: what a standard has to say of
+     * how fast a road may bend or climb otherwise, it says of each of them.
+     */
+    public List<PlainSection> singly() {
+        final List<PlainSection> all = new ArrayList<>();
+        End at = spec.from();
+        double s = 0;
+        for (final Run run : new Going(spec.from(), spec.line(), spec.along()).runs()) {
+            final PlainSection one = new PlainSection(spec.name() + ", " + Math.round(s / METRE) + " m along", at, run,
+                    spec.along(), spec.lanes());
+            all.add(one);
+            at = one.works().out(Way.MAIN);
+            s += run.length();
+        }
+        return all;
+    }
+
+    /** The highest of its surface there, where it goes over itself. */
     @Override
     public OptionalDouble height(final double x, final double z) {
-        final Spine.Told told = through.spine().told(x, z);
-        return told.along() < -HAIR || told.along() > length() + HAIR || told.in() < -HAIR || told.in() > between(
-                told.along(), spec.from().lanes().width(), spec.lanes().width()) + HAIR ? OptionalDouble.empty()
-                : OptionalDouble.of(through.high(told.along(), told.in()));
+        return heights(x, z).stream().mapToDouble(Double::doubleValue).max();
     }
 
     @Override
@@ -97,14 +116,10 @@ public final class PlainWorks implements Works {
         final List<Pose> line = new ArrayList<>();
         for (int k = 0; k <= steps; k++) {
             final double s = length() * k / steps;
-            final double in = between(s, first, last);
-            final Spine.Spot at = through.spine().at(s, in);
-            line.add(new Pose(at.x(), at.z(), through.high(s, in), 0));
+            final double in = top.between(s, first, last);
+            final Spine.Spot at = top.spot(s, in);
+            line.add(new Pose(at.x(), at.z(), top.high(s, in), 0));
         }
         return line;
-    }
-
-    private double between(final double s, final double first, final double last) {
-        return first + (last - first) * through.eased(s);
     }
 }

@@ -40,6 +40,11 @@ public record WorksChecks(Rules main, Rules branch) implements Scalar {
     /** Everything found wrong with {@code works}; nothing, if it is sound. */
     public List<Finding> of(final Works works) {
         final List<Finding> found = new ArrayList<>();
+        if (works instanceof PlainWorks plain && plain.singly().size() > 1) {
+            plain.singly().forEach(one -> of(one.works()).forEach(finding -> found.add(new Finding(one.name() + ", "
+                    + finding.what(), finding.is(), finding.may(), finding.unit()))));
+            return List.copyOf(found);
+        }
         for (final Way way : works.ways()) {
             final int lane = way.comes().equals(Way.BRANCH) ? way.in() : way.out();
             sloped((way.turns() ? "the branch, lane " : "the road, lane ") + lane, works, way, way.turns() ? branch
