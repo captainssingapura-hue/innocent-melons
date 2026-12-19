@@ -13,6 +13,7 @@ import melons.innocent.core.faces.Faces;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.scene.Blocks;
 import melons.innocent.core.scene.Boxes;
+import melons.innocent.grounds.core.Pad;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.towers.core.Bearings;
 import melons.innocent.towers.core.Generic;
@@ -35,12 +36,12 @@ final class Kinded {
     private final Stand stand;
     private final Resolved resolved;
 
-    /** The buildings of {@code stand}, on the plots of them in {@code plots}, on {@code relief} as it is cut. */
-    Kinded(final Generic kind, final Stand stand, final List<Sited.Plot> plots, final Relief relief) {
+    /** The buildings of {@code stand}, on the plots of them in {@code plots}, on {@code natural}, as it lies. */
+    Kinded(final Generic kind, final Stand stand, final List<Sited.Plot> plots, final Relief natural) {
         this.kind = kind;
         this.work = new Groundwork(kind);
         this.stand = stand;
-        this.resolved = worked(plots, relief);
+        this.resolved = worked(plots, natural);
     }
 
     Stand stand() {
@@ -51,7 +52,7 @@ final class Kinded {
         return new Id(work.kind(), plot.work());
     }
 
-    private Resolved worked(final List<Sited.Plot> plots, final Relief relief) {
+    private Resolved worked(final List<Sited.Plot> plots, final Relief natural) {
         final Map<Attribute, Slot> slots = new HashMap<>(kind.all());
         slots.putAll(work.slots());
         final Plan plan = new Plan(slots);
@@ -61,9 +62,9 @@ final class Kinded {
             asks.add(new Ask(plot.stood().existence().id(), kind.bears()));
             if (plot.filled().isPresent()) {
                 final Existence one = work.existence(plot.work(), Map.of(work.of(), plot.stood().existence().id(),
-                        work.site(), plot.site(), work.land(), relief, work.filled(), plot.filled().get()));
+                        work.site(), plot.site(), work.land(), natural, work.filled(), plot.filled().get()));
                 works.put(one.id(), one);
-                List.of(work.anchors(), work.boxes(), work.solid(), work.faces()).forEach(asked -> asks.add(
+                List.of(work.anchors(), work.cut(), work.boxes(), work.solid(), work.faces()).forEach(asked -> asks.add(
                         new Ask(one.id(), asked)));
             }
         }
@@ -87,6 +88,11 @@ final class Kinded {
 
     Anchors anchors(final Sited.Plot plot) {
         return resolved.value(new Ask(id(plot), work.anchors()), Anchors.class).orElseThrow();
+    }
+
+    /** What the groundwork of a plot cuts out of the land. */
+    Pad cut(final Sited.Plot plot) {
+        return resolved.value(new Ask(id(plot), work.cut()), Pad.class).orElseThrow();
     }
 
     Bounds block(final Sited.Plot plot) {

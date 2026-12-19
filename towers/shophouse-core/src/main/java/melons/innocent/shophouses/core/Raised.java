@@ -6,6 +6,7 @@ import melons.innocent.core.faces.Faces;
 import melons.innocent.core.faces.Panel;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.towers.core.Glue;
 import melons.innocent.towers.core.Skeleton;
 
 import java.util.ArrayList;
@@ -66,7 +67,8 @@ record Raised(Bays bays, Finish finish, Walls walls, Open open) {
                 && level < frame().storeys()).map(cell -> bays.room(bays.across(cell.bay()), cell.storey()))
                 .sorted(Comparator.comparingDouble(room -> room.least().across())).toList();
         if (holes.isEmpty()) {
-            all.add(of(concrete(), -wide, wide, top - Bays.SLAB, top, -deep, deep));
+            // the lowest is what it is joined to its groundwork by
+            all.add(of(concrete(), -wide, wide, top - (level == 0 ? new Glue().thick() : Bays.SLAB), top, -deep, deep));
             return;
         }
         final double front = holes.getFirst().least().along();
