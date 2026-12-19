@@ -17,8 +17,8 @@ import java.util.List;
 
 /**
  * What each sheet of a tile is drawn in: asphalt, road paint, concrete, the steel of barriers, the grass of banks
- * or what else the land is covered with, the light of lamps and hedges in flower; the panels on tunnels' walls, a
- * course to each; and the ground, after them all; each built once for every tile.
+ * or what else the land is covered with, the light of lamps, hedges in flower and signs' boards, green and blue; the
+ * panels on tunnels' walls, a course to each; and the ground, after them all; each built once for every tile.
  */
 final class Looks implements AutoCloseable {
 
@@ -27,6 +27,9 @@ final class Looks implements AutoCloseable {
     private static final Colour BANK = new Colour("#86a164");
     private static final Colour STEEL = new Colour("#a9b0b5");
     private static final Colour LAMP = new Colour("#fff4dc");
+    /** Signs' boards: on fast roads, and on others. */
+    private static final Colour GREEN = new Colour("#1d6b3e");
+    private static final Colour BLUE = new Colour("#1f4c94");
 
     /** Which sheet the barriers are. */
     private static final int METAL = 3;
@@ -40,7 +43,7 @@ final class Looks implements AutoCloseable {
             final List<Surface> surfaces = new ArrayList<>(List.of(shades.of(new Materials.Asphalt()),
                     shades.of(new Materials.RoadPaint()), shades.of(new Materials.Concrete()),
                     plain(STEEL), land == Padding.Cover.PAVED ? shades.of(new Materials.Concrete()) : plain(BANK),
-                    plain(LAMP).glowing(LAMP), new FlowersLook().surface()));
+                    plain(LAMP).glowing(LAMP), new FlowersLook().surface(), plain(GREEN), plain(BLUE)));
             courses.forEach(course -> surfaces.add(new PanelLook(course).surface()));
             surfaces.add(land == Padding.Cover.PAVED ? shades.of(new Materials.Concrete()) : plain(GRASS));
             for (final Surface surface : surfaces) {

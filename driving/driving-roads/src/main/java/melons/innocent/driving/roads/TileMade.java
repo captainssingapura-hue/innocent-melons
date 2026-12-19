@@ -27,8 +27,8 @@ record TileMade(Key tile, List<Mesh> meshes, List<Stood> trees) {
 
     private TileMade(final Sheets sheets) {
         this(sheets.tile(), Stream.concat(Stream.of(sheets.surface(), sheets.lines(), sheets.concrete(), sheets.metal(),
-                sheets.earth(), sheets.lamps(), sheets.flowers()), sheets.lined().stream()).map(sheet ->
-                        new Formed(sheet, sheets.tile()).mesh()).toList(), sheets.trees());
+                sheets.earth(), sheets.lamps(), sheets.flowers(), sheets.green(), sheets.blue()), sheets.lined()
+                .stream()).map(sheet -> new Formed(sheet, sheets.tile()).mesh()).toList(), sheets.trees());
     }
 
     /** A sheet as the card has a form, its pattern running on from tile to tile. */

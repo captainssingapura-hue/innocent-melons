@@ -45,6 +45,7 @@ public final class Roads {
     private final Beside beside;
     private final Easing easing;
     private final Narrowing narrowing;
+    private final Signs signs;
     private final Map<String, List<Fork>> forks;
     private final Map<String, List<double[]>> tunnels = new HashMap<>();
     private final Map<Key, List<Stretch>> tiles = new HashMap<>();
@@ -63,6 +64,7 @@ public final class Roads {
         this.beside = new Beside(layout);
         this.easing = new Easing(layout);
         this.narrowing = new Narrowing(layout);
+        this.signs = new Signs(layout);
         this.forks = layout.network().forks().stream().collect(Collectors.groupingBy(Fork::road));
         layout.network().roads().forEach(road -> tunnels.put(road.name(), road.carried().stream().filter(carried ->
                 carried.carrier() instanceof Carrier.Tunnel).map(carried -> new double[] {carried.from(), carried.to()})
@@ -71,6 +73,7 @@ public final class Roads {
         layout.network().junctions().stream().map(junction -> new Plate(new Area(layout, junction))).forEach(plate ->
                 plates.computeIfAbsent(new Key(plate.area().junction().x(), plate.area().junction().z()), key ->
                         new ArrayList<>()).add(plate));
+        signs.kept(new Standing(this)::clear);
     }
 
     /** Refuses {@code layout} if its specification leaves anything between its roads to be decided here. */
@@ -111,6 +114,15 @@ public final class Roads {
     public List<Plate> plates(final double x, final double z, final double reach) {
         return plates.values().stream().flatMap(List::stream).filter(plate -> plate.box().from(x, z) <= reach)
                 .toList();
+    }
+
+    /** The signs whose feet are in {@code tile}; and those within {@code reach} of a place. */
+    public List<Sign> signs(final Key tile) {
+        return signs.in(tile);
+    }
+
+    public List<Sign> signs(final double x, final double z, final double reach) {
+        return signs.near(x, z, reach);
     }
 
     /** The stretches whose middles are in {@code tile}. */

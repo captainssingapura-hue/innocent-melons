@@ -14,6 +14,11 @@ record Drawing(Sheet sheet, Key tile) {
         return new Sheet.Point(row.x(u) - tile.x(), up, row.z(u) - tile.z());
     }
 
+    /** A place on the map, so far east, so high and so far north, in the tile's frame. */
+    Sheet.Point at(final double east, final double high, final double north) {
+        return new Sheet.Point(east - tile.x(), high, north - tile.z());
+    }
+
     /** The same, {@code ahead} on from the row. */
     Sheet.Point at(final Row row, final double u, final double ahead, final double up) {
         return new Sheet.Point(row.x(u) - row.right().z() * ahead - tile.x(), up,

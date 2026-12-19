@@ -9,6 +9,7 @@ import com.example.fxsuite.avatar.sim.Volume;
 import melons.innocent.plants.tree.Habit;
 import melons.innocent.road.tiles.Avenue;
 import melons.innocent.road.tiles.Barrier;
+import melons.innocent.road.tiles.Sign;
 import melons.innocent.road.tiles.Dug;
 import melons.innocent.road.tiles.Piece;
 import melons.innocent.road.tiles.Plate;
@@ -63,7 +64,14 @@ public final class Underfoot {
                 this::made)).toList();
         final List<Volume> solid = Stream.concat(near.stream().flatMap(piece -> piece.solid().stream()), roads.plates(x,
                 z, NEAR).stream().map(plate -> new Pavement(new Flat(plate)))).toList();
-        return new Obstacles(near.stream().flatMap(piece -> piece.blocks().stream()).toList()).on(ground)
+        final List<Block> blocks = new ArrayList<>(near.stream().flatMap(piece -> piece.blocks().stream()).toList());
+        for (final Sign sign : roads.signs(x, z, NEAR)) {
+            for (final double[] post : sign.posts()) {
+                blocks.add(new Block(post[0], post[1], Sign.POST / 2, Sign.POST / 2, sign.heading(), sign.low(),
+                        sign.top()));
+            }
+        }
+        return new Obstacles(blocks).on(ground)
                 .with(solid, Collections.nCopies(solid.size(), 0));
     }
 
