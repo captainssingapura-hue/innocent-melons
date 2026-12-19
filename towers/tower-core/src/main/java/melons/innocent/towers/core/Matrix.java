@@ -110,7 +110,7 @@ public record Matrix(Tower tower, int many, List<Stood> said) {
      * Where they are had from where they are buildings of {@code of}, which need not be a tower, and what is attached
      * to them by the kinds {@code of} has attached, each made from its name when it is asked for.
      */
-    public Existences existences(final Generic of) {
+    public Existences existences(final Standable of) {
         final Map<Id, Existence> all = new HashMap<>();
         stood().forEach(one -> all.put(one.existence().id(), one.existence()));
         return wanted -> {

@@ -20,7 +20,7 @@ import java.util.List;
  * other way across, so it reads rightly once the row is turned front for back. A sheet of the row's faces, and so
  * neither met nor counted among its boxes.
  */
-record Lettered(Signs.Board board, Bounds box, boolean mirrored) {
+public record Lettered(Signs.Board board, Bounds box, boolean mirrored) {
 
     /** How much of a board's height and width its name may take at the most. */
     private static final double HIGH = 0.6;
@@ -33,7 +33,7 @@ record Lettered(Signs.Board board, Bounds box, boolean mirrored) {
     private static final double PALE = 0.6;
 
     /** The name as a sheet; nothing where it has no letter that is written. */
-    Sheet sheet() {
+    public Sheet sheet() {
         final Lettering lettering = new Lettering();
         final String name = board.name().strip();
         final int count = name.length();

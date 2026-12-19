@@ -33,21 +33,27 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
- * The ride on the card: the shuttle's deck, the turntable on it and the garden on that, each drawn where the scene says
- * it stands at that moment, moved and turned as it is. The garden's mesh is the one it has anywhere.
+ * The ride on the card: the shuttle's deck, the turntable on it and whatever is tried on that, each drawn where the
+ * scene says it stands at that moment, moved and turned as it is. What is tried is drawn by the mesh of its own faces,
+ * the one it has anywhere.
  */
-final class RidePlace implements Place {
+public final class RidePlace implements Place {
 
     private static final double GROUND = 200_000;
     private static final double SLAB = 100;
     private static final double UNDER = 2;
 
+    /** One thing drawn, where the scene has what is at its path. */
+    private record Drawn(Path path, Whole whole, Copies copies) {
+    }
+
+    private final OnTheRide ride;
     private final Supplier<Scene> scene;
     private final Optional<Engines> walking;
     private final Dial figure = new Dial("The figure", List.of("the bot", "the robot dog"),
             "dog".equals(System.getProperty("pitch.figure", "bot")) ? 1 : 0);
     private final Laid laid;
-    private final String said;
+    private final List<Drawn> drawn = new ArrayList<>();
     private Looks looks;
     private Shaped ground;
     private Shaped plate;
@@ -55,11 +61,11 @@ final class RidePlace implements Place {
     private Looked steel;
     private Whole deck;
     private Copies decked;
-    private Whole garden;
-    private Copies gardened;
 
-    RidePlace(final Card card, final Laid laid, final Ride ride, final Supplier<Scene> scene,
-              final Optional<Engines> walking) {
+    /** The ride, its subject in whatever scene {@code scene} gives, and the figures of {@code walking} if any. */
+    public RidePlace(final Card card, final Laid laid, final OnTheRide ride, final Supplier<Scene> scene,
+                     final Optional<Engines> walking) {
+        this.ride = ride;
         this.scene = scene;
         this.walking = walking;
         this.laid = laid;
@@ -78,20 +84,19 @@ final class RidePlace implements Place {
             }
             deck = new Whole(card, laid, pieces);
             decked = card.copies(laid, 1);
-            garden = new Whole(card, laid, new Meshed(looks, surfaces).pieces(ride.laid().faces(ride.garden())));
-            gardened = card.copies(laid, 1);
-            final Bounds box = ride.laid().box(ride.garden());
-            said = String.format("a garden of %.0f by %.0f m, %s", (box.most().along() - box.least().along()) / 100,
-                    (box.most().across() - box.least().across()) / 100, ride.garden().said());
+            final Meshed meshed = new Meshed(looks, surfaces);
+            for (final OnTheRide.Shown one : ride.shown()) {
+                drawn.add(new Drawn(one.path(), new Whole(card, laid, meshed.pieces(one.faces())),
+                        card.copies(laid, 1)));
+            }
         } catch (final RuntimeException refused) {
             close();
             throw refused;
         }
     }
 
-    /** Where what stands at {@code path} is now: the matrix that takes its own frame to the world's. */
     private Mat4 stands(final Path path) {
-        return new Standing(scene.get().frame(path)).matrix();
+        return ride.drawn(scene.get(), path);
     }
 
     @Override
@@ -106,8 +111,9 @@ final class RidePlace implements Place {
 
     @Override
     public String said() {
-        final Spot at = scene.get().frame(new Path(Ride.GARDEN)).outward(new Spot(0, 0, 0));
-        return said + String.format("%nit is %.1f m along and %.1f m up now", at.along() / 100, at.up() / 100);
+        final Spot at = scene.get().frame(ride.table()).outward(new Spot(0, 0, 0));
+        return ride.said() + String.format("%non the ride, %.1f m along and %.1f m up now", at.along() / 100,
+                at.up() / 100);
     }
 
     @Override
@@ -118,28 +124,35 @@ final class RidePlace implements Place {
     @Override
     public void readied(final Camera camera) {
         walking.ifPresent(engines -> engines.chosen(figure.step()));
-        decked.filled(List.of(new Filling(laid.copy()).with("copied", stands(new Path(Ride.SHUTTLE, "deck"))
+        decked.filled(List.of(new Filling(laid.copy()).with("copied", stands(new Path(OnTheRide.SHUTTLE, "deck"))
                 .columns())));
-        gardened.filled(List.of(new Filling(laid.copy()).with("copied", stands(new Path(Ride.GARDEN)).columns())));
+        drawn.forEach(one -> one.copies().filled(List.of(new Filling(laid.copy()).with("copied",
+                stands(one.path()).columns()))));
     }
 
     @Override
     public void drawn(final Pass pass, final Camera camera) {
         paved.drawn(pass, ground, new Mat4(new Vec3(0, -SLAB / 2 - UNDER, 0)), camera, 1);
         deck.drawn(pass, camera, decked);
-        steel.drawn(pass, plate, stands(new Path(Ride.TABLE, "table")).times(new Mat4(new Vec3(0, Ride.PLATE / 2,
-                0))).times(new Sized(2 * Ride.ROUND, Ride.PLATE, 2 * Ride.ROUND).matrix()), camera, 1);
-        garden.drawn(pass, camera, gardened);
+        steel.drawn(pass, plate, stands(new Path(OnTheRide.TABLE, "table")).times(new Mat4(new Vec3(0,
+                OnTheRide.PLATE / 2, 0))).times(new Sized(2 * ride.round(), OnTheRide.PLATE, 2 * ride.round())
+                .matrix()), camera, 1);
+        drawn.forEach(one -> one.whole().drawn(pass, camera, one.copies()));
     }
 
     @Override
     public void seenThrough(final Pass pass, final Camera camera) {
-        garden.seenThrough(pass, camera, gardened);
+        drawn.forEach(one -> one.whole().seenThrough(pass, camera, one.copies()));
     }
 
     @Override
     public void close() {
-        for (final AutoCloseable one : new AutoCloseable[] {deck, decked, garden, gardened, ground, plate, looks}) {
+        drawn.forEach(one -> {
+            one.whole().close();
+            one.copies().close();
+        });
+        drawn.clear();
+        for (final AutoCloseable one : new AutoCloseable[] {deck, decked, ground, plate, looks}) {
             if (one != null) {
                 try {
                     one.close();
@@ -150,8 +163,6 @@ final class RidePlace implements Place {
         }
         deck = null;
         decked = null;
-        garden = null;
-        gardened = null;
         ground = null;
         plate = null;
         looks = null;
