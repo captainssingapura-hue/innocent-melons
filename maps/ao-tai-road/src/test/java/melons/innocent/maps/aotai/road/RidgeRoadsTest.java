@@ -6,8 +6,11 @@ import melons.innocent.road.sections.End;
 import melons.innocent.road.sections.MapChecks;
 import melons.innocent.road.sections.MapWorks;
 import melons.innocent.road.sections.Owned;
+import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.Way;
+import melons.innocent.road.sections.Works;
 import melons.innocent.road.sections.making.Trace;
+import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Side;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
@@ -41,8 +44,27 @@ class RidgeRoadsTest {
         assertEquals(1, works.courses(RidgeRoads.NAME).size());
         assertEquals(1, works.entries().size());
         assertEquals(1, works.exits().size());
+        // a section to each stretch and each way round a ramp, and one where it turns back
+        assertEquals(2 * many + 2 * roads.ramps().size() + 1, roads.map().sections().size());
         assertEquals(roads.map().sections().size(), works.courses(RidgeRoads.NAME).stream().mapToInt(course -> course
                 .steps().size()).sum());
+    }
+
+    @Test
+    void aSectionIsTheRoadItWouldBeCutUpWhereverItChanges() {
+        for (final boolean westbound : new boolean[] {false, true}) {
+            for (final Trace trace : roads.along(westbound)) {
+                final Works whole = trace.whole().works();
+                final Trace.Cut cut = trace.cut(List.of(), new Owned.Owner.OfRoad(RidgeRoads.NAME));
+                assertEquals(cut.out(), whole.out(Way.MAIN));
+                for (final Owned one : cut.sections()) {
+                    for (final Pose at : one.section().works().outline(10_000)) {
+                        assertTrue(whole.heights(at.x(), at.z()).stream().anyMatch(up -> Math.abs(up - at.up()) < 1e-6),
+                                one.section().name() + " at " + at);
+                    }
+                }
+            }
+        }
     }
 
     @Test
@@ -76,8 +98,8 @@ class RidgeRoadsTest {
     void noBendIsTighterThanAHundredAndFiftyMetres() {
         // but round the ramp
         roads.map().sections().stream().filter(one -> one.asked().stated().isEmpty()).forEach(one ->
-                assertTrue(Math.abs(one.section().works().out(Way.MAIN).bend().value()) <= 1 / 15_000.0,
-                        one.section().name()));
+                ((PlainSection) one.section()).line().bends().forEach(bend -> assertTrue(Math.abs(bend.to()) <= 1
+                        / 15_000.0, one.section().name())));
     }
 
     @Test

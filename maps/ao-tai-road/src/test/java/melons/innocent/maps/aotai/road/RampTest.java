@@ -59,7 +59,7 @@ class RampTest {
             int over = 0;
             for (final Owned one : near) {
                 for (final Pose at : one.section().works().path(new Way(Way.MAIN, 1, Way.MAIN, 1), 500)) {
-                    final List<Double> heights = works.heights(at.x(), at.z()).values().stream().sorted().toList();
+                    final List<Double> heights = works.levels(at.x(), at.z());
                     for (int k = 1; k < heights.size(); k++) {
                         final double room = heights.get(k) - heights.get(k - 1);
                         // where one piece goes on from another both are there, at one height
@@ -87,12 +87,12 @@ class RampTest {
         roads.ramps().forEach(ramp -> assertEquals(List.of(), sharing(ramp)));
         final Ramp ramp = roads.ramps().getFirst();
         assertTrue(sharing(new Ramp(ramp.x(), ramp.z(), ramp.way(), ramp.west(), ramp.east(), 20, ramp.inner(), ramp
-                .outer())).stream().anyMatch(one -> one.startsWith("Eastbound") && one.contains("at one place, 5.")));
+                .outer())).stream().anyMatch(one -> one.startsWith("Eastbound goes over itself, 5.")));
     }
 
     private List<String> sharing(final Ramp ramp) {
         final List<Owned> sections = Stream.of(ramp.wound("Eastbound", false), ramp.wound("Westbound", true)).flatMap(
-                trace -> trace.cut(List.of(), ROAD).sections().stream()).toList();
+                trace -> Stream.of(new Owned(trace.whole(), ROAD))).toList();
         final RidgeStandard standard = new RidgeStandard();
         return new MapChecks(new MapWorks(new RoadMap(List.of(new Road(RidgeRoads.NAME, RidgeRoad.WINDING)), List.of(),
                 sections)), asked -> standard.rules((RidgeRoad) asked)).together().sharing();

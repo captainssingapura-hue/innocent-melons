@@ -114,6 +114,16 @@ final class Surfaced {
         return length;
     }
 
+    /** Whether it goes round by half a turn or more, whichever way and however often it turns the other. */
+    boolean round() {
+        double turned = 0;
+        for (final Part part : parts) {
+            final Spine spine = part.through().spine();
+            turned += Math.abs(spine.heading(spine.length()) - spine.heading(0));
+        }
+        return turned >= Math.PI;
+    }
+
     /** From the one where it begins to the other where it ends, gently at both. */
     double between(final double s, final double one, final double other) {
         final double t = Math.clamp(s / length, 0, 1);

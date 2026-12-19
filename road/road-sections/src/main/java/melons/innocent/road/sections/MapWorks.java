@@ -187,6 +187,11 @@ public final class MapWorks {
         return heights;
     }
 
+    /** Every height there is road at over a place on the map, the lowest first. */
+    public List<Double> levels(final double x, final double z) {
+        return works.values().stream().flatMap(one -> one.heights(x, z).stream()).sorted().toList();
+    }
+
     /**
      * Which of {@code ends} is where {@code end} is: the nearest, for a section may be shorter than ends may be off.
      */

@@ -51,7 +51,12 @@ public final class PlainWorks implements Works {
         return top.length();
     }
 
-    /** How high its surface is at a place on the map: more than once, where it goes over itself. */
+    /** Whether it goes round so far that it may come over itself. */
+    boolean round() {
+        return top.round();
+    }
+
+    @Override
     public List<Double> heights(final double x, final double z) {
         return top.heights(x, z);
     }

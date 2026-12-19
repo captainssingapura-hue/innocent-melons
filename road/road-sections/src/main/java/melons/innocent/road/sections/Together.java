@@ -27,7 +27,7 @@ public final class Together {
         this.tiles = new Tiles(map);
     }
 
-    /** Sections that are at one place and not one well over the other. */
+    /** Sections that are at one place and not one well over the other; and those that go over themselves too near. */
     public List<String> sharing() {
         final List<String> found = new ArrayList<>();
         tiles.shared().forEach((pair, shared) -> {
@@ -37,7 +37,30 @@ public final class Together {
                         pair.other(), room / 100));
             }
         });
+        map.works().forEach((name, works) -> {
+            final double room = works instanceof PlainWorks plain && plain.round() ? room(plain) : OVER;
+            if (room < OVER) {
+                found.add(String.format(Locale.ROOT, "%s goes over itself, %.2f m apart in height", name, room / 100));
+            }
+        });
         return found;
+    }
+
+    /**
+     * How far a section is over itself at the least: looked for along its lanes and its edges, since wherever it has
+     * any ground twice one of those is there.
+     */
+    private double room(final PlainWorks works) {
+        final List<List<Pose>> lines = new ArrayList<>(works.sides(APART));
+        works.ways().forEach(way -> lines.add(works.path(way, APART)));
+        double room = Double.POSITIVE_INFINITY;
+        for (final Pose at : lines.stream().flatMap(List::stream).toList()) {
+            final List<Double> heights = works.heights(at.x(), at.z()).stream().sorted().toList();
+            for (int k = 1; k < heights.size(); k++) {
+                room = Math.min(room, heights.get(k) - heights.get(k - 1));
+            }
+        }
+        return room;
     }
 
     /** How far one section is over another at the least, wherever they are both; more than any, where nowhere. */
@@ -46,9 +69,12 @@ public final class Together {
         for (final Tiles.Tile tile : shared) {
             for (double x = first(tile.left()); x < tile.left() + tile.wide(); x += APART) {
                 for (double z = first(tile.low()); z < tile.low() + tile.wide(); z += APART) {
-                    final double up = first.height(x, z).orElse(Double.NaN);
-                    final double over = Double.isNaN(up) ? Double.POSITIVE_INFINITY : Math.abs(second.height(x, z)
-                            .orElse(Double.POSITIVE_INFINITY) - up);
+                    double over = Double.POSITIVE_INFINITY;
+                    for (final double up : first.heights(x, z)) {
+                        for (final double other : second.heights(x, z)) {
+                            over = Math.min(over, Math.abs(other - up));
+                        }
+                    }
                     if (over < room && within(first, x, z) && within(second, x, z)) {
                         room = over;
                     }

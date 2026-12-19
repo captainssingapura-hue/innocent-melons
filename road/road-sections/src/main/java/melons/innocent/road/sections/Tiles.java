@@ -56,7 +56,8 @@ final class Tiles {
     }
 
     /**
-     * The tiles a section lies on: those its edge goes over or close by, and of the others those whose middle it has.
+     * The tiles a section lies on: those its edge goes over or close by; of a road those its lanes do besides, since
+     * all of it is close by one or the other; and of anything else those whose middle it has.
      */
     private Set<Tile> under(final Works works) {
         final Set<Tile> under = new HashSet<>();
@@ -65,15 +66,15 @@ final class Tiles {
         double x1 = Double.NEGATIVE_INFINITY;
         double z1 = Double.NEGATIVE_INFINITY;
         for (final Pose at : works.outline(APART)) {
-            for (final double x : List.of(at.x() - APART, at.x() + APART)) {
-                for (final double z : List.of(at.z() - APART, at.z() + APART)) {
-                    under.add(new Tile(tile(x), tile(z)));
-                }
-            }
+            by(at, under);
             x0 = Math.min(x0, at.x());
             z0 = Math.min(z0, at.z());
             x1 = Math.max(x1, at.x());
             z1 = Math.max(z1, at.z());
+        }
+        if (works instanceof PlainWorks plain) {
+            plain.ways().forEach(way -> plain.path(way, APART).forEach(at -> by(at, under)));
+            return under;
         }
         for (long x = tile(x0); x <= tile(x1); x++) {
             for (long z = tile(z0); z <= tile(z1); z++) {
@@ -84,6 +85,15 @@ final class Tiles {
             }
         }
         return under;
+    }
+
+    /** The tiles a place is on or close by. */
+    private void by(final Pose at, final Set<Tile> under) {
+        for (final double x : List.of(at.x() - APART, at.x() + APART)) {
+            for (final double z : List.of(at.z() - APART, at.z() + APART)) {
+                under.add(new Tile(tile(x), tile(z)));
+            }
+        }
     }
 
     private long tile(final double at) {

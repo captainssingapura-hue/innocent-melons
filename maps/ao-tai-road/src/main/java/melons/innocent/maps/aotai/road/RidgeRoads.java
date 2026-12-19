@@ -78,13 +78,15 @@ public record RidgeRoads() implements StatelessFunctionalObject {
         return westbound ? along.reversed() : along;
     }
 
-    /** All of it, in sections: those round a ramp, and where it turns back, of the class that winds. */
+    /**
+     * All of it, a section to each stretch along the mountain, and to each way round a ramp and where it turns back,
+     * which are of the class that winds: another begins only where something else is asked of the road.
+     */
     public RoadMap map() {
         final Owned.Owner road = new Owned.Owner.OfRoad(NAME);
         return new RoadMap(List.of(new Road(NAME, RidgeRoad.ALONG)), List.of(), Stream.of(false, true).flatMap(way ->
-                along(way).stream()).flatMap(trace -> trace.cut(List.of(), road).sections().stream().map(one -> trace
-                        .name().contains(RAMP) || trace.name().equals(TURN) ? new Owned(one.section(), road, new
-                                Given.Stated<>(RidgeRoad.WINDING))
-                        : one)).toList());
+                along(way).stream()).map(trace -> trace.name().contains(RAMP) || trace.name().equals(TURN) ? new Owned(
+                        trace.whole(), road, new Given.Stated<>(RidgeRoad.WINDING)) : new Owned(trace.whole(), road))
+                .toList());
     }
 }

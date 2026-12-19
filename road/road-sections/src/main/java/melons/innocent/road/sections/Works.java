@@ -21,6 +21,11 @@ public sealed interface Works permits PlainWorks, ForkWorks, JunctionWorks {
     /** How high its surface is at a place on the map, in centimetres; nothing, where it is not. */
     OptionalDouble height(double x, double z);
 
+    /** Every height its surface has there, more than one where it goes over itself. */
+    default List<Double> heights(final double x, final double z) {
+        return height(x, z).stream().boxed().toList();
+    }
+
     /** Its edge all the way round, places no further apart than {@code apart}, each as high as it is there. */
     List<Pose> outline(double apart);
 
