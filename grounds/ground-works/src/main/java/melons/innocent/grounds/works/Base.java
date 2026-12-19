@@ -15,12 +15,24 @@ import java.util.function.UnaryOperator;
  * existences of, and those buildings, each where it is asked to stand and on what groundwork; what is let in them,
  * as the map's set-up says; what stands on its land and is no building ({@code furniture}); how its peaks come by
  * their names and how high over the sea its heights begin; what is to be said besides of what lies below a flight, its
- * place on the Earth where it has one; and where a walk of it begins,
- * across and along in metres, which way round, and how high. To build on a map, add to what is composed: the land is
- * cut for it and the scene made; to let in what is built, add to what is let.
+ * place on the Earth where it has one; and where a walk of it begins, across and along in metres, which way round, and
+ * how high; and what is laid along the land, its roads. To build on a map, add to what is composed or laid: the land is
+ * dug for it and the scene made; to let in what is built, add to what is let.
  */
 public record Base(String title, String said, Relief natural, List<Generic> kinds, List<Sited.Asked> composed,
-                   Lettings lettings, Furniture furniture, Called called, UnaryOperator<Below> over, String start) {
+                   Lettings lettings, Furniture furniture, Called called, UnaryOperator<Below> over, String start,
+                   List<Laying> laid) {
+
+    public Base {
+        laid = List.copyOf(laid);
+    }
+
+    /** A base with nothing laid along its land. */
+    public Base(final String title, final String said, final Relief natural, final List<Generic> kinds,
+                final List<Sited.Asked> composed, final Lettings lettings, final Furniture furniture,
+                final Called called, final UnaryOperator<Below> over, final String start) {
+        this(title, said, natural, kinds, composed, lettings, furniture, called, over, start, List.of());
+    }
 
     /** A base with nothing let in what is built on it. */
     public Base(final String title, final String said, final Relief natural, final List<Generic> kinds,

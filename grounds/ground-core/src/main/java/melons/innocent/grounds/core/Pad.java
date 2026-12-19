@@ -1,9 +1,10 @@
 package melons.innocent.grounds.core;
 
-import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Form;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -21,7 +22,7 @@ import java.util.List;
  * @param out    how far beyond its floor it goes at most; its sides are out of the land by then
  */
 public record Pad(double across, double along, double wide, double deep, double level, double rise,
-                  double out) implements Scalar {
+                  double out) implements Dug {
 
     public Pad {
         if (!(wide > 0 && deep > 0 && rise > 0 && out >= 0)) {
@@ -29,37 +30,66 @@ public record Pad(double across, double along, double wide, double deep, double 
         }
     }
 
-    /** Whether a spot is over its floor or its sides. */
+    @Override
     public boolean holds(final double x, final double z) {
         return Math.abs(x - across) <= wide + out && Math.abs(z - along) <= deep + out;
     }
 
-    /** Whether any of it is over or under {@code box}. */
-    public boolean over(final Bounds box) {
-        return box.least().across() <= across + wide + out && box.most().across() >= across - wide - out && box.least()
-                .along() <= along + deep + out && box.most().along() >= along - deep - out;
+    @Override
+    public Bounds round() {
+        return new Bounds(new Spot(across - wide - out, level, along - deep - out), new Spot(across + wide + out, level
+                + rise * out, along + deep + out));
     }
 
-    /** How high nothing is left over at a spot: its floor or its side there; no end of height, beyond it. */
+    @Override
     public double high(final double x, final double z) {
         return holds(x, z) ? level + rise * Math.max(0, Math.max(Math.abs(x - across) - wide, Math.abs(z - along)
                 - deep)) : Double.POSITIVE_INFINITY;
     }
 
-    /** The same pit from {@code corner}. */
-    Pad from(final Spot corner) {
+    @Override
+    public Pad from(final Spot corner) {
         return new Pad(across - corner.across(), along - corner.along(), wide, deep, level - corner.up(), rise, out);
     }
 
     /** Its floor and its four sides. At any spot it is as high as the highest of them. */
-    List<Plane> faces() {
+    private List<Plane> faces() {
         return List.of(new Plane(0, 0, level), new Plane(rise, 0, level - rise * (across + wide)), new Plane(-rise, 0,
                 level + rise * (across - wide)), new Plane(0, rise, level - rise * (along + deep)), new Plane(0, -rise,
                         level + rise * (along - deep)));
     }
 
-    /** The one of its faces that is nearest a spot in it, straight. */
-    Plane nearest(final Spot spot) {
-        return faces().stream().min(Comparator.comparingDouble(face -> face.over(spot))).orElseThrow();
+    @Override
+    public Spot facing(final double x, final double z) {
+        return faces().stream().max(Comparator.comparingDouble(face -> face.high(x, z))).orElseThrow().facing();
+    }
+
+    @Override
+    public Form.Off off(final Spot spot) {
+        final Plane nearest = faces().stream().min(Comparator.comparingDouble(face -> face.over(spot))).orElseThrow();
+        return new Form.Off(nearest.over(spot), nearest.facing());
+    }
+
+    @Override
+    public List<Flat> flats() {
+        final List<Flat> flats = new ArrayList<>(List.of(new Flat(round(0))));
+        if (out > 0) {
+            final List<Spot> floor = round(0);
+            final List<Spot> edge = round(out);
+            for (int side = 0; side < 4; side++) {
+                final int next = (side + 1) % 4;
+                flats.add(new Flat(List.of(floor.get(side), edge.get(side), edge.get(next), floor.get(next))));
+            }
+        }
+        return flats;
+    }
+
+    /** Its four corners so far beyond its floor. */
+    private List<Spot> round(final double beyond) {
+        final double x = wide + beyond;
+        final double z = deep + beyond;
+        final double up = level + rise * beyond;
+        return List.of(new Spot(across - x, up, along - z), new Spot(across + x, up, along - z), new Spot(across + x,
+                up, along + z), new Spot(across - x, up, along + z));
     }
 }

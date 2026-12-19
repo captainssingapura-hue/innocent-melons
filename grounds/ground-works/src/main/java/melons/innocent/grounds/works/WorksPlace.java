@@ -14,6 +14,7 @@ import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.walk.Edge;
@@ -39,6 +40,7 @@ public final class WorksPlace implements Place {
 
     private final List<Drawn> works = new ArrayList<>();
     private final String said;
+    private final Composed composed;
     private final Sited sited;
     private final Edge edge;
     private final Dial drawn = new Dial("Drawn", List.of("everything", "only what returns a ray"),
@@ -48,21 +50,22 @@ public final class WorksPlace implements Place {
     private TowersPlace towers;
     private Looks looks;
 
-    WorksPlace(final Card card, final Laid laid, final Sited sited, final InScene setting,
+    WorksPlace(final Card card, final Laid laid, final Composed composed, final InScene setting,
                final Optional<Engines> walking) {
-        this(card, laid, sited, setting, walking, Optional.empty());
+        this(card, laid, composed, setting, walking, Optional.empty());
     }
 
     /** As the other, saying of the land {@code what} it is where that is said. */
-    public WorksPlace(final Card card, final Laid laid, final Sited sited, final InScene setting,
+    public WorksPlace(final Card card, final Laid laid, final Composed composed, final InScene setting,
                       final Optional<Engines> walking, final Optional<String> what) {
-        this(card, laid, sited, setting, walking, what, new Called());
+        this(card, laid, composed, setting, walking, what, new Called());
     }
 
     /** As the other, its land's peaks called as {@code called} says. */
-    public WorksPlace(final Card card, final Laid laid, final Sited sited, final InScene setting,
+    public WorksPlace(final Card card, final Laid laid, final Composed composed, final InScene setting,
                       final Optional<Engines> walking, final Optional<String> what, final Called called) {
-        this.sited = sited;
+        this.composed = composed;
+        this.sited = composed.sited();
         this.edge = new Edge(sited.land(), setting);
         this.sighted = new Sighted(new Surveyed(sited).blocks());
         final Supplier<Scene> scene = setting::scene;
@@ -85,9 +88,7 @@ public final class WorksPlace implements Place {
         for (final Sited.Plot plot : sited.plots()) {
             lines.append(String.format("%n%s: its foot %.1f m up", plot.name(), plot.site().foot() / 100));
             if (plot.filled().isPresent()) {
-                works.add(new Drawn(new Whole(card, laid, meshed.pieces(sited.faces(plot))), card.copies(laid,
-                        1).filled(List.of(new Filling(laid.copy()).with("copied", new Standing(scene.frame(
-                                new Path(plot.work()))).matrix().columns())))));
+                works.add(drawn(card, laid, meshed.pieces(sited.faces(plot)), scene.frame(new Path(plot.work()))));
                 lines.append(String.format(", on a block %.1f m deep, %s", -sited.block(plot).least().up() / 100,
                         plot.filled().get() instanceof Filled.Solid ? "solid" : sited.solid(plot).size()
                                 + " piers in it"));
@@ -95,7 +96,17 @@ public final class WorksPlace implements Place {
                 lines.append(", on no groundwork: on the land as it lies");
             }
         }
+        for (final Stretch one : composed.stretches()) {
+            works.add(drawn(card, laid, meshed.pieces(one.banked().faces()), scene.frame(new Path(one.work()))));
+            works.add(drawn(card, laid, meshed.pieces(one.laid().faces()), scene.frame(new Path(one.name()))));
+            lines.append(String.format("%n%s: laid on a groundwork of its own", one.name()));
+        }
         return lines.toString();
+    }
+
+    private Drawn drawn(final Card card, final Laid laid, final List<Whole.Piece> pieces, final Frame at) {
+        return new Drawn(new Whole(card, laid, pieces), card.copies(laid, 1).filled(List.of(new Filling(laid.copy())
+                .with("copied", new Standing(at).matrix().columns()))));
     }
 
     @Override
@@ -167,7 +178,7 @@ public final class WorksPlace implements Place {
         if (plots.stream().anyMatch(plot -> seen(plot.name()))) {
             towers.drawn(pass, camera);
         }
-        if (plots.stream().anyMatch(plot -> seen(plot.work()))) {
+        if (!composed.stretches().isEmpty() || plots.stream().anyMatch(plot -> seen(plot.work()))) {
             works.forEach(one -> one.whole().drawn(pass, camera, one.copies()));
         }
     }

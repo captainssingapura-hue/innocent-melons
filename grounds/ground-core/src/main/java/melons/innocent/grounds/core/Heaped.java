@@ -19,12 +19,11 @@ public record Heaped(Bounds box, Surface top) implements Form, Scalar {
         final double along = Math.clamp(spot.along(), box.least().along(), box.most().along());
         Spot faces = top.leaning(across, along);
         double over = (spot.up() - top.bare(across, along)) * faces.up();
-        for (final Pad pit : top.pits()) {
+        for (final Dug pit : top.pits()) {
             if (pit.holds(across, along)) {
-                final Plane nearest = pit.nearest(new Spot(across, spot.up(), along));
-                final double in = nearest.over(new Spot(across, spot.up(), along));
-                faces = in > over ? nearest.facing() : faces;
-                over = Math.max(over, in);
+                final Off in = pit.off(new Spot(across, spot.up(), along));
+                faces = in.far() > over ? in.out() : faces;
+                over = Math.max(over, in.far());
             }
         }
         final double beside = Math.hypot(spot.across() - across, spot.along() - along);

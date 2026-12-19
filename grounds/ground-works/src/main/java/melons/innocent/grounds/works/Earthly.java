@@ -1,7 +1,8 @@
 package melons.innocent.grounds.works;
 
+import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.grounds.core.Pad;
+import melons.innocent.core.scene.Plain;
 import melons.innocent.grounds.core.Relief;
 
 import java.util.ArrayList;
@@ -41,16 +42,9 @@ public final class Earthly {
     public Earthly(final Relief terrain, final List<Work> works) {
         this.terrain = terrain;
         for (final Work work : works) {
-            final Pad cut = work.cut();
-            double wide = cut.wide() + cut.out();
-            double deep = cut.deep() + cut.out();
-            for (final var one : work.put()) {
-                wide = Math.max(wide, Math.max(cut.across() - one.least().across(), one.most().across() - cut
-                        .across()));
-                deep = Math.max(deep, Math.max(cut.along() - one.least().along(), one.most().along() - cut.along()));
-            }
-            for (long x = square(cut.across() - wide); x <= square(cut.across() + wide); x++) {
-                for (long z = square(cut.along() - deep); z <= square(cut.along() + deep); z++) {
+            final Bounds round = work.put().stream().map(Plain::bounds).reduce(work.cut().round(), Bounds::and);
+            for (long x = square(round.least().across()); x <= square(round.most().across()); x++) {
+                for (long z = square(round.least().along()); z <= square(round.most().along()); z++) {
                     on.computeIfAbsent(new Square(x, z), none -> new ArrayList<>()).add(work);
                 }
             }

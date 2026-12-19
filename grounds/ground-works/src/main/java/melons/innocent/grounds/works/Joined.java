@@ -29,7 +29,7 @@ public record Joined(Sited sited) {
             }
             for (final Sited.Plot other : borne) {
                 if (!other.equals(plot) && parts.stream().anyMatch(part -> sited.work(other).put().stream().anyMatch(
-                        one -> common(part, one)))) {
+                        one -> common(part, one.bounds())))) {
                     problems.add(plot.name() + " is in " + other.work());
                 }
                 if (other.name().compareTo(plot.name()) > 0 && common(block(plot), block(other))) {

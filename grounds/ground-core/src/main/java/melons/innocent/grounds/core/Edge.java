@@ -1,5 +1,6 @@
 package melons.innocent.grounds.core;
 
+import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 
 import java.util.ArrayList;
@@ -15,18 +16,20 @@ record Edge(Surface top) {
     /** The spots it goes straight between, from {@code one} to {@code other}. */
     List<Spot> from(final Spot one, final Spot other) {
         final Spot way = other.minus(one);
-        // all it may be made of: the ground, and the faces of every pit over the line
+        // all it may be made of: the ground, and every piece of what is dug by the line
         final List<double[]> lines = new ArrayList<>();
         lines.add(new double[] {one.up(), way.up()});
         final TreeSet<Double> turns = new TreeSet<>(List.of(0.0, 1.0));
-        for (final Pad pit : top.pits()) {
-            for (final Plane face : pit.faces()) {
+        final Bounds round = new Bounds(one, one).and(new Bounds(other, other));
+        for (final Dug pit : top.pits()) {
+            for (final Flat flat : pit.over(round) ? pit.flats() : List.<Flat>of()) {
+                final Plane face = flat.plane();
                 final double at = face.high(one.across(), one.along());
                 lines.add(new double[] {at, face.high(other.across(), other.along()) - at});
-            }
-            for (final int side : new int[] {-1, 1}) {
-                turns.add((pit.across() + side * (pit.wide() + pit.out()) - one.across()) / way.across());
-                turns.add((pit.along() + side * (pit.deep() + pit.out()) - one.along()) / way.along());
+                for (int corner = 0; corner < flat.corners().size(); corner++) {
+                    final double from = flat.within(corner, one.across(), one.along());
+                    turns.add(from / (from - flat.within(corner, other.across(), other.along())));
+                }
             }
         }
         for (int first = 0; first < lines.size(); first++) {

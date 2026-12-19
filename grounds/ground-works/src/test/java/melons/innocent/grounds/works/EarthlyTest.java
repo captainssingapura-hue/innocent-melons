@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Plain;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Pad;
@@ -42,7 +43,7 @@ class EarthlyTest {
     @Test
     void itIsAsTheLandIsWalkedOnAndTheGroundworksInItAreTogether() {
         for (final Sited sited : ways) {
-            final Earthly earthly = sited.earthly();
+            final Earthly earthly = new Composed(sited).earthly();
             // the land as it is walked on, with no building and no groundwork on it
             final Underneath below = new Underneath(new InScene(sited.land().scene(), false), -100_000);
             final Sited.Plot plot = sited.plots().getFirst();
@@ -70,10 +71,10 @@ class EarthlyTest {
     void aGroundworkTakesOutAndPutsThereWhateverTheTerrainHas() {
         final Relief flat = new Relief(new Level(1_000), 1_000_000, 1_000_000, 100_000, 5_000);
         // a trench five metres deep with a wall in it, and beside it a bank three metres high
-        final Work trench = new Work("a trench", new Pad(0, 0, 400, 900, 500, 1, 600), List.of(new Bounds(
-                new Spot(-50, 500, -900), new Spot(50, 800, 900))));
-        final Work bank = new Work("a bank", new Pad(20_000, 0, 400, 400, 1_300, 1, 0), List.of(new Bounds(
-                new Spot(19_600, 900, -400), new Spot(20_400, 1_300, 400))));
+        final Work trench = new Work("a trench", new Pad(0, 0, 400, 900, 500, 1, 600), List.of(new Plain(new Bounds(
+                new Spot(-50, 500, -900), new Spot(50, 800, 900)))));
+        final Work bank = new Work("a bank", new Pad(20_000, 0, 400, 400, 1_300, 1, 0), List.of(new Plain(new Bounds(
+                new Spot(19_600, 900, -400), new Spot(20_400, 1_300, 400)))));
         final Earthly earthly = new Earthly(flat, List.of(trench, bank));
         assertEquals(new Earthly.Found(false, Optional.of("a trench")), earthly.at(new Spot(300, 700, 0)));
         assertEquals(new Earthly.Found(true, Optional.of("a trench")), earthly.at(new Spot(0, 700, 0)));

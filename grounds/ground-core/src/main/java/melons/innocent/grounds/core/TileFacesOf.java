@@ -52,7 +52,7 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
                 final List<Spot> corners = List.of(top.point(column, row), top.point(column + 1, row),
                         top.point(column + 1, row + 1), top.point(column, row + 1));
                 final double mean = corners.stream().mapToDouble(Spot::up).average().orElseThrow();
-                final List<Cell.Flat> pieces = mean > 0 && mean <= size ? new Cell(top, column, row).pieces()
+                final List<Cell.Part> pieces = mean > 0 && mean <= size ? new Cell(top, column, row).pieces()
                         : List.of();
                 if (!pieces.isEmpty()) {
                     dug(covered, land, level, top, pieces);
@@ -85,8 +85,8 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
 
     /** The surface where something is dug in it, each flat piece as patches of four corners, covered as it lies. */
     private void dug(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
-                     final Surface top, final List<Cell.Flat> pieces) {
-        for (final Cell.Flat piece : pieces) {
+                     final Surface top, final List<Cell.Part> pieces) {
+        for (final Cell.Part piece : pieces) {
             final List<Spot> corners = piece.corners();
             final List<Spot> facings = corners.stream().map(corner -> piece.dug().map(Plane::facing).orElseGet(
                     () -> top.leaning(corner.across(), corner.along()))).toList();

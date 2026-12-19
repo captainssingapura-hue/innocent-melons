@@ -30,7 +30,7 @@ import java.util.Optional;
  */
 public record Relief(double side, double deep, double tile, double apart, double high, double reach, double scarp,
                      double basinOut, double basinDeep, double valleyWide, double valleyHead, double soft,
-                     List<Pad> pads, Optional<Heights> heights, int grown) implements Scalar {
+                     List<Dug> pads, Optional<Heights> heights, int grown) implements Scalar {
 
     public Relief {
         pads = List.copyOf(pads);
@@ -88,8 +88,8 @@ public record Relief(double side, double deep, double tile, double apart, double
     }
 
     /** This land with {@code more} dug in it besides. */
-    public Relief with(final List<Pad> more) {
-        final List<Pad> all = new ArrayList<>(pads);
+    public Relief with(final List<Dug> more) {
+        final List<Dug> all = new ArrayList<>(pads);
         all.addAll(more);
         return new Relief(side, deep, tile, apart, high, reach, scarp, basinOut, basinDeep, valleyWide, valleyHead,
                 soft, all, heights, grown);
@@ -119,7 +119,7 @@ public record Relief(double side, double deep, double tile, double apart, double
     /** How high the land is at the spot so far across and along, with whatever is cut into it. */
     public double high(final double across, final double along) {
         double high = natural(across, along);
-        for (final Pad pad : pads) {
+        for (final Dug pad : pads) {
             high = Math.min(high, pad.high(across, along));
         }
         return high;

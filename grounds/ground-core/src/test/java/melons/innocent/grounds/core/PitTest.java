@@ -21,14 +21,32 @@ class PitTest {
                 * Math.sin(x / 900) * Math.cos(z / 1_300)).surface();
     }
 
+    /** Pits, and every other one a trench that bends, climbs and leans. */
     private Surface dug(final int pits) {
-        final List<Pad> all = new ArrayList<>();
+        final List<Dug> all = new ArrayList<>();
         for (int k = 0; k < pits; k++) {
-            all.add(new Pad(8_000 * chance.nextDouble(), 8_000 * chance.nextDouble(), 100 + 900 * chance.nextDouble(),
-                    100 + 900 * chance.nextDouble(), 300 + 600 * chance.nextDouble(), 0.5 + chance.nextDouble(),
-                    4_000));
+            all.add(chance.nextBoolean() ? trench() : new Pad(8_000 * chance.nextDouble(), 8_000 * chance.nextDouble(),
+                    100 + 900 * chance.nextDouble(), 100 + 900 * chance.nextDouble(), 300 + 600 * chance.nextDouble(),
+                    0.5 + chance.nextDouble(), 4_000));
         }
         return hilly().with(all);
+    }
+
+    private Trench trench() {
+        final List<Spot> left = new ArrayList<>();
+        final List<Spot> right = new ArrayList<>();
+        double way = 2 * Math.PI * chance.nextDouble();
+        Spot at = new Spot(2_000 + 4_000 * chance.nextDouble(), 400 + 400 * chance.nextDouble(), 2_000 + 4_000 * chance
+                .nextDouble());
+        final double turns = 0.16 * (chance.nextDouble() - 0.5);
+        for (int k = 0; k < 8; k++) {
+            final Spot side = new Spot(400 * Math.cos(way), 20, -400 * Math.sin(way));
+            left.add(at.minus(side));
+            right.add(at.plus(side));
+            at = at.plus(new Spot(370 * Math.sin(way), 15, 370 * Math.cos(way)));
+            way += turns;
+        }
+        return new Trench(new Formed(left, right, 1, 900).flats());
     }
 
     @Test
@@ -36,9 +54,9 @@ class PitTest {
         for (int round = 0; round < 30; round++) {
             final Surface top = dug(1 + round % 4);
             for (int cell = 0; cell < 64; cell++) {
-                final List<Cell.Flat> pieces = new Cell(top, cell % 8, cell / 8).pieces();
+                final List<Cell.Part> pieces = new Cell(top, cell % 8, cell / 8).pieces();
                 double all = 0;
-                for (final Cell.Flat piece : pieces) {
+                for (final Cell.Part piece : pieces) {
                     final List<Spot> corners = piece.corners();
                     for (int k = 1; k + 1 < corners.size(); k++) {
                         final Spot one = corners.get(k).minus(corners.getFirst());

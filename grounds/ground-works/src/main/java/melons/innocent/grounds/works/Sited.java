@@ -12,6 +12,7 @@ import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
+import melons.innocent.grounds.core.Dug;
 import melons.innocent.grounds.core.Pad;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.walk.Stacked;
@@ -31,6 +32,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 
 /**
  * Buildings sited on a land, of whatever kinds: each standing level where it is said, with whatever groundwork it is
@@ -40,9 +42,6 @@ import java.util.TreeMap;
  * out apart.
  */
 public final class Sited {
-
-    /** How far apart the land is looked at under a building, to find the level its foot is put at. */
-    private static final double LOOKED = 250;
 
     private final List<Generic> kinds;
     private final Relief natural;
@@ -119,51 +118,25 @@ public final class Sited {
      */
     public Sited(final Relief natural, final List<Generic> kinds, final List<Asked> asked, final Lettings lettings,
                  final Furniture furniture) {
+        this(natural, kinds, asked, lettings, furniture, List.of());
+    }
+
+    /** As the other, on a land in which {@code besides} is dug for whatever else is on it. */
+    Sited(final Relief natural, final List<Generic> kinds, final List<Asked> asked, final Lettings lettings,
+          final Furniture furniture, final List<Dug> besides) {
         this.furniture = furniture;
         this.furnished = furniture.stand();
         this.kinds = List.copyOf(kinds);
         this.natural = natural;
         final List<Asked> opened = new Letted(this.kinds, lettings).opened(List.copyOf(asked));
         this.tenants = new Letted(this.kinds, lettings).tenants(asked);
-        this.stands = stands(this.kinds, opened);
-        final List<Plot> found = new ArrayList<>();
-        for (final Asked one : opened) {
-            final Stand stand = stands.get(one.building().id().kind());
-            final Matrix.Stood stood = stand.matrix().stood().stream().filter(it -> it.existence().equals(
-                    one.building())).findFirst().orElseThrow();
-            final Skeleton frame = stand.skeleton(stood);
-            final Site site = new Site(stood.across(), stood.along(), one.level().orElseGet(() -> level(natural,
-                    stood, frame)));
-            found.add(new Plot(stood, site, one.filled()));
-        }
-        this.plots = List.copyOf(found);
+        final Siting siting = new Siting(natural, this.kinds, opened);
+        this.stands = siting.stands();
+        this.plots = siting.plots(stands);
         this.worked = worked();
-        this.relief = cut();
+        // whatever each groundwork says itself that it cuts out, and what is dug besides
+        this.relief = natural.with(Stream.concat(besides.stream(), works().stream().map(Work::cut)).toList());
         this.land = new Stacked(relief);
-    }
-
-    /** The land with whatever the groundworks cut out of it, each what it says itself. */
-    private Relief cut() {
-        return natural.with(plots.stream().filter(plot -> plot.filled().isPresent()).map(this::cut).toList());
-    }
-
-    /** A stand for each kind there is a building of, in the order the kinds are said. */
-    private Map<Kind, Stand> stands(final List<Generic> all, final List<Asked> asked) {
-        final Map<Kind, Stand> made = new LinkedHashMap<>();
-        for (final Generic kind : all) {
-            final List<Matrix.Stood> stood = asked.stream().filter(one -> one.building().id().kind().equals(
-                    kind.kind())).map(one -> new Matrix.Stood(one.building(), "sited", one.said(), one.across(),
-                    one.along())).toList();
-            if (!stood.isEmpty()) {
-                // a matrix keeps a tower for rows of its own, which these are not
-                made.put(kind.kind(), new Stand(kind, new Matrix(kind instanceof Tower tower ? tower : new Tower(),
-                        stood)));
-            }
-        }
-        asked.stream().filter(one -> !made.containsKey(one.building().id().kind())).findFirst().ifPresent(one -> {
-            throw new IllegalArgumentException(one.building().id() + " is of no kind said to be sited");
-        });
-        return made;
     }
 
     private Map<Kind, Kinded> worked() {
@@ -176,19 +149,6 @@ public final class Sited {
             }
         }
         return all;
-    }
-
-    /** The level a building's foot is put at: the mean of the land as it lies under it. */
-    private double level(final Relief natural, final Matrix.Stood stood, final Skeleton frame) {
-        double sum = 0;
-        int count = 0;
-        for (double x = -frame.wide(); x <= frame.wide(); x += LOOKED) {
-            for (double z = -frame.deep(); z <= frame.deep(); z += LOOKED) {
-                sum += natural.natural(stood.across() + x, stood.along() + z);
-                count++;
-            }
-        }
-        return Math.rint(sum / count);
     }
 
     private Kinded kinded(final Plot plot) {
@@ -244,13 +204,17 @@ public final class Sited {
     /** A plot's groundwork as whoever asks about a spot has it, in the land's frame. */
     public Work work(final Plot plot) {
         final Spot at = new Spot(plot.site().across(), plot.site().foot(), plot.site().along());
-        return new Work(plot.work(), cut(plot), solid(plot).stream().map(box -> new Bounds(box.least().plus(at), box
-                .most().plus(at))).toList());
+        return new Work(plot.work(), cut(plot), solid(plot).stream().map(box -> new Plain(new Bounds(box.least().plus(
+                at), box.most().plus(at)))).toList());
     }
 
-    /** What there is at any spot, of the land and of the groundworks in it, those asked first. */
-    public Earthly earthly() {
-        return new Earthly(natural, plots.stream().filter(plot -> plot.filled().isPresent()).map(this::work).toList());
+    Relief natural() {
+        return natural;
+    }
+
+    /** Every groundwork as whoever asks about a spot has it. */
+    List<Work> works() {
+        return plots.stream().filter(plot -> plot.filled().isPresent()).map(this::work).toList();
     }
 
     /** A plot's groundwork in the box model: its block. */

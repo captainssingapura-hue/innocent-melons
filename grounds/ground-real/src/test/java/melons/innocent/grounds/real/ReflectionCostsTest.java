@@ -16,7 +16,7 @@ import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Truly;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import melons.innocent.grounds.walk.LandPlace;
-import melons.innocent.grounds.works.Sited;
+import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.WorksPlace;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
@@ -161,14 +161,14 @@ class ReflectionCostsTest {
         Assumptions.assumeTrue(elevation.has(where.southmost(), where.westmost()) && elevation.has(
                 where.northmost(), where.eastmost()), "the elevation cache has not the files");
         final RealLand real = new RealLand(where);
-        final Sited sited = new Camp(real).sited();
-        final InScene setting = new InScene(sited.scene(), false);
+        final Composed composed = new Composed(new Camp(real).sited());
+        final InScene setting = new InScene(composed.scene(), false);
         final Vec3 eye = new Vec3(-667_200, 231_600, 174_000);
         final Daylight day = new Daylight();
         try (Card card = new Card(); Canvas full = card.canvas(1_920, 1_080)) {
             Assumptions.assumeTrue(card.rays(), "the card answers no rays");
             final Laid laid = new Laid().asking(true);
-            try (WorksPlace place = new WorksPlace(card, laid, sited, setting, Optional.empty(), Optional.of(
+            try (WorksPlace place = new WorksPlace(card, laid, composed, setting, Optional.empty(), Optional.of(
                     real.said())); Shaded shadows = new Shaded(card, laid, 4_096)) {
                 final Camera camera = looking(eye, 0, 48);
                 place.readied(camera);
