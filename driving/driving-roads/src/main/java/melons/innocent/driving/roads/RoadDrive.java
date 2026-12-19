@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The GLM test drive's car driven on a place's roads, which are made in tiles as they are come to: W the throttle, S
@@ -22,7 +23,8 @@ import java.util.List;
  * guided} so many seconds drives it by itself, at {@code speed} km/h, along that road, round and round if it goes
  * round, or onto those that {@code then} says, one after another ({@code slip 28,PIE 2}), each where it is come to. A
  * map of the roads, and where on them the car is, opens in a window of its own ({@link Navigator}), unless {@code map}
- * is {@code false}. The car as {@link GlmDrive} says.
+ * is {@code false}; {@code to}, a road and how many metres along it ({@code PIE 2,1500}), leads the car there from the
+ * start, as choosing it on the map does. The car as {@link GlmDrive} says.
  *
  * @param title what its window is called
  * @param place the place's name, in what a run says
@@ -50,11 +52,13 @@ public record RoadDrive(String title, String place, String road, double at, Padd
         final double seconds = said("guided", 0);
         final Tracked tracked = new Tracked(seconds > 0
                 ? new Guided(roamer, guide, said("speed", SLOW) * KMH, seconds) : roamer);
-        final Walk walk = new Walk(title, (card, laid) -> new RoadsPlace(card, laid, roads, land, start[0],
-                start[1], tracked::read), tracked);
         // a film has no windows
-        if (System.getProperty("bench.film", "").isBlank() && !"false".equals(told("map", "true"))) {
-            mapped(walk, new Navigator(roads, tracked::last, place));
+        final boolean map = System.getProperty("bench.film", "").isBlank() && !"false".equals(told("map", "true"));
+        final Navigator navigator = new Navigator(roads, tracked::last, place, led(roads));
+        final Walk walk = new Walk(title, (card, laid) -> new RoadsPlace(card, laid, roads, land, start[0],
+                start[1], tracked::read, navigator::lead, tracked::last), tracked);
+        if (map) {
+            mapped(walk, navigator);
         } else {
             walk.run();
         }
@@ -72,6 +76,17 @@ public record RoadDrive(String title, String place, String road, double at, Padd
                 Platform.exit();
             });
         }
+    }
+
+    /** Where the run says the car is to be led from the start: a road, and how many metres along it. */
+    private Optional<melons.innocent.driving.navigator.Place> led(final Roads roads) {
+        final String to = told("to", "");
+        final int comma = to.lastIndexOf(',');
+        if (comma >= 0 && !roads.layout().lines().containsKey(to.substring(0, comma).strip())) {
+            throw new IllegalArgumentException("there is no road to lead to called " + to.substring(0, comma).strip());
+        }
+        return comma < 0 ? Optional.empty() : Optional.of(new melons.innocent.driving.navigator.Place(to.substring(0,
+                comma).strip(), Double.parseDouble(to.substring(comma + 1)) * METRE));
     }
 
     /** The way the run says: along the road it begins on, and onto each it says then, to the last one's end. */

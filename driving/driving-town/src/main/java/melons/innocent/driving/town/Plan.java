@@ -34,11 +34,12 @@ import java.util.stream.Collectors;
  * @param interchanges where traffic goes round over a road that goes on under it
  * @param slips        the roads that turn before a junction, leaving one of its streets and joining another
  * @param ramps        the roads off a carriageway to a junction, or from one on to it
+ * @param weaves       where a carriageway has a lane more, from where a road joins it to where another leaves
  * @param over         where one road passes over another
  */
 record Plan(Governed governed, Map<String, Sweep.Spot> places, List<Link> links, List<Ring> rings,
             List<Roundabout> roundabouts, List<Interchange> interchanges, List<Slip> slips, List<Ramp> ramps,
-            List<Separation> over)
+            List<Weave> weaves, List<Separation> over)
         implements Scalar {
 
     private static final double METRE = 100;
@@ -57,13 +58,14 @@ record Plan(Governed governed, Map<String, Sweep.Spot> places, List<Link> links,
         interchanges = List.copyOf(interchanges);
         slips = List.copyOf(slips);
         ramps = List.copyOf(ramps);
+        weaves = List.copyOf(weaves);
         over = List.copyOf(over);
     }
 
     /** Streets and rings alone. */
     Plan(final Governed governed, final Map<String, Sweep.Spot> places, final List<Link> links,
          final List<Ring> rings) {
-        this(governed, places, links, rings, List.of(), List.of(), List.of(), List.of(), List.of());
+        this(governed, places, links, rings, List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
     }
 
     /** Its roads and junctions, each street brought exactly to its mouths. */
@@ -104,12 +106,23 @@ record Plan(Governed governed, Map<String, Sweep.Spot> places, List<Link> links,
         final Layout flat = new Layout(network(roads, junctions, forks), standards);
         slips.forEach(slip -> forks.addAll(slip.forks(flat)));
         ramps.forEach(ramp -> forks.add(ramp.fork(flat)));
+        woven(roads, forks);
         final List<Road> unknown = new ArrayList<>(roads);
         slips.forEach(slip -> unknown.add(slip.unknown()));
         ramps.forEach(ramp -> unknown.add(ramp.unknown()));
         final Layout laid = new Layout(network(unknown, junctions, forks), standards);
         slips.forEach(slip -> roads.add(slip.road(laid)));
         ramps.forEach(ramp -> roads.add(ramp.road(laid, List.copyOf(junctions.values()))));
+    }
+
+    /** The carriageways among {@code roads} that weave, each with its lane more, once both its forks are placed. */
+    private void woven(final List<Road> roads, final List<Fork> forks) {
+        for (final Weave weave : weaves) {
+            final int at = roads.stream().map(Road::name).toList().indexOf(weave.road());
+            if (weave.placed(forks) && roads.get(at).strips().called(Weave.LANE).isEmpty()) {
+                roads.set(at, weave.widened(roads.get(at), forks));
+            }
+        }
     }
 
     private Network network(final List<Road> roads, final Map<String, Junction> junctions, final List<Fork> forks) {

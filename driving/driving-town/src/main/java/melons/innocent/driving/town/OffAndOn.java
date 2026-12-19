@@ -22,21 +22,39 @@ record OffAndOn() implements StatelessFunctionalObject {
     private static final CommonRoad.Slip RAMP = new CommonRoad.Slip(CommonRoad.Slip.Speed.KMH_40);
     private static final String SQUARE = "Mill Square";
     private static final String CIRCUS = "Mill Circus";
+    /** How far from where Station Avenue crosses the expressway the slips round its loops leave and join, in metres. */
+    private static final double FAR = 350;
 
     /**
      * A turn to the right past each corner of Mill Square, each leaving its street and joining the next about 90 m
      * from the square's middle; and off the expressway on to Station Avenue, where it passes over: a slip before it
-     * passes under, and a loop of three quarters round after, on either side.
+     * passes under, and a loop of three quarters round after, on either side; and on to it, the same: a full
+     * cloverleaf, the slips round the outside of its loops.
      */
     List<Slip> slips() {
         return List.of(slip(SQUARE + " south-west", "High Street 1", 1_610, 497, "Mill Street 2", 1_697, 410, 6_000),
                 slip(SQUARE + " north-west", "Rose Street 2", 1_697, 590, "High Street 2", 1_610, 503, 6_000),
                 slip(SQUARE + " north-east", "High Street East 2", 1_790, 503, "Rose Street 1", 1_703, 590, 6_000),
                 slip(SQUARE + " south-east", "Mill Street 1", 1_703, 410, "High Street East 1", 1_790, 497, 6_000),
-                slip("Station slip north-west", "Ring Road 2", 2_990, 150, "Station Avenue 2", 2_900, 5, 6_000),
-                slip("Station slip south-east", "Ring Road 1", 3_010, -150, "Station Avenue 1", 3_100, -5, 6_000),
+                slip("Station slip north-west", "Ring Road 2", 2_990, FAR, "Station Avenue 2", 3_000 - FAR, 5, 0),
+                slip("Station slip south-east", "Ring Road 1", 3_010, -FAR, "Station Avenue 1", 3_000 + FAR, -5, 0),
+                slip("Station slip south-west", "Station Avenue 1", 3_000 - FAR, -5, "Ring Road 2", 2_990, -FAR, 0),
+                slip("Station slip north-east", "Station Avenue 2", 3_000 + FAR, 5, "Ring Road 1", 3_010, FAR, 0),
                 slip("Station loop south-west", "Ring Road 2", 2_990, -45, "Station Avenue 1", 2_960, -5, 5_000),
-                slip("Station loop north-east", "Ring Road 1", 3_010, 45, "Station Avenue 2", 3_040, 5, 5_000));
+                slip("Station loop north-east", "Ring Road 1", 3_010, 45, "Station Avenue 2", 3_040, 5, 5_000),
+                slip("Station loop south-east", "Station Avenue 1", 3_045, -5, "Ring Road 1", 3_010, -40, 5_000),
+                slip("Station loop north-west", "Station Avenue 2", 2_955, 5, "Ring Road 2", 2_990, 40, 5_000));
+    }
+
+    /**
+     * Where the carriageways at Station Avenue weave, a loop joining each and the next leaving it: a lane more from the
+     * one to the other.
+     */
+    List<Weave> weaves() {
+        return List.of(weave("Ring Road 1", "south-east", "north-east"),
+                weave("Ring Road 2", "north-west", "south-west"),
+                weave("Station Avenue 1", "south-west", "south-east"),
+                weave("Station Avenue 2", "north-east", "north-west"));
     }
 
     /** The ways off the expressway and on to it, at either end of Rose Bridge, and at either side of Mill Circus. */
@@ -94,6 +112,10 @@ record OffAndOn() implements StatelessFunctionalObject {
                       final double onX, final double onZ, final double radius) {
         return new Slip(new Street(name, TURN, 1, 0), from, to, new Sweep.Spot(offX, offZ), new Sweep.Spot(onX, onZ),
                 radius);
+    }
+
+    private Weave weave(final String road, final String joining, final String leaving) {
+        return new Weave(road, "Station loop " + joining + " on", "Station loop " + leaving + " off");
     }
 
     private Ramp ramp(final String name, final String road, final double x, final double z, final String junction,

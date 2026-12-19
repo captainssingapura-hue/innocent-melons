@@ -32,6 +32,13 @@ record Looking(double x, double z, double scale, double up, double wide, double 
         return tall / 2 - ((east - x) * sin() + (north - z) * cos()) * scale / METRE;
     }
 
+    /** Where on the map a place in the window is, so far across it and down: how far east, and how far north. */
+    double[] place(final double across, final double down) {
+        final double right = (across - wide / 2) / scale * METRE;
+        final double ahead = (tall / 2 - down) / scale * METRE;
+        return new double[] {x + right * cos() + ahead * sin(), z - right * sin() + ahead * cos()};
+    }
+
     /** How far it is from the middle of the window to a corner, in centimetres. */
     double reach() {
         return Math.hypot(wide, tall) / 2 / scale * METRE;

@@ -24,6 +24,8 @@ public record Shared(Piece piece, List<Piece> others, List<CarrierType> carried)
     private static final double LEVEL = 40;
     /** And where the one passes over the other. */
     private static final double OVER = 300;
+    /** How much further within one road than another a spot may be, and be as far within both, to look at. */
+    private static final double HAIR = 1;
     /** How high a tunnel is inside, and how thick its roof is. */
     public static final double INSIDE = 500;
     static final double ROOF = 80;
@@ -77,26 +79,71 @@ public record Shared(Piece piece, List<Piece> others, List<CarrierType> carried)
 
     /** How high the surface is at a place of its own, on it, under its barrier or on its bank; or not a number. */
     public double top(final double x, final double z) {
+        return mine(x, z) ? level(x, z) : Double.NaN;
+    }
+
+    /** Whether a place is its own: on it, under its barrier or on its bank, and further within it than any other. */
+    boolean mine(final double x, final double z) {
         final Piece.Spot own = piece.spot(x, z);
         if (own == null || own.within() < -Piece.LIP && on(own.length()) != CarrierType.EARTH) {
+            return false;
+        }
+        for (final Piece other : others) {
+            final Piece.Spot spot = other.spot(x, z);
+            if (heeds(own, other, spot) && (spot.within() > own.within() || spot.within() == own.within()
+                    && senior(other))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Whether a place is its own, or as good as: no other is further within it by more than a hair. Where two roads lie
+     * one on the other, as they part, whose a spot is is a matter of hairs; what is drawn of either may have them all.
+     */
+    boolean nearly(final double x, final double z) {
+        final Piece.Spot own = piece.spot(x, z);
+        if (own == null || own.within() < -Piece.LIP) {
+            return false;
+        }
+        for (final Piece other : others) {
+            final Piece.Spot spot = other.spot(x, z);
+            if (heeds(own, other, spot) && spot.within() > own.within() + HAIR) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * How high its surface is at a place on it or by it, whether or not it is its own: its own height, but where
+     * another is as good as level with it, gone over towards that one's as far as the place is within that one. Not a
+     * number, off it.
+     */
+    double level(final double x, final double z) {
+        final Piece.Spot own = piece.spot(x, z);
+        if (own == null) {
             return Double.NaN;
         }
         double sum = own.up() * Math.max(0, own.within());
         double weight = Math.max(0, own.within());
         for (final Piece other : others) {
             final Piece.Spot spot = other.spot(x, z);
-            if (spot == null || Math.abs(spot.up() - own.up()) > OVER
-                    || other.roofed(spot.length()) != piece.roofed(own.length())) {
+            if (!heeds(own, other, spot)) {
                 continue;
-            }
-            if (spot.within() > own.within() || spot.within() == own.within() && senior(other)) {
-                return Double.NaN;
             }
             final double heeded = Math.max(0, 1 - Math.abs(spot.up() - own.up()) / LEVEL) * Math.max(0, spot.within());
             sum += spot.up() * heeded;
             weight += heeded;
         }
         return weight > 0 ? sum / weight : own.up();
+    }
+
+    /** Whether another's spot is of the same ground as its own: there, not over or under it, nor in a tunnel apart. */
+    private boolean heeds(final Piece.Spot own, final Piece other, final Piece.Spot spot) {
+        return spot != null && Math.abs(spot.up() - own.up()) <= OVER && other.roofed(spot.length()) == piece.roofed(
+                own.length());
     }
 
     /** Which of two roads a spot as far within both belongs to: that does not matter, so long as it is one of them. */

@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A tile of road to be drawn, with its junctions: its surface, its lines, and what carries it and stands along it,
- * parted by what each is made of, every sheet in the tile's own frame from its near left corner, as high as the map.
- * Made whole, and then only read.
+ * A tile of road to be drawn, with its junctions: its surface, its lines, what carries it and stands along it, and its
+ * signs, parted by what each is made of, every sheet in the tile's own frame from its near left corner, as high as
+ * the map. Made whole, and then only read.
  */
 public final class Sheets {
 
@@ -22,6 +22,8 @@ public final class Sheets {
     private final Sheet earth = new Sheet();
     private final Sheet lamps = new Sheet();
     private final Sheet flowers = new Sheet();
+    private final Sheet green = new Sheet();
+    private final Sheet blue = new Sheet();
     private final List<Stood> trees = new ArrayList<>();
     private final Map<Lining.Course, Sheet> lined = new LinkedHashMap<>();
 
@@ -31,9 +33,11 @@ public final class Sheets {
         roads.furnished().courses().forEach(course -> lined.put(course, new Sheet()));
         final Drawing cast = new Drawing(concrete, tile);
         roads.plates(tile).forEach(plate -> plate.on(surface, concrete, lines, tile));
+        roads.signs(tile).forEach(sign -> sign.on(new Drawing(sign.fast() ? green : blue, tile), new Drawing(lines,
+                tile), new Drawing(metal, tile)));
         for (final Stretch stretch : roads.in(tile)) {
             final Shared shared = roads.shared(stretch);
-            surfaced(shared.piece());
+            new Surfaced(shared).on(new Drawing(surface, tile));
             new Painted(roads, shared.piece()).on(lines, tile);
             new Carrying(roads, shared).on(cast);
             new Banked(shared).on(new Drawing(earth, tile), cast);
@@ -63,16 +67,6 @@ public final class Sheets {
         }
     }
 
-    private void surfaced(final Piece piece) {
-        final Drawing laid = new Drawing(surface, tile);
-        for (int k = 1; k < piece.rows().size(); k++) {
-            final Row one = piece.rows().get(k - 1);
-            final Row other = piece.rows().get(k);
-            laid.level(one, one.left() - Piece.LIP, one.edge() + Piece.LIP, one.up(), other, other.left() - Piece.LIP,
-                    other.edge() + Piece.LIP, other.up(), 1);
-        }
-    }
-
     public Key tile() {
         return tile;
     }
@@ -90,7 +84,7 @@ public final class Sheets {
         return concrete;
     }
 
-    /** Rails and their posts. */
+    /** Rails and their posts, and the posts of signs. */
     public Sheet metal() {
         return metal;
     }
@@ -103,6 +97,15 @@ public final class Sheets {
     /** Hedges in flower. */
     public Sheet flowers() {
         return flowers;
+    }
+
+    /** The boards of signs on fast roads, green; and of those on others, blue. */
+    public Sheet green() {
+        return green;
+    }
+
+    public Sheet blue() {
+        return blue;
     }
 
     /** The trees that stand along its roads. */

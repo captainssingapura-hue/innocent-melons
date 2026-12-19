@@ -7,7 +7,6 @@ import melons.innocent.road.spec.Junction;
 import melons.innocent.road.spec.Mouth;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.spec.Pose;
-import melons.innocent.road.spec.Profile;
 import melons.innocent.road.spec.Road;
 import melons.innocent.road.standard.Standards;
 
@@ -113,8 +112,9 @@ public record Layout(Network network, Standards standards, Map<String, Alignment
             final Map<String, Alignment> lines = new LinkedHashMap<>();
             for (final String name : network.order().orElseThrow()) {
                 network.road(name).filter(road -> road.length().isPresent()).ifPresent(road -> start(road,
-                        worked(road), lines).ifPresent(start -> lines.put(name, new Alignment(worked(new Profile(road)
-                                .graded(OptionalDouble.of(start.up()), finish(road, start, lines))), start))));
+                        worked(road), lines).ifPresent(start -> lines.put(name, new Alignment(worked(new Held(network,
+                                standards, lines).graded(road, this::worked, start, finish(road, start, lines))),
+                                start))));
             }
             return lines;
         }

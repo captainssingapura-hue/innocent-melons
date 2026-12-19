@@ -89,7 +89,7 @@ public record TestMap() implements StatelessFunctionalObject {
             Map.entry(STATION, new Sweep.Spot(2_200, 0)), Map.entry(PARK, new Sweep.Spot(1_200, 500)),
             Map.entry(SQUARE, new Sweep.Spot(1_700, 500)), Map.entry(TERMINUS, new Sweep.Spot(2_200, 500)),
             Map.entry(ROSE_GATE, new Sweep.Spot(1_700, 1_300)), Map.entry(FAR_GATE, new Sweep.Spot(1_700, 1_500)),
-            Map.entry(EAST_GATE, new Sweep.Spot(3_300, 0)), Map.entry(SW_GATE, new Sweep.Spot(-300, -400)),
+            Map.entry(EAST_GATE, new Sweep.Spot(3_700, 0)), Map.entry(SW_GATE, new Sweep.Spot(-300, -400)),
             Map.entry(SW_END, new Sweep.Spot(-4_068, -4_168)), Map.entry(NE_GATE, new Sweep.Spot(2_500, 900)),
             Map.entry(NE_END, new Sweep.Spot(6_268, 4_668)), Map.entry(NW_END, new Sweep.Spot(-4_601, 3_002)),
             Map.entry(SE_END, new Sweep.Spot(6_801, -2_502)));
@@ -138,8 +138,8 @@ public record TestMap() implements StatelessFunctionalObject {
                     new Sweep.Spot(1_650, -1_120), new Sweep.Spot(1_750, -1_120)), 35),
             // east over the expressway, and a lane round beyond it
             new Link(new Street("Station Avenue", SIDE, 2, 300), STATION, EAST_GATE),
-            new Link(new Street("East Lane", BACK, 1, 600), EAST_GATE, EAST_GATE, List.of(new Sweep.Spot(3_420, 70),
-                    new Sweep.Spot(3_420, -70)), 35),
+            new Link(new Street("East Lane", BACK, 1, 600), EAST_GATE, EAST_GATE, List.of(new Sweep.Spot(3_820, 70),
+                    new Sweep.Spot(3_820, -70)), 35),
             // the radial expressways, diagonally out through both rings, and a lane round at the end of each
             new Link(new Street("Gate Road", MAIN, 2, 400), CROSS, SW_GATE),
             new Link(new Street("South-West Radial", FASTER, 3, 600), SW_GATE, SW_END),
@@ -197,15 +197,16 @@ public record TestMap() implements StatelessFunctionalObject {
     /**
      * Its roads and junctions, each street brought exactly to its mouths; the stack's ways off and on where they are
      * to go once the rest is laid out, and which of its roads passes over which; the diagonal said to pass over all
-     * else it crosses; and how high its roads are where one passes over another said.
+     * else it crosses; and how high its roads are where one passes over another said, but where a road leaving or
+     * joining another runs as one with it.
      */
     public Network network() {
         final OffAndOn offAndOn = new OffAndOn();
         final Stacks.Built built = new Stacks(STACKS, standards()).built(more -> plan(offAndOn, more).network(
                 standards()));
         final Network over = new Overpass(standards(), "Diagonal").over(built.network());
-        return new Flyovers(standards(), built.levels()).raised(new Levels(standards(), offAndOn.dips(), built
-                .levels().keySet()).levelled(over));
+        return new Noses(standards()).cleared(new Flyovers(standards(), built.levels()).raised(new Levels(standards(),
+                offAndOn.dips(), built.levels().keySet()).levelled(over)));
     }
 
     /** Its plan, with the ways off and on of {@code offAndOn} and {@code more}. */
@@ -213,6 +214,7 @@ public record TestMap() implements StatelessFunctionalObject {
         final Map<String, Sweep.Spot> places = new LinkedHashMap<>();
         PLACES.forEach(place -> places.put(place.getKey(), place.getValue()));
         return new Plan(ANYONE, places, LINKS, List.of(RING, SECOND), List.of(CIRCLE), List.of(MILL_CIRCUS),
-                Stream.concat(offAndOn.slips().stream(), more.stream()).toList(), offAndOn.ramps(), offAndOn.over());
+                Stream.concat(offAndOn.slips().stream(), more.stream()).toList(), offAndOn.ramps(), offAndOn.weaves(),
+                offAndOn.over());
     }
 }
