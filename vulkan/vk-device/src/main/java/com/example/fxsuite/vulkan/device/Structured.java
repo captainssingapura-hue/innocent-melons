@@ -9,6 +9,7 @@ import org.lwjgl.vulkan.VkAccelerationStructureGeometryKHR;
 import org.lwjgl.vulkan.VkDevice;
 
 import java.nio.LongBuffer;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -19,7 +20,8 @@ import static org.lwjgl.vulkan.VK13.*;
  * Pieces kept on the card so that a ray can be asked of them: the triangles of a mesh, or the things of a frame,
  * each a mesh so kept and where it stands. Vulkan calls it an acceleration structure. It is made with room for so
  * many pieces at most and built, from wherever its pieces are told to be read, as often as they change; what it is
- * built in, and what it is worked out with while it is built, stand in the card's own memory.
+ * built in, and what it is worked out with while it is built, stand in the card's own memory. Its pieces may be in
+ * several groups, each read from where it is told and numbered in order, so a ray says which group it met.
  */
 final class Structured {
 
@@ -29,7 +31,7 @@ final class Structured {
     private final Reach reach;
     private final int kind;
     private final int built;
-    private final Consumer<VkAccelerationStructureGeometryKHR> pieces;
+    private final List<Consumer<VkAccelerationStructureGeometryKHR>> pieces;
     private final Bytes kept;
     private final Kept<Of.Structure> structure;
     private Optional<Bytes> working;
@@ -40,10 +42,19 @@ final class Structured {
      */
     Structured(final Reach reach, final String name, final int kind, final int built, final int most,
                final Consumer<VkAccelerationStructureGeometryKHR> pieces) {
+        this(reach, name, kind, built, new int[] {most}, List.of(pieces));
+    }
+
+    /**
+     * The same in groups, in order: group {@code n} with room for {@code most[n]} pieces, read from where
+     * {@code pieces.get(n)} says.
+     */
+    Structured(final Reach reach, final String name, final int kind, final int built, final int[] most,
+               final List<Consumer<VkAccelerationStructureGeometryKHR>> pieces) {
         this.reach = reach;
         this.kind = kind;
         this.built = built;
-        this.pieces = pieces;
+        this.pieces = List.copyOf(pieces);
         final VkDevice device = reach.device();
         final int own = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
         try (MemoryStack stack = MemoryStack.stackPush()) {
@@ -66,18 +77,26 @@ final class Structured {
         }
     }
 
-    /** What it is built from and how, as Vulkan is told it: one kind of piece, read from where they are. */
+    /** What it is built from and how, as Vulkan is told it: one kind of piece a group, read from where it is. */
     private VkAccelerationStructureBuildGeometryInfoKHR.Buffer asked(final MemoryStack stack) {
-        final VkAccelerationStructureGeometryKHR.Buffer of = VkAccelerationStructureGeometryKHR.calloc(1, stack)
-                .sType$Default().flags(VK_GEOMETRY_OPAQUE_BIT_KHR);
-        pieces.accept(of.get(0));
+        final VkAccelerationStructureGeometryKHR.Buffer of = VkAccelerationStructureGeometryKHR.calloc(
+                pieces.size(), stack);
+        for (int group = 0; group < pieces.size(); group++) {
+            of.get(group).sType$Default().flags(VK_GEOMETRY_OPAQUE_BIT_KHR);
+            pieces.get(group).accept(of.get(group));
+        }
         return VkAccelerationStructureBuildGeometryInfoKHR.calloc(1, stack).sType$Default().type(kind)
                 .flags(built).mode(VK_BUILD_ACCELERATION_STRUCTURE_MODE_BUILD_KHR).pGeometries(of)
-                .geometryCount(1);
+                .geometryCount(pieces.size());
     }
 
-    /** Built afresh from {@code count} pieces, among the commands {@code strokes} writes down. */
+    /** Built afresh from {@code count} pieces, among the commands {@code strokes} writes down: of one group. */
     void built(final Strokes strokes, final int count) {
+        built(strokes, new int[] {count});
+    }
+
+    /** Built afresh from {@code count[n]} pieces of group {@code n}, among the commands {@code strokes} writes. */
+    void built(final Strokes strokes, final int[] count) {
         final Bytes with = working.orElseThrow(() -> new IllegalStateException(
                 structure.name() + " is settled, and is not built again"));
         try (MemoryStack stack = MemoryStack.stackPush()) {

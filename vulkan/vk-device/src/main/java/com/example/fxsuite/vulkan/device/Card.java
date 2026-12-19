@@ -182,6 +182,15 @@ public final class Card implements AutoCloseable {
     }
 
     /**
+     * {@code mesh} sent to the card, to be drawn from; standing for rays in {@code groups} of its corners, one after
+     * another and all of them, which a ray that meets it tells apart, in order: for a thing of several parts, each
+     * to answer a ray by itself.
+     */
+    public Sent sent(final Packed mesh, final List<Part> groups) {
+        return made(() -> new Sent(reach, recording, mesh, true, groups));
+    }
+
+    /**
      * {@code mesh} sent to the card to be drawn from, but standing in the way of no ray: its triangles are not
      * kept for rays, which spares the memory and time that takes. For what is too far off for its shadow to
      * matter. Gathered for rays, it is passed over.

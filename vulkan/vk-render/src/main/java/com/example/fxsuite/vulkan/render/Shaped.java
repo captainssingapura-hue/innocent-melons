@@ -1,10 +1,13 @@
 package com.example.fxsuite.vulkan.render;
 
 import com.example.fxsuite.vulkan.device.Card;
+import com.example.fxsuite.vulkan.device.Part;
 import com.example.fxsuite.vulkan.device.Sent;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.form.Packed;
 import com.example.fxsuite.vulkan.shade.Laid;
+
+import java.util.List;
 
 /**
  * A form on the card, sent once, to be drawn with any look laid out the same way: so one shape is drawn in many
@@ -26,6 +29,14 @@ public final class Shaped implements AutoCloseable {
     public Shaped(final Card card, final Laid laid, final Mesh form, final boolean standing) {
         this.sent = standing ? card.sent(new Packed(laid.point(), form))
                 : card.sentUnstanding(new Packed(laid.point(), form));
+    }
+
+    /**
+     * {@code form} on {@code card}, standing for rays in {@code groups} of its corners, one after another and all of
+     * them, which a ray that meets it tells apart: for a thing of several parts, each to answer a ray by itself.
+     */
+    public Shaped(final Card card, final Laid laid, final Mesh form, final List<Part> groups) {
+        this.sent = card.sent(new Packed(laid.point(), form), groups);
     }
 
     /** The form as the card has it, for a look to draw. */

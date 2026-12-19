@@ -37,10 +37,12 @@ record Described(Reach reach, Laid laid) {
         final VkDevice device = reach.device();
         try (MemoryStack stack = MemoryStack.stackPush()) {
             final VkDescriptorSetLayoutBinding.Buffer both = VkDescriptorSetLayoutBinding
-                    .calloc(laid.rays() ? 3 : 2, stack);
+                    .calloc(laid.rays() ? 4 : 2, stack);
             if (laid.rays()) {
                 both.get(2).binding(laid.standingBound())
                         .descriptorType(VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR)
+                        .descriptorCount(1).stageFlags(VK_SHADER_STAGE_FRAGMENT_BIT);
+                both.get(3).binding(laid.answersBound()).descriptorType(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER)
                         .descriptorCount(1).stageFlags(VK_SHADER_STAGE_FRAGMENT_BIT);
             }
             both.get(0).binding(laid.frameBound()).descriptorType(VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER)
@@ -74,9 +76,10 @@ record Described(Reach reach, Laid laid) {
     Kept<Of.Tellings> tellings() {
         final VkDevice device = reach.device();
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            final VkDescriptorPoolSize.Buffer each = VkDescriptorPoolSize.calloc(laid.rays() ? 3 : 2, stack);
+            final VkDescriptorPoolSize.Buffer each = VkDescriptorPoolSize.calloc(laid.rays() ? 4 : 2, stack);
             if (laid.rays()) {
                 each.get(2).type(VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR).descriptorCount(1);
+                each.get(3).type(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER).descriptorCount(1);
             }
             each.get(0).type(VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER).descriptorCount(1);
             each.get(1).type(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1);
@@ -126,16 +129,21 @@ record Described(Reach reach, Laid laid) {
     }
 
     /**
-     * {@code bound} set to ask rays of {@code stood}: for the frames drawn from now on, until it is set to
-     * another. Only for a look laid out to ask rays.
+     * {@code bound} set to ask rays of {@code stood}, and to read what what is met answers from {@code answers}:
+     * for the frames drawn from now on, until it is set to another. Only for a look laid out to ask rays.
      */
-    void asked(final Kept<Of.Bound> bound, final Kept<Of.Structure> stood) {
+    void asked(final Kept<Of.Bound> bound, final Kept<Of.Structure> stood, final Bytes answers) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             final VkWriteDescriptorSetAccelerationStructureKHR of = VkWriteDescriptorSetAccelerationStructureKHR
                     .calloc(stack).sType$Default().pAccelerationStructures(stack.longs(stood.raw()));
-            final VkWriteDescriptorSet.Buffer written = VkWriteDescriptorSet.calloc(1, stack).sType$Default()
+            final VkDescriptorBufferInfo.Buffer read = VkDescriptorBufferInfo.calloc(1, stack)
+                    .buffer(answers.buffer().raw()).offset(0).range(answers.size());
+            final VkWriteDescriptorSet.Buffer written = VkWriteDescriptorSet.calloc(2, stack);
+            written.get(0).sType$Default()
                     .pNext(of.address()).dstSet(bound.raw()).dstBinding(laid.standingBound())
                     .descriptorType(VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR).descriptorCount(1);
+            written.get(1).sType$Default().dstSet(bound.raw()).dstBinding(laid.answersBound())
+                    .descriptorType(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER).descriptorCount(1).pBufferInfo(read);
             vkUpdateDescriptorSets(reach.device(), written, null);
         }
     }

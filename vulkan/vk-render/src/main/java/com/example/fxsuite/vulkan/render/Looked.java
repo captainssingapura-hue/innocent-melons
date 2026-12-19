@@ -1,5 +1,6 @@
 package com.example.fxsuite.vulkan.render;
 
+import com.example.fxsuite.vulkan.device.Answered;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Drawing;
@@ -122,6 +123,15 @@ public final class Looked implements AutoCloseable {
                 .with(PLACED, camera.placed(new Vec3(0, 0, 0)).times(stands).columns())
                 .with(COARSENED, coarsened)
                 .with(TINT, tint.x(), tint.y(), tint.z());
+    }
+
+    /**
+     * How a group of a thing's triangles drawn with this look in the colour {@code tint} answers a ray that meets
+     * it: as this look does, scaled by that colour.
+     */
+    public Answered answered(final Vec3 tint) {
+        return new Answered(drawing, new Filling(laid.draw()).with(PLACED, new Mat4().columns()).with(COARSENED, 1)
+                .with(TINT, tint.x(), tint.y(), tint.z()));
     }
 
     /** {@code form} drawn as every one of {@code copies} in one draw, told what {@code told} says. */

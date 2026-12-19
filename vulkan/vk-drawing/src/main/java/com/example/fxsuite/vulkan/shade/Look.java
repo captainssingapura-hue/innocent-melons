@@ -26,6 +26,7 @@ public record Look(Laid laid, Surface surface) {
     private static final String RAYED = "#version 460\n#extension GL_EXT_ray_query : require\n"
             + "#extension GL_EXT_ray_tracing_position_fetch : require";
     private static final String STANDING = "standing";
+    private static final String ANSWERS = "answers";
 
     public Look {
         // asked now: the vertex shader's own lines name these, so a layout without one is refused here
@@ -102,6 +103,10 @@ public record Look(Laid laid, Surface surface) {
             lines.add("layout(set = 0, binding = " + laid.standingBound() + ") uniform accelerationStructureEXT "
                     + STANDING + ";");
         }
+        if (laid.rays() && surface.mirrors()) {
+            lines.add("layout(std430, set = 0, binding = " + laid.answersBound() + ") readonly buffer Answers {"
+                    + " uvec2 " + ANSWERS + "[]; };");
+        }
         lines.add("layout(location = 0) out vec4 shown;");
         lines.addAll(writing.declared());
         lines.add("void main() {");
@@ -150,11 +155,11 @@ public record Look(Laid laid, Surface surface) {
      * The fragment shader's lines for what a mirror at the point shows, where the look asks rays and its surface
      * mirrors anything: in a frame that says how far a ray reaches and that mirrors show what stands, a ray is
      * sent from the point the way a mirror there sends the eye. What it meets first answers with its own colour
-     * from afar, which is what stands with it for rays; a second ray from there toward the sun says whether the
-     * sun reaches it; and so the mirror shows that colour in the ambient light and, where the sun reaches, the
-     * sun's as it falls on the triangle met, whose corners the ray reads; and what it gives of its own, its glow
-     * from afar, kept with it too, is added to that lit by nothing, as bright by night as by day. Meeting nothing,
-     * the mirror shows the sky or the ground as it did.
+     * from afar, read from the table of what each group of what stands answers, at the group it met; a second ray
+     * from there toward the sun says whether the sun reaches it; and so the mirror shows that colour in the ambient
+     * light and, where the sun reaches, the sun's as it falls on the triangle met, whose corners the ray reads; and
+     * what it gives of its own, its glow from afar, kept beside its colour, is added to that lit by nothing, as bright
+     * by night as by day. Meeting nothing, the mirror shows the sky or the ground as it did.
      */
     private List<String> mirrored() {
         if (!laid.rays() || !surface.mirrors()) {
@@ -173,9 +178,10 @@ public record Look(Laid laid, Surface surface) {
                 "        while (rayQueryProceedEXT(mirror)) {",
                 "        }",
                 "        if (rayQueryGetIntersectionTypeEXT(mirror, true) != " + none + ") {",
-                "            int told = rayQueryGetIntersectionInstanceCustomIndexEXT(mirror, true);",
-                "            uint glows = rayQueryGetIntersectionInstanceShaderBindingTableRecordOffsetEXT(mirror,"
-                        + " true);",
+                "            uvec2 answered = " + ANSWERS + "[uint(rayQueryGetIntersectionInstanceCustomIndexEXT("
+                        + "mirror, true)) + uint(rayQueryGetIntersectionGeometryIndexEXT(mirror, true))];",
+                "            uint told = answered.x;",
+                "            uint glows = answered.y;",
                 "            float far = rayQueryGetIntersectionTEXT(mirror, true);",
                 "            vec3 there = leaving + sent * (far - max(frame.rays.x, far * 0.002));",
                 "            vec3 corners[3];",
@@ -191,7 +197,7 @@ public record Look(Laid laid, Surface surface) {
                 "            }",
                 "            float reached = rayQueryGetIntersectionTypeEXT(sunned, true) == " + none
                         + " ? falls : 0.0;",
-                "            " + lighting().shows() + " = vec3((told >> 16) & 255, (told >> 8) & 255, told & 255)"
+                "            " + lighting().shows() + " = vec3((told >> 16) & 255u, (told >> 8) & 255u, told & 255u)"
                         + " / 255.0 * (frame.ambient + frame.sun * reached)",
                 "                + vec3((glows >> 16) & 255u, (glows >> 8) & 255u, glows & 255u) / 255.0;",
                 "            " + lighting().met() + " = 1.0;",

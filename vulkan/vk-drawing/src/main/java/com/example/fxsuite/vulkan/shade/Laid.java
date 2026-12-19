@@ -99,6 +99,15 @@ public record Laid(boolean rays) {
     }
 
     /**
+     * Where the table of what each group of the triangles that stand answers a ray that meets it is bound, for a look
+     * that asks rays, the same way: two numbers to a group, its colour and its glow, each three colours of eight
+     * bits, red highest.
+     */
+    public int answersBound() {
+        return 3;
+    }
+
+    /**
      * Which of what a thing drawn is told says where it stands: what whoever keeps the things of a frame, to
      * answer rays, takes of each.
      */
