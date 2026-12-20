@@ -15,13 +15,34 @@
 
     <description>
         The base map: an invented land of a basin, a plateau and a river's valley between them, with a house on the
-        plateau's rim on its groundwork. A base to try anything on before it is built on a real place.
+        plateau's rim on its groundwork and a town of shop houses and towers beside the channel where it comes into
+        the basin. A base to try anything on before it is built on a real place.
     </description>
 
     <dependencies>
         <dependency>
             <groupId>melons.innocent.grounds</groupId>
             <artifactId>ground-works</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.towers</groupId>
+            <artifactId>shophouse-core</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.towers</groupId>
+            <artifactId>tenancy-lettings</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.towers</groupId>
+            <artifactId>tenancy-brands</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.towers</groupId>
+            <artifactId>street-furniture</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
         <dependency>
