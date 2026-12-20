@@ -37,6 +37,17 @@ public record Mass(List<Umbrella.Fitted> lengths) implements Massed, Scalar {
         this(new Mass(List.of()).made(along, casts));
     }
 
+    /** All of some pieces that go along nothing, those together that are beside each other, a few to a box. */
+    public Mass of(final List<? extends List<? extends Faced>> casts) {
+        final List<Umbrella.Fitted> made = new ArrayList<>();
+        for (int k = 0; k < casts.size(); k += MANY) {
+            final Several form = new Several(casts.subList(k, Math.min(casts.size(), k + MANY)).stream().flatMap(
+                    List::stream).map(cast -> new Faceted(cast.faces())).toList());
+            made.add(new Umbrella.Fitted(new Frame(), new Plain(form.bounds(), form)));
+        }
+        return new Mass(made);
+    }
+
     private List<Umbrella.Fitted> made(final Strip along, final List<? extends List<? extends Faced>> casts) {
         final List<Umbrella.Fitted> made = new ArrayList<>();
         for (int k = 0; k < casts.size(); k += MANY) {

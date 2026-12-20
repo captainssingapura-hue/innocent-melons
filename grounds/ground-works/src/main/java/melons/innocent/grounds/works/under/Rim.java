@@ -23,13 +23,25 @@ record Rim(Relief land, double datum) {
      * @param way    one for over it, less one for under it
      */
     double clear(final Formed formed, final int corner, final int way) {
-        final List<Spot> edge = formed.edge();
+        return clear(formed.edge(), corner, way);
+    }
+
+    private double clear(final List<Spot> edge, final int corner, final int way) {
         final Spot from = edge.get(corner);
         final Spot to = edge.get((corner + 1) % edge.size()).minus(from);
         final int steps = (int) Math.max(1, Math.ceil(to.length() / APART));
         double least = Double.POSITIVE_INFINITY;
         for (int step = 0; step < steps; step++) {
             least = Math.min(least, way * over(from.plus(to.times((double) step / steps))));
+        }
+        return least;
+    }
+
+    /** The least {@code edge} is over the land all round, or under it. */
+    double clear(final List<Spot> edge, final int way) {
+        double least = Double.POSITIVE_INFINITY;
+        for (int corner = 0; corner < edge.size(); corner++) {
+            least = Math.min(least, clear(edge, corner, way));
         }
         return least;
     }

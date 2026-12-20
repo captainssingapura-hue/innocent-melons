@@ -7,7 +7,8 @@ import java.util.List;
 public record SupportingText() {
 
     /** How each kind begins. */
-    private static final List<String> KINDS = List.of("earthwork ", "bridge ", "box ", "round ", "tower ");
+    private static final List<String> KINDS = List.of("earthwork ", "formation ", "bridge ", "box ", "round ",
+            "tower ");
 
     /** All that are written in {@code text}, each beginning where its kind and its name are said. */
     public List<Supporting> all(final String text) {
@@ -27,6 +28,9 @@ public record SupportingText() {
     public Supporting read(final String text) {
         final String first = text.lines().filter(line -> !line.isBlank() && !line.startsWith("#")).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("nothing is written")).trim();
+        if (first.startsWith("formation ")) {
+            return new FormationText().read(text);
+        }
         if (first.startsWith("box ")) {
             return new BoxTunnelText().read(text);
         }
@@ -43,6 +47,7 @@ public record SupportingText() {
     public String text(final Supporting work, final String said) {
         return switch (work) {
             case Earthwork earthwork -> new EarthworkText().text(earthwork, said);
+            case Formation formation -> new FormationText().text(formation, said);
             case Bridge bridge -> new BridgeText().text(bridge, said);
             case BoxTunnel box -> new BoxTunnelText().text(box, said);
             case RoundTunnel round -> new RoundTunnelText().text(round, said);

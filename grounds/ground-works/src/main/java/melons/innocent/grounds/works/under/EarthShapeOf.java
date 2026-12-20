@@ -1,17 +1,13 @@
 package melons.innocent.grounds.works.under;
 
-import com.example.fxsuite.texture.materials.Materials;
 import hue.captains.singapura.tao.ontology.ValueObject;
 import melons.innocent.core.attributes.Attribute;
 import melons.innocent.core.attributes.Derivation;
 import melons.innocent.core.attributes.Own;
 import melons.innocent.core.attributes.Stage;
 import melons.innocent.core.attributes.Told;
-import melons.innocent.core.faces.Cover;
-import melons.innocent.core.faces.Faces;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Boxes;
-import melons.innocent.grounds.core.Above;
 import melons.innocent.grounds.core.Digs;
 import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Mass;
@@ -55,16 +51,8 @@ record EarthShapeOf(Attribute bed, Attribute stated, Attribute land, Attribute d
             case DUG -> new Digs(new Sided(work).dug(bed));
             case BOXES -> new Boxes(new Mass(bed, earth, work.deep() * METRE).boxes());
             case SOLID -> new Mass(bed, earth, work.deep() * METRE);
-            case FACES -> seen(earth, (Relief) own.get(2), new Spot(0, ((Datum) own.get(3)).up(), 0).minus(begins));
+            case FACES -> new Seen((Relief) own.get(2)).of(earth, new Spot(0, ((Datum) own.get(3)).up(), 0).minus(
+                    begins));
         };
-    }
-
-    /** What is seen of its earth on the land, {@code back} being where the land's frame begins in its own. */
-    private Faces seen(final List<List<Flat>> earth, final Relief on, final Spot back) {
-        final List<Flat> above = new Above(on).of(earth.stream().flatMap(List::stream).map(flat -> flat.from(back))
-                .toList());
-        final Spot there = new Spot(0, 0, 0).minus(back);
-        return new Faces(List.of(), List.of(new Sheets().of(above.stream().map(flat -> flat.from(there)).toList(),
-                new Cover(new Materials.Gravel()))));
     }
 }

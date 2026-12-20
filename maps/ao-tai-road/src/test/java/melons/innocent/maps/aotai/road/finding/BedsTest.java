@@ -13,6 +13,7 @@ import melons.innocent.grounds.works.under.FittedBox;
 import melons.innocent.grounds.works.under.FittedBridge;
 import melons.innocent.grounds.works.under.FittedRound;
 import melons.innocent.grounds.works.under.FittedTower;
+import melons.innocent.grounds.works.under.Formation;
 import melons.innocent.grounds.works.under.Matching;
 import melons.innocent.grounds.works.under.Part;
 import melons.innocent.grounds.works.under.RoundTunnel;
@@ -70,6 +71,7 @@ class BedsTest {
                     assertEquals(List.of(), new Fitted(work, road.undersides(), ridge.natural(), datum).problems());
                     assertEquals(new Beds().found(ridge, part), work);
                 }
+                case Formation none -> throw new AssertionError("there is no junction on the ridge: " + none);
                 case BoxTunnel box -> {
                     assertEquals(List.of(), new FittedBox(box, road.undersides(), ridge.natural(), datum).problems());
                     assertEquals(new Beds().boxed(ridge, part, box.behind()), box);

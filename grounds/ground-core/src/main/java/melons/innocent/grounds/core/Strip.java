@@ -11,7 +11,7 @@ import java.util.List;
  * other, and straight between. A road's underside is one that bends, climbs and tilts; a building's is one that does
  * none of it, told where it begins and where it ends.
  */
-public record Strip(List<Spot> left, List<Spot> right) implements Scalar {
+public record Strip(List<Spot> left, List<Spot> right) implements Scalar, Begun {
 
     /** How near the end of one is to the beginning of another for that to go on from it, in centimetres. */
     private static final double SAME = 0.1;
@@ -22,6 +22,11 @@ public record Strip(List<Spot> left, List<Spot> right) implements Scalar {
         if (left.size() != right.size() || left.size() < 2) {
             throw new IllegalArgumentException("a strip is told at two places at least, and as often along each edge");
         }
+    }
+
+    @Override
+    public Spot begins() {
+        return left.getFirst();
     }
 
     /** How far along it each of its places is, along its middle and level, in centimetres. */

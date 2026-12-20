@@ -27,7 +27,7 @@ import java.util.Map;
  * it the part is, and what it has besides its pavement. Whoever supports it asks for its underside. It knows nothing of
  * that, nor of the land.
  */
-public record RoadPart() {
+public record RoadPart() implements Paved {
 
     public Kind kind() {
         return new Kind("road part");
@@ -54,11 +54,13 @@ public record RoadPart() {
     }
 
     /** Its pavement's top, over the sea. */
+    @Override
     public Attribute top() {
         return its("top");
     }
 
     /** Its underside, over the sea. */
+    @Override
     public Attribute underside() {
         return its("underside");
     }
@@ -67,10 +69,12 @@ public record RoadPart() {
         return its("boxes");
     }
 
+    @Override
     public Attribute solid() {
         return its("solid");
     }
 
+    @Override
     public Attribute faces() {
         return its("faces");
     }
@@ -79,6 +83,7 @@ public record RoadPart() {
         return new Attribute(kind(), name);
     }
 
+    @Override
     public Map<Attribute, Slot> slots() {
         final Map<Attribute, Slot> slots = new HashMap<>();
         slots.put(stated(), new Slot(PlainSection.class, new Source.Given()));
