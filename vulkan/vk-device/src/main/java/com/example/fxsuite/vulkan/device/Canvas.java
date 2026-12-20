@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.space.Vec3;
 
 import java.nio.IntBuffer;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import static org.lwjgl.vulkan.VK13.VK_BUFFER_USAGE_TRANSFER_DST_BIT;
@@ -24,6 +25,7 @@ public final class Canvas implements Target, AutoCloseable {
     private final Sheet depths;
     private final Bytes read;
     private boolean drawn;
+    private Optional<Wide> wide = Optional.empty();
 
     /** A picture; a frame drawn on it with nothing to look up looks things up in {@code nothing}. */
     Canvas(final Reach reach, final Recording recording, final Read nothing, final int width, final int height) {
@@ -39,6 +41,11 @@ public final class Canvas implements Target, AutoCloseable {
         this.depths = new Sheet(reach, "a picture's depths", Paper.DEPTH, width, height);
         this.read = new Bytes(reach, "a picture read back", PIXEL * width * height,
                 VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+    }
+
+    @Override
+    public void widened(final Optional<Wide> wide) {
+        this.wide = wide;
     }
 
     @Override
@@ -72,7 +79,7 @@ public final class Canvas implements Target, AutoCloseable {
     private void drawn(final Vec3 sky, final Filling frame, final Read looks, final Consumer<Pass> drawing) {
         final Strokes strokes = recording.begun();
         strokes.drawn(new Ground(colours.image(), colours.view(), depths, width, height), sky, frame, looks,
-                drawing);
+                drawing, wide);
         strokes.moved(colours.image(), Move.TO_BE_READ);
         strokes.read(colours.image(), read, width, height);
         recording.sent();

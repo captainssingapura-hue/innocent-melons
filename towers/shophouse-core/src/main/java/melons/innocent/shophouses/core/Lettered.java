@@ -95,7 +95,7 @@ public record Lettered(Signs.Board board, Bounds box, boolean mirrored) {
     /** Glowing pale on a dark board, dark on a pale one. */
     private Cover cover() {
         final double bright = 0.3 * board.red() + 0.59 * board.green() + 0.11 * board.blue();
-        return bright > PALE ? new Cover(new Materials.LitPaper(), 0.08, 0.08, 0.1, false)
-                : new Cover(new Materials.LitPaper(), 1, 0.97, 0.88, false);
+        return bright > PALE ? new Cover(new Materials.LitPanel(), 0.08, 0.08, 0.1, false)
+                : new Cover(new Materials.LitPanel(), 1, 0.97, 0.88, false);
     }
 }

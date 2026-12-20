@@ -1,5 +1,7 @@
 package melons.innocent.towers.walk;
 
+import com.example.fxsuite.vulkan.bench.Asked;
+import com.example.fxsuite.vulkan.bench.Developing;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
@@ -13,8 +15,10 @@ import com.example.fxsuite.vulkan.view.Beam;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
+import com.example.fxsuite.vulkan.worked.Truly;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -25,8 +29,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * What four hundred towers cost on the card, with no window: how long their place takes to make, a frame at 1,920 by
  * 1,080 by rays with mirrors showing what stands, how long gathering what stands for rays takes, and the card's
- * memory. It says figures and holds nothing but that it ran and the validation layer was silent.
+ * memory; and the same frame with true brightness, its glow at two percent. It says figures and holds nothing but that
+ * it ran and the validation layer was silent. Run only when {@code -Dbench.measure=true} asks.
  */
+@EnabledIfSystemProperty(named = "bench.measure", matches = "true")
 class ManyTowersMeasuredOnTheCardTest {
 
     private static final int MANY = 400;
@@ -55,7 +61,7 @@ class ManyTowersMeasuredOnTheCardTest {
             final Laid laid = new Laid().asking(true);
             final long making = System.nanoTime();
             try (TowersPlace place = new TowersPlace(card, laid, stand); Shaded shadows = new Shaded(card, laid,
-                    4_096); Standing standing = card.standing()) {
+                    4_096); Standing standing = card.standing(); Developing developing = new Developing(card)) {
                 final double made = (System.nanoTime() - making) / 1e6;
                 final Camera camera = new Orbit(new Vec3(0, 3_000, 30_000), 200, 10, 30_000).camera(48, 10);
                 place.readied(camera);
@@ -70,6 +76,24 @@ class ManyTowersMeasuredOnTheCardTest {
                 final double mirrored = timed(() -> shadows.drawn(full, day.sky(), framed.mirroring(true),
                         Shadowing.RAYS, beam, all, all));
                 final double gathered = timed(() -> standing.stood(all));
+                final Daylight truly = new Truly().set(60, 232, false);
+                final double bright = timed(() -> {
+                    developing.told(full, new Asked.Brightness(true, true, 0, 0.02), truly.light());
+                    shadows.drawn(full, truly.sky(), new Framed(laid, camera, truly.light()).brightened(true),
+                            Shadowing.RAYS, beam, all, all);
+                    developing.told(full, new Asked.Brightness(), truly.light());
+                });
+                final double same = timed(() -> shadows.drawn(full, truly.sky(), new Framed(laid, camera,
+                        truly.light()), Shadowing.RAYS, beam, all, all));
+                System.out.printf("MANY with true brightness and glow %.2f ms (+%.2f); its light as brightness always"
+                        + " was %.2f ms%n", bright, bright - mirrored, same);
+                final double wide = timed(() -> {
+                    developing.told(full, new Asked.Brightness(true, true, 0, 0), day.light());
+                    shadows.drawn(full, day.sky(), framed.mirroring(true), Shadowing.RAYS, beam, all, all);
+                    developing.told(full, new Asked.Brightness(), day.light());
+                });
+                System.out.printf("MANY the same frame as it always was, on a wide picture and brought on: %.2f ms"
+                        + " (+%.2f)%n", wide, wide - mirrored);
                 System.out.printf("MANY %s; %d things stand for rays, %d groups answer%n", place.said(),
                         standing.count(), standing.entries());
                 System.out.printf("MANY resolved %.0f ms, place made %.0f ms; a frame by rays %.2f ms, with mirrors"

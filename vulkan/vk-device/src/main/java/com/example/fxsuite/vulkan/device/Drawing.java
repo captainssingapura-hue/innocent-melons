@@ -26,7 +26,8 @@ public final class Drawing implements AutoCloseable {
     private final Described described;
     private final Kept<Of.Told> told;
     private final Kept<Of.Telling> telling;
-    private final Kept<Of.Pipeline> pipeline;
+    /** Its look as it draws on the colours a screen takes, and as it draws on wide colours, in that order. */
+    private final List<Kept<Of.Pipeline>> pipelines;
     private final Bytes frame;
     private final Kept<Of.Tellings> tellings;
     private final Kept<Of.Bound> bound;
@@ -54,7 +55,8 @@ public final class Drawing implements AutoCloseable {
         this.mixed = mixed;
         this.told = described.told();
         this.telling = described.telling(told, laid.draw());
-        this.pipeline = new Piped(reach, compiler).pipeline(laid, vertex, fragment, mixed, telling);
+        this.pipelines = new Piped(reach, compiler).pipelines(laid, vertex, fragment, mixed, telling,
+                List.of(Paper.COLOUR, Paper.WIDE));
         this.frame = new Bytes(reach, "a look's frame", laid.frame().blockBytes(),
                 VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT);
         this.tellings = described.tellings();
@@ -96,6 +98,17 @@ public final class Drawing implements AutoCloseable {
         return this;
     }
 
+    /**
+     * The same, the glow being as bright as {@code candelas} candelas a square metre for a glow of one, where
+     * brightness is true: kept in eight bits more, beside the colours, as so many sixteenths of a doubling, one
+     * candela to some sixty-five thousand, a third of a hundredth out at most.
+     */
+    public Drawing glowing(final double red, final double green, final double blue, final double candelas) {
+        final long steps = Math.round(16 * Math.log(Math.max(1, candelas)) / Math.log(2));
+        glows = new Gathered.Eight().of(red, green, blue) | (int) Math.min(255, steps) << 24;
+        return this;
+    }
+
     int glows() {
         return glows;
     }
@@ -128,8 +141,9 @@ public final class Drawing implements AutoCloseable {
         }
     }
 
-    Kept<Of.Pipeline> pipeline() {
-        return pipeline;
+    /** Its look as it draws on a picture of {@code paper}'s kind. */
+    Kept<Of.Pipeline> pipeline(final Paper paper) {
+        return paper == Paper.WIDE && pipelines.size() > 1 ? pipelines.get(1) : pipelines.getFirst();
     }
 
     Kept<Of.Telling> telling() {
@@ -151,7 +165,7 @@ public final class Drawing implements AutoCloseable {
         bound.close();
         tellings.close();
         frame.close();
-        pipeline.close();
+        pipelines.reversed().forEach(Kept::close);
         telling.close();
         told.close();
     }

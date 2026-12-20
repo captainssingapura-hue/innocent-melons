@@ -58,6 +58,7 @@ public enum Tone {
         }
         final Colour own = new Colour(colour);
         final Surface made = new Surface(own, List.of(), new Colour(shine), tight).mirroring(new Colour(mirror));
-        return lit ? made.glowing(own) : made;
+        // where brightness is true, a flame is some 5,000 candelas a square metre and a lit visor or eye some 500
+        return lit ? made.glowing(own, this == FLAME ? 5_000 : 500) : made;
     }
 }

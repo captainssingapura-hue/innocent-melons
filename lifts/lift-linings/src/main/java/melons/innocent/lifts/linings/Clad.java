@@ -65,7 +65,7 @@ public record Clad(List<Facing> facings) {
             case STONE -> new Materials.DressedStone();
             case RUBBER -> new Materials.Rubber();
             case PAINT -> new Materials.GlossPaint();
-            case LAMP -> new Materials.LitPaper();
+            case LAMP -> new Materials.LitPanel();
         };
     }
 

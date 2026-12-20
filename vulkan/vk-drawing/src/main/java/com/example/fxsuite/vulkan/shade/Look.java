@@ -94,6 +94,10 @@ public record Look(Laid laid, Surface surface) {
         final Seen seen = new Seen();
         final Writing writing = new Writing();
         final String lit = writing.named(lit());
+        // lit truly apart, written by itself in its own branch, so nothing of it is shared with what is lit as it
+        // always was, and that is worked out exactly as it always was
+        final Writing brightly = new Writing("b");
+        final String truly = brightly.named(lighting().truly(surface).node().folded());
         final List<String> lines = new ArrayList<>(List.of(laid.rays() ? RAYED : VERSION));
         lines.addAll(new Declared(laid.passed()).handedIn());
         lines.addAll(new Declared(laid.frame()).block(laid.frameBound(), FRAME));
@@ -107,8 +111,14 @@ public record Look(Laid laid, Surface surface) {
             lines.add("layout(std430, set = 0, binding = " + laid.answersBound() + ") readonly buffer Answers {"
                     + " uvec2 " + ANSWERS + "[]; };");
         }
+        // whether it is built to draw on wide colours, the picture of a frame whose brightness is true: told as it is
+        // built, so what is not for the one is left out of the other altogether
+        lines.add("layout(constant_id = 0) const bool WIDE = false;");
         lines.add("layout(location = 0) out vec4 shown;");
         lines.addAll(writing.declared());
+        if (!writing.declared().containsAll(brightly.declared())) {
+            throw new IllegalStateException("what is lit truly declares nothing that what is lit as it was does not");
+        }
         lines.add("void main() {");
         lines.add("    float " + seen.coversName() + " = length(fwidth(" + seen.atName() + ")) * draw.coarsened;");
         // where the sun's own picture has the point, eased a little the way its surface faces and toward the sun
@@ -122,7 +132,13 @@ public record Look(Laid laid, Surface surface) {
         // laid over what is already drawn as far as it hides it: wholly, unless its surface is seen through
         final String hidden = mixed() ? "clamp(" + writing.named(hides()) + ", 0.0, 1.0)" : "1.0";
         writing.lines().forEach(line -> lines.add("    " + line));
+        // held to what a screen shows, unless brightness is true: then lit truly, and held only to what a wide picture
+        // keeps
         lines.add("    shown = vec4(clamp(" + lit + ", 0.0, 1.0), " + hidden + ");");
+        lines.add("    if (WIDE) {");
+        brightly.lines().forEach(line -> lines.add("        " + line));
+        lines.add("        shown.rgb = clamp(" + truly + ", 0.0, 65504.0);");
+        lines.add("    }");
         lines.add("}");
         return new Shader(Stage.FRAGMENT, String.join("\n", lines) + "\n");
     }
@@ -159,7 +175,8 @@ public record Look(Laid laid, Surface surface) {
      * from there toward the sun says whether the sun reaches it; and so the mirror shows that colour in the ambient
      * light and, where the sun reaches, the sun's as it falls on the triangle met, whose corners the ray reads; and
      * what it gives of its own, its glow from afar, kept beside its colour, is added to that lit by nothing, as bright
-     * by night as by day. Meeting nothing, the mirror shows the sky or the ground as it did.
+     * by night as by day; where brightness is true, as many times as bright as the eight bits over its three
+     * colours say, each a sixteenth of a doubling. Meeting nothing, the mirror shows the sky or the ground as it did.
      */
     private List<String> mirrored() {
         if (!laid.rays() || !surface.mirrors()) {
@@ -200,9 +217,25 @@ public record Look(Laid laid, Surface surface) {
                 "            " + lighting().shows() + " = vec3((told >> 16) & 255u, (told >> 8) & 255u, told & 255u)"
                         + " / 255.0 * (frame.ambient + frame.sun * reached)",
                 "                + vec3((glows >> 16) & 255u, (glows >> 8) & 255u, glows & 255u) / 255.0;",
+                "            if (WIDE) {",
+                "                vec3 metColour = vec3((told >> 16) & 255u, (told >> 8) & 255u, told & 255u) / 255.0;",
+                "                vec3 metGlow = vec3((glows >> 16) & 255u, (glows >> 8) & 255u, glows & 255u) / 255.0;",
+                "                " + lighting().shows() + " = " + decoded("metColour"),
+                "                    * (frame.ambient + frame.sun * reached) + " + decoded("metGlow")
+                        + " * exp2(float(glows >> 24) / 16.0);",
+                "            }",
                 "            " + lighting().met() + " = 1.0;",
                 "        }",
                 "    }");
+    }
+
+    /**
+     * {@code colour}, a colour of three numbers as a screen shows it, written as the share of light it stands for:
+     * through the inverse of the screen's own curve, as {@link com.example.fxsuite.vulkan.term.Colour#decoded}.
+     */
+    private String decoded(final String colour) {
+        return "mix(" + colour + " / 12.92, pow((" + colour + " + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), "
+                + colour + "))";
     }
 
     /**

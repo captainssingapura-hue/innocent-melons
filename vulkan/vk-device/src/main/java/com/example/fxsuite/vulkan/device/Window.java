@@ -8,6 +8,7 @@ import org.lwjgl.vulkan.VkPresentInfoKHR;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import static org.lwjgl.glfw.Callbacks.glfwFreeCallbacks;
@@ -39,6 +40,7 @@ public final class Window implements Target, AutoCloseable {
     private final Kept<Of.Signal> ready;
     private Shown shown;
     private boolean stale;
+    private Optional<Wide> wide = Optional.empty();
 
     /** A window on {@code desk}; a frame drawn to it with nothing to look up looks things up in {@code nothing}. */
     Window(final Reach reach, final Recording recording, final Read nothing, final Desk desk, final String title,
@@ -180,6 +182,11 @@ public final class Window implements Target, AutoCloseable {
     }
 
     @Override
+    public void widened(final Optional<Wide> wide) {
+        this.wide = wide;
+    }
+
+    @Override
     public int width() {
         return shown.width();
     }
@@ -222,7 +229,7 @@ public final class Window implements Target, AutoCloseable {
             }
             final Ground ground = shown.ground(which.get(0));
             final Strokes strokes = recording.begun();
-            strokes.drawn(ground, sky, frame, read, drawing);
+            strokes.drawn(ground, sky, frame, read, drawing, wide);
             strokes.moved(ground.colours(), Move.TO_BE_SHOWN);
             final Kept<Of.Signal> done = shown.drawn(which.get(0));
             recording.sent(ready, done);

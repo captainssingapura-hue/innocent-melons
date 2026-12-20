@@ -83,12 +83,47 @@ record Fixed(MemoryStack stack) {
     }
 
     /**
-     * What is drawn on: one picture of colours and one of depths, as the kit keeps them; or, where no colours are
-     * drawn, the picture of depths alone.
+     * What is drawn on: one picture of colours, of {@code paper}'s kind, and one of depths, as the kit keeps them; or,
+     * where no colours are drawn, the picture of depths alone.
      */
-    VkPipelineRenderingCreateInfo drawnOn(final boolean colours) {
+    VkPipelineRenderingCreateInfo drawnOn(final boolean colours, final Paper paper) {
         final VkPipelineRenderingCreateInfo on = VkPipelineRenderingCreateInfo.calloc(stack).sType$Default()
                 .depthAttachmentFormat(Paper.DEPTH.format());
-        return colours ? on.pColorAttachmentFormats(stack.ints(Paper.COLOUR.format())) : on;
+        return colours ? on.pColorAttachmentFormats(stack.ints(paper.format())) : on;
+    }
+
+    /**
+     * What a look that covers the whole picture draws on: a picture of {@code paper}'s kind, and a picture of depths
+     * besides only where {@code against}, which it neither asks nor writes.
+     */
+    VkPipelineRenderingCreateInfo covering(final Paper paper, final boolean against) {
+        return VkPipelineRenderingCreateInfo.calloc(stack).sType$Default()
+                .pColorAttachmentFormats(stack.ints(paper.format()))
+                .depthAttachmentFormat(against ? Paper.DEPTH.format() : VK_FORMAT_UNDEFINED);
+    }
+
+    /** Filled triangles, whichever way they are wound: what covers a picture has nothing behind it to leave out. */
+    VkPipelineRasterizationStateCreateInfo anyFacing() {
+        return VkPipelineRasterizationStateCreateInfo.calloc(stack).sType$Default()
+                .polygonMode(VK_POLYGON_MODE_FILL).cullMode(VK_CULL_MODE_NONE)
+                .frontFace(VK_FRONT_FACE_CLOCKWISE).lineWidth(1);
+    }
+
+    /** No depth asked or kept: what covers a picture is drawn everywhere. */
+    VkPipelineDepthStencilStateCreateInfo unheeded() {
+        return VkPipelineDepthStencilStateCreateInfo.calloc(stack).sType$Default();
+    }
+
+    /** Colours written over what was there or, where {@code added}, added to it, each number to its own. */
+    VkPipelineColorBlendStateCreateInfo laid(final boolean added) {
+        final VkPipelineColorBlendAttachmentState.Buffer whole = VkPipelineColorBlendAttachmentState.calloc(1, stack)
+                .colorWriteMask(VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT
+                        | VK_COLOR_COMPONENT_A_BIT);
+        if (added) {
+            whole.blendEnable(true).colorBlendOp(VK_BLEND_OP_ADD).alphaBlendOp(VK_BLEND_OP_ADD)
+                    .srcColorBlendFactor(VK_BLEND_FACTOR_ONE).srcAlphaBlendFactor(VK_BLEND_FACTOR_ONE)
+                    .dstColorBlendFactor(VK_BLEND_FACTOR_ONE).dstAlphaBlendFactor(VK_BLEND_FACTOR_ONE);
+        }
+        return VkPipelineColorBlendStateCreateInfo.calloc(stack).sType$Default().pAttachments(whole);
     }
 }

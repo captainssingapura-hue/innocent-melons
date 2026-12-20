@@ -71,13 +71,18 @@ public record Laid(boolean rays) {
      * before it is looked up there: so many centimetres the way its surface faces, and so much nearer the sun.
      * Or, for shadows found by rays ({@code rays}): how far a point is eased the way its surface faces before a
      * ray is sent from it toward the sun, and how far the ray reaches, both in centimetres; no reach, for a frame
-     * whose shadows are not found so.
+     * whose shadows are not found so. Last, whether brightness is true ({@code bright}, one) or as it always was
+     * (nothing): true, the light is in candelas a square metre, what a thing gives of its own is as bright as it
+     * says, and nothing is held to what a screen shows; as it was, colours are what a screen shows, held to it. The
+     * looks themselves are built for one or the other by the picture they draw on (their constant {@code WIDE}); the
+     * field says it to whatever else reads the frame.
      */
     public Layout frame() {
         return new Layout("Frame", List.of(new Field("seen", Kind.MATRIX), new Field("sunTowards", Kind.TRIPLE),
                 new Field("sun", Kind.TRIPLE), new Field("ambient", Kind.TRIPLE), new Field("sky", Kind.TRIPLE),
                 new Field("ground", Kind.TRIPLE), new Field("beam", Kind.MATRIX), new Field("eased", Kind.PAIR),
-                new Field("rays", Kind.PAIR), new Field("mirrors", Kind.REAL)));
+                new Field("rays", Kind.PAIR), new Field("mirrors", Kind.REAL),
+                new Field("bright", Kind.REAL)));
     }
 
     /**

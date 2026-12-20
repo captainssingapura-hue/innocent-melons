@@ -147,7 +147,7 @@ class StandingTest {
         return new Filling(laid.frame()).with("seen", camera.seen(1).columns())
                 .with("sunTowards", 0, -1, 1).with("sun", sun, sun, sun).with("ambient", 0.2, 0.2, 0.2)
                 .with("sky", 0, 0, 0).with("ground", 0, 0, 0).with("beam", new double[16]).with("eased", 0, 0)
-                .with("rays", 0.01, reaches).with("mirrors", 0);
+                .with("rays", 0.01, reaches).with("mirrors", 0).with("bright", 0);
     }
 
     /** What a thing standing at {@code stands} is told: where it stands, as the camera sees it. */

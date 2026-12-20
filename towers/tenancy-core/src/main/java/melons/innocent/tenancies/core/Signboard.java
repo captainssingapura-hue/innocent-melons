@@ -148,7 +148,7 @@ record Signboard(Zone zone, Signage signage, Glyphs glyphs) {
     }
 
     private Cover glowing(final Colour colour) {
-        return new Cover(new Materials.LitPaper(), colour.red(), colour.green(), colour.blue(), false);
+        return new Cover(new Materials.LitPanel(), colour.red(), colour.green(), colour.blue(), false);
     }
 
     private Cover painted(final Colour colour) {

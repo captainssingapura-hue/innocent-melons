@@ -71,9 +71,13 @@ public final class LightBoard {
         for (final Node byHand : List.of(night, high, round)) {
             byHand.disableProperty().bind(sky.clocked().selectedProperty());
         }
-        return new VBox(GAP, shadows, new HBox(GAP, new Label("found by"), by), mirrors, night, stands,
+        final VBox all = new VBox(GAP, shadows, new HBox(GAP, new Label("found by"), by), mirrors, night, stands,
                 new Label("How high the sun is, or by night the moon:"), high,
                 new Label("Which way round it stands:"), round, new Separator(), sky.all());
+        if (asked.brightness().offered()) {
+            all.getChildren().addAll(0, new Brightened(asked).shown());
+        }
+        return all;
     }
 
     /**

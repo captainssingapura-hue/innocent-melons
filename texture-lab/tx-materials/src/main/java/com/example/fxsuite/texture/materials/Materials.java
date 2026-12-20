@@ -38,7 +38,7 @@ public record Materials() {
                 new RoadPaint(),
                 new Enamel(), new Rubber(), new GlossPaint(), new MetallicPaint(), new Glass(), new CoatedGlass(),
                 new LitGlass(),
-                new Flame(), new LitPaper(),
+                new Flame(), new LitPaper(), new LitPanel(),
                 new Rind(), new Timber(), new OakBark(), new WalnutBark(), new BirchBark(), new PoplarBark(),
                 new WillowBark(), new PlaneBark(), new RainTreeBark(), new Water(),
                 new Turf(), new Topsoil(), new Sand(), new Gravel(), new Bedrock(), new Mud(),
@@ -113,6 +113,9 @@ public record Materials() {
     public record LitGlass() implements Leaf<Luminous>, Material { public Luminous parent() { return new Luminous(); } }
     public record Flame() implements Leaf<Luminous>, Material { public Luminous parent() { return new Luminous(); } }
     public record LitPaper() implements Leaf<Luminous>, Material {
+        public Luminous parent() { return new Luminous(); }
+    }
+    public record LitPanel() implements Leaf<Luminous>, Material {
         public Luminous parent() { return new Luminous(); }
     }
 

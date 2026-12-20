@@ -101,6 +101,6 @@ record Hung(Zone zone, Projecting.Disc disc, Emblem emblem, Glyphs glyphs) {
     }
 
     private Cover glowing(final Colour colour) {
-        return new Cover(new Materials.LitPaper(), colour.red(), colour.green(), colour.blue(), false);
+        return new Cover(new Materials.LitPanel(), colour.red(), colour.green(), colour.blue(), false);
     }
 }

@@ -1,5 +1,7 @@
 package melons.innocent.demos.everest;
 
+import com.example.fxsuite.vulkan.bench.Asked;
+import com.example.fxsuite.vulkan.bench.Developing;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
@@ -12,10 +14,12 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Beam;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.worked.Daylight;
+import com.example.fxsuite.vulkan.worked.Truly;
 import melons.innocent.grounds.works.Shown;
 import melons.innocent.grounds.works.WorksPlace;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,8 +31,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * What the camp's street costs a frame by night, with no window: before the fast-food row at 1,920 by 1,080, by rays,
  * with mirrors showing only the sky and the ground and with them showing what stands; and how long the place takes
- * to make. It says figures and holds nothing but that it ran. Passed over where the elevation cache is empty.
+ * to make; and the same with true brightness, its glow at two percent. It says figures and holds nothing but that it
+ * ran. Passed over where the elevation cache is empty, and run only when {@code -Dbench.measure=true} asks.
  */
+@EnabledIfSystemProperty(named = "bench.measure", matches = "true")
 class StreetMeasuredOnTheCardTest {
 
     private static final int WARMED = 15;
@@ -58,7 +64,8 @@ class StreetMeasuredOnTheCardTest {
             final Laid laid = new Laid().asking(true);
             final long making = System.nanoTime();
             try (WorksPlace place = new WorksPlace(card, laid, shown, setting, Optional.empty(), Optional.of(
-                    street.built().camp().real().said())); Shaded shadows = new Shaded(card, laid, 4_096)) {
+                    street.built().camp().real().said())); Shaded shadows = new Shaded(card, laid, 4_096);
+                 Developing developing = new Developing(card)) {
                 final Camera camera = new Camera(eye, new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, 1), 48,
                         10);
                 place.readied(camera);
@@ -78,13 +85,23 @@ class StreetMeasuredOnTheCardTest {
                         Shadowing.RAYS, beam, all, all);
                 final Runnable with = () -> shadows.drawn(full, night.sky(), framed.mirroring(true),
                         Shadowing.RAYS, beam, all, all);
+                final Daylight truly = new Truly().set(40, 0, true);
+                final Framed bright = new Framed(laid, camera, truly.light()).brightened(true);
+                final Runnable brightly = () -> {
+                    developing.told(full, new Asked.Brightness(true, true, 0, 0.02), truly.light());
+                    shadows.drawn(full, truly.sky(), bright, Shadowing.RAYS, beam, all, all);
+                    developing.told(full, new Asked.Brightness(), truly.light());
+                };
                 timed(without);
                 for (int turn = 0; turn < 3; turn++) {
                     final double plain = timed(without);
                     final double mirrored = timed(with);
+                    final double brightened = timed(brightly);
                     System.out.printf("STREET made %.0f ms; by night, mirrors showing the sky only %.2f ms, what"
                             + " stands %.2f ms (+%.2f); %s%n", made, plain, mirrored, mirrored - plain,
                             card.memory().said());
+                    System.out.printf("STREET with true brightness and glow %.2f ms (+%.2f)%n", brightened,
+                            brightened - mirrored);
                 }
                 assertTrue(made > 0);
             }
