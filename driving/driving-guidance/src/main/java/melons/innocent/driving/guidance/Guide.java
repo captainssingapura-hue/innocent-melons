@@ -54,6 +54,18 @@ public final class Guide {
         there = false;
     }
 
+    /** It is to lead nowhere. */
+    public void cleared() {
+        to = Optional.empty();
+        route = Optional.empty();
+        said = List.of();
+    }
+
+    /** How far along the route the car has come, in centimetres. */
+    public double come() {
+        return come;
+    }
+
     /** The way it leads, if it has found one. */
     public Optional<Routes.Route> route() {
         return route;
@@ -67,6 +79,11 @@ public final class Guide {
     /** Where a car is; nothing, off the roads. */
     public Optional<Spot> spot(final Fix car) {
         return finder.spot(car);
+    }
+
+    /** The lane at a place on the map, seen from above, if one is no further off than {@code within}. */
+    public Optional<Spot> picked(final double x, final double z, final double within) {
+        return finder.picked(x, z, within);
     }
 
     /** What to tell a driver whose car is at {@code car}: nothing, if it leads nowhere. */

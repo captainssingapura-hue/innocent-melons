@@ -105,6 +105,26 @@ public final class Finder {
         return spots(fix).stream().findFirst();
     }
 
+    /**
+     * The lane at a place on the map as it is seen from above, whatever its height and whichever way it goes: the one
+     * whose middle is nearest, if that is no further than {@code within}.
+     */
+    public Optional<Spot> picked(final double x, final double z, final double within) {
+        Optional<Found> best = Optional.empty();
+        for (long across = tile(x - within); across <= tile(x + within); across++) {
+            for (long along = tile(z - within); along <= tile(z + within); along++) {
+                for (final Piece piece : tiles.getOrDefault(new Tile(across, along), List.of())) {
+                    final Optional<Found> found = told(piece, new Fix(x, z, 0, 0));
+                    if (found.isPresent() && found.get().spot().off() <= within && (best.isEmpty() || found.get().spot()
+                            .off() < best.get().spot().off())) {
+                        best = found;
+                    }
+                }
+            }
+        }
+        return best.map(Found::spot);
+    }
+
     /** Everywhere it may be, the likeliest first: one place for each way there is through a section from end to end. */
     public List<Spot> spots(final Fix fix) {
         final Map<Through, Found> best = new LinkedHashMap<>();
@@ -120,6 +140,12 @@ public final class Finder {
     }
 
     private Optional<Found> found(final Piece piece, final Fix fix) {
+        return told(piece, fix).filter(found -> found.spot().off() <= REACH && Math.abs(found.spot().up() - fix.up())
+                <= STANDS);
+    }
+
+    /** Where {@code fix} is told from a piece of a lane, however far off. */
+    private Optional<Found> told(final Piece piece, final Fix fix) {
         final Line line = piece.line();
         final Pose one = line.places().get(piece.from());
         final Pose other = line.places().get(piece.from() + 1);
@@ -132,9 +158,6 @@ public final class Finder {
         final double on = Math.clamp(((fix.x() - one.x()) * dx + (fix.z() - one.z()) * dz) / long2, 0, 1);
         final double off = StrictMath.hypot(fix.x() - one.x() - on * dx, fix.z() - one.z() - on * dz);
         final double up = one.up() + on * (other.up() - one.up());
-        if (off > REACH || Math.abs(up - fix.up()) > STANDS) {
-            return Optional.empty();
-        }
         final double yaw = StrictMath.toRadians(fix.yaw());
         final double with = (dx * StrictMath.sin(yaw) + dz * StrictMath.cos(yaw)) / Math.sqrt(long2);
         final double[] gone = line.gone();

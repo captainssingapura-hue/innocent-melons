@@ -24,6 +24,8 @@
         <module>driving-navigator</module>
         <!-- Where a car is and how it is led, told from a road map's sections alone: over any map of them. -->
         <module>driving-guidance</module>
+        <!-- That in a window: the map going by under the car, and how it is led. -->
+        <module>driving-map</module>
         <module>driving-roads</module>
         <!-- A few made-up streets, for junctions to be tried on. -->
         <module>driving-town</module>
