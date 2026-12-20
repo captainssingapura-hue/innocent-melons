@@ -53,6 +53,8 @@ public final class Sited {
     private final Map<Kind, Kinded> worked;
     private final Lettings lettings;
     private final Optional<Tenants> tenants;
+    private final Furniture furniture;
+    private final Optional<Stand> furnished;
 
     /**
      * What is asked for a building to be sited: the building, where its middle is, its groundwork if any, and the
@@ -114,6 +116,17 @@ public final class Sited {
      * row in the scene.
      */
     public Sited(final Relief natural, final List<Generic> kinds, final List<Asked> asked, final Lettings lettings) {
+        this(natural, kinds, asked, lettings, new Furniture());
+    }
+
+    /**
+     * As the other, and {@code furniture} besides: what stands on the land and is no building, each set on the land
+     * where it is said to stand.
+     */
+    public Sited(final Relief natural, final List<Generic> kinds, final List<Asked> asked, final Lettings lettings,
+                 final Furniture furniture) {
+        this.furniture = furniture;
+        this.furnished = furniture.stand();
         this.kinds = List.copyOf(kinds);
         this.natural = natural;
         this.lettings = lettings;
@@ -149,6 +162,8 @@ public final class Sited {
         this.asked = other.asked;
         this.lettings = other.lettings;
         this.tenants = other.tenants;
+        this.furniture = other.furniture;
+        this.furnished = other.furnished;
         this.stands = other.stands;
         this.plots = other.plots.stream().map(plot -> new Plot(plot.stood(), plot.site(), plot.filled().map(
                 was -> filled))).toList();
@@ -192,7 +207,7 @@ public final class Sited {
     public Sited filled(final Filled filled) {
         // an earthwork reaches beyond its building, so the land is cut for it afresh
         return filled.apron() > 0 ? new Sited(natural, kinds, asked.stream().map(one -> one.filled(filled)).toList(),
-                lettings)
+                lettings, furniture)
                 : new Sited(this, filled);
     }
 
@@ -230,6 +245,7 @@ public final class Sited {
     public List<Stand> stands() {
         final List<Stand> all = new ArrayList<>(stands.values());
         tenants.ifPresent(let -> all.add(let.stand()));
+        furnished.ifPresent(all::add);
         return List.copyOf(all);
     }
 
@@ -300,6 +316,7 @@ public final class Sited {
             }
         }
         final Changes made = changes;
-        return tenants.map(let -> let.into(made)).orElse(made).scene();
+        final Changes let = tenants.map(them -> them.into(made)).orElse(made);
+        return furnished.map(stand -> furniture.into(let, stand)).orElse(let).scene();
     }
 }

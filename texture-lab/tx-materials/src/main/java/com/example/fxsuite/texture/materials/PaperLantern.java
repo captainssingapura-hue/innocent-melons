@@ -13,7 +13,8 @@ import java.util.List;
  * under the light is the same colour, darker. Its numbers are the builder's.
  *
  * <p>Where brightness is true, a lantern's white is some 300 candelas a square metre, as a paper lantern with a bulb
- * in it is; and a lit panel's ({@link #panel}), as a lit sign's face or a lamp's cover, some 2,000.
+ * in it is; a lit panel's ({@link #panel}), as a lit sign's face at night, some 400; and a street lamp's luminaire
+ * ({@link #luminaire}), the face under its head, 5,000, in its own warm white whatever it is told.
  */
 public record PaperLantern() {
 
@@ -24,7 +25,10 @@ public record PaperLantern() {
     private static final double FACE = 0.8;
     /** How bright a lantern's white is, and a lit panel's, in candelas a square metre. */
     private static final double LANTERN = 300;
-    private static final double PANEL = 2_000;
+    private static final double PANEL = 400;
+    /** A street lamp's luminaire: how bright, and its colour, a warm white of some 3,000 kelvin. */
+    private static final double LUMINAIRE = 5_000;
+    private static final String WARM = "#ffb46b";
 
     /** Its surface. */
     public Surface surface() {
@@ -34,6 +38,16 @@ public record PaperLantern() {
     /** A panel lit from behind: the same, as bright as a lit sign's face. */
     public Surface panel() {
         return glowing(PANEL, FACE);
+    }
+
+    /**
+     * A street lamp's luminaire: the face under its head, glowing a warm white of its own whatever the thing is told,
+     * bright enough that a face of 60 by 30 cm six metres up gives the ground straight under it 25 lux.
+     */
+    public Surface luminaire() {
+        final Colour warm = new Colour(WARM);
+        return new Surface(warm.scaled(new Real(FACE)), List.of(), new Colour("#000000"), 1)
+                .glowing(warm, LUMINAIRE);
     }
 
     private Surface glowing(final double candelas, final double shows) {

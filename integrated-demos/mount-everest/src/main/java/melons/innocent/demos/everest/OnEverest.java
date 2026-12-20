@@ -2,6 +2,7 @@ package melons.innocent.demos.everest;
 
 import melons.innocent.grounds.real.Camp;
 import melons.innocent.grounds.real.RealLand;
+import melons.innocent.grounds.works.Furniture;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.tenancies.brands.Overrides;
 import melons.innocent.tenancies.lettings.Lettings;
@@ -37,6 +38,11 @@ public record OnEverest(Camp camp, CampStreet street) {
     }
 
     /** What is let in what is built, as the map's set-up says: the street's shops, restaurants and flats. */
+    /** What stands on the land and is no building: the street's lamps. */
+    public Furniture furniture() {
+        return street.lamps();
+    }
+
     public Lettings lettings() {
         return street.lettings();
     }

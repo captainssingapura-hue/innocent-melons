@@ -21,6 +21,6 @@ public final class EverestWalk {
         final OnEverest built = new OnEverest(real, tower, new SignsFile("everest").overrides());
         built.street().unread().forEach(problem -> System.err.println("the file of signs: " + problem));
         new BaseWalk(new Mapped(real).base("Mount Everest, from real elevation data, and what is built there",
-                built.kinds(), built.composed(), built.lettings(), built.camp().start())).walked();
+                built.kinds(), built.composed(), built.lettings(), built.furniture(), built.camp().start())).walked();
     }
 }

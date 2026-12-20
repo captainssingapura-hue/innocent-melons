@@ -42,6 +42,8 @@
         <module>tenancy-lettings</module>
         <!-- brands for shops' signs: invented look-alikes in code, and overrides from a file outside the repository -->
         <module>tenancy-brands</module>
+        <!-- what stands in a street and is no building: a street lamp; no card -->
+        <module>street-furniture</module>
         <module>shophouse-walk</module>
     </modules>
 

@@ -2,6 +2,7 @@ package melons.innocent.grounds.real;
 
 import melons.innocent.grounds.walk.Called;
 import melons.innocent.grounds.works.Base;
+import melons.innocent.grounds.works.Furniture;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.tenancies.lettings.Lettings;
 import melons.innocent.towers.core.Generic;
@@ -28,13 +29,19 @@ public record Mapped(RealLand real) {
     /** As the other, {@code lettings} saying what is let in what is built. */
     public Base base(final String title, final List<Generic> kinds, final List<Sited.Asked> composed,
                      final Lettings lettings, final String start) {
+        return base(title, kinds, composed, lettings, new Furniture(), start);
+    }
+
+    /** As the other, {@code furniture} standing on its land besides. */
+    public Base base(final String title, final List<Generic> kinds, final List<Sited.Asked> composed,
+                     final Lettings lettings, final Furniture furniture, final String start) {
         final Place place = real.place();
         final double over = real.heights().base();
         if (System.getProperty("bench.sky.at") == null) {
             System.setProperty("bench.sky.at", place.north() + "," + place.east());
         }
-        return new Base(title, real.said(), real.relief(), kinds, composed, lettings, new Called(new Matched(place,
-                new Names(place).peaks(), over), 100 * over), below -> new OverTheSea(below, over,
+        return new Base(title, real.said(), real.relief(), kinds, composed, lettings, furniture, new Called(
+                new Matched(place, new Names(place).peaks(), over), 100 * over), below -> new OverTheSea(below, over,
                 Optional.of(place)), start);
     }
 }

@@ -42,7 +42,8 @@ final class Street {
 
     Street() {
         built = new OnEverest(new RealLand(new Place("everest")), new Tower());
-        sited = new Sited(built.camp().real().relief(), built.kinds(), built.composed(), built.lettings());
+        sited = new Sited(built.camp().real().relief(), built.kinds(), built.composed(), built.lettings(),
+                built.furniture());
         scene = sited.scene();
     }
 
