@@ -1,6 +1,7 @@
 package melons.innocent.road.sections;
 
 import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.spec.Given;
 import melons.innocent.road.spec.Requirement;
 
@@ -13,8 +14,10 @@ import java.util.Objects;
  * @param section it
  * @param of      what it is of
  * @param asked   what class of road it is, if not as its owner has it
+ * @param dressed what it has besides its pavement, if not as its owner has it
  */
-public record Owned(Section section, Owner of, Given<Requirement> asked) implements Scalar {
+public record Owned(Section section, Owner of, Given<Requirement> asked, Given<Dressing> dressed)
+        implements Scalar {
 
     /** What a section may be of, by its name. */
     public sealed interface Owner extends Scalar {
@@ -34,6 +37,12 @@ public record Owned(Section section, Owner of, Given<Requirement> asked) impleme
         Objects.requireNonNull(section, "section");
         Objects.requireNonNull(of, "of");
         Objects.requireNonNull(asked, "asked");
+        Objects.requireNonNull(dressed, "dressed");
+    }
+
+    /** Dressed as its owner is. */
+    public Owned(final Section section, final Owner of, final Given<Requirement> asked) {
+        this(section, of, asked, new Given.Derived<>());
     }
 
     /** Its class its owner's. */

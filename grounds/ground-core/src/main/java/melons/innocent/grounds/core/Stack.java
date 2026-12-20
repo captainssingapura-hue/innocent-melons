@@ -33,14 +33,14 @@ public record Stack(Relief relief) {
                 at.row() * relief.tile() - relief.deep() / 2);
     }
 
-    /** The highest the land is over a column, looked for at the points its tiles' surfaces have. */
+    /** The highest the land as nature left it is over a column, looked for at the points its tiles' surfaces have. */
     private double most(final int column, final int row) {
         final Spot corner = corner(new TileAt(column, row, 0));
         final int points = (int) Math.round(relief.tile() / relief.apart());
         double most = Double.NEGATIVE_INFINITY;
         for (int x = 0; x <= points; x++) {
             for (int z = 0; z <= points; z++) {
-                most = Math.max(most, relief.high(corner.across() + x * relief.tile() / points, corner.along()
+                most = Math.max(most, relief.natural(corner.across() + x * relief.tile() / points, corner.along()
                         + z * relief.tile() / points));
             }
         }

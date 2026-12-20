@@ -1,0 +1,44 @@
+# Found on the land by Towers, and kept. Its floors are had from the roads.
+tower Ramp 2: spiral tower
+supports 8526.000 8576.276 Eastbound 2
+supports 0.000 50.000 Eastbound 3
+supports 8310.000 8360.355 Westbound 3
+supports 0.000 50.000 Westbound 2
+supports 0.000 4316.980 Both ways round ramp 2
+middle 3302.30 -4697.80
+rings 54.00 73.60
+column 1.80 2.80
+beam 2.00 2.40
+floor 0.30 9.00 1.50
+stands 0  5.0  3041.0 3274.9
+stands 1  5.0  3038.0 3274.9
+stands 0  27.5  3044.0 3273.9
+stands 1  27.5  3041.0 3273.9
+stands 0  50.0  3050.0 3272.9
+stands 1  50.0  3047.0 3272.9
+stands 0  72.5  3056.0 3271.9
+stands 1  72.5  3057.0 3271.9
+stands 0  95.0  3062.0 3270.8
+stands 1  95.0  3067.0 3270.8
+stands 0  117.5  3067.0 3269.8
+stands 1  117.5  3073.0 3269.8
+stands 0  140.0  3067.0 3268.8
+stands 1  140.0  3074.0 3268.8
+stands 0  162.5  3065.0 3267.8
+stands 1  162.5  3070.0 3267.8
+stands 0  185.0  3060.0 3282.9
+stands 1  185.0  3062.0 3282.4
+stands 0  207.5  3055.0 3281.7
+stands 1  207.5  3055.0 3281.0
+stands 0  230.0  3050.0 3280.6
+stands 1  230.0  3048.0 3083.9
+stands 0  252.5  3046.0 3279.6
+stands 1  252.5  3041.0 3082.9
+stands 0  275.0  3041.0 3278.7
+stands 1  275.0  3035.0 3278.7
+stands 0  297.5  3039.0 3277.8
+stands 1  297.5  3033.0 3277.8
+stands 0  320.0  3038.0 3276.9
+stands 1  320.0  3035.0 3276.9
+stands 0  342.5  3039.0 3275.9
+stands 1  342.5  3035.0 3275.9

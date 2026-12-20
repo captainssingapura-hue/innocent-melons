@@ -18,6 +18,8 @@ public record Way(String comes, int in, String goes, int out) implements Scalar 
      */
     public static final String MAIN = "main";
     public static final String BRANCH = "branch";
+    /** And where a road is one for both ways, of what goes the other way than its section is told. */
+    public static final String AGAINST = "against";
 
     /** Whether it goes between a branch and the road that leads. */
     public boolean turns() {

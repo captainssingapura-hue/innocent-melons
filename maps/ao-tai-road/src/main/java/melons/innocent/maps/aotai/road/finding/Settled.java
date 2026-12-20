@@ -9,7 +9,9 @@ import melons.innocent.maps.land.Plan;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.function.Predicate;
 
 /**
  * A line that was found by steps, settled: as few corners as tell it, each moved to where the road costs least with the
@@ -21,8 +23,10 @@ import java.util.OptionalDouble;
  * @param side    which side of the crest it keeps to
  * @param tightest how far round a bend is at the least, in metres
  * @param eases    how long one is eased, times how far round it goes
+ * @param beside   the other carriageway, if it comes over to that
  */
-record Settled(Country country, Plan plan, Decks decks, int side, double tightest, double eases) {
+record Settled(Country country, Plan plan, Decks decks, int side, double tightest, double eases,
+               Optional<Beside> beside) {
 
     private static final double STRAIGHT = 15;
     private static final double CLEAR = 4;
@@ -54,10 +58,15 @@ record Settled(Country country, Plan plan, Decks decks, int side, double tightes
         final Place end = places.getLast();
         places.add(places.size() - 1, back(end, ends.comes(), 2 * RUN));
         ends.leaves().ifPresent(way -> places.add(1, back(places.getFirst(), way, -2 * RUN)));
+        return from(places, ends, place -> true);
+    }
+
+    /** A line settled from its own corners, its ends among them: those that are free to be moved or left out, alone. */
+    Line from(final List<Place> places, final Ends ends, final Predicate<Place> free) {
         Line best = told(places, ends);
         for (final double move : MOVES) {
             for (int again = 0; again < 4; again++) {
-                final Line moved = moved(best, ends, move);
+                final Line moved = moved(best, ends, move, free);
                 if (moved.cost() > best.cost() - 1) {
                     best = moved.cost() < best.cost() ? moved : best;
                     break;
@@ -106,11 +115,14 @@ record Settled(Country country, Plan plan, Decks decks, int side, double tightes
         return few;
     }
 
-    /** Each corner in turn left out, or moved so far any way, if the line is the better for it. */
-    private Line moved(final Line line, final Ends ends, final double move) {
+    /** Each corner in turn that is free left out, or moved so far any way, if the line is the better for it. */
+    private Line moved(final Line line, final Ends ends, final double move, final Predicate<Place> free) {
         final List<Place> places = new ArrayList<>(line.places());
         double cost = cost(places, line.heights(), ends);
         for (int k = 1; k < places.size() - 1; k++) {
+            if (!free.test(places.get(k))) {
+                continue;
+            }
             final boolean held = k == places.size() - 2 || k == 1 && ends.leaves().isPresent();
             final Place at = places.get(k);
             Place best = at;
@@ -152,6 +164,14 @@ record Settled(Country country, Plan plan, Decks decks, int side, double tightes
         return new Line(List.copyOf(places), heights, cost(places, heights, ends));
     }
 
+    /** How high a line is over the land where that is least; less than nothing, in it. */
+    double lowest(final Line line) {
+        final List<Curved.Gone> gone = new Curved(line.places(), eases).gone();
+        final double share = line.heights().getLast().along() / gone.getLast().along();
+        return gone.stream().mapToDouble(one -> decks.at(line.heights(), one.along() * share) - country.ground(one.at()
+                .x(), one.at().z())).min().orElseThrow();
+    }
+
     /** What a line costs with {@code heights}, taken as far along it in share as they were along theirs. */
     private double cost(final List<Place> places, final List<Height> heights, final Ends ends) {
         final Curved line = new Curved(places, eases);
@@ -163,12 +183,14 @@ record Settled(Country country, Plan plan, Decks decks, int side, double tightes
             final Country.Near near = country.near(at.x(), at.z());
             final double off = side * near.off();
             final double up = decks.at(heights, gone.get(k).along() * share);
-            final double each = WORTH.over(up - country.ground(at.x(), at.z())) + WORTH.planned(up - plan.metres(near
-                    .along()).orElse(up)) + WORTH.off(off) + TRESPASS * Math.max(0, CLEAR - off);
+            final double over = up - country.ground(at.x(), at.z());
+            final double each = WORTH.over(over) + WORTH.planned(up - plan.metres(near.along()).orElse(up)) + WORTH.off(
+                    off) + TRESPASS * Math.max(0, CLEAR - off) + beside.map(other -> other.cost(at) + other.deep(over))
+                            .orElse(0.0);
             cost += each * (gone.get(k).along() - gone.get(k - 1).along());
         }
         for (int k = 1; k < places.size() - 1; k++) {
-            cost += TIGHT * line.lacks(k, tightest) + TURN * line.turned(k) / Math.PI;
+            cost += beside.map(Beside::tight).orElse(TIGHT) * line.lacks(k, tightest) + TURN * line.turned(k) / Math.PI;
         }
         return cost;
     }

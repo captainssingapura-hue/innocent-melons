@@ -10,6 +10,7 @@ import melons.innocent.road.sections.End;
 import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.Run;
+import melons.innocent.road.sections.Step;
 import melons.innocent.road.sections.Way;
 import melons.innocent.road.spec.Pose;
 

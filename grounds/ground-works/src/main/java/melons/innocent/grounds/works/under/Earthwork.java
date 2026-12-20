@@ -1,0 +1,31 @@
+package melons.innocent.grounds.works.under;
+
+import melons.innocent.grounds.core.Strip;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * An earthwork, as specified: what it supports, how its sides go where it is dug in and where it is banked up, and how
+ * deep its own earth is. Its surface may be stated; where it is not, it is had from what it supports. It is written
+ * beforehand, with the land in mind, and says nothing of the land.
+ *
+ * @param name     what it is called
+ * @param supports what lies on it, one after another the way it goes; nothing, where a surface that is stated is all it
+ *                 is there for
+ * @param surface  its surface, if it is stated: in centimetres, and over the sea
+ * @param left     how its side on the left goes, the way it goes
+ * @param right    and on its right
+ * @param deep     how deep its own earth is under its surface and its sides, in metres
+ */
+public record Earthwork(String name, List<Part> supports, Optional<Strip> surface, Sides left, Sides right,
+                        double deep) implements Supporting {
+
+    public Earthwork {
+        supports = List.copyOf(supports);
+        if (supports.isEmpty() && surface.isEmpty()) {
+            throw new IllegalArgumentException(name + " supports nothing that it could have its surface from, and"
+                    + " states none");
+        }
+    }
+}

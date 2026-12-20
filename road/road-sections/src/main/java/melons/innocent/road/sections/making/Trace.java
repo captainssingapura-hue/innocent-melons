@@ -5,11 +5,14 @@ import melons.innocent.road.core.Curvature;
 import melons.innocent.road.core.Grade;
 import melons.innocent.road.sections.End;
 import melons.innocent.road.sections.ForkSection;
+import melons.innocent.road.sections.Going;
 import melons.innocent.road.sections.Lanes;
+import melons.innocent.road.sections.Line;
 import melons.innocent.road.sections.Owned;
 import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.Run;
 import melons.innocent.road.sections.Section;
+import melons.innocent.road.sections.Step;
 import melons.innocent.road.sections.Way;
 import melons.innocent.road.spec.Side;
 
@@ -64,9 +67,7 @@ public final class Trace {
     private final String name;
     private final End from;
     private final Side branches;
-    private final List<Step> bends;
-    private final List<Step> slopes;
-    private final List<Step> falls;
+    private final Going going;
     /** Where it has come to at each place where its bend begins to change otherwise, with nothing else of it told. */
     private final List<End> knots = new ArrayList<>();
 
@@ -79,12 +80,10 @@ public final class Trace {
         this.name = name;
         this.from = from;
         this.branches = branches;
-        this.bends = bends.stream().filter(step -> step.length() > 0).toList();
-        this.slopes = slopes.stream().filter(step -> step.length() > 0).toList();
-        this.falls = falls.stream().filter(step -> step.length() > 0).toList();
+        this.going = new Going(from, new Line(bends, slopes, falls), branches == Side.RIGHT ? Side.LEFT : Side.RIGHT);
         End at = from;
         knots.add(at);
-        for (final Step step : this.bends) {
+        for (final Step step : going.line().bends()) {
             at = run("", at, step.length(), step.to(), 0, 0, from.lanes()).works().out(Way.MAIN);
             knots.add(at);
         }
@@ -100,23 +99,20 @@ public final class Trace {
 
     /** How long it is, along the edge it is told by. */
     public double length() {
-        double length = 0;
-        for (final Step step : bends) {
-            length += step.length();
-        }
-        return length;
+        return going.line().length();
     }
 
     /**
      * The end it would have {@code s} along it, if it were as wide there as where it begins; level, and flat across.
      */
     public End at(final double s) {
+        final List<Step> bends = going.line().bends();
         double gone = 0;
         for (int k = 0; k < bends.size(); k++) {
             final double next = gone + bends.get(k).length();
             if (s <= next || k == bends.size() - 1) {
-                return s - gone < SAME / 100 ? knots.get(k) : run("", knots.get(k), s - gone, value(bends, bend(), s,
-                        false), 0, 0, from.lanes()).works().out(Way.MAIN);
+                return s - gone < SAME / 100 ? knots.get(k) : run("", knots.get(k), s - gone, going.bend(s), 0,
+                        0, from.lanes()).works().out(Way.MAIN);
             }
             gone = next;
         }
@@ -145,14 +141,7 @@ public final class Trace {
 
     /** It cut into sections: plain ones of {@code road}, and {@code forks}. */
     public Cut cut(final List<Forked> forks, final Owned.Owner road) {
-        final TreeSet<Double> places = new TreeSet<>(List.of(0.0, length()));
-        for (final List<Step> steps : List.of(bends, slopes, falls)) {
-            double gone = 0;
-            for (final Step step : steps) {
-                gone += step.length();
-                added(places, gone);
-            }
-        }
+        final TreeSet<Double> places = going.places();
         for (final Forked fork : forks) {
             for (final double place : places) {
                 if (place > fork.from() + SAME && place < fork.from() + fork.length() - SAME) {
@@ -173,8 +162,7 @@ public final class Trace {
             final double begun = s;
             final Forked fork = forks.stream().filter(one -> one.from() == begun).findFirst().orElse(null);
             final Section section = fork == null ? run(name + ", " + Math.round(s * TENTHS) / (METRE * TENTHS) +
-                    " m along", at, next - s, value(bends, bend(), next, false), value(slopes, slope(), next, false),
-                            value(falls, from.fall().percent(), next, true), at.lanes()) : forked(fork, at, next);
+                    " m along", at, going.run(s, next), at.lanes()) : forked(fork, at, next);
             sections.add(new Owned(section, fork == null ? road : fork.of()));
             if (fork != null) {
                 ends.put(fork.where(), fork.kind() == ForkSection.Kind.PARTING ? section.works().out(Way.BRANCH)
@@ -186,51 +174,25 @@ public final class Trace {
         return new Cut(List.copyOf(sections), ends, at);
     }
 
-    private void added(final TreeSet<Double> places, final double place) {
-        final Double near = places.floor(place + SAME);
-        if (place < length() && (near == null || near < place - SAME)) {
-            places.add(place);
-        }
-    }
-
     private ForkSection forked(final Forked fork, final End at, final double next) {
-        return new ForkSection(name + ", " + fork.where(), fork.kind(), at, new Run(fork.length(), new Curvature(value(
-                bends, bend(), next, false)), new Grade(value(slopes, slope(), next, false)), new Crossfall(value(falls,
-                        from.fall().percent(), next, true))), fork.main(), branches, fork.branch(), new Crossfall(fork
+        final Run run = going.run(next - fork.length(), next);
+        return new ForkSection(name + ", " + fork.where(), fork.kind(), at, new Run(fork.length(), run.bend(), run
+                .slope(), run.fall()), fork.main(), branches, fork.branch(), new Crossfall(fork
                                 .banked()), fork.nose());
     }
 
     private PlainSection run(final String called, final End at, final double length, final double bend,
                              final double slope, final double fall, final Lanes lanes) {
-        return new PlainSection(called.isEmpty() ? "a trace" : called, at, new Run(length, new Curvature(bend),
-                new Grade(slope), new Crossfall(fall)), branches == Side.RIGHT ? Side.LEFT : Side.RIGHT, lanes);
+        return run(called.isEmpty() ? "a trace" : called, at, new Run(length, new Curvature(bend), new Grade(slope),
+                new Crossfall(fall)), lanes);
     }
 
-    /** How sharply it bends where it begins, along the edge it is told by; and how steep it is. */
-    private double bend() {
-        return edge().bend().value();
+    private PlainSection run(final String called, final End at, final Run run, final Lanes lanes) {
+        return new PlainSection(called, at, run, going.along(), lanes);
     }
 
-    private double slope() {
-        return edge().slope().percent();
-    }
-
-    private End edge() {
-        return branches == Side.RIGHT ? from : from.along(from.lanes().width());
-    }
-
-    /** What something comes to {@code s} along, that is {@code first} where the road begins. */
-    private double value(final List<Step> steps, final double first, final double s, final boolean eased) {
-        double at = first;
-        double gone = 0;
-        for (final Step step : steps) {
-            if (s < gone + step.length() - SAME) {
-                final double t = (s - gone) / step.length();
-                return at + (step.to() - at) * (eased ? t * t * (3 - 2 * t) : t);
-            }
-            gone += step.length();
-            at = step.to();
-        }
-        return at;
+    /** All of it as one section: what it is where nothing is on it and nothing else is asked of any of it. */
+    public PlainSection whole() {
+        return new PlainSection(name, from, going.line(), going.along(), from.lanes());
     }
 }

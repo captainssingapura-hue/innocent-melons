@@ -1,6 +1,8 @@
 package melons.innocent.road.sections;
 
 import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.road.sections.dressing.Dressing;
+import melons.innocent.road.spec.Given;
 import melons.innocent.road.spec.Requirement;
 
 import java.util.List;
@@ -33,6 +35,17 @@ public record RoadMap(List<Road> roads, List<Intersection> intersections, List<O
     /** What class of road {@code one} is built to: as it says, or as what it is of does. */
     public Requirement asked(final Owned one) {
         return asked(one, roads, intersections);
+    }
+
+    /**
+     * What {@code one} has besides its pavement, if that is said: of the section itself, or else of the road it is of.
+     * Where neither says, it is for its class to say, in whatever standard the road keeps.
+     */
+    public Given<Dressing> dressed(final Owned one) {
+        if (one.dressed().stated().isEmpty() && one.of() instanceof Owned.Owner.OfRoad(final String name)) {
+            return roads.stream().filter(road -> road.name().equals(name)).findFirst().map(Road::dressed).orElseThrow();
+        }
+        return one.dressed();
     }
 
     private Requirement asked(final Owned one, final List<Road> roads, final List<Intersection> intersections) {

@@ -7,20 +7,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** What can be told of a section with two ends. */
 public final class PlainWorks implements Works {
 
-    private static final double HAIR = 1e-3;
+    private static final double METRE = 100;
 
     private final PlainSection spec;
-    private final Through through;
-    private final End out;
+    private final Surfaced top;
 
     public PlainWorks(final PlainSection spec) {
         this.spec = spec;
-        this.through = new Through(spec.from(), spec.run(), spec.along() == Side.LEFT ? Side.RIGHT : Side.LEFT);
-        this.out = through.end(spec.lanes());
+        this.top = new Surfaced(spec);
     }
 
     @Override
@@ -30,17 +29,19 @@ public final class PlainWorks implements Works {
 
     @Override
     public List<Gate> comes() {
-        return List.of(new Gate(Way.MAIN, spec.from()));
+        return spec.both().map(both -> List.of(new Gate(Way.MAIN, both.ahead(spec.from())), new Gate(Way.AGAINST, both
+                .against(top.out())))).orElse(List.of(new Gate(Way.MAIN, spec.from())));
     }
 
     @Override
     public List<Gate> goes() {
-        return List.of(new Gate(Way.MAIN, out));
+        return spec.both().map(both -> List.of(new Gate(Way.MAIN, both.ahead(top.out())), new Gate(Way.AGAINST, both
+                .against(spec.from())))).orElse(List.of(new Gate(Way.MAIN, top.out())));
     }
 
-    /** The end it goes out by. */
+    /** The end it goes out by: of a road for both ways, all of it. */
     public End out() {
-        return out;
+        return top.out();
     }
 
     @Override
@@ -50,15 +51,41 @@ public final class PlainWorks implements Works {
 
     /** How far on it goes, along the edge it is told by. */
     public double length() {
-        return spec.run().length();
+        return top.length();
+    }
+
+    /** Whether it goes round so far that it may come over itself. */
+    boolean round() {
+        return top.round();
     }
 
     @Override
+    public List<Double> heights(final double x, final double z) {
+        return top.heights(x, z);
+    }
+
+    /**
+     * It as sections that each change the one way from end to end, as it is worked out: what a standard has to say of
+     * how fast a road may bend or climb otherwise, it says of each of them.
+     */
+    public List<PlainSection> singly() {
+        final List<PlainSection> all = new ArrayList<>();
+        End at = spec.from();
+        double s = 0;
+        for (final Run run : new Going(spec.from(), spec.line(), spec.along()).runs()) {
+            final PlainSection one = new PlainSection(spec.name() + ", " + Math.round(s / METRE) + " m along", at, run,
+                    spec.along(), spec.lanes());
+            all.add(one);
+            at = one.works().out(Way.MAIN);
+            s += run.length();
+        }
+        return all;
+    }
+
+    /** The highest of its surface there, where it goes over itself. */
+    @Override
     public OptionalDouble height(final double x, final double z) {
-        final Spine.Told told = through.spine().told(x, z);
-        return told.along() < -HAIR || told.along() > length() + HAIR || told.in() < -HAIR || told.in() > between(
-                told.along(), spec.from().lanes().width(), spec.lanes().width()) + HAIR ? OptionalDouble.empty()
-                : OptionalDouble.of(through.high(told.along(), told.in()));
+        return heights(x, z).stream().mapToDouble(Double::doubleValue).max();
     }
 
     @Override
@@ -76,15 +103,39 @@ public final class PlainWorks implements Works {
         return spec.along() == Side.LEFT ? List.of(along, other) : List.of(other, along);
     }
 
+    /**
+     * Its left edge and its right from so far along it to so far, in centimetres, each as high as it is there: at as
+     * many places the one as the other, no further apart than {@code apart}.
+     */
+    public List<List<Pose>> sides(final double apart, final double from, final double to) {
+        final List<Pose> along = line(apart, 0, 0, from, to);
+        final List<Pose> other = line(apart, spec.from().lanes().width(), spec.lanes().width(), from, to);
+        return spec.along() == Side.LEFT ? List.of(along, other) : List.of(other, along);
+    }
+
     @Override
     public List<Way> ways() {
-        return IntStream.rangeClosed(1, spec.lanes().count()).mapToObj(k -> new Way(Way.MAIN, k, Way.MAIN, k))
-                .toList();
+        return spec.both().map(both -> Stream.concat(ways(Way.MAIN, both.ahead()), ways(Way.AGAINST, both.against())))
+                .orElseGet(() -> ways(Way.MAIN, spec.lanes())).toList();
+    }
+
+    private Stream<Way> ways(final String road, final Lanes lanes) {
+        return IntStream.rangeClosed(1, lanes.count()).mapToObj(k -> new Way(road, k, road, k));
     }
 
     @Override
     public List<Pose> path(final Way way, final double apart) {
-        return line(apart, in(spec.from().lanes(), way.in()), in(spec.lanes(), way.out()));
+        if (spec.both().isEmpty()) {
+            return line(apart, in(spec.from().lanes(), way.in()), in(spec.lanes(), way.out()));
+        }
+        final BothWays both = spec.both().get();
+        final boolean back = way.comes().equals(Way.AGAINST);
+        final double wide = spec.lanes().width();
+        final double first = both.middle(back, back ? way.out() : way.in());
+        final double last = both.middle(back, back ? way.in() : way.out());
+        final boolean left = spec.along() == Side.LEFT;
+        final List<Pose> path = line(apart, left ? first : wide - first, left ? last : wide - last);
+        return back ? path.reversed() : path;
     }
 
     /** How far in from the edge it is told along the middle of a lane is. */
@@ -93,18 +144,19 @@ public final class PlainWorks implements Works {
     }
 
     private List<Pose> line(final double apart, final double first, final double last) {
-        final int steps = (int) Math.max(1, Math.ceil(length() / apart));
-        final List<Pose> line = new ArrayList<>();
-        for (int k = 0; k <= steps; k++) {
-            final double s = length() * k / steps;
-            final double in = between(s, first, last);
-            final Spine.Spot at = through.spine().at(s, in);
-            line.add(new Pose(at.x(), at.z(), through.high(s, in), 0));
-        }
-        return line;
+        return line(apart, first, last, 0, length());
     }
 
-    private double between(final double s, final double first, final double last) {
-        return first + (last - first) * through.eased(s);
+    private List<Pose> line(final double apart, final double first, final double last, final double from,
+                            final double to) {
+        final int steps = (int) Math.max(1, Math.ceil((to - from) / apart));
+        final List<Pose> line = new ArrayList<>();
+        for (int k = 0; k <= steps; k++) {
+            final double s = from + (to - from) * k / steps;
+            final double in = top.between(s, first, last);
+            final Spine.Spot at = top.spot(s, in);
+            line.add(new Pose(at.x(), at.z(), top.high(s, in), 0));
+        }
+        return line;
     }
 }

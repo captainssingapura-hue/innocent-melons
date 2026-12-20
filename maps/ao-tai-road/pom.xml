@@ -23,6 +23,12 @@
             <groupId>melons.innocent.maps</groupId>
             <artifactId>map-ao-tai</artifactId>
         </dependency>
+        <!-- what a section's groundwork is specified in -->
+        <dependency>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-roads</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <!-- what a road is specified in, and its checks; and the standards roads are built to -->
         <dependency>
             <groupId>melons.innocent.road</groupId>

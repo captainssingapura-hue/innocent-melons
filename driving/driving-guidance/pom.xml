@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.driving</groupId>
+        <artifactId>driving</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>driving-guidance</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        Where a car is on a map of roads, and how it is led from there to somewhere else, in words: told from the map's
+        sections and nothing else, so that it is the same over any map. Nothing is drawn here.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-sections</artifactId>
+            <version>${road.version}</version>
+        </dependency>
+        <!-- one of the maps it is tried over -->
+        <dependency>
+            <groupId>melons.innocent.maps</groupId>
+            <artifactId>ao-tai-road</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

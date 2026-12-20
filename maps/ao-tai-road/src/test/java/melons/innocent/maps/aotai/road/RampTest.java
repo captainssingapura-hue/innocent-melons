@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The ramps, and both carriageways wound round each. */
@@ -32,11 +33,53 @@ class RampTest {
         roads.ramps().forEach(this::comesOut);
     }
 
+    /** The carriageways that go round it, or the one road for both, which is told as the eastbound is. */
+    private List<Boolean> ways(final Ramp ramp) {
+        return ramp.together() ? List.of(false) : List.of(false, true);
+    }
+
+    @Test
+    void whereBothCarriagewaysGoRoundAsOneTheyComeToItSideBySideInOnePlane() {
+        final RidgeStandard standard = new RidgeStandard();
+        final List<Ramp> together = roads.ramps().stream().filter(Ramp::together).toList();
+        assertEquals(4, together.size(), "all but the third");
+        for (final Ramp ramp : together) {
+            final Trace round = ramp.wound("both", false);
+            final End out = round.cut(List.of(), ROAD).out();
+            assertEquals(1_440, standard.bothWays().width(), 1e-9);
+            assertEquals(standard.bothWays(), round.from().lanes());
+            lies(round.from(), ramp.westward(false), ramp.westward(true));
+            lies(out, ramp.eastward(false), ramp.eastward(true));
+            assertEquals(ramp.slope(false), -ramp.slope(true));
+            assertThrows(IllegalArgumentException.class, () -> ramp.wound("the westbound alone", true));
+        }
+    }
+
+    /** That the eastbound is at one edge of the road for both, and the westbound at the other; and all in a plane. */
+    private void lies(final End whole, final End east, final End west) {
+        final double wide = new RidgeStandard().lanes().width();
+        final double apart = new RidgeStandard().apart();
+        assertEquals(new RidgeStandard().bothWays().width(), 2 * wide + apart, 1e-9);
+        same(whole.across(wide + apart), east.across(0));
+        same(whole.across(2 * wide + apart), east.across(wide));
+        same(whole.across(0), west.across(wide));
+        same(whole.across(wide), west.across(0));
+        assertEquals(0, Math.abs(Math.IEEEremainder(east.at().heading() - west.at().heading(), 360)) - 180, 1e-9);
+    }
+
+    private void same(final Pose one, final Pose other) {
+        assertEquals(one.x(), other.x(), 0.05);
+        assertEquals(one.z(), other.z(), 0.05);
+        assertEquals(one.up(), other.up(), 0.05);
+    }
+
     private void comesOut(final Ramp ramp) {
-        for (final boolean westbound : new boolean[] {false, true}) {
+        for (final boolean westbound : ways(ramp)) {
             final Trace round = ramp.wound("round", westbound);
             final End out = round.cut(List.of(), ROAD).out();
-            final End asked = westbound ? ramp.westward(true) : ramp.eastward(false);
+            // the one road for both begins at the westbound's edge, where that comes to it going the other way
+            final End asked = ramp.together() ? ramp.eastward(true).reversed() : westbound ? ramp.westward(true) : ramp
+                    .eastward(false);
             assertEquals(asked.at().x(), out.at().x(), 0.01);
             assertEquals(asked.at().z(), out.at().z(), 0.01);
             assertEquals(asked.at().up(), out.at().up(), 0.01);
@@ -59,7 +102,7 @@ class RampTest {
             int over = 0;
             for (final Owned one : near) {
                 for (final Pose at : one.section().works().path(new Way(Way.MAIN, 1, Way.MAIN, 1), 500)) {
-                    final List<Double> heights = works.heights(at.x(), at.z()).values().stream().sorted().toList();
+                    final List<Double> heights = works.levels(at.x(), at.z());
                     for (int k = 1; k < heights.size(); k++) {
                         final double room = heights.get(k) - heights.get(k - 1);
                         // where one piece goes on from another both are there, at one height
@@ -87,12 +130,12 @@ class RampTest {
         roads.ramps().forEach(ramp -> assertEquals(List.of(), sharing(ramp)));
         final Ramp ramp = roads.ramps().getFirst();
         assertTrue(sharing(new Ramp(ramp.x(), ramp.z(), ramp.way(), ramp.west(), ramp.east(), 20, ramp.inner(), ramp
-                .outer())).stream().anyMatch(one -> one.startsWith("Eastbound") && one.contains("at one place, 5.")));
+                .outer())).stream().anyMatch(one -> one.startsWith("Eastbound goes over itself, 5.")));
     }
 
     private List<String> sharing(final Ramp ramp) {
-        final List<Owned> sections = Stream.of(ramp.wound("Eastbound", false), ramp.wound("Westbound", true)).flatMap(
-                trace -> trace.cut(List.of(), ROAD).sections().stream()).toList();
+        final List<Owned> sections = ways(ramp).stream().map(way -> ramp.wound(way ? "Westbound" : "Eastbound", way))
+                .flatMap(trace -> Stream.of(new Owned(trace.whole(), ROAD))).toList();
         final RidgeStandard standard = new RidgeStandard();
         return new MapChecks(new MapWorks(new RoadMap(List.of(new Road(RidgeRoads.NAME, RidgeRoad.WINDING)), List.of(),
                 sections)), asked -> standard.rules((RidgeRoad) asked)).together().sharing();
@@ -107,7 +150,7 @@ class RampTest {
         final AoTai ridge = new AoTai();
         final OverLand over = new OverLand(ridge.chart().base().natural(), ridge.chart().base().called().datum());
         for (final Ramp ramp : roads.ramps()) {
-            for (final boolean westbound : new boolean[] {false, true}) {
+            for (final boolean westbound : ways(ramp)) {
                 over.deck("a ramp", List.of(ramp.wound("round", westbound))).stops().forEach(stop -> assertTrue(stop
                         .over() > 8, "too near the ground at " + stop));
             }

@@ -1,5 +1,7 @@
 package melons.innocent.road.sections.making;
 
+import melons.innocent.road.sections.Step;
+
 import java.util.List;
 
 /** How a road rises and falls, once it is known where it goes. Part of making a specification. */

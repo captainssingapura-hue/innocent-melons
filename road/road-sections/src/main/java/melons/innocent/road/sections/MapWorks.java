@@ -101,13 +101,14 @@ public final class MapWorks {
         final Owned.Owner of = new Owned.Owner.OfRoad(road);
         final List<Course> courses = new ArrayList<>(entries().stream().filter(end ->
                 owned.get(end.section()).of().equals(of)).map(end -> straight(road, end)).toList());
-        final Set<String> gone = new HashSet<>();
-        courses.forEach(course -> course.steps().forEach(step -> gone.add(step.section())));
+        final Set<List<String>> gone = new HashSet<>();
+        courses.forEach(course -> course.steps().forEach(step -> gone.add(List.of(step.section(), step.comes()))));
         // what is left of it goes round, and comes on to the map nowhere
         for (final Joint end : comes) {
-            if (owned.get(end.section()).of().equals(of) && !gone.contains(end.section())) {
+            if (owned.get(end.section()).of().equals(of) && !end.road().equals(Way.BRANCH) && !gone
+                    .contains(List.of(end.section(), end.road()))) {
                 final Course course = straight(road, end);
-                course.steps().forEach(step -> gone.add(step.section()));
+                course.steps().forEach(step -> gone.add(List.of(step.section(), step.comes())));
                 courses.add(course);
             }
         }
@@ -122,11 +123,15 @@ public final class MapWorks {
         Optional<Joint> at = Optional.of(entry);
         while (at.isPresent() && !at.get().road().equals(Way.BRANCH)) {
             final Joint in = at.get();
-            if (steps.stream().anyMatch(step -> step.section().equals(in.section()))) {
+            // a road for both ways may be come by again, the other way
+            final boolean back = in.road().equals(Way.AGAINST);
+            if (steps.stream().anyMatch(step -> step.section().equals(in.section()) && step.comes().equals(Way.AGAINST)
+                    == back)) {
                 break;
             }
+            final String on = back ? Way.AGAINST : Way.MAIN;
             final Optional<Joint> out = works.get(in.section()) instanceof JunctionWorks junction ? through(road, in,
-                    junction) : Optional.of(new Joint(in.section(), Way.MAIN, works.get(in.section()).out(Way.MAIN)));
+                    junction) : Optional.of(new Joint(in.section(), on, works.get(in.section()).out(on)));
             if (out.isEmpty()) {
                 break;
             }
@@ -185,6 +190,11 @@ public final class MapWorks {
             }
         });
         return heights;
+    }
+
+    /** Every height there is road at over a place on the map, the lowest first. */
+    public List<Double> levels(final double x, final double z) {
+        return works.values().stream().flatMap(one -> one.heights(x, z).stream()).sorted().toList();
     }
 
     /**

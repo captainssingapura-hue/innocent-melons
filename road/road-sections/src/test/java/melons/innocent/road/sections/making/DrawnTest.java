@@ -8,6 +8,7 @@ import melons.innocent.road.sections.JunctionChecks;
 import melons.innocent.road.sections.JunctionWorks;
 import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.Owned;
+import melons.innocent.road.sections.Step;
 import melons.innocent.road.sections.Way;
 import melons.innocent.road.spec.Pose;
 import org.junit.jupiter.api.Test;

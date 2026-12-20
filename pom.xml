@@ -40,6 +40,8 @@
         <module>integrated-demos</module>
         <!-- the same bases seen from straight above -->
         <module>maps</module>
+        <!-- cars on roads; where one is on a map of them, and how it is led: the walk along the Ao-Tai road has that -->
+        <module>driving</module>
         <!-- maps set aside: the village, the town and the forest road, on level ground -->
         <module>legacy</module>
         <module>lifts-lab</module>

@@ -6,8 +6,11 @@ import melons.innocent.road.sections.End;
 import melons.innocent.road.sections.MapChecks;
 import melons.innocent.road.sections.MapWorks;
 import melons.innocent.road.sections.Owned;
+import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.Way;
+import melons.innocent.road.sections.Works;
 import melons.innocent.road.sections.making.Trace;
+import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Side;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
@@ -38,11 +41,32 @@ class RidgeRoadsTest {
         final MapWorks works = new MapWorks(roads.map());
         assertEquals(List.of(), checks(works).found());
         // one way there and back, gone through from its one end to its other
-        assertEquals(1, works.courses(RidgeRoads.NAME).size());
         assertEquals(1, works.entries().size());
         assertEquals(1, works.exits().size());
-        assertEquals(roads.map().sections().size(), works.courses(RidgeRoads.NAME).stream().mapToInt(course -> course
-                .steps().size()).sum());
+        assertEquals(1, works.courses(RidgeRoads.NAME).size());
+        // a section to each stretch and each way round a ramp, and one where it turns back
+        final int together = (int) roads.ramps().stream().filter(Ramp::together).count();
+        assertEquals(2 * many + 2 * roads.ramps().size() - together + 1, roads.map().sections().size());
+        // and round a ramp that both go round as one road it is gone twice, once each way
+        assertEquals(roads.map().sections().size() + together, works.courses(RidgeRoads.NAME).getFirst().steps()
+                .size());
+    }
+
+    @Test
+    void aSectionIsTheRoadItWouldBeCutUpWhereverItChanges() {
+        for (final boolean westbound : new boolean[] {false, true}) {
+            for (final Trace trace : roads.along(westbound)) {
+                final Works whole = trace.whole().works();
+                final Trace.Cut cut = trace.cut(List.of(), new Owned.Owner.OfRoad(RidgeRoads.NAME));
+                assertEquals(cut.out(), whole.out(Way.MAIN));
+                for (final Owned one : cut.sections()) {
+                    for (final Pose at : one.section().works().outline(10_000)) {
+                        assertTrue(whole.heights(at.x(), at.z()).stream().anyMatch(up -> Math.abs(up - at.up()) < 1e-6),
+                                one.section().name() + " at " + at);
+                    }
+                }
+            }
+        }
     }
 
     @Test
@@ -76,8 +100,8 @@ class RidgeRoadsTest {
     void noBendIsTighterThanAHundredAndFiftyMetres() {
         // but round the ramp
         roads.map().sections().stream().filter(one -> one.asked().stated().isEmpty()).forEach(one ->
-                assertTrue(Math.abs(one.section().works().out(Way.MAIN).bend().value()) <= 1 / 15_000.0,
-                        one.section().name()));
+                ((PlainSection) one.section()).line().bends().forEach(bend -> assertTrue(Math.abs(bend.to()) <= 1
+                        / 15_000.0, one.section().name())));
     }
 
     @Test
@@ -138,16 +162,26 @@ class RidgeRoadsTest {
                 for (final Deck.Stop stop : deck.stops()) {
                     final Profile.Stop crest = nearest(ridge.crest(), stop);
                     final double left = left(ridge.crest(), stop);
-                    assertTrue(westbound ? left > 0 : left < 0, deck.name() + " is over the crest at " + stop);
+                    assertTrue((westbound ? left > 0 : left < 0) || westbound && comesOver(stop), deck.name()
+                            + " is over the crest at " + stop);
                     // but by a ramp: from the top of one it is some way to the mountain
                     final double ramp = Math.min(stop.gone(), deck.length() - stop.gone());
                     assertTrue(stop.up() - crest.metres() < 115 || ramp < 400, deck.name() + " is too high at " + stop);
-                    assertTrue(stop.over() > -30, deck.name() + " is too deep at " + stop);
+                    // but before the first ramp, where the westbound comes over in a tunnel under the crest
+                    final boolean under = westbound && k == 1 && stop.gone() < 1_100;
+                    assertTrue(stop.over() > (under ? -60 : -30), deck.name() + " is too deep at " + stop);
                 }
-                assertTrue(deck.where(metres -> metres < Lines.CUT) < deck.length() / 20);
+                // before the first ramp the westbound comes over under the crest, and is in it for half a kilometre
+                assertTrue(deck.where(metres -> metres < Lines.CUT) < deck.length() / (westbound && k == 1 ? 12 : 20));
                 assertTrue(deck.where(metres -> metres > Lines.BRIDGED) > deck.length() / 2);
             }
         }
+    }
+
+    /** Whether a place is by a ramp that both go round as one road, where the westbound comes over to the eastbound. */
+    private boolean comesOver(final Deck.Stop stop) {
+        return roads.ramps().stream().filter(Ramp::together).anyMatch(ramp -> Math.hypot(ramp.x() - stop.x(), ramp.z()
+                - stop.z()) < 600);
     }
 
     private Profile.Stop nearest(final Profile crest, final Deck.Stop stop) {
@@ -182,7 +216,7 @@ class RidgeRoadsTest {
                 for (final End end : List.of(ramp.westward(westbound), ramp.eastward(westbound))) {
                     final double right = (end.at().x() / 100 - ramp.x()) * Math.cos(way) - (end.at().z() / 100 - ramp
                             .z()) * Math.sin(way);
-                    assertTrue(westbound ? right < -60 : right > 50, "" + right);
+                    assertTrue(westbound && !ramp.together() ? right < -60 : right > 50, "" + right);
                 }
             }
         }

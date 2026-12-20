@@ -72,7 +72,12 @@ record Spine(double x, double z, double way, int inward, double from, double to,
 
     /** A place on the map told from it: from the place of it nearest there. */
     Told told(final double px, final double pz) {
-        double s = nearest(px, pz) * length / (knots.size() - 1);
+        return told(px, pz, 0, knots.size() - 1);
+    }
+
+    /** The same, about its knots from the {@code first} to the {@code last} alone: it may come by more than once. */
+    Told told(final double px, final double pz, final int first, final int last) {
+        double s = nearest(px, pz, first, last) * length / (knots.size() - 1);
         double in = 0;
         for (int k = 0; k < CLOSER; k++) {
             final Spot on = at(s, 0);
@@ -88,14 +93,14 @@ record Spine(double x, double z, double way, int inward, double from, double to,
     }
 
     /** Which of its knots is nearest to a place. */
-    private int nearest(final double px, final double pz) {
+    private int nearest(final double px, final double pz, final int first, final int last) {
         final double apart = Math.max(length / (knots.size() - 1), CLOSE);
-        int best = 0;
-        for (int k = 0; k < knots.size(); k += FEW) {
+        int best = first;
+        for (int k = first; k <= last; k += FEW) {
             best = far(k, px, pz) < far(best, px, pz) ? k : best;
         }
         double nearest = far(best, px, pz);
-        for (int k = 0; k < knots.size();) {
+        for (int k = first; k <= last;) {
             final double off = far(k, px, pz);
             if (off < nearest || off == nearest && k < best) {
                 nearest = off;

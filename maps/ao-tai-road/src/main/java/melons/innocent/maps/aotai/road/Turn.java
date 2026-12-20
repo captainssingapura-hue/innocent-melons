@@ -1,7 +1,7 @@
 package melons.innocent.maps.aotai.road;
 
 import melons.innocent.road.sections.End;
-import melons.innocent.road.sections.making.Step;
+import melons.innocent.road.sections.Step;
 import melons.innocent.road.sections.making.Trace;
 import melons.innocent.road.spec.Side;
 

@@ -18,7 +18,7 @@ import com.example.fxsuite.vulkan.view.Beam;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Truly;
-import melons.innocent.grounds.works.Shown;
+import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.grounds.works.WorksPlace;
 import melons.innocent.towers.core.Tower;
@@ -66,12 +66,12 @@ class TownMeasuredOnTheCardTest {
     void theTownIsMeasuredFromFourViews() throws InterruptedException {
         final long making = System.nanoTime();
         final OnTheBaseMap built = new OnTheBaseMap(new Tower());
-        final Shown shown = new Shown(new Sited(built.rim().natural(), built.kinds(), built.composed(),
+        final Composed composed = new Composed(new Sited(built.rim().natural(), built.kinds(), built.composed(),
                 built.lettings(), built.furniture()));
-        final InScene setting = new InScene(shown.scenes().get(shown.first()), false);
+        final InScene setting = new InScene(composed.scene(), false);
         try (Card card = new Card(); Canvas full = card.canvas(1_920, 1_080)) {
             final Laid laid = new Laid().asking(card.rays());
-            try (WorksPlace place = new WorksPlace(card, laid, shown, setting, Optional.empty(), Optional.empty());
+            try (WorksPlace place = new WorksPlace(card, laid, composed, setting, Optional.empty(), Optional.empty());
                  Shaded shadows = new Shaded(card, laid, 4_096); Developing developing = new Developing(card);
                  Lamps lamps = card.lamps()) {
                 lamps.filled(new Lamping(place.lights()).packed());

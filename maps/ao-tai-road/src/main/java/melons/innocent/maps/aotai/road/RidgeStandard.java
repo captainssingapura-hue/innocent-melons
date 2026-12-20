@@ -1,5 +1,11 @@
 package melons.innocent.maps.aotai.road;
 
+import melons.innocent.road.sections.BothWays;
+import melons.innocent.road.sections.Lanes;
+import melons.innocent.road.sections.dressing.CommonDressing;
+import melons.innocent.road.sections.dressing.Dressing;
+import melons.innocent.road.sections.dressing.Kerb;
+import melons.innocent.road.sections.dressing.Mark;
 import melons.innocent.road.spec.Authority;
 import melons.innocent.road.spec.Side;
 import melons.innocent.road.standard.Falls;
@@ -28,6 +34,51 @@ public record RidgeStandard() implements Standard<RidgeRoad> {
     private static final double FOOTWAY = 2;
     private static final double BANKING = 6;
     private static final double DRAINED = 0.5;
+    /** What lies across either carriageway, from its left edge: a shoulder, its lane, and a wider shoulder. */
+    private static final double INNER = 75;
+    private static final double LANE = 375;
+    private static final double OUTER = 225;
+    private static final double APART = 90;
+    private static final double PAINTED = 15;
+    /** A kerb: how wide, and how high over the pavement's edge, in centimetres. */
+    private static final double KERB_WIDE = 15;
+    private static final double KERB_HIGH = 10;
+
+    /** What lies across either carriageway of a road of either class: one lane, its wide shoulder on the right. */
+    public Lanes lanes() {
+        return new Lanes(INNER, List.of(LANE), OUTER);
+    }
+
+    /**
+     * What lies across the road where both carriageways are one, from the westbound's edge: each has its lane and its
+     * wide shoulder as ever, and between them, for nobody to drive on, is as much as they have there apart: both their
+     * narrow shoulders, and what their barriers take up that end where the two come together. The lines beside that
+     * are painted on either side of where it begins, and lie where the carriageways' own do.
+     */
+    public Lanes bothWays() {
+        return new Lanes(OUTER, List.of(LANE - PAINTED / 2, 2 * INNER + APART + PAINTED, LANE - PAINTED / 2), OUTER);
+    }
+
+    /** How that is shared: what goes west on its left, and what goes east on its right, each as on its own road. */
+    public BothWays shared() {
+        return new BothWays(lanes(), APART, lanes());
+    }
+
+    /** How far apart the two carriageways are where they come together, for a kerb and a barrier to either. */
+    public double apart() {
+        return APART;
+    }
+
+    /** What it has there besides its pavement: what it has anywhere, and a yellow line on either side of its middle. */
+    public Dressing bothWaysDressed() {
+        final Dressing usual = dressing();
+        return usual.with(usual.marks().between(new Mark(PAINTED, Mark.Paint.YELLOW)));
+    }
+
+    /** What a road of either class has besides its pavement: what the common standard has along any, and a kerb. */
+    public Dressing dressing() {
+        return new CommonDressing().dressing().with(new Kerb(KERB_WIDE, KERB_HIGH));
+    }
 
     @Override
     public String name() {

@@ -8,6 +8,8 @@ import melons.innocent.core.scene.Form;
 /**
  * Ground under a surface, as a form that is asked: within a box's footprint, solid from the box's bottom up to the
  * surface. How far off its top is, is reckoned square to the slope there, so it never says more room than there is.
+ * Over a pit dug in it that is as far as the nearest of the pit's floor and sides, where that is further than the
+ * ground as it lies.
  */
 public record Heaped(Bounds box, Surface top) implements Form, Scalar {
 
@@ -15,8 +17,15 @@ public record Heaped(Bounds box, Surface top) implements Form, Scalar {
     public Off off(final Spot spot) {
         final double across = Math.clamp(spot.across(), box.least().across(), box.most().across());
         final double along = Math.clamp(spot.along(), box.least().along(), box.most().along());
-        final Spot faces = top.facing(across, along);
-        final double over = (spot.up() - top.high(across, along)) * faces.up();
+        Spot faces = top.leaning(across, along);
+        double over = (spot.up() - top.bare(across, along)) * faces.up();
+        for (final Dug pit : top.pits()) {
+            if (pit.holds(across, along)) {
+                final Off in = pit.off(new Spot(across, spot.up(), along));
+                faces = in.far() > over ? in.out() : faces;
+                over = Math.max(over, in.far());
+            }
+        }
         final double beside = Math.hypot(spot.across() - across, spot.along() - along);
         if (beside > 0) {
             // beside its footprint: as far as its side is, or its top where that is further

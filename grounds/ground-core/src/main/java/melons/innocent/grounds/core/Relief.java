@@ -1,6 +1,7 @@
 package melons.innocent.grounds.core;
 
 import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.core.index.Bounds;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +31,7 @@ import java.util.Optional;
  */
 public record Relief(double side, double deep, double tile, double apart, double high, double reach, double scarp,
                      double basinOut, double basinDeep, double valleyWide, double valleyHead, double soft,
-                     List<Pad> pads, Optional<Heights> heights, int grown) implements Scalar {
+                     List<Dug> pads, Optional<Heights> heights, int grown) implements Scalar {
 
     public Relief {
         pads = List.copyOf(pads);
@@ -64,14 +65,6 @@ public record Relief(double side, double deep, double tile, double apart, double
         return share >= 1 ? 0 : 0.5 * (1 + Math.cos(Math.PI * share));
     }
 
-    /** This land with {@code pad} cut into it besides. */
-    public Relief with(final Pad pad) {
-        final List<Pad> more = new ArrayList<>(pads);
-        more.add(pad);
-        return new Relief(side, deep, tile, apart, high, reach, scarp, basinOut, basinDeep, valleyWide, valleyHead,
-                soft, more, heights, grown);
-    }
-
     /**
      * This land in blocks {@code times} as large each way and high, the points of their surfaces as many times as
      * far apart: the same shape in fewer, coarser blocks, as it is had from far off. A block has as many points as a
@@ -95,11 +88,49 @@ public record Relief(double side, double deep, double tile, double apart, double
         return 0.35 * tile;
     }
 
+    /** This land with {@code more} dug in it besides. */
+    public Relief with(final List<Dug> more) {
+        final List<Dug> all = new ArrayList<>(pads);
+        all.addAll(more);
+        return dug(all);
+    }
+
+    /** This land for whoever asks only about what is over or under a box: with nothing dug in it elsewhere. */
+    public Relief near(final Bounds box) {
+        return dug(pads.stream().filter(pad -> pad.over(box)).toList());
+    }
+
+    private Relief dug(final List<Dug> all) {
+        return new Relief(side, deep, tile, apart, high, reach, scarp, basinOut, basinDeep, valleyWide, valleyHead,
+                soft, all, heights, grown);
+    }
+
+    /**
+     * How high the land as nature left it is made at a spot: straight from point to point of its surface, as it is
+     * drawn and walked on.
+     */
+    public double made(final double across, final double along) {
+        final double column = Math.clamp(Math.floor((across + side / 2) / apart), 0, Math.rint(side / apart) - 1);
+        final double row = Math.clamp(Math.floor((along + deep / 2) / apart), 0, Math.rint(deep / apart) - 1);
+        final double x = column * apart - side / 2;
+        final double z = row * apart - deep / 2;
+        final double s = Math.clamp((across - x) / apart, 0, 1);
+        final double t = Math.clamp((along - z) / apart, 0, 1);
+        final double first = natural(x, z);
+        final double opposite = natural(x + apart, z + apart);
+        if (s >= t) {
+            final double beside = natural(x + apart, z);
+            return first + s * (beside - first) + t * (opposite - beside);
+        }
+        final double beyond = natural(x, z + apart);
+        return first + s * (opposite - beyond) + t * (beyond - first);
+    }
+
     /** How high the land is at the spot so far across and along, with whatever is cut into it. */
     public double high(final double across, final double along) {
         double high = natural(across, along);
-        for (final Pad pad : pads) {
-            high = pad.holds(across, along) ? Math.min(high, pad.level()) : high;
+        for (final Dug pad : pads) {
+            high = Math.min(high, pad.high(across, along));
         }
         return high;
     }

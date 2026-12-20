@@ -1,7 +1,6 @@
 package melons.innocent.maps.aotai.road;
 
 import melons.innocent.grounds.core.Relief;
-import melons.innocent.road.sections.Owned;
 import melons.innocent.road.sections.Way;
 import melons.innocent.road.sections.making.Trace;
 import melons.innocent.road.spec.Pose;
@@ -27,9 +26,8 @@ public record OverLand(Relief land, double datum) {
     public Deck deck(final String name, final List<Trace> road) {
         final List<Deck.Stop> stops = new ArrayList<>();
         double gone = 0;
-        for (final Owned one : road.stream().flatMap(trace -> trace.cut(List.of(), new Owned.Owner.OfRoad(
-                RidgeRoads.NAME)).sections().stream()).toList()) {
-            for (final Pose at : one.section().works().path(new Way(Way.MAIN, 1, Way.MAIN, 1), APART)) {
+        for (final Trace one : road) {
+            for (final Pose at : one.whole().works().path(new Way(Way.MAIN, 1, Way.MAIN, 1), APART)) {
                 final double x = at.x() / METRE;
                 final double z = at.z() / METRE;
                 final double on = stops.isEmpty() ? 0 : Math.hypot(x - stops.getLast().x(), z - stops.getLast().z());

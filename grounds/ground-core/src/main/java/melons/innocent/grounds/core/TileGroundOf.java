@@ -34,13 +34,17 @@ public record TileGroundOf(Attribute relief, Attribute at, boolean piecewise) im
         final Relief land = (Relief) given.get(0);
         final Spot corner = new Stack(land).corner((TileAt) given.get(1));
         final double size = land.tile();
-        final Surface surface = new Lined(new Bounds(new Spot(0, 0, 0), new Spot(size, 0, size)), land.apart(),
-                (x, z) -> land.high(corner.across() + x, corner.along() + z) - corner.up()).surface();
+        final Bounds over = new Bounds(new Spot(0, 0, 0), new Spot(size, 0, size));
+        // the ground as nature left it, and whatever is dug in this tile: of what is dug elsewhere it knows nothing
+        final Bounds there = new Bounds(corner, corner.plus(new Spot(size, 0, size)));
+        final Surface surface = new Lined(over, land.apart(),
+                (x, z) -> land.natural(corner.across() + x, corner.along() + z) - corner.up()).surface().with(land
+                        .pads().stream().filter(pad -> pad.over(there)).map(pad -> pad.from(corner)).toList());
         if (!piecewise) {
             return surface;
         }
         final Bounds box = new Bounds(new Spot(0, 0, 0), new Spot(size, size, size));
-        final boolean full = surface.lattice().highs().stream().allMatch(high -> high >= size);
+        final boolean full = surface.reach(over).least().up() >= size;
         return new Pieces(box, List.of(full ? new Piece(box, Ground.ROCK) : new Piece(box, Ground.ROCK, surface)));
     }
 }
