@@ -18,7 +18,8 @@ import melons.innocent.grounds.works.under.SpiralTower;
 import melons.innocent.grounds.works.under.Structures;
 import melons.innocent.grounds.works.under.Supporting;
 import melons.innocent.grounds.works.under.Underworks;
-import melons.innocent.road.sections.PlainSection;
+import melons.innocent.road.sections.JunctionSection;
+import melons.innocent.road.sections.Section;
 import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.spec.CarrierType;
 
@@ -39,10 +40,16 @@ public record LaidRoad(Supporting work, List<Of> roads, double datum) implements
     /**
      * A section, and what it has besides its pavement.
      *
-     * @param section  the section
+     * @param section  the section: any but a junction, which goes along nothing
      * @param dressing that, as it is said of it, of its road or of its class
      */
-    public record Of(PlainSection section, Dressing dressing) {
+    public record Of(Section section, Dressing dressing) {
+
+        public Of {
+            if (section instanceof JunctionSection) {
+                throw new IllegalArgumentException(section.name() + " is a junction, and no road");
+            }
+        }
     }
 
     public LaidRoad {

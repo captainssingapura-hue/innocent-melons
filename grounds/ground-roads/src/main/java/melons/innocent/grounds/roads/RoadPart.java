@@ -15,7 +15,7 @@ import melons.innocent.core.scene.Boxes;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.physics.existences.Aspects;
-import melons.innocent.road.sections.PlainSection;
+import melons.innocent.road.sections.Section;
 import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.spec.CarrierType;
 
@@ -86,11 +86,11 @@ public record RoadPart() implements Paved {
     @Override
     public Map<Attribute, Slot> slots() {
         final Map<Attribute, Slot> slots = new HashMap<>();
-        slots.put(stated(), new Slot(PlainSection.class, new Source.Given()));
+        slots.put(stated(), new Slot(Section.class, new Source.Given()));
         slots.put(reach(), new Slot(Reach.class, new Source.Given()));
         slots.put(dressing(), new Slot(Dressing.class, new Source.Usual(new Dressing())));
         slots.put(carried(), new Slot(Carried.class, new Source.Usual(new Carried(CarrierType.EARTH))));
-        slots.put(top(), new Slot(Strip.class, new Source.Derived(new TopOf(stated(), reach()))));
+        slots.put(top(), new Slot(Breadth.class, new Source.Derived(new TopOf(stated(), reach()))));
         slots.put(underside(), new Slot(Strip.class, shape(PartShapeOf.Which.UNDERSIDE)));
         slots.put(boxes(), new Slot(Boxes.class, shape(PartShapeOf.Which.BOXES)));
         slots.put(solid(), new Slot(Mass.class, shape(PartShapeOf.Which.SOLID)));

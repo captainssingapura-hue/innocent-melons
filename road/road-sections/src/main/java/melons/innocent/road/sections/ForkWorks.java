@@ -15,7 +15,7 @@ import java.util.OptionalDouble;
  * at any place, and the ways through it. A fork where roads come together is one where they part, gone through the
  * other way, so there is one working out for both.
  */
-public final class ForkWorks implements Works {
+public final class ForkWorks implements Lengthwise {
 
     private final ForkSection spec;
     private final Parted parted;
@@ -79,6 +79,7 @@ public final class ForkWorks implements Works {
     }
 
     /** How far on it goes, along the edge it is told by. */
+    @Override
     public double length() {
         return spec.run().length();
     }
@@ -112,6 +113,16 @@ public final class ForkWorks implements Works {
         }
         return List.of(far, List.of(standing(parted.spine().at(length, branch.edge(length))), standing(parted.across(
                 length, 0))), outer);
+    }
+
+    @Override
+    public List<List<Pose>> lines(final double apart, final double from, final double to) {
+        return new ForkLines(spec, parted).surface(apart, from, to);
+    }
+
+    /** Where its lanes' edges are, from so far along it to so far. */
+    public List<Ruled> ruled(final double apart, final double from, final double to) {
+        return new ForkLines(spec, parted).ruled(apart, from, to);
     }
 
     @Override

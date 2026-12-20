@@ -10,7 +10,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /** What can be told of a section with two ends. */
-public final class PlainWorks implements Works {
+public final class PlainWorks implements Lengthwise {
 
     private static final double METRE = 100;
 
@@ -50,6 +50,7 @@ public final class PlainWorks implements Works {
     }
 
     /** How far on it goes, along the edge it is told by. */
+    @Override
     public double length() {
         return top.length();
     }
@@ -111,6 +112,12 @@ public final class PlainWorks implements Works {
         final List<Pose> along = line(apart, 0, 0, from, to);
         final List<Pose> other = line(apart, spec.from().lanes().width(), spec.lanes().width(), from, to);
         return spec.along() == Side.LEFT ? List.of(along, other) : List.of(other, along);
+    }
+
+    /** Its two edges: it is straight across between them. */
+    @Override
+    public List<List<Pose>> lines(final double apart, final double from, final double to) {
+        return sides(apart, from, to);
     }
 
     @Override

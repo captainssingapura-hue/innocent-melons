@@ -5,8 +5,8 @@ import melons.innocent.grounds.roads.LaidRoad;
 import melons.innocent.grounds.works.under.Matching;
 import melons.innocent.grounds.works.under.Supporting;
 import melons.innocent.grounds.works.under.SupportingText;
+import melons.innocent.road.sections.Lengthwise;
 import melons.innocent.road.sections.PlainSection;
-import melons.innocent.road.sections.PlainWorks;
 import melons.innocent.road.sections.RoadMap;
 import melons.innocent.road.sections.dressing.Dressing;
 
@@ -88,6 +88,6 @@ public record RidgeGroundworks() implements StatelessFunctionalObject {
     /** How they match the road. */
     public Matching matching() {
         return new Matching(sections().values().stream().collect(Collectors.toMap(one -> one.section().name(),
-                one -> new PlainWorks(one.section()).length() / METRE)), all());
+                one -> ((Lengthwise) one.section().works()).length() / METRE)), all());
     }
 }

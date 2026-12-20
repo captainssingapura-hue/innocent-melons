@@ -21,36 +21,34 @@ import java.util.Map;
  * The lines painted along a part of a section, as its specification has them. Strokes are counted from where the
  * section begins, so that they go on over a join between two parts of it.
  *
- * @param top    the pavement's top
- * @param lanes  its lanes
- * @param marks  the lines
- * @param begins how far along the section the part begins, in centimetres
+ * @param pavement what they are painted on
+ * @param lines    them
+ * @param begins   how far along the section the part begins, in centimetres
  */
-record Painted(Strip top, Lanes lanes, Marks marks, double begins) {
+record Painted(List<Flat> pavement, List<Ruling.Line> lines, double begins) {
 
     /** How far over the pavement paint is drawn, so that the two are not in one plane. */
     private static final double THICK = 1;
     /** A line is no further than this over the pavement that it is on, or under it. */
     private static final double NEAR = 50;
 
-    /** Them all, a sheet to each colour there is. */
-    List<Sheet> sheets() {
-        final Map<Mark.Paint, List<Flat>> lines = new EnumMap<>(Mark.Paint.class);
-        final double last = lanes.line(lanes.count());
-        marks.left().ifPresent(mark -> painted(mark, lanes.line(0), lines));
-        marks.right().ifPresent(mark -> painted(mark, last - mark.wide(), lines));
-        for (int lane = 1; lane < lanes.count(); lane++) {
-            final double middle = lanes.line(lane);
-            marks.between().ifPresent(mark -> painted(mark, middle - mark.wide() / 2, lines));
-        }
-        return lines.entrySet().stream().map(one -> new Sheets().of(laid(one.getValue()), cover(one.getKey())))
-                .toList();
+    Painted {
+        pavement = List.copyOf(pavement);
+        lines = List.copyOf(lines);
     }
 
-    private void painted(final Mark mark, final double in, final Map<Mark.Paint, List<Flat>> lines) {
-        final Strip line = from(in, mark.wide());
-        lines.computeIfAbsent(mark.paint(), none -> new ArrayList<>()).addAll(mark.broken() ? broken(line, mark) : line
-                .flats());
+    /** Those of a road whose lanes lie across it alike all the way. */
+    Painted(final Strip top, final Lanes lanes, final Marks marks, final double begins) {
+        this(top.flats(), new Ruling(marks).across(top, lanes), begins);
+    }
+
+    /** Them all, a sheet to each colour there is. */
+    List<Sheet> sheets() {
+        final Map<Mark.Paint, List<Flat>> painted = new EnumMap<>(Mark.Paint.class);
+        lines.forEach(line -> painted.computeIfAbsent(line.mark().paint(), none -> new ArrayList<>()).addAll(line.mark()
+                .broken() ? broken(line.where(), line.mark()) : line.where().flats()));
+        return painted.entrySet().stream().map(one -> new Sheets().of(laid(one.getValue()), cover(one.getKey())))
+                .toList();
     }
 
     private Cover cover(final Mark.Paint paint) {
@@ -61,20 +59,14 @@ record Painted(Strip top, Lanes lanes, Marks marks, double begins) {
         };
     }
 
-    /** A line from so far in from the left edge, so wide. */
-    private Strip from(final double in, final double wide) {
-        return top.leftward(-in - wide, -in);
-    }
-
     /**
      * As much over the pavement everywhere as paint is thick: cut where the pavement's own flat pieces meet. Where the
      * road winds over itself a line is over or under other turns of it as well, and is laid on none but its own.
      */
-    private List<Flat> laid(final List<Flat> lines) {
-        final List<Flat> pavement = top.flats();
+    private List<Flat> laid(final List<Flat> all) {
         final List<Bounds> boxes = pavement.stream().map(Flat::round).toList();
         final List<Flat> laid = new ArrayList<>();
-        for (final Flat line : lines) {
+        for (final Flat line : all) {
             final Bounds box = line.round();
             final Spot more = new Spot(0, NEAR, 0);
             final Bounds near = new Bounds(box.least().minus(more), box.most().plus(more));
