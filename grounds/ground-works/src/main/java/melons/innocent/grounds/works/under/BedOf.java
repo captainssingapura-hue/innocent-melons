@@ -10,7 +10,7 @@ import melons.innocent.grounds.core.Strip;
 
 import java.util.List;
 
-/** A groundwork's {@link Bed}, from what is stated of it and from what it asks of each thing it supports. */
+/** A groundwork's {@link Surfaces}, from what is stated of it and from what it asks of each thing it supports. */
 record BedOf(Attribute stated, Attribute supported, List<Attribute> undersides) implements Derivation {
 
     @Override
@@ -25,6 +25,6 @@ record BedOf(Attribute stated, Attribute supported, List<Attribute> undersides) 
 
     @Override
     public ValueObject computed(final Told told) {
-        return new Bed((Supporting) told.all(0, ValueObject.class).getFirst(), told.all(1, Strip.class)).strip();
+        return new Bed((Supporting) told.all(0, ValueObject.class).getFirst(), told.all(1, Strip.class)).surfaces();
     }
 }

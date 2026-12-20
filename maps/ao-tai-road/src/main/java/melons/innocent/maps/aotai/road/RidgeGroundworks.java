@@ -18,6 +18,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * The groundworks of the road along the ridge that are specified so far, each written down beside the road's own
@@ -27,10 +29,17 @@ public record RidgeGroundworks() implements StatelessFunctionalObject {
 
     private static final double METRE = 100;
 
-    /** All of them, as they are written: those under each section in a file of its own. */
+    /** All of them, as they are written: those under each section in a file of its own, and
+     * then the towers of its ramps, which are for a section of either carriageway. */
     public List<Supporting> all() {
-        return new RidgeRoads().map().sections().stream().flatMap(one -> read(file(one.section().name())).stream())
-                .toList();
+        final Stream<String> along = new RidgeRoads().map().sections().stream().map(one -> file(one.section().name()));
+        final Stream<String> ramps = IntStream.rangeClosed(1, new RidgeRoads().ramps().size()).mapToObj(this::file);
+        return Stream.concat(along, ramps).flatMap(file -> read(file).stream()).toList();
+    }
+
+    /** Where the tower of a ramp is written down, the first from the west being one. */
+    public String file(final int ramp) {
+        return "ramp-" + ramp + ".txt";
     }
 
     /** Where those under a section are written down. */

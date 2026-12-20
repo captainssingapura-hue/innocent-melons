@@ -12,10 +12,12 @@ import melons.innocent.grounds.works.under.Fitted;
 import melons.innocent.grounds.works.under.FittedBox;
 import melons.innocent.grounds.works.under.FittedBridge;
 import melons.innocent.grounds.works.under.FittedRound;
+import melons.innocent.grounds.works.under.FittedTower;
 import melons.innocent.grounds.works.under.Matching;
 import melons.innocent.grounds.works.under.Part;
 import melons.innocent.grounds.works.under.RoundTunnel;
 import melons.innocent.grounds.works.under.Sides;
+import melons.innocent.grounds.works.under.SpiralTower;
 import melons.innocent.maps.aotai.AoTai;
 import melons.innocent.maps.aotai.road.PiersClear;
 import melons.innocent.maps.aotai.road.RidgeGroundworks;
@@ -76,6 +78,13 @@ class BedsTest {
                     assertEquals(List.of(), new FittedRound(round, road.undersides(), ridge.natural(), datum)
                             .problems());
                     assertEquals(new Beds().rounded(part), round);
+                }
+                case SpiralTower tower -> {
+                    final FittedTower fitted = new FittedTower(tower, road.undersides(), ridge.natural(), datum);
+                    assertEquals(List.of(), fitted.problems());
+                    assertEquals(List.of(), clear.problems(fitted.columns()));
+                    final int ramp = Integer.parseInt(tower.name().replaceAll("\\D", ""));
+                    assertEquals(new Towers().found(ridge, ramp), tower);
                 }
                 case Bridge bridge -> {
                     final FittedBridge fitted = new FittedBridge(bridge, road.undersides(), ridge.natural(), datum);

@@ -15,7 +15,6 @@ import melons.innocent.core.scene.Boxes;
 import melons.innocent.grounds.core.Digs;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Relief;
-import melons.innocent.grounds.core.Strip;
 import melons.innocent.physics.existences.Aspects;
 
 import java.util.HashMap;
@@ -98,7 +97,7 @@ public record Earthworks(List<Attribute> undersides) implements Underworks {
         slots.put(supported(), new Slot(Supported.class, new Source.Given()));
         slots.put(land(), new Slot(Relief.class, new Source.Given()));
         slots.put(datum(), new Slot(Datum.class, new Source.Given()));
-        slots.put(bed(), new Slot(Strip.class, new Source.Derived(new BedOf(stated(), supported(), undersides))));
+        slots.put(bed(), new Slot(Surfaces.class, new Source.Derived(new BedOf(stated(), supported(), undersides))));
         slots.put(dug(), new Slot(Digs.class, shape(EarthShapeOf.Which.DUG)));
         slots.put(boxes(), new Slot(Boxes.class, shape(EarthShapeOf.Which.BOXES)));
         slots.put(solid(), new Slot(Mass.class, shape(EarthShapeOf.Which.SOLID)));

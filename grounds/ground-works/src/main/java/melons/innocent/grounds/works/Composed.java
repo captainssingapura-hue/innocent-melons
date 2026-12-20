@@ -15,6 +15,7 @@ import melons.innocent.grounds.walk.Stacked;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 
 /**
@@ -82,7 +83,8 @@ public record Composed(Sited sited, List<Stretch> stretches) {
         final List<Work> works = new ArrayList<>();
         for (int k = 0; k < solids.size(); k++) {
             final Umbrella solid = solids.get(k);
-            works.add(new Work(one.name(), one.dug().get(k), List.of(new Plain(new Bounds(solid.bounds().least().plus(
+            works.add(new Work(one.name(), k < one.dug().size() ? Optional.of(one.dug().get(k)) : Optional
+                    .empty(), List.of(new Plain(new Bounds(solid.bounds().least().plus(
                     at), solid.bounds().most().plus(at)), spot -> solid.form().orElseThrow().off(spot.minus(at))))));
         }
         return works;

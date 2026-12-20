@@ -46,7 +46,7 @@ record EarthShapeOf(Attribute bed, Attribute stated, Attribute land, Attribute d
     @Override
     public ValueObject computed(final Told told) {
         final List<ValueObject> own = told.all(0, ValueObject.class);
-        final Strip there = (Strip) own.get(0);
+        final Strip there = ((Surfaces) own.get(0)).only();
         final Spot begins = there.left().getFirst();
         final Strip bed = there.from(begins);
         final Earthwork work = (Earthwork) own.get(1);

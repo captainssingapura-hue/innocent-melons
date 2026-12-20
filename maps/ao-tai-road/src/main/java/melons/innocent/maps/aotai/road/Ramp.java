@@ -5,7 +5,6 @@ import melons.innocent.road.sections.Step;
 import melons.innocent.road.sections.making.Trace;
 import melons.innocent.road.spec.Side;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -68,18 +67,14 @@ public record Ramp(double x, double z, double way, double west, double east, int
     /**
      * A carriageway round and round it, called {@code name}: eased into its ring, as many times round as it goes, and
      * eased out along the line it came by. It comes off its camber as it is eased in, and is turned into the ring over
-     * a quarter round after that. It is told half a turn at a time, so that no piece of it lies over itself.
+     * a quarter round after that. So it is one spiral, as steep and as tight all the way, between its two ends.
      */
     public Trace wound(final String name, final boolean westbound) {
         final double bend = -1 / ring(westbound).edge();
         final double eased = ring(westbound).eased();
-        final double half = (2 * StrictMath.PI * ring(westbound).edge() * turns - eased) / (2 * turns);
-        final List<Step> bends = new ArrayList<>(List.of(new Step(eased, bend)));
-        for (int k = 0; k < 2 * turns; k++) {
-            bends.add(new Step(half, bend));
-        }
-        bends.add(new Step(eased, 0));
-        final double round = half * 2 * turns;
+        final double round = 2 * StrictMath.PI * ring(westbound).edge() * turns - eased;
+        final double half = round / (2 * turns);
+        final List<Step> bends = List.of(new Step(eased, bend), new Step(round, bend), new Step(eased, 0));
         final List<Step> falls = List.of(new Step(eased, 0), new Step(half / 2, -BANKED), new Step(round - half,
                 -BANKED), new Step(half / 2, 0), new Step(eased, CAMBER));
         final End from = westbound ? eastward(true) : westward(false);

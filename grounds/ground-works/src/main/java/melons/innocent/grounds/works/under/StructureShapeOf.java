@@ -7,13 +7,12 @@ import melons.innocent.core.attributes.Own;
 import melons.innocent.core.attributes.Stage;
 import melons.innocent.core.attributes.Told;
 import melons.innocent.core.scene.Boxes;
-import melons.innocent.grounds.core.Strip;
 
 import java.util.List;
 
 /**
- * An aspect of a bridge or of a tunnel, from its surface and what is stated of it, and from nothing of the land: in
- * its own frame, which begins at the left corner of where its surface begins.
+ * An aspect of a bridge, a tunnel or a spiral tower, from its surface and what is stated of it, and from nothing of the
+ * land: in its own frame, which begins at the left corner of where its surface begins.
  */
 record StructureShapeOf(Attribute bed, Attribute stated, Which which) implements Derivation {
 
@@ -33,12 +32,13 @@ record StructureShapeOf(Attribute bed, Attribute stated, Which which) implements
     @Override
     public ValueObject computed(final Told told) {
         final List<ValueObject> own = told.all(0, ValueObject.class);
-        final Strip there = (Strip) own.get(0);
-        final Strip bed = there.from(there.left().getFirst());
+        final Surfaces there = (Surfaces) own.get(0);
+        final Surfaces from = there.from(there.begins());
         final Standing built = switch ((Supporting) own.get(1)) {
-            case Bridge bridge -> new Built(bridge, bed);
-            case BoxTunnel box -> new BuiltBox(box, bed);
-            case RoundTunnel round -> new BuiltRound(round, bed);
+            case Bridge bridge -> new Built(bridge, from.only());
+            case BoxTunnel box -> new BuiltBox(box, from.only());
+            case RoundTunnel round -> new BuiltRound(round, from.only());
+            case SpiralTower tower -> new BuiltTower(tower, from.each(), there.begins());
             case Earthwork earth -> throw new IllegalArgumentException(earth.name() + " is of earth, and not built");
         };
         return switch (which) {

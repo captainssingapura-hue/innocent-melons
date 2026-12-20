@@ -15,7 +15,6 @@ import melons.innocent.core.scene.Boxes;
 import melons.innocent.grounds.core.Digs;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Relief;
-import melons.innocent.grounds.core.Strip;
 import melons.innocent.physics.existences.Aspects;
 
 import java.util.HashMap;
@@ -23,9 +22,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What is built for something to lie on, a bridge or a tunnel, as a kind of existence: given what is stated of it,
- * and what it supports. It asks each thing it supports for its underside, and nothing else of it; and of the land,
- * which it is given as any groundwork is, nothing at all.
+ * What is built for something to lie on, a bridge, a tunnel or a spiral tower, as a kind of existence: given what is
+ * stated of it, and what it supports. It asks each thing it supports for its underside, and nothing else of it; and of
+ * the land, which it is given as any groundwork is, nothing at all.
  *
  * @param called     the kind's name
  * @param undersides the attribute that is the underside, of each kind of thing that can be supported
@@ -100,7 +99,7 @@ public record Structures(String called, List<Attribute> undersides) implements U
         slots.put(supported(), new Slot(Supported.class, new Source.Given()));
         slots.put(land(), new Slot(Relief.class, new Source.Given()));
         slots.put(datum(), new Slot(Datum.class, new Source.Given()));
-        slots.put(bed(), new Slot(Strip.class, new Source.Derived(new BedOf(stated(), supported(), undersides))));
+        slots.put(bed(), new Slot(Surfaces.class, new Source.Derived(new BedOf(stated(), supported(), undersides))));
         slots.put(dug(), new Slot(Digs.class, shape(StructureShapeOf.Which.DUG)));
         slots.put(boxes(), new Slot(Boxes.class, shape(StructureShapeOf.Which.BOXES)));
         slots.put(solid(), new Slot(Mass.class, shape(StructureShapeOf.Which.SOLID)));

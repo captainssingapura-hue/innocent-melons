@@ -23,7 +23,7 @@ public interface Underworks {
     /** How high over the sea the land begins. */
     Attribute datum();
 
-    /** Its surface, over the sea. */
+    /** Its {@link Surfaces}, over the sea. */
     Attribute bed();
 
     /** What it digs out of the land. */

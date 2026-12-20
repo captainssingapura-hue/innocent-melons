@@ -135,7 +135,8 @@ public final class Sited {
         this.plots = siting.plots(stands);
         this.worked = worked();
         // whatever each groundwork says itself that it cuts out, and what is dug besides
-        this.relief = natural.with(Stream.concat(besides.stream(), works().stream().map(Work::cut)).toList());
+        this.relief = natural.with(Stream.concat(besides.stream(), works().stream().flatMap(one -> one.cut()
+                .stream())).toList());
         this.land = new Stacked(relief);
     }
 

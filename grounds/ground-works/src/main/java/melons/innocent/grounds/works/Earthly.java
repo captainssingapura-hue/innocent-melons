@@ -3,6 +3,7 @@ package melons.innocent.grounds.works;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Plain;
+import melons.innocent.grounds.core.Dug;
 import melons.innocent.grounds.core.Relief;
 
 import java.util.ArrayList;
@@ -10,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * What there is at a spot, of the terrain and of the groundworks in it. The groundworks are asked first: where one has
@@ -42,7 +44,8 @@ public final class Earthly {
     public Earthly(final Relief terrain, final List<Work> works) {
         this.terrain = terrain;
         for (final Work work : works) {
-            final Bounds round = work.put().stream().map(Plain::bounds).reduce(work.cut().round(), Bounds::and);
+            final Bounds round = Stream.concat(work.put().stream().map(Plain::bounds), work.cut().stream().map(
+                    Dug::round)).reduce(Bounds::and).orElseThrow();
             for (long x = square(round.least().across()); x <= square(round.most().across()); x++) {
                 for (long z = square(round.least().along()); z <= square(round.most().along()); z++) {
                     on.computeIfAbsent(new Square(x, z), none -> new ArrayList<>()).add(work);

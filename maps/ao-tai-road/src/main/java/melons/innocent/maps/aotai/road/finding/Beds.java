@@ -34,7 +34,7 @@ public final class Beds {
 
     private static final String SAID = "Found on the land by Beds, and kept. Its surface is had from the road.";
     /** How much of a section beside a ramp is the ramp's, in metres: past the other carriageway's turns. */
-    private static final int RAMPS = 50;
+    static final int RAMPS = 50;
     /** A round tunnel: how wide from its middle, how high that is, how thick its concrete, and its box's roof. */
     private static final double WIDE = 5;
     private static final double MIDDLE = 2.5;

@@ -16,6 +16,7 @@ import melons.innocent.grounds.works.Stretch;
 import melons.innocent.grounds.works.under.BoxTunnel;
 import melons.innocent.grounds.works.under.Part;
 import melons.innocent.grounds.works.under.RoundTunnel;
+import melons.innocent.grounds.works.under.SpiralTower;
 import melons.innocent.grounds.works.under.Supporting;
 import melons.innocent.maps.aotai.road.RidgeGroundworks;
 import melons.innocent.maps.aotai.road.RidgeRoads;
@@ -74,6 +75,7 @@ class AoTaiRoadBaseTest {
         walked(composed);
         gone(composed, road.called().datum());
         joined(composed, road.called().datum());
+        wound(composed, road.called().datum());
     }
 
     /** That what is stood on by each of its groundworks is what is answered there, those asked before the land. */
@@ -82,7 +84,9 @@ class AoTaiRoadBaseTest {
         final Underneath all = new Underneath(new InScene(scene, false), -1e6);
         Changes without = scene.changes();
         for (final Stretch one : composed.stretches()) {
-            without = without.gone(one.laid().getFirst().name());
+            for (final Stretch.Laid laid : one.laid()) {
+                without = without.gone(laid.name());
+            }
         }
         final InScene unpaved = new InScene(without.scene(), false);
         final Underneath bare = new Underneath(unpaved, -1e6);
@@ -165,6 +169,31 @@ class AoTaiRoadBaseTest {
             }
         }
         assertTrue(joints > 200, "and there are many: " + joints);
+    }
+
+    /** That whoever goes up or down a spiral tower has their own floor under them all the way, and room on it. */
+    private void wound(final Composed composed, final double datum) {
+        final InScene scene = new InScene(composed.scene(), false);
+        final Underneath below = new Underneath(scene, -1e6);
+        final Map<String, PlainWorks> works = works();
+        int floors = 0;
+        for (final Supporting one : new RidgeGroundworks().all()) {
+            for (final Part part : one instanceof SpiralTower ? one.supports() : List.<Part>of()) {
+                floors++;
+                for (double s = part.from() + 0.05; s < part.to() - 0.2; s += 0.7) {
+                    final List<List<Pose>> sides = works.get(part.of()).sides(100, s * 100, s * 100 + 10);
+                    final Pose left = sides.getFirst().getFirst();
+                    final Pose right = sides.getLast().getFirst();
+                    final double x = (left.x() + right.x()) / 2;
+                    final double z = (left.z() + right.z()) / 2;
+                    final double road = (left.up() + right.up()) / 2 - datum;
+                    assertEquals(road, below.under(x, z, road + 100), 1.5, "the floor under them, of " + part.name());
+                    assertTrue(scene.barring(scene.figure(new Spot(x, road + 12, z))).isEmpty(), "room on " + part
+                            .name());
+                }
+            }
+        }
+        assertTrue(floors > 0, "and there is one");
     }
 
     private Map<String, PlainWorks> works() {

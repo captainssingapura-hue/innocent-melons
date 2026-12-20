@@ -30,6 +30,8 @@ record Painted(Strip top, Lanes lanes, Marks marks, double begins) {
 
     /** How far over the pavement paint is drawn, so that the two are not in one plane. */
     private static final double THICK = 1;
+    /** A line is no further than this over the pavement that it is on, or under it. */
+    private static final double NEAR = 50;
 
     /** Them all, a sheet to each colour there is. */
     List<Sheet> sheets() {
@@ -64,26 +66,25 @@ record Painted(Strip top, Lanes lanes, Marks marks, double begins) {
         return top.leftward(-in - wide, -in);
     }
 
-    /** As much over the pavement everywhere as paint is thick: cut where the pavement's own flat pieces meet. */
+    /**
+     * As much over the pavement everywhere as paint is thick: cut where the pavement's own flat pieces meet. Where the
+     * road winds over itself a line is over or under other turns of it as well, and is laid on none but its own.
+     */
     private List<Flat> laid(final List<Flat> lines) {
         final List<Flat> pavement = top.flats();
+        final List<Bounds> boxes = pavement.stream().map(Flat::round).toList();
         final List<Flat> laid = new ArrayList<>();
         for (final Flat line : lines) {
-            for (final Flat under : pavement) {
-                if (under.round().overlaps(flattened(line, under))) {
-                    under.under(line).ifPresent(on -> laid.add(on.from(new Spot(0, -THICK, 0))));
+            final Bounds box = line.round();
+            final Spot more = new Spot(0, NEAR, 0);
+            final Bounds near = new Bounds(box.least().minus(more), box.most().plus(more));
+            for (int k = 0; k < pavement.size(); k++) {
+                if (boxes.get(k).overlaps(near)) {
+                    pavement.get(k).under(line).ifPresent(on -> laid.add(on.from(new Spot(0, -THICK, 0))));
                 }
             }
         }
         return laid;
-    }
-
-    /** The box round a line, as high as that round {@code under}: whether the two are over each other is asked. */
-    private Bounds flattened(final Flat line, final Flat under) {
-        final Bounds round = line.round();
-        final Bounds level = under.round();
-        return new Bounds(new Spot(round.least().across(), level.least().up(), round.least().along()), new Spot(round
-                .most().across(), level.most().up(), round.most().along()));
     }
 
     private List<Flat> broken(final Strip line, final Mark mark) {

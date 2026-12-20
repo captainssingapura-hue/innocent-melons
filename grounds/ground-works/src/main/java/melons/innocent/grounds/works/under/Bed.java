@@ -3,6 +3,7 @@ package melons.innocent.grounds.works.under;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.towers.core.Glue;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -18,17 +19,34 @@ record Bed(Supporting work, List<Strip> under) {
     /** How far it goes beyond what it supports, in centimetres. */
     private static final double VERGE = 50;
 
+    /** One; and of a tower as many as there are roads round it, each as far as it goes on from one thing to another. */
+    Surfaces surfaces() {
+        if (!(work instanceof SpiralTower)) {
+            return new Surfaces(List.of(strip()));
+        }
+        final List<Strip> floors = new ArrayList<>();
+        for (final Strip next : under) {
+            if (!floors.isEmpty() && floors.getLast().goesOn(next)) {
+                floors.add(floors.removeLast().then(next));
+            } else {
+                floors.add(next);
+            }
+        }
+        return new Surfaces(floors.stream().map(this::built).toList());
+    }
+
     Strip strip() {
         return switch (work) {
             case Earthwork earth -> earth.surface().orElseGet(() -> joined().raised(new Glue().thick()).wider(VERGE));
-            case Bridge bridge -> built();
-            case BoxTunnel box -> built();
-            case RoundTunnel round -> built();
+            case Bridge bridge -> built(joined());
+            case BoxTunnel box -> built(joined());
+            case RoundTunnel round -> built(joined());
+            case SpiralTower tower -> surfaces().only();
         };
     }
 
-    private Strip built() {
-        return joined().raised(new Glue().thick()).sideways(VERGE);
+    private Strip built(final Strip on) {
+        return on.raised(new Glue().thick()).sideways(VERGE);
     }
 
     private Strip joined() {

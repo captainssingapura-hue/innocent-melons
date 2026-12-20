@@ -24,9 +24,11 @@ import melons.innocent.grounds.works.under.Earthwork;
 import melons.innocent.grounds.works.under.Earthworks;
 import melons.innocent.grounds.works.under.Part;
 import melons.innocent.grounds.works.under.RoundTunnel;
+import melons.innocent.grounds.works.under.SpiralTower;
 import melons.innocent.grounds.works.under.Structures;
 import melons.innocent.grounds.works.under.Supported;
 import melons.innocent.grounds.works.under.Supporting;
+import melons.innocent.grounds.works.under.Surfaces;
 import melons.innocent.grounds.works.under.Underworks;
 import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.dressing.Dressing;
@@ -81,6 +83,7 @@ public record LaidRoad(Supporting work, List<Of> roads, double datum) implements
             case Bridge bridge -> CarrierType.DECK;
             case BoxTunnel box -> CarrierType.TUNNEL;
             case RoundTunnel round -> CarrierType.TUNNEL;
+            case SpiralTower tower -> CarrierType.DECK;
         };
     }
 
@@ -91,6 +94,7 @@ public record LaidRoad(Supporting work, List<Of> roads, double datum) implements
             case Bridge bridge -> new Structures("bridge", undersides);
             case BoxTunnel box -> new Structures("box tunnel", undersides);
             case RoundTunnel round -> new Structures("round tunnel", undersides);
+            case SpiralTower tower -> new Structures("spiral tower", undersides);
         };
     }
 
@@ -127,7 +131,7 @@ public record LaidRoad(Supporting work, List<Of> roads, double datum) implements
         parts.forEach(part -> List.of(road.top(), road.solid(), road.faces()).forEach(one -> asks.add(new Ask(part.id(),
                 one))));
         final Resolved worked = worked(slots, all, asks);
-        final Spot at = begins(worked, under, earth.bed());
+        final Spot at = had(worked, under, earth.bed(), Surfaces.class).begins().minus(new Spot(0, datum, 0));
         return new Stretch(work.name(), had(worked, under, earth.dug(), Digs.class).from(new Spot(0, 0, 0).minus(at))
                 .lengths(), new Stretch.Body(at, had(worked, under, earth.solid(), Mass.class), had(worked, under, earth
                         .faces(), Faces.class)), parts.stream().map(part -> new Stretch.Laid(part.id().address(),

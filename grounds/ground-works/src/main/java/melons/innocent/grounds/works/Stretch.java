@@ -12,7 +12,8 @@ import java.util.List;
  * of it beforehand. It digs, and it has earth of its own; what it supports is on it.
  *
  * @param name   the groundwork's name
- * @param dug    what it digs out of the land, in the land's frame, in lengths one after another
+ * @param dug    what it digs out of the land, in the land's frame, in lengths one after another; none, where it only
+ *               stands on that
  * @param banked its own earth, in as many lengths
  * @param laid   what lies on it, each by its name
  */
