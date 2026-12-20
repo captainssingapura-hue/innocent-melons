@@ -132,8 +132,9 @@ public final class Sited {
             found.add(new Plot(stood, site, one.filled()));
             if (one.filled().isPresent()) {
                 final double apron = one.filled().get().apron();
-                cut = cut.with(new Pad(site.across(), site.along(), frame.wide() + apron, frame.deep() + apron,
-                        site.foot()));
+                final double ahead = (one.filled().get().more() - one.filled().get().less()) / 2;
+                final double deep = frame.deep() + apron + (one.filled().get().more() + one.filled().get().less()) / 2;
+                cut = cut.with(new Pad(site.across(), site.along() + ahead, frame.wide() + apron, deep, site.foot()));
             }
         }
         this.plots = List.copyOf(found);

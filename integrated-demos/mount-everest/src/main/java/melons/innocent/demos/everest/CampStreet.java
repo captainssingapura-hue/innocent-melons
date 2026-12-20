@@ -1,7 +1,9 @@
 package melons.innocent.demos.everest;
 
 import hue.captains.singapura.tao.ontology.ValueObject;
+import com.example.fxsuite.texture.materials.Materials;
 import melons.innocent.core.attributes.Attribute;
+import melons.innocent.core.faces.Cover;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.works.Filled;
 import melons.innocent.grounds.works.Sited;
@@ -56,8 +58,14 @@ public record CampStreet(Relief natural, ShopHouse kind, double across, double a
     private static final double DEEP = 1_200;
     private static final double BAY = 450;
     private static final double APART = 500;
-    /** How far an earthwork reaches beyond its row, and how far its piers beyond the walls they carry. */
+    /** How far beyond the rows the land is looked at, for the street's level; and how far piers beyond their walls. */
     private static final double APRON = 150;
+    /**
+     * How far an earthwork reaches beyond its row, set with stone: every way, to halfway to the next row; and before
+     * its front, so much further as brings it to the middle of the gap, so that the street is paved from row to row.
+     */
+    private static final double PAVED = APART / 2;
+    private static final double BEFORE = GAP / 2 - PAVED;
     private static final double GROWN = 20;
     /** How far apart the land is looked at under the street, to find its level; and to what its level is rounded. */
     private static final double LOOKED = 250;
@@ -119,7 +127,9 @@ public record CampStreet(Relief natural, ShopHouse kind, double across, double a
             final double middle = mirrored ? MIDDLE - GAP / 2 - DEEP / 2 : MIDDLE + GAP / 2 + DEEP / 2;
             all.add(new Sited.Asked(kind.existence(name(line.side(), line.called()), given), line.bays()
                     + " bays on the street's " + line.side() + " side", across + west + wide / 2, along + middle,
-                    Optional.of(new Filled.Earth(GROWN, APRON)), OptionalDouble.of(level)));
+                    Optional.of(new Filled.Earth(GROWN, PAVED, new Cover(new Materials.DressedStone()), mirrored ? 0
+                            : BEFORE, mirrored ? BEFORE : 0)),
+                    OptionalDouble.of(level)));
             if (mirrored) {
                 south = west + wide + APART;
             } else {

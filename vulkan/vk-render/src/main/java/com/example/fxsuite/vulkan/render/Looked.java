@@ -33,6 +33,15 @@ public final class Looked implements AutoCloseable {
 
     private final Laid laid;
     private final Drawing drawing;
+    /** Its glow from afar on a white thing, as it is said, how bright that is, and whether it is said as light. */
+    private final Vec3 glows;
+    private final double nits;
+    private final boolean asLight;
+    /** The screen curve's inverse: how dark is taken straight, its slope there, its lift and its power. */
+    private static final double DARK = 0.04045;
+    private static final double LINE = 12.92;
+    private static final double LIFT = 0.055;
+    private static final double CURVE = 2.4;
 
     /** {@code look}, on {@code card}. */
     public Looked(final Card card, final Look look) {
@@ -41,8 +50,27 @@ public final class Looked implements AutoCloseable {
                 : card.drawing(laid, look.vertex(), look.fragment());
         final Vec3 afar = afar(look.surface().colour());
         drawing.answering(afar.x(), afar.y(), afar.z());
-        final Vec3 glows = afar(look.surface().glow());
+        this.glows = look.surface().glows() ? afar(look.surface().glow()) : new Vec3(0, 0, 0);
+        this.nits = look.surface().nits();
+        this.asLight = look.surface().light();
         drawing.glowing(glows.x(), glows.y(), glows.z(), look.surface().nits());
+    }
+
+    /**
+     * How bright the look's glow is from afar, red, green and blue apart, in candelas a square metre, on a thing of
+     * the colour {@code tint}: its glow's colour scaled by the tint, as the share of light it stands for, as many
+     * times as bright as its surface says; as a frame of true brightness shows it. Nothing, for a look that does not
+     * glow.
+     */
+    public Vec3 glowing(final Vec3 tint) {
+        final double[] said = {glows.x() * tint.x(), glows.y() * tint.y(), glows.z() * tint.z()};
+        final double[] light = new double[said.length];
+        for (int one = 0; one < said.length; one++) {
+            final double share = Math.max(said[one], 0);
+            light[one] = (asLight ? share : share <= DARK ? share / LINE : Math.pow((share + LIFT) / (1 + LIFT),
+                    CURVE)) * nits;
+        }
+        return new Vec3(light[0], light[1], light[2]);
     }
 
     /**

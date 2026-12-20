@@ -11,6 +11,7 @@ import org.lwjgl.vulkan.VkWriteDescriptorSet;
 import java.nio.LongBuffer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.lwjgl.vulkan.VK13.*;
 
@@ -26,6 +27,8 @@ final class Levels {
     /** How many pixels across the meter's first picture is, and half as many down; and how many it has to one. */
     static final int METERED = 64;
     static final int METER_STEPS = 7;
+    /** How many readings the look that gathers has, at most. */
+    private static final int GATHERINGS = 3;
 
     private final Reach reach;
     private final int width;
@@ -40,6 +43,12 @@ final class Levels {
     /** The meter's pictures, from the first, {@link #METERED} across, down to one pixel; and what reads each. */
     private final List<Sheet> meter = new ArrayList<>();
     private final List<Kept<Of.Bound>> metering = new ArrayList<>();
+    /**
+     * Where a picture made several times over is gathered, where it is to be, and what the look that gathers reads:
+     * the picture to begin the gathering, the picture to add to it, and the gathering to put back on the picture.
+     */
+    private final Optional<Sheet> gathered;
+    private final List<Kept<Of.Bound>> gathering = new ArrayList<>();
 
     /**
      * The pictures for a frame {@code width} pixels by {@code height}, with {@code many} levels under it, each made
@@ -47,11 +56,13 @@ final class Levels {
      * {@code sampler} reads.
      */
     Levels(final Reach reach, final Strokes strokes, final Wide wide, final Kept<Of.Sampler> sampler,
-           final int width, final int height) {
+           final int width, final int height, final boolean gathers) {
         this.reach = reach;
         this.width = width;
         this.height = height;
         final int many = wide.many();
+        this.gathered = gathers ? Optional.of(new Sheet(reach, "a wide picture gathered", Paper.WIDE, width,
+                height)) : Optional.empty();
         this.scene = new Sheet(reach, "a wide picture", Paper.WIDE, width, height);
         this.depths = new Sheet(reach, "a wide picture's depths", Paper.DEPTH, width, height);
         for (int level = 1; level <= many; level++) {
@@ -61,7 +72,12 @@ final class Levels {
             meter.add(new Sheet(reach, "a wide picture's meter " + step, Paper.WIDE, METERED >> step,
                     Math.max(1, METERED / 2 >> step)));
         }
-        this.pool = pool(2 * many + 1 + METER_STEPS, 2 * many + 2 + METER_STEPS);
+        this.pool = pool(2 * many + 1 + METER_STEPS + GATHERINGS, 2 * many + 2 + METER_STEPS + GATHERINGS);
+        gathered.ifPresent(sheet -> {
+            gathering.add(bound(wide.gather().reads(), List.of(scene), sampler));
+            gathering.add(bound(wide.added().reads(), List.of(scene), sampler));
+            gathering.add(bound(wide.gather().reads(), List.of(sheet), sampler));
+        });
         for (int level = 1; level <= many; level++) {
             down.add(bound(wide.down().reads(), List.of(level == 1 ? scene : levels.get(level - 2)), sampler));
             if (level > 1) {
@@ -168,7 +184,26 @@ final class Levels {
         return metering.get(step);
     }
 
+    /** Whether it has where a picture made several times over is gathered. */
+    boolean gathers() {
+        return gathered.isPresent();
+    }
+
+    /** Where a picture made several times over is gathered. */
+    Sheet gathered() {
+        return gathered.orElseThrow();
+    }
+
+    /**
+     * What the look that gathers reads, {@code which} of three: the picture, to begin the gathering; the picture, to
+     * add to it; the gathering, to put back on the picture.
+     */
+    Kept<Of.Bound> gathering(final int which) {
+        return gathering.get(which);
+    }
+
     void close() {
+        gathering.reversed().forEach(Kept::close);
         metering.reversed().forEach(Kept::close);
         last.close();
         up.reversed().forEach(Kept::close);
@@ -178,5 +213,6 @@ final class Levels {
         levels.reversed().forEach(Sheet::close);
         depths.close();
         scene.close();
+        gathered.ifPresent(Sheet::close);
     }
 }

@@ -98,6 +98,9 @@ public record Look(Laid laid, Surface surface) {
         // always was, and that is worked out exactly as it always was
         final Writing brightly = new Writing("b");
         final String truly = brightly.named(lighting().truly(surface).node().folded());
+        // and what lights near it give it, apart again, for a look built to draw with lights
+        final Writing lamply = new Writing("l");
+        final String lamped = lamply.named(lighting().lamped(surface).node().folded());
         final List<String> lines = new ArrayList<>(List.of(laid.rays() ? RAYED : VERSION));
         lines.addAll(new Declared(laid.passed()).handedIn());
         lines.addAll(new Declared(laid.frame()).block(laid.frameBound(), FRAME));
@@ -111,12 +114,17 @@ public record Look(Laid laid, Surface surface) {
             lines.add("layout(std430, set = 0, binding = " + laid.answersBound() + ") readonly buffer Answers {"
                     + " uvec2 " + ANSWERS + "[]; };");
         }
+        lines.add("layout(std430, set = 0, binding = " + laid.lampsBound() + ") readonly buffer Lamps { vec4 "
+                + Lamplit.LAMPS + "[]; };");
         // whether it is built to draw on wide colours, the picture of a frame whose brightness is true: told as it is
         // built, so what is not for the one is left out of the other altogether
         lines.add("layout(constant_id = 0) const bool WIDE = false;");
+        // and whether it is built to be lit by lights, on wide colours: as told as it is built
+        lines.add("layout(constant_id = 1) const bool LAMPS = false;");
         lines.add("layout(location = 0) out vec4 shown;");
         lines.addAll(writing.declared());
-        if (!writing.declared().containsAll(brightly.declared())) {
+        if (!writing.declared().containsAll(brightly.declared())
+                || !writing.declared().containsAll(lamply.declared())) {
             throw new IllegalStateException("what is lit truly declares nothing that what is lit as it was does not");
         }
         lines.add("void main() {");
@@ -135,12 +143,28 @@ public record Look(Laid laid, Surface surface) {
         // held to what a screen shows, unless brightness is true: then lit truly, and held only to what a wide picture
         // keeps
         lines.add("    shown = vec4(clamp(" + lit + ", 0.0, 1.0), " + hidden + ");");
-        lines.add("    if (WIDE) {");
-        brightly.lines().forEach(line -> lines.add("        " + line));
-        lines.add("        shown.rgb = clamp(" + truly + ", 0.0, 65504.0);");
-        lines.add("    }");
+        lines.addAll(widely(brightly, truly, lamply, lamped));
         lines.add("}");
         return new Shader(Stage.FRAGMENT, String.join("\n", lines) + "\n");
+    }
+
+    /**
+     * The fragment shader's lines for a look built to draw on wide colours: lit truly, as {@code brightly} writes it
+     * into {@code truly}; and, built to be lit by lights besides, with what they give added, as {@code lamply} writes
+     * it into {@code lamped}, once the lights near have been asked.
+     */
+    private List<String> widely(final Writing brightly, final String truly, final Writing lamply,
+                                final String lamped) {
+        final List<String> lines = new ArrayList<>(List.of("    if (WIDE) {"));
+        brightly.lines().forEach(line -> lines.add("        " + line));
+        lines.add("        shown.rgb = clamp(" + truly + ", 0.0, 65504.0);");
+        lines.add("        if (LAMPS) {");
+        new Lamplit(laid, surface.tightness(), lighting()).lines().forEach(line -> lines.add("            " + line));
+        lamply.lines().forEach(line -> lines.add("            " + line));
+        lines.add("            shown.rgb = clamp(" + truly + " + " + lamped + ", 0.0, 65504.0);");
+        lines.add("        }");
+        lines.add("    }");
+        return lines;
     }
 
     /**

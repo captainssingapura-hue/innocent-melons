@@ -2,6 +2,7 @@ package com.example.fxsuite.vulkan.bench;
 
 import com.example.fxsuite.avatar.sim.Obstacles;
 import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.shade.Lamp;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.motion.Motion;
 
@@ -65,6 +66,14 @@ public interface Place extends AutoCloseable {
      */
     default boolean settled() {
         return true;
+    }
+
+    /**
+     * The lights said by what stands there, each where it stands in the world: what lights what is near it, where
+     * brightness is true. The same list, kept, until what stands there changes; none, unless it says.
+     */
+    default List<Lamp> lights() {
+        return List.of();
     }
 
     /** What the place has to say of what it holds on the card, in a line or two: nothing, unless it says. */

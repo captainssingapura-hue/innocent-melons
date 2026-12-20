@@ -75,14 +75,26 @@ public record Laid(boolean rays) {
      * (nothing): true, the light is in candelas a square metre, what a thing gives of its own is as bright as it
      * says, and nothing is held to what a screen shows; as it was, colours are what a screen shows, held to it. The
      * looks themselves are built for one or the other by the picture they draw on (their constant {@code WIDE}); the
-     * field says it to whatever else reads the frame.
+     * field says it to whatever else reads the frame. Then where the eye is in the world ({@code eye}), in
+     * centimetres, since a point is said from the eye; and how lights light what is drawn ({@code lamps}): the way,
+     * nothing for their glow alone, one for each point lit by the lights nearest it, two for lights found by rays,
+     * by chance; which time the picture is being made of so many, the number of the picture, and how many times it
+     * is made. Lights light only a look built to draw with them (its constant {@code LAMPS}).
      */
     public Layout frame() {
         return new Layout("Frame", List.of(new Field("seen", Kind.MATRIX), new Field("sunTowards", Kind.TRIPLE),
                 new Field("sun", Kind.TRIPLE), new Field("ambient", Kind.TRIPLE), new Field("sky", Kind.TRIPLE),
                 new Field("ground", Kind.TRIPLE), new Field("beam", Kind.MATRIX), new Field("eased", Kind.PAIR),
                 new Field("rays", Kind.PAIR), new Field("mirrors", Kind.REAL),
-                new Field("bright", Kind.REAL)));
+                new Field("bright", Kind.REAL), new Field("eye", Kind.TRIPLE), new Field("lamps", Kind.QUAD)));
+    }
+
+    /**
+     * Where the lights a look is lit by are bound, as its shaders declare them and the card is told: numbers in
+     * fours, laid out as {@link Lamping} lays them.
+     */
+    public int lampsBound() {
+        return 4;
     }
 
     /**

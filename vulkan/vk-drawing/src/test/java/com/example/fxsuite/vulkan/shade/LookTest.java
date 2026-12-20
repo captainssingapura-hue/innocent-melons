@@ -45,6 +45,8 @@ class LookTest {
         assertTrue(code.contains("layout(std140, set = 0, binding = 0) uniform Frame {\n    mat4 seen;\n"
                 + "    vec3 sunTowards;\n    vec3 sun;\n    vec3 ambient;\n    vec3 sky;\n    vec3 ground;\n"
                 + "    mat4 beam;\n    vec2 eased;\n    vec2 rays;\n    float mirrors;\n    float bright;\n"
+                + "    vec3 eye;\n"
+                + "    vec4 lamps;\n"
                 + "} frame;\n"));
         assertTrue(code.contains("layout(push_constant) uniform Draw {\n    mat4 placed;\n    float coarsened;\n"
                 + "    vec3 tint;\n} draw;\n"));

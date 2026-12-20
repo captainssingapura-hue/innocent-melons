@@ -2,6 +2,9 @@ package melons.innocent.towers.walk;
 
 import com.example.fxsuite.vulkan.bench.Asked;
 import com.example.fxsuite.vulkan.bench.Developing;
+import com.example.fxsuite.vulkan.device.Lamps;
+import com.example.fxsuite.vulkan.render.Lighting;
+import com.example.fxsuite.vulkan.shade.Lamping;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
@@ -87,6 +90,27 @@ class ManyTowersMeasuredOnTheCardTest {
                         truly.light()), Shadowing.RAYS, beam, all, all));
                 System.out.printf("MANY with true brightness and glow %.2f ms (+%.2f); its light as brightness always"
                         + " was %.2f ms%n", bright, bright - mirrored, same);
+                // lit by the nearest of the lights the towers say, which are none
+                try (Lamps lamps = card.lamps()) {
+                    lamps.filled(new Lamping(place.lights()).packed());
+                    final double nearest = timed(() -> {
+                        developing.told(full, new Asked.Brightness(true, true, 0, 0.02), truly.light());
+                        full.lit(java.util.Optional.of(lamps));
+                        shadows.drawn(full, truly.sky(), new Framed(laid, camera, truly.light()).brightened(true)
+                                .lamped(new Framed.Lamped(Lighting.NEAREST, 0, 1, 0)),
+                                Shadowing.RAYS, beam, all, all);
+                        full.lit(java.util.Optional.empty());
+                        developing.told(full, new Asked.Brightness(), truly.light());
+                    });
+                    final double again = timed(() -> {
+                        developing.told(full, new Asked.Brightness(true, true, 0, 0.02), truly.light());
+                        shadows.drawn(full, truly.sky(), new Framed(laid, camera, truly.light()).brightened(true),
+                                Shadowing.RAYS, beam, all, all);
+                        developing.told(full, new Asked.Brightness(), truly.light());
+                    });
+                    System.out.printf("MANY %d lights, lit by the nearest %.2f ms, by glow alone %.2f ms (+%.2f)%n",
+                            place.lights().size(), nearest, again, nearest - again);
+                }
                 final double wide = timed(() -> {
                     developing.told(full, new Asked.Brightness(true, true, 0, 0), day.light());
                     shadows.drawn(full, day.sky(), framed.mirroring(true), Shadowing.RAYS, beam, all, all);

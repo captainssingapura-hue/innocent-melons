@@ -36,6 +36,8 @@ public final class Developing implements AutoCloseable {
     private final Covering last;
     private final Covering first;
     private final Covering reduce;
+    private final Covering gather;
+    private final Covering added;
     private final Wide wide;
     private double ev;
 
@@ -46,7 +48,9 @@ public final class Developing implements AutoCloseable {
         this.last = card.covering(developed.last(), developed.lastly(), Covering.Onto.SHOWN);
         this.first = card.covering(metered.first(), metered.firstly(), Covering.Onto.WIDE);
         this.reduce = card.covering(metered.reduce(), metered.reduced(), Covering.Onto.WIDE);
-        this.wide = card.wide(down, up, last, LEVELS, first, reduce);
+        this.gather = card.covering(developed.gathering(), developed.gathered(), Covering.Onto.WIDE);
+        this.added = card.covering(developed.gathering(), developed.gathered(), Covering.Onto.WIDE_ADDED);
+        this.wide = card.wide(down, up, last, LEVELS, first, reduce, gather, added);
     }
 
     /**
@@ -92,6 +96,14 @@ public final class Developing implements AutoCloseable {
         return brightness.truly() && brightness.follows() && !adapting.begun();
     }
 
+    /**
+     * The next frame drawn as the {@code time}th, from nothing, of {@code times} its one picture is made of, gathered
+     * as light before it is developed: each a share alike of the whole. Once, as a frame always was.
+     */
+    public void gathering(final int time, final int times) {
+        wide.gathering(time, times, developed.gathered(1.0 / times), developed.gathered(1));
+    }
+
     /** The exposure value the last frame was told, before any stops. */
     public double ev() {
         return ev;
@@ -100,6 +112,8 @@ public final class Developing implements AutoCloseable {
     @Override
     public void close() {
         wide.close();
+        added.close();
+        gather.close();
         reduce.close();
         first.close();
         last.close();

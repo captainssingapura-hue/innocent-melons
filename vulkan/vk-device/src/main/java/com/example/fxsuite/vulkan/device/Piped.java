@@ -53,7 +53,11 @@ record Piped(Reach reach, Compiler compiler) {
             final boolean colours = fragment.isPresent();
             final List<Kept<Of.Pipeline>> built = new ArrayList<>();
             for (final Paper paper : colours ? papers : List.of(Paper.COLOUR)) {
-                built.add(built(laid, modules, fixed, colours, mixed, telling, paper, stack));
+                built.add(built(laid, modules, fixed, colours, mixed, telling, paper, false, stack));
+            }
+            // and, where it draws on wide colours, again to be lit by lights there, last
+            if (colours && papers.contains(Paper.WIDE)) {
+                built.add(built(laid, modules, fixed, true, mixed, telling, Paper.WIDE, true, stack));
             }
             return built;
         } finally {
@@ -64,11 +68,11 @@ record Piped(Reach reach, Compiler compiler) {
     /** The look of {@code modules}, drawing on a picture of {@code paper}'s kind. */
     private Kept<Of.Pipeline> built(final Laid laid, final List<Kept<Of.Module>> modules, final Fixed fixed,
                                     final boolean colours, final boolean mixed, final Kept<Of.Telling> telling,
-                                    final Paper paper, final MemoryStack stack) {
+                                    final Paper paper, final boolean lamped, final MemoryStack stack) {
         final VkDevice device = reach.device();
         final VkGraphicsPipelineCreateInfo.Buffer asked = VkGraphicsPipelineCreateInfo.calloc(1, stack)
                 .sType$Default().pNext(fixed.drawnOn(colours, paper).address())
-                .pStages(stages(modules, stack, paper == Paper.WIDE))
+                .pStages(stages(modules, stack, paper == Paper.WIDE, lamped))
                 .pVertexInputState(taken(laid, fields(laid, colours), stack))
                 .pInputAssemblyState(fixed.triangles()).pViewportState(fixed.sized())
                 .pRasterizationState(fixed.facing()).pMultisampleState(fixed.sampledOnce())
@@ -87,19 +91,22 @@ record Piped(Reach reach, Compiler compiler) {
 
     /** The shaders a look runs: the one for each point first, and the one for each pixel where there is one. */
     VkPipelineShaderStageCreateInfo.Buffer stages(final List<Kept<Of.Module>> modules, final MemoryStack stack) {
-        return stages(modules, stack, false);
+        return stages(modules, stack, false, false);
     }
 
     /**
      * The same, the shader for each pixel told by its first constant ({@code constant_id = 0}) whether it draws on
      * wide colours ({@code wide}): a shader that has the constant leaves out, as it is built, whatever is not for the
-     * picture it draws on.
+     * picture it draws on; and by its second ({@code constant_id = 1}) whether it is lit by lights there
+     * ({@code lamped}).
      */
     VkPipelineShaderStageCreateInfo.Buffer stages(final List<Kept<Of.Module>> modules, final MemoryStack stack,
-                                                  final boolean wide) {
+                                                  final boolean wide, final boolean lamped) {
         final VkSpecializationInfo told = VkSpecializationInfo.calloc(stack)
-                .pMapEntries(VkSpecializationMapEntry.calloc(1, stack).constantID(0).offset(0).size(Integer.BYTES))
-                .pData(stack.malloc(Integer.BYTES).putInt(0, wide ? 1 : 0));
+                .pMapEntries(VkSpecializationMapEntry.calloc(2, stack).apply(0, entry -> entry.constantID(0).offset(0)
+                        .size(Integer.BYTES)).apply(1, entry -> entry.constantID(1).offset(Integer.BYTES)
+                        .size(Integer.BYTES)))
+                .pData(stack.malloc(2 * Integer.BYTES).putInt(0, wide ? 1 : 0).putInt(Integer.BYTES, lamped ? 1 : 0));
         final VkPipelineShaderStageCreateInfo.Buffer stages = VkPipelineShaderStageCreateInfo
                 .calloc(modules.size(), stack);
         for (int which = 0; which < modules.size(); which++) {

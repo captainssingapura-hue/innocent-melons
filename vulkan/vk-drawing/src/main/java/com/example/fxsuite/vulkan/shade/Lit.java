@@ -39,6 +39,8 @@ public record Lit(Layout passed, Layout frame, String held) {
     private static final String SUNLIT = "sunlit";
     private static final String MET = "mirrorMet";
     private static final String SHOWS = "mirrorShows";
+    private static final String LAMPED = "lamped";
+    private static final String LAMP_SHINE = "lampShine";
     /** A surface turned from the sun by any more than a hair has no highlight at all. */
     private static final double SHARPLY = 1000;
     /**
@@ -104,19 +106,48 @@ public record Lit(Layout passed, Layout frame, String held) {
                 // and, where a ray sent the mirror's way met something, that thing as it is lit
                 .mixed(new Colour(new Given(SHOWS, 3)), new Real(new Given(MET, 1)));
         final Colour mirrored = said(mirrored(surface, faces, toEye), surface, truly);
-        // with flakes of metal in it, its own colour is duller seen edge on; with none, it is as it is
-        final Real square = faces.dot(toEye).most(new Real(0));
-        final Colour unflaked = surface.flakes().map(flakes -> said(surface.colour(), surface, truly)
-                .scaled(flakes.dulled(square))).orElse(said(surface.colour(), surface, truly));
-        // seen through, its own colour shows only as much as is not let through
-        final Colour own = !surface.seenThrough() ? unflaked
-                : unflaked.scaled(surface.haze() ? hazed(surface, square) : new Real(1 - surface.through()));
+        final Colour own = own(surface, truly, faces, toEye);
         final Colour whole = own.lit(ambient.plus(sun.scaled(falls.times(reaches))))
                 .plus(said(surface.shine(), surface, truly).lit(sun).scaled(glint))
                 .plus(glowing(surface, truly)).plus(mirrored.lit(around));
         final Real sunward = falls.times(SHARPLY).least(new Real(1)).times(reaches);
         return surface.flakes().map(flakes -> whole.plus(said(flakes.colour(), surface, truly).lit(sun)
                 .scaled(shining(flakes, faces, toSun, toEye, sunward)))).orElse(whole);
+    }
+
+    /**
+     * {@code surface}'s own colour at a point that faces {@code faces}, seen from {@code toEye}: what light falling on
+     * it is lit by. With flakes of metal in it, duller seen edge on; seen through, only as much as it does not let
+     * through.
+     */
+    private Colour own(final Surface surface, final boolean truly, final Direction faces, final Direction toEye) {
+        final Real square = faces.dot(toEye).most(new Real(0));
+        final Colour unflaked = surface.flakes().map(flakes -> said(surface.colour(), surface, truly)
+                .scaled(flakes.dulled(square))).orElse(said(surface.colour(), surface, truly));
+        return !surface.seenThrough() ? unflaked
+                : unflaked.scaled(surface.haze() ? hazed(surface, square) : new Real(1 - surface.through()));
+    }
+
+    /**
+     * What lights near a point give {@code surface} there, where brightness is true, to be added to what
+     * {@link #truly} says: its own colour lit by what they give a white surface ({@link #lamped}), and its shine by
+     * what they give toward the eye as a mirror would send it ({@link #lampShine}); both worked out first.
+     */
+    public Colour lamped(final Surface surface) {
+        final Direction faces = new Direction(new Given(FACES, 3)).unit();
+        final Direction toEye = new Point(new Given(FROM, 3)).back();
+        return own(surface, true, faces, toEye).lit(new Colour(new Given(LAMPED, 3)))
+                .plus(said(surface.shine(), surface, true).lit(new Colour(new Given(LAMP_SHINE, 3))));
+    }
+
+    /** What the shader calls what lights near a point give a white surface there: worked out first. */
+    public String lamped() {
+        return LAMPED;
+    }
+
+    /** What the shader calls what lights near a point give it toward the eye, as a mirror would: worked out first. */
+    public String lampShine() {
+        return LAMP_SHINE;
     }
 
     /**
@@ -231,6 +262,8 @@ public record Lit(Layout passed, Layout frame, String held) {
                 .with(held + "." + BRIGHT, 0)
                 .with(SUNLIT, 1)
                 .with(MET, 0)
-                .with(SHOWS, 0, 0, 0);
+                .with(SHOWS, 0, 0, 0)
+                .with(LAMPED, 0, 0, 0)
+                .with(LAMP_SHINE, 0, 0, 0);
     }
 }

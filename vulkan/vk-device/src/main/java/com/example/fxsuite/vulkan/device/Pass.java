@@ -169,7 +169,8 @@ public final class Pass {
     /** The card told what it draws with and what it draws, where that is not what it was last told. */
     private void settled(final Drawing with, final Sent mesh, final Copies copies, final MemoryStack stack) {
         if (with != drawn) {
-            vkCmdBindPipeline(commands, VK_PIPELINE_BIND_POINT_GRAPHICS, with.pipeline(paper).raw());
+            vkCmdBindPipeline(commands, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                    with.pipeline(paper, read.map(Read::lit).orElse(false)).raw());
             vkCmdBindDescriptorSets(commands, VK_PIPELINE_BIND_POINT_GRAPHICS, with.telling().raw(), 0,
                     stack.longs(with.bound().raw()), null);
             drawn = with;

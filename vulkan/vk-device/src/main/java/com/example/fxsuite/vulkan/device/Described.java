@@ -37,7 +37,7 @@ record Described(Reach reach, Laid laid) {
         final VkDevice device = reach.device();
         try (MemoryStack stack = MemoryStack.stackPush()) {
             final VkDescriptorSetLayoutBinding.Buffer both = VkDescriptorSetLayoutBinding
-                    .calloc(laid.rays() ? 4 : 2, stack);
+                    .calloc(laid.rays() ? 5 : 3, stack);
             if (laid.rays()) {
                 both.get(2).binding(laid.standingBound())
                         .descriptorType(VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR)
@@ -47,6 +47,8 @@ record Described(Reach reach, Laid laid) {
             }
             both.get(0).binding(laid.frameBound()).descriptorType(VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER)
                     .descriptorCount(1).stageFlags(VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT);
+            both.get(laid.rays() ? 4 : 2).binding(laid.lampsBound()).descriptorType(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER)
+                    .descriptorCount(1).stageFlags(VK_SHADER_STAGE_FRAGMENT_BIT);
             both.get(1).binding(laid.depthsBound()).descriptorType(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER)
                     .descriptorCount(1).stageFlags(VK_SHADER_STAGE_FRAGMENT_BIT);
             final LongBuffer made = stack.mallocLong(1);
@@ -76,13 +78,14 @@ record Described(Reach reach, Laid laid) {
     Kept<Of.Tellings> tellings() {
         final VkDevice device = reach.device();
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            final VkDescriptorPoolSize.Buffer each = VkDescriptorPoolSize.calloc(laid.rays() ? 4 : 2, stack);
+            final VkDescriptorPoolSize.Buffer each = VkDescriptorPoolSize.calloc(laid.rays() ? 5 : 3, stack);
             if (laid.rays()) {
                 each.get(2).type(VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR).descriptorCount(1);
                 each.get(3).type(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER).descriptorCount(1);
             }
             each.get(0).type(VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER).descriptorCount(1);
             each.get(1).type(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1);
+            each.get(laid.rays() ? 4 : 2).type(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER).descriptorCount(1);
             final LongBuffer made = stack.mallocLong(1);
             new Checked("vkCreateDescriptorPool").of(vkCreateDescriptorPool(device,
                     VkDescriptorPoolCreateInfo.calloc(stack).sType$Default().maxSets(1).pPoolSizes(each), null, made));
@@ -124,6 +127,21 @@ record Described(Reach reach, Laid laid) {
             final VkWriteDescriptorSet.Buffer written = VkWriteDescriptorSet.calloc(1, stack).sType$Default()
                     .dstSet(bound.raw()).dstBinding(laid.depthsBound())
                     .descriptorType(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1).pImageInfo(read);
+            vkUpdateDescriptorSets(reach.device(), written, null);
+        }
+    }
+
+    /**
+     * {@code bound} set to read the lights it is lit by from {@code lamps}: for the frames drawn from now on, until
+     * it is set to others.
+     */
+    void lit(final Kept<Of.Bound> bound, final Bytes lamps) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            final VkDescriptorBufferInfo.Buffer read = VkDescriptorBufferInfo.calloc(1, stack)
+                    .buffer(lamps.buffer().raw()).offset(0).range(lamps.size());
+            final VkWriteDescriptorSet.Buffer written = VkWriteDescriptorSet.calloc(1, stack).sType$Default()
+                    .dstSet(bound.raw()).dstBinding(laid.lampsBound())
+                    .descriptorType(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER).descriptorCount(1).pBufferInfo(read);
             vkUpdateDescriptorSets(reach.device(), written, null);
         }
     }

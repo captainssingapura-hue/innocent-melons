@@ -13,7 +13,7 @@ import com.example.fxsuite.vulkan.view.Camera;
  * given shape, since the camera's flattening depends on how wide the picture is for its height; with shadows, or
  * with none; or filled for the sun's own picture of the frame, which is drawn first where there are shadows.
  */
-public record Framed(Laid laid, Camera camera, Light light, boolean mirrors, boolean bright) {
+public record Framed(Laid laid, Camera camera, Light light, boolean mirrors, boolean bright, Lamped lamped) {
 
     /** How many of the sun's picture's pixels a point is eased the way its surface faces, before it is looked up. */
     private static final double EASED = 2;
@@ -31,7 +31,7 @@ public record Framed(Laid laid, Camera camera, Light light, boolean mirrors, boo
 
     /** A frame of brightness as it always was, in which what mirrors shows what stands as {@code mirrors} says. */
     public Framed(final Laid laid, final Camera camera, final Light light, final boolean mirrors) {
-        this(laid, camera, light, mirrors, false);
+        this(laid, camera, light, mirrors, false, new Lamped(Lighting.GLOW, 0, 1, 0));
     }
 
     /**
@@ -40,7 +40,22 @@ public record Framed(Laid laid, Camera camera, Light light, boolean mirrors, boo
      * on a wide picture. Otherwise as it always was.
      */
     public Framed brightened(final boolean truly) {
-        return new Framed(laid, camera, light, mirrors, truly);
+        return new Framed(laid, camera, light, mirrors, truly, lamped);
+    }
+
+    /**
+     * How lights light a frame: the way ({@link Lighting}); which time of how many its one picture is being made, from
+     * nothing; and the picture's own number, which with the time and the pixel is all a chance is worked out from.
+     */
+    public record Lamped(Lighting way, int time, int times, long picture) {
+    }
+
+    /**
+     * The same frame, lit by lights as {@code with} says: what only a look built to be lit by lights heeds, where
+     * brightness is true and the looks are handed lights ({@link com.example.fxsuite.vulkan.device.Target#lit}).
+     */
+    public Framed lamped(final Lamped with) {
+        return new Framed(laid, camera, light, mirrors, bright, with);
     }
 
     /**
@@ -48,7 +63,7 @@ public record Framed(Laid laid, Camera camera, Light light, boolean mirrors, boo
      * the sky and the ground as it did before rays were asked of mirrors. It tells only a frame drawn by rays.
      */
     public Framed mirroring(final boolean shown) {
-        return new Framed(laid, camera, light, shown, bright);
+        return new Framed(laid, camera, light, shown, bright, lamped);
     }
 
     /** The frame's block, filled, for a picture {@code aspect} times as wide as it is tall, with no shadows. */
@@ -96,6 +111,8 @@ public record Framed(Laid laid, Camera camera, Light light, boolean mirrors, boo
                 .with("rays", 0, 0)
                 .with("mirrors", 0)
                 .with("bright", bright ? 1 : 0)
+                .with("eye", three(camera.eye()))
+                .with("lamps", lamped.way().ordinal(), lamped.time(), lamped.picture(), lamped.times())
                 .with("seen", seen.columns())
                 .with("sunTowards", three(light.sunTowards()))
                 .with("sun", three(light.sun()))
