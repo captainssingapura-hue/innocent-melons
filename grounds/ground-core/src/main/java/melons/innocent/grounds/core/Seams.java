@@ -1,0 +1,95 @@
+package melons.innocent.grounds.core;
+
+import melons.innocent.core.motion.Spot;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * A surface in flat pieces wherever something is dug in it, with no seam open: wherever one piece has a corner on the
+ * edge of another, that has a corner there as well, in the cells round it too. Else light shows through between them
+ * here and there, where two edges that are one are rounded to different places.
+ */
+record Seams(Surface top) {
+
+    /** How near an edge a corner is to be on it, in centimetres. */
+    private static final double ON = 1e-3;
+
+    /** The pieces of each cell that is cut or has such a corner on its edge, by {@link #key}; of no other. */
+    Map<Integer, List<Cell.Part>> cells() {
+        final Map<Integer, List<Cell.Part>> cut = new HashMap<>();
+        if (top.pits().isEmpty()) {
+            return cut;
+        }
+        final Lattice rows = top.lattice();
+        for (int row = 0; row + 1 < rows.rows(); row++) {
+            for (int column = 0; column + 1 < rows.columns(); column++) {
+                final List<Cell.Part> pieces = new Cell(top, column, row).pieces();
+                if (!pieces.isEmpty()) {
+                    cut.put(key(column, row), pieces);
+                }
+            }
+        }
+        final Map<Integer, List<Cell.Part>> closed = new HashMap<>();
+        for (int row = 0; row + 1 < rows.rows(); row++) {
+            for (int column = 0; column + 1 < rows.columns(); column++) {
+                final Set<Spot> corners = round(cut, column, row);
+                if (!corners.isEmpty()) {
+                    final List<Cell.Part> bare = new Cell(top, column, row).bare();
+                    final List<Cell.Part> whole = cut.getOrDefault(key(column, row), bare).stream().map(part ->
+                            closed(part, corners)).toList();
+                    if (!whole.equals(bare)) {
+                        closed.put(key(column, row), whole);
+                    }
+                }
+            }
+        }
+        return closed;
+    }
+
+    int key(final int column, final int row) {
+        return row * top.lattice().columns() + column;
+    }
+
+    /** The corners of all that is cut in a cell and in those round it. */
+    private Set<Spot> round(final Map<Integer, List<Cell.Part>> cut, final int column, final int row) {
+        final Set<Spot> corners = new LinkedHashSet<>();
+        for (int z = Math.max(0, row - 1); z <= Math.min(top.lattice().rows() - 2, row + 1); z++) {
+            for (int x = Math.max(0, column - 1); x <= Math.min(top.lattice().columns() - 2, column + 1); x++) {
+                cut.getOrDefault(key(x, z), List.of()).forEach(part -> corners.addAll(part.corners()));
+            }
+        }
+        return corners;
+    }
+
+    /** A piece with a corner of its own at each of {@code corners} that is on one of its edges. */
+    private Cell.Part closed(final Cell.Part part, final Set<Spot> corners) {
+        final List<Spot> whole = new ArrayList<>();
+        final List<Spot> own = part.corners();
+        for (int k = 0; k < own.size(); k++) {
+            final Spot from = own.get(k);
+            final Spot to = own.get((k + 1) % own.size());
+            whole.add(from);
+            corners.stream().filter(spot -> on(from, to, spot)).sorted(Comparator.comparingDouble(spot -> spot.minus(
+                    from).length())).forEach(spot -> {
+                        if (spot.minus(whole.getLast()).length() > ON) {
+                            whole.add(spot);
+                        }
+                    });
+        }
+        return new Cell.Part(whole, part.dug());
+    }
+
+    /** Whether a spot is on the way between two, and neither of them. */
+    private boolean on(final Spot from, final Spot to, final Spot spot) {
+        final Spot way = to.minus(from);
+        final double length = way.length();
+        final double along = spot.minus(from).dot(way) / length;
+        return along > ON && along < length - ON && spot.minus(from).minus(way.times(along / length)).length() < ON;
+    }
+}

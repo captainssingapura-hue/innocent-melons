@@ -19,7 +19,7 @@ record Cell(Surface top, int column, int row) {
     }
 
     /** The two triangles between its points, and nothing dug. */
-    private List<Part> bare() {
+    List<Part> bare() {
         final Spot first = top.point(column, row);
         final Spot opposite = top.point(column + 1, row + 1);
         return List.of(new Part(List.of(first, top.point(column + 1, row), opposite), Optional.empty()), new Part(

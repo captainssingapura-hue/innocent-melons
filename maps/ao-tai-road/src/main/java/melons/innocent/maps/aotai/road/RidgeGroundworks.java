@@ -27,7 +27,7 @@ public record RidgeGroundworks() implements StatelessFunctionalObject {
     private static final double METRE = 100;
 
     /** Where each is written down. */
-    private static final List<String> FILES = List.of("eastbound-3-from-1167.txt");
+    private static final List<String> FILES = List.of("eastbound-3-from-1060.txt");
 
     /** All of them, as they are written. */
     public List<Earthwork> all() {

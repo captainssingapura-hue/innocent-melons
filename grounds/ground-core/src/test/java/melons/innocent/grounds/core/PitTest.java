@@ -5,7 +5,10 @@ import melons.innocent.core.motion.Spot;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -81,6 +84,43 @@ class PitTest {
                 }
             }
         }
+    }
+
+    @Test
+    void noSeamIsOpenBetweenItsPiecesNorToTheCellsRoundIt() {
+        for (int round = 0; round < 12; round++) {
+            final Surface top = dug(1 + round % 3);
+            final Seams seams = new Seams(top);
+            final var cells = seams.cells();
+            // each edge between two corners is had by another piece as well, the other way, but round the very outside
+            final Map<String, Integer> edges = new HashMap<>();
+            for (int cell = 0; cell < 64; cell++) {
+                final Cell here = new Cell(top, cell % 8, cell / 8);
+                for (final Cell.Part part : cells.getOrDefault(seams.key(cell % 8, cell / 8), here.bare())) {
+                    final List<Spot> corners = part.corners();
+                    for (int k = 0; k < corners.size(); k++) {
+                        final String one = told(corners.get(k));
+                        final String other = told(corners.get((k + 1) % corners.size()));
+                        if (!one.equals(other)) {
+                            edges.merge(one + other, 1, Integer::sum);
+                            edges.merge(other + one, -1, Integer::sum);
+                        }
+                    }
+                }
+            }
+            final long open = edges.entrySet().stream().filter(edge -> edge.getValue() > 0).filter(edge -> {
+                final String[] at = edge.getKey().split("[;,]");
+                final boolean across = at[0].equals(at[3]) && (at[0].equals("0.00") || at[0].equals("8000.00"));
+                final boolean along = at[2].equals(at[5]) && (at[2].equals("0.00") || at[2].equals("8000.00"));
+                return !across && !along;
+            }).count();
+            assertEquals(0, open, "edges that nothing else has");
+        }
+    }
+
+    private String told(final Spot spot) {
+        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f;", spot.across() + 0.0, spot.up(), spot.along()
+                + 0.0);
     }
 
     @Test

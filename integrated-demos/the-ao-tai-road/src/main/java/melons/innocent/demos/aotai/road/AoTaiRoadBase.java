@@ -15,8 +15,8 @@ import java.util.List;
  */
 public record AoTaiRoadBase(Base ridge) {
 
-    /** Where a walk of it begins: down the mountain from the first section laid, looking up at it. */
-    private static final String START = "3904,-5772,25,14";
+    /** Where a walk of it begins: just over the road where the first of it that is laid begins, looking along it. */
+    private static final String START = "3842,-5640,140,3";
 
     public AoTaiRoadBase() {
         this(new AoTaiBase().base());
