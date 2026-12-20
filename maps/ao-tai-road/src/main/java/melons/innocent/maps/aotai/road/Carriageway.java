@@ -110,8 +110,8 @@ public record Carriageway(String name, boolean westbound, Optional<Place> begins
         final List<Met> met = new ArrayList<>(heights.stream().map(height -> new Met(height.along() * METRE, height.up()
                 * METRE)).toList());
         west.ifPresent(ramp -> {
-            met.addFirst(new Met(run, ramp.east() * METRE + ramp.rises(westbound) * run));
-            met.addFirst(new Met(0, ramp.east() * METRE));
+            met.addFirst(new Met(run, ramp.east(westbound) * METRE + ramp.rises(westbound) * run));
+            met.addFirst(new Met(0, ramp.east(westbound) * METRE));
         });
         met.add(new Met(length - run, east.west(westbound) * METRE - east.rises(westbound) * run));
         met.add(new Met(length, east.west(westbound) * METRE));

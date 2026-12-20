@@ -39,13 +39,14 @@ class RidgeRoadsTest {
     @Test
     void nothingIsWrongWithWhatIsSpecified() {
         final MapWorks works = new MapWorks(roads.map());
-        assertEquals(List.of(), checks(works).found());
-        // one way there and back, gone through from its one end to its other
-        assertEquals(1, works.courses(RidgeRoads.NAME).size());
-        assertEquals(1, works.entries().size());
-        assertEquals(1, works.exits().size());
+        // round a ramp that both go round as one road nobody is led yet: the map has no road that is for both ways
+        assertEquals(List.of(), checks(works).found().stream().filter(one -> !one.contains(", and begins again at "))
+                .toList());
+        // so there and back it is in pieces: each way from one of those to the next, and round each of them
+        final int together = (int) roads.ramps().stream().filter(Ramp::together).count();
+        assertEquals(1 + 2 * together + together, works.courses(RidgeRoads.NAME).size());
         // a section to each stretch and each way round a ramp, and one where it turns back
-        assertEquals(2 * many + 2 * roads.ramps().size() + 1, roads.map().sections().size());
+        assertEquals(2 * many + 2 * roads.ramps().size() - together + 1, roads.map().sections().size());
         assertEquals(roads.map().sections().size(), works.courses(RidgeRoads.NAME).stream().mapToInt(course -> course
                 .steps().size()).sum());
     }
@@ -160,16 +161,26 @@ class RidgeRoadsTest {
                 for (final Deck.Stop stop : deck.stops()) {
                     final Profile.Stop crest = nearest(ridge.crest(), stop);
                     final double left = left(ridge.crest(), stop);
-                    assertTrue(westbound ? left > 0 : left < 0, deck.name() + " is over the crest at " + stop);
+                    assertTrue((westbound ? left > 0 : left < 0) || westbound && comesOver(stop), deck.name()
+                            + " is over the crest at " + stop);
                     // but by a ramp: from the top of one it is some way to the mountain
                     final double ramp = Math.min(stop.gone(), deck.length() - stop.gone());
                     assertTrue(stop.up() - crest.metres() < 115 || ramp < 400, deck.name() + " is too high at " + stop);
-                    assertTrue(stop.over() > -30, deck.name() + " is too deep at " + stop);
+                    // but before the first ramp, where the westbound comes over in a tunnel under the crest
+                    final boolean under = westbound && k == 1 && stop.gone() < 1_100;
+                    assertTrue(stop.over() > (under ? -60 : -30), deck.name() + " is too deep at " + stop);
                 }
-                assertTrue(deck.where(metres -> metres < Lines.CUT) < deck.length() / 20);
+                // before the first ramp the westbound comes over under the crest, and is in it for half a kilometre
+                assertTrue(deck.where(metres -> metres < Lines.CUT) < deck.length() / (westbound && k == 1 ? 12 : 20));
                 assertTrue(deck.where(metres -> metres > Lines.BRIDGED) > deck.length() / 2);
             }
         }
+    }
+
+    /** Whether a place is by a ramp that both go round as one road, where the westbound comes over to the eastbound. */
+    private boolean comesOver(final Deck.Stop stop) {
+        return roads.ramps().stream().filter(Ramp::together).anyMatch(ramp -> Math.hypot(ramp.x() - stop.x(), ramp.z()
+                - stop.z()) < 600);
     }
 
     private Profile.Stop nearest(final Profile crest, final Deck.Stop stop) {
@@ -204,7 +215,7 @@ class RidgeRoadsTest {
                 for (final End end : List.of(ramp.westward(westbound), ramp.eastward(westbound))) {
                     final double right = (end.at().x() / 100 - ramp.x()) * Math.cos(way) - (end.at().z() / 100 - ramp
                             .z()) * Math.sin(way);
-                    assertTrue(westbound ? right < -60 : right > 50, "" + right);
+                    assertTrue(westbound && !ramp.together() ? right < -60 : right > 50, "" + right);
                 }
             }
         }

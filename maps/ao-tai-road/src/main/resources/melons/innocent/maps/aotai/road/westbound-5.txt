@@ -1,24 +1,26 @@
 # Westbound, from the fourth ramp to the fifth: its left edge, in metres east and north of the map's middle; heights over the sea, so far from the west end
-leaves 282.5
-corner 14180.2 -3944.50
+leaves 250.0
+corner 14015.2 -3814.90
 corner 15527.6 -3962.20
 corner 15881.2 -3749.80
 corner 15959.2 -3680.50
 corner 16158.7 -3486.00
-corner 16242.7 -3434.50
-straight 297.5
-height 336.5 3390.01
-height 553.1 3399.70
-height 769.6 3409.38
-height 986.2 3419.06
-height 1202.7 3428.74
-height 1419.3 3438.42
-height 1635.8 3448.11
-height 1852.4 3457.79
-height 2068.9 3467.47
-height 2285.4 3477.15
-height 2502.0 3486.83
-height 2718.5 3496.52
-height 2935.1 3506.20
-height 3151.6 3510.07
-height 3368.2 3513.94
+corner 16318.4 -3283.80
+corner 16715.9 -3339.60
+straight 130.0
+height 336.2 3389.10
+height 552.3 3394.93
+height 768.5 3403.69
+height 984.7 3413.41
+height 1200.9 3423.13
+height 1417.0 3432.85
+height 1633.2 3442.58
+height 1849.4 3452.30
+height 2065.6 3462.02
+height 2281.7 3471.75
+height 2497.9 3481.47
+height 2714.1 3491.19
+height 2930.3 3500.92
+height 3146.4 3503.83
+height 3362.6 3506.75
+height 3578.8 3509.67

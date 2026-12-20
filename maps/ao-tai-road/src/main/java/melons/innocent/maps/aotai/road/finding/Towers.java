@@ -33,6 +33,10 @@ public final class Towers {
     private static final SpiralTower.Section COLUMN = new SpiralTower.Section(1.8, 2.8);
     private static final SpiralTower.Section BEAM = new SpiralTower.Section(1.8, 1.8);
     private static final SpiralTower.Floor FLOOR = new SpiralTower.Floor(0.3, 4.5, 1.2);
+    /** And where one road for both ways goes round it. */
+    private static final double BESIDE_BOTH = 9.8;
+    private static final SpiralTower.Section BEAM_BOTH = new SpiralTower.Section(2, 2.4);
+    private static final SpiralTower.Floor FLOOR_BOTH = new SpiralTower.Floor(0.3, 9, 1.5);
 
     public static void main(final String[] args) throws IOException {
         final Base ridge = new AoTai().chart().base();
@@ -46,26 +50,37 @@ public final class Towers {
     SpiralTower found(final Base ridge, final int which) {
         final Ramp ramp = new RidgeRoads().ramps().get(which - 1);
         final double datum = ridge.called().datum();
-        final List<Double> rings = List.of(ramp.inner() - BESIDE, (ramp.inner() + ramp.outer()) / 2, ramp.outer()
-                + BESIDE);
+        final List<Double> rings = ramp.outer().map(outer -> List.of(ramp.inner() - BESIDE, (ramp.inner() + outer) / 2,
+                outer + BESIDE)).orElse(List.of(ramp.inner() - BESIDE_BOTH, ramp.inner() + BESIDE_BOTH));
         final SpiralTower bare = new SpiralTower("Ramp " + which + ": spiral tower", parts(which),
-                new SpiralTower.Middle(ramp.x(), ramp.z()), rings, COLUMN, BEAM, FLOOR, List.of());
+                new SpiralTower.Middle(ramp.x(), ramp.z()), rings, COLUMN, ramp.together() ? BEAM_BOTH : BEAM, ramp
+                        .together() ? FLOOR_BOTH : FLOOR, List.of());
         return new ProposedTower(bare, FRAMES, new RidgeGroundworks().laid(bare, datum).undersides(), ridge.natural(),
                 datum).found();
     }
 
-    /** The eastbound's, and then the westbound's, each the way it goes. */
-    private List<Part> parts(final int ramp) {
+    /** The eastbound's, and then the westbound's, each the way it goes; and last the one road for both, if there is. */
+    private List<Part> parts(final int which) {
+        final boolean together = new RidgeRoads().ramps().get(which - 1).together();
         final List<Part> parts = new ArrayList<>();
         for (final String way : List.of("Eastbound", "Westbound")) {
-            final int before = way.equals("Eastbound") ? ramp : ramp + 1;
-            final int after = way.equals("Eastbound") ? ramp + 1 : ramp;
+            final int before = way.equals("Eastbound") ? which : which + 1;
+            final int after = way.equals("Eastbound") ? which + 1 : which;
             final double ends = length(way + " " + before);
             parts.add(new Part(way + " " + before, Math.floor(ends) - Beds.RAMPS, ends));
-            parts.add(new Part(way + " round ramp " + ramp, 0, length(way + " round ramp " + ramp)));
+            if (!together) {
+                parts.add(whole(way + " round ramp " + which));
+            }
             parts.add(new Part(way + " " + after, 0, Beds.RAMPS));
         }
+        if (together) {
+            parts.add(whole("Both ways round ramp " + which));
+        }
         return parts;
+    }
+
+    private Part whole(final String section) {
+        return new Part(section, 0, length(section));
     }
 
     /** How long a section is, to the millimetre, which is how it is written down. */

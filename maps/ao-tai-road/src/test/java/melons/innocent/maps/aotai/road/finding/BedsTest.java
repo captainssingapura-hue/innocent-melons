@@ -98,9 +98,9 @@ class BedsTest {
 
     @Test
     void aPierInTheTurnsOfARampIsFound() {
-        // the road off the second ramp goes over the other carriageway's turns at once
-        final Bridge bridge = new Bridge("too near the ramp", List.of(new Part("Eastbound 3", 0, 60)), 0.3, new Bridge
-                .Girder(3, 3), List.of(new Bridge.Pier(20, 3, 3, 200)), new Sides.Side(1, 1));
+        // the road off the third ramp goes over the other carriageway's turns at once
+        final Bridge bridge = new Bridge("too near the ramp", List.of(new Part("Eastbound 4", 0, 60)), 0.3, new Bridge
+                .Girder(3, 3), List.of(new Bridge.Pier(20, 3, 3, 90)), new Sides.Side(1, 1));
         final List<Strip> under = new RidgeGroundworks().laid(bridge, 0).undersides();
         final Relief none = new Relief(new Plateau(), 100_000, 100_000, 100_000, 1_000);
         final List<String> problems = new PiersClear(new MapWorks(new RidgeRoads().map())).problems(new FittedBridge(
@@ -109,13 +109,9 @@ class BedsTest {
     }
 
     @Test
-    void theyMatchTheRoadAndWhatIsNotSupportedYetIsSaid() {
+    void theyMatchTheRoadAndAllOfItIsSupported() {
         final Matching matching = new RidgeGroundworks().matching();
         assertEquals(List.of(), matching.problems());
-        final double missing = matching.missing().stream().mapToDouble(part -> part.to() - part.from()).sum();
-        final double supported = matching.works().stream().flatMap(work -> work.supports().stream()).mapToDouble(
-                part -> part.to() - part.from()).sum();
-        assertEquals(matching.built().values().stream().mapToDouble(Double::doubleValue).sum(), missing + supported,
-                0.01);
+        assertEquals(List.of(), matching.missing());
     }
 }

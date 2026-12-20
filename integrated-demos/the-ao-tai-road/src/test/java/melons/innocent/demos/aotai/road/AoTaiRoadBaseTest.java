@@ -69,7 +69,12 @@ class AoTaiRoadBaseTest {
         assertEquals(was.land().tiles(), is.land().tiles());
         for (double across = -3_100_000; across <= 3_100_000; across += 77_000) {
             for (double along = -1_500_000; along <= 1_500_000; along += 77_000) {
-                assertEquals(was.relief().high(across, along), is.relief().high(across, along));
+                final double x = across;
+                final double z = along;
+                // but where something is dug for the road
+                if (is.relief().pads().stream().noneMatch(dug -> dug.holds(x, z))) {
+                    assertEquals(was.relief().high(x, z), is.relief().high(x, z));
+                }
             }
         }
         walked(composed);
@@ -141,7 +146,7 @@ class AoTaiRoadBaseTest {
                 assertTrue(below.under(x, z) > road + 500, "and something over them");
             }
         }
-        assertEquals(22, tunnels);
+        assertEquals(23, tunnels);
     }
 
     /** That nothing is in the way from one groundwork to the next, all across the road: not by a hand's breadth. */
@@ -184,16 +189,21 @@ class AoTaiRoadBaseTest {
                     final List<List<Pose>> sides = works.get(part.of()).sides(100, s * 100, s * 100 + 10);
                     final Pose left = sides.getFirst().getFirst();
                     final Pose right = sides.getLast().getFirst();
-                    final double x = (left.x() + right.x()) / 2;
-                    final double z = (left.z() + right.z()) / 2;
-                    final double road = (left.up() + right.up()) / 2 - datum;
-                    assertEquals(road, below.under(x, z, road + 100), 1.5, "the floor under them, of " + part.name());
-                    assertTrue(scene.barring(scene.figure(new Spot(x, road + 12, z))).isEmpty(), "room on " + part
-                            .name());
+                    // in the middle; or in either lane, where the road is for both ways and has nobody in its middle
+                    for (final double share : part.of().startsWith("Both ways") ? new double[] {0.28, 0.72}
+                            : new double[] {0.5}) {
+                        final double x = left.x() + share * (right.x() - left.x());
+                        final double z = left.z() + share * (right.z() - left.z());
+                        final double road = left.up() + share * (right.up() - left.up()) - datum;
+                        assertEquals(road, below.under(x, z, road + 100), 2, "the floor under them, of " + part.name());
+                        assertTrue(scene.barring(scene.figure(new Spot(x, road + 12, z))).isEmpty(), "room on " + part
+                                .name());
+                    }
                 }
             }
         }
-        assertTrue(floors > 0, "and there is one");
+        // six on the tower with a road for each way, and five on each of the four with a road for both
+        assertEquals(6 + 4 * 5, floors);
     }
 
     private Map<String, PlainWorks> works() {

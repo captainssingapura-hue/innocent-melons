@@ -35,6 +35,8 @@ public final class Beds {
     private static final String SAID = "Found on the land by Beds, and kept. Its surface is had from the road.";
     /** How much of a section beside a ramp is the ramp's, in metres: past the other carriageway's turns. */
     static final int RAMPS = 50;
+    /** How near to each other a section and a ramp it comes to are, in centimetres: as a road for both ways is wide. */
+    private static final double NEAR = 1_500;
     /** A round tunnel: how wide from its middle, how high that is, how thick its concrete, and its box's roof. */
     private static final double WIDE = 5;
     private static final double MIDDLE = 2.5;
@@ -68,13 +70,18 @@ public final class Beds {
                 .section()).filter(this::ramp).toList();
         final End from = section.works().in(Way.MAIN);
         final End to = section.works().out(Way.MAIN);
-        return new Divided(section, ramps.stream().anyMatch(ramp -> same(ramp.works().out(Way.MAIN), from)) ? RAMPS : 0,
-                ramps.stream().anyMatch(ramp -> same(ramp.works().in(Way.MAIN), to)) ? RAMPS : 0, ridge.natural(), ridge
-                        .called().datum());
+        final int begins = ramps.stream().anyMatch(ramp -> by(ramp, from)) ? RAMPS : 0;
+        final int ends = ramps.stream().anyMatch(ramp -> by(ramp, to)) ? RAMPS : 0;
+        return new Divided(section, begins, ends, ridge.natural(), ridge.called().datum());
     }
 
-    private boolean same(final End one, final End other) {
-        return Math.hypot(one.at().x() - other.at().x(), one.at().z() - other.at().z()) < 1;
+    /** Whether an end of a carriageway is at either end of a ramp: a road for both ways is told one way alone. */
+    private boolean by(final PlainSection ramp, final End end) {
+        return near(ramp.works().in(Way.MAIN), end) || near(ramp.works().out(Way.MAIN), end);
+    }
+
+    private boolean near(final End one, final End other) {
+        return Math.hypot(one.at().x() - other.at().x(), one.at().z() - other.at().z()) < NEAR;
     }
 
     /** What is found for a piece of one. */
