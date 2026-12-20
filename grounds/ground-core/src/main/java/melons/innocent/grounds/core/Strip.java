@@ -87,6 +87,20 @@ public record Strip(List<Spot> left, List<Spot> right) implements Scalar, Begun 
         return new Strip(lefts, rights);
     }
 
+    /** It as it is, but going on for so much more at either end as it does there; its places are its own still. */
+    public Strip longer(final double by) {
+        final List<Spot> lefts = new ArrayList<>(left);
+        final List<Spot> rights = new ArrayList<>(right);
+        final int last = left.size() - 1;
+        for (final List<Spot> side : List.of(lefts, rights)) {
+            final Spot first = on(side.get(1), side.get(0), by);
+            final Spot end = on(side.get(last - 1), side.get(last), by);
+            side.set(0, first);
+            side.set(last, end);
+        }
+        return new Strip(lefts, rights);
+    }
+
     /** So far beyond {@code to}, going on from {@code from}. */
     private Spot on(final Spot from, final Spot to, final double by) {
         final Spot way = to.minus(from);

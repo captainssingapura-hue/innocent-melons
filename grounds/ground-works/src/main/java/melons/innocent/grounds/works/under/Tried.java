@@ -33,6 +33,25 @@ final class Tried {
         return new Sides.Side(leans.get(lean[side][place]).steep(), out[side][place]);
     }
 
+    /** Those that are marked are to be steeper: begun again so, as far out as any begins. */
+    void steeper(final boolean[][] which) {
+        for (int side = 0; side < 2; side++) {
+            for (int place = 0; place < which[side].length; place++) {
+                if (which[side][place]) {
+                    steeper(side, place);
+                }
+            }
+        }
+    }
+
+    private void steeper(final int side, final int place) {
+        lean[side][place]++;
+        out[side][place] = STEP;
+        if (lean[side][place] == leans.size()) {
+            throw new IllegalStateException("however steep, no side meets the land");
+        }
+    }
+
     /** Goes on with those that are marked; whether there are any. Nothing is left to try where this is refused. */
     boolean further(final boolean[][] more) {
         boolean any = false;
@@ -44,11 +63,7 @@ final class Tried {
                 any = true;
                 out[side][place] += STEP;
                 if (out[side][place] > leans.get(lean[side][place]).furthest()) {
-                    lean[side][place]++;
-                    out[side][place] = STEP;
-                    if (lean[side][place] == leans.size()) {
-                        throw new IllegalStateException("however steep, no side meets the land");
-                    }
+                    steeper(side, place);
                 }
             }
         }
