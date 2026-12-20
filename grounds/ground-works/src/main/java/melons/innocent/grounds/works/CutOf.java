@@ -44,8 +44,8 @@ public record CutOf(Attribute anchors, Attribute site, Attribute land) implement
         final Bounds block = ((Anchors) own.get(0)).block();
         final Site site = (Site) own.get(1);
         // round the middle of the block, which may reach further before its building than behind it
-        final Site stands = new Site(site.across() + block.middle().across(), site.along() + block.middle().along(), site
-                .foot());
+        final Site stands = new Site(site.across() + block.middle().across(), site.along() + block.middle().along(),
+                site.foot());
         final double wide = block.most().across() - block.middle().across() + ROOM;
         final double deep = block.most().along() - block.middle().along() + ROOM;
         return new Pad(stands.across(), stands.along(), wide, deep, stands.foot(), RISE, out((Relief) own.get(2),

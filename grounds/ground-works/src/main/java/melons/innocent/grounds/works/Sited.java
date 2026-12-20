@@ -5,13 +5,8 @@ import melons.innocent.core.attributes.Kind;
 import melons.innocent.core.faces.Faces;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.core.scene.Changes;
-import melons.innocent.core.scene.Frame;
-import melons.innocent.core.scene.Made;
-import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
-import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.core.Dug;
 import melons.innocent.grounds.core.Pad;
 import melons.innocent.grounds.core.Relief;
@@ -31,7 +26,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
-import java.util.TreeMap;
 import java.util.stream.Stream;
 
 /**
@@ -233,31 +227,8 @@ public final class Sited {
         return kinded(plot).solid(plot);
     }
 
-    private Umbrella umbrella(final Plot plot) {
-        final Map<String, Umbrella.Fitted> parts = new TreeMap<>();
-        final List<Bounds> solids = solid(plot);
-        for (int solid = 0; solid < solids.size(); solid++) {
-            parts.put("anchor " + (solid + 1), new Umbrella.Fitted(new Frame(), new Plain(solids.get(solid))));
-        }
-        return new Made(parts);
-    }
-
     /** The land, each groundwork attached to it, and each building attached to its groundwork or set on the land. */
     public Scene scene() {
-        stands().forEach(stand -> stand.fits(stand.moves()));
-        Changes changes = land.scene().changes();
-        for (final Plot plot : plots) {
-            final Frame at = new Frame(new Spot(plot.site().across(), plot.site().foot(), plot.site().along()));
-            final Umbrella building = stands.get(plot.kind()).umbrella(plot.stood());
-            if (plot.filled().isPresent()) {
-                changes = changes.set(plot.work(), umbrella(plot), new Path(Stacked.LAND), at)
-                        .set(plot.name(), building, new Path(plot.work()), new Frame());
-            } else {
-                changes = changes.set(plot.name(), building, new Path(Stacked.LAND), at);
-            }
-        }
-        final Changes made = changes;
-        final Changes let = tenants.map(them -> them.into(made)).orElse(made);
-        return furnished.map(stand -> furniture.into(let, stand)).orElse(let).scene();
+        return new SitedScene(this, stands, furniture, furnished).scene();
     }
 }

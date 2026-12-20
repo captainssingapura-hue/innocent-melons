@@ -1,0 +1,58 @@
+package melons.innocent.grounds.works;
+
+import melons.innocent.core.attributes.Kind;
+import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Changes;
+import melons.innocent.core.scene.Frame;
+import melons.innocent.core.scene.Made;
+import melons.innocent.core.scene.Path;
+import melons.innocent.core.scene.Plain;
+import melons.innocent.core.scene.Scene;
+import melons.innocent.core.scene.Umbrella;
+import melons.innocent.grounds.walk.Stacked;
+import melons.innocent.towers.walk.Stand;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+
+/**
+ * Buildings sited on a land, as one scene.
+ *
+ * @param sited     them
+ * @param stands    the buildings of each kind as they stand
+ * @param furniture what stands on the land and is no building
+ * @param furnished that, as it stands; nothing, where there is none
+ */
+record SitedScene(Sited sited, Map<Kind, Stand> stands, Furniture furniture, Optional<Stand> furnished) {
+
+    /** The land, each groundwork attached to it, and each building attached to its groundwork or set on the land. */
+    Scene scene() {
+        sited.stands().forEach(stand -> stand.fits(stand.moves()));
+        Changes changes = sited.land().scene().changes();
+        for (final Sited.Plot plot : sited.plots()) {
+            final Frame at = new Frame(new Spot(plot.site().across(), plot.site().foot(), plot.site().along()));
+            final Umbrella building = stands.get(plot.kind()).umbrella(plot.stood());
+            if (plot.filled().isPresent()) {
+                changes = changes.set(plot.work(), umbrella(plot), new Path(Stacked.LAND), at)
+                        .set(plot.name(), building, new Path(plot.work()), new Frame());
+            } else {
+                changes = changes.set(plot.name(), building, new Path(Stacked.LAND), at);
+            }
+        }
+        final Changes made = changes;
+        final Changes let = sited.tenants().map(them -> them.into(made)).orElse(made);
+        return furnished.map(stand -> furniture.into(let, stand)).orElse(let).scene();
+    }
+
+    private Umbrella umbrella(final Sited.Plot plot) {
+        final Map<String, Umbrella.Fitted> parts = new TreeMap<>();
+        final List<Bounds> solids = sited.solid(plot);
+        for (int solid = 0; solid < solids.size(); solid++) {
+            parts.put("anchor " + (solid + 1), new Umbrella.Fitted(new Frame(), new Plain(solids.get(solid))));
+        }
+        return new Made(parts);
+    }
+}
