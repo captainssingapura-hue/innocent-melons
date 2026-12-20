@@ -89,6 +89,12 @@ import java.util.function.Function;
  * -Dbench.sky=true} begins that way; {@code -Dbench.sky.at=} so far north, a comma, and so far east, in degrees;
  * {@code -Dbench.sky.when=} a date and an hour as {@code 2026-06-21T12:00}, by the clocks of {@code
  * -Dbench.sky.zone=}; and {@code -Dbench.sky.speed=} how many times as fast as time the clock runs.
+ *
+ * <p>Its brightness is true unless {@code -Dbench.bright=false} says not: the light in candelas a square metre as
+ * the real sky has it, each frame drawn on a wide picture and brought to the screen as a photograph is, exposed by
+ * a meter and as many stops more as {@code -Dbench.bright.stops=} says, with as much glow round what is bright as
+ * {@code -Dbench.bright.glow=} says, a share ({@link Developing}); following what is in view unless
+ * {@code -Dbench.bright.follows=false} says not. Its box and sliders are in the JavaFX window.
  */
 public final class Walk {
 
@@ -98,6 +104,10 @@ public final class Walk {
     private static final int TOP = 120;
     private static final int BESIDE = 380;
     private static final int EVENED = 30;
+    /** How much glow is laid round what is bright, unless a run says: a share. */
+    private static final double GLOW = 0.02;
+    /** The longest a frame is taken to last, for the exposure to come round by, in seconds. */
+    private static final double LONGEST = 0.25;
     private static final double MILLION = 1e6;
     private static final double BILLION = 1e9;
     /** How many degrees the avatar turns, or the view tilts, for each unit the mouse moves: the engine's own. */
@@ -171,6 +181,9 @@ public final class Walk {
         asked.quickened(said("bench.sky.speed", asked.quickened()));
         asked.shadowing(System.getProperty("bench.shadows.mode", ""));
         asked.mirrored(!"false".equals(System.getProperty("bench.mirrors", "true")));
+        asked.brightness(new Asked.Brightness(true, !"false".equals(System.getProperty("bench.bright", "true")),
+                said("bench.bright.stops", 0), said("bench.bright.glow", GLOW),
+                !"false".equals(System.getProperty("bench.bright.follows", "true"))));
         asked.almanac(asked.almanac().told(System.getProperty("bench.sky.at", ""),
                 System.getProperty("bench.sky.when", ""), System.getProperty("bench.sky.zone", "")));
         final String kept = System.getProperty("bench.record", "");
@@ -202,6 +215,7 @@ public final class Walk {
              Shaded shadows = new Shaded(card, laid, Integer.getInteger("bench.shadows.pixels", 4096));
              Overlay overlay = new Overlay(card, laid);
              Heavenly heavens = new Heavenly(card, laid);
+             Developing developing = new Developing(card);
              Carded carded = new Carded(roaming, card, laid);
              Hearing hearing = Hearing.open(roaming.ends() || settle >= 0)) {
             final Guide guide = new Guide(asked, card.name(), roamer.keys(), place.dials());
@@ -210,12 +224,12 @@ public final class Walk {
             arranged = new Arranged(!roaming.ends() && settle < 0, LEFT, TOP, BESIDE);
             try (Shown shown = new Shown(guide, beside, arranged)) {
                 arranged.shown(window, desk);
-                final Staged staged = new Staged(place, cast, shadows, overlay, heavens);
+                final Staged staged = new Staged(place, cast, shadows, overlay, heavens, developing);
                 drawn(desk, card, window, staged, guide, hearing, roaming);
                 final String snapshot = System.getProperty("bench.snapshot", "");
                 if (!snapshot.isEmpty()) {
                     try (Canvas canvas = card.canvas(window.width(), window.height())) {
-                        frame(canvas, staged, roaming, roaming.camera(1), 1);
+                        frame(canvas, staged, roaming, roaming.camera(1), 1, 0);
                         ImageIO.write(new Picture(canvas.width(), canvas.pixels()).image(), "png",
                                 new File(snapshot));
                     }
@@ -253,8 +267,8 @@ public final class Walk {
             final long now = System.nanoTime();
             roaming.steadied(asked.steady());
             final double blend = roaming.stepped((now - last) / BILLION);
+            frame(window, staged, roaming, roaming.camera(blend), blend, Math.min((now - last) / BILLION, LONGEST));
             last = now;
-            frame(window, staged, roaming, roaming.camera(blend), blend);
             roaming.heard(hearing, blend);
             final List<String> said = card.heard();
             if (!said.isEmpty()) {
@@ -288,14 +302,15 @@ public final class Walk {
              Shaded shadows = new Shaded(card, laid, Integer.getInteger("bench.shadows.pixels", 4096));
              Overlay overlay = new Overlay(card, laid);
              Heavenly heavens = new Heavenly(card, laid);
+             Developing developing = new Developing(card);
              Carded carded = new Carded(roaming, card, laid);
              Encoder encoder = filming.encoder(film, System.getProperty("bench.film.ffmpeg", "ffmpeg"))) {
             asked.offered(shadows.offered());
-            final Staged staged = new Staged(place, cast, shadows, overlay, heavens);
+            final Staged staged = new Staged(place, cast, shadows, overlay, heavens, developing);
             roaming.inTheWay(place.inTheWay());
             filming.filmed(card, roaming, encoder, (target, camera, blend) -> {
                 settled(place, camera);
-                frame(target, staged, roaming, camera, blend);
+                frame(target, staged, roaming, camera, blend, 1 / filming.rate());
             });
             System.out.printf("filmed %d frames, %.1f s of the run, to %s%n", encoder.frames(),
                     encoder.frames() / filming.rate(), film.toAbsolutePath());
@@ -327,7 +342,7 @@ public final class Walk {
      * first, or by rays toward the sun.
      */
     private void frame(final Target target, final Staged staged, final Roaming roaming, final Camera camera,
-                       final double blend) {
+                       final double blend, final double seconds) {
         roaming.motion().ifPresent(staged.place()::moving);
         staged.place().readied(camera);
         staged.place().rearranged().ifPresent(roaming::inTheWay);
@@ -337,7 +352,9 @@ public final class Walk {
         final double aspect = (double) target.width() / target.height();
         final Daylight time = skies.lit();
         final Light lit = time.light();
-        final Framed framed = new Framed(laid, camera, lit).mirroring(asked.mirrored());
+        final Asked.Brightness brightness = asked.brightness();
+        staged.developing().told(target, brightness, lit, seconds);
+        final Framed framed = new Framed(laid, camera, lit).mirroring(asked.mirrored()).brightened(brightness.truly());
         final Function<List<Courier.Placed>, Consumer<Pass>> stood = figures -> pass -> {
             staged.place().drawn(pass, camera);
             staged.cast().figure(pass, figures, camera);
@@ -352,6 +369,8 @@ public final class Walk {
                 staged.cast().ground(pass, camera);
             }
             stood.apply(seen).accept(pass);
+            // what is laid over the picture is laid over it as it is shown, whatever its brightness
+            pass.laidOver();
             roaming.overlaid(pass, staged.overlay().over(camera, aspect), blend);
         };
         if (asked.shadowed()) {
@@ -359,6 +378,10 @@ public final class Walk {
             staged.shadows().drawn(target, time.sky(), framed, asked.shadowing(), beam, standing, all);
         } else {
             target.drawn(time.sky(), framed.filling(aspect), all);
+        }
+        if (staged.developing().unmetered(brightness)) {
+            // the first frame that follows the view is drawn again, exposed by what the first showed
+            frame(target, staged, roaming, camera, blend, 0);
         }
     }
 
@@ -381,6 +404,7 @@ public final class Walk {
     }
 
     /** What a frame is drawn of, on the card: the place, the avatar's boxes and the ground, and the shadows. */
-    private record Staged(Place place, Cast cast, Shaded shadows, Overlay overlay, Heavenly heavens) {
+    private record Staged(Place place, Cast cast, Shaded shadows, Overlay overlay, Heavenly heavens,
+                          Developing developing) {
     }
 }

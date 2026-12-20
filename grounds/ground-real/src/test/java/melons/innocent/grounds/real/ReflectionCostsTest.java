@@ -1,5 +1,7 @@
 package melons.innocent.grounds.real;
 
+import com.example.fxsuite.vulkan.bench.Asked;
+import com.example.fxsuite.vulkan.bench.Developing;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
@@ -11,6 +13,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Beam;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.worked.Daylight;
+import com.example.fxsuite.vulkan.worked.Truly;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import melons.innocent.grounds.walk.LandPlace;
 import melons.innocent.grounds.works.Shown;
@@ -110,8 +113,39 @@ class ReflectionCostsTest {
                 System.out.printf("  and six times at 512, a box of pictures: %.2f ms (+%.2f)%n", boxed, boxed - base);
                 System.out.printf("  with a ray from every point, gathered each frame: %.2f ms (+%.2f)%n", rayed,
                         rayed - base);
+                brightened(card, full, laid, camera, all, framed, day, base);
                 assertTrue(base > 0);
             }
+        }
+    }
+
+    /**
+     * What true brightness costs a frame: a picture with nothing drawn in it, and the scene once, each drawn on a
+     * wide picture and brought onto {@code full} by the last look, with no glow and with glow; against the same as
+     * brightness always was. The first difference is what the wide picture and the last look cost, and no more.
+     */
+    private void brightened(final Card card, final Canvas full, final Laid laid, final Camera camera,
+                            final Consumer<Pass> all, final Framed framed, final Daylight day, final double base) {
+        try (Developing developing = new Developing(card)) {
+            final Daylight truly = new Truly().set(60, 232, false);
+            final Framed bright = new Framed(laid, camera, truly.light()).brightened(true);
+            final Consumer<Pass> none = pass -> { };
+            final double plainly = timed(() -> full.drawn(day.sky(), framed.filling(16.0 / 9), none));
+            developing.told(full, new Asked.Brightness(true, true, 0, 0), truly.light());
+            final double empty = timed(() -> full.drawn(truly.sky(), bright.filling(16.0 / 9), none));
+            final double wide = timed(() -> full.drawn(truly.sky(), bright.filling(16.0 / 9), all));
+            developing.told(full, new Asked.Brightness(true, true, 0, 0.02), truly.light());
+            final double emptyGlowing = timed(() -> full.drawn(truly.sky(), bright.filling(16.0 / 9), none));
+            final double glowing = timed(() -> full.drawn(truly.sky(), bright.filling(16.0 / 9), all));
+            developing.told(full, new Asked.Brightness(true, true, 0, 0.02, true), truly.light());
+            final double following = timed(() -> full.drawn(truly.sky(), bright.filling(16.0 / 9), none));
+            developing.told(full, new Asked.Brightness(), truly.light());
+            System.out.printf("  nothing drawn: %.2f ms; on a wide picture %.2f ms (+%.2f); with glow %.2f ms"
+                    + " (+%.2f)%n", plainly, empty, empty - plainly, emptyGlowing, emptyGlowing - plainly);
+            System.out.printf("  nothing drawn, with glow and the exposure following the view: %.2f ms (+%.2f)%n",
+                    following, following - plainly);
+            System.out.printf("  the scene once on a wide picture: %.2f ms (+%.2f); with glow %.2f ms (+%.2f); %s%n",
+                    wide, wide - base, glowing, glowing - base, card.memory().said());
         }
     }
 

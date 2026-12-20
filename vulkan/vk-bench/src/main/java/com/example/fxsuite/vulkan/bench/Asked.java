@@ -30,6 +30,7 @@ public final class Asked {
     private final AtomicReference<Shadowing> shadowing = new AtomicReference<>(Shadowing.RAYS);
     /** The ways of finding shadows there are to choose from: every way, until the card's thread says which. */
     private final AtomicReference<List<Shadowing>> offered = new AtomicReference<>(List.of(Shadowing.values()));
+    private final AtomicReference<Brightness> brightness = new AtomicReference<>(new Brightness());
     private final AtomicBoolean night = new AtomicBoolean();
     private final AtomicBoolean clocked = new AtomicBoolean();
     private final AtomicReference<Double> quickened = new AtomicReference<>(60.0);
@@ -64,6 +65,25 @@ public final class Asked {
 
     /** Where the sun is asked to stand: how many degrees above level, and how many round. */
     public record Sun(double high, double round) {
+    }
+
+    /**
+     * How bright a frame is drawn: whether whoever draws offers true brightness at all; whether it is asked
+     * ({@code truly}); and, where it is, how many stops more light than the meter says it is exposed with, and how
+     * much of the glow round what is bright is laid over it, a share from nothing to one; and whether the exposure
+     * follows what is in view, or the light's meter alone sets it.
+     */
+    public record Brightness(boolean offered, boolean truly, double stops, double glow, boolean follows) {
+
+        /** As brightness always was, with nothing else offered. */
+        public Brightness() {
+            this(false, false, 0, 0, false);
+        }
+
+        /** The same, exposed by the light's meter alone, whatever is in view. */
+        public Brightness(final boolean offered, final boolean truly, final double stops, final double glow) {
+            this(offered, truly, stops, glow, false);
+        }
     }
 
     /** Asking, to begin with, for the first of the row to be shown as from {@code further} times as far. */
@@ -223,6 +243,16 @@ public final class Asked {
 
     public boolean logged() {
         return logged.get();
+    }
+
+    /** Asks for frames to be drawn as bright as {@code brightness} says, from the next frame on. */
+    public void brightness(final Brightness brightness) {
+        this.brightness.set(brightness);
+    }
+
+    /** How bright frames were last asked to be drawn: as they always were, until asked otherwise. */
+    public Brightness brightness() {
+        return brightness.get();
     }
 
     /** Asks for the bench to stop. */

@@ -1,0 +1,244 @@
+package com.example.fxsuite.vulkan.device;
+
+import com.example.fxsuite.vulkan.layout.Filling;
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.vulkan.VkCommandBuffer;
+import org.lwjgl.vulkan.VkDevice;
+import org.lwjgl.vulkan.VkRect2D;
+import org.lwjgl.vulkan.VkRenderingAttachmentInfo;
+import org.lwjgl.vulkan.VkRenderingInfo;
+import org.lwjgl.vulkan.VkSamplerCreateInfo;
+import org.lwjgl.vulkan.VkViewport;
+
+import java.nio.ByteBuffer;
+import java.nio.LongBuffer;
+import java.util.Optional;
+
+import static org.lwjgl.vulkan.VK13.*;
+
+/**
+ * A wide picture to draw frames on before they are shown: of colours that run far past what a screen shows, drawn
+ * as any frame is, and then brought onto what is shown by looks that read it. Under it are so many levels, each
+ * half as wide and tall as the one before: where it is asked, a look going down draws each level from the one
+ * above it, and a look going up adds each back onto the one above it, before the last look reads the picture and
+ * the first level and draws what is shown. What any of those looks does with what it reads is theirs: the kit
+ * knows nothing of it.
+ *
+ * <p>Its pictures are made at the size of whatever it is drawn for, and made again when that size changes. Each
+ * frame, the looks are told what was last said to them ({@link #told}).
+ */
+public final class Wide implements AutoCloseable {
+
+    private final Reach reach;
+    private final Covering down;
+    private final Covering up;
+    private final Covering last;
+    private final int many;
+    private final Meter meter;
+    private final Kept<Of.Sampler> sampler;
+    private Optional<Levels> levels = Optional.empty();
+    private Filling downward;
+    private Filling upward;
+    private Filling lastly;
+    private boolean chained;
+
+    /**
+     * A wide picture with {@code many} levels under it, brought down by {@code down}, back up by {@code up} and onto
+     * what is shown by {@code last}: the first two reading one picture each and drawing on wide colours, the last
+     * reading two and drawing what is shown; and measured by {@code first} and {@code reduce}, as
+     * {@link #metered} says.
+     */
+    Wide(final Reach reach, final Covering down, final Covering up, final Covering last, final int many,
+         final Covering first, final Covering reduce) {
+        if (many < 1 || down.covered().pictures() != 1 || up.covered().pictures() != 1
+                || last.covered().pictures() != 2) {
+            throw new IllegalArgumentException("a wide picture has a level or more, its looks going down and up "
+                    + "reading one picture each and its last look two");
+        }
+        if (down.onto() != Covering.Onto.WIDE || up.onto() != Covering.Onto.WIDE_ADDED
+                || last.onto() != Covering.Onto.SHOWN) {
+            throw new IllegalArgumentException("a wide picture's look going down writes wide colours, its look going "
+                    + "up adds to them, and its last look draws what is shown");
+        }
+        this.reach = reach;
+        this.down = down;
+        this.up = up;
+        this.last = last;
+        this.many = many;
+        this.meter = new Meter(reach, first, reduce);
+        this.sampler = sampler();
+    }
+
+    /** Reading between pixels, the four nearest blended; and at the edge, the edge's own colours. */
+    private Kept<Of.Sampler> sampler() {
+        final VkDevice device = reach.device();
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            final VkSamplerCreateInfo asked = VkSamplerCreateInfo.calloc(stack).sType$Default()
+                    .magFilter(VK_FILTER_LINEAR).minFilter(VK_FILTER_LINEAR)
+                    .mipmapMode(VK_SAMPLER_MIPMAP_MODE_NEAREST)
+                    .addressModeU(VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE)
+                    .addressModeV(VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE)
+                    .addressModeW(VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE);
+            final LongBuffer made = stack.mallocLong(1);
+            new Checked("vkCreateSampler").of(vkCreateSampler(device, asked, null, made));
+            return reach.owner().kept("the reading of wide colours", made.get(0),
+                    raw -> vkDestroySampler(device, raw, null));
+        }
+    }
+
+    /**
+     * Its looks told what they are to be told from the next frame on: the look going down {@code downward}, the look
+     * going up {@code upward}, the last {@code lastly}; and whether the levels are drawn at all ({@code chain}).
+     * Unchained, the last look still reads the first level, which holds what it last held or nothing: it is for
+     * that look to read it only where it was asked to be drawn.
+     */
+    public Wide told(final Filling downward, final Filling upward, final Filling lastly, final boolean chain) {
+        if (!downward.layout().equals(down.covered().told()) || !upward.layout().equals(up.covered().told())
+                || !lastly.layout().equals(last.covered().told())) {
+            throw new IllegalArgumentException("each look of a wide picture is told what it reads as its own");
+        }
+        this.downward = downward;
+        this.upward = upward;
+        this.lastly = lastly;
+        this.chained = chain;
+        return this;
+    }
+
+    /**
+     * Its meter told what its two looks are told from the next frame on: the first, reading the picture onto a small
+     * picture, {@code firstly}; the second, reading each small picture onto one half as wide and tall down to one
+     * pixel, {@code reducing}; and whether to measure at all ({@code measure}). Measured, that one pixel is read
+     * back once each frame is done ({@link #reading}).
+     */
+    public Wide metered(final Filling firstly, final Filling reducing, final boolean measure) {
+        meter.told(firstly, reducing, measure);
+        return this;
+    }
+
+    /**
+     * The one pixel the last frame measured was brought down to, its four numbers as its looks left them; nothing
+     * until a frame has been measured at the size drawn now.
+     */
+    public Optional<double[]> reading() {
+        return meter.reading();
+    }
+
+    Covering first() {
+        return meter.first();
+    }
+
+    Covering reduce() {
+        return meter.reduce();
+    }
+
+    int many() {
+        return many;
+    }
+
+    Covering down() {
+        return down;
+    }
+
+    Covering up() {
+        return up;
+    }
+
+    Covering last() {
+        return last;
+    }
+
+    /**
+     * What a frame {@code width} pixels by {@code height} is drawn on: its pictures, made again by {@code strokes}
+     * if they are not.
+     */
+    Ground ground(final int width, final int height, final Strokes strokes) {
+        if (lastly == null) {
+            throw new IllegalStateException("a wide picture is told what its looks are told before it is drawn on");
+        }
+        if (levels.isEmpty() || !levels.get().fit(width, height)) {
+            new Checked("vkDeviceWaitIdle").of(vkDeviceWaitIdle(reach.device()));
+            levels.ifPresent(Levels::close);
+            levels = Optional.empty();
+            meter.forgotten();
+            levels = Optional.of(new Levels(reach, strokes, this, sampler, width, height));
+        }
+        return levels.get().ground();
+    }
+
+    /**
+     * The picture just drawn brought onto {@code shown}, by {@code commands}: the levels drawn, where they are asked
+     * for; then drawing begun on {@code shown}, its depths cleared, and the last look drawn over all of it. What is
+     * drawn after this is drawn on {@code shown}, over what the last look drew.
+     */
+    void brought(final VkCommandBuffer commands, final Ground shown) {
+        final Levels at = levels.orElseThrow();
+        final Strokes strokes = new Strokes(commands);
+        strokes.moved(at.scene().image(), Move.TO_BE_SAMPLED);
+        if (chained) {
+            for (int level = 1; level <= many; level++) {
+                strokes.moved(at.level(level).image(), Move.TO_BE_DRAWN_ON);
+                covered(commands, at.level(level).view(), at.wide(level), at.tall(level), down, at.down(level),
+                        downward, Optional.empty());
+                strokes.moved(at.level(level).image(), Move.TO_BE_SAMPLED);
+            }
+            for (int level = many; level > 1; level--) {
+                strokes.moved(at.level(level - 1).image(), Move.TO_BE_ADDED_TO);
+                covered(commands, at.level(level - 1).view(), at.wide(level - 1), at.tall(level - 1), up,
+                        at.up(level), upward, Optional.empty());
+                strokes.moved(at.level(level - 1).image(), Move.TO_BE_SAMPLED);
+            }
+        }
+        meter.measured(this, commands, at);
+        strokes.moved(shown.colours(), Move.TO_BE_DRAWN_ON);
+        strokes.moved(shown.depths().image(), Move.TO_BE_DRAWN_AGAINST);
+        covered(commands, shown.view(), shown.width(), shown.height(), last, at.last(), lastly,
+                Optional.of(shown.depths()));
+    }
+
+    /**
+     * Drawing begun on the picture seen as {@code onto}, {@code width} pixels by {@code height}, and {@code with}
+     * drawn over all of it, reading what {@code reading} has and told {@code told}. Against {@code depths} where
+     * there are any, cleared, drawing is left begun for what comes after; with none, it is ended.
+     */
+    void covered(final VkCommandBuffer commands, final Kept<Of.View> onto, final int width,
+                         final int height, final Covering with, final Kept<Of.Bound> reading, final Filling told,
+                         final Optional<Sheet> depths) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            final VkRenderingAttachmentInfo.Buffer on = VkRenderingAttachmentInfo.calloc(1, stack).sType$Default()
+                    .imageView(onto.raw()).imageLayout(VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
+                    .loadOp(with.onto() == Covering.Onto.WIDE_ADDED ? VK_ATTACHMENT_LOAD_OP_LOAD
+                            : VK_ATTACHMENT_LOAD_OP_DONT_CARE)
+                    .storeOp(VK_ATTACHMENT_STORE_OP_STORE);
+            final VkRenderingInfo whole = VkRenderingInfo.calloc(stack).sType$Default()
+                    .renderArea(area -> area.extent(size -> size.width(width).height(height)))
+                    .layerCount(1).pColorAttachments(on);
+            depths.ifPresent(sheet -> whole.pDepthAttachment(VkRenderingAttachmentInfo.calloc(stack).sType$Default()
+                    .imageView(sheet.view().raw()).imageLayout(VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL)
+                    .loadOp(VK_ATTACHMENT_LOAD_OP_CLEAR).storeOp(VK_ATTACHMENT_STORE_OP_DONT_CARE)
+                    .clearValue(clear -> clear.depthStencil().depth(0))));
+            vkCmdBeginRendering(commands, whole);
+            vkCmdSetViewport(commands, 0, VkViewport.calloc(1, stack).width(width).height(height).maxDepth(1));
+            final VkRect2D.Buffer within = VkRect2D.calloc(1, stack);
+            within.extent().width(width).height(height);
+            vkCmdSetScissor(commands, 0, within);
+            vkCmdBindPipeline(commands, VK_PIPELINE_BIND_POINT_GRAPHICS, with.pipeline().raw());
+            vkCmdBindDescriptorSets(commands, VK_PIPELINE_BIND_POINT_GRAPHICS, with.telling().raw(), 0,
+                    stack.longs(reading.raw()), null);
+            final ByteBuffer telling = told.filled();
+            vkCmdPushConstants(commands, with.telling().raw(), VK_SHADER_STAGE_FRAGMENT_BIT, 0,
+                    stack.malloc(telling.remaining()).put(telling).flip());
+            vkCmdDraw(commands, 3, 1, 0, 0);
+            if (depths.isEmpty()) {
+                vkCmdEndRendering(commands);
+            }
+        }
+    }
+
+    @Override
+    public void close() {
+        levels.ifPresent(Levels::close);
+        levels = Optional.empty();
+        meter.close();
+        sampler.close();
+    }
+}

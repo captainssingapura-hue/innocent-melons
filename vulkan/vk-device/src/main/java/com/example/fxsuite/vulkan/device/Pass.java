@@ -35,6 +35,10 @@ public final class Pass {
     private final Optional<Drawing> instead;
     /** Where the things drawn are gathered, when they are drawn on no picture but only to be kept for rays. */
     private final Optional<Gathered> gathered;
+    /** What brings the wide picture drawn on onto what is shown, where it is drawn on one: until it is brought. */
+    private Optional<Runnable> bringing;
+    /** What kind of picture it draws on now: what its looks are built for. */
+    private Paper paper;
     private final Set<Drawing> told = new HashSet<>();
     /** Whether a look that is mixed with what is drawn has been drawn with: after one, nothing is written over. */
     private boolean mixing;
@@ -50,6 +54,17 @@ public final class Pass {
      */
     Pass(final VkCommandBuffer commands, final Filling frame, final Optional<Read> read,
          final Optional<Drawing> instead) {
+        this(commands, frame, read, instead, Optional.empty());
+    }
+
+    /**
+     * The same, drawing on a wide picture where {@code bringing} is said, which brings it onto what is shown and
+     * begins drawing there once whatever draws is laid over, or is done.
+     */
+    Pass(final VkCommandBuffer commands, final Filling frame, final Optional<Read> read,
+         final Optional<Drawing> instead, final Optional<Runnable> bringing) {
+        this.bringing = bringing;
+        this.paper = bringing.isPresent() ? Paper.WIDE : Paper.COLOUR;
         this.commands = commands;
         this.frame = frame;
         this.read = read;
@@ -59,6 +74,8 @@ public final class Pass {
 
     /** What draws on no picture: each thing drawn is added to {@code gathered}, where it stands, and no more. */
     Pass(final Gathered gathered) {
+        this.bringing = Optional.empty();
+        this.paper = Paper.COLOUR;
         this.commands = null;
         this.frame = null;
         this.read = Optional.empty();
@@ -152,7 +169,7 @@ public final class Pass {
     /** The card told what it draws with and what it draws, where that is not what it was last told. */
     private void settled(final Drawing with, final Sent mesh, final Copies copies, final MemoryStack stack) {
         if (with != drawn) {
-            vkCmdBindPipeline(commands, VK_PIPELINE_BIND_POINT_GRAPHICS, with.pipeline().raw());
+            vkCmdBindPipeline(commands, VK_PIPELINE_BIND_POINT_GRAPHICS, with.pipeline(paper).raw());
             vkCmdBindDescriptorSets(commands, VK_PIPELINE_BIND_POINT_GRAPHICS, with.telling().raw(), 0,
                     stack.longs(with.bound().raw()), null);
             drawn = with;
@@ -193,12 +210,36 @@ public final class Pass {
         return gathered.isPresent();
     }
 
+    /**
+     * What is drawn from now on laid over the finished picture: where the frame is drawn on a wide picture, that is
+     * brought onto what is shown now, and whatever is drawn after is drawn on what is shown, as a screen takes it,
+     * over everything, every look free to write over again. Lines and letters over a picture are drawn so. Drawing
+     * on any other picture, or once laid over, nothing changes.
+     */
+    public void laidOver() {
+        if (ended) {
+            throw new IllegalStateException("drawing on this picture has ended, and nothing more is drawn on it");
+        }
+        if (bringing.isEmpty()) {
+            return;
+        }
+        vkCmdEndRendering(commands);
+        bringing.get().run();
+        bringing = Optional.empty();
+        paper = Paper.COLOUR;
+        mixing = false;
+        drawn = null;
+        meshed = null;
+        copied = null;
+    }
+
     /** Drawing ended: this draws no more. */
     void ended() {
         if (!ended && gathered.isPresent()) {
             ended = true;
         }
         if (!ended) {
+            laidOver();
             ended = true;
             vkCmdEndRendering(commands);
         }

@@ -35,7 +35,7 @@ public final class Heavenly implements AutoCloseable {
 
     public Heavenly(final Card card, final Laid laid) {
         this.light = new Looked(card, new Look(laid, new Surface(new Colour(0, 0, 0), List.of(), new Colour(0, 0,
-                0), 1).glowing(new Tint().colour())));
+                0), 1).glowing(new Tint().colour(), 1).asLight()));
         this.half = new Shaped(card, laid, halved(), false);
     }
 

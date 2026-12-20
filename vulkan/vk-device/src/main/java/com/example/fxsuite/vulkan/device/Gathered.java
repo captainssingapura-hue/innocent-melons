@@ -103,7 +103,7 @@ final class Gathered {
 
     /**
      * {@code answers}, three colours of eight bits, each scaled by the colour told from {@code at} on in
-     * {@code told}.
+     * {@code told}; whatever eight bits it keeps over them kept as they are.
      */
     private int tinted(final int answers, final ByteBuffer told, final int at) {
         int all = 0;
@@ -112,7 +112,7 @@ final class Gathered {
             final long scaled = Math.round(own * Math.clamp(told.getFloat(at + Float.BYTES * part), 0f, 1f));
             all = all << 8 | (int) scaled;
         }
-        return all;
+        return all | answers & 0xff000000;
     }
 
     /** The matrix told from {@code at} on in {@code told}, a column at a time: as rows, four numbers to a row. */

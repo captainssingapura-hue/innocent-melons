@@ -35,6 +35,7 @@ public record Lit(Layout passed, Layout frame, String held) {
     private static final String AMBIENT = "ambient";
     private static final String SKY = "sky";
     private static final String GROUND = "ground";
+    private static final String BRIGHT = "bright";
     private static final String SUNLIT = "sunlit";
     private static final String MET = "mirrorMet";
     private static final String SHOWS = "mirrorShows";
@@ -65,10 +66,27 @@ public record Lit(Layout passed, Layout frame, String held) {
         frame.field(AMBIENT);
         frame.field(SKY);
         frame.field(GROUND);
+        frame.field(BRIGHT);
     }
 
     /** {@code surface}'s colour at a point, as the light leaves it. */
     public Colour of(final Surface surface) {
+        return lit(surface, false);
+    }
+
+    /**
+     * {@code surface}'s colour at a point as the light leaves it where brightness is true: its colours taken as the
+     * shares of light they stand for, and what it gives of its own as bright as it says.
+     */
+    public Colour truly(final Surface surface) {
+        return lit(surface, true);
+    }
+
+    /**
+     * {@code surface} lit: its colours as they are said, its glow as said; or, {@code truly}, its colours as the
+     * shares of light they stand for ({@link #said}) and its glow as bright as it says.
+     */
+    private Colour lit(final Surface surface, final boolean truly) {
         final Direction faces = new Direction(new Given(FACES, 3)).unit();
         final Direction toSun = new Direction(new Given(held + "." + SUN_TOWARDS, 3)).unit().negated();
         final Colour sun = new Colour(new Given(held + "." + SUN, 3));
@@ -85,20 +103,41 @@ public record Lit(Layout passed, Layout frame, String held) {
                 .mixed(new Colour(new Given(held + "." + SKY, 3)), upward)
                 // and, where a ray sent the mirror's way met something, that thing as it is lit
                 .mixed(new Colour(new Given(SHOWS, 3)), new Real(new Given(MET, 1)));
-        final Colour mirrored = mirrored(surface, faces, toEye);
+        final Colour mirrored = said(mirrored(surface, faces, toEye), surface, truly);
         // with flakes of metal in it, its own colour is duller seen edge on; with none, it is as it is
         final Real square = faces.dot(toEye).most(new Real(0));
-        final Colour unflaked = surface.flakes().map(flakes -> surface.colour().scaled(flakes.dulled(square)))
-                .orElse(surface.colour());
+        final Colour unflaked = surface.flakes().map(flakes -> said(surface.colour(), surface, truly)
+                .scaled(flakes.dulled(square))).orElse(said(surface.colour(), surface, truly));
         // seen through, its own colour shows only as much as is not let through
         final Colour own = !surface.seenThrough() ? unflaked
                 : unflaked.scaled(surface.haze() ? hazed(surface, square) : new Real(1 - surface.through()));
         final Colour whole = own.lit(ambient.plus(sun.scaled(falls.times(reaches))))
-                .plus(surface.shine().lit(sun).scaled(glint))
-                .plus(surface.glow()).plus(mirrored.lit(around));
+                .plus(said(surface.shine(), surface, truly).lit(sun).scaled(glint))
+                .plus(glowing(surface, truly)).plus(mirrored.lit(around));
         final Real sunward = falls.times(SHARPLY).least(new Real(1)).times(reaches);
-        return surface.flakes().map(flakes -> whole.plus(flakes.colour().lit(sun)
+        return surface.flakes().map(flakes -> whole.plus(said(flakes.colour(), surface, truly).lit(sun)
                 .scaled(shining(flakes, faces, toSun, toEye, sunward)))).orElse(whole);
+    }
+
+    /**
+     * {@code colour}, said as a screen shows it, as the share of light it stands for: where brightness is as it
+     * always was, exactly as said; where it is true, through the inverse of the screen's curve, unless the surface
+     * says its colours as light already ({@link Surface#asLight}).
+     */
+    private Colour said(final Colour colour, final Surface surface, final boolean truly) {
+        return !truly || surface.light() ? colour : colour.decoded();
+    }
+
+    /**
+     * What {@code surface} gives of its own: its glow as it is said where brightness is as it always was; where it
+     * is true, its glow's colour as a share of light ({@link #said}) as many times as bright as the surface says a
+     * light of one is.
+     */
+    private Colour glowing(final Surface surface, final boolean truly) {
+        if (!truly || !surface.glows()) {
+            return surface.glow();
+        }
+        return (surface.light() ? surface.glow() : surface.glow().decoded()).scaled(new Real(surface.nits()));
     }
 
     /**
@@ -189,6 +228,7 @@ public record Lit(Layout passed, Layout frame, String held) {
                 .with(held + "." + AMBIENT, light.ambient().x(), light.ambient().y(), light.ambient().z())
                 .with(held + "." + SKY, light.sky().x(), light.sky().y(), light.sky().z())
                 .with(held + "." + GROUND, light.ground().x(), light.ground().y(), light.ground().z())
+                .with(held + "." + BRIGHT, 0)
                 .with(SUNLIT, 1)
                 .with(MET, 0)
                 .with(SHOWS, 0, 0, 0);

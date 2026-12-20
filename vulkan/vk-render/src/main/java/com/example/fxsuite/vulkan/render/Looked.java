@@ -42,7 +42,7 @@ public final class Looked implements AutoCloseable {
         final Vec3 afar = afar(look.surface().colour());
         drawing.answering(afar.x(), afar.y(), afar.z());
         final Vec3 glows = afar(look.surface().glow());
-        drawing.glowing(glows.x(), glows.y(), glows.z());
+        drawing.glowing(glows.x(), glows.y(), glows.z(), look.surface().nits());
     }
 
     /**

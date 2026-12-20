@@ -13,7 +13,7 @@ import com.example.fxsuite.vulkan.view.Camera;
  * given shape, since the camera's flattening depends on how wide the picture is for its height; with shadows, or
  * with none; or filled for the sun's own picture of the frame, which is drawn first where there are shadows.
  */
-public record Framed(Laid laid, Camera camera, Light light, boolean mirrors) {
+public record Framed(Laid laid, Camera camera, Light light, boolean mirrors, boolean bright) {
 
     /** How many of the sun's picture's pixels a point is eased the way its surface faces, before it is looked up. */
     private static final double EASED = 2;
@@ -29,12 +29,26 @@ public record Framed(Laid laid, Camera camera, Light light, boolean mirrors) {
         this(laid, camera, light, true);
     }
 
+    /** A frame of brightness as it always was, in which what mirrors shows what stands as {@code mirrors} says. */
+    public Framed(final Laid laid, final Camera camera, final Light light, final boolean mirrors) {
+        this(laid, camera, light, mirrors, false);
+    }
+
+    /**
+     * The same frame, its brightness true where {@code truly}: its light said in candelas a square metre, what a
+     * thing gives of its own as bright as the thing says, and nothing held to what a screen shows; for a frame drawn
+     * on a wide picture. Otherwise as it always was.
+     */
+    public Framed brightened(final boolean truly) {
+        return new Framed(laid, camera, light, mirrors, truly);
+    }
+
     /**
      * The same frame, in which what mirrors shows what stands across from it or, {@code shown} being false, only
      * the sky and the ground as it did before rays were asked of mirrors. It tells only a frame drawn by rays.
      */
     public Framed mirroring(final boolean shown) {
-        return new Framed(laid, camera, light, shown);
+        return new Framed(laid, camera, light, shown, bright);
     }
 
     /** The frame's block, filled, for a picture {@code aspect} times as wide as it is tall, with no shadows. */
@@ -81,6 +95,7 @@ public record Framed(Laid laid, Camera camera, Light light, boolean mirrors) {
         return new Filling(laid.frame())
                 .with("rays", 0, 0)
                 .with("mirrors", 0)
+                .with("bright", bright ? 1 : 0)
                 .with("seen", seen.columns())
                 .with("sunTowards", three(light.sunTowards()))
                 .with("sun", three(light.sun()))

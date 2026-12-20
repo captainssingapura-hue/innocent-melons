@@ -4,8 +4,9 @@ import static org.lwjgl.vulkan.VK13.*;
 
 /**
  * What a picture on the card is of, and so how it is kept and used: the colours that are shown, a byte each of blue,
- * green, red and how solid, as a screen takes them; or how deep each pixel is, a single number each, kept only
- * while a frame is drawn or kept on to be looked up by what is drawn afterwards. Every picture the kit draws on is
+ * green, red and how solid, as a screen takes them; wide colours, running far past what a screen shows; or how
+ * deep each pixel is, a single number each, kept only while a frame is drawn or kept on to be looked up by what is
+ * drawn afterwards. Every picture the kit draws on is
  * one of these, so a look built once draws to a window and to a picture alike.
  */
 enum Paper {
@@ -17,7 +18,15 @@ enum Paper {
     DEPTH(VK_FORMAT_D32_SFLOAT, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, VK_IMAGE_ASPECT_DEPTH_BIT),
     /** Depths: drawn on, kept, and looked up by the looks drawn afterwards. */
     DEPTH_LOOKED_UP(VK_FORMAT_D32_SFLOAT, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
-            VK_IMAGE_ASPECT_DEPTH_BIT);
+            VK_IMAGE_ASPECT_DEPTH_BIT),
+    /**
+     * Wide colours: four numbers of sixteen bits each, red, green, blue and how solid, that run far past one and keep
+     * their steps fine near nothing; drawn on, and then read by the looks that bring them onto what is shown, or
+     * read back.
+     */
+    WIDE(VK_FORMAT_R16G16B16A16_SFLOAT, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT
+            | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
+            VK_IMAGE_ASPECT_COLOR_BIT);
 
     private final int format;
     private final int use;

@@ -1,6 +1,7 @@
 package com.example.fxsuite.vulkan.device;
 
 import com.example.fxsuite.vulkan.form.Packed;
+import com.example.fxsuite.vulkan.shade.Covered;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Shader;
 import org.lwjgl.vulkan.VkInstance;
@@ -129,6 +130,24 @@ public final class Card implements AutoCloseable {
      */
     public boolean rays() {
         return reach().rays();
+    }
+
+    /**
+     * A look that covers a whole picture, as {@code covered} describes it, its shader for each pixel
+     * {@code fragment}, drawing {@code onto}: what brings a wide picture onto what is shown is made of these.
+     */
+    public Covering covering(final Covered covered, final Shader fragment, final Covering.Onto onto) {
+        return made(() -> new Covering(reach, compiler, covered, fragment, onto));
+    }
+
+    /**
+     * A wide picture for frames to be drawn on before they are shown ({@link Target#widened}), {@code many} levels
+     * under it brought down by {@code down} and up by {@code up}, and brought onto what is shown by {@code last};
+     * measured by {@code first} and {@code reduce} down to one pixel read back.
+     */
+    public Wide wide(final Covering down, final Covering up, final Covering last, final int many,
+                     final Covering first, final Covering reduce) {
+        return made(() -> new Wide(reach, down, up, last, many, first, reduce));
     }
 
     /** What stands in a frame, kept for rays to be asked of: nothing, until it is gathered. */

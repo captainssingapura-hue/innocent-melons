@@ -18,13 +18,21 @@ import java.util.Optional;
  */
 public record Surface(Colour base, List<Term> terms, Colour shine, double tightness, Colour glow, Colour mirror,
                       Optional<Colour> glance, Optional<Flakes> flakes, double through,
-                      boolean haze) {
+                      boolean haze, double nits, boolean light) {
 
     /** A term is taken to have faded altogether once a pixel covers this many of its smallest feature. */
     private static final double FADED = 8;
+    /**
+     * How bright the light a surface gives of its own is, in candelas a square metre, where it is not said: as a
+     * lamp's shade or a lit sign is, more or less.
+     */
+    private static final double GLOWS = 1000;
 
     public Surface {
         terms = List.copyOf(terms);
+        if (!(nits > 0)) {
+            throw new IllegalArgumentException("a surface's own light is some candelas a square metre, not " + nits);
+        }
         if (!(through >= 0 && through <= 1)) {
             throw new IllegalArgumentException("a surface lets through none, some or all of what is behind it: "
                     + through);
@@ -38,7 +46,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      * never told this hides whatever is behind it.
      */
     public Surface clear(final double share) {
-        return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, share, haze);
+        return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, share, haze, nits, light);
     }
 
     /**
@@ -52,7 +60,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
         if (!seenThrough()) {
             throw new IllegalStateException("only what is seen through is a haze: told clear first");
         }
-        return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, through, true);
+        return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, through, true, nits, light);
     }
 
     /**
@@ -62,7 +70,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
     public Surface marked(final Term mark) {
         final List<Term> all = new ArrayList<>(terms);
         all.add(mark);
-        return new Surface(base, all, shine, tightness, glow, mirror, glance, flakes, through, haze);
+        return new Surface(base, all, shine, tightness, glow, mirror, glance, flakes, through, haze, nits, light);
     }
 
     /** Whether anything behind it shows through it. */
@@ -73,7 +81,17 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
     /** A surface that gives no light of its own. */
     public Surface(final Colour base, final List<Term> terms, final Colour shine, final double tightness) {
         this(base, terms, shine, tightness, new Colour(0, 0, 0), new Colour(0, 0, 0), Optional.empty(),
-                Optional.empty(), 0, false);
+                Optional.empty(), 0, false, GLOWS, false);
+    }
+
+    /**
+     * A surface as it was said before it said how bright its own light is: one whose light, if it gives any, is
+     * as bright as a lit thing usually is ({@link #glowing}).
+     */
+    public Surface(final Colour base, final List<Term> terms, final Colour shine, final double tightness,
+                   final Colour glow, final Colour mirror, final Optional<Colour> glance, final Optional<Flakes> flakes,
+                   final double through, final boolean haze) {
+        this(base, terms, shine, tightness, glow, mirror, glance, flakes, through, haze, GLOWS, false);
     }
 
     /**
@@ -81,7 +99,8 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      * its own, glittering seen close, and its colour duller seen edge on.
      */
     public Surface flaked(final Flakes lying) {
-        return new Surface(base, terms, shine, tightness, glow, mirror, glance, Optional.of(lying), through, haze);
+        return new Surface(base, terms, shine, tightness, glow, mirror, glance, Optional.of(lying), through, haze,
+                nits, light);
     }
 
     /**
@@ -90,7 +109,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      * says, so gold sends on gold.
      */
     public Surface mirroring(final Colour share) {
-        return new Surface(base, terms, shine, tightness, glow, share, glance, flakes, through, haze);
+        return new Surface(base, terms, shine, tightness, glow, share, glance, flakes, through, haze, nits, light);
     }
 
     /**
@@ -100,12 +119,41 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      * A surface never told this mirrors the same from every side.
      */
     public Surface glancing(final Colour atGlance) {
-        return new Surface(base, terms, shine, tightness, glow, mirror, Optional.of(atGlance), flakes, through, haze);
+        return new Surface(base, terms, shine, tightness, glow, mirror, Optional.of(atGlance), flakes, through,
+                haze, nits, light);
     }
 
-    /** The same surface, giving {@code light} of its own besides: it shows that much whatever light falls on it. */
-    public Surface glowing(final Colour light) {
-        return new Surface(base, terms, shine, tightness, light, mirror, glance, flakes, through, haze);
+    /**
+     * The same surface, giving {@code own} light besides: it shows that much whatever light falls on it. Where
+     * brightness is true, a light of one is {@link #nits} candelas a square metre: as bright as a lit thing usually
+     * is, until it is said ({@link #glowing(Colour, double)}).
+     */
+    public Surface glowing(final Colour own) {
+        return new Surface(base, terms, shine, tightness, own, mirror, glance, flakes, through, haze, nits, light);
+    }
+
+    /**
+     * The same, its own light {@code own} and, where brightness is true, as bright as {@code candelas} candelas a
+     * square metre for a light of one: a white of one shows so bright, and a red of a half half as bright in red.
+     * Where it is not, its light shows as {@code own} says, as it always did.
+     */
+    public Surface glowing(final Colour own, final double candelas) {
+        return new Surface(base, terms, shine, tightness, own, mirror, glance, flakes, through, haze, candelas,
+                light);
+    }
+
+    /**
+     * The same surface, its colours said as light, not as a screen shows them: where brightness is true they are
+     * taken as they are said, and not through the inverse of the screen's curve as every other surface's are. For
+     * what is laid over a picture as it is shown, and what is told its light already.
+     */
+    public Surface asLight() {
+        return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, through, haze, nits, true);
+    }
+
+    /** Whether it gives any light of its own, seen from anywhere. */
+    public boolean glows() {
+        return !dark(glow);
     }
 
     /**
@@ -138,7 +186,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
     public Surface coarser(final double covers, final Averaged averaged) {
         return new Surface(base, terms.stream()
                 .map(term -> covers >= FADED * term.smallest() ? term.evened(average(term, averaged)) : term)
-                .toList(), shine, tightness, glow, mirror, glance, flakes, through, haze);
+                .toList(), shine, tightness, glow, mirror, glance, flakes, through, haze, nits, light);
     }
 
     /**
@@ -163,7 +211,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
                 : Optional.of(under.glance.orElse(under.mirror).mixed(glance.orElse(mirror), share));
         return new Surface(under.base.mixed(base, share), all, under.shine.mixed(shine, share), tightness,
                 under.glow.mixed(glow, share), under.mirror.mixed(mirror, share), atGlance, Optional.empty(), 0,
-                false);
+                false, Math.max(nits, under.nits), light && under.light);
     }
 
     /** What {@code term} comes to over the part of the thing it belongs to. */

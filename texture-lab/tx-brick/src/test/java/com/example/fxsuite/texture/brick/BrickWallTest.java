@@ -96,6 +96,7 @@ class BrickWallTest {
 
     /** How many times the fragment shader for {@code surface} scatters. */
     private int scatters(final Surface surface) {
-        return code(surface).split(" = scattered\\(", -1).length - 1;
+        // as it was: what is worked out again apart, where brightness is true, is not counted
+        return code(surface).split("if \\(WIDE\\)")[0].split(" = scattered\\(", -1).length - 1;
     }
 }

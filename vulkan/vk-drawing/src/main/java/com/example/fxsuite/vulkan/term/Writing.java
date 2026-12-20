@@ -26,6 +26,18 @@ public final class Writing {
     private final List<String> lines = new ArrayList<>();
     /** Each thing declared, whole: its lines together, so two that share a line are still each whole. */
     private final Set<List<String>> declared = new LinkedHashSet<>();
+    /** What each line's name begins with. */
+    private final String prefix;
+
+    /** A writing whose lines are named t0, t1 and so on. */
+    public Writing() {
+        this("t");
+    }
+
+    /** A writing whose lines are named {@code prefix} and a number: so two may be written in one shader. */
+    public Writing(final String prefix) {
+        this.prefix = prefix;
+    }
 
     /** What {@code node} goes by in the code: a constant or what is given, itself; anything done, its line's name. */
     public String named(final Node node) {
@@ -54,7 +66,7 @@ public final class Writing {
 
     /** A line for {@code applied}, done to what goes by the names {@code of}: the name the line gives it. */
     private String written(final Applied applied, final List<String> of) {
-        final String name = "t" + lines.size();
+        final String name = prefix + lines.size();
         lines.add((applied.size() == 1 ? "float " : "vec3 ") + name + " = " + applied.op().written(of) + ";");
         if (!applied.op().declared().isEmpty()) {
             declared.add(applied.op().declared());

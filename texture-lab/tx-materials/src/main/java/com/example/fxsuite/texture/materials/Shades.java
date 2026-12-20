@@ -47,9 +47,6 @@ public record Shades() {
             case Materials.MetallicPaint paint -> new FlakedLacquer().surface();
             case Materials.Glass glass -> new SheetGlass().surface();
             case Materials.CoatedGlass glass -> new MirrorGlass().surface();
-            case Materials.LitGlass glass -> Tone.VISOR.surface();
-            case Materials.Flame flame -> Tone.FLAME.surface();
-            case Materials.LitPaper paper -> new PaperLantern().surface();
             case Materials.Water water -> new StillWater().surface();
             case Materials.Turf turf -> Grounds.TURF.surface();
             case Materials.Topsoil soil -> Grounds.TOPSOIL.surface();
@@ -70,6 +67,17 @@ public record Shades() {
             case Materials.Muscle muscle -> Tissues.MUSCLE.surface();
             case Materials.Tendon tendon -> Tissues.TENDON.surface();
             case Materials.Fat fat -> Tissues.FAT.surface();
+            default -> glowing(material);
+        };
+    }
+
+    /** {@code material}'s surface, where it gives light of its own; or else where it is something grown. */
+    private Surface glowing(final Material material) {
+        return switch (material) {
+            case Materials.LitGlass glass -> Tone.VISOR.surface();
+            case Materials.Flame flame -> Tone.FLAME.surface();
+            case Materials.LitPaper paper -> new PaperLantern().surface();
+            case Materials.LitPanel panel -> new PaperLantern().panel();
             default -> grown(material);
         };
     }

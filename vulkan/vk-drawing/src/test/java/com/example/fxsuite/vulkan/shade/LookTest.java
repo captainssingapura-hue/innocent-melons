@@ -44,7 +44,8 @@ class LookTest {
         assertTrue(code.contains("layout(location = 0) in vec3 point;\nlayout(location = 1) in vec3 facing;\n"));
         assertTrue(code.contains("layout(std140, set = 0, binding = 0) uniform Frame {\n    mat4 seen;\n"
                 + "    vec3 sunTowards;\n    vec3 sun;\n    vec3 ambient;\n    vec3 sky;\n    vec3 ground;\n"
-                + "    mat4 beam;\n    vec2 eased;\n    vec2 rays;\n    float mirrors;\n} frame;\n"));
+                + "    mat4 beam;\n    vec2 eased;\n    vec2 rays;\n    float mirrors;\n    float bright;\n"
+                + "} frame;\n"));
         assertTrue(code.contains("layout(push_constant) uniform Draw {\n    mat4 placed;\n    float coarsened;\n"
                 + "    vec3 tint;\n} draw;\n"));
         assertTrue(code.contains("gl_Position = frame.seen * seenFrom;"));
@@ -192,8 +193,9 @@ class LookTest {
         final Look skinned = new Look(new Laid(), solid.mirroring(new Colour(0.1, 0.1, 0.1))
                 .glancing(new Colour(0.9, 0.9, 0.9)).clear(0.75));
         assertTrue(clear.mixed() && skinned.mixed() && !opaque.mixed());
-        assertTrue(opaque.fragment().code().contains(", 0.0, 1.0), 1.0);\n"), "a solid look hides all behind it");
-        assertFalse(clear.fragment().code().contains(", 0.0, 1.0), 1.0);\n"), "one seen through says how much");
+        final String whole = ", 0.0, 1.0), 1.0);\n";
+        assertTrue(opaque.fragment().code().contains(whole), "a solid look hides all behind it");
+        assertFalse(clear.fragment().code().contains(whole), "one seen through says how much");
         final Vec3 up = new Vec3(0, 1, 0);
         assertEquals(1, hidden(opaque, up, new Vec3(0, -100, 0)), 1e-12);
         assertEquals(0.25, hidden(clear, up, new Vec3(0, -100, 0)), 1e-9, "what it does not let through");

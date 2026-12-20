@@ -45,7 +45,7 @@ public final class Overlay implements AutoCloseable {
     public Overlay(final Card card, final Laid laid) {
         try {
             this.light = kept(new Looked(card, new Look(laid, new Surface(new Colour("#000000"), List.of(),
-                    new Colour("#000000"), 1).glowing(new Tint().colour()).clear(1 - HIDES))));
+                    new Colour("#000000"), 1).glowing(new Tint().colour(), 1).asLight().clear(1 - HIDES))));
             this.dark = kept(new Looked(card, new Look(laid, new Surface(new Colour("#000000"), List.of(),
                     new Colour("#000000"), 1).clear(1 - SHADES))));
             final Forming forming = new Forming(new Vec3(0, 0, -1));

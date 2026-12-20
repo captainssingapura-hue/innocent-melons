@@ -131,6 +131,11 @@ Gas, burning.
 Paper stretched over a frame, a lantern, with a light inside it: it glows in its own colour, which is the
 thing's, told with each.
 
+## LitPanel
+
+A panel of milky plastic with lamps behind it, as a lit sign's face and its letters are, or a lamp's cover: it glows in
+its own colour, which is the thing's, told with each, some seven times as bright as a lantern.
+
 ## Grown
 
 What grew, and was not made.

@@ -68,8 +68,9 @@ public final class PeakSigns implements AutoCloseable {
         final double high = Math.ceil((datum + top) / 10_000) * 100;
         this.over = new Dial("Peaks named over, metres over the sea", low, high, Double.parseDouble(
                 System.getProperty("peaks.over", Double.toString(Math.round((low + high) / 200) * 100))));
+        // where brightness is true, as bright as a lit sign's letters: 3,000 candelas a square metre
         this.light = new Looked(card, new Look(laid, new Surface(new Colour(0, 0, 0), List.of(), new Colour(0, 0,
-                0), 1).glowing(new Tint().colour())));
+                0), 1).glowing(new Tint().colour(), 3_000)));
         this.post = new Shaped(card, laid, new Cuboid(1, 1, 1).formed(), false);
         for (int dots = 0; dots < 4; dots++) {
             written.put("ANALYSING" + ".".repeat(dots), lettered("ANALYSING" + ".".repeat(dots)));

@@ -3,6 +3,7 @@ package com.example.fxsuite.vulkan.device;
 import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.space.Vec3;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -35,4 +36,10 @@ public interface Target {
      * with none, as above, a look that asks a ray finds nothing standing anywhere.
      */
     void drawn(Vec3 sky, Filling frame, Standing stood, Consumer<Pass> drawing);
+
+    /**
+     * From the next frame on, each frame drawn on {@code wide} where there is one, and brought from it onto this as
+     * its looks bring it; or, with none, drawn on this as it always was.
+     */
+    void widened(Optional<Wide> wide);
 }

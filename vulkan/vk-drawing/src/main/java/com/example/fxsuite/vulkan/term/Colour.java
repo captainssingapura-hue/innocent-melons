@@ -1,5 +1,7 @@
 package com.example.fxsuite.vulkan.term;
 
+import java.util.List;
+
 /**
  * A colour in an expression: how much red, green and blue, each from nothing to one. Colours are mixed, lit and
  * added; a colour is never a place or a way, and the compiler refuses one where the other is wanted.
@@ -42,6 +44,22 @@ public record Colour(Node node) {
     /** {@code by} times as bright. */
     public Colour scaled(final Real by) {
         return new Colour(three().scaled(by).node());
+    }
+
+    /**
+     * This as a screen shows it, taken back to the share of light it stands for: each of red, green and blue
+     * through the inverse of the screen's own curve (sRGB), so a grey said as a half reflects about a fifth. What is
+     * under nothing is taken as nothing.
+     */
+    public Colour decoded() {
+        final Node at = new Applied(Pairwise.MOST, List.of(node, new Constant(new double[] {0})));
+        final Node line = new Applied(Pairwise.OVER, List.of(at, new Constant(new double[] {12.92})));
+        final Node lifted = new Applied(Pairwise.OVER, List.of(new Applied(Pairwise.PLUS, List.of(at,
+                new Constant(new double[] {0.055}))), new Constant(new double[] {1.055})));
+        final Node curve = new Applied(Pairwise.RAISED, List.of(lifted, new Constant(new double[] {2.4, 2.4, 2.4})));
+        final Node past = new Applied(Pairwise.PAST, List.of(new Constant(new double[] {0.04045}), at));
+        return new Colour(new Applied(Pairwise.PLUS, List.of(line, new Applied(Pairwise.TIMES, List.of(
+                new Applied(Pairwise.LESS, List.of(curve, line)), past)))));
     }
 
     /** How much of it there is, as one number: its red, green and blue, evened. */

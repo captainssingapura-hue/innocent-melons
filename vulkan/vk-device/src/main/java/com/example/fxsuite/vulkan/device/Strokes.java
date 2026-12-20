@@ -89,10 +89,21 @@ final class Strokes {
      */
     void drawn(final Ground ground, final Vec3 sky, final Filling frame, final Read read,
                final Consumer<Pass> drawing) {
-        moved(ground.colours(), Move.TO_BE_DRAWN_ON);
-        moved(ground.depths().image(), Move.TO_BE_DRAWN_AGAINST);
-        begun(ground.view(), ground.depths().view(), ground.width(), ground.height(), sky);
-        final Pass pass = new Pass(commands, frame, Optional.of(read), Optional.empty());
+        drawn(ground, sky, frame, read, drawing, Optional.empty());
+    }
+
+    /**
+     * The same, drawn on {@code wide} where there is one and brought from it onto {@code ground} once whatever draws
+     * says it is laid over ({@link Pass#laidOver}), or is done.
+     */
+    void drawn(final Ground ground, final Vec3 sky, final Filling frame, final Read read,
+               final Consumer<Pass> drawing, final Optional<Wide> wide) {
+        final Ground on = wide.map(picture -> picture.ground(ground.width(), ground.height(), this)).orElse(ground);
+        moved(on.colours(), Move.TO_BE_DRAWN_ON);
+        moved(on.depths().image(), Move.TO_BE_DRAWN_AGAINST);
+        begun(on.view(), on.depths().view(), on.width(), on.height(), sky);
+        final Pass pass = new Pass(commands, frame, Optional.of(read), Optional.empty(),
+                wide.<Runnable>map(picture -> () -> picture.brought(commands, ground)));
         try {
             drawing.accept(pass);
         } finally {

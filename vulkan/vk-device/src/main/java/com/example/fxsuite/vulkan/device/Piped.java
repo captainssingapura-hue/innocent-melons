@@ -13,6 +13,8 @@ import org.lwjgl.vulkan.VkGraphicsPipelineCreateInfo;
 import org.lwjgl.vulkan.VkPipelineShaderStageCreateInfo;
 import org.lwjgl.vulkan.VkPipelineVertexInputStateCreateInfo;
 import org.lwjgl.vulkan.VkShaderModuleCreateInfo;
+import org.lwjgl.vulkan.VkSpecializationInfo;
+import org.lwjgl.vulkan.VkSpecializationMapEntry;
 import org.lwjgl.vulkan.VkVertexInputAttributeDescription;
 import org.lwjgl.vulkan.VkVertexInputBindingDescription;
 
@@ -38,33 +40,44 @@ record Piped(Reach reach, Compiler compiler) {
      * With no {@code fragment} it colours nothing, and is built to draw on a picture of depths alone. Where
      * {@code mixed}, what it draws is mixed with what is already drawn, as far as its own colour lets that show.
      */
-    Kept<Of.Pipeline> pipeline(final Laid laid, final Shader vertex, final Optional<Shader> fragment,
-                               final boolean mixed, final Kept<Of.Telling> telling) {
+    List<Kept<Of.Pipeline>> pipelines(final Laid laid, final Shader vertex, final Optional<Shader> fragment,
+                                      final boolean mixed, final Kept<Of.Telling> telling, final List<Paper> papers) {
         if (vertex.stage() != Stage.VERTEX || fragment.filter(shader -> shader.stage() != Stage.FRAGMENT).isPresent()) {
             throw new IllegalArgumentException("a look is a shader for each point and one for each pixel, not "
                     + vertex.stage() + " and " + fragment.map(Shader::stage));
         }
-        final VkDevice device = reach.device();
         final List<Kept<Of.Module>> modules = new ArrayList<>(List.of(module(vertex)));
         try (MemoryStack stack = MemoryStack.stackPush()) {
             fragment.ifPresent(shader -> modules.add(module(shader)));
             final Fixed fixed = new Fixed(stack);
             final boolean colours = fragment.isPresent();
-            final VkGraphicsPipelineCreateInfo.Buffer asked = VkGraphicsPipelineCreateInfo.calloc(1, stack)
-                    .sType$Default().pNext(fixed.drawnOn(colours).address())
-                    .pStages(stages(modules, stack))
-                    .pVertexInputState(taken(laid, fields(laid, colours), stack))
-                    .pInputAssemblyState(fixed.triangles()).pViewportState(fixed.sized())
-                    .pRasterizationState(fixed.facing()).pMultisampleState(fixed.sampledOnce())
-                    .pDepthStencilState(fixed.nearest(mixed)).pColorBlendState(fixed.written(colours, mixed))
-                    .pDynamicState(fixed.saidLater()).layout(telling.raw());
-            final LongBuffer made = stack.mallocLong(1);
-            new Checked("vkCreateGraphicsPipelines")
-                    .of(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, asked, null, made));
-            return reach.owner().kept("a look", made.get(0), raw -> vkDestroyPipeline(device, raw, null));
+            final List<Kept<Of.Pipeline>> built = new ArrayList<>();
+            for (final Paper paper : colours ? papers : List.of(Paper.COLOUR)) {
+                built.add(built(laid, modules, fixed, colours, mixed, telling, paper, stack));
+            }
+            return built;
         } finally {
             modules.reversed().forEach(Kept::close);
         }
+    }
+
+    /** The look of {@code modules}, drawing on a picture of {@code paper}'s kind. */
+    private Kept<Of.Pipeline> built(final Laid laid, final List<Kept<Of.Module>> modules, final Fixed fixed,
+                                    final boolean colours, final boolean mixed, final Kept<Of.Telling> telling,
+                                    final Paper paper, final MemoryStack stack) {
+        final VkDevice device = reach.device();
+        final VkGraphicsPipelineCreateInfo.Buffer asked = VkGraphicsPipelineCreateInfo.calloc(1, stack)
+                .sType$Default().pNext(fixed.drawnOn(colours, paper).address())
+                .pStages(stages(modules, stack, paper == Paper.WIDE))
+                .pVertexInputState(taken(laid, fields(laid, colours), stack))
+                .pInputAssemblyState(fixed.triangles()).pViewportState(fixed.sized())
+                .pRasterizationState(fixed.facing()).pMultisampleState(fixed.sampledOnce())
+                .pDepthStencilState(fixed.nearest(mixed)).pColorBlendState(fixed.written(colours, mixed))
+                .pDynamicState(fixed.saidLater()).layout(telling.raw());
+        final LongBuffer made = stack.mallocLong(1);
+        new Checked("vkCreateGraphicsPipelines")
+                .of(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, asked, null, made));
+        return reach.owner().kept("a look", made.get(0), raw -> vkDestroyPipeline(device, raw, null));
     }
 
     /** Which of a point's fields a look takes: all of them, or, colouring nothing, only where the point is. */
@@ -73,14 +86,29 @@ record Piped(Reach reach, Compiler compiler) {
     }
 
     /** The shaders a look runs: the one for each point first, and the one for each pixel where there is one. */
-    private VkPipelineShaderStageCreateInfo.Buffer stages(final List<Kept<Of.Module>> modules,
-                                                          final MemoryStack stack) {
+    VkPipelineShaderStageCreateInfo.Buffer stages(final List<Kept<Of.Module>> modules, final MemoryStack stack) {
+        return stages(modules, stack, false);
+    }
+
+    /**
+     * The same, the shader for each pixel told by its first constant ({@code constant_id = 0}) whether it draws on
+     * wide colours ({@code wide}): a shader that has the constant leaves out, as it is built, whatever is not for the
+     * picture it draws on.
+     */
+    VkPipelineShaderStageCreateInfo.Buffer stages(final List<Kept<Of.Module>> modules, final MemoryStack stack,
+                                                  final boolean wide) {
+        final VkSpecializationInfo told = VkSpecializationInfo.calloc(stack)
+                .pMapEntries(VkSpecializationMapEntry.calloc(1, stack).constantID(0).offset(0).size(Integer.BYTES))
+                .pData(stack.malloc(Integer.BYTES).putInt(0, wide ? 1 : 0));
         final VkPipelineShaderStageCreateInfo.Buffer stages = VkPipelineShaderStageCreateInfo
                 .calloc(modules.size(), stack);
         for (int which = 0; which < modules.size(); which++) {
             stages.get(which).sType$Default()
                     .stage(which == 0 ? VK_SHADER_STAGE_VERTEX_BIT : VK_SHADER_STAGE_FRAGMENT_BIT)
                     .module(modules.get(which).raw()).pName(stack.UTF8(BEGINS));
+            if (which > 0) {
+                stages.get(which).pSpecializationInfo(told);
+            }
         }
         return stages;
     }
@@ -137,7 +165,7 @@ record Piped(Reach reach, Compiler compiler) {
     }
 
     /** {@code shader}, compiled and handed to the card. */
-    private Kept<Of.Module> module(final Shader shader) {
+    Kept<Of.Module> module(final Shader shader) {
         final VkDevice device = reach.device();
         final ByteBuffer compiled = compiler.compiled(shader);
         final ByteBuffer words = MemoryUtil.memAlloc(compiled.remaining());
