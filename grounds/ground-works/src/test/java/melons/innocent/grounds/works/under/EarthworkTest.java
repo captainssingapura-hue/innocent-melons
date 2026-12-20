@@ -1,4 +1,4 @@
-package melons.innocent.grounds.works.earth;
+package melons.innocent.grounds.works.under;
 
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Ground;
@@ -44,11 +44,11 @@ class EarthworkTest {
     private final Strip house = new Strip(List.of(new Spot(0, DATUM + 5_000, 800), new Spot(1_000, DATUM + 5_000, 800)),
             List.of(new Spot(0, DATUM + 5_000, 0), new Spot(1_000, DATUM + 5_000, 0)));
 
-    private Earthwork.Part part(final String of, final double to) {
-        return new Earthwork.Part(of, 0, to);
+    private Part part(final String of, final double to) {
+        return new Part(of, 0, to);
     }
 
-    private Earthwork work(final List<Earthwork.Part> supports, final Optional<Strip> surface) {
+    private Earthwork work(final List<Part> supports, final Optional<Strip> surface) {
         final Sides sides = new Sides(List.of(new Sides.At(0, new Sides.Side(1, 3), new Sides.Side(0.667, 6))));
         return new Earthwork("an earthwork", supports, surface, sides, sides, 4);
     }
@@ -68,7 +68,7 @@ class EarthworkTest {
     void thingsThatGoOnOneFromAnotherHaveOneSurfaceAndOthersHaveNone() {
         final Strip next = new Strip(List.of(new Spot(1_000, DATUM + 5_000, 800), new Spot(1_600, DATUM + 5_040, 800)),
                 List.of(new Spot(1_000, DATUM + 5_000, 0), new Spot(1_600, DATUM + 5_040, 0)));
-        final List<Earthwork.Part> both = List.of(part("a house", 10), part("a ramp", 6));
+        final List<Part> both = List.of(part("a house", 10), part("a ramp", 6));
         final Strip bed = new Bed(work(both, Optional.empty()), List.of(house, next)).strip();
         assertEquals(5, bed.left().size(), "its ends, and where the one goes on from the other, and a verge");
         assertEquals(1_700, bed.along().getLast(), 1);
@@ -93,7 +93,7 @@ class EarthworkTest {
 
     @Test
     void oneIsProposedThatFitsAndIsReadAsItIsWritten() {
-        final List<Earthwork.Part> supports = List.of(part("a house", 10));
+        final List<Part> supports = List.of(part("a house", 10));
         final Earthwork found = new Proposed("under a house", supports, List.of(house), land, DATUM).found();
         assertEquals(List.of(), new Fitted(found, List.of(house), land, DATUM).problems());
         assertEquals(found, new EarthworkText().read(new EarthworkText().text(found, "found")));
@@ -111,7 +111,7 @@ class EarthworkTest {
 
     @Test
     void oneThatDoesNotFitIsSaidNotTo() {
-        final List<Earthwork.Part> supports = List.of(part("a house", 10));
+        final List<Part> supports = List.of(part("a house", 10));
         final Sides near = new Sides(List.of(new Sides.At(0, new Sides.Side(1, 0.1), new Sides.Side(0.667, 0.1))));
         final List<String> found = new Fitted(new Earthwork("short", supports, Optional.empty(), near, near, 0.5), List
                 .of(house), land, DATUM).problems();
@@ -123,13 +123,13 @@ class EarthworkTest {
     @Test
     void theRoutesMatchOrItIsSaidWhereTheyDoNot() {
         final Map<String, Double> built = Map.of("east", 100.0, "west", 80.0);
-        final Earthwork one = work(List.of(new Earthwork.Part("east", 0, 60)), Optional.empty());
+        final Earthwork one = work(List.of(new Part("east", 0, 60)), Optional.empty());
         // one that carries a part of either, as a shared one does
-        final Earthwork both = work(List.of(new Earthwork.Part("east", 60, 100), new Earthwork.Part("west", 10, 80)),
+        final Earthwork both = work(List.of(new Part("east", 60, 100), new Part("west", 10, 80)),
                 Optional.empty());
         assertEquals(List.of(), new Matching(built, List.of(one, both)).problems());
-        assertEquals(List.of(new Earthwork.Part("west", 0, 10)), new Matching(built, List.of(one, both)).missing());
-        final Earthwork over = work(List.of(new Earthwork.Part("east", 50, 120), new Earthwork.Part("north", 0, 5)),
+        assertEquals(List.of(new Part("west", 0, 10)), new Matching(built, List.of(one, both)).missing());
+        final Earthwork over = work(List.of(new Part("east", 50, 120), new Part("north", 0, 5)),
                 Optional.empty());
         final List<String> wrong = new Matching(built, List.of(one, over)).problems();
         assertEquals(3, wrong.size(), "twice, too far and of nothing there is: " + wrong);

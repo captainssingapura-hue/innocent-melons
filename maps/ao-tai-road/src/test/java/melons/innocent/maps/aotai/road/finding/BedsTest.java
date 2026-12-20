@@ -2,9 +2,12 @@ package melons.innocent.maps.aotai.road.finding;
 
 import melons.innocent.grounds.roads.LaidRoad;
 import melons.innocent.grounds.works.Base;
-import melons.innocent.grounds.works.earth.Earthwork;
-import melons.innocent.grounds.works.earth.Fitted;
-import melons.innocent.grounds.works.earth.Matching;
+import melons.innocent.grounds.works.under.Bridge;
+import melons.innocent.grounds.works.under.Earthwork;
+import melons.innocent.grounds.works.under.Fitted;
+import melons.innocent.grounds.works.under.FittedBridge;
+import melons.innocent.grounds.works.under.Matching;
+import melons.innocent.grounds.works.under.Part;
 import melons.innocent.maps.aotai.AoTai;
 import melons.innocent.maps.aotai.road.RidgeGroundworks;
 import org.junit.jupiter.api.Assumptions;
@@ -33,10 +36,18 @@ class BedsTest {
         final Base ridge = new AoTai().chart().base();
         final double datum = ridge.called().datum();
         for (final LaidRoad road : new RidgeGroundworks().laid(datum)) {
-            final Earthwork work = road.work();
-            assertEquals(List.of(), new Fitted(work, road.undersides(), ridge.natural(), datum).problems(), work
-                    .name());
-            assertEquals(new Beds().found(ridge, work.supports().getFirst()), work);
+            final Part part = road.work().supports().getFirst();
+            switch (road.work()) {
+                case Earthwork work -> {
+                    assertEquals(List.of(), new Fitted(work, road.undersides(), ridge.natural(), datum).problems());
+                    assertEquals(new Beds().found(ridge, part), work);
+                }
+                case Bridge bridge -> {
+                    assertEquals(List.of(), new FittedBridge(bridge, road.undersides(), ridge.natural(), datum)
+                            .problems());
+                    assertEquals(new Beds().bridged(ridge, part), bridge);
+                }
+            }
         }
     }
 

@@ -14,8 +14,10 @@ import melons.innocent.grounds.core.Trench;
 import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.grounds.works.Stretch;
-import melons.innocent.grounds.works.earth.Earthwork;
-import melons.innocent.grounds.works.earth.Sides;
+import melons.innocent.grounds.works.under.Bridge;
+import melons.innocent.grounds.works.under.Earthwork;
+import melons.innocent.grounds.works.under.Part;
+import melons.innocent.grounds.works.under.Sides;
 import melons.innocent.road.core.Crossfall;
 import melons.innocent.road.core.Curvature;
 import melons.innocent.road.core.Grade;
@@ -81,7 +83,7 @@ class DressedTest {
 
     private Stretch laid(final Dressing dressing, final double from, final double to) {
         final Sides sides = new Sides(List.of(new Sides.At(0, new Sides.Side(1, 4), new Sides.Side(0.667, 6))));
-        final List<Earthwork.Part> part = List.of(new Earthwork.Part("a road", from, to));
+        final List<Part> part = List.of(new Part("a road", from, to));
         final Earthwork bank = new Earthwork("a bank", part, Optional.empty(), sides, sides, 4);
         return new LaidRoad(bank, List.of(new LaidRoad.Of(section, dressing)), 0).on(land);
     }
@@ -205,10 +207,29 @@ class DressedTest {
     }
 
     @Test
-    void aConcreteBarrierIsRefusedWhileNoneIsBuilt() {
-        final Edging concrete = new Edging().with(new Common<>(new Guard.Concrete(90, 30), new Guard.Nothing(),
-                new Guard.Nothing(), new Guard.Nothing()));
-        assertThrows(RuntimeException.class, () -> laid(new Dressing().left(concrete), 0, 60));
+    void onABridgeItHasTheBarrierItSaysForOne() {
+        final Bridge bridge = new Bridge("a bridge", List.of(new Part("a road", 0, 60)), 0.3, new Bridge.Girder(3, 1),
+                List.of(new Bridge.Pier(30, 3, 1.5, 6)), new Sides.Side(1, 4));
+        final Stretch road = new LaidRoad(bridge, List.of(new LaidRoad.Of(section, COMMON)), 0).on(land);
+        final InScene scene = scene(road);
+        final Underneath below = new Underneath(scene, -1e6);
+        final Strip top = top();
+        for (final int k : new int[] {3, 7, 12}) {
+            // fifteen centimetres further out for the kerb: its top, and its foot that is wider than that
+            final Spot barrier = top.rightward(40, 41).left().get(k);
+            assertEquals(barrier.up() + 90, below.under(barrier.across(), barrier.along()), 0.01, "concrete");
+            final Spot foot = top.rightward(17, 18).left().get(k);
+            assertEquals(foot.up() + 8.1, below.under(foot.across(), foot.along()), 0.01, "its foot");
+            final Spot on = top.leftward(-450, -449).left().get(k);
+            assertEquals(on.up(), below.under(on.across(), on.along()), 0.01, "the pavement as ever");
+            assertEquals(0, below.under(on.across(), on.along(), 60), 0.01, "and the ground under its deck");
+        }
+        final Spot barrier = top.rightward(30, 31).left().get(7);
+        assertFalse(scene.barring(scene.figure(barrier.plus(new Spot(0, 12, 0)))).isEmpty());
+    }
+
+    @Test
+    void whatCannotBeIsRefused() {
         assertThrows(IllegalArgumentException.class, () -> new Kerb(0, 10));
         assertThrows(IllegalArgumentException.class, () -> new Mark(10, 300, 0, Mark.Paint.WHITE));
     }

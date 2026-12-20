@@ -126,6 +126,11 @@ public record Strip(List<Spot> left, List<Spot> right) implements Scalar {
         return new Strip(lefts, rights);
     }
 
+    /** It with so much more on either side, or less where that is less than nothing, and as long. */
+    public Strip sideways(final double by) {
+        return new Strip(leftward(0, by).left, rightward(0, by).right);
+    }
+
     /** The place on its left edge that is so far along it; and on its right. */
     public Spot leftAt(final double s) {
         return at(left, along(), s);

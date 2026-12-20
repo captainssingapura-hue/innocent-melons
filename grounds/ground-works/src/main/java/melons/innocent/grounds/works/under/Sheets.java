@@ -1,9 +1,10 @@
-package melons.innocent.grounds.works.earth;
+package melons.innocent.grounds.works.under;
 
 import melons.innocent.core.faces.Cover;
 import melons.innocent.core.faces.Patch;
 import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.grounds.core.Cast;
 import melons.innocent.grounds.core.Flat;
 
 import java.util.ArrayList;
@@ -16,6 +17,23 @@ public record Sheets() {
         final List<Patch> patches = new ArrayList<>();
         flats.forEach(flat -> patches.addAll(patches(flat.corners(), flat.plane().facing())));
         return new Sheet(patches, cover);
+    }
+
+    /** All the faces of a block, each facing out of it. */
+    public List<Patch> round(final Cast block) {
+        final Spot middle = block.top().corners().stream().reduce(Spot::plus).orElseThrow().times(1.0 / block.top()
+                .corners().size()).minus(new Spot(0, block.thick() / 2, 0));
+        final List<Patch> patches = new ArrayList<>();
+        for (final List<Spot> face : block.top().thick(block.thick())) {
+            patches.addAll(patches(face, away(face, middle)));
+        }
+        return patches;
+    }
+
+    /** The way a flat face faces that faces away from {@code behind}. */
+    public Spot away(final List<Spot> corners, final Spot behind) {
+        final Spot square = corners.get(1).minus(corners.get(0)).cross(corners.getLast().minus(corners.get(0))).unit();
+        return square.dot(corners.getFirst().minus(behind)) < 0 ? square.times(-1) : square;
     }
 
     /** A flat face of so many corners, that faces so. */

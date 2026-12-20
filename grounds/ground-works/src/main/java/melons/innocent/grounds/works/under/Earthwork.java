@@ -1,6 +1,5 @@
-package melons.innocent.grounds.works.earth;
+package melons.innocent.grounds.works.under;
 
-import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.grounds.core.Strip;
 
 import java.util.List;
@@ -20,29 +19,7 @@ import java.util.Optional;
  * @param deep     how deep its own earth is under its surface and its sides, in metres
  */
 public record Earthwork(String name, List<Part> supports, Optional<Strip> surface, Sides left, Sides right,
-                        double deep) implements Scalar {
-
-    /**
-     * As much of something built as it supports.
-     *
-     * @param of   what that is called
-     * @param from how far along that it begins, in metres
-     * @param to   and how far it ends
-     */
-    public record Part(String of, double from, double to) implements Scalar {
-
-        public Part {
-            if (!(to > from && from >= 0)) {
-                throw new IllegalArgumentException("a part of " + of + " goes from somewhere on, not from " + from
-                        + " to " + to);
-            }
-        }
-
-        /** What it is called. */
-        public String name() {
-            return String.format("%s, %.0f to %.0f m", of, from, to);
-        }
-    }
+                        double deep) implements Supporting {
 
     public Earthwork {
         supports = List.copyOf(supports);

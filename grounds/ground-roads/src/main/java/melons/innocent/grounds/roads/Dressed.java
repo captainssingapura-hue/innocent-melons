@@ -6,6 +6,7 @@ import melons.innocent.core.faces.Sheet;
 import melons.innocent.grounds.core.Cast;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.works.under.Slab;
 import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.sections.dressing.Edging;
@@ -46,24 +47,24 @@ record Dressed(Strip top, Dressing dressing, CarrierType on, double thick, doubl
         return kerbs;
     }
 
-    private List<Railing> railings() {
-        final List<Railing> railings = new ArrayList<>();
+    private List<Guarding> guards() {
+        final List<Guarding> guards = new ArrayList<>();
         for (final boolean right : new boolean[] {false, true}) {
             switch (edging(right).guard().on(on)) {
                 case Guard.Nothing nothing -> { }
-                case Guard.Rail rail -> railings.add(new Railing(rail, top, right, kerb(right), thick, begins));
-                case Guard.Concrete concrete -> throw new UnsupportedOperationException("no concrete barrier is built"
-                        + " along a section yet: there is no deck for one to stand on");
+                case Guard.Rail rail -> guards.add(new Railing(rail, top, right, kerb(right), thick, begins));
+                case Guard.Concrete concrete -> guards.add(new Parapet(concrete, new Beside(top, right, kerb(right)),
+                        thick));
             }
         }
-        return railings;
+        return guards;
     }
 
     Mass solid() {
         final List<List<Cast>> casts = new ArrayList<>();
         new Slab(top, thick).casts().forEach(some -> casts.add(new ArrayList<>(some)));
         final List<List<List<Cast>>> more = new ArrayList<>(kerbs().stream().map(Slab::casts).toList());
-        railings().forEach(railing -> more.add(railing.casts()));
+        guards().forEach(guard -> more.add(guard.casts()));
         for (final List<List<Cast>> one : more) {
             for (int k = 0; k < casts.size(); k++) {
                 casts.get(k).addAll(one.get(k));
@@ -81,7 +82,7 @@ record Dressed(Strip top, Dressing dressing, CarrierType on, double thick, doubl
             sheets.add(kerb.over(concrete));
             sheets.add(kerb.sides(concrete));
         }
-        railings().forEach(railing -> sheets.add(railing.faces(new Cover(new Materials.Steel()))));
+        guards().forEach(guard -> sheets.add(guard.faces()));
         sheets.addAll(new Painted(top, lanes, dressing.marks(), begins).sheets());
         return sheets;
     }

@@ -1,4 +1,4 @@
-package melons.innocent.grounds.works.earth;
+package melons.innocent.grounds.works.under;
 
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Strip;
@@ -21,7 +21,7 @@ public record EarthworkText() {
 
     public Earthwork read(final String text) {
         Optional<String> name = Optional.empty();
-        final List<Earthwork.Part> supports = new ArrayList<>();
+        final List<Part> supports = new ArrayList<>();
         final List<double[]> across = new ArrayList<>();
         final List<Sides.At> left = new ArrayList<>();
         final List<Sides.At> right = new ArrayList<>();
@@ -32,7 +32,7 @@ public record EarthworkText() {
                 case "earthwork" -> name = Optional.of(said[1]);
                 case "supports" -> {
                     final String[] part = said[1].split("\\s+", 3);
-                    supports.add(new Earthwork.Part(part[2], Double.parseDouble(part[0]), Double.parseDouble(part[1])));
+                    supports.add(new Part(part[2], Double.parseDouble(part[0]), Double.parseDouble(part[1])));
                 }
                 case "across" -> across.add(told(said[1], 6));
                 case "left" -> left.add(at(told(said[1], 5)));

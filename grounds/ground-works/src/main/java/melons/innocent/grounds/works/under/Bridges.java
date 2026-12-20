@@ -1,4 +1,4 @@
-package melons.innocent.grounds.works.earth;
+package melons.innocent.grounds.works.under;
 
 import com.example.fxsuite.existence.Elements;
 import hue.captains.singapura.tao.ontology.ValueObject;
@@ -23,46 +23,52 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * An earthwork as a kind of existence: given what is stated of it, what it supports, and the land as it lies, of which
- * only what is seen of its earth is asked. It asks each thing it supports for its underside, and nothing else of it.
+ * A bridge as a kind of existence: given what is stated of it, and what it supports. It asks each thing it supports
+ * for its underside, and nothing else of it; and of the land, which it is given as any groundwork is, nothing at all.
  *
  * @param undersides the attribute that is the underside, of each kind of thing that can be supported
  */
-public record Earthworks(List<Attribute> undersides) {
+public record Bridges(List<Attribute> undersides) implements Underworks {
 
-    public Earthworks {
+    public Bridges {
         undersides = List.copyOf(undersides);
     }
 
     public Kind kind() {
-        return new Kind("earthwork");
+        return new Kind("bridge");
     }
 
     /** What is stated of it. */
+    @Override
     public Attribute stated() {
         return its("stated");
     }
 
     /** The things it supports. */
+    @Override
     public Attribute supported() {
         return its("supported");
     }
 
+    @Override
     public Attribute land() {
         return its("land");
     }
 
     /** How high over the sea the land begins. */
+    @Override
     public Attribute datum() {
         return its("datum");
     }
 
     /** Its surface, over the sea. */
+    @Override
     public Attribute bed() {
         return its("bed");
     }
 
     /** What it digs out of the land. */
+    @Override
     public Attribute dug() {
         return its("dug");
     }
@@ -71,10 +77,12 @@ public record Earthworks(List<Attribute> undersides) {
         return its("boxes");
     }
 
+    @Override
     public Attribute solid() {
         return its("solid");
     }
 
+    @Override
     public Attribute faces() {
         return its("faces");
     }
@@ -83,22 +91,23 @@ public record Earthworks(List<Attribute> undersides) {
         return new Attribute(kind(), name);
     }
 
+    @Override
     public Map<Attribute, Slot> slots() {
         final Map<Attribute, Slot> slots = new HashMap<>();
-        slots.put(stated(), new Slot(Earthwork.class, new Source.Given()));
+        slots.put(stated(), new Slot(Bridge.class, new Source.Given()));
         slots.put(supported(), new Slot(Supported.class, new Source.Given()));
         slots.put(land(), new Slot(Relief.class, new Source.Given()));
         slots.put(datum(), new Slot(Datum.class, new Source.Given()));
         slots.put(bed(), new Slot(Strip.class, new Source.Derived(new BedOf(stated(), supported(), undersides))));
-        slots.put(dug(), new Slot(Digs.class, shape(EarthShapeOf.Which.DUG)));
-        slots.put(boxes(), new Slot(Boxes.class, shape(EarthShapeOf.Which.BOXES)));
-        slots.put(solid(), new Slot(Mass.class, shape(EarthShapeOf.Which.SOLID)));
-        slots.put(faces(), new Slot(Faces.class, shape(EarthShapeOf.Which.FACES)));
+        slots.put(dug(), new Slot(Digs.class, shape(BridgeShapeOf.Which.DUG)));
+        slots.put(boxes(), new Slot(Boxes.class, shape(BridgeShapeOf.Which.BOXES)));
+        slots.put(solid(), new Slot(Mass.class, shape(BridgeShapeOf.Which.SOLID)));
+        slots.put(faces(), new Slot(Faces.class, shape(BridgeShapeOf.Which.FACES)));
         return slots;
     }
 
-    private Source shape(final EarthShapeOf.Which which) {
-        return new Source.Derived(new EarthShapeOf(bed(), stated(), land(), datum(), which));
+    private Source shape(final BridgeShapeOf.Which which) {
+        return new Source.Derived(new BridgeShapeOf(bed(), stated(), which));
     }
 
     public Offers offers() {
@@ -111,6 +120,7 @@ public record Earthworks(List<Attribute> undersides) {
                 new Aspects.SurfaceLayout(), Faces.class);
     }
 
+    @Override
     public Existence existence(final String address, final Map<Attribute, ValueObject> given) {
         return new Existence(new Id(kind(), address), given);
     }

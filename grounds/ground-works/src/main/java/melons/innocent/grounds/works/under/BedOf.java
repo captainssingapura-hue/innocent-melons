@@ -1,4 +1,4 @@
-package melons.innocent.grounds.works.earth;
+package melons.innocent.grounds.works.under;
 
 import hue.captains.singapura.tao.ontology.ValueObject;
 import melons.innocent.core.attributes.Attribute;
@@ -10,12 +10,12 @@ import melons.innocent.grounds.core.Strip;
 
 import java.util.List;
 
-/** An earthwork's {@link Bed}, from what is stated of it and from what it asks of each thing it supports. */
+/** A groundwork's {@link Bed}, from what is stated of it and from what it asks of each thing it supports. */
 record BedOf(Attribute stated, Attribute supported, List<Attribute> undersides) implements Derivation {
 
     @Override
     public String name() {
-        return "the surface of an earthwork";
+        return "the surface of a groundwork";
     }
 
     @Override
@@ -25,6 +25,6 @@ record BedOf(Attribute stated, Attribute supported, List<Attribute> undersides) 
 
     @Override
     public ValueObject computed(final Told told) {
-        return new Bed((Earthwork) told.all(0, ValueObject.class).getFirst(), told.all(1, Strip.class)).strip();
+        return new Bed((Supporting) told.all(0, ValueObject.class).getFirst(), told.all(1, Strip.class)).strip();
     }
 }

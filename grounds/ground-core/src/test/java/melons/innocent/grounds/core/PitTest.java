@@ -140,6 +140,23 @@ class PitTest {
     }
 
     @Test
+    void groundHoweverFarUnderWhatIsDugIsStillThere() {
+        // cleared round a deck high over a valley: the valley is as it was
+        final List<Spot> left = List.of(new Spot(1_000, 30_000, 1_000), new Spot(1_000, 30_000, 7_000));
+        final List<Spot> right = List.of(new Spot(2_000, 30_000, 1_000), new Spot(2_000, 30_000, 7_000));
+        final Surface top = hilly().with(List.of(new Trench(new Formed(new Strip(left, right), new Slant(1, 900))
+                .flats())));
+        final Heaped ground = new Heaped(new Bounds(new Spot(0, -5_000, 0), new Spot(8_000, 50_000, 8_000)), top);
+        for (int k = 0; k < 2_000; k++) {
+            final double x = 8_000 * chance.nextDouble();
+            final double z = 8_000 * chance.nextDouble();
+            assertEquals(top.bare(x, z), top.high(x, z), 1e-9);
+            assertTrue(ground.off(new Spot(x, top.bare(x, z) - 5, z)).far() < 0, "solid just under its surface");
+            assertTrue(ground.off(new Spot(x, top.bare(x, z) + 5, z)).far() > 0, "and nothing just over it");
+        }
+    }
+
+    @Test
     void alongAnEdgeItGoesDownIntoWhateverIsDugAcrossIt() {
         for (int round = 0; round < 200; round++) {
             final Surface top = dug(1 + round % 3);

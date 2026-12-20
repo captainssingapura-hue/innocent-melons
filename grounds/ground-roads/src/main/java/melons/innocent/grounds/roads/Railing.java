@@ -1,5 +1,6 @@
 package melons.innocent.grounds.roads;
 
+import com.example.fxsuite.texture.materials.Materials;
 import melons.innocent.core.faces.Cover;
 import melons.innocent.core.faces.Patch;
 import melons.innocent.core.faces.Sheet;
@@ -7,9 +8,12 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Cast;
 import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.works.under.Sheets;
+import melons.innocent.grounds.works.under.Slab;
 import melons.innocent.road.sections.dressing.Guard;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -23,7 +27,8 @@ import java.util.List;
  * @param deep   how far down its posts go
  * @param begins how far along the section the part begins
  */
-record Railing(Guard.Rail said, Strip top, boolean right, double beyond, double deep, double begins) {
+record Railing(Guard.Rail said, Strip top, boolean right, double beyond, double deep, double begins)
+        implements Guarding {
 
     /** The rail cut across, its inner face and its back: so far out, and so much of its breadth up, each corner. */
     private static final double[][] RIBBED = {{8, 0}, {2, 0.26}, {6, 0.5}, {2, 0.74}, {8, 1}};
@@ -38,13 +43,13 @@ record Railing(Guard.Rail said, Strip top, boolean right, double beyond, double 
     /** A post nearer the part's end than this does for that too. */
     private static final double BY = 50;
 
-    private Strip beside(final double from, final double to) {
-        return right ? top.rightward(beyond + from, beyond + to) : top.leftward(beyond + from, beyond + to);
+    private Beside beside() {
+        return new Beside(top, right, beyond);
     }
 
-    /** It as solid pieces, those beside each piece of the pavement together. */
-    List<List<Cast>> casts() {
-        final List<List<Cast>> rail = new Slab(beside(NEAR, FAR).raised(said.high()), said.broad()).casts();
+    @Override
+    public List<List<Cast>> casts() {
+        final List<List<Cast>> rail = new Slab(beside().strip(NEAR, FAR).raised(said.high()), said.broad()).casts();
         final List<List<Cast>> casts = new ArrayList<>();
         rail.forEach(some -> casts.add(new ArrayList<>(some)));
         final List<Double> along = top.along();
@@ -76,7 +81,7 @@ record Railing(Guard.Rail said, Strip top, boolean right, double beyond, double 
 
     /** The post so far along the part. */
     private Cast post(final double s) {
-        final Strip strip = beside(FAR, OUT);
+        final Strip strip = beside().strip(FAR, OUT);
         // told along its own edge, which is as much longer or shorter than the road's middle as it lies out of a bend
         final double there = s * strip.along().getLast() / top.along().getLast();
         final Spot inner = right ? strip.leftAt(there) : strip.rightAt(there);
@@ -92,47 +97,18 @@ record Railing(Guard.Rail said, Strip top, boolean right, double beyond, double 
         return new Spot(spot.across(), up, spot.along());
     }
 
-    /** What is seen of it. */
-    Sheet faces(final Cover cover) {
+    @Override
+    public Sheet faces() {
         final List<Patch> patches = new ArrayList<>();
-        ribbed(RIBBED, -1, patches);
-        ribbed(BACK, 1, patches);
-        for (final double s : posts()) {
-            final Cast post = post(s);
-            for (final List<Spot> face : post.top().thick(post.thick())) {
-                patches.add(facing(face, middle(post)));
-            }
-        }
-        return new Sheet(patches, cover);
+        beside().drawn(high(RIBBED), -1, patches);
+        beside().drawn(high(BACK), 1, patches);
+        posts().forEach(s -> patches.addAll(new Sheets().round(post(s))));
+        return new Sheet(patches, new Cover(new Materials.Steel()));
     }
 
-    /** A line across it drawn along it: facing the road where {@code way} is less than nothing, and else away. */
-    private void ribbed(final double[][] line, final int way, final List<Patch> patches) {
-        for (int k = 0; k + 1 < line.length; k++) {
-            final List<Spot> low = edge(line[k]);
-            final List<Spot> high = edge(line[k + 1]);
-            final List<Spot> from = edge(new double[] {line[k][0] - way * 100, line[k][1]});
-            for (int at = 0; at + 1 < low.size(); at++) {
-                patches.add(facing(List.of(low.get(at), low.get(at + 1), high.get(at + 1), high.get(at)), from
-                        .get(at)));
-            }
-        }
-    }
-
-    private List<Spot> edge(final double[] corner) {
-        final Strip strip = beside(corner[0], corner[0] + 1).raised(said.high() - (1 - corner[1]) * said.broad());
-        return right ? strip.left() : strip.right();
-    }
-
-    /** A four-cornered face that faces away from {@code behind}. */
-    private Patch facing(final List<Spot> corners, final Spot behind) {
-        final Spot square = corners.get(1).minus(corners.get(0)).cross(corners.get(3).minus(corners.get(0))).unit();
-        final Spot out = square.dot(corners.getFirst().minus(behind)) < 0 ? square.times(-1) : square;
-        return new Patch(corners, List.of(out, out, out, out));
-    }
-
-    private Spot middle(final Cast post) {
-        return post.top().corners().stream().reduce(Spot::plus).orElseThrow().times(0.25).minus(new Spot(0, post.thick()
-                / 2, 0));
+    /** A line across the rail, as high as the rail is. */
+    private double[][] high(final double[][] line) {
+        return Arrays.stream(line).map(corner -> new double[] {corner[0], said.high() - (1 - corner[1]) * said.broad()})
+                .toArray(double[][]::new);
     }
 }

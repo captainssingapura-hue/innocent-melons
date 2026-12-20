@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Changes;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.demos.aotai.AoTaiBase;
 import melons.innocent.grounds.works.Base;
@@ -55,16 +56,18 @@ class AoTaiRoadBaseTest {
                 assertEquals(was.relief().high(across, along), is.relief().high(across, along));
             }
         }
-        walked(composed);
+        composed.stretches().forEach(stretch -> walked(composed, stretch));
     }
 
-    /** That what is stood on by the section is what is answered there, the groundwork asked before the land. */
-    private void walked(final Composed composed) {
-        final Stretch road = composed.stretches().getFirst();
+    /** That what is stood on by one of its groundworks is what is answered there, that asked before the land. */
+    private void walked(final Composed composed, final Stretch road) {
         final Scene scene = composed.scene();
         final Underneath all = new Underneath(new InScene(scene, false), -1e6);
-        final Underneath bare = new Underneath(new InScene(scene.changes().gone(road.laid().getFirst().name()).scene(),
-                false), -1e6);
+        Changes without = scene.changes();
+        for (final Stretch one : composed.stretches()) {
+            without = without.gone(one.laid().getFirst().name());
+        }
+        final Underneath bare = new Underneath(new InScene(without.scene(), false), -1e6);
         final Earthly earthly = composed.earthly();
         final Random chance = new Random(4);
         int on = 0;
@@ -79,8 +82,8 @@ class AoTaiRoadBaseTest {
             assertTrue(earthly.at(new Spot(x, top - 1, z)).solid(), "ground just under what is stood on");
             assertFalse(earthly.at(new Spot(x, top + 1, z)).solid(), "and nothing just over it");
             final double over = all.under(x, z) - top;
-            // none, or the road 20 cm over it, or that and the kerb or the rail along it
-            assertTrue(Math.abs(over) < 0.1 || over > 18.5 && over < 100, "the road over it or none: " + over);
+            // none, or the road 20 cm over it, or that and the kerb or the barrier along it
+            assertTrue(Math.abs(over) < 0.1 || over > 18.5 && over < 115, "the road over it or none: " + over);
             on += Math.abs(over - 20) < 1.5 ? 1 : 0;
         }
         assertTrue(on > 400, "and it was looked at on the road: " + on);

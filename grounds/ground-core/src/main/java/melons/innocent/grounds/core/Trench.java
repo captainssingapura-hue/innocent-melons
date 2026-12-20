@@ -9,8 +9,11 @@ import java.util.List;
 /** Something dug of any shape, said by the flat pieces that are left: a cutting that bends, climbs and leans. */
 public final class Trench implements Dug {
 
-    /** How far under the lowest of it what is left is taken to go, in centimetres. */
-    private static final double UNDER = 1_000;
+    /**
+     * How far under the lowest of it what is left is taken to go, in centimetres: further than any land lies under
+     * anything, or what is far under it would be gone as well.
+     */
+    private static final double UNDER = 2_000_000;
 
     private final List<Flat> flats;
     private final List<Plane> planes;

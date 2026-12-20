@@ -17,10 +17,15 @@ import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.grounds.works.Laying;
 import melons.innocent.grounds.works.Stretch;
-import melons.innocent.grounds.works.earth.Datum;
-import melons.innocent.grounds.works.earth.Earthwork;
-import melons.innocent.grounds.works.earth.Earthworks;
-import melons.innocent.grounds.works.earth.Supported;
+import melons.innocent.grounds.works.under.Bridge;
+import melons.innocent.grounds.works.under.Bridges;
+import melons.innocent.grounds.works.under.Datum;
+import melons.innocent.grounds.works.under.Earthwork;
+import melons.innocent.grounds.works.under.Earthworks;
+import melons.innocent.grounds.works.under.Part;
+import melons.innocent.grounds.works.under.Supported;
+import melons.innocent.grounds.works.under.Supporting;
+import melons.innocent.grounds.works.under.Underworks;
 import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.spec.CarrierType;
@@ -31,13 +36,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * An earthwork with the parts of a road that it supports on it, from what is specified of either and nothing else.
+ * A groundwork of any kind with the parts of a road that it supports on it, from what is specified of either and
+ * nothing else.
  *
- * @param work  the earthwork
+ * @param work  the groundwork
  * @param roads the road that each part it supports is of, in the same order
  * @param datum how high over the sea the land's height of nothing is, in centimetres
  */
-public record LaidRoad(Earthwork work, List<Of> roads, double datum) implements Laying {
+public record LaidRoad(Supporting work, List<Of> roads, double datum) implements Laying {
 
     /**
      * A section, and what it has besides its pavement.
@@ -66,18 +72,33 @@ public record LaidRoad(Earthwork work, List<Of> roads, double datum) implements 
                 .orElseThrow()).toList();
     }
 
+    /** What carries the road there. */
+    private CarrierType on() {
+        return switch (work) {
+            case Earthwork earthwork -> CarrierType.EARTH;
+            case Bridge bridge -> CarrierType.DECK;
+        };
+    }
+
+    private Underworks under(final RoadPart road) {
+        final List<Attribute> undersides = List.of(road.underside());
+        return switch (work) {
+            case Earthwork earthwork -> new Earthworks(undersides);
+            case Bridge bridge -> new Bridges(undersides);
+        };
+    }
+
     private List<Existence> parts(final RoadPart road) {
         final List<Existence> parts = new ArrayList<>();
         for (int k = 0; k < roads.size(); k++) {
-            final Earthwork.Part part = work.supports().get(k);
+            final Part part = work.supports().get(k);
             if (!part.of().equals(roads.get(k).section().name())) {
                 throw new IllegalArgumentException(work.name() + " supports " + part.name() + ", and not any of "
                         + roads.get(k).section().name());
             }
             final Of of = roads.get(k);
             parts.add(road.existence(part.name(), Map.of(road.stated(), of.section(), road.reach(), new Reach(part
-                    .from(), part.to()), road.dressing(), of.dressing(), road.carried(), new Carried(
-                            CarrierType.EARTH))));
+                    .from(), part.to()), road.dressing(), of.dressing(), road.carried(), new Carried(on()))));
         }
         return parts;
     }
@@ -86,7 +107,7 @@ public record LaidRoad(Earthwork work, List<Of> roads, double datum) implements 
     public Stretch on(final Relief natural) {
         final RoadPart road = new RoadPart();
         final List<Existence> parts = parts(road);
-        final Earthworks earth = new Earthworks(List.of(road.underside()));
+        final Underworks earth = under(road);
         final Existence under = earth.existence(work.name(), Map.of(earth.stated(), work, earth.supported(),
                 new Supported(parts.stream().map(Existence::id).toList()), earth.land(), natural, earth.datum(),
                 new Datum(datum)));

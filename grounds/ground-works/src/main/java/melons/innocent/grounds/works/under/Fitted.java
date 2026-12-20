@@ -1,4 +1,4 @@
-package melons.innocent.grounds.works.earth;
+package melons.innocent.grounds.works.under;
 
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Relief;

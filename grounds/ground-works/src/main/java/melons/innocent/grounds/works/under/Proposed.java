@@ -1,4 +1,4 @@
-package melons.innocent.grounds.works.earth;
+package melons.innocent.grounds.works.under;
 
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Formed;
@@ -21,7 +21,7 @@ import java.util.Optional;
  * @param land     the land as it lies
  * @param datum    how high over the sea the land's height of nothing is, in centimetres
  */
-public record Proposed(String name, List<Earthwork.Part> supports, List<Strip> under, Relief land, double datum) {
+public record Proposed(String name, List<Part> supports, List<Strip> under, Relief land, double datum) {
 
     private static final double METRE = 100;
     /** How steep its sides are: dug in, as much up as out; banked up, two down for three out. */

@@ -11,10 +11,11 @@ import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.Earthly;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.grounds.works.Stretch;
-import melons.innocent.grounds.works.earth.Earthwork;
-import melons.innocent.grounds.works.earth.Fitted;
-import melons.innocent.grounds.works.earth.Proposed;
-import melons.innocent.grounds.works.earth.Sides;
+import melons.innocent.grounds.works.under.Earthwork;
+import melons.innocent.grounds.works.under.Fitted;
+import melons.innocent.grounds.works.under.Part;
+import melons.innocent.grounds.works.under.Proposed;
+import melons.innocent.grounds.works.under.Sides;
 import melons.innocent.road.sections.End;
 import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.PlainSection;
@@ -64,7 +65,7 @@ class LaidRoadTest {
             new Curvature(1.0 / 19_000), lanes);
     private final PlainSection section = new PlainSection("a bend on the hillside", begins, new Run(4_400,
             new Curvature(1.0 / 19_000), new Grade(3), new Crossfall(2.5)), lanes);
-    private final List<Earthwork.Part> part = List.of(new Earthwork.Part(section.name(), 4, 40));
+    private final List<Part> part = List.of(new Part(section.name(), 4, 40));
     private final Earthwork work = new Proposed("a bank and a cutting", part, road(any()).undersides(), land, DATUM)
             .found();
 
