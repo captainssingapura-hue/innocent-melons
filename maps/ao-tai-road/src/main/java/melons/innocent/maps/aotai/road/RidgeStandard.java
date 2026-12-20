@@ -1,5 +1,6 @@
 package melons.innocent.maps.aotai.road;
 
+import melons.innocent.road.sections.BothWays;
 import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.dressing.CommonDressing;
 import melons.innocent.road.sections.dressing.Dressing;
@@ -56,6 +57,11 @@ public record RidgeStandard() implements Standard<RidgeRoad> {
      */
     public Lanes bothWays() {
         return new Lanes(OUTER, List.of(LANE - PAINTED / 2, 2 * INNER + APART + PAINTED, LANE - PAINTED / 2), OUTER);
+    }
+
+    /** How that is shared: what goes west on its left, and what goes east on its right, each as on its own road. */
+    public BothWays shared() {
+        return new BothWays(lanes(), APART, lanes());
     }
 
     /** How far apart the two carriageways are where they come together, for a kerb and a barrier to either. */

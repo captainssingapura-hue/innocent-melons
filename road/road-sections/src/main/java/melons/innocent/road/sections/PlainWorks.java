@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** What can be told of a section with two ends. */
 public final class PlainWorks implements Works {
@@ -28,15 +29,17 @@ public final class PlainWorks implements Works {
 
     @Override
     public List<Gate> comes() {
-        return List.of(new Gate(Way.MAIN, spec.from()));
+        return spec.both().map(both -> List.of(new Gate(Way.MAIN, both.ahead(spec.from())), new Gate(Way.AGAINST, both
+                .against(top.out())))).orElse(List.of(new Gate(Way.MAIN, spec.from())));
     }
 
     @Override
     public List<Gate> goes() {
-        return List.of(new Gate(Way.MAIN, top.out()));
+        return spec.both().map(both -> List.of(new Gate(Way.MAIN, both.ahead(top.out())), new Gate(Way.AGAINST, both
+                .against(spec.from())))).orElse(List.of(new Gate(Way.MAIN, top.out())));
     }
 
-    /** The end it goes out by. */
+    /** The end it goes out by: of a road for both ways, all of it. */
     public End out() {
         return top.out();
     }
@@ -112,13 +115,27 @@ public final class PlainWorks implements Works {
 
     @Override
     public List<Way> ways() {
-        return IntStream.rangeClosed(1, spec.lanes().count()).mapToObj(k -> new Way(Way.MAIN, k, Way.MAIN, k))
-                .toList();
+        return spec.both().map(both -> Stream.concat(ways(Way.MAIN, both.ahead()), ways(Way.AGAINST, both.against())))
+                .orElseGet(() -> ways(Way.MAIN, spec.lanes())).toList();
+    }
+
+    private Stream<Way> ways(final String road, final Lanes lanes) {
+        return IntStream.rangeClosed(1, lanes.count()).mapToObj(k -> new Way(road, k, road, k));
     }
 
     @Override
     public List<Pose> path(final Way way, final double apart) {
-        return line(apart, in(spec.from().lanes(), way.in()), in(spec.lanes(), way.out()));
+        if (spec.both().isEmpty()) {
+            return line(apart, in(spec.from().lanes(), way.in()), in(spec.lanes(), way.out()));
+        }
+        final BothWays both = spec.both().get();
+        final boolean back = way.comes().equals(Way.AGAINST);
+        final double wide = spec.lanes().width();
+        final double first = both.middle(back, back ? way.out() : way.in());
+        final double last = both.middle(back, back ? way.in() : way.out());
+        final boolean left = spec.along() == Side.LEFT;
+        final List<Pose> path = line(apart, left ? first : wide - first, left ? last : wide - last);
+        return back ? path.reversed() : path;
     }
 
     /** How far in from the edge it is told along the middle of a lane is. */

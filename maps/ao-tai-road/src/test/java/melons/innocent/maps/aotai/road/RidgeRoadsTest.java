@@ -39,16 +39,17 @@ class RidgeRoadsTest {
     @Test
     void nothingIsWrongWithWhatIsSpecified() {
         final MapWorks works = new MapWorks(roads.map());
-        // round a ramp that both go round as one road nobody is led yet: the map has no road that is for both ways
-        assertEquals(List.of(), checks(works).found().stream().filter(one -> !one.contains(", and begins again at "))
-                .toList());
-        // so there and back it is in pieces: each way from one of those to the next, and round each of them
-        final int together = (int) roads.ramps().stream().filter(Ramp::together).count();
-        assertEquals(1 + 2 * together + together, works.courses(RidgeRoads.NAME).size());
+        assertEquals(List.of(), checks(works).found());
+        // one way there and back, gone through from its one end to its other
+        assertEquals(1, works.entries().size());
+        assertEquals(1, works.exits().size());
+        assertEquals(1, works.courses(RidgeRoads.NAME).size());
         // a section to each stretch and each way round a ramp, and one where it turns back
+        final int together = (int) roads.ramps().stream().filter(Ramp::together).count();
         assertEquals(2 * many + 2 * roads.ramps().size() - together + 1, roads.map().sections().size());
-        assertEquals(roads.map().sections().size(), works.courses(RidgeRoads.NAME).stream().mapToInt(course -> course
-                .steps().size()).sum());
+        // and round a ramp that both go round as one road it is gone twice, once each way
+        assertEquals(roads.map().sections().size() + together, works.courses(RidgeRoads.NAME).getFirst().steps()
+                .size());
     }
 
     @Test

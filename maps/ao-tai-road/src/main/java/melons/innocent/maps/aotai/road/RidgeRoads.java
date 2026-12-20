@@ -90,7 +90,8 @@ public record RidgeRoads() implements StatelessFunctionalObject {
     private Owned owned(final Trace trace, final Owned.Owner road) {
         final Given<Requirement> winding = new Given.Stated<>(RidgeRoad.WINDING);
         if (trace.name().startsWith(BOTH)) {
-            return new Owned(trace.whole(), road, winding, new Given.Stated<>(new RidgeStandard().bothWaysDressed()));
+            return new Owned(trace.whole().shared(new RidgeStandard().shared()), road, winding, new Given.Stated<>(
+                    new RidgeStandard().bothWaysDressed()));
         }
         return trace.name().contains(RAMP) || trace.name().equals(TURN) ? new Owned(trace.whole(), road, winding)
                 : new Owned(trace.whole(), road);
