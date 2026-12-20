@@ -62,14 +62,14 @@ public record Furniture(Optional<Standable> kind, List<Standing> standing) {
                 one.thing(), "furniture", one.said(), one.across(), one.along())).toList())));
     }
 
-    /** {@code changes} with each of them, as {@code stand} has it, set on the land where it stands. */
+    /** {@code changes} with each of them, as {@code stand} has it, at the top level where it stands in the world. */
     Changes into(final Changes changes, final Stand stand) {
         Changes now = changes;
         for (final Matrix.Stood one : stand.matrix().stood()) {
             final Standing at = standing.stream().filter(it -> it.thing().equals(one.existence())).findFirst()
                     .orElseThrow();
-            now = now.set(at.name(), stand.umbrella(one), new Path(Stacked.LAND), new Frame(new Spot(at.across(),
-                    at.foot(), at.along())));
+            now = now.rooted(at.name(), stand.umbrella(one), new Frame(new Spot(at.across(), at.foot(),
+                    at.along())));
         }
         return now;
     }

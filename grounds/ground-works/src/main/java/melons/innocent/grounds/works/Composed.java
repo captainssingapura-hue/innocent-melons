@@ -46,15 +46,17 @@ public record Composed(Sited sited, List<Stretch> stretches) {
                 stretches.stream().flatMap(one -> one.dug().stream()).toList()), stretches);
     }
 
-    /** All of it as one scene: each groundwork attached to the land, and what is on it to the groundwork. */
+    /**
+     * All of it as one scene: each groundwork, and each thing laid on one, at the top level where it stands in the
+     * world, as a building and its groundwork are.
+     */
     public Scene scene() {
         Changes changes = sited.scene().changes();
         for (final Stretch one : stretches) {
             final Spot at = one.banked().at();
-            changes = changes.set(one.name(), umbrella(one.banked().solid()), new Path(Stacked.LAND), new Frame(at));
+            changes = changes.rooted(one.name(), umbrella(one.banked().solid()), new Frame(at));
             for (final Stretch.Laid laid : one.laid()) {
-                changes = changes.set(laid.name(), umbrella(laid.body().solid()), new Path(one.name()), new Frame(laid
-                        .body().at().minus(at)));
+                changes = changes.rooted(laid.name(), umbrella(laid.body().solid()), new Frame(laid.body().at()));
             }
         }
         return changes.scene();
