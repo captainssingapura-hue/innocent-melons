@@ -20,6 +20,8 @@ public final class Trench implements Dug {
     private final List<Bounds> rounds;
     private final Bounds round;
     private final Several left;
+    /** Worked out once: a land with much dug in it is asked for this over and over. */
+    private final int hash;
 
     public Trench(final List<Flat> flats) {
         this.flats = List.copyOf(flats);
@@ -27,6 +29,7 @@ public final class Trench implements Dug {
         this.rounds = flats.stream().map(Flat::round).toList();
         this.round = rounds.stream().reduce(Bounds::and).orElseThrow();
         this.left = new Several(flats, round.least().up() - UNDER);
+        this.hash = this.flats.hashCode();
     }
 
     /** Which of its pieces a spot is over or under; less than nothing, where none is. */
@@ -78,12 +81,13 @@ public final class Trench implements Dug {
 
     @Override
     public boolean equals(final Object other) {
-        return other instanceof Trench trench && flats.equals(trench.flats);
+        return this == other || other instanceof Trench trench && hash == trench.hash && flats.equals(
+                trench.flats);
     }
 
     @Override
     public int hashCode() {
-        return flats.hashCode();
+        return hash;
     }
 
     @Override

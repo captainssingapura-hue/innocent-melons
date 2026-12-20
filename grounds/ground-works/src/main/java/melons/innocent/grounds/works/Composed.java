@@ -36,7 +36,8 @@ public record Composed(Sited sited, List<Stretch> stretches) {
     }
 
     public Composed(final Base base) {
-        this(base, base.laid().stream().map(one -> one.on(base.natural())).toList());
+        // none of them knows of another, so each can be worked out at the same time as the others
+        this(base, base.laid().parallelStream().map(one -> one.on(base.natural())).toList());
     }
 
     private Composed(final Base base, final List<Stretch> stretches) {

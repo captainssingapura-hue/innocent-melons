@@ -7,6 +7,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Changes;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.demos.aotai.AoTaiBase;
+import melons.innocent.grounds.core.Dug;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.Earthly;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,6 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * over where the elevation files have not been fetched.
  */
 class AoTaiRoadBaseTest {
+
+    /** How many spots are looked at by each length of a groundwork. */
+    private static final int MANY = 4;
 
     @Test
     void itIsTheRidgeAsItWasButWhereTheRoadLies() {
@@ -56,11 +61,11 @@ class AoTaiRoadBaseTest {
                 assertEquals(was.relief().high(across, along), is.relief().high(across, along));
             }
         }
-        composed.stretches().forEach(stretch -> walked(composed, stretch));
+        walked(composed);
     }
 
-    /** That what is stood on by one of its groundworks is what is answered there, that asked before the land. */
-    private void walked(final Composed composed, final Stretch road) {
+    /** That what is stood on by each of its groundworks is what is answered there, those asked before the land. */
+    private void walked(final Composed composed) {
         final Scene scene = composed.scene();
         final Underneath all = new Underneath(new InScene(scene, false), -1e6);
         Changes without = scene.changes();
@@ -72,9 +77,11 @@ class AoTaiRoadBaseTest {
         final Earthly earthly = composed.earthly();
         final Random chance = new Random(4);
         int on = 0;
-        for (int k = 0; k < 5_600; k++) {
-            // length by length along it: the box round all of it is mostly mountain
-            final Bounds round = road.dug().get(k % road.dug().size()).round();
+        // length by length along each: the box round all of it is mostly mountain
+        final List<Bounds> lengths = composed.stretches().stream().flatMap(one -> one.dug().stream()).map(Dug::round)
+                .toList();
+        for (int k = 0; k < MANY * lengths.size(); k++) {
+            final Bounds round = lengths.get(k % lengths.size());
             final double x = round.least().across() - 500 + chance.nextDouble() * (round.most().across() - round.least()
                     .across() + 1_000);
             final double z = round.least().along() - 500 + chance.nextDouble() * (round.most().along() - round.least()
@@ -91,7 +98,7 @@ class AoTaiRoadBaseTest {
             assertTrue(Math.abs(over) < 0.1 || over > 18.5 && over < 115, "the road over it or none: " + over);
             on += Math.abs(over - 20) < 1.5 ? 1 : 0;
         }
-        assertTrue(on > 400, "and it was looked at on the road: " + on);
+        assertTrue(on > lengths.size() * MANY / 8, "and it was looked at on the road: " + on);
     }
 
     private Sited sited(final Base base) {

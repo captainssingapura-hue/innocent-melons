@@ -33,14 +33,50 @@ record Cell(Surface top, int column, int row) {
         List<Part> pieces = bare();
         final Bounds over = new Bounds(new Spot(first.across(), 0, first.along()), new Spot(opposite.across(), 0,
                 opposite.along()));
+        final double highest = pieces.stream().flatMap(piece -> piece.corners().stream()).mapToDouble(Spot::up).max()
+                .orElseThrow();
         for (final Dug pit : top.pits()) {
             if (pit.over(over)) {
                 for (final Flat flat : pit.flats()) {
-                    pieces = pieces.stream().flatMap(piece -> dug(piece, flat).stream()).toList();
+                    final Bounds round = flat.round();
+                    if (reaches(round, over, highest)) {
+                        final List<Part> left = new ArrayList<>();
+                        for (final Part piece : pieces) {
+                            if (beside(piece, round)) {
+                                left.add(piece);
+                            } else {
+                                left.addAll(dug(piece, flat));
+                            }
+                        }
+                        pieces = left;
+                    }
                 }
             }
         }
         return pieces.equals(bare()) ? List.of() : pieces;
+    }
+
+    /** Whether what is dug to a flat piece, {@code flat} being the box round it, may take anything from this. */
+    private boolean reaches(final Bounds flat, final Bounds over, final double highest) {
+        return flat.least().up() < highest && flat.least().across() <= over.most().across() && flat.most().across()
+                >= over.least().across() && flat.least().along() <= over.most().along() && flat.most().along() >= over
+                        .least().along();
+    }
+
+    /** Whether all of a piece is to one side of what {@code flat} is the box round. */
+    private boolean beside(final Part piece, final Bounds flat) {
+        double west = Double.POSITIVE_INFINITY;
+        double east = Double.NEGATIVE_INFINITY;
+        double south = Double.POSITIVE_INFINITY;
+        double north = Double.NEGATIVE_INFINITY;
+        for (final Spot corner : piece.corners()) {
+            west = Math.min(west, corner.across());
+            east = Math.max(east, corner.across());
+            south = Math.min(south, corner.along());
+            north = Math.max(north, corner.along());
+        }
+        return west > flat.most().across() || east < flat.least().across() || south > flat.most().along() || north
+                < flat.least().along();
     }
 
     /** A piece with all that is over {@code flat} taken out of it: what is left of it, and {@code flat} instead. */

@@ -4,7 +4,6 @@ import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
-import melons.innocent.grounds.roads.LaidRoad;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.under.Bridge;
 import melons.innocent.grounds.works.under.Earthwork;
@@ -58,7 +57,7 @@ class BedsTest {
         final Base ridge = new AoTai().chart().base();
         final double datum = ridge.called().datum();
         final PiersClear clear = new PiersClear(new MapWorks(new RidgeRoads().map()));
-        for (final LaidRoad road : new RidgeGroundworks().laid(datum)) {
+        new RidgeGroundworks().laid(datum).parallelStream().forEach(road -> {
             final Part part = road.work().supports().getFirst();
             switch (road.work()) {
                 case Earthwork work -> {
@@ -72,7 +71,7 @@ class BedsTest {
                     assertEquals(new Beds().bridged(ridge, part), bridge);
                 }
             }
-        }
+        });
     }
 
     @Test

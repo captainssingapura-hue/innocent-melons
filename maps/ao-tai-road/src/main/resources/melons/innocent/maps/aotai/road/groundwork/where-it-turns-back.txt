@@ -1,0 +1,20 @@
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Where it turns back, 0 to 227 m: bridge
+supports 0.000 227.311 Where it turns back
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+deep 16.25  1.50
+deep 30.95  1.60
+deep 32.45  1.60
+deep 46.40  1.50
+pier 0.8  3.00 1.50  50.0  0.0125
+pier 31.7  3.00 1.50  36.5  0.0125
+pier 61.1  3.00 1.50  20.0  0.0000
+pier 90.6  3.00 1.50  8.5  0.0000
+pier 120.1  3.00 1.50  7.0  0.0000
+pier 149.5  3.00 1.50  13.0  0.0000
+pier 179.0  3.00 1.50  21.0  0.0000
+pier 208.4  3.00 1.50  26.0  0.0000
+pier 237.0  3.00 1.50  28.0  0.0000
+clears 1.000 0.5

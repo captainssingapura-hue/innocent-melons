@@ -36,9 +36,10 @@ public record TileGroundOf(Attribute relief, Attribute at, boolean piecewise) im
         final double size = land.tile();
         final Bounds over = new Bounds(new Spot(0, 0, 0), new Spot(size, 0, size));
         // the ground as nature left it, and whatever is dug in this tile: of what is dug elsewhere it knows nothing
+        final Bounds there = new Bounds(corner, corner.plus(new Spot(size, 0, size)));
         final Surface surface = new Lined(over, land.apart(),
                 (x, z) -> land.natural(corner.across() + x, corner.along() + z) - corner.up()).surface().with(land
-                        .pads().stream().map(pad -> pad.from(corner)).filter(pad -> pad.over(over)).toList());
+                        .pads().stream().filter(pad -> pad.over(there)).map(pad -> pad.from(corner)).toList());
         if (!piecewise) {
             return surface;
         }

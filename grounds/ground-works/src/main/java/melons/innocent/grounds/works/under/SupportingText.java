@@ -1,7 +1,25 @@
 package melons.innocent.grounds.works.under;
 
-/** A groundwork of any kind as it is written down: which kind is the first thing said of it. */
+import java.util.ArrayList;
+import java.util.List;
+
+/** Groundworks of any kind as they are written down, one after another: which kind is the first thing said of each. */
 public record SupportingText() {
+
+    /** All that are written in {@code text}, each beginning where its kind and its name are said. */
+    public List<Supporting> all(final String text) {
+        final List<StringBuilder> each = new ArrayList<>();
+        text.lines().filter(line -> !line.isBlank() && !line.startsWith("#")).forEach(line -> {
+            if (line.startsWith("bridge ") || line.startsWith("earthwork ")) {
+                each.add(new StringBuilder());
+            }
+            if (each.isEmpty()) {
+                throw new IllegalArgumentException("said of no groundwork: " + line);
+            }
+            each.getLast().append(line).append('\n');
+        });
+        return each.stream().map(StringBuilder::toString).map(this::read).toList();
+    }
 
     public Supporting read(final String text) {
         final String first = text.lines().filter(line -> !line.isBlank() && !line.startsWith("#")).findFirst()

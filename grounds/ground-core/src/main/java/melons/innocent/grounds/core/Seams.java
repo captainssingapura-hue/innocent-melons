@@ -41,8 +41,9 @@ record Seams(Surface top) {
                 final Set<Spot> corners = round(cut, column, row);
                 if (!corners.isEmpty()) {
                     final List<Cell.Part> bare = new Cell(top, column, row).bare();
+                    final Sorted sorted = new Sorted(corners);
                     final List<Cell.Part> whole = cut.getOrDefault(key(column, row), bare).stream().map(part ->
-                            closed(part, corners)).toList();
+                            closed(part, sorted)).toList();
                     if (!whole.equals(bare)) {
                         closed.put(key(column, row), whole);
                     }
@@ -68,15 +69,16 @@ record Seams(Surface top) {
     }
 
     /** A piece with a corner of its own at each of {@code corners} that is on one of its edges. */
-    private Cell.Part closed(final Cell.Part part, final Set<Spot> corners) {
+    private Cell.Part closed(final Cell.Part part, final Sorted corners) {
         final List<Spot> whole = new ArrayList<>();
         final List<Spot> own = part.corners();
         for (int k = 0; k < own.size(); k++) {
             final Spot from = own.get(k);
             final Spot to = own.get((k + 1) % own.size());
             whole.add(from);
-            corners.stream().filter(spot -> on(from, to, spot)).sorted(Comparator.comparingDouble(spot -> spot.minus(
-                    from).length())).forEach(spot -> {
+            corners.across(Math.min(from.across(), to.across()) - ON, Math.max(from.across(), to.across()) + ON)
+                    .stream().filter(spot -> on(from, to, spot)).sorted(Comparator.comparingDouble(spot -> spot
+                    .minus(from).length())).forEach(spot -> {
                         if (spot.minus(whole.getLast()).length() > ON) {
                             whole.add(spot);
                         }
@@ -85,8 +87,16 @@ record Seams(Surface top) {
         return new Cell.Part(whole, part.dug());
     }
 
+    private boolean beside(final double from, final double to, final double spot) {
+        return spot < Math.min(from, to) - ON || spot > Math.max(from, to) + ON;
+    }
+
     /** Whether a spot is on the way between two, and neither of them. */
     private boolean on(final Spot from, final Spot to, final Spot spot) {
+        if (beside(from.across(), to.across(), spot.across()) || beside(from.along(), to.along(), spot.along())
+                || beside(from.up(), to.up(), spot.up())) {
+            return false;
+        }
         final Spot way = to.minus(from);
         final double length = way.length();
         final double along = spot.minus(from).dot(way) / length;

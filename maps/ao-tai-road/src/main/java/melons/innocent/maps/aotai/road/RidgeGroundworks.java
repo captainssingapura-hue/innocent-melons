@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -26,21 +27,22 @@ public record RidgeGroundworks() implements StatelessFunctionalObject {
 
     private static final double METRE = 100;
 
-    /** Where each is written down. */
-    private static final List<String> FILES = List.of("eastbound-3-from-50.txt",
-            "eastbound-3-from-1060.txt", "eastbound-3-from-1272.txt");
-
-    /** All of them, as they are written. */
+    /** All of them, as they are written: those under each section in a file of its own. */
     public List<Supporting> all() {
-        return FILES.stream().map(this::read).toList();
+        return new RidgeRoads().map().sections().stream().flatMap(one -> read(file(one.section().name())).stream())
+                .toList();
     }
 
-    private Supporting read(final String file) {
+    /** Where those under a section are written down. */
+    public String file(final String section) {
+        return section.toLowerCase(Locale.ROOT).replace(' ', '-') + ".txt";
+    }
+
+    /** Those in a file; none, where nothing is written of a section yet. */
+    private List<Supporting> read(final String file) {
         try (InputStream in = RidgeGroundworks.class.getResourceAsStream("groundwork/" + file)) {
-            if (in == null) {
-                throw new IllegalStateException("no groundwork is written in " + file);
-            }
-            return new SupportingText().read(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            return in == null ? List.of() : new SupportingText().all(new String(in.readAllBytes(), StandardCharsets
+                    .UTF_8));
         } catch (final IOException failed) {
             throw new IllegalStateException("it could not be read: " + file, failed);
         }

@@ -1,6 +1,7 @@
 package melons.innocent.grounds.core;
 
 import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.core.index.Bounds;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -91,6 +92,15 @@ public record Relief(double side, double deep, double tile, double apart, double
     public Relief with(final List<Dug> more) {
         final List<Dug> all = new ArrayList<>(pads);
         all.addAll(more);
+        return dug(all);
+    }
+
+    /** This land for whoever asks only about what is over or under a box: with nothing dug in it elsewhere. */
+    public Relief near(final Bounds box) {
+        return dug(pads.stream().filter(pad -> pad.over(box)).toList());
+    }
+
+    private Relief dug(final List<Dug> all) {
         return new Relief(side, deep, tile, apart, high, reach, scarp, basinOut, basinDeep, valleyWide, valleyHead,
                 soft, all, heights, grown);
     }

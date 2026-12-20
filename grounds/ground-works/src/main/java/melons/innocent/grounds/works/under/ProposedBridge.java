@@ -32,33 +32,38 @@ public record ProposedBridge(String name, List<Part> supports, List<Strip> under
     /** One higher than this goes out to its foot, so far for each metre. */
     private static final double UPRIGHT = 30;
     private static final double SPREAD = 0.0125;
-    /** How steep the land is dug away, how far past it that goes, in centimetres, and the furthest. */
-    private static final double STEEP = 1;
+    /** How steep the land is dug away, gentle before steep: as much up as out, or rock, or a wall; and how far out. */
+    private static final List<Tried.Lean> LEANS = List.of(new Tried.Lean(1, 25), new Tried.Lean(2, 25), new Tried
+            .Lean(4, 40));
+    /** How far past the land that goes, in centimetres. */
     private static final double PAST = 30;
     private static final double STEP = 0.5;
-    private static final double FURTHEST = 40;
+    private static final Sides.Side LEAST = new Sides.Side(1, STEP);
     /** How often a pier's foot is looked for. */
     private static final int AGAIN = 4;
 
     public Bridge found() {
-        final Strip bed = new Bed(bridge(new Bridge.Girder(NARROW, 1), List.of(), STEP), under).strip();
+        final Strip bed = new Bed(bridge(new Bridge.Girder(NARROW, 1), List.of(), LEAST), under).strip();
         final double length = bed.along().getLast() / METRE;
         final Spans spans = new Spans(length, along -> over(bed, along));
         final List<Spans.Place> places = spans.places();
         final double longest = places.stream().mapToDouble(Spans.Place::span).max().orElse(0);
         final Bridge.Girder girder = new Bridge.Girder(longest > SHORT ? BROAD : NARROW, spans.deeps(places));
         final List<Bridge.Pier> piers = places.stream().map(place -> pier(girder, place, bed)).toList();
-        for (double out = STEP; out <= FURTHEST; out += STEP) {
-            final Bridge one = bridge(girder, piers, out);
-            if (new Rim(land, datum).clear(new Built(one, bed).cleared(), 1) >= PAST) {
-                return one;
+        for (final Tried.Lean lean : LEANS) {
+            for (double out = STEP; out <= lean.furthest(); out += STEP) {
+                final Bridge one = bridge(girder, piers, new Sides.Side(lean.steep(), out));
+                if (new Rim(land, datum).clear(new Built(one, bed).cleared(), 1) >= PAST) {
+                    return one;
+                }
             }
         }
-        throw new IllegalStateException("the land beside " + name + " cannot be dug away within " + FURTHEST + " m");
+        throw new IllegalStateException("however steep, the land beside " + name + " cannot be dug away");
     }
 
-    private Bridge bridge(final Bridge.Girder girder, final List<Bridge.Pier> piers, final double out) {
-        return new Bridge(name, supports, SLAB, girder, piers, new Sides.Side(STEEP, out));
+    private Bridge bridge(final Bridge.Girder girder, final List<Bridge.Pier> piers,
+                          final Sides.Side clears) {
+        return new Bridge(name, supports, SLAB, girder, piers, clears);
     }
 
     /** How high over the land the middle of the bridge's surface is, so far along it, in metres. */
@@ -68,7 +73,7 @@ public record ProposedBridge(String name, List<Part> supports, List<Strip> under
 
     /** A pier that stands in the land there: the further down it goes the wider its foot, so it is looked for again. */
     private Bridge.Pier pier(final Bridge.Girder girder, final Spans.Place place, final Strip bed) {
-        final Built bare = new Built(bridge(girder, List.of(), STEP), bed);
+        final Built bare = new Built(bridge(girder, List.of(), LEAST), bed);
         final double spread = over(bed, place.along()) > UPRIGHT ? SPREAD : 0;
         double down = Math.max(over(bed, place.along()), 0) + SLAB + girder.deepAt(place.along()) + 1;
         for (int again = 0; again < AGAIN; again++) {

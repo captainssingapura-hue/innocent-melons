@@ -8,26 +8,76 @@ import melons.innocent.grounds.works.under.Part;
 import melons.innocent.grounds.works.under.Proposed;
 import melons.innocent.grounds.works.under.ProposedBridge;
 import melons.innocent.grounds.works.under.Sides;
+import melons.innocent.grounds.works.under.Supporting;
 import melons.innocent.grounds.works.under.SupportingText;
 import melons.innocent.maps.aotai.AoTai;
 import melons.innocent.maps.aotai.road.RidgeGroundworks;
+import melons.innocent.maps.aotai.road.RidgeRoads;
+import melons.innocent.road.sections.End;
+import melons.innocent.road.sections.PlainSection;
+import melons.innocent.road.sections.Way;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Finds a groundwork for a part of the ridge's road on the ridge, and prints it as it is to be written down. Told from
- * where to where along a section, in metres, the section's name, and {@code bridge} if it is to be one.
+ * Finds the groundworks for a section of the ridge's road on the ridge, or for all of them, and writes each section's
+ * down one after another, in a file of its own in the directory that is told. What none is found for is said.
  */
 public final class Beds {
 
     private static final String SAID = "Found on the land by Beds, and kept. Its surface is had from the road.";
+    /** How much of a section beside a ramp is the ramp's, in metres: past the other carriageway's turns. */
+    private static final int RAMPS = 50;
 
-    public static void main(final String[] args) {
+    public static void main(final String[] args) throws IOException {
         final Base ridge = new AoTai().chart().base();
-        final Part part = new Part(args[2], Double.parseDouble(args[0]), Double.parseDouble(args[1]));
-        System.out.print(new SupportingText().text(args.length > 3 && args[3].equals("bridge") ? new Beds().bridged(
-                ridge, part) : new Beds().found(ridge, part), SAID));
+        for (final PlainSection section : new Beds().sections()) {
+            final List<Divided.Piece> pieces = new Beds().divided(ridge, section).pieces();
+            pieces.stream().filter(piece -> piece.under() == Divided.Under.NOTHING).forEach(piece -> System.out.println(
+                    "a tunnel for " + piece.part().name()));
+            // each by itself, and written in order
+            final List<String> texts = pieces.parallelStream().flatMap(piece -> new Beds().under(ridge, piece).stream())
+                    .map(work -> new SupportingText().text(work, SAID)).toList();
+            Files.writeString(Path.of(args[0], new RidgeGroundworks().file(section.name())), String.join("\n", texts));
+        }
+    }
+
+    /** Every section but those that are the ramps' own. */
+    List<PlainSection> sections() {
+        return new RidgeRoads().map().sections().stream().map(one -> (PlainSection) one.section()).filter(
+                section -> !ramp(section)).toList();
+    }
+
+    private boolean ramp(final PlainSection section) {
+        return section.name().contains(" round ramp ");
+    }
+
+    /** A section divided by what is to be under it. */
+    Divided divided(final Base ridge, final PlainSection section) {
+        final List<PlainSection> ramps = new RidgeRoads().map().sections().stream().map(one -> (PlainSection) one
+                .section()).filter(this::ramp).toList();
+        final End from = section.works().in(Way.MAIN);
+        final End to = section.works().out(Way.MAIN);
+        return new Divided(section, ramps.stream().anyMatch(ramp -> same(ramp.works().out(Way.MAIN), from)) ? RAMPS : 0,
+                ramps.stream().anyMatch(ramp -> same(ramp.works().in(Way.MAIN), to)) ? RAMPS : 0, ridge.natural(), ridge
+                        .called().datum());
+    }
+
+    private boolean same(final End one, final End other) {
+        return Math.hypot(one.at().x() - other.at().x(), one.at().z() - other.at().z()) < 1;
+    }
+
+    /** What is found for a piece of one; none, where a tunnel is needed. */
+    Optional<Supporting> under(final Base ridge, final Divided.Piece piece) {
+        return switch (piece.under()) {
+            case BRIDGE -> Optional.of(bridged(ridge, piece.part()));
+            case EARTHWORK -> Optional.of(found(ridge, piece.part()));
+            case NOTHING -> Optional.empty();
+        };
     }
 
     Earthwork found(final Base ridge, final Part part) {

@@ -28,8 +28,8 @@ public record Surveyed(Sited sited) {
         final Stack stack = new Stack(land);
         for (final TileAt at : stack.tiles()) {
             final Spot corner = stack.corner(at);
-            blocks.add(new Passing(at.toString(), new Bounds(corner, corner.plus(new Spot(land.tile(), land.tile(),
-                    land.tile()))), 1 - full(land, corner)));
+            final Bounds box = new Bounds(corner, corner.plus(new Spot(land.tile(), land.tile(), land.tile())));
+            blocks.add(new Passing(at.toString(), box, 1 - full(land.near(box), corner)));
         }
         for (final Sited.Plot plot : sited.plots()) {
             final Skeleton frame = sited.skeleton(plot);
