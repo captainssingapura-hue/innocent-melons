@@ -145,6 +145,11 @@ public final class TestGround implements Place {
     }
 
     @Override
+    public void laidOver(final Pass pass, final Camera camera) {
+        stood.forEach(place -> place.laidOver(pass, camera));
+    }
+
+    @Override
     public void close() {
         for (int place = stood.size() - 1; place >= 0; place--) {
             stood.get(place).close();

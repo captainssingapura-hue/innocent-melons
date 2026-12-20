@@ -261,11 +261,19 @@ public final class LoosePlace implements Place {
         trial.second().stands().filter(placed -> trial.second().boxed() && shapes.containsKey(Second.NAME))
                 .ifPresent(placed -> looks.get(Stuff.PEEL).drawn(pass, shapes.get(Second.NAME), stands(placed),
                         camera, 1, new Vec3(0.15, 0.4, 0.9)));
-        // what is held, before the hands; and a light over what is at hand
+        // what is held, before the hands
         handling.held().filter(held -> shapes.containsKey(held.name())).ifPresent(held ->
                 looks.get(held.stuff()).drawn(pass, shapes.get(held.name()),
                         stands(handling.holding().orElseThrow()), camera, 1, held.stuff().tint()));
-        // the way what is being wound up would fly, a light each twentieth of a second
+    }
+
+    /**
+     * Aids to whoever walks, laid over the finished picture and no part of the trial: the way what is being wound up
+     * would fly, a light each twentieth of a second, and a light over what is at hand.
+     */
+    @Override
+    public void laidOver(final Pass pass, final Camera camera) {
+        final World world = trial.world();
         handling.curve().forEach(spot -> light.orElseThrow().drawn(pass, lamp.orElseThrow(),
                 new Mat4(new Vec3(spot.across(), spot.up(), spot.along())), camera, 1, new Vec3(1, 0.95, 0.8)));
         handling.atHand().flatMap(world::placed).ifPresent(placed -> light.orElseThrow().drawn(pass,

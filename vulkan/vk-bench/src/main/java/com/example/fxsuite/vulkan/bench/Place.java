@@ -76,6 +76,17 @@ public interface Place extends AutoCloseable {
         return List.of();
     }
 
+    /**
+     * What it lays over the finished picture, drawn by {@code pass} as {@code camera} sees it: aids to whoever looks,
+     * which are not of the world (a sign over a peak, the edges of a box being inspected, a light over a thing at
+     * hand). It is asked for once the picture is finished and brought to the screen, after everything of the world is
+     * drawn and before the walk's own lines and letters: what is drawn here is in the screen's own colours, hidden by
+     * what of the scene stands nearer, and is never lit, measured, mirrored, gathered for rays or drawn into the sun's
+     * picture. Most places lay nothing over, and draw nothing here.
+     */
+    default void laidOver(final Pass pass, final Camera camera) {
+    }
+
     /** What the place has to say of what it holds on the card, in a line or two: nothing, unless it says. */
     default String said() {
         return "";

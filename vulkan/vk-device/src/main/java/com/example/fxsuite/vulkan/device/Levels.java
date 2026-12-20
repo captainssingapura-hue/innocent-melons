@@ -150,6 +150,11 @@ final class Levels {
         return new Ground(scene.image(), scene.view(), depths, width, height);
     }
 
+    /** The depths a frame is drawn against, kept for what is laid over it once it is finished. */
+    Sheet depths() {
+        return depths;
+    }
+
     Sheet scene() {
         return scene;
     }

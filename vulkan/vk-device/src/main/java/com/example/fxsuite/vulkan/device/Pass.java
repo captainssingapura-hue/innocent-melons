@@ -214,13 +214,17 @@ public final class Pass {
     /**
      * What is drawn from now on laid over the finished picture: where the frame is drawn on a wide picture, that is
      * brought onto what is shown now, and whatever is drawn after is drawn on what is shown, as a screen takes it,
-     * over everything, every look free to write over again. Lines and letters over a picture are drawn so. Drawing
-     * on any other picture, or once laid over, nothing changes.
+     * every look free to write over again, even after what is seen through, and hidden by what of the scene stands
+     * nearer, as it is where the frame is drawn on what is shown itself. Lines and letters over a picture, and
+     * whatever a place lays over it, are drawn so. Drawing on any other picture, or once laid over, nothing else
+     * changes.
      */
     public void laidOver() {
         if (ended) {
             throw new IllegalStateException("drawing on this picture has ended, and nothing more is drawn on it");
         }
+        // what is laid over is drawn after what is seen through, and may write over it
+        mixing = false;
         if (bringing.isEmpty()) {
             return;
         }

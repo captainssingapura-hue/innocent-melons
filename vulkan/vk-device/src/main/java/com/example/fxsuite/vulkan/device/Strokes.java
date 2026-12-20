@@ -52,10 +52,11 @@ final class Strokes {
 
     /**
      * Drawing begun on {@code colours}, against {@code depths}, both {@code width} pixels by {@code height}: the
-     * whole picture cleared to {@code sky} and to the furthest there is.
+     * whole picture cleared to {@code sky} and to the furthest there is; the depths kept when the drawing ends only
+     * where {@code kept}, for what is laid over the picture once it is finished.
      */
     private void begun(final Kept<Of.View> colours, final Kept<Of.View> depths, final int width, final int height,
-               final Vec3 sky) {
+               final Vec3 sky, final boolean kept) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             final VkRenderingAttachmentInfo.Buffer on = VkRenderingAttachmentInfo.calloc(1, stack).sType$Default()
                     .imageView(colours.raw()).imageLayout(VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
@@ -64,7 +65,8 @@ final class Strokes {
                             .float32(2, (float) sky.z()).float32(3, SOLID));
             final VkRenderingAttachmentInfo against = VkRenderingAttachmentInfo.calloc(stack).sType$Default()
                     .imageView(depths.raw()).imageLayout(VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL)
-                    .loadOp(VK_ATTACHMENT_LOAD_OP_CLEAR).storeOp(VK_ATTACHMENT_STORE_OP_DONT_CARE)
+                    .loadOp(VK_ATTACHMENT_LOAD_OP_CLEAR)
+                    .storeOp(kept ? VK_ATTACHMENT_STORE_OP_STORE : VK_ATTACHMENT_STORE_OP_DONT_CARE)
                     .clearValue(clear -> clear.depthStencil().depth(FURTHEST));
             final VkRenderingInfo whole = VkRenderingInfo.calloc(stack).sType$Default()
                     .renderArea(area -> area.extent(size -> size.width(width).height(height)))
@@ -101,7 +103,7 @@ final class Strokes {
         final Ground on = wide.map(picture -> picture.ground(ground.width(), ground.height(), this)).orElse(ground);
         moved(on.colours(), Move.TO_BE_DRAWN_ON);
         moved(on.depths().image(), Move.TO_BE_DRAWN_AGAINST);
-        begun(on.view(), on.depths().view(), on.width(), on.height(), sky);
+        begun(on.view(), on.depths().view(), on.width(), on.height(), sky, wide.isPresent());
         final Pass pass = new Pass(commands, frame, Optional.of(read), Optional.empty(),
                 wide.<Runnable>map(picture -> () -> picture.brought(commands, ground)));
         try {

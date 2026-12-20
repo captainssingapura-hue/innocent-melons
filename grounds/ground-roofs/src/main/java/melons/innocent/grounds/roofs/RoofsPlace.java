@@ -104,6 +104,11 @@ final class RoofsPlace implements Place {
     }
 
     @Override
+    public void laidOver(final Pass pass, final Camera camera) {
+        towers.laidOver(pass, camera);
+    }
+
+    @Override
     public void close() {
         fixtures.forEach(one -> {
             one.whole().close();

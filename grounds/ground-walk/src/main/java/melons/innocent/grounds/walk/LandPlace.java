@@ -259,6 +259,11 @@ public final class LandPlace implements Place {
                 block.whole().ifPresent(whole -> whole.drawn(pass, camera, block.copies().orElseThrow()));
             }
         }
+    }
+
+    /** The signs over its peaks: aids to whoever looks, laid over the finished picture and no part of the land. */
+    @Override
+    public void laidOver(final Pass pass, final Camera camera) {
         peaks.drawn(pass, camera);
     }
 
