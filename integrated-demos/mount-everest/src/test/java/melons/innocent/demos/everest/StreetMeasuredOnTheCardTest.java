@@ -16,7 +16,7 @@ import com.example.fxsuite.vulkan.view.Beam;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Truly;
-import melons.innocent.grounds.works.Shown;
+import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.WorksPlace;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
@@ -56,15 +56,15 @@ class StreetMeasuredOnTheCardTest {
     void theStreetByNightBeforeTheFastFoodRowIsMeasured() throws InterruptedException {
         Assumptions.assumeTrue(new Cached().has(), "the elevation cache has not the files");
         final Street street = new Street();
-        final Shown shown = new Shown(street.sited());
-        final InScene setting = new InScene(shown.scenes().get(shown.first()), false);
+        final Composed composed = new Composed(street.sited());
+        final InScene setting = new InScene(composed.scene(), false);
         final Vec3 eye = new Vec3(-668_600, 231_650, 190_300);
         final Daylight night = new Daylight().night();
         try (Card card = new Card(); Canvas full = card.canvas(1_920, 1_080)) {
             Assumptions.assumeTrue(card.rays(), "the card answers no rays");
             final Laid laid = new Laid().asking(true);
             final long making = System.nanoTime();
-            try (WorksPlace place = new WorksPlace(card, laid, shown, setting, Optional.empty(), Optional.of(
+            try (WorksPlace place = new WorksPlace(card, laid, composed, setting, Optional.empty(), Optional.of(
                     street.built().camp().real().said())); Shaded shadows = new Shaded(card, laid, 4_096);
                  Developing developing = new Developing(card)) {
                 final Camera camera = new Camera(eye, new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, 1), 48,
