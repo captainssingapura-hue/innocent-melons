@@ -41,15 +41,31 @@ public final class Wide implements AutoCloseable {
     private Filling upward;
     private Filling lastly;
     private boolean chained;
+    /** The look that gathers a picture made several times over, beginning the gathering, and adding to it. */
+    private final Covering gather;
+    private final Covering added;
+    /** Which time of how many the picture is being made, and what the look that gathers is told each time and last. */
+    private int time;
+    private int times = 1;
+    private Filling each;
+    private Filling whole;
 
     /**
      * A wide picture with {@code many} levels under it, brought down by {@code down}, back up by {@code up} and onto
      * what is shown by {@code last}: the first two reading one picture each and drawing on wide colours, the last
      * reading two and drawing what is shown; and measured by {@code first} and {@code reduce}, as
-     * {@link #metered} says.
+     * {@link #metered} says; and a picture made several times over gathered by {@code gather} and {@code added}, as
+     * {@link #gathering} says.
      */
     Wide(final Reach reach, final Covering down, final Covering up, final Covering last, final int many,
-         final Covering first, final Covering reduce) {
+         final Covering first, final Covering reduce, final Covering gather, final Covering added) {
+        if (gather.onto() != Covering.Onto.WIDE || added.onto() != Covering.Onto.WIDE_ADDED
+                || gather.covered().pictures() != 1 || added.covered().pictures() != 1) {
+            throw new IllegalArgumentException("a wide picture's look that gathers reads one picture, and writes wide"
+                    + " colours to begin with and adds to them after");
+        }
+        this.gather = gather;
+        this.added = added;
         if (many < 1 || down.covered().pictures() != 1 || up.covered().pictures() != 1
                 || last.covered().pictures() != 2) {
             throw new IllegalArgumentException("a wide picture has a level or more, its looks going down and up "
@@ -123,6 +139,35 @@ public final class Wide implements AutoCloseable {
         return meter.reading();
     }
 
+    /**
+     * The next frame drawn as the {@code time}th, from nothing, of {@code times} that one picture is made of: each is
+     * gathered, the look that gathers told {@code each} for it, and once the last is, the gathering is put back on the
+     * picture, told {@code whole}, and only then brought onto what is shown and measured. Before the last, what is
+     * shown is the one time alone, to be drawn over. Once, as a picture always was.
+     */
+    public Wide gathering(final int time, final int times, final Filling each, final Filling whole) {
+        if (times < 1 || time < 0 || time >= times) {
+            throw new IllegalArgumentException("a picture is made once or more, and time " + time + " of " + times
+                    + " is not one of them");
+        }
+        if (!each.layout().equals(gather.covered().told()) || !whole.layout().equals(gather.covered().told())) {
+            throw new IllegalArgumentException("the look that gathers is told what it reads as its own");
+        }
+        this.time = time;
+        this.times = times;
+        this.each = each;
+        this.whole = whole;
+        return this;
+    }
+
+    Covering gather() {
+        return gather;
+    }
+
+    Covering added() {
+        return added;
+    }
+
     Covering first() {
         return meter.first();
     }
@@ -155,12 +200,12 @@ public final class Wide implements AutoCloseable {
         if (lastly == null) {
             throw new IllegalStateException("a wide picture is told what its looks are told before it is drawn on");
         }
-        if (levels.isEmpty() || !levels.get().fit(width, height)) {
+        if (levels.isEmpty() || !levels.get().fit(width, height) || levels.get().gathers() != times > 1) {
             new Checked("vkDeviceWaitIdle").of(vkDeviceWaitIdle(reach.device()));
             levels.ifPresent(Levels::close);
             levels = Optional.empty();
             meter.forgotten();
-            levels = Optional.of(new Levels(reach, strokes, this, sampler, width, height));
+            levels = Optional.of(new Levels(reach, strokes, this, sampler, width, height, times > 1));
         }
         return levels.get().ground();
     }
@@ -174,6 +219,16 @@ public final class Wide implements AutoCloseable {
         final Levels at = levels.orElseThrow();
         final Strokes strokes = new Strokes(commands);
         strokes.moved(at.scene().image(), Move.TO_BE_SAMPLED);
+        if (times > 1) {
+            gathered(commands, strokes, at);
+            if (time < times - 1) {
+                strokes.moved(shown.colours(), Move.TO_BE_DRAWN_ON);
+                strokes.moved(shown.depths().image(), Move.TO_BE_DRAWN_AGAINST);
+                covered(commands, shown.view(), shown.width(), shown.height(), last, at.last(), lastly,
+                        Optional.of(shown.depths()));
+                return;
+            }
+        }
         if (chained) {
             for (int level = 1; level <= many; level++) {
                 strokes.moved(at.level(level).image(), Move.TO_BE_DRAWN_ON);
@@ -193,6 +248,24 @@ public final class Wide implements AutoCloseable {
         strokes.moved(shown.depths().image(), Move.TO_BE_DRAWN_AGAINST);
         covered(commands, shown.view(), shown.width(), shown.height(), last, at.last(), lastly,
                 Optional.of(shown.depths()));
+    }
+
+    /**
+     * The picture just drawn gathered: begun with, the first time; added to what was gathered, after; and, the last
+     * time, what was gathered put back on the picture, for the rest to be brought from.
+     */
+    private void gathered(final VkCommandBuffer commands, final Strokes strokes, final Levels at) {
+        final Sheet gathering = at.gathered();
+        strokes.moved(gathering.image(), time == 0 ? Move.TO_BE_DRAWN_ON : Move.TO_BE_ADDED_TO);
+        covered(commands, gathering.view(), at.wide(0), at.tall(0), time == 0 ? gather : added,
+                at.gathering(time == 0 ? 0 : 1), each, Optional.empty());
+        strokes.moved(gathering.image(), Move.TO_BE_SAMPLED);
+        if (time == times - 1) {
+            strokes.moved(at.scene().image(), Move.TO_BE_DRAWN_ON);
+            covered(commands, at.scene().view(), at.wide(0), at.tall(0), gather, at.gathering(2),
+                    whole, Optional.empty());
+            strokes.moved(at.scene().image(), Move.TO_BE_SAMPLED);
+        }
     }
 
     /**

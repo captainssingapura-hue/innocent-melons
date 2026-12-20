@@ -1,9 +1,12 @@
 package melons.innocent.demos.everest;
 
 import hue.captains.singapura.tao.ontology.ValueObject;
+import com.example.fxsuite.texture.materials.Materials;
 import melons.innocent.core.attributes.Attribute;
+import melons.innocent.core.faces.Cover;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.works.Filled;
+import melons.innocent.grounds.works.Furniture;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.shophouses.core.Arcade;
 import melons.innocent.shophouses.core.Finish;
@@ -19,6 +22,7 @@ import melons.innocent.tenancies.brands.Overrides;
 import melons.innocent.tenancies.lettings.Letting;
 import melons.innocent.tenancies.lettings.Lettings;
 import melons.innocent.tenancies.lettings.Throughout;
+import melons.innocent.furniture.StreetLamp;
 import melons.innocent.towers.core.Storeys;
 
 import java.util.ArrayList;
@@ -56,12 +60,26 @@ public record CampStreet(Relief natural, ShopHouse kind, double across, double a
     private static final double DEEP = 1_200;
     private static final double BAY = 450;
     private static final double APART = 500;
-    /** How far an earthwork reaches beyond its row, and how far its piers beyond the walls they carry. */
+    /** How far beyond the rows the land is looked at, for the street's level; and how far piers beyond their walls. */
     private static final double APRON = 150;
+    /**
+     * How far an earthwork reaches beyond its row, set with stone: every way, to halfway to the next row; and before
+     * its front, so much further as brings it to the middle of the gap, so that the street is paved from row to row.
+     */
+    private static final double PAVED = APART / 2;
+    private static final double BEFORE = GAP / 2 - PAVED;
     private static final double GROWN = 20;
     /** How far apart the land is looked at under the street, to find its level; and to what its level is rounded. */
     private static final double LOOKED = 250;
     private static final double ROUNDED = 10;
+    /**
+     * Where the lamps stand: so far out from the rows' fronts, the first a bay in from the street's west end, so far
+     * apart along a side, and so far aside from the middle of a way in at the least.
+     */
+    private static final double KERB = 150;
+    private static final double FIRST = BAY;
+    private static final double SPACED = 1_650;
+    private static final double DOOR = 180;
     /** The addresses of the two restaurants. */
     private static final String MCDANIELS = "McDaniels at the camp street";
     private static final String KFG = "KFG at the camp street";
@@ -119,7 +137,9 @@ public record CampStreet(Relief natural, ShopHouse kind, double across, double a
             final double middle = mirrored ? MIDDLE - GAP / 2 - DEEP / 2 : MIDDLE + GAP / 2 + DEEP / 2;
             all.add(new Sited.Asked(kind.existence(name(line.side(), line.called()), given), line.bays()
                     + " bays on the street's " + line.side() + " side", across + west + wide / 2, along + middle,
-                    Optional.of(new Filled.Earth(GROWN, APRON)), OptionalDouble.of(level)));
+                    Optional.of(new Filled.Earth(GROWN, PAVED, new Cover(new Materials.DressedStone()), mirrored ? 0
+                            : BEFORE, mirrored ? BEFORE : 0)),
+                    OptionalDouble.of(level)));
             if (mirrored) {
                 south = west + wide + APART;
             } else {
@@ -152,6 +172,67 @@ public record CampStreet(Relief natural, ShopHouse kind, double across, double a
                     .forEach(all::add);
         }
         return new Lettings(all);
+    }
+
+    /**
+     * The street's lamps: along each side, a metre and a half out from the rows' fronts, so far apart from the first a
+     * bay in from the street's west end to the last before its side's east end, the south side's begun half that
+     * further east than the north's, so that the two are staggered; each put aside from before any shop's way in, to
+     * the nearer side of it; each reaching out over the street, its foot at the street's level on its paving.
+     */
+    public Furniture lamps() {
+        final StreetLamp lamp = new StreetLamp();
+        final double level = level();
+        final List<Furniture.Standing> all = new ArrayList<>();
+        for (final String side : List.of("north", "south")) {
+            final boolean north = side.equals("north");
+            final double out = north ? MIDDLE + GAP / 2 - KERB : MIDDLE - GAP / 2 + KERB;
+            final List<Double> doors = doors(side);
+            final double east = WEST + lines().stream().filter(line -> line.side().equals(side)).mapToDouble(
+                    line -> line.bays() * BAY + APART).sum() - APART;
+            int count = 0;
+            for (double at = WEST + FIRST + (north ? 0 : SPACED / 2); at < east; at += SPACED) {
+                final double put = aside(at, doors);
+                count++;
+                all.add(new Furniture.Standing(lamp.one("the camp street's " + side + " lamp " + count,
+                        north ? -1 : 1), "a street lamp on the " + side + " side", across + put, along + out,
+                        level));
+            }
+        }
+        return new Furniture(lamp, all);
+    }
+
+    /** {@code at}, or where it is before a way in among {@code doors}, the nearer place beside it clear of it. */
+    private double aside(final double at, final List<Double> doors) {
+        for (final double door : doors) {
+            if (Math.abs(at - door) < DOOR) {
+                return at < door ? door - DOOR : door + DOOR;
+            }
+        }
+        return at;
+    }
+
+    /**
+     * Where every way in on the ground stands across on {@code side}, from the tower's middle: in the middle of each
+     * shop on the ground, counted from either end of its row, since a row fronting the other way counts its bays so.
+     */
+    private List<Double> doors(final String side) {
+        final List<Double> doors = new ArrayList<>();
+        final List<Letting> let = lettings().all();
+        double west = WEST;
+        for (final Line line : lines()) {
+            if (line.side().equals(side)) {
+                final double wide = line.bays() * BAY;
+                final String name = name(side, line.called());
+                final double start = west;
+                let.stream().filter(one -> one.host().equals(name) && one.storey() == 0).forEach(one -> {
+                    doors.add(start + (one.bay() + one.bays() / 2.0) * BAY);
+                    doors.add(start + wide - (one.bay() + one.bays() / 2.0) * BAY);
+                });
+                west += wide + APART;
+            }
+        }
+        return doors;
     }
 
     /** A shop let in {@code line} with its signage as the overrides say, the brand's where they say nothing of it. */

@@ -39,6 +39,8 @@ public final class Drawing implements AutoCloseable {
     private int glows;
     /** What it is set to ask rays of, as the card has it, once it has been set to any. */
     private Optional<Asked> asked = Optional.empty();
+    /** The lights it is set to be lit by, as the card keeps them, once it has been set to any. */
+    private Optional<Bytes> lamped = Optional.empty();
 
     /** What stands in a frame and the table of what it answers, as a look is set to ask rays of them. */
     private record Asked(Kept<Of.Structure> structure, Bytes answers) {
@@ -139,11 +141,21 @@ public final class Drawing implements AutoCloseable {
             described.asked(bound, stood.get().structure(), stood.get().answers());
             asked = stood;
         }
+        final Optional<Bytes> lamps = read.map(those -> those.lamps().bytes());
+        if (lamps.isPresent() && !lamps.equals(lamped)) {
+            described.lit(bound, lamps.get());
+            lamped = lamps;
+        }
     }
 
-    /** Its look as it draws on a picture of {@code paper}'s kind. */
-    Kept<Of.Pipeline> pipeline(final Paper paper) {
-        return paper == Paper.WIDE && pipelines.size() > 1 ? pipelines.get(1) : pipelines.getFirst();
+    /**
+     * Its look as it draws on a picture of {@code paper}'s kind; on wide colours, lit by lights where {@code lit}.
+     */
+    Kept<Of.Pipeline> pipeline(final Paper paper, final boolean lit) {
+        if (paper != Paper.WIDE || pipelines.size() < 2) {
+            return pipelines.getFirst();
+        }
+        return lit && pipelines.size() > 2 ? pipelines.get(2) : pipelines.get(1);
     }
 
     Kept<Of.Telling> telling() {

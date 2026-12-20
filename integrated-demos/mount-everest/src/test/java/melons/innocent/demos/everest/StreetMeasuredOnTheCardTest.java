@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.render.Framed;
+import com.example.fxsuite.vulkan.render.Lighting;
 import com.example.fxsuite.vulkan.render.Shaded;
 import com.example.fxsuite.vulkan.render.Shadowing;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -93,6 +94,35 @@ class StreetMeasuredOnTheCardTest {
                     developing.told(full, new Asked.Brightness(), truly.light());
                 };
                 timed(without);
+                final List<com.example.fxsuite.vulkan.shade.Lamp> lights = place.lights();
+                final long laying = System.nanoTime();
+                final float[] packed = new com.example.fxsuite.vulkan.shade.Lamping(lights).packed();
+                final double laidOut = (System.nanoTime() - laying) / 1e6;
+                final Daylight day = new Truly().set(40, 180, false);
+                final Framed noon = new Framed(laid, camera, day.light()).brightened(true);
+                try (com.example.fxsuite.vulkan.device.Lamps lamps = card.lamps()) {
+                    final long putting = System.nanoTime();
+                    lamps.filled(packed);
+                    final double put = (System.nanoTime() - putting) / 1e6;
+                    System.out.printf("STREET %d lights, laid out in %.2f ms and put on the card in %.2f ms, %d"
+                            + " numbers%n", lights.size(), laidOut, put, packed.length);
+                    for (int turn = 0; turn < 3; turn++) {
+                        final double glowing = timed(lit(full, developing, shadows, beam, all, bright, truly,
+                                Optional.empty(), Lighting.GLOW));
+                        final double nearest = timed(lit(full, developing, shadows, beam, all, bright, truly,
+                                Optional.of(lamps), Lighting.NEAREST));
+                        final double rays = timed(lit(full, developing, shadows, beam, all, bright, truly,
+                                Optional.of(lamps), Lighting.RAYS));
+                        final double dayGlow = timed(lit(full, developing, shadows, beam, all, noon, day,
+                                Optional.empty(), Lighting.GLOW));
+                        final double dayNearest = timed(lit(full, developing, shadows, beam, all, noon, day,
+                                Optional.of(lamps), Lighting.NEAREST));
+                        System.out.printf("STREET lights by night: glow alone %.2f ms, the nearest %.2f ms (+%.2f),"
+                                + " by rays once %.2f ms (+%.2f); by day: glow alone %.2f ms, the nearest %.2f ms"
+                                + " (+%.2f); %s%n", glowing, nearest, nearest - glowing, rays, rays - glowing,
+                                dayGlow, dayNearest, dayNearest - dayGlow, card.memory().said());
+                    }
+                }
                 for (int turn = 0; turn < 3; turn++) {
                     final double plain = timed(without);
                     final double mirrored = timed(with);
@@ -107,5 +137,19 @@ class StreetMeasuredOnTheCardTest {
             }
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
         }
+    }
+
+    /** A frame of true brightness lit by lights as {@code way} says, the place's lights {@code lamps}. */
+    private Runnable lit(final Canvas full, final Developing developing, final Shaded shadows, final Beam beam,
+                         final Consumer<Pass> all, final Framed framed, final Daylight light,
+                         final Optional<com.example.fxsuite.vulkan.device.Lamps> lamps, final Lighting way) {
+        return () -> {
+            developing.told(full, new Asked.Brightness(true, true, 0, 0.02), light.light());
+            full.lit(lamps);
+            shadows.drawn(full, light.sky(), framed.lamped(new Framed.Lamped(way, 0, 1, 0)), Shadowing.RAYS, beam,
+                    all, all);
+            full.lit(Optional.empty());
+            developing.told(full, new Asked.Brightness(), light.light());
+        };
     }
 }

@@ -126,6 +126,11 @@ public final class WorksPlace implements Place {
     }
 
     @Override
+    public List<com.example.fxsuite.vulkan.shade.Lamp> lights() {
+        return towers.lights();
+    }
+
+    @Override
     public List<Dial> dials() {
         final List<Dial> dials = new ArrayList<>(towers.dials());
         dials.addAll(land.dials());

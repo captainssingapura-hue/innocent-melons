@@ -15,10 +15,12 @@ import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.render.Whole;
+import com.example.fxsuite.vulkan.shade.Lamp;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.faces.Faces;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.motion.Spot;
@@ -59,6 +61,10 @@ public final class TowersPlace implements Place {
     private final Dial figure = new Dial("The figure", List.of("the bot", "the robot dog"),
             "dog".equals(System.getProperty("towers.figure", "bot")) ? 1 : 0);
     private final Map<String, Stood> all = new TreeMap<>();
+    /** The lights each thing gives, where it stands; and all of them together, kept until a thing is made again. */
+    private final Map<String, List<Lamp>> lit = new TreeMap<>();
+    private List<Lamp> lights = List.of();
+    private LampsOf lampsOf;
     private Meshing meshing;
     private Looks looks;
     private Shaped ground;
@@ -102,6 +108,7 @@ public final class TowersPlace implements Place {
             looks = new Looks(card, laid);
             final Surfaced surfaces = new Surfaced();
             meshing = new Meshing(looks, surfaces);
+            lampsOf = new LampsOf(looks, surfaces);
             stands.forEach(stand -> stand.fits(meshing.needs()));
             paved = looks.of(surfaces.of(new Materials.Concrete()));
             ground = new Shaped(card, laid, new Cuboid(2 * GROUND, THICK, 2 * GROUND).formed(), false);
@@ -122,13 +129,20 @@ public final class TowersPlace implements Place {
         }
     }
 
-    /** Makes again the mesh of each tower whose parts are in other states than its mesh was made for. */
+    /**
+     * Makes again the mesh of each tower whose parts are in other states than its mesh was made for, and the lights
+     * of all together where any was.
+     */
     private void followed() {
         final Scene now = scene.get();
+        final int before = remade;
         for (final Stand stand : stands) {
             for (final Matrix.Stood one : stand.matrix().stood()) {
                 followed(now, stand, one);
             }
+        }
+        if (remade != before) {
+            lights = lit.values().stream().flatMap(List::stream).toList();
         }
     }
 
@@ -138,7 +152,9 @@ public final class TowersPlace implements Place {
         final States states = now.states(name);
         final Stood before = all.get(name);
         if (before == null || !before.made().equals(states)) {
-            final Whole whole = new Whole(card, laid, meshing.pieces(stand.faces(one, now)));
+            final Faces faces = stand.faces(one, now);
+            final Whole whole = new Whole(card, laid, meshing.pieces(faces));
+            lit.put(name, lampsOf.of(faces, now.frame(new Path(name))));
             // where the scene has it, whatever it stands on, and turned as it is there
             final Copies copies = card.copies(laid, 1).filled(List.of(new Filling(laid.copy()).with("copied",
                     placed(now.frame(new Path(name))).columns())));
@@ -200,6 +216,11 @@ public final class TowersPlace implements Place {
             row = one.row();
         }
         return lines.toString();
+    }
+
+    @Override
+    public List<Lamp> lights() {
+        return lights;
     }
 
     @Override

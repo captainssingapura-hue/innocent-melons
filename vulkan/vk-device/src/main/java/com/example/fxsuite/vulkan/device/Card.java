@@ -79,7 +79,8 @@ public final class Card implements AutoCloseable {
             this.reach = new Reach(new Choosing(instance, wanted).chosen(), shown, own, theirs);
             this.recording = new Recording(reach, own);
             this.nothing = new Read(new Depths(reach, recording, 1),
-                    reach.rays() ? Optional.of(new Standing(reach, recording)) : Optional.empty());
+                    reach.rays() ? Optional.of(new Standing(reach, recording)) : Optional.empty(), new Lamps(reach),
+                    false);
         } catch (final RuntimeException refused) {
             theirs.swept();
             own.swept();
@@ -143,11 +144,17 @@ public final class Card implements AutoCloseable {
     /**
      * A wide picture for frames to be drawn on before they are shown ({@link Target#widened}), {@code many} levels
      * under it brought down by {@code down} and up by {@code up}, and brought onto what is shown by {@code last};
-     * measured by {@code first} and {@code reduce} down to one pixel read back.
+     * measured by {@code first} and {@code reduce} down to one pixel read back; and a picture made several times over
+     * gathered by {@code gather}, which begins the gathering, and {@code added}, which adds to it.
      */
     public Wide wide(final Covering down, final Covering up, final Covering last, final int many,
-                     final Covering first, final Covering reduce) {
-        return made(() -> new Wide(reach, down, up, last, many, first, reduce));
+                     final Covering first, final Covering reduce, final Covering gather, final Covering added) {
+        return made(() -> new Wide(reach, down, up, last, many, first, reduce, gather, added));
+    }
+
+    /** Lights kept for the looks that are lit by them ({@link Target#lit}): none, until it is filled. */
+    public Lamps lamps() {
+        return made(() -> new Lamps(reach));
     }
 
     /** What stands in a frame, kept for rays to be asked of: nothing, until it is gathered. */
@@ -256,6 +263,7 @@ public final class Card implements AutoCloseable {
         }
         closed = true;
         new Checked("vkDeviceWaitIdle").of(vkDeviceWaitIdle(reach.device()));
+        nothing.lamps().close();
         nothing.standing().ifPresent(Standing::close);
         nothing.depths().close();
         final List<String> left = theirs.swept();

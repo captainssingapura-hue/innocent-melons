@@ -150,7 +150,8 @@ class CopiesTest {
         return new Filling(layouts.frame()).with("seen", camera.seen(1).columns())
                 .with("sunTowards", 0, -1, 1).with("sun", sun, sun, sun).with("ambient", 0.2, 0.2, 0.2)
                 .with("sky", 0, 0, 0).with("ground", 0, 0, 0).with("beam", new double[16]).with("eased", 0, 0)
-                .with("rays", 0.01, 1000).with("mirrors", 0).with("bright", 0);
+                .with("rays", 0.01, 1000).with("mirrors", 0).with("bright", 0)
+                .with("eye", 0, 0, 0).with("lamps", 0, 0, 0, 0);
     }
 
     /** What the whole is told: standing at the world's middle, as the camera sees it. */

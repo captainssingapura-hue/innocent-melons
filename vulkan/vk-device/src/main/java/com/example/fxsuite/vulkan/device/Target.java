@@ -42,4 +42,10 @@ public interface Target {
      * its looks bring it; or, with none, drawn on this as it always was.
      */
     void widened(Optional<Wide> wide);
+
+    /**
+     * From the next frame on, each frame's looks lit by {@code lamps} where there are any, those that can be: what is
+     * drawn on a wide picture, by looks built to be lit; or, with none, by nothing but the light the frame tells.
+     */
+    void lit(Optional<Lamps> lamps);
 }

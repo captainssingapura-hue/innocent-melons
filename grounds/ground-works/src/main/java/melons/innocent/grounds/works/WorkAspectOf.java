@@ -51,7 +51,7 @@ public record WorkAspectOf(Attribute anchors, Attribute filled, Which which) imp
         return switch (which) {
             case BOXES -> new Boxes(List.of(worked.block()));
             case SOLID -> new Blocks(shape);
-            case FACES -> own.get(1) instanceof Filled.Earth ? new Faces(earthwork(worked.block()))
+            case FACES -> own.get(1) instanceof Filled.Earth earth ? new Faces(earthwork(worked.block(), earth.top()))
                     : new Faces(shape.stream().map(box -> new Panel(within(box), new Cover(
                             new Materials.Concrete()))).toList());
         };
@@ -62,7 +62,7 @@ public record WorkAspectOf(Attribute anchors, Attribute filled, Which which) imp
      * foot on the solid layer, and the earth it holds between them. Its piers are within the earth and are not
      * seen.
      */
-    private List<Panel> earthwork(final Bounds block) {
+    private List<Panel> earthwork(final Bounds block, final Cover top) {
         final Spot least = block.least();
         final Spot most = block.most();
         final Cover stone = new Cover(new Materials.DressedStone());
@@ -73,8 +73,7 @@ public record WorkAspectOf(Attribute anchors, Attribute filled, Which which) imp
                 new Panel(new Bounds(new Spot(most.across() - WALL, least.up(), least.along() + WALL), new Spot(
                         most.across(), most.up(), most.along() - WALL)), stone),
                 new Panel(new Bounds(new Spot(least.across() + WALL, least.up(), least.along() + WALL), new Spot(
-                        most.across() - WALL, most.up() - WITHIN, most.along() - WALL)), new Cover(
-                                new Materials.Topsoil())));
+                        most.across() - WALL, most.up() - WITHIN, most.along() - WALL)), top));
     }
 
     private Bounds within(final Bounds box) {

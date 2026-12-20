@@ -60,12 +60,15 @@ public record AnchorsOf(Attribute of, Attribute site, Attribute land, Attribute 
             piers.add(new Bounds(new Spot(least.across(), down, least.along()), most));
         }
         double lowest = -LEAST;
+        // its apron every way, and as much further before its front as it says
+        final double near = -frame.deep() - apron - with.less();
+        final double far = frame.deep() + apron + with.more();
         for (double x = -frame.wide() - apron; x <= frame.wide() + apron; x += LOOKED) {
-            for (double z = -frame.deep() - apron; z <= frame.deep() + apron; z += LOOKED) {
+            for (double z = near; z <= far; z += LOOKED) {
                 lowest = Math.min(lowest, ground.solid(stands.across() + x, stands.along() + z) - stands.foot());
             }
         }
-        return new Anchors(new Bounds(new Spot(-frame.wide() - apron, lowest, -frame.deep() - apron), new Spot(
-                frame.wide() + apron, 0, frame.deep() + apron)), piers);
+        return new Anchors(new Bounds(new Spot(-frame.wide() - apron, lowest, near), new Spot(frame.wide() + apron, 0,
+                far)), piers);
     }
 }

@@ -95,6 +95,12 @@ import java.util.function.Function;
  * a meter and as many stops more as {@code -Dbench.bright.stops=} says, with as much glow round what is bright as
  * {@code -Dbench.bright.glow=} says, a share ({@link Developing}); following what is in view unless
  * {@code -Dbench.bright.follows=false} says not. Its box and sliders are in the JavaFX window.
+ *
+ * <p>With brightness true, the lights the place says light what is near them ({@link Lamplighter}): by the nearest,
+ * worked out whole, unless {@code -Dbench.lights=} says {@code glow} (what glows only glows, as it always did) or
+ * {@code rays} (by rays to spots picked by chance); a film is lit by rays unless it says, each of its frames made
+ * {@code -Dbench.film.times=} times over and gathered as light before it is developed. The list is in the JavaFX
+ * window.
  */
 public final class Walk {
 
@@ -181,6 +187,8 @@ public final class Walk {
         asked.quickened(said("bench.sky.speed", asked.quickened()));
         asked.shadowing(System.getProperty("bench.shadows.mode", ""));
         asked.mirrored(!"false".equals(System.getProperty("bench.mirrors", "true")));
+        asked.lighting(System.getProperty("bench.lights", System.getProperty("bench.film", "").isEmpty() ? ""
+                : "rays"));
         asked.brightness(new Asked.Brightness(true, !"false".equals(System.getProperty("bench.bright", "true")),
                 said("bench.bright.stops", 0), said("bench.bright.glow", GLOW),
                 !"false".equals(System.getProperty("bench.bright.follows", "true"))));
@@ -216,6 +224,7 @@ public final class Walk {
              Overlay overlay = new Overlay(card, laid);
              Heavenly heavens = new Heavenly(card, laid);
              Developing developing = new Developing(card);
+             Lamplighter lamps = new Lamplighter(card, false);
              Carded carded = new Carded(roaming, card, laid);
              Hearing hearing = Hearing.open(roaming.ends() || settle >= 0)) {
             final Guide guide = new Guide(asked, card.name(), roamer.keys(), place.dials());
@@ -224,7 +233,7 @@ public final class Walk {
             arranged = new Arranged(!roaming.ends() && settle < 0, LEFT, TOP, BESIDE);
             try (Shown shown = new Shown(guide, beside, arranged)) {
                 arranged.shown(window, desk);
-                final Staged staged = new Staged(place, cast, shadows, overlay, heavens, developing);
+                final Staged staged = new Staged(place, cast, shadows, overlay, heavens, developing, lamps);
                 drawn(desk, card, window, staged, guide, hearing, roaming);
                 final String snapshot = System.getProperty("bench.snapshot", "");
                 if (!snapshot.isEmpty()) {
@@ -276,7 +285,8 @@ public final class Walk {
             }
             frames++;
             if (frames % EVENED == 0) {
-                guide.told((now - told) / MILLION / EVENED, List.of(card.memory().said(), staged.place().said()));
+                guide.told((now - told) / MILLION / EVENED, List.of(card.memory().said(), staged.lamps().said(),
+                        staged.place().said()));
                 guide.sky(skies.said());
                 told = now;
             }
@@ -303,10 +313,11 @@ public final class Walk {
              Overlay overlay = new Overlay(card, laid);
              Heavenly heavens = new Heavenly(card, laid);
              Developing developing = new Developing(card);
+             Lamplighter lamps = new Lamplighter(card, true);
              Carded carded = new Carded(roaming, card, laid);
              Encoder encoder = filming.encoder(film, System.getProperty("bench.film.ffmpeg", "ffmpeg"))) {
             asked.offered(shadows.offered());
-            final Staged staged = new Staged(place, cast, shadows, overlay, heavens, developing);
+            final Staged staged = new Staged(place, cast, shadows, overlay, heavens, developing, lamps);
             roaming.inTheWay(place.inTheWay());
             filming.filmed(card, roaming, encoder, (target, camera, blend) -> {
                 settled(place, camera);
@@ -314,23 +325,6 @@ public final class Walk {
             });
             System.out.printf("filmed %d frames, %.1f s of the run, to %s%n", encoder.frames(),
                     encoder.frames() / filming.rate(), film.toAbsolutePath());
-        }
-    }
-
-    /**
-     * What the run puts on the card of its own, for as long as the card is open: put on as this is made, and taken off
-     * as it is closed, which is before the card is, since it is opened after it.
-     */
-    private record Carded(Roaming roaming) implements AutoCloseable {
-
-        Carded(final Roaming roaming, final Card card, final Laid laid) {
-            this(roaming);
-            roaming.carded(card, laid);
-        }
-
-        @Override
-        public void close() {
-            roaming.uncarded();
         }
     }
 
@@ -373,12 +367,21 @@ public final class Walk {
             pass.laidOver();
             roaming.overlaid(pass, staged.overlay().over(camera, aspect), blend);
         };
-        if (asked.shadowed()) {
-            final Beam beam = new Beam(roaming.foot(blend), lit.sunTowards(), shaded, shaded);
-            staged.shadows().drawn(target, time.sky(), framed, asked.shadowing(), beam, standing, all);
-        } else {
-            target.drawn(time.sky(), framed.filling(aspect), all);
+        // lit by the lights the place says, where they light anything; made as many times over as asked, and gathered
+        staged.lamps().lit(target, asked, staged.place());
+        final int times = staged.lamps().times(asked, staged.place());
+        for (int made = 0; made < times; made++) {
+            staged.developing().gathering(made, times);
+            final Framed lamped = framed.lamped(staged.lamps().lamped(asked, made, times));
+            if (asked.shadowed()) {
+                final Beam beam = new Beam(roaming.foot(blend), lit.sunTowards(), shaded, shaded);
+                staged.shadows().drawn(target, time.sky(), lamped, asked.shadowing(), beam, standing, all);
+            } else {
+                target.drawn(time.sky(), lamped.filling(aspect), all);
+            }
         }
+        staged.developing().gathering(0, 1);
+        staged.lamps().next();
         if (staged.developing().unmetered(brightness)) {
             // the first frame that follows the view is drawn again, exposed by what the first showed
             frame(target, staged, roaming, camera, blend, 0);
@@ -405,6 +408,6 @@ public final class Walk {
 
     /** What a frame is drawn of, on the card: the place, the avatar's boxes and the ground, and the shadows. */
     private record Staged(Place place, Cast cast, Shaded shadows, Overlay overlay, Heavenly heavens,
-                          Developing developing) {
+                          Developing developing, Lamplighter lamps) {
     }
 }

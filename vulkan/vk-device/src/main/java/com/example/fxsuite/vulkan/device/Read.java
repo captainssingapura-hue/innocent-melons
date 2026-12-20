@@ -3,18 +3,22 @@ package com.example.fxsuite.vulkan.device;
 import java.util.Optional;
 
 /**
- * What the looks of a frame read besides what they are told: the picture of depths they look things up in, and,
- * on a card that answers rays, what stands in the frame for a ray to be asked of.
+ * What the looks of a frame read besides what the frame tells them: the picture of depths they look things up in;
+ * what stands in the frame, for a look that asks rays; and the lights they are lit by, where they are lit by any
+ * ({@code lit}), which are read only by a look built to be lit by them.
  */
-record Read(Depths depths, Optional<Standing> standing) {
+record Read(Depths depths, Optional<Standing> standing, Lamps lamps, boolean lit) {
 
-    /** The same, looking things up in {@code looked} instead. */
     Read looking(final Depths looked) {
-        return new Read(looked, standing);
+        return new Read(looked, standing, lamps, lit);
     }
 
-    /** The same, asking rays of {@code stood} instead. */
     Read asking(final Standing stood) {
-        return new Read(depths, Optional.of(stood));
+        return new Read(depths, Optional.of(stood), lamps, lit);
+    }
+
+    /** The same, lit by {@code by} where there are any; else by none. */
+    Read lit(final Optional<Lamps> by) {
+        return by.map(those -> new Read(depths, standing, those, true)).orElse(this);
     }
 }

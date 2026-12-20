@@ -74,6 +74,11 @@ final class RoofsPlace implements Place {
     }
 
     @Override
+    public List<com.example.fxsuite.vulkan.shade.Lamp> lights() {
+        return towers.lights();
+    }
+
+    @Override
     public List<Dial> dials() {
         return towers.dials();
     }

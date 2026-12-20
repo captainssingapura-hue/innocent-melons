@@ -78,6 +78,7 @@ public record Shades() {
             case Materials.Flame flame -> Tone.FLAME.surface();
             case Materials.LitPaper paper -> new PaperLantern().surface();
             case Materials.LitPanel panel -> new PaperLantern().panel();
+            case Materials.Luminaire luminaire -> new PaperLantern().luminaire();
             default -> grown(material);
         };
     }

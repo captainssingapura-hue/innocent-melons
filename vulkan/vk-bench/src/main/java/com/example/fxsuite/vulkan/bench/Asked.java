@@ -1,5 +1,6 @@
 package com.example.fxsuite.vulkan.bench;
 
+import com.example.fxsuite.vulkan.render.Lighting;
 import com.example.fxsuite.vulkan.render.Shadowing;
 import com.example.fxsuite.vulkan.sky.Site;
 
@@ -28,6 +29,7 @@ public final class Asked {
     private final AtomicBoolean mirrored = new AtomicBoolean(true);
     private final AtomicReference<Sun> sun;
     private final AtomicReference<Shadowing> shadowing = new AtomicReference<>(Shadowing.RAYS);
+    private final AtomicReference<Lighting> lighting = new AtomicReference<>(Lighting.NEAREST);
     /** The ways of finding shadows there are to choose from: every way, until the card's thread says which. */
     private final AtomicReference<List<Shadowing>> offered = new AtomicReference<>(List.of(Shadowing.values()));
     private final AtomicReference<Brightness> brightness = new AtomicReference<>(new Brightness());
@@ -175,6 +177,29 @@ public final class Asked {
      */
     public Shadowing shadowing() {
         return shadowing.get();
+    }
+
+    /** Asks for lights to light what is near them {@code by} that way, from the next frame on. */
+    public void lighting(final Lighting by) {
+        lighting.set(by);
+    }
+
+    /**
+     * The same, the way said in a word as a run is told it ({@code glow}, {@code nearest}, {@code rays}); a blank
+     * leaves it as it is, and a word that is no way is refused.
+     */
+    public void lighting(final String said) {
+        if (!said.isBlank()) {
+            lighting.set(Lighting.valueOf(said.trim().toUpperCase(Locale.ROOT)));
+        }
+    }
+
+    /**
+     * The way lights were last asked to light what is near them: the nearest, until another is asked for. Only where
+     * brightness is true; on a card that answers no rays, by rays is by the nearest.
+     */
+    public Lighting lighting() {
+        return lighting.get();
     }
 
     /** Says which ways of finding shadows there are to choose from, on the card that draws. */

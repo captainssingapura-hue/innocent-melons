@@ -91,6 +91,25 @@ public record Developed(int many) {
         return last().fragment(lines);
     }
 
+    /**
+     * The look that gathers a picture made several times over: it reads the picture, each pixel exactly as it is, and
+     * gives a share of it, to be added to what was gathered before or to begin it.
+     */
+    public Covered gathering() {
+        return new Covered(new Layout("Gathered", List.of(new Field("share", Kind.REAL))), 1);
+    }
+
+    /** The shader of the look that gathers. */
+    public Shader gathered() {
+        return gathering().fragment(List.of("shown = vec4(texelFetch(picture0, ivec2(gl_FragCoord.xy), 0).rgb"
+                + " * told.share, 1.0);"));
+    }
+
+    /** What the look that gathers is told: to give {@code share} of what it reads. */
+    public Filling gathered(final double share) {
+        return new Filling(gathering().told()).with("share", share);
+    }
+
     /** What the look going down is told. */
     public Filling downwards() {
         return new Filling(down().told()).with("spread", 1);

@@ -134,7 +134,13 @@ thing's, told with each.
 ## LitPanel
 
 A panel of milky plastic with lamps behind it, as a lit sign's face and its letters are, or a lamp's cover: it glows in
-its own colour, which is the thing's, told with each, some seven times as bright as a lantern.
+its own colour, which is the thing's, told with each: some 400 candelas a square metre, as a lit fascia is by night.
+
+## Luminaire
+
+The face under a street lamp's head, behind which its lamp is: it glows a warm white of its own, of some 3,000
+kelvin, whatever the thing is told, some 5,000 candelas a square metre, so that a face of 60 by 30 cm six metres up
+gives the ground straight under it 25 lux.
 
 ## Grown
 
