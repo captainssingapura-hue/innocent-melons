@@ -21,6 +21,11 @@ public record Digs(List<Dug> lengths) implements Scalar {
         this(new Digs(List.of()).made(formed.lengths()));
     }
 
+    /** All that is over flat pieces, those at each piece of a bed together, and none over or under another. */
+    public Digs of(final List<List<Flat>> pieces) {
+        return new Digs(made(pieces));
+    }
+
     private List<Dug> made(final List<List<Flat>> pieces) {
         final List<Dug> made = new ArrayList<>();
         for (int k = 0; k < pieces.size(); k += MANY) {

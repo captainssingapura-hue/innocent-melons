@@ -6,11 +6,14 @@ import java.util.List;
 /** Groundworks of any kind as they are written down, one after another: which kind is the first thing said of each. */
 public record SupportingText() {
 
+    /** How each kind begins. */
+    private static final List<String> KINDS = List.of("earthwork ", "bridge ", "box ");
+
     /** All that are written in {@code text}, each beginning where its kind and its name are said. */
     public List<Supporting> all(final String text) {
         final List<StringBuilder> each = new ArrayList<>();
         text.lines().filter(line -> !line.isBlank() && !line.startsWith("#")).forEach(line -> {
-            if (line.startsWith("bridge ") || line.startsWith("earthwork ")) {
+            if (KINDS.stream().anyMatch(line::startsWith)) {
                 each.add(new StringBuilder());
             }
             if (each.isEmpty()) {
@@ -24,6 +27,9 @@ public record SupportingText() {
     public Supporting read(final String text) {
         final String first = text.lines().filter(line -> !line.isBlank() && !line.startsWith("#")).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("nothing is written")).trim();
+        if (first.startsWith("box ")) {
+            return new BoxTunnelText().read(text);
+        }
         return first.startsWith("bridge ") ? new BridgeText().read(text) : new EarthworkText().read(text);
     }
 
@@ -32,6 +38,7 @@ public record SupportingText() {
         return switch (work) {
             case Earthwork earthwork -> new EarthworkText().text(earthwork, said);
             case Bridge bridge -> new BridgeText().text(bridge, said);
+            case BoxTunnel box -> new BoxTunnelText().text(box, said);
         };
     }
 }

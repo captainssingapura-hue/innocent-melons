@@ -12,8 +12,8 @@ import java.util.List;
 
 /**
  * A section of the ridge's road divided by what is to be under it: a bridge where it is too high over the land to be
- * banked up, and an earthwork elsewhere; nothing where it is too deep under the land to be dug in, which a tunnel is
- * for, nor beside a ramp, where the turns of that are under it.
+ * banked up, a box tunnel where it is too deep under the land to be dug in, and an earthwork elsewhere; nothing where
+ * it is so deep that a round tunnel is for it, nor beside a ramp, where the turns of that are under it.
  *
  * @param section the section
  * @param begins  how far from its beginning it is looked at, for what is before that is a ramp's, in metres
@@ -29,6 +29,9 @@ record Divided(PlainSection section, int begins, int ends, Relief land, double d
     private static final double DUG = -7.7;
     /** No bridge is shorter, and no earthwork between two bridges. */
     private static final int SHORTEST = 30;
+    /** A road less deep under the land than this, at its deepest, lies in a box; and no box is shorter. In metres. */
+    private static final double ROUND = 14;
+    private static final int BOXED = 20;
     /** How far a tunnel goes on past where it has to be: what is beside it is dug in a little beyond its own end. */
     private static final int PAST = 2;
     /** How far apart across it its height is looked at, in centimetres, and how far beside it. */
@@ -36,7 +39,7 @@ record Divided(PlainSection section, int begins, int ends, Relief land, double d
     private static final double BESIDE = 0.1;
 
     /** What is under a piece of it. */
-    enum Under { BRIDGE, EARTHWORK, NOTHING }
+    enum Under { BRIDGE, EARTHWORK, BOX, NOTHING }
 
     /** A piece of it, and what is to be under that. */
     record Piece(Part part, Under under) {
@@ -47,7 +50,9 @@ record Divided(PlainSection section, int begins, int ends, Relief land, double d
         final double length = Math.floor(new PlainWorks(section).length() * 10) / 1_000;
         final Under[] metres = metres((int) Math.floor(length));
         mouths(metres);
-        spread(metres, Under.BRIDGE);
+        boxed(metres);
+        spread(metres, Under.BOX, BOXED);
+        spread(metres, Under.BRIDGE, SHORTEST);
         joined(metres);
         final List<Piece> pieces = new ArrayList<>();
         for (int from = begins; from < metres.length - ends;) {
@@ -65,13 +70,10 @@ record Divided(PlainSection section, int begins, int ends, Relief land, double d
         final PlainWorks works = new PlainWorks(section);
         final Under[] metres = new Under[many];
         for (int metre = 0; metre < many; metre++) {
-            final List<List<Pose>> sides = works.sides(ACROSS, metre * METRE, (metre + 1) * METRE);
-            final Pose left = sides.getFirst().getFirst();
-            final Pose right = sides.getLast().getFirst();
             double high = Double.NEGATIVE_INFINITY;
             double low = Double.POSITIVE_INFINITY;
             for (final double share : new double[] {-BESIDE, 0, 0.5, 1, 1 + BESIDE}) {
-                final double over = over(left, right, share);
+                final double over = over(works, metre, share);
                 high = Math.max(high, over);
                 low = Math.min(low, over);
             }
@@ -80,7 +82,11 @@ record Divided(PlainSection section, int begins, int ends, Relief land, double d
         return metres;
     }
 
-    private double over(final Pose left, final Pose right, final double share) {
+    /** How high over the land it is there, so far across it, in metres. */
+    private double over(final PlainWorks works, final int metre, final double share) {
+        final List<List<Pose>> sides = works.sides(ACROSS, metre * METRE, (metre + 1) * METRE);
+        final Pose left = sides.getFirst().getFirst();
+        final Pose right = sides.getLast().getFirst();
         final double x = left.x() + share * (right.x() - left.x());
         final double z = left.z() + share * (right.z() - left.z());
         return (left.up() + share * (right.up() - left.up()) - datum - land.made(x, z)) / METRE;
@@ -95,8 +101,27 @@ record Divided(PlainSection section, int begins, int ends, Relief land, double d
         }
     }
 
+    /** A tunnel that is nowhere deep under the land is a box, all of it. */
+    private void boxed(final Under[] metres) {
+        final PlainWorks works = new PlainWorks(section);
+        for (int from = 0; from < metres.length; from++) {
+            if (metres[from] == Under.NOTHING) {
+                int to = from;
+                double deep = 0;
+                while (to < metres.length && metres[to] == Under.NOTHING) {
+                    deep = Math.max(deep, -over(works, to, 0.5));
+                    to++;
+                }
+                if (deep < ROUND) {
+                    Arrays.fill(metres, from, to, Under.BOX);
+                }
+                from = to;
+            }
+        }
+    }
+
     /** What is shorter than it may be goes on as far as it needs to, over the earthworks beside it. */
-    private void spread(final Under[] metres, final Under what) {
+    private void spread(final Under[] metres, final Under what, final int shortest) {
         for (int from = 0; from < metres.length; from++) {
             if (metres[from] != what) {
                 continue;
@@ -107,9 +132,9 @@ record Divided(PlainSection section, int begins, int ends, Relief land, double d
             }
             int first = from;
             int last = to;
-            while (last - first < SHORTEST && (free(metres, first - 1) || free(metres, last))) {
+            while (last - first < shortest && (free(metres, first - 1) || free(metres, last))) {
                 first -= free(metres, first - 1) ? 1 : 0;
-                last += last - first < SHORTEST && free(metres, last) ? 1 : 0;
+                last += last - first < shortest && free(metres, last) ? 1 : 0;
             }
             Arrays.fill(metres, first, last, what);
             from = last - 1;
@@ -124,7 +149,7 @@ record Divided(PlainSection section, int begins, int ends, Relief land, double d
     private void joined(final Under[] metres) {
         int last = -1;
         for (int at = 0; at < metres.length; at++) {
-            if (metres[at] == Under.NOTHING) {
+            if (metres[at] == Under.NOTHING || metres[at] == Under.BOX) {
                 last = -1;
             } else if (metres[at] == Under.BRIDGE) {
                 if (last >= 0 && at - last - 1 < SHORTEST) {

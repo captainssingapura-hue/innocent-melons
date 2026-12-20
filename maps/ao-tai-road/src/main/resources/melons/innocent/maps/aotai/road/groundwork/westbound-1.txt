@@ -273,31 +273,48 @@ pier 889.4  4.50 1.50  13.5  0.0000
 clears 1.000 3.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 3166 to 3247 m: earthwork
-supports 3166.000 3247.000 Westbound 1
+earthwork Westbound 1, 3166 to 3239 m: earthwork
+supports 3166.000 3239.000 Westbound 1
 left 0.0  1.000 1.5  0.667 15.0
-left 16.7  1.000 4.5  0.667 6.5
-left 33.4  1.000 7.0  0.667 0.5
-left 50.2  1.000 9.0  0.667 0.5
-left 66.9  1.000 12.0  0.667 0.5
-left 83.6  1.000 12.0  0.667 0.5
+left 18.9  1.000 5.5  0.667 6.5
+left 37.7  1.000 8.5  0.667 0.5
+left 56.6  1.000 11.0  0.667 0.5
+left 75.4  1.000 11.0  0.667 0.5
 right 0.0  1.000 0.5  0.667 15.0
-right 16.7  1.000 3.0  0.667 15.0
-right 33.4  1.000 5.0  0.667 2.5
-right 50.2  1.000 5.0  0.667 0.5
-right 66.9  1.000 5.0  0.667 0.5
-right 83.6  1.000 12.0  0.667 0.5
+right 18.9  1.000 3.5  0.667 15.0
+right 37.7  1.000 5.0  0.667 2.5
+right 56.6  1.000 5.0  0.667 0.5
+right 75.4  1.000 11.0  0.667 0.5
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 3252 to 3276 m: earthwork
-supports 3252.000 3276.000 Westbound 1
+box Westbound 1, 3239 to 3259 m: box tunnel
+supports 3239.000 3259.000 Westbound 1
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 1.00 grass
+beside left 7.30
+slope 0.0  1.000 0.5
+slope 4.1  1.000 1.0
+slope 8.2  1.000 2.0
+slope 12.2  1.000 2.0
+slope 16.3  1.000 2.0
+slope 20.4  1.000 0.5
+beside right 7.30
+slope 0.0  1.000 0.5
+slope 4.1  1.000 0.5
+slope 8.2  1.000 0.5
+slope 12.2  1.000 0.5
+slope 16.3  1.000 0.5
+slope 20.4  1.000 0.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Westbound 1, 3259 to 3276 m: earthwork
+supports 3259.000 3276.000 Westbound 1
 left 0.0  1.000 12.5  0.667 0.5
-left 12.7  1.000 12.5  4.000 2.0
-left 25.5  1.000 12.5  4.000 2.0
-right 0.0  1.000 9.5  0.667 15.0
-right 12.7  1.000 4.5  4.000 2.0
-right 25.5  1.000 4.5  4.000 2.0
+left 18.3  1.000 12.5  4.000 2.0
+right 0.0  1.000 10.0  4.000 2.0
+right 18.3  1.000 4.5  4.000 2.0
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.

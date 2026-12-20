@@ -2,10 +2,12 @@ package melons.innocent.maps.aotai.road.finding;
 
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.grounds.works.Base;
+import melons.innocent.grounds.works.under.BoxTunnel;
 import melons.innocent.grounds.works.under.Bridge;
 import melons.innocent.grounds.works.under.Earthwork;
 import melons.innocent.grounds.works.under.Part;
 import melons.innocent.grounds.works.under.Proposed;
+import melons.innocent.grounds.works.under.ProposedBox;
 import melons.innocent.grounds.works.under.ProposedBridge;
 import melons.innocent.grounds.works.under.Sides;
 import melons.innocent.grounds.works.under.Supporting;
@@ -38,7 +40,7 @@ public final class Beds {
         for (final PlainSection section : new Beds().sections()) {
             final List<Divided.Piece> pieces = new Beds().divided(ridge, section).pieces();
             pieces.stream().filter(piece -> piece.under() == Divided.Under.NOTHING).forEach(piece -> System.out.println(
-                    "a tunnel for " + piece.part().name()));
+                    "a round tunnel for " + piece.part().name()));
             // each by itself, and written in order
             final List<String> texts = pieces.parallelStream().flatMap(piece -> new Beds().under(ridge, piece).stream())
                     .map(work -> new SupportingText().text(work, SAID)).toList();
@@ -71,10 +73,11 @@ public final class Beds {
         return Math.hypot(one.at().x() - other.at().x(), one.at().z() - other.at().z()) < 1;
     }
 
-    /** What is found for a piece of one; none, where a tunnel is needed. */
+    /** What is found for a piece of one; none, where a round tunnel is needed. */
     Optional<Supporting> under(final Base ridge, final Divided.Piece piece) {
         return switch (piece.under()) {
             case BRIDGE -> Optional.of(bridged(ridge, piece.part()));
+            case BOX -> Optional.of(boxed(ridge, piece.part()));
             case EARTHWORK -> Optional.of(found(ridge, piece.part()));
             case NOTHING -> Optional.empty();
         };
@@ -88,6 +91,11 @@ public final class Beds {
 
     Bridge bridged(final Base ridge, final Part part) {
         return new ProposedBridge(part.name() + ": bridge", List.of(part), undersides(ridge, part), ridge.natural(),
+                ridge.called().datum()).found();
+    }
+
+    BoxTunnel boxed(final Base ridge, final Part part) {
+        return new ProposedBox(part.name() + ": box tunnel", List.of(part), undersides(ridge, part), ridge.natural(),
                 ridge.called().datum()).found();
     }
 

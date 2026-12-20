@@ -23,19 +23,21 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A bridge as a kind of existence: given what is stated of it, and what it supports. It asks each thing it supports
- * for its underside, and nothing else of it; and of the land, which it is given as any groundwork is, nothing at all.
+ * What is built for something to lie on, a bridge or a box tunnel, as a kind of existence: given what is stated of it,
+ * and what it supports. It asks each thing it supports for its underside, and nothing else of it; and of the land,
+ * which it is given as any groundwork is, nothing at all.
  *
+ * @param called     the kind's name
  * @param undersides the attribute that is the underside, of each kind of thing that can be supported
  */
-public record Bridges(List<Attribute> undersides) implements Underworks {
+public record Structures(String called, List<Attribute> undersides) implements Underworks {
 
-    public Bridges {
+    public Structures {
         undersides = List.copyOf(undersides);
     }
 
     public Kind kind() {
-        return new Kind("bridge");
+        return new Kind(called);
     }
 
     /** What is stated of it. */
@@ -94,20 +96,20 @@ public record Bridges(List<Attribute> undersides) implements Underworks {
     @Override
     public Map<Attribute, Slot> slots() {
         final Map<Attribute, Slot> slots = new HashMap<>();
-        slots.put(stated(), new Slot(Bridge.class, new Source.Given()));
+        slots.put(stated(), new Slot(Supporting.class, new Source.Given()));
         slots.put(supported(), new Slot(Supported.class, new Source.Given()));
         slots.put(land(), new Slot(Relief.class, new Source.Given()));
         slots.put(datum(), new Slot(Datum.class, new Source.Given()));
         slots.put(bed(), new Slot(Strip.class, new Source.Derived(new BedOf(stated(), supported(), undersides))));
-        slots.put(dug(), new Slot(Digs.class, shape(BridgeShapeOf.Which.DUG)));
-        slots.put(boxes(), new Slot(Boxes.class, shape(BridgeShapeOf.Which.BOXES)));
-        slots.put(solid(), new Slot(Mass.class, shape(BridgeShapeOf.Which.SOLID)));
-        slots.put(faces(), new Slot(Faces.class, shape(BridgeShapeOf.Which.FACES)));
+        slots.put(dug(), new Slot(Digs.class, shape(StructureShapeOf.Which.DUG)));
+        slots.put(boxes(), new Slot(Boxes.class, shape(StructureShapeOf.Which.BOXES)));
+        slots.put(solid(), new Slot(Mass.class, shape(StructureShapeOf.Which.SOLID)));
+        slots.put(faces(), new Slot(Faces.class, shape(StructureShapeOf.Which.FACES)));
         return slots;
     }
 
-    private Source shape(final BridgeShapeOf.Which which) {
-        return new Source.Derived(new BridgeShapeOf(bed(), stated(), which));
+    private Source shape(final StructureShapeOf.Which which) {
+        return new Source.Derived(new StructureShapeOf(bed(), stated(), which));
     }
 
     public Offers offers() {

@@ -12,17 +12,17 @@ import melons.innocent.grounds.core.Strip;
 import java.util.List;
 
 /**
- * An aspect of a bridge, from its surface and what is stated of it, and from nothing of the land: in its own frame,
- * which begins at the left corner of where its surface begins.
+ * An aspect of a bridge or of a box tunnel, from its surface and what is stated of it, and from nothing of the land: in
+ * its own frame, which begins at the left corner of where its surface begins.
  */
-record BridgeShapeOf(Attribute bed, Attribute stated, Which which) implements Derivation {
+record StructureShapeOf(Attribute bed, Attribute stated, Which which) implements Derivation {
 
     /** Which aspect. */
     enum Which { DUG, BOXES, SOLID, FACES }
 
     @Override
     public String name() {
-        return "an aspect of a bridge: " + which.name().toLowerCase();
+        return "an aspect of what is built: " + which.name().toLowerCase();
     }
 
     @Override
@@ -34,7 +34,12 @@ record BridgeShapeOf(Attribute bed, Attribute stated, Which which) implements De
     public ValueObject computed(final Told told) {
         final List<ValueObject> own = told.all(0, ValueObject.class);
         final Strip there = (Strip) own.get(0);
-        final Built built = new Built((Bridge) own.get(1), there.from(there.left().getFirst()));
+        final Strip bed = there.from(there.left().getFirst());
+        final Standing built = switch ((Supporting) own.get(1)) {
+            case Bridge bridge -> new Built(bridge, bed);
+            case BoxTunnel box -> new BuiltBox(box, bed);
+            case Earthwork earth -> throw new IllegalArgumentException(earth.name() + " is of earth, and not built");
+        };
         return switch (which) {
             case DUG -> built.dug();
             case BOXES -> new Boxes(built.solid().boxes());

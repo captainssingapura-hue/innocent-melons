@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * A groundwork's surface, where it is not stated: the undersides of all that it supports, one going on from another,
  * raised by as much as what is built is set into its groundwork, and with a verge beside it. An earthwork has a verge
- * at its ends as well; a bridge ends where what it supports does.
+ * at its ends as well; a bridge and a box tunnel end where what they support does.
  *
  * @param work  the groundwork
  * @param under the underside of each thing it supports
@@ -21,8 +21,13 @@ record Bed(Supporting work, List<Strip> under) {
     Strip strip() {
         return switch (work) {
             case Earthwork earth -> earth.surface().orElseGet(() -> joined().raised(new Glue().thick()).wider(VERGE));
-            case Bridge bridge -> joined().raised(new Glue().thick()).sideways(VERGE);
+            case Bridge bridge -> built();
+            case BoxTunnel box -> built();
         };
+    }
+
+    private Strip built() {
+        return joined().raised(new Glue().thick()).sideways(VERGE);
     }
 
     private Strip joined() {

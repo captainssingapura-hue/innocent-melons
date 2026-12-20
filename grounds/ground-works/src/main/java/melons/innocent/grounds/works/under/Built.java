@@ -24,7 +24,7 @@ import java.util.List;
  * @param bridge it
  * @param bed    its surface
  */
-record Built(Bridge bridge, Strip bed) {
+record Built(Bridge bridge, Strip bed) implements Standing {
 
     private static final double METRE = 100;
 
@@ -67,7 +67,8 @@ record Built(Bridge bridge, Strip bed) {
                 .plus(along), middle.minus(across).plus(along)));
     }
 
-    Mass solid() {
+    @Override
+    public Mass solid() {
         final List<List<Cast>> casts = new ArrayList<>();
         final List<List<Cast>> girder = girder().casts();
         slab().casts().forEach(some -> casts.add(new ArrayList<>(some)));
@@ -85,7 +86,8 @@ record Built(Bridge bridge, Strip bed) {
         return new Mass(bed, casts);
     }
 
-    Faces faces() {
+    @Override
+    public Faces faces() {
         final Cover concrete = new Cover(new Materials.Concrete());
         final List<Patch> piers = new ArrayList<>();
         bridge.piers().forEach(pier -> piers.addAll(new Sheets().round(pier(pier))));
@@ -99,7 +101,8 @@ record Built(Bridge bridge, Strip bed) {
                 .cleared());
     }
 
-    Digs dug() {
+    @Override
+    public Digs dug() {
         return new Digs(cleared());
     }
 }

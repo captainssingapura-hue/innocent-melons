@@ -432,6 +432,32 @@ right 25.0  1.000 17.0  0.667 4.0
 deep 5.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
+box Westbound 2, 6449 to 6482 m: box tunnel
+supports 6449.000 6482.000 Westbound 2
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 1.00 forest
+windows right 3.17  7  3.00 1.00  1.30 4.30
+beside left 7.30
+slope 0.0  1.000 3.0
+slope 4.8  1.000 3.5
+slope 9.5  1.000 4.0
+slope 14.3  1.000 4.5
+slope 19.1  1.000 5.0
+slope 23.8  1.000 5.5
+slope 28.6  1.000 5.5
+slope 33.3  1.000 5.5
+beside right 1.10
+slope 0.0  0.020 6.5
+slope 4.8  0.020 7.0
+slope 9.5  0.020 7.5
+slope 14.3  0.020 8.5
+slope 19.1  0.020 9.0
+slope 23.8  0.020 9.0
+slope 28.6  0.020 8.0
+slope 33.3  0.020 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
 earthwork Westbound 2, 6482 to 6498 m: earthwork
 supports 6482.000 6498.000 Westbound 2
 left 0.0  1.000 19.5  4.000 2.0

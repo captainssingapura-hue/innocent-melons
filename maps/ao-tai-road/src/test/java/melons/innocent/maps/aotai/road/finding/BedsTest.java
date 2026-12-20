@@ -5,9 +5,11 @@ import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.grounds.works.Base;
+import melons.innocent.grounds.works.under.BoxTunnel;
 import melons.innocent.grounds.works.under.Bridge;
 import melons.innocent.grounds.works.under.Earthwork;
 import melons.innocent.grounds.works.under.Fitted;
+import melons.innocent.grounds.works.under.FittedBox;
 import melons.innocent.grounds.works.under.FittedBridge;
 import melons.innocent.grounds.works.under.Matching;
 import melons.innocent.grounds.works.under.Part;
@@ -63,6 +65,10 @@ class BedsTest {
                 case Earthwork work -> {
                     assertEquals(List.of(), new Fitted(work, road.undersides(), ridge.natural(), datum).problems());
                     assertEquals(new Beds().found(ridge, part), work);
+                }
+                case BoxTunnel box -> {
+                    assertEquals(List.of(), new FittedBox(box, road.undersides(), ridge.natural(), datum).problems());
+                    assertEquals(new Beds().boxed(ridge, part), box);
                 }
                 case Bridge bridge -> {
                     final FittedBridge fitted = new FittedBridge(bridge, road.undersides(), ridge.natural(), datum);

@@ -583,6 +583,27 @@ right 63.1  1.000 9.0  0.667 0.5
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
+box Westbound 3, 7319 to 7340 m: box tunnel
+supports 7319.000 7340.000 Westbound 3
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 1.00 grass
+beside left 7.30
+slope 0.0  1.000 1.5
+slope 4.3  1.000 2.0
+slope 8.5  1.000 2.0
+slope 12.8  1.000 2.0
+slope 17.1  1.000 2.0
+slope 21.4  1.000 1.5
+beside right 7.30
+slope 0.0  1.000 0.5
+slope 4.3  1.000 0.5
+slope 8.5  1.000 1.0
+slope 12.8  1.000 1.0
+slope 17.1  1.000 1.0
+slope 21.4  1.000 1.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
 earthwork Westbound 3, 7340 to 7433 m: earthwork
 supports 7340.000 7433.000 Westbound 3
 left 0.0  1.000 9.5  0.667 0.5

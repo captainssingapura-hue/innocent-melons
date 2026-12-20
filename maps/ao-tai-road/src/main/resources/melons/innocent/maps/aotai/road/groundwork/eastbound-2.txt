@@ -347,6 +347,45 @@ right 32.6  1.000 18.0  0.667 5.0
 deep 5.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
+box Eastbound 2, 4430 to 4497 m: box tunnel
+supports 4430.000 4497.000 Eastbound 2
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 1.00 forest
+beside left 7.30
+slope 0.0  1.000 3.5
+slope 4.8  1.000 4.5
+slope 9.7  1.000 6.0
+slope 14.5  1.000 7.0
+slope 19.3  1.000 7.0
+slope 24.2  1.000 7.5
+slope 29.0  1.000 8.0
+slope 33.9  1.000 8.0
+slope 38.7  1.000 8.5
+slope 43.5  1.000 8.5
+slope 48.4  1.000 8.5
+slope 53.2  1.000 8.0
+slope 58.0  1.000 6.5
+slope 62.9  1.000 5.0
+slope 67.7  1.000 4.0
+beside right 7.30
+slope 0.0  1.000 0.5
+slope 4.8  1.000 0.5
+slope 9.7  1.000 0.5
+slope 14.5  1.000 0.5
+slope 19.3  1.000 1.0
+slope 24.2  1.000 1.5
+slope 29.0  1.000 1.5
+slope 33.9  1.000 1.5
+slope 38.7  1.000 1.5
+slope 43.5  1.000 1.0
+slope 48.4  1.000 1.0
+slope 53.2  1.000 0.5
+slope 58.0  1.000 0.5
+slope 62.9  1.000 0.5
+slope 67.7  1.000 0.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
 earthwork Eastbound 2, 4497 to 4536 m: earthwork
 supports 4497.000 4536.000 Eastbound 2
 left 0.0  2.000 6.0  0.667 0.5

@@ -17,12 +17,13 @@ import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.grounds.works.Laying;
 import melons.innocent.grounds.works.Stretch;
+import melons.innocent.grounds.works.under.BoxTunnel;
 import melons.innocent.grounds.works.under.Bridge;
-import melons.innocent.grounds.works.under.Bridges;
 import melons.innocent.grounds.works.under.Datum;
 import melons.innocent.grounds.works.under.Earthwork;
 import melons.innocent.grounds.works.under.Earthworks;
 import melons.innocent.grounds.works.under.Part;
+import melons.innocent.grounds.works.under.Structures;
 import melons.innocent.grounds.works.under.Supported;
 import melons.innocent.grounds.works.under.Supporting;
 import melons.innocent.grounds.works.under.Underworks;
@@ -77,6 +78,7 @@ public record LaidRoad(Supporting work, List<Of> roads, double datum) implements
         return switch (work) {
             case Earthwork earthwork -> CarrierType.EARTH;
             case Bridge bridge -> CarrierType.DECK;
+            case BoxTunnel box -> CarrierType.TUNNEL;
         };
     }
 
@@ -84,7 +86,8 @@ public record LaidRoad(Supporting work, List<Of> roads, double datum) implements
         final List<Attribute> undersides = List.of(road.underside());
         return switch (work) {
             case Earthwork earthwork -> new Earthworks(undersides);
-            case Bridge bridge -> new Bridges(undersides);
+            case Bridge bridge -> new Structures("bridge", undersides);
+            case BoxTunnel box -> new Structures("box tunnel", undersides);
         };
     }
 
