@@ -13,40 +13,41 @@ import melons.innocent.core.attributes.Source;
 import melons.innocent.core.faces.Faces;
 import melons.innocent.core.scene.Boxes;
 import melons.innocent.grounds.core.Mass;
-import melons.innocent.grounds.core.Relief;
-import melons.innocent.grounds.core.Trench;
+import melons.innocent.grounds.core.Strip;
 import melons.innocent.physics.existences.Aspects;
+import melons.innocent.road.sections.PlainSection;
 
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The groundwork of a road's section as a kind of existence: given what is stated of it, which is all its shape; and
- * the land as it lies, of which only what is seen of its earth is asked. It knows nothing of the road.
+ * A part of a road's section as a kind of existence: given the section's specification, and from where to where along
+ * it the part is. Whoever supports it asks for its underside. It knows nothing of that, nor of the land.
  */
-public record RoadGroundwork() {
+public record RoadPart() {
 
     public Kind kind() {
-        return new Kind("road groundwork");
+        return new Kind("road part");
     }
 
-    /** What is stated of it. */
+    /** The section's specification. */
     public Attribute stated() {
         return its("stated");
     }
 
-    public Attribute land() {
-        return its("land");
+    /** From where to where along it. */
+    public Attribute reach() {
+        return its("reach");
     }
 
-    /** How high over the sea the land begins. */
-    public Attribute datum() {
-        return its("datum");
+    /** Its top, over the sea. */
+    public Attribute top() {
+        return its("top");
     }
 
-    /** What it digs out of the land. */
-    public Attribute dug() {
-        return its("dug");
+    /** Its underside, over the sea. */
+    public Attribute underside() {
+        return its("underside");
     }
 
     public Attribute boxes() {
@@ -67,18 +68,18 @@ public record RoadGroundwork() {
 
     public Map<Attribute, Slot> slots() {
         final Map<Attribute, Slot> slots = new HashMap<>();
-        slots.put(stated(), new Slot(Bed.class, new Source.Given()));
-        slots.put(land(), new Slot(Relief.class, new Source.Given()));
-        slots.put(datum(), new Slot(Datum.class, new Source.Given()));
-        slots.put(dug(), new Slot(Trench.class, shape(BedShapeOf.Which.DUG)));
-        slots.put(boxes(), new Slot(Boxes.class, shape(BedShapeOf.Which.BOXES)));
-        slots.put(solid(), new Slot(Mass.class, shape(BedShapeOf.Which.SOLID)));
-        slots.put(faces(), new Slot(Faces.class, shape(BedShapeOf.Which.FACES)));
+        slots.put(stated(), new Slot(PlainSection.class, new Source.Given()));
+        slots.put(reach(), new Slot(Reach.class, new Source.Given()));
+        slots.put(top(), new Slot(Strip.class, new Source.Derived(new TopOf(stated(), reach()))));
+        slots.put(underside(), new Slot(Strip.class, shape(PartShapeOf.Which.UNDERSIDE)));
+        slots.put(boxes(), new Slot(Boxes.class, shape(PartShapeOf.Which.BOXES)));
+        slots.put(solid(), new Slot(Mass.class, shape(PartShapeOf.Which.SOLID)));
+        slots.put(faces(), new Slot(Faces.class, shape(PartShapeOf.Which.FACES)));
         return slots;
     }
 
-    private Source shape(final BedShapeOf.Which which) {
-        return new Source.Derived(new BedShapeOf(stated(), land(), datum(), which));
+    private Source shape(final PartShapeOf.Which which) {
+        return new Source.Derived(new PartShapeOf(top(), which));
     }
 
     public Offers offers() {

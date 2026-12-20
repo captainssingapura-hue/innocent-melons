@@ -5,16 +5,18 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Massed;
 import melons.innocent.grounds.core.Dug;
 
+import java.util.List;
+
 /**
- * A stretch of something laid along a land, a road's section, with the groundwork under it: worked out, each from what
- * was stated of it beforehand. The groundwork digs, and it has earth of its own; what is laid is on the groundwork.
+ * A groundwork along a land and what lies on it, road sections or parts of them, worked out, each from what was stated
+ * of it beforehand. It digs, and it has earth of its own; what it supports is on it.
  *
- * @param name   what is laid is called
- * @param dug    what its groundwork digs out of the land, in the land's frame
- * @param banked the groundwork's own earth
- * @param laid   what is laid on it
+ * @param name   the groundwork's name
+ * @param dug    what it digs out of the land, in the land's frame, in lengths one after another
+ * @param banked its own earth, in as many lengths
+ * @param laid   what lies on it, each by its name
  */
-public record Stretch(String name, Dug dug, Body banked, Body laid) {
+public record Stretch(String name, List<Dug> dug, Body banked, List<Laid> laid) {
 
     /**
      * Something of it, as it is met and as it is seen.
@@ -26,8 +28,12 @@ public record Stretch(String name, Dug dug, Body banked, Body laid) {
     public record Body(Spot at, Massed solid, Faces faces) {
     }
 
-    /** Its groundwork's name. */
-    public String work() {
-        return name + ": its groundwork";
+    /** Something that lies on it. */
+    public record Laid(String name, Body body) {
+    }
+
+    public Stretch {
+        dug = List.copyOf(dug);
+        laid = List.copyOf(laid);
     }
 }

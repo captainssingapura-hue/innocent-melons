@@ -46,7 +46,7 @@ class PitTest {
             at = at.plus(new Spot(370 * Math.sin(way), 15, 370 * Math.cos(way)));
             way += turns;
         }
-        return new Trench(new Formed(left, right, 1, 900).flats());
+        return new Trench(new Formed(new Strip(left, right), new Slant(1, 900)).flats());
     }
 
     @Test

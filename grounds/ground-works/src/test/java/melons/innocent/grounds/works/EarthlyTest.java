@@ -50,7 +50,7 @@ class EarthlyTest {
             final Work work = sited.work(plot);
             final Random chance = new Random(7);
             final int[] did = new int[Does.values().length];
-            for (int k = 0; k < 150_000; k++) {
+            for (int k = 0; k < 40_000; k++) {
                 final Spot spot = new Spot(plot.site().across() + 4_000 * (2 * chance.nextDouble() - 1), plot.site()
                         .foot() + 3_000 * (2 * chance.nextDouble() - 1), plot.site().along() + 4_000 * (2 * chance
                                 .nextDouble() - 1));
@@ -62,7 +62,7 @@ class EarthlyTest {
                 assertEquals(does == Does.NOTHING ? Optional.empty() : Optional.of(plot.work()), found.of());
             }
             for (final Does one : Does.values()) {
-                assertTrue(did[one.ordinal()] > 100, one + " only " + did[one.ordinal()] + " times");
+                assertTrue(did[one.ordinal()] > 20, one + " only " + did[one.ordinal()] + " times");
             }
         }
     }

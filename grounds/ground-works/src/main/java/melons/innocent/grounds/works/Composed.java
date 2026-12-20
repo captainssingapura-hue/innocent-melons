@@ -1,6 +1,7 @@
 package melons.innocent.grounds.works;
 
 import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Changes;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Made;
@@ -40,25 +41,28 @@ public record Composed(Sited sited, List<Stretch> stretches) {
 
     private Composed(final Base base, final List<Stretch> stretches) {
         this(new Sited(base.natural(), base.kinds(), base.composed(), base.lettings(), base.furniture(),
-                stretches.stream().map(Stretch::dug).toList()), stretches);
+                stretches.stream().flatMap(one -> one.dug().stream()).toList()), stretches);
     }
 
     /** All of it as one scene: each groundwork attached to the land, and what is on it to the groundwork. */
     public Scene scene() {
         Changes changes = sited.scene().changes();
         for (final Stretch one : stretches) {
-            changes = changes.set(one.work(), umbrella(one.banked().solid()), new Path(Stacked.LAND), new Frame(one
-                    .banked().at())).set(one.name(), umbrella(one.laid().solid()), new Path(one.work()), new Frame(one
-                            .laid().at().minus(one.banked().at())));
+            final Spot at = one.banked().at();
+            changes = changes.set(one.name(), umbrella(one.banked().solid()), new Path(Stacked.LAND), new Frame(at));
+            for (final Stretch.Laid laid : one.laid()) {
+                changes = changes.set(laid.name(), umbrella(laid.body().solid()), new Path(one.name()), new Frame(laid
+                        .body().at().minus(at)));
+            }
         }
         return changes.scene();
     }
 
     private Umbrella umbrella(final Massed solid) {
         final Map<String, Umbrella.Fitted> parts = new TreeMap<>();
-        final List<Umbrella> solids = solid.solids();
-        for (int part = 0; part < solids.size(); part++) {
-            parts.put("solid " + (part + 1), new Umbrella.Fitted(new Frame(), solids.get(part)));
+        final List<Umbrella.Fitted> lengths = solid.lengths();
+        for (int part = 0; part < lengths.size(); part++) {
+            parts.put("length " + (part + 1), lengths.get(part));
         }
         return new Made(parts);
     }
@@ -66,15 +70,20 @@ public record Composed(Sited sited, List<Stretch> stretches) {
     /** What there is at any spot, of the land and of the groundworks in it, those asked first. */
     public Earthly earthly() {
         final List<Work> works = new ArrayList<>(sited.works());
-        stretches.forEach(one -> works.add(work(one)));
+        stretches.forEach(one -> works.addAll(works(one)));
         return new Earthly(sited.natural(), works);
     }
 
-    /** A stretch's groundwork as whoever asks about a spot has it, in the land's frame. */
-    public Work work(final Stretch one) {
-        final Stretch.Body banked = one.banked();
-        return new Work(one.work(), one.dug(), banked.solid().solids().stream().map(solid -> new Plain(new Bounds(solid
-                .bounds().least().plus(banked.at()), solid.bounds().most().plus(banked.at())), spot -> solid.form()
-                        .orElseThrow().off(spot.minus(banked.at())))).toList());
+    /** A stretch's groundwork as whoever asks about a spot has it, in the land's frame: length by length. */
+    public List<Work> works(final Stretch one) {
+        final Spot at = one.banked().at();
+        final List<Umbrella> solids = one.banked().solid().solids();
+        final List<Work> works = new ArrayList<>();
+        for (int k = 0; k < solids.size(); k++) {
+            final Umbrella solid = solids.get(k);
+            works.add(new Work(one.name(), one.dug().get(k), List.of(new Plain(new Bounds(solid.bounds().least().plus(
+                    at), solid.bounds().most().plus(at)), spot -> solid.form().orElseThrow().off(spot.minus(at))))));
+        }
+        return works;
     }
 }

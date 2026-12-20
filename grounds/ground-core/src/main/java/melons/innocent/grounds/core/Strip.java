@@ -1,0 +1,105 @@
+package melons.innocent.grounds.core;
+
+import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.core.motion.Spot;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * A strip of surface: its left edge and its right, the way it goes, told at as many places along the one as along the
+ * other, and straight between. A road's underside is one that bends, climbs and tilts; a building's is one that does
+ * none of it, told where it begins and where it ends.
+ */
+public record Strip(List<Spot> left, List<Spot> right) implements Scalar {
+
+    /** How near the end of one is to the beginning of another for that to go on from it, in centimetres. */
+    private static final double SAME = 0.1;
+
+    public Strip {
+        left = List.copyOf(left);
+        right = List.copyOf(right);
+        if (left.size() != right.size() || left.size() < 2) {
+            throw new IllegalArgumentException("a strip is told at two places at least, and as often along each edge");
+        }
+    }
+
+    /** How far along it each of its places is, along its middle and level, in centimetres. */
+    public List<Double> along() {
+        final List<Double> along = new ArrayList<>(List.of(0.0));
+        for (int k = 1; k < left.size(); k++) {
+            final Spot way = left.get(k).plus(right.get(k)).minus(left.get(k - 1)).minus(right.get(k - 1)).times(0.5);
+            along.add(along.getLast() + Math.hypot(way.across(), way.along()));
+        }
+        return along;
+    }
+
+    /** It as flat pieces, two to each length of it, since one that tilts more as it goes is not flat all across. */
+    public List<Flat> flats() {
+        final List<Flat> flats = new ArrayList<>();
+        for (int k = 0; k + 1 < left.size(); k++) {
+            flats.addAll(flats(k));
+        }
+        return flats;
+    }
+
+    /** The two of one length of it. */
+    List<Flat> flats(final int k) {
+        return List.of(new Flat(List.of(left.get(k), right.get(k), right.get(k + 1))), new Flat(List.of(left.get(k),
+                right.get(k + 1), left.get(k + 1))));
+    }
+
+    /** Its corners, all round it: along its left edge and back along its right. */
+    public List<Spot> round() {
+        final List<Spot> round = new ArrayList<>(left);
+        round.addAll(right.reversed());
+        return round;
+    }
+
+    /** The same from {@code corner}. */
+    public Strip from(final Spot corner) {
+        return new Strip(left.stream().map(one -> one.minus(corner)).toList(), right.stream().map(one -> one.minus(
+                corner)).toList());
+    }
+
+    /** The same so much higher. */
+    public Strip raised(final double by) {
+        return from(new Spot(0, -by, 0));
+    }
+
+    /** It with so much more all round it, going on there as it does. */
+    public Strip wider(final double by) {
+        final List<Spot> lefts = new ArrayList<>();
+        final List<Spot> rights = new ArrayList<>();
+        for (int k = 0; k < left.size(); k++) {
+            lefts.add(on(right.get(k), left.get(k), by));
+            rights.add(on(left.get(k), right.get(k), by));
+        }
+        for (final List<Spot> side : List.of(lefts, rights)) {
+            side.addFirst(on(side.get(1), side.getFirst(), by));
+            side.addLast(on(side.get(side.size() - 2), side.getLast(), by));
+        }
+        return new Strip(lefts, rights);
+    }
+
+    /** So far beyond {@code to}, going on from {@code from}. */
+    private Spot on(final Spot from, final Spot to, final double by) {
+        final Spot way = to.minus(from);
+        return to.plus(way.times(by / Math.hypot(way.across(), way.along())));
+    }
+
+    /** Whether {@code next} goes on from where this ends. */
+    public boolean goesOn(final Strip next) {
+        return next.left.getFirst().minus(left.getLast()).length() < SAME
+                && next.right.getFirst().minus(right.getLast()).length() < SAME;
+    }
+
+    /** The two as one, {@code next} going on from this. */
+    public Strip then(final Strip next) {
+        final List<Spot> lefts = new ArrayList<>(left);
+        final List<Spot> rights = new ArrayList<>(right);
+        lefts.addAll(next.left.subList(1, next.left.size()));
+        rights.addAll(next.right.subList(1, next.right.size()));
+        return new Strip(lefts, rights);
+    }
+}

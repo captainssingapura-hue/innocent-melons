@@ -6,6 +6,7 @@ import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.demos.aotai.AoTaiBase;
+import melons.innocent.grounds.core.Dug;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.Earthly;
@@ -63,9 +64,10 @@ class AoTaiRoadBaseTest {
         final Stretch road = composed.stretches().getFirst();
         final Scene scene = composed.scene();
         final Underneath all = new Underneath(new InScene(scene, false), -1e6);
-        final Underneath bare = new Underneath(new InScene(scene.changes().gone(road.name()).scene(), false), -1e6);
+        final Underneath bare = new Underneath(new InScene(scene.changes().gone(road.laid().getFirst().name()).scene(),
+                false), -1e6);
         final Earthly earthly = composed.earthly();
-        final Bounds round = road.dug().round();
+        final Bounds round = road.dug().stream().map(Dug::round).reduce(Bounds::and).orElseThrow();
         final Random chance = new Random(4);
         int on = 0;
         for (int k = 0; k < 4_000; k++) {

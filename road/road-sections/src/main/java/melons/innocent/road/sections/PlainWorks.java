@@ -100,6 +100,16 @@ public final class PlainWorks implements Works {
         return spec.along() == Side.LEFT ? List.of(along, other) : List.of(other, along);
     }
 
+    /**
+     * Its left edge and its right from so far along it to so far, in centimetres, each as high as it is there: at as
+     * many places the one as the other, no further apart than {@code apart}.
+     */
+    public List<List<Pose>> sides(final double apart, final double from, final double to) {
+        final List<Pose> along = line(apart, 0, 0, from, to);
+        final List<Pose> other = line(apart, spec.from().lanes().width(), spec.lanes().width(), from, to);
+        return spec.along() == Side.LEFT ? List.of(along, other) : List.of(other, along);
+    }
+
     @Override
     public List<Way> ways() {
         return IntStream.rangeClosed(1, spec.lanes().count()).mapToObj(k -> new Way(Way.MAIN, k, Way.MAIN, k))
@@ -117,10 +127,15 @@ public final class PlainWorks implements Works {
     }
 
     private List<Pose> line(final double apart, final double first, final double last) {
-        final int steps = (int) Math.max(1, Math.ceil(length() / apart));
+        return line(apart, first, last, 0, length());
+    }
+
+    private List<Pose> line(final double apart, final double first, final double last, final double from,
+                            final double to) {
+        final int steps = (int) Math.max(1, Math.ceil((to - from) / apart));
         final List<Pose> line = new ArrayList<>();
         for (int k = 0; k <= steps; k++) {
-            final double s = length() * k / steps;
+            final double s = from + (to - from) * k / steps;
             final double in = top.between(s, first, last);
             final Spine.Spot at = top.spot(s, in);
             line.add(new Pose(at.x(), at.z(), top.high(s, in), 0));

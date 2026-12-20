@@ -3,76 +3,92 @@ package melons.innocent.grounds.core;
 import melons.innocent.core.motion.Spot;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
- * The top of a piece of earthwork: a bed between two edges, told at as many places along the one as along the other,
- * and from all round it a side that leans outward, up for something dug or down for something banked.
+ * The top of a piece of earthwork: a bed, and from all round it a side that leans outward, up for something dug or down
+ * for something banked. How it leans and how far out it goes may change along the bed; at either end it is as it is at
+ * the corners there.
  *
- * @param left  the bed's left edge, the way it goes
- * @param right its right edge
- * @param rise  how much its sides go up for as much as they go out; less than nothing, down
- * @param out   how far out they go, in centimetres
+ * @param bed    the bed
+ * @param lefts  how the side at its left edge goes, at each of the bed's places
+ * @param rights and at its right
  */
-public record Formed(List<Spot> left, List<Spot> right, double rise, double out) {
+public record Formed(Strip bed, List<Slant> lefts, List<Slant> rights) {
 
     public Formed {
-        left = List.copyOf(left);
-        right = List.copyOf(right);
-        if (left.size() != right.size() || left.size() < 2) {
-            throw new IllegalArgumentException("a bed is told at two places at least, and as often along each edge");
+        lefts = List.copyOf(lefts);
+        rights = List.copyOf(rights);
+        if (lefts.size() != bed.left().size() || rights.size() != bed.left().size()) {
+            throw new IllegalArgumentException("how a side goes is told at each of the bed's places");
         }
     }
 
-    /** The bed alone. */
-    public List<Flat> bed() {
-        final List<Flat> flats = new ArrayList<>();
-        for (int k = 0; k + 1 < left.size(); k++) {
-            // two to each length, since a bed that tilts more as it goes is not flat from edge to edge
-            flats.add(new Flat(List.of(left.get(k), right.get(k), right.get(k + 1))));
-            flats.add(new Flat(List.of(left.get(k), right.get(k + 1), left.get(k + 1))));
-        }
-        return flats;
+    /** One whose sides go alike all round. */
+    public Formed(final Strip bed, final Slant alike) {
+        this(bed, Collections.nCopies(bed.left().size(), alike), Collections.nCopies(bed.left().size(), alike));
     }
 
     /** Bed and sides. */
     public List<Flat> flats() {
-        final List<Flat> flats = new ArrayList<>(bed());
-        final List<Spot> round = round();
-        final List<Spot> edge = edge();
-        for (int k = 0; k < round.size(); k++) {
-            final int next = (k + 1) % round.size();
-            flats.add(new Flat(List.of(round.get(k), round.get(next), edge.get(next))));
-            flats.add(new Flat(List.of(round.get(k), edge.get(next), edge.get(k))));
+        return lengths().stream().flatMap(List::stream).toList();
+    }
+
+    /** Bed and sides, length by length along it; the sides at its ends are of the first and the last. */
+    public List<List<Flat>> lengths() {
+        final List<Spot> left = edge(true);
+        final List<Spot> right = edge(false);
+        final int last = bed.left().size() - 2;
+        final List<List<Flat>> lengths = new ArrayList<>();
+        for (int k = 0; k <= last; k++) {
+            final List<Flat> flats = new ArrayList<>(bed.flats(k));
+            flats.addAll(side(bed.left().get(k), bed.left().get(k + 1), left.get(k + 1), left.get(k)));
+            flats.addAll(side(bed.right().get(k), bed.right().get(k + 1), right.get(k + 1), right.get(k)));
+            if (k == 0) {
+                flats.addAll(side(bed.right().getFirst(), bed.left().getFirst(), left.getFirst(), right.getFirst()));
+            }
+            if (k == last) {
+                flats.addAll(side(bed.left().getLast(), bed.right().getLast(), right.getLast(), left.getLast()));
+            }
+            lengths.add(flats);
         }
-        return flats;
+        return lengths;
     }
 
-    /** The bed's corners, all round it: along its left edge and back along its right. */
-    public List<Spot> round() {
-        final List<Spot> round = new ArrayList<>(left);
-        round.addAll(right.reversed());
-        return round;
+    private List<Flat> side(final Spot one, final Spot other, final Spot beyond, final Spot out) {
+        return List.of(new Flat(List.of(one, other, beyond)), new Flat(List.of(one, beyond, out)));
     }
 
-    /** Where its sides end, a corner to each of the bed's. */
+    /** Where its sides end, all round, a corner to each of the bed's: along the left and back along the right. */
     public List<Spot> edge() {
-        final List<Spot> round = round();
-        // which way round the bed they go says on which hand of each edge the outside is
-        final double hand = Math.signum(new Clip().twice(round));
+        final List<Spot> edge = new ArrayList<>(edge(true));
+        edge.addAll(edge(false).reversed());
+        return edge;
+    }
+
+    /** Where its side on the left ends, or on the right. */
+    private List<Spot> edge(final boolean left) {
+        final List<Spot> along = left ? bed.left() : bed.right();
+        final List<Spot> other = left ? bed.right() : bed.left();
+        final List<Slant> slants = left ? lefts : rights;
+        final double hand = left ? -1 : 1;
+        final int last = along.size() - 1;
         final List<Spot> edge = new ArrayList<>();
-        for (int k = 0; k < round.size(); k++) {
-            final Spot here = round.get(k);
-            final Spot one = outward(round.get((k + round.size() - 1) % round.size()), here, hand);
-            final Spot other = outward(here, round.get((k + 1) % round.size()), hand);
-            // so far square to both the edges that meet there
-            final Spot both = one.plus(other).times(out / (1 + one.dot(other)));
-            edge.add(here.plus(new Spot(both.across(), rise * out, both.along())));
+        for (int k = 0; k <= last; k++) {
+            // square to both the edges that meet there: at an end, the one along it and the one across
+            final Spot one = k > 0 ? outward(along.get(k - 1), along.get(k), hand) : outward(other.get(0), along.get(0),
+                    hand);
+            final Spot next = k < last ? outward(along.get(k), along.get(k + 1), hand) : outward(along.get(last), other
+                    .get(last), hand);
+            final Slant slant = slants.get(k);
+            final Spot both = one.plus(next).times(slant.out() / (1 + one.dot(next)));
+            edge.add(along.get(k).plus(new Spot(both.across(), slant.rise() * slant.out(), both.along())));
         }
         return edge;
     }
 
-    /** The way out of the bed over the edge between two corners, level and one long. */
+    /** The way to that hand of whoever goes from one corner to another, level and one long. */
     private Spot outward(final Spot from, final Spot to, final double hand) {
         return new Spot(hand * (to.along() - from.along()), 0, hand * (from.across() - to.across())).unit();
     }

@@ -13,4 +13,9 @@ public interface Massed extends Scalar {
 
     /** Its solids, each a part with no parts of its own. */
     List<Umbrella> solids();
+
+    /** The same, each as it lies in the thing's own frame: turned, where its box then fits it more closely. */
+    default List<Umbrella.Fitted> lengths() {
+        return solids().stream().map(one -> new Umbrella.Fitted(new Frame(), one)).toList();
+    }
 }

@@ -13,46 +13,56 @@ import melons.innocent.core.faces.Patch;
 import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Boxes;
-import melons.innocent.core.scene.Faceted;
-import melons.innocent.grounds.core.Formed;
+import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Mass;
-import melons.innocent.grounds.core.Several;
-import melons.innocent.road.sections.Section;
+import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.works.earth.Sheets;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * An aspect of a section of road, from its specification and nothing else: the pavement between its two sides, as thick
- * everywhere, its top where the section's is.
+ * An aspect of a part of a section, from its top and nothing else: the pavement between its two edges, as thick
+ * everywhere. Its underside is over the sea; the others are in its own frame, which begins at the left corner of where
+ * it begins.
  */
-public record SectionShapeOf(Attribute stated, Which which) implements Derivation {
+record PartShapeOf(Attribute top, Which which) implements Derivation {
 
     /** Which aspect. */
-    public enum Which { BOXES, SOLID, FACES }
+    enum Which { UNDERSIDE, BOXES, SOLID, FACES }
 
     @Override
     public String name() {
-        return "an aspect of a section of road: " + which.name().toLowerCase();
+        return "an aspect of a part of a road: " + which.name().toLowerCase();
     }
 
     @Override
     public List<Stage> stages() {
-        return List.of(new Own(List.of(stated)));
+        return List.of(new Own(List.of(top)));
     }
 
     @Override
     public ValueObject computed(final Told told) {
-        final Edges edges = new Edges((Section) told.all(0, ValueObject.class).getFirst());
-        final Formed top = new Formed(edges.left(), edges.right(), 1, 0);
+        final Strip over = told.all(0, Strip.class).getFirst();
+        final Strip own = over.from(over.left().getFirst());
         final double thick = new Pavement().thick();
-        final Several solid = new Several(top.bed().stream().map(flat -> new Faceted(flat.thick(thick))).toList());
+        final Mass solid = new Mass(own, paired(own.flats()), thick);
         return switch (which) {
-            case BOXES -> new Boxes(List.of(solid.bounds()));
-            case SOLID -> new Mass(solid);
-            case FACES -> new Faces(List.of(), List.of(new Sheets().of(top.bed(), new Cover(new Materials.Asphalt())),
-                    sides(top.round(), thick)));
+            case UNDERSIDE -> over.raised(-thick);
+            case BOXES -> new Boxes(solid.boxes());
+            case SOLID -> solid;
+            case FACES -> new Faces(List.of(), List.of(new Sheets().of(own.flats(), new Cover(new Materials
+                    .Asphalt())), sides(own.round(), thick)));
         };
+    }
+
+    /** The two pieces of each length of a strip. */
+    private List<List<Flat>> paired(final List<Flat> flats) {
+        final List<List<Flat>> pairs = new ArrayList<>();
+        for (int k = 0; k < flats.size(); k += 2) {
+            pairs.add(flats.subList(k, k + 2));
+        }
+        return pairs;
     }
 
     /** Its sides all round, straight down: along its left edge and back along its right. */

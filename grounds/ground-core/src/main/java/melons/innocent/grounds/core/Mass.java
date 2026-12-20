@@ -1,17 +1,62 @@
 package melons.innocent.grounds.core;
 
 import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Faceted;
+import melons.innocent.core.scene.Form;
+import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Massed;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Umbrella;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/** A thing's own shape where it is one solid made of several beside each other. */
-public record Mass(Several form) implements Massed, Scalar {
+/**
+ * The shape of something long, in short lengths one after another: each a solid with a box of its own, turned as that
+ * length goes, so that what is far along it is never looked at. Where one length goes on into the next is nobody's to
+ * know.
+ */
+public record Mass(List<Umbrella.Fitted> lengths) implements Massed, Scalar {
+
+    /** How many pieces of its strip make a length. */
+    private static final int MANY = 4;
+
+    public Mass {
+        lengths = List.copyOf(lengths);
+    }
+
+    /** All that is under the pieces of {@code tops} for so far straight down, {@code along} being the way it goes. */
+    public Mass(final Strip along, final List<List<Flat>> tops, final double thick) {
+        this(new Mass(List.of()).made(along, tops, thick));
+    }
+
+    private List<Umbrella.Fitted> made(final Strip along, final List<List<Flat>> tops, final double thick) {
+        final List<Umbrella.Fitted> made = new ArrayList<>();
+        for (int k = 0; k < tops.size(); k += MANY) {
+            final int next = Math.min(tops.size(), k + MANY);
+            final Spot at = along.left().get(k);
+            final Spot way = along.left().get(next).minus(at);
+            final Frame frame = new Frame(at, Math.toDegrees(Math.atan2(way.across(), way.along())));
+            final Several form = new Several(tops.subList(k, next).stream().flatMap(List::stream).map(flat ->
+                    new Faceted(flat.thick(thick).stream().map(face -> face.stream().map(frame::inward).toList())
+                            .toList())).toList());
+            made.add(new Umbrella.Fitted(frame, new Plain(form.bounds(), form)));
+        }
+        return made;
+    }
+
+    /** The boxes round its lengths, upright in its own frame. */
+    public List<Bounds> boxes() {
+        return lengths.stream().map(Umbrella.Fitted::round).toList();
+    }
 
     @Override
     public List<Umbrella> solids() {
-        return List.of(new Plain(form.bounds(), form));
+        return lengths.stream().<Umbrella>map(one -> new Plain(one.round(), spot -> {
+            final Form.Off off = one.umbrella().form().orElseThrow().off(one.stands().inward(spot));
+            return new Form.Off(off.far(), one.stands().turned().turned(off.out()));
+        })).toList();
     }
 }

@@ -1,53 +1,77 @@
 package melons.innocent.maps.aotai.road;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
-import melons.innocent.grounds.roads.Bed;
-import melons.innocent.grounds.roads.BedText;
-import melons.innocent.road.sections.Owned;
-import melons.innocent.road.sections.Section;
+import melons.innocent.grounds.roads.LaidRoad;
+import melons.innocent.grounds.works.earth.Earthwork;
+import melons.innocent.grounds.works.earth.EarthworkText;
+import melons.innocent.grounds.works.earth.Matching;
+import melons.innocent.road.sections.PlainSection;
+import melons.innocent.road.sections.PlainWorks;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * The groundworks of the road along the ridge that are specified so far, each written down beside the road's own
- * specification, and the section each is under. Nothing here knows the land.
+ * specification. Nothing here knows the land.
  */
 public record RidgeGroundworks() implements StatelessFunctionalObject {
 
-    /**
-     * Where a groundwork is written down, and which stretch its section is of.
-     *
-     * @param file      the file
-     * @param stretch   the stretch, counted from the west from one
-     * @param westbound whether that is of the westbound carriageway
-     */
-    public record Under(String file, int stretch, boolean westbound) {
+    private static final double METRE = 100;
+
+    /** Where each is written down. */
+    private static final List<String> FILES = List.of("eastbound-3-from-1167.txt");
+
+    /** All of them, as they are written. */
+    public List<Earthwork> all() {
+        return FILES.stream().map(this::read).toList();
     }
 
-    /** All of them. */
-    public List<Under> all() {
-        return List.of(new Under("eastbound-3-at-1166.txt", 3, false));
-    }
-
-    /** One of them, as it is written. */
-    public Bed bed(final Under under) {
-        try (InputStream in = RidgeGroundworks.class.getResourceAsStream("groundwork/" + under.file())) {
+    private Earthwork read(final String file) {
+        try (InputStream in = RidgeGroundworks.class.getResourceAsStream("groundwork/" + file)) {
             if (in == null) {
-                throw new IllegalStateException("no groundwork is written in " + under.file());
+                throw new IllegalStateException("no groundwork is written in " + file);
             }
-            return new BedText().read(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            return new EarthworkText().read(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         } catch (final IOException failed) {
-            throw new IllegalStateException("it could not be read: " + under.file(), failed);
+            throw new IllegalStateException("it could not be read: " + file, failed);
         }
     }
 
-    /** The section of that stretch called {@code name}. */
-    public Section section(final Under under, final String name) {
-        return new RidgeRoads().trace(under.stretch(), under.westbound()).cut(List.of(), new Owned.Owner.OfRoad(
-                RidgeRoads.NAME)).sections().stream().map(Owned::section).filter(one -> one.name().equals(name))
-                .findFirst().orElseThrow(() -> new IllegalStateException("the road has no section called " + name));
+    /** The road's sections, by their names. */
+    private Map<String, PlainSection> sections() {
+        return new RidgeRoads().map().sections().stream().map(one -> (PlainSection) one.section()).collect(Collectors
+                .toMap(PlainSection::name, Function.identity()));
+    }
+
+    /** Each with the road it supports on it, on a land whose height of nothing is so many centimetres over the sea. */
+    public List<LaidRoad> laid(final double datum) {
+        final Map<String, PlainSection> sections = sections();
+        return all().stream().map(work -> laid(work, sections, datum)).toList();
+    }
+
+    /** One that is written down or is yet to be, with the road on it. */
+    public LaidRoad laid(final Earthwork work, final double datum) {
+        return laid(work, sections(), datum);
+    }
+
+    private LaidRoad laid(final Earthwork work, final Map<String, PlainSection> sections, final double datum) {
+        return new LaidRoad(work, work.supports().stream().map(part -> {
+            if (!sections.containsKey(part.of())) {
+                throw new IllegalStateException("the road has no section called " + part.of());
+            }
+            return sections.get(part.of());
+        }).toList(), datum);
+    }
+
+    /** How they match the road. */
+    public Matching matching() {
+        return new Matching(sections().values().stream().collect(Collectors.toMap(PlainSection::name, one ->
+                new PlainWorks(one).length() / METRE)), all());
     }
 }

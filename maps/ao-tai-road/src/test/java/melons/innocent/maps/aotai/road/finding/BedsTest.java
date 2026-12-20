@@ -1,9 +1,10 @@
 package melons.innocent.maps.aotai.road.finding;
 
-import melons.innocent.grounds.roads.Bed;
-import melons.innocent.grounds.roads.BedText;
-import melons.innocent.grounds.roads.Bedded;
+import melons.innocent.grounds.roads.LaidRoad;
 import melons.innocent.grounds.works.Base;
+import melons.innocent.grounds.works.earth.Earthwork;
+import melons.innocent.grounds.works.earth.Fitted;
+import melons.innocent.grounds.works.earth.Matching;
 import melons.innocent.maps.aotai.AoTai;
 import melons.innocent.maps.aotai.road.RidgeGroundworks;
 import org.junit.jupiter.api.Assumptions;
@@ -30,12 +31,23 @@ class BedsTest {
                     + "_00_E107_00_DEM.tif")), "the elevation cache has not the files");
         }
         final Base ridge = new AoTai().chart().base();
-        final RidgeGroundworks works = new RidgeGroundworks();
-        for (final RidgeGroundworks.Under under : works.all()) {
-            final Bed bed = works.bed(under);
-            assertEquals(List.of(), new Bedded(works.section(under, bed.name()), bed, ridge.natural(), ridge.called()
-                    .datum()).problems());
-            assertEquals(new BedText().read(new Beds().text(under, bed.name())), bed);
+        final double datum = ridge.called().datum();
+        for (final LaidRoad road : new RidgeGroundworks().laid(datum)) {
+            final Earthwork work = road.work();
+            assertEquals(List.of(), new Fitted(work, road.undersides(), ridge.natural(), datum).problems(), work
+                    .name());
+            assertEquals(new Beds().found(ridge, work.supports().getFirst()), work);
         }
+    }
+
+    @Test
+    void theyMatchTheRoadAndWhatIsNotSupportedYetIsSaid() {
+        final Matching matching = new RidgeGroundworks().matching();
+        assertEquals(List.of(), matching.problems());
+        final double missing = matching.missing().stream().mapToDouble(part -> part.to() - part.from()).sum();
+        final double supported = matching.works().stream().flatMap(work -> work.supports().stream()).mapToDouble(
+                part -> part.to() - part.from()).sum();
+        assertEquals(matching.built().values().stream().mapToDouble(Double::doubleValue).sum(), missing + supported,
+                0.01);
     }
 }

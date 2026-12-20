@@ -1,0 +1,137 @@
+package melons.innocent.grounds.works.earth;
+
+import melons.innocent.core.motion.Spot;
+import melons.innocent.grounds.core.Ground;
+import melons.innocent.grounds.core.Heights;
+import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.core.Trench;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * An earthwork has its surface from whatever it supports, a road or a building alike, unless it states one; and is
+ * proposed, written, read and checked the same way. Nothing here is a road.
+ */
+class EarthworkTest {
+
+    private static final double DATUM = 10_000;
+
+    /** A hillside that falls three metres in ten, and is not quite even. */
+    private record Hillside() implements Heights {
+
+        @Override
+        public double high(final double across, final double along) {
+            return 5_000 - 0.3 * along + 50 * Math.sin(across / 700);
+        }
+
+        @Override
+        public Ground cover(final double high, final double upward) {
+            return Ground.GRASS;
+        }
+    }
+
+    private final Relief land = new Relief(new Hillside(), 400_000, 400_000, 100_000, 1_000);
+    /** The underside of a house of ten metres by eight, level. */
+    private final Strip house = new Strip(List.of(new Spot(0, DATUM + 5_000, 800), new Spot(1_000, DATUM + 5_000, 800)),
+            List.of(new Spot(0, DATUM + 5_000, 0), new Spot(1_000, DATUM + 5_000, 0)));
+
+    private Earthwork.Part part(final String of, final double to) {
+        return new Earthwork.Part(of, 0, to);
+    }
+
+    private Earthwork work(final List<Earthwork.Part> supports, final Optional<Strip> surface) {
+        final Sides sides = new Sides(List.of(new Sides.At(0, new Sides.Side(1, 3), new Sides.Side(0.667, 6))));
+        return new Earthwork("an earthwork", supports, surface, sides, sides, 4);
+    }
+
+    @Test
+    void itsSurfaceIsHadFromWhatItSupports() {
+        final Strip bed = new Bed(work(List.of(part("a house", 10)), Optional.empty()), List.of(house)).strip();
+        // the house is set into it by 30 cm, and it goes half a metre beyond the house every way
+        bed.round().forEach(corner -> assertEquals(DATUM + 5_030, corner.up(), 1e-9));
+        assertEquals(-50, bed.left().getFirst().across(), 1e-9);
+        assertEquals(850, bed.left().getFirst().along(), 1e-9);
+        assertEquals(1_050, bed.right().getLast().across(), 1e-9);
+        assertEquals(-50, bed.right().getLast().along(), 1e-9);
+    }
+
+    @Test
+    void thingsThatGoOnOneFromAnotherHaveOneSurfaceAndOthersHaveNone() {
+        final Strip next = new Strip(List.of(new Spot(1_000, DATUM + 5_000, 800), new Spot(1_600, DATUM + 5_040, 800)),
+                List.of(new Spot(1_000, DATUM + 5_000, 0), new Spot(1_600, DATUM + 5_040, 0)));
+        final List<Earthwork.Part> both = List.of(part("a house", 10), part("a ramp", 6));
+        final Strip bed = new Bed(work(both, Optional.empty()), List.of(house, next)).strip();
+        assertEquals(5, bed.left().size(), "its ends, and where the one goes on from the other, and a verge");
+        assertEquals(1_700, bed.along().getLast(), 1);
+        final Strip apart = next.from(new Spot(-300, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Bed(work(both, Optional.empty()), List.of(house, apart))
+                .strip());
+        // but a surface may be stated for the two of them, if it is even under both
+        final Strip level = new Strip(List.of(new Spot(-100, DATUM + 5_030, 900), new Spot(2_500, DATUM + 5_030, 900)),
+                List.of(new Spot(-100, DATUM + 5_030, -100), new Spot(2_500, DATUM + 5_030, -100)));
+        final List<String> problems = new ArrayList<>(new Fitted(work(both, Optional.of(level)), List.of(house, apart),
+                land, DATUM).problems());
+        assertTrue(problems.removeIf(one -> one.contains("a ramp") && one.contains("cm into it")), "the ramp is not");
+        assertTrue(problems.stream().noneMatch(one -> one.contains("a house")), problems.toString());
+    }
+
+    @Test
+    void aSurfaceThatIsStatedIsKeptAndOneThatSupportsNothingHasToStateIt() {
+        final Strip stated = house.raised(700);
+        assertEquals(stated, new Bed(work(List.of(), Optional.of(stated)), List.of()).strip());
+        assertThrows(IllegalArgumentException.class, () -> work(List.of(), Optional.empty()));
+    }
+
+    @Test
+    void oneIsProposedThatFitsAndIsReadAsItIsWritten() {
+        final List<Earthwork.Part> supports = List.of(part("a house", 10));
+        final Earthwork found = new Proposed("under a house", supports, List.of(house), land, DATUM).found();
+        assertEquals(List.of(), new Fitted(found, List.of(house), land, DATUM).problems());
+        assertEquals(found, new EarthworkText().read(new EarthworkText().text(found, "found")));
+        final Earthwork stated = work(supports, Optional.of(house.raised(30).wider(50)));
+        final String written = new EarthworkText().text(stated, "stated");
+        assertEquals(written, new EarthworkText().text(new EarthworkText().read(written), "stated"));
+        // the same surface, had and stated, is the same to whoever asks
+        final Trench had = new Trench(new Sided(found).dug(new Bed(found, List.of(house)).strip()).flats());
+        final Trench told = new Trench(new Sided(new Earthwork(found.name(), supports, stated.surface(), found.left(),
+                found.right(), found.deep())).dug(stated.surface().orElseThrow()).flats());
+        for (double x = -200; x <= 1_200; x += 37) {
+            assertEquals(had.high(x, 400), told.high(x, 400), 1e-9);
+        }
+    }
+
+    @Test
+    void oneThatDoesNotFitIsSaidNotTo() {
+        final List<Earthwork.Part> supports = List.of(part("a house", 10));
+        final Sides near = new Sides(List.of(new Sides.At(0, new Sides.Side(1, 0.1), new Sides.Side(0.667, 0.1))));
+        final List<String> found = new Fitted(new Earthwork("short", supports, Optional.empty(), near, near, 0.5), List
+                .of(house), land, DATUM).problems();
+        assertTrue(found.stream().anyMatch(one -> one.startsWith("where it is dug its sides end")), found.toString());
+        assertTrue(found.stream().anyMatch(one -> one.startsWith("where it is banked up its sides end")), "banked");
+        assertTrue(found.stream().anyMatch(one -> one.startsWith("its earth ends")), "too shallow");
+    }
+
+    @Test
+    void theRoutesMatchOrItIsSaidWhereTheyDoNot() {
+        final Map<String, Double> built = Map.of("east", 100.0, "west", 80.0);
+        final Earthwork one = work(List.of(new Earthwork.Part("east", 0, 60)), Optional.empty());
+        // one that carries a part of either, as a shared one does
+        final Earthwork both = work(List.of(new Earthwork.Part("east", 60, 100), new Earthwork.Part("west", 10, 80)),
+                Optional.empty());
+        assertEquals(List.of(), new Matching(built, List.of(one, both)).problems());
+        assertEquals(List.of(new Earthwork.Part("west", 0, 10)), new Matching(built, List.of(one, both)).missing());
+        final Earthwork over = work(List.of(new Earthwork.Part("east", 50, 120), new Earthwork.Part("north", 0, 5)),
+                Optional.empty());
+        final List<String> wrong = new Matching(built, List.of(one, over)).problems();
+        assertEquals(3, wrong.size(), "twice, too far and of nothing there is: " + wrong);
+    }
+}

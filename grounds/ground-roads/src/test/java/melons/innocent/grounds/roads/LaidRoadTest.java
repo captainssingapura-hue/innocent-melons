@@ -11,11 +11,14 @@ import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.Earthly;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.grounds.works.Stretch;
+import melons.innocent.grounds.works.earth.Earthwork;
+import melons.innocent.grounds.works.earth.Fitted;
+import melons.innocent.grounds.works.earth.Proposed;
+import melons.innocent.grounds.works.earth.Sides;
 import melons.innocent.road.sections.End;
 import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.Run;
-import melons.innocent.road.sections.Section;
 import melons.innocent.road.core.Crossfall;
 import melons.innocent.road.core.Curvature;
 import melons.innocent.road.core.Grade;
@@ -23,17 +26,19 @@ import melons.innocent.road.spec.Pose;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A section of road that bends and climbs across a hillside, partly in it and partly over it, laid on a groundwork that
- * is specified apart from it.
+ * A part of a section of road that bends and climbs across a hillside, partly in it and partly over it, laid on an
+ * earthwork that is specified apart from it and has its surface from it.
  */
-class LaidSectionTest {
+class LaidRoadTest {
 
     /** How high over the sea the land's height of nothing is. */
     private static final double DATUM = 20_000;
@@ -54,41 +59,37 @@ class LaidSectionTest {
 
     private final Relief land = new Relief(new Hillside(), 400_000, 400_000, 100_000, 1_000);
     private final Lanes lanes = new Lanes(1, 350, 150);
-    private final Section section = new PlainSection("a bend on the hillside", new End(new Pose(0, 0, DATUM + 4_960,
-            80), new Grade(3), new Crossfall(2.5), new Curvature(1.0 / 19_000), lanes), new Run(4_400, new Curvature(1.0
-                    / 19_000), new Grade(3), new Crossfall(2.5)), lanes);
-    private final Bed bed = new Bedding(section, land, DATUM).found();
+    private final End begins = new End(new Pose(0, 0, DATUM + 4_960, 80), new Grade(3), new Crossfall(2.5),
+            new Curvature(1.0 / 19_000), lanes);
+    private final PlainSection section = new PlainSection("a bend on the hillside", begins, new Run(4_400,
+            new Curvature(1.0 / 19_000), new Grade(3), new Crossfall(2.5)), lanes);
+    private final List<Earthwork.Part> part = List.of(new Earthwork.Part(section.name(), 4, 40));
+    private final Earthwork work = new Proposed("a bank and a cutting", part, road(any()).undersides(), land, DATUM)
+            .found();
 
-    @Test
-    void aGroundworkIsFoundForItThatFitsItAndTheLandAndIsReadAsItIsWritten() {
-        assertEquals(List.of(), new Bedded(section, bed, land, DATUM).problems());
-        assertEquals(bed, new BedText().read(new BedText().text(bed, "found")));
+    /** One whose sides nothing is said of yet. */
+    private Earthwork any() {
+        final Sides sides = new Sides(List.of(new Sides.At(0, new Sides.Side(1, 1), new Sides.Side(1, 1))));
+        return new Earthwork("a bank and a cutting", part, Optional.empty(), sides, sides, 1);
+    }
+
+    private LaidRoad road(final Earthwork under) {
+        return new LaidRoad(under, List.of(section), DATUM);
     }
 
     @Test
-    void aGroundworkThatDoesNotFitIsSaidNotTo() {
-        final Bed short1 = new Bed(bed.name(), bed.crosses(), new Bed.Side(1, 0.1), new Bed.Side(0.667, 0.1), bed
-                .foot());
-        assertEquals(2, new Bedded(section, short1, land, DATUM).problems().size(), "neither side meets the land");
-        final List<Bed.Cross> sunk = bed.crosses().stream().map(cross -> new Bed.Cross(sunk(cross.left()), sunk(cross
-                .right()))).toList();
-        assertTrue(new Bedded(section, new Bed(bed.name(), sunk, bed.dug(), bed.banked(), bed.foot()), land, DATUM)
-                .problems().stream().anyMatch(one -> one.contains("stands 25.0 cm over")), "5 cm too low");
-        assertFalse(new Bedded(section, new Bed("another", bed.crosses(), bed.dug(), bed.banked(), bed.foot()), land,
-                DATUM).problems().isEmpty());
-    }
-
-    private Bed.Place sunk(final Bed.Place place) {
-        return new Bed.Place(place.x(), place.z(), place.up() - 0.05);
+    void anEarthworkIsProposedForAPartOfItThatFitsItAndTheLand() {
+        assertEquals(List.of(), new Fitted(work, road(work).undersides(), land, DATUM).problems());
+        assertThrows(IllegalArgumentException.class, () -> new LaidRoad(work, List.of(), DATUM));
     }
 
     @Test
     void whatIsStoodOnIsTheRoadAndBesideItWhatTheGroundworkMakesOfTheLand() {
-        final Stretch road = new LaidSection(section, bed, DATUM).on(land);
-        final Composed composed = new Composed(new Sited(land, List.of(), List.of()), List.of(road));
-        final Underneath below = new Underneath(new InScene(new Composed(new Sited(land.with(List.of(road.dug())),
-                List.of(), List.of()), List.of(road)).scene(), false), -100_000);
-        final Earthly earthly = composed.earthly();
+        final Stretch road = road(work).on(land);
+        assertTrue(road.dug().size() > 2, "in lengths: " + road.dug().size());
+        final Composed composed = new Composed(new Sited(land.with(road.dug()), List.of(), List.of()), List.of(road));
+        final Underneath below = new Underneath(new InScene(composed.scene(), false), -100_000);
+        final Earthly earthly = new Composed(new Sited(land, List.of(), List.of()), List.of(road)).earthly();
         final Random chance = new Random(9);
         int dug = 0;
         int banked = 0;
@@ -98,8 +99,9 @@ class LaidSectionTest {
             final double z = -3_000 + 5_500 * chance.nextDouble();
             final double top = below.under(x, z);
             final double natural = land.made(x, z);
+            final double dugTo = road.dug().stream().mapToDouble(one -> one.high(x, z)).min().orElseThrow();
             final var deck = section.works().height(x, z);
-            if (deck.isPresent()) {
+            if (deck.isPresent() && Math.abs(top - 20 - dugTo) < 2) {
                 // straight from place to place along it, where the section itself bends
                 assertEquals(deck.getAsDouble() - DATUM, top, 2, "on the road, at " + x + ", " + z);
                 on++;
@@ -108,7 +110,7 @@ class LaidSectionTest {
             } else if (top > natural + 1) {
                 banked++;
             }
-            if (Math.abs(top - 20 - road.dug().high(x, z)) > 2) {
+            if (Math.abs(top - 20 - dugTo) > 2) {
                 assertTrue(earthly.at(new Spot(x, top - 1, z)).solid());
                 assertFalse(earthly.at(new Spot(x, top + 1, z)).solid());
             }
@@ -118,7 +120,7 @@ class LaidSectionTest {
 
     @Test
     void ofItsEarthOnlyWhatIsAboveTheLandIsSeen() {
-        final Stretch road = new LaidSection(section, bed, DATUM).on(land);
+        final Stretch road = road(work).on(land);
         final List<Patch> seen = road.banked().faces().sheets().getFirst().patches();
         assertFalse(seen.isEmpty());
         for (final Patch patch : seen) {

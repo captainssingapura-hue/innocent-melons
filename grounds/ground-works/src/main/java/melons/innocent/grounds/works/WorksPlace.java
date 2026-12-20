@@ -97,9 +97,11 @@ public final class WorksPlace implements Place {
             }
         }
         for (final Stretch one : composed.stretches()) {
-            works.add(drawn(card, laid, meshed.pieces(one.banked().faces()), scene.frame(new Path(one.work()))));
-            works.add(drawn(card, laid, meshed.pieces(one.laid().faces()), scene.frame(new Path(one.name()))));
-            lines.append(String.format("%n%s: laid on a groundwork of its own", one.name()));
+            works.add(drawn(card, laid, meshed.pieces(one.banked().faces()), scene.frame(new Path(one.name()))));
+            for (final Stretch.Laid on : one.laid()) {
+                works.add(drawn(card, laid, meshed.pieces(on.body().faces()), scene.frame(new Path(on.name()))));
+                lines.append(String.format("%n%s: on %s", on.name(), one.name()));
+            }
         }
         return lines.toString();
     }
