@@ -195,7 +195,17 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
         told.drawn(pass, camera, stand.subject().name());
         if (clothed()) {
             dressed.drawn(pass, camera, false);
-        } else {
+        }
+    }
+
+    /**
+     * What is shown of it for inspection, laid over the finished picture and no part of the subject: as the engine is
+     * told, the boxes the solids near the figure's middle are first looked for by and a light at the nearest spot of
+     * each; at choice the spaces, and how far each thing reaches with all attached to it.
+     */
+    @Override
+    public void laidOver(final Pass pass, final Camera camera) {
+        if (!clothed()) {
             stand.asked(middle(), near.value() * METRE).stream().limit(MOST).forEach(asked -> {
                 final Vec3 colour = asked.off().far() > 0 ? new Vec3(1, 0.7, 0.1) : new Vec3(1, 0.1, 0.1);
                 edges.drawn(pass, camera, stand.scene().place(asked.path()), 0.8, colour);

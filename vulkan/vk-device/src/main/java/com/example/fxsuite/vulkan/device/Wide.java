@@ -212,8 +212,9 @@ public final class Wide implements AutoCloseable {
 
     /**
      * The picture just drawn brought onto {@code shown}, by {@code commands}: the levels drawn, where they are asked
-     * for; then drawing begun on {@code shown}, its depths cleared, and the last look drawn over all of it. What is
-     * drawn after this is drawn on {@code shown}, over what the last look drew.
+     * for; then drawing begun on {@code shown}, against the depths the scene was drawn against, kept, and the last
+     * look drawn over all of it. What is drawn after this is drawn on {@code shown}, over what the last look drew,
+     * hidden by what of the scene is nearer, as it is where the scene is drawn on what is shown itself.
      */
     void brought(final VkCommandBuffer commands, final Ground shown) {
         final Levels at = levels.orElseThrow();
@@ -222,10 +223,7 @@ public final class Wide implements AutoCloseable {
         if (times > 1) {
             gathered(commands, strokes, at);
             if (time < times - 1) {
-                strokes.moved(shown.colours(), Move.TO_BE_DRAWN_ON);
-                strokes.moved(shown.depths().image(), Move.TO_BE_DRAWN_AGAINST);
-                covered(commands, shown.view(), shown.width(), shown.height(), last, at.last(), lastly,
-                        Optional.of(shown.depths()));
+                shownOn(commands, strokes, shown, at);
                 return;
             }
         }
@@ -244,10 +242,15 @@ public final class Wide implements AutoCloseable {
             }
         }
         meter.measured(this, commands, at);
+        shownOn(commands, strokes, shown, at);
+    }
+
+    /** Drawing begun on {@code shown}, against the scene's depths in {@code at}, and the last look drawn over it. */
+    private void shownOn(final VkCommandBuffer commands, final Strokes strokes, final Ground shown, final Levels at) {
         strokes.moved(shown.colours(), Move.TO_BE_DRAWN_ON);
-        strokes.moved(shown.depths().image(), Move.TO_BE_DRAWN_AGAINST);
+        strokes.moved(at.depths().image(), Move.TO_BE_DRAWN_AGAINST_AGAIN);
         covered(commands, shown.view(), shown.width(), shown.height(), last, at.last(), lastly,
-                Optional.of(shown.depths()));
+                Optional.of(at.depths()));
     }
 
     /**
@@ -271,7 +274,7 @@ public final class Wide implements AutoCloseable {
     /**
      * Drawing begun on the picture seen as {@code onto}, {@code width} pixels by {@code height}, and {@code with}
      * drawn over all of it, reading what {@code reading} has and told {@code told}. Against {@code depths} where
-     * there are any, cleared, drawing is left begun for what comes after; with none, it is ended.
+     * there are any, as they are, drawing is left begun for what comes after; with none, it is ended.
      */
     void covered(final VkCommandBuffer commands, final Kept<Of.View> onto, final int width,
                          final int height, final Covering with, final Kept<Of.Bound> reading, final Filling told,
@@ -287,8 +290,7 @@ public final class Wide implements AutoCloseable {
                     .layerCount(1).pColorAttachments(on);
             depths.ifPresent(sheet -> whole.pDepthAttachment(VkRenderingAttachmentInfo.calloc(stack).sType$Default()
                     .imageView(sheet.view().raw()).imageLayout(VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL)
-                    .loadOp(VK_ATTACHMENT_LOAD_OP_CLEAR).storeOp(VK_ATTACHMENT_STORE_OP_DONT_CARE)
-                    .clearValue(clear -> clear.depthStencil().depth(0))));
+                    .loadOp(VK_ATTACHMENT_LOAD_OP_LOAD).storeOp(VK_ATTACHMENT_STORE_OP_DONT_CARE)));
             vkCmdBeginRendering(commands, whole);
             vkCmdSetViewport(commands, 0, VkViewport.calloc(1, stack).width(width).height(height).maxDepth(1));
             final VkRect2D.Buffer within = VkRect2D.calloc(1, stack);

@@ -365,6 +365,7 @@ public final class Walk {
             stood.apply(seen).accept(pass);
             // what is laid over the picture is laid over it as it is shown, whatever its brightness
             pass.laidOver();
+            staged.place().laidOver(pass, camera);
             roaming.overlaid(pass, staged.overlay().over(camera, aspect), blend);
         };
         // lit by the lights the place says, where they light anything; made as many times over as asked, and gathered

@@ -195,6 +195,12 @@ public final class WorksPlace implements Place {
     }
 
     @Override
+    public void laidOver(final Pass pass, final Camera camera) {
+        land.laidOver(pass, camera);
+        towers.laidOver(pass, camera);
+    }
+
+    @Override
     public void close() {
         works.forEach(way -> way.forEach(one -> {
             one.whole().close();

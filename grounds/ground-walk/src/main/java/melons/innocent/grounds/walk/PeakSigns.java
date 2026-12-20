@@ -30,8 +30,9 @@ import java.util.Map;
  * thin post and two lines of letters of their own light, turned to the eye and as large as keeps them one size
  * in the picture however far off. While a summit is analysed its sign says so, in red, with the height the land
  * has it at; once known, its name and the height its name is known by, in green, or, where nothing fits it, the
- * land's own height alone, in amber. They are things of the picture, hidden by whatever stands nearer, and are in
- * the way of no ray. A slider in the walk's window says over what height peaks are looked for, metres over the
+ * land's own height alone, in amber. They are aids, no part of the land: laid over the finished picture in the
+ * screen's own colours, hidden by whatever stands nearer, never lit, measured, mirrored or in the way of a ray; the
+ * same by day and by night. A slider in the walk's window says over what height peaks are looked for, metres over the
  * sea; {@code -Dpeaks.over=} says where it begins, and {@code -Dpeaks.most=} how many signs are drawn at most,
  * the highest first.
  */
@@ -68,7 +69,7 @@ public final class PeakSigns implements AutoCloseable {
         final double high = Math.ceil((datum + top) / 10_000) * 100;
         this.over = new Dial("Peaks named over, metres over the sea", low, high, Double.parseDouble(
                 System.getProperty("peaks.over", Double.toString(Math.round((low + high) / 200) * 100))));
-        // where brightness is true, as bright as a lit sign's letters: 3,000 candelas a square metre
+        // laid over the finished picture, its glow is the colour it is told as a screen shows it, whatever its strength
         this.light = new Looked(card, new Look(laid, new Surface(new Colour(0, 0, 0), List.of(), new Colour(0, 0,
                 0), 1).glowing(new Tint().colour(), 3_000)));
         this.post = new Shaped(card, laid, new Cuboid(1, 1, 1).formed(), false);
@@ -116,7 +117,7 @@ public final class PeakSigns implements AutoCloseable {
         return new Said(sign.named().get().name(), known, new Vec3(0.35, 1, 0.45));
     }
 
-    /** The signs, drawn as {@code camera} sees them. Nothing, where what is drawn is gathered for rays. */
+    /** The signs, drawn as {@code camera} sees them, over the finished picture. Nothing, where gathered for rays. */
     public void drawn(final Pass pass, final Camera camera) {
         if (pass.gathers()) {
             return;
