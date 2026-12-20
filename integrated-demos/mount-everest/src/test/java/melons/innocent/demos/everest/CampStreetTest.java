@@ -145,8 +145,8 @@ class CampStreetTest {
         assertEquals(Optional.of(path), last.space(last.frame(path).outward(new Spot(300, 150, 0))), "downstairs");
         final Sited.Plot row = street.plot(mcdonalds.letting().host());
         assertEquals(Optional.of(new Path(row.name())), last.thing(RESTAURANT).attached().parent(), "in its row");
-        assertEquals(Optional.of(new Path(row.work())), last.thing(row.name()).attached().parent(),
-                "on its groundwork");
+        assertEquals(Optional.empty(), last.thing(row.name()).attached().parent(), "its row at the top level");
+        assertTrue(last.roots().contains(row.work()), "and its groundwork beside it");
         assertTrue(last.thing("the figure").attached().parent().orElseThrow().thing().equals(RESTAURANT),
                 "standing on the restaurant's own floor: " + last.thing("the figure").attached());
     }

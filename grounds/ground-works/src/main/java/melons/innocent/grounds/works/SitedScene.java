@@ -28,7 +28,11 @@ import java.util.TreeMap;
  */
 record SitedScene(Sited sited, Map<Kind, Stand> stands, Furniture furniture, Optional<Stand> furnished) {
 
-    /** The land, each groundwork attached to it, and each building attached to its groundwork or set on the land. */
+    /**
+     * The land, and each groundwork and each building at the top level beside it, where it stands in the world: what
+     * is stacked is attached to nothing, and is found by the index of all that stands at the top level. What is
+     * within a building, or carried, is attached still.
+     */
     Scene scene() {
         sited.stands().forEach(stand -> stand.fits(stand.moves()));
         Changes changes = sited.land().scene().changes();
@@ -36,10 +40,9 @@ record SitedScene(Sited sited, Map<Kind, Stand> stands, Furniture furniture, Opt
             final Frame at = new Frame(new Spot(plot.site().across(), plot.site().foot(), plot.site().along()));
             final Umbrella building = stands.get(plot.kind()).umbrella(plot.stood());
             if (plot.filled().isPresent()) {
-                changes = changes.set(plot.work(), umbrella(plot), new Path(Stacked.LAND), at)
-                        .set(plot.name(), building, new Path(plot.work()), new Frame());
+                changes = changes.rooted(plot.work(), umbrella(plot), at).rooted(plot.name(), building, at);
             } else {
-                changes = changes.set(plot.name(), building, new Path(Stacked.LAND), at);
+                changes = changes.rooted(plot.name(), building, at);
             }
         }
         final Changes made = changes;

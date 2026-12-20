@@ -105,15 +105,18 @@ class GroundworkTest {
     }
 
     @Test
-    void theGroundworkIsAttachedToTheLandAndTheHouseToItAndWithNoneTheHouseIsOnTheLandItself() {
+    void theGroundworkAndTheHouseStandAtTheTopLevelWhereTheyAreInTheWorldAttachedToNothing() {
         for (final Sited sited : List.of(piers, block)) {
             final Scene scene = sited.scene();
-            assertEquals(Optional.of(new Path(Stacked.LAND)), scene.thing(plot.work()).attached().parent());
-            assertEquals(Optional.of(new Path(plot.work())), scene.thing(Rim.HOUSE).attached().parent());
+            // what is stacked is attached to nothing: it is found by the index of what stands at the top level
+            assertEquals(Optional.empty(), scene.thing(plot.work()).attached().parent());
+            assertEquals(Optional.empty(), scene.thing(Rim.HOUSE).attached().parent());
+            assertTrue(scene.roots().containsAll(List.of(Stacked.LAND, plot.work(), Rim.HOUSE)));
+            assertEquals(plot.site().foot(), scene.frame(new Path(plot.work())).outward(new Spot(0, 0, 0)).up(), 1e-9);
             assertEquals(plot.site().foot(), scene.frame(new Path(Rim.HOUSE)).outward(new Spot(0, 0, 0)).up(), 1e-9);
         }
         final Scene alone = bare.scene();
-        assertEquals(Optional.of(new Path(Stacked.LAND)), alone.thing(Rim.HOUSE).attached().parent());
+        assertEquals(Optional.empty(), alone.thing(Rim.HOUSE).attached().parent());
         assertFalse(alone.things().containsKey(plot.work()), "and no groundwork is in the scene");
         assertEquals(plot.site().foot(), alone.frame(new Path(Rim.HOUSE)).outward(new Spot(0, 0, 0)).up(), 1e-9);
     }
