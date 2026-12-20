@@ -101,7 +101,7 @@ public record Carriageway(String name, boolean westbound, Optional<Place> begins
         return new End(new Pose(at.x(), at.z(), heights.getFirst().up() * METRE, at.heading(next) + (westbound ? BACK
                 : 0)), new Grade(rises * (westbound ? -PERCENT : PERCENT)), new Crossfall(Ramp.CAMBER), new
                         Curvature(0),
-                Ramp.LANES);
+                new RidgeStandard().lanes());
     }
 
     /** The heights it comes to the way it goes, those by the ramps among them, {@code length} being how long it is. */

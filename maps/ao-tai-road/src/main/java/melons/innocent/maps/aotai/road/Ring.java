@@ -6,6 +6,7 @@ import melons.innocent.road.core.Design;
 import melons.innocent.road.core.Grade;
 import melons.innocent.road.core.Spiral;
 import melons.innocent.road.sections.End;
+import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.Run;
 import melons.innocent.road.sections.Way;
@@ -25,13 +26,13 @@ record Ring(double x, double z, double round) {
 
     /** How far round the carriageway's left edge goes, the one toward the middle, in centimetres. */
     double edge() {
-        return round * METRE - Ramp.LANES.width() / 2;
+        return round * METRE - lanes().width() / 2;
     }
 
     /** How long it is eased into the ring, and out of it. */
     double eased() {
         return EASY * new Spiral(new Curvature(0), new Curvature(1 / edge())).length(new Design(RidgeRoad.WINDING
-                .speed(), Ramp.LANES.width()));
+                .speed(), lanes().width()));
     }
 
     /**
@@ -42,14 +43,18 @@ record Ring(double x, double z, double round) {
         final double edge = edge();
         // gone into the ring from nought, heading along the map: where its middle is from there
         final End in = new PlainSection("into a ring", new End(new Pose(0, 0, 0, 0), new Grade(0), new Crossfall(0),
-                new Curvature(0), Ramp.LANES), new Run(eased(), new Curvature(-1 / edge), new Grade(0), new Crossfall(
-                        0)), Ramp.LANES).works().out(Way.MAIN);
+                new Curvature(0), lanes()), new Run(eased(), new Curvature(-1 / edge), new Grade(0), new Crossfall(
+                        0)), lanes()).works().out(Way.MAIN);
         final double turned = StrictMath.toRadians(in.at().heading());
         final double aside = edge * StrictMath.cos(turned) - in.at().x();
         final double along = on * (in.at().z() + edge * StrictMath.sin(turned));
         final double to = StrictMath.toRadians(heading);
         return new End(new Pose(x * METRE + aside * StrictMath.cos(to) + along * StrictMath.sin(to), z * METRE - aside
                 * StrictMath.sin(to) + along * StrictMath.cos(to), up * METRE, heading), new Grade(slope),
-                new Crossfall(Ramp.CAMBER), new Curvature(0), Ramp.LANES);
+                new Crossfall(Ramp.CAMBER), new Curvature(0), lanes());
+    }
+
+    private Lanes lanes() {
+        return new RidgeStandard().lanes();
     }
 }

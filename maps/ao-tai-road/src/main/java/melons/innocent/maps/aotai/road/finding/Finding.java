@@ -3,6 +3,7 @@ package melons.innocent.maps.aotai.road.finding;
 import melons.innocent.maps.aotai.AoTai;
 import melons.innocent.maps.aotai.road.Carriageway;
 import melons.innocent.maps.aotai.road.Landing;
+import melons.innocent.maps.aotai.road.RidgeStandard;
 import melons.innocent.maps.aotai.road.Ramp;
 import melons.innocent.maps.aotai.road.RidgeRoad;
 import melons.innocent.maps.aotai.road.Written;
@@ -141,7 +142,7 @@ public final class Finding {
     private double eases() {
         final double round = TIGHTEST * METRE;
         return new Spiral(new Curvature(0), new Curvature(1 / round)).length(new Design(RidgeRoad.ALONG.speed(),
-                Ramp.LANES.width())) * EASY * TIGHTEST / METRE;
+                new RidgeStandard().lanes().width())) * EASY * TIGHTEST / METRE;
     }
 
     private Carriageway.Place told(final Place place) {

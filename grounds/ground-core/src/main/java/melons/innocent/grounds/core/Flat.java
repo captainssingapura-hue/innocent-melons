@@ -92,6 +92,11 @@ public record Flat(List<Spot> corners) implements Scalar {
         return over(corners.stream().map(one -> one.minus(new Spot(0, thick, 0))).toList());
     }
 
+    /** The faces of all that is between it and {@code foot}, which is under it and has as many corners. */
+    List<List<Spot>> downTo(final Flat foot) {
+        return over(foot.corners);
+    }
+
     private List<List<Spot>> over(final List<Spot> foot) {
         final List<List<Spot>> faces = new ArrayList<>(List.of(corners, foot));
         for (int corner = 0; corner < corners.size(); corner++) {

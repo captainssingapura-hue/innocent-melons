@@ -1,5 +1,9 @@
 package melons.innocent.maps.aotai.road.finding;
 
+import melons.innocent.grounds.core.Ground;
+import melons.innocent.grounds.core.Heights;
+import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Strip;
 import melons.innocent.grounds.roads.LaidRoad;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.under.Bridge;
@@ -8,8 +12,12 @@ import melons.innocent.grounds.works.under.Fitted;
 import melons.innocent.grounds.works.under.FittedBridge;
 import melons.innocent.grounds.works.under.Matching;
 import melons.innocent.grounds.works.under.Part;
+import melons.innocent.grounds.works.under.Sides;
 import melons.innocent.maps.aotai.AoTai;
+import melons.innocent.maps.aotai.road.PiersClear;
 import melons.innocent.maps.aotai.road.RidgeGroundworks;
+import melons.innocent.maps.aotai.road.RidgeRoads;
+import melons.innocent.road.sections.MapWorks;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
@@ -25,6 +33,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class BedsTest {
 
+    /** A land that is level. */
+    private record Plateau() implements Heights {
+
+        @Override
+        public double high(final double across, final double along) {
+            return 0;
+        }
+
+        @Override
+        public Ground cover(final double high, final double upward) {
+            return Ground.GRASS;
+        }
+    }
+
     @Test
     void everyGroundworkFitsItsSectionAndTheRidgeAndIsFoundAgain() {
         final Path cache = Path.of(System.getProperty("elevation.cache", System.getProperty("user.home")
@@ -35,6 +57,7 @@ class BedsTest {
         }
         final Base ridge = new AoTai().chart().base();
         final double datum = ridge.called().datum();
+        final PiersClear clear = new PiersClear(new MapWorks(new RidgeRoads().map()));
         for (final LaidRoad road : new RidgeGroundworks().laid(datum)) {
             final Part part = road.work().supports().getFirst();
             switch (road.work()) {
@@ -43,12 +66,25 @@ class BedsTest {
                     assertEquals(new Beds().found(ridge, part), work);
                 }
                 case Bridge bridge -> {
-                    assertEquals(List.of(), new FittedBridge(bridge, road.undersides(), ridge.natural(), datum)
-                            .problems());
+                    final FittedBridge fitted = new FittedBridge(bridge, road.undersides(), ridge.natural(), datum);
+                    assertEquals(List.of(), fitted.problems());
+                    assertEquals(List.of(), clear.problems(fitted.piers()));
                     assertEquals(new Beds().bridged(ridge, part), bridge);
                 }
             }
         }
+    }
+
+    @Test
+    void aPierInTheTurnsOfARampIsFound() {
+        // the road off the second ramp goes over the other carriageway's turns at once
+        final Bridge bridge = new Bridge("too near the ramp", List.of(new Part("Eastbound 3", 0, 60)), 0.3, new Bridge
+                .Girder(3, 3), List.of(new Bridge.Pier(20, 3, 3, 200)), new Sides.Side(1, 1));
+        final List<Strip> under = new RidgeGroundworks().laid(bridge, 0).undersides();
+        final Relief none = new Relief(new Plateau(), 100_000, 100_000, 100_000, 1_000);
+        final List<String> problems = new PiersClear(new MapWorks(new RidgeRoads().map())).problems(new FittedBridge(
+                bridge, under, none, 0).piers());
+        assertEquals(1, problems.size());
     }
 
     @Test

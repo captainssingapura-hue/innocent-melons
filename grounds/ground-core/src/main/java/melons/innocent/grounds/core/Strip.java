@@ -126,6 +126,32 @@ public record Strip(List<Spot> left, List<Spot> right) implements Scalar {
         return new Strip(lefts, rights);
     }
 
+    /** The same, told at the places so far along it too. */
+    public Strip told(final List<Double> places) {
+        final List<Double> along = along();
+        final List<Double> all = new ArrayList<>(along);
+        for (final double place : places) {
+            if (place > 0 && place < along.getLast() && all.stream().allMatch(one -> Math.abs(one - place) > SAME)) {
+                all.add(place);
+            }
+        }
+        all.sort(Double::compare);
+        return new Strip(all.stream().map(s -> at(left, along, s)).toList(), all.stream().map(s -> at(right, along, s))
+                .toList());
+    }
+
+    /** It so much lower at each of its places. */
+    public Strip lowered(final List<Double> by) {
+        final List<Spot> lefts = new ArrayList<>();
+        final List<Spot> rights = new ArrayList<>();
+        for (int k = 0; k < left.size(); k++) {
+            final Spot down = new Spot(0, by.get(k), 0);
+            lefts.add(left.get(k).minus(down));
+            rights.add(right.get(k).minus(down));
+        }
+        return new Strip(lefts, rights);
+    }
+
     /** It with so much more on either side, or less where that is less than nothing, and as long. */
     public Strip sideways(final double by) {
         return new Strip(leftward(0, by).left, rightward(0, by).right);

@@ -1,7 +1,6 @@
 package melons.innocent.maps.aotai.road;
 
 import melons.innocent.road.sections.End;
-import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.Step;
 import melons.innocent.road.sections.making.Trace;
 import melons.innocent.road.spec.Side;
@@ -26,8 +25,6 @@ import java.util.List;
 public record Ramp(double x, double z, double way, double west, double east, int turns, double inner, double outer)
         implements Landing {
 
-    /** What lies across either carriageway: one lane, its wide shoulder on the right. */
-    public static final Lanes LANES = new Lanes(75, List.of(350.0), 250);
     static final double CAMBER = 2.5;
     private static final double METRE = 100;
     private static final double PERCENT = 100;

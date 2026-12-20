@@ -21,10 +21,11 @@ public record Sheets() {
 
     /** All the faces of a block, each facing out of it. */
     public List<Patch> round(final Cast block) {
-        final Spot middle = block.top().corners().stream().reduce(Spot::plus).orElseThrow().times(1.0 / block.top()
-                .corners().size()).minus(new Spot(0, block.thick() / 2, 0));
+        final List<Spot> corners = new ArrayList<>(block.top().corners());
+        corners.addAll(block.foot().corners());
+        final Spot middle = corners.stream().reduce(Spot::plus).orElseThrow().times(1.0 / corners.size());
         final List<Patch> patches = new ArrayList<>();
-        for (final List<Spot> face : block.top().thick(block.thick())) {
+        for (final List<Spot> face : block.faces()) {
             patches.addAll(patches(face, away(face, middle)));
         }
         return patches;

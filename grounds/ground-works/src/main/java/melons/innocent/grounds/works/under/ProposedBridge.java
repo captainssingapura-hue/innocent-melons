@@ -5,13 +5,12 @@ import melons.innocent.grounds.core.Cast;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Proposes a bridge for something over a land, to be written down: spans as long as each other and none too long, each
- * pier as far down as it needs to go to stand in the land, and the land dug away from its deck just as far out as it
- * has to be. It is a proposal; the specification is what is written, and nobody asks this again.
+ * Proposes a bridge for something over a land, to be written down: its spans as long as suits how high it goes over the
+ * land, each pier as far down as it needs to go to stand in that, and the land dug away from its deck just as far out
+ * as it has to be. It is a proposal; the specification is what is written, and nobody asks this again.
  *
  * @param name     what the bridge is to be called
  * @param supports what it is to support
@@ -22,33 +21,35 @@ import java.util.List;
 public record ProposedBridge(String name, List<Part> supports, List<Strip> under, Relief land, double datum) {
 
     private static final double METRE = 100;
-    /** Its deck: how thick its slab is, and its girder, for spans no longer than this. In metres. */
+    /** How thick its slab is; and how wide its girder, for spans up to so long and for longer. */
     private static final double SLAB = 0.3;
-    private static final Bridge.Girder GIRDER = new Bridge.Girder(3, 1.5);
-    private static final double SPAN = 30;
-    /** A pier, how thick; and how far into the land it goes. */
-    private static final double THICK = 1.5;
+    private static final double SHORT = 40;
+    private static final double NARROW = 3;
+    private static final double BROAD = 4.5;
+    /** How far into the land a pier goes: so far, or as much of how high it is. */
     private static final double INTO = 3;
+    private static final double OF_HIGH = 0.05;
+    /** One higher than this goes out to its foot, so far for each metre. */
+    private static final double UPRIGHT = 30;
+    private static final double SPREAD = 0.0125;
     /** How steep the land is dug away, how far past it that goes, in centimetres, and the furthest. */
     private static final double STEEP = 1;
     private static final double PAST = 30;
     private static final double STEP = 0.5;
     private static final double FURTHEST = 40;
+    /** How often a pier's foot is looked for. */
+    private static final int AGAIN = 4;
 
     public Bridge found() {
-        final Bridge bare = bridge(List.of(), STEP);
-        final Strip bed = new Bed(bare, under).strip();
+        final Strip bed = new Bed(bridge(new Bridge.Girder(NARROW, 1), List.of(), STEP), under).strip();
         final double length = bed.along().getLast() / METRE;
-        final int spans = (int) Math.max(1, Math.ceil(length / SPAN));
-        final List<Bridge.Pier> piers = new ArrayList<>();
-        for (int k = 1; k < spans; k++) {
-            final Bridge.Pier some = new Bridge.Pier(Math.rint(length * k / spans * 10) / 10, GIRDER.wide(), THICK,
-                    bare.deep() + 1);
-            piers.add(new Bridge.Pier(some.along(), some.wide(), some.thick(), Math.ceil((down(new Built(bare, bed)
-                    .pier(some), bed, some) + INTO) / STEP) * STEP));
-        }
+        final Spans spans = new Spans(length, along -> over(bed, along));
+        final List<Spans.Place> places = spans.places();
+        final double longest = places.stream().mapToDouble(Spans.Place::span).max().orElse(0);
+        final Bridge.Girder girder = new Bridge.Girder(longest > SHORT ? BROAD : NARROW, spans.deeps(places));
+        final List<Bridge.Pier> piers = places.stream().map(place -> pier(girder, place, bed)).toList();
         for (double out = STEP; out <= FURTHEST; out += STEP) {
-            final Bridge one = bridge(piers, out);
+            final Bridge one = bridge(girder, piers, out);
             if (new Rim(land, datum).clear(new Built(one, bed).cleared(), 1) >= PAST) {
                 return one;
             }
@@ -56,15 +57,33 @@ public record ProposedBridge(String name, List<Part> supports, List<Strip> under
         throw new IllegalStateException("the land beside " + name + " cannot be dug away within " + FURTHEST + " m");
     }
 
-    private Bridge bridge(final List<Bridge.Pier> piers, final double out) {
-        return new Bridge(name, supports, SLAB, GIRDER, piers, new Sides.Side(STEEP, out));
+    private Bridge bridge(final Bridge.Girder girder, final List<Bridge.Pier> piers, final double out) {
+        return new Bridge(name, supports, SLAB, girder, piers, new Sides.Side(STEEP, out));
+    }
+
+    /** How high over the land the middle of the bridge's surface is, so far along it, in metres. */
+    private double over(final Strip bed, final double along) {
+        return new Rim(land, datum).over(bed.leftAt(along * METRE).plus(bed.rightAt(along * METRE)).times(0.5)) / METRE;
+    }
+
+    /** A pier that stands in the land there: the further down it goes the wider its foot, so it is looked for again. */
+    private Bridge.Pier pier(final Bridge.Girder girder, final Spans.Place place, final Strip bed) {
+        final Built bare = new Built(bridge(girder, List.of(), STEP), bed);
+        final double spread = over(bed, place.along()) > UPRIGHT ? SPREAD : 0;
+        double down = Math.max(over(bed, place.along()), 0) + SLAB + girder.deepAt(place.along()) + 1;
+        for (int again = 0; again < AGAIN; again++) {
+            final double deep = deep(bare.pier(new Bridge.Pier(place.along(), girder.wide(), place.thick(), down,
+                    spread)), bed, place.along());
+            down = Math.ceil((deep + Math.max(INTO, deep * OF_HIGH)) / STEP) * STEP;
+        }
+        return new Bridge.Pier(place.along(), girder.wide(), place.thick(), down, spread);
     }
 
     /** How far under the bridge's surface the lowest of the land under a pier is, in metres. */
-    private double down(final Cast pier, final Strip bed, final Bridge.Pier said) {
-        final double up = bed.leftAt(said.along() * METRE).plus(bed.rightAt(said.along() * METRE)).times(0.5).up();
+    private double deep(final Cast pier, final Strip bed, final double along) {
+        final double up = bed.leftAt(along * METRE).plus(bed.rightAt(along * METRE)).times(0.5).up();
         double lowest = Double.POSITIVE_INFINITY;
-        for (final Spot corner : pier.top().corners()) {
+        for (final Spot corner : pier.foot().corners()) {
             lowest = Math.min(lowest, land.made(corner.across(), corner.along()) + datum);
         }
         return (up - lowest) / METRE;

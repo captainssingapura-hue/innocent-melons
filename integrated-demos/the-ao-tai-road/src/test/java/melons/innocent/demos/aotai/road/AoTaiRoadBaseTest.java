@@ -67,7 +67,8 @@ class AoTaiRoadBaseTest {
         for (final Stretch one : composed.stretches()) {
             without = without.gone(one.laid().getFirst().name());
         }
-        final Underneath bare = new Underneath(new InScene(without.scene(), false), -1e6);
+        final InScene unpaved = new InScene(without.scene(), false);
+        final Underneath bare = new Underneath(unpaved, -1e6);
         final Earthly earthly = composed.earthly();
         final Random chance = new Random(4);
         int on = 0;
@@ -80,7 +81,11 @@ class AoTaiRoadBaseTest {
                     .along() + 1_000);
             final double top = bare.under(x, z);
             assertTrue(earthly.at(new Spot(x, top - 1, z)).solid(), "ground just under what is stood on");
-            assertFalse(earthly.at(new Spot(x, top + 1, z)).solid(), "and nothing just over it");
+            if (earthly.at(new Spot(x, top + 1, z)).solid()) {
+                // within the side of a pier, which leans too little to be stood on: whoever walks is kept out of it
+                assertFalse(unpaved.barring(unpaved.figure(new Spot(x, top + 12, z))).isEmpty(), "nothing over it");
+                continue;
+            }
             final double over = all.under(x, z) - top;
             // none, or the road 20 cm over it, or that and the kerb or the barrier along it
             assertTrue(Math.abs(over) < 0.1 || over > 18.5 && over < 115, "the road over it or none: " + over);

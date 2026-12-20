@@ -45,7 +45,7 @@ public record Mass(List<Umbrella.Fitted> lengths) implements Massed, Scalar {
             final Spot way = along.left().get(next).minus(at);
             final Frame frame = new Frame(at, Math.toDegrees(Math.atan2(way.across(), way.along())));
             final Several form = new Several(casts.subList(k, next).stream().flatMap(List::stream).map(cast ->
-                    new Faceted(cast.top().thick(cast.thick()).stream().map(face -> face.stream().map(frame::inward)
+                    new Faceted(cast.faces().stream().map(face -> face.stream().map(frame::inward)
                             .toList()).toList())).toList());
             made.add(new Umbrella.Fitted(frame, new Plain(form.bounds(), form)));
         }

@@ -28,6 +28,11 @@ record Built(Bridge bridge, Strip bed) {
 
     private static final double METRE = 100;
 
+    Built {
+        // told wherever its girder's depth is stated as well, so that it is as deep there as is said
+        bed = bed.told(bridge.girder().deeps().stream().map(deep -> deep.along() * METRE).toList());
+    }
+
     private Slab slab() {
         return new Slab(bed, bridge.slab() * METRE);
     }
@@ -36,22 +41,30 @@ record Built(Bridge bridge, Strip bed) {
         final Strip under = bed.raised(-bridge.slab() * METRE);
         final Spot across = bed.right().getFirst().minus(bed.left().getFirst());
         final double inward = (Math.hypot(across.across(), across.along()) - bridge.girder().wide() * METRE) / 2;
-        return new Slab(under.sideways(-inward), bridge.girder().deep() * METRE);
+        final Strip top = under.sideways(-inward);
+        return new Slab(top, top.lowered(bed.along().stream().map(s -> bridge.girder().deepAt(s / METRE) * METRE)
+                .toList()));
     }
 
-    /** A pier: upright, its sides along the bridge and across it as that goes there. */
+    /** A pier: its sides along the bridge and across it as that goes there, upright or going out to its foot. */
     Cast pier(final Bridge.Pier pier) {
         final double s = pier.along() * METRE;
         final Spot left = bed.leftAt(s);
         final Spot right = bed.rightAt(s);
         final Spot middle = left.plus(right).times(0.5);
         final Spot way = right.minus(left);
-        final Spot across = new Spot(way.across(), 0, way.along()).unit().times(pier.wide() * METRE / 2);
-        final Spot along = new Spot(-way.along(), 0, way.across()).unit().times(pier.thick() * METRE / 2);
-        final double lower = bridge.deep() * METRE - new Glue().thick();
-        final Spot head = middle.minus(new Spot(0, lower, 0));
-        return new Cast(new Flat(List.of(head.minus(across).minus(along), head.plus(across).minus(along), head.plus(
-                across).plus(along), head.minus(across).plus(along))), pier.down() * METRE - lower);
+        final Spot across = new Spot(way.across(), 0, way.along()).unit();
+        final Spot along = new Spot(-way.along(), 0, way.across()).unit();
+        final double lower = bridge.deepAt(pier.along()) * METRE - new Glue().thick();
+        final double out = pier.spread() * (pier.down() * METRE - lower);
+        return new Cast(level(middle.minus(new Spot(0, lower, 0)), across.times(pier.wide() * METRE / 2), along.times(
+                pier.thick() * METRE / 2)), level(middle.minus(new Spot(0, pier.down() * METRE, 0)), across.times(pier
+                        .wide() * METRE / 2 + out), along.times(pier.thick() * METRE / 2 + out)));
+    }
+
+    private Flat level(final Spot middle, final Spot across, final Spot along) {
+        return new Flat(List.of(middle.minus(across).minus(along), middle.plus(across).minus(along), middle.plus(across)
+                .plus(along), middle.minus(across).plus(along)));
     }
 
     Mass solid() {
@@ -82,7 +95,8 @@ record Built(Bridge bridge, Strip bed) {
 
     /** What is dug away for its deck: all that would be in it, and beside and behind it as steep as is said. */
     Formed cleared() {
-        return new Formed(bed.raised(-bridge.deep() * METRE), bridge.cleared());
+        return new Formed(bed.lowered(bed.along().stream().map(s -> bridge.deepAt(s / METRE) * METRE).toList()), bridge
+                .cleared());
     }
 
     Digs dug() {
