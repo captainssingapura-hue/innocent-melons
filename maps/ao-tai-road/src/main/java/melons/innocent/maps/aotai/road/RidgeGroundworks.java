@@ -7,6 +7,8 @@ import melons.innocent.grounds.works.earth.EarthworkText;
 import melons.innocent.grounds.works.earth.Matching;
 import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.PlainWorks;
+import melons.innocent.road.sections.RoadMap;
+import melons.innocent.road.sections.dressing.Dressing;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -43,15 +45,17 @@ public record RidgeGroundworks() implements StatelessFunctionalObject {
         }
     }
 
-    /** The road's sections, by their names. */
-    private Map<String, PlainSection> sections() {
-        return new RidgeRoads().map().sections().stream().map(one -> (PlainSection) one.section()).collect(Collectors
-                .toMap(PlainSection::name, Function.identity()));
+    /** The road's sections, by their names, each with what it has besides its pavement. */
+    private Map<String, LaidRoad.Of> sections() {
+        final RoadMap map = new RidgeRoads().map();
+        final Dressing usual = new RidgeStandard().dressing();
+        return map.sections().stream().map(one -> new LaidRoad.Of((PlainSection) one.section(), map.dressed(one).or(
+                usual))).collect(Collectors.toMap(one -> one.section().name(), Function.identity()));
     }
 
     /** Each with the road it supports on it, on a land whose height of nothing is so many centimetres over the sea. */
     public List<LaidRoad> laid(final double datum) {
-        final Map<String, PlainSection> sections = sections();
+        final Map<String, LaidRoad.Of> sections = sections();
         return all().stream().map(work -> laid(work, sections, datum)).toList();
     }
 
@@ -60,7 +64,7 @@ public record RidgeGroundworks() implements StatelessFunctionalObject {
         return laid(work, sections(), datum);
     }
 
-    private LaidRoad laid(final Earthwork work, final Map<String, PlainSection> sections, final double datum) {
+    private LaidRoad laid(final Earthwork work, final Map<String, LaidRoad.Of> sections, final double datum) {
         return new LaidRoad(work, work.supports().stream().map(part -> {
             if (!sections.containsKey(part.of())) {
                 throw new IllegalStateException("the road has no section called " + part.of());
@@ -71,7 +75,7 @@ public record RidgeGroundworks() implements StatelessFunctionalObject {
 
     /** How they match the road. */
     public Matching matching() {
-        return new Matching(sections().values().stream().collect(Collectors.toMap(PlainSection::name, one ->
-                new PlainWorks(one).length() / METRE)), all());
+        return new Matching(sections().values().stream().collect(Collectors.toMap(one -> one.section().name(),
+                one -> new PlainWorks(one.section()).length() / METRE)), all());
     }
 }

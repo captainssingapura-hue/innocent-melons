@@ -88,6 +88,62 @@ public record Strip(List<Spot> left, List<Spot> right) implements Scalar {
         return to.plus(way.times(by / Math.hypot(way.across(), way.along())));
     }
 
+    /** What lies beyond its left edge from so far out to so far, or within it where that is less than nothing. */
+    public Strip leftward(final double from, final double to) {
+        final List<Spot> lefts = new ArrayList<>();
+        final List<Spot> rights = new ArrayList<>();
+        for (int k = 0; k < left.size(); k++) {
+            lefts.add(on(right.get(k), left.get(k), to));
+            rights.add(on(right.get(k), left.get(k), from));
+        }
+        return new Strip(lefts, rights);
+    }
+
+    /** And beyond its right edge. */
+    public Strip rightward(final double from, final double to) {
+        final List<Spot> lefts = new ArrayList<>();
+        final List<Spot> rights = new ArrayList<>();
+        for (int k = 0; k < left.size(); k++) {
+            lefts.add(on(left.get(k), right.get(k), from));
+            rights.add(on(left.get(k), right.get(k), to));
+        }
+        return new Strip(lefts, rights);
+    }
+
+    /** As much of it as is from so far along it to so far. */
+    public Strip part(final double from, final double to) {
+        final List<Double> along = along();
+        final List<Spot> lefts = new ArrayList<>(List.of(at(left, along, from)));
+        final List<Spot> rights = new ArrayList<>(List.of(at(right, along, from)));
+        for (int k = 0; k < along.size(); k++) {
+            if (along.get(k) > from + SAME && along.get(k) < to - SAME) {
+                lefts.add(left.get(k));
+                rights.add(right.get(k));
+            }
+        }
+        lefts.add(at(left, along, to));
+        rights.add(at(right, along, to));
+        return new Strip(lefts, rights);
+    }
+
+    /** The place on its left edge that is so far along it; and on its right. */
+    public Spot leftAt(final double s) {
+        return at(left, along(), s);
+    }
+
+    public Spot rightAt(final double s) {
+        return at(right, along(), s);
+    }
+
+    private Spot at(final List<Spot> side, final List<Double> along, final double s) {
+        int k = 1;
+        while (k + 1 < along.size() && along.get(k) < s) {
+            k++;
+        }
+        final double share = (s - along.get(k - 1)) / (along.get(k) - along.get(k - 1));
+        return side.get(k - 1).plus(side.get(k).minus(side.get(k - 1)).times(share));
+    }
+
     /** Whether {@code next} goes on from where this ends. */
     public boolean goesOn(final Strip next) {
         return next.left.getFirst().minus(left.getLast()).length() < SAME

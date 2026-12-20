@@ -79,8 +79,9 @@ class AoTaiRoadBaseTest {
             assertTrue(earthly.at(new Spot(x, top - 1, z)).solid(), "ground just under what is stood on");
             assertFalse(earthly.at(new Spot(x, top + 1, z)).solid(), "and nothing just over it");
             final double over = all.under(x, z) - top;
-            assertTrue(Math.abs(over) < 0.1 || Math.abs(over - 20) < 1.5, "the road 20 cm over it or none: " + over);
-            on += over > 10 ? 1 : 0;
+            // none, or the road 20 cm over it, or that and the kerb or the rail along it
+            assertTrue(Math.abs(over) < 0.1 || over > 18.5 && over < 100, "the road over it or none: " + over);
+            on += Math.abs(over - 20) < 1.5 ? 1 : 0;
         }
         assertTrue(on > 400, "and it was looked at on the road: " + on);
     }

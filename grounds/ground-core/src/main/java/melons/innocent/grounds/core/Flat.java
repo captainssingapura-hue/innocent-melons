@@ -6,6 +6,7 @@ import melons.innocent.core.motion.Spot;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A flat piece of the top of some ground, level or leaning, that bulges everywhere: its corners in order round it, all
@@ -53,6 +54,22 @@ public record Flat(List<Spot> corners) implements Scalar {
             }
         }
         return true;
+    }
+
+    /**
+     * As much of {@code other} as is over or under this, laid on this: whatever lies flat on something is in the very
+     * planes that that is in. Nothing, where the two are beside each other.
+     */
+    public Optional<Flat> under(final Flat other) {
+        final Clip clip = new Clip();
+        List<Spot> left = other.corners;
+        for (int corner = 0; corner < corners.size(); corner++) {
+            final int side = corner;
+            left = clip.part(left, spot -> within(side, spot.across(), spot.along()));
+        }
+        final Plane plane = plane();
+        return clip.any(left) ? Optional.of(new Flat(left.stream().map(spot -> new Spot(spot.across(), plane.high(spot
+                .across(), spot.along()), spot.along())).toList())) : Optional.empty();
     }
 
     /** The box round it. */

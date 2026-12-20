@@ -29,19 +29,24 @@ public record Mass(List<Umbrella.Fitted> lengths) implements Massed, Scalar {
 
     /** All that is under the pieces of {@code tops} for so far straight down, {@code along} being the way it goes. */
     public Mass(final Strip along, final List<List<Flat>> tops, final double thick) {
-        this(new Mass(List.of()).made(along, tops, thick));
+        this(along, tops.stream().map(some -> some.stream().map(top -> new Cast(top, thick)).toList()).toList());
     }
 
-    private List<Umbrella.Fitted> made(final Strip along, final List<List<Flat>> tops, final double thick) {
+    /** All of {@code casts}, those of each piece of {@code along} together. */
+    public Mass(final Strip along, final List<List<Cast>> casts) {
+        this(new Mass(List.of()).made(along, casts));
+    }
+
+    private List<Umbrella.Fitted> made(final Strip along, final List<List<Cast>> casts) {
         final List<Umbrella.Fitted> made = new ArrayList<>();
-        for (int k = 0; k < tops.size(); k += MANY) {
-            final int next = Math.min(tops.size(), k + MANY);
+        for (int k = 0; k < casts.size(); k += MANY) {
+            final int next = Math.min(casts.size(), k + MANY);
             final Spot at = along.left().get(k);
             final Spot way = along.left().get(next).minus(at);
             final Frame frame = new Frame(at, Math.toDegrees(Math.atan2(way.across(), way.along())));
-            final Several form = new Several(tops.subList(k, next).stream().flatMap(List::stream).map(flat ->
-                    new Faceted(flat.thick(thick).stream().map(face -> face.stream().map(frame::inward).toList())
-                            .toList())).toList());
+            final Several form = new Several(casts.subList(k, next).stream().flatMap(List::stream).map(cast ->
+                    new Faceted(cast.top().thick(cast.thick()).stream().map(face -> face.stream().map(frame::inward)
+                            .toList()).toList())).toList());
             made.add(new Umbrella.Fitted(frame, new Plain(form.bounds(), form)));
         }
         return made;

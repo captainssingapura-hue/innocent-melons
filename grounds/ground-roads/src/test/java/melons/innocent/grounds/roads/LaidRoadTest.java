@@ -22,6 +22,7 @@ import melons.innocent.road.sections.Run;
 import melons.innocent.road.core.Crossfall;
 import melons.innocent.road.core.Curvature;
 import melons.innocent.road.core.Grade;
+import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.spec.Pose;
 import org.junit.jupiter.api.Test;
 
@@ -74,7 +75,7 @@ class LaidRoadTest {
     }
 
     private LaidRoad road(final Earthwork under) {
-        return new LaidRoad(under, List.of(section), DATUM);
+        return new LaidRoad(under, List.of(new LaidRoad.Of(section, new Dressing())), DATUM);
     }
 
     @Test

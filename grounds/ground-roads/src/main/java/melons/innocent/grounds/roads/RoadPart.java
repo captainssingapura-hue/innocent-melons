@@ -16,13 +16,16 @@ import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.physics.existences.Aspects;
 import melons.innocent.road.sections.PlainSection;
+import melons.innocent.road.sections.dressing.Dressing;
+import melons.innocent.road.spec.CarrierType;
 
 import java.util.HashMap;
 import java.util.Map;
 
 /**
  * A part of a road's section as a kind of existence: given the section's specification, and from where to where along
- * it the part is. Whoever supports it asks for its underside. It knows nothing of that, nor of the land.
+ * it the part is, and what it has besides its pavement. Whoever supports it asks for its underside. It knows nothing of
+ * that, nor of the land.
  */
 public record RoadPart() {
 
@@ -40,7 +43,17 @@ public record RoadPart() {
         return its("reach");
     }
 
-    /** Its top, over the sea. */
+    /** What it has besides its pavement. */
+    public Attribute dressing() {
+        return its("dressing");
+    }
+
+    /** What carries it. */
+    public Attribute carried() {
+        return its("carried");
+    }
+
+    /** Its pavement's top, over the sea. */
     public Attribute top() {
         return its("top");
     }
@@ -70,6 +83,8 @@ public record RoadPart() {
         final Map<Attribute, Slot> slots = new HashMap<>();
         slots.put(stated(), new Slot(PlainSection.class, new Source.Given()));
         slots.put(reach(), new Slot(Reach.class, new Source.Given()));
+        slots.put(dressing(), new Slot(Dressing.class, new Source.Usual(new Dressing())));
+        slots.put(carried(), new Slot(Carried.class, new Source.Usual(new Carried(CarrierType.EARTH))));
         slots.put(top(), new Slot(Strip.class, new Source.Derived(new TopOf(stated(), reach()))));
         slots.put(underside(), new Slot(Strip.class, shape(PartShapeOf.Which.UNDERSIDE)));
         slots.put(boxes(), new Slot(Boxes.class, shape(PartShapeOf.Which.BOXES)));
@@ -79,7 +94,7 @@ public record RoadPart() {
     }
 
     private Source shape(final PartShapeOf.Which which) {
-        return new Source.Derived(new PartShapeOf(top(), which));
+        return new Source.Derived(new PartShapeOf(top(), stated(), reach(), dressing(), carried(), which));
     }
 
     public Offers offers() {

@@ -22,6 +22,8 @@ import melons.innocent.grounds.works.earth.Earthwork;
 import melons.innocent.grounds.works.earth.Earthworks;
 import melons.innocent.grounds.works.earth.Supported;
 import melons.innocent.road.sections.PlainSection;
+import melons.innocent.road.sections.dressing.Dressing;
+import melons.innocent.road.spec.CarrierType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,17 +33,26 @@ import java.util.Map;
 /**
  * An earthwork with the parts of a road that it supports on it, from what is specified of either and nothing else.
  *
- * @param work     the earthwork
- * @param sections the section that each part it supports is of, in the same order
- * @param datum    how high over the sea the land's height of nothing is, in centimetres
+ * @param work  the earthwork
+ * @param roads the road that each part it supports is of, in the same order
+ * @param datum how high over the sea the land's height of nothing is, in centimetres
  */
-public record LaidRoad(Earthwork work, List<PlainSection> sections, double datum) implements Laying {
+public record LaidRoad(Earthwork work, List<Of> roads, double datum) implements Laying {
+
+    /**
+     * A section, and what it has besides its pavement.
+     *
+     * @param section  the section
+     * @param dressing that, as it is said of it, of its road or of its class
+     */
+    public record Of(PlainSection section, Dressing dressing) {
+    }
 
     public LaidRoad {
-        sections = List.copyOf(sections);
-        if (sections.size() != work.supports().size()) {
+        roads = List.copyOf(roads);
+        if (roads.size() != work.supports().size()) {
             throw new IllegalArgumentException(work.name() + " supports parts of " + work.supports().size()
-                    + " sections, and not of " + sections.size());
+                    + " sections, and not of " + roads.size());
         }
     }
 
@@ -57,14 +68,16 @@ public record LaidRoad(Earthwork work, List<PlainSection> sections, double datum
 
     private List<Existence> parts(final RoadPart road) {
         final List<Existence> parts = new ArrayList<>();
-        for (int k = 0; k < sections.size(); k++) {
+        for (int k = 0; k < roads.size(); k++) {
             final Earthwork.Part part = work.supports().get(k);
-            if (!part.of().equals(sections.get(k).name())) {
+            if (!part.of().equals(roads.get(k).section().name())) {
                 throw new IllegalArgumentException(work.name() + " supports " + part.name() + ", and not any of "
-                        + sections.get(k).name());
+                        + roads.get(k).section().name());
             }
-            parts.add(road.existence(part.name(), Map.of(road.stated(), sections.get(k), road.reach(), new Reach(part
-                    .from(), part.to()))));
+            final Of of = roads.get(k);
+            parts.add(road.existence(part.name(), Map.of(road.stated(), of.section(), road.reach(), new Reach(part
+                    .from(), part.to()), road.dressing(), of.dressing(), road.carried(), new Carried(
+                            CarrierType.EARTH))));
         }
         return parts;
     }
