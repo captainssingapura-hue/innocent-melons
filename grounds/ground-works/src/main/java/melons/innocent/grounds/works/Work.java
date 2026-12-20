@@ -29,7 +29,6 @@ public record Work(String name, Dug cut, List<Plain> put) implements Scalar {
                 return Does.ADDS;
             }
         }
-        return spot.up() > cut.high(spot
-                .across(), spot.along()) ? Does.REMOVES : Does.NOTHING;
+        return cut.gone(spot) ? Does.REMOVES : Does.NOTHING;
     }
 }

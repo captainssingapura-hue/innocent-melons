@@ -12,7 +12,7 @@ import melons.innocent.grounds.core.Strip;
 import java.util.List;
 
 /**
- * An aspect of a bridge or of a box tunnel, from its surface and what is stated of it, and from nothing of the land: in
+ * An aspect of a bridge or of a tunnel, from its surface and what is stated of it, and from nothing of the land: in
  * its own frame, which begins at the left corner of where its surface begins.
  */
 record StructureShapeOf(Attribute bed, Attribute stated, Which which) implements Derivation {
@@ -38,6 +38,7 @@ record StructureShapeOf(Attribute bed, Attribute stated, Which which) implements
         final Standing built = switch ((Supporting) own.get(1)) {
             case Bridge bridge -> new Built(bridge, bed);
             case BoxTunnel box -> new BuiltBox(box, bed);
+            case RoundTunnel round -> new BuiltRound(round, bed);
             case Earthwork earth -> throw new IllegalArgumentException(earth.name() + " is of earth, and not built");
         };
         return switch (which) {

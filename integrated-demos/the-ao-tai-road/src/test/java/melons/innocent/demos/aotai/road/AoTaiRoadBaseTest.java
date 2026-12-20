@@ -13,13 +13,23 @@ import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.Earthly;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.grounds.works.Stretch;
+import melons.innocent.grounds.works.under.BoxTunnel;
+import melons.innocent.grounds.works.under.Part;
+import melons.innocent.grounds.works.under.RoundTunnel;
+import melons.innocent.grounds.works.under.Supporting;
+import melons.innocent.maps.aotai.road.RidgeGroundworks;
+import melons.innocent.maps.aotai.road.RidgeRoads;
+import melons.innocent.road.sections.PlainWorks;
+import melons.innocent.road.spec.Pose;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -62,6 +72,8 @@ class AoTaiRoadBaseTest {
             }
         }
         walked(composed);
+        gone(composed, road.called().datum());
+        joined(composed, road.called().datum());
     }
 
     /** That what is stood on by each of its groundworks is what is answered there, those asked before the land. */
@@ -99,6 +111,65 @@ class AoTaiRoadBaseTest {
             on += Math.abs(over - 20) < 1.5 ? 1 : 0;
         }
         assertTrue(on > lengths.size() * MANY / 8, "and it was looked at on the road: " + on);
+    }
+
+    /** That whoever goes through a tunnel of either kind has the road under them all the way, and room. */
+    private void gone(final Composed composed, final double datum) {
+        final InScene scene = new InScene(composed.scene(), false);
+        final Underneath below = new Underneath(scene, -1e6);
+        final Map<String, PlainWorks> works = works();
+        int tunnels = 0;
+        for (final Supporting one : new RidgeGroundworks().all()) {
+            if (!(one instanceof BoxTunnel || one instanceof RoundTunnel)) {
+                continue;
+            }
+            tunnels++;
+            final Part part = one.supports().getFirst();
+            for (double s = part.from() + 0.5; s < part.to() - 1; s += 2) {
+                final List<List<Pose>> sides = works.get(part.of()).sides(100, s * 100, s * 100 + 50);
+                final Pose left = sides.getFirst().getFirst();
+                final Pose right = sides.getLast().getFirst();
+                final double x = (left.x() + right.x()) / 2;
+                final double z = (left.z() + right.z()) / 2;
+                final double road = (left.up() + right.up()) / 2 - datum;
+                assertEquals(road, below.under(x, z, road + 100), 1.5, "the road under them, in " + one.name());
+                assertTrue(scene.barring(scene.figure(new Spot(x, road + 12, z))).isEmpty(), "room in " + one.name());
+                assertTrue(below.under(x, z) > road + 500, "and something over them");
+            }
+        }
+        assertEquals(22, tunnels);
+    }
+
+    /** That nothing is in the way from one groundwork to the next, all across the road: not by a hand's breadth. */
+    private void joined(final Composed composed, final double datum) {
+        final InScene scene = new InScene(composed.scene(), false);
+        final Map<String, PlainWorks> works = works();
+        final List<Supporting> all = new RidgeGroundworks().all();
+        int joints = 0;
+        for (int k = 0; k + 1 < all.size(); k++) {
+            final Part one = all.get(k).supports().getFirst();
+            final Part next = all.get(k + 1).supports().getFirst();
+            if (!one.of().equals(next.of()) || Math.abs(one.to() - next.from()) > 0.01) {
+                continue;
+            }
+            joints++;
+            for (double s = one.to() - 1; s <= one.to() + 1; s += 0.1) {
+                final List<List<Pose>> sides = works.get(one.of()).sides(100, s * 100, s * 100 + 10);
+                final Pose left = sides.getFirst().getFirst();
+                final Pose right = sides.getLast().getFirst();
+                for (final double share : new double[] {0.15, 0.5, 0.85}) {
+                    final Spot feet = new Spot(left.x() + share * (right.x() - left.x()), left.up() + share * (right
+                            .up() - left.up()) - datum + 12, left.z() + share * (right.z() - left.z()));
+                    assertTrue(scene.barring(scene.figure(feet)).isEmpty(), "the way out of " + one.name());
+                }
+            }
+        }
+        assertTrue(joints > 200, "and there are many: " + joints);
+    }
+
+    private Map<String, PlainWorks> works() {
+        return new RidgeRoads().map().sections().stream().collect(Collectors.toMap(one -> one.section().name(),
+                one -> (PlainWorks) one.section().works()));
     }
 
     private Sited sited(final Base base) {

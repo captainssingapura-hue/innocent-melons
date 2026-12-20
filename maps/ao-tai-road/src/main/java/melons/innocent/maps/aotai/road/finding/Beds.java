@@ -9,6 +9,7 @@ import melons.innocent.grounds.works.under.Part;
 import melons.innocent.grounds.works.under.Proposed;
 import melons.innocent.grounds.works.under.ProposedBox;
 import melons.innocent.grounds.works.under.ProposedBridge;
+import melons.innocent.grounds.works.under.RoundTunnel;
 import melons.innocent.grounds.works.under.Sides;
 import melons.innocent.grounds.works.under.Supporting;
 import melons.innocent.grounds.works.under.SupportingText;
@@ -27,23 +28,26 @@ import java.util.Optional;
 
 /**
  * Finds the groundworks for a section of the ridge's road on the ridge, or for all of them, and writes each section's
- * down one after another, in a file of its own in the directory that is told. What none is found for is said.
+ * down one after another, in a file of its own in the directory that is told.
  */
 public final class Beds {
 
     private static final String SAID = "Found on the land by Beds, and kept. Its surface is had from the road.";
     /** How much of a section beside a ramp is the ramp's, in metres: past the other carriageway's turns. */
     private static final int RAMPS = 50;
+    /** A round tunnel: how wide from its middle, how high that is, how thick its concrete, and its box's roof. */
+    private static final double WIDE = 5;
+    private static final double MIDDLE = 2.5;
+    private static final double LINING = 0.5;
+    private static final double MOUTH = 5.7;
 
     public static void main(final String[] args) throws IOException {
         final Base ridge = new AoTai().chart().base();
         for (final PlainSection section : new Beds().sections()) {
             final List<Divided.Piece> pieces = new Beds().divided(ridge, section).pieces();
-            pieces.stream().filter(piece -> piece.under() == Divided.Under.NOTHING).forEach(piece -> System.out.println(
-                    "a round tunnel for " + piece.part().name()));
             // each by itself, and written in order
-            final List<String> texts = pieces.parallelStream().flatMap(piece -> new Beds().under(ridge, piece).stream())
-                    .map(work -> new SupportingText().text(work, SAID)).toList();
+            final List<String> texts = pieces.parallelStream().map(piece -> new SupportingText().text(new Beds()
+                    .under(ridge, piece), SAID)).toList();
             Files.writeString(Path.of(args[0], new RidgeGroundworks().file(section.name())), String.join("\n", texts));
         }
     }
@@ -73,14 +77,20 @@ public final class Beds {
         return Math.hypot(one.at().x() - other.at().x(), one.at().z() - other.at().z()) < 1;
     }
 
-    /** What is found for a piece of one; none, where a round tunnel is needed. */
-    Optional<Supporting> under(final Base ridge, final Divided.Piece piece) {
+    /** What is found for a piece of one. */
+    Supporting under(final Base ridge, final Divided.Piece piece) {
         return switch (piece.under()) {
-            case BRIDGE -> Optional.of(bridged(ridge, piece.part()));
-            case BOX -> Optional.of(boxed(ridge, piece.part()));
-            case EARTHWORK -> Optional.of(found(ridge, piece.part()));
-            case NOTHING -> Optional.empty();
+            case BRIDGE -> bridged(ridge, piece.part());
+            case BOX -> boxed(ridge, piece.part(), piece.behind());
+            case EARTHWORK -> found(ridge, piece.part());
+            case ROUND -> rounded(piece.part());
         };
+    }
+
+    /** A round tunnel is as any other is: room for the road and a lorry on it, and the land has no say in that. */
+    RoundTunnel rounded(final Part part) {
+        return new RoundTunnel(part.name() + ": round tunnel", List.of(part), WIDE, MIDDLE, LINING, LINING,
+                new RoundTunnel.Mouth(MOUTH, LINING));
     }
 
     Earthwork found(final Base ridge, final Part part) {
@@ -94,9 +104,9 @@ public final class Beds {
                 ridge.called().datum()).found();
     }
 
-    BoxTunnel boxed(final Base ridge, final Part part) {
-        return new ProposedBox(part.name() + ": box tunnel", List.of(part), undersides(ridge, part), ridge.natural(),
-                ridge.called().datum()).found();
+    BoxTunnel boxed(final Base ridge, final Part part, final BoxTunnel.Behind behind) {
+        return new ProposedBox(part.name() + ": box tunnel", List.of(part), behind, undersides(ridge, part), ridge
+                .natural(), ridge.called().datum()).found();
     }
 
     /** The underside of that part, whatever it is to lie on: nothing is said of that yet. */

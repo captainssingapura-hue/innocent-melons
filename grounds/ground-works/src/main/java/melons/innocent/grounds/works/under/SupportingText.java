@@ -7,7 +7,7 @@ import java.util.List;
 public record SupportingText() {
 
     /** How each kind begins. */
-    private static final List<String> KINDS = List.of("earthwork ", "bridge ", "box ");
+    private static final List<String> KINDS = List.of("earthwork ", "bridge ", "box ", "round ");
 
     /** All that are written in {@code text}, each beginning where its kind and its name are said. */
     public List<Supporting> all(final String text) {
@@ -30,6 +30,9 @@ public record SupportingText() {
         if (first.startsWith("box ")) {
             return new BoxTunnelText().read(text);
         }
+        if (first.startsWith("round ")) {
+            return new RoundTunnelText().read(text);
+        }
         return first.startsWith("bridge ") ? new BridgeText().read(text) : new EarthworkText().read(text);
     }
 
@@ -39,6 +42,7 @@ public record SupportingText() {
             case Earthwork earthwork -> new EarthworkText().text(earthwork, said);
             case Bridge bridge -> new BridgeText().text(bridge, said);
             case BoxTunnel box -> new BoxTunnelText().text(box, said);
+            case RoundTunnel round -> new RoundTunnelText().text(round, said);
         };
     }
 }

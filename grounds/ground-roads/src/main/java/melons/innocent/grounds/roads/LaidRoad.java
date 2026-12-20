@@ -23,6 +23,7 @@ import melons.innocent.grounds.works.under.Datum;
 import melons.innocent.grounds.works.under.Earthwork;
 import melons.innocent.grounds.works.under.Earthworks;
 import melons.innocent.grounds.works.under.Part;
+import melons.innocent.grounds.works.under.RoundTunnel;
 import melons.innocent.grounds.works.under.Structures;
 import melons.innocent.grounds.works.under.Supported;
 import melons.innocent.grounds.works.under.Supporting;
@@ -79,6 +80,7 @@ public record LaidRoad(Supporting work, List<Of> roads, double datum) implements
             case Earthwork earthwork -> CarrierType.EARTH;
             case Bridge bridge -> CarrierType.DECK;
             case BoxTunnel box -> CarrierType.TUNNEL;
+            case RoundTunnel round -> CarrierType.TUNNEL;
         };
     }
 
@@ -88,6 +90,7 @@ public record LaidRoad(Supporting work, List<Of> roads, double datum) implements
             case Earthwork earthwork -> new Earthworks(undersides);
             case Bridge bridge -> new Structures("bridge", undersides);
             case BoxTunnel box -> new Structures("box tunnel", undersides);
+            case RoundTunnel round -> new Structures("round tunnel", undersides);
         };
     }
 

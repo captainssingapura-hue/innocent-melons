@@ -32,12 +32,12 @@ public record Mass(List<Umbrella.Fitted> lengths) implements Massed, Scalar {
         this(along, tops.stream().map(some -> some.stream().map(top -> new Cast(top, thick)).toList()).toList());
     }
 
-    /** All of {@code casts}, those of each piece of {@code along} together. */
-    public Mass(final Strip along, final List<List<Cast>> casts) {
+    /** All of some pieces, those of each piece of {@code along} together. */
+    public Mass(final Strip along, final List<? extends List<? extends Faced>> casts) {
         this(new Mass(List.of()).made(along, casts));
     }
 
-    private List<Umbrella.Fitted> made(final Strip along, final List<List<Cast>> casts) {
+    private List<Umbrella.Fitted> made(final Strip along, final List<? extends List<? extends Faced>> casts) {
         final List<Umbrella.Fitted> made = new ArrayList<>();
         for (int k = 0; k < casts.size(); k += MANY) {
             final int next = Math.min(casts.size(), k + MANY);

@@ -159,6 +159,58 @@ right 19.3  2.000 6.5  4.000 1.5
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
+box Westbound 2, 2294 to 2316 m: box tunnel
+supports 2294.000 2316.000 Westbound 2
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 2.00 forest
+beside left 8.30
+slope 0.0  1.000 3.0
+slope 4.5  1.000 4.5
+slope 9.0  1.000 5.5
+slope 13.5  1.000 7.0
+slope 17.9  1.000 13.5
+slope 22.4  1.000 13.5
+beside right 8.30
+slope 0.0  1.000 0.5
+slope 4.5  1.000 0.5
+slope 9.0  1.000 1.0
+slope 13.5  1.000 2.0
+slope 17.9  1.000 3.5
+slope 22.4  1.000 13.0
+behind last
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+round Westbound 2, 2316 to 2349 m: round tunnel
+supports 2316.000 2349.000 Westbound 2
+wide 5.00 2.50
+lining 0.50
+floor 0.50
+mouth 5.70 0.50
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+box Westbound 2, 2349 to 2371 m: box tunnel
+supports 2349.000 2371.000 Westbound 2
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 2.00 forest
+beside left 8.30
+slope 0.0  1.000 10.0
+slope 4.5  1.000 10.0
+slope 8.9  1.000 6.0
+slope 13.4  1.000 5.5
+slope 17.8  1.000 3.5
+slope 22.3  1.000 1.0
+beside right 8.30
+slope 0.0  1.000 10.0
+slope 4.5  1.000 3.0
+slope 8.9  1.000 1.5
+slope 13.4  1.000 1.0
+slope 17.8  1.000 0.5
+slope 22.3  1.000 0.5
+behind first
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
 earthwork Westbound 2, 2371 to 2385 m: earthwork
 supports 2371.000 2385.000 Westbound 2
 left 0.0  1.000 17.0  4.000 1.5
@@ -439,23 +491,23 @@ concrete 0.50 0.60 0.50 0.60
 cover 1.00 forest
 windows right 3.17  7  3.00 1.00  1.30 4.30
 beside left 7.30
-slope 0.0  1.000 3.0
-slope 4.8  1.000 3.5
-slope 9.5  1.000 4.0
-slope 14.3  1.000 4.5
-slope 19.1  1.000 5.0
-slope 23.8  1.000 5.5
-slope 28.6  1.000 5.5
-slope 33.3  1.000 5.5
+slope 0.0  1.000 3.5
+slope 4.8  1.000 4.0
+slope 9.5  1.000 4.5
+slope 14.3  1.000 5.0
+slope 19.1  1.000 5.5
+slope 23.8  1.000 6.0
+slope 28.6  1.000 6.0
+slope 33.3  1.000 5.0
 beside right 1.10
-slope 0.0  0.020 6.5
-slope 4.8  0.020 7.0
-slope 9.5  0.020 7.5
-slope 14.3  0.020 8.5
-slope 19.1  0.020 9.0
-slope 23.8  0.020 9.0
-slope 28.6  0.020 8.0
-slope 33.3  0.020 5.0
+slope 0.0  0.020 7.0
+slope 4.8  0.020 7.5
+slope 9.5  0.020 8.0
+slope 14.3  0.020 9.5
+slope 19.1  0.020 9.5
+slope 23.8  0.020 8.0
+slope 28.6  0.020 5.0
+slope 33.3  0.020 2.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
 earthwork Westbound 2, 6482 to 6498 m: earthwork

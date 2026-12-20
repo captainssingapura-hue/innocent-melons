@@ -126,21 +126,73 @@ pier 616.9  3.00 1.50  23.5  0.0000
 clears 2.000 6.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 1489 to 1496 m: earthwork
-supports 1489.000 1496.000 Westbound 1
-left 0.0  2.000 7.5  4.000 2.0
-left 8.1  2.000 7.5  0.667 0.5
-right 0.0  1.000 3.5  4.000 2.0
-right 8.1  2.000 7.5  4.000 2.0
+earthwork Westbound 1, 1489 to 1492 m: earthwork
+supports 1489.000 1492.000 Westbound 1
+left 0.0  2.000 6.0  4.000 2.0
+left 4.1  2.000 6.0  0.667 3.0
+right 0.0  2.000 6.0  4.000 2.0
+right 4.1  2.000 6.0  4.000 2.0
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 1581 to 1591 m: earthwork
-supports 1581.000 1591.000 Westbound 1
-left 0.0  2.000 6.5  4.000 2.0
-left 11.1  2.000 6.5  4.000 2.0
-right 0.0  2.000 6.5  4.000 2.0
-right 11.1  1.000 6.0  4.000 2.0
+box Westbound 1, 1492 to 1512 m: box tunnel
+supports 1492.000 1512.000 Westbound 1
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 2.00 grass
+beside left 8.30
+slope 0.0  1.000 0.5
+slope 4.1  1.000 3.0
+slope 8.2  1.000 6.0
+slope 12.2  1.000 11.5
+slope 16.3  2.000 6.0
+slope 20.4  2.000 6.0
+beside right 8.30
+slope 0.0  1.000 0.5
+slope 4.1  1.000 0.5
+slope 8.2  1.000 0.5
+slope 12.2  1.000 1.5
+slope 16.3  1.000 5.0
+slope 20.4  2.000 6.0
+behind last
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+round Westbound 1, 1512 to 1563 m: round tunnel
+supports 1512.000 1563.000 Westbound 1
+wide 5.00 2.50
+lining 0.50
+floor 0.50
+mouth 5.70 0.50
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+box Westbound 1, 1563 to 1583 m: box tunnel
+supports 1563.000 1583.000 Westbound 1
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 2.00 grass
+beside left 8.30
+slope 0.0  2.000 5.5
+slope 4.0  2.000 5.5
+slope 8.0  1.000 7.0
+slope 12.0  1.000 3.5
+slope 16.0  1.000 0.5
+slope 20.0  1.000 0.5
+beside right 8.30
+slope 0.0  2.000 5.5
+slope 4.0  1.000 5.0
+slope 8.0  1.000 0.5
+slope 12.0  1.000 0.5
+slope 16.0  1.000 0.5
+slope 20.0  1.000 0.5
+behind first
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Westbound 1, 1583 to 1591 m: earthwork
+supports 1583.000 1591.000 Westbound 1
+left 0.0  2.000 5.5  4.000 2.0
+left 9.1  2.000 5.5  4.000 2.0
+right 0.0  2.000 5.5  4.000 2.0
+right 9.1  1.000 4.0  4.000 2.0
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
@@ -294,11 +346,11 @@ high 5.70
 concrete 0.50 0.60 0.50 0.60
 cover 1.00 grass
 beside left 7.30
-slope 0.0  1.000 0.5
-slope 4.1  1.000 1.0
+slope 0.0  1.000 1.0
+slope 4.1  1.000 2.0
 slope 8.2  1.000 2.0
 slope 12.2  1.000 2.0
-slope 16.3  1.000 2.0
+slope 16.3  1.000 0.5
 slope 20.4  1.000 0.5
 beside right 7.30
 slope 0.0  1.000 0.5

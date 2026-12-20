@@ -35,6 +35,8 @@ class BoxTunnelTest {
         }
     }
 
+    private static final BoxTunnel.Behind CUTTING = new BoxTunnel.Behind(false, false);
+
     private final List<Part> part = List.of(new Part("a road", 0, 40));
     private final List<Strip> under = List.of(road());
 
@@ -54,7 +56,7 @@ class BoxTunnelTest {
     }
 
     private BoxTunnel found(final double falls) {
-        return new ProposedBox("in the hillside", part, under, land(falls), 0).found();
+        return new ProposedBox("in the hillside", part, CUTTING, under, land(falls), 0).found();
     }
 
     private List<String> problems(final BoxTunnel box) {
@@ -118,12 +120,13 @@ class BoxTunnelTest {
         final BoxTunnel.Beside high = new BoxTunnel.Beside(3, box.right().slopes());
         assertTrue(problems(with(box, box.left(), high)).contains("there is land before its windows"));
         assertThrows(IllegalArgumentException.class, () -> new BoxTunnel("low", part, 4, box.concrete(), box.cover(),
-                box.windows(), box.left(), box.right()));
+                box.windows(), box.left(), box.right(), CUTTING));
         assertThrows(IllegalStateException.class, () -> found(8), "a cliff");
     }
 
     private BoxTunnel with(final BoxTunnel box, final BoxTunnel.Beside left, final BoxTunnel.Beside right) {
-        return new BoxTunnel(box.name(), part, box.high(), box.concrete(), box.cover(), box.windows(), left, right);
+        return new BoxTunnel(box.name(), part, box.high(), box.concrete(), box.cover(), box.windows(), left, right,
+                box.behind());
     }
 
     private double high(final List<Dug> dug, final double across, final double along) {

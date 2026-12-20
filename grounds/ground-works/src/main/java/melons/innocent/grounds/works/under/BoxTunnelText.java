@@ -14,7 +14,7 @@ import java.util.Optional;
  * floor and the wall across its roof; how deep its {@code cover} of earth is, and what that is covered with; its
  * {@code windows}, if it has any: in which wall, from where, how many, how wide, how far apart, and from how high to
  * how high; and {@code beside} either wall, how high the land is dug away from, and then each {@code slope} of that, so
- * far along, so steep and so far out. In metres.
+ * far along, so steep and so far out; and whether it is dug away {@code behind} its first end, and its last. In metres.
  */
 public record BoxTunnelText() {
 
@@ -37,7 +37,8 @@ public record BoxTunnelText() {
         return new BoxTunnel(one(lines, "box ").substring(4), supports, told(one(lines, "high "), 1, 1)[0],
                 new BoxTunnel.Concrete(concrete[0], concrete[1], concrete[2], concrete[3]), new BoxTunnel.Cover(Double
                         .parseDouble(cover[1]), Ground.valueOf(cover[2].toUpperCase(Locale.ROOT))), windows,
-                beside(lines, false), beside(lines, true));
+                beside(lines, false), beside(lines, true), new BoxTunnel.Behind(lines.contains("behind first"), lines
+                        .contains("behind last")));
     }
 
     private boolean right(final String line) {
@@ -85,6 +86,7 @@ public record BoxTunnelText() {
             box.beside(right).slopes().forEach(one -> text.append(told("slope %.1f  %.3f %.1f\n", one.along(), one
                     .steep(), one.out())));
         }
+        text.append(box.behind().first() ? "behind first\n" : "").append(box.behind().last() ? "behind last\n" : "");
         return text.toString();
     }
 

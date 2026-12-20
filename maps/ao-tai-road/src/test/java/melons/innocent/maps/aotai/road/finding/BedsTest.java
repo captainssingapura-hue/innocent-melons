@@ -11,8 +11,10 @@ import melons.innocent.grounds.works.under.Earthwork;
 import melons.innocent.grounds.works.under.Fitted;
 import melons.innocent.grounds.works.under.FittedBox;
 import melons.innocent.grounds.works.under.FittedBridge;
+import melons.innocent.grounds.works.under.FittedRound;
 import melons.innocent.grounds.works.under.Matching;
 import melons.innocent.grounds.works.under.Part;
+import melons.innocent.grounds.works.under.RoundTunnel;
 import melons.innocent.grounds.works.under.Sides;
 import melons.innocent.maps.aotai.AoTai;
 import melons.innocent.maps.aotai.road.PiersClear;
@@ -68,7 +70,12 @@ class BedsTest {
                 }
                 case BoxTunnel box -> {
                     assertEquals(List.of(), new FittedBox(box, road.undersides(), ridge.natural(), datum).problems());
-                    assertEquals(new Beds().boxed(ridge, part), box);
+                    assertEquals(new Beds().boxed(ridge, part, box.behind()), box);
+                }
+                case RoundTunnel round -> {
+                    assertEquals(List.of(), new FittedRound(round, road.undersides(), ridge.natural(), datum)
+                            .problems());
+                    assertEquals(new Beds().rounded(part), round);
                 }
                 case Bridge bridge -> {
                     final FittedBridge fitted = new FittedBridge(bridge, road.undersides(), ridge.natural(), datum);

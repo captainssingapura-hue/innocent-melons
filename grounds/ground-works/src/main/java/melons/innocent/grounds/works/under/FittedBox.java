@@ -31,6 +31,12 @@ public record FittedBox(BoxTunnel box, List<Strip> under, Relief land, double da
             final int places = formed.bed().left().size();
             return new Rim(land, datum).clear(formed, right ? 2 * places - 2 - place : place, 1);
         }
+
+        /** The least that is at one of its ends. */
+        double clear(final Formed formed, final boolean first) {
+            final int places = formed.bed().left().size();
+            return new Rim(land, datum).clear(formed, first ? 2 * places - 1 : places - 1, 1);
+        }
     }
 
     /** What is wrong, in words; nothing, where all fits. */
@@ -50,6 +56,12 @@ public record FittedBox(BoxTunnel box, List<Strip> under, Relief land, double da
             if (least < 0) {
                 problems.add(String.format("where the land is dug away on its %s that ends %.0f cm under the land",
                         right ? "right" : "left", -least));
+            }
+        }
+        for (final boolean first : new boolean[] {true, false}) {
+            if ((first ? box.behind().first() : box.behind().last()) && new Out(land, datum).clear(built.round(), first)
+                    < 0) {
+                problems.add("where the land is dug away behind it that ends under the land");
             }
         }
         box.windows().ifPresent(windows -> {

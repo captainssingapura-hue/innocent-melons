@@ -67,6 +67,14 @@ public record Formed(Strip bed, List<Slant> lefts, List<Slant> rights) {
         return lengths;
     }
 
+    /** Its side at one of its ends alone: where it begins, or where it ends. */
+    public List<Flat> end(final boolean first) {
+        final List<Spot> left = edge(true);
+        final List<Spot> right = edge(false);
+        return first ? side(bed.right().getFirst(), bed.left().getFirst(), left.getFirst(), right.getFirst()) : side(bed
+                .left().getLast(), bed.right().getLast(), right.getLast(), left.getLast());
+    }
+
     private List<Flat> side(final Spot one, final Spot other, final Spot beyond, final Spot out) {
         return List.of(new Flat(List.of(one, other, beyond)), new Flat(List.of(one, beyond, out)));
     }

@@ -26,6 +26,16 @@ public record Digs(List<Dug> lengths) implements Scalar {
         return new Digs(made(pieces));
     }
 
+    /** A round void along a line told at each place of a bed, so far round that. */
+    public Digs bored(final List<Spot> line, final double wide) {
+        final List<Dug> made = new ArrayList<>();
+        for (int k = 0; k + 1 < line.size(); k += MANY) {
+            final int next = Math.min(line.size() - 1, k + MANY);
+            made.add(new Bore(line.subList(k, next + 1), wide));
+        }
+        return new Digs(made);
+    }
+
     private List<Dug> made(final List<List<Flat>> pieces) {
         final List<Dug> made = new ArrayList<>();
         for (int k = 0; k < pieces.size(); k += MANY) {

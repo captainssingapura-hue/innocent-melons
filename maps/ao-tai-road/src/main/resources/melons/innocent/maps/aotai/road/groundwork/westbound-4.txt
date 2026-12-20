@@ -260,18 +260,18 @@ cover 1.00 grass
 windows right 2.54  4  3.00 1.00  1.30 4.30
 beside left 7.30
 slope 0.0  1.000 0.5
-slope 4.0  1.000 0.5
-slope 8.0  1.000 3.0
+slope 4.0  1.000 2.5
+slope 8.0  1.000 3.5
 slope 12.0  1.000 3.5
-slope 16.1  1.000 3.5
-slope 20.1  1.000 2.5
+slope 16.1  1.000 2.5
+slope 20.1  1.000 1.5
 beside right 1.10
-slope 0.0  0.020 0.5
-slope 4.0  0.020 2.0
-slope 8.0  0.020 4.0
-slope 12.0  0.020 6.5
+slope 0.0  0.020 2.0
+slope 4.0  0.020 4.0
+slope 8.0  0.020 6.0
+slope 12.0  0.020 6.0
 slope 16.1  0.020 6.5
-slope 20.1  0.020 6.0
+slope 20.1  0.020 6.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
 earthwork Westbound 4, 3779 to 3824 m: earthwork

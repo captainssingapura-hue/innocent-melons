@@ -69,23 +69,73 @@ pier 938.4  4.50 1.50  24.5  0.0000
 clears 1.000 2.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Eastbound 2, 1018 to 1037 m: earthwork
-supports 1018.000 1037.000 Eastbound 2
-left 0.0  1.000 7.0  4.000 1.5
-left 10.2  1.000 20.0  0.667 11.5
-left 20.4  1.000 20.0  0.667 0.5
-right 0.0  1.000 3.0  4.000 1.5
-right 10.2  1.000 20.0  4.000 1.5
-right 20.4  1.000 20.0  0.667 0.5
+earthwork Eastbound 2, 1018 to 1027 m: earthwork
+supports 1018.000 1027.000 Eastbound 2
+left 0.0  1.000 10.5  4.000 1.5
+left 10.2  1.000 10.5  0.667 11.5
+right 0.0  1.000 10.5  4.000 1.5
+right 10.2  1.000 10.5  4.000 1.5
 deep 5.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Eastbound 2, 1118 to 1130 m: earthwork
-supports 1118.000 1130.000 Eastbound 2
-left 0.0  2.000 7.0  0.667 3.0
-left 13.1  2.000 7.0  4.000 2.0
-right 0.0  2.000 7.0  4.000 2.0
-right 13.1  1.000 3.5  4.000 2.0
+box Eastbound 2, 1027 to 1047 m: box tunnel
+supports 1027.000 1047.000 Eastbound 2
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 2.00 forest
+beside left 8.30
+slope 0.0  1.000 0.5
+slope 4.1  1.000 0.5
+slope 8.1  1.000 0.5
+slope 12.2  1.000 2.0
+slope 16.3  1.000 6.5
+slope 20.3  1.000 6.5
+beside right 8.30
+slope 0.0  1.000 0.5
+slope 4.1  1.000 0.5
+slope 8.1  1.000 0.5
+slope 12.2  1.000 1.5
+slope 16.3  1.000 4.0
+slope 20.3  1.000 6.5
+behind last
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+round Eastbound 2, 1047 to 1101 m: round tunnel
+supports 1047.000 1101.000 Eastbound 2
+wide 5.00 2.50
+lining 0.50
+floor 0.50
+mouth 5.70 0.50
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+box Eastbound 2, 1101 to 1121 m: box tunnel
+supports 1101.000 1121.000 Eastbound 2
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 2.00 forest
+beside left 8.30
+slope 0.0  2.000 6.0
+slope 4.0  2.000 6.0
+slope 8.1  1.000 6.5
+slope 12.1  1.000 3.0
+slope 16.1  1.000 0.5
+slope 20.1  1.000 0.5
+beside right 8.30
+slope 0.0  2.000 6.0
+slope 4.0  1.000 5.0
+slope 8.1  1.000 0.5
+slope 12.1  1.000 0.5
+slope 16.1  1.000 0.5
+slope 20.1  1.000 0.5
+behind first
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Eastbound 2, 1121 to 1130 m: earthwork
+supports 1121.000 1130.000 Eastbound 2
+left 0.0  2.000 5.5  0.667 3.0
+left 10.1  2.000 5.5  4.000 2.0
+right 0.0  2.000 5.5  4.000 2.0
+right 10.1  1.000 1.0  4.000 2.0
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
@@ -353,31 +403,31 @@ high 5.70
 concrete 0.50 0.60 0.50 0.60
 cover 1.00 forest
 beside left 7.30
-slope 0.0  1.000 3.5
-slope 4.8  1.000 4.5
-slope 9.7  1.000 6.0
+slope 0.0  1.000 4.5
+slope 4.8  1.000 6.0
+slope 9.7  1.000 7.0
 slope 14.5  1.000 7.0
-slope 19.3  1.000 7.0
-slope 24.2  1.000 7.5
+slope 19.3  1.000 7.5
+slope 24.2  1.000 8.0
 slope 29.0  1.000 8.0
-slope 33.9  1.000 8.0
+slope 33.9  1.000 8.5
 slope 38.7  1.000 8.5
 slope 43.5  1.000 8.5
-slope 48.4  1.000 8.5
-slope 53.2  1.000 8.0
-slope 58.0  1.000 6.5
-slope 62.9  1.000 5.0
-slope 67.7  1.000 4.0
+slope 48.4  1.000 8.0
+slope 53.2  1.000 6.5
+slope 58.0  1.000 5.0
+slope 62.9  1.000 4.0
+slope 67.7  1.000 2.5
 beside right 7.30
 slope 0.0  1.000 0.5
 slope 4.8  1.000 0.5
 slope 9.7  1.000 0.5
-slope 14.5  1.000 0.5
-slope 19.3  1.000 1.0
+slope 14.5  1.000 1.0
+slope 19.3  1.000 1.5
 slope 24.2  1.000 1.5
 slope 29.0  1.000 1.5
 slope 33.9  1.000 1.5
-slope 38.7  1.000 1.5
+slope 38.7  1.000 1.0
 slope 43.5  1.000 1.0
 slope 48.4  1.000 1.0
 slope 53.2  1.000 0.5

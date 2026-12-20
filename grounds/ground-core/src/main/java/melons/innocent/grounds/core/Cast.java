@@ -10,7 +10,7 @@ import java.util.List;
  * @param top  its top
  * @param foot its underside
  */
-public record Cast(Flat top, Flat foot) {
+public record Cast(Flat top, Flat foot) implements Faced {
 
     public Cast {
         if (top.corners().size() != foot.corners().size()) {
@@ -23,7 +23,7 @@ public record Cast(Flat top, Flat foot) {
         this(top, top.from(new Spot(0, thick, 0)));
     }
 
-    /** Its faces, each its corners in order round it. */
+    @Override
     public List<List<Spot>> faces() {
         return top.downTo(foot);
     }

@@ -130,6 +130,12 @@ record BuiltBox(BoxTunnel box, Strip bed) implements Standing {
         return new Formed(from, said.sides().dug(from.along()), said.sides().dug(from.along()));
     }
 
+    /** How it is dug away all round, where that is as high everywhere. */
+    Formed round() {
+        final Formed left = beside(false);
+        return new Formed(left.bed(), left.lefts(), beside(true).rights());
+    }
+
     @Override
     public Digs dug() {
         final Strip foot = bed.sideways(box.concrete().walls() * METRE).raised(-box.concrete().floor() * METRE);
@@ -141,6 +147,12 @@ record BuiltBox(BoxTunnel box, Strip bed) implements Standing {
             final List<Flat> piece = new ArrayList<>(flats.subList(2 * k, 2 * k + 2));
             piece.addAll(left.get(k));
             piece.addAll(right.get(k));
+            if (k == 0 && box.behind().first()) {
+                piece.addAll(round().end(true));
+            }
+            if (k + 1 == left.size() && box.behind().last()) {
+                piece.addAll(round().end(false));
+            }
             pieces.add(piece);
         }
         return new Digs(List.of()).of(pieces);

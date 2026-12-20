@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What is built for something to lie on, a bridge or a box tunnel, as a kind of existence: given what is stated of it,
+ * What is built for something to lie on, a bridge or a tunnel, as a kind of existence: given what is stated of it,
  * and what it supports. It asks each thing it supports for its underside, and nothing else of it; and of the land,
  * which it is given as any groundwork is, nothing at all.
  *

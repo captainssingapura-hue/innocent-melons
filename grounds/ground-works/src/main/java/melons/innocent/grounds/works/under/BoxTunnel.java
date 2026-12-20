@@ -20,9 +20,11 @@ import java.util.Optional;
  * @param windows  its windows; none, where the land is beside both its walls
  * @param left     how the land is dug away beside its left wall
  * @param right    and beside its right
+ * @param behind   at which of its ends a round tunnel goes on from it
  */
 public record BoxTunnel(String name, List<Part> supports, double high, Concrete concrete, Cover cover,
-                        Optional<Windows> windows, Beside left, Beside right) implements Supporting {
+                        Optional<Windows> windows, Beside left, Beside right, Behind behind)
+        implements Supporting {
 
     /** Earth so deep, and what it is covered with. */
     public record Cover(double deep, Ground with) implements Scalar {
@@ -100,6 +102,17 @@ public record BoxTunnel(String name, List<Part> supports, double high, Concrete 
         }
     }
 
+    /**
+     * Whether the land is dug away behind it as it is beside it: where it begins, and where it ends. It is where a
+     * round tunnel goes on from it, under the land, and not where a cutting does.
+     */
+    public record Behind(boolean first, boolean last) implements Scalar {
+
+        public boolean any() {
+            return first || last;
+        }
+    }
+
     /** So far along: how far up it goes for a metre out, and how far out at most. */
     public record Slope(double along, double steep, double out) implements Scalar {
     }
@@ -111,6 +124,9 @@ public record BoxTunnel(String name, List<Part> supports, double high, Concrete 
         }
         if (windows.filter(some -> some.head() >= high).isPresent()) {
             throw new IllegalArgumentException("the windows of " + name + " end under its roof");
+        }
+        if (behind.any() && left.high() != right.high()) {
+            throw new IllegalArgumentException("the land is dug away behind " + name + " as high as beside it");
         }
     }
 

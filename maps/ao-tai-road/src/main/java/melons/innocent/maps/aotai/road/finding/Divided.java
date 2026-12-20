@@ -1,6 +1,7 @@
 package melons.innocent.maps.aotai.road.finding;
 
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.works.under.BoxTunnel;
 import melons.innocent.grounds.works.under.Part;
 import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.PlainWorks;
@@ -12,8 +13,9 @@ import java.util.List;
 
 /**
  * A section of the ridge's road divided by what is to be under it: a bridge where it is too high over the land to be
- * banked up, a box tunnel where it is too deep under the land to be dug in, and an earthwork elsewhere; nothing where
- * it is so deep that a round tunnel is for it, nor beside a ramp, where the turns of that are under it.
+ * banked up, a tunnel where it is too deep under the land to be dug in, and an earthwork elsewhere. A tunnel is round
+ * where there is rock enough over it, with a box at either end to where that is; and a box all along where there is
+ * not. Nothing is said of what is beside a ramp, where the turns of that are under it.
  *
  * @param section the section
  * @param begins  how far from its beginning it is looked at, for what is before that is a ramp's, in metres
@@ -31,6 +33,10 @@ record Divided(PlainSection section, int begins, int ends, Relief land, double d
     private static final int SHORTEST = 30;
     /** A road less deep under the land than this, at its deepest, lies in a box; and no box is shorter. In metres. */
     private static final double ROUND = 14;
+    /** A round one has so much of the land over its road, as far as this to either side of its middle; in metres. */
+    private static final double ROCK = 10.5;
+    private static final double ASIDE = 5.5;
+    private static final double ROAD = 6.75;
     private static final int BOXED = 20;
     /** How far a tunnel goes on past where it has to be: what is beside it is dug in a little beyond its own end. */
     private static final int PAST = 2;
@@ -39,10 +45,10 @@ record Divided(PlainSection section, int begins, int ends, Relief land, double d
     private static final double BESIDE = 0.1;
 
     /** What is under a piece of it. */
-    enum Under { BRIDGE, EARTHWORK, BOX, NOTHING }
+    enum Under { BRIDGE, EARTHWORK, BOX, ROUND }
 
-    /** A piece of it, and what is to be under that. */
-    record Piece(Part part, Under under) {
+    /** A piece of it, what is to be under that, and at which of its ends a round tunnel goes on from it. */
+    record Piece(Part part, Under under, BoxTunnel.Behind behind) {
     }
 
     List<Piece> pieces() {
@@ -60,7 +66,9 @@ record Divided(PlainSection section, int begins, int ends, Relief land, double d
             while (to < metres.length - ends && metres[to] == metres[from]) {
                 to++;
             }
-            pieces.add(new Piece(new Part(section.name(), from, to == metres.length ? length : to), metres[from]));
+            pieces.add(new Piece(new Part(section.name(), from, to == metres.length ? length : to), metres[from],
+                    new BoxTunnel.Behind(from > 0 && metres[from - 1] == Under.ROUND, to < metres.length && metres[to]
+                            == Under.ROUND)));
             from = to;
         }
         return pieces;
@@ -77,7 +85,7 @@ record Divided(PlainSection section, int begins, int ends, Relief land, double d
                 high = Math.max(high, over);
                 low = Math.min(low, over);
             }
-            metres[metre] = high > BANKED ? Under.BRIDGE : low < DUG ? Under.NOTHING : Under.EARTHWORK;
+            metres[metre] = high > BANKED ? Under.BRIDGE : low < DUG ? Under.ROUND : Under.EARTHWORK;
         }
         return metres;
     }
@@ -95,25 +103,32 @@ record Divided(PlainSection section, int begins, int ends, Relief land, double d
     private void mouths(final Under[] metres) {
         final Under[] were = metres.clone();
         for (int at = 0; at < were.length; at++) {
-            if (were[at] == Under.NOTHING) {
-                Arrays.fill(metres, Math.max(0, at - PAST), Math.min(metres.length, at + PAST + 1), Under.NOTHING);
+            if (were[at] == Under.ROUND) {
+                Arrays.fill(metres, Math.max(0, at - PAST), Math.min(metres.length, at + PAST + 1), Under.ROUND);
             }
         }
     }
 
-    /** A tunnel that is nowhere deep under the land is a box, all of it. */
+    /** A tunnel is round from where there is first rock enough over it to where there last is, and a box elsewhere. */
     private void boxed(final Under[] metres) {
         final PlainWorks works = new PlainWorks(section);
         for (int from = 0; from < metres.length; from++) {
-            if (metres[from] == Under.NOTHING) {
+            if (metres[from] == Under.ROUND) {
                 int to = from;
                 double deep = 0;
-                while (to < metres.length && metres[to] == Under.NOTHING) {
+                int first = metres.length;
+                int last = 0;
+                while (to < metres.length && metres[to] == Under.ROUND) {
                     deep = Math.max(deep, -over(works, to, 0.5));
+                    if (Math.min(-over(works, to, 0.5 - ASIDE / ROAD), -over(works, to, 0.5 + ASIDE / ROAD)) >= ROCK) {
+                        first = Math.min(first, to);
+                        last = to;
+                    }
                     to++;
                 }
-                if (deep < ROUND) {
-                    Arrays.fill(metres, from, to, Under.BOX);
+                Arrays.fill(metres, from, to, Under.BOX);
+                if (deep >= ROUND && last - first >= BOXED) {
+                    Arrays.fill(metres, Math.max(first, from + BOXED / 2), Math.min(last, to - BOXED / 2), Under.ROUND);
                 }
                 from = to;
             }
@@ -149,7 +164,7 @@ record Divided(PlainSection section, int begins, int ends, Relief land, double d
     private void joined(final Under[] metres) {
         int last = -1;
         for (int at = 0; at < metres.length; at++) {
-            if (metres[at] == Under.NOTHING || metres[at] == Under.BOX) {
+            if (metres[at] == Under.ROUND || metres[at] == Under.BOX) {
                 last = -1;
             } else if (metres[at] == Under.BRIDGE) {
                 if (last >= 0 && at - last - 1 < SHORTEST) {

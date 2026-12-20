@@ -416,13 +416,67 @@ pier 1109.5  4.50 1.50  24.5  0.0000
 clears 2.000 3.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Eastbound 1, 5645 to 5660 m: earthwork
-supports 5645.000 5660.000 Eastbound 1
-left 0.0  2.000 7.5  4.000 1.5
-left 16.0  2.000 7.5  0.667 3.5
-right 0.0  1.000 6.0  4.000 1.5
-right 16.0  2.000 7.5  4.000 1.5
+earthwork Eastbound 1, 5645 to 5658 m: earthwork
+supports 5645.000 5658.000 Eastbound 1
+left 0.0  2.000 6.5  4.000 1.5
+left 14.0  2.000 6.5  0.667 3.5
+right 0.0  2.000 6.5  4.000 1.5
+right 14.0  2.000 6.5  4.000 1.5
 deep 6.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+box Eastbound 1, 5658 to 5678 m: box tunnel
+supports 5658.000 5678.000 Eastbound 1
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 2.00 grass
+beside left 8.30
+slope 0.0  1.000 6.0
+slope 4.0  1.000 12.0
+slope 8.0  2.000 2.0
+slope 12.0  2.000 4.5
+slope 16.0  2.000 7.0
+slope 20.0  2.000 7.0
+beside right 8.30
+slope 0.0  1.000 0.5
+slope 4.0  1.000 0.5
+slope 8.0  1.000 1.5
+slope 12.0  1.000 3.0
+slope 16.0  1.000 5.0
+slope 20.0  2.000 7.0
+behind last
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+round Eastbound 1, 5678 to 5749 m: round tunnel
+supports 5678.000 5749.000 Eastbound 1
+wide 5.00 2.50
+lining 0.50
+floor 0.50
+mouth 5.70 0.50
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+box Eastbound 1, 5749 to 5778 m: box tunnel
+supports 5749.000 5778.000 Eastbound 1
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 2.00 grass
+beside left 8.30
+slope 0.0  2.000 9.0
+slope 4.8  2.000 9.0
+slope 9.7  2.000 5.5
+slope 14.5  2.000 4.5
+slope 19.4  1.000 9.0
+slope 24.2  1.000 5.5
+slope 29.1  1.000 2.0
+beside right 8.30
+slope 0.0  2.000 9.0
+slope 4.8  1.000 4.5
+slope 9.7  1.000 1.0
+slope 14.5  1.000 0.5
+slope 19.4  1.000 0.5
+slope 24.2  1.000 0.5
+slope 29.1  1.000 0.5
+behind first
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
 earthwork Eastbound 1, 5778 to 5796 m: earthwork
@@ -584,31 +638,31 @@ high 5.70
 concrete 0.50 0.60 0.50 0.60
 cover 1.00 grass
 beside left 7.30
-slope 0.0  1.000 8.0
+slope 0.0  1.000 11.0
 slope 4.7  1.000 11.0
 slope 9.4  1.000 11.0
-slope 14.1  1.000 11.0
+slope 14.1  1.000 11.5
 slope 18.9  1.000 11.5
 slope 23.6  1.000 11.5
-slope 28.3  1.000 11.5
-slope 33.0  1.000 11.0
-slope 37.7  1.000 9.5
-slope 42.4  1.000 8.5
-slope 47.1  1.000 7.5
-slope 51.9  1.000 7.0
-slope 56.6  1.000 5.0
+slope 28.3  1.000 11.0
+slope 33.0  1.000 10.0
+slope 37.7  1.000 8.5
+slope 42.4  1.000 7.5
+slope 47.1  1.000 7.0
+slope 51.9  1.000 5.0
+slope 56.6  1.000 2.5
 beside right 7.30
 slope 0.0  1.000 0.5
 slope 4.7  1.000 0.5
-slope 9.4  1.000 0.5
-slope 14.1  1.000 1.5
+slope 9.4  1.000 1.5
+slope 14.1  1.000 3.0
 slope 18.9  1.000 3.0
 slope 23.6  1.000 3.0
-slope 28.3  1.000 3.0
-slope 33.0  1.000 2.5
-slope 37.7  1.000 1.5
+slope 28.3  1.000 2.5
+slope 33.0  1.000 2.0
+slope 37.7  1.000 1.0
 slope 42.4  1.000 1.0
-slope 47.1  1.000 1.0
+slope 47.1  1.000 0.5
 slope 51.9  1.000 0.5
 slope 56.6  1.000 0.5
 

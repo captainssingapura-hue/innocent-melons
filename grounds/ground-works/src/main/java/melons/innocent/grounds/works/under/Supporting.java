@@ -5,7 +5,7 @@ import hue.captains.singapura.tao.ontology.Scalar;
 import java.util.List;
 
 /** A groundwork of any kind, as specified: its name, and what lies on it, one after another the way it goes. */
-public sealed interface Supporting extends Scalar permits Earthwork, Bridge, BoxTunnel {
+public sealed interface Supporting extends Scalar permits Earthwork, Bridge, BoxTunnel, RoundTunnel {
 
     String name();
 
