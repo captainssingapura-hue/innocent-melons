@@ -141,9 +141,9 @@ public final class JunctionWorks implements Works {
                 spot -> outline.within(spot.x(), spot.z())).min().orElse(CLEAR);
     }
 
-    /** {@code places} and others between, so that none is further than {@code apart} from the next, each as high. */
+    /** A line through {@code places}, places no further apart than that: each on the surface, heading as it goes on. */
     private List<Pose> standing(final List<Sweep.Spot> places, final double apart) {
-        final List<Pose> standing = new ArrayList<>();
+        final List<Sweep.Spot> all = new ArrayList<>();
         for (int k = 0; k < places.size(); k++) {
             final Sweep.Spot at = places.get(k);
             if (k > 0) {
@@ -151,17 +151,14 @@ public final class JunctionWorks implements Works {
                 final int steps = (int) Math.ceil(far(before, at) / apart);
                 for (int j = 1; j < steps; j++) {
                     final double on = (double) j / steps;
-                    standing.add(standing(before.x() + on * (at.x() - before.x()), before.z() + on * (at.z()
+                    all.add(new Sweep.Spot(before.x() + on * (at.x() - before.x()), before.z() + on * (at.z()
                             - before.z())));
                 }
             }
-            standing.add(standing(at.x(), at.z()));
+            all.add(at);
         }
-        return standing;
-    }
-
-    private Pose standing(final double x, final double z) {
-        return new Pose(x, z, surface.high(x, z), 0);
+        return new Headed(all.stream().map(at -> new Pose(at.x(), at.z(), surface.high(at.x(), at.z()), 0)).toList())
+                .poses();
     }
 
     private double far(final Sweep.Spot one, final Sweep.Spot other) {

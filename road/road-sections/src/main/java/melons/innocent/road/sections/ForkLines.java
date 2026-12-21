@@ -119,6 +119,6 @@ record ForkLines(ForkSection spec, Parted parted) {
             final Spine.Spot spot = at.apply(backward() ? parted.spine().length() - gone : gone);
             along.add(new Pose(spot.x(), spot.z(), parted.high(spot), 0));
         }
-        return along;
+        return new Headed(along).poses();
     }
 }

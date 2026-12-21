@@ -154,7 +154,7 @@ public final class ForkWorks implements Lengthwise {
         for (int k = 0; k <= steps; k++) {
             path.add(standing(middle(way, length * k / steps)));
         }
-        return backward ? path.reversed() : path;
+        return new Headed(backward ? path.reversed() : path).poses();
     }
 
     private Spine.Spot middle(final Way way, final double s) {

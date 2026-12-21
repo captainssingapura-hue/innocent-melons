@@ -142,7 +142,7 @@ public final class PlainWorks implements Lengthwise {
         final double last = both.middle(back, back ? way.in() : way.out());
         final boolean left = spec.along() == Side.LEFT;
         final List<Pose> path = line(apart, left ? first : wide - first, left ? last : wide - last);
-        return back ? path.reversed() : path;
+        return back ? new Headed(path.reversed()).poses() : path;
     }
 
     /** How far in from the edge it is told along the middle of a lane is. */
@@ -164,6 +164,6 @@ public final class PlainWorks implements Lengthwise {
             final Spine.Spot at = top.spot(s, in);
             line.add(new Pose(at.x(), at.z(), top.high(s, in), 0));
         }
-        return line;
+        return new Headed(line).poses();
     }
 }
