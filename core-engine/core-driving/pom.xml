@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.core</groupId>
+        <artifactId>core-engine</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>core-driving</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        Driving engines, in the one shape of an engine. What any of them is told (throttle, brake, steering, handbrake,
+        a gear asked), the state every one of them shares (where the machine is, which way it heads, how fast it goes
+        and how far it has rolled), the drivetrain behind them, and the world's facts handed in. The first engine is a
+        motorcycle by the balance of its lean, kept on a road that states itself; with it, a speed planned along such
+        a road and a rider that follows it. It keeps nothing and reads no key: the easing of held keys into a steering
+        amount is a layer before any engine.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-step</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- the world's gravity, and the place a thing is at -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-rest</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

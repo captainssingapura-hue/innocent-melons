@@ -65,6 +65,8 @@
         <module>core-walk</module>
         <!-- The whole of a world in one tick: things and walkers, each by the engine for its kind. -->
         <module>core-whole</module>
+        <!-- Driving engines: what any is told and shares, and a motorcycle by the balance of its lean on a road. -->
+        <module>core-driving</module>
     </modules>
 
     <properties>

@@ -1,0 +1,54 @@
+package melons.innocent.demos.aotai.ride;
+
+import com.example.fxsuite.vulkan.bench.Walk;
+import java.io.IOException;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
+import javafx.application.Platform;
+import melons.innocent.demos.aotai.road.AoTaiRoadBase;
+import melons.innocent.driving.guidance.Fix;
+import melons.innocent.driving.map.MapWindow;
+import melons.innocent.grounds.works.Base;
+import melons.innocent.grounds.works.Composed;
+import melons.innocent.grounds.works.WorksPlace;
+import melons.innocent.maps.aotai.road.RidgeRoads;
+import melons.innocent.road.sections.MapWorks;
+import com.example.fxsuite.vulkan.onfoot.InScene;
+
+/**
+ * The Ao-Tai road ridden on the GLM motorcycle, over the road's own base as its walk has it; the road's map in a
+ * window beside it, unless it is filmed or {@code -Dmap=false}. The walk and the flight of the map are its own main's,
+ * left as they are.
+ */
+public final class AoTaiRide {
+
+    private AoTaiRide() {
+    }
+
+    public static void main(final String[] args) throws IOException {
+        final Base base = new AoTaiRoadBase().base();
+        final double datum = base.called().datum();
+        final AtomicReference<Optional<Fix>> last = new AtomicReference<>(Optional.empty());
+        final Composed composed = new Composed(base);
+        final InScene setting = new InScene(composed.scene(), false);
+        final Walk walk = new Walk(base.title() + ", ridden", (card, look) -> new WorksPlace(card, look, composed,
+                setting, Optional.empty(), Optional.of(base.said()), base.called()), new Rides(new Riding(datum),
+                        now -> last.set(Optional.of(new Fix(now.going().at().across(), now.going().at().along(), now
+                                .going().at().up() + datum, now.going().heading())))));
+        if (!System.getProperty("bench.film", "").isBlank() || "false".equals(System.getProperty("map"))) {
+            walk.run();
+            return;
+        }
+        final MapWindow map = new MapWindow(new MapWorks(new RidgeRoads().map()), "The Ao-Tai road", last::get);
+        Platform.setImplicitExit(false);
+        Platform.startup(map::shown);
+        try {
+            walk.beside().run();
+        } finally {
+            Platform.runLater(() -> {
+                map.hidden();
+                Platform.exit();
+            });
+        }
+    }
+}
