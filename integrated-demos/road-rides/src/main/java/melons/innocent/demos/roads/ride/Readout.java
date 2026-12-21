@@ -16,7 +16,8 @@ record Readout() {
     private static final double LETTER = 0.042;
     private static final double LARGE = 0.08;
     private static final double LINE = 0.06;
-    private static final String KEYS = "W THROTTLE  S BRAKE  A D LEAN  SPACE BACK BRAKE  E Q GEAR  T RIDER  R RECOVER";
+    private static final String KEYS = "W THROTTLE  S BRAKE  A D LEAN  SPACE BACK BRAKE  E Q GEAR  T RIDER  R RECOVER"
+            + "  V VIEW  ARROWS LOOK ROUND  C BEHIND";
 
     /**
      * It, by {@code pass} over {@code over}, of {@code now} at {@code where}, ridden by itself or not; and what the

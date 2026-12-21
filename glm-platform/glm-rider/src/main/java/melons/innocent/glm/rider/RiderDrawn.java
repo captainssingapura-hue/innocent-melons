@@ -1,5 +1,6 @@
 package melons.innocent.glm.rider;
 
+import com.example.fxsuite.life.body.Part;
 import com.example.fxsuite.life.body.hand.HandPose;
 import com.example.fxsuite.life.body.hand.HandRig;
 import com.example.fxsuite.life.body.vulkan.lineup.Avatar;
@@ -78,9 +79,14 @@ public final class RiderDrawn implements AutoCloseable {
      * rider, if that figure is on the card.
      */
     public void drawn(final Pass pass, final Camera camera, final Ride ride) {
+        drawn(pass, camera, ride, Set.of());
+    }
+
+    /** The same, the rider's pieces on whatever of it {@code left} names left out: its head, seen from its eyes. */
+    public void drawn(final Pass pass, final Camera camera, final Ride ride, final Set<Part> left) {
         bike.drawn(pass, camera, finished, ride.leaned(), ride.steered());
         if (ride.figure() >= 0 && ride.figure() < riders.count()) {
-            riders.drawn(pass, camera, ride.figure(), ride.rig(), ride.leaned().times(ride.placed()), Set.of());
+            riders.drawn(pass, camera, ride.figure(), ride.rig(), ride.leaned().times(ride.placed()), left);
         }
     }
 

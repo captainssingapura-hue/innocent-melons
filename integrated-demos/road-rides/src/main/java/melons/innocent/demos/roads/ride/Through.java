@@ -3,7 +3,9 @@ package melons.innocent.demos.roads.ride;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalDouble;
+import melons.innocent.core.driving.Across;
 import melons.innocent.road.sections.Lengthwise;
 import melons.innocent.road.sections.MapWorks;
 import melons.innocent.road.sections.PlainWorks;
@@ -35,7 +37,8 @@ record Through(MapWorks map, double datum) {
         final List<Works> round = course.steps().subList(Math.max(0, k - 1), Math.min(course.steps().size(), k + 2))
                 .stream().map(step -> map.works().get(step.section())).toList();
         return new Eased.Gone(works instanceof PlainWorks plain ? between(plain, way) : works.path(way, APART).stream()
-                .map(line -> over(round, line)).toList(), works instanceof Lengthwise);
+                .map(line -> over(round, line)).toList(), works instanceof Lengthwise,
+                        works instanceof PlainWorks);
     }
 
     private List<Place> between(final PlainWorks works, final Way way) {
@@ -58,7 +61,9 @@ record Through(MapWorks map, double datum) {
         final double in = (line.x() - left.x()) * sideX + (line.z() - left.z()) * sideZ;
         final double tilt = (left.up() - right.up()) / wide;
         return new Place(line.x() / METRE, line.z() / METRE, (left.up() - in * tilt - datum) / METRE, sideX, sideZ, in
-                / METRE, (wide - in) / METRE, tilt);
+                / METRE, (wide - in) / METRE, tilt, Optional.of(new Across(left.x() / METRE, left.z() / METRE, (left
+                        .up() - datum) / METRE, right.x() / METRE, right.z() / METRE, (right.up() - datum) / METRE, line
+                                .x() / METRE, line.z() / METRE)));
     }
 
     private Place over(final List<Works> round, final Pose line) {

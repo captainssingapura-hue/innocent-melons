@@ -148,6 +148,7 @@ public final class Walk {
     private final Driven driven = new Driven();
     /** Someone playing, told what was done each frame; the run's source unless a script or a kept run is given. */
     private final Played played = new Played();
+    private final Timed timed = new Timed();
     private boolean taken;
     /** How long a run with nobody watching lasts, in thousandths of a second; less than nothing, for no such run. */
     private final long settle = Long.getLong("bench.settle", -1);
@@ -277,9 +278,8 @@ public final class Walk {
             }
             played.told(held, pressed, taken ? mouse.across() * SENSITIVITY : 0,
                     taken ? -mouse.down() * SENSITIVITY : 0, mouse.scrolled());
-            final long now = System.nanoTime();
-            roaming.steadied(asked.steady());
-            final double blend = roaming.stepped((now - last) / BILLION);
+            final long now = timed.paced();
+            final double blend = timed.stepped(roaming, asked.steady(), (now - last) / BILLION);
             frame(window, staged, roaming, roaming.camera(blend), blend, Math.min((now - last) / BILLION, LONGEST));
             last = now;
             roaming.heard(hearing, blend);
@@ -290,7 +290,7 @@ public final class Walk {
             frames++;
             if (frames % EVENED == 0) {
                 guide.told((now - told) / MILLION / EVENED, List.of(card.memory().said(), staged.lamps().said(),
-                        staged.place().said()));
+                        timed.said(), staged.place().said()));
                 guide.sky(skies.said());
                 told = now;
             }

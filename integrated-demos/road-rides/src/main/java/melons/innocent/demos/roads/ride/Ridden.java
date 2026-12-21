@@ -11,6 +11,8 @@ import com.example.fxsuite.vulkan.bench.play.Where;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.flight.Below;
+import com.example.fxsuite.vulkan.flight.Chasing;
 import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -29,11 +31,18 @@ import melons.innocent.sound.core.Tunings;
 import melons.innocent.sound.device.Outlets;
 
 /**
- * The motorcycle ridden on the road, and the camera behind it, stepped together in the walks' fixed steps, each as its
- * source tells it, kept and checked as any run is: from the keys ({@link Keys}) anywhere on the roads, or by the
- * rider along its way ({@link Rolling}), its readout drawn over the picture; and drawn with its
- * rider on board ({@link Aboard}), put on the card between frames once it is made; and heard, a step of its engine's
- * sound to each step of the ride ({@link Sounding}), from the speakers, or written for its film.
+ * The motorcycle ridden on the road, and the camera following its rider, stepped together in the walks' fixed
+ * steps, each as its source tells it, kept and checked as any run is: from the keys ({@link Keys}) anywhere on the
+ * roads, or by the rider along its way ({@link Rolling}), its readout drawn over the picture; and drawn with its
+ * rider on board ({@link Aboard}), put on the card between frames once it is made; and
+ * heard, a step of its engine's sound to each step of the ride ({@link Sounding}), from the speakers, or written for
+ * its film.
+ *
+ * <p>Its camera is the walks' and the flights' own ({@link Chasing}), stepped with the ride and drawn between its
+ * last two steps as the machine is, so the two are always of one moment: behind the rider and a little above, looking
+ * at its head, kept over the land below; swung round by the arrows held (Q and E being the gears here), put behind
+ * again by C, tilted by the mouse, nearer or further by the wheel. V is the view from the rider's own eyes
+ * ({@link Saddle}), the rider then drawn without its head.
  */
 final class Ridden implements Roaming {
 
@@ -49,8 +58,11 @@ final class Ridden implements Roaming {
     private Balanced now;
     private Balanced before;
     private Keys keys = new Keys();
-    private Behind behind = new Behind();
-    private Trail trail;
+    private final Below below;
+    private final Saddle saddle;
+    private Chasing chasing = new Chasing();
+    private Chasing chased = chasing;
+    private boolean own;
     private Clock clock = Clock.START;
     private Optional<Seen> seen = Optional.empty();
     private String where = "";
@@ -59,11 +71,13 @@ final class Ridden implements Roaming {
     private Optional<Sounding> sounding = Optional.empty();
 
     /**
-     * {@code riding} from {@code first}, told by {@code source}, with {@code aboard} on it; each step's machine told
-     * to {@code told}.
+     * {@code riding} from {@code first}, told by {@code source}, with {@code aboard} on it, over {@code below}; each
+     * step's machine told to {@code told}.
      */
     Ridden(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies, final Riding riding,
-           final Aboard aboard, final Balanced first, final Consumer<Balanced> told) {
+           final Aboard aboard, final Balanced first, final Consumer<Balanced> told, final Below below) {
+        this.below = below;
+        this.saddle = new Saddle(new Placing(riding.bike()), aboard);
         this.aboard = aboard;
         this.source = source;
         this.keeping = keeping;
@@ -75,7 +89,6 @@ final class Ridden implements Roaming {
         this.moving = new Moving(first.going().at(), first.going().heading());
         this.where = riding.at(first);
         this.rolling = new Rolling(riding, first);
-        this.trail = new Trail(at(first), first.going().heading());
     }
 
     @Override
@@ -101,9 +114,10 @@ final class Ridden implements Roaming {
         keys = keys.stepped(step, Clock.STEP);
         final Tick tick = new Tick(this.step, Ridable.RATE);
         now = rolling.stepped(keys, keys.self() && !rode, tick);
-        trail = trail.gone(at(now), now.going().heading());
         sounding().stepped(now, tick);
-        behind = behind.scrolled(step.scrolled());
+        chased = chasing;
+        chasing = chasing.stepped(looking(step), Clock.STEP);
+        own = step.pressed().contains("V") != own;
         this.step++;
         moving.stepped(now.going().at(), now.going().heading(), Clock.STEP);
         skies.ifPresent(sky -> sky.stepped(Clock.STEP));
@@ -154,8 +168,14 @@ final class Ridden implements Roaming {
         sounding = Optional.empty();
     }
 
-    private Vec3 at(final Balanced one) {
-        return new Vec3(one.going().at().across(), one.going().at().up(), one.going().at().along());
+    /**
+     * What the camera is told of {@code step}: swung round by the arrows held, put behind by C, tilted by the mouse and
+     * nearer or further by the wheel. Q and E are the ride's gears, and the mouse across turns nothing.
+     */
+    private Step looking(final Step step) {
+        final int circling = (step.held().contains("RIGHT") ? 1 : 0) - (step.held().contains("LEFT") ? 1 : 0);
+        return new Step(step.held(), step.pressed(), step.turn(), step.tilt(), false, circling, step.scrolled(),
+                step.behind() || step.pressed().contains("C"));
     }
 
     private Shown shown(final double blend) {
@@ -179,7 +199,7 @@ final class Ridden implements Roaming {
 
     @Override
     public Vec3 head(final double blend) {
-        return shown(blend).at().plus(new Vec3(0, 120, 0));
+        return saddle.head(shown(blend));
     }
 
     @Override
@@ -189,7 +209,10 @@ final class Ridden implements Roaming {
 
     @Override
     public Camera camera(final double blend) {
-        return behind.camera(trail, shown(blend).at());
+        final Chasing looked = chasing.between(chased, blend);
+        final Shown it = shown(blend);
+        return own ? saddle.leaned(saddle.over(looked).own(saddle.eyes(it), it.heading()), it)
+                : looked.camera(saddle.head(it), it.heading(), below);
     }
 
     @Override
@@ -214,7 +237,28 @@ final class Ridden implements Roaming {
 
     @Override
     public void drawn(final Pass pass, final Camera camera, final double blend) {
-        seen.ifPresent(bike -> bike.drawn(pass, camera, shown(blend), aboard));
+        // from its own eyes the rider has no head, but its shadow by rays keeps one
+        seen.ifPresent(bike -> bike.drawn(pass, camera, shown(blend), aboard, headless(pass.gathers())));
+    }
+
+    /** Whether the view is from the rider's own eyes. */
+    boolean own() {
+        return own;
+    }
+
+    /** Whether the rider is drawn without its head: from its own eyes, unless gathered for rays, for its shadow. */
+    boolean headless(final boolean gathering) {
+        return own && !gathering;
+    }
+
+    /** The machine at its last step. */
+    Balanced now() {
+        return now;
+    }
+
+    /** The machine at its step before the last. */
+    Balanced before() {
+        return before;
     }
 
     @Override

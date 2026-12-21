@@ -2,6 +2,7 @@ package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.bench.Walk;
 import com.example.fxsuite.vulkan.onfoot.InScene;
+import com.example.fxsuite.vulkan.onfoot.Underneath;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
@@ -20,6 +21,9 @@ import melons.innocent.grounds.works.WorksPlace;
  * {@code -Dride.sound=false}, and a film of it has its sound; {@code -Dsound.tuning=cinematic} mixes it as a film
  * would.
  *
+ * <p>Its camera is the walks' own, following the rider: the arrows look round it, C puts the camera behind again,
+ * the mouse tilts it and the wheel brings it nearer or further; V is the view from the rider's own eyes.
+ *
  * @param base  the base
  * @param road  the way over its roads
  * @param title what the map's window is called
@@ -31,7 +35,8 @@ public record RoadRide(Base base, Ridable road, String title) {
         final Composed composed = new Composed(base);
         final InScene setting = new InScene(composed.scene(), false);
         final Cover cover = new Cover();
-        final Rides rides = new Rides(new Riding(road), new Aboard(cover), now -> last.set(Optional.of(fix(now))));
+        final Rides rides = new Rides(new Riding(road), new Aboard(cover), now -> last.set(Optional.of(fix(now))),
+                base.over().apply(new Underneath(setting, -30_000)));
         final Walk walk = new Walk(base.title() + ", ridden", (card, look) -> new Dialled(new WorksPlace(card, look,
                 composed, setting, Optional.empty(), Optional.of(base.said()), base.called()), cover.dials()), rides);
         if (!System.getProperty("bench.film", "").isBlank() || "false".equals(System.getProperty("map"))) {

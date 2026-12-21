@@ -17,6 +17,9 @@ import melons.innocent.road.sections.MapWorks;
  * The motorcycle as it is ridden: by the rider along the way that is to be gone, or from the keys anywhere on the roads
  * ({@link Loose}). Given to the rider it goes on along that way from where it is, or back to it. To be used on one
  * thread.
+ *
+ * <p>With {@code -Dride.line=true} it keeps to the line of its way from the keys as well, as every ride did at first: a
+ * ride that was kept then is played again so.
  */
 final class Rolling {
 
@@ -29,6 +32,7 @@ final class Rolling {
     private final Finder finder;
     private final Loose loose;
     private final Onward onward;
+    private final boolean line = Boolean.getBoolean("ride.line");
     private Riding riding;
     private Balanced now;
     private String section;
@@ -58,6 +62,12 @@ final class Rolling {
 
     /** A step on, as {@code keys} have it. */
     Balanced stepped(final Keys keys, final boolean taken, final Tick tick) {
+        if (line) {
+            self = keys.self();
+            final Balanced set = keys.recovers() ? now.recovered() : now;
+            now = engine.simulated(set, tick, List.of(self ? riding.rider().told(set) : keys.told())).state();
+            return now;
+        }
         if (keys.self() && !self && taken) {
             takenOver();
         } else if (!keys.self() && self) {
@@ -151,7 +161,7 @@ final class Rolling {
 
     /** Where on the roads it is: the section, how far along it, and what carries it there. */
     String where() {
-        if (self) {
+        if (self || line) {
             return riding.at(now);
         }
         return spot().map(spot -> String.format(Locale.ROOT, "%s, %.0f m along (%s)", section, spot.along() / 100,

@@ -6,8 +6,8 @@ import java.util.List;
 /**
  * The places gone through, section after section, as one line that can be ridden. Where a section is gone out of by
  * another lane than the next is come into by, the line goes over from the one to the other along what follows, as far
- * as the road goes on along one way. And where the road is narrower ahead, it narrows toward that little by little, so
- * whoever is at its edge is brought in and not thrown there.
+ * as the road goes on along one way. And where there are forks or junctions, and the road is narrower ahead, it narrows
+ * toward that little by little, so whoever is at its edge is brought in and not thrown there.
  *
  * @param sections the places in each
  */
@@ -20,8 +20,11 @@ record Eased(List<Gone> sections) {
     /** How far aside is no change of lane. */
     private static final double NONE = 0.02;
 
-    /** A section's places, and whether it goes along one way: lanes are changed on such, and not in a junction. */
-    record Gone(List<Place> places, boolean lengthwise) {
+    /**
+     * A section's places; whether it goes along one way: lanes are changed on such, and not in a junction; and whether
+     * its edges are what it states.
+     */
+    record Gone(List<Place> places, boolean lengthwise, boolean edged) {
     }
 
     /** The places of each section, eased. */
@@ -34,7 +37,9 @@ record Eased(List<Gone> sections) {
                 over(eased, k, off);
             }
         }
-        narrowed(eased);
+        if (!sections.stream().allMatch(Gone::edged)) {
+            narrowed(eased);
+        }
         return eased;
     }
 
