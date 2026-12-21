@@ -46,6 +46,11 @@ public record Stated(MapWorks map, MapWorks.Course course, double datum) {
      * @param legs    each section gone through
      */
     public record Read(Sampled sampled, List<Leg> legs) {
+
+        /** The section that is gone through so far along; the last, at its end. */
+        public Leg at(final double along) {
+            return legs.stream().filter(leg -> along <= leg.to()).findFirst().orElse(legs.getLast());
+        }
     }
 
     /** It, read once. */

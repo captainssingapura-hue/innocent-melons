@@ -25,6 +25,11 @@ public record Ridable(MapWorks map, MapWorks.Course course, Works works, double 
     private static final double PACE = 0.85;
     private static final double G = 9.81;
 
+    /** Another way over the same roads. */
+    Ridable along(final MapWorks.Course other) {
+        return new Ridable(map, other, works, datum, fastest);
+    }
+
     /** The road read, once. */
     public Stated.Read read() {
         return new Stated(map, course, datum).read();
@@ -42,18 +47,19 @@ public record Ridable(MapWorks map, MapWorks.Course course, Works works, double 
 
     /** The rider, over the road {@code read}. */
     public Rider rider(final Stated.Read read) {
-        return new Rider(new Plan(bike(), read.sampled(), G, pulls(), PACE, fastest * KMH), pulls(), G);
+        return rider(read, bike());
+    }
+
+    /** The rider of {@code bike}. */
+    Rider rider(final Stated.Read read, final Bike bike) {
+        return new Rider(new Plan(bike, read.sampled(), G, pulls(), PACE, fastest * KMH), pulls(), G);
     }
 
     /** Where {@code along} the road is: the section, how far along it, and what carries it there. */
     public String at(final Stated.Read read, final double along) {
-        for (final Stated.Leg leg : read.legs()) {
-            if (along <= leg.to()) {
-                final double within = leg.within(along);
-                return String.format(Locale.ROOT, "%s, %.0f m along (%s)", leg.section(), within, works.under(leg
-                        .section(), within));
-            }
-        }
-        return "the road's end";
+        final Stated.Leg leg = read.at(along);
+        final double within = leg.within(along);
+        return String.format(Locale.ROOT, "%s, %.0f m along (%s)", leg.section(), within, works.under(leg.section(),
+                within));
     }
 }

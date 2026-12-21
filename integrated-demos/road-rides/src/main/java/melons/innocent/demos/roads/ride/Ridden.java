@@ -19,7 +19,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
-import melons.innocent.core.driving.balance.Balance;
 import melons.innocent.core.driving.balance.Balanced;
 import melons.innocent.core.motion.Motion;
 import melons.innocent.core.motion.Moving;
@@ -31,8 +30,8 @@ import melons.innocent.sound.device.Outlets;
 
 /**
  * The motorcycle ridden on the road, and the camera behind it, stepped together in the walks' fixed steps, each as its
- * source tells it, kept and checked as any run is: the keys made into what the engine is told ({@link Keys}), or the
- * rider telling it, the core's balance engine stepping it, its readout drawn over the picture; and drawn with its
+ * source tells it, kept and checked as any run is: from the keys ({@link Keys}) anywhere on the roads, or by the
+ * rider along its way ({@link Rolling}), its readout drawn over the picture; and drawn with its
  * rider on board ({@link Aboard}), put on the card between frames once it is made; and heard, a step of its engine's
  * sound to each step of the ride ({@link Sounding}), from the speakers, or written for its film.
  */
@@ -43,7 +42,7 @@ final class Ridden implements Roaming {
     private final Optional<Skies> skies;
     private final Riding riding;
     private final Aboard aboard;
-    private final Balance engine = new Balance();
+    private final Rolling rolling;
     private final Readout readout = new Readout();
     private final Moving moving;
     private final Consumer<Balanced> told;
@@ -51,6 +50,7 @@ final class Ridden implements Roaming {
     private Balanced before;
     private Keys keys = new Keys();
     private Behind behind = new Behind();
+    private Trail trail;
     private Clock clock = Clock.START;
     private Optional<Seen> seen = Optional.empty();
     private String where = "";
@@ -74,6 +74,8 @@ final class Ridden implements Roaming {
         this.told = told;
         this.moving = new Moving(first.going().at(), first.going().heading());
         this.where = riding.at(first);
+        this.rolling = new Rolling(riding, first);
+        this.trail = new Trail(at(first), first.going().heading());
     }
 
     @Override
@@ -95,17 +97,18 @@ final class Ridden implements Roaming {
 
     private void taken(final Step step) {
         before = now;
+        final boolean rode = keys.self();
         keys = keys.stepped(step, Clock.STEP);
-        final Balanced set = keys.recovers() ? now.recovered() : now;
         final Tick tick = new Tick(this.step, Ridable.RATE);
-        now = engine.simulated(set, tick, List.of(keys.self() ? riding.rider().told(set) : keys.told())).state();
+        now = rolling.stepped(keys, keys.self() && !rode, tick);
+        trail = trail.gone(at(now), now.going().heading());
         sounding().stepped(now, tick);
         behind = behind.scrolled(step.scrolled());
         this.step++;
         moving.stepped(now.going().at(), now.going().heading(), Clock.STEP);
         skies.ifPresent(sky -> sky.stepped(Clock.STEP));
         if (this.step % Ridable.RATE == 0) {
-            where = riding.at(now);
+            where = rolling.where();
         }
         told.accept(now);
         final Spot at = now.going().at();
@@ -151,6 +154,10 @@ final class Ridden implements Roaming {
         sounding = Optional.empty();
     }
 
+    private Vec3 at(final Balanced one) {
+        return new Vec3(one.going().at().across(), one.going().at().up(), one.going().at().along());
+    }
+
     private Shown shown(final double blend) {
         return new Blended(before, now).shown(blend);
     }
@@ -182,7 +189,7 @@ final class Ridden implements Roaming {
 
     @Override
     public Camera camera(final double blend) {
-        return behind.camera(now, shown(blend).at());
+        return behind.camera(trail, shown(blend).at());
     }
 
     @Override
@@ -212,7 +219,7 @@ final class Ridden implements Roaming {
 
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
-        readout.drawn(pass, over, now, where, keys.self(), aboard.waits());
+        readout.drawn(pass, over, now, where, rolling.self(), aboard.waits());
     }
 
     @Override
