@@ -43,6 +43,12 @@
             <artifactId>core-driving</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
+        <!-- gauges: how long a step of the ride's sound takes, and how much of it waits to be heard -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-gauges</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <!-- the motorcycle, put together and drawn as the GLM bench draws it -->
         <dependency>
             <groupId>melons.innocent.glm</groupId>

@@ -78,6 +78,11 @@ public final class Speakers implements Destination {
     }
 
     @Override
+    public long dry() {
+        return cushion.dry();
+    }
+
+    @Override
     public String said() {
         return "the speakers: " + line.getLineInfo() + "; dry " + cushion.dry() + " times, "
                 + cushion.dropped() + " samples let go";

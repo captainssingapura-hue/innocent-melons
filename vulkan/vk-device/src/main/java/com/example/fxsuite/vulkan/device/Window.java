@@ -40,6 +40,10 @@ public final class Window implements Target, AutoCloseable {
     private final Kept<Of.Signal> ready;
     private Shown shown;
     private boolean stale;
+    /** Whether the picture got last no longer quite fits the window. */
+    private boolean suboptimal;
+    /** A picture got ahead from the screen, for the next frame: its place among the window's; -1, none. */
+    private int ahead = -1;
     private Optional<Wide> wide = Optional.empty();
     private Optional<Lamps> lamps = Optional.empty();
 
@@ -220,30 +224,56 @@ public final class Window implements Target, AutoCloseable {
         drawn(sky, frame, nothing.asking(stood), drawing);
     }
 
+    /**
+     * The picture the next frame is drawn on got from the screen now, waiting while the screen still shows every
+     * other: so that whoever draws next waits for nothing, and may hold something up only while it draws. Nothing,
+     * where one was got already or the window has no size; the next frame is drawn as ever.
+     */
+    public void awaited() {
+        if (ahead < 0 && fitted()) {
+            ahead = lent();
+        }
+    }
+
     private void drawn(final Vec3 sky, final Filling frame, final Read read, final Consumer<Pass> drawing) {
-        if (!fitted()) {
+        final int which = ahead >= 0 ? ahead : fitted() ? lent() : -1;
+        ahead = -1;
+        if (which < 0) {
             return;
         }
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            final IntBuffer which = stack.mallocInt(1);
-            final int lent = new Checked("vkAcquireNextImageKHR").allowing(vkAcquireNextImageKHR(reach.device(),
-                    shown.chain().raw(), PATIENCE, ready.raw(), VK_NULL_HANDLE, which),
-                    VK_SUBOPTIMAL_KHR, VK_ERROR_OUT_OF_DATE_KHR);
-            if (lent == VK_ERROR_OUT_OF_DATE_KHR) {
-                stale = true;
-                return;
-            }
-            final Ground ground = shown.ground(which.get(0));
+            final Ground ground = shown.ground(which);
             final Strokes strokes = recording.begun();
             strokes.drawn(ground, sky, frame, read.lit(lamps), drawing, wide);
             strokes.moved(ground.colours(), Move.TO_BE_SHOWN);
-            final Kept<Of.Signal> done = shown.drawn(which.get(0));
+            final Kept<Of.Signal> done = shown.drawn(which);
             recording.sent(ready, done);
+            final long showing = System.nanoTime();
             final int handed = new Checked("vkQueuePresentKHR").allowing(vkQueuePresentKHR(reach.queue(),
                     VkPresentInfoKHR.calloc(stack).sType$Default().pWaitSemaphores(stack.longs(done.raw()))
-                            .swapchainCount(1).pSwapchains(stack.longs(shown.chain().raw())).pImageIndices(which)),
+                            .swapchainCount(1).pSwapchains(stack.longs(shown.chain().raw()))
+                            .pImageIndices(stack.ints(which))),
                     VK_SUBOPTIMAL_KHR, VK_ERROR_OUT_OF_DATE_KHR);
-            stale = lent != VK_SUCCESS || handed != VK_SUCCESS;
+            recording.spending().shown(System.nanoTime() - showing);
+            stale = suboptimal || handed != VK_SUCCESS;
+        }
+    }
+
+    /** The next of the window's pictures got from the screen, waiting for it if it must: its place; -1, none. */
+    private int lent() {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            final IntBuffer which = stack.mallocInt(1);
+            final long asking = System.nanoTime();
+            final int lent = new Checked("vkAcquireNextImageKHR").allowing(vkAcquireNextImageKHR(reach.device(),
+                    shown.chain().raw(), PATIENCE, ready.raw(), VK_NULL_HANDLE, which),
+                    VK_SUBOPTIMAL_KHR, VK_ERROR_OUT_OF_DATE_KHR);
+            recording.spending().gotten(System.nanoTime() - asking);
+            if (lent == VK_ERROR_OUT_OF_DATE_KHR) {
+                stale = true;
+                return -1;
+            }
+            suboptimal = lent != VK_SUCCESS;
+            return which.get(0);
         }
     }
 

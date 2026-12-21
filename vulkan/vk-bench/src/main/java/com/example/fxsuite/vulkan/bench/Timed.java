@@ -1,21 +1,23 @@
 package com.example.fxsuite.vulkan.bench;
 
-import java.util.Locale;
+import melons.innocent.core.gauges.Gauge;
+import melons.innocent.core.gauges.Gauges;
+
 import java.util.concurrent.locks.LockSupport;
 
 /**
- * How a walk's pictures are paced, and where a picture's time goes: so that slow drawing and slow simulation can be
- * told apart. Unless told, a picture follows the last as soon as the screen takes it. Told a rate,
- * {@code -Dbench.rate=30}, a picture begins every so often and no sooner, so a scene too heavy for the screen's own
- * rate is shown evenly at a lower one and not now at one and now at the other; a picture that overruns its turn
- * begins the count afresh. The simulation is stepped as it always is, as many steps as the time gone holds, so a
- * walk goes as fast over the ground at any rate.
- *
- * <p>It times each picture in three: the simulation's steps; all the rest of making and showing it, which is the
- * drawing, the card and the wait for the screen together; and what it waited to keep its rate. Each is said evened
- * over the pictures since it was last said, with the longest stretch of steps among them.
+ * How a walk's pictures are paced. Unless told, a picture follows the last as soon as the screen takes it. Told a
+ * rate, {@code -Dbench.rate=30}, a picture begins every so often and no sooner, so a scene too heavy for the screen's
+ * own rate is shown evenly at a lower one and not now at one and now at the other; a picture that overruns its turn
+ * begins the count afresh. The run is stepped as it always is, so a walk goes as fast over the ground at any rate.
+ * Gauged: how often a picture begins, and what it waited to keep its rate.
  */
 final class Timed {
+
+    /** The pictures' name for their task among the walk's gauges. */
+    static final String TASK = "A picture";
+    /** How often a picture begins, as its gauge says it. */
+    static final String EVERY = "%4$s a second, every %1$s ms (%2$s at most)";
 
     private static final double MILLION = 1e6;
     private static final double BILLION = 1e9;
@@ -23,13 +25,16 @@ final class Timed {
     private static final long WATCHED = 2_000_000;
 
     private final long turn = turn();
+    private final Gauge every;
+    private final Gauge waiting;
     private long next;
-    private long stepped;
-    private double stepping;
-    private double longest;
-    private double rest;
-    private double waiting;
-    private int pictures;
+    private long last;
+
+    /** Pacing gauged among {@code gauges}. */
+    Timed(final Gauges gauges) {
+        this.every = gauges.task(TASK).gauge(EVERY);
+        this.waiting = gauges.task(TASK).gauge("waited %1$s ms to keep its rate");
+    }
 
     /** How long a picture's turn is, in nanoseconds; nothing, where no rate is told. */
     private long turn() {
@@ -40,9 +45,6 @@ final class Timed {
     /** Waits for the next picture's turn, where a rate is told; the moment it then is. */
     long paced() {
         final long came = System.nanoTime();
-        if (stepped != 0) {
-            rest += (came - stepped) / MILLION;
-        }
         if (turn > 0) {
             if (next == 0 || came > next + turn) {
                 next = came;
@@ -58,35 +60,13 @@ final class Timed {
             next += turn;
         }
         final long now = System.nanoTime();
-        waiting += (now - came) / MILLION;
+        if (turn > 0) {
+            waiting.fed((now - came) / MILLION);
+        }
+        if (last != 0) {
+            every.fed((now - last) / MILLION);
+        }
+        last = now;
         return now;
-    }
-
-    /** {@code roaming} stepped through {@code seconds}, its own view steadied or not; how far into its next step. */
-    double stepped(final Roaming roaming, final boolean steady, final double seconds) {
-        roaming.steadied(steady);
-        final long began = System.nanoTime();
-        final double blend = roaming.stepped(seconds);
-        stepped = System.nanoTime();
-        final double took = (stepped - began) / MILLION;
-        stepping += took;
-        longest = Math.max(longest, took);
-        pictures++;
-        return blend;
-    }
-
-    /** Where a picture's time has gone since this was last said, in words. */
-    String said() {
-        final int over = Math.max(1, pictures);
-        final String said = String.format(Locale.ROOT, "A picture's time: the steps %.2f ms (%.2f at most), the "
-                + "drawing and the screen %.1f ms%s", stepping / over, longest, rest / over, turn > 0
-                ? String.format(Locale.ROOT, ", waited %.1f ms to keep %.0f a second", waiting / over, BILLION / turn)
-                : "");
-        stepping = 0;
-        longest = 0;
-        rest = 0;
-        waiting = 0;
-        pictures = 0;
-        return said;
     }
 }

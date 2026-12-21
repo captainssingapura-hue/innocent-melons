@@ -28,6 +28,10 @@ final class Recording {
     private final Kept<Of.Commands> pool;
     private final VkCommandBuffer commands;
     private final Kept<Of.Fence> done;
+    /** Where the time of what it sends goes, told as it is spent. */
+    private final Spending spending = new Spending();
+    /** When the commands now being written were begun, by the machine's clock. */
+    private long began;
 
     /** One frame's commands on {@code reach}'s card, what they need kept by {@code own}. */
     Recording(final Reach reach, final Owner own) {
@@ -53,6 +57,7 @@ final class Recording {
     /** The commands, emptied and begun, to be written to. */
     Strokes begun() {
         pool.raw();
+        began = System.nanoTime();
         try (MemoryStack stack = MemoryStack.stackPush()) {
             new Checked("vkResetCommandBuffer").of(vkResetCommandBuffer(commands, 0));
             new Checked("vkBeginCommandBuffer").of(vkBeginCommandBuffer(commands,
@@ -82,12 +87,20 @@ final class Recording {
         }
     }
 
+    /** Where the time of what it sends goes: how long its commands took to write, and the card to do them. */
+    Spending spending() {
+        return spending;
+    }
+
     private void sent(final VkSubmitInfo all, final MemoryStack stack) {
+        final long written = System.nanoTime();
+        spending.recorded(written - began);
         final VkDevice device = reach.device();
         new Checked("vkEndCommandBuffer").of(vkEndCommandBuffer(commands));
         all.pCommandBuffers(stack.pointers(commands));
         new Checked("vkQueueSubmit").of(vkQueueSubmit(reach.queue(), all, done.raw()));
         new Checked("vkWaitForFences").of(vkWaitForFences(device, done.raw(), true, PATIENCE));
         new Checked("vkResetFences").of(vkResetFences(device, done.raw()));
+        spending.done(System.nanoTime() - written);
     }
 }

@@ -31,6 +31,12 @@
             <artifactId>core-motion</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
+        <!-- the core engine: gauges, how long each of a walk's tasks takes -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-gauges</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <!-- the core engine: a humanoid's sizes and postures, which the bot says and holds -->
         <dependency>
             <groupId>melons.innocent.core</groupId>

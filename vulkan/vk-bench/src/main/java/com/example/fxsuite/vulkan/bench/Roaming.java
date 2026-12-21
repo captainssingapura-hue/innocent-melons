@@ -10,6 +10,7 @@ import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.gauges.Gauges;
 import melons.innocent.core.motion.Carried;
 import melons.innocent.core.motion.Motion;
 
@@ -23,6 +24,12 @@ import java.util.Optional;
  * windows, light, shadows, kept runs and films serve whatever moves: the engine's own avatar on its feet and its
  * jets ({@link Company}), or anything else that is stepped so. In the renderer's frame, height counted up,
  * centimetres and degrees.
+ *
+ * <p>In a window its steps are taken on a thread of their own, the simulation's, a tick at a time 120 times a
+ * second, while the card's thread draws ({@link Ticker}). Everything else asked of it is asked on the card's thread
+ * while it is held still, no step being taken meanwhile ({@link Hold}); unless it hands over what a picture reads as a
+ * value ({@link #pictured}), it is held so from a picture's first reading of it until the last of that picture is
+ * written down for the card. Its steps never touch the card or the window ({@link #readied}).
  */
 public interface Roaming {
 
@@ -109,6 +116,28 @@ public interface Roaming {
     /** Whether the mouse is left free to click, not taken to turn with. */
     default boolean pointing() {
         return false;
+    }
+
+    /**
+     * What a picture reads of it, {@code blend} of the way between its last two steps, as a value that its steps
+     * after do not change: taken while it is held still, in a moment, and then read while it steps on, so that what is
+     * slow to draw holds up none of its steps. Nothing, of most: a picture of such a run reads the run itself, and
+     * holds it still until all that is read of it is read ({@link Asking}). Whatever it asks of the world (what is
+     * below, what stands between) it asks here, while it is held, and not as it is read.
+     */
+    default Optional<Pictured> pictured(final double blend) {
+        return Optional.empty();
+    }
+
+    /**
+     * Whatever it puts on the card as it goes, put there now: called on the card's thread before each picture, never
+     * while one is drawn and never by its steps, which may be taken on another thread. Nothing, of most.
+     */
+    default void readied() {
+    }
+
+    /** The walk's gauges, told before its first step, for whatever it does of its own to be gauged: of most, none. */
+    default void gauged(final Gauges gauges) {
     }
 
     /** What it put on the card, taken off it. */

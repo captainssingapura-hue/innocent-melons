@@ -10,7 +10,9 @@ import java.util.TreeSet;
  * those that went down, how far the mouse turned the avatar and tilted the view, the wheel, F and C. The frame's
  * steps then share it out: the turn and the tilt evenly among them, so a frame's worth is never lost or told twice;
  * what was done once, in the first of them; what is held, in all. So the mouse is kept as what it did to each step,
- * and a run kept from it is the same at any rate of frames.
+ * and a run kept from it is the same at any rate of frames. Told on the pictures' thread and stepped on the
+ * simulation's, each of its doings one at a time: a step takes what is held as it is taken, and what was pressed,
+ * clicked or turned since the step before, once.
  */
 public final class Played implements Source {
 
@@ -28,8 +30,8 @@ public final class Played implements Source {
      * down, by the engine's names; the mouse's turn and tilt, in degrees; and the wheel, in notches. As in a script,
      * F takes off or lands, Q and E held swing the view, and C puts it back.
      */
-    public void told(final Set<String> held, final List<String> pressed, final double turn, final double tilt,
-                     final double scrolled) {
+    public synchronized void told(final Set<String> held, final List<String> pressed, final double turn,
+                                  final double tilt, final double scrolled) {
         this.held = new TreeSet<>(held);
         pressed.stream().filter(key -> !key.equals("F")).forEach(this.pressed::add);
         this.turning += turn;
@@ -46,7 +48,7 @@ public final class Played implements Source {
     }
 
     @Override
-    public Step step(final long step, final int left) {
+    public synchronized Step step(final long step, final int left) {
         final int share = Math.max(1, left);
         final double turn = turning / share;
         final double tilt = tilting / share;

@@ -99,6 +99,40 @@ class FlownTest {
         assertEquals(first, again, "the camera, frame for frame");
     }
 
+    @Test
+    void whatAPictureReadsOfAFlightIsHandedOverAsAValueItsStepsAfterDoNotChange() {
+        final Flown flight = flown(new Scripted("W+@30:4;SPACE:2"), Optional.empty(),
+                new Aloft(new Vec3(0, 300, 0), 0, 4));
+        for (int step = 0; step < 120; step++) {
+            flight.stepped(1.0 / 120);
+        }
+        final com.example.fxsuite.vulkan.bench.Pictured pictured = flight.pictured(0.5).orElseThrow();
+        final Camera camera = pictured.camera();
+        final Vec3 foot = pictured.foot();
+        final List<com.example.fxsuite.vulkan.bench.subject.Courier.Placed> figures = List.copyOf(pictured.figures());
+        assertEquals(camera, flight.camera(0.5), "taken as the flight then was");
+        assertEquals(numbers(figures), numbers(flight.figures(0.5)));
+        for (int step = 0; step < 120; step++) {
+            flight.stepped(1.0 / 120);
+        }
+        assertTrue(!camera.eye().equals(flight.camera(0.5).eye()), "the flight has gone on");
+        assertEquals(camera, pictured.camera());
+        assertEquals(foot, pictured.foot());
+        assertEquals(numbers(figures), numbers(pictured.figures()));
+        assertTrue(!numbers(figures).equals(numbers(flight.figures(0.5))), "while the flight's own have moved on");
+    }
+
+    /** Every number of where each of {@code parts} stands. */
+    private List<Double> numbers(final List<com.example.fxsuite.vulkan.bench.subject.Courier.Placed> parts) {
+        final List<Double> all = new ArrayList<>();
+        parts.forEach(part -> {
+            for (int at = 0; at < 16; at++) {
+                all.add(part.stands().at(at / 4, at % 4));
+            }
+        });
+        return all;
+    }
+
     private Flown flown(final Source source, final Optional<Keeping> keeping, final Aloft first) {
         return new Flown(source, keeping, Optional.of(new Skies(new Asked(1))), hill, new Bot(), first);
     }

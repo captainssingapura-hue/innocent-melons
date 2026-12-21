@@ -5,6 +5,7 @@ import com.example.fxsuite.avatar.sim.Avatar;
 import com.example.fxsuite.avatar.sim.Body;
 import com.example.fxsuite.avatar.sim.Clock;
 import com.example.fxsuite.avatar.sim.Obstacles;
+import com.example.fxsuite.vulkan.bench.Pictured;
 import com.example.fxsuite.vulkan.bench.Roaming;
 import com.example.fxsuite.vulkan.bench.Skies;
 import com.example.fxsuite.vulkan.bench.play.Keeping;
@@ -17,8 +18,6 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.shade.Laid;
-import com.example.fxsuite.vulkan.space.Mat4;
-import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.motion.Carried;
@@ -231,13 +230,14 @@ public final class Flown implements Roaming {
         final Aloft shown = shown(blend);
         // a body flying where the figure is, the engine's way up (down is up), for its gait to hold itself as it would
         if (grounding.afoot()) {
-            return sized(afoot(shown), shown.feet());
+            return new Scaled(scale).about(afoot(shown), shown.feet());
         }
         final Body body = Body.standing(new com.example.fxsuite.avatar.sim.Vec3(shown.feet().x(), -shown.feet().y(),
                 shown.feet().z()), shown.yaw()).toggledFlight();
         final Avatar flying = new Avatar(body, false);
         final Chasing looking = chasing.between(chased, blend);
-        return sized(bot.placed(body, shown.thrust(), Gait.of(flying, shown.yaw(), -looking.down())), shown.feet());
+        return new Scaled(scale).about(bot.placed(body, shown.thrust(), Gait.of(flying, shown.yaw(), -looking.down())),
+                shown.feet());
     }
 
     /**
@@ -252,9 +252,25 @@ public final class Flown implements Roaming {
     /** What the flight is told by over its picture: see {@link Readout}. */
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
+        readout(blend).drawn(pass, over);
+    }
+
+    private Readout readout(final double blend) {
         final Aloft shown = shown(blend);
-        new Readout(shown, moving.motion().hourly(), grounding.afoot(), below.under(shown.feet().x(),
-                shown.feet().z(), shown.feet().y() + 1), below.datum(), onEarth(shown.feet())).drawn(pass, over);
+        return new Readout(shown, moving.motion().hourly(), grounding.afoot(), below.under(shown.feet().x(),
+                shown.feet().z(), shown.feet().y() + 1), below.datum(), onEarth(shown.feet()));
+    }
+
+    /**
+     * What a picture reads of it as a value, all it asks of what is below and what bars it asked now, while it is
+     * held: so a picture slow to draw holds up none of its steps. Its figure, where it draws itself, is told what
+     * grounds it as that stood. Nothing, where what grounds it cannot be had so.
+     */
+    @Override
+    public Optional<Pictured> pictured(final double blend) {
+        return grounding.still().map(still -> new FlownPicture(camera(blend), foot(blend), figures(blend),
+                seen(blend), motion(), readout(blend), figure.filter(drawing -> grounding.drawn(blend, false)
+                .isEmpty()), new Flier(shown(blend), still, scale, false), own));
     }
 
     @Override
@@ -353,16 +369,6 @@ public final class Flown implements Roaming {
     @Override
     public void uncarded() {
         figure.ifPresent(SelfDrawn::uncarded);
-    }
-
-    /** {@code parts} made as big as the figure is, about {@code feet}, which stay where they are. */
-    private List<Courier.Placed> sized(final List<Courier.Placed> parts, final Vec3 feet) {
-        if (scale == 1) {
-            return parts;
-        }
-        final Mat4 about = new Mat4(feet).times(new Sized(scale).matrix()).times(new Mat4(feet.times(-1)));
-        return parts.stream().map(part -> new Courier.Placed(part.tone(), about.times(part.stands()), part.round(),
-                part.tint())).toList();
     }
 
     /** How many steps have been taken. */

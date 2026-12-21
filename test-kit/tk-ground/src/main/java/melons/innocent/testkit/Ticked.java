@@ -2,6 +2,7 @@ package melons.innocent.testkit;
 
 import com.example.fxsuite.avatar.hear.Hearing;
 import com.example.fxsuite.avatar.sim.Obstacles;
+import com.example.fxsuite.vulkan.bench.Pictured;
 import com.example.fxsuite.vulkan.bench.Roaming;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.device.Card;
@@ -11,6 +12,7 @@ import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.gauges.Gauges;
 import melons.innocent.core.motion.Carried;
 import melons.innocent.core.motion.Motion;
 
@@ -24,11 +26,6 @@ import java.util.function.Supplier;
  * ({@link Told}); and over the picture, low in its middle, the lines it is given are written.
  */
 final class Ticked implements Roaming {
-
-    /** How high the letters over the picture are, how far apart their lines, and how low the lowest is. */
-    private static final double LETTER = 0.04;
-    private static final double LINE = 0.075;
-    private static final double FOOT = -0.78;
 
     private final Roaming going;
     private final Told told;
@@ -135,12 +132,7 @@ final class Ticked implements Roaming {
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
         going.overlaid(pass, over, blend);
-        final Vec3 amber = new Vec3(1, 0.78, 0.25);
-        final List<String> lines = hints.get();
-        for (int line = 0; line < lines.size(); line++) {
-            over.text(pass, lines.get(line), -over.wide(lines.get(line), LETTER) / 2,
-                    FOOT + (lines.size() - 1 - line) * LINE, LETTER, amber);
-        }
+        new Lines(hints.get()).written(pass, over);
     }
 
     @Override
@@ -151,6 +143,27 @@ final class Ticked implements Roaming {
     @Override
     public boolean pointing() {
         return going.pointing();
+    }
+
+    /**
+     * What the going it wraps hands over, if anything, with the lines written over the picture as they are now. Its
+     * steps' other doings may change what its place draws: the walk draws such a place with the run held still,
+     * unless the place says it is drawn apart.
+     */
+    @Override
+    public Optional<Pictured> pictured(final double blend) {
+        final Lines lines = new Lines(hints.get());
+        return going.pictured(blend).map(value -> new Hinted(value, lines));
+    }
+
+    @Override
+    public void readied() {
+        going.readied();
+    }
+
+    @Override
+    public void gauged(final Gauges gauges) {
+        going.gauged(gauges);
     }
 
     @Override

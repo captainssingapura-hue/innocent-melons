@@ -61,6 +61,15 @@ public interface Grounding {
         return OptionalDouble.empty();
     }
 
+    /**
+     * It as it stands now, for a picture drawn while the steps after it are taken on another thread: a value those
+     * steps do not change, saying whether the figure is afoot, how far it has walked and how high the ground is under
+     * it, and never stepped. Nothing, where it cannot be had so: a flight it grounds is then read while held still.
+     */
+    default Optional<Grounding> still() {
+        return Optional.empty();
+    }
+
     /** What its keys are, besides the flight's, for the walk's window to list. */
     default List<String> keys() {
         return List.of();
