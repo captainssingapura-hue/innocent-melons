@@ -129,6 +129,15 @@ final class Aboard {
     }
 
     /**
+     * The rider as it is seated on the motorcycle {@code carried} and {@code moved} so, its bars turned {@code bars}
+     * degrees, whether it is drawn on board or not: for the cameras that follow it. None until it is sat.
+     */
+    Optional<Ride> seated(final Mat4 carried, final Function<PartAt, Mat4> moved, final double bars) {
+        return Optional.ofNullable(turnings.get()).map(sat -> new Ride(carried, moved, 0, sat.rig(bars),
+                sat.seating().placed()));
+    }
+
+    /**
      * What stands out from the shell as {@code work} covers it: a deep melon green on a light shell or bright metal,
      * a near white on a dark one or on dark metal and rubber.
      */
