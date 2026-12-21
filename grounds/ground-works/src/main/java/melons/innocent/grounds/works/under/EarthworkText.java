@@ -4,7 +4,6 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Strip;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -20,47 +19,39 @@ public record EarthworkText() {
     private static final double METRE = 100;
 
     public Earthwork read(final String text) {
+        final Reading reading = new Reading("an earthwork");
         Optional<String> name = Optional.empty();
         final List<Part> supports = new ArrayList<>();
-        final List<double[]> across = new ArrayList<>();
+        final List<Spot> across = new ArrayList<>();
+        final List<Spot> over = new ArrayList<>();
         final List<Sides.At> left = new ArrayList<>();
         final List<Sides.At> right = new ArrayList<>();
         Optional<Double> deep = Optional.empty();
-        for (final String line : text.lines().filter(one -> !one.isBlank() && !one.startsWith("#")).toList()) {
-            final String[] said = line.trim().split("\\s+", 2);
-            switch (said[0]) {
-                case "earthwork" -> name = Optional.of(said[1]);
-                case "supports" -> {
-                    final String[] part = said[1].split("\\s+", 3);
-                    supports.add(new Part(part[2], Double.parseDouble(part[0]), Double.parseDouble(part[1])));
+        for (final Said line : reading.lines(text)) {
+            switch (line.word()) {
+                case "earthwork" -> name = reading.once(name, line, line.rest());
+                case "supports" -> supports.add(line.part());
+                case "across" -> {
+                    across.add(spot(line));
+                    over.add(spot(line));
                 }
-                case "across" -> across.add(told(said[1], 6));
-                case "left" -> left.add(at(told(said[1], 5)));
-                case "right" -> right.add(at(told(said[1], 5)));
-                case "deep" -> deep = Optional.of(told(said[1], 1)[0]);
-                default -> throw new IllegalArgumentException("not said of an earthwork: " + line);
+                case "left" -> left.add(new Sides.At(line.number(), line.side(), line.side()));
+                case "right" -> right.add(new Sides.At(line.number(), line.side(), line.side()));
+                case "deep" -> deep = reading.once(deep, line, line.number());
+                default -> throw reading.refused(line);
             }
+            line.ended();
         }
-        return new Earthwork(name.orElseThrow(), supports, across.isEmpty() ? Optional.empty() : Optional.of(new Strip(
-                across.stream().map(one -> spot(one, 0)).toList(), across.stream().map(one -> spot(one, 3)).toList())),
-                new Sides(left), new Sides(right), deep.orElseThrow());
-    }
-
-    private double[] told(final String said, final int many) {
-        final double[] told = Arrays.stream(said.split("\\s+")).mapToDouble(Double::parseDouble).toArray();
-        if (told.length != many) {
-            throw new IllegalArgumentException(many + " numbers, and not: " + said);
-        }
-        return told;
+        return new Earthwork(reading.had(name, "its name"), supports, across.isEmpty() ? Optional.empty()
+                : Optional.of(new Strip(across, over)), new Sides(left), new Sides(right), reading.had(deep,
+                        "how deep it is"));
     }
 
     /** A place said east, north and up. */
-    private Spot spot(final double[] told, final int first) {
-        return new Spot(told[first] * METRE, told[first + 2] * METRE, told[first + 1] * METRE);
-    }
-
-    private Sides.At at(final double[] told) {
-        return new Sides.At(told[0], new Sides.Side(told[1], told[2]), new Sides.Side(told[3], told[4]));
+    private Spot spot(final Said line) {
+        final double east = line.number();
+        final double north = line.number();
+        return new Spot(east * METRE, line.number() * METRE, north * METRE);
     }
 
     /** {@code work} as it is written, {@code said} of it first. */

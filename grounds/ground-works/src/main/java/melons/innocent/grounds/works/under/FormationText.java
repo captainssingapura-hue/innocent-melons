@@ -1,9 +1,6 @@
 package melons.innocent.grounds.works.under;
 
-import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -13,28 +10,26 @@ import java.util.Optional;
  */
 public record FormationText() {
 
-    private static final List<String> SAID = List.of("formation", "supports", "dug", "banked", "deep");
-
     public Formation read(final String text) {
-        final Map<String, String> told = new HashMap<>();
-        for (final String line : text.lines().filter(one -> !one.isBlank() && !one.startsWith("#")).toList()) {
-            final String[] said = line.trim().split("\\s+", 2);
-            if (!SAID.contains(said[0]) || told.put(said[0], said[1]) != null) {
-                throw new IllegalArgumentException("not said of a formation, or said twice: " + line);
+        final Reading reading = new Reading("a formation");
+        Optional<String> name = Optional.empty();
+        Optional<String> supports = Optional.empty();
+        Optional<Sides.Side> dug = Optional.empty();
+        Optional<Sides.Side> banked = Optional.empty();
+        Optional<Double> deep = Optional.empty();
+        for (final Said line : reading.lines(text)) {
+            switch (line.word()) {
+                case "formation" -> name = reading.once(name, line, line.rest());
+                case "supports" -> supports = reading.once(supports, line, line.rest());
+                case "dug" -> dug = reading.once(dug, line, line.side());
+                case "banked" -> banked = reading.once(banked, line, line.side());
+                case "deep" -> deep = reading.once(deep, line, line.number());
+                default -> throw reading.refused(line);
             }
+            line.ended();
         }
-        return new Formation(said(told, "formation"), said(told, "supports"), side(said(told, "dug")), side(said(told,
-                "banked")), Double.parseDouble(said(told, "deep")));
-    }
-
-    private String said(final Map<String, String> told, final String what) {
-        return Optional.ofNullable(told.get(what)).orElseThrow(() -> new IllegalArgumentException(
-                "nothing is said of what it is: " + what));
-    }
-
-    private Sides.Side side(final String said) {
-        final String[] told = said.split("\\s+");
-        return new Sides.Side(Double.parseDouble(told[0]), Double.parseDouble(told[1]));
+        return new Formation(reading.had(name, "its name"), reading.had(supports, "what it supports"), reading.had(dug,
+                "how it is dug in"), reading.had(banked, "how it is banked up"), reading.had(deep, "how deep it is"));
     }
 
     /** {@code work} as it is written, {@code said} of it first. */
