@@ -2,6 +2,7 @@ package melons.innocent.driving.guidance;
 
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.road.sections.MapWorks;
+import melons.innocent.road.sections.PlainWorks;
 import melons.innocent.road.sections.Way;
 import melons.innocent.road.sections.Works;
 import melons.innocent.road.spec.Pose;
@@ -74,8 +75,10 @@ public final class Finder {
             final List<Pose> places = works.path(way, APART);
             final double[] gone = new double[places.size()];
             for (int k = 1; k < gone.length; k++) {
-                gone[k] = gone[k - 1] + StrictMath.hypot(places.get(k).x() - places.get(k - 1).x(), places.get(k).z()
-                        - places.get(k - 1).z());
+                // a plain section's places are evenly along its edge, and so it is told: not along a lane, which goes
+                // less far round a hairpin than that, or further
+                gone[k] = gone[k - 1] + (works instanceof PlainWorks ? 1 : StrictMath.hypot(places.get(k).x() - places
+                        .get(k - 1).x(), places.get(k).z() - places.get(k - 1).z()));
             }
             return new Line(map.owned(name).of().name(), name, way, places, gone, works.length(way.comes(), way
                     .goes()));

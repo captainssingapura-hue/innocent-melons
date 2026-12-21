@@ -44,10 +44,11 @@ class RidgeRoadsTest {
         assertEquals(1, works.entries().size());
         assertEquals(1, works.exits().size());
         assertEquals(1, works.courses(RidgeRoads.NAME).size());
-        // a section to each stretch and each way round a ramp, and one where it turns back
-        final int together = (int) roads.ramps().stream().filter(Ramp::together).count();
-        assertEquals(2 * many + 2 * roads.ramps().size() - together + 1, roads.map().sections().size());
-        // and round a ramp that both go round as one road it is gone twice, once each way
+        // a section to each stretch and each way round a ramp, one to each leg and hairpin, and one where it turns back
+        final int winds = roads.winding().legs().size() + roads.winding().hairpins().size();
+        final int together = (int) roads.ramps().stream().filter(Ramp::together).count() + winds;
+        assertEquals(2 * many + 2 * (roads.ramps().size() + winds) - together + 1, roads.map().sections().size());
+        // and what both go along as one road is gone twice, once each way
         assertEquals(roads.map().sections().size() + together, works.courses(RidgeRoads.NAME).getFirst().steps()
                 .size());
     }
@@ -75,9 +76,9 @@ class RidgeRoadsTest {
             final Landing landing = roads.landings().get(k - 1);
             meets(landing.westward(false), out(roads.trace(k, false)));
             meets(landing.westward(true), roads.trace(k, true).from());
-            if (landing instanceof Ramp ramp) {
-                meets(ramp.eastward(false), roads.trace(k + 1, false).from());
-                meets(ramp.eastward(true), out(roads.trace(k + 1, true)));
+            if (landing instanceof Joining joining) {
+                meets(joining.eastward(false), roads.trace(k + 1, false).from());
+                meets(joining.eastward(true), out(roads.trace(k + 1, true)));
             }
         }
     }
@@ -178,10 +179,11 @@ class RidgeRoadsTest {
         }
     }
 
-    /** Whether a place is by a ramp that both go round as one road, where the westbound comes over to the eastbound. */
+    /** Whether a place is by the end of one road for both ways, where the westbound comes over to the eastbound. */
     private boolean comesOver(final Deck.Stop stop) {
-        return roads.ramps().stream().filter(Ramp::together).anyMatch(ramp -> Math.hypot(ramp.x() - stop.x(), ramp.z()
-                - stop.z()) < 600);
+        return roads.landings().stream().filter(Joining.class::isInstance).map(Joining.class::cast).filter(
+                Joining::together).flatMap(one -> Stream.of(one.westward(true), one.eastward(true))).anyMatch(end ->
+                        Math.hypot(end.at().x() / 100 - stop.x(), end.at().z() / 100 - stop.z()) < 800);
     }
 
     private Profile.Stop nearest(final Profile crest, final Deck.Stop stop) {

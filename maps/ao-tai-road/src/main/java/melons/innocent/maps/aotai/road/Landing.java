@@ -3,10 +3,10 @@ package melons.innocent.maps.aotai.road;
 import melons.innocent.road.sections.End;
 
 /**
- * What a stretch of the road comes to at its east end: a ramp, or the place where it turns back. Both are gone round
- * with the middle on the left, and have either carriageway's end there on its own side of the crest.
+ * What a stretch of the road comes to at its east end: a ramp, a road that winds up the mountain's side, or the place
+ * where it turns back. Each has either carriageway's end there.
  */
-public sealed interface Landing permits Ramp, Turn {
+public sealed interface Landing permits Joining, Turn {
 
     /** Which way the crest goes there, eastward, in degrees from north. */
     double way();

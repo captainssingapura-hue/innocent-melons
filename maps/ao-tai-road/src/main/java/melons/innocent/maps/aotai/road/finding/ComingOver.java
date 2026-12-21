@@ -2,7 +2,7 @@ package melons.innocent.maps.aotai.road.finding;
 
 import melons.innocent.maps.aotai.road.Carriageway;
 import melons.innocent.maps.aotai.road.Landing;
-import melons.innocent.maps.aotai.road.Ramp;
+import melons.innocent.maps.aotai.road.Joining;
 import melons.innocent.maps.aotai.road.RidgeRoads;
 import melons.innocent.maps.aotai.road.finding.Curved.Place;
 import melons.innocent.road.sections.End;
@@ -48,11 +48,11 @@ record ComingOver(Stretch stretch, Over west, Over east) {
     private static final double SHORTEST = 100;
 
     private boolean first() {
-        return stretch.west().filter(Ramp::together).isPresent();
+        return stretch.west().filter(Joining::together).isPresent();
     }
 
     private boolean last() {
-        return stretch.east() instanceof Ramp ramp && ramp.together();
+        return stretch.east() instanceof Joining joining && joining.together();
     }
 
     /** Every way it may come over: at either end by itself, where it does, and as it is at the other. */
@@ -169,7 +169,7 @@ record ComingOver(Stretch stretch, Over west, Over east) {
     /** Where it comes to a ramp with the eastbound. */
     private List<Place> meets() {
         final List<Place> meets = new ArrayList<>();
-        stretch.west().filter(Ramp::together).ifPresent(ramp -> meets.add(place(ramp.eastward(true))));
+        stretch.west().filter(Joining::together).ifPresent(ramp -> meets.add(place(ramp.eastward(true))));
         if (last()) {
             meets.add(place(stretch.east().westward(true)));
         }

@@ -1,0 +1,70 @@
+# The road for both ways as it winds up the mountain's side, eastward: its left edge, in metres east and north of the map's middle; heights over the sea, so far from the west end
+begins 3247.544 -4729.647 127.0000 3086.000 4.590
+leaves 137.9
+corner 3219.8 -5252.1
+straight 69.4
+hairpin 3507.92 -5883.52 -186.184 29.0 -196.14
+leaves 68.0
+straight 513.7
+hairpin 3825.75 -4890.68 39.263 25.0 175.70
+leaves 157.3
+corner 3784.1 -5563.3
+corner 3833.7 -5679.5
+corner 3926.5 -5790.1
+straight 81.4
+ends 4461.322 -5643.974 99.9606 3352.500 2.400
+height 121.9 3093.25
+height 179.3 3096.95
+height 253.5 3102.69
+height 324.2 3107.70
+height 398.8 3112.84
+height 454.0 3117.25
+height 532.3 3122.94
+height 612.3 3125.53
+height 702.4 3132.47
+height 762.9 3136.96
+height 844.2 3143.31
+height 901.4 3147.61
+height 971.0 3153.16
+height 1045.8 3159.11
+height 1110.3 3164.25
+height 1189.8 3169.96
+height 1256.7 3174.58
+height 1339.9 3178.34
+height 1392.5 3181.79
+height 1489.4 3187.96
+height 1552.9 3192.19
+height 1602.8 3196.07
+height 1686.8 3201.67
+height 1758.0 3207.17
+height 1834.6 3212.99
+height 1914.9 3218.05
+height 1965.2 3221.55
+height 2042.3 3225.98
+height 2130.1 3231.90
+height 2181.8 3235.87
+height 2254.9 3241.46
+height 2341.6 3246.29
+height 2400.7 3250.58
+height 2470.5 3255.79
+height 2544.9 3258.53
+height 2632.1 3261.77
+height 2690.9 3266.09
+height 2768.3 3270.04
+height 2841.5 3275.83
+height 2907.6 3280.79
+height 2983.0 3286.40
+height 3049.3 3290.26
+height 3123.6 3296.08
+height 3199.2 3301.89
+height 3268.2 3305.42
+height 3339.4 3310.70
+height 3411.3 3316.39
+height 3482.8 3322.05
+height 3557.3 3326.49
+height 3622.5 3331.62
+height 3695.4 3337.35
+height 3769.7 3343.02
+height 3847.1 3346.15
+height 3919.3 3351.09
+height 3976.2 3353.26

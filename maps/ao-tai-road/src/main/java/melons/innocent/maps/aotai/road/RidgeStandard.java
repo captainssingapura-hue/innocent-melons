@@ -20,8 +20,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * What the ridge's road is built to: a standard of its own, traffic keeping right, nowhere steeper than 5 %, for 60
- * km/h along the mountain and 40 where it winds round a tower. What it does not say itself is as the common standard
+ * What the ridge's road is built to: a standard of its own, traffic keeping right, for 60 km/h along
+ * the mountain and nowhere steeper than 5 % there, nor round a tower, at 40; but as steep as 8 % where it winds up the
+ * mountain's side, at 40 as well, and 30 round a hairpin. What it does not say itself is as the common standard
  * has it for a provincial highway. The numbers are proposals for this one road, and no country's.
  */
 public record RidgeStandard() implements Standard<RidgeRoad> {
@@ -30,6 +31,7 @@ public record RidgeStandard() implements Standard<RidgeRoad> {
     public static final Authority RIDGE = new Authority("the Ao-Tai ridge", Optional.of(CommonStandard.ANYONE),
             Side.RIGHT);
     private static final double STEEPEST = 5;
+    private static final double CLIMBS = 8;
     private static final double CAMBER = 2.5;
     private static final double FOOTWAY = 2;
     private static final double BANKING = 6;
@@ -108,7 +110,14 @@ public record RidgeStandard() implements Standard<RidgeRoad> {
     @Override
     public Rules rules(final RidgeRoad asked) {
         return new CommonStandard().rules(new CommonRoad.Highway(CommonRoad.Standing.PROVINCIAL,
-                CommonRoad.Highway.Speed.KMH_60)).with(new Motion(asked.speed(), asked.grip())).with(new Falls(STEEPEST,
-                        CAMBER, FOOTWAY, BANKING, DRAINED));
+                CommonRoad.Highway.Speed.KMH_60)).with(new Motion(asked.speed(), asked.grip())).with(new Falls(steepest(
+                        asked), CAMBER, FOOTWAY, BANKING, DRAINED));
+    }
+
+    private double steepest(final RidgeRoad asked) {
+        return switch (asked) {
+            case ALONG, WINDING -> STEEPEST;
+            case CLIMBING, HAIRPIN -> CLIMBS;
+        };
     }
 }

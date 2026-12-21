@@ -1,0 +1,205 @@
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Both ways winding up 2 leg 3, 0 to 92 m: earthwork
+supports 0.000 92.000 Both ways winding up 2 leg 3
+left 0.0  1.000 6.0  0.667 5.5
+left 18.6  1.000 6.5  0.667 0.5
+left 37.3  1.000 6.5  0.667 0.5
+left 55.9  1.000 6.5  0.667 0.5
+left 74.5  1.000 6.5  0.667 11.5
+left 93.2  1.000 6.5  0.667 11.5
+right 0.0  1.000 5.5  0.667 7.0
+right 18.6  1.000 0.5  0.667 7.0
+right 37.3  1.000 0.5  0.667 7.0
+right 55.9  1.000 0.5  0.667 10.0
+right 74.5  1.000 4.5  0.667 13.0
+right 93.2  1.000 4.5  0.667 13.0
+deep 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding up 2 leg 3, 92 to 122 m: bridge
+supports 92.000 122.000 Both ways winding up 2 leg 3
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 15.5  3.00 1.50  4.5  0.0000
+clears 1.000 7.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Both ways winding up 2 leg 3, 122 to 1005 m: earthwork
+supports 122.000 1005.000 Both ways winding up 2 leg 3
+left 0.0  1.000 3.5  0.667 14.5
+left 19.6  1.000 3.5  0.667 0.5
+left 39.2  1.000 3.5  0.667 0.5
+left 58.8  1.000 3.5  0.667 0.5
+left 78.4  1.000 3.5  0.667 0.5
+left 97.9  1.000 3.5  0.667 0.5
+left 117.5  1.000 4.0  0.667 0.5
+left 137.1  1.000 4.0  0.667 0.5
+left 156.7  1.000 4.0  0.667 0.5
+left 176.3  1.000 4.0  0.667 0.5
+left 195.9  1.000 3.5  0.667 0.5
+left 215.5  1.000 2.5  0.667 0.5
+left 235.1  1.000 3.0  0.667 0.5
+left 254.6  1.000 3.0  0.667 0.5
+left 274.2  1.000 3.0  0.667 0.5
+left 293.8  1.000 3.0  0.667 0.5
+left 313.4  1.000 3.0  0.667 0.5
+left 333.0  1.000 3.5  0.667 0.5
+left 352.6  1.000 4.5  0.667 0.5
+left 372.2  1.000 5.5  0.667 0.5
+left 391.8  1.000 6.5  0.667 0.5
+left 411.3  1.000 8.0  0.667 0.5
+left 430.9  1.000 8.5  0.667 0.5
+left 450.5  1.000 8.5  0.667 0.5
+left 470.1  1.000 8.5  0.667 0.5
+left 489.7  1.000 10.0  0.667 0.5
+left 509.3  1.000 11.5  0.667 0.5
+left 528.9  1.000 11.5  0.667 0.5
+left 548.5  1.000 11.5  0.667 0.5
+left 568.0  1.000 11.0  0.667 0.5
+left 587.6  1.000 9.5  0.667 0.5
+left 607.2  1.000 8.0  0.667 0.5
+left 626.8  1.000 6.0  0.667 0.5
+left 646.4  1.000 6.5  0.667 0.5
+left 666.0  1.000 6.5  0.667 0.5
+left 685.6  1.000 6.5  0.667 0.5
+left 705.2  1.000 5.5  0.667 0.5
+left 724.7  1.000 4.0  0.667 0.5
+left 744.3  1.000 3.5  0.667 0.5
+left 763.9  1.000 3.0  0.667 0.5
+left 783.5  1.000 3.0  0.667 0.5
+left 803.1  1.000 3.5  0.667 0.5
+left 822.7  1.000 3.5  0.667 0.5
+left 842.3  1.000 4.5  0.667 0.5
+left 861.9  1.000 5.0  0.667 0.5
+left 881.4  1.000 5.0  0.667 0.5
+left 901.0  1.000 5.0  1.000 6.0
+right 0.0  1.000 3.0  0.667 14.5
+right 19.6  1.000 0.5  0.667 14.5
+right 39.2  1.000 0.5  0.667 10.5
+right 58.8  1.000 0.5  0.667 10.0
+right 78.4  1.000 0.5  0.667 9.0
+right 97.9  1.000 0.5  0.667 8.0
+right 117.5  1.000 0.5  0.667 6.5
+right 137.1  1.000 0.5  0.667 5.0
+right 156.7  1.000 0.5  0.667 4.0
+right 176.3  1.000 0.5  0.667 3.0
+right 195.9  1.000 0.5  0.667 3.0
+right 215.5  1.000 0.5  0.667 4.0
+right 235.1  1.000 0.5  0.667 4.5
+right 254.6  1.000 0.5  0.667 6.0
+right 274.2  1.000 0.5  0.667 6.5
+right 293.8  1.000 0.5  0.667 8.5
+right 313.4  1.000 0.5  0.667 9.0
+right 333.0  1.000 0.5  0.667 10.5
+right 352.6  1.000 0.5  0.667 11.5
+right 372.2  1.000 0.5  0.667 13.0
+right 391.8  1.000 0.5  0.667 13.0
+right 411.3  1.000 0.5  0.667 13.0
+right 430.9  1.000 0.5  0.667 12.0
+right 450.5  1.000 0.5  0.667 11.0
+right 470.1  1.000 0.5  0.667 13.5
+right 489.7  1.000 0.5  0.667 13.5
+right 509.3  1.000 0.5  0.667 13.5
+right 528.9  1.000 0.5  0.667 11.0
+right 548.5  1.000 0.5  0.667 10.5
+right 568.0  1.000 0.5  0.667 15.5
+right 587.6  1.000 0.5  0.667 15.5
+right 607.2  1.000 0.5  0.667 15.5
+right 626.8  1.000 0.5  0.667 12.5
+right 646.4  1.000 0.5  0.667 8.0
+right 666.0  1.000 0.5  0.667 5.0
+right 685.6  1.000 0.5  0.667 8.5
+right 705.2  1.000 0.5  0.667 12.0
+right 724.7  1.000 0.5  0.667 12.0
+right 744.3  1.000 0.5  0.667 12.0
+right 763.9  1.000 0.5  0.667 11.0
+right 783.5  1.000 0.5  0.667 8.0
+right 803.1  1.000 0.5  0.667 3.5
+right 822.7  1.000 0.5  0.667 6.5
+right 842.3  1.000 0.5  0.667 6.5
+right 861.9  1.000 0.5  0.667 16.0
+right 881.4  1.000 0.5  1.000 7.5
+right 901.0  1.000 4.0  1.000 7.5
+deep 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding up 2 leg 3, 1005 to 1102 m: bridge
+supports 1005.000 1102.000 Both ways winding up 2 leg 3
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 24.2  3.00 1.50  5.5  0.0000
+pier 48.5  3.00 1.50  6.0  0.0000
+pier 72.7  3.00 1.50  5.0  0.0000
+clears 1.000 20.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Both ways winding up 2 leg 3, 1102 to 1157 m: earthwork
+supports 1102.000 1157.000 Both ways winding up 2 leg 3
+left 0.0  1.000 14.0  1.000 13.5
+left 18.7  1.000 15.0  0.667 0.5
+left 37.3  1.000 15.5  0.667 0.5
+left 56.0  1.000 15.5  1.000 13.5
+right 0.0  1.000 8.0  1.000 13.5
+right 18.7  1.000 0.5  1.000 13.5
+right 37.3  1.000 0.5  1.000 14.5
+right 56.0  1.000 15.0  1.000 14.5
+deep 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding up 2 leg 3, 1157 to 1354 m: bridge
+supports 1157.000 1354.000 Both ways winding up 2 leg 3
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 28.1  3.00 1.50  5.0  0.0000
+pier 56.3  3.00 1.50  7.0  0.0000
+pier 84.4  3.00 1.50  8.5  0.0000
+pier 112.5  3.00 1.50  8.5  0.0000
+pier 140.7  3.00 1.50  6.5  0.0000
+pier 168.8  3.00 1.50  4.0  0.0000
+clears 2.000 9.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+box Both ways winding up 2 leg 3, 1354 to 1408 m: box tunnel
+supports 1354.000 1408.000 Both ways winding up 2 leg 3
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 1.00 grass
+windows right 1.89  12  3.00 1.00  1.30 4.30
+beside left 7.30
+slope 0.0  1.000 8.0
+slope 4.6  1.000 9.0
+slope 9.2  1.000 10.0
+slope 13.8  1.000 10.5
+slope 18.5  1.000 11.0
+slope 23.1  1.000 11.0
+slope 27.7  1.000 11.0
+slope 32.3  1.000 11.0
+slope 36.9  1.000 11.0
+slope 41.5  1.000 9.5
+slope 46.2  1.000 8.0
+slope 50.8  1.000 6.5
+beside right 1.10
+slope 0.0  0.020 0.5
+slope 4.6  0.020 0.5
+slope 9.2  0.020 0.5
+slope 13.8  0.020 0.5
+slope 18.5  0.020 0.5
+slope 23.1  0.020 0.5
+slope 27.7  0.020 0.5
+slope 32.3  0.020 0.5
+slope 36.9  0.020 0.5
+slope 41.5  0.020 0.5
+slope 46.2  0.020 0.5
+slope 50.8  0.020 0.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding up 2 leg 3, 1408 to 1468 m: bridge
+supports 1408.000 1467.679 Both ways winding up 2 leg 3
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 29.6  3.00 1.50  4.0  0.0000
+clears 2.000 9.0

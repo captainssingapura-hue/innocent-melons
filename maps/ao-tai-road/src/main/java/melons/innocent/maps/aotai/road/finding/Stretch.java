@@ -1,7 +1,7 @@
 package melons.innocent.maps.aotai.road.finding;
 
 import melons.innocent.maps.aotai.road.Landing;
-import melons.innocent.maps.aotai.road.Ramp;
+import melons.innocent.maps.aotai.road.Joining;
 import melons.innocent.maps.land.Plan;
 
 import java.util.Optional;
@@ -14,5 +14,5 @@ import java.util.Optional;
  * @param east   the ramp it comes to, or where the road turns back
  * @param plan   how high it is to be, by the crest: as roughly planned, but for the ramps being where they can stand
  */
-record Stretch(int number, Optional<Ramp> west, Landing east, Plan plan) {
+record Stretch(int number, Optional<Joining> west, Landing east, Plan plan) {
 }

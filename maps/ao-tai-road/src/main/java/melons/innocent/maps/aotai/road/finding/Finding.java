@@ -4,7 +4,7 @@ import melons.innocent.maps.aotai.AoTai;
 import melons.innocent.maps.aotai.road.Carriageway;
 import melons.innocent.maps.aotai.road.Landing;
 import melons.innocent.maps.aotai.road.RidgeStandard;
-import melons.innocent.maps.aotai.road.Ramp;
+import melons.innocent.maps.aotai.road.Joining;
 import melons.innocent.maps.aotai.road.RidgeRoad;
 import melons.innocent.maps.aotai.road.Written;
 import melons.innocent.maps.aotai.road.finding.Curved.Place;
@@ -124,10 +124,10 @@ public final class Finding {
         final Spot to = spot(east.westward(westbound), east.west(westbound));
         final Optional<Spot> ramp = stretch.west().map(west -> spot(west.eastward(westbound), west.east(
                 westbound)));
-        final Meets first = stretch.west().map(west -> new Meets(west.east(westbound), west.rises(westbound),
+        final Meets first = stretch.west().map(west -> new Meets(west.east(westbound), west.risesEast(westbound),
                 Carriageway.RUN))
                 .orElse(new Meets(FIRST, 0, 0));
-        final double leaves = stretch.west().map(Ramp::way).orElse(EAST);
+        final double leaves = stretch.west().map(Joining::wayEast).orElse(EAST);
         final Spot from = ramp.map(at -> on(at, leaves, first.rises(), BEFORE)).orElseGet(() -> open(side));
         final Settled settled = new Settled(country, stretch.plan(), new Decks(APART, Carriageway.STEEPEST / METRE,
                 CHANGES), side, TIGHTEST, eases(), over.map(ComingOver::beside));
