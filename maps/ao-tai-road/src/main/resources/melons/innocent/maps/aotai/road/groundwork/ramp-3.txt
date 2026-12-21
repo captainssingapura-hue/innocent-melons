@@ -1,6 +1,6 @@
 # Found on the land by Towers, and kept. Its floors are had from the roads.
 tower Ramp 3: spiral tower
-supports 8280.000 8330.181 Eastbound 3
+supports 6528.000 6578.857 Eastbound 3
 supports 0.000 1828.345 Eastbound round ramp 3
 supports 0.000 50.000 Eastbound 4
 supports 4516.000 4566.100 Westbound 4

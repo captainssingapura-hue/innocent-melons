@@ -34,7 +34,7 @@ class FinderTest {
                         assertEquals(name, spot.section());
                         assertEquals(way, spot.way());
                         assertEquals(map.owned(name).of().name(), spot.of());
-                        assertEquals((k + 0.5) / lane.size() * spot.length(), spot.along(), 600);
+                        assertEquals((k + 0.5) / lane.size() * spot.length(), spot.along(), 100);
                         assertEquals(40, spot.off(), 10);
                         assertTrue(spot.with());
                     } else {
@@ -50,11 +50,11 @@ class FinderTest {
     @Test
     void roundARampItIsOnTheTurnItStandsOn() {
         final Finder finder = new Finder(ridge);
-        final String ramp = "Both ways round ramp 2";
+        final String ramp = "Both ways round ramp 4";
         final List<Fix> lane = new Driven(ridge).lane(ramp, new Way(Way.MAIN, 1, Way.MAIN, 1), 0);
         final List<Double> heights = ridge.works().get(ramp).heights(lane.get(lane.size() / 2).x(), lane.get(lane
                 .size() / 2).z()).stream().sorted().toList();
-        assertTrue(heights.size() >= 11, "" + heights);
+        assertTrue(heights.size() >= 6, "" + heights);
         final Fix at = lane.get(lane.size() / 2);
         double before = Double.NEGATIVE_INFINITY;
         for (final double up : heights) {

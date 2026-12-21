@@ -47,8 +47,16 @@ public final class Towers {
         }
     }
 
+    /** The one that is so many landings from the west. */
+    private Ramp ramp(final int which) {
+        if (new RidgeRoads().landings().get(which - 1) instanceof Ramp ramp) {
+            return ramp;
+        }
+        throw new IllegalArgumentException("the road goes round no tower there: " + which);
+    }
+
     SpiralTower found(final Base ridge, final int which) {
-        final Ramp ramp = new RidgeRoads().ramps().get(which - 1);
+        final Ramp ramp = ramp(which);
         final double datum = ridge.called().datum();
         final List<Double> rings = ramp.outer().map(outer -> List.of(ramp.inner() - BESIDE, (ramp.inner() + outer) / 2,
                 outer + BESIDE)).orElse(List.of(ramp.inner() - BESIDE_BOTH, ramp.inner() + BESIDE_BOTH));
@@ -61,7 +69,7 @@ public final class Towers {
 
     /** The eastbound's, and then the westbound's, each the way it goes; and last the one road for both, if there is. */
     private List<Part> parts(final int which) {
-        final boolean together = new RidgeRoads().ramps().get(which - 1).together();
+        final boolean together = ramp(which).together();
         final List<Part> parts = new ArrayList<>();
         for (final String way : List.of("Eastbound", "Westbound")) {
             final int before = way.equals("Eastbound") ? which : which + 1;

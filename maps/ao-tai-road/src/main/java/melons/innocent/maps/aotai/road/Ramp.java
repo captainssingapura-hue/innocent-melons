@@ -1,7 +1,6 @@
 package melons.innocent.maps.aotai.road;
 
 import melons.innocent.road.sections.End;
-import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.Step;
 import melons.innocent.road.sections.making.Trace;
 import melons.innocent.road.spec.Side;
@@ -25,7 +24,7 @@ import java.util.Optional;
  * @param outer  and of the westbound, on a ring of its own; none, where they are one
  */
 public record Ramp(double x, double z, double way, double west, double east, int turns, double inner,
-                   Optional<Double> outer) implements Landing {
+                   Optional<Double> outer) implements Joining {
 
     static final double CAMBER = 2.5;
     private static final double METRE = 100;
@@ -39,7 +38,13 @@ public record Ramp(double x, double z, double way, double west, double east, int
         this(x, z, way, west, east, turns, inner, Optional.of(outer));
     }
 
-    /** Whether both carriageways go round it as one road. */
+    /** The way it came by. */
+    @Override
+    public double wayEast() {
+        return way;
+    }
+
+    @Override
     public boolean together() {
         return outer.isEmpty();
     }
@@ -65,36 +70,34 @@ public record Ramp(double x, double z, double way, double west, double east, int
         return together() ? westward(westbound).at().up() / METRE : west;
     }
 
-    /** How high a carriageway is where it leaves it eastward, or comes to it from the east. */
+    /** As steeply as all the way. */
+    @Override
+    public double risesEast(final boolean westbound) {
+        return rises(westbound);
+    }
+
+    @Override
     public double east(final boolean westbound) {
         return together() ? eastward(westbound).at().up() / METRE : east;
     }
 
     @Override
     public End westward(final boolean westbound) {
-        return together() ? beside(whole(false), westbound) : ring(westbound).end(heading(westbound), westbound ? 1
+        return together() ? new Together(whole(false)).beside(westbound)
+                : ring(westbound).end(heading(westbound), westbound ? 1
                 : -1, west, slope(westbound));
     }
 
-    /** Where a carriageway leaves it eastward, or comes to it from the east. */
+    @Override
     public End eastward(final boolean westbound) {
-        return together() ? beside(whole(true), westbound) : ring(westbound).end(heading(westbound), westbound ? -1 : 1,
+        return together() ? new Together(whole(true)).beside(westbound)
+                : ring(westbound).end(heading(westbound), westbound ? -1 : 1,
                 east, slope(westbound));
     }
 
     /** Where the one road for both ways begins, or where it ends, told eastward. */
     private End whole(final boolean ends) {
         return ring(false).end(way, ends ? 1 : -1, ends ? east : west, slope(false));
-    }
-
-    /** Where a carriageway goes on from that road, or comes to it: the two lie in one plane with it. */
-    private End beside(final End whole, final boolean westbound) {
-        final Lanes lanes = new RidgeStandard().lanes();
-        if (westbound) {
-            return new End(whole.at(), whole.slope(), whole.fall(), whole.bend(), lanes.reversed()).reversed();
-        }
-        return new End(whole.across(lanes.width() + new RidgeStandard().apart()), whole.slope(), whole.fall(), whole
-                .bend(), lanes);
     }
 
     private double heading(final boolean westbound) {

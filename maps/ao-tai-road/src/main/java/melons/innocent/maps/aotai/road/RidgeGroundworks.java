@@ -24,8 +24,10 @@ public record RidgeGroundworks() implements StatelessFunctionalObject {
     /** All of them, as they are written: those under each section in a file of its own, and
      * then the towers of its ramps, which are for a section of either carriageway. */
     public List<Supporting> all() {
+        final List<Landing> landings = new RidgeRoads().landings();
         final Stream<String> along = new RidgeRoads().map().sections().stream().map(one -> file(one.section().name()));
-        final Stream<String> ramps = IntStream.rangeClosed(1, new RidgeRoads().ramps().size()).mapToObj(this::file);
+        final Stream<String> ramps = IntStream.rangeClosed(1, landings.size()).filter(k -> landings.get(k - 1)
+                instanceof Ramp).mapToObj(this::file);
         return Stream.concat(along, ramps).flatMap(file -> read(file).stream()).toList();
     }
 

@@ -64,17 +64,17 @@ public record Carriageway(String name, boolean westbound, Optional<Place> begins
     }
 
     /** It drawn, the way it goes, between {@code west}, if there is a ramp there, and {@code east}. */
-    public Trace trace(final Optional<Ramp> west, final Landing east) {
+    public Trace trace(final Optional<Joining> west, final Landing east) {
         return drawn(west, east, flat -> new Profile(GENTLY * RidgeRoad.ALONG.speed(), STEEPEST + 0.3).through(met(west,
                 east, flat.length())));
     }
 
     /** It as if it were level all along: for how long it is, and where it goes. */
-    public Trace flat(final Optional<Ramp> west, final Landing east) {
+    public Trace flat(final Optional<Joining> west, final Landing east) {
         return drawn(west, east, flat -> List.of());
     }
 
-    private Trace drawn(final Optional<Ramp> west, final Landing east, final Rising rising) {
+    private Trace drawn(final Optional<Joining> west, final Landing east, final Rising rising) {
         final List<Corner> line = new ArrayList<>(corners.stream().map(Place::corner).toList());
         final End there = east.westward(westbound);
         line.add(on(there, -before));
@@ -105,12 +105,12 @@ public record Carriageway(String name, boolean westbound, Optional<Place> begins
     }
 
     /** The heights it comes to the way it goes, those by the ramps among them, {@code length} being how long it is. */
-    private List<Met> met(final Optional<Ramp> west, final Landing east, final double length) {
+    private List<Met> met(final Optional<Joining> west, final Landing east, final double length) {
         final double run = RUN * METRE;
         final List<Met> met = new ArrayList<>(heights.stream().map(height -> new Met(height.along() * METRE, height.up()
                 * METRE)).toList());
         west.ifPresent(ramp -> {
-            met.addFirst(new Met(run, ramp.east(westbound) * METRE + ramp.rises(westbound) * run));
+            met.addFirst(new Met(run, ramp.east(westbound) * METRE + ramp.risesEast(westbound) * run));
             met.addFirst(new Met(0, ramp.east(westbound) * METRE));
         });
         met.add(new Met(length - run, east.west(westbound) * METRE - east.rises(westbound) * run));

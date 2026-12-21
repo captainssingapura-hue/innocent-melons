@@ -24,9 +24,11 @@ class RidgeRoutesTest {
                 "Westbound 1", Way.MAIN, end)).orElseThrow();
         assertEquals(works.courses(RidgeRoads.NAME).getFirst().steps().stream().map(MapWorks.Course.Step::section)
                 .toList(), route.legs().stream().map(Routes.Leg::section).toList());
-        for (final String ramp : List.of("1", "2", "4", "5")) {
+        final List<String> both = works.works().keySet().stream().filter(one -> one.startsWith("Both ways ")).toList();
+        assertEquals(3 + 5, both.size(), "round three ramps, and up the winding road's three legs and two hairpins");
+        for (final String section : both) {
             assertEquals(List.of(Way.MAIN, Way.AGAINST), route.legs().stream().filter(leg -> leg.section().equals(
-                    "Both ways round ramp " + ramp)).map(Routes.Leg::comes).toList());
+                    section)).map(Routes.Leg::comes).toList());
         }
         // nobody turns back on the way, and the road comes to an end in the west
         final double back = routes.route(new Routes.Place("Eastbound 6", Way.MAIN, 100), new Routes.Place("Eastbound 6",
