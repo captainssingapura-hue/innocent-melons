@@ -1,5 +1,7 @@
 package melons.innocent.maps.aotai.road.finding;
 
+import melons.innocent.grounds.roads.finding.Chain;
+import melons.innocent.grounds.roads.finding.Divided;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.under.BoxTunnel;
@@ -72,7 +74,7 @@ public final class Beds {
         final End to = section.works().out(Way.MAIN);
         final int begins = ramps.stream().anyMatch(ramp -> by(ramp, from)) ? RAMPS : 0;
         final int ends = ramps.stream().anyMatch(ramp -> by(ramp, to)) ? RAMPS : 0;
-        return new Divided(section, begins, ends, ridge.natural(), ridge.called().datum());
+        return new Divided(new Chain(List.of(section)), begins, ends, ridge.natural(), ridge.called().datum());
     }
 
     /** Whether an end of a carriageway is at either end of a ramp: a road for both ways is told one way alone. */
@@ -87,10 +89,10 @@ public final class Beds {
     /** What is found for a piece of one. */
     Supporting under(final Base ridge, final Divided.Piece piece) {
         return switch (piece.under()) {
-            case BRIDGE -> bridged(ridge, piece.part());
-            case BOX -> boxed(ridge, piece.part(), piece.behind());
-            case EARTHWORK -> found(ridge, piece.part());
-            case ROUND -> rounded(piece.part());
+            case BRIDGE -> bridged(ridge, piece.parts().getFirst());
+            case BOX -> boxed(ridge, piece.parts().getFirst(), piece.behind());
+            case EARTHWORK -> found(ridge, piece.parts().getFirst());
+            case ROUND -> rounded(piece.parts().getFirst());
         };
     }
 

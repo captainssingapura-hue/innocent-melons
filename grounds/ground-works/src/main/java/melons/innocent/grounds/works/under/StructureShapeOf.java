@@ -39,6 +39,7 @@ record StructureShapeOf(Attribute bed, Attribute stated, Which which) implements
             case BoxTunnel box -> new BuiltBox(box, from.only());
             case RoundTunnel round -> new BuiltRound(round, from.only());
             case SpiralTower tower -> new BuiltTower(tower, from.each(), there.begins());
+            case Formation earth -> throw new IllegalArgumentException(earth.name() + " is of earth, and not built");
             case Earthwork earth -> throw new IllegalArgumentException(earth.name() + " is of earth, and not built");
         };
         return switch (which) {

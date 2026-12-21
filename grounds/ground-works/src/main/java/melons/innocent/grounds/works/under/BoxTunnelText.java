@@ -3,7 +3,6 @@ package melons.innocent.grounds.works.under;
 import melons.innocent.grounds.core.Ground;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -18,56 +17,53 @@ import java.util.Optional;
  */
 public record BoxTunnelText() {
 
+    /** The land dug away beside one of its walls, as it is being read: its slopes are told after it. */
+    private record Dug(boolean right, double high, List<BoxTunnel.Slope> slopes) {
+    }
+
     public BoxTunnel read(final String text) {
-        final List<String> lines = text.lines().filter(one -> !one.isBlank() && !one.startsWith("#")).toList();
+        final Reading reading = new Reading("a box tunnel");
+        Optional<String> name = Optional.empty();
         final List<Part> supports = new ArrayList<>();
+        Optional<Double> high = Optional.empty();
+        Optional<BoxTunnel.Concrete> concrete = Optional.empty();
+        Optional<BoxTunnel.Cover> cover = Optional.empty();
         Optional<BoxTunnel.Windows> windows = Optional.empty();
-        for (final String line : lines) {
-            if (line.startsWith("supports ")) {
-                final String[] part = line.split("\\s+", 4);
-                supports.add(new Part(part[3], Double.parseDouble(part[1]), Double.parseDouble(part[2])));
-            } else if (line.startsWith("windows ")) {
-                final double[] told = told(line, 2, 6);
-                windows = Optional.of(new BoxTunnel.Windows(right(line), told[0], (int) told[1], told[2], told[3],
-                        told[4], told[5]));
+        final List<Dug> beside = new ArrayList<>();
+        final List<String> behind = new ArrayList<>();
+        for (final Said line : reading.lines(text)) {
+            switch (line.word()) {
+                case "box" -> name = reading.once(name, line, line.rest());
+                case "supports" -> supports.add(line.part());
+                case "high" -> high = reading.once(high, line, line.number());
+                case "concrete" -> concrete = reading.once(concrete, line, new BoxTunnel.Concrete(line.number(),
+                        line.number(), line.number(), line.number()));
+                case "cover" -> cover = reading.once(cover, line, new BoxTunnel.Cover(line.number(), Ground
+                        .valueOf(line.word().toUpperCase(Locale.ROOT))));
+                case "windows" -> windows = reading.once(windows, line, new BoxTunnel.Windows(line.right(), line
+                        .number(), (int) line.number(), line.number(), line.number(), line.number(), line.number()));
+                case "beside" -> beside.add(new Dug(line.right(), line.number(), new ArrayList<>()));
+                case "slope" -> last(reading, beside).slopes().add(new BoxTunnel.Slope(line.number(), line.number(),
+                        line.number()));
+                case "behind" -> behind.add(line.word());
+                default -> throw reading.refused(line);
             }
+            line.ended();
         }
-        final double[] concrete = told(one(lines, "concrete "), 1, 4);
-        final String[] cover = one(lines, "cover ").split("\\s+");
-        return new BoxTunnel(one(lines, "box ").substring(4), supports, told(one(lines, "high "), 1, 1)[0],
-                new BoxTunnel.Concrete(concrete[0], concrete[1], concrete[2], concrete[3]), new BoxTunnel.Cover(Double
-                        .parseDouble(cover[1]), Ground.valueOf(cover[2].toUpperCase(Locale.ROOT))), windows,
-                beside(lines, false), beside(lines, true), new BoxTunnel.Behind(lines.contains("behind first"), lines
-                        .contains("behind last")));
+        return new BoxTunnel(reading.had(name, "its name"), supports, reading.had(high, "how high it is"), reading.had(
+                concrete, "its concrete"), reading.had(cover, "its cover"), windows, beside(reading, beside, false),
+                beside(reading, beside, true), new BoxTunnel.Behind(behind.contains("first"), behind.contains("last")));
     }
 
-    private boolean right(final String line) {
-        return line.split("\\s+")[1].equals("right");
+    private Dug last(final Reading reading, final List<Dug> beside) {
+        return reading.had(beside.isEmpty() ? Optional.empty() : Optional.of(beside.getLast()),
+                "which wall its slope is beside");
     }
 
-    private String one(final List<String> lines, final String begins) {
-        return lines.stream().filter(line -> line.startsWith(begins)).findFirst().orElseThrow(
-                () -> new IllegalArgumentException("not said of a box tunnel: its " + begins));
-    }
-
-    private BoxTunnel.Beside beside(final List<String> lines, final boolean right) {
-        final String said = one(lines, "beside " + (right ? "right" : "left"));
-        final List<BoxTunnel.Slope> slopes = new ArrayList<>();
-        for (int k = lines.indexOf(said) + 1; k < lines.size() && lines.get(k).startsWith("slope "); k++) {
-            final double[] told = told(lines.get(k), 1, 3);
-            slopes.add(new BoxTunnel.Slope(told[0], told[1], told[2]));
-        }
-        return new BoxTunnel.Beside(told(said, 2, 1)[0], slopes);
-    }
-
-    /** The numbers on a line after so many words. */
-    private double[] told(final String line, final int after, final int many) {
-        final double[] told = Arrays.stream(line.trim().split("\\s+")).skip(after).mapToDouble(Double::parseDouble)
-                .toArray();
-        if (told.length != many) {
-            throw new IllegalArgumentException(many + " numbers, and not: " + line);
-        }
-        return told;
+    private BoxTunnel.Beside beside(final Reading reading, final List<Dug> all, final boolean right) {
+        final Dug dug = reading.had(all.stream().filter(one -> one.right() == right).findFirst(), "the land beside its "
+                + (right ? "right" : "left"));
+        return new BoxTunnel.Beside(dug.high(), dug.slopes());
     }
 
     /** {@code box} as it is written, {@code said} of it first. */

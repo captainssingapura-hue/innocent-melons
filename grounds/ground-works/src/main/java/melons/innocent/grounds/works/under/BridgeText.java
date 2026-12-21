@@ -1,7 +1,6 @@
 package melons.innocent.grounds.works.under;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -16,6 +15,7 @@ import java.util.Optional;
 public record BridgeText() {
 
     public Bridge read(final String text) {
+        final Reading reading = new Reading("a bridge");
         Optional<String> name = Optional.empty();
         final List<Part> supports = new ArrayList<>();
         Optional<Double> slab = Optional.empty();
@@ -23,35 +23,22 @@ public record BridgeText() {
         final List<Bridge.Deep> deeps = new ArrayList<>();
         final List<Bridge.Pier> piers = new ArrayList<>();
         Optional<Sides.Side> clears = Optional.empty();
-        for (final String line : text.lines().filter(one -> !one.isBlank() && !one.startsWith("#")).toList()) {
-            final String[] said = line.trim().split("\\s+", 2);
-            switch (said[0]) {
-                case "bridge" -> name = Optional.of(said[1]);
-                case "supports" -> {
-                    final String[] part = said[1].split("\\s+", 3);
-                    supports.add(new Part(part[2], Double.parseDouble(part[0]), Double.parseDouble(part[1])));
-                }
-                case "slab" -> slab = Optional.of(told(said[1], 1)[0]);
-                case "girder" -> girder = Optional.of(told(said[1], 1)[0]);
-                case "deep" -> deeps.add(new Bridge.Deep(told(said[1], 2)[0], told(said[1], 2)[1]));
-                case "pier" -> {
-                    final double[] told = told(said[1], 5);
-                    piers.add(new Bridge.Pier(told[0], told[1], told[2], told[3], told[4]));
-                }
-                case "clears" -> clears = Optional.of(new Sides.Side(told(said[1], 2)[0], told(said[1], 2)[1]));
-                default -> throw new IllegalArgumentException("not said of a bridge: " + line);
+        for (final Said line : reading.lines(text)) {
+            switch (line.word()) {
+                case "bridge" -> name = reading.once(name, line, line.rest());
+                case "supports" -> supports.add(line.part());
+                case "slab" -> slab = reading.once(slab, line, line.number());
+                case "girder" -> girder = reading.once(girder, line, line.number());
+                case "deep" -> deeps.add(new Bridge.Deep(line.number(), line.number()));
+                case "pier" -> piers.add(new Bridge.Pier(line.number(), line.number(), line.number(), line.number(),
+                        line.number()));
+                case "clears" -> clears = reading.once(clears, line, line.side());
+                default -> throw reading.refused(line);
             }
+            line.ended();
         }
-        return new Bridge(name.orElseThrow(), supports, slab.orElseThrow(), new Bridge.Girder(girder.orElseThrow(),
-                deeps), piers, clears.orElseThrow());
-    }
-
-    private double[] told(final String said, final int many) {
-        final double[] told = Arrays.stream(said.split("\\s+")).mapToDouble(Double::parseDouble).toArray();
-        if (told.length != many) {
-            throw new IllegalArgumentException(many + " numbers, and not: " + said);
-        }
-        return told;
+        return new Bridge(reading.had(name, "its name"), supports, reading.had(slab, "its slab"), new Bridge.Girder(
+                reading.had(girder, "its girder"), deeps), piers, reading.had(clears, "how it clears the land"));
     }
 
     /** {@code bridge} as it is written, {@code said} of it first. */

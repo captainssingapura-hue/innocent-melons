@@ -24,6 +24,8 @@ import java.util.List;
 record BuiltBox(BoxTunnel box, Strip bed) implements Standing {
 
     private static final double METRE = 100;
+    /** How far past its ends what is dug for it goes, in centimetres. */
+    private static final double PAST = 50;
 
     /** Something of it all along from so far to so far, and how high over its surface it begins and ends. */
     private record Member(Strip across, double low, double high) {
@@ -125,8 +127,12 @@ record BuiltBox(BoxTunnel box, Strip bed) implements Standing {
 
     /** How the land is dug away beside one of its walls. */
     Formed beside(final boolean right) {
+        return beside(right, bed);
+    }
+
+    private Formed beside(final boolean right, final Strip along) {
         final BoxTunnel.Beside said = box.beside(right);
-        final Strip from = bed.sideways(box.concrete().walls() * METRE).raised(said.high() * METRE);
+        final Strip from = along.sideways(box.concrete().walls() * METRE).raised(said.high() * METRE);
         return new Formed(from, said.sides().dug(from.along()), said.sides().dug(from.along()));
     }
 
@@ -136,12 +142,18 @@ record BuiltBox(BoxTunnel box, Strip bed) implements Standing {
         return new Formed(left.bed(), left.lefts(), beside(true).rights());
     }
 
+    /**
+     * What is dug for it goes on a little past either end of it, as far as an earthwork does, so that nothing is left
+     * standing between it and what is dug for whatever goes on from it; but not where a bore does, which does so
+     * itself.
+     */
     @Override
     public Digs dug() {
-        final Strip foot = bed.sideways(box.concrete().walls() * METRE).raised(-box.concrete().floor() * METRE);
+        final Strip goes = box.behind().any() ? bed : bed.longer(PAST);
+        final Strip foot = goes.sideways(box.concrete().walls() * METRE).raised(-box.concrete().floor() * METRE);
         final List<Flat> flats = foot.flats();
-        final List<List<Flat>> left = beside(false).side(true);
-        final List<List<Flat>> right = beside(true).side(false);
+        final List<List<Flat>> left = beside(false, goes).side(true);
+        final List<List<Flat>> right = beside(true, goes).side(false);
         final List<List<Flat>> pieces = new ArrayList<>();
         for (int k = 0; k < left.size(); k++) {
             final List<Flat> piece = new ArrayList<>(flats.subList(2 * k, 2 * k + 2));

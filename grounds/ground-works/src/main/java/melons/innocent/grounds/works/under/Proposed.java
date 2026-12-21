@@ -21,8 +21,9 @@ import java.util.Optional;
  * @param under    the underside of each of those, in centimetres and over the sea
  * @param land     the land as it lies
  * @param datum    how high over the sea the land's height of nothing is, in centimetres
+ * @param taken    what its earth is to keep off where it is banked up
  */
-public record Proposed(String name, List<Part> supports, List<Strip> under, Relief land, double datum) {
+public record Proposed(String name, List<Part> supports, List<Strip> under, Relief land, double datum, Taken taken) {
 
     private static final double METRE = 100;
     /** How steep its sides are, gentle before steep: as much up as out, or rock, or a wall; and banked up likewise. */
@@ -34,6 +35,15 @@ public record Proposed(String name, List<Part> supports, List<Strip> under, Reli
     private static final double PAST = 30;
     /** How far apart along it its sides are told at most. */
     private static final double APART = 20;
+
+    /** How far apart its sides are looked at for what they are to keep off, along them and out, in centimetres. */
+    private static final double LOOKED = 100;
+
+    /** One with nothing else near it. */
+    public Proposed(final String name, final List<Part> supports, final List<Strip> under, final Relief land,
+                    final double datum) {
+        this(name, supports, under, land, datum, spot -> false);
+    }
 
     public Earthwork found() {
         final Strip bed = new Bed(work(new double[] {0}, new Tried(DUG, 1), new Tried(BANKED, 1), 1), under).strip();
@@ -47,6 +57,11 @@ public record Proposed(String name, List<Part> supports, List<Strip> under, Reli
         final Tried banked = new Tried(BANKED, many);
         settle(bed, told, dug, banked, dug, 1);
         settle(bed, told, dug, banked, banked, -1);
+        for (boolean[][] over = over(bed, told, dug, banked); any(over[0]) || any(over[1]); over = over(bed, told, dug,
+                banked)) {
+            banked.steeper(over);
+            settle(bed, told, dug, banked, banked, -1);
+        }
         double high = 0;
         for (final Spot corner : bed.round()) {
             high = Math.max(high, new Rim(land, datum).over(corner));
@@ -78,6 +93,56 @@ public record Proposed(String name, List<Part> supports, List<Strip> under, Reli
                 return;
             }
         }
+    }
+
+    private boolean any(final boolean[] some) {
+        for (final boolean one : some) {
+            if (one) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Where its sides, as it is banked up, lie over something that they are to keep off. */
+    private boolean[][] over(final Strip bed, final double[] told, final Tried dug, final Tried banked) {
+        final List<Spot> edge = new Sided(work(told, dug, banked, 1)).banked(bed).edge();
+        final List<Spot> round = bed.round();
+        final List<Double> along = bed.along();
+        final boolean[][] over = new boolean[2][told.length];
+        for (int side = 0; side < 2; side++) {
+            for (int k = 0; k + 1 < along.size(); k++) {
+                final int one = side == 0 ? k : round.size() - 1 - k;
+                final int other = side == 0 ? k + 1 : one - 1;
+                if (over(round.get(one), round.get(other), edge.get(one), edge.get(other))) {
+                    final double metres = along.get(k) / METRE;
+                    final int next = (int) Arrays.stream(told).filter(place -> place <= metres).count();
+                    over[side][Math.max(0, next - 1)] = true;
+                    over[side][Math.min(told.length - 1, next)] = true;
+                }
+            }
+        }
+        return over;
+    }
+
+    /** Whether a piece of a side lies over any such thing, between two places of the bed and where it ends. */
+    private boolean over(final Spot one, final Spot other, final Spot ends, final Spot last) {
+        final int alongs = (int) Math.max(1, Math.ceil(other.minus(one).length() / LOOKED));
+        final int outs = (int) Math.max(1, Math.ceil(Math.max(ends.minus(one).length(), last.minus(other).length())
+                / LOOKED));
+        for (int along = 0; along <= alongs; along++) {
+            final double share = (double) along / alongs;
+            final Spot from = one.plus(other.minus(one).times(share));
+            final Spot to = ends.plus(last.minus(ends).times(share));
+            for (int out = 0; out <= outs; out++) {
+                final Spot spot = from.plus(to.minus(from).times((double) out / outs));
+                // what is in the land is in nobody's way
+                if (new Rim(land, datum).over(spot) > 0 && taken.at(spot)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** It with its sides as they are tried. */

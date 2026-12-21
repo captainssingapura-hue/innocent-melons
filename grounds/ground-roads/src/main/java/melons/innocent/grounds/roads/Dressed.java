@@ -6,8 +6,8 @@ import melons.innocent.core.faces.Sheet;
 import melons.innocent.grounds.core.Cast;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.works.under.Sheets;
 import melons.innocent.grounds.works.under.Slab;
-import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.sections.dressing.Edging;
 import melons.innocent.road.sections.dressing.Guard;
@@ -16,6 +16,7 @@ import melons.innocent.road.spec.CarrierType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * A part of a section with all that its specification says it has: its pavement, its kerbs, what stands beyond those,
@@ -27,7 +28,7 @@ import java.util.List;
  * @param thick    how thick its pavement is, in centimetres
  * @param begins   how far along the section it begins
  */
-record Dressed(Strip top, Dressing dressing, CarrierType on, double thick, double begins) {
+record Dressed(Breadth top, Dressing dressing, CarrierType on, double thick, double begins) {
 
     private Edging edging(final boolean right) {
         return right ? dressing.right() : dressing.left();
@@ -41,7 +42,8 @@ record Dressed(Strip top, Dressing dressing, CarrierType on, double thick, doubl
     private List<Slab> kerbs() {
         final List<Slab> kerbs = new ArrayList<>();
         for (final boolean right : new boolean[] {false, true}) {
-            edging(right).kerb().ifPresent(kerb -> kerbs.add(new Slab((right ? top.rightward(0, kerb.wide()) : top
+            final Strip by = top.beside(right);
+            edging(right).kerb().ifPresent(kerb -> kerbs.add(new Slab((right ? by.rightward(0, kerb.wide()) : by
                     .leftward(0, kerb.wide())).raised(kerb.high()), kerb.high() + thick)));
         }
         return kerbs;
@@ -50,40 +52,53 @@ record Dressed(Strip top, Dressing dressing, CarrierType on, double thick, doubl
     private List<Guarding> guards() {
         final List<Guarding> guards = new ArrayList<>();
         for (final boolean right : new boolean[] {false, true}) {
+            final Strip by = top.beside(right);
             switch (edging(right).guard().on(on)) {
                 case Guard.Nothing nothing -> { }
-                case Guard.Rail rail -> guards.add(new Railing(rail, top, right, kerb(right), thick, begins));
-                case Guard.Concrete concrete -> guards.add(new Parapet(concrete, new Beside(top, right, kerb(right)),
+                case Guard.Rail rail -> guards.add(new Railing(rail, by, right, kerb(right), thick, begins));
+                case Guard.Concrete concrete -> guards.add(new Parapet(concrete, new Beside(by, right, kerb(right)),
                         thick));
             }
         }
         return guards;
     }
 
+    /** Its pavement, a slab to each strip of it. */
+    private List<Slab> pavement() {
+        final List<Strip> under = top.under(thick);
+        return IntStream.range(0, under.size()).mapToObj(k -> new Slab(top.each().get(k), under.get(k))).toList();
+    }
+
+    /** The underside of it all, kerbs and all: one strip, whatever is over it. */
+    Strip underside() {
+        return new Strip(top.beside(false).leftward(0, kerb(false)).left(), top.beside(true).rightward(0, kerb(true))
+                .right()).raised(-thick);
+    }
+
     Mass solid() {
         final List<List<Cast>> casts = new ArrayList<>();
-        new Slab(top, thick).casts().forEach(some -> casts.add(new ArrayList<>(some)));
-        final List<List<List<Cast>>> more = new ArrayList<>(kerbs().stream().map(Slab::casts).toList());
+        pavement().getFirst().casts().forEach(some -> casts.add(new ArrayList<>(some)));
+        final List<List<List<Cast>>> more = new ArrayList<>(pavement().stream().skip(1).map(Slab::casts).toList());
+        more.addAll(kerbs().stream().map(Slab::casts).toList());
         guards().forEach(guard -> more.add(guard.casts()));
         for (final List<List<Cast>> one : more) {
             for (int k = 0; k < casts.size(); k++) {
                 casts.get(k).addAll(one.get(k));
             }
         }
-        return new Mass(top, casts);
+        return new Mass(top.beside(false), casts);
     }
 
-    List<Sheet> faces(final Lanes lanes) {
+    List<Sheet> faces(final List<Ruling.Line> lines) {
         final Cover concrete = new Cover(new Materials.Concrete());
-        final Slab pavement = new Slab(top, thick);
-        final List<Sheet> sheets = new ArrayList<>(List.of(pavement.over(new Cover(new Materials.Asphalt())), pavement
-                .sides(concrete)));
+        final List<Sheet> sheets = new ArrayList<>(List.of(new Sheets().of(top.flats(), new Cover(new Materials
+                .Asphalt())), new Slab(top.whole(), thick).sides(concrete)));
         for (final Slab kerb : kerbs()) {
             sheets.add(kerb.over(concrete));
             sheets.add(kerb.sides(concrete));
         }
         guards().forEach(guard -> sheets.add(guard.faces()));
-        sheets.addAll(new Painted(top, lanes, dressing.marks(), begins).sheets());
+        sheets.addAll(new Painted(top.flats(), lines, begins).sheets());
         return sheets;
     }
 }

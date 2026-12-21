@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.demos</groupId>
+        <artifactId>integrated-demos</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>road-rides</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        Any base's roads ridden on the GLM motorcycle, moved by the core's balance engine and kept on the road by what
+        the road states of itself: through sections, forks and junctions alike, by the lanes that lead where it is
+        going; ridden from the keys, or by a rider that follows a speed planned along the way; a robot riding it, seated
+        and drawn by the rider's own module (glm-rider), its cover set while it rides and an emoji on its back.
+    </description>
+
+    <dependencies>
+        <!-- a base with its groundworks, the roads on it, and the map of those in a window -->
+        <dependency>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-works</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-sections</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.driving</groupId>
+            <artifactId>driving-map</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- the driving engines -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-driving</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- the motorcycle, put together and drawn as the GLM bench draws it -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-bench</artifactId>
+            <version>${glm.version}</version>
+        </dependency>
+        <!-- a rider on a GLM machine: seated on the motorcycle and drawn on it; and the figures, the Life unit's -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-rider</artifactId>
+            <version>${glm.version}</version>
+        </dependency>
+        <!-- a posed figure on the card, and the suits it is drawn in -->
+        <dependency>
+            <groupId>melons.innocent.figures</groupId>
+            <artifactId>figure-drawn</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>fxsuite-life-body-vulkan</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- the motorcycle's twin as the sound engine hears it, and the machine's sound: the speakers, or a file -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-voice</artifactId>
+            <version>${glm.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>sound-device</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- an emoji worn on the rider's back, written as the signs are -->
+        <dependency>
+            <groupId>melons.innocent.towers</groupId>
+            <artifactId>sign-lettering</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- two maps of roads to try it on -->
+        <dependency>
+            <groupId>melons.innocent.maps</groupId>
+            <artifactId>ao-tai-road</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.maps</groupId>
+            <artifactId>test-roads</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- its sources in a jar beside its classes, installed with it: what the studio's checks read it by -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>sources</id>
+                        <goals>
+                            <goal>jar-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>-Dorg.lwjgl.util.DebugAllocator=true --enable-native-access=ALL-UNNAMED</argLine>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

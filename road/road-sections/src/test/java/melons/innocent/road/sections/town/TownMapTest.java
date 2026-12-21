@@ -151,4 +151,22 @@ class TownMapTest {
         final CommonStandard standard = new CommonStandard();
         return new MapChecks(new MapWorks(map), asked -> standard.rules((CommonRoad) asked));
     }
+
+    /** By whichever lane a section is gone through, it is said all along that which way whoever goes there heads. */
+    @Test
+    void everyLaneSaysWhichWayItHeads() {
+        new MapWorks(town).works().forEach((name, works) -> {
+            for (final Way way : works.ways()) {
+                final List<Pose> path = works.path(way, 200);
+                for (int k = 1; k < path.size(); k++) {
+                    final Pose one = path.get(k - 1);
+                    final Pose other = path.get(k);
+                    final double goes = Math.toDegrees(Math.atan2(other.x() - one.x(), other.z() - one.z()));
+                    if (Math.hypot(other.x() - one.x(), other.z() - one.z()) > 20) {
+                        assertEquals(0, Math.IEEEremainder(goes - one.heading(), 360), 30, name + ", " + way);
+                    }
+                }
+            }
+        });
+    }
 }

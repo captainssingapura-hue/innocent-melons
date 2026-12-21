@@ -1,11 +1,9 @@
 package melons.innocent.grounds.works.under;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
+import java.util.Optional;
 
 /**
  * A round tunnel as it is written down, a line to each thing said of it: what it is called, as a {@code round}; each
@@ -15,32 +13,33 @@ import java.util.Map;
  */
 public record RoundTunnelText() {
 
-    public RoundTunnel read(final String text) {
-        String name = "";
-        final List<Part> supports = new ArrayList<>();
-        final Map<String, double[]> said = new HashMap<>();
-        for (final String line : text.lines().filter(one -> !one.isBlank() && !one.startsWith("#")).toList()) {
-            final String[] words = line.trim().split("\\s+", 2);
-            switch (words[0]) {
-                case "round" -> name = words[1];
-                case "supports" -> {
-                    final String[] part = words[1].split("\\s+", 3);
-                    supports.add(new Part(part[2], Double.parseDouble(part[0]), Double.parseDouble(part[1])));
-                }
-                case "wide", "lining", "floor", "mouth" -> said.put(words[0], Arrays.stream(words[1].split("\\s+"))
-                        .mapToDouble(Double::parseDouble).toArray());
-                default -> throw new IllegalArgumentException("not said of a round tunnel: " + line);
-            }
-        }
-        return new RoundTunnel(name, supports, told(said, "wide", 0), told(said, "wide", 1), told(said, "lining", 0),
-                told(said, "floor", 0), new RoundTunnel.Mouth(told(said, "mouth", 0), told(said, "mouth", 1)));
+    /** How wide it is from its middle, and how high that is. */
+    private record Wide(double wide, double middle) {
     }
 
-    private double told(final Map<String, double[]> said, final String what, final int which) {
-        if (!said.containsKey(what) || said.get(what).length <= which) {
-            throw new IllegalArgumentException("not said of a round tunnel: its " + what);
+    public RoundTunnel read(final String text) {
+        final Reading reading = new Reading("a round tunnel");
+        Optional<String> name = Optional.empty();
+        final List<Part> supports = new ArrayList<>();
+        Optional<Wide> wide = Optional.empty();
+        Optional<Double> lining = Optional.empty();
+        Optional<Double> floor = Optional.empty();
+        Optional<RoundTunnel.Mouth> mouth = Optional.empty();
+        for (final Said line : reading.lines(text)) {
+            switch (line.word()) {
+                case "round" -> name = reading.once(name, line, line.rest());
+                case "supports" -> supports.add(line.part());
+                case "wide" -> wide = reading.once(wide, line, new Wide(line.number(), line.number()));
+                case "lining" -> lining = reading.once(lining, line, line.number());
+                case "floor" -> floor = reading.once(floor, line, line.number());
+                case "mouth" -> mouth = reading.once(mouth, line, new RoundTunnel.Mouth(line.number(), line.number()));
+                default -> throw reading.refused(line);
+            }
+            line.ended();
         }
-        return said.get(what)[which];
+        final Wide goes = reading.had(wide, "how wide it is");
+        return new RoundTunnel(reading.had(name, "its name"), supports, goes.wide(), goes.middle(), reading.had(lining,
+                "its lining"), reading.had(floor, "its floor"), reading.had(mouth, "its mouth"));
     }
 
     /** {@code tunnel} as it is written, {@code said} of it first. */

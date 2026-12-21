@@ -38,6 +38,7 @@ record Bed(Supporting work, List<Strip> under) {
     Strip strip() {
         return switch (work) {
             case Earthwork earth -> earth.surface().orElseGet(() -> joined().raised(new Glue().thick()).wider(VERGE));
+            case Formation area -> throw new IllegalArgumentException(area.name() + " is under an area, and no strip");
             case Bridge bridge -> built(joined());
             case BoxTunnel box -> built(joined());
             case RoundTunnel round -> built(joined());

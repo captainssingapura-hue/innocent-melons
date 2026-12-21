@@ -33,6 +33,8 @@
         <module>map-everest</module>
         <!-- The road along the Ao-Tai ridge, on its base map. -->
         <module>ao-tai-road</module>
+        <!-- Roads of every kind, on land that is level everywhere. -->
+        <module>test-roads</module>
     </modules>
 
     <dependencyManagement>

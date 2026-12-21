@@ -15,7 +15,7 @@ import java.util.OptionalDouble;
  * at any place, and the ways through it. A fork where roads come together is one where they part, gone through the
  * other way, so there is one working out for both.
  */
-public final class ForkWorks implements Works {
+public final class ForkWorks implements Lengthwise {
 
     private final ForkSection spec;
     private final Parted parted;
@@ -79,6 +79,7 @@ public final class ForkWorks implements Works {
     }
 
     /** How far on it goes, along the edge it is told by. */
+    @Override
     public double length() {
         return spec.run().length();
     }
@@ -115,6 +116,16 @@ public final class ForkWorks implements Works {
     }
 
     @Override
+    public List<List<Pose>> lines(final double apart, final double from, final double to) {
+        return new ForkLines(spec, parted).surface(apart, from, to);
+    }
+
+    /** Where its lanes' edges are, from so far along it to so far. */
+    public List<Ruled> ruled(final double apart, final double from, final double to) {
+        return new ForkLines(spec, parted).ruled(apart, from, to);
+    }
+
+    @Override
     public List<Way> ways() {
         final boolean right = spec.side() == Side.RIGHT;
         final int alone = (backward ? spec.from().lanes() : spec.main()).count();
@@ -143,7 +154,7 @@ public final class ForkWorks implements Works {
         for (int k = 0; k <= steps; k++) {
             path.add(standing(middle(way, length * k / steps)));
         }
-        return backward ? path.reversed() : path;
+        return new Headed(backward ? path.reversed() : path).poses();
     }
 
     private Spine.Spot middle(final Way way, final double s) {

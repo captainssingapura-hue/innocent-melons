@@ -15,7 +15,7 @@ import melons.innocent.core.scene.Boxes;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.physics.existences.Aspects;
-import melons.innocent.road.sections.PlainSection;
+import melons.innocent.road.sections.Section;
 import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.spec.CarrierType;
 
@@ -27,7 +27,7 @@ import java.util.Map;
  * it the part is, and what it has besides its pavement. Whoever supports it asks for its underside. It knows nothing of
  * that, nor of the land.
  */
-public record RoadPart() {
+public record RoadPart() implements Paved {
 
     public Kind kind() {
         return new Kind("road part");
@@ -54,11 +54,13 @@ public record RoadPart() {
     }
 
     /** Its pavement's top, over the sea. */
+    @Override
     public Attribute top() {
         return its("top");
     }
 
     /** Its underside, over the sea. */
+    @Override
     public Attribute underside() {
         return its("underside");
     }
@@ -67,10 +69,12 @@ public record RoadPart() {
         return its("boxes");
     }
 
+    @Override
     public Attribute solid() {
         return its("solid");
     }
 
+    @Override
     public Attribute faces() {
         return its("faces");
     }
@@ -79,13 +83,14 @@ public record RoadPart() {
         return new Attribute(kind(), name);
     }
 
+    @Override
     public Map<Attribute, Slot> slots() {
         final Map<Attribute, Slot> slots = new HashMap<>();
-        slots.put(stated(), new Slot(PlainSection.class, new Source.Given()));
+        slots.put(stated(), new Slot(Section.class, new Source.Given()));
         slots.put(reach(), new Slot(Reach.class, new Source.Given()));
         slots.put(dressing(), new Slot(Dressing.class, new Source.Usual(new Dressing())));
         slots.put(carried(), new Slot(Carried.class, new Source.Usual(new Carried(CarrierType.EARTH))));
-        slots.put(top(), new Slot(Strip.class, new Source.Derived(new TopOf(stated(), reach()))));
+        slots.put(top(), new Slot(Breadth.class, new Source.Derived(new TopOf(stated(), reach()))));
         slots.put(underside(), new Slot(Strip.class, shape(PartShapeOf.Which.UNDERSIDE)));
         slots.put(boxes(), new Slot(Boxes.class, shape(PartShapeOf.Which.BOXES)));
         slots.put(solid(), new Slot(Mass.class, shape(PartShapeOf.Which.SOLID)));
