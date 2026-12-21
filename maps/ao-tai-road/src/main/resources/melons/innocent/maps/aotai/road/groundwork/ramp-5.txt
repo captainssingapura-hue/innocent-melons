@@ -1,6 +1,6 @@
 # Found on the land by Towers, and kept. Its floors are had from the roads.
 tower Ramp 5: spiral tower
-supports 4859.000 4909.352 Eastbound 5
+supports 3520.000 3570.562 Eastbound 5
 supports 0.000 50.000 Eastbound 6
 supports 2925.000 2975.321 Westbound 6
 supports 0.000 50.000 Westbound 5

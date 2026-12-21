@@ -31,22 +31,22 @@ public record RidgeRoads() implements StatelessFunctionalObject {
     private static final String WINDS = " winding up ";
     private static final String HAIRPIN = " hairpin ";
 
-    /** Its ramps, from the west: down at the crest's km 9.9, and up at its 25.85, its 30.4 and its 34.6. */
+    /** Its ramps, from the west: down at the crest's km 9.9, and up at its 25.85 and its 34.6. */
     public List<Ramp> ramps() {
         return landings().stream().filter(Ramp.class::isInstance).map(Ramp.class::cast).toList();
     }
 
-    /** Where it winds up the mountain's side, from the crest's 17.875 on. */
-    public Winding winding() {
-        return new WindingText().read("winding-2.txt");
+    /** Where it winds up the mountain's side, from the crest's 17.875 on and from its 30.4. */
+    public List<Winding> windings() {
+        return landings().stream().filter(Winding.class::isInstance).map(Winding.class::cast).toList();
     }
 
-    /** What each stretch comes to, from the west: a ramp or the winding road, and last where it turns back. */
+    /** What each stretch comes to, from the west: a ramp or a winding road, and last where it turns back. */
     public List<Landing> landings() {
         return List.of(new Ramp(-3_483.5, -3_297.3, 120, 3_350, 3_230, 7, 67, Optional.empty()),
-                winding(),
+                new WindingText().read("winding-2.txt"),
                 new Ramp(10_308.3, -5_656.3, 95, 3_251, 3_333, 5, 60, 76),
-                new Ramp(13_498.5, -4_086.2, 90, 3_263, 3_378, 7, TOGETHER, Optional.empty()),
+                new WindingText().read("winding-4.txt"),
                 new Ramp(16_978.1, -3_042.3, 48, 3_525, 3_624, 6, TOGETHER, Optional.empty()), turn());
     }
 

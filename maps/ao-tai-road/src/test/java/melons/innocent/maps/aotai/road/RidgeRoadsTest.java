@@ -45,7 +45,7 @@ class RidgeRoadsTest {
         assertEquals(1, works.exits().size());
         assertEquals(1, works.courses(RidgeRoads.NAME).size());
         // a section to each stretch and each way round a ramp, one to each leg and hairpin, and one where it turns back
-        final int winds = roads.winding().legs().size() + roads.winding().hairpins().size();
+        final int winds = roads.windings().stream().mapToInt(one -> one.legs().size() + one.hairpins().size()).sum();
         final int together = (int) roads.ramps().stream().filter(Ramp::together).count() + winds;
         assertEquals(2 * many + 2 * (roads.ramps().size() + winds) - together + 1, roads.map().sections().size());
         // and what both go along as one road is gone twice, once each way
@@ -160,10 +160,16 @@ class RidgeRoadsTest {
             for (final boolean westbound : new boolean[] {false, true}) {
                 final Deck deck = over.deck((westbound ? "Westbound " : "Eastbound ") + k, List.of(roads.trace(k,
                         westbound)));
+                // to the top of a winding road the westbound goes beside the eastbound, once it has come over the
+                // crest; and from there it climbs on the land, which rises faster than it may
+                final boolean beside = westbound && k > 1 && roads.landings().get(k - 2) instanceof Winding;
+                final double crossed = beside ? deck.stops().stream().filter(stop -> left(ridge.crest(), stop) > 0)
+                        .mapToDouble(Deck.Stop::gone).max().orElse(0) : Double.POSITIVE_INFINITY;
                 for (final Deck.Stop stop : deck.stops()) {
                     final Profile.Stop crest = nearest(ridge.crest(), stop);
                     final double left = left(ridge.crest(), stop);
-                    assertTrue((westbound ? left > 0 : left < 0) || westbound && comesOver(stop), deck.name()
+                    final boolean own = westbound ? left > 0 : left < 0;
+                    assertTrue(own || stop.gone() > crossed || westbound && comesOver(stop), deck.name()
                             + " is over the crest at " + stop);
                     // but by a ramp: from the top of one it is some way to the mountain
                     final double ramp = Math.min(stop.gone(), deck.length() - stop.gone());
@@ -173,8 +179,9 @@ class RidgeRoadsTest {
                     assertTrue(stop.over() > (under ? -60 : -30), deck.name() + " is too deep at " + stop);
                 }
                 // before the first ramp the westbound comes over under the crest, and is in it for half a kilometre
-                assertTrue(deck.where(metres -> metres < Lines.CUT) < deck.length() / (westbound && k == 1 ? 12 : 20));
-                assertTrue(deck.where(metres -> metres > Lines.BRIDGED) > deck.length() / 2);
+                final boolean dug = westbound && k == 1 || beside;
+                assertTrue(deck.where(metres -> metres < Lines.CUT) < deck.length() / (dug ? 12 : 20));
+                assertTrue(deck.where(metres -> metres > Lines.BRIDGED) > deck.length() / (beside ? 3 : 2));
             }
         }
     }

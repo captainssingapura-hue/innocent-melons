@@ -1,0 +1,25 @@
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding up 4 hairpin 1, 0 to 72 m: bridge
+supports 0.000 72.000 Both ways winding up 4 hairpin 1
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 0.8  3.00 1.50  12.5  0.0000
+pier 28.9  3.00 1.50  16.5  0.0000
+pier 57.8  3.00 1.50  15.0  0.0000
+clears 1.000 0.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Both ways winding up 4 hairpin 1, 72 to 132 m: earthwork
+supports 72.000 132.165 Both ways winding up 4 hairpin 1
+left 0.0  1.000 0.5  0.667 15.0
+left 18.0  1.000 1.5  0.667 15.0
+left 36.0  1.000 1.5  0.667 3.5
+left 54.0  1.000 11.0  0.667 0.5
+left 72.1  1.000 11.0  0.667 0.5
+right 0.0  1.000 4.5  0.667 15.0
+right 18.0  1.000 10.0  0.667 10.5
+right 36.0  1.000 11.0  0.667 0.5
+right 54.0  1.000 11.5  0.667 0.5
+right 72.1  1.000 11.5  0.667 0.5
+deep 5.0

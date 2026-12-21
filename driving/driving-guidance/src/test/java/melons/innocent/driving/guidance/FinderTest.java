@@ -50,11 +50,11 @@ class FinderTest {
     @Test
     void roundARampItIsOnTheTurnItStandsOn() {
         final Finder finder = new Finder(ridge);
-        final String ramp = "Both ways round ramp 4";
+        final String ramp = "Both ways round ramp 5";
         final List<Fix> lane = new Driven(ridge).lane(ramp, new Way(Way.MAIN, 1, Way.MAIN, 1), 0);
         final List<Double> heights = ridge.works().get(ramp).heights(lane.get(lane.size() / 2).x(), lane.get(lane
                 .size() / 2).z()).stream().sorted().toList();
-        assertTrue(heights.size() >= 6, "" + heights);
+        assertTrue(heights.size() >= 5, "" + heights);
         final Fix at = lane.get(lane.size() / 2);
         double before = Double.NEGATIVE_INFINITY;
         for (final double up : heights) {
@@ -69,7 +69,7 @@ class FinderTest {
     @Test
     void oneThatGoesAgainstTheTrafficIsFoundToAndOneOffTheRoadIsNot() {
         final Finder finder = new Finder(ridge);
-        final Fix right = new Driven(ridge).lane("Both ways round ramp 4", new Way(Way.MAIN, 1, Way.MAIN, 1), 0).get(
+        final Fix right = new Driven(ridge).lane("Both ways round ramp 5", new Way(Way.MAIN, 1, Way.MAIN, 1), 0).get(
                 100);
         final Spot wrong = finder.spot(new Fix(right.x(), right.z(), right.up(), right.yaw() + 180)).orElseThrow();
         assertEquals(Way.MAIN, wrong.way().comes());
