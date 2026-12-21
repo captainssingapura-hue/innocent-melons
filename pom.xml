@@ -20,6 +20,8 @@
         <module>math</module>
         <module>physics</module>
         <module>core-engine</module>
+        <!-- the sound engine: every sound worked out from what happens, counted in samples from the steps -->
+        <module>sound</module>
         <module>road</module>
         <module>forms</module>
         <module>avatar-demo</module>

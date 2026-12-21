@@ -50,6 +50,17 @@
             <artifactId>fxsuite-life-body-vulkan</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
+        <!-- the motorcycle's twin as the sound engine hears it, and the machine's sound: the speakers, or a file -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-voice</artifactId>
+            <version>${glm.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>sound-device</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <!-- an emoji worn on the rider's back, written as the signs are -->
         <dependency>
             <groupId>melons.innocent.towers</groupId>

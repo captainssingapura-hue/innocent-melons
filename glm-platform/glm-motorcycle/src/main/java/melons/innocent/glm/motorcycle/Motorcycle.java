@@ -55,6 +55,18 @@ public record Motorcycle(EngineFigures twin) {
         return new Platform("the motorcycle", crankcase, joined);
     }
 
+    /**
+     * How its exhaust is piped, as the gas goes through it: the very pipes it is drawn with, from the engine's own
+     * heads, and what the drawing does not say, as estimates ({@link Piping}).
+     */
+    public Piping piping() {
+        final Platform engine = new EngineInternals(twin).platform(true);
+        final List<Connection> joined = engine.connections();
+        final Mounts mounts = new Mounts(figures(), carried(joined, "head, bank 2"), carried(joined, "head, bank 1"),
+                engine.root(), carried(joined, "timing cover"));
+        return new Exhaust(figures(), mounts.front(), mounts.rear()).piping();
+    }
+
     /** Where its rider meets it: its seat, its grips, its pegs and its pedals. */
     public Riding riding() {
         return new Riding(platform());

@@ -15,6 +15,7 @@ import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -24,12 +25,16 @@ import melons.innocent.core.motion.Motion;
 import melons.innocent.core.motion.Moving;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.tick.Tick;
+import melons.innocent.glm.voice.TwinVoice;
+import melons.innocent.sound.core.Tunings;
+import melons.innocent.sound.device.Outlets;
 
 /**
  * The motorcycle ridden on the road, and the camera behind it, stepped together in the walks' fixed steps, each as its
  * source tells it, kept and checked as any run is: the keys made into what the engine is told ({@link Keys}), or the
  * rider telling it, the core's balance engine stepping it, its readout drawn over the picture; and drawn with its
- * rider on board ({@link Aboard}), put on the card between frames once it is made.
+ * rider on board ({@link Aboard}), put on the card between frames once it is made; and heard, a step of its engine's
+ * sound to each step of the ride ({@link Sounding}), from the speakers, or written for its film.
  */
 final class Ridden implements Roaming {
 
@@ -50,6 +55,8 @@ final class Ridden implements Roaming {
     private Optional<Seen> seen = Optional.empty();
     private String where = "";
     private long step;
+    private Optional<Path> track = Optional.empty();
+    private Optional<Sounding> sounding = Optional.empty();
 
     /**
      * {@code riding} from {@code first}, told by {@code source}, with {@code aboard} on it; each step's machine told
@@ -90,8 +97,9 @@ final class Ridden implements Roaming {
         before = now;
         keys = keys.stepped(step, Clock.STEP);
         final Balanced set = keys.recovers() ? now.recovered() : now;
-        now = engine.simulated(set, new Tick(this.step, Ridge.RATE), List.of(keys.self() ? riding.rider().told(set)
-                : keys.told())).state();
+        final Tick tick = new Tick(this.step, Ridge.RATE);
+        now = engine.simulated(set, tick, List.of(keys.self() ? riding.rider().told(set) : keys.told())).state();
+        sounding().stepped(now, tick);
         behind = behind.scrolled(step.scrolled());
         this.step++;
         moving.stepped(now.going().at(), now.going().heading(), Clock.STEP);
@@ -109,6 +117,38 @@ final class Ridden implements Roaming {
                         + " was at " + stood + ", and the kept run has it at " + kept + "; a rule has changed since");
             }
         });
+    }
+
+    /**
+     * How the ride is heard, made at its first step: the twin's voice into the film's track where one is asked, else
+     * the speakers, unless {@code -Dride.sound=false}; mixed under {@code -Dsound.tuning=} (true unless said).
+     */
+    private Sounding sounding() {
+        if (sounding.isEmpty()) {
+            final Outlets outlets = new Outlets();
+            final String tuning = System.getProperty("sound.tuning", "");
+            final boolean wanted = !"false".equals(System.getProperty("ride.sound", "true"));
+            sounding = Optional.of(new Sounding(new TwinVoice().voice(1), now, new Tunings().named(tuning)
+                    .orElseThrow(() -> new IllegalArgumentException("no tuning is called " + tuning)),
+                    track.map(outlets::file).orElseGet(() -> outlets.live(wanted))));
+            System.out.println("the ride heard by " + sounding.get().said());
+        }
+        return sounding.get();
+    }
+
+    @Override
+    public boolean recording(final Path track) {
+        if ("false".equals(System.getProperty("ride.sound", "true"))) {
+            return false;
+        }
+        this.track = Optional.of(track);
+        return true;
+    }
+
+    @Override
+    public void ended() {
+        sounding.ifPresent(Sounding::close);
+        sounding = Optional.empty();
     }
 
     private Shown shown(final double blend) {

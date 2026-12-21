@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>melons.innocent.sound</groupId>
+    <artifactId>sound</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <description>
+        The sound engine: every sound worked out by code from what is happening and from what things are, nothing
+        recorded, counted in samples from the simulation's own steps, so the same run gives the same sound and a film
+        has it. Three parts kept apart, as the picture's are: what a step of sound is and what a voice is (sound-core),
+        what a thing sounds like (sound-voices), and the one module that touches the machine's sound (sound-device).
+        Plain Java; its code keeps CQ's basic rules, which the studio checks from each module's jar and its sources jar.
+    </description>
+
+    <modules>
+        <!-- The contract: the rate, a step of sound, a voice as a pure function, chance, tunings, the mix. -->
+        <module>sound-core</module>
+        <!-- What things sound like: tubes, chambers, pulses, and a piston engine described by a plain spec. -->
+        <module>sound-voices</module>
+        <!-- The machine's sound: the speakers through a cushion, a WAV file, or silence. -->
+        <module>sound-device</module>
+    </modules>
+
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- the core engine, whose ticks a step of sound is counted by: the one place its version is said -->
+        <core.version>0.1.0-SNAPSHOT</core.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-tick</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.sound</groupId>
+                <artifactId>sound-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.sound</groupId>
+                <artifactId>sound-voices</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>5.11.3</version>
+                <scope>test</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.5.2</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <plugin>
+                <!-- its sources in a jar beside its classes, installed with it: what the studio's checks read it by -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>3.3.1</version>
+                <executions>
+                    <execution>
+                        <id>sources</id>
+                        <goals>
+                            <goal>jar-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

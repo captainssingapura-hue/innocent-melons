@@ -18,7 +18,9 @@ import com.example.fxsuite.vulkan.onfoot.InScene;
 /**
  * The Ao-Tai road ridden on the GLM motorcycle, over the road's own base as its walk has it, a robot riding it unless
  * {@code -Dride.bare=true} ({@link Aboard}), its cover set in the walk's window ({@link Cover}); the road's map in a
- * window beside it, unless it is filmed or {@code -Dmap=false}. The walk and the flight of the map are its own main's,
+ * window beside it, unless it is filmed or {@code -Dmap=false}. Its engine is heard from the speakers, unless
+ * {@code -Dride.sound=false}, and a film of it has its sound; {@code -Dsound.tuning=cinematic} mixes it as a film
+ * would. The walk and the flight of the map are its own main's,
  * left as they are.
  */
 public final class AoTaiRide {

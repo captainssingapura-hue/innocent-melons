@@ -59,29 +59,54 @@ record Exhaust(BikeFigures figures, Part front, Part rear) {
 
     /** The front header. */
     Part frontHeader() {
-        final Vec3 port = port(front, "exhaust port 2.1");
-        final Vec3 out = port.plus(outward(front).times(OUT));
-        final Vec3 ahead = new Vec3(AHEAD, out.y() - 8, figures.centre());
-        final Vec3 down = new Vec3(AHEAD, ground(LOW + 2), figures.centre());
-        final Vec3 side = new Vec3(AHEAD - 1, ground(LOW), left(LEFT));
-        final Vec3 past = new Vec3(figures.pivot().x() + PAST, ground(LOW), left(LEFT));
-        final List<Vec3> path = List.of(port, out, ahead, down, side, past, meeting());
-        return new Part("front header", Group.EXHAUST, false, List.of(new Point("port", port),
+        final List<Vec3> path = frontPath();
+        return new Part("front header", Group.EXHAUST, false, List.of(new Point("port", path.getFirst()),
                 new Point("collector", meeting())), new Shapes(ROUND).pipe(path, HEADER),
                 new Made(Material.STEEL, false)).as(new MotorcycleParts.HeaderPipe());
     }
 
     /** The back header. */
     Part rearHeader() {
+        final List<Vec3> path = rearPath();
+        return new Part("rear header", Group.EXHAUST, false, List.of(new Point("port", path.getFirst()),
+                new Point("collector", meeting())), new Shapes(ROUND).pipe(path, HEADER),
+                new Made(Material.STEEL, false)).as(new MotorcycleParts.HeaderPipe());
+    }
+
+    /** The way the front header runs, from its port to where the headers meet. */
+    List<Vec3> frontPath() {
+        final Vec3 port = port(front, "exhaust port 2.1");
+        final Vec3 out = port.plus(outward(front).times(OUT));
+        final Vec3 ahead = new Vec3(AHEAD, out.y() - 8, figures.centre());
+        final Vec3 down = new Vec3(AHEAD, ground(LOW + 2), figures.centre());
+        final Vec3 side = new Vec3(AHEAD - 1, ground(LOW), left(LEFT));
+        final Vec3 past = new Vec3(figures.pivot().x() + PAST, ground(LOW), left(LEFT));
+        return List.of(port, out, ahead, down, side, past, meeting());
+    }
+
+    /** The way the back header runs, from its port to where the headers meet. */
+    List<Vec3> rearPath() {
         final Vec3 port = port(rear, "exhaust port 1.1");
         final Vec3 out = port.plus(outward(rear).times(OUT_BACK));
         final Vec3 drop = new Vec3(out.x() + 1, port.y() - DROP, port.z());
         final Vec3 over = new Vec3(drop.x(), drop.y(), left(MEETS));
         final Vec3 back = new Vec3(meeting().x() + BEHIND, drop.y(), left(MEETS));
-        final List<Vec3> path = List.of(port, out, drop, over, back, meeting());
-        return new Part("rear header", Group.EXHAUST, false, List.of(new Point("port", port),
-                new Point("collector", meeting())), new Shapes(ROUND).pipe(path, HEADER),
-                new Made(Material.STEEL, false)).as(new MotorcycleParts.HeaderPipe());
+        return List.of(port, out, drop, over, back, meeting());
+    }
+
+    /** How the exhaust is piped, as the gas goes through it: each header's length along its way, and the rest. */
+    Piping piping() {
+        return new Piping(along(frontPath()), along(rearPath()), HEADER,
+                muffler(0).minus(meeting()).length(), COLLECTOR, muffler(1).minus(muffler(0)).length(), MUFFLER);
+    }
+
+    /** How long {@code path} is, point to point. */
+    private double along(final List<Vec3> path) {
+        double length = 0;
+        for (int i = 1; i < path.size(); i++) {
+            length += path.get(i).minus(path.get(i - 1)).length();
+        }
+        return length;
     }
 
     /** The collector, where the headers meet. */
