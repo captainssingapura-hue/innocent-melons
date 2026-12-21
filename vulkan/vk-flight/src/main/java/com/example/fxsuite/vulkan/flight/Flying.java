@@ -23,8 +23,15 @@ import java.util.Optional;
  * @param first where a run starts unless told: across, along, round and how high, as {@code -Dbench.at=} says it
  * @param barred what keeps it out of somewhere: nothing, unless said
  * @param grounding what may take its figure onto its feet: nothing, unless said
+ * @param figure    a figure that draws itself, drawn in place of the bot: none, unless said
  */
-public record Flying(Below below, String first, Barred barred, Grounding grounding) implements Roamer {
+public record Flying(Below below, String first, Barred barred, Grounding grounding, Optional<SelfDrawn> figure)
+        implements Roamer {
+
+    /** A flight that {@code grounding} may take onto its feet, its figure the bot. */
+    public Flying(final Below below, final String first, final Barred barred, final Grounding grounding) {
+        this(below, first, barred, grounding, Optional.empty());
+    }
 
     /** A flight nothing takes onto its feet. */
     public Flying(final Below below, final String first, final Barred barred) {
@@ -58,7 +65,7 @@ public record Flying(Below below, String first, Barred barred, Grounding groundi
         final int gear = any.gearFor(Double.parseDouble(System.getProperty("bench.flight.speed", "12.5")));
         return new Flown(source, keeping, Optional.of(skies), below,
                 new Bot(new Afoot.Said(System.getProperty("bench.bot", "man")).build()),
-                new Aloft(any.feet(), any.yaw(), gear), barred, grounding);
+                new Aloft(any.feet(), any.yaw(), gear), barred, grounding, figure);
     }
 
     @Override

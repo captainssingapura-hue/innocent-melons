@@ -13,9 +13,10 @@ import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.bench.play.Where;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
-import com.example.fxsuite.vulkan.bench.subject.Tone;
+import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.render.Overlay;
+import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -36,7 +37,9 @@ import java.util.Optional;
  * gone astray. Its steps move the sky's clock on, where it is given one.
  *
  * <p>Nothing of the engine is stepped or changed: the engine's clock only shares the steps out, and the figure is
- * drawn by asking the engine's own gait how a body flying so would hold itself.
+ * drawn by asking the engine's own gait how a body flying so would hold itself. A flight may be handed a figure
+ * that draws itself ({@link SelfDrawn}), drawn in the bot's place: it is told what the flight knows ({@link Flier}).
+ * Handed none, it draws its bot as it always did.
  */
 public final class Flown implements Roaming {
 
@@ -65,6 +68,8 @@ public final class Flown implements Roaming {
     private final Barred barred;
     /** What may take the figure onto its feet. */
     private final Grounding grounding;
+    /** A figure that draws itself, in place of the bot, where it has one. */
+    private final Optional<SelfDrawn> figure;
     /** Whether the view is from the figure's own eyes, whether that view is steadied, and how big the figure is. */
     private boolean own;
     private boolean steady = true;
@@ -88,6 +93,14 @@ public final class Flown implements Roaming {
     /** A flight that {@code grounding} may take onto its feet. */
     public Flown(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies, final Below below,
                  final Bot bot, final Aloft first, final Barred barred, final Grounding grounding) {
+        this(source, keeping, skies, below, bot, first, barred, grounding, Optional.empty());
+    }
+
+    /** The same, its figure {@code figure} where one is said, which draws itself, in place of the bot. */
+    public Flown(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies, final Below below,
+                 final Bot bot, final Aloft first, final Barred barred, final Grounding grounding,
+                 final Optional<SelfDrawn> figure) {
+        this.figure = figure;
         this.grounding = grounding;
         this.source = source;
         this.keeping = keeping;
@@ -178,7 +191,8 @@ public final class Flown implements Roaming {
 
     @Override
     public Vec3 head(final double blend) {
-        return shown(blend).feet().plus(new Vec3(0, grounding.head().orElse(HEAD), 0));
+        return shown(blend).feet().plus(new Vec3(0, grounding.head().orElse(figure.map(drawing -> drawing.head()
+                * scale).orElse(HEAD)), 0));
     }
 
     @Override
@@ -210,8 +224,9 @@ public final class Flown implements Roaming {
     @Override
     public List<Courier.Placed> figures(final double blend) {
         final Optional<List<Courier.Placed>> drawn = grounding.drawn(blend, false);
-        if (drawn.isPresent()) {
-            return drawn.get();
+        if (drawn.isPresent() || figure.isPresent()) {
+            // a figure that draws itself is drawn by itself, and is no boxes
+            return drawn.orElse(List.of());
         }
         final Aloft shown = shown(blend);
         // a body flying where the figure is, the engine's way up (down is up), for its gait to hold itself as it would
@@ -305,30 +320,39 @@ public final class Flown implements Roaming {
         if (seeing.isPresent()) {
             return seeing.get();
         }
-        if (!steady) {
-            return glowing(figures(blend)).orElseGet(() -> head(blend));
+        if (figure.isPresent()) {
+            return figure.get().eyes(flier(blend, true));
         }
-        final Body still = Body.standing(new com.example.fxsuite.avatar.sim.Vec3(0, 0, 0), 0);
-        final Vec3 from = glowing(bot.placed(still, 0, Gait.of(new Avatar(still, false), 0, 0)))
-                .orElse(new Vec3(0, HEAD, 0)).times(scale);
-        final Aloft shown = shown(blend);
-        final double sin = Math.sin(Math.toRadians(shown.yaw()));
-        final double cos = Math.cos(Math.toRadians(shown.yaw()));
-        return new Vec3(shown.feet().x() + cos * from.x() + sin * from.z(), shown.feet().y() + from.y(),
-                shown.feet().z() - sin * from.x() + cos * from.z());
+        final BotEyes looking = new BotEyes(bot, HEAD);
+        return steady ? looking.steady(shown(blend), scale)
+                : looking.glowing(figures(blend)).orElseGet(() -> head(blend));
     }
 
-    /** Midway between the eyes that glow among {@code parts}; nowhere, where the figure has none. */
-    private Optional<Vec3> glowing(final List<Courier.Placed> parts) {
-        final List<Courier.Placed> glowing = parts.stream().filter(part -> part.tone() == Tone.VISOR).toList();
-        if (glowing.isEmpty()) {
-            return Optional.empty();
+    /** The figure as one that draws itself is told it, {@code blend} of the way between its last two steps. */
+    private Flier flier(final double blend, final boolean headless) {
+        return new Flier(shown(blend), grounding, scale, headless);
+    }
+
+    /** Its own figure, where it has one that draws itself, put on the card. */
+    @Override
+    public void carded(final Card card, final Laid laid) {
+        figure.ifPresent(drawing -> drawing.carded(card, laid));
+    }
+
+    /**
+     * Its own figure, where it has one that draws itself and what grounds it draws none of its own: whole where it
+     * casts its shadow by rays, and without its head in the view from its own eyes.
+     */
+    @Override
+    public void drawn(final Pass pass, final Camera camera, final double blend) {
+        if (figure.isPresent() && grounding.drawn(blend, false).isEmpty()) {
+            figure.get().drawn(pass, camera, flier(blend, own && !pass.gathers()));
         }
-        Vec3 sum = new Vec3(0, 0, 0);
-        for (final Courier.Placed eye : glowing) {
-            sum = sum.plus(new Vec3(eye.stands().at(0, 3), eye.stands().at(1, 3), eye.stands().at(2, 3)));
-        }
-        return Optional.of(sum.times(1.0 / glowing.size()));
+    }
+
+    @Override
+    public void uncarded() {
+        figure.ifPresent(SelfDrawn::uncarded);
     }
 
     /** {@code parts} made as big as the figure is, about {@code feet}, which stay where they are. */

@@ -29,6 +29,8 @@
         <module>texture-lab</module>
         <!-- the Life quarter: bodies and figures, early enough for a rider on a GLM machine and the demos it rides in -->
         <module>life</module>
+        <!-- the Life figures as things the engines move and the card draws: walked by the core, ridden, drawn -->
+        <module>figures</module>
         <module>vehicles</module>
         <module>places</module>
         <module>test-kit</module>

@@ -1,4 +1,4 @@
-package melons.innocent.glm.rider;
+package melons.innocent.figures.drawn;
 
 import com.example.fxsuite.life.body.Part;
 import com.example.fxsuite.life.body.vulkan.lineup.Paintwork;

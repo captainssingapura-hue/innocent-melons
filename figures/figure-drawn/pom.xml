@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.figures</groupId>
+        <artifactId>figures</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>figure-drawn</artifactId>
+
+    <description>
+        A posed Life figure on the card: each of its hard pieces sent once, and drawn each picture where its part has
+        moved to from where the body was bound, wherever the figure is put; its fingers moved as its hands are held;
+        what it wears besides moving with its part; all of it in a suit, its body one way and its limbs, it may be,
+        another, changed at any picture with nothing built again. The gold and titanium of the walks' own bot is one
+        suit offered. What the rider on a motorcycle and the walks' figures are drawn by, so they are drawn one way.
+    </description>
+
+    <dependencies>
+        <!-- the figures: the body as numbers, and the robots as the card draws them -->
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>fxsuite-life-body-vulkan</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.texture</groupId>
+            <artifactId>tx-materials</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-bench</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

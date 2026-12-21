@@ -4,10 +4,10 @@ import com.example.fxsuite.life.body.Paint;
 import com.example.fxsuite.life.body.vulkan.lineup.Looks;
 import com.example.fxsuite.life.body.vulkan.lineup.Paintwork;
 import com.example.fxsuite.texture.materials.Material;
-import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.rider.Suit;
+import melons.innocent.figures.drawn.Gilt;
+import melons.innocent.figures.drawn.Suit;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -68,14 +68,12 @@ final class Cover {
 
     /** The rider's paintwork as the lists now stand: its body's, where its limbs differ. */
     Paintwork work() {
-        return chosen(look.step() == 0 ? gilt(new Materials.Gold(), new Materials.Bronze())
-                : Looks.values()[look.step() - 1].work());
+        return chosen(look.step() == 0 ? new Gilt().body() : Looks.values()[look.step() - 1].work());
     }
 
     /** What the rider wears as the lists now stand: its limbs titanium under a gold body, as the walks' bot is. */
     Suit suit() {
-        return look.step() == 0 ? new Suit(work(), chosen(gilt(new Materials.Titanium(), new Materials.Gunmetal())))
-                : new Suit(work());
+        return look.step() == 0 ? new Suit(work(), chosen(new Gilt().limbs())) : new Suit(work());
     }
 
     /** The looks offered: the walks' bot's own colours first, then each the Life unit offers. */
@@ -83,16 +81,6 @@ final class Cover {
         final List<String> steps = new ArrayList<>(List.of(BOT));
         Arrays.stream(Looks.values()).forEach(l -> steps.add(l.toString()));
         return steps;
-    }
-
-    /** A robot whose shell is {@code shell} and whose panels are {@code panel}, on a titanium frame. */
-    private Paintwork gilt(final Material shell, final Material panel) {
-        final Vec3 own = new Vec3(1, 1, 1);
-        return new Paintwork().with(Paint.SHELL, new Paintwork.Coat(shell, own))
-                .with(Paint.PANEL, new Paintwork.Coat(panel, own))
-                .with(Paint.JOINT_RING, new Paintwork.Coat(new Materials.Bronze(), own))
-                .with(Paint.FRAME, new Paintwork.Coat(new Materials.Titanium(), own))
-                .with(Paint.HOUSING, new Paintwork.Coat(new Materials.Gunmetal(), own));
     }
 
     /** {@code work} with whatever the shell's and the panels' lists say laid over it. */

@@ -1,11 +1,11 @@
-package melons.innocent.glm.rider;
+package melons.innocent.figures.drawn;
 
 import com.example.fxsuite.life.body.Paint;
 import com.example.fxsuite.life.body.Part;
 import com.example.fxsuite.life.body.vulkan.lineup.Paintwork;
 
 /**
- * What a rider's pieces are drawn in, where its limbs may differ from its body: a paintwork for the pieces of its
+ * What a figure's pieces are drawn in, where its limbs may differ from its body: a paintwork for the pieces of its
  * trunk, its neck and its head, and another for those of its arms and its legs, hands and feet with them. So a
  * figure may have a gold body on titanium limbs, which one paintwork, a coat to each kind of piece wherever it is,
  * cannot say.

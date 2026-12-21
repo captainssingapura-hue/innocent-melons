@@ -12,6 +12,7 @@ import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
 import javafx.application.Platform;
+import melons.innocent.figures.walked.Picked;
 import melons.innocent.testkit.Stepping;
 import melons.innocent.testkit.umbrella.AtWork;
 
@@ -23,7 +24,8 @@ import java.util.function.UnaryOperator;
 /**
  * The walk over a base: its land with whatever is composed on it, each building on its groundwork, as one scene
  * gone about on foot and on the wing; the land's edge and its peaks' signs in the walk's window. Every map is opened by
- * this and by nothing of its own.
+ * this and by nothing of its own. Its figure is the walks' bot unless {@code -Dfigure=shelled} or {@code framed}
+ * says one of the Life unit's robots, walking by a simple gait whose feet are not planted.
  */
 public record BaseWalk(Base base) {
 
@@ -77,7 +79,8 @@ public record BaseWalk(Base base) {
         final InScene setting = new InScene(composed.scene(), false);
         final Engines walking = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
         final Roamer roamer = with.apply(new AtWork(setting, walking, scene -> { }).told(new Flying(base.over().apply(
-                new Underneath(setting, -30_000)), base.start(), new KeptOut(setting), walking)));
+                new Underneath(setting, -30_000)), base.start(), new KeptOut(setting), walking,
+                new Picked(System.getProperty("figure", "bot")).flier())));
         return new Walk(base.title(), (card, look) -> new WorksPlace(card, look, composed, setting, Optional.of(
                 walking), Optional.of(base.said()), base.called()), roamer);
     }

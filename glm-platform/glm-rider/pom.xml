@@ -24,6 +24,8 @@
     <properties>
         <!-- the Life unit's figures, released together at one version -->
         <life.version>0.1.0-SNAPSHOT</life.version>
+        <!-- the figures as things the engines move and the card draws -->
+        <figures.version>0.1.0-SNAPSHOT</figures.version>
     </properties>
 
     <dependencies>
@@ -42,6 +44,12 @@
             <groupId>com.example.fxsuite</groupId>
             <artifactId>fxsuite-life-body-vulkan</artifactId>
             <version>${life.version}</version>
+        </dependency>
+        <!-- a posed figure drawn on the card, as the walks draw theirs, and the suits it is drawn in -->
+        <dependency>
+            <groupId>melons.innocent.figures</groupId>
+            <artifactId>figure-drawn</artifactId>
+            <version>${figures.version}</version>
         </dependency>
         <dependency>
             <groupId>com.example.fxsuite.texture</groupId>

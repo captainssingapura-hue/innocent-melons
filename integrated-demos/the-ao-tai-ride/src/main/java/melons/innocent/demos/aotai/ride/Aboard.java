@@ -22,7 +22,7 @@ import melons.innocent.glm.rider.Ride;
 import melons.innocent.glm.rider.RiderDrawn;
 import melons.innocent.glm.rider.Seated;
 import melons.innocent.glm.rider.Turnings;
-import melons.innocent.glm.rider.Worn;
+import melons.innocent.figures.drawn.Worn;
 
 /**
  * The rider on board: one of the avatar bench's robots, the shelled one unless {@code -Dride.figure=framed}, in its
