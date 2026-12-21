@@ -3,6 +3,7 @@ package com.example.fxsuite.vulkan.onfoot;
 import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.flight.Aloft;
+import com.example.fxsuite.vulkan.flight.Grounding;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Carried;
@@ -108,6 +109,12 @@ public final class Engines implements WalkEngine {
     @Override
     public OptionalDouble head() {
         return now().head();
+    }
+
+    /** The figure as the engine now in charge of it has it, for a picture drawn while its steps go on. */
+    @Override
+    public Optional<Grounding> still() {
+        return now().still();
     }
 
     @Override

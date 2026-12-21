@@ -23,7 +23,8 @@ import static org.lwjgl.glfw.GLFWVulkan.glfwVulkanSupported;
 /**
  * The desk the card's windows stand on: the computer's own windows, as far as the card is shown in them. Opened
  * before the card, by the thread that will use the card, and closed after it. That thread is the one that hears what
- * happens to the windows, and it has to ask, between frames.
+ * happens to the windows, and it has to ask, between frames. While it is open the system's timer is fine
+ * ({@link FineTimer}), so a thread that sleeps wakes when it asked to.
  */
 public final class Desk implements AutoCloseable {
 
@@ -38,6 +39,7 @@ public final class Desk implements AutoCloseable {
             glfwTerminate();
             throw new Refused("glfwVulkanSupported", "nothing here shows Vulkan in a window");
         }
+        new FineTimer().begun();
     }
 
     /** What the way in to Vulkan has to be opened with, for a window to be drawn to. */
@@ -101,6 +103,7 @@ public final class Desk implements AutoCloseable {
             mine();
             closed = true;
             glfwTerminate();
+            new FineTimer().ended();
         }
     }
 }

@@ -121,6 +121,15 @@ public final class WorksPlace implements Place {
         return false;
     }
 
+    /**
+     * Drawn from what was made as it was readied alone: the land's blocks, the towers' meshes, the groundworks; never
+     * from the scene or the figure, which the run's steps change.
+     */
+    @Override
+    public boolean apart() {
+        return true;
+    }
+
     @Override
     public String said() {
         return land.said() + said + (rays() ? "\n" + sighted.said() + "; tiles drawn: "

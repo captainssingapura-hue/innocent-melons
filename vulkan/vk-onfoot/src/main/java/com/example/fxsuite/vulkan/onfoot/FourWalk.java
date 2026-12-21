@@ -3,6 +3,8 @@ package com.example.fxsuite.vulkan.onfoot;
 import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.flight.Aloft;
+import com.example.fxsuite.vulkan.flight.Grounding;
+import com.example.fxsuite.vulkan.flight.Still;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Carried;
@@ -211,6 +213,12 @@ public final class FourWalk implements WalkEngine {
     @Override
     public double strode() {
         return gone;
+    }
+
+    /** It as it stands now, for a picture drawn while its steps go on: afoot or not, and how far it has gone. */
+    @Override
+    public Optional<Grounding> still() {
+        return Optional.of(new Still(afoot(), gone, (across, along) -> 0));
     }
 
     /** Three boxes along it, each as wide as it is, for as it is turned it is in no one upright box. */

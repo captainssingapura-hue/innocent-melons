@@ -59,6 +59,8 @@ public record Filming(double rate, int width, int height, Shots shots) {
                     return;
                 }
                 blend = roaming.stepped(1 / rate);
+                // what the run puts on the card as it goes, put there between frames, as its steps once did
+                roaming.readied();
             }
         }
     }

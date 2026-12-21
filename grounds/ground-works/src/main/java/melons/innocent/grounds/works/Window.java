@@ -15,7 +15,7 @@ public interface Window {
     void hidden();
 
     /**
-     * Told at every step, on the walk's own thread.
+     * Told at every step, on the thread that steps the walk: the simulation's, where it has one of its own.
      *
      * @param feet where the figure is, in the land's frame, in centimetres
      * @param on   how high what is under it is, there

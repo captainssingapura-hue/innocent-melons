@@ -49,6 +49,21 @@ final class Sounding implements AutoCloseable {
         return mixed;
     }
 
+    /** Whether where its sound goes takes it as fast as it is heard: the speakers. */
+    boolean paced() {
+        return to.paced();
+    }
+
+    /** How many samples wait to be heard, where it goes to the speakers. */
+    int waiting() {
+        return to.waiting();
+    }
+
+    /** How many times what waits to be heard ran dry while it was heard, where it goes to the speakers. */
+    long dry() {
+        return to.dry();
+    }
+
     /** How many samples it has made, all told. */
     long samples() {
         return to.samples();

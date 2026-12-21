@@ -2,6 +2,8 @@ package com.example.fxsuite.vulkan.onfoot;
 
 import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.flight.Aloft;
+import com.example.fxsuite.vulkan.flight.Grounding;
+import com.example.fxsuite.vulkan.flight.Still;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Carried;
@@ -240,6 +242,19 @@ public final class SurfaceWalk implements WalkEngine {
     @Override
     public double strode() {
         return strode;
+    }
+
+    /**
+     * It as it stands now, for a picture drawn while its steps go on: afoot or not, how far it has walked, and the
+     * ground under a foot as what it now stands among has it, which the steps after replace and do not change.
+     */
+    @Override
+    public Optional<Grounding> still() {
+        final double high = going.map(now -> now.on().high()).orElse(0.0);
+        final Surroundings near = around;
+        final double steps = limits.steps();
+        return Optional.of(new Still(afoot(), strode, (across, along) -> near.top(new Spot(across, 0, along),
+                high + steps, 2 * steps).map(found -> found.high() - high).orElse(0.0)));
     }
 
     @Override

@@ -87,6 +87,16 @@ public interface Place extends AutoCloseable {
     default void laidOver(final Pass pass, final Camera camera) {
     }
 
+    /**
+     * Whether it is drawn ({@code drawn}, {@code seenThrough}, {@code laidOver}, its lights) only from what it made
+     * as it was readied, or what no step of the run changes: so that a picture may draw it while the run steps on.
+     * Of most, not: a place whose run is stepped beside is then drawn while the run is held still. It is readied, told
+     * how its observer moves, asked what is in the way and what it has to say always with the run held still.
+     */
+    default boolean apart() {
+        return false;
+    }
+
     /** What the place has to say of what it holds on the card, in a line or two: nothing, unless it says. */
     default String said() {
         return "";

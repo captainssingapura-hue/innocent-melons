@@ -9,23 +9,14 @@ import com.example.fxsuite.vulkan.bench.play.Played;
 import com.example.fxsuite.vulkan.bench.play.Replayed;
 import com.example.fxsuite.vulkan.bench.play.Scripted;
 import com.example.fxsuite.vulkan.bench.play.Source;
-import com.example.fxsuite.vulkan.bench.play.Step;
-import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Desk;
-import com.example.fxsuite.vulkan.device.Key;
-import com.example.fxsuite.vulkan.device.Moved;
-import com.example.fxsuite.vulkan.device.Pass;
-import com.example.fxsuite.vulkan.device.Refused;
-import com.example.fxsuite.vulkan.device.Target;
 import com.example.fxsuite.vulkan.device.Window;
-import com.example.fxsuite.vulkan.render.Framed;
 import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.render.Shaded;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Light;
-import com.example.fxsuite.vulkan.view.Beam;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
@@ -35,13 +26,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.BiFunction;
-import java.util.function.Consumer;
-import java.util.function.Function;
 
 /**
  * The avatar walking about a place, drawn by the card: the way anything being built is gone round and looked at
@@ -104,6 +90,14 @@ import java.util.function.Function;
  * {@code rays} (by rays to spots picked by chance); a film is lit by rays unless it says, each of its frames made
  * {@code -Dbench.film.times=} times over and gathered as light before it is developed. The list is in the JavaFX
  * window.
+ *
+ * <p>In its windows the run is stepped on a thread of its own, the simulation's, 120 ticks a second by the wall clock,
+ * apart from the pictures, so a picture slow to draw never slows the simulation ({@link Walking}, {@link Ticker});
+ * {@code -Dbench.threads=one} steps it on the pictures' own thread, as many steps before each picture as its time
+ * earned, as it always was. {@code -Dbench.rate=} pictures a second paces the pictures ({@link Timed}). A film is
+ * made on one thread at its own time, whichever is said. The walk's window says, task by task, where the time goes:
+ * the simulation's ticks, a picture's parts, and sound, where the run has any.
+ * window.
  */
 public final class Walk {
 
@@ -112,15 +106,9 @@ public final class Walk {
     private static final int LEFT = 60;
     private static final int TOP = 120;
     private static final int BESIDE = 380;
-    private static final int EVENED = 30;
     /** How much glow is laid round what is bright, unless a run says: a share. */
     private static final double GLOW = 0.02;
-    /** The longest a frame is taken to last, for the exposure to come round by, in seconds. */
-    private static final double LONGEST = 0.25;
     private static final double MILLION = 1e6;
-    private static final double BILLION = 1e9;
-    /** How many degrees the avatar turns, or the view tilts, for each unit the mouse moves: the engine's own. */
-    private static final double SENSITIVITY = 0.15;
     private static final double METRE = 100;
     /** How long a film's frame waits, at most, for its place to settle, in thousandths of a second. */
     private static final long WAITING = 20_000;
@@ -144,12 +132,8 @@ public final class Walk {
     private final Skies skies = new Skies(asked);
     /** How wide the ground the sun's picture covers round the avatar is, and as far through, in centimetres. */
     private final double shaded = said("bench.shadows.across", 120) * METRE;
-    /** The keys held in the card's window. */
-    private final Driven driven = new Driven();
     /** Someone playing, told what was done each frame; the run's source unless a script or a kept run is given. */
     private final Played played = new Played();
-    private final Timed timed = new Timed();
-    private boolean taken;
     /** How long a run with nobody watching lasts, in thousandths of a second; less than nothing, for no such run. */
     private final long settle = Long.getLong("bench.settle", -1);
 
@@ -238,12 +222,14 @@ public final class Walk {
             arranged = new Arranged(!roaming.ends() && settle < 0, LEFT, TOP, BESIDE);
             try (Shown shown = new Shown(guide, beside, arranged)) {
                 arranged.shown(window, desk);
-                final Staged staged = new Staged(place, cast, shadows, overlay, heavens, developing, lamps);
-                drawn(desk, card, window, staged, guide, hearing, roaming);
+                final Picturing picturing = picturing(new Staged(place, cast, shadows, overlay, heavens, developing,
+                        lamps));
+                new Walking(desk, card, window, picturing, guide, arranged, played, settle).walked(roaming, hearing);
                 final String snapshot = System.getProperty("bench.snapshot", "");
                 if (!snapshot.isEmpty()) {
                     try (Canvas canvas = card.canvas(window.width(), window.height())) {
-                        frame(canvas, staged, roaming, roaming.camera(1), 1, 0);
+                        picturing.frame(canvas, roaming, new Asking(roaming, 1), roaming.camera(1), 0, new Unheld(),
+                                false);
                         ImageIO.write(new Picture(canvas.width(), canvas.pixels()).image(), "png",
                                 new File(snapshot));
                     }
@@ -252,52 +238,9 @@ public final class Walk {
         }
     }
 
-    private void drawn(final Desk desk, final Card card, final Window window, final Staged staged,
-                       final Guide guide, final Hearing hearing, final Roaming roaming) {
-        roaming.inTheWay(staged.place().inTheWay());
-        final long began = System.nanoTime();
-        long last = began;
-        long told = began;
-        int frames = 0;
-        while (window.open() && !asked.stopped() && !roaming.over()) {
-            desk.heard();
-            driven.heard(window);
-            arranged.heard(window, desk);
-            if (!roaming.pointing() && (driven.taken(Key.ESCAPE) || frames == 0 && !roaming.ends() && settle < 0)) {
-                taken = !taken;
-                window.taken(taken);
-            }
-            final Moved mouse = window.mouse();
-            // what a click means is told to the next step with the keys pressed, so a kept run plays it again
-            final List<String> pressed = new ArrayList<>(driven.pressed());
-            window.clicks().forEach(click -> pressed.addAll(roaming.clicked(click, window.width(), window.height())));
-            // the mouse's button held, while the mouse is the walk's, is told as a key held: the trigger
-            final Set<String> held = driven.held();
-            if (taken && window.pressing()) {
-                held.add(new Step().trigger());
-            }
-            played.told(held, pressed, taken ? mouse.across() * SENSITIVITY : 0,
-                    taken ? -mouse.down() * SENSITIVITY : 0, mouse.scrolled());
-            final long now = timed.paced();
-            final double blend = timed.stepped(roaming, asked.steady(), (now - last) / BILLION);
-            frame(window, staged, roaming, roaming.camera(blend), blend, Math.min((now - last) / BILLION, LONGEST));
-            last = now;
-            roaming.heard(hearing, blend);
-            final List<String> said = card.heard();
-            if (!said.isEmpty()) {
-                throw new Refused("the validation layer", String.join("\n", said));
-            }
-            frames++;
-            if (frames % EVENED == 0) {
-                guide.told((now - told) / MILLION / EVENED, List.of(card.memory().said(), staged.lamps().said(),
-                        timed.said(), staged.place().said()));
-                guide.sky(skies.said());
-                told = now;
-            }
-            if (settle >= 0 && (now - began) / MILLION >= settle) {
-                return;
-            }
-        }
+    /** How a frame of {@code staged} is drawn, under the walk's sky and as its window asks. */
+    private Picturing picturing(final Staged staged) {
+        return new Picturing(staged, skies, asked, laid, shaded);
     }
 
     /** The run made into a film in {@code film}, with no windows, drawn at the run's own time. */
@@ -324,77 +267,19 @@ public final class Walk {
              Carded carded = new Carded(roaming, card, laid);
              Encoder encoder = filming.encoder(film, System.getProperty("bench.film.ffmpeg", "ffmpeg"))) {
             asked.offered(shadows.offered());
-            final Staged staged = new Staged(place, cast, shadows, overlay, heavens, developing, lamps);
+            final Picturing picturing = picturing(new Staged(place, cast, shadows, overlay, heavens, developing,
+                    lamps));
             roaming.inTheWay(place.inTheWay());
+            // a film is made on one thread, at its own time: nothing steps the run while a frame reads it
             filming.filmed(card, roaming, encoder, (target, camera, blend) -> {
                 settled(place, camera);
-                frame(target, staged, roaming, camera, blend, 1 / filming.rate());
+                picturing.frame(target, roaming, new Asking(roaming, blend), camera, 1 / filming.rate(),
+                        new Unheld(), false);
             });
             System.out.printf("filmed %d frames, %.1f s of the run, to %s%n", encoder.frames(),
                     encoder.frames() / filming.rate(), film.toAbsolutePath());
         }
         track.joined(roaming::ended);
-    }
-
-    /**
-     * One frame: the ground, the place, and every figure {@code blend} of the way between its last two steps, drawn
-     * on {@code target} as {@code camera} sees it, the place readied for that camera first. A figure looks where the
-     * run's player looked, wherever the camera is. With shadows, the place and the figures cast them and the ground
-     * casts none; they are found the way last asked for: from the sun's picture of the ground round the lead, drawn
-     * first, or by rays toward the sun.
-     */
-    private void frame(final Target target, final Staged staged, final Roaming roaming, final Camera camera,
-                       final double blend, final double seconds) {
-        roaming.motion().ifPresent(staged.place()::moving);
-        staged.place().readied(camera);
-        staged.place().rearranged().ifPresent(roaming::inTheWay);
-        // shadows are cast by every figure whole; the picture shows them as whoever's view it is sees them
-        final List<Courier.Placed> whole = roaming.figures(blend);
-        final List<Courier.Placed> seen = roaming.seen(blend);
-        final double aspect = (double) target.width() / target.height();
-        final Daylight time = skies.lit();
-        final Light lit = time.light();
-        final Asked.Brightness brightness = asked.brightness();
-        staged.developing().told(target, brightness, lit, seconds);
-        final Framed framed = new Framed(laid, camera, lit).mirroring(asked.mirrored()).brightened(brightness.truly());
-        final Function<List<Courier.Placed>, Consumer<Pass>> stood = figures -> pass -> {
-            staged.place().drawn(pass, camera);
-            staged.cast().figure(pass, figures, camera);
-            roaming.drawn(pass, camera, blend);
-            // last, what is seen through: it is laid over all the rest, and leaves nothing in the sun's picture
-            staged.place().seenThrough(pass, camera);
-        };
-        final Consumer<Pass> standing = stood.apply(whole);
-        final Consumer<Pass> all = pass -> {
-            staged.heavens().drawn(pass, camera, skies.orbs(), time.sky());
-            if (staged.place().onTheFlat()) {
-                staged.cast().ground(pass, camera);
-            }
-            stood.apply(seen).accept(pass);
-            // what is laid over the picture is laid over it as it is shown, whatever its brightness
-            pass.laidOver();
-            staged.place().laidOver(pass, camera);
-            roaming.overlaid(pass, staged.overlay().over(camera, aspect), blend);
-        };
-        // lit by the lights the place says, where they light anything; made as many times over as asked, and gathered
-        staged.lamps().lit(target, asked, staged.place());
-        final int times = staged.lamps().times(asked, staged.place());
-        for (int made = 0; made < times; made++) {
-            staged.developing().gathering(made, times);
-            final Framed lamped = framed.lamped(staged.lamps().lamped(asked, made, times));
-            if (asked.shadowed()) {
-                final Beam beam = new Beam(roaming.foot(blend), lit.sunTowards(), shaded, shaded);
-                staged.shadows().drawn(target, time.sky(), lamped, asked.shadowing(), beam, standing, all);
-            } else {
-                target.drawn(time.sky(), lamped.filling(aspect), all);
-            }
-        }
-        staged.developing().gathering(0, 1);
-        staged.lamps().next();
-        if (staged.developing().unmetered(brightness)) {
-            // the first frame that follows the view is drawn again, exposed by what the first showed
-            frame(target, staged, roaming, camera, blend, 0);
-        }
     }
 
     /**
@@ -413,10 +298,5 @@ public final class Walk {
     /** The number the run was told as {@code name}, or {@code otherwise} where it was told none. */
     private double said(final String name, final double otherwise) {
         return Double.parseDouble(System.getProperty(name, String.valueOf(otherwise)));
-    }
-
-    /** What a frame is drawn of, on the card: the place, the avatar's boxes and the ground, and the shadows. */
-    private record Staged(Place place, Cast cast, Shaded shadows, Overlay overlay, Heavenly heavens,
-                          Developing developing, Lamplighter lamps) {
     }
 }

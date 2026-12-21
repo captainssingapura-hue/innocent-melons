@@ -73,6 +73,11 @@ record Dialled(Place place, List<Dial> more) implements Place {
     }
 
     @Override
+    public boolean apart() {
+        return place.apart();
+    }
+
+    @Override
     public void drawn(final Pass pass, final Camera camera) {
         place.drawn(pass, camera);
     }

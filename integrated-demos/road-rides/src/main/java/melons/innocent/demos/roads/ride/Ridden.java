@@ -2,6 +2,7 @@ package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.avatar.sim.Clock;
 import com.example.fxsuite.avatar.sim.Obstacles;
+import com.example.fxsuite.vulkan.bench.Pictured;
 import com.example.fxsuite.vulkan.bench.Roaming;
 import com.example.fxsuite.vulkan.bench.Skies;
 import com.example.fxsuite.vulkan.bench.play.Keeping;
@@ -21,12 +22,14 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import melons.innocent.core.gauges.Gauges;
 import melons.innocent.core.driving.balance.Balanced;
 import melons.innocent.core.motion.Motion;
 import melons.innocent.core.motion.Moving;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.tick.Tick;
 import melons.innocent.glm.voice.TwinVoice;
+import melons.innocent.sound.core.Block;
 import melons.innocent.sound.core.Tunings;
 import melons.innocent.sound.device.Outlets;
 
@@ -69,6 +72,8 @@ final class Ridden implements Roaming {
     private long step;
     private Optional<Path> track = Optional.empty();
     private Optional<Sounding> sounding = Optional.empty();
+    /** Where its sound is gauged, once the walk tells it. */
+    private Optional<Heard> heard = Optional.empty();
 
     /**
      * {@code riding} from {@code first}, told by {@code source}, with {@code aboard} on it, over {@code below}; each
@@ -103,9 +108,19 @@ final class Ridden implements Roaming {
         for (int done = 0; done < ticked.steps() && !over(); done++) {
             taken(source.step(step + 1, ticked.steps() - done));
         }
-        // the rider is put on the card here, between frames: never while one is drawn
-        seen.ifPresent(bike -> bike.readied(aboard));
         return ticked.blend();
+    }
+
+
+    /** The rider put on the card, between frames: never while one is drawn, and never by a step. */
+    @Override
+    public void readied() {
+        seen.ifPresent(bike -> bike.readied(aboard));
+    }
+
+    @Override
+    public void gauged(final Gauges gauges) {
+        heard = Optional.of(new Heard(gauges));
     }
 
     private void taken(final Step step) {
@@ -114,7 +129,10 @@ final class Ridden implements Roaming {
         keys = keys.stepped(step, Clock.STEP);
         final Tick tick = new Tick(this.step, Ridable.RATE);
         now = rolling.stepped(keys, keys.self() && !rode, tick);
-        sounding().stepped(now, tick);
+        final Sounding sound = sounding();
+        final long sounded = System.nanoTime();
+        final Block block = sound.stepped(now, tick);
+        heard.ifPresent(gauged -> gauged.fed(System.nanoTime() - sounded, sound, block));
         chased = chasing;
         chasing = chasing.stepped(looking(step), Clock.STEP);
         own = step.pressed().contains("V") != own;
@@ -264,6 +282,14 @@ final class Ridden implements Roaming {
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
         readout.drawn(pass, over, now, where, rolling.self(), aboard.waits());
+    }
+
+
+    /** What a picture reads of the ride as a value: the camera and all it asks of what lies below, asked now. */
+    @Override
+    public Optional<Pictured> pictured(final double blend) {
+        return Optional.of(new RiddenPicture(camera(blend), foot(blend), motion(), seen, shown(blend), aboard, own,
+                readout, now, where, keys.self()));
     }
 
     @Override

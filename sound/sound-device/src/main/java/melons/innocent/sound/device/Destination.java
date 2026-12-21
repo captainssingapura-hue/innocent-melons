@@ -27,6 +27,11 @@ public interface Destination extends AutoCloseable {
         return 0;
     }
 
+    /** How many times what waits in it has run dry while it was heard, where it is paced; nought where not. */
+    default long dry() {
+        return 0;
+    }
+
     /** It let go: a file finished, the speakers' line drained and shut. */
     @Override
     void close();

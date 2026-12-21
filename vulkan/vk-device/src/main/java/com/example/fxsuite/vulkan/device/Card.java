@@ -96,6 +96,15 @@ public final class Card implements AutoCloseable {
                 new Stored(reach).whole());
     }
 
+    /**
+     * Where the card's thread's time went in what it asked of the card since this was last asked: getting a window's
+     * pictures from the screen, writing commands, the card doing them, handing pictures back to the screen.
+     */
+    public Spent spent() {
+        open();
+        return recording.spending().taken();
+    }
+
     /** The card's own name, as its maker has it. */
     public String name() {
         return reach.name();

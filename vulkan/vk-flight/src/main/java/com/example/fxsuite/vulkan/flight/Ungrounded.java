@@ -26,4 +26,9 @@ record Ungrounded() implements Grounding {
     public double strode() {
         return 0;
     }
+
+    @Override
+    public Optional<Grounding> still() {
+        return Optional.of(this);
+    }
 }
