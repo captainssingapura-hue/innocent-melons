@@ -55,7 +55,7 @@ public final class RiderDrawn implements AutoCloseable {
     private final List<Runnable> closing = new ArrayList<>();
     /** How the riders' hands are held: closed round the grips. */
     private final HandRig gripping = new HandRig(new HandPose().gripping());
-    private Paintwork paint = new Paintwork();
+    private Suit paint = new Suit(new Paintwork());
 
     /** A piece sent to the card. */
     private record Sent(Avatar.Piece piece, Optional<Segment> segment, Shaped shaped) {
@@ -69,7 +69,7 @@ public final class RiderDrawn implements AutoCloseable {
         try {
             this.bike = new PlatformDrawn(card, laid, built);
             closing.add(bike::close);
-            for (final Material m : paint.offered()) {
+            for (final Material m : paint.body().offered()) {
                 final Looked look = new Looked(card, new Look(laid, shades.of(m)));
                 closing.add(look::close);
                 looks.put(m, look);
@@ -106,7 +106,12 @@ public final class RiderDrawn implements AutoCloseable {
 
     /** Its riders drawn in {@code work} from now on: what each kind of piece is of, and its colour. */
     public void painted(final Paintwork work) {
-        this.paint = work;
+        this.paint = new Suit(work);
+    }
+
+    /** Its riders drawn in {@code suit} from now on: its body one way and its limbs, it may be, another. */
+    public void painted(final Suit suit) {
+        this.paint = suit;
     }
 
     /** {@code mesh} sent to the card, to be let go when it is closed. */
@@ -132,7 +137,7 @@ public final class RiderDrawn implements AutoCloseable {
             final Map<Part, Mat4> moved = moves(ride.rig(), bound.get(ride.figure()), at);
             sat(pass, figures.get(ride.figure()), moved, gripped.get(ride.figure()), camera);
             for (int w = 0; w < worn.size(); w++) {
-                final Paintwork.Coat coat = worn.get(w).coated().apply(paint);
+                final Paintwork.Coat coat = worn.get(w).coated().apply(paint.body());
                 looks.get(coat.material()).drawn(pass, wornSent.get(w), moved.get(worn.get(w).part()), camera, 1,
                         coat.colour());
             }
@@ -151,7 +156,7 @@ public final class RiderDrawn implements AutoCloseable {
     private void sat(final Pass pass, final List<Sent> figure, final Map<Part, Mat4> moved,
                      final Map<Part, Map<Segment, Mat4>> fingers, final Camera camera) {
         for (final Sent s : figure) {
-            final Paintwork.Coat coat = paint.of(s.piece().paint());
+            final Paintwork.Coat coat = paint.of(s.piece().part(), s.piece().paint());
             final Mat4 part = moved.get(s.piece().part());
             final Mat4 at = s.segment().map(g -> part.times(fingers.get(s.piece().part()).get(g))).orElse(part);
             looks.get(coat.material()).drawn(pass, s.shaped(), at, camera, 1, coat.colour());

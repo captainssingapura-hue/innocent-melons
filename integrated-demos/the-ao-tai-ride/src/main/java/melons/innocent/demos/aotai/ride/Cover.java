@@ -4,8 +4,10 @@ import com.example.fxsuite.life.body.Paint;
 import com.example.fxsuite.life.body.vulkan.lineup.Looks;
 import com.example.fxsuite.life.body.vulkan.lineup.Paintwork;
 import com.example.fxsuite.texture.materials.Material;
+import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.glm.rider.Suit;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -16,7 +18,8 @@ import java.util.Locale;
  * How the rider is covered, set while it rides by lists in the walk's window, each read at every frame so nothing is
  * made again: a whole look the Life unit offers ({@link Looks}); then, over it, the shell's finish and colour and the
  * panels' finish and colour, each "as the look has it" unless chosen; and whether the rider is on board at all. Each
- * list begins as the run is told: {@code -Dride.look=} a look's name ("racing red"), {@code -Dride.shell=} and
+ * list begins as the run is told: {@code -Dride.look=} a look's name ("racing red";
+ * "gold and titanium", the walks' bot's own, unless said), {@code -Dride.shell=} and
  * {@code -Dride.panels=} a finish ("metallic paint", "titanium"), {@code -Dride.shell.colour=} and
  * {@code -Dride.panels.colour=} a colour's name or {@code #rrggbb}, {@code -Dride.bare=true} the motorcycle ridden
  * with nobody drawn on it.
@@ -25,6 +28,8 @@ final class Cover {
 
     /** What each list says first, for nothing chosen over the look. */
     private static final String AS_LOOK = "as the look has it";
+    /** The first look: the colours of the walks' own bot. */
+    private static final String BOT = "Gold and titanium";
 
     private final List<Material> finishes = new Paintwork().offered();
     private final List<Named> colours;
@@ -42,9 +47,7 @@ final class Cover {
     /** The lists, each at what the run was told. */
     Cover() {
         this.colours = colours();
-        this.look = new Dial("The rider's cover", Arrays.stream(Looks.values()).map(Looks::toString).toList(),
-                index(Arrays.stream(Looks.values()).map(Looks::toString).toList(), System.getProperty("ride.look",
-                        "")));
+        this.look = new Dial("The rider's cover", looks(), index(looks(), System.getProperty("ride.look", "")));
         this.shell = finish("The shell's finish", System.getProperty("ride.shell", ""));
         this.shellColour = colour("The shell's colour", System.getProperty("ride.shell.colour", ""));
         this.panels = finish("The panels' finish", System.getProperty("ride.panels", ""));
@@ -63,11 +66,38 @@ final class Cover {
         return aboard.step() == 0;
     }
 
-    /** The rider's paintwork as the lists now stand. */
+    /** The rider's paintwork as the lists now stand: its body's, where its limbs differ. */
     Paintwork work() {
-        Paintwork work = Looks.values()[look.step()].work();
-        work = over(work, Paint.SHELL, shell, shellColour);
-        return over(work, Paint.PANEL, panels, panelColour);
+        return chosen(look.step() == 0 ? gilt(new Materials.Gold(), new Materials.Bronze())
+                : Looks.values()[look.step() - 1].work());
+    }
+
+    /** What the rider wears as the lists now stand: its limbs titanium under a gold body, as the walks' bot is. */
+    Suit suit() {
+        return look.step() == 0 ? new Suit(work(), chosen(gilt(new Materials.Titanium(), new Materials.Gunmetal())))
+                : new Suit(work());
+    }
+
+    /** The looks offered: the walks' bot's own colours first, then each the Life unit offers. */
+    private List<String> looks() {
+        final List<String> steps = new ArrayList<>(List.of(BOT));
+        Arrays.stream(Looks.values()).forEach(l -> steps.add(l.toString()));
+        return steps;
+    }
+
+    /** A robot whose shell is {@code shell} and whose panels are {@code panel}, on a titanium frame. */
+    private Paintwork gilt(final Material shell, final Material panel) {
+        final Vec3 own = new Vec3(1, 1, 1);
+        return new Paintwork().with(Paint.SHELL, new Paintwork.Coat(shell, own))
+                .with(Paint.PANEL, new Paintwork.Coat(panel, own))
+                .with(Paint.JOINT_RING, new Paintwork.Coat(new Materials.Bronze(), own))
+                .with(Paint.FRAME, new Paintwork.Coat(new Materials.Titanium(), own))
+                .with(Paint.HOUSING, new Paintwork.Coat(new Materials.Gunmetal(), own));
+    }
+
+    /** {@code work} with whatever the shell's and the panels' lists say laid over it. */
+    private Paintwork chosen(final Paintwork work) {
+        return over(over(work, Paint.SHELL, shell, shellColour), Paint.PANEL, panels, panelColour);
     }
 
     /** {@code work} with {@code paint}'s pieces finished and coloured as {@code finish} and {@code colour} say. */

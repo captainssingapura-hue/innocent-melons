@@ -115,7 +115,7 @@ final class Aboard {
             worn.get().ifPresent(drawn::wearing);
             put = true;
         }
-        drawn.painted(cover.work());
+        drawn.painted(cover.suit());
     }
 
     /**
