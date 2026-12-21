@@ -16,7 +16,8 @@
     <description>
         The Ao-Tai road ridden on the GLM motorcycle: the road's own base, as the road's walk has it and unchanged, with
         the motorcycle moved by the core's balance engine and kept on the road by what the road states of itself; ridden
-        from the keys, or by a rider that follows a speed planned along the road.
+        from the keys, or by a rider that follows a speed planned along the road; a robot riding it, seated and drawn by
+        the rider's own module (glm-rider), its cover set while it rides and an emoji on its back.
     </description>
 
     <dependencies>
@@ -37,6 +38,23 @@
             <groupId>melons.innocent.glm</groupId>
             <artifactId>glm-bench</artifactId>
             <version>${glm.version}</version>
+        </dependency>
+        <!-- a rider on a GLM machine: seated on the motorcycle and drawn on it; and the figures, the Life unit's -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-rider</artifactId>
+            <version>${glm.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>fxsuite-life-body-vulkan</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- an emoji worn on the rider's back, written as the signs are -->
+        <dependency>
+            <groupId>melons.innocent.towers</groupId>
+            <artifactId>sign-lettering</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

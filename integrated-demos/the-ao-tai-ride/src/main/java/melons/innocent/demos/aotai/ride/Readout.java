@@ -9,7 +9,7 @@ import melons.innocent.core.driving.balance.Balanced;
 /**
  * What the rider reads, over the picture low on its left on a shade: how fast it goes, the gear and the revs, how far
  * it leans on the road and which way, whether the rider rides it by itself, and where on the road it is; and along the
- * top, which key does what.
+ * top, which key does what, and under it what the rider on board waits for while it is made and sat.
  */
 record Readout() {
 
@@ -18,8 +18,12 @@ record Readout() {
     private static final double LINE = 0.06;
     private static final String KEYS = "W THROTTLE  S BRAKE  A D LEAN  SPACE BACK BRAKE  E Q GEAR  T RIDER  R RECOVER";
 
-    /** It, by {@code pass} over {@code over}, of {@code now} at {@code where}, ridden by itself or not. */
-    void drawn(final Pass pass, final Overlay.Over over, final Balanced now, final String where, final boolean self) {
+    /**
+     * It, by {@code pass} over {@code over}, of {@code now} at {@code where}, ridden by itself or not; and what the
+     * rider on board waits for, {@code waits}, if anything.
+     */
+    void drawn(final Pass pass, final Overlay.Over over, final Balanced now, final String where, final boolean self,
+               final String waits) {
         final Vec3 light = new Vec3(0.92, 0.95, 0.97);
         final Vec3 amber = new Vec3(1, 0.72, 0.2);
         final double left = -over.aspect() + 0.06;
@@ -36,5 +40,8 @@ record Readout() {
         over.text(pass, self ? "THE RIDER RIDES IT" : "", left, foot + LINE, LETTER, amber);
         over.text(pass, where.toUpperCase(Locale.ROOT), left, foot, LETTER * 0.8, light);
         over.text(pass, KEYS, -over.wide(KEYS, LETTER * 0.8) / 2, 0.92, LETTER * 0.8, light.times(0.7));
+        if (!waits.isEmpty()) {
+            over.text(pass, waits, -over.wide(waits, LETTER * 0.8) / 2, 0.84, LETTER * 0.8, amber);
+        }
     }
 }

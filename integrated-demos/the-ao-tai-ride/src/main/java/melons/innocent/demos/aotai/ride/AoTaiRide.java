@@ -16,7 +16,8 @@ import melons.innocent.road.sections.MapWorks;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 
 /**
- * The Ao-Tai road ridden on the GLM motorcycle, over the road's own base as its walk has it; the road's map in a
+ * The Ao-Tai road ridden on the GLM motorcycle, over the road's own base as its walk has it, a robot riding it unless
+ * {@code -Dride.bare=true} ({@link Aboard}), its cover set in the walk's window ({@link Cover}); the road's map in a
  * window beside it, unless it is filmed or {@code -Dmap=false}. The walk and the flight of the map are its own main's,
  * left as they are.
  */
@@ -31,10 +32,12 @@ public final class AoTaiRide {
         final AtomicReference<Optional<Fix>> last = new AtomicReference<>(Optional.empty());
         final Composed composed = new Composed(base);
         final InScene setting = new InScene(composed.scene(), false);
-        final Walk walk = new Walk(base.title() + ", ridden", (card, look) -> new WorksPlace(card, look, composed,
-                setting, Optional.empty(), Optional.of(base.said()), base.called()), new Rides(new Riding(datum),
-                        now -> last.set(Optional.of(new Fix(now.going().at().across(), now.going().at().along(), now
-                                .going().at().up() + datum, now.going().heading())))));
+        final Cover cover = new Cover();
+        final Aboard aboard = new Aboard(cover);
+        final Rides rides = new Rides(new Riding(datum), aboard, now -> last.set(Optional.of(new Fix(now.going().at()
+                .across(), now.going().at().along(), now.going().at().up() + datum, now.going().heading()))));
+        final Walk walk = new Walk(base.title() + ", ridden", (card, look) -> new Dialled(new WorksPlace(card, look,
+                composed, setting, Optional.empty(), Optional.of(base.said()), base.called()), cover.dials()), rides);
         if (!System.getProperty("bench.film", "").isBlank() || "false".equals(System.getProperty("map"))) {
             walk.run();
             return;

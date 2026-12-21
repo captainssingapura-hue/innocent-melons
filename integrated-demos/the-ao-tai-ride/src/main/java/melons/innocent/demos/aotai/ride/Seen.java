@@ -7,30 +7,35 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
-import melons.innocent.glm.bench.OnShow;
-import melons.innocent.glm.bench.PlatformDrawn;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.motorcycle.BikeFigures;
+import melons.innocent.glm.rider.RiderDrawn;
 
 /**
  * The GLM motorcycle on the card, drawn as its bench draws it, carried where the ride has it: turned to its heading,
  * pitched as the road climbs, leaned on its tyres' crowns, its bars and all they carry turned about its steering axis,
- * and its wheels turned as far as it has rolled. Its frame is its bench's, its nought between its axles on the ground.
+ * and its wheels turned as far as it has rolled; and its rider on it, if one is aboard ({@link Aboard}), carried
+ * with it and its hands going with the bars, both drawn as the rider's own module draws them ({@link RiderDrawn}).
+ * Its frame is its bench's, its nought between its axles on the ground.
  *
  * @param bike  the motorcycle
- * @param drawn it on the card
- * @param shown how it is finished
+ * @param drawn it and its rider on the card
  */
-record Seen(Glm bike, PlatformDrawn drawn, OnShow shown) implements AutoCloseable {
+record Seen(Glm bike, RiderDrawn drawn) implements AutoCloseable {
 
-    /** It put on {@code card}. */
+    /** It put on {@code card}, nobody on it yet. */
     Seen(final Glm bike, final Card card, final Laid laid) {
-        this(bike, new PlatformDrawn(card, laid, bike.built()), new OnShow());
+        this(bike, new RiderDrawn(card, laid, bike.built()));
     }
 
-    /** What of it is solid, by {@code pass} as {@code camera} sees it, as {@code it} has it. */
-    void drawn(final Pass pass, final Camera camera, final Shown it) {
-        drawn.drawn(pass, camera, shown, carried(it), part -> moved(part, it));
+    /** Its rider put on the card once made, and covered as now asked: before a frame, never within one. */
+    void readied(final Aboard aboard) {
+        aboard.readied(drawn);
+    }
+
+    /** What of it and its rider is solid, by {@code pass} as {@code camera} sees them, as {@code it} has it. */
+    void drawn(final Pass pass, final Camera camera, final Shown it, final Aboard aboard) {
+        drawn.drawn(pass, camera, aboard.ride(carried(it), part -> moved(part, it), it.bars()));
     }
 
     /** What carries the whole of it from its bench's frame to where it is. */

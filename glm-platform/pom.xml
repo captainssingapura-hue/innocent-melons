@@ -50,6 +50,8 @@
         <module>glm-engine-bench</module>
         <!-- The GLM car test driven on a test track, up a ramp and along a viaduct, by the avatar engine's own. -->
         <module>glm-test-drive</module>
+        <!-- A rider on a GLM machine: seated to reach where the machine is met, and drawn on it on the card. -->
+        <module>glm-rider</module>
     </modules>
 
     <dependencyManagement>

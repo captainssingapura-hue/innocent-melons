@@ -28,7 +28,8 @@ import melons.innocent.core.tick.Tick;
 /**
  * The motorcycle ridden on the road, and the camera behind it, stepped together in the walks' fixed steps, each as its
  * source tells it, kept and checked as any run is: the keys made into what the engine is told ({@link Keys}), or the
- * rider telling it, the core's balance engine stepping it, its readout drawn over the picture.
+ * rider telling it, the core's balance engine stepping it, its readout drawn over the picture; and drawn with its
+ * rider on board ({@link Aboard}), put on the card between frames once it is made.
  */
 final class Ridden implements Roaming {
 
@@ -36,6 +37,7 @@ final class Ridden implements Roaming {
     private final Optional<Keeping> keeping;
     private final Optional<Skies> skies;
     private final Riding riding;
+    private final Aboard aboard;
     private final Balance engine = new Balance();
     private final Readout readout = new Readout();
     private final Moving moving;
@@ -49,9 +51,13 @@ final class Ridden implements Roaming {
     private String where = "";
     private long step;
 
-    /** {@code riding} from {@code first}, told by {@code source}; each step's machine told to {@code told}. */
+    /**
+     * {@code riding} from {@code first}, told by {@code source}, with {@code aboard} on it; each step's machine told
+     * to {@code told}.
+     */
     Ridden(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies, final Riding riding,
-           final Balanced first, final Consumer<Balanced> told) {
+           final Aboard aboard, final Balanced first, final Consumer<Balanced> told) {
+        this.aboard = aboard;
         this.source = source;
         this.keeping = keeping;
         this.skies = skies;
@@ -75,6 +81,8 @@ final class Ridden implements Roaming {
         for (int done = 0; done < ticked.steps() && !over(); done++) {
             taken(source.step(step + 1, ticked.steps() - done));
         }
+        // the rider is put on the card here, between frames: never while one is drawn
+        seen.ifPresent(bike -> bike.readied(aboard));
         return ticked.blend();
     }
 
@@ -159,12 +167,12 @@ final class Ridden implements Roaming {
 
     @Override
     public void drawn(final Pass pass, final Camera camera, final double blend) {
-        seen.ifPresent(bike -> bike.drawn(pass, camera, shown(blend)));
+        seen.ifPresent(bike -> bike.drawn(pass, camera, shown(blend), aboard));
     }
 
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
-        readout.drawn(pass, over, now, where, keys.self());
+        readout.drawn(pass, over, now, where, keys.self(), aboard.waits());
     }
 
     @Override
