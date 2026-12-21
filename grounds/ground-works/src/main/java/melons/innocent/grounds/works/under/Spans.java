@@ -2,6 +2,7 @@ package melons.innocent.grounds.works.under;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiPredicate;
 import java.util.function.DoubleUnaryOperator;
 
 /**
@@ -28,13 +29,44 @@ record Spans(double length, DoubleUnaryOperator high) {
     /** Higher than this over the land, an end has a pier of its own: there is nothing there for it to lie on. */
     static final double HANGS = 8;
     private static final double TENTH = 10;
+    /** How far a pier is moved at a time; and the longest a span may be with one let go. */
+    private static final double MOVED = 0.5;
+    private static final double LONGEST = 140;
 
     /** A pier to be: how far along, how thick at its head, and how long the longer span beside it is. */
     record Place(double along, double thick, double span) {
     }
 
-    List<Place> places() {
-        final List<Double> along = along();
+    /** Where its piers are, each where it {@code may} be, so far along and so thick: moved as little as that takes. */
+    List<Place> places(final BiPredicate<Double, Double> may) {
+        return places(moved(along(), may));
+    }
+
+    /**
+     * Those that may not be where they are moved along to where they may, not so far that either span beside is half as
+     * long again; and one with nowhere to go let go, where the one span that leaves is none too long.
+     */
+    private List<Double> moved(final List<Double> along, final BiPredicate<Double, Double> may) {
+        final List<Double> moved = new ArrayList<>();
+        for (int k = 0; k < along.size(); k++) {
+            final double here = along.get(k);
+            final double before = moved.isEmpty() ? 0 : moved.getLast();
+            final double after = k + 1 < along.size() ? along.get(k + 1) : length;
+            final double thick = Math.max(THIN, Math.max(here - before, after - here) / PIERED) + 1;
+            double best = Double.NaN;
+            for (double off = 0; off <= Math.min(here - before, after - here) / 2 && Double.isNaN(best); off += MOVED) {
+                best = may.test(here + off, thick) ? here + off : may.test(here - off, thick) ? here - off : best;
+            }
+            if (!Double.isNaN(best)) {
+                moved.add(tenth(best));
+            } else if (after - before > LONGEST) {
+                throw new IllegalStateException(String.format("nowhere for a pier from %.0f to %.0f m", before, after));
+            }
+        }
+        return moved;
+    }
+
+    private List<Place> places(final List<Double> along) {
         final boolean first = high.applyAsDouble(0) > HANGS;
         final boolean last = high.applyAsDouble(length) > HANGS;
         final List<Double> stops = new ArrayList<>(List.of(0.0));

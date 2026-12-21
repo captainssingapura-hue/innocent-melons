@@ -1,23 +1,17 @@
 package melons.innocent.maps.aotai.road;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
+import melons.innocent.grounds.roads.LaidMap;
 import melons.innocent.grounds.roads.LaidRoad;
 import melons.innocent.grounds.works.under.Matching;
 import melons.innocent.grounds.works.under.Supporting;
 import melons.innocent.grounds.works.under.SupportingText;
-import melons.innocent.road.sections.PlainSection;
-import melons.innocent.road.sections.PlainWorks;
-import melons.innocent.road.sections.RoadMap;
-import melons.innocent.road.sections.dressing.Dressing;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -26,8 +20,6 @@ import java.util.stream.Stream;
  * specification. Nothing here knows the land.
  */
 public record RidgeGroundworks() implements StatelessFunctionalObject {
-
-    private static final double METRE = 100;
 
     /** All of them, as they are written: those under each section in a file of its own, and
      * then the towers of its ramps, which are for a section of either carriageway. */
@@ -57,37 +49,24 @@ public record RidgeGroundworks() implements StatelessFunctionalObject {
         }
     }
 
-    /** The road's sections, by their names, each with what it has besides its pavement. */
-    private Map<String, LaidRoad.Of> sections() {
-        final RoadMap map = new RidgeRoads().map();
-        final Dressing usual = new RidgeStandard().dressing();
-        return map.sections().stream().map(one -> new LaidRoad.Of((PlainSection) one.section(), map.dressed(one).or(
-                usual))).collect(Collectors.toMap(one -> one.section().name(), Function.identity()));
+    private LaidMap laidMap(final List<Supporting> works, final double datum) {
+        return new LaidMap(new RidgeRoads().map(), works, new RidgeStandard().dressing(), datum);
     }
 
     /** Each with the road it supports on it, on a land whose height of nothing is so many centimetres over the sea. */
     public List<LaidRoad> laid(final double datum) {
-        final Map<String, LaidRoad.Of> sections = sections();
-        return all().stream().map(work -> laid(work, sections, datum)).toList();
+        final List<Supporting> all = all();
+        final LaidMap map = laidMap(all, datum);
+        return all.stream().map(map::road).toList();
     }
 
     /** One that is written down or is yet to be, with the road on it. */
     public LaidRoad laid(final Supporting work, final double datum) {
-        return laid(work, sections(), datum);
-    }
-
-    private LaidRoad laid(final Supporting work, final Map<String, LaidRoad.Of> sections, final double datum) {
-        return new LaidRoad(work, work.supports().stream().map(part -> {
-            if (!sections.containsKey(part.of())) {
-                throw new IllegalStateException("the road has no section called " + part.of());
-            }
-            return sections.get(part.of());
-        }).toList(), datum);
+        return laidMap(List.of(work), datum).road(work);
     }
 
     /** How they match the road. */
     public Matching matching() {
-        return new Matching(sections().values().stream().collect(Collectors.toMap(one -> one.section().name(),
-                one -> new PlainWorks(one.section()).length() / METRE)), all());
+        return laidMap(all(), 0).matching();
     }
 }

@@ -11,7 +11,7 @@ import java.util.List;
  * other, and straight between. A road's underside is one that bends, climbs and tilts; a building's is one that does
  * none of it, told where it begins and where it ends.
  */
-public record Strip(List<Spot> left, List<Spot> right) implements Scalar {
+public record Strip(List<Spot> left, List<Spot> right) implements Scalar, Begun {
 
     /** How near the end of one is to the beginning of another for that to go on from it, in centimetres. */
     private static final double SAME = 0.1;
@@ -22,6 +22,11 @@ public record Strip(List<Spot> left, List<Spot> right) implements Scalar {
         if (left.size() != right.size() || left.size() < 2) {
             throw new IllegalArgumentException("a strip is told at two places at least, and as often along each edge");
         }
+    }
+
+    @Override
+    public Spot begins() {
+        return left.getFirst();
     }
 
     /** How far along it each of its places is, along its middle and level, in centimetres. */
@@ -78,6 +83,20 @@ public record Strip(List<Spot> left, List<Spot> right) implements Scalar {
         for (final List<Spot> side : List.of(lefts, rights)) {
             side.addFirst(on(side.get(1), side.getFirst(), by));
             side.addLast(on(side.get(side.size() - 2), side.getLast(), by));
+        }
+        return new Strip(lefts, rights);
+    }
+
+    /** It as it is, but going on for so much more at either end as it does there; its places are its own still. */
+    public Strip longer(final double by) {
+        final List<Spot> lefts = new ArrayList<>(left);
+        final List<Spot> rights = new ArrayList<>(right);
+        final int last = left.size() - 1;
+        for (final List<Spot> side : List.of(lefts, rights)) {
+            final Spot first = on(side.get(1), side.get(0), by);
+            final Spot end = on(side.get(last - 1), side.get(last), by);
+            side.set(0, first);
+            side.set(last, end);
         }
         return new Strip(lefts, rights);
     }

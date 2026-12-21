@@ -37,9 +37,9 @@
         </dependency>
         <!-- the road's map in a window beside the walk, and the way led along it -->
         <dependency>
-            <groupId>melons.innocent.driving</groupId>
-            <artifactId>driving-map</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <groupId>melons.innocent.demos</groupId>
+            <artifactId>road-walks</artifactId>
+            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

@@ -6,6 +6,7 @@ import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
 
 import java.util.List;
+import java.util.function.BiPredicate;
 
 /**
  * Proposes a bridge for something over a land, to be written down: its spans as long as suits how high it goes over the
@@ -17,8 +18,10 @@ import java.util.List;
  * @param under    the underside of each of those, in centimetres and over the sea
  * @param land     the land as it lies
  * @param datum    how high over the sea the land's height of nothing is, in centimetres
+ * @param taken    what its piers are to keep off
  */
-public record ProposedBridge(String name, List<Part> supports, List<Strip> under, Relief land, double datum) {
+public record ProposedBridge(String name, List<Part> supports, List<Strip> under, Relief land, double datum,
+                             Taken taken) {
 
     private static final double METRE = 100;
     /** How thick its slab is; and how wide its girder, for spans up to so long and for longer. */
@@ -41,12 +44,19 @@ public record ProposedBridge(String name, List<Part> supports, List<Strip> under
     private static final Sides.Side LEAST = new Sides.Side(1, STEP);
     /** How often a pier's foot is looked for. */
     private static final int AGAIN = 4;
+    private static final double QUARTER = 0.25;
+
+    /** One with nothing else near it. */
+    public ProposedBridge(final String name, final List<Part> supports, final List<Strip> under, final Relief land,
+                          final double datum) {
+        this(name, supports, under, land, datum, spot -> false);
+    }
 
     public Bridge found() {
         final Strip bed = new Bed(bridge(new Bridge.Girder(NARROW, 1), List.of(), LEAST), under).strip();
         final double length = bed.along().getLast() / METRE;
         final Spans spans = new Spans(length, along -> over(bed, along));
-        final List<Spans.Place> places = spans.places();
+        final List<Spans.Place> places = spans.places(free(bed));
         final double longest = places.stream().mapToDouble(Spans.Place::span).max().orElse(0);
         final Bridge.Girder girder = new Bridge.Girder(longest > SHORT ? BROAD : NARROW, spans.deeps(places));
         final List<Bridge.Pier> piers = places.stream().map(place -> pier(girder, place, bed)).toList();
@@ -59,6 +69,24 @@ public record ProposedBridge(String name, List<Part> supports, List<Strip> under
             }
         }
         throw new IllegalStateException("however steep, the land beside " + name + " cannot be dug away");
+    }
+
+    /** Whether a pier so far along it, and so thick, is clear of what there is under it, and beside. */
+    private BiPredicate<Double, Double> free(final Strip bed) {
+        final Built bare = new Built(bridge(new Bridge.Girder(BROAD, 1), List.of(), LEAST), bed);
+        return (along, thick) -> {
+            final List<Spot> corners = bare.pier(new Bridge.Pier(along, BROAD, thick, SLAB + 2, 0)).top().corners();
+            final Spot one = corners.get(1).minus(corners.get(0));
+            final Spot other = corners.get(3).minus(corners.get(0));
+            for (double a = 0; a <= 1; a += QUARTER) {
+                for (double b = 0; b <= 1; b += QUARTER) {
+                    if (taken.at(corners.get(0).plus(one.times(a)).plus(other.times(b)))) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        };
     }
 
     private Bridge bridge(final Bridge.Girder girder, final List<Bridge.Pier> piers,

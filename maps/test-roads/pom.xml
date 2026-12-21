@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.maps</groupId>
+        <artifactId>maps</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>test-roads</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The made-up map's roads on level land: the roads as they are specified, and the groundworks under them written
+        down beside, for roads of every kind to be tried on a land that asks nothing of them.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-roads</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-sections</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

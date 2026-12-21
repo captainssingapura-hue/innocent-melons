@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.OptionalDouble;
 
 /** What can be told of a section from its specification alone, with no land under it and nothing beside it. */
-public sealed interface Works permits PlainWorks, ForkWorks, JunctionWorks {
+public sealed interface Works permits Lengthwise, JunctionWorks {
 
     Section spec();
 

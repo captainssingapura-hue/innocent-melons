@@ -36,10 +36,15 @@
         <module>the-base-map</module>
         <module>mount-everest</module>
         <module>the-ao-tai-ridge</module>
-        <!-- A variant of one: the ridge with the road along it. -->
+        <!-- A walk with a map of its roads beside it; a variant of one of those that has a road: the ridge with that
+             along it; and level land with roads of every kind. -->
+        <module>road-walks</module>
         <module>the-ao-tai-road</module>
-        <!-- The road ridden on the motorcycle, by the core's balance engine. -->
+        <module>the-test-roads</module>
+        <!-- Roads ridden on the motorcycle, by the core's balance engine: any map's, the ridge's and the made-up one's. -->
+        <module>road-rides</module>
         <module>the-ao-tai-ride</module>
+        <module>the-test-ride</module>
         <!-- The village, the town and the forest road are set aside in the legacy aggregator; their parent is this still. -->
     </modules>
 

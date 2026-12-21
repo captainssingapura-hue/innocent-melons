@@ -10,7 +10,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /** What can be told of a section with two ends. */
-public final class PlainWorks implements Works {
+public final class PlainWorks implements Lengthwise {
 
     private static final double METRE = 100;
 
@@ -50,6 +50,7 @@ public final class PlainWorks implements Works {
     }
 
     /** How far on it goes, along the edge it is told by. */
+    @Override
     public double length() {
         return top.length();
     }
@@ -113,6 +114,12 @@ public final class PlainWorks implements Works {
         return spec.along() == Side.LEFT ? List.of(along, other) : List.of(other, along);
     }
 
+    /** Its two edges: it is straight across between them. */
+    @Override
+    public List<List<Pose>> lines(final double apart, final double from, final double to) {
+        return sides(apart, from, to);
+    }
+
     @Override
     public List<Way> ways() {
         return spec.both().map(both -> Stream.concat(ways(Way.MAIN, both.ahead()), ways(Way.AGAINST, both.against())))
@@ -135,7 +142,7 @@ public final class PlainWorks implements Works {
         final double last = both.middle(back, back ? way.in() : way.out());
         final boolean left = spec.along() == Side.LEFT;
         final List<Pose> path = line(apart, left ? first : wide - first, left ? last : wide - last);
-        return back ? path.reversed() : path;
+        return back ? new Headed(path.reversed()).poses() : path;
     }
 
     /** How far in from the edge it is told along the middle of a lane is. */
@@ -157,6 +164,6 @@ public final class PlainWorks implements Works {
             final Spine.Spot at = top.spot(s, in);
             line.add(new Pose(at.x(), at.z(), top.high(s, in), 0));
         }
-        return line;
+        return new Headed(line).poses();
     }
 }

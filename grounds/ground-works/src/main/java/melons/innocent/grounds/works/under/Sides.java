@@ -49,6 +49,22 @@ public record Sides(List<At> all) implements Scalar {
         }
     }
 
+    /** The same, told at no place that is as the one before it and the one after it are. */
+    public Sides simpler() {
+        final List<At> kept = new ArrayList<>();
+        for (int k = 0; k < all.size(); k++) {
+            final At here = all.get(k);
+            if (k == 0 || k + 1 == all.size() || !alike(here, all.get(k - 1)) || !alike(here, all.get(k + 1))) {
+                kept.add(here);
+            }
+        }
+        return new Sides(kept.size() == 2 && alike(kept.getFirst(), kept.getLast()) ? kept.subList(0, 1) : kept);
+    }
+
+    private boolean alike(final At one, final At other) {
+        return one.dug().equals(other.dug()) && one.banked().equals(other.banked());
+    }
+
     /** How it is dug in at each of some places so far along it, in centimetres: up. */
     List<Slant> dug(final List<Double> along) {
         return at(along).stream().map(one -> new Slant(one.dug().steep(), one.dug().out() * METRE)).toList();

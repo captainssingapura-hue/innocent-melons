@@ -23,7 +23,7 @@ public interface Underworks {
     /** How high over the sea the land begins. */
     Attribute datum();
 
-    /** Its {@link Surfaces}, over the sea. */
+    /** Its {@link Surfaces}, over the sea; or the area that a formation's is. */
     Attribute bed();
 
     /** What it digs out of the land. */

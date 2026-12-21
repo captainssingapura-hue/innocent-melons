@@ -47,6 +47,26 @@ class JunctionTest {
 
     /** It has one height everywhere, with no step: nowhere over 1 cm does it rise more than its streets and a half. */
     @Test
+    void sayWhichWayEachLaneHeadsAllThrough() {
+        for (final JunctionSection junction : all()) {
+            final JunctionWorks works = new JunctionWorks(junction);
+            for (final Way way : works.ways()) {
+                final List<Pose> path = works.path(way, 100);
+                assertEquals(0, off(path.getFirst(), works.in(way.comes()).at()), 8, junction.name() + ", " + way);
+                assertEquals(0, off(path.getLast(), works.out(way.goes()).at()), 8, junction.name() + ", " + way);
+                for (int k = 1; k < path.size(); k++) {
+                    assertEquals(0, off(path.get(k), path.get(k - 1)), 40, junction.name() + ", " + way);
+                }
+            }
+        }
+    }
+
+    /** How many degrees the one is turned from the other. */
+    private double off(final Pose one, final Pose other) {
+        return Math.IEEEremainder(one.heading() - other.heading(), 360);
+    }
+
+    @Test
     void haveNoStep() {
         for (final JunctionSection junction : all()) {
             final JunctionWorks works = new JunctionWorks(junction);

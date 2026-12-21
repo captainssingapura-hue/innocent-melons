@@ -1,0 +1,93 @@
+package melons.innocent.grounds.roads;
+
+import hue.captains.singapura.tao.ontology.Scalar;
+import hue.captains.singapura.tao.ontology.ValueObject;
+import melons.innocent.core.attributes.Ask;
+import melons.innocent.core.attributes.Attribute;
+import melons.innocent.core.attributes.Existence;
+import melons.innocent.core.attributes.Id;
+import melons.innocent.core.attributes.Plan;
+import melons.innocent.core.attributes.Resolved;
+import melons.innocent.core.attributes.Resolver;
+import melons.innocent.core.attributes.Slot;
+import melons.innocent.core.faces.Faces;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.grounds.core.Begun;
+import melons.innocent.grounds.core.Digs;
+import melons.innocent.grounds.core.Mass;
+import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.works.Stretch;
+import melons.innocent.grounds.works.under.Datum;
+import melons.innocent.grounds.works.under.Supported;
+import melons.innocent.grounds.works.under.Supporting;
+import melons.innocent.grounds.works.under.Underworks;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Things that are paved laid on a groundwork, whatever either is: each asked for what it is from what is stated of it,
+ * the groundwork asking them for their undersides.
+ *
+ * @param kind  the kind of thing they are
+ * @param parts them
+ * @param datum how high over the sea the land's height of nothing is, in centimetres
+ */
+record LaidOn(Paved kind, List<Existence> parts, double datum) {
+
+    LaidOn {
+        parts = List.copyOf(parts);
+    }
+
+    /** The underside of each, over the sea. */
+    <V extends Scalar> List<V> undersides(final Class<V> as) {
+        final Resolved worked = worked(kind.slots(), parts, parts.stream().map(part -> new Ask(part.id(), kind
+                .underside())).toList());
+        return parts.stream().map(part -> had(worked, part, kind.underside(), as)).toList();
+    }
+
+    /** All of it on {@code natural}, {@code earth} being the kind of groundwork that {@code work} is. */
+    Stretch on(final Supporting work, final Underworks earth, final Relief natural) {
+        final Existence under = earth.existence(work.name(), Map.of(earth.stated(), work, earth.supported(),
+                new Supported(parts.stream().map(Existence::id).toList()), earth.land(), natural, earth.datum(),
+                new Datum(datum)));
+        final Map<Attribute, Slot> slots = new HashMap<>(kind.slots());
+        slots.putAll(earth.slots());
+        final List<Existence> all = new ArrayList<>(parts);
+        all.add(under);
+        final List<Ask> asks = new ArrayList<>();
+        List.of(earth.bed(), earth.dug(), earth.solid(), earth.faces()).forEach(one -> asks.add(new Ask(under.id(),
+                one)));
+        parts.forEach(part -> List.of(kind.top(), kind.solid(), kind.faces()).forEach(one -> asks.add(new Ask(part.id(),
+                one))));
+        final Resolved worked = worked(slots, all, asks);
+        final Spot at = begins(worked, under, earth.bed());
+        return new Stretch(work.name(), had(worked, under, earth.dug(), Digs.class).from(new Spot(0, 0, 0).minus(at))
+                .lengths(), new Stretch.Body(at, had(worked, under, earth.solid(), Mass.class), had(worked, under, earth
+                        .faces(), Faces.class)), parts.stream().map(part -> new Stretch.Laid(part.id().address(),
+                                new Stretch.Body(begins(worked, part, kind.top()), had(worked, part, kind.solid(),
+                                        Mass.class), had(worked, part, kind.faces(), Faces.class)))).toList());
+    }
+
+    /** Where the frame of something begins that has {@code surface}, in the land's. */
+    private Spot begins(final Resolved worked, final Existence one, final Attribute surface) {
+        return ((Begun) had(worked, one, surface, Scalar.class)).begins().minus(new Spot(0, datum, 0));
+    }
+
+    private Resolved worked(final Map<Attribute, Slot> slots, final List<Existence> all, final List<Ask> asks) {
+        final Map<Id, Existence> known = new HashMap<>();
+        all.forEach(one -> known.put(one.id(), one));
+        final Resolved worked = new Resolver(new Plan(slots), wanted -> known).resolved(asks);
+        if (!worked.problems().isEmpty()) {
+            throw new IllegalStateException(String.join("; ", worked.problems()));
+        }
+        return worked;
+    }
+
+    private <V extends ValueObject> V had(final Resolved worked, final Existence one, final Attribute asked,
+                                          final Class<V> as) {
+        return worked.value(new Ask(one.id(), asked), as).orElseThrow();
+    }
+}
