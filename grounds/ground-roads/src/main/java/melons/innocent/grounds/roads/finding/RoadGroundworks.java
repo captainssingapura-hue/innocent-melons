@@ -81,9 +81,14 @@ public record RoadGroundworks(RoadMap map, Dressing usual, Relief land, double d
                     laid), left, datum).found();
             case ROUND -> new RoundTunnel(name(piece, "round tunnel"), piece.parts(), WIDE, MIDDLE, LINING, LINING,
                     new RoundTunnel.Mouth(MOUTH, LINING));
-            case EARTHWORK -> new Proposed(name(piece, "earthwork"), piece.parts(), undersides(piece, laid), left,
-                    datum, near::at).found();
+            case EARTHWORK -> simpler(new Proposed(name(piece, "earthwork"), piece.parts(), undersides(piece, laid),
+                    left, datum, near::at).found());
         };
+    }
+
+    private Earthwork simpler(final Earthwork work) {
+        return new Earthwork(work.name(), work.supports(), work.surface(), work.left().simpler(), work.right()
+                .simpler(), work.deep());
     }
 
     private Supporting bridged(final Divided.Piece piece, final Relief left, final Others.Of near,

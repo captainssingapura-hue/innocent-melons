@@ -1,25 +1,26 @@
-package melons.innocent.demos.aotai.road;
+package melons.innocent.demos.roads;
 
 import melons.innocent.core.motion.Spot;
 import melons.innocent.driving.guidance.Fix;
 import melons.innocent.driving.map.MapWindow;
 import melons.innocent.grounds.works.Window;
-import melons.innocent.maps.aotai.road.RidgeRoads;
 import melons.innocent.road.sections.MapWorks;
+import melons.innocent.road.sections.RoadMap;
 
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** The road's own map in a window, with whoever walks or flies over the ridge on it, and led along the road. */
+/** The roads' own map in a window, with whoever walks or flies over a base on it, and led along them. */
 final class RoadWindow implements Window {
 
     private final double datum;
     private final AtomicReference<Optional<Fix>> last = new AtomicReference<>(Optional.empty());
-    private final MapWindow map = new MapWindow(new MapWorks(new RidgeRoads().map()), "The Ao-Tai road", last::get);
+    private final MapWindow map;
 
-    /** On a land whose height of nothing is so many centimetres over the sea, from which the road's are told. */
-    RoadWindow(final double datum) {
+    /** On a land whose height of nothing is so many centimetres over what the roads' heights are told from. */
+    RoadWindow(final RoadMap roads, final String title, final double datum) {
         this.datum = datum;
+        this.map = new MapWindow(new MapWorks(roads), title, last::get);
     }
 
     @Override

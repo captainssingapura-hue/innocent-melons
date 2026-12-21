@@ -98,7 +98,11 @@ public final class LandPlace implements Place {
                 times *= 2;
             }
             roots.addAll(blocks(times).values());
-            roots.forEach(root -> maker.put(root, maker.worked(root)));
+            // worked out beside each other on other threads, and put on the card here
+            final List<Future<BlockMaker.Worked>> begun = roots.stream().map(maker::begun).toList();
+            for (int root = 0; root < begun.size(); root++) {
+                maker.put(roots.get(root), maker.had(begun.get(root)));
+            }
             peaks = new PeakSigns(card, laid, new Peaks(land.relief(), called.naming()), called.datum(),
                     land.umbrella().bounds().most().up());
         } catch (final RuntimeException refused) {

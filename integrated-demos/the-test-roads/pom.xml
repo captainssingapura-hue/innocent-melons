@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.demos</groupId>
+        <artifactId>integrated-demos</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>the-test-roads</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The made-up map's roads on level land, walked and flown over: streets and junctions, a roundabout, expressways
+        sunk and on viaducts, a cloverleaf and stacks, all from their specifications.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.demos</groupId>
+            <artifactId>road-walks</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.maps</groupId>
+            <artifactId>test-roads</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <!-- mvn -pl the-test-roads exec:java opens the map -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.3</version>
+                <configuration>
+                    <mainClass>melons.innocent.demos.testroads.TestRoadsWalk</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
