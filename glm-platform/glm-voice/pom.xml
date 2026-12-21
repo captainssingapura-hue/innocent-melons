@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.glm</groupId>
+        <artifactId>glm-platform</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>glm-voice</artifactId>
+
+    <description>
+        The GLM motorcycle's twin as the sound engine hears it: when each cylinder fires, from the platform's own
+        firing of its crank and cam, 270 degrees and then 450; each cylinder's header, the collector, the muffler and
+        the tailpipe, from the motorcycle's own exhaust as it is drawn; made a piston voice's plain spec. What the ride
+        and the voice bench hear the twin by, so the two hear it one way. It uses nothing of the old engine's sound.
+    </description>
+
+    <dependencies>
+        <!-- the motorcycle, its exhaust's pipes, and through it the engine's figures and firing -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-motorcycle</artifactId>
+        </dependency>
+        <!-- the sound engine's voices: a piston engine's, from a plain spec -->
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>sound-voices</artifactId>
+            <version>${sound.version}</version>
+        </dependency>
+        <!-- a WAV written by a test, where asked, to judge the twin by ear -->
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>sound-device</artifactId>
+            <version>${sound.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

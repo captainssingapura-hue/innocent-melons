@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>melons.innocent.figures</groupId>
+    <artifactId>figures</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <description>
+        The Life unit's figures as things the engines move: a figure holding the postures the core's walking engine
+        says, its legs reaching for where its feet are put and the rest of it carried as a person carries
+        themselves through a stride; and a posed figure on the card, each of its hard pieces moving with its part,
+        what the walks, the rides and whatever comes next draw a figure by. The Life unit's figures are used as they
+        are: nothing here changes them.
+    </description>
+
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- the one place each version this aggregator builds on is said -->
+        <core.version>0.1.0-SNAPSHOT</core.version>
+        <physics.version>0.1.0-SNAPSHOT</physics.version>
+        <taxonomy.version>0.1.0-SNAPSHOT</taxonomy.version>
+        <life.version>0.1.0-SNAPSHOT</life.version>
+        <vulkan.version>0.1.0-SNAPSHOT</vulkan.version>
+        <lab.version>0.1.0-SNAPSHOT</lab.version>
+    </properties>
+
+    <modules>
+        <!-- A posture said by the core held by the Life unit's rig: legs reaching their feet, the rest by the gait. -->
+        <module>figure-posed</module>
+        <!-- A posed Life figure on the card: its pieces sent once and drawn where their parts are, in a suit. -->
+        <module>figure-drawn</module>
+        <!-- A Life figure as a walk's own figure: what a walk on the core's walker draws in place of its bot. -->
+        <module>figure-walked</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-posture</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-walk</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-tick</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-rest</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.physics</groupId>
+                <artifactId>physics-existences</artifactId>
+                <version>${physics.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite</groupId>
+                <artifactId>fxsuite-taxonomy-core</artifactId>
+                <version>${taxonomy.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite</groupId>
+                <artifactId>fxsuite-life-body-shop</artifactId>
+                <version>${life.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite</groupId>
+                <artifactId>fxsuite-life-body-vulkan</artifactId>
+                <version>${life.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-drawing</artifactId>
+                <version>${vulkan.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-device</artifactId>
+                <version>${vulkan.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-render</artifactId>
+                <version>${vulkan.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-bench</artifactId>
+                <version>${vulkan.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-onfoot</artifactId>
+                <version>${vulkan.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.texture</groupId>
+                <artifactId>tx-materials</artifactId>
+                <version>${lab.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.figures</groupId>
+                <artifactId>figure-posed</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.figures</groupId>
+                <artifactId>figure-drawn</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>5.11.3</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.5.2</version>
+                </plugin>
+                <plugin>
+                    <!-- its sources in a jar beside its classes, installed with it, for the studio's checks -->
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <version>3.3.1</version>
+                    <executions>
+                        <execution>
+                            <id>sources</id>
+                            <goals>
+                                <goal>jar-no-fork</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.glm</groupId>
+        <artifactId>glm-platform</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>glm-rider</artifactId>
+
+    <description>
+        A rider on a GLM machine: a figure seated to reach where a thing says it is met (a seat it hangs from, places its
+        hands and feet are brought to), its posture found by one solver as easily as it may; the motorcycle as it is
+        ridden, stood on its wheels, its front end turned and the whole of it leaned, with where its rider meets it then;
+        and the rider on the motorcycle drawn on the card, each of the figure's hard pieces moving with its part. What the
+        motor-rider bench and the rides draw a rider by, so the two draw one way. Its figures the Life unit's, its
+        motorcycle the platform's; it changes neither.
+    </description>
+
+    <properties>
+        <!-- the Life unit's figures, released together at one version -->
+        <life.version>0.1.0-SNAPSHOT</life.version>
+        <!-- the figures as things the engines move and the card draws -->
+        <figures.version>0.1.0-SNAPSHOT</figures.version>
+    </properties>
+
+    <dependencies>
+        <!-- the motorcycle, put together, and drawn as the GLM bench draws it -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-motorcycle</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-bench</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- the figures: the body as numbers, and the robots as the card draws them -->
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>fxsuite-life-body-vulkan</artifactId>
+            <version>${life.version}</version>
+        </dependency>
+        <!-- a posed figure drawn on the card, as the walks draw theirs, and the suits it is drawn in -->
+        <dependency>
+            <groupId>melons.innocent.figures</groupId>
+            <artifactId>figure-drawn</artifactId>
+            <version>${figures.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.texture</groupId>
+            <artifactId>tx-materials</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-bench</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- the tests that open the card are checked for what they leave unfreed -->
+                    <argLine>-Dorg.lwjgl.util.DebugAllocator=true --enable-native-access=ALL-UNNAMED</argLine>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

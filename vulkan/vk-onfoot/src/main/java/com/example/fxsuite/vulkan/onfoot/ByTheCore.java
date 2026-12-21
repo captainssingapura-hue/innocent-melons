@@ -18,15 +18,24 @@ import java.util.function.Supplier;
  * in place of the old engine's avatar. It begins where the run says by {@code -Dbench.at=x,z,yaw}, in metres and
  * degrees, at the middle facing ahead unless said; and is drawn as the bot the run names by {@code -Dbench.bot=}.
  *
+ * <p>A walk may be handed its own figure, one that draws itself ({@link OwnFigure}), made afresh for each run:
+ * its walker is then as big as that figure and those who walk with it are bots still.
+ *
  * @param staging what makes the world the walker goes in, for each run
+ * @param own     its own figure, made for each run; none, where the bot is its figure
  */
-public record ByTheCore(Supplier<Stage> staging) implements Roamer {
+public record ByTheCore(Supplier<Stage> staging, Supplier<Optional<OwnFigure>> own) implements Roamer {
 
     private static final double METRE = 100;
 
     /** A walk of any place of boxes on level ground, whose blocks are handed to the core. */
     public ByTheCore() {
         this(OnBlocks::new);
+    }
+
+    /** A walk whose world is made by {@code staging}, its figure the bot. */
+    public ByTheCore(final Supplier<Stage> staging) {
+        this(staging, Optional::empty);
     }
 
     @Override
@@ -40,7 +49,7 @@ public record ByTheCore(Supplier<Stage> staging) implements Roamer {
                 new Bot(new Afoot.Said(System.getProperty("bench.bot", "man")).build()),
                 new Spot(Double.parseDouble(numbers[0].trim()) * METRE, 0,
                         Double.parseDouble(numbers[1].trim()) * METRE), Double.parseDouble(numbers[2].trim()),
-                new Held().kinds());
+                new Held().kinds(), own.get());
     }
 
     @Override

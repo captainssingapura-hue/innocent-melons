@@ -10,9 +10,11 @@ import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.bench.play.Where;
 import com.example.fxsuite.vulkan.bench.subject.Bot;
 import com.example.fxsuite.vulkan.bench.subject.Courier;
+import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.flight.Chasing;
 import com.example.fxsuite.vulkan.render.Overlay;
+import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -20,6 +22,7 @@ import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.posture.Hands;
+import melons.innocent.core.posture.Leg;
 import melons.innocent.core.posture.Upright;
 import melons.innocent.core.rest.Placed;
 import melons.innocent.core.walk.Standing;
@@ -53,6 +56,7 @@ public final class Walked implements Roaming {
     private final Skies skies;
     private final Stage stage;
     private final Bot bot;
+    private final Optional<OwnFigure> own;
     private final Trial trial = new Trials().of();
     private final Drawn figured;
     private final List<Leaf<?>> holds;
@@ -85,6 +89,17 @@ public final class Walked implements Roaming {
      */
     public Walked(final Source source, final Optional<Keeping> keeping, final Skies skies, final Stage stage,
            final Bot bot, final Spot first, final double facing, final List<Leaf<?>> holds) {
+        this(source, keeping, skies, stage, bot, first, facing, holds, Optional.empty());
+    }
+
+    /**
+     * The same, its own figure {@code own} where one is said, which draws itself, in place of the bot; those who
+     * walk with it are bots still.
+     */
+    public Walked(final Source source, final Optional<Keeping> keeping, final Skies skies, final Stage stage,
+           final Bot bot, final Spot first, final double facing, final List<Leaf<?>> holds,
+           final Optional<OwnFigure> own) {
+        this.own = own;
         this.source = source;
         this.keeping = keeping;
         this.skies = skies;
@@ -96,7 +111,7 @@ public final class Walked implements Roaming {
         this.holds = holds.isEmpty() ? trial.lead().holds() : List.copyOf(holds);
         this.figured = new Drawn(bot);
         // the walker is as big as the figure drawn for it
-        stage.sized(figured.sizes(trial.lead()));
+        stage.sized(own.map(OwnFigure::sizes).orElse(figured.sizes(trial.lead())));
         stage.beside(figured.beside(trial));
         stage.marching(gait.leaf());
         stage.holding(this.holds);
@@ -180,7 +195,8 @@ public final class Walked implements Roaming {
     @Override
     public Vec3 head(final double blend) {
         final Spot feet = feet(blend);
-        return new Vec3(feet.across(), feet.up() + EYES, feet.along());
+        return new Vec3(feet.across(), feet.up() + own.map(figure -> figure.sizes().eyes()).orElse(EYES),
+                feet.along());
     }
 
     @Override
@@ -225,8 +241,7 @@ public final class Walked implements Roaming {
     private List<Courier.Placed> posed(final double blend) {
         final Upright posture = before.posture().toward(now.posture(), blend);
         final Hands hands = before.hands().toward(now.hands(), blend);
-        final List<Courier.Placed> all = new ArrayList<>(
-                stood(figured.held(trial.lead(), holds, posture, hands), feet(blend), yaw(blend)));
+        final List<Courier.Placed> all = new ArrayList<>(stood(lead(posture, hands), feet(blend), yaw(blend)));
         for (int place = 0; place < Math.min(besideBefore.size(), besideNow.size()); place++) {
             final Standing was = besideBefore.get(place);
             final Standing is = besideNow.get(place);
@@ -243,16 +258,53 @@ public final class Walked implements Roaming {
         return all;
     }
 
+    /**
+     * The walk's own figure in its own frame, as the core says its body is: its bot with what is in its hands; or,
+     * where its figure draws itself, only what is in its hands, at that figure's palms.
+     */
+    private List<Courier.Placed> lead(final Upright posture, final Hands hands) {
+        if (own.isEmpty()) {
+            return figured.held(trial.lead(), holds, posture, hands);
+        }
+        final OwnFigure figure = own.get();
+        return new Dressed(bot, holds).things(figure.palm(posture, hands, gait.leaf(), Leg.LEFT),
+                figure.palm(posture, hands, gait.leaf(), Leg.RIGHT), figure.sizes().tall() / new Bot().tall());
+    }
+
     /** Over the picture, low on its left: how they are going on foot, and the key that changes it. */
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
         over.text(pass, "M  " + gait.name(), -over.aspect() + MARGIN, FOOT, LETTER, new Vec3(0.35, 1, 0.45));
     }
 
+    /** Its own figure, where it has one that draws itself, put on the card. */
+    @Override
+    public void carded(final Card card, final Laid laid) {
+        own.ifPresent(figure -> figure.carded(card, laid));
+    }
+
+    /** Its own figure, where it has one that draws itself, drawn as the core says its body is, between two ticks. */
+    @Override
+    public void drawn(final Pass pass, final Camera camera, final double blend) {
+        own.ifPresent(figure -> figure.drawn(pass, camera, stands(feet(blend), yaw(blend)),
+                before.posture().toward(now.posture(), blend), before.hands().toward(now.hands(), blend),
+                gait.leaf(), false));
+    }
+
+    @Override
+    public void uncarded() {
+        own.ifPresent(OwnFigure::uncarded);
+    }
+
+    /** Where a figure's own frame is in the world, standing at {@code feet} facing {@code yaw}. */
+    private Mat4 stands(final Spot feet, final double yaw) {
+        return new Mat4(new Vec3(feet.across(), feet.up(), feet.along()))
+                .times(new Turned(new Vec3(0, 1, 0), yaw).matrix());
+    }
+
     /** {@code parts}, said in a figure's own frame, where it stands in the world facing {@code yaw}. */
     private List<Courier.Placed> stood(final List<Courier.Placed> parts, final Spot feet, final double yaw) {
-        final Mat4 stands = new Mat4(new Vec3(feet.across(), feet.up(), feet.along()))
-                .times(new Turned(new Vec3(0, 1, 0), yaw).matrix());
+        final Mat4 stands = stands(feet, yaw);
         return parts.stream()
                 .map(part -> new Courier.Placed(part.tone(), stands.times(part.stands()), part.round(), part.tint()))
                 .toList();

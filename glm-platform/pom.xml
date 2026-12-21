@@ -27,6 +27,7 @@
         <lab.version>0.1.0-SNAPSHOT</lab.version>
         <vehicles.version>0.1.0-SNAPSHOT</vehicles.version>
         <taxonomy.version>0.1.0-SNAPSHOT</taxonomy.version>
+        <sound.version>0.1.0-SNAPSHOT</sound.version>
     </properties>
 
     <modules>
@@ -50,6 +51,10 @@
         <module>glm-engine-bench</module>
         <!-- The GLM car test driven on a test track, up a ramp and along a viaduct, by the avatar engine's own. -->
         <module>glm-test-drive</module>
+        <!-- A rider on a GLM machine: seated to reach where the machine is met, and drawn on it on the card. -->
+        <module>glm-rider</module>
+        <!-- The motorcycle's twin as the sound engine hears it: its firing and its pipes made a piston voice's spec. -->
+        <module>glm-voice</module>
     </modules>
 
     <dependencyManagement>

@@ -3,6 +3,7 @@ package com.example.fxsuite.vulkan.bench;
 import com.example.fxsuite.avatar.hear.Hearing;
 import com.example.fxsuite.vulkan.bench.film.Encoder;
 import com.example.fxsuite.vulkan.bench.film.Shots;
+import com.example.fxsuite.vulkan.bench.film.Soundtrack;
 import com.example.fxsuite.vulkan.bench.play.Keeping;
 import com.example.fxsuite.vulkan.bench.play.Played;
 import com.example.fxsuite.vulkan.bench.play.Replayed;
@@ -67,7 +68,9 @@ import java.util.function.Function;
  * windows: {@code -Dbench.film.rate=} frames a second (30), {@code -Dbench.film.width=} and {@code
  * -Dbench.film.height=} pixels (1280 by 720), {@code -Dbench.film.shots=} a file of where the film's camera is,
  * shot by shot (as played, unless said), and {@code -Dbench.film.ffmpeg=} the encoder ({@code ffmpeg}, as found).
- * A film is silent: the engine's recording of sound keeps time by the clock, not by the run.
+ * A film has the sound of a run that sounds of its own (Roaming#recording), its samples counted from the run's steps,
+ * written beside the film and joined to it at the end; the old engine's recording keeps time by the clock and is not
+ * used for films.
  *
  * <p>What stands in the place, and the avatar, cast shadows on the ground and on each other: the sun's own picture
  * of the ground round the avatar is drawn first each frame, and the frame is drawn reading it. A box in the JavaFX
@@ -203,6 +206,7 @@ public final class Walk {
             } else {
                 filmed(roaming, Path.of(film));
             }
+            roaming.ended();
         }
     }
 
@@ -306,6 +310,9 @@ public final class Walk {
         final Filming filming = new Filming(said("bench.film.rate", 30), Integer.getInteger("bench.film.width", 1280),
                 Integer.getInteger("bench.film.height", 720),
                 shots.isEmpty() ? new Shots() : new Shots(Files.readString(Path.of(shots))));
+        // the run's own sound, if it has any, written beside the film and joined to it once both are made
+        final Soundtrack track = new Soundtrack(film, System.getProperty("bench.film.ffmpeg", "ffmpeg"),
+                roaming::recording);
         try (Card card = new Card();
              Place place = placing.apply(card, laid = new Laid().asking(card.rays()));
              Cast cast = new Cast(card, laid);
@@ -326,6 +333,7 @@ public final class Walk {
             System.out.printf("filmed %d frames, %.1f s of the run, to %s%n", encoder.frames(),
                     encoder.frames() / filming.rate(), film.toAbsolutePath());
         }
+        track.joined(roaming::ended);
     }
 
     /**

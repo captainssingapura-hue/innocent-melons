@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.testkit</groupId>
+        <artifactId>test-kit</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>tk-figures</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The Life unit's robots walked by the core's walker on the test ground, on the road works' ramp and viaduct:
+        the shelled robot, or the framed one, holding each posture the walking engine says; the walks' own bot of
+        boxes beside it in the walks' trials, to be compared with it.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.testkit</groupId>
+            <artifactId>tk-ground</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.testkit</groupId>
+            <artifactId>tk-road</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-onfoot</artifactId>
+        </dependency>
+        <!-- the Life unit's robots as a walk's own figure -->
+        <dependency>
+            <groupId>melons.innocent.figures</groupId>
+            <artifactId>figure-walked</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <!-- mvn -pl tk-figures exec:java walks the shelled robot; -Dfigure=framed or bot another -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.3</version>
+                <configuration>
+                    <mainClass>melons.innocent.testkit.figures.FiguresWalk</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.sound</groupId>
+        <artifactId>sound</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>sound-device</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The one module that touches the machine's sound, as one module alone touches the graphics card. Three
+        destinations behind one interface: the speakers, by Java's own plain sound line, fed from a thread of their own
+        through a cushion of some three frames that fades out where it runs dry and back in where it fills; a WAV file
+        of 16-bit samples, written by our own code; and silence, which keeps what it is given, for tests. Every sample
+        is worked out before it comes here, so a plain line of samples is all it needs, and no library.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>sound-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
+    </dependencies>
+</project>

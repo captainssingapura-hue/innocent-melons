@@ -13,6 +13,7 @@ import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.motion.Carried;
 import melons.innocent.core.motion.Motion;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
@@ -112,5 +113,18 @@ public interface Roaming {
 
     /** What it put on the card, taken off it. */
     default void uncarded() {
+    }
+
+    /**
+     * Its own sound written into {@code track} as it is made, from its first step, at the run's own time: told only
+     * where a film is made, before the run's first step, so the film has the run's sound. Whether it sounds at all:
+     * of most, not, and nothing is written.
+     */
+    default boolean recording(final Path track) {
+        return false;
+    }
+
+    /** The run over: whatever it holds open of its own, the speakers or its sound's file, let go. Nothing, of most. */
+    default void ended() {
     }
 }

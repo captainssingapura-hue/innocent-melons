@@ -20,11 +20,17 @@
         <module>math</module>
         <module>physics</module>
         <module>core-engine</module>
+        <!-- the sound engine: every sound worked out from what happens, counted in samples from the steps -->
+        <module>sound</module>
         <module>road</module>
         <module>forms</module>
         <module>avatar-demo</module>
         <module>vulkan</module>
         <module>texture-lab</module>
+        <!-- the Life quarter: bodies and figures, early enough for a rider on a GLM machine and the demos it rides in -->
+        <module>life</module>
+        <!-- the Life figures as things the engines move and the card draws: walked by the core, ridden, drawn -->
+        <module>figures</module>
         <module>vehicles</module>
         <module>places</module>
         <module>test-kit</module>
@@ -46,7 +52,6 @@
         <module>legacy</module>
         <module>lifts-lab</module>
         <module>buildings-lab</module>
-        <module>life</module>
         <module>campus</module>
         <module>building</module>
         <module>marina-bay</module>

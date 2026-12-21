@@ -39,6 +39,8 @@
         <module>tk-playground</module>
         <!-- the bench for any umbrella object: its laws put to it, and what the engine sees of it -->
         <module>tk-umbrella</module>
+        <!-- the Life unit's robots walked by the core's walker, the walks' bot beside them, on the ramp -->
+        <module>tk-figures</module>
     </modules>
 
     <dependencyManagement>

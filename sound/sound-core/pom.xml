@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.sound</groupId>
+        <artifactId>sound</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>sound-core</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        What a step of sound is: 48,000 samples a second, so a step of the simulation's 120 is exactly 400 of them; a
+        voice as a pure function of its state before and the facts at the step before and at this one, giving its
+        state after and the step's samples; chance drawn from a seed and the step's number, never a clock; a tuning
+        handed in as a value; a small mix of several voices into one step; and a plain Fourier transform, to see what a
+        sound is made of. Depending on the core's ticker alone.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-tick</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
+    </dependencies>
+</project>

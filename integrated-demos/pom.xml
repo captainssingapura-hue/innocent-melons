@@ -38,6 +38,8 @@
         <module>the-ao-tai-ridge</module>
         <!-- A variant of one: the ridge with the road along it. -->
         <module>the-ao-tai-road</module>
+        <!-- The road ridden on the motorcycle, by the core's balance engine. -->
+        <module>the-ao-tai-ride</module>
         <!-- The village, the town and the forest road are set aside in the legacy aggregator; their parent is this still. -->
     </modules>
 

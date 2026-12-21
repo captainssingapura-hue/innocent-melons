@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.demos</groupId>
+        <artifactId>integrated-demos</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>the-ao-tai-ride</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The Ao-Tai road ridden on the GLM motorcycle: the road's own base, as the road's walk has it and unchanged, with
+        the motorcycle moved by the core's balance engine and kept on the road by what the road states of itself; ridden
+        from the keys, or by a rider that follows a speed planned along the road; a robot riding it, seated and drawn by
+        the rider's own module (glm-rider), its cover set while it rides and an emoji on its back.
+    </description>
+
+    <dependencies>
+        <!-- the road's own base, which is taken as it is -->
+        <dependency>
+            <groupId>melons.innocent.demos</groupId>
+            <artifactId>the-ao-tai-road</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- the driving engines -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-driving</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- the motorcycle, put together and drawn as the GLM bench draws it -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-bench</artifactId>
+            <version>${glm.version}</version>
+        </dependency>
+        <!-- a rider on a GLM machine: seated on the motorcycle and drawn on it; and the figures, the Life unit's -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-rider</artifactId>
+            <version>${glm.version}</version>
+        </dependency>
+        <!-- a posed figure on the card, and the suits it is drawn in -->
+        <dependency>
+            <groupId>melons.innocent.figures</groupId>
+            <artifactId>figure-drawn</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>fxsuite-life-body-vulkan</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- the motorcycle's twin as the sound engine hears it, and the machine's sound: the speakers, or a file -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-voice</artifactId>
+            <version>${glm.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>sound-device</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- an emoji worn on the rider's back, written as the signs are -->
+        <dependency>
+            <groupId>melons.innocent.towers</groupId>
+            <artifactId>sign-lettering</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- its sources in a jar beside its classes, installed with it: what the studio's checks read it by -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>sources</id>
+                        <goals>
+                            <goal>jar-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!-- mvn -pl the-ao-tai-ride exec:java rides it -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.3</version>
+                <configuration>
+                    <mainClass>melons.innocent.demos.aotai.ride.AoTaiRide</mainClass>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>-Dorg.lwjgl.util.DebugAllocator=true --enable-native-access=ALL-UNNAMED</argLine>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.sound</groupId>
+        <artifactId>sound</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>sound-voices</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        What things sound like, as pure functions of what they are and what they are told: a tube a pulse travels down,
+        part of it thrown back from its ends, ringing at the note its length gives; a chamber; a firing pulse shaped by
+        how hard the engine works; an intake heard with the throttle open; the overrun's weak, uneven pulses and its
+        pops; a soft limit when it is worked hard. And with them a piston engine's voice, described by a plain spec:
+        when each cylinder fires over the four strokes' 720 degrees, a pipe to each, a silencer, a tail and an intake,
+        its idle and its limit. It knows nothing of any maker's engine.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>sound-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
+    </dependencies>
+</project>
