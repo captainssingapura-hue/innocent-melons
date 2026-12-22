@@ -29,12 +29,12 @@ public record RidgeRoads() implements StatelessFunctionalObject {
     private static final String WINDS = " winding up ";
     private static final String HAIRPIN = " hairpin ";
 
-    /** Its ramps, from the west: down at the crest's km 9.9, and up at its 25.85. */
+    /** Its ramp, down at the crest's km 9.9: the only one there is. */
     public List<Ramp> ramps() {
         return landings().stream().filter(Ramp.class::isInstance).map(Ramp.class::cast).toList();
     }
 
-    /** Where it winds up the mountain's side, from the crest's 17.875 on, from its 30.4 and from its 34.6. */
+    /** Where it winds up the mountain's side, from the crest's 17.875 on, from its 25.85, its 30.4 and its 34.6. */
     public List<Winding> windings() {
         return landings().stream().filter(Winding.class::isInstance).map(Winding.class::cast).toList();
     }
@@ -43,7 +43,7 @@ public record RidgeRoads() implements StatelessFunctionalObject {
     public List<Landing> landings() {
         return List.of(new Ramp(-3_483.5, -3_297.3, 120, 3_350, 3_230, 7, 67, Optional.empty()),
                 new WindingText().read("winding-2.txt"),
-                new Ramp(10_308.3, -5_656.3, 95, 3_251, 3_333, 5, 60, 76),
+                new WindingText().read("winding-3.txt"),
                 new WindingText().read("winding-4.txt"),
                 new WindingText().read("winding-5.txt"), turn());
     }

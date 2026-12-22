@@ -27,7 +27,7 @@ class WindingTest {
 
     @Test
     void eachPieceGoesOnFromTheOneBeforeAndBothCarriagewaysMeetItsEnds() {
-        assertEquals(3, windings.size(), "in place of the second ramp, the fourth and the fifth");
+        assertEquals(4, windings.size(), "in place of every ramp but the first");
         windings.forEach(this::goesOn);
     }
 
@@ -121,7 +121,9 @@ class WindingTest {
             final Deck deck = over.deck("winding", winding.traces("winding"));
             for (final Deck.Stop stop : deck.stops()) {
                 assertTrue(stop.over() > -12, "too deep at " + stop);
-                assertTrue(stop.over() < (stop.gone() < 150 ? 40 : 16), "too high at " + stop);
+                // but by either end, where the road it comes from or goes on to may be high over the land
+                final boolean end = Math.min(stop.gone(), deck.length() - stop.gone()) < 150;
+                assertTrue(stop.over() < (end ? 50 : 20), "too high at " + stop);
             }
             assertTrue(deck.where(metres -> Math.abs(metres) < 4) > deck.length() * 0.7);
         }

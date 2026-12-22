@@ -1,4 +1,4 @@
-# Westbound, from the winding road to where the road turns back: its left edge, in metres east and north of the map's middle; heights over the sea, so far from the west end
+# Westbound, from the winding road at the fifth ramp to where the road turns back: its left edge, in metres east and north of the map's middle; heights over the sea, so far from the west end
 leaves 69.0
 corner 18525.1 -2333.80
 corner 18807.2 -2311.50

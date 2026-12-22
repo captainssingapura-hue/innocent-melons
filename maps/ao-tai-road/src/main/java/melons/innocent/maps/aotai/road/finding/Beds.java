@@ -19,6 +19,7 @@ import melons.innocent.maps.aotai.AoTai;
 import melons.innocent.maps.aotai.road.RidgeGroundworks;
 import melons.innocent.maps.aotai.road.RidgeRoads;
 import melons.innocent.road.sections.End;
+import melons.innocent.road.sections.MapWorks;
 import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.Way;
 
@@ -45,12 +46,16 @@ public final class Beds {
     private static final double LINING = 0.5;
     private static final double MOUTH = 5.7;
 
+    /** Every road there is, which the groundwork of each is to keep off. */
+    private final MapWorks roads = new MapWorks(new RidgeRoads().map());
+
     public static void main(final String[] args) throws IOException {
         final Base ridge = new AoTai().chart().base();
-        for (final PlainSection section : new Beds().sections()) {
-            final List<Divided.Piece> pieces = new Beds().divided(ridge, section).pieces();
+        final Beds beds = new Beds();
+        for (final PlainSection section : beds.sections()) {
+            final List<Divided.Piece> pieces = beds.divided(ridge, section).pieces();
             // each by itself, and written in order
-            final List<String> texts = pieces.parallelStream().map(piece -> new SupportingText().text(new Beds()
+            final List<String> texts = pieces.parallelStream().map(piece -> new SupportingText().text(beds
                     .under(ridge, piece), SAID)).toList();
             Files.writeString(Path.of(args[0], new RidgeGroundworks().file(section.name())), String.join("\n", texts));
         }
@@ -74,7 +79,8 @@ public final class Beds {
         final End to = section.works().out(Way.MAIN);
         final int begins = ramps.stream().anyMatch(ramp -> by(ramp, from)) ? RAMPS : 0;
         final int ends = ramps.stream().anyMatch(ramp -> by(ramp, to)) ? RAMPS : 0;
-        return new Divided(new Chain(List.of(section)), begins, ends, ridge.natural(), ridge.called().datum());
+        return new Divided(new Chain(List.of(section)), begins, ends, ridge.natural(), ridge.called().datum(),
+                new RoadsUnder(roads, section.name()));
     }
 
     /** Whether an end of a carriageway is at either end of a ramp: a road for both ways is told one way alone. */
@@ -104,13 +110,13 @@ public final class Beds {
 
     Earthwork found(final Base ridge, final Part part) {
         final String name = part.name() + ": earthwork";
-        return new Proposed(name, List.of(part), undersides(ridge, part), ridge.natural(), ridge.called().datum())
-                .found();
+        return new Proposed(name, List.of(part), undersides(ridge, part), ridge.natural(), ridge.called().datum(),
+                new RoadsUnder(roads, part.of())).found();
     }
 
     Bridge bridged(final Base ridge, final Part part) {
         return new ProposedBridge(part.name() + ": bridge", List.of(part), undersides(ridge, part), ridge.natural(),
-                ridge.called().datum()).found();
+                ridge.called().datum(), new RoadsUnder(roads, part.of())).found();
     }
 
     BoxTunnel boxed(final Base ridge, final Part part, final BoxTunnel.Behind behind) {

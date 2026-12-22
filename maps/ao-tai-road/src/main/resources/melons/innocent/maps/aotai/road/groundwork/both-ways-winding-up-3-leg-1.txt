@@ -1,0 +1,164 @@
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding up 3 leg 1, 0 to 839 m: bridge
+supports 0.000 839.000 Both ways winding up 3 leg 1
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+deep 17.30  1.50
+deep 33.05  1.70
+deep 34.55  1.70
+deep 48.60  1.50
+pier 0.8  3.00 1.50  52.5  0.0125
+pier 33.8  3.00 1.50  41.5  0.0125
+pier 63.4  3.00 1.50  29.5  0.0000
+pier 92.9  3.00 1.50  17.0  0.0000
+pier 122.5  3.00 1.50  9.0  0.0000
+pier 152.1  3.00 1.50  5.5  0.0000
+pier 181.7  3.00 1.50  5.0  0.0000
+pier 211.3  3.00 1.50  5.0  0.0000
+pier 240.9  3.00 1.50  4.0  0.0000
+pier 270.4  3.00 1.50  4.0  0.0000
+pier 300.0  3.00 1.50  4.0  0.0000
+pier 329.6  3.00 1.50  4.0  0.0000
+pier 359.2  3.00 1.50  4.5  0.0000
+pier 388.8  3.00 1.50  4.5  0.0000
+pier 418.4  3.00 1.50  4.0  0.0000
+pier 447.9  3.00 1.50  4.5  0.0000
+pier 477.5  3.00 1.50  6.5  0.0000
+pier 507.1  3.00 1.50  7.0  0.0000
+pier 536.7  3.00 1.50  7.0  0.0000
+pier 566.3  3.00 1.50  5.5  0.0000
+pier 595.9  3.00 1.50  3.0  0.0000
+pier 625.5  3.00 1.50  3.5  0.0000
+pier 655.0  3.00 1.50  4.5  0.0000
+pier 684.6  3.00 1.50  5.5  0.0000
+pier 714.2  3.00 1.50  5.0  0.0000
+pier 743.8  3.00 1.50  3.5  0.0000
+pier 773.4  3.00 1.50  3.5  0.0000
+pier 803.0  3.00 1.50  5.0  0.0000
+clears 1.000 24.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Both ways winding up 3 leg 1, 839 to 879 m: earthwork
+supports 839.000 879.000 Both ways winding up 3 leg 1
+left 0.0  1.000 15.5  1.000 12.0
+left 13.5  1.000 15.5  0.667 0.5
+left 27.0  1.000 15.5  1.000 10.0
+left 40.5  1.000 15.0  1.000 10.0
+right 0.0  1.000 13.5  1.000 12.0
+right 13.5  1.000 0.5  1.000 12.0
+right 27.0  1.000 14.0  1.000 10.5
+right 40.5  1.000 14.0  1.000 10.5
+deep 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding up 3 leg 1, 879 to 1089 m: bridge
+supports 879.000 1089.000 Both ways winding up 3 leg 1
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+deep 164.75  1.50
+deep 178.95  1.60
+deep 180.45  1.60
+deep 209.70  1.50
+pier 30.0  3.00 1.50  4.0  0.0000
+pier 59.9  3.00 1.50  4.5  0.0000
+pier 89.9  3.00 1.50  5.0  0.0000
+pier 119.8  3.00 1.50  5.0  0.0000
+pier 149.8  3.00 1.50  4.5  0.0000
+pier 179.7  3.00 1.50  3.5  0.0000
+clears 1.000 19.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Both ways winding up 3 leg 1, 1089 to 1146 m: earthwork
+supports 1089.000 1146.000 Both ways winding up 3 leg 1
+left 0.0  1.000 14.0  1.000 11.0
+left 15.4  1.000 14.0  0.667 0.5
+left 30.8  1.000 14.0  0.667 0.5
+left 46.1  1.000 14.0  0.667 0.5
+left 61.5  1.000 12.5  1.000 10.5
+right 0.0  1.000 10.0  1.000 11.0
+right 15.4  1.000 0.5  1.000 11.0
+right 30.8  1.000 0.5  1.000 7.5
+right 46.1  1.000 0.5  1.000 11.0
+right 61.5  1.000 10.0  1.000 11.0
+deep 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding up 3 leg 1, 1146 to 1236 m: bridge
+supports 1146.000 1236.000 Both ways winding up 3 leg 1
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 23.7  3.00 1.50  5.5  0.0000
+pier 47.5  3.00 1.50  6.5  0.0000
+pier 71.2  3.00 1.50  5.0  0.0000
+clears 1.000 19.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Both ways winding up 3 leg 1, 1236 to 1278 m: earthwork
+supports 1236.000 1278.000 Both ways winding up 3 leg 1
+left 0.0  1.000 15.0  1.000 14.0
+left 14.7  1.000 15.0  0.667 0.5
+left 29.4  1.000 14.5  0.667 0.5
+left 44.0  1.000 12.0  1.000 10.5
+right 0.0  1.000 10.0  1.000 14.0
+right 14.7  1.000 0.5  1.000 14.0
+right 29.4  1.000 0.5  1.000 11.0
+right 44.0  1.000 9.0  1.000 11.0
+deep 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding up 3 leg 1, 1278 to 1427 m: bridge
+supports 1278.000 1427.000 Both ways winding up 3 leg 1
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 25.7  3.00 1.50  5.5  0.0000
+pier 51.4  3.00 1.50  6.5  0.0000
+pier 77.1  3.00 1.50  6.5  0.0000
+pier 102.9  3.00 1.50  6.0  0.0000
+pier 128.6  3.00 1.50  5.0  0.0000
+clears 1.000 14.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Both ways winding up 3 leg 1, 1427 to 1653 m: earthwork
+supports 1427.000 1653.000 Both ways winding up 3 leg 1
+left 0.0  1.000 7.0  1.000 8.5
+left 18.6  1.000 7.0  0.667 0.5
+left 37.1  1.000 7.0  0.667 0.5
+left 55.7  1.000 7.0  0.667 0.5
+left 74.3  1.000 7.0  0.667 0.5
+left 92.8  1.000 7.0  0.667 0.5
+left 111.4  1.000 7.0  0.667 0.5
+left 130.0  1.000 8.5  0.667 0.5
+left 148.5  1.000 11.5  0.667 0.5
+left 167.1  1.000 12.0  0.667 0.5
+left 185.7  1.000 12.0  0.667 0.5
+left 204.2  1.000 11.5  0.667 0.5
+left 222.8  1.000 9.5  1.000 9.0
+right 0.0  1.000 5.0  1.000 8.5
+right 18.6  1.000 0.5  1.000 8.5
+right 37.1  1.000 0.5  0.667 17.5
+right 55.7  1.000 0.5  0.667 11.0
+right 74.3  1.000 0.5  0.667 11.5
+right 92.8  1.000 0.5  0.667 12.0
+right 111.4  1.000 0.5  0.667 13.0
+right 130.0  1.000 0.5  0.667 13.0
+right 148.5  1.000 0.5  0.667 13.0
+right 167.1  1.000 0.5  0.667 9.5
+right 185.7  1.000 0.5  0.667 16.5
+right 204.2  1.000 0.5  1.000 9.5
+right 222.8  1.000 4.0  1.000 9.5
+deep 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding up 3 leg 1, 1653 to 1729 m: bridge
+supports 1653.000 1729.192 Both ways winding up 3 leg 1
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 25.3  3.00 1.50  9.5  0.0000
+pier 50.5  3.00 1.50  15.5  0.0000
+pier 74.9  3.00 1.50  23.0  0.0000
+clears 1.000 10.0

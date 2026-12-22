@@ -7,6 +7,7 @@ import melons.innocent.road.sections.Way;
 import melons.innocent.road.sections.town.TownMap;
 import org.junit.jupiter.api.Test;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -50,15 +51,15 @@ class FinderTest {
     @Test
     void roundARampItIsOnTheTurnItStandsOn() {
         final Finder finder = new Finder(ridge);
-        final String ramp = "Eastbound round ramp 3";
+        final String ramp = "Both ways round ramp 1";
         final List<Fix> lane = new Driven(ridge).lane(ramp, new Way(Way.MAIN, 1, Way.MAIN, 1), 0);
         final List<Double> heights = ridge.works().get(ramp).heights(lane.get(lane.size() / 2).x(), lane.get(lane
-                .size() / 2).z()).stream().sorted().toList();
-        assertTrue(heights.size() >= 4, "" + heights);
+                .size() / 2).z()).stream().sorted(Comparator.reverseOrder()).toList();
+        assertTrue(heights.size() >= 6, "" + heights);
         final Fix at = lane.get(lane.size() / 2);
         double before = Double.NEGATIVE_INFINITY;
         for (final double up : heights) {
-            // it climbs eastward: the higher the turn, the further along, by about once round
+            // it goes down eastward: the lower the turn, the further along, by about once round
             final double along = finder.spot(new Fix(at.x(), at.z(), up, at.yaw())).orElseThrow().along();
             assertTrue(along > before + 30_000, along + " and " + before);
             before = along;

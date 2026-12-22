@@ -1,4 +1,4 @@
-# Westbound, from the winding road to the fifth ramp: its left edge, in metres east and north of the map's middle; heights over the sea, so far from the west end
+# Westbound, from the winding road at the fourth ramp to the one at the fifth: its left edge, in metres east and north of the map's middle; heights over the sea, so far from the west end
 leaves 177.0
 corner 14781.7 -5167.70
 corner 14904.3 -4898.50

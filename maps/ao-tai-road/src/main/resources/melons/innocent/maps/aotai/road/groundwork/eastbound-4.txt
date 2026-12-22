@@ -1,148 +1,63 @@
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Eastbound 4, 50 to 777 m: bridge
-supports 50.000 777.000 Eastbound 4
-slab 0.30
-girder 4.50
-deep 0.00  1.70
-deep 2.90  1.70
-deep 34.65  1.60
-deep 66.40  3.40
-deep 69.20  3.40
-deep 95.20  1.50
-deep 121.20  2.80
-deep 123.40  2.80
-deep 142.15  1.50
-deep 160.90  2.00
-deep 162.50  2.00
-deep 176.68  1.50
-pier 1.5  4.50 2.80  102.5  0.0125
-pier 67.8  4.50 2.80  83.0  0.0125
-pier 122.3  4.50 2.20  65.0  0.0125
-pier 161.7  4.50 1.60  45.5  0.0125
-pier 191.6  4.50 1.50  31.0  0.0000
-pier 221.1  4.50 1.50  20.5  0.0000
-pier 250.6  4.50 1.50  14.0  0.0000
-pier 280.1  4.50 1.50  10.5  0.0000
-pier 309.6  4.50 1.50  9.0  0.0000
-pier 339.2  4.50 1.50  10.0  0.0000
-pier 368.7  4.50 1.50  12.5  0.0000
-pier 398.2  4.50 1.50  18.5  0.0000
-pier 427.7  4.50 1.50  27.0  0.0000
-pier 457.3  4.50 1.50  34.5  0.0000
-pier 486.8  4.50 1.50  37.5  0.0125
-pier 516.3  4.50 1.50  37.0  0.0125
-pier 545.8  4.50 1.50  35.5  0.0125
-pier 575.4  4.50 1.50  31.0  0.0000
-pier 604.9  4.50 1.50  26.0  0.0000
-pier 634.4  4.50 1.50  21.5  0.0000
-pier 663.9  4.50 1.50  17.0  0.0000
-pier 693.5  4.50 1.50  12.0  0.0000
-clears 1.000 7.0
-
-# Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Eastbound 4, 777 to 838 m: earthwork
-supports 777.000 838.000 Eastbound 4
-left 0.0  1.000 4.0  4.000 1.5
-left 15.5  1.000 5.5  0.667 0.5
-left 31.0  1.000 5.5  0.667 0.5
-left 46.5  1.000 5.5  0.667 0.5
-left 62.0  1.000 3.0  1.000 11.0
-right 0.0  1.000 0.5  4.000 1.5
-right 15.5  1.000 0.5  4.000 1.0
-right 31.0  1.000 0.5  1.000 5.5
-right 46.5  1.000 0.5  1.000 11.5
-right 62.0  1.000 0.5  1.000 11.5
-deep 6.0
-
-# Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Eastbound 4, 838 to 960 m: bridge
-supports 838.000 960.000 Eastbound 4
-slab 0.30
-girder 3.00
-deep 0.00  1.50
-pier 24.8  3.00 1.50  9.0  0.0000
-pier 49.5  3.00 1.50  12.0  0.0000
-pier 74.3  3.00 1.50  12.5  0.0000
-pier 99.0  3.00 1.50  10.5  0.0000
-clears 1.000 5.0
-
-# Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Eastbound 4, 960 to 1069 m: earthwork
-supports 960.000 1069.000 Eastbound 4
-left 0.0  1.000 4.5  1.000 15.0
-left 18.7  1.000 7.0  0.667 0.5
-left 37.4  1.000 7.0  0.667 0.5
-left 56.1  1.000 7.0  0.667 0.5
-left 74.9  1.000 6.5  0.667 0.5
-left 93.6  1.000 6.0  1.000 9.0
-left 112.3  1.000 2.0  1.000 9.0
-right 0.0  1.000 0.5  1.000 15.0
-right 18.7  1.000 2.5  1.000 15.0
-right 37.4  1.000 3.0  0.667 5.0
-right 56.1  1.000 3.0  0.667 0.5
-right 74.9  1.000 3.0  0.667 5.5
-right 93.6  1.000 2.0  1.000 9.5
-right 112.3  1.000 0.5  1.000 9.5
-deep 6.0
-
-# Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Eastbound 4, 1069 to 1724 m: bridge
-supports 1069.000 1724.000 Eastbound 4
+bridge Eastbound 4, 0 to 574 m: bridge
+supports 0.000 574.000 Eastbound 4
 slab 0.30
 girder 4.50
 deep 0.00  1.50
-deep 133.05  1.50
-deep 147.05  1.60
-deep 148.55  1.60
-deep 163.80  1.50
-deep 179.05  1.90
-deep 180.55  1.90
-deep 198.42  1.50
-deep 216.30  2.20
-deep 218.10  2.20
-deep 238.85  1.50
-deep 259.60  2.70
-deep 261.80  2.70
-deep 286.98  1.50
-deep 312.15  3.10
-deep 314.65  3.10
-deep 343.85  1.50
-deep 373.05  3.10
-deep 375.55  3.10
-deep 404.12  1.50
-deep 432.70  3.00
-deep 435.10  3.00
-deep 460.45  1.50
-deep 485.80  2.70
-deep 488.00  2.70
-deep 509.40  1.50
-deep 530.80  2.30
-deep 532.60  2.30
-deep 549.72  1.50
-deep 566.85  1.80
-deep 568.35  1.80
-deep 582.40  1.50
-pier 29.6  4.50 1.50  14.5  0.0000
-pier 59.1  4.50 1.50  21.5  0.0000
-pier 88.7  4.50 1.50  28.5  0.0000
-pier 118.3  4.50 1.50  34.5  0.0125
-pier 147.8  4.50 1.50  42.0  0.0125
-pier 179.8  4.50 1.50  49.0  0.0125
-pier 217.2  4.50 1.80  55.5  0.0125
-pier 260.7  4.50 2.20  65.0  0.0125
-pier 313.4  4.50 2.50  79.5  0.0125
-pier 374.3  4.50 2.50  83.5  0.0125
-pier 433.9  4.50 2.40  77.5  0.0125
-pier 486.9  4.50 2.20  67.0  0.0125
-pier 531.7  4.50 1.80  57.0  0.0125
-pier 567.6  4.50 1.50  43.5  0.0125
-pier 597.2  4.50 1.50  29.5  0.0000
-pier 626.8  4.50 1.50  16.5  0.0000
+deep 35.60  1.50
+deep 42.35  2.10
+deep 44.05  2.10
+deep 64.15  1.50
+deep 84.25  2.10
+deep 85.95  2.10
+deep 93.62  1.50
+deep 101.30  2.80
+deep 103.50  2.80
+deep 129.55  1.50
+deep 155.60  2.80
+deep 157.80  2.80
+deep 179.20  1.50
+deep 200.60  2.80
+deep 202.80  2.80
+deep 228.80  1.50
+deep 254.80  3.00
+deep 257.20  3.00
+deep 285.15  1.50
+deep 313.10  3.00
+deep 315.50  3.00
+deep 341.85  1.50
+deep 368.20  2.80
+deep 370.40  2.80
+deep 393.35  1.50
+deep 416.30  2.40
+deep 418.30  2.40
+deep 437.82  1.50
+deep 457.35  2.10
+deep 459.05  2.10
+deep 474.45  1.50
+deep 489.85  1.70
+deep 491.35  1.70
+deep 504.65  1.50
+pier 0.8  4.50 1.50  27.0  0.0000
+pier 28.1  4.50 1.50  32.5  0.0000
+pier 43.2  4.50 1.70  36.0  0.0125
+pier 85.1  4.50 1.70  45.5  0.0125
+pier 102.4  4.50 2.20  50.0  0.0125
+pier 156.7  4.50 2.20  60.0  0.0125
+pier 201.7  4.50 2.20  71.0  0.0125
+pier 256.0  4.50 2.40  83.0  0.0125
+pier 314.3  4.50 2.40  82.0  0.0125
+pier 369.3  4.50 2.20  74.5  0.0125
+pier 417.3  4.50 2.00  64.0  0.0125
+pier 458.2  4.50 1.70  54.0  0.0125
+pier 490.6  4.50 1.50  41.5  0.0125
+pier 518.7  4.50 1.50  28.5  0.0000
+pier 546.8  4.50 1.50  16.0  0.0000
 clears 1.000 1.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Eastbound 4, 1724 to 1796 m: earthwork
-supports 1724.000 1796.000 Eastbound 4
+earthwork Eastbound 4, 574 to 646 m: earthwork
+supports 574.000 646.000 Eastbound 4
 left 0.0  1.000 4.0  1.000 11.5
 left 18.4  1.000 7.0  0.667 5.5
 left 36.8  1.000 7.5  0.667 0.5
@@ -156,8 +71,8 @@ right 73.6  1.000 0.5  4.000 1.5
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Eastbound 4, 1796 to 2086 m: bridge
-supports 1796.000 2086.000 Eastbound 4
+bridge Eastbound 4, 646 to 936 m: bridge
+supports 646.000 936.000 Eastbound 4
 slab 0.30
 girder 3.00
 deep 0.00  1.50
@@ -173,15 +88,15 @@ pier 263.6  3.00 1.50  8.5  0.0000
 clears 1.000 3.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Eastbound 4, 2086 to 2207 m: earthwork
-supports 2086.000 2207.000 Eastbound 4
+earthwork Eastbound 4, 936 to 1057 m: earthwork
+supports 936.000 1057.000 Eastbound 4
 left 0.0  1.000 0.5  0.667 19.5
 left 17.4  1.000 1.0  0.667 1.5
 left 34.9  1.000 1.5  0.667 1.0
 left 52.3  1.000 1.5  0.667 0.5
 left 69.7  1.000 2.5  0.667 0.5
 left 87.1  1.000 2.5  0.667 0.5
-left 104.6  1.000 2.0  0.667 1.5
+left 104.6  1.000 2.0  1.000 8.5
 left 122.0  1.000 1.0  1.000 8.5
 right 0.0  1.000 0.5  0.667 19.5
 right 17.4  1.000 0.5  0.667 19.5
@@ -194,8 +109,8 @@ right 122.0  1.000 0.5  1.000 9.0
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Eastbound 4, 2207 to 2753 m: bridge
-supports 2207.000 2753.000 Eastbound 4
+bridge Eastbound 4, 1057 to 1603 m: bridge
+supports 1057.000 1603.000 Eastbound 4
 slab 0.30
 girder 3.00
 deep 0.00  1.50
@@ -220,8 +135,8 @@ pier 515.7  3.00 1.50  8.0  0.0000
 clears 1.000 3.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Eastbound 4, 2753 to 2854 m: earthwork
-supports 2753.000 2854.000 Eastbound 4
+earthwork Eastbound 4, 1603 to 1704 m: earthwork
+supports 1603.000 1704.000 Eastbound 4
 left 0.0  1.000 1.5  0.667 14.0
 left 17.1  1.000 3.0  0.667 1.5
 left 34.2  1.000 4.5  0.667 0.5
@@ -239,8 +154,8 @@ right 102.7  1.000 1.5  1.000 13.0
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Eastbound 4, 2854 to 3012 m: bridge
-supports 2854.000 3012.000 Eastbound 4
+bridge Eastbound 4, 1704 to 1862 m: bridge
+supports 1704.000 1862.000 Eastbound 4
 slab 0.30
 girder 3.00
 deep 0.00  1.50
@@ -252,8 +167,8 @@ pier 132.4  3.00 1.50  6.0  0.0000
 clears 1.000 7.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Eastbound 4, 3012 to 3164 m: earthwork
-supports 3012.000 3164.000 Eastbound 4
+earthwork Eastbound 4, 1862 to 2014 m: earthwork
+supports 1862.000 2014.000 Eastbound 4
 left 0.0  1.000 2.5  1.000 9.0
 left 19.1  1.000 3.0  0.667 0.5
 left 38.3  1.000 3.0  0.667 0.5
@@ -275,8 +190,8 @@ right 153.0  1.000 0.5  1.000 10.0
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Eastbound 4, 3164 to 3988 m: bridge
-supports 3164.000 3988.000 Eastbound 4
+bridge Eastbound 4, 2014 to 2838 m: bridge
+supports 2014.000 2838.000 Eastbound 4
 slab 0.30
 girder 3.00
 deep 0.00  1.50
@@ -310,8 +225,8 @@ pier 793.9  3.00 1.50  13.5  0.0000
 clears 1.000 3.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Eastbound 4, 3988 to 4071 m: earthwork
-supports 3988.000 4071.000 Eastbound 4
+earthwork Eastbound 4, 2838 to 2921 m: earthwork
+supports 2838.000 2921.000 Eastbound 4
 left 0.0  1.000 0.5  1.000 8.0
 left 16.8  1.000 3.0  0.667 9.5
 left 33.5  1.000 3.5  0.667 1.5
@@ -327,8 +242,8 @@ right 83.8  1.000 0.5  1.000 9.0
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Eastbound 4, 4071 to 5073 m: bridge
-supports 4071.000 5073.226 Eastbound 4
+bridge Eastbound 4, 2921 to 3923 m: bridge
+supports 2921.000 3923.228 Eastbound 4
 slab 0.30
 girder 4.50
 deep 0.00  1.50
