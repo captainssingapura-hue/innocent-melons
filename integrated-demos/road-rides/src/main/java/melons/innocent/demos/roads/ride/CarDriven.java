@@ -225,6 +225,16 @@ final class CarDriven implements Roaming {
         readout.drawn(pass, over, now, why, where);
     }
 
+    /** The car at its last step. */
+    Gripped now() {
+        return now;
+    }
+
+    /** Whether anyone drives it from now on, which draws nobody in it; and whether it is heard. */
+    void held(final boolean driven, final boolean heard) {
+        sound.heard(heard);
+    }
+
     /** What a picture reads of the drive as a value: the camera and all it asks of what lies below, asked now. */
     @Override
     public Optional<Pictured> pictured(final double blend) {

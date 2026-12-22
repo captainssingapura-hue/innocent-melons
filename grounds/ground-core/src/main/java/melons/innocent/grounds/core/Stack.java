@@ -1,5 +1,6 @@
 package melons.innocent.grounds.core;
 
+import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 
 import java.util.ArrayList;
@@ -45,6 +46,46 @@ public record Stack(Relief relief) {
             }
         }
         return most;
+    }
+
+    /**
+     * The least and the most high the land is over a column, at the points its tiles' surfaces have, the least as
+     * low as anything dug over the column is anywhere: the land as it is made, not only as nature left it.
+     */
+    public double[] span(final int column, final int row) {
+        final Spot corner = corner(new TileAt(column, row, 0));
+        final int points = (int) Math.round(relief.tile() / relief.apart());
+        double least = Double.POSITIVE_INFINITY;
+        double most = Double.NEGATIVE_INFINITY;
+        for (int x = 0; x <= points; x++) {
+            for (int z = 0; z <= points; z++) {
+                final double high = relief.natural(corner.across() + x * relief.tile() / points, corner.along()
+                        + z * relief.tile() / points);
+                least = Math.min(least, high);
+                most = Math.max(most, high);
+            }
+        }
+        final Bounds over = new Bounds(corner, corner.plus(
+                new Spot(relief.tile(), 0, relief.tile())));
+        for (final Dug pad : relief.pads()) {
+            least = pad.over(over) ? Math.min(least, pad.round().least().up()) : least;
+        }
+        return new double[] {least, most};
+    }
+
+    /**
+     * The tiles of one column that the land's surface, or anything hanging {@code below} it, is in: from the layer
+     * {@code below} under its least up to the one its most reaches, none lower than the lowest the map has. Those
+     * under them are full, and have nothing to draw.
+     */
+    public List<TileAt> near(final int column, final int row, final double below) {
+        final double[] span = span(column, row);
+        final List<TileAt> tiles = new ArrayList<>();
+        final int first = Math.max(lowest(), (int) Math.floor((span[0] - below) / relief.tile()));
+        for (int layer = first; layer * relief.tile() < span[1] - 1e-6; layer++) {
+            tiles.add(new TileAt(column, row, layer));
+        }
+        return tiles;
     }
 
     /** Every tile of it. */

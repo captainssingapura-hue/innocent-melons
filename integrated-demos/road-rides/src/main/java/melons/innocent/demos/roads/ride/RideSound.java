@@ -27,6 +27,8 @@ final class RideSound {
     private Optional<Destination> opened = Optional.empty();
     private Optional<Sounding> sounding = Optional.empty();
     private Optional<Heard> heard = Optional.empty();
+    /** Whether it is made at all: a machine nobody is in, in a run of several, is not heard. */
+    private boolean made = true;
 
     /** Heard by {@code voices}. */
     RideSound(final Voices voices) {
@@ -52,10 +54,21 @@ final class RideSound {
 
     /** The step {@code tick}, the machine as it then is, {@code now}: its sound made, handed on and gauged. */
     void stepped(final Driven now, final Tick tick) {
+        if (!made) {
+            return;
+        }
         final Sounding sound = sounding(now);
         final long sounded = System.nanoTime();
         final Block block = sound.stepped(now, tick);
         heard.ifPresent(gauged -> gauged.fed(System.nanoTime() - sounded, sound, block));
+    }
+
+    /**
+     * Whether it is heard from now on: where it is not, its steps make no sound, and where it goes is left with
+     * nothing, which the speakers fade to silence.
+     */
+    void heard(final boolean heard) {
+        made = heard;
     }
 
     /** The run over: the speakers or the track let go. */

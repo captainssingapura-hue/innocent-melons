@@ -27,9 +27,11 @@ import melons.innocent.physics.existences.Aspects;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Natural land stacked in tiles, as one thing of the scene. A tile is known by where it is in the stack and nothing
@@ -48,6 +50,7 @@ public final class Stacked {
     private final Plan plan;
     private final List<TileAt> tiles;
     private final Map<TileAt, Umbrella> shapes = new ConcurrentHashMap<>();
+    private final AtomicReference<Optional<FineLand>> fine = new AtomicReference<>(Optional.empty());
 
     public Stacked() {
         this(new Relief());
@@ -129,14 +132,33 @@ public final class Stacked {
         });
     }
 
-    /** How many tiles' shapes have been worked out so far. */
-    public int shaped() {
-        return shapes.size();
+    /**
+     * The faces of one of the land's tiles made finer, {@code finer} being the land had so many halvings finer (as
+     * {@link Relief#finer} has it), in the tile's own frame: for the picture of what is near the eye.
+     */
+    public Faces faces(final TileAt at, final Relief finer) {
+        return asked(finer, at, tile.offers().aspects().get(new Aspects.SurfaceLayout()), Faces.class);
     }
 
-    /** The land as one umbrella object, whose parts are its tiles. */
+    /** How many tiles' shapes have been worked out so far: of its own tiles, and of its finer ones all told. */
+    public int shaped() {
+        return shapes.size() + fine.get().map(FineLand::shaped).orElse(0);
+    }
+
+    /**
+     * The land as one umbrella object, whose parts are its tiles: as they are, or, where the land is made finer than
+     * its points, its finer tiles, worked out only while something is near them, one such object for the land.
+     */
     public Umbrella umbrella() {
-        return new Land(this);
+        if (relief.fine() == 0) {
+            return new Land(this);
+        }
+        synchronized (fine) {
+            if (fine.get().isEmpty()) {
+                fine.set(Optional.of(new FineLand(this)));
+            }
+            return fine.get().orElseThrow();
+        }
     }
 
     /** The land alone in a scene. No tile is worked out for it; the contracts are held to by the plan alone. */

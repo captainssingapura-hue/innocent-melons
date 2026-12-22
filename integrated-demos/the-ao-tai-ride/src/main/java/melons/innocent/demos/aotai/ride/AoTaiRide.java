@@ -2,6 +2,7 @@ package melons.innocent.demos.aotai.ride;
 
 import java.io.IOException;
 import melons.innocent.demos.aotai.road.AoTaiRoadBase;
+import melons.innocent.demos.roads.ride.AllInOne;
 import melons.innocent.demos.roads.ride.CarRide;
 import melons.innocent.demos.roads.ride.Ridable;
 import melons.innocent.demos.roads.ride.RoadRide;
@@ -14,7 +15,9 @@ import melons.innocent.road.sections.MapWorks;
 /**
  * The Ao-Tai road ridden on the GLM motorcycle, there and back: from where it comes on at its west end to the top of
  * 拔仙台, where it turns back, and back again. With {@code -Dride.machine=car} it is driven in the GLM car instead, by
- * the car's engine, along the same way. The walk and the flight of the map are its own main's, left as they are.
+ * the car's engine, along the same way. With {@code -Dride.machine=all} a figure, the motorcycle and both cars are on
+ * the road at once, in one run, the figure taking and leaving each with T ({@link AllInOne}). The walk and the
+ * flight of the map are its own main's, left as they are.
  */
 public final class AoTaiRide {
 
@@ -29,7 +32,10 @@ public final class AoTaiRide {
         final MapWorks map = new MapWorks(new RidgeRoads().map());
         final Ridable road = new Ridable(map, map.courses(RidgeRoads.NAME).getFirst(), new Works(new RidgeGroundworks()
                 .all()), base.called().datum(), FASTEST);
-        if ("car".equals(System.getProperty("ride.machine", "motorcycle"))) {
+        final String machine = System.getProperty("ride.machine", "motorcycle");
+        if ("all".equals(machine)) {
+            new AllInOne(base, road).run();
+        } else if ("car".equals(machine)) {
             new CarRide(base, road, TITLE).driven();
         } else {
             new RoadRide(base, road, TITLE).ridden();

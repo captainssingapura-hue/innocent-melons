@@ -20,7 +20,12 @@ record CarRiding(Ridable road, Stated.Read read, GlmCar car) {
 
     /** The car set down at rest on the road's line {@code along} metres along it, its gearbox in first. */
     Gripped first(final double along) {
-        return new Gripped(car.car(), read.sampled(), along, 0, new Geared(car.vehicle(), Driving.stopped(car
+        return first(along, 0);
+    }
+
+    /** The car set down at rest {@code along} metres along the road's line and {@code aside} to its right. */
+    Gripped first(final double along, final double aside) {
+        return new Gripped(car.car(), read.sampled(), along, aside, new Geared(car.vehicle(), Driving.stopped(car
                 .vehicle()), true), new Facts());
     }
 

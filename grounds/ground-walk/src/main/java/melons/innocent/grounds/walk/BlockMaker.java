@@ -13,6 +13,7 @@ import melons.innocent.core.faces.Patch;
 import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Ground;
+import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Stack;
 import melons.innocent.grounds.core.TileAt;
 
@@ -39,8 +40,8 @@ final class BlockMaker implements AutoCloseable {
     /** How many threads work blocks out. */
     private static final int THREADS = 3;
 
-    /** A block worked out and not yet on the card: what it is drawn as, and where its frame stands. */
-    record Worked(Whole.Prepared prepared, Spot base) {
+    /** A block worked out and not yet on the card: what it is drawn as, where its frame stands, and its layers. */
+    record Worked(Whole.Prepared prepared, Spot base, List<TileAt> layers) {
     }
 
     private final Card card;
@@ -85,12 +86,18 @@ final class BlockMaker implements AutoCloseable {
      */
     Worked worked(final Block block) {
         final long began = System.nanoTime();
-        final Stack stack = land.blocks(block.times());
-        final Spot base = stack.corner(block.layers().getFirst());
+        final Relief finer = land.relief().finer(block.finer());
+        final Stack stack = block.finer() > 0 ? new Stack(finer) : land.blocks(block.times());
+        // a block finer than a tile is found only now: those of its layers the surface, or its skirts, are in
+        final List<TileAt> layers = block.finer() > 0 ? stack.near((int) Math.round((block.across()
+                + finer.side() / 2) / block.size()), (int) Math.round((block.along() + finer.deep() / 2)
+                / block.size()), finer.tile()) : block.layers();
+        final Spot base = stack.corner(layers.getFirst());
         final Map<Cover, List<Patch>> covered = new LinkedHashMap<>();
-        for (final TileAt at : block.layers()) {
+        for (final TileAt at : layers) {
             final Spot raised = new Spot(0, stack.corner(at).up() - base.up(), 0);
-            for (final Sheet sheet : land.faces(at, block.times()).sheets()) {
+            for (final Sheet sheet : (block.finer() > 0 ? land.faces(at, finer) : land.faces(at, block.times()))
+                    .sheets()) {
                 final List<Patch> all = covered.computeIfAbsent(sheet.cover(), cover -> new ArrayList<>());
                 sheet.patches().forEach(patch -> all.add(new Patch(patch.corners().stream().map(corner ->
                         corner.plus(raised)).toList(), patch.facings())));
@@ -103,7 +110,7 @@ final class BlockMaker implements AutoCloseable {
                         meshed.formed(new Sheet(patches, cover)), new Mat4()));
             }
         });
-        final Worked done = new Worked(new Whole.Prepared(pieces), base);
+        final Worked done = new Worked(new Whole.Prepared(pieces), base, List.copyOf(layers));
         worked.addAndGet(System.nanoTime() - began);
         return done;
     }
@@ -115,6 +122,7 @@ final class BlockMaker implements AutoCloseable {
     void put(final Block block, final Worked done) {
         final long began = System.nanoTime();
         final Spot base = done.base();
+        block.laid(done.layers());
         block.made(done.prepared().triangles() == 0 ? Optional.empty() : Optional.of(new Whole(card, laid,
                 done.prepared(), true)), card.copies(laid, 1).filled(List.of(new Filling(laid.copy())
                 .with("copied", new Mat4(new Vec3(base.across(), base.up(), base.along())).columns()))));

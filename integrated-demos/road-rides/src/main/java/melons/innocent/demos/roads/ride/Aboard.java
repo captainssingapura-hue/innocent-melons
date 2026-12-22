@@ -51,6 +51,8 @@ final class Aboard {
     /** Whether the run is filmed, and so waits for its rider. */
     private final boolean filmed = !System.getProperty("bench.film", "").isBlank();
     private boolean put;
+    /** Whether anyone is on board: in a run of several, the motorcycle may stand with nobody on it. */
+    private boolean ridden = true;
 
     /** The rider on board, covered as {@code cover} says; made and sat from now, on threads of its own. */
     Aboard(final Cover cover) {
@@ -124,8 +126,13 @@ final class Aboard {
      */
     Ride ride(final Mat4 carried, final Function<PartAt, Mat4> moved, final double bars) {
         final Turnings sat = turnings.get();
-        return put && sat != null && cover.aboard() ? new Ride(carried, moved, 0, sat.rig(bars),
+        return put && sat != null && cover.aboard() && ridden ? new Ride(carried, moved, 0, sat.rig(bars),
                 sat.seating().placed()) : new Ride(carried, moved, -1, standing, new Mat4());
+    }
+
+    /** Whether anyone is on board from now on: where nobody is, the motorcycle is drawn standing bare. */
+    void ridden(final boolean aboard) {
+        ridden = aboard;
     }
 
     /**
