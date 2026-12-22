@@ -1,6 +1,8 @@
 package melons.innocent.grounds.real;
 
 import melons.innocent.grounds.core.Heights;
+import melons.innocent.grounds.core.Dug;
+import melons.innocent.grounds.core.Pool;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Smoothed;
 import melons.innocent.grounds.walk.Stacked;
@@ -70,7 +72,8 @@ public record RealLand(Place place, Sampled heights, Heights shape, List<Lake> l
 
     public Relief relief() {
         return new Relief(shape, place.wide() * 100, place.deep() * 100, TILE, APART).with(lakes.stream().map(
-                lake -> lake.bed(place, heights.base())).toList());
+                lake -> (Dug) new Pool(lake.bed(place, heights.base()), (lake.surface() - heights.base()) * 100))
+                .toList());
     }
 
     public Stacked land() {

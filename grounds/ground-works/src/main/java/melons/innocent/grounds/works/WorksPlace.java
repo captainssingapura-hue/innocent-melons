@@ -19,6 +19,7 @@ import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.walk.Edge;
 import melons.innocent.grounds.walk.LandPlace;
+import melons.innocent.grounds.walk.PoolsDrawn;
 import melons.innocent.grounds.walk.Called;
 import melons.innocent.grounds.walk.Meshed;
 import melons.innocent.grounds.walk.Standing;
@@ -47,6 +48,7 @@ public final class WorksPlace implements Place {
             Boolean.getBoolean("works.rays") ? 1 : 0);
     private final Sighted sighted;
     private LandPlace land;
+    private PoolsDrawn pools;
     private TowersPlace towers;
     private Looks looks;
 
@@ -73,6 +75,7 @@ public final class WorksPlace implements Place {
             land = new LandPlace(card, laid, sited.land(), Optional.empty(), what.orElse("a basin, a plateau and"
                     + " a valley between"), Optional.empty(), called);
             towers = new TowersPlace(card, laid, sited.stands(), scene, walking, false);
+            pools = new PoolsDrawn(card, laid, sited.relief());
             looks = new Looks(card, laid);
             final Meshed meshed = new Meshed(looks, new Surfaced());
             said = made(card, laid, meshed, setting.scene());
@@ -196,6 +199,7 @@ public final class WorksPlace implements Place {
 
     @Override
     public void seenThrough(final Pass pass, final Camera camera) {
+        pools.seenThrough(pass, camera);
         towers.seenThrough(pass, camera);
     }
 
@@ -215,6 +219,10 @@ public final class WorksPlace implements Place {
         if (looks != null) {
             looks.close();
             looks = null;
+        }
+        if (pools != null) {
+            pools.close();
+            pools = null;
         }
         if (towers != null) {
             towers.close();

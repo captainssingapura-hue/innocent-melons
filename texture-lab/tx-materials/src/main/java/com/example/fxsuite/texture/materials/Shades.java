@@ -48,6 +48,7 @@ public record Shades() {
             case Materials.Glass glass -> new SheetGlass().surface();
             case Materials.CoatedGlass glass -> new MirrorGlass().surface();
             case Materials.Water water -> new StillWater().surface();
+            case Materials.LakeWater lake -> new GlacialWater().surface();
             case Materials.Turf turf -> Grounds.TURF.surface();
             case Materials.Topsoil soil -> Grounds.TOPSOIL.surface();
             case Materials.Sand sand -> Grounds.SAND.surface();

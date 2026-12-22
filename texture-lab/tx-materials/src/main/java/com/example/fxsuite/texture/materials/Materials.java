@@ -40,7 +40,7 @@ public record Materials() {
                 new LitGlass(),
                 new Flame(), new LitPaper(), new LitPanel(), new Luminaire(),
                 new Rind(), new Timber(), new OakBark(), new WalnutBark(), new BirchBark(), new PoplarBark(),
-                new WillowBark(), new PlaneBark(), new RainTreeBark(), new Water(),
+                new WillowBark(), new PlaneBark(), new RainTreeBark(), new Water(), new LakeWater(),
                 new Turf(), new Topsoil(), new Sand(), new Gravel(), new Bedrock(), new Mud(),
                 new Skin(), new Lip(), new Nail(), new Hair(), new Sclera(), new Iris(), new Cornea(),
                 new ToothEnamel(), new Bone(), new Cartilage(), new Muscle(), new Tendon(), new Fat()),
@@ -140,6 +140,7 @@ public record Materials() {
     // Liquid: what flows, and lies level
     public record Liquid() implements L1<Matter>, Mirroring { public Matter parent() { return new Matter(); } }
     public record Water() implements Leaf<Liquid>, Material { public Liquid parent() { return new Liquid(); } }
+    public record LakeWater() implements Leaf<Liquid>, Material { public Liquid parent() { return new Liquid(); } }
 
     // Ground: what the land is covered with
     public record Ground() implements L1<Matter> { public Matter parent() { return new Matter(); } }

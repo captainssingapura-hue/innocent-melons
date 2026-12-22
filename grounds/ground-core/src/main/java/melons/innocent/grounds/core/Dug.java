@@ -6,6 +6,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Form;
 
 import java.util.List;
+import java.util.OptionalDouble;
 
 /**
  * A void in a land, as whoever makes it has stated it: dug, so that all that is over some flat pieces is gone as far as
@@ -13,6 +14,11 @@ import java.util.List;
  * same shape whoever asks, and knows nothing of the land.
  */
 public interface Dug extends Scalar {
+
+    /** How high still water stands in it, where it holds any: none, unless it says so. */
+    default OptionalDouble stands() {
+        return OptionalDouble.empty();
+    }
 
     /** Whether a spot is in it. */
     default boolean gone(final Spot spot) {
