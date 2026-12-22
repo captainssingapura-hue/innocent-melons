@@ -18,10 +18,12 @@ import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import melons.innocent.core.driving.four.Grip;
+import melons.innocent.core.gauges.Gauges;
 import melons.innocent.core.driving.four.Gripped;
 import melons.innocent.core.driving.four.Why;
 import melons.innocent.core.motion.Motion;
@@ -34,8 +36,9 @@ import melons.innocent.core.tick.Tick;
 /**
  * The GLM car driven on the road by the car's engine ({@link Grip}), and the camera following it, stepped together in
  * the walks' fixed steps, each as its source tells it, kept and checked as any run is: from the keys ({@link CarKeys}),
- * along the road's line, kept within its edges; its readout drawn over the picture ({@link CarReadout}). It is not
- * heard.
+ * along the road's line, kept within its edges; its readout drawn over the picture ({@link CarReadout}); and heard, a
+ * step of its engine's sound to each step of the drive ({@link RideSound}): its V6, and its turbocharger where it has
+ * one, from the speakers, or written for its film.
  *
  * <p>Its camera is the walks' and the ride's own ({@link Chasing}), stepped with the drive and drawn between its last
  * two steps as the car is: behind the car and above it, looking at its roof; swung round by the arrows held, put
@@ -59,6 +62,7 @@ final class CarDriven implements Roaming {
     private final Moving moving;
     private final Consumer<Gripped> told;
     private final Below below;
+    private final RideSound sound;
     private Gripped now;
     private Gripped before;
     private Why why = Why.Unsaid.UNSAID;
@@ -84,6 +88,7 @@ final class CarDriven implements Roaming {
         this.below = below;
         this.moving = new Moving(first.going().at(), first.going().heading());
         this.where = riding.at(first);
+        this.sound = new RideSound(new Voices(riding.car()));
     }
 
     @Override
@@ -101,13 +106,29 @@ final class CarDriven implements Roaming {
         return ticked.blend();
     }
 
+    @Override
+    public void gauged(final Gauges gauges) {
+        sound.gauged(gauges);
+    }
+
+    @Override
+    public boolean recording(final Path track) {
+        return sound.recording(track);
+    }
+
+    @Override
+    public void ended() {
+        sound.ended();
+    }
+
     private void taken(final Step step) {
         before = now;
         keys = keys.stepped(step, Clock.STEP, now);
         final Gripped set = keys.recovers() ? now.recovered() : now;
-        final Explained<?, Gripped, Why> next = engine.simulated(set, new Tick(this.step, Ridable.RATE),
-                List.of(keys.told()));
+        final Tick tick = new Tick(this.step, Ridable.RATE);
+        final Explained<?, Gripped, Why> next = engine.simulated(set, tick, List.of(keys.told()));
         now = next.state();
+        sound.stepped(now, tick);
         why = next.why();
         chased = chasing;
         chasing = chasing.stepped(looking(step), Clock.STEP);

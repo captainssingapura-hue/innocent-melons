@@ -1,6 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.avatar.sound.Engine;
+import com.example.fxsuite.avatar.sound.Turbo;
 import com.example.fxsuite.avatar.sound.Vehicle;
 import java.util.Set;
 import melons.innocent.core.driving.four.Car;
@@ -24,8 +25,9 @@ import melons.innocent.glm.model.Santana;
  * on its wheels, its gears and final drive a saloon's.
  *
  * <p>Or, where the run says {@code -Dride.car=santana}, the retro saloon on the same platform ({@link Santana}), in
- * its own body and finishes: lighter and lower, its inline four driving its front wheels through five gears. What
- * neither states of itself, how heavy it is, how high its middle, how its springs and brakes are, is estimated here.
+ * its own body and finishes, built as a fast saloon of its kind is: the platform's own V6, turbocharged, driving all
+ * four wheels through six gears; lower and stiffer on its springs, its brakes larger. What neither states of itself,
+ * how heavy it is, how high its middle, how its springs and brakes are, is estimated here.
  *
  * @param built       it, put together
  * @param proportions its axles, wheels and tyres
@@ -47,10 +49,9 @@ record GlmCar(Assembled built, Proportions proportions, BodyFigures body, Finish
         this("santana".equalsIgnoreCase(System.getProperty("ride.car", "")));
     }
 
-    /** The retro saloon with its inline four where {@code saloon}, else the large SUV with its V6. */
+    /** The retro saloon where {@code saloon}, else the large SUV; either with the platform's V6 in its bay. */
     GlmCar(final boolean saloon) {
-        final String engine = saloon ? "L4" : "V6";
-        final EngineBay bay = new EngineRange().all().stream().filter(e -> e.name().equalsIgnoreCase(engine))
+        final EngineBay bay = new EngineRange().all().stream().filter(e -> e.name().equalsIgnoreCase("V6"))
                 .findFirst().map(e -> new EngineBay(e, true)).orElse(null);
         final Proportions proportions = saloon ? new Santana().proportions() : new Proportions();
         final BodyFigures body = saloon ? new Santana().figures() : new BodyFigures();
@@ -61,8 +62,8 @@ record GlmCar(Assembled built, Proportions proportions, BodyFigures body, Finish
 
     /** How the car's engine knows it: its own wheelbase, track, length and width, the rest the engine's estimates. */
     Car car() {
-        final Car of = saloon ? new Car(1_350, 0.56, 2.9, 1.6, 0.6, Wheels.FRONT, 0.9, 0.12, 0.7, 9, 24_000, 22_000,
-                30_000, 12_000, 0.6, 4.9, Math.toRadians(36), 2, 6, 0.15, 0.9) : new Car();
+        final Car of = saloon ? new Car(1_650, 0.52, 2.9, 1.6, 0.58, Wheels.ALL, 1.05, 0.12, 0.64, 11.5, 36_000,
+                34_000, 48_000, 30_000, 0.65, 4.9, Math.toRadians(36), 2, 6, 0.13, 0.9) : new Car();
         return of.framed(proportions.wheelbase() / CM, proportions.track() / CM).sized((body.nose()
                 + proportions.wheelbase() + body.tail()) / CM, body.wide() / 2 / CM);
     }
@@ -85,8 +86,8 @@ record GlmCar(Assembled built, Proportions proportions, BodyFigures body, Finish
     /** Its drivetrain, as a vehicle the old engine's gearbox steps. */
     Vehicle vehicle() {
         if (saloon) {
-            return new Vehicle("GLM retro saloon", Engine.I4, 1_350, 170, new double[] {3.45, 1.95, 1.3, 0.97, 0.78},
-                    4.1, proportions.tyre() / CM, 0.7, 1.0, 0.35, 0, 0, 0, 0);
+            return new Vehicle("GLM retro saloon", Engine.V6.with(Turbo.STANDARD), 1_650, 260, new double[] {3.5, 2.09,
+                    1.48, 1.13, 0.92, 0.77}, 4.11, proportions.tyre() / CM, 0.7, 1.1, 0.22, 0, 0, 0, 0);
         }
         return new Vehicle("GLM SUV", Engine.V6, MASS, TORQUE, new double[] {3.9, 2.3, 1.5, 1.15, 0.92, 0.75}, LAST,
                 proportions.tyre() / CM, DRAG, 1.0, 0.3, 0, 0, 0, 0);

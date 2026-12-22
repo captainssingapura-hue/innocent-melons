@@ -20,7 +20,9 @@ import melons.innocent.sound.core.Voice;
  *       the charge it burnt; and, with the intake open a little later, a pull on the intake.</li>
  *   <li>Each gush travels down its cylinder's pipe ({@link Tube}), part of it thrown back where the pipes meet, so
  *       each pipe rings at its own note; the pipes meet in the silencer, a chamber that passes what is under its own
- *       note ({@link Silencer}); then down the tail and out into the air, the air taking more of the higher.</li>
+ *       note ({@link Silencer}); then down the tail and out into the air, the air taking more of the higher. Where a
+ *       turbine is fitted ({@link Turbine}), the pipes meet at it first: it takes a share of each pulse and blunts
+ *       what is left.</li>
  *   <li>The firings' thump comes through the engine itself too, low.</li>
  *   <li>The intake rings in its own tube with the throttle open, rougher the faster it turns.</li>
  *   <li>Off the throttle, the overrun's weak, uneven pulses and its pops; at the limit, the fuel cut.</li>
@@ -45,7 +47,8 @@ public final class PistonVoice implements Voice<EngineFacts, PistonState> {
     private static final int DC_IN = 14;
     private static final int DC_OUT = 15;
     private static final int RADIATED = 16;
-    private static final int MEMORY = 17;
+    private static final int TURBINE = 17;
+    private static final int MEMORY = 19;
     /** The shortest a gush is, and the longest, in seconds; and the longest an intake's pull. */
     private static final double SHORTEST = 0.0006;
     private static final double LONGEST = 0.006;
@@ -62,10 +65,7 @@ public final class PistonVoice implements Voice<EngineFacts, PistonState> {
     private static final double ROUGH = 0.8;
     /** How much the air takes the higher more as it leaves the tail: the open end's push on the air. */
     private static final double RADIATES = 1.5;
-    /** How the exhaust, the engine's thump and the intake are mixed, and the whole scaled. */
-    private static final double EXHAUST = 0.9;
-    private static final double THUMP = 0.5;
-    private static final double BREATH = 0.7;
+    /** How the whole is scaled; how the exhaust, the thump and the intake are mixed is the spec's ({@link Voicing}). */
     private static final double GAIN = 1.8;
     /** How hard the soft limit is driven, worked flat out. */
     private static final double DRIVEN = 2;
@@ -81,6 +81,7 @@ public final class PistonVoice implements Voice<EngineFacts, PistonState> {
     private final Filter hiss;
     private final Filter airbox;
     private final Filter out;
+    private final Filter turbine;
     private final double held;
 
     /** {@code spec}'s voice at {@code rate}, its chances drawn from {@code seed}. */
@@ -96,6 +97,7 @@ public final class PistonVoice implements Voice<EngineFacts, PistonState> {
         this.hiss = new Filter(3 * spec.intake().note(), 1.2, rate);
         this.airbox = new Filter(700, 0.7, rate);
         this.out = new Filter(9_000, 0.7, rate);
+        this.turbine = new Filter(spec.turbine().corner(), 0.6, rate);
         // a high pass at 15 Hz, of one pole: no creeping off centre
         this.held = 1 - 2 * StrictMath.PI * 15 / rate.samples();
     }
@@ -197,7 +199,7 @@ public final class PistonVoice implements Voice<EngineFacts, PistonState> {
             }
         }
         working.aged();
-        final double popped = popped(banged, memory, step, at);
+        final double popped = spec.voicing().pops() * popped(banged, memory, step, at);
         return mixed(working, exhaust(working, popped), body.low(thump, memory, BODY),
                 intake(working, pull, revs, throttle, step, at), throttle, load);
     }
@@ -212,11 +214,17 @@ public final class PistonVoice implements Voice<EngineFacts, PistonState> {
         return bang.low(banged * chance.signed(step, at, 1), memory, BANG);
     }
 
-    /** What leaves the tail: the pipes met in the chamber, a bang in the pipe added, down the tail, into the air. */
+    /**
+     * What leaves the tail: the pipes met, through the turbine where one is fitted, in the chamber, a bang in the pipe
+     * added, down the tail, into the air.
+     */
     private double exhaust(final Working working, final double popped) {
         double met = 0;
         for (int c = 0; c < working.pipes.size(); c++) {
             met += working.pipes.get(c).passed(working.into[c], spec.cylinders().get(c).pipe());
+        }
+        if (spec.turbine().fitted()) {
+            met = (1 - spec.turbine().takes()) * turbine.low(met, working.memory, TURBINE);
         }
         final double chambered = chamber.low(met, working.memory, CHAMBER) + 0.3 * met;
         final double tail = working.tail.passed(chambered + popped, spec.tail());
@@ -238,7 +246,8 @@ public final class PistonVoice implements Voice<EngineFacts, PistonState> {
                          final double throttle, final double load) {
         final double[] memory = working.memory;
         final double drive = 1 + DRIVEN * throttle * load;
-        final double sum = EXHAUST * exhaust + THUMP * thump + BREATH * breath;
+        final Voicing voicing = spec.voicing();
+        final double sum = voicing.exhaust() * exhaust + voicing.thump() * thump + voicing.breath() * breath;
         final double limited = soft(drive * sum) / Math.sqrt(drive);
         final double smooth = out.low(limited, memory, OUT);
         final double centred = smooth - memory[DC_IN] + held * memory[DC_OUT];

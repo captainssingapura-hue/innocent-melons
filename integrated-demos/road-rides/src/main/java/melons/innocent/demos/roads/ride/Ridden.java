@@ -28,17 +28,13 @@ import melons.innocent.core.motion.Motion;
 import melons.innocent.core.motion.Moving;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.tick.Tick;
-import melons.innocent.glm.voice.TwinVoice;
-import melons.innocent.sound.core.Block;
-import melons.innocent.sound.core.Tunings;
-import melons.innocent.sound.device.Outlets;
 
 /**
  * The motorcycle ridden on the road, and the camera following its rider, stepped together in the walks' fixed
  * steps, each as its source tells it, kept and checked as any run is: from the keys ({@link Keys}) anywhere on the
  * roads, or by the rider along its way ({@link Rolling}), its readout drawn over the picture; and drawn with its
  * rider on board ({@link Aboard}), put on the card between frames once it is made; and
- * heard, a step of its engine's sound to each step of the ride ({@link Sounding}), from the speakers, or written for
+ * heard, a step of its engine's sound to each step of the ride ({@link RideSound}), from the speakers, or written for
  * its film.
  *
  * <p>Its camera is the walks' and the flights' own ({@link Chasing}), stepped with the ride and drawn between its
@@ -70,10 +66,8 @@ final class Ridden implements Roaming {
     private Optional<Seen> seen = Optional.empty();
     private String where = "";
     private long step;
-    private Optional<Path> track = Optional.empty();
-    private Optional<Sounding> sounding = Optional.empty();
-    /** Where its sound is gauged, once the walk tells it. */
-    private Optional<Heard> heard = Optional.empty();
+    /** How it is heard: the twin's voice, made now. */
+    private final RideSound sound = new RideSound(new Voices());
 
     /**
      * {@code riding} from {@code first}, told by {@code source}, with {@code aboard} on it, over {@code below}; each
@@ -120,7 +114,7 @@ final class Ridden implements Roaming {
 
     @Override
     public void gauged(final Gauges gauges) {
-        heard = Optional.of(new Heard(gauges));
+        sound.gauged(gauges);
     }
 
     private void taken(final Step step) {
@@ -129,10 +123,7 @@ final class Ridden implements Roaming {
         keys = keys.stepped(step, Clock.STEP, now);
         final Tick tick = new Tick(this.step, Ridable.RATE);
         now = rolling.stepped(keys, keys.self() && !rode, tick);
-        final Sounding sound = sounding();
-        final long sounded = System.nanoTime();
-        final Block block = sound.stepped(now, tick);
-        heard.ifPresent(gauged -> gauged.fed(System.nanoTime() - sounded, sound, block));
+        sound.stepped(now, tick);
         chased = chasing;
         chasing = chasing.stepped(looking(step), Clock.STEP);
         own = step.pressed().contains("V") != own;
@@ -154,36 +145,14 @@ final class Ridden implements Roaming {
         });
     }
 
-    /**
-     * How the ride is heard, made at its first step: the twin's voice into the film's track where one is asked, else
-     * the speakers, unless {@code -Dride.sound=false}; mixed under {@code -Dsound.tuning=} (true unless said).
-     */
-    private Sounding sounding() {
-        if (sounding.isEmpty()) {
-            final Outlets outlets = new Outlets();
-            final String tuning = System.getProperty("sound.tuning", "");
-            final boolean wanted = !"false".equals(System.getProperty("ride.sound", "true"));
-            sounding = Optional.of(new Sounding(new TwinVoice().voice(1), now, new Tunings().named(tuning)
-                    .orElseThrow(() -> new IllegalArgumentException("no tuning is called " + tuning)),
-                    track.map(outlets::file).orElseGet(() -> outlets.live(wanted))));
-            System.out.println("the ride heard by " + sounding.get().said());
-        }
-        return sounding.get();
-    }
-
     @Override
     public boolean recording(final Path track) {
-        if ("false".equals(System.getProperty("ride.sound", "true"))) {
-            return false;
-        }
-        this.track = Optional.of(track);
-        return true;
+        return sound.recording(track);
     }
 
     @Override
     public void ended() {
-        sounding.ifPresent(Sounding::close);
-        sounding = Optional.empty();
+        sound.ended();
     }
 
     /**

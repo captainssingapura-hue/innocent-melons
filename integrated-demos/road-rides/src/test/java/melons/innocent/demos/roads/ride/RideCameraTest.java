@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.bench.play.Source;
 import com.example.fxsuite.vulkan.flight.Below;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.maps.aotai.AoTai;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -121,6 +122,7 @@ class RideCameraTest {
         }
     }
 
+    @Disabled("the ride it plays back was kept on the road as it was with its spiral ramps, which is another road now")
     @Test
     void aRideKeptByHandPlaysBackAsItWasRiddenForItsFirstMinute() {
         final Path kept = Path.of("Q:/repos/gam/vulkan/kept-runs/yours-1514.walk");
