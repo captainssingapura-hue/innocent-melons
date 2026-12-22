@@ -99,8 +99,10 @@ public final class MapWorks {
      */
     public List<Course> courses(final String road) {
         final Owned.Owner of = new Owned.Owner.OfRoad(road);
+        // a branch that nothing comes to is not the road coming on to the map: it is gone along from the road
         final List<Course> courses = new ArrayList<>(entries().stream().filter(end ->
-                owned.get(end.section()).of().equals(of)).map(end -> straight(road, end)).toList());
+                owned.get(end.section()).of().equals(of) && !end.road().equals(Way.BRANCH)).map(end -> straight(road,
+                        end)).toList());
         final Set<List<String>> gone = new HashSet<>();
         courses.forEach(course -> course.steps().forEach(step -> gone.add(List.of(step.section(), step.comes()))));
         // what is left of it goes round, and comes on to the map nowhere
@@ -123,10 +125,11 @@ public final class MapWorks {
         Optional<Joint> at = Optional.of(entry);
         while (at.isPresent() && !at.get().road().equals(Way.BRANCH)) {
             final Joint in = at.get();
-            // a road for both ways may be come by again, the other way
+            // a road for both ways may be come by again, the other way; and a junction by another of its mouths
             final boolean back = in.road().equals(Way.AGAINST);
-            if (steps.stream().anyMatch(step -> step.section().equals(in.section()) && step.comes().equals(Way.AGAINST)
-                    == back)) {
+            final boolean meets = works.get(in.section()) instanceof JunctionWorks;
+            if (steps.stream().anyMatch(step -> step.section().equals(in.section()) && (meets ? step.comes().equals(
+                    in.road()) : step.comes().equals(Way.AGAINST) == back))) {
                 break;
             }
             final String on = back ? Way.AGAINST : Way.MAIN;

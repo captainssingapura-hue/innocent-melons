@@ -2,7 +2,7 @@ package melons.innocent.maps.aotai.road;
 
 import melons.innocent.road.spec.Requirement;
 
-/** The classes of road there are on the ridge: one, for tourists, and it where it climbs. */
+/** The classes of road there are on the ridge: one, for tourists, and it where it climbs; and the slips off it. */
 public enum RidgeRoad implements Requirement {
 
     /** Along the mountain. */
@@ -12,7 +12,9 @@ public enum RidgeRoad implements Requirement {
     /** Winding up the mountain's side, steeper than anywhere else. */
     CLIMBING(40, 0.23),
     /** Round a hairpin of that, slower again and less steep. */
-    HAIRPIN(30, 0.28);
+    HAIRPIN(30, 0.28),
+    /** A slip by which a road to a lake leaves it or comes back to it: short, and sharply round. */
+    SLIP(20, 0.31);
 
     private final double speed;
     private final double grip;

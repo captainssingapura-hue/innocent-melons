@@ -16,7 +16,7 @@ import java.util.List;
 public record AoTaiBase() {
 
     public Base base() {
-        final RealLand real = new RealLand(new Place("aotai"));
+        final RealLand real = new RealLand(new Place("aotai"), new AoTaiLakes().all());
         return new Mapped(real).base("The Ao-Tai ridge, from real elevation data, and what is built there",
                 List.of(new Tower()), new OnAoTai().composed(), new Start(real).at());
     }

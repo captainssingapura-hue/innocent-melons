@@ -1,0 +1,22 @@
+# The road to 大爷海, off the fifth winding road by slips on its downhill side and along the hillside to the lake's south-west shore: its left edge going there, in metres east and north of the map's middle; heights over the sea, so far from where it begins
+forks 5 2409.9 2442.5 2540.3 2567.5
+hook 30.0 8.000
+leaves 122.1
+corner 18393.1 -2381.5
+corner 18558.8 -2286.1
+corner 18713.8 -2276.1
+corner 18957.5 -2126.8
+corner 19036.7 -2047.6
+corner 19206.7 -1707.6
+straight 205.4
+ends 19386.313 -1418.448 22.8337 3619.320 -2.000
+height 150.0 3670.20
+height 300.0 3659.41
+height 450.0 3650.14
+height 600.0 3639.36
+height 750.0 3631.09
+height 900.0 3624.39
+height 1050.0 3619.06
+height 1200.0 3622.60
+height 1350.0 3632.58
+height 1500.0 3631.00

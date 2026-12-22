@@ -2,6 +2,7 @@ package melons.innocent.driving.map;
 
 import melons.innocent.maps.aotai.road.RidgeRoads;
 import melons.innocent.road.sections.MapWorks;
+import melons.innocent.road.sections.PlainWorks;
 import melons.innocent.road.sections.town.TownMap;
 import org.junit.jupiter.api.Test;
 
@@ -27,9 +28,11 @@ class ShapesTest {
 
     @Test
     void aRoadForBothWaysHasALineBetweenThem() {
-        final List<Shape> ridge = new Shapes(new MapWorks(new RidgeRoads().map())).all();
-        ridge.forEach(shape -> assertEquals(shape.section().startsWith("Both ways") ? 1 : 0, shape.middles().size(),
-                shape.section()));
+        final MapWorks map = new MapWorks(new RidgeRoads().map());
+        final List<Shape> ridge = new Shapes(map).all();
+        // where a plain piece of it is a road for both ways: the winding roads, and the roads to the lakes
+        ridge.forEach(shape -> assertEquals(map.works().get(shape.section()) instanceof PlainWorks plain && plain
+                .spec().both().isPresent() ? 1 : 0, shape.middles().size(), shape.section()));
         ridge.forEach(shape -> assertEquals(List.of(), shape.lanes(), "one lane each way"));
         final List<Shape> town = new Shapes(new MapWorks(new TownMap().map())).all();
         final Shape ring = town.stream().filter(shape -> shape.section().equals("Ring Road 2, 5084.832 m along"))

@@ -19,8 +19,11 @@ import melons.innocent.maps.aotai.AoTai;
 import melons.innocent.maps.aotai.road.RidgeGroundworks;
 import melons.innocent.maps.aotai.road.RidgeRoads;
 import melons.innocent.road.sections.End;
+import melons.innocent.road.sections.ForkSection;
 import melons.innocent.road.sections.MapWorks;
+import melons.innocent.road.sections.Owned;
 import melons.innocent.road.sections.PlainSection;
+import melons.innocent.road.sections.Section;
 import melons.innocent.road.sections.Way;
 
 import java.io.IOException;
@@ -28,6 +31,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Finds the groundworks for a section of the ridge's road on the ridge, or for all of them, and writes each section's
@@ -52,7 +56,7 @@ public final class Beds {
     public static void main(final String[] args) throws IOException {
         final Base ridge = new AoTai().chart().base();
         final Beds beds = new Beds();
-        for (final PlainSection section : beds.sections()) {
+        for (final Section section : beds.sections()) {
             final List<Divided.Piece> pieces = beds.divided(ridge, section).pieces();
             // each by itself, and written in order
             final List<String> texts = pieces.parallelStream().map(piece -> new SupportingText().text(beds
@@ -61,20 +65,24 @@ public final class Beds {
         }
     }
 
-    /** Every section but those that are the ramps' own. */
-    List<PlainSection> sections() {
-        return new RidgeRoads().map().sections().stream().map(one -> (PlainSection) one.section()).filter(
-                section -> !ramp(section)).toList();
+    /** Every section that goes along, but those that are the ramps' own: plain ones, and forks. */
+    List<Section> sections() {
+        return new RidgeRoads().map().sections().stream().map(Owned::section).filter(section -> section instanceof
+                PlainSection || section instanceof ForkSection).filter(section -> !ramp(section)).toList();
     }
 
-    private boolean ramp(final PlainSection section) {
+    private Stream<PlainSection> plain() {
+        return new RidgeRoads().map().sections().stream().map(Owned::section).filter(PlainSection.class::isInstance)
+                .map(PlainSection.class::cast);
+    }
+
+    private boolean ramp(final Section section) {
         return section.name().contains(" round ramp ");
     }
 
     /** A section divided by what is to be under it. */
-    Divided divided(final Base ridge, final PlainSection section) {
-        final List<PlainSection> ramps = new RidgeRoads().map().sections().stream().map(one -> (PlainSection) one
-                .section()).filter(this::ramp).toList();
+    Divided divided(final Base ridge, final Section section) {
+        final List<PlainSection> ramps = plain().filter(this::ramp).toList();
         final End from = section.works().in(Way.MAIN);
         final End to = section.works().out(Way.MAIN);
         final int begins = ramps.stream().anyMatch(ramp -> by(ramp, from)) ? RAMPS : 0;

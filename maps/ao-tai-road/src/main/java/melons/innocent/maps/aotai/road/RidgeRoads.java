@@ -1,9 +1,13 @@
 package melons.innocent.maps.aotai.road;
 
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
+import melons.innocent.road.sections.End;
+import melons.innocent.road.sections.Intersection;
 import melons.innocent.road.sections.Owned;
+import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.Road;
 import melons.innocent.road.sections.RoadMap;
+import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.sections.making.Trace;
 import melons.innocent.road.spec.Given;
 import melons.innocent.road.spec.Requirement;
@@ -29,6 +33,8 @@ public record RidgeRoads() implements StatelessFunctionalObject {
     private static final String WINDS = " winding up ";
     private static final String DOWN = " winding down ";
     private static final String HAIRPIN = " hairpin ";
+    private static final String ON = ", on";
+    private static final String OFF = ", off";
 
     /** Its ramps: none is left, for the road winds up and down the mountain's side instead. */
     public List<Ramp> ramps() {
@@ -94,24 +100,76 @@ public record RidgeRoads() implements StatelessFunctionalObject {
         };
     }
 
-    private Owned owned(final Trace trace, final Owned.Owner road) {
-        final Given<Requirement> winding = new Given.Stated<>(trace.name().contains(HAIRPIN) ? RidgeRoad.HAIRPIN : trace
-                .name().contains(WINDS) || trace.name().contains(DOWN) ? RidgeRoad.CLIMBING : RidgeRoad.WINDING);
-        if (trace.name().startsWith(BOTH)) {
-            return new Owned(trace.whole().shared(new RidgeStandard().shared()), road, winding, new Given.Stated<>(
+    private Owned owned(final PlainSection whole, final Owned.Owner road) {
+        final String name = whole.name();
+        final Given<Requirement> winding = new Given.Stated<>(name.contains(HAIRPIN) ? RidgeRoad.HAIRPIN : name
+                .contains(WINDS) || name.contains(DOWN) ? RidgeRoad.CLIMBING : RidgeRoad.WINDING);
+        if (name.startsWith(BOTH)) {
+            return new Owned(whole.shared(new RidgeStandard().shared()), road, winding, new Given.Stated<>(
                     new RidgeStandard().bothWaysDressed()));
         }
-        return trace.name().contains(RAMP) || trace.name().equals(TURN) ? new Owned(trace.whole(), road, winding)
-                : new Owned(trace.whole(), road);
+        return name.contains(RAMP) || name.equals(TURN) ? new Owned(whole, road, winding) : new Owned(whole, road);
+    }
+
+    /** The roads to the lakes off it, each by a junction of its own: to 大爷海, off the fifth winding road. */
+    public List<SideRoad> sideRoads() {
+        return List.of(new SideRoadText().read("dayehai-road.txt", "大爷海 Road", "大爷海 junction"));
+    }
+
+    /** The first leg of the winding road {@code side} leaves, as it is drawn. */
+    public Trace leg(final SideRoad side) {
+        final Winding winding = windings().get(side.winding() - 1);
+        return winding.traces(BOTH + (winding.to().up() > winding.from().up() ? WINDS : DOWN) + side.winding())
+                .getFirst();
+    }
+
+    /** A piece of it as a section, or two where a road to a lake leaves it between. */
+    private List<Owned> cut(final Trace trace, final Owned.Owner road) {
+        for (final SideRoad side : sideRoads()) {
+            if (trace.name().equals(leg(side).name())) {
+                final Slips slips = side.slips(trace);
+                final Owned.Owner junction = new Owned.Owner.OfIntersection(side.junction());
+                final Given<Requirement> climbs = new Given.Stated<>(RidgeRoad.CLIMBING);
+                final Given<Dressing> dressed = new Given.Stated<>(new RidgeStandard().bothWaysDressed());
+                return List.of(owned(slips.before(trace.name()), road), new Owned(slips.joining(side.junction()
+                        + ON), junction, climbs, dressed), owned(slips.between(trace.name() + ", by " + side
+                                .junction()), road), new Owned(slips.leaving(side.junction() + OFF), junction, climbs,
+                                        dressed));
+            }
+        }
+        return List.of(owned(trace.whole(), road));
+    }
+
+    /** A road to a lake and the slips it leaves by and comes back by, as sections. */
+    private List<Owned> side(final SideRoad side) {
+        final Slips slips = side.slips(leg(side));
+        final End from = side.from(leg(side));
+        final RidgeStandard standard = new RidgeStandard();
+        // the slips are the road to the lake's, as the carriageways are the ridge road's, its two ways parted
+        final Owned.Owner its = new Owned.Owner.OfRoad(side.name());
+        final Given<Requirement> slow = new Given.Stated<>(RidgeRoad.SLIP);
+        return List.of(new Owned(slips.slipOff(side.junction() + ", slip off").whole(), its, slow), new Owned(slips
+                .slipOn(side.junction() + ", slip on", from).whole(), its, slow), new Owned(side.trace(from)
+                        .whole().shared(standard.sideShared()), new Owned.Owner.OfRoad(side.name()), new Given.Stated<>(
+                                RidgeRoad.CLIMBING), new Given.Stated<>(standard.bothWaysDressed())));
     }
 
     /**
      * All of it, a section to each stretch along the mountain, and to each way round a ramp and where it turns back,
-     * which are of the class that winds: another begins only where something else is asked of the road.
+     * which are of the class that winds: another begins only where something else is asked of the road. And the roads
+     * to the lakes, a road of their own each, with the junction each leaves it by.
      */
     public RoadMap map() {
         final Owned.Owner road = new Owned.Owner.OfRoad(NAME);
-        return new RoadMap(List.of(new Road(NAME, RidgeRoad.ALONG)), List.of(), Stream.of(false, true).flatMap(way ->
-                along(way).stream()).map(trace -> owned(trace, road)).toList());
+        final List<Road> roads = new ArrayList<>(List.of(new Road(NAME, RidgeRoad.ALONG)));
+        final List<Intersection> meet = new ArrayList<>();
+        final List<Owned> sections = new ArrayList<>(Stream.of(false, true).flatMap(way -> along(way).stream())
+                .flatMap(trace -> cut(trace, road).stream()).toList());
+        for (final SideRoad side : sideRoads()) {
+            roads.add(new Road(side.name(), RidgeRoad.CLIMBING));
+            meet.add(new Intersection(side.junction(), List.of(NAME, side.name()), RidgeRoad.SLIP));
+            sections.addAll(side(side));
+        }
+        return new RoadMap(roads, meet, sections);
     }
 }
