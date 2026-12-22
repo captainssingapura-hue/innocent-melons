@@ -131,6 +131,7 @@ class RideCameraTest {
         final Riding riding = new Riding(new Ridge().road(new AoTai().chart().base().called().datum()));
         // it was kept when a ride from the keys kept to the road's line as well
         System.setProperty("ride.line", "true");
+        System.setProperty("ride.control", "lean");
         try {
             final Ridden ridden = ridden(new Replayed(kept), riding, new Aboard(new Cover()), 200, false);
             for (int step = 0; step < 60 * Ridable.RATE + 1; step++) {
@@ -138,6 +139,7 @@ class RideCameraTest {
             }
         } finally {
             System.clearProperty("ride.line");
+            System.clearProperty("ride.control");
         }
         System.out.printf(Locale.ROOT, "the kept ride played back for %d steps without going astray%n",
                 60 * Ridable.RATE);

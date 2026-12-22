@@ -11,7 +11,46 @@ import java.util.List;
  * hands on to the fragment shader, what every frame is told, and what each thing drawn is told. The bytes Java
  * fills, the shaders' declarations and what the pipeline is told all come from these.
  */
-public record Laid(boolean rays) {
+public final class Laid {
+
+    private final boolean rays;
+    private final Layout point = new Layout("Point", List.of(new Field("point", Kind.TRIPLE),
+            new Field("facing", Kind.TRIPLE), new Field("on", Kind.TRIPLE)));
+    private final Layout copy = new Layout("Copy", List.of(new Field("copied", Kind.MATRIX)));
+    private final Layout passed = new Layout("Passed", List.of(new Field("at", Kind.TRIPLE),
+            new Field("faces", Kind.TRIPLE), new Field("from", Kind.TRIPLE)));
+    private final Layout frame = new Layout("Frame", List.of(new Field("seen", Kind.MATRIX),
+            new Field("sunTowards", Kind.TRIPLE), new Field("sun", Kind.TRIPLE), new Field("ambient", Kind.TRIPLE),
+            new Field("sky", Kind.TRIPLE), new Field("ground", Kind.TRIPLE), new Field("beam", Kind.MATRIX),
+            new Field("eased", Kind.PAIR), new Field("rays", Kind.PAIR), new Field("mirrors", Kind.REAL),
+            new Field("bright", Kind.REAL), new Field("eye", Kind.TRIPLE), new Field("lamps", Kind.QUAD)));
+    private final Layout draw = new Layout("Draw", List.of(new Field("placed", Kind.MATRIX),
+            new Field("coarsened", Kind.REAL), new Field("tint", Kind.TRIPLE)));
+
+    /** The layouts, for looks that ask rays where {@code rays}: each made here, once, and handed out from then on. */
+    public Laid(final boolean rays) {
+        this.rays = rays;
+    }
+
+    /** Whether its looks ask rays. */
+    public boolean rays() {
+        return rays;
+    }
+
+    @Override
+    public boolean equals(final Object other) {
+        return other instanceof Laid laid && laid.rays == rays;
+    }
+
+    @Override
+    public int hashCode() {
+        return Boolean.hashCode(rays);
+    }
+
+    @Override
+    public String toString() {
+        return "Laid[rays=" + rays + "]";
+    }
 
     /** The layouts of looks that ask no rays: what any card draws. */
     public Laid() {
@@ -32,8 +71,7 @@ public record Laid(boolean rays) {
      * is, which is what the surface's terms are worked out from.
      */
     public Layout point() {
-        return new Layout("Point", List.of(new Field("point", Kind.TRIPLE), new Field("facing", Kind.TRIPLE),
-                new Field("on", Kind.TRIPLE)));
+        return point;
     }
 
     /**
@@ -42,7 +80,7 @@ public record Laid(boolean rays) {
      * another, or the way its surface faces would come out wrong). A thing drawn once is drawn as one copy, unmoved.
      */
     public Layout copy() {
-        return new Layout("Copy", List.of(new Field("copied", Kind.MATRIX)));
+        return copy;
     }
 
     /** Where a vertex shader takes a copy in: straight after a point's fields. */
@@ -60,8 +98,7 @@ public record Laid(boolean rays) {
      * frame; the way its surface faces, in the world's; and where it is as the camera sees it, the eye at the middle.
      */
     public Layout passed() {
-        return new Layout("Passed", List.of(new Field("at", Kind.TRIPLE), new Field("faces", Kind.TRIPLE),
-                new Field("from", Kind.TRIPLE)));
+        return passed;
     }
 
     /**
@@ -82,11 +119,7 @@ public record Laid(boolean rays) {
      * is made. Lights light only a look built to draw with them (its constant {@code LAMPS}).
      */
     public Layout frame() {
-        return new Layout("Frame", List.of(new Field("seen", Kind.MATRIX), new Field("sunTowards", Kind.TRIPLE),
-                new Field("sun", Kind.TRIPLE), new Field("ambient", Kind.TRIPLE), new Field("sky", Kind.TRIPLE),
-                new Field("ground", Kind.TRIPLE), new Field("beam", Kind.MATRIX), new Field("eased", Kind.PAIR),
-                new Field("rays", Kind.PAIR), new Field("mirrors", Kind.REAL),
-                new Field("bright", Kind.REAL), new Field("eye", Kind.TRIPLE), new Field("lamps", Kind.QUAD)));
+        return frame;
     }
 
     /**
@@ -145,7 +178,6 @@ public record Laid(boolean rays) {
      * material: one look then draws a thing of any colour.
      */
     public Layout draw() {
-        return new Layout("Draw", List.of(new Field("placed", Kind.MATRIX), new Field("coarsened", Kind.REAL),
-                new Field("tint", Kind.TRIPLE)));
+        return draw;
     }
 }

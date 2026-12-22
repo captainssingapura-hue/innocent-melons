@@ -61,12 +61,14 @@ class RiddenPictureTest {
         final Riding riding = new Riding(new Ridge().road(new AoTai().chart().base().called().datum()));
         // it was kept when a ride from the keys kept to the road's line as well
         System.setProperty("ride.line", "true");
+        System.setProperty("ride.control", "lean");
         final Ridden ridden = new Ridden(new Replayed(kept), Optional.empty(), Optional.empty(), riding,
                 new Aboard(new Cover()), riding.first(200), machine -> { }, NOTHING);
         for (int step = 0; step < 60 * Ridable.RATE + 1 && !ridden.over(); step++) {
             ridden.stepped(1.0 / Ridable.RATE);
         }
         System.clearProperty("ride.line");
+        System.clearProperty("ride.control");
         System.out.printf(Locale.ROOT, "the kept ride played back for its first minute without going astray, to %s%n",
                 ridden.now().going().at());
     }

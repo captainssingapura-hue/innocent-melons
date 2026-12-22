@@ -4,7 +4,7 @@ package com.example.fxsuite.vulkan.layout;
 public record Field(String name, Kind kind) {
 
     public Field {
-        if (!name.matches("[a-z][A-Za-z0-9]*")) {
+        if (!new Worded(name).is(false)) {
             throw new IllegalArgumentException("a field's name is a word the shader's language takes: " + name);
         }
     }
