@@ -17,10 +17,10 @@ import java.util.List;
  * A row of shop houses as the structure it is raised of and nothing else, in its own frame: across along the street,
  * up, and along from its front, which faces the street, to its back; its middle on the ground at its plan's middle. A
  * floor at every level, right across but where a unit under it is said to be open, a strip of it left over each wall's
- * line as a beam; a wall at each end and at the back, storey by storey; on each line between two bays a shear wall in
+ * line as a beam; a wall at each end, storey by storey; on each line between two bays a shear wall in
  * the segments said, the same through every storey; under an arcade a pier at each line's front and a beam between;
- * and a parapet round the roof. No front, glass or board: those are whatever is let in it. It is drawn fronting the
- * least along, and stands turned half round, fronting the most along as everything is made.
+ * and a parapet round the roof; and its own front to every unit and its back windows ({@link Openings}). It is drawn
+ * fronting the least along, and stands turned half round, fronting the most along as everything is made.
  */
 record Raised(Bays bays, Finish finish, Walls walls, Open open) {
 
@@ -48,8 +48,10 @@ record Raised(Bays bays, Finish finish, Walls walls, Open open) {
             final double low = frame().levels().get(storey);
             final double high = frame().levels().get(storey + 1) - Bays.SLAB;
             walls(all, low, high, bays.face(storey));
-            all.add(of(outside(), -wide, wide, low, high, bays.backWall(), deep));
         }
+        final Openings openings = new Openings(bays, outside());
+        all.addAll(openings.fronts());
+        all.addAll(openings.backs());
         if (bays.back() > 0) {
             final double under = frame().levels().get(1) - Bays.SLAB;
             all.add(of(outside(), -wide, wide, under - BEAM, under, -deep, -deep + RowBearsOf.PIER));

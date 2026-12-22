@@ -4,7 +4,7 @@ import melons.innocent.core.faces.Faces;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Frame;
-import melons.innocent.shophouses.core.Units;
+import melons.innocent.towers.core.Units;
 import melons.innocent.tenancies.core.Kept;
 import melons.innocent.tenancies.core.Levels;
 import melons.innocent.tenancies.core.Room;
@@ -31,7 +31,7 @@ record Hosted(Units units, Faces faces) {
     /** Whether the units of {@code letting} are all of it. */
     boolean holds(final Letting letting) {
         return letting.bay() >= 0 && letting.storey() >= 0 && letting.bays() > 0 && letting.storeys() > 0
-                && letting.bay() + letting.bays() <= units.bays() && letting.storey() + letting.storeys()
+                && letting.bay() + letting.bays() <= units.divisions() && letting.storey() + letting.storeys()
                 <= units.storeys();
     }
 
@@ -40,7 +40,7 @@ record Hosted(Units units, Faces faces) {
      * only what is in every one of them, so a ground storey that stands back under an arcade sets the front of all.
      */
     Bounds room(final Letting letting) {
-        final List<Bounds> rooms = units.all().stream().filter(unit -> letting.takes(unit.bay(), unit.storey()))
+        final List<Bounds> rooms = units.all().stream().filter(unit -> letting.takes(unit.division(), unit.storey()))
                 .map(Units.Unit::room).toList();
         final Bounds all = rooms.stream().reduce(Bounds::and).orElseThrow();
         final double front = rooms.stream().mapToDouble(room -> room.least().along()).max().orElseThrow();
@@ -81,7 +81,7 @@ record Hosted(Units units, Faces faces) {
         final List<Double> tops = new ArrayList<>();
         for (int storey = letting.storey(); storey < letting.storey() + letting.storeys(); storey++) {
             final int on = storey;
-            tops.add(units.all().stream().filter(unit -> unit.bay() == letting.bay() && unit.storey() == on)
+            tops.add(units.all().stream().filter(unit -> unit.division() == letting.bay() && unit.storey() == on)
                     .findFirst().orElseThrow().room().least().up() - lowest);
         }
         return new Levels(tops);

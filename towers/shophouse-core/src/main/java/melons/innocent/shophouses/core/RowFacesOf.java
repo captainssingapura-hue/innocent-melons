@@ -11,8 +11,9 @@ import melons.innocent.towers.core.Skeleton;
 import java.util.List;
 
 /**
- * The faces of a row of shop houses: every piece of the structure it is raised of, each in what it is made of. Nothing
- * that is let in it is among them.
+ * The faces of a row of shop houses, as it makes them: every piece of the structure it is raised of, and its own front
+ * to every unit, each in what it is made of; the fronts of those a tenant fits out are left out over this, as for every
+ * building. Nothing that is let in it is among them.
  */
 public record RowFacesOf(Attribute skeleton, Attribute arcade, Attribute finish, Attribute walls, Attribute open)
         implements Derivation {

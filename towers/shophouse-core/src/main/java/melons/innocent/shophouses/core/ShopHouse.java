@@ -22,6 +22,7 @@ import melons.innocent.towers.core.BoxesOfFaces;
 import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.core.Skeleton;
 import melons.innocent.towers.core.Storeys;
+import melons.innocent.towers.core.Units;
 
 import java.util.HashMap;
 import java.util.List;
@@ -73,11 +74,6 @@ public record ShopHouse() implements Generic {
         return its("open");
     }
 
-    /** The sub-units it offers to be let, one to each bay and storey: its {@link Units}. */
-    public Attribute units() {
-        return its("units");
-    }
-
     @Override
     public Attribute attached() {
         return its("attached");
@@ -112,8 +108,9 @@ public record ShopHouse() implements Generic {
         return new Attribute(kind(), name);
     }
 
+    /** What a row says of itself; its units are its own, a bay of a storey each, within the walls about it. */
     @Override
-    public Map<Attribute, Slot> all() {
+    public Map<Attribute, Slot> own() {
         final Map<Attribute, Slot> slots = new HashMap<>();
         slots.put(row(), new Slot(Row.class, new Source.Usual(new Row(6, 450, 1_200))));
         slots.put(storeys(), new Slot(Storeys.class, new Source.Usual(new Storeys(4, 420, 300))));
