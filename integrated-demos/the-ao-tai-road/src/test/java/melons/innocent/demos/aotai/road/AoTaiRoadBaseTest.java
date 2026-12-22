@@ -206,9 +206,10 @@ class AoTaiRoadBaseTest {
         assertEquals(0, floors);
     }
 
+    /** The plain sections' works: forks have no tunnels. */
     private Map<String, PlainWorks> works() {
-        return new RidgeRoads().map().sections().stream().collect(Collectors.toMap(one -> one.section().name(),
-                one -> (PlainWorks) one.section().works()));
+        return new RidgeRoads().map().sections().stream().filter(one -> one.section().works() instanceof PlainWorks)
+                .collect(Collectors.toMap(one -> one.section().name(), one -> (PlainWorks) one.section().works()));
     }
 
     private Sited sited(final Base base) {

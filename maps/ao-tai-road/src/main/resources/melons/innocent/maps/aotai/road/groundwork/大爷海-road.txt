@@ -1,0 +1,232 @@
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge 大爷海 Road, 0 to 267 m: bridge
+supports 0.000 267.000 大爷海 Road
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 29.2  3.00 1.50  21.5  0.0000
+pier 58.5  3.00 1.50  29.0  0.0000
+pier 87.7  3.00 1.50  32.0  0.0000
+pier 117.0  3.00 1.50  30.0  0.0000
+pier 146.2  3.00 1.50  25.5  0.0000
+pier 175.5  3.00 1.50  19.0  0.0000
+pier 204.7  3.00 1.50  13.0  0.0000
+pier 234.0  3.00 1.50  8.5  0.0000
+clears 1.000 2.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork 大爷海 Road, 267 to 468 m: earthwork
+supports 267.000 468.000 大爷海 Road
+left 0.0  1.000 0.5  1.000 7.0
+left 18.3  1.000 0.5  1.000 7.0
+left 36.6  1.000 0.5  1.000 5.0
+left 54.9  1.000 0.5  1.000 3.5
+left 73.2  1.000 0.5  0.667 16.0
+left 91.5  1.000 0.5  0.667 18.5
+left 109.8  1.000 0.5  0.667 18.5
+left 128.0  1.000 0.5  0.667 18.5
+left 146.3  1.000 0.5  0.667 11.5
+left 164.6  1.000 0.5  1.000 6.5
+left 182.9  1.000 0.5  4.000 1.5
+left 201.2  1.000 2.0  4.000 1.5
+right 0.0  1.000 1.5  1.000 6.0
+right 18.3  1.000 3.5  0.667 1.5
+right 36.6  1.000 4.5  0.667 0.5
+right 54.9  1.000 5.0  0.667 0.5
+right 73.2  1.000 5.0  0.667 0.5
+right 91.5  1.000 4.5  0.667 0.5
+right 109.8  1.000 4.5  0.667 0.5
+right 128.0  1.000 6.0  0.667 0.5
+right 146.3  1.000 6.5  0.667 0.5
+right 164.6  1.000 6.5  0.667 0.5
+right 182.9  1.000 6.5  0.667 0.5
+right 201.2  1.000 6.5  4.000 1.5
+deep 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge 大爷海 Road, 468 to 735 m: bridge
+supports 468.000 735.000 大爷海 Road
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 29.8  3.00 1.50  9.5  0.0000
+pier 59.6  3.00 1.50  13.0  0.0000
+pier 89.3  3.00 1.50  14.5  0.0000
+pier 119.1  3.00 1.50  16.0  0.0000
+pier 148.9  3.00 1.50  18.5  0.0000
+pier 178.7  3.00 1.50  18.5  0.0000
+pier 208.5  3.00 1.50  16.0  0.0000
+pier 238.2  3.00 1.50  10.0  0.0000
+clears 1.000 21.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork 大爷海 Road, 735 to 897 m: earthwork
+supports 735.000 897.000 大爷海 Road
+left 0.0  1.000 9.0  4.000 1.5
+left 18.2  1.000 0.5  4.000 1.5
+left 36.3  1.000 0.5  1.000 9.5
+left 54.5  1.000 0.5  1.000 6.5
+left 72.6  1.000 0.5  1.000 1.5
+left 90.8  1.000 0.5  0.667 10.0
+left 108.9  1.000 0.5  0.667 11.0
+left 127.1  1.000 0.5  0.667 14.0
+left 145.2  1.000 1.0  0.667 20.0
+left 163.4  1.000 1.0  0.667 20.0
+right 0.0  2.000 3.5  4.000 1.5
+right 18.2  2.000 5.5  0.667 0.5
+right 36.3  2.000 5.5  0.667 0.5
+right 54.5  2.000 6.0  0.667 0.5
+right 72.6  2.000 6.0  0.667 0.5
+right 90.8  2.000 5.5  0.667 0.5
+right 108.9  2.000 5.0  0.667 0.5
+right 127.1  2.000 5.0  0.667 0.5
+right 145.2  1.000 16.0  0.667 20.0
+right 163.4  1.000 6.5  0.667 20.0
+deep 6.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge 大爷海 Road, 897 to 986 m: bridge
+supports 897.000 986.000 大爷海 Road
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 29.9  3.00 1.50  8.0  0.0000
+pier 59.9  3.00 1.50  8.0  0.0000
+clears 1.000 10.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork 大爷海 Road, 986 to 1085 m: earthwork
+supports 986.000 1085.000 大爷海 Road
+left 0.0  1.000 1.5  0.667 18.0
+left 16.8  1.000 0.5  0.667 18.0
+left 33.7  1.000 0.5  0.667 15.0
+left 50.5  1.000 0.5  0.667 12.5
+left 67.4  1.000 0.5  0.667 13.0
+left 84.2  1.000 0.5  0.667 17.5
+left 101.0  1.000 1.0  0.667 17.5
+right 0.0  1.000 4.5  0.667 16.5
+right 16.8  1.000 5.5  0.667 0.5
+right 33.7  1.000 5.5  0.667 0.5
+right 50.5  1.000 5.5  0.667 0.5
+right 67.4  1.000 5.5  0.667 0.5
+right 84.2  1.000 5.0  0.667 0.5
+right 101.0  1.000 3.5  0.667 17.0
+deep 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge 大爷海 Road, 1085 to 1155 m: bridge
+supports 1085.000 1155.000 大爷海 Road
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 23.3  3.00 1.50  7.0  0.0000
+pier 46.7  3.00 1.50  7.0  0.0000
+clears 1.000 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork 大爷海 Road, 1155 to 1421 m: earthwork
+supports 1155.000 1421.000 大爷海 Road
+left 0.0  1.000 0.5  0.667 17.0
+left 19.0  1.000 0.5  0.667 17.0
+left 38.0  1.000 0.5  0.667 7.5
+left 57.0  1.000 0.5  0.667 4.0
+left 76.0  1.000 0.5  0.667 2.5
+left 95.0  1.000 0.5  0.667 2.5
+left 114.0  1.000 0.5  0.667 2.5
+left 133.1  1.000 0.5  0.667 2.0
+left 152.1  1.000 0.5  0.667 2.0
+left 171.1  1.000 0.5  0.667 2.0
+left 190.1  1.000 2.0  0.667 2.0
+left 209.1  1.000 4.5  0.667 1.5
+left 228.1  1.000 4.5  0.667 0.5
+left 247.1  1.000 4.5  0.667 0.5
+left 266.1  1.000 12.0  0.667 0.5
+right 0.0  1.000 0.5  0.667 17.0
+right 19.0  1.000 2.5  0.667 2.0
+right 38.0  1.000 2.5  0.667 1.0
+right 57.0  1.000 2.5  0.667 0.5
+right 76.0  1.000 2.5  0.667 0.5
+right 95.0  1.000 2.0  0.667 0.5
+right 114.0  1.000 1.5  0.667 0.5
+right 133.1  1.000 1.5  0.667 0.5
+right 152.1  1.000 1.0  0.667 1.0
+right 171.1  1.000 2.0  0.667 1.0
+right 190.1  1.000 4.5  0.667 1.0
+right 209.1  1.000 7.5  0.667 0.5
+right 228.1  1.000 10.5  0.667 0.5
+right 247.1  1.000 12.0  0.667 0.5
+right 266.1  1.000 12.0  0.667 0.5
+deep 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+box 大爷海 Road, 1421 to 1441 m: box tunnel
+supports 1421.000 1441.000 大爷海 Road
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 1.00 scree
+windows left 2.40  4  3.00 1.00  1.30 4.30
+beside left 1.10
+slope 0.0  0.020 11.5
+slope 5.0  0.020 11.5
+slope 9.9  0.020 7.5
+slope 14.9  0.020 7.0
+slope 19.8  0.020 6.0
+beside right 7.30
+slope 0.0  1.000 2.0
+slope 5.0  1.000 2.0
+slope 9.9  1.000 2.5
+slope 14.9  1.000 2.5
+slope 19.8  1.000 2.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork 大爷海 Road, 1441 to 1496 m: earthwork
+supports 1441.000 1496.000 大爷海 Road
+left 0.0  1.000 12.0  0.667 0.5
+left 18.7  1.000 3.0  0.667 9.5
+left 37.4  1.000 2.0  1.000 12.0
+left 56.1  1.000 1.0  1.000 12.0
+right 0.0  1.000 12.5  0.667 0.5
+right 18.7  1.000 12.5  0.667 0.5
+right 37.4  1.000 10.5  1.000 12.0
+right 56.1  1.000 7.5  1.000 12.0
+deep 6.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge 大爷海 Road, 1496 to 1582 m: bridge
+supports 1496.000 1582.000 大爷海 Road
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 29.0  3.00 1.50  8.5  0.0000
+pier 58.0  3.00 1.50  9.5  0.0000
+clears 1.000 8.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork 大爷海 Road, 1582 to 1710 m: earthwork
+supports 1582.000 1710.000 大爷海 Road
+left 0.0  1.000 0.5  0.667 15.5
+left 18.5  1.000 1.0  0.667 15.5
+left 36.9  1.000 2.5  0.667 7.0
+left 55.4  1.000 2.5  0.667 0.5
+left 73.8  1.000 5.5  0.667 0.5
+left 92.3  1.000 9.0  0.667 0.5
+left 110.8  1.000 13.5  0.667 0.5
+left 129.2  1.000 13.5  0.667 0.5
+right 0.0  1.000 3.5  0.667 15.0
+right 18.5  1.000 5.5  0.667 1.0
+right 36.9  1.000 5.5  0.667 0.5
+right 55.4  1.000 5.5  0.667 0.5
+right 73.8  1.000 4.5  0.667 0.5
+right 92.3  1.000 4.5  0.667 0.5
+right 110.8  1.000 4.5  0.667 0.5
+right 129.2  1.000 11.0  0.667 0.5
+deep 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge 大爷海 Road, 1710 to 1741 m: bridge
+supports 1710.000 1740.799 大爷海 Road
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 15.4  3.00 1.50  2.5  0.0000
+clears 1.000 17.5

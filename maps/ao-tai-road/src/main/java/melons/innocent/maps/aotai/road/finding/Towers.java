@@ -9,6 +9,7 @@ import melons.innocent.maps.aotai.AoTai;
 import melons.innocent.maps.aotai.road.Ramp;
 import melons.innocent.maps.aotai.road.RidgeGroundworks;
 import melons.innocent.maps.aotai.road.RidgeRoads;
+import melons.innocent.road.sections.Owned;
 import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.PlainWorks;
 
@@ -93,8 +94,9 @@ public final class Towers {
 
     /** How long a section is, to the millimetre, which is how it is written down. */
     private double length(final String section) {
-        return new RidgeRoads().map().sections().stream().map(one -> (PlainSection) one.section()).filter(one -> one
-                .name().equals(section)).mapToDouble(one -> Math.floor(new PlainWorks(one).length() * 10) / 1_000)
+        return new RidgeRoads().map().sections().stream().map(Owned::section).filter(PlainSection.class::isInstance)
+                .map(PlainSection.class::cast).filter(one -> one.name().equals(section)).mapToDouble(one -> Math.floor(
+                        new PlainWorks(one).length() * 10) / 1_000)
                 .findFirst().orElseThrow();
     }
 }

@@ -19,7 +19,7 @@ public record AoTaiBase() {
     private static final int FINE = 5;
 
     public Base base() {
-        final RealLand real = new RealLand(new Place("aotai"), FINE);
+        final RealLand real = new RealLand(new Place("aotai"), new AoTaiLakes().all(), FINE);
         return new Mapped(real).base("The Ao-Tai ridge, from real elevation data, and what is built there",
                 List.of(new Tower()), new OnAoTai().composed(), new Start(real).at());
     }

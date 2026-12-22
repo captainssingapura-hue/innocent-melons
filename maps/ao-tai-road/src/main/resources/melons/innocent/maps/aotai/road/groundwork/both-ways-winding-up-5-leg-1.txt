@@ -296,39 +296,22 @@ pier 50.9  3.00 1.50  7.0  0.0000
 clears 1.000 8.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Both ways winding up 5 leg 1, 2274 to 2430 m: earthwork
-supports 2274.000 2430.000 Both ways winding up 5 leg 1
+earthwork Both ways winding up 5 leg 1, 2274 to 2410 m: earthwork
+supports 2274.000 2409.933 Both ways winding up 5 leg 1
 left 0.0  1.000 2.5  4.000 1.5
-left 17.9  1.000 3.5  4.000 1.5
-left 35.7  1.000 5.5  0.667 5.0
-left 53.6  1.000 5.5  0.667 0.5
-left 71.4  1.000 5.5  0.667 0.5
-left 89.3  1.000 5.0  0.667 0.5
-left 107.2  1.000 4.5  0.667 0.5
-left 125.0  1.000 3.0  0.667 1.5
-left 142.9  1.000 1.5  0.667 10.0
-left 160.8  1.000 0.5  0.667 10.0
+left 19.8  1.000 4.0  4.000 1.5
+left 39.5  1.000 5.5  0.667 1.0
+left 59.3  1.000 5.5  0.667 0.5
+left 79.0  1.000 5.5  0.667 0.5
+left 98.8  1.000 4.5  0.667 0.5
+left 118.5  1.000 3.5  0.667 1.0
+left 138.3  1.000 2.0  0.667 6.0
 right 0.0  1.000 6.5  4.000 1.5
-right 17.9  1.000 6.5  0.667 0.5
-right 35.7  1.000 6.5  0.667 0.5
-right 53.6  1.000 6.0  0.667 0.5
-right 71.4  1.000 6.0  0.667 0.5
-right 89.3  1.000 5.0  0.667 0.5
-right 107.2  1.000 4.0  0.667 3.0
-right 125.0  1.000 2.0  0.667 7.5
-right 142.9  1.000 0.5  0.667 10.0
-right 160.8  1.000 0.5  0.667 10.0
+right 19.8  1.000 6.5  0.667 0.5
+right 39.5  1.000 6.5  0.667 0.5
+right 59.3  1.000 6.0  0.667 0.5
+right 79.0  1.000 5.5  0.667 0.5
+right 98.8  1.000 4.5  0.667 1.0
+right 118.5  1.000 3.0  0.667 6.5
+right 138.3  1.000 1.0  0.667 6.5
 deep 5.0
-
-# Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Both ways winding up 5 leg 1, 2430 to 2568 m: bridge
-supports 2430.000 2567.515 Both ways winding up 5 leg 1
-slab 0.30
-girder 3.00
-deep 0.00  1.50
-pier 28.4  3.00 1.50  6.5  0.0000
-pier 56.7  3.00 1.50  7.0  0.0000
-pier 85.1  3.00 1.50  8.5  0.0000
-pier 113.4  3.00 1.50  12.0  0.0000
-pier 140.9  3.00 1.50  17.5  0.0000
-clears 1.000 1.0

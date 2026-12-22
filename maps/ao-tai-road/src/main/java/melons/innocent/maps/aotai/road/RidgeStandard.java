@@ -42,6 +42,9 @@ public record RidgeStandard() implements Standard<RidgeRoad> {
     private static final double OUTER = 225;
     private static final double APART = 90;
     private static final double PAINTED = 15;
+    /** How wide a lane of a road to a lake is, and the shoulder beside it. */
+    private static final double SIDE_LANE = 325;
+    private static final double SIDE_SHOULDER = 75;
     /** A kerb: how wide, and how high over the pavement's edge, in centimetres. */
     private static final double KERB_WIDE = 15;
     private static final double KERB_HIGH = 10;
@@ -75,6 +78,20 @@ public record RidgeStandard() implements Standard<RidgeRoad> {
     public Dressing bothWaysDressed() {
         final Dressing usual = dressing();
         return usual.with(usual.marks().between(new Mark(PAINTED, Mark.Paint.YELLOW)));
+    }
+
+    /**
+     * What lies across a road to a lake, smaller than the ridge's for both ways: a lane either way, a narrow shoulder
+     * outside each, and between them nothing but the line painted on them.
+     */
+    public Lanes sideRoad() {
+        return new Lanes(SIDE_SHOULDER, List.of(SIDE_LANE, SIDE_LANE), SIDE_SHOULDER);
+    }
+
+    /** How that is shared: a lane either way with its shoulder on the right, nothing between the two. */
+    public BothWays sideShared() {
+        final Lanes way = new Lanes(0, List.of(SIDE_LANE), SIDE_SHOULDER);
+        return new BothWays(way, 0, way);
     }
 
     /** What a road of either class has besides its pavement: what the common standard has along any, and a kerb. */
@@ -117,7 +134,7 @@ public record RidgeStandard() implements Standard<RidgeRoad> {
     private double steepest(final RidgeRoad asked) {
         return switch (asked) {
             case ALONG, WINDING -> STEEPEST;
-            case CLIMBING, HAIRPIN -> CLIMBS;
+            case CLIMBING, HAIRPIN, SLIP -> CLIMBS;
         };
     }
 }
