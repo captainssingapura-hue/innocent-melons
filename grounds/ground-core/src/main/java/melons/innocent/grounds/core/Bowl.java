@@ -8,9 +8,9 @@ import java.util.List;
 
 /**
  * A hollow in the land under a level, as the bed of a lake: an oval round its middle, deepest there and rising to the
- * level at its rim, ever less steeply the nearer the middle; and beyond its rim a bank, rising as steeply as it goes
- * out, which is cut back to wherever the land is lower. It is the bed alone; whatever fills it is another thing's. In
- * centimetres, its heights from the land's height of nothing.
+ * level at its rim, ever less steeply the nearer the middle; and beyond its rim a bank, rising twice as steeply as it
+ * goes out, as a cirque's wall may, which is cut back to wherever the land is lower. It is the bed alone; whatever
+ * fills it is another thing's. In centimetres, its heights from the land's height of nothing.
  *
  * @param across  where its middle is, east of the land's
  * @param along   and north
@@ -26,8 +26,9 @@ public record Bowl(double across, double along, double length, double width, dou
     /** How many corners each ring of it has, and how many rings there are from its middle out. */
     private static final int SIDES = 32;
     private static final int RINGS = 8;
-    /** How far out its bank goes, and as far up: where the land is higher still, the land is left as it is. */
-    private static final double BANK = 3_000;
+    /** How far out its bank goes, and how far up: where the land is higher still, the land is left as it is. */
+    private static final double OUT = 4_000;
+    private static final double UP = 8_000;
 
     public Bowl {
         if (!(length > 0) || !(width > 0) || !(deepest > 0)) {
@@ -56,12 +57,12 @@ public record Bowl(double across, double along, double length, double width, dou
         return new Trench(flats);
     }
 
-    /** A corner of the top of its bank, as far out from its rim as it is up from that. */
+    /** A corner of the top of its bank, out from its rim the way its middle is not. */
     private Spot bank(final int side) {
         final Spot rim = at(RINGS, side);
         final Spot out = rim.minus(new Spot(across, rim.up(), along));
-        final Spot more = out.times(BANK / out.length());
-        return new Spot(rim.across() + more.across(), rim.up() + BANK, rim.along() + more.along());
+        final Spot more = out.times(OUT / out.length());
+        return new Spot(rim.across() + more.across(), rim.up() + UP, rim.along() + more.along());
     }
 
     /** A corner of one of its rings, the rings counted from its middle out. */

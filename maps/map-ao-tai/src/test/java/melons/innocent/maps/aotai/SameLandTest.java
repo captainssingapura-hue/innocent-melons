@@ -47,19 +47,20 @@ class SameLandTest {
     }
 
     @Test
-    void underTheWaterOfItsLakeItsBedGoesDownAsDeepAsItIsTold() throws IOException {
+    void underTheWaterOfEachOfItsLakesItsBedGoesDownAsDeepAsItIsSaid() throws IOException {
         final AoTai ridge = ridge();
         final Base base = ridge.chart().base();
-        final Lake lake = new AoTaiLakes().all().getFirst();
-        final var middle = ridge.map().point(lake.north(), lake.east());
         final double over = base.called().datum();
-        // the elevation data has the top of its water there; the walk stands on its bed
-        assertEquals((lake.surface() - lake.deepest()) * 100, base.natural().high(middle.x() * 100, middle.z() * 100)
-                + over, 1);
         final Underneath walked = new Underneath(new InScene(new Sited(base.natural(), base.kinds(), base.composed())
                 .scene(), false), -100_000);
-        assertEquals((lake.surface() - lake.deepest()) * 100, walked.under(middle.x() * 100, middle.z() * 100) + over,
-                50);
+        assertEquals(3, new AoTaiLakes().all().size(), "大爷海, 二爷海 and 玉皇池");
+        for (final Lake lake : new AoTaiLakes().all()) {
+            final var middle = ridge.map().point(lake.north(), lake.east());
+            final double bed = (lake.surface() - lake.deepest()) * 100;
+            // the elevation data has the top of its water there; the walk stands on its bed
+            assertEquals(bed, base.natural().high(middle.x() * 100, middle.z() * 100) + over, 1, lake.name());
+            assertEquals(bed, walked.under(middle.x() * 100, middle.z() * 100) + over, 50, lake.name());
+        }
     }
 
     @Test
