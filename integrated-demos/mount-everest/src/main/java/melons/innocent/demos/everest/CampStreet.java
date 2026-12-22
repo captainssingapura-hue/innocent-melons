@@ -237,7 +237,7 @@ public record CampStreet(Relief natural, ShopHouse kind, double across, double a
 
     /** A shop let in {@code line} with its signage as the overrides say, the brand's where they say nothing of it. */
     private Letting signed(final Letting letting, final Line line, final List<Signage> usual) {
-        if (!(letting.standard() instanceof Shop shop) || !usual.contains(shop.board())) {
+        if (!(letting.standard().orElse(null) instanceof Shop shop) || !usual.contains(shop.board())) {
             return letting;
         }
         final Brand brand = line.brands().get(usual.indexOf(shop.board()));

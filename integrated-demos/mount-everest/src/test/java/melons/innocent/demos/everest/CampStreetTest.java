@@ -12,6 +12,7 @@ import melons.innocent.grounds.works.Filled;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.tenancies.brands.Brands;
 import melons.innocent.tenancies.core.Signage;
+import melons.innocent.tenancies.core.Standard;
 import melons.innocent.tenancies.core.Tenancy;
 import melons.innocent.tenancies.lettings.Tenanted;
 import melons.innocent.tenancies.lettings.Tenants;
@@ -126,7 +127,7 @@ class CampStreetTest {
         final List<String> real = List.of("MIXUE", "GUMING", "CHABAIDAO", "AUNTEA", "LUCKIN", "COTTI", "CHAGEE",
                 "WALLACE", "TASTIEN", "KFC", "MCDONALD", "LAWSON", "FAMILYMART", "7-ELEVEN", "MEIYIJIA");
         street.built().lettings().all().forEach(letting -> real.forEach(chain -> assertFalse((letting.address() + " "
-                + letting.standard().said()).toUpperCase(Locale.ROOT).contains(chain), letting.said())));
+                + letting.standard().map(Standard::said).orElse("")).toUpperCase(Locale.ROOT).contains(chain), letting.said())));
     }
 
     @Test

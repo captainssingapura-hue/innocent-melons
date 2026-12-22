@@ -142,4 +142,20 @@ class LettingsTest {
         assertEquals(Optional.of(new Path("the first shop")), scene.space(frame.outward(new Spot(0, 150, 0))));
         assertFalse(scene.roots().contains("the first shop"));
     }
+
+    @Test
+    void whatDoesNothingSpeaksForItsUnitsAndLeavesTheRowAsItIsWhereATenantFitsItsOwnOut() {
+        final Existence row = row("the row", 4, 2);
+        final Lettings lettings = new Lettings(List.of(new Letting("the row", 0, 2, 0, 2, "left as it is"),
+                new Letting("the row", 2, 2, 0, 2, "a restaurant", new FastFood(red))));
+        assertEquals(List.of(), lettings.problems(rows, List.of(row)));
+        assertEquals(1, lettings.let(rows, List.of(row)).all().size(), "no tenancy where nothing is done");
+        assertEquals(Set.of(new Open.Cell(2, 0), new Open.Cell(3, 0)), Set.copyOf(lettings.open("the row").cells()),
+                "a floor left out only under the restaurant's upper storey");
+        assertEquals(Set.of(new Open.Cell(2, 0), new Open.Cell(2, 1), new Open.Cell(3, 0), new Open.Cell(3, 1)), Set
+                .copyOf(lettings.taken("the row").cells()), "and only its own fronts");
+        final List<String> twice = new Lettings(List.of(new Letting("the row", 0, 1, 0, 1, "left as it is"),
+                new Letting("the row", 0, 0, "a shop", new Shop(red, false)))).problems(rows, List.of(row));
+        assertEquals(1, twice.size(), "its units are spoken for: " + twice);
+    }
 }

@@ -10,6 +10,7 @@ import melons.innocent.core.attributes.Resolver;
 import melons.innocent.core.faces.Faces;
 import melons.innocent.shophouses.core.Open;
 import melons.innocent.shophouses.core.ShopHouse;
+import melons.innocent.shophouses.core.Taken;
 import melons.innocent.shophouses.core.Units;
 import melons.innocent.tenancies.core.Tenancy;
 import melons.innocent.towers.core.Matrix;
@@ -49,11 +50,14 @@ public record Lettings(List<Letting> all, Tenancy kind) {
         this(all, new Tenancy());
     }
 
-    /** Which floors of {@code host} are left out: over every storey but the highest of whatever is let over several. */
+    /**
+     * Which floors of {@code host} are left out: over every storey but the highest of whatever is let over several to a
+     * tenant; what does nothing leaves the building as it is.
+     */
     public Open open(final String host) {
         final List<Open.Cell> cells = new ArrayList<>();
         for (final Letting letting : all) {
-            if (letting.host().equals(host)) {
+            if (letting.host().equals(host) && letting.standard().isPresent()) {
                 for (int bay = letting.bay(); bay < letting.bay() + letting.bays(); bay++) {
                     for (int storey = letting.storey(); storey + 1 < letting.storey() + letting.storeys();
                          storey++) {
@@ -65,13 +69,32 @@ public record Lettings(List<Letting> all, Tenancy kind) {
         return new Open(cells);
     }
 
-    /** {@code host}, a building of {@code rows}, told which of its floors to leave out; any other building as it is. */
+    /** Which units of {@code host} a tenant fits out, its own fronts left out: none that what does nothing takes. */
+    public Taken taken(final String host) {
+        final List<Open.Cell> cells = new ArrayList<>();
+        for (final Letting letting : all) {
+            if (letting.host().equals(host) && letting.standard().isPresent()) {
+                for (int bay = letting.bay(); bay < letting.bay() + letting.bays(); bay++) {
+                    for (int storey = letting.storey(); storey < letting.storey() + letting.storeys(); storey++) {
+                        cells.add(new Open.Cell(bay, storey));
+                    }
+                }
+            }
+        }
+        return new Taken(cells);
+    }
+
+    /**
+     * {@code host}, a building of {@code rows}, told which of its floors to leave out and which of its own fronts; any
+     * other building as it is.
+     */
     public Existence opened(final Existence host, final ShopHouse rows) {
         if (!host.id().kind().equals(rows.kind())) {
             return host;
         }
         final Map<Attribute, ValueObject> given = new HashMap<>(host.given());
         given.put(rows.open(), open(host.id().address()));
+        given.put(rows.taken(), taken(host.id().address()));
         return new Existence(host.id(), given);
     }
 
@@ -116,7 +139,10 @@ public record Lettings(List<Letting> all, Tenancy kind) {
             return List.of(letting.said() + " lies outside it, which has " + hosted.units().bays() + " bays and "
                     + hosted.units().storeys() + " storeys");
         }
-        final List<String> problems = new ArrayList<>(letting.standard().problems(hosted.own(letting),
+        if (letting.standard().isEmpty()) {
+            return List.of();
+        }
+        final List<String> problems = new ArrayList<>(letting.standard().orElseThrow().problems(hosted.own(letting),
                 hosted.kept(letting), hosted.levels(letting)).stream().map(one -> letting.said() + ": " + one)
                 .toList());
         if (problems.isEmpty()) {
@@ -127,7 +153,8 @@ public record Lettings(List<Letting> all, Tenancy kind) {
     }
 
     private Map<Attribute, ValueObject> given(final Hosted hosted, final Letting letting) {
-        return letting.standard().given(kind, hosted.own(letting), hosted.kept(letting), hosted.levels(letting));
+        return letting.standard().orElseThrow().given(kind, hosted.own(letting), hosted.kept(letting), hosted.levels(
+                letting));
     }
 
     /**
@@ -141,13 +168,14 @@ public record Lettings(List<Letting> all, Tenancy kind) {
         }
         final List<Tenanted> tenanted = new ArrayList<>();
         final List<Matrix.Stood> stood = new ArrayList<>();
-        for (final Letting letting : all) {
+        // what does nothing is no tenancy: its units keep the building's own structure
+        for (final Letting letting : all.stream().filter(one -> one.standard().isPresent()).toList()) {
             final Existence host = hosts.stream().filter(one -> one.id().address().equals(letting.host()))
                     .findFirst().orElseThrow();
             final Hosted hosted = hosted(rows, host);
             final Existence tenancy = kind.existence(letting.address(), given(hosted, letting));
             tenanted.add(new Tenanted(letting, tenancy, hosted.own(letting).box(), hosted.frame(letting)));
-            stood.add(new Matrix.Stood(tenancy, "tenancies", letting.standard().said(), 0, 0));
+            stood.add(new Matrix.Stood(tenancy, "tenancies", letting.standard().orElseThrow().said(), 0, 0));
         }
         return new Tenants(tenanted, new Stand(kind, new Matrix(new Tower(), stood)));
     }
