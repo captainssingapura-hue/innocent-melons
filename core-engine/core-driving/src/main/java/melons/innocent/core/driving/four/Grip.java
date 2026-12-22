@@ -96,7 +96,8 @@ public record Grip(Explaining explaining) implements Engine<Machine, Gripped, Wh
         final double most = car.locked(speed);
         final double asked = Math.clamp(blend * balanced + (1 - blend) * steered, -most, most);
         final boolean locked = steer != 0 && most > 0 && Math.abs(asked) >= most * (1 - 1e-9);
-        return new Holding.Turned(own.yaw() + (asked - own.yaw()) * (1 - Math.exp(-seconds / car.lag())), locked);
+        return new Holding.Turned(own.yaw() + (asked - own.yaw()) * (1 - Math.exp(-seconds / car.lag())), locked,
+                asked);
     }
 
     /** The last thing told among {@code events}; nothing done, if none is. */

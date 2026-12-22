@@ -23,11 +23,16 @@ record Holding(Limits limits, Slope slope, Held own, double speed) {
         }
         final Loads loads = limits.loads(slope, speed, own.yaw(), own.pushed());
         final Tyres tyres = limits.tyres();
-        final double across = limits.across(slope, speed, turned.yaw());
-        final double front = share(tyres.front(loads), pushing.front(), across * car.behind() / car.wheelbase());
-        final double rear = share(tyres.rear(loads), pushing.rear(), across * car.ahead() / car.wheelbase());
+        // what the axles hold is reckoned of the turn asked, not of the turn it has come to: a share taken of a turn
+        // that is itself still coming would be taken again each tick, and braking hard it would never turn at all
+        final double asked = limits.across(slope, speed, turned.asked());
+        final double front = share(tyres.front(loads), pushing.front(), asked * car.behind() / car.wheelbase());
+        final double rear = share(tyres.rear(loads), pushing.rear(), asked * car.ahead() / car.wheelbase());
         final double kept = Math.min(front, rear);
-        double got = across * kept;
+        final double most = Math.abs(asked) * kept;
+        final double across = limits.across(slope, speed, turned.yaw());
+        final boolean wide = Math.abs(across) > most;
+        double got = wide ? Math.copySign(most, across) : across;
         Bound bound = kept < 1 ? front <= rear ? Bound.FRONT : Bound.REAR : turned.locked() ? Bound.LOCK
                 : Bound.NOTHING;
         final double over = pressed * car.overturns();
@@ -35,8 +40,7 @@ record Holding(Limits limits, Slope slope, Held own, double speed) {
             got = Math.copySign(over, got);
             bound = Bound.OVERTURNING;
         }
-        final double yaw = bound == Bound.NOTHING || bound == Bound.LOCK ? turned.yaw()
-                : limits.turning(slope, speed, got);
+        final double yaw = wide || bound == Bound.OVERTURNING ? limits.turning(slope, speed, got) : turned.yaw();
         return new Forces(pushing.front() * front + pushing.rear() * rear, yaw, bound);
     }
 
@@ -59,9 +63,10 @@ record Holding(Limits limits, Slope slope, Held own, double speed) {
     /**
      * How fast a car's steering asks it to turn.
      *
-     * @param yaw    how fast
+     * @param yaw    how fast, a tick on, coming to what is asked with its lag
      * @param locked whether its front wheels are on their lock
+     * @param asked  how fast it is asked to turn in the end
      */
-    record Turned(double yaw, boolean locked) {
+    record Turned(double yaw, boolean locked, double asked) {
     }
 }
