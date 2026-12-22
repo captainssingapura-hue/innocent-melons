@@ -47,6 +47,7 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
         final double size = land.tile();
         final Map<Ground, List<Patch>> covered = new EnumMap<>(Ground.class);
         final double level = new Stack(land).corner(at).up();
+        final Leaning faced = new Leaning(land, new Stack(land).corner(at), top);
         final Seams seams = new Seams(top);
         final Map<Integer, List<Cell.Part>> cut = seams.cells();
         for (int row = 0; row + 1 < rows.rows(); row++) {
@@ -55,13 +56,13 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
                         top.point(column + 1, row + 1), top.point(column, row + 1));
                 final double mean = corners.stream().mapToDouble(Spot::up).average().orElseThrow();
                 if (mean > 0 && mean <= size) {
-                    final List<Spot> facings = corners.stream().map(corner -> top.leaning(corner.across(),
+                    final List<Spot> facings = corners.stream().map(corner -> faced.leaning(corner.across(),
                             corner.along())).toList();
-                    final double upward = facings.stream().mapToDouble(Spot::up).min().orElseThrow();
+                    final double upward = faced.upward(corners, facings);
                     final Ground cover = land.cover(level + mean, upward);
                     final int key = seams.key(column, row);
                     if (cut.containsKey(key)) {
-                        dug(covered, land, level, top, cut.get(key), cover);
+                        dug(covered, land, level, faced, cut.get(key), cover);
                     } else {
                         covered.computeIfAbsent(cover, ground -> new ArrayList<>()).add(new Patch(corners, facings));
                     }
@@ -73,13 +74,13 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
         final double skirt = land.skirt();
         final double rim = Math.max(land.rim(), skirt * 1.01);
         for (int point = 0; point + 1 < rows.columns(); point++) {
-            cut(covered, land, level, top, top.point(point + 1, 0), top.point(point, 0), new Spot(0, 0, -1), size,
+            cut(covered, land, level, faced, top.point(point + 1, 0), top.point(point, 0), new Spot(0, 0, -1), size,
                     at.row() == 0 ? rim : skirt);
-            cut(covered, land, level, top, top.point(point, rows.rows() - 1), top.point(point + 1,
+            cut(covered, land, level, faced, top.point(point, rows.rows() - 1), top.point(point + 1,
                     rows.rows() - 1), new Spot(0, 0, 1), size, at.row() == far ? rim : skirt);
-            cut(covered, land, level, top, top.point(0, point), top.point(0, point + 1), new Spot(-1, 0, 0), size,
+            cut(covered, land, level, faced, top.point(0, point), top.point(0, point + 1), new Spot(-1, 0, 0), size,
                     at.column() == 0 ? rim : skirt);
-            cut(covered, land, level, top, top.point(rows.columns() - 1, point + 1), top.point(
+            cut(covered, land, level, faced, top.point(rows.columns() - 1, point + 1), top.point(
                     rows.columns() - 1, point), new Spot(1, 0, 0), size, at.column() == last ? rim : skirt);
         }
         return new Faces(List.of(), covered.entrySet().stream().map(one -> new Sheet(one.getValue(),
@@ -91,11 +92,11 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
      * covered as it is all over the cell, and what is dug as it lies.
      */
     private void dug(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
-                     final Surface top, final List<Cell.Part> pieces, final Ground ground) {
+                     final Leaning faced, final List<Cell.Part> pieces, final Ground ground) {
         for (final Cell.Part piece : pieces) {
             final List<Spot> corners = piece.corners();
             final List<Spot> facings = corners.stream().map(corner -> piece.dug().map(Plane::facing).orElseGet(
-                    () -> top.leaning(corner.across(), corner.along()))).toList();
+                    () -> faced.leaning(corner.across(), corner.along()))).toList();
             final double mean = corners.stream().mapToDouble(Spot::up).average().orElseThrow();
             final Ground cover = piece.dug().isEmpty() ? ground : land.cover(level + mean, facings.stream().mapToDouble(
                     Spot::up).min().orElseThrow());
@@ -120,16 +121,16 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
      * and faces as the surface it hangs from, so it is told from that surface as little as may be.
      */
     private void cut(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
-                     final Surface top, final Spot one, final Spot other, final Spot out, final double size,
+                     final Leaning faced, final Spot one, final Spot other, final Spot out, final double size,
                      final double down) {
-        final List<Spot> along = new Edge(top).from(one, other);
+        final List<Spot> along = new Edge(faced.top()).from(one, other);
         for (int point = 0; point + 1 < along.size(); point++) {
-            straight(covered, land, level, top, along.get(point), along.get(point + 1), out, size, down);
+            straight(covered, land, level, faced, along.get(point), along.get(point + 1), out, size, down);
         }
     }
 
     private void straight(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
-                          final Surface top, final Spot one, final Spot other, final Spot out, final double size,
+                          final Leaning faced, final Spot one, final Spot other, final Spot out, final double size,
                           final double down) {
         final double rim = Math.max(land.rim(), land.skirt() * 1.01);
         final double first = Math.clamp(one.up(), 0, size);
@@ -138,8 +139,8 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
         final double beneath = Math.clamp(other.up() - down, 0, size);
         if (first > under || second > beneath) {
             final boolean skirt = down < rim;
-            final Spot faces = top.facing(one.across(), one.along());
-            final Spot facing = top.facing(other.across(), other.along());
+            final Spot faces = faced.facing(one.across(), one.along());
+            final Spot facing = faced.facing(other.across(), other.along());
             final Ground cover = skirt ? land.cover(level + (one.up() + other.up()) / 2, Math.min(faces.up(),
                     facing.up())) : Ground.ROCK;
             covered.computeIfAbsent(cover, ground -> new ArrayList<>()).add(new Patch(List.of(new Spot(one.across(),

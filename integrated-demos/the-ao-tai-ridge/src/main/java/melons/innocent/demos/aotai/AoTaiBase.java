@@ -15,8 +15,11 @@ import java.util.List;
  */
 public record AoTaiBase() {
 
+    /** How many halvings finer than its points the land is drawn near the eye and walked on, unless said. */
+    private static final int FINE = 5;
+
     public Base base() {
-        final RealLand real = new RealLand(new Place("aotai"));
+        final RealLand real = new RealLand(new Place("aotai"), FINE);
         return new Mapped(real).base("The Ao-Tai ridge, from real elevation data, and what is built there",
                 List.of(new Tower()), new OnAoTai().composed(), new Start(real).at());
     }

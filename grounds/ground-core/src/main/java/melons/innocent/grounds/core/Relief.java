@@ -2,6 +2,7 @@ package melons.innocent.grounds.core;
 
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -110,20 +111,48 @@ public record Relief(double side, double deep, double tile, double apart, double
      * drawn and walked on.
      */
     public double made(final double across, final double along) {
-        final double column = Math.clamp(Math.floor((across + side / 2) / apart), 0, Math.rint(side / apart) - 1);
-        final double row = Math.clamp(Math.floor((along + deep / 2) / apart), 0, Math.rint(deep / apart) - 1);
-        final double x = column * apart - side / 2;
-        final double z = row * apart - deep / 2;
-        final double s = Math.clamp((across - x) / apart, 0, 1);
-        final double t = Math.clamp((along - z) / apart, 0, 1);
+        // as finely as it is made: its own points, or as many halvings finer as its heights say
+        final double step = heights.map(had -> had.apart(apart)).orElse(apart);
+        final double column = Math.clamp(Math.floor((across + side / 2) / step), 0, Math.rint(side / step) - 1);
+        final double row = Math.clamp(Math.floor((along + deep / 2) / step), 0, Math.rint(deep / step) - 1);
+        final double x = column * step - side / 2;
+        final double z = row * step - deep / 2;
+        final double s = Math.clamp((across - x) / step, 0, 1);
+        final double t = Math.clamp((along - z) / step, 0, 1);
         final double first = natural(x, z);
-        final double opposite = natural(x + apart, z + apart);
+        final double opposite = natural(x + step, z + step);
         if (s >= t) {
-            final double beside = natural(x + apart, z);
+            final double beside = natural(x + step, z);
             return first + s * (beside - first) + t * (opposite - beside);
         }
-        final double beyond = natural(x, z + apart);
+        final double beyond = natural(x, z + step);
         return first + s * (opposite - beyond) + t * (beyond - first);
+    }
+
+    /**
+     * Which way the land as nature left it faces at a spot, where its heights know that of themselves; else nothing,
+     * and it is reckoned from the points round the spot as it always was.
+     */
+    public Optional<Spot> faces(final double across, final double along) {
+        return heights.flatMap(had -> had.faces(across, along));
+    }
+
+    /**
+     * How many halvings finer than its own points the land is drawn near the eye and walked on: nothing, unless its
+     * heights are made smooth and finer.
+     */
+    public int fine() {
+        return heights.map(had -> (int) Math.round(Math.log(apart / had.apart(apart)) / Math.log(2))).orElse(0);
+    }
+
+    /**
+     * This land in tiles {@code halvings} times halved each way and high, the points of their surfaces as many times
+     * nearer: the same shape had more finely, a tile having as many points as one of the land's own.
+     */
+    public Relief finer(final int halvings) {
+        final double times = 1 << halvings;
+        return new Relief(side, deep, tile / times, apart / times, high, reach, scarp, basinOut, basinDeep, valleyWide,
+                valleyHead, soft, pads, heights, grown);
     }
 
     /** How high the land is at the spot so far across and along, with whatever is cut into it. */

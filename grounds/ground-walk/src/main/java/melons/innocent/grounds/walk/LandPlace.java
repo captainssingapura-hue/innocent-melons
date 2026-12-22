@@ -31,7 +31,8 @@ import java.util.function.Predicate;
  * near to. The whole land is a few large blocks, each the land's own shape had coarsely; a block opens into the four
  * half its size where the eye is within a few of its widths, down to the tiles as they are. A block is drawn itself
  * until all four it opens into are on the card, so no hole opens; they are put there a few a picture, the nearest
- * first. Only the picture is so: what is met is always the tiles.
+ * first. Where the land is made finer than its points, a tile opens on into tiles halved each way near the eye, as
+ * {@link Finer} says. Only the picture is so: what is met is always the finest tiles, wherever the eye is.
  */
 public final class LandPlace implements Place {
 
@@ -60,6 +61,7 @@ public final class LandPlace implements Place {
     private Looks looks;
     private final List<Block> working = new ArrayList<>();
     private BlockMaker maker;
+    private final Finer finer;
     private Optional<Motion> moving = Optional.empty();
     private boolean settled;
 
@@ -89,6 +91,7 @@ public final class LandPlace implements Place {
         this.card = card;
         this.laid = laid;
         this.what = what;
+        this.finer = new Finer(land.relief());
         try {
             looks = new Looks(card, laid);
             maker = new BlockMaker(card, laid, land, new Meshed(looks, new Surfaced()));
@@ -145,7 +148,8 @@ public final class LandPlace implements Place {
     }
 
     private boolean passes(final Block block) {
-        return block.times() > 1 || block.layers().stream().anyMatch(at -> only.test(at.toString()));
+        return block.times() > 1 || block.finer() > 0 || block.layers().stream().anyMatch(at -> only.test(
+                at.toString()));
     }
 
     /** How many blocks have anything to draw, and how many of them are drawn now. */
@@ -167,21 +171,7 @@ public final class LandPlace implements Place {
 
     @Override
     public String said() {
-        final Map<Integer, Integer> sizes = new java.util.TreeMap<>();
-        long triangles = 0;
-        long draws = 0;
-        for (final Block block : shown) {
-            sizes.merge(block.times(), 1, Integer::sum);
-            triangles += block.whole().map(Whole::triangles).orElse(0);
-            draws += block.whole().map(Whole::draws).orElse(0);
-        }
-        final StringBuilder blocks = new StringBuilder();
-        sizes.forEach((times, count) -> blocks.append(String.format(" %d of %.1f km,", count, times
-                * land.relief().tile() / 100_000)));
-        return String.format("land %.1f km by %.1f km, %d tiles of %.0f m to walk on; drawn as%s in %d draws, %d"
-                + " triangles; %s, %d being worked out: %s", land.relief().side() / 100_000,
-                land.relief().deep() / 100_000, land.tiles().size(), land.relief().tile() / 100, blocks, draws,
-                triangles, maker.said(), working.size(), what);
+        return new Saying(land, List.copyOf(shown), maker.said(), working.size(), what).said();
     }
 
     @Override
@@ -189,6 +179,7 @@ public final class LandPlace implements Place {
         final List<Dial> dials = new ArrayList<>(walking.isPresent() ? List.of(figure) : List.of());
         edge.ifPresent(one -> dials.add(one.dial()));
         dials.add(peaks.dial());
+        finer.dial().ifPresent(dials::add);
         return dials;
     }
 
@@ -204,8 +195,8 @@ public final class LandPlace implements Place {
         edge.ifPresent(Edge::told);
         peaks.from(camera.eye());
         shown.clear();
-        final Spot soon = moving.map(observer -> observer.ahead(AHEAD)).orElse(new Spot(camera.eye().x(), 0,
-                camera.eye().z()));
+        final Spot soon = moving.map(observer -> observer.ahead(AHEAD)).orElse(new Spot(camera.eye().x(),
+                camera.eye().y(), camera.eye().z()));
         final List<Block> wanted = new ArrayList<>();
         roots.forEach(root -> looked(root, camera.eye(), soon, wanted));
         settled = wanted.isEmpty() && working.isEmpty();
@@ -234,7 +225,9 @@ public final class LandPlace implements Place {
     /** Settles whether a block is drawn itself or as what it opens into, and what is wanted on the card for that. */
     private void looked(final Block block, final Vec3 eye, final Spot soon, final List<Block> wanted) {
         block.seenFrom(eye.x(), eye.z(), soon.across(), soon.along());
-        final boolean open = !block.children().isEmpty() && block.away() < Math.max(WIDTHS * block.size(), NEAR);
+        final Spot at = new Spot(eye.x(), eye.y(), eye.z());
+        final boolean open = block.times() == 1 ? finer.opens(block, at, soon) : !block.children().isEmpty()
+                && block.away() < Math.max(WIDTHS * block.size(), NEAR);
         if (open && block.children().stream().allMatch(Block::ready)) {
             block.children().forEach(child -> looked(child, eye, soon, wanted));
         } else {
@@ -242,10 +235,16 @@ public final class LandPlace implements Place {
             if (open) {
                 for (final Block child : block.children()) {
                     if (!child.ready()) {
-                        child.seenFrom(eye.x(), eye.z(), soon.across(), soon.along());
+                        if (child.finer() > 0) {
+                            finer.seen(child, at, soon);
+                        } else {
+                            child.seenFrom(eye.x(), eye.z(), soon.across(), soon.along());
+                        }
                         wanted.add(child);
                     }
                 }
+            } else {
+                finer.released(block, this::closed);
             }
         }
     }

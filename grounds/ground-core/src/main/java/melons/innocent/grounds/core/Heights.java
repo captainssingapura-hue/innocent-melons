@@ -1,6 +1,9 @@
 package melons.innocent.grounds.core;
 
 import hue.captains.singapura.tao.ontology.Scalar;
+import melons.innocent.core.motion.Spot;
+
+import java.util.Optional;
 
 /**
  * A land's shape said by heights had from elsewhere, as measured ones are: how high it is at any spot, in centimetres
@@ -13,4 +16,20 @@ public interface Heights extends Scalar {
 
     /** What covers the land where it is so high and faces so much upward, of one. */
     Ground cover(double high, double upward);
+
+    /**
+     * How far apart the points of the land as it is drawn and walked are at the finest, where the points of its shape
+     * are {@code usual} apart: as far apart, unless the heights say they are made finer.
+     */
+    default double apart(final double usual) {
+        return usual;
+    }
+
+    /**
+     * Which way the land faces at a spot, where the heights know it of themselves, as smooth heights do; else
+     * nothing, and whoever draws the land reckons it from the points round the spot.
+     */
+    default Optional<Spot> faces(final double across, final double along) {
+        return Optional.empty();
+    }
 }
