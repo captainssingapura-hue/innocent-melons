@@ -12,8 +12,13 @@ import java.util.Optional;
  *
  * <p>The slope at a point is had each way from the two squares beside it: where they climb or fall alike, the
  * harmonic mean of their two climbs, which is never more than twice the lesser of them, so a curve between two points
- * never overshoots either (as a monotone cubic's); where one climbs and the other falls, as at a ridge, a valley's
- * floor or a sharp turn, nothing, so the point is the highest or lowest of the curve there. At the land's border
+ * never overshoots either (as a monotone cubic's). Where one climbs and the other falls, as at a ridge's crest or a
+ * valley's floor, there is no one slope: **each side has its own**, the climb of its own square, so two steep flanks
+ * meet in an edge at the point, as rock does, and the point is still the highest or lowest there. That holds where
+ * the gentler flank is steep; where it is gentle the slope is nothing on both sides and the top is round, as a
+ * grassed hill's is; between the two it goes from the one to the other. And a steep crest is first raised to where
+ * its flanks meet, heights measured from afar being rounded there: so it is higher than the data at such a point,
+ * and nowhere lower. At the land's border
  * the slope is the one square's climb inward. How a slope turns one way as the other is crossed is had in the same
  * way from the slopes of the points beside. What is dug in the land is cut afterward, by whoever has the land, and is
  * not smoothed.
@@ -24,6 +29,10 @@ import java.util.Optional;
 public final class Smoothed implements Heights {
 
     private final Heights data;
+    /** Flanks gentler than this, a climb for a way along, meet in a round top; steeper than the other, in an edge. */
+    private static final double GENTLE = 0.25;
+    private static final double STEEP = 0.6;
+
     private final double apart;
     private final double wide;
     private final double deep;
@@ -31,8 +40,11 @@ public final class Smoothed implements Heights {
     private final int rows;
     private final int halvings;
     private final float[] high;
+    /** A point's slope eastward as the square before it has it, and as the square beyond it; and northward. */
     private final float[] east;
+    private final float[] eastOn;
     private final float[] north;
+    private final float[] northOn;
     private final float[] twist;
 
     /**
@@ -56,36 +68,52 @@ public final class Smoothed implements Heights {
             }
         }
         this.east = new float[high.length];
+        this.eastOn = new float[high.length];
         this.north = new float[high.length];
+        this.northOn = new float[high.length];
         this.twist = new float[high.length];
-        sloped(high, east, 1, columns);
-        sloped(high, north, columns, rows);
+        // -Dland.crests=round has every top round, as the land was first made smooth, to compare by
+        final boolean edged = !"round".equals(System.getProperty("land.crests"));
+        if (edged) {
+            crested();
+        }
+        sloped(high, east, eastOn, 1, columns, edged);
+        sloped(high, north, northOn, columns, rows, edged);
         final float[] one = new float[high.length];
         final float[] other = new float[high.length];
-        sloped(east, one, columns, rows);
-        sloped(north, other, 1, columns);
+        final float[] easts = new float[high.length];
+        final float[] norths = new float[high.length];
+        for (int point = 0; point < high.length; point++) {
+            easts[point] = (east[point] + eastOn[point]) / 2;
+            norths[point] = (north[point] + northOn[point]) / 2;
+        }
+        sloped(easts, one, one, columns, rows, false);
+        sloped(norths, other, other, 1, columns, false);
         for (int point = 0; point < high.length; point++) {
             twist[point] = (one[point] + other[point]) / 2;
         }
     }
 
     /**
-     * Fills {@code slopes} with how {@code values} climb a point to the next, along lines whose points are {@code by}
-     * apart in the arrays and {@code count} long.
+     * Fills {@code before} and {@code beyond} with how {@code values} climb a point to the next, as the square before
+     * a point has it and as the square beyond it, along lines whose points are {@code by} apart in the arrays and
+     * {@code count} long. The two are one slope but where the values turn at a point and {@code edged}: there each
+     * is its own square's climb, as much of it as the gentler of the two is steep.
      */
-    private void sloped(final float[] values, final float[] slopes, final int by, final int count) {
+    private void sloped(final float[] values, final float[] before, final float[] beyond, final int by,
+                        final int count, final boolean edged) {
         final int lines = values.length / count;
         for (int line = 0; line < lines; line++) {
             final int first = by == 1 ? line * count : line;
             for (int k = 0; k < count; k++) {
                 final int at = first + k * by;
-                if (k == 0) {
-                    slopes[at] = values[at + by] - values[at];
-                } else if (k == count - 1) {
-                    slopes[at] = values[at] - values[at - by];
-                } else {
-                    slopes[at] = (float) limited(values[at] - values[at - by], values[at + by] - values[at]);
-                }
+                final double behind = k == 0 ? values[at + by] - values[at] : values[at] - values[at - by];
+                final double ahead = k == count - 1 ? behind : values[at + by] - values[at];
+                final double sharp = edged && behind * ahead < 0 ? sharp(Math.min(Math.abs(behind), Math.abs(ahead)))
+                        : 0;
+                final double smooth = limited(behind, ahead);
+                before[at] = (float) (sharp > 0 ? sharp * behind : smooth);
+                beyond[at] = (float) (sharp > 0 ? sharp * ahead : smooth);
             }
         }
     }
@@ -93,6 +121,48 @@ public final class Smoothed implements Heights {
     /** The slope at a point from the climbs of the squares behind and ahead of it, held so it never overshoots. */
     private double limited(final double behind, final double ahead) {
         return behind * ahead > 0 ? 2 * behind * ahead / (behind + ahead) : 0;
+    }
+
+    /**
+     * Raises each crest to where its two flanks meet. Heights measured from afar are rounded at a sharp top: the
+     * point at a crest is lower than the edge the slopes either side of it are making for, and the points beside it
+     * climb less than the flanks beyond them. So at a point no lower than its neighbours each way, the flank on each
+     * side is taken as the steeper of the two squares beyond the point's own, carried on from the point's neighbour,
+     * and the point is raised to where the two meet, as much of the way as the gentler flank is steep; by the more of
+     * what the two ways say. Nothing is lowered, and no point that is not a crest is moved.
+     */
+    private void crested() {
+        final float[] was = high.clone();
+        for (int row = 3; row < rows - 3; row++) {
+            for (int column = 3; column < columns - 3; column++) {
+                final int at = row * columns + column;
+                high[at] = (float) (was[at] + Math.max(rise(was, at, 1), rise(was, at, columns)));
+            }
+        }
+    }
+
+    /** How far the crest at {@code at} is under where its flanks meet, along points {@code by} apart in the array. */
+    private double rise(final float[] was, final int at, final int by) {
+        if (was[at] < was[at - by] || was[at] < was[at + by]) {
+            return 0;
+        }
+        final double left = Math.max(was[at - by] - was[at - 2 * by], was[at - 2 * by] - was[at - 3 * by]);
+        final double right = Math.max(was[at + by] - was[at + 2 * by], was[at + 2 * by] - was[at + 3 * by]);
+        if (left <= 0 || right <= 0) {
+            return 0;
+        }
+        final double where = Math.clamp((was[at + by] - was[at - by] + right - left) / (left + right), -1, 1);
+        final double meet = was[at - by] + left * (where + 1);
+        // no more than half of what the gentler flank climbs in a square: the edge is within half a square of the point
+        return Math.clamp(meet - was[at], 0, Math.min(left, right) / 2) * sharp(Math.min(left, right));
+    }
+
+    /**
+     * How much of an edge two flanks meet in, the gentler of them climbing {@code climb} to the next point: nothing
+     * where it climbs less than {@link #GENTLE} of the way, all of one where it climbs {@link #STEEP} of it.
+     */
+    private double sharp(final double climb) {
+        return Math.clamp((climb / apart - GENTLE) / (STEEP - GENTLE), 0, 1);
     }
 
     /** How far apart its points are. */
@@ -184,8 +254,9 @@ public final class Smoothed implements Heights {
                 final int i = corner % 2;
                 final int j = corner / 2;
                 final int point = corners[corner];
-                sum += ws[i] * wt[j] * high[point] + ws[2 + i] * wt[j] * east[point] + ws[i] * wt[2 + j] * north[point]
-                        + ws[2 + i] * wt[2 + j] * twist[point];
+                // a corner on the square's far side is behind its point, one on its near side beyond it
+                sum += ws[i] * wt[j] * high[point] + ws[2 + i] * wt[j] * (i == 0 ? eastOn : east)[point]
+                        + ws[i] * wt[2 + j] * (j == 0 ? northOn : north)[point] + ws[2 + i] * wt[2 + j] * twist[point];
             }
             return sum;
         }

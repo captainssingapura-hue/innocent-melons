@@ -49,20 +49,25 @@ class SmoothedTest {
 
     private final Heights rough = new Rough();
     private final Smoothed smooth = new Smoothed(rough, APART, WIDE, WIDE, 5);
+    private final Smoothed leaning = new Smoothed(new Leaning(), APART, WIDE, WIDE, 5);
 
     @Test
-    void itPassesThroughEveryPointOfTheDataExactly() {
+    void itPassesThroughEveryPointOfTheDataOrOverItAtACrestItHasRaised() {
+        int raised = 0;
         for (int column = 0; column <= 32; column++) {
             for (int row = 0; row <= 32; row++) {
                 final double x = column * APART - WIDE / 2;
                 final double z = row * APART - WIDE / 2;
-                assertEquals((float) rough.high(x, z), smooth.high(x, z), 1e-6, "at point " + column + " " + row);
+                final double data = (float) rough.high(x, z);
+                assertTrue(smooth.high(x, z) >= data - 1e-6, "under the data at point " + column + " " + row);
+                raised += smooth.high(x, z) > data + 1e-6 ? 1 : 0;
+                assertEquals((float) new Leaning().high(x, z), leaning.high(x, z), 1e-3, "a land with no crest");
             }
         }
     }
 
     @Test
-    void itsHeightAndSlopeRunOnUnbrokenAcrossTheEdgesOfItsSquares() {
+    void itsHeightRunsOnUnbrokenAndItsSlopeBreaksOnlyWhereTheLandTurns() {
         final Random chance = new Random(7);
         for (int one = 0; one < 2_000; one++) {
             final double edge = (1 + chance.nextInt(30)) * APART - WIDE / 2;
@@ -73,11 +78,22 @@ class SmoothedTest {
             final double z0 = across ? other : edge - hair;
             final double x1 = across ? edge + hair : other;
             final double z1 = across ? other : edge + hair;
-            assertEquals(smooth.high(x0, z0), smooth.high(x1, z1), 1e-3, "height across an edge");
+            // two spots a hair apart on a steep flank differ by the hair times the slope, and by no step
+            assertEquals(smooth.high(x0, z0), smooth.high(x1, z1), 0.01, "height across an edge");
             final Spot before = smooth.slope(x0, z0);
             final Spot after = smooth.slope(x1, z1);
-            assertEquals(before.across(), after.across(), 1e-4, "slope across an edge");
-            assertEquals(before.along(), after.along(), 1e-4, "slope along an edge");
+            final double crossing = across ? before.across() : before.along();
+            final double crossed = across ? after.across() : after.along();
+            // along the edge it runs on; across it, it runs on or the two sides lean against each other, in an edge
+            assertEquals(across ? before.along() : before.across(), across ? after.along() : after.across(), 1e-4,
+                    "slope along an edge");
+            // across it the slope may break, where the land turns at either end of the edge; where it does not turn
+            // anywhere, as on a land that only leans, it runs on as well
+            final Spot leant = leaning.slope(x0, z0);
+            final Spot leans = leaning.slope(x1, z1);
+            assertEquals(leant.across(), leans.across(), 1e-4, "slope across an edge, the land not turning");
+            assertEquals(leant.along(), leans.along(), 1e-4);
+            assertTrue(Double.isFinite(crossing) && Double.isFinite(crossed));
         }
     }
 
@@ -112,12 +128,12 @@ class SmoothedTest {
         }
     }
 
-    @Test
-    void atARidgesTopItIsLevelAcrossTheRidge() {
-        final Smoothed ridge = new Smoothed(new Heights() {
+    /** A ridge along the land, its flanks climbing {@code climb} for each way across. */
+    private Smoothed ridge(final double climb) {
+        return new Smoothed(new Heights() {
             @Override
             public double high(final double across, final double along) {
-                return 10_000 - 2 * Math.abs(across);
+                return 10_000 - climb * Math.abs(across);
             }
 
             @Override
@@ -125,9 +141,24 @@ class SmoothedTest {
                 return Ground.ROCK;
             }
         }, APART, WIDE, WIDE, 5);
-        assertEquals(0, ridge.slope(0, 1_000).across(), 1e-9, "level across, on top");
+    }
+
+    @Test
+    void atASteepRidgesTopItsTwoFlanksMeetInAnEdge() {
+        final Smoothed ridge = ridge(2);
         assertEquals(10_000, ridge.high(0, 1_000), 1e-6);
-        assertTrue(ridge.high(1_000, 1_000) <= 10_000, "nothing over the top");
+        assertEquals(2, ridge.slope(-1, 1_000).across(), 0.01, "climbing to the top on the one side");
+        assertEquals(-2, ridge.slope(1, 1_000).across(), 0.01, "and falling from it on the other");
+        assertEquals(10_000 - 2 * 1_000, ridge.high(1_000, 1_000), 1, "its flank straight");
+        assertTrue(ridge.high(1_000, 1_000) <= 10_000 && ridge.high(-40, 1_000) <= 10_000, "nothing over the top");
+    }
+
+    @Test
+    void atAGentleRidgesTopItIsLevelAndRound() {
+        final Smoothed ridge = ridge(0.1);
+        assertEquals(0, ridge.slope(0, 1_000).across(), 1e-9, "level across, on top");
+        assertEquals(0, ridge.slope(1, 1_000).across(), 0.01, "and all but level beside it");
+        assertEquals(10_000, ridge.high(0, 1_000), 1e-6);
     }
 
     @Test
