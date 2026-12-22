@@ -2,6 +2,8 @@ package melons.innocent.maps.aotai;
 
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
+import melons.innocent.demos.aotai.AoTaiLakes;
+import melons.innocent.grounds.real.Lake;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Sited;
@@ -42,6 +44,22 @@ class SameLandTest {
         }
         Assumptions.assumeTrue(had, "the elevation cache has not the files");
         return new AoTai();
+    }
+
+    @Test
+    void underTheWaterOfItsLakeItsBedGoesDownAsDeepAsItIsTold() throws IOException {
+        final AoTai ridge = ridge();
+        final Base base = ridge.chart().base();
+        final Lake lake = new AoTaiLakes().all().getFirst();
+        final var middle = ridge.map().point(lake.north(), lake.east());
+        final double over = base.called().datum();
+        // the elevation data has the top of its water there; the walk stands on its bed
+        assertEquals((lake.surface() - lake.deepest()) * 100, base.natural().high(middle.x() * 100, middle.z() * 100)
+                + over, 1);
+        final Underneath walked = new Underneath(new InScene(new Sited(base.natural(), base.kinds(), base.composed())
+                .scene(), false), -100_000);
+        assertEquals((lake.surface() - lake.deepest()) * 100, walked.under(middle.x() * 100, middle.z() * 100) + over,
+                50);
     }
 
     @Test
