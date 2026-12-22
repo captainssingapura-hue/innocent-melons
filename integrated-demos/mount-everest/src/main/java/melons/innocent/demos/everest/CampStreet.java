@@ -4,13 +4,13 @@ import hue.captains.singapura.tao.ontology.ValueObject;
 import com.example.fxsuite.texture.materials.Materials;
 import melons.innocent.core.attributes.Attribute;
 import melons.innocent.core.faces.Cover;
+import melons.innocent.grounds.core.Facing;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.works.Filled;
 import melons.innocent.grounds.works.Furniture;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.shophouses.core.Arcade;
 import melons.innocent.shophouses.core.Finish;
-import melons.innocent.shophouses.core.Fronts;
 import melons.innocent.shophouses.core.Row;
 import melons.innocent.shophouses.core.ShopHouse;
 import melons.innocent.tenancies.core.FastFood;
@@ -128,19 +128,19 @@ public record CampStreet(Relief natural, ShopHouse kind, double across, double a
         double north = WEST;
         double south = WEST;
         for (final Line line : lines()) {
-            final boolean mirrored = line.side().equals("south");
-            final double west = mirrored ? south : north;
+            // the rows on its south side front north, as a row is made, and those on its north side front south
+            final boolean southern = line.side().equals("south");
+            final double west = southern ? south : north;
             final Map<Attribute, ValueObject> given = new HashMap<>(Map.of(kind.row(), new Row(line.bays(), BAY,
                     DEEP), kind.storeys(), line.storeys(), kind.arcade(), line.arcade(), kind.finish(),
-                    line.finish(), kind.fronts(), mirrored ? new Fronts.TowardMore() : new Fronts.TowardLess()));
+                    line.finish()));
             final double wide = line.bays() * BAY;
-            final double middle = mirrored ? MIDDLE - GAP / 2 - DEEP / 2 : MIDDLE + GAP / 2 + DEEP / 2;
+            final double middle = southern ? MIDDLE - GAP / 2 - DEEP / 2 : MIDDLE + GAP / 2 + DEEP / 2;
             all.add(new Sited.Asked(kind.existence(name(line.side(), line.called()), given), line.bays()
                     + " bays on the street's " + line.side() + " side", across + west + wide / 2, along + middle,
-                    Optional.of(new Filled.Earth(GROWN, PAVED, new Cover(new Materials.DressedStone()), mirrored ? 0
-                            : BEFORE, mirrored ? BEFORE : 0)),
-                    OptionalDouble.of(level)));
-            if (mirrored) {
+                    Optional.of(new Filled.Earth(GROWN, PAVED, new Cover(new Materials.DressedStone()), 0, BEFORE)),
+                    OptionalDouble.of(level), southern ? new Facing() : new Facing(0, -1)));
+            if (southern) {
                 south = west + wide + APART;
             } else {
                 north = west + wide + APART;

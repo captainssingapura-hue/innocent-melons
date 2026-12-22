@@ -11,7 +11,8 @@ import java.util.List;
 /**
  * A pit dug in a land for something to stand in: a level floor so far each side of a spot, across and along, and from
  * each edge of it a side that leans outward, up to where it comes out of the land. All that is over floor and sides is
- * gone; where the land is lower than that already it is as it was. It is the same shape whoever asks.
+ * gone; where the land is lower than that already it is as it was. It is the same shape whoever asks. It faces as it is
+ * told, its wide across its own frame and its deep along it, so it may lie turned any way on the land.
  *
  * @param across where its middle is
  * @param along  where its middle is
@@ -20,9 +21,10 @@ import java.util.List;
  * @param level  how high its floor is
  * @param rise   how much its sides go up for as much as they go out
  * @param out    how far beyond its floor it goes at most; its sides are out of the land by then
+ * @param facing which way its own frame faces on the land
  */
-public record Pad(double across, double along, double wide, double deep, double level, double rise,
-                  double out) implements Dug {
+public record Pad(double across, double along, double wide, double deep, double level, double rise, double out,
+                  Facing facing) implements Dug {
 
     public Pad {
         if (!(wide > 0 && deep > 0 && rise > 0 && out >= 0)) {
@@ -30,33 +32,54 @@ public record Pad(double across, double along, double wide, double deep, double 
         }
     }
 
+    /** Facing as everything is made: its wide across the land and its deep along it. */
+    public Pad(final double across, final double along, final double wide, final double deep, final double level,
+               final double rise, final double out) {
+        this(across, along, wide, deep, level, rise, out, new Facing());
+    }
+
+    /** A spot of the land, across and along, as it lies from its middle in its own frame. */
+    private Spot own(final double x, final double z) {
+        return facing.inward(new Spot(x - across, 0, z - along));
+    }
+
     @Override
     public boolean holds(final double x, final double z) {
-        return Math.abs(x - across) <= wide + out && Math.abs(z - along) <= deep + out;
+        final Spot own = own(x, z);
+        return Math.abs(own.across()) <= wide + out && Math.abs(own.along()) <= deep + out;
     }
 
     @Override
     public Bounds round() {
-        return new Bounds(new Spot(across - wide - out, level, along - deep - out), new Spot(across + wide + out, level
-                + rise * out, along + deep + out));
+        final List<Spot> edge = round(out);
+        return new Bounds(new Spot(edge.stream().mapToDouble(Spot::across).min().orElseThrow(), level, edge.stream()
+                .mapToDouble(Spot::along).min().orElseThrow()), new Spot(edge.stream().mapToDouble(Spot::across).max()
+                        .orElseThrow(), level + rise * out, edge.stream().mapToDouble(Spot::along).max().orElseThrow()));
     }
 
     @Override
     public double high(final double x, final double z) {
-        return holds(x, z) ? level + rise * Math.max(0, Math.max(Math.abs(x - across) - wide, Math.abs(z - along)
+        final Spot own = own(x, z);
+        return holds(x, z) ? level + rise * Math.max(0, Math.max(Math.abs(own.across()) - wide, Math.abs(own.along())
                 - deep)) : Double.POSITIVE_INFINITY;
     }
 
     @Override
     public Pad from(final Spot corner) {
-        return new Pad(across - corner.across(), along - corner.along(), wide, deep, level - corner.up(), rise, out);
+        return new Pad(across - corner.across(), along - corner.along(), wide, deep, level - corner.up(), rise, out,
+                facing);
     }
 
-    /** Its floor and its four sides. At any spot it is as high as the highest of them. */
+    /** Its floor and its four sides, to its right and left, before and behind. At any spot it is the highest. */
     private List<Plane> faces() {
-        return List.of(new Plane(0, 0, level), new Plane(rise, 0, level - rise * (across + wide)), new Plane(-rise, 0,
-                level + rise * (across - wide)), new Plane(0, rise, level - rise * (along + deep)), new Plane(0, -rise,
-                        level + rise * (along - deep)));
+        return List.of(new Plane(0, 0, level), side(facing.right(), wide), side(facing.right().back(), wide), side(
+                facing, deep), side(facing.back(), deep));
+    }
+
+    /** The side that leans up toward {@code toward}, from its floor's edge so far that way from its middle. */
+    private Plane side(final Facing toward, final double far) {
+        return new Plane(rise * toward.across(), rise * toward.along(), level - rise * (toward.across() * across
+                + toward.along() * along + far));
     }
 
     @Override
@@ -84,12 +107,16 @@ public record Pad(double across, double along, double wide, double deep, double 
         return flats;
     }
 
-    /** Its four corners so far beyond its floor. */
+    /** Its four corners so far beyond its floor, on the land, going round as the land's own are. */
     private List<Spot> round(final double beyond) {
         final double x = wide + beyond;
         final double z = deep + beyond;
         final double up = level + rise * beyond;
-        return List.of(new Spot(across - x, up, along - z), new Spot(across + x, up, along - z), new Spot(across + x,
-                up, along + z), new Spot(across - x, up, along + z));
+        return List.of(corner(-x, up, -z), corner(x, up, -z), corner(x, up, z), corner(-x, up, z));
+    }
+
+    private Spot corner(final double x, final double up, final double z) {
+        final Spot turned = facing.outward(new Spot(x, up, z));
+        return new Spot(across + turned.across(), up, along + turned.along());
     }
 }

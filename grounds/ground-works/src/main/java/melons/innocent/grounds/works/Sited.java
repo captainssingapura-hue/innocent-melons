@@ -8,6 +8,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.core.Dug;
+import melons.innocent.grounds.core.Facing;
 import melons.innocent.grounds.core.Pad;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.walk.Stacked;
@@ -49,13 +50,20 @@ public final class Sited {
     private final Optional<Stand> furnished;
 
     /**
-     * What is asked for a building to be sited: the building, where its middle is, its groundwork if any, and the
-     * level its foot is to stand at, if one is said; where none is, its foot is put at the mean of the land under it.
+     * What is asked for a building to be sited: the building, where its middle is, its groundwork if any, the level
+     * its foot is to stand at, if one is said, where none is its foot being put at the mean of the land under it, and
+     * which way it faces; its groundwork faces as it does.
      */
     public record Asked(Existence building, String said, double across, double along, Optional<Filled> filled,
-                        OptionalDouble level) {
+                        OptionalDouble level, Facing facing) {
 
-        /** Its foot at the mean of the land under it. */
+        /** Facing as it was made. */
+        public Asked(final Existence building, final String said, final double across, final double along,
+                     final Optional<Filled> filled, final OptionalDouble level) {
+            this(building, said, across, along, filled, level, new Facing());
+        }
+
+        /** Its foot at the mean of the land under it, facing as it was made. */
         public Asked(final Existence building, final String said, final double across, final double along,
                      final Optional<Filled> filled) {
             this(building, said, across, along, filled, OptionalDouble.empty());
@@ -196,11 +204,9 @@ public final class Sited {
         return kinded(plot).cut(plot);
     }
 
-    /** A plot's groundwork as whoever asks about a spot has it, in the land's frame. */
+    /** A plot's groundwork as whoever asks about a spot has it, in the land's frame, turned as its building is. */
     public Work work(final Plot plot) {
-        final Spot at = new Spot(plot.site().across(), plot.site().foot(), plot.site().along());
-        return new Work(plot.work(), cut(plot), solid(plot).stream().map(box -> new Plain(new Bounds(box.least().plus(
-                at), box.most().plus(at)))).toList());
+        return new Work(plot.work(), cut(plot), solid(plot).stream().map(box -> plot.site().onLand(box)).toList());
     }
 
     Relief natural() {

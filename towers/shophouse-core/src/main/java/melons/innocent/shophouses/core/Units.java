@@ -8,9 +8,9 @@ import java.util.List;
 /**
  * The sub-units a row of shop houses offers to be let, one to each bay and storey: each the room within the walls
  * about it, from its floor's top to the underside of the floor over it and from its front to its back wall, in the
- * row's own frame as the row stands; and whether the row fronts toward the most along, so its units' fronts do.
+ * row's own frame as the row stands, fronting the most along as the row does.
  */
-public record Units(List<Unit> all, boolean mirrored) implements Scalar {
+public record Units(List<Unit> all) implements Scalar {
 
     public Units {
         all = List.copyOf(all);

@@ -7,6 +7,7 @@ import melons.innocent.core.attributes.Own;
 import melons.innocent.core.attributes.Stage;
 import melons.innocent.core.attributes.Told;
 import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Pad;
 import melons.innocent.grounds.core.Relief;
 
@@ -43,13 +44,13 @@ public record CutOf(Attribute anchors, Attribute site, Attribute land) implement
         final List<ValueObject> own = told.all(0, ValueObject.class);
         final Bounds block = ((Anchors) own.get(0)).block();
         final Site site = (Site) own.get(1);
-        // round the middle of the block, which may reach further before its building than behind it
-        final Site stands = new Site(site.across() + block.middle().across(), site.along() + block.middle().along(),
-                site.foot());
+        // round the middle of the block, which may reach further before its building than behind it, facing as it does
+        final Spot middle = site.onLand(block.middle().across(), block.middle().along());
+        final Site stands = new Site(middle.across(), middle.along(), site.foot(), site.facing());
         final double wide = block.most().across() - block.middle().across() + ROOM;
         final double deep = block.most().along() - block.middle().along() + ROOM;
         return new Pad(stands.across(), stands.along(), wide, deep, stands.foot(), RISE, out((Relief) own.get(2),
-                stands, wide, deep));
+                stands, wide, deep), stands.facing());
     }
 
     /** How far out its sides go before they are clear of the land all round. */
@@ -62,13 +63,15 @@ public record CutOf(Attribute anchors, Attribute site, Attribute land) implement
         throw new IllegalStateException("what is dug at " + stands + " never comes out of the land");
     }
 
-    /** The highest the land is round an oblong. */
+    /** The highest the land is round an oblong, facing as it does. */
     private double highest(final Relief land, final Site stands, final double wide, final double deep) {
         double highest = Double.NEGATIVE_INFINITY;
         for (double share = -1; share <= 1; share += 1.0 / 16) {
             for (final int side : new int[] {-1, 1}) {
-                highest = Math.max(highest, Math.max(land.made(stands.across() + share * wide, stands.along() + side
-                        * deep), land.made(stands.across() + side * wide, stands.along() + share * deep)));
+                final Spot before = stands.onLand(share * wide, side * deep);
+                final Spot beside = stands.onLand(side * wide, share * deep);
+                highest = Math.max(highest, Math.max(land.made(before.across(), before.along()), land.made(beside
+                        .across(), beside.along())));
             }
         }
         return highest;

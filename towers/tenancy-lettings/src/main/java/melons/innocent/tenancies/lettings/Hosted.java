@@ -25,6 +25,8 @@ record Hosted(Units units, Faces faces) {
 
     /** How far round a letting's room the building's pieces are handed it as what it may not touch. */
     private static final double ROUND = 30;
+    /** Half round, in degrees. */
+    private static final double HALF = 180;
 
     /** Whether the units of {@code letting} are all of it. */
     boolean holds(final Letting letting) {
@@ -47,11 +49,14 @@ record Hosted(Units units, Faces faces) {
                 all.most().up(), back));
     }
 
-    /** Where the tenancy's frame lies in the building's: turned about where the building fronts the other way. */
+    /**
+     * Where the tenancy's frame lies in the building's: a tenancy is made fronting the least along, as a row is drawn,
+     * and a row stands turned half round, so its tenancies are turned half round with it.
+     */
     Frame frame(final Letting letting) {
         final Bounds room = room(letting);
         return new Frame(new Spot((room.least().across() + room.most().across()) / 2, room.least().up(),
-                (room.least().along() + room.most().along()) / 2), units.mirrored() ? 180 : 0);
+                (room.least().along() + room.most().along()) / 2), HALF);
     }
 
     /** The room in the tenancy's own frame. */

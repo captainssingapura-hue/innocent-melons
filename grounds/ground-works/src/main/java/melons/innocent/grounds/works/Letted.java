@@ -26,7 +26,7 @@ record Letted(List<Generic> kinds, Lettings lettings) {
     /** Each building as it is asked, a row of shop houses told which of its floors are left out. */
     List<Sited.Asked> opened(final List<Sited.Asked> asked) {
         return rows().map(rows -> asked.stream().map(one -> new Sited.Asked(lettings.opened(one.building(), rows),
-                one.said(), one.across(), one.along(), one.filled(), one.level())).toList()).orElse(asked);
+                one.said(), one.across(), one.along(), one.filled(), one.level(), one.facing())).toList()).orElse(asked);
     }
 
     /** Every tenancy let, worked out from the rows as they are asked; nothing, where nothing is. */

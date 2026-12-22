@@ -33,9 +33,9 @@ import java.util.Map;
  * each, which are let apart to whoever fits them out; what is let in it, a shop, a restaurant of two storeys or a
  * flat, is an existence of its own that this reads nothing of, and they meet only in the scene and in a map's set-up.
  * What is given of one is how it is laid out, its storeys, whether its ground storey stands back under an arcade and
- * how far, what its walls are finished in, how its shear walls run on the lines between its bays, which of its units
- * have no floor of its own over them, and which way it fronts its street; as usual it is six bays 4.5 m wide and 12 m
- * deep, of four storeys, with no arcade, at its front toward the least along, in a pale render, its walls between bays
+ * how far, what its walls are finished in, how its shear walls run on the lines between its bays, and which of its
+ * units have no floor of its own over them; as usual it is six bays 4.5 m wide and 12 m deep, of four storeys, with no
+ * arcade, its front toward the most along as everything is made, in a pale render, its walls between bays
  * running from 2.5 m behind its front to its back with an opening through them 7 m behind its front, every floor whole.
  * From those its frame is worked out, and from its frame where it bears, its faces and its units, and from its faces
  * its boxes and its solid shape.
@@ -71,11 +71,6 @@ public record ShopHouse() implements Generic {
     /** Which of its units have no floor of its own over them: an {@link Open}. */
     public Attribute open() {
         return its("open");
-    }
-
-    /** Which way along its own frame it fronts its street: a {@link Fronts}. */
-    public Attribute fronts() {
-        return its("fronts");
     }
 
     /** The sub-units it offers to be let, one to each bay and storey: its {@link Units}. */
@@ -126,14 +121,12 @@ public record ShopHouse() implements Generic {
         slots.put(finish(), new Slot(Finish.class, new Source.Usual(new Finish.Painted(0.86, 0.82, 0.72))));
         slots.put(walls(), new Slot(Walls.class, new Source.Usual(new Walls.Opened(250, 700, 180))));
         slots.put(open(), new Slot(Open.class, new Source.Usual(new Open(List.of()))));
-        slots.put(fronts(), new Slot(Fronts.class, new Source.Usual(new Fronts.TowardLess())));
         slots.put(attached(), new Slot(Attachments.class, new Source.Usual(new Attachments(List.of()))));
         slots.put(skeleton(), new Slot(Skeleton.class, new Source.Derived(new RowFrameOf(row(), storeys()))));
-        slots.put(bears(), new Slot(Bearings.class, new Source.Derived(new RowBearsOf(skeleton(), arcade(), walls(),
-                fronts()))));
-        slots.put(units(), new Slot(Units.class, new Source.Derived(new RowUnitsOf(skeleton(), arcade(), fronts()))));
+        slots.put(bears(), new Slot(Bearings.class, new Source.Derived(new RowBearsOf(skeleton(), arcade(), walls()))));
+        slots.put(units(), new Slot(Units.class, new Source.Derived(new RowUnitsOf(skeleton(), arcade()))));
         slots.put(faces(), new Slot(Faces.class, new Source.Derived(new RowFacesOf(skeleton(), arcade(), finish(),
-                walls(), open(), fronts()))));
+                walls(), open()))));
         slots.put(boxes(), new Slot(Boxes.class, new Source.Derived(new BoxesOfFaces(faces()))));
         slots.put(solid(), new Slot(Blocks.class, new Source.Derived(new BlocksOfFaces(faces()))));
         return slots;

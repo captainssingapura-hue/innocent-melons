@@ -70,11 +70,10 @@ final class Street {
         return sited.plots().stream().filter(plot -> plot.name().equals(name)).findFirst().orElseThrow();
     }
 
-    /** Where a tenancy's frame lies in the world: its row's, which is not turned, then its own in its row. */
+    /** Where a tenancy's frame lies in the world: its row's, turned as the row faces, then its own in its row. */
     Frame frame(final Tenanted tenancy) {
         final Sited.Plot row = plot(tenancy.letting().host());
-        return new Frame(new Spot(row.site().across(), row.site().foot(), row.site().along())).with(
-                tenancy.frame());
+        return row.site().frame().with(tenancy.frame());
     }
 
     /**

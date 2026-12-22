@@ -33,9 +33,9 @@ public record Surveyed(Sited sited) {
         }
         for (final Sited.Plot plot : sited.plots()) {
             final Skeleton frame = sited.skeleton(plot);
-            final Spot at = new Spot(plot.site().across(), plot.site().foot(), plot.site().along());
-            blocks.add(new Passing(plot.name(), new Bounds(at.plus(new Spot(-frame.wide(), 0, -frame.deep())),
-                    at.plus(new Spot(frame.wide(), frame.levels().getLast(), frame.deep()))), GLAZED));
+            // the upright boxes round them, as they face
+            blocks.add(new Passing(plot.name(), plot.site().round(new Bounds(new Spot(-frame.wide(), 0, -frame.deep()),
+                    new Spot(frame.wide(), frame.levels().getLast(), frame.deep()))), GLAZED));
             if (plot.filled().isPresent()) {
                 final Bounds block = sited.block(plot);
                 double solid = 0;
@@ -44,8 +44,7 @@ public record Surveyed(Sited sited) {
                 }
                 final double whole = (block.most().across() - block.least().across()) * (block.most().along()
                         - block.least().along());
-                blocks.add(new Passing(plot.work(), new Bounds(block.least().plus(at), block.most().plus(at)),
-                        Math.clamp(1 - solid / whole, 0, 1)));
+                blocks.add(new Passing(plot.work(), plot.site().round(block), Math.clamp(1 - solid / whole, 0, 1)));
             }
         }
         return blocks;

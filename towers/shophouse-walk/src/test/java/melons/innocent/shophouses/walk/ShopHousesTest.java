@@ -61,20 +61,21 @@ class ShopHousesTest {
     void aShopIsWalkedIntoByItsWayInAndNotThroughItsWindowAndUnderAnArcadeThereIsAWalkBeforeIt() {
         final KeptOut kept = new KeptOut(new InScene(scene));
         final Matrix.Stood usual = called("no arcade");
-        final double front = usual.along() - 600;
+        // the row fronts the most along, as everything is made, its street's left its most across
+        final double front = usual.along() + 600;
         // the first shop lies from 20 cm in from the row's end to 10 cm short of the next line; its way in mid-way
-        final double door = usual.across() + (-1_330 - 910) / 2.0;
-        final double window = door + 130;
-        assertEquals(front + 150, kept.allowed(new Vec3(door, 2, front - 150), new Vec3(door, 2, front + 150)).z(),
+        final double door = usual.across() + (1_330 + 910) / 2.0;
+        final double window = door - 130;
+        assertEquals(front - 150, kept.allowed(new Vec3(door, 2, front + 150), new Vec3(door, 2, front - 150)).z(),
                 1e-6, "in by the way in");
         assertEquals(Optional.of(new Path(usual.existence().id().address() + ": bay 1 of storey 1")), scene.space(
-                new melons.innocent.core.motion.Spot(door, 150, front + 300)), "and in the shop");
-        assertEquals(front - 40, kept.allowed(new Vec3(window, 2, front - 40), new Vec3(window, 2, front + 20)).z(),
+                new melons.innocent.core.motion.Spot(door, 150, front - 300)), "and in the shop");
+        assertEquals(front + 40, kept.allowed(new Vec3(window, 2, front + 40), new Vec3(window, 2, front - 20)).z(),
                 1e-6, "stopped by the glass");
         final Matrix.Stood arcaded = called("an arcade 3.6 m deep");
-        final double under = arcaded.along() - 600 + 180;
-        final double between = arcaded.across() - 3 * 450 + 225;
-        assertEquals(under, kept.allowed(new Vec3(between, 2, arcaded.along() - 600 - 150), new Vec3(between, 2,
+        final double under = arcaded.along() + 600 - 180;
+        final double between = arcaded.across() + 3 * 450 - 225;
+        assertEquals(under, kept.allowed(new Vec3(between, 2, arcaded.along() + 600 + 150), new Vec3(between, 2,
                 under)).z(), 1e-6, "under the arcade, between two piers");
     }
 }

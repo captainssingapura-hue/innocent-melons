@@ -19,8 +19,8 @@ import java.util.List;
  * floor at every level, right across but where a unit under it is said to be open, a strip of it left over each wall's
  * line as a beam; a wall at each end and at the back, storey by storey; on each line between two bays a shear wall in
  * the segments said, the same through every storey; under an arcade a pier at each line's front and a beam between;
- * and a parapet round the roof. No front, glass or board: those are whatever is let in it. A row that fronts toward the
- * most along is all of this as in a mirror, front for back.
+ * and a parapet round the roof. No front, glass or board: those are whatever is let in it. It is drawn fronting the
+ * least along, and stands turned half round, fronting the most along as everything is made.
  */
 record Raised(Bays bays, Finish finish, Walls walls, Open open) {
 
@@ -64,7 +64,7 @@ record Raised(Bays bays, Finish finish, Walls walls, Open open) {
         final double deep = frame().deep();
         final double top = frame().levels().get(level);
         final List<Bounds> holes = open.cells().stream().filter(cell -> level > 0 && cell.storey() == level - 1
-                && level < frame().storeys()).map(cell -> bays.room(bays.across(cell.bay()), cell.storey()))
+                && level < frame().storeys()).map(cell -> bays.room(cell.bay(), cell.storey()))
                 .sorted(Comparator.comparingDouble(room -> room.least().across())).toList();
         if (holes.isEmpty()) {
             // the lowest is what it is joined to its groundwork by

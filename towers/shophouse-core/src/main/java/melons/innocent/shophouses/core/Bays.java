@@ -5,11 +5,12 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.towers.core.Skeleton;
 
 /**
- * Where a row's bays and storeys lie, as a row fronting the usual way has them, in its own frame: the line its
- * shopfronts stand on in each storey, the room within the walls about each bay and storey, and how a bay counted from
- * the street's left is counted across the row's frame, which is the other way round where the row is mirrored.
+ * Where a row's bays and storeys lie, as a row is drawn: fronting the least along, the street on that side, its bays
+ * counted from the street's left across the frame. The line its shopfronts stand on in each storey, and the room within
+ * the walls about each bay and storey. As it stands it is turned half round, about its middle, so it fronts the most
+ * along as everything is made; the street's left is then its most across, and nothing in it is mirrored.
  */
-record Bays(Skeleton frame, Arcade arcade, boolean mirrored) {
+record Bays(Skeleton frame, Arcade arcade) {
 
     /** How thick a wall is, and a floor. */
     static final double WALL = 20;
@@ -35,12 +36,7 @@ record Bays(Skeleton frame, Arcade arcade, boolean mirrored) {
         return frame.deep() - WALL;
     }
 
-    /** The bay counted across the usual frame that is bay {@code bay} from the street's left. */
-    int across(final int bay) {
-        return mirrored ? count() - 1 - bay : bay;
-    }
-
-    /** How far across the room of the bay {@code at} across the usual frame begins, within the wall on its left. */
+    /** How far across the room of the bay {@code at} as it is drawn begins, within the wall on its left. */
     double left(final int at) {
         return at == 0 ? -frame.wide() + WALL : frame.across().get(at) + WALL / 2;
     }
@@ -50,20 +46,20 @@ record Bays(Skeleton frame, Arcade arcade, boolean mirrored) {
         return at == count() - 1 ? frame.wide() - WALL : frame.across().get(at + 1) - WALL / 2;
     }
 
-    /** The room within the walls of the bay {@code at} across the usual frame and of storey {@code storey}. */
+    /** The room within the walls of the bay {@code at} as it is drawn and of storey {@code storey}. */
     Bounds room(final int at, final int storey) {
         return new Bounds(new Spot(left(at), frame.levels().get(storey), face(storey)), new Spot(right(at),
                 frame.levels().get(storey + 1) - SLAB, backWall()));
     }
 
-    /** {@code box} as the row as it stands has it: front for back, where it is mirrored. */
+    /** {@code box}, as it is drawn, as the row stands: turned half round. */
     Bounds stood(final Bounds box) {
-        return mirrored ? new Bounds(new Spot(box.least().across(), box.least().up(), -box.most().along()),
-                new Spot(box.most().across(), box.most().up(), -box.least().along())) : box;
+        return new Bounds(new Spot(-box.most().across(), box.least().up(), -box.most().along()), new Spot(-box.least()
+                .across(), box.most().up(), -box.least().along()));
     }
 
-    /** {@code spot} as the row as it stands has it. */
+    /** {@code spot}, as it is drawn, as the row stands. */
     Spot stood(final Spot spot) {
-        return mirrored ? new Spot(spot.across(), spot.up(), -spot.along()) : spot;
+        return new Spot(-spot.across(), spot.up(), -spot.along());
     }
 }

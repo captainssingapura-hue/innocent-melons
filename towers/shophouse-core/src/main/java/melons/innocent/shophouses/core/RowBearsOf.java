@@ -19,7 +19,7 @@ import java.util.List;
  * the shear walls on its bay lines as far as they run, and under its back wall; and under an arcade, the foot of each
  * pier. A row on shear walls bears along lines, where a tower bears on spots.
  */
-public record RowBearsOf(Attribute skeleton, Attribute arcade, Attribute walls, Attribute fronts)
+public record RowBearsOf(Attribute skeleton, Attribute arcade, Attribute walls)
         implements Derivation {
 
     /** How wide a pier under an arcade is. */
@@ -32,14 +32,14 @@ public record RowBearsOf(Attribute skeleton, Attribute arcade, Attribute walls, 
 
     @Override
     public List<Stage> stages() {
-        return List.of(new Own(List.of(skeleton, arcade, walls, fronts)));
+        return List.of(new Own(List.of(skeleton, arcade, walls)));
     }
 
     @Override
     public ValueObject computed(final Told told) {
         final List<ValueObject> given = told.all(0, ValueObject.class);
         final Skeleton frame = (Skeleton) given.get(0);
-        final Bays bays = new Bays(frame, (Arcade) given.get(1), given.get(3) instanceof Fronts.TowardMore);
+        final Bays bays = new Bays(frame, (Arcade) given.get(1));
         final Walls segments = (Walls) given.get(2);
         final double wide = frame.wide();
         final double face = bays.face(0);
