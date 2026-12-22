@@ -48,8 +48,8 @@ public record Balance(Explaining explaining) implements Engine<Machine, Balanced
         final Turning.Turn turn = new Turning(before.bike(), pull).turned(lean, speed, told.steer());
         final Speeding.Sped sped = new Speeding(before.bike(), pull).sped(speed, turn.yaw(), lie, before.drive(), told,
                 seconds);
-        final Kept.Moved moved = new Kept(before.bike()).moved(own, lie, before.course(), sped.speed(), turn.yaw(),
-                seconds);
+        final Kept.Moved moved = new Kept(before.bike().reach()).moved(own, lie, before.course(), sped.speed(),
+                turn.yaw(), seconds);
         final Leant next = new Leant(moved.along(), moved.aside(), moved.off(), lean.lean(), lean.rate(), lean.aimed(),
                 turn.yaw());
         final double rolled = before.going().rolled() + moved.speed() * seconds * CM;

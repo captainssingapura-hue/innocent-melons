@@ -52,6 +52,17 @@ public record Steering(double pull, double calm, double top, double in, double s
         return Math.clamp(now + Math.clamp(asked - now, -rate, rate), -1, 1);
     }
 
+    /**
+     * What an engine that is told a share of the most it may pull across is told, turned {@code turned} going
+     * {@code speed}: the pull asked over the most it may pull to that side, {@code right} or {@code left}, each as a
+     * share of the world's pull; minus one to one. A car is told so.
+     */
+    public double across(final double turned, final double speed, final double right, final double left) {
+        final double asked = turned * asks(speed);
+        final double room = asked >= 0 ? right : left;
+        return room <= 0 ? 0 : Math.clamp(asked / room, -1, 1);
+    }
+
     /** How far it leans from upright in balance, turned {@code turned} going {@code speed}, in radians. */
     public double lean(final double turned, final double speed) {
         return Math.atan(turned * asks(speed));

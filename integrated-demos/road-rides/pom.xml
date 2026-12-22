@@ -61,6 +61,12 @@
             <artifactId>glm-rider</artifactId>
             <version>${glm.version}</version>
         </dependency>
+        <!-- the GLM car, its wheels steered and turning as its own test drive turns them -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-test-drive</artifactId>
+            <version>${glm.version}</version>
+        </dependency>
         <!-- a posed figure on the card, and the suits it is drawn in -->
         <dependency>
             <groupId>melons.innocent.figures</groupId>
