@@ -19,7 +19,6 @@ record CarPlacing(GlmCar car) {
 
     /** Where its driver's eyes are in its own frame: left of its middle, as high as a seated driver's. */
     private static final double EYES_ACROSS = -40;
-    private static final double EYES_UP = 128;
     private static final double EYES_BEHIND = 0.45;
 
     /** What carries the car as it is made to where {@code it} is. */
@@ -43,7 +42,7 @@ record CarPlacing(GlmCar car) {
 
     /** Where its driver's eyes are, it as {@code it} has it. */
     Vec3 eyes(final CarShown it) {
-        final Mat4 at = carried(it).times(body(it)).times(moved(new Vec3(EYES_ACROSS, EYES_UP, -EYES_BEHIND
+        final Mat4 at = carried(it).times(body(it)).times(moved(new Vec3(EYES_ACROSS, car.eyes(), -EYES_BEHIND
                 * car.proportions().wheelbase())));
         return new Vec3(at.at(0, 3), at.at(1, 3), at.at(2, 3));
     }
