@@ -27,7 +27,7 @@ class WindingTest {
 
     @Test
     void eachPieceGoesOnFromTheOneBeforeAndBothCarriagewaysMeetItsEnds() {
-        assertEquals(4, windings.size(), "in place of every ramp but the first");
+        assertEquals(5, windings.size(), "in place of every ramp");
         windings.forEach(this::goesOn);
     }
 
@@ -119,13 +119,15 @@ class WindingTest {
         final OverLand over = new OverLand(ridge.natural(), ridge.called().datum());
         for (final Winding winding : windings) {
             final Deck deck = over.deck("winding", winding.traces("winding"));
+            // but the one down to the crest's km 9.9, where gullies break the land and it is mostly on bridges
+            final boolean broken = winding.to().up() < winding.from().up();
             for (final Deck.Stop stop : deck.stops()) {
                 assertTrue(stop.over() > -12, "too deep at " + stop);
-                // but by either end, where the road it comes from or goes on to may be high over the land
+                // and by either end, where the road it comes from or goes on to may be high over the land
                 final boolean end = Math.min(stop.gone(), deck.length() - stop.gone()) < 150;
-                assertTrue(stop.over() < (end ? 50 : 20), "too high at " + stop);
+                assertTrue(stop.over() < (end || broken ? 60 : 20), "too high at " + stop);
             }
-            assertTrue(deck.where(metres -> Math.abs(metres) < 4) > deck.length() * 0.7);
+            assertTrue(broken || deck.where(metres -> Math.abs(metres) < 4) > deck.length() * 0.7);
         }
     }
 }

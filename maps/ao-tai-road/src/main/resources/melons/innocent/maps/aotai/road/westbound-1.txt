@@ -23,8 +23,8 @@ corner -4916.4 -1848.80
 corner -4173.1 -1817.00
 corner -4001.4 -1908.80
 corner -3820.7 -2449.50
-corner -3854.8 -3135.80
-straight 140.0
+corner -4012.4 -2716.27
+straight 93.5
 height 0.0 3447.57
 height 205.2 3439.26
 height 410.5 3430.02
@@ -70,5 +70,3 @@ height 8414.8 3410.63
 height 8620.0 3401.39
 height 8825.3 3392.15
 height 9030.5 3382.92
-height 9235.8 3373.68
-height 9441.0 3364.45

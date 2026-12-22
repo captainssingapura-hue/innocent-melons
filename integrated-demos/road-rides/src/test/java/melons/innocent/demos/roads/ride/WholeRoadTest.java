@@ -91,7 +91,8 @@ class WholeRoadTest {
         under.forEach((kind, metres) -> System.out.println(String.format(Locale.ROOT, "  %-14s %8.0f m", kind,
                 metres)));
         assertTrue(now.own().along() >= road.length() - 1, "ridden to the end");
-        assertTrue(under.containsKey("bridge") && under.containsKey("spiral tower"), "over a bridge and round a tower");
+        assertTrue(under.containsKey("bridge"), "over a bridge");
+        assertTrue(!under.containsKey("spiral tower"), "and round no tower, for none is left");
         assertTrue(under.keySet().stream().anyMatch(kind -> kind.contains("tunnel")), "through a tunnel");
     }
 }

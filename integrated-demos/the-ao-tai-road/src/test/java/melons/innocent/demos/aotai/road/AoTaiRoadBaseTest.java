@@ -146,7 +146,7 @@ class AoTaiRoadBaseTest {
                 assertTrue(below.under(x, z) > road + 500, "and something over them");
             }
         }
-        assertEquals(27, tunnels);
+        assertEquals(30, tunnels);
     }
 
     /** That nothing is in the way from one groundwork to the next, all across the road: not by a hand's breadth. */
@@ -202,8 +202,8 @@ class AoTaiRoadBaseTest {
                 }
             }
         }
-        // five on the one tower there is, which has a road for both ways
-        assertEquals(5, floors);
+        // none, for no tower is left: the road winds up and down the mountain's side instead
+        assertEquals(0, floors);
     }
 
     private Map<String, PlainWorks> works() {

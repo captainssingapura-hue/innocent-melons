@@ -27,21 +27,22 @@ public record RidgeRoads() implements StatelessFunctionalObject {
     private static final String BOTH = "Both ways";
     private static final String TURN = "Where it turns back";
     private static final String WINDS = " winding up ";
+    private static final String DOWN = " winding down ";
     private static final String HAIRPIN = " hairpin ";
 
-    /** Its ramp, down at the crest's km 9.9: the only one there is. */
+    /** Its ramps: none is left, for the road winds up and down the mountain's side instead. */
     public List<Ramp> ramps() {
         return landings().stream().filter(Ramp.class::isInstance).map(Ramp.class::cast).toList();
     }
 
-    /** Where it winds up the mountain's side, from the crest's 17.875 on, from its 25.85, its 30.4 and its 34.6. */
+    /** Where it winds down the mountain's side to the crest's km 9.9, and up it from its 17.875, 25.85, 30.4, 34.6. */
     public List<Winding> windings() {
         return landings().stream().filter(Winding.class::isInstance).map(Winding.class::cast).toList();
     }
 
     /** What each stretch comes to, from the west: a ramp or a winding road, and last where it turns back. */
     public List<Landing> landings() {
-        return List.of(new Ramp(-3_483.5, -3_297.3, 120, 3_350, 3_230, 7, 67, Optional.empty()),
+        return List.of(new WindingText().read("winding-1.txt"),
                 new WindingText().read("winding-2.txt"),
                 new WindingText().read("winding-3.txt"),
                 new WindingText().read("winding-4.txt"),
@@ -87,14 +88,15 @@ public record RidgeRoads() implements StatelessFunctionalObject {
             case Ramp ramp when !ramp.together() -> List.of(ramp.wound((westbound ? "Westbound" : "Eastbound") + RAMP
                     + k, westbound));
             case Ramp ramp -> westbound ? List.of() : List.of(ramp.wound(BOTH + RAMP + k, false));
-            case Winding winding -> westbound ? List.of() : winding.traces(BOTH + WINDS + k);
+            case Winding winding -> westbound ? List.of() : winding.traces(BOTH + (winding.to().up() > winding.from()
+                    .up() ? WINDS : DOWN) + k);
             case Turn turn -> westbound ? List.of() : List.of(turn.turned(TURN));
         };
     }
 
     private Owned owned(final Trace trace, final Owned.Owner road) {
         final Given<Requirement> winding = new Given.Stated<>(trace.name().contains(HAIRPIN) ? RidgeRoad.HAIRPIN : trace
-                .name().contains(WINDS) ? RidgeRoad.CLIMBING : RidgeRoad.WINDING);
+                .name().contains(WINDS) || trace.name().contains(DOWN) ? RidgeRoad.CLIMBING : RidgeRoad.WINDING);
         if (trace.name().startsWith(BOTH)) {
             return new Owned(trace.whole().shared(new RidgeStandard().shared()), road, winding, new Given.Stated<>(
                     new RidgeStandard().bothWaysDressed()));

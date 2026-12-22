@@ -1,0 +1,58 @@
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding down 1 leg 2, 0 to 778 m: bridge
+supports 0.000 778.000 Both ways winding down 1 leg 2
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 0.8  3.00 1.50  33.5  0.0000
+pier 29.8  3.00 1.50  30.0  0.0000
+pier 59.7  3.00 1.50  24.5  0.0000
+pier 89.5  3.00 1.50  14.5  0.0000
+pier 119.3  3.00 1.50  7.5  0.0000
+pier 149.2  3.00 1.50  5.5  0.0000
+pier 179.0  3.00 1.50  9.0  0.0000
+pier 208.8  3.00 1.50  11.0  0.0000
+pier 238.6  3.00 1.50  10.0  0.0000
+pier 268.5  3.00 1.50  8.5  0.0000
+pier 298.3  3.00 1.50  4.5  0.0000
+pier 328.1  3.00 1.50  4.0  0.0000
+pier 358.0  3.00 1.50  7.0  0.0000
+pier 387.8  3.00 1.50  10.5  0.0000
+pier 417.6  3.00 1.50  15.0  0.0000
+pier 447.5  3.00 1.50  18.5  0.0000
+pier 477.3  3.00 1.50  18.0  0.0000
+pier 507.1  3.00 1.50  11.0  0.0000
+pier 537.0  3.00 1.50  4.0  0.0000
+pier 566.8  3.00 1.50  3.0  0.0000
+pier 596.6  3.00 1.50  5.5  0.0000
+pier 626.5  3.00 1.50  7.5  0.0000
+pier 656.3  3.00 1.50  8.5  0.0000
+pier 686.1  3.00 1.50  7.0  0.0000
+pier 715.9  3.00 1.50  7.0  0.0000
+pier 745.8  3.00 1.50  8.5  0.0000
+clears 2.000 7.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Both ways winding down 1 leg 2, 778 to 839 m: earthwork
+supports 778.000 839.000 Both ways winding down 1 leg 2
+left 0.0  1.000 2.5  1.000 9.0
+left 18.6  1.000 0.5  1.000 9.0
+left 37.1  1.000 7.5  4.000 1.5
+left 55.7  1.000 7.5  4.000 1.5
+right 0.0  1.000 6.0  1.000 9.0
+right 18.6  1.000 9.0  0.667 0.5
+right 37.1  1.000 9.0  4.000 1.5
+right 55.7  1.000 9.0  4.000 1.5
+deep 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding down 1 leg 2, 839 to 986 m: bridge
+supports 839.000 986.113 Both ways winding down 1 leg 2
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 29.0  3.00 1.50  6.0  0.0000
+pier 58.1  3.00 1.50  5.0  0.0000
+pier 87.1  3.00 1.50  4.5  0.0000
+pier 116.2  3.00 1.50  6.5  0.0000
+clears 2.000 7.5
