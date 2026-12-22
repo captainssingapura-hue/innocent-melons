@@ -97,10 +97,18 @@ public final class Sampled implements Heights {
         return covering.cover(base + over / 100, upward);
     }
 
-    /** The water the land-cover map marks in the place, as sheets lying where {@code high} says the land is. */
+    /**
+     * The water of the place as sheets lying where {@code high} says the land is: what the land-cover map marks, and
+     * the rivers and streams the map of the world has, laid in our own valleys ({@code -Dland.streams=false}, none).
+     */
     @Override
     public List<Still.Lying> waters(final DoubleBinaryOperator high) {
-        return mapped ? new SeenWaters(place, seen).waters(high) : List.of();
+        final List<Still.Lying> waters = new java.util.ArrayList<>(mapped ? new SeenWaters(place, seen).waters(high)
+                : List.of());
+        if (!"false".equals(System.getProperty("land.streams"))) {
+            waters.addAll(new Streams(place, new MappedWaters(place).all()).waters(high));
+        }
+        return waters;
     }
 
     /**
