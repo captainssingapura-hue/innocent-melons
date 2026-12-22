@@ -9,12 +9,12 @@ import melons.innocent.core.attributes.Resolved;
 import melons.innocent.core.attributes.Resolver;
 import melons.innocent.core.faces.Faces;
 import melons.innocent.shophouses.core.Open;
-import melons.innocent.shophouses.core.ShopHouse;
-import melons.innocent.shophouses.core.Taken;
-import melons.innocent.shophouses.core.Units;
 import melons.innocent.tenancies.core.Tenancy;
+import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.core.Matrix;
+import melons.innocent.towers.core.Taken;
 import melons.innocent.towers.core.Tower;
+import melons.innocent.towers.core.Units;
 import melons.innocent.towers.walk.Stand;
 
 import java.util.ArrayList;
@@ -24,13 +24,14 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * A map's set-up of what is let where: which units of which row of shop houses are let to which standard tenancy.
- * It is no part of the graph: a building reads nothing of what is let in it, nor a tenancy of what it is let in. Here
- * alone they meet. The building is told which of its floors to leave out, those between the storeys of whatever is let
- * over several, so the two cannot disagree; each tenancy is worked out from its units' room and the structure kept in
- * it, turned into its own frame, as an existence of its own; and anything that does not fit is refused in words: a
- * letting outside its building, two that take the same unit, a standard that cannot be had in its room, or a fit-out
- * that would run into what it may not touch.
+ * A map's set-up of what is let where: which units of which building, of any kind, are let to which standard tenancy,
+ * or to nothing. It is no part of the graph: a building reads nothing of what is let in it, nor a tenancy of what it is
+ * let in. Here alone they meet. The building is told which units a tenant fits out, whose fronts it leaves out, and,
+ * where its kind has floors to leave out, those between the storeys of whatever is let over several, so the two cannot
+ * disagree; each tenancy is worked out from its units' room and the structure kept in it, turned into its own frame,
+ * as an existence of its own; and anything that does not fit is refused in words: a letting outside its building,
+ * two that take the same unit, a standard that cannot be had in its room, or a fit-out that would run into what it
+ * may not touch.
  *
  * @param all  every letting
  * @param kind the kind every tenancy is of
@@ -71,12 +72,12 @@ public record Lettings(List<Letting> all, Tenancy kind) {
 
     /** Which units of {@code host} a tenant fits out, its own fronts left out: none that what does nothing takes. */
     public Taken taken(final String host) {
-        final List<Open.Cell> cells = new ArrayList<>();
+        final List<Taken.At> cells = new ArrayList<>();
         for (final Letting letting : all) {
             if (letting.host().equals(host) && letting.standard().isPresent()) {
                 for (int bay = letting.bay(); bay < letting.bay() + letting.bays(); bay++) {
                     for (int storey = letting.storey(); storey < letting.storey() + letting.storeys(); storey++) {
-                        cells.add(new Open.Cell(bay, storey));
+                        cells.add(new Taken.At(bay, storey));
                     }
                 }
             }
@@ -85,32 +86,42 @@ public record Lettings(List<Letting> all, Tenancy kind) {
     }
 
     /**
-     * {@code host}, a building of {@code rows}, told which of its floors to leave out and which of its own fronts; any
-     * other building as it is.
+     * {@code host}, a building of one of {@code kinds}, told which of its units a tenant fits out and, where its kind
+     * has floors to leave out, which; anything else as it is.
      */
-    public Existence opened(final Existence host, final ShopHouse rows) {
-        if (!host.id().kind().equals(rows.kind())) {
+    public Existence opened(final Existence host, final List<Generic> kinds) {
+        final Optional<Generic> kind = kind(host, kinds);
+        if (kind.isEmpty()) {
             return host;
         }
         final Map<Attribute, ValueObject> given = new HashMap<>(host.given());
-        given.put(rows.open(), open(host.id().address()));
-        given.put(rows.taken(), taken(host.id().address()));
+        given.put(kind.get().taken(), taken(host.id().address()));
+        final Attribute floors = new Attribute(kind.get().kind(), "open");
+        if (kind.get().all().containsKey(floors)) {
+            given.put(floors, open(host.id().address()));
+        }
         return new Existence(host.id(), given);
     }
 
+    /** The kind of {@code host}, among {@code kinds}. */
+    private Optional<Generic> kind(final Existence host, final List<Generic> kinds) {
+        return kinds.stream().filter(one -> one.kind().equals(host.id().kind())).findFirst();
+    }
+
     /** {@code host} as a letting sees it: what it offers to be let and the pieces of its structure. */
-    private Hosted hosted(final ShopHouse rows, final Existence host) {
-        final Existence opened = opened(host, rows);
-        final Ask units = new Ask(opened.id(), rows.units());
-        final Ask faces = new Ask(opened.id(), rows.faces());
-        final Resolved resolved = new Resolver(new Plan(rows.all()), wanted -> wanted.contains(opened.id())
+    private Hosted hosted(final List<Generic> kinds, final Existence host) {
+        final Generic kind = kind(host, kinds).orElseThrow();
+        final Existence opened = opened(host, kinds);
+        final Ask units = new Ask(opened.id(), kind.units());
+        final Ask faces = new Ask(opened.id(), kind.faces());
+        final Resolved resolved = new Resolver(new Plan(kind.all()), wanted -> wanted.contains(opened.id())
                 ? Map.of(opened.id(), opened) : Map.of()).resolved(List.of(units, faces));
         return new Hosted(resolved.value(units, Units.class).orElseThrow(), resolved.value(faces, Faces.class)
                 .orElseThrow());
     }
 
-    /** What is wrong with what is let among {@code hosts}, rows of {@code rows}, in words: nothing, where it fits. */
-    public List<String> problems(final ShopHouse rows, final List<Existence> hosts) {
+    /** What is wrong with what is let among {@code hosts}, buildings of {@code kinds}, in words: nothing, if it fits. */
+    public List<String> problems(final List<Generic> kinds, final List<Existence> hosts) {
         final List<String> problems = new ArrayList<>();
         for (int one = 0; one < all.size(); one++) {
             for (int other = one + 1; other < all.size(); other++) {
@@ -123,21 +134,21 @@ public record Lettings(List<Letting> all, Tenancy kind) {
             }
         }
         for (final Letting letting : all) {
-            problems.addAll(problems(rows, hosts, letting));
+            problems.addAll(problems(kinds, hosts, letting));
         }
         return problems;
     }
 
-    private List<String> problems(final ShopHouse rows, final List<Existence> hosts, final Letting letting) {
+    private List<String> problems(final List<Generic> kinds, final List<Existence> hosts, final Letting letting) {
         final Optional<Existence> host = hosts.stream().filter(one -> one.id().address().equals(letting.host()))
                 .findFirst();
-        if (host.isEmpty() || !host.get().id().kind().equals(rows.kind())) {
-            return List.of(letting.said() + ": there is no row of shop houses called " + letting.host());
+        if (host.isEmpty() || kind(host.get(), kinds).isEmpty()) {
+            return List.of(letting.said() + ": there is no building to let called " + letting.host());
         }
-        final Hosted hosted = hosted(rows, host.get());
+        final Hosted hosted = hosted(kinds, host.get());
         if (!hosted.holds(letting)) {
-            return List.of(letting.said() + " lies outside it, which has " + hosted.units().bays() + " bays and "
-                    + hosted.units().storeys() + " storeys");
+            return List.of(letting.said() + " lies outside it, which has " + hosted.units().divisions()
+                    + " divisions and " + hosted.units().storeys() + " storeys");
         }
         if (letting.standard().isEmpty()) {
             return List.of();
@@ -158,11 +169,11 @@ public record Lettings(List<Letting> all, Tenancy kind) {
     }
 
     /**
-     * Everything let among {@code hosts}, rows of {@code rows}, worked out as tenancies; refused, with all that is
+     * Everything let among {@code hosts}, buildings of {@code kinds}, worked out as tenancies; refused, with all that is
      * wrong said, where anything does not fit.
      */
-    public Tenants let(final ShopHouse rows, final List<Existence> hosts) {
-        final List<String> problems = problems(rows, hosts);
+    public Tenants let(final List<Generic> kinds, final List<Existence> hosts) {
+        final List<String> problems = problems(kinds, hosts);
         if (!problems.isEmpty()) {
             throw new IllegalStateException("what is let does not fit: " + String.join("; ", problems));
         }
@@ -172,7 +183,7 @@ public record Lettings(List<Letting> all, Tenancy kind) {
         for (final Letting letting : all.stream().filter(one -> one.standard().isPresent()).toList()) {
             final Existence host = hosts.stream().filter(one -> one.id().address().equals(letting.host()))
                     .findFirst().orElseThrow();
-            final Hosted hosted = hosted(rows, host);
+            final Hosted hosted = hosted(kinds, host);
             final Existence tenancy = kind.existence(letting.address(), given(hosted, letting));
             tenanted.add(new Tenanted(letting, tenancy, hosted.own(letting).box(), hosted.frame(letting)));
             stood.add(new Matrix.Stood(tenancy, "tenancies", letting.standard().orElseThrow().said(), 0, 0));

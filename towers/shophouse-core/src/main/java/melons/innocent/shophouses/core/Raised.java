@@ -19,11 +19,10 @@ import java.util.List;
  * floor at every level, right across but where a unit under it is said to be open, a strip of it left over each wall's
  * line as a beam; a wall at each end, storey by storey; on each line between two bays a shear wall in
  * the segments said, the same through every storey; under an arcade a pier at each line's front and a beam between;
- * and a parapet round the roof; and its own fronts and back windows ({@link Openings}), the front of each unit a tenant
- * fits out left out. It is drawn fronting the least along, and stands turned half round, fronting the most along as
- * everything is made.
+ * and a parapet round the roof; and its own front to every unit and its back windows ({@link Openings}). It is drawn
+ * fronting the least along, and stands turned half round, fronting the most along as everything is made.
  */
-record Raised(Bays bays, Finish finish, Walls walls, Open open, Taken taken) {
+record Raised(Bays bays, Finish finish, Walls walls, Open open) {
 
     private static final double PARAPET = 100;
     /** How deep the beam over an arcade is, and how wide a pier. */
@@ -50,7 +49,7 @@ record Raised(Bays bays, Finish finish, Walls walls, Open open, Taken taken) {
             final double high = frame().levels().get(storey + 1) - Bays.SLAB;
             walls(all, low, high, bays.face(storey));
         }
-        final Openings openings = new Openings(bays, outside(), taken);
+        final Openings openings = new Openings(bays, outside());
         all.addAll(openings.fronts());
         all.addAll(openings.backs());
         if (bays.back() > 0) {

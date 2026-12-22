@@ -11,15 +11,14 @@ import java.util.List;
 
 /**
  * A row's own fronts and its back windows, as a row is drawn, fronting the least along. Every unit has the row's own
- * front unless a tenant fits it out: on the ground a shopfront, its way in open at the street's left of it, a steel jamb
+ * front, which is left out where a tenant fits it out as for any building: on the ground a shopfront, its way in open at the street's left of it, a steel jamb
  * beside it and a pane of glass to the next wall, the wall over them; over the ground a wall with a window in its
  * middle. The back wall has a window to each bay on every storey whatever is let, being the row's own.
  *
  * @param bays    where its bays and storeys lie
  * @param outside what its outer walls are finished in
- * @param taken   which units a tenant fits out, whose fronts it leaves out
  */
-record Openings(Bays bays, Cover outside, Taken taken) {
+record Openings(Bays bays, Cover outside) {
 
     /** How wide a shop's way in is, how high its window, and how thick its jamb. */
     private static final double DOOR = 110;
@@ -34,14 +33,12 @@ record Openings(Bays bays, Cover outside, Taken taken) {
     private static final double PANE = 8;
     private static final double GLASS = 4;
 
-    /** The fronts of every unit not taken. */
+    /** The front of every unit. */
     List<Panel> fronts() {
         final List<Panel> all = new ArrayList<>();
         for (int storey = 0; storey < bays.frame().storeys(); storey++) {
             for (int bay = 0; bay < bays.count(); bay++) {
-                if (!taken.takes(bay, storey)) {
-                    all.addAll(storey == 0 ? shop(bay) : flat(bay, storey));
-                }
+                all.addAll(storey == 0 ? shop(bay) : flat(bay, storey));
             }
         }
         return all;

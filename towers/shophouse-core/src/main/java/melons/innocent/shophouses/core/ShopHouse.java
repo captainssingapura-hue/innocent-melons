@@ -22,6 +22,7 @@ import melons.innocent.towers.core.BoxesOfFaces;
 import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.core.Skeleton;
 import melons.innocent.towers.core.Storeys;
+import melons.innocent.towers.core.Units;
 
 import java.util.HashMap;
 import java.util.List;
@@ -73,16 +74,6 @@ public record ShopHouse() implements Generic {
         return its("open");
     }
 
-    /** Which of its units a tenant fits out, whose own fronts it leaves out: a {@link Taken}. */
-    public Attribute taken() {
-        return its("taken");
-    }
-
-    /** The sub-units it offers to be let, one to each bay and storey: its {@link Units}. */
-    public Attribute units() {
-        return its("units");
-    }
-
     @Override
     public Attribute attached() {
         return its("attached");
@@ -117,8 +108,9 @@ public record ShopHouse() implements Generic {
         return new Attribute(kind(), name);
     }
 
+    /** What a row says of itself; its units are its own, a bay of a storey each, within the walls about it. */
     @Override
-    public Map<Attribute, Slot> all() {
+    public Map<Attribute, Slot> own() {
         final Map<Attribute, Slot> slots = new HashMap<>();
         slots.put(row(), new Slot(Row.class, new Source.Usual(new Row(6, 450, 1_200))));
         slots.put(storeys(), new Slot(Storeys.class, new Source.Usual(new Storeys(4, 420, 300))));
@@ -126,13 +118,12 @@ public record ShopHouse() implements Generic {
         slots.put(finish(), new Slot(Finish.class, new Source.Usual(new Finish.Painted(0.86, 0.82, 0.72))));
         slots.put(walls(), new Slot(Walls.class, new Source.Usual(new Walls.Opened(250, 700, 180))));
         slots.put(open(), new Slot(Open.class, new Source.Usual(new Open(List.of()))));
-        slots.put(taken(), new Slot(Taken.class, new Source.Usual(new Taken(List.of()))));
         slots.put(attached(), new Slot(Attachments.class, new Source.Usual(new Attachments(List.of()))));
         slots.put(skeleton(), new Slot(Skeleton.class, new Source.Derived(new RowFrameOf(row(), storeys()))));
         slots.put(bears(), new Slot(Bearings.class, new Source.Derived(new RowBearsOf(skeleton(), arcade(), walls()))));
         slots.put(units(), new Slot(Units.class, new Source.Derived(new RowUnitsOf(skeleton(), arcade()))));
         slots.put(faces(), new Slot(Faces.class, new Source.Derived(new RowFacesOf(skeleton(), arcade(), finish(),
-                walls(), open(), taken()))));
+                walls(), open()))));
         slots.put(boxes(), new Slot(Boxes.class, new Source.Derived(new BoxesOfFaces(faces()))));
         slots.put(solid(), new Slot(Blocks.class, new Source.Derived(new BlocksOfFaces(faces()))));
         return slots;

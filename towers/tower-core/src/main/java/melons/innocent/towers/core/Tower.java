@@ -120,8 +120,9 @@ public record Tower() implements Generic {
         return slots;
     }
 
-    /** Its attributes and its panels', together: the plan of all there is to a tower. */
-    public Map<Attribute, Slot> all() {
+    /** Its attributes and its panels', together: what a tower says of itself. */
+    @Override
+    public Map<Attribute, Slot> own() {
         final Map<Attribute, Slot> all = new HashMap<>(slots());
         kinds().forEach(kind -> all.putAll(kind.slots()));
         return all;

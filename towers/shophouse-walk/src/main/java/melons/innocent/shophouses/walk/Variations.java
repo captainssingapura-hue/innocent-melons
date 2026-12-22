@@ -18,6 +18,7 @@ import melons.innocent.tenancies.lettings.Letting;
 import melons.innocent.tenancies.lettings.Lettings;
 import melons.innocent.tenancies.lettings.Tenants;
 import melons.innocent.tenancies.lettings.Throughout;
+import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.core.Matrix;
 import melons.innocent.towers.core.Storeys;
 
@@ -91,13 +92,13 @@ public record Variations(ShopHouse kind) {
     /** Each row as it stands, told which of its floors are left out for what is let in it. */
     public List<Matrix.Stood> stood() {
         final Lettings lettings = lettings();
-        return asked().stream().map(one -> new Matrix.Stood(lettings.opened(one.existence(), kind), one.row(),
-                one.said(), one.across(), one.along())).toList();
+        return asked().stream().map(one -> new Matrix.Stood(lettings.opened(one.existence(), List.<Generic>of(kind)),
+                one.row(), one.said(), one.across(), one.along())).toList();
     }
 
     /** Every tenancy let in them. */
     public Tenants tenants() {
-        return lettings().let(kind, stood().stream().map(Matrix.Stood::existence).toList());
+        return lettings().let(List.<Generic>of(kind), stood().stream().map(Matrix.Stood::existence).toList());
     }
 
     private List<Signage> boards() {

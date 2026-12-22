@@ -20,7 +20,9 @@ import melons.innocent.tenancies.core.Signage;
 import melons.innocent.tenancies.core.FastFood;
 import melons.innocent.tenancies.core.Flat;
 import melons.innocent.tenancies.core.Shop;
+import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.core.Storeys;
+import melons.innocent.towers.core.Taken;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -42,6 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LettingsTest {
 
     private final ShopHouse rows = new ShopHouse();
+    private final List<Generic> kinds = List.of(rows);
     private final Signage red = new Signage(new Signs.Board("BURGERS", 0.8, 0.1, 0.1));
 
     private Existence row(final String name, final int bays, final double bay, final int storeys) {
@@ -60,15 +63,15 @@ class LettingsTest {
         final FastFood restaurant = new FastFood(red);
         final Lettings three = new Lettings(List.of(new Letting("wide", 0, 3, 0, 2, "three bays, two storeys",
                 restaurant), new Letting("wide", 3, 2, 0, 2, "two bays, two storeys", restaurant)));
-        assertEquals(List.of(), three.problems(rows, List.of(wide)));
+        assertEquals(List.of(), three.problems(kinds, List.of(wide)));
         final Lettings four = new Lettings(List.of(new Letting("wide", 1, 4, 0, 1, "four bays, one storey",
                 restaurant)));
-        assertEquals(List.of(), four.problems(rows, List.of(wide)));
-        assertEquals(2, three.let(rows, List.of(wide)).all().size());
-        assertEquals(1, four.let(rows, List.of(wide)).all().size());
+        assertEquals(List.of(), four.problems(kinds, List.of(wide)));
+        assertEquals(2, three.let(kinds, List.of(wide)).all().size());
+        assertEquals(1, four.let(kinds, List.of(wide)).all().size());
         final Existence narrow = row("narrow", 4, 350, 2);
         final List<String> refused = new Lettings(List.of(new Letting("narrow", 1, 1, 0, 2, "too narrow",
-                restaurant))).problems(rows, List.of(narrow));
+                restaurant))).problems(kinds, List.of(narrow));
         assertEquals(1, refused.size(), String.join("\n", refused));
         assertTrue(refused.getFirst().endsWith("a fast-food restaurant of 2 levels wants a room 5.0 m wide at the"
                 + " least, and this one is 3.3 m"), refused.getFirst());
@@ -79,15 +82,15 @@ class LettingsTest {
         final Existence one = row("the row", 4, 2);
         final List<String> twice = new Lettings(List.of(new Letting("the row", 0, 2, 0, 1, "a shop",
                 new Shop(red, false)), new Letting("the row", 1, 0, "another shop", new Shop(red, true))))
-                .problems(rows, List.of(one));
+                .problems(kinds, List.of(one));
         assertTrue(twice.stream().anyMatch(said -> said.endsWith("take the same unit")), String.join("\n", twice));
         final List<String> outside = new Lettings(List.of(new Letting("the row", 3, 2, 0, 1, "past its end",
                 new Shop(red, false)), new Letting("the row", 0, 2, "over its roof", new Flat(false)),
-                new Letting("no such row", 0, 0, "nowhere", new Flat(true)))).problems(rows, List.of(one));
+                new Letting("no such row", 0, 0, "nowhere", new Flat(true)))).problems(kinds, List.of(one));
         assertEquals(3, outside.size(), String.join("\n", outside));
-        assertTrue(outside.get(0).endsWith("lies outside it, which has 4 bays and 2 storeys"), outside.get(0));
-        assertTrue(outside.get(1).endsWith("lies outside it, which has 4 bays and 2 storeys"), outside.get(1));
-        assertTrue(outside.get(2).endsWith("there is no row of shop houses called no such row"), outside.get(2));
+        assertTrue(outside.get(0).endsWith("lies outside it, which has 4 divisions and 2 storeys"), outside.get(0));
+        assertTrue(outside.get(1).endsWith("lies outside it, which has 4 divisions and 2 storeys"), outside.get(1));
+        assertTrue(outside.get(2).endsWith("there is no building to let called no such row"), outside.get(2));
     }
 
     @Test
@@ -99,7 +102,7 @@ class LettingsTest {
         assertEquals(Set.of(new Open.Cell(0, 0), new Open.Cell(1, 0), new Open.Cell(2, 0), new Open.Cell(4, 1),
                 new Open.Cell(4, 2)), Set.copyOf(lettings.open("the row").cells()));
         assertEquals(List.of(), lettings.open("another row").cells());
-        final Existence opened = lettings.opened(row("the row", 6, 4), rows);
+        final Existence opened = lettings.opened(row("the row", 6, 4), kinds);
         final Ask faces = new Ask(opened.id(), rows.faces());
         final Faces built = new Resolver(new Plan(rows.all()), wanted -> Map.of(opened.id(), opened))
                 .resolved(List.of(faces)).value(faces, Faces.class).orElseThrow();
@@ -121,7 +124,7 @@ class LettingsTest {
     void aTenancyIsTurnedWithItsRowSoItsBoardFacesTheStreetAndReadsFromItsLeft() {
         final Existence row = row("the row", 4, 450, 2);
         final Tenants tenants = new Lettings(List.of(new Letting("the row", 0, 0, "the first shop", new Shop(
-                new Signage(new Signs.Board("ABCDEF", 0.1, 0.1, 0.1)), false)))).let(rows, List.of(row));
+                new Signage(new Signs.Board("ABCDEF", 0.1, 0.1, 0.1)), false)))).let(kinds, List.of(row));
         final Tenanted shop = tenants.all().getFirst();
         // the street's left of a row, seen from the street at its most along, is its most across
         assertTrue(shop.frame().at().across() > 0, "the street's left bay: " + shop.frame());
@@ -148,14 +151,14 @@ class LettingsTest {
         final Existence row = row("the row", 4, 2);
         final Lettings lettings = new Lettings(List.of(new Letting("the row", 0, 2, 0, 2, "left as it is"),
                 new Letting("the row", 2, 2, 0, 2, "a restaurant", new FastFood(red))));
-        assertEquals(List.of(), lettings.problems(rows, List.of(row)));
-        assertEquals(1, lettings.let(rows, List.of(row)).all().size(), "no tenancy where nothing is done");
+        assertEquals(List.of(), lettings.problems(kinds, List.of(row)));
+        assertEquals(1, lettings.let(kinds, List.of(row)).all().size(), "no tenancy where nothing is done");
         assertEquals(Set.of(new Open.Cell(2, 0), new Open.Cell(3, 0)), Set.copyOf(lettings.open("the row").cells()),
                 "a floor left out only under the restaurant's upper storey");
-        assertEquals(Set.of(new Open.Cell(2, 0), new Open.Cell(2, 1), new Open.Cell(3, 0), new Open.Cell(3, 1)), Set
-                .copyOf(lettings.taken("the row").cells()), "and only its own fronts");
+        assertEquals(Set.of(new Taken.At(2, 0), new Taken.At(2, 1), new Taken.At(3, 0), new Taken.At(3, 1)), Set
+                .copyOf(lettings.taken("the row").units()), "and only its own fronts");
         final List<String> twice = new Lettings(List.of(new Letting("the row", 0, 1, 0, 1, "left as it is"),
-                new Letting("the row", 0, 0, "a shop", new Shop(red, false)))).problems(rows, List.of(row));
+                new Letting("the row", 0, 0, "a shop", new Shop(red, false)))).problems(kinds, List.of(row));
         assertEquals(1, twice.size(), "its units are spoken for: " + twice);
     }
 }
