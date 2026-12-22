@@ -2,6 +2,7 @@ package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
+import com.example.fxsuite.vulkan.view.Camera;
 import java.util.List;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.testdrive.Wheeling;
@@ -20,6 +21,9 @@ record CarPlacing(GlmCar car) {
     /** Where its driver's eyes are in its own frame: left of its middle, as high as a seated driver's. */
     private static final double EYES_ACROSS = -40;
     private static final double EYES_BEHIND = 0.45;
+    /** How wide the view from its seat is, top to bottom, in degrees; and from how near it sees, in centimetres. */
+    private static final double FIELD = 62;
+    private static final double NEAR = 4;
 
     /** What carries the car as it is made to where {@code it} is. */
     Mat4 carried(final CarShown it) {
@@ -45,6 +49,21 @@ record CarPlacing(GlmCar car) {
         final Mat4 at = carried(it).times(body(it)).times(moved(new Vec3(EYES_ACROSS, car.eyes(), -EYES_BEHIND
                 * car.proportions().wheelbase())));
         return new Vec3(at.at(0, 3), at.at(1, 3), at.at(2, 3));
+    }
+
+    /**
+     * The view from its driver's seat, it as {@code it} has it, the driver looking {@code down} degrees under the way
+     * the car points: fixed to the body, which the seat is bolted to, so it rolls and pitches as the body does on its
+     * springs and tilts as the road does. From it the car's own body stands still and the world is what moves.
+     */
+    Camera seat(final CarShown it, final double down) {
+        final Mat4 by = carried(it).times(body(it));
+        final Vec3 right = new Vec3(by.at(0, 0), by.at(1, 0), by.at(2, 0)).unit();
+        final Vec3 forward = new Vec3(by.at(0, 2), by.at(1, 2), by.at(2, 2)).unit();
+        final Vec3 over = forward.cross(right);
+        final double tilt = Math.toRadians(down);
+        final Vec3 ahead = forward.times(Math.cos(tilt)).minus(over.times(Math.sin(tilt))).unit();
+        return new Camera(eyes(it), right, ahead.cross(right), ahead, FIELD, NEAR);
     }
 
     /** Its body on its springs, about the road under its middle of mass. */

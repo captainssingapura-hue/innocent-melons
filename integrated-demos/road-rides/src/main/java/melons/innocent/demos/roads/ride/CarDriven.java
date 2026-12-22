@@ -47,6 +47,8 @@ final class CarDriven implements Roaming {
     private static final double LOOK = 165;
     private static final double BEHIND = 1_100;
     private static final double DOWN = 10;
+    /** How far up or down its driver may look from the way the car points, in degrees. */
+    private static final double STEEPEST = 60;
 
     private final Source source;
     private final Optional<Keeping> keeping;
@@ -168,7 +170,7 @@ final class CarDriven implements Roaming {
     public Camera camera(final double blend) {
         final Chasing looked = chasing.between(chased, blend);
         final CarShown it = shown(blend);
-        return own ? looked.own(new CarPlacing(riding.car()).eyes(it), it.heading())
+        return own ? new CarPlacing(riding.car()).seat(it, Math.clamp(looked.down() - DOWN, -STEEPEST, STEEPEST))
                 : looked.camera(it.at().plus(new Vec3(0, LOOK, 0)), it.heading(), below);
     }
 

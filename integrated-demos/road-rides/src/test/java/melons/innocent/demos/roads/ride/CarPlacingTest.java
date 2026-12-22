@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
+import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.glm.core.PartAt;
 import org.junit.jupiter.api.Test;
 
@@ -52,5 +53,28 @@ class CarPlacingTest {
         assertTrue(nose.y() > 100, "pitched nose up, its nose goes up");
         final Vec3 tyre = at(placing.moved(part, shown(0, 0.05, 0.05)), new Vec3(0, 0, 0));
         assertEquals(0, tyre.y(), 1e-6, "a tyre is not moved by the body");
+    }
+
+    @Test
+    void fromItsSeatItsOwnBodyStandsStillHoweverItRollsAndPitches() {
+        final PartAt body = car.built().placed().keySet().stream().filter(p -> !p.part().name().contains("tyre")
+                && !p.part().name().contains("wheel") && !p.part().name().contains("hub")
+                && !p.part().name().contains("brake")).findFirst().orElseThrow();
+        final Vec3 bonnet = new Vec3(30, 95, 60);
+        final CarShown level = shown(40, 0, 0);
+        final CarShown moved = shown(40, 0.06, -0.04);
+        final Vec3 was = seen(placing.seat(level, 0), at(placing.carried(level).times(placing.moved(body, level)),
+                bonnet));
+        final Vec3 is = seen(placing.seat(moved, 0), at(placing.carried(moved).times(placing.moved(body, moved)),
+                bonnet));
+        assertEquals(0, was.minus(is).length(), 1e-6, "a point of its body is where it was in the view");
+        final Camera tilted = placing.seat(shown(0, 0.06, 0), 0);
+        assertTrue(tilted.right().y() < -0.01, "rolled to the right, its view is rolled to the right with it");
+        assertEquals(1, placing.seat(level, 0).up().y(), 1e-9, "level, it looks level");
+    }
+
+    private Vec3 seen(final Camera camera, final Vec3 point) {
+        final Vec3 from = point.minus(camera.eye());
+        return new Vec3(from.dot(camera.right()), from.dot(camera.up()), from.dot(camera.ahead()));
     }
 }
