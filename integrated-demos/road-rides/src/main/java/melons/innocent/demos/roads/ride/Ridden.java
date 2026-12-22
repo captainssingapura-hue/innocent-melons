@@ -248,6 +248,12 @@ final class Ridden implements Roaming {
         return before;
     }
 
+    /** Whether anyone rides it from now on, drawn on it where anyone does; and whether it is heard. */
+    void held(final boolean ridden, final boolean heard) {
+        aboard.ridden(ridden);
+        sound.heard(heard);
+    }
+
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
         readout.drawn(pass, over, now, where, rolling.self(), aboard.waits());

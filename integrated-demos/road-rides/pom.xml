@@ -108,6 +108,13 @@
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
+        <!-- the Ao-Tai road's base, its land and its scene, for a figure to walk on in a run of several -->
+        <dependency>
+            <groupId>melons.innocent.demos</groupId>
+            <artifactId>the-ao-tai-road</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
