@@ -218,6 +218,11 @@ public final class Smoothed implements Heights {
         return data.cover(over, upward);
     }
 
+    @Override
+    public Ground cover(final double across, final double along, final double over, final double upward) {
+        return data.cover(across, along, over, upward);
+    }
+
     /** The square of four points a spot is over, and how far across it the spot is each way, of one. */
     private final class Patch {
 

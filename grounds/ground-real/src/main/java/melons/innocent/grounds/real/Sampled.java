@@ -15,16 +15,24 @@ public final class Sampled implements Heights {
     private final int rows;
     private final double apart;
     private final double wide;
+    /** How much upward a slope must face to keep trees on it, and to keep grass, earth or scree. */
+    private static final double CLIFF = 0.5;
+    private static final double STEEP = 0.62;
+
     private final double deep;
     private final double base;
     private final float[] high;
     private final double most;
     private final Covering covering;
+    private final Place place;
+    private final LandCover seen = new LandCover();
+    private final boolean mapped = !"rule".equals(System.getProperty("land.cover"));
 
     /** The heights of {@code place}, a point every {@code apart} centimetres, read from {@code elevation} now. */
     public Sampled(final Place place, final double apart, final Elevation elevation) {
         this.apart = apart;
         this.covering = place.covering();
+        this.place = place;
         this.wide = place.wide() * 100;
         this.deep = place.deep() * 100;
         this.columns = (int) Math.round(wide / apart) + 1;
@@ -84,5 +92,24 @@ public final class Sampled implements Heights {
     @Override
     public Ground cover(final double over, final double upward) {
         return covering.cover(base + over / 100, upward);
+    }
+
+    /**
+     * What covers the very spot, as the land-cover map has it where its file is in the cache: forest where it has
+     * trees, grass where grass or shrub, earth where crops, scree where it is bare, built on or water, snow where
+     * snow; and bare rock wherever the land is too steep for any of it. Where the map says nothing, or
+     * {@code -Dland.cover=rule}, by height and steepness as before.
+     */
+    @Override
+    public Ground cover(final double across, final double along, final double over, final double upward) {
+        final Cover said = mapped ? seen.at(place.north(along / 100), place.east(across / 100)) : Cover.NONE;
+        return switch (said) {
+            case NONE -> cover(over, upward);
+            case TREES, MANGROVE -> upward >= CLIFF ? Ground.FOREST : Ground.ROCK;
+            case GRASS, SHRUB, WETLAND -> upward >= STEEP ? Ground.GRASS : Ground.ROCK;
+            case CROPS -> upward >= STEEP ? Ground.SOIL : Ground.ROCK;
+            case SNOW -> Ground.SNOW;
+            case BARE, BUILT, WATER, MOSS -> upward >= STEEP ? Ground.SCREE : Ground.ROCK;
+        };
     }
 }

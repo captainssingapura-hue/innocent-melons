@@ -18,6 +18,15 @@ public interface Heights extends Scalar {
     Ground cover(double high, double upward);
 
     /**
+     * What covers the land at a spot of it, so far across and along, where it is so high and faces so much upward:
+     * as {@link #cover(double, double)} says of anywhere so high and steep, unless the heights know what lies at
+     * the very spot.
+     */
+    default Ground cover(final double across, final double along, final double high, final double upward) {
+        return cover(high, upward);
+    }
+
+    /**
      * How far apart the points of the land as it is drawn and walked are at the finest, where the points of its shape
      * are {@code usual} apart: as far apart, unless the heights say they are made finer.
      */

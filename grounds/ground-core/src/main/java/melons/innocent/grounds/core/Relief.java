@@ -59,6 +59,11 @@ public record Relief(double side, double deep, double tile, double apart, double
         return heights.map(had -> had.cover(high, upward)).orElse(upward >= GENTLE ? Ground.GRASS : Ground.ROCK);
     }
 
+    /** What covers the land at a spot of it, so far across and along: as its heights say of the very spot. */
+    public Ground cover(final double across, final double along, final double high, final double upward) {
+        return heights.map(had -> had.cover(across, along, high, upward)).orElseGet(() -> cover(high, upward));
+    }
+
     /** How much upward the land faces at least, to be gentle enough for grass. */
     private static final double GENTLE = 0.8;
 

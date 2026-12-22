@@ -59,7 +59,7 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
                     final List<Spot> facings = corners.stream().map(corner -> faced.leaning(corner.across(),
                             corner.along())).toList();
                     final double upward = faced.upward(corners, facings);
-                    final Ground cover = land.cover(level + mean, upward);
+                    final Ground cover = faced.covered(corners, level + mean, upward);
                     final int key = seams.key(column, row);
                     if (cut.containsKey(key)) {
                         dug(covered, land, level, faced, cut.get(key), cover);
@@ -98,8 +98,8 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
             final List<Spot> facings = corners.stream().map(corner -> piece.dug().map(Plane::facing).orElseGet(
                     () -> faced.leaning(corner.across(), corner.along()))).toList();
             final double mean = corners.stream().mapToDouble(Spot::up).average().orElseThrow();
-            final Ground cover = piece.dug().isEmpty() ? ground : land.cover(level + mean, facings.stream().mapToDouble(
-                    Spot::up).min().orElseThrow());
+            final Ground cover = piece.dug().isEmpty() ? ground : faced.covered(corners, level + mean, facings
+                    .stream().mapToDouble(Spot::up).min().orElseThrow());
             final List<Patch> patches = covered.computeIfAbsent(cover, none -> new ArrayList<>());
             // from its middle, so that a corner on a straight edge of it is a corner of what is drawn as well
             final Spot middle = corners.stream().reduce(Spot::plus).orElseThrow().times(1.0 / corners.size());
@@ -141,8 +141,8 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
             final boolean skirt = down < rim;
             final Spot faces = faced.facing(one.across(), one.along());
             final Spot facing = faced.facing(other.across(), other.along());
-            final Ground cover = skirt ? land.cover(level + (one.up() + other.up()) / 2, Math.min(faces.up(),
-                    facing.up())) : Ground.ROCK;
+            final Ground cover = skirt ? faced.covered(List.of(one, other), level + (one.up() + other.up()) / 2,
+                    Math.min(faces.up(), facing.up())) : Ground.ROCK;
             covered.computeIfAbsent(cover, ground -> new ArrayList<>()).add(new Patch(List.of(new Spot(one.across(),
                     under, one.along()), new Spot(other.across(), beneath, other.along()), new Spot(other.across(),
                     second, other.along()), new Spot(one.across(), first, one.along())), skirt ? List.of(faces,

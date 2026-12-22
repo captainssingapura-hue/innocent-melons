@@ -23,3 +23,7 @@ user's home (`~/.innocent-melons/names/osm-peaks`, or wherever `-Dnames.cache=` 
 
 OpenStreetMap's data is © OpenStreetMap contributors, available under the Open Database Licence
 (`https://www.openstreetmap.org/copyright`). Anything shown that is made from it is to say so.
+
+## Land cover
+
+What covers the ground of a real place may be read from ESA WorldCover 10 m 2021 v200, kept in a cache outside this repository and never in it. It is © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium, and is offered under the Creative Commons Attribution 4.0 International licence. This notice is written from memory of its terms and its download page, and is to be checked against them before anything made from the data is given to anyone.

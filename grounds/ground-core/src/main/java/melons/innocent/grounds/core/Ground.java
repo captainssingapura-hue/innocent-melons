@@ -19,7 +19,8 @@ public enum Ground {
             case ROCK -> new Materials.Bedrock();
             case SCREE -> new Materials.Gravel();
             // the lab has no snow yet: white gloss paint stands in for it
-            case SNOW, FOREST -> new Materials.GlossPaint();
+            case SNOW -> new Materials.GlossPaint();
+            case FOREST -> new Materials.Canopy();
             case NOTHING -> throw new IllegalStateException("nothing is of no material");
         };
     }
@@ -28,8 +29,6 @@ public enum Ground {
     public Cover cover() {
         return switch (this) {
             case SNOW -> new Cover(material(), 0.93, 0.95, 0.98, false);
-            // the lab has no forest seen from afar either: a dark green paint stands in for it
-            case FOREST -> new Cover(material(), 0.12, 0.26, 0.11, false);
             default -> new Cover(material());
         };
     }

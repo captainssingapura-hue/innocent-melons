@@ -233,6 +233,10 @@ Rock as it lies in the ground, where the soil has gone from it.
 
 Earth and water together, soft, at a water's edge or in a hollow.
 
+## Canopy
+
+A wood as it is seen from over it or from far off: the tops of its trees run together, each crown its own green, darker between them; matt, mirroring nothing.
+
 ## Bodily
 
 What a human body is made of.
