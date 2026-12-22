@@ -32,7 +32,7 @@ record Rides(Riding riding, Aboard aboard, Consumer<Balanced> told, Below below)
     @Override
     public List<String> keys() {
         return List.of("In the card's window, the motorcycle from the keyboard:", "  W: throttle", "  S: brake",
-                "  A, D: lean it left and right", "  Space: the back brake", "  E, Q: a gear up and down (manual"
+                "  A, D: steer it left and right", "  Space: the back brake", "  E, Q: a gear up and down (manual"
                 + " from then on)", "  T: the rider rides it, or gives it back", "  R: set it on the road's middle,"
                 + " facing along it", "  V: the view from the rider's own eyes, and back",
                 "  Left, Right: look round it; C: back behind", "  mouse: look up or down",

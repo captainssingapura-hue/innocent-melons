@@ -126,7 +126,7 @@ final class Ridden implements Roaming {
     private void taken(final Step step) {
         before = now;
         final boolean rode = keys.self();
-        keys = keys.stepped(step, Clock.STEP);
+        keys = keys.stepped(step, Clock.STEP, now);
         final Tick tick = new Tick(this.step, Ridable.RATE);
         now = rolling.stepped(keys, keys.self() && !rode, tick);
         final Sounding sound = sounding();
