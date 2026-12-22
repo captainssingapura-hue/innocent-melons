@@ -59,7 +59,7 @@ public final class PoolsDrawn implements AutoCloseable {
             int first = -1;
             for (int corner = 0; corner < wet.corners().size(); corner++) {
                 final Spot at = wet.corners().get(corner).minus(water.middle());
-                final int point = forming.point(new Vec3(at.across(), 0, at.along()), up, new Vec3(at.across(), at
+                final int point = forming.point(new Vec3(at.across(), at.up(), at.along()), up, new Vec3(at.across(), at
                         .along(), wet.deep().get(corner)));
                 first = corner == 0 ? point : first;
             }

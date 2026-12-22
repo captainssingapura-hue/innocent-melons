@@ -15,7 +15,7 @@ public record Still(Relief land) {
     /**
      * A piece of a water's top.
      *
-     * @param corners its corners, all at the water's level, going round
+     * @param corners its corners going round: all at the water's level for a pool, on the land for a sheet laid on it
      * @param deep    how deep the land lies under each, in centimetres, never less than nothing
      */
     public record Wet(List<Spot> corners, List<Double> deep) {
@@ -39,6 +39,10 @@ public record Still(Relief land) {
                 }
             }
         }
+        // and what the heights know of with no bed dug, but where a pool already has its own water
+        land.heights().ifPresent(heights -> heights.waters(land::high).stream().filter(water -> land.pads().stream()
+                .noneMatch(pad -> pad.stands().isPresent() && pad.holds(water.middle().across(), water.middle()
+                        .along()))).forEach(all::add));
         return all;
     }
 

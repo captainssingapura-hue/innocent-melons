@@ -1,8 +1,8 @@
 package melons.innocent.grounds.real;
 
 import java.nio.file.Path;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
@@ -17,7 +17,7 @@ final class CoverFile {
     private static final int DEFLATED = 8;
 
     private final Contents contents;
-    private final Map<Integer, byte[]> tiles = new HashMap<>();
+    private final Map<Integer, byte[]> tiles = new ConcurrentHashMap<>();
 
     CoverFile(final Path file) {
         this.contents = new Contents(file);

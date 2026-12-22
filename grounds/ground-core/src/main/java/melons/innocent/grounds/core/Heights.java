@@ -1,5 +1,7 @@
 package melons.innocent.grounds.core;
 
+import java.util.function.DoubleBinaryOperator;
+import java.util.List;
 import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.core.motion.Spot;
 
@@ -24,6 +26,14 @@ public interface Heights extends Scalar {
      */
     default Ground cover(final double across, final double along, final double high, final double upward) {
         return cover(high, upward);
+    }
+
+    /**
+     * Still water the heights know of that no bed is dug for, as sheets lying where {@code high} says the land is:
+     * none, unless the heights say so.
+     */
+    default List<Still.Lying> waters(final DoubleBinaryOperator high) {
+        return List.of();
     }
 
     /**

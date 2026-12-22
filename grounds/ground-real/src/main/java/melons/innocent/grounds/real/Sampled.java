@@ -1,5 +1,8 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.core.Still;
+import java.util.function.DoubleBinaryOperator;
+import java.util.List;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
 
@@ -92,6 +95,12 @@ public final class Sampled implements Heights {
     @Override
     public Ground cover(final double over, final double upward) {
         return covering.cover(base + over / 100, upward);
+    }
+
+    /** The water the land-cover map marks in the place, as sheets lying where {@code high} says the land is. */
+    @Override
+    public List<Still.Lying> waters(final DoubleBinaryOperator high) {
+        return mapped ? new SeenWaters(place, seen).waters(high) : List.of();
     }
 
     /**
