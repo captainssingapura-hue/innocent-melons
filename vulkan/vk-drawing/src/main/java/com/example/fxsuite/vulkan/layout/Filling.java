@@ -2,8 +2,6 @@ package com.example.fxsuite.vulkan.layout;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.util.HashSet;
-import java.util.Set;
 
 /**
  * A block's bytes being filled, a field at a time by name, each set where the layout says it goes. A field the layout
@@ -14,7 +12,7 @@ public final class Filling {
 
     private final Layout layout;
     private final ByteBuffer bytes;
-    private final Set<String> set = new HashSet<>();
+    private long set;
 
     /** {@code layout}'s block, nothing of it set yet. */
     public Filling(final Layout layout) {
@@ -29,7 +27,8 @@ public final class Filling {
 
     /** The field called {@code name} set to {@code numbers}, each made single; this, to set the next. */
     public Filling with(final String name, final double... numbers) {
-        final Field field = layout.field(name);
+        final int place = layout.place(name);
+        final Field field = layout.fields().get(place);
         if (numbers.length != field.kind().numbers()) {
             throw new IllegalArgumentException(layout.name() + "." + name + " is " + field.kind().numbers()
                     + " numbers, not " + numbers.length);
@@ -38,15 +37,16 @@ public final class Filling {
         for (int k = 0; k < numbers.length; k++) {
             bytes.putFloat(at + Float.BYTES * k, (float) numbers[k]);
         }
-        set.add(name);
+        set |= 1L << place;
         return this;
     }
 
     /** The block, whole: its bytes, from the first, not to be written to. */
     public ByteBuffer filled() {
-        for (final Field field : layout.fields()) {
-            if (!set.contains(field.name())) {
-                throw new IllegalStateException(layout.name() + "." + field.name() + " was never set");
+        for (int place = 0; place < layout.fields().size(); place++) {
+            if ((set & 1L << place) == 0) {
+                throw new IllegalStateException(layout.name() + "." + layout.fields().get(place).name()
+                        + " was never set");
             }
         }
         return bytes.asReadOnlyBuffer().order(ByteOrder.LITTLE_ENDIAN).rewind();

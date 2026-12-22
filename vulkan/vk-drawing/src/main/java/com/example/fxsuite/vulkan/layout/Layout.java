@@ -1,8 +1,6 @@
 package com.example.fxsuite.vulkan.layout;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * What a run of bytes holds, described once: its name, and its fields in order. The bytes Java writes, what the
@@ -16,24 +14,34 @@ public record Layout(String name, List<Field> fields) {
 
     public Layout {
         fields = List.copyOf(fields);
-        if (!name.matches("[A-Z][A-Za-z0-9]*")) {
+        if (!new Worded(name).is(true)) {
             throw new IllegalArgumentException("a layout's name is a capitalised word: " + name);
         }
         if (fields.isEmpty()) {
             throw new IllegalArgumentException(name + " holds nothing");
         }
-        final Set<String> seen = new HashSet<>();
-        for (final Field field : fields) {
-            if (!seen.add(field.name())) {
-                throw new IllegalArgumentException(name + " has two fields called " + field.name());
+        for (int one = 0; one < fields.size(); one++) {
+            for (int other = 0; other < one; other++) {
+                if (fields.get(one).name().equals(fields.get(other).name())) {
+                    throw new IllegalArgumentException(name + " has two fields called " + fields.get(one).name());
+                }
             }
         }
     }
 
     /** Its field called {@code name}; one it has not is refused, by name. */
     public Field field(final String name) {
-        return fields.stream().filter(field -> field.name().equals(name)).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException(this.name + " has no field called " + name));
+        return fields.get(place(name));
+    }
+
+    /** Which of its fields, counted from nothing, is the one called {@code name}; one it has not is refused. */
+    public int place(final String name) {
+        for (int k = 0; k < fields.size(); k++) {
+            if (fields.get(k).name().equals(name)) {
+                return k;
+            }
+        }
+        throw new IllegalArgumentException(this.name + " has no field called " + name);
     }
 
     /** Where {@code name} begins, packed: after every field before it, in bytes. */
