@@ -13,7 +13,8 @@ import java.util.OptionalDouble;
 /**
  * What can be told of a fork from its specification alone: its three ends, its edge all the way round, how high it is
  * at any place, and the ways through it. A fork where roads come together is one where they part, gone through the
- * other way, so there is one working out for both.
+ * other way, so there is one working out for both. On a road for both ways what goes the other way goes on past it
+ * by itself, along its far side, as on the road it is of.
  */
 public final class ForkWorks implements Lengthwise {
 
@@ -63,14 +64,27 @@ public final class ForkWorks implements Lengthwise {
 
     @Override
     public List<Gate> comes() {
-        final Gate main = new Gate(Way.MAIN, in());
-        return backward ? List.of(main, new Gate(Way.BRANCH, branch())) : List.of(main);
+        final List<Gate> gates = new ArrayList<>(List.of(new Gate(Way.MAIN, ahead(in()))));
+        if (backward) {
+            gates.add(new Gate(Way.BRANCH, branch()));
+        }
+        spec.both().ifPresent(both -> gates.add(new Gate(Way.AGAINST, both.against(out()))));
+        return List.copyOf(gates);
     }
 
     @Override
     public List<Gate> goes() {
-        final Gate main = new Gate(Way.MAIN, out());
-        return backward ? List.of(main) : List.of(main, new Gate(Way.BRANCH, branch()));
+        final List<Gate> gates = new ArrayList<>(List.of(new Gate(Way.MAIN, ahead(out()))));
+        if (!backward) {
+            gates.add(new Gate(Way.BRANCH, branch()));
+        }
+        spec.both().ifPresent(both -> gates.add(new Gate(Way.AGAINST, both.against(in()))));
+        return List.copyOf(gates);
+    }
+
+    /** Of an end of the road that leads, all across it, the part driven the way it is told. */
+    private End ahead(final End whole) {
+        return spec.both().map(both -> both.ahead(whole)).orElse(whole);
     }
 
     @Override
@@ -138,7 +152,35 @@ public final class ForkWorks implements Lengthwise {
         for (int k = 1; k <= branch; k++) {
             ways.add(way(Way.BRANCH, k, right ? together - branch + k : k));
         }
-        return List.copyOf(ways);
+        return spec.both().map(both -> shared(ways, both)).orElse(List.copyOf(ways));
+    }
+
+    /**
+     * Those ways, on a road for both ways: the lanes of the road that leads counted as those of the way it is told,
+     * and what goes the other way going on, each lane in its own.
+     */
+    private List<Way> shared(final List<Way> ways, final BothWays both) {
+        final List<Way> shared = new ArrayList<>();
+        for (final Way way : ways) {
+            final int in = way.comes().equals(Way.MAIN) ? way.in() - before(both) : way.in();
+            final int out = way.goes().equals(Way.MAIN) ? way.out() - after(both) : way.out();
+            if (in > 0 && out > 0) {
+                shared.add(new Way(way.comes(), in, way.goes(), out));
+            }
+        }
+        for (int k = 1; k <= both.against().count(); k++) {
+            shared.add(new Way(Way.AGAINST, k, Way.AGAINST, k));
+        }
+        return List.copyOf(shared);
+    }
+
+    /** How many lanes across the road that leads come before the way it is told, where it comes in; and goes out. */
+    private int before(final BothWays both) {
+        return spec.from().lanes().count() - both.ahead().count();
+    }
+
+    private int after(final BothWays both) {
+        return spec.main().count() - both.ahead().count();
     }
 
     /** The way between lane {@code own} of {@code road}, where it is by itself, and lane {@code one} of them both. */
@@ -151,8 +193,19 @@ public final class ForkWorks implements Lengthwise {
         final double length = parted.spine().length();
         final int steps = (int) Math.max(1, Math.ceil(length / apart));
         final List<Pose> path = new ArrayList<>();
+        if (way.comes().equals(Way.AGAINST)) {
+            // along its far side, the other way
+            final double in = spec.both().orElseThrow().middle(true, way.in());
+            for (int k = 0; k <= steps; k++) {
+                path.add(standing(parted.spine().at(length * k / steps, in)));
+            }
+            return new Headed(backward ? path : path.reversed()).poses();
+        }
+        final Way whole = spec.both().map(both -> new Way(way.comes(), way.comes().equals(Way.MAIN) ? way.in()
+                + before(both) : way.in(), way.goes(), way.goes().equals(Way.MAIN) ? way.out() + after(both) : way
+                        .out())).orElse(way);
         for (int k = 0; k <= steps; k++) {
-            path.add(standing(middle(way, length * k / steps)));
+            path.add(standing(middle(whole, length * k / steps)));
         }
         return new Headed(backward ? path.reversed() : path).poses();
     }
