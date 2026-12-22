@@ -59,7 +59,7 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
                     final List<Spot> facings = corners.stream().map(corner -> faced.leaning(corner.across(),
                             corner.along())).toList();
                     final double upward = faced.upward(corners, facings);
-                    final Ground cover = land.cover(level + mean, upward);
+                    final Ground cover = faced.covered(corners, level + mean, upward);
                     final int key = seams.key(column, row);
                     if (cut.containsKey(key)) {
                         dug(covered, land, level, faced, cut.get(key), cover);
@@ -98,8 +98,8 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
             final List<Spot> facings = corners.stream().map(corner -> piece.dug().map(Plane::facing).orElseGet(
                     () -> faced.leaning(corner.across(), corner.along()))).toList();
             final double mean = corners.stream().mapToDouble(Spot::up).average().orElseThrow();
-            final Ground cover = piece.dug().isEmpty() ? ground : land.cover(level + mean, facings.stream().mapToDouble(
-                    Spot::up).min().orElseThrow());
+            final Ground cover = piece.dug().isEmpty() ? ground : faced.covered(corners, level + mean, facings
+                    .stream().mapToDouble(Spot::up).min().orElseThrow());
             final List<Patch> patches = covered.computeIfAbsent(cover, none -> new ArrayList<>());
             // from its middle, so that a corner on a straight edge of it is a corner of what is drawn as well
             final Spot middle = corners.stream().reduce(Spot::plus).orElseThrow().times(1.0 / corners.size());
@@ -129,9 +129,28 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
         }
     }
 
+    /**
+     * One straight piece of such a face. Where the surface goes under the tile's foot along it, the face ends where it
+     * does: a corner held up at the foot would stand over the surface there, and cast a shadow on it.
+     */
     private void straight(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
                           final Leaning faced, final Spot one, final Spot other, final Spot out, final double size,
                           final double down) {
+        hung(covered, land, level, faced, new Risen(one, other).from(), new Risen(other, one).from(), out, size, down);
+    }
+
+    /** A point of an edge, or, where it is under the tile's foot and the next is over it, where the edge comes up. */
+    private record Risen(Spot one, Spot other) {
+
+        Spot from() {
+            return one.up() < 0 && other.up() > 0 ? one.plus(other.minus(one).times(-one.up() / (other.up() - one
+                    .up()))) : one;
+        }
+    }
+
+    private void hung(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
+                      final Leaning faced, final Spot one, final Spot other, final Spot out, final double size,
+                      final double down) {
         final double rim = Math.max(land.rim(), land.skirt() * 1.01);
         final double first = Math.clamp(one.up(), 0, size);
         final double second = Math.clamp(other.up(), 0, size);
@@ -141,8 +160,8 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
             final boolean skirt = down < rim;
             final Spot faces = faced.facing(one.across(), one.along());
             final Spot facing = faced.facing(other.across(), other.along());
-            final Ground cover = skirt ? land.cover(level + (one.up() + other.up()) / 2, Math.min(faces.up(),
-                    facing.up())) : Ground.ROCK;
+            final Ground cover = skirt ? faced.covered(List.of(one, other), level + (one.up() + other.up()) / 2,
+                    Math.min(faces.up(), facing.up())) : Ground.ROCK;
             covered.computeIfAbsent(cover, ground -> new ArrayList<>()).add(new Patch(List.of(new Spot(one.across(),
                     under, one.along()), new Spot(other.across(), beneath, other.along()), new Spot(other.across(),
                     second, other.along()), new Spot(one.across(), first, one.along())), skirt ? List.of(faces,

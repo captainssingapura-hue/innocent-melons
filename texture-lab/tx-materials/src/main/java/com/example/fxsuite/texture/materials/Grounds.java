@@ -45,7 +45,12 @@ public enum Grounds {
     /** Rock as it lies in the ground: great blocks, each its own grey, speckled with lichen. */
     BEDROCK("#8a8780", "#6e6b66", 140, true, 0.7, "#a09e8c", 0.9, 0.07, "#7b7977", 800, 0),
     /** Mud: wet earth, cracked into plates, with a dull shine where the sun is mirrored. */
-    MUD("#4f4336", "#3d342a", 30, true, 0.6, "#6a5c4b", 1.2, 0.1, "#5b4d3e", 500, 0.22);
+    MUD("#4f4336", "#3d342a", 30, true, 0.6, "#6a5c4b", 1.2, 0.1, "#5b4d3e", 500, 0.22),
+    /**
+     * A wood seen from over it: crowns some metres across, each its own green, darker between them, a few paler
+     * where the light is caught, and whole stands of another green; it shines nowhere.
+     */
+    CANOPY("#40572f", "#2b3d22", 520, true, 0.7, "#5d7740", 140, 0.16, "#4c5e31", 9000, 0);
 
     /** How far a drift goes toward its colour. */
     private static final double DRIFTED = 0.6;

@@ -9,6 +9,7 @@ import com.example.fxsuite.vulkan.term.Flakes;
 import com.example.fxsuite.vulkan.term.Given;
 import com.example.fxsuite.vulkan.term.Point;
 import com.example.fxsuite.vulkan.term.Real;
+import com.example.fxsuite.vulkan.term.Seen;
 import com.example.fxsuite.vulkan.term.Sample;
 import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.term.Tint;
@@ -56,6 +57,8 @@ public record Lit(Layout passed, Layout frame, String held) {
      * times over, for a mirrored view swung from one side to the other.
      */
     private static final double TWINKLE = 25;
+    /** How nearly what a sunk surface lets through falls off as light in water does: the more, the nearer. */
+    private static final double SLOWLY = 4;
     /** How much more a haze hides through its middle than on the whole of a round clump: three halves. */
     private static final double MIDDLE = 1.5;
 
@@ -125,7 +128,7 @@ public record Lit(Layout passed, Layout frame, String held) {
         final Colour unflaked = surface.flakes().map(flakes -> said(surface.colour(), surface, truly)
                 .scaled(flakes.dulled(square))).orElse(said(surface.colour(), surface, truly));
         return !surface.seenThrough() ? unflaked
-                : unflaked.scaled(surface.haze() ? hazed(surface, square) : new Real(1 - surface.through()));
+                : unflaked.scaled(surface.haze() ? hazed(surface, square) : new Real(1).less(through(surface)));
     }
 
     /**
@@ -187,7 +190,21 @@ public record Lit(Layout passed, Layout frame, String held) {
         if (surface.haze()) {
             return hazed(surface, faces.dot(toEye).most(new Real(0)));
         }
-        return new Real(1).less(new Real(1).less(mirrored(surface, faces, toEye).evened()).times(surface.through()));
+        return new Real(1).less(new Real(1).less(mirrored(surface, faces, toEye).evened()).times(through(surface)));
+    }
+
+    /**
+     * How much of what is behind {@code surface} it lets through at a point, seen square on: what it is said to, and
+     * where it hides a bed by its depth, less the deeper the bed lies there, which the point says by the third number
+     * of where on the thing it is. It falls off as light does going through water, by a curve that is near that one
+     * and needs no power of a number that is not whole.
+     */
+    private Real through(final Surface surface) {
+        if (!(surface.sinks() > 0)) {
+            return new Real(surface.through());
+        }
+        final Real deep = new Seen().at().along().most(new Real(0));
+        return deep.over(SLOWLY * surface.sinks()).plus(new Real(1)).raised(-SLOWLY).times(surface.through());
     }
 
     /**

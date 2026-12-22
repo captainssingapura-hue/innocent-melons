@@ -1,5 +1,7 @@
 package melons.innocent.grounds.core;
 
+import java.util.function.DoubleBinaryOperator;
+import java.util.List;
 import melons.innocent.core.motion.Spot;
 
 import java.util.Optional;
@@ -216,6 +218,16 @@ public final class Smoothed implements Heights {
     @Override
     public Ground cover(final double over, final double upward) {
         return data.cover(over, upward);
+    }
+
+    @Override
+    public Ground cover(final double across, final double along, final double over, final double upward) {
+        return data.cover(across, along, over, upward);
+    }
+
+    @Override
+    public List<Still.Lying> waters(final DoubleBinaryOperator high) {
+        return data.waters(high);
     }
 
     /** The square of four points a spot is over, and how far across it the spot is each way, of one. */

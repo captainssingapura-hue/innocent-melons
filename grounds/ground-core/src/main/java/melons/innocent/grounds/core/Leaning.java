@@ -34,6 +34,12 @@ record Leaning(Relief land, Spot origin, Surface top) {
                 .stream().mapToDouble(Spot::up).min().orElseThrow());
     }
 
+    /** What covers a patch of the surface with {@code corners}, so high and facing so much upward: at its middle. */
+    Ground covered(final List<Spot> corners, final double high, final double upward) {
+        return land.cover(origin.across() + corners.stream().mapToDouble(Spot::across).average().orElseThrow(), origin
+                .along() + corners.stream().mapToDouble(Spot::along).average().orElseThrow(), high, upward);
+    }
+
     /** Which way it faces there, as whatever is dug there does where that is lower. */
     Spot facing(final double across, final double along) {
         return land.faces(origin.across() + across, origin.along() + along).isPresent() && top.high(across, along)

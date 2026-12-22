@@ -201,6 +201,10 @@ What flows, and lies level where it is held.
 
 What rain is, lying still where the ground or a rim holds it.
 
+## LakeWater
+
+The water of a mountain lake, milky with the fine rock a glacier grinds: pale turquoise where it is shallow and deeper blue-green where it is deep, its bed seen only at its edge.
+
 ## Ground
 
 What the land is covered with, where nothing is built on it.
@@ -228,6 +232,10 @@ Rock as it lies in the ground, where the soil has gone from it.
 ## Mud
 
 Earth and water together, soft, at a water's edge or in a hollow.
+
+## Canopy
+
+A wood as it is seen from over it or from far off: the tops of its trees run together, each crown its own green, darker between them; matt, mirroring nothing.
 
 ## Bodily
 
