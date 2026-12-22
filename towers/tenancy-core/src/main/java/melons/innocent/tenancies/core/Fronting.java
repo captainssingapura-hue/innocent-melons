@@ -7,10 +7,12 @@ import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.shophouses.core.Lettered;
+import melons.innocent.shophouses.core.Signs;
 import melons.innocent.signs.lettering.Glyphs;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A tenancy's front, set within its room at the face toward the least along. A shop's: on its lowest floor glass or
@@ -33,6 +35,8 @@ record Fronting(Room room, Levels levels, Front front, Signage sign, Glyphs glyp
     /** How wide a board is at the most, and how much it leaves of the front each side. */
     private static final double BOARD = 900;
     private static final double SIDE = 50;
+    /** How tall a board is before a front kept. */
+    private static final double NAMED = 160;
     /** How thick a flat's front wall is, how high a door in it and a rail before it, and the least worth a piece. */
     private static final double WALL = 20;
     private static final double DOOR = 220;
@@ -48,6 +52,7 @@ record Fronting(Room room, Levels levels, Front front, Signage sign, Glyphs glyp
         return switch (front) {
             case Front.Balcony balcony -> balcony.deep() + WALL;
             case Front.Windowed windowed -> WALL;
+            case Front.Kept kept -> 0;
             default -> BACK + FASCIA;
         };
     }
@@ -64,6 +69,7 @@ record Fronting(Room room, Levels levels, Front front, Signage sign, Glyphs glyp
             case Front.Shuttered shut -> shop(shut.door(), shut.at(), shut.head(), steel());
             case Front.Windowed windowed -> windowed(windowed);
             case Front.Balcony balcony -> balcony(balcony);
+            case Front.Kept kept -> List.of();
         };
     }
 
@@ -119,9 +125,31 @@ record Fronting(Room room, Levels levels, Front front, Signage sign, Glyphs glyp
         };
     }
 
-    /** The pieces of its sign that are met, which are no part of its fit-out: a projecting sign's, or none. */
+    /**
+     * The pieces of its sign that are met, which are no part of its fit-out: a projecting sign's, or the board before a
+     * front kept, or none.
+     */
     List<Work> signed() {
+        if (named().isPresent()) {
+            final Signs.Board board = named().get();
+            return List.of(new Work("the name board", new Panel(kept(), new Cover(new Materials.GlossPaint(),
+                    board.red(), board.green(), board.blue(), false))));
+        }
         return head() < 0 ? List.of() : signboard(head()).pieces();
+    }
+
+    /** The board with its name before a front kept: none, where its front is its own or it has no name. */
+    private Optional<Signs.Board> named() {
+        return front instanceof Front.Kept && sign.sign() instanceof Sign.Plain plain && !plain.board().name().isBlank()
+                ? Optional.of(plain.board()) : Optional.empty();
+    }
+
+    /** Where the board before a front kept is: across its middle, at the top of its lowest storey, standing proud. */
+    private Bounds kept() {
+        final double middle = (x0() + x1()) / 2;
+        final double half = Math.min(BOARD, x1() - x0() - 2 * SIDE) / 2;
+        final double at = face() - front.proud();
+        return box(middle - half, middle + half, over(0) - MARGIN - NAMED, over(0) - MARGIN, at, at + BACK);
     }
 
     /** A flat's wall across its face, a window in its middle. */
@@ -174,6 +202,9 @@ record Fronting(Room room, Levels levels, Front front, Signage sign, Glyphs glyp
      * box or of letters standing off, the main line's faces first; nothing, where it is no shop's front.
      */
     List<Sheet> sheets() {
+        if (named().isPresent()) {
+            return List.of(new Lettered(named().get(), kept(), false).sheet());
+        }
         if (head() < 0) {
             return List.of();
         }

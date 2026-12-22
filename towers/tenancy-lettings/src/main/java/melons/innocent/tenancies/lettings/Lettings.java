@@ -9,6 +9,7 @@ import melons.innocent.core.attributes.Resolved;
 import melons.innocent.core.attributes.Resolver;
 import melons.innocent.core.faces.Faces;
 import melons.innocent.shophouses.core.Open;
+import melons.innocent.tenancies.core.Standard;
 import melons.innocent.tenancies.core.Tenancy;
 import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.core.Matrix;
@@ -53,12 +54,12 @@ public record Lettings(List<Letting> all, Tenancy kind) {
 
     /**
      * Which floors of {@code host} are left out: over every storey but the highest of whatever is let over several to a
-     * tenant; what does nothing leaves the building as it is.
+     * tenant that fits it out; what does nothing, or keeps the building as it is, leaves its floors.
      */
     public Open open(final String host) {
         final List<Open.Cell> cells = new ArrayList<>();
         for (final Letting letting : all) {
-            if (letting.host().equals(host) && letting.standard().isPresent()) {
+            if (letting.host().equals(host) && letting.standard().filter(Standard::fronts).isPresent()) {
                 for (int bay = letting.bay(); bay < letting.bay() + letting.bays(); bay++) {
                     for (int storey = letting.storey(); storey + 1 < letting.storey() + letting.storeys();
                          storey++) {
@@ -70,11 +71,11 @@ public record Lettings(List<Letting> all, Tenancy kind) {
         return new Open(cells);
     }
 
-    /** Which units of {@code host} a tenant fits out, its own fronts left out: none that what does nothing takes. */
+    /** Which units of {@code host} a tenant fits out, its own fronts left out: none that what keeps them takes. */
     public Taken taken(final String host) {
         final List<Taken.At> cells = new ArrayList<>();
         for (final Letting letting : all) {
-            if (letting.host().equals(host) && letting.standard().isPresent()) {
+            if (letting.host().equals(host) && letting.standard().filter(Standard::fronts).isPresent()) {
                 for (int bay = letting.bay(); bay < letting.bay() + letting.bays(); bay++) {
                     for (int storey = letting.storey(); storey < letting.storey() + letting.storeys(); storey++) {
                         cells.add(new Taken.At(bay, storey));

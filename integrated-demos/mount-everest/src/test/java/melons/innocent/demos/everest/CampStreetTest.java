@@ -104,7 +104,9 @@ class CampStreetTest {
                     .findFirst().orElseThrow();
             final Faces faces = tenants.stand().faces(one);
             final Signage signage = (Signage) one.existence().given().get(new Tenancy().sign());
-            if (faces.sheets().isEmpty() || signage.said().isBlank()) {
+            // the street's own signs, and not the boards on the camp's tower
+            if (faces.sheets().isEmpty() || signage.said().isBlank() || !tenanted.letting().host().startsWith(
+                    "the camp street")) {
                 continue;
             }
             named.add(signage.said());

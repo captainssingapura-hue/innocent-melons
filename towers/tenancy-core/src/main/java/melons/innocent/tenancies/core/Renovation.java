@@ -16,7 +16,8 @@ import java.util.List;
  * in its own frame and nothing else: a floor of its own at each of its levels over the lowest, cut round whatever it
  * may not touch and left open over its stair; its stair; its front and its signage; a partition along each side the
  * building leaves open; and what its fit-out puts in. And the check of it by geometry alone, in words: nothing it
- * builds lies outside its room, but that its sign may stand before its front as far as its style says; nothing runs
+ * builds lies outside its room, but that its sign may stand before its front as far as its style, or a front kept,
+ * says; nothing runs
  * into what it may not touch or into another thing it builds; and its way in, where it has one, is wide enough to go
  * through.
  */
@@ -28,8 +29,11 @@ public record Renovation(Room room, Kept kept, Levels levels, Front front, Stair
     /** How wide a way in is at the least. */
     private static final double WAY = 110;
 
-    /** Every piece it builds, by name. */
+    /** Every piece it builds, by name: none, where its front is the building's own, kept with all the building has. */
     List<Work> works() {
+        if (front instanceof Front.Kept) {
+            return List.of();
+        }
         final List<Work> all = new ArrayList<>(floors());
         if (stair instanceof Stair.Straight straight) {
             all.addAll(new Flights(straight, levels).works());
@@ -99,7 +103,7 @@ public record Renovation(Room room, Kept kept, Levels levels, Front front, Stair
         final int fitted = works.size();
         works.addAll(signed());
         final Bounds proudly = new Bounds(new Spot(room.box().least().across(), room.box().least().up(),
-                room.box().least().along() - sign.proud()), room.box().most());
+                room.box().least().along() - Math.max(sign.proud(), front.proud())), room.box().most());
         for (int one = 0; one < works.size(); one++) {
             final Work work = works.get(one);
             final Bounds at = work.panel().box();
