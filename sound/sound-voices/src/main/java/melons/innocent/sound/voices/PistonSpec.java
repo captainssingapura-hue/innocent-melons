@@ -4,9 +4,10 @@ import java.util.List;
 
 /**
  * A piston engine as its voice needs it, plainly: its cylinders, each with when it fires over the cycle and its own
- * pipe; the silencer the pipes meet in and the tail after it, out to the open air; its intake; how fast it idles and
- * where it is limited; how long, in degrees of crank, the first gush out of an opening exhaust valve lasts; and how
- * far after a cylinder fires its intake opens. In degrees, turns a minute and the units of each part.
+ * pipe; the turbine its pipes meet at, where it has one; the silencer the pipes meet in and the tail after it, out to
+ * the open air; its intake; how fast it idles and where it is limited; how long, in degrees of crank, the first gush
+ * out of an opening exhaust valve lasts; how far after a cylinder fires its intake opens; and how what it is made of is
+ * mixed. In degrees, turns a minute and the units of each part.
  *
  * @param name       what it is called
  * @param cycle      how many degrees of crank its cycle takes: 720 for four strokes
@@ -18,9 +19,12 @@ import java.util.List;
  * @param limit      where its limiter cuts in
  * @param blowdown   how long the exhaust's first gush lasts, in degrees of crank
  * @param intakeOpen how far after each cylinder fires its intake opens, in degrees of crank
+ * @param turbine    the turbine its pipes meet at before the silencer: none fitted, of an engine breathing freely
+ * @param voicing    how its exhaust, its thump and its intake are mixed
  */
 public record PistonSpec(String name, double cycle, List<Cylinder> cylinders, Silencer silencer, Tube tail,
-                         Tube intake, double idle, double limit, double blowdown, double intakeOpen) {
+                         Tube intake, double idle, double limit, double blowdown, double intakeOpen,
+                         Turbine turbine, Voicing voicing) {
 
     public PistonSpec {
         cylinders = List.copyOf(cylinders);
@@ -32,6 +36,14 @@ public record PistonSpec(String name, double cycle, List<Cylinder> cylinders, Si
             throw new IllegalArgumentException(name + ": revs up from its idle to its limit, its valves within the"
                     + " cycle");
         }
+    }
+
+    /** An engine breathing freely, no turbine where its pipes meet, mixed as the twin first was. */
+    public PistonSpec(final String name, final double cycle, final List<Cylinder> cylinders, final Silencer silencer,
+                      final Tube tail, final Tube intake, final double idle, final double limit,
+                      final double blowdown, final double intakeOpen) {
+        this(name, cycle, cylinders, silencer, tail, intake, idle, limit, blowdown, intakeOpen, new Turbine(),
+                new Voicing());
     }
 
     /** How many times a second its cylinders fire, all told, at {@code revs}. */
@@ -46,6 +58,19 @@ public record PistonSpec(String name, double cycle, List<Cylinder> cylinders, Si
 
     /** It with {@code others} for cylinders, everything else the same: an engine fired otherwise, to compare. */
     public PistonSpec with(final List<Cylinder> others) {
-        return new PistonSpec(name, cycle, others, silencer, tail, intake, idle, limit, blowdown, intakeOpen);
+        return new PistonSpec(name, cycle, others, silencer, tail, intake, idle, limit, blowdown, intakeOpen, turbine,
+                voicing);
+    }
+
+    /** It with {@code fitted} where its pipes meet, everything else the same. */
+    public PistonSpec with(final Turbine fitted) {
+        return new PistonSpec(name, cycle, cylinders, silencer, tail, intake, idle, limit, blowdown, intakeOpen,
+                fitted, voicing);
+    }
+
+    /** It mixed as {@code mixed} says, everything else the same. */
+    public PistonSpec with(final Voicing mixed) {
+        return new PistonSpec(name, cycle, cylinders, silencer, tail, intake, idle, limit, blowdown, intakeOpen,
+                turbine, mixed);
     }
 }
