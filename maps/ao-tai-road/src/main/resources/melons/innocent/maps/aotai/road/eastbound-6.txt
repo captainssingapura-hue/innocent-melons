@@ -1,19 +1,10 @@
-# Eastbound, from the fifth ramp to where the road turns back: its left edge, in metres east and north of the map's middle; heights over the sea, so far from the west end
-leaves 160.0
-corner 17902.3 -2807.30
-corner 18179.8 -2729.80
-corner 18522.3 -2387.30
+# Eastbound, from the winding road to where the road turns back: its left edge, in metres east and north of the map's middle; heights over the sea, so far from the west end
+leaves 323.9
 corner 19316.4 -2173.20
 straight 140.0
-height 331.4 3636.09
-height 542.8 3642.75
-height 754.2 3652.25
-height 965.6 3661.76
-height 1177.0 3671.26
-height 1388.4 3679.82
-height 1599.8 3688.37
-height 1811.2 3697.88
-height 2022.6 3707.38
-height 2234.0 3716.89
-height 2445.4 3726.39
-height 2656.8 3735.90
+height 243.5 3688.37
+height 454.9 3697.88
+height 666.3 3707.38
+height 877.7 3716.89
+height 1089.1 3726.39
+height 1300.5 3735.90

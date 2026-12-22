@@ -25,18 +25,16 @@ public record RidgeRoads() implements StatelessFunctionalObject {
     public static final String NAME = "Ao-Tai Road";
     private static final String RAMP = " round ramp ";
     private static final String BOTH = "Both ways";
-    /** How far round the middle of the road goes where both carriageways are one, in metres; the first goes wider. */
-    private static final double TOGETHER = 63.8;
     private static final String TURN = "Where it turns back";
     private static final String WINDS = " winding up ";
     private static final String HAIRPIN = " hairpin ";
 
-    /** Its ramps, from the west: down at the crest's km 9.9, and up at its 25.85 and its 34.6. */
+    /** Its ramps, from the west: down at the crest's km 9.9, and up at its 25.85. */
     public List<Ramp> ramps() {
         return landings().stream().filter(Ramp.class::isInstance).map(Ramp.class::cast).toList();
     }
 
-    /** Where it winds up the mountain's side, from the crest's 17.875 on and from its 30.4. */
+    /** Where it winds up the mountain's side, from the crest's 17.875 on, from its 30.4 and from its 34.6. */
     public List<Winding> windings() {
         return landings().stream().filter(Winding.class::isInstance).map(Winding.class::cast).toList();
     }
@@ -47,7 +45,7 @@ public record RidgeRoads() implements StatelessFunctionalObject {
                 new WindingText().read("winding-2.txt"),
                 new Ramp(10_308.3, -5_656.3, 95, 3_251, 3_333, 5, 60, 76),
                 new WindingText().read("winding-4.txt"),
-                new Ramp(16_978.1, -3_042.3, 48, 3_525, 3_624, 6, TOGETHER, Optional.empty()), turn());
+                new WindingText().read("winding-5.txt"), turn());
     }
 
     /** Where it turns back, by the top of 拔仙台 and 11 m under that, which is left as it is. */

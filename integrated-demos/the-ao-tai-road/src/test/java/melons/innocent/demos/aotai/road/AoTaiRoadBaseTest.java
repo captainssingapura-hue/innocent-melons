@@ -202,8 +202,8 @@ class AoTaiRoadBaseTest {
                 }
             }
         }
-        // six on the tower with a road for each way, and five on each of the two with a road for both
-        assertEquals(6 + 2 * 5, floors);
+        // six on the tower with a road for each way, and five on the one with a road for both
+        assertEquals(6 + 5, floors);
     }
 
     private Map<String, PlainWorks> works() {

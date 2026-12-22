@@ -27,7 +27,7 @@ class WindingTest {
 
     @Test
     void eachPieceGoesOnFromTheOneBeforeAndBothCarriagewaysMeetItsEnds() {
-        assertEquals(2, windings.size(), "in place of the second ramp and the fourth");
+        assertEquals(3, windings.size(), "in place of the second ramp, the fourth and the fifth");
         windings.forEach(this::goesOn);
     }
 

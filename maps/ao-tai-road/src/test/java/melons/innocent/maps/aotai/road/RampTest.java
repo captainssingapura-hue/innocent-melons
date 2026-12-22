@@ -42,7 +42,7 @@ class RampTest {
     void whereBothCarriagewaysGoRoundAsOneTheyComeToItSideBySideInOnePlane() {
         final RidgeStandard standard = new RidgeStandard();
         final List<Ramp> together = roads.ramps().stream().filter(Ramp::together).toList();
-        assertEquals(2, together.size(), "all but the one with a road for each way");
+        assertEquals(1, together.size(), "the first, which goes down");
         for (final Ramp ramp : together) {
             final Trace round = ramp.wound("both", false);
             final End out = round.cut(List.of(), ROAD).out();
