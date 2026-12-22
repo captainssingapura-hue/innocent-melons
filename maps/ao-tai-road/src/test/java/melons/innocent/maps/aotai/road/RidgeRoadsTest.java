@@ -40,17 +40,20 @@ class RidgeRoadsTest {
     void nothingIsWrongWithWhatIsSpecified() {
         final MapWorks works = new MapWorks(roads.map());
         assertEquals(List.of(), checks(works).found());
-        // one way there and back, gone through from its one end to its other
-        assertEquals(1, works.entries().size());
-        assertEquals(1, works.exits().size());
+        // one way there and back, gone through from its one end to its other; and where each road to a lake ends
+        final int sides = roads.sideRoads().size();
+        assertEquals(1 + sides, works.entries().size());
+        assertEquals(1 + sides, works.exits().size());
         assertEquals(1, works.courses(RidgeRoads.NAME).size());
-        // a section to each stretch and each way round a ramp, one to each leg and hairpin, and one where it turns back
-        final int winds = roads.windings().stream().mapToInt(one -> one.legs().size() + one.hairpins().size()).sum();
+        // a section to each stretch and each way round a ramp, one to each leg and hairpin, and one where it turns
+        // back; the leg a road to a lake leaves cut in four, its two forks among them; and that road and its slips
+        final int winds = roads.windings().stream().mapToInt(one -> one.legs().size() + one.hairpins().size()).sum()
+                + 3 * sides;
         final int together = (int) roads.ramps().stream().filter(Ramp::together).count() + winds;
-        assertEquals(2 * many + 2 * (roads.ramps().size() + winds) - together + 1, roads.map().sections().size());
-        // and what both go along as one road is gone twice, once each way
-        assertEquals(roads.map().sections().size() + together, works.courses(RidgeRoads.NAME).getFirst().steps()
-                .size());
+        final int along = 2 * many + 2 * (roads.ramps().size() + winds) - together + 1;
+        assertEquals(along + 3 * sides, roads.map().sections().size());
+        // and what both go along as one road is gone twice, once each way, forks and all
+        assertEquals(along + together, works.courses(RidgeRoads.NAME).getFirst().steps().size());
     }
 
     @Test
@@ -100,9 +103,9 @@ class RidgeRoadsTest {
     @Test
     void noBendIsTighterThanAHundredAndFiftyMetres() {
         // but round the ramp
-        roads.map().sections().stream().filter(one -> one.asked().stated().isEmpty()).forEach(one ->
-                ((PlainSection) one.section()).line().bends().forEach(bend -> assertTrue(Math.abs(bend.to()) <= 1
-                        / 15_000.0, one.section().name())));
+        roads.map().sections().stream().filter(one -> one.asked().stated().isEmpty() && one.section()
+                instanceof PlainSection).forEach(one -> ((PlainSection) one.section()).line().bends().forEach(bend ->
+                        assertTrue(Math.abs(bend.to()) <= 1 / 15_000.0, one.section().name())));
     }
 
     @Test

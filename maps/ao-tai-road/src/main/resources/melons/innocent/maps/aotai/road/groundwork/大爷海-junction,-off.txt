@@ -1,0 +1,8 @@
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge 大爷海 junction, off, 0 to 27 m: bridge
+supports 0.000 27.200 大爷海 junction, off
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 0.8  3.00 1.50  17.5  0.0000
+clears 1.000 0.5
