@@ -19,15 +19,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The road that winds up the mountain's side: by itself, and over the land. */
+/** The roads that wind up the mountain's side: each by itself, and over the land. */
 class WindingTest {
 
-    private final Winding winding = new RidgeRoads().winding();
+    private final List<Winding> windings = new RidgeRoads().windings();
     private final RidgeStandard standard = new RidgeStandard();
-    private final List<Trace> pieces = winding.traces("winding");
 
     @Test
     void eachPieceGoesOnFromTheOneBeforeAndBothCarriagewaysMeetItsEnds() {
+        assertEquals(5, windings.size(), "in place of every ramp");
+        windings.forEach(this::goesOn);
+    }
+
+    private void goesOn(final Winding winding) {
+        final List<Trace> pieces = winding.traces("winding");
         assertEquals(winding.legs().size() + winding.hairpins().size(), pieces.size());
         for (int k = 1; k < pieces.size(); k++) {
             same(pieces.get(k - 1).whole().works().out(Way.MAIN), pieces.get(k).from());
@@ -59,8 +64,12 @@ class WindingTest {
         assertEquals(8, standard.rules(RidgeRoad.CLIMBING).falls().steepest());
         assertEquals(40, standard.rules(RidgeRoad.CLIMBING).motion().speed());
         assertEquals(30, standard.rules(RidgeRoad.HAIRPIN).motion().speed());
+        windings.forEach(this::keepsToItsClasses);
+    }
+
+    private void keepsToItsClasses(final Winding winding) {
         final double half = standard.bothWays().width() / 2;
-        for (final Trace piece : pieces) {
+        for (final Trace piece : winding.traces("winding")) {
             final boolean hairpin = piece.name().contains("hairpin");
             final PlainSection whole = piece.whole();
             whole.line().bends().stream().filter(bend -> bend.to() != 0).forEach(bend -> {
@@ -92,7 +101,8 @@ class WindingTest {
     @Test
     void whatIsWrittenIsReadAsItWasAndWhatIsNotSaidOfOneIsRefused() {
         final WindingText text = new WindingText();
-        assertEquals(winding, text.told(text.text(winding, "again")));
+        windings.forEach(winding -> assertEquals(winding, text.told(text.text(winding, "again"))));
+        final Winding winding = windings.getFirst();
         assertThrows(IllegalArgumentException.class, () -> text.told("lifts 3"));
         assertThrows(IllegalStateException.class, () -> text.read("winding-0.txt"));
         assertThrows(IllegalArgumentException.class, () -> new Winding(winding.from(), winding.legs(), List.of(),
@@ -106,11 +116,18 @@ class WindingTest {
         Assumptions.assumeTrue(Files.isRegularFile(cache.resolve("Copernicus_DSM_COG_10_N33_00_E107_00_DEM.tif")),
                 "the elevation cache has not the file");
         final Base ridge = new AoTai().chart().base();
-        final Deck deck = new OverLand(ridge.natural(), ridge.called().datum()).deck("winding", pieces);
-        for (final Deck.Stop stop : deck.stops()) {
-            assertTrue(stop.over() > -12, "too deep at " + stop);
-            assertTrue(stop.over() < (stop.gone() < 150 ? 40 : 16), "too high at " + stop);
+        final OverLand over = new OverLand(ridge.natural(), ridge.called().datum());
+        for (final Winding winding : windings) {
+            final Deck deck = over.deck("winding", winding.traces("winding"));
+            // but the one down to the crest's km 9.9, where gullies break the land and it is mostly on bridges
+            final boolean broken = winding.to().up() < winding.from().up();
+            for (final Deck.Stop stop : deck.stops()) {
+                assertTrue(stop.over() > -12, "too deep at " + stop);
+                // and by either end, where the road it comes from or goes on to may be high over the land
+                final boolean end = Math.min(stop.gone(), deck.length() - stop.gone()) < 150;
+                assertTrue(stop.over() < (end || broken ? 60 : 20), "too high at " + stop);
+            }
+            assertTrue(broken || deck.where(metres -> Math.abs(metres) < 4) > deck.length() * 0.7);
         }
-        assertTrue(deck.where(metres -> Math.abs(metres) < 4) > deck.length() * 0.7);
     }
 }

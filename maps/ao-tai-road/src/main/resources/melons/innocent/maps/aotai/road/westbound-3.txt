@@ -1,4 +1,4 @@
-# Westbound, from the winding road to the third ramp: its left edge, in metres east and north of the map's middle; heights over the sea, so far from the west end
+# Westbound, from the winding road at the second ramp to the one at the third: its left edge, in metres east and north of the map's middle; heights over the sea, so far from the west end
 leaves 91.0
 corner 4679.7 -5661.80
 corner 4804.7 -5710.70
@@ -20,8 +20,8 @@ corner 8662.0 -5190.40
 corner 8814.4 -5262.80
 corner 9030.9 -5255.70
 corner 9173.8 -5357.10
-corner 9472.7 -5561.00
-straight 155.0
+corner 9563.90 -5595.49
+straight 130.0
 height 277.3 3361.69
 height 434.6 3368.64
 height 591.8 3370.53

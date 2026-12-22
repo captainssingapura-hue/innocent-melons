@@ -1,0 +1,29 @@
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding down 1 leg 3, 0 to 350 m: bridge
+supports 0.000 349.930 Both ways winding down 1 leg 3
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+deep 224.25  1.50
+deep 238.45  1.70
+deep 239.95  1.70
+deep 256.20  1.50
+deep 272.45  1.90
+deep 273.95  1.90
+deep 291.95  1.50
+deep 309.95  1.90
+deep 311.45  1.90
+deep 327.30  1.50
+pier 0.8  3.00 1.50  40.0  0.0125
+pier 29.9  3.00 1.50  33.0  0.0000
+pier 59.8  3.00 1.50  20.5  0.0000
+pier 89.7  3.00 1.50  11.0  0.0000
+pier 119.6  3.00 1.50  12.5  0.0000
+pier 149.5  3.00 1.50  13.0  0.0000
+pier 179.4  3.00 1.50  16.0  0.0000
+pier 209.3  3.00 1.50  29.0  0.0000
+pier 239.2  3.00 1.50  41.5  0.0125
+pier 273.2  3.00 1.50  52.0  0.0125
+pier 310.7  3.00 1.50  49.5  0.0125
+pier 343.9  3.00 1.50  43.5  0.0125
+clears 2.000 6.0

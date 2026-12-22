@@ -16,21 +16,29 @@ import org.junit.jupiter.api.Test;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The ramps, and both carriageways wound round each. */
+/**
+ * Spiral ramps, and both carriageways wound round each: those the road had, before it wound up and down the mountain's
+ * side instead.
+ */
 class RampTest {
 
     private static final Owned.Owner ROAD = new Owned.Owner.OfRoad(RidgeRoads.NAME);
-    private final RidgeRoads roads = new RidgeRoads();
+    private final List<Ramp> ramps = List.of(new Ramp(-3_483.5, -3_297.3, 120, 3_350, 3_230, 7, 67, Optional.empty()),
+            new Ramp(3_302.3, -4_697.8, 127, 3_086, 3_284, 12, 63.8, Optional.empty()),
+            new Ramp(10_308.3, -5_656.3, 95, 3_251, 3_333, 5, 60, 76),
+            new Ramp(13_498.5, -4_086.2, 90, 3_263, 3_378, 7, 63.8, Optional.empty()),
+            new Ramp(16_978.1, -3_042.3, 48, 3_525, 3_624, 6, 63.8, Optional.empty()));
 
     @Test
     void itComesOutAlongTheLineItWentInBy() {
-        roads.ramps().forEach(this::comesOut);
+        ramps.forEach(this::comesOut);
     }
 
     /** The carriageways that go round it, or the one road for both, which is told as the eastbound is. */
@@ -41,8 +49,8 @@ class RampTest {
     @Test
     void whereBothCarriagewaysGoRoundAsOneTheyComeToItSideBySideInOnePlane() {
         final RidgeStandard standard = new RidgeStandard();
-        final List<Ramp> together = roads.ramps().stream().filter(Ramp::together).toList();
-        assertEquals(3, together.size(), "all but the one with a road for each way");
+        final List<Ramp> together = ramps.stream().filter(Ramp::together).toList();
+        assertEquals(4, together.size(), "all but the third");
         for (final Ramp ramp : together) {
             final Trace round = ramp.wound("both", false);
             final End out = round.cut(List.of(), ROAD).out();
@@ -94,10 +102,11 @@ class RampTest {
 
     @Test
     void thereIsRoomForALorryUnderEveryTurnAndCrossing() {
-        final RoadMap all = roads.map();
-        for (final Ramp ramp : roads.ramps()) {
-            final List<Owned> near = all.sections().stream().filter(one -> near(ramp, one)).toList();
-            final MapWorks works = new MapWorks(new RoadMap(all.roads(), List.of(), near));
+        for (final Ramp ramp : ramps) {
+            final List<Owned> near = ways(ramp).stream().map(way -> new Owned(ramp.wound(way ? "Westbound"
+                    : "Eastbound", way).whole(), ROAD)).toList();
+            final MapWorks works = new MapWorks(new RoadMap(List.of(new Road(RidgeRoads.NAME, RidgeRoad.WINDING)), List
+                    .of(), near));
             double least = Double.POSITIVE_INFINITY;
             int over = 0;
             for (final Owned one : near) {
@@ -118,17 +127,25 @@ class RampTest {
         }
     }
 
-    /** Whether a section comes near enough a ramp to pass over it, or under: none is as long as that is far. */
-    private boolean near(final Ramp ramp, final Owned one) {
-        return Stream.of(one.section().works().in(Way.MAIN), one.section().works().out(Way.MAIN)).anyMatch(end -> Math
-                .hypot(end.at().x() / 100 - ramp.x(), end.at().z() / 100 - ramp.z()) < 400);
+    @Test
+    void aRampLiesAcrossTheCrestWithEitherWayOnItsOwnSide() {
+        for (final Ramp ramp : ramps) {
+            final double way = Math.toRadians(ramp.way());
+            for (final boolean westbound : new boolean[] {false, true}) {
+                for (final End end : List.of(ramp.westward(westbound), ramp.eastward(westbound))) {
+                    final double right = (end.at().x() / 100 - ramp.x()) * Math.cos(way) - (end.at().z() / 100 - ramp
+                            .z()) * Math.sin(way);
+                    assertTrue(westbound && !ramp.together() ? right < -60 : right > 50, "" + right);
+                }
+            }
+        }
     }
 
     @Test
     void oneWoundTooCloseIsFound() {
         // so many turns for as much height that there are six metres from each to the next
-        roads.ramps().forEach(ramp -> assertEquals(List.of(), sharing(ramp)));
-        final Ramp ramp = roads.ramps().getFirst();
+        ramps.forEach(ramp -> assertEquals(List.of(), sharing(ramp)));
+        final Ramp ramp = ramps.getFirst();
         assertTrue(sharing(new Ramp(ramp.x(), ramp.z(), ramp.way(), ramp.west(), ramp.east(), 20, ramp.inner(), ramp
                 .outer())).stream().anyMatch(one -> one.startsWith("Eastbound goes over itself, 5.")));
     }
@@ -149,7 +166,7 @@ class RampTest {
                 "the elevation cache has not the file");
         final AoTai ridge = new AoTai();
         final OverLand over = new OverLand(ridge.chart().base().natural(), ridge.chart().base().called().datum());
-        for (final Ramp ramp : roads.ramps()) {
+        for (final Ramp ramp : ramps) {
             for (final boolean westbound : ways(ramp)) {
                 over.deck("a ramp", List.of(ramp.wound("round", westbound))).stops().forEach(stop -> assertTrue(stop
                         .over() > 8, "too near the ground at " + stop));

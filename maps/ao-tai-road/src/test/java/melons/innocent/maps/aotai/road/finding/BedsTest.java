@@ -64,22 +64,23 @@ class BedsTest {
         final Base ridge = new AoTai().chart().base();
         final double datum = ridge.called().datum();
         final PiersClear clear = new PiersClear(new MapWorks(new RidgeRoads().map()));
+        final Beds beds = new Beds();
         new RidgeGroundworks().laid(datum).parallelStream().forEach(road -> {
             final Part part = road.work().supports().getFirst();
             switch (road.work()) {
                 case Earthwork work -> {
                     assertEquals(List.of(), new Fitted(work, road.undersides(), ridge.natural(), datum).problems());
-                    assertEquals(new Beds().found(ridge, part), work);
+                    assertEquals(beds.found(ridge, part), work);
                 }
                 case Formation none -> throw new AssertionError("there is no junction on the ridge: " + none);
                 case BoxTunnel box -> {
                     assertEquals(List.of(), new FittedBox(box, road.undersides(), ridge.natural(), datum).problems());
-                    assertEquals(new Beds().boxed(ridge, part, box.behind()), box);
+                    assertEquals(beds.boxed(ridge, part, box.behind()), box);
                 }
                 case RoundTunnel round -> {
                     assertEquals(List.of(), new FittedRound(round, road.undersides(), ridge.natural(), datum)
                             .problems());
-                    assertEquals(new Beds().rounded(part), round);
+                    assertEquals(beds.rounded(part), round);
                 }
                 case SpiralTower tower -> {
                     final FittedTower fitted = new FittedTower(tower, road.undersides(), ridge.natural(), datum);
@@ -92,17 +93,17 @@ class BedsTest {
                     final FittedBridge fitted = new FittedBridge(bridge, road.undersides(), ridge.natural(), datum);
                     assertEquals(List.of(), fitted.problems());
                     assertEquals(List.of(), clear.problems(fitted.piers()));
-                    assertEquals(new Beds().bridged(ridge, part), bridge);
+                    assertEquals(beds.bridged(ridge, part), bridge);
                 }
             }
         });
     }
 
     @Test
-    void aPierInTheTurnsOfARampIsFound() {
-        // the road off the third ramp goes over the other carriageway's turns at once
-        final Bridge bridge = new Bridge("too near the ramp", List.of(new Part("Eastbound 4", 0, 60)), 0.3, new Bridge
-                .Girder(3, 3), List.of(new Bridge.Pier(20, 3, 3, 90)), new Sides.Side(1, 1));
+    void aPierOnAnotherRoadIsFound() {
+        // the road off the third winding road goes over that one's second leg at once
+        final Bridge bridge = new Bridge("on the road under it", List.of(new Part("Eastbound 4", 0, 120)), 0.3,
+                new Bridge.Girder(3, 3), List.of(new Bridge.Pier(62, 3, 3, 90)), new Sides.Side(1, 1));
         final List<Strip> under = new RidgeGroundworks().laid(bridge, 0).undersides();
         final Relief none = new Relief(new Plateau(), 100_000, 100_000, 100_000, 1_000);
         final List<String> problems = new PiersClear(new MapWorks(new RidgeRoads().map())).problems(new FittedBridge(

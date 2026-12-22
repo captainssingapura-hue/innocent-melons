@@ -1,0 +1,112 @@
+# Found on the land by Beds, and kept. Its surface is had from the road.
+box Both ways winding down 1 leg 1, 0 to 23 m: box tunnel
+supports 0.000 23.000 Both ways winding down 1 leg 1
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 1.00 grass
+windows right 2.00  5  3.00 1.00  1.30 4.30
+beside left 7.30
+slope 0.0  2.000 4.0
+slope 4.6  2.000 4.0
+slope 9.2  1.000 7.0
+slope 13.8  1.000 5.5
+slope 18.4  1.000 4.0
+slope 23.0  1.000 2.5
+beside right 1.10
+slope 0.0  0.020 2.0
+slope 4.6  0.020 3.0
+slope 9.2  0.020 3.0
+slope 13.8  0.020 2.0
+slope 18.4  0.020 0.5
+slope 23.0  0.020 0.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Both ways winding down 1 leg 1, 23 to 47 m: earthwork
+supports 23.000 47.000 Both ways winding down 1 leg 1
+left 0.0  2.000 6.0  0.667 0.5
+left 12.5  2.000 6.0  0.667 2.0
+left 25.0  1.000 10.5  1.000 14.5
+right 0.0  2.000 6.0  0.667 0.5
+right 12.5  1.000 1.5  1.000 14.5
+right 25.0  1.000 1.5  1.000 14.5
+deep 6.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding down 1 leg 1, 47 to 905 m: bridge
+supports 47.000 905.000 Both ways winding down 1 leg 1
+slab 0.30
+girder 4.50
+deep 0.00  1.50
+deep 44.40  1.50
+deep 58.45  1.70
+deep 59.95  1.70
+deep 75.62  1.50
+deep 91.30  2.30
+deep 93.10  2.30
+deep 114.23  1.50
+deep 135.35  2.40
+deep 137.25  2.40
+deep 159.45  1.50
+deep 181.65  2.40
+deep 183.55  2.40
+deep 203.65  1.50
+deep 223.75  2.10
+deep 225.45  2.10
+deep 240.70  1.50
+deep 255.95  1.70
+deep 257.45  1.70
+deep 271.50  1.50
+pier 29.6  4.50 1.50  21.5  0.0000
+pier 59.2  4.50 1.50  38.5  0.0125
+pier 92.2  4.50 1.80  55.5  0.0125
+pier 136.3  4.50 1.90  65.5  0.0125
+pier 182.6  4.50 1.90  62.5  0.0125
+pier 224.6  4.50 1.70  53.0  0.0125
+pier 256.7  4.50 1.50  37.5  0.0125
+pier 286.3  4.50 1.50  23.5  0.0000
+pier 315.9  4.50 1.50  12.5  0.0000
+pier 345.5  4.50 1.50  8.0  0.0000
+pier 375.1  4.50 1.50  5.5  0.0000
+pier 404.6  4.50 1.50  4.5  0.0000
+pier 434.2  4.50 1.50  10.5  0.0000
+pier 463.8  4.50 1.50  19.0  0.0000
+pier 493.4  4.50 1.50  24.0  0.0000
+pier 523.0  4.50 1.50  22.0  0.0000
+pier 552.6  4.50 1.50  16.0  0.0000
+pier 582.2  4.50 1.50  9.0  0.0000
+pier 611.8  4.50 1.50  4.5  0.0000
+pier 641.4  4.50 1.50  5.5  0.0000
+pier 671.0  4.50 1.50  10.0  0.0000
+pier 700.6  4.50 1.50  10.5  0.0000
+pier 730.2  4.50 1.50  10.0  0.0000
+pier 759.8  4.50 1.50  11.0  0.0000
+pier 789.4  4.50 1.50  14.0  0.0000
+pier 819.0  4.50 1.50  15.0  0.0000
+pier 848.6  4.50 1.50  9.5  0.0000
+clears 2.000 10.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+box Both ways winding down 1 leg 1, 905 to 939 m: box tunnel
+supports 905.000 939.224 Both ways winding down 1 leg 1
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 1.00 grass
+windows right 1.61  8  3.00 1.00  1.30 4.30
+beside left 7.30
+slope 0.0  2.000 2.5
+slope 4.9  2.000 2.5
+slope 9.8  2.000 2.5
+slope 14.7  2.000 2.5
+slope 19.6  2.000 2.5
+slope 24.4  1.000 11.5
+slope 29.3  1.000 7.0
+slope 34.2  1.000 2.5
+beside right 1.10
+slope 0.0  0.020 0.5
+slope 4.9  0.020 0.5
+slope 9.8  0.020 0.5
+slope 14.7  0.020 0.5
+slope 19.6  0.020 0.5
+slope 24.4  0.020 0.5
+slope 29.3  0.020 0.5
+slope 34.2  0.020 0.5

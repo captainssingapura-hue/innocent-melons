@@ -58,8 +58,13 @@ public record ProposedBox(String name, List<Part> supports, BoxTunnel.Behind beh
         final Optional<BoxTunnel.Windows> windows = behind.any() ? Optional.empty() : windows(bed, right);
         final Optional<BoxTunnel.Beside> ledge = windows.flatMap(some -> settled(bed, SILL - LEDGE, LEVEL, right)).map(
                 some -> some.get(right ? 1 : 0));
-        return ledge.isEmpty() ? box(Optional.empty(), both.getFirst(), both.getLast()) : box(windows, right ? both
-                .getFirst() : ledge.get(), right ? ledge.get() : both.getLast());
+        final BoxTunnel bare = box(Optional.empty(), both.getFirst(), both.getLast());
+        if (ledge.isEmpty()) {
+            return bare;
+        }
+        // the ledge is settled as if there were no windows over it, and with them it may not hold: then there are none
+        final BoxTunnel lit = box(windows, right ? both.getFirst() : ledge.get(), right ? ledge.get() : both.getLast());
+        return new FittedBox(lit, under, land, datum).problems().isEmpty() ? lit : bare;
     }
 
     private BoxTunnel box(final Optional<BoxTunnel.Windows> windows, final BoxTunnel.Beside left,

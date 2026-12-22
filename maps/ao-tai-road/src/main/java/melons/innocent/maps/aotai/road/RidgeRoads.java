@@ -25,29 +25,28 @@ public record RidgeRoads() implements StatelessFunctionalObject {
     public static final String NAME = "Ao-Tai Road";
     private static final String RAMP = " round ramp ";
     private static final String BOTH = "Both ways";
-    /** How far round the middle of the road goes where both carriageways are one, in metres; the first goes wider. */
-    private static final double TOGETHER = 63.8;
     private static final String TURN = "Where it turns back";
     private static final String WINDS = " winding up ";
+    private static final String DOWN = " winding down ";
     private static final String HAIRPIN = " hairpin ";
 
-    /** Its ramps, from the west: down at the crest's km 9.9, and up at its 25.85, its 30.4 and its 34.6. */
+    /** Its ramps: none is left, for the road winds up and down the mountain's side instead. */
     public List<Ramp> ramps() {
         return landings().stream().filter(Ramp.class::isInstance).map(Ramp.class::cast).toList();
     }
 
-    /** Where it winds up the mountain's side, from the crest's 17.875 on. */
-    public Winding winding() {
-        return new WindingText().read("winding-2.txt");
+    /** Where it winds down the mountain's side to the crest's km 9.9, and up it from its 17.875, 25.85, 30.4, 34.6. */
+    public List<Winding> windings() {
+        return landings().stream().filter(Winding.class::isInstance).map(Winding.class::cast).toList();
     }
 
-    /** What each stretch comes to, from the west: a ramp or the winding road, and last where it turns back. */
+    /** What each stretch comes to, from the west: a ramp or a winding road, and last where it turns back. */
     public List<Landing> landings() {
-        return List.of(new Ramp(-3_483.5, -3_297.3, 120, 3_350, 3_230, 7, 67, Optional.empty()),
-                winding(),
-                new Ramp(10_308.3, -5_656.3, 95, 3_251, 3_333, 5, 60, 76),
-                new Ramp(13_498.5, -4_086.2, 90, 3_263, 3_378, 7, TOGETHER, Optional.empty()),
-                new Ramp(16_978.1, -3_042.3, 48, 3_525, 3_624, 6, TOGETHER, Optional.empty()), turn());
+        return List.of(new WindingText().read("winding-1.txt"),
+                new WindingText().read("winding-2.txt"),
+                new WindingText().read("winding-3.txt"),
+                new WindingText().read("winding-4.txt"),
+                new WindingText().read("winding-5.txt"), turn());
     }
 
     /** Where it turns back, by the top of 拔仙台 and 11 m under that, which is left as it is. */
@@ -89,14 +88,15 @@ public record RidgeRoads() implements StatelessFunctionalObject {
             case Ramp ramp when !ramp.together() -> List.of(ramp.wound((westbound ? "Westbound" : "Eastbound") + RAMP
                     + k, westbound));
             case Ramp ramp -> westbound ? List.of() : List.of(ramp.wound(BOTH + RAMP + k, false));
-            case Winding winding -> westbound ? List.of() : winding.traces(BOTH + WINDS + k);
+            case Winding winding -> westbound ? List.of() : winding.traces(BOTH + (winding.to().up() > winding.from()
+                    .up() ? WINDS : DOWN) + k);
             case Turn turn -> westbound ? List.of() : List.of(turn.turned(TURN));
         };
     }
 
     private Owned owned(final Trace trace, final Owned.Owner road) {
         final Given<Requirement> winding = new Given.Stated<>(trace.name().contains(HAIRPIN) ? RidgeRoad.HAIRPIN : trace
-                .name().contains(WINDS) ? RidgeRoad.CLIMBING : RidgeRoad.WINDING);
+                .name().contains(WINDS) || trace.name().contains(DOWN) ? RidgeRoad.CLIMBING : RidgeRoad.WINDING);
         if (trace.name().startsWith(BOTH)) {
             return new Owned(trace.whole().shared(new RidgeStandard().shared()), road, winding, new Given.Stated<>(
                     new RidgeStandard().bothWaysDressed()));

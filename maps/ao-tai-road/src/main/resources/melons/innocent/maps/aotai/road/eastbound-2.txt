@@ -1,4 +1,4 @@
-# Eastbound, from the first ramp to the winding road: its left edge, in metres east and north of the map's middle; heights over the sea, so far from the west end
+# Eastbound, from the first ramp to the winding road at the second: its left edge, in metres east and north of the map's middle; heights over the sea, so far from the west end
 leaves 190.0
 corner -2987.9 -3639.90
 corner -2936.3 -4068.10

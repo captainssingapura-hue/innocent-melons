@@ -25,7 +25,8 @@ class RidgeRoutesTest {
         assertEquals(works.courses(RidgeRoads.NAME).getFirst().steps().stream().map(MapWorks.Course.Step::section)
                 .toList(), route.legs().stream().map(Routes.Leg::section).toList());
         final List<String> both = works.works().keySet().stream().filter(one -> one.startsWith("Both ways ")).toList();
-        assertEquals(3 + 5, both.size(), "round three ramps, and up the winding road's three legs and two hairpins");
+        assertEquals(4 * 5 + 1, both.size(), "four winding roads of three legs and two hairpins, and one of a leg"
+                + " alone");
         for (final String section : both) {
             assertEquals(List.of(Way.MAIN, Way.AGAINST), route.legs().stream().filter(leg -> leg.section().equals(
                     section)).map(Routes.Leg::comes).toList());

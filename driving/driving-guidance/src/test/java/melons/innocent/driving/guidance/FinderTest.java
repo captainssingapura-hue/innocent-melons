@@ -48,29 +48,24 @@ class FinderTest {
     }
 
     @Test
-    void roundARampItIsOnTheTurnItStandsOn() {
+    void whereOneRoadGoesOverAnotherItIsOnTheOneItStandsOn() {
+        // the road off the third winding road goes over that one's second leg
         final Finder finder = new Finder(ridge);
-        final String ramp = "Both ways round ramp 4";
-        final List<Fix> lane = new Driven(ridge).lane(ramp, new Way(Way.MAIN, 1, Way.MAIN, 1), 0);
-        final List<Double> heights = ridge.works().get(ramp).heights(lane.get(lane.size() / 2).x(), lane.get(lane
-                .size() / 2).z()).stream().sorted().toList();
-        assertTrue(heights.size() >= 6, "" + heights);
-        final Fix at = lane.get(lane.size() / 2);
-        double before = Double.NEGATIVE_INFINITY;
-        for (final double up : heights) {
-            // it climbs eastward: the higher the turn, the further along, by about once round
-            final double along = finder.spot(new Fix(at.x(), at.z(), up, at.yaw())).orElseThrow().along();
-            assertTrue(along > before + 30_000, along + " and " + before);
-            before = along;
-            assertEquals(Optional.empty(), finder.spot(new Fix(at.x(), at.z(), up + 400, at.yaw())));
-        }
+        final Fix over = new Driven(ridge).lane("Eastbound 4", new Way(Way.MAIN, 1, Way.MAIN, 1), 0).stream().filter(
+                fix -> ridge.levels(fix.x(), fix.z()).getLast() - ridge.levels(fix.x(), fix.z()).getFirst() > 500)
+                .findFirst().orElseThrow();
+        final double under = ridge.levels(over.x(), over.z()).getFirst();
+        assertEquals("Eastbound 4", finder.spot(over).orElseThrow().section());
+        assertTrue(finder.spot(new Fix(over.x(), over.z(), under, over.yaw())).orElseThrow().section().startsWith(
+                "Both ways winding up 3"));
+        assertEquals(Optional.empty(), finder.spot(new Fix(over.x(), over.z(), (over.up() + under) / 2, over.yaw())));
     }
 
     @Test
     void oneThatGoesAgainstTheTrafficIsFoundToAndOneOffTheRoadIsNot() {
         final Finder finder = new Finder(ridge);
-        final Fix right = new Driven(ridge).lane("Both ways round ramp 4", new Way(Way.MAIN, 1, Way.MAIN, 1), 0).get(
-                100);
+        final Fix right = new Driven(ridge).lane("Both ways winding up 4 leg 2", new Way(Way.MAIN, 1, Way.MAIN, 1), 0)
+                .get(100);
         final Spot wrong = finder.spot(new Fix(right.x(), right.z(), right.up(), right.yaw() + 180)).orElseThrow();
         assertEquals(Way.MAIN, wrong.way().comes());
         assertFalse(wrong.with());

@@ -1,179 +1,200 @@
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Westbound 1, 50 to 445 m: bridge
-supports 50.000 445.000 Westbound 1
-slab 0.30
-girder 4.50
-deep 0.00  2.50
-deep 4.10  2.50
-deep 50.65  2.40
-deep 97.20  5.00
-deep 101.20  5.00
-deep 140.80  2.00
-deep 180.40  4.20
-deep 183.80  4.20
-deep 217.92  1.80
-deep 252.05  3.60
-deep 254.95  3.60
-deep 279.30  1.50
-deep 303.65  2.60
-deep 305.75  2.60
-deep 321.00  1.50
-deep 336.25  1.70
-deep 337.75  1.70
-deep 350.65  1.50
-pier 2.1  4.50 4.00  170.5  0.0125
-pier 99.2  4.50 4.00  133.5  0.0125
-pier 182.1  4.50 3.40  114.5  0.0125
-pier 253.5  4.50 2.90  95.5  0.0125
-pier 304.7  4.50 2.10  61.5  0.0125
-pier 337.0  4.50 1.50  39.5  0.0125
-pier 364.3  4.50 1.50  23.5  0.0000
-clears 1.000 0.5
+box Westbound 1, 0 to 35 m: box tunnel
+supports 0.000 35.000 Westbound 1
+high 5.70
+concrete 0.50 0.60 0.50 0.60
+cover 1.00 grass
+beside left 7.30
+slope 0.0  1.000 0.5
+slope 5.0  1.000 0.5
+slope 10.0  1.000 0.5
+slope 15.0  1.000 0.5
+slope 20.0  1.000 0.5
+slope 25.0  1.000 0.5
+slope 30.0  1.000 0.5
+slope 35.0  1.000 0.5
+beside right 7.30
+slope 0.0  1.000 14.5
+slope 5.0  2.000 2.0
+slope 10.0  2.000 3.0
+slope 15.0  2.000 3.0
+slope 20.0  2.000 3.0
+slope 25.0  2.000 3.0
+slope 30.0  2.000 3.0
+slope 35.0  2.000 2.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 445 to 451 m: earthwork
-supports 445.000 451.000 Westbound 1
-left 0.0  1.000 6.0  4.000 1.5
-left 6.9  1.000 7.0  1.000 9.0
-right 0.0  1.000 1.0  4.000 1.5
-right 6.9  1.000 7.0  4.000 1.5
+earthwork Westbound 1, 35 to 48 m: earthwork
+supports 35.000 48.000 Westbound 1
+left 0.0  2.000 9.0  4.000 2.5
+left 14.0  2.000 4.0  4.000 2.5
+right 0.0  2.000 9.0  4.000 2.5
+right 14.0  2.000 9.0  4.000 2.5
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-box Westbound 1, 451 to 471 m: box tunnel
-supports 451.000 471.000 Westbound 1
+bridge Westbound 1, 48 to 253 m: bridge
+supports 48.000 253.000 Westbound 1
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 29.1  3.00 1.50  14.0  0.0000
+pier 58.2  3.00 1.50  21.5  0.0000
+pier 87.4  3.00 1.50  21.5  0.0000
+pier 116.5  3.00 1.50  18.0  0.0000
+pier 145.6  3.00 1.50  14.5  0.0000
+pier 174.7  3.00 1.50  11.0  0.0000
+clears 2.000 8.5
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Westbound 1, 253 to 264 m: earthwork
+supports 253.000 264.000 Westbound 1
+left 0.0  1.000 7.0  4.000 2.0
+left 11.8  2.000 7.5  4.000 2.0
+right 0.0  2.000 7.5  4.000 2.0
+right 11.8  2.000 7.5  0.667 0.5
+deep 5.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+box Westbound 1, 264 to 289 m: box tunnel
+supports 264.000 289.000 Westbound 1
 high 5.70
 concrete 0.50 0.60 0.50 0.60
 cover 2.00 grass
 beside left 8.30
 slope 0.0  1.000 0.5
-slope 5.0  1.000 0.5
-slope 9.9  1.000 4.0
-slope 14.9  2.000 4.5
-slope 19.9  2.000 4.5
+slope 4.9  1.000 0.5
+slope 9.8  1.000 0.5
+slope 14.7  1.000 1.5
+slope 19.7  1.000 4.0
+slope 24.6  2.000 7.5
 beside right 8.30
-slope 0.0  1.000 0.5
-slope 5.0  1.000 0.5
-slope 9.9  1.000 1.5
-slope 14.9  1.000 8.5
-slope 19.9  2.000 4.5
+slope 0.0  1.000 5.0
+slope 4.9  1.000 7.5
+slope 9.8  1.000 14.5
+slope 14.7  2.000 3.5
+slope 19.7  2.000 7.5
+slope 24.6  2.000 7.5
 behind last
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-round Westbound 1, 471 to 983 m: round tunnel
-supports 471.000 983.000 Westbound 1
+round Westbound 1, 289 to 574 m: round tunnel
+supports 289.000 574.000 Westbound 1
 wide 5.00 2.50
 lining 0.50
 floor 0.50
 mouth 5.70 0.50
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-box Westbound 1, 983 to 1007 m: box tunnel
-supports 983.000 1007.000 Westbound 1
+box Westbound 1, 574 to 594 m: box tunnel
+supports 574.000 594.000 Westbound 1
 high 5.70
 concrete 0.50 0.60 0.50 0.60
 cover 2.00 grass
 beside left 8.30
-slope 0.0  2.000 6.0
-slope 4.8  2.000 6.0
-slope 9.6  1.000 14.0
-slope 14.4  1.000 10.0
-slope 19.2  1.000 5.5
-slope 24.1  1.000 2.0
+slope 0.0  2.000 7.0
+slope 4.0  2.000 7.0
+slope 8.1  1.000 4.5
+slope 12.1  1.000 4.5
+slope 16.2  1.000 0.5
+slope 20.2  1.000 0.5
 beside right 8.30
-slope 0.0  2.000 6.0
-slope 4.8  1.000 4.0
-slope 9.6  1.000 1.0
-slope 14.4  1.000 0.5
-slope 19.2  1.000 0.5
-slope 24.1  1.000 0.5
+slope 0.0  2.000 7.0
+slope 4.0  1.000 5.0
+slope 8.1  1.000 0.5
+slope 12.1  1.000 0.5
+slope 16.2  1.000 0.5
+slope 20.2  1.000 0.5
 behind first
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 1007 to 1029 m: earthwork
-supports 1007.000 1029.000 Westbound 1
-left 0.0  2.000 7.0  0.667 0.5
-left 11.5  2.000 7.0  4.000 1.5
-left 23.1  1.000 18.0  4.000 1.5
-right 0.0  2.000 7.0  0.667 16.0
-right 11.5  1.000 5.0  4.000 1.5
-right 23.1  1.000 1.5  4.000 1.5
+earthwork Westbound 1, 594 to 600 m: earthwork
+supports 594.000 600.000 Westbound 1
+left 0.0  2.000 4.0  4.000 2.0
+left 7.1  2.000 4.0  4.000 2.0
+right 0.0  2.000 3.5  4.000 2.0
+right 7.1  1.000 0.5  4.000 2.0
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Westbound 1, 1029 to 1637 m: bridge
-supports 1029.000 1637.000 Westbound 1
+bridge Westbound 1, 600 to 1193 m: bridge
+supports 600.000 1193.000 Westbound 1
 slab 0.30
 girder 3.00
 deep 0.00  1.50
-deep 100.30  1.50
-deep 114.15  1.60
-deep 115.65  1.60
-deep 130.80  1.50
-deep 145.95  1.70
-deep 147.45  1.70
-deep 162.80  1.50
-deep 178.15  1.70
-deep 179.65  1.70
-deep 193.85  1.50
-deep 280.15  1.50
-deep 293.65  1.60
-deep 295.15  1.60
-deep 310.20  1.50
-deep 325.25  1.80
-deep 326.75  1.80
-deep 343.85  1.50
-deep 360.95  1.80
-deep 362.45  1.80
-deep 378.85  1.50
-deep 395.25  1.80
-deep 396.75  1.80
-deep 411.85  1.50
-deep 426.95  1.60
-deep 428.45  1.60
-deep 443.55  1.50
-deep 458.65  1.70
-deep 460.15  1.70
-deep 475.90  1.50
-deep 491.65  1.70
-deep 493.15  1.70
-deep 508.45  1.50
-deep 523.75  1.70
-deep 525.25  1.70
-deep 538.95  1.50
-pier 28.6  3.00 1.50  20.0  0.0000
-pier 57.1  3.00 1.50  30.5  0.0000
-pier 85.7  3.00 1.50  40.5  0.0125
-pier 114.9  3.00 1.50  45.5  0.0125
-pier 146.7  3.00 1.50  46.5  0.0125
-pier 178.9  3.00 1.50  46.0  0.0125
-pier 208.8  3.00 1.50  41.0  0.0125
-pier 237.3  3.00 1.50  35.5  0.0125
-pier 265.9  3.00 1.50  37.0  0.0125
-pier 294.4  3.00 1.50  43.0  0.0125
-pier 326.0  3.00 1.50  50.5  0.0125
-pier 361.7  3.00 1.50  52.5  0.0125
-pier 396.0  3.00 1.50  48.5  0.0125
-pier 427.7  3.00 1.50  45.5  0.0125
-pier 459.4  3.00 1.50  47.5  0.0125
-pier 492.4  3.00 1.50  48.5  0.0125
-pier 524.5  3.00 1.50  45.0  0.0125
-pier 553.4  3.00 1.50  38.0  0.0125
-pier 581.9  3.00 1.50  25.5  0.0000
-clears 1.000 25.0
+deep 43.15  1.50
+deep 56.75  1.60
+deep 58.25  1.60
+deep 72.85  1.50
+deep 87.45  1.90
+deep 88.95  1.90
+deep 106.25  1.50
+deep 123.55  1.90
+deep 125.05  1.90
+deep 142.10  1.50
+deep 159.15  1.80
+deep 160.65  1.80
+deep 176.05  1.50
+deep 191.45  1.70
+deep 192.95  1.70
+deep 206.60  1.50
+deep 264.10  1.50
+deep 277.75  1.60
+deep 279.25  1.60
+deep 294.20  1.50
+deep 309.15  1.80
+deep 310.65  1.80
+deep 327.80  1.50
+deep 344.95  1.80
+deep 346.45  1.80
+deep 363.05  1.50
+deep 379.65  1.80
+deep 381.15  1.80
+deep 396.45  1.50
+deep 411.75  1.70
+deep 413.25  1.70
+deep 428.40  1.50
+deep 443.55  1.70
+deep 445.05  1.70
+deep 460.90  1.50
+deep 476.75  1.70
+deep 478.25  1.70
+deep 493.75  1.50
+deep 509.25  1.70
+deep 510.75  1.70
+deep 524.50  1.50
+pier 28.8  3.00 1.50  24.0  0.0000
+pier 57.5  3.00 1.50  38.0  0.0125
+pier 88.2  3.00 1.50  49.5  0.0125
+pier 124.3  3.00 1.50  52.5  0.0125
+pier 159.9  3.00 1.50  49.5  0.0125
+pier 192.2  3.00 1.50  43.5  0.0125
+pier 221.0  3.00 1.50  36.5  0.0125
+pier 249.7  3.00 1.50  36.5  0.0125
+pier 278.5  3.00 1.50  43.0  0.0125
+pier 309.9  3.00 1.50  50.0  0.0125
+pier 345.7  3.00 1.50  53.0  0.0125
+pier 380.4  3.00 1.50  48.5  0.0125
+pier 412.5  3.00 1.50  45.5  0.0125
+pier 444.3  3.00 1.50  47.5  0.0125
+pier 477.5  3.00 1.50  48.5  0.0125
+pier 510.0  3.00 1.50  45.5  0.0125
+pier 539.0  3.00 1.50  38.0  0.0125
+pier 567.8  3.00 1.50  25.5  0.0000
+clears 2.000 4.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 1637 to 1647 m: earthwork
-supports 1637.000 1647.000 Westbound 1
+earthwork Westbound 1, 1193 to 1203 m: earthwork
+supports 1193.000 1203.000 Westbound 1
 left 0.0  2.000 7.5  4.000 2.0
 left 11.2  2.000 7.5  0.667 0.5
 right 0.0  2.000 7.5  4.000 2.0
-right 11.2  2.000 7.5  4.000 2.0
+right 11.2  2.000 7.5  4.000 1.5
 deep 5.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-box Westbound 1, 1647 to 1712 m: box tunnel
-supports 1647.000 1712.000 Westbound 1
+box Westbound 1, 1203 to 1268 m: box tunnel
+supports 1203.000 1268.000 Westbound 1
 high 5.70
 concrete 0.50 0.60 0.50 0.60
 cover 1.00 grass
@@ -185,8 +206,8 @@ slope 14.1  1.000 11.0
 slope 18.7  1.000 12.5
 slope 23.4  1.000 12.5
 slope 28.1  1.000 13.0
-slope 32.8  1.000 13.0
-slope 37.5  1.000 13.0
+slope 32.8  1.000 13.5
+slope 37.5  1.000 13.5
 slope 42.2  1.000 12.0
 slope 46.8  1.000 11.0
 slope 51.5  1.000 8.5
@@ -198,7 +219,7 @@ slope 0.0  1.000 0.5
 slope 4.7  1.000 1.0
 slope 9.4  1.000 1.5
 slope 14.1  1.000 2.0
-slope 18.7  1.000 3.0
+slope 18.7  1.000 3.5
 slope 23.4  1.000 3.5
 slope 28.1  1.000 3.5
 slope 32.8  1.000 3.5
@@ -211,8 +232,8 @@ slope 60.9  1.000 0.5
 slope 65.6  1.000 0.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 1712 to 1725 m: earthwork
-supports 1712.000 1725.000 Westbound 1
+earthwork Westbound 1, 1268 to 1281 m: earthwork
+supports 1268.000 1281.000 Westbound 1
 left 0.0  2.000 7.0  4.000 2.0
 left 14.1  2.000 7.0  4.000 2.0
 right 0.0  2.000 7.0  4.000 2.0
@@ -220,65 +241,65 @@ right 14.1  1.000 5.5  4.000 2.0
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Westbound 1, 1725 to 2333 m: bridge
-supports 1725.000 2333.000 Westbound 1
+bridge Westbound 1, 1281 to 1888 m: bridge
+supports 1281.000 1888.000 Westbound 1
 slab 0.30
 girder 4.50
 deep 0.00  1.50
-deep 43.05  1.50
-deep 56.65  1.90
-deep 58.15  1.90
-deep 75.65  1.50
-deep 93.15  2.80
-deep 95.45  2.80
-deep 122.15  1.50
-deep 148.85  3.30
-deep 151.55  3.30
-deep 182.95  1.60
-deep 214.35  3.30
-deep 217.05  3.30
-deep 239.25  1.50
-deep 261.45  2.40
-deep 263.35  2.40
-deep 278.40  1.50
-deep 293.45  1.60
-deep 294.95  1.60
-deep 308.50  1.50
-pier 28.7  4.50 1.50  26.5  0.0000
-pier 57.4  4.50 1.50  44.0  0.0125
-pier 94.3  4.50 2.30  65.5  0.0125
-pier 150.2  4.50 2.70  96.5  0.0125
-pier 215.7  4.50 2.70  85.5  0.0125
-pier 262.4  4.50 1.90  55.0  0.0125
-pier 294.2  4.50 1.50  43.0  0.0125
-pier 322.8  4.50 1.50  39.0  0.0125
-pier 351.5  4.50 1.50  36.0  0.0125
-pier 380.2  4.50 1.50  32.5  0.0000
-pier 408.8  4.50 1.50  29.5  0.0000
-pier 437.5  4.50 1.50  27.0  0.0000
-pier 466.1  4.50 1.50  25.5  0.0000
-pier 494.8  4.50 1.50  21.5  0.0000
-pier 523.4  4.50 1.50  16.0  0.0000
-pier 552.1  4.50 1.50  11.5  0.0000
-pier 580.8  4.50 1.50  8.5  0.0000
+deep 42.90  1.50
+deep 56.45  1.90
+deep 57.95  1.90
+deep 75.40  1.50
+deep 92.85  2.80
+deep 95.15  2.80
+deep 121.75  1.50
+deep 148.35  3.30
+deep 151.05  3.30
+deep 182.45  1.60
+deep 213.85  3.30
+deep 216.55  3.30
+deep 238.80  1.50
+deep 261.05  2.40
+deep 262.95  2.40
+deep 278.00  1.50
+deep 293.05  1.60
+deep 294.55  1.60
+deep 308.10  1.50
+pier 28.6  4.50 1.50  26.5  0.0000
+pier 57.2  4.50 1.50  44.0  0.0125
+pier 94.0  4.50 2.30  65.5  0.0125
+pier 149.7  4.50 2.70  96.5  0.0125
+pier 215.2  4.50 2.70  86.0  0.0125
+pier 262.0  4.50 1.90  55.0  0.0125
+pier 293.8  4.50 1.50  43.0  0.0125
+pier 322.4  4.50 1.50  39.0  0.0125
+pier 351.0  4.50 1.50  36.0  0.0125
+pier 379.6  4.50 1.50  32.5  0.0000
+pier 408.2  4.50 1.50  29.5  0.0000
+pier 436.8  4.50 1.50  27.0  0.0000
+pier 465.4  4.50 1.50  25.5  0.0000
+pier 494.0  4.50 1.50  21.5  0.0000
+pier 522.6  4.50 1.50  16.0  0.0000
+pier 551.2  4.50 1.50  11.5  0.0000
+pier 579.8  4.50 1.50  8.5  0.0000
 clears 1.000 21.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 2333 to 2384 m: earthwork
-supports 2333.000 2384.000 Westbound 1
-left 0.0  1.000 2.0  1.000 9.0
-left 17.3  1.000 2.0  0.667 0.5
-left 34.5  1.000 2.0  1.000 9.0
-left 51.8  1.000 1.5  1.000 9.0
-right 0.0  1.000 1.0  1.000 9.0
-right 17.3  1.000 0.5  1.000 9.0
-right 34.5  1.000 0.5  1.000 9.0
-right 51.8  1.000 0.5  1.000 9.0
+earthwork Westbound 1, 1888 to 1940 m: earthwork
+supports 1888.000 1940.000 Westbound 1
+left 0.0  1.000 2.0  1.000 9.5
+left 17.6  1.000 2.0  0.667 0.5
+left 35.2  1.000 2.0  0.667 2.0
+left 52.7  1.000 1.5  1.000 9.0
+right 0.0  1.000 1.0  1.000 9.5
+right 17.6  1.000 0.5  1.000 9.5
+right 35.2  1.000 0.5  1.000 9.0
+right 52.7  1.000 0.5  1.000 9.0
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Westbound 1, 2384 to 3307 m: bridge
-supports 2384.000 3307.000 Westbound 1
+bridge Westbound 1, 1940 to 2863 m: bridge
+supports 1940.000 2863.000 Westbound 1
 slab 0.30
 girder 4.50
 deep 0.00  1.50
@@ -288,36 +309,36 @@ deep 206.25  1.80
 deep 222.60  1.50
 deep 238.95  2.10
 deep 240.65  2.10
-deep 260.58  1.50
-deep 280.50  2.50
-deep 282.50  2.50
-deep 305.80  1.50
+deep 260.62  1.50
+deep 280.60  2.50
+deep 282.60  2.50
+deep 305.85  1.50
 deep 329.10  2.80
 deep 331.30  2.80
-deep 357.45  1.50
-deep 383.60  3.00
-deep 386.00  3.00
-deep 414.78  1.50
-deep 443.55  3.10
-deep 446.05  3.10
-deep 475.45  1.50
+deep 357.42  1.50
+deep 383.55  3.10
+deep 386.05  3.10
+deep 414.85  1.50
+deep 443.65  3.10
+deep 446.15  3.10
+deep 475.50  1.50
 deep 504.85  3.10
 deep 507.35  3.10
-deep 535.28  1.50
-deep 563.20  3.00
-deep 565.60  3.00
-deep 591.40  1.50
+deep 535.33  1.50
+deep 563.30  3.00
+deep 565.70  3.00
+deep 591.45  1.50
 deep 617.20  2.70
 deep 619.40  2.70
 deep 642.45  1.50
 deep 665.50  2.50
 deep 667.50  2.50
-deep 687.47  1.50
-deep 707.45  2.10
-deep 709.15  2.10
-deep 726.40  1.50
-deep 743.65  1.90
-deep 745.15  1.90
+deep 687.52  1.50
+deep 707.55  2.10
+deep 709.25  2.10
+deep 726.45  1.50
+deep 743.65  1.80
+deep 745.15  1.80
 deep 759.70  1.50
 deep 774.25  1.60
 deep 775.75  1.60
@@ -330,17 +351,17 @@ pier 146.6  4.50 1.50  31.5  0.0000
 pier 175.9  4.50 1.50  37.5  0.0125
 pier 205.5  4.50 1.50  44.0  0.0125
 pier 239.8  4.50 1.70  52.5  0.0125
-pier 281.5  4.50 2.00  62.5  0.0125
+pier 281.6  4.50 2.00  62.5  0.0125
 pier 330.2  4.50 2.20  70.0  0.0125
-pier 384.8  4.50 2.40  78.5  0.0125
-pier 444.8  4.50 2.50  83.5  0.0125
+pier 384.8  4.50 2.50  78.5  0.0125
+pier 444.9  4.50 2.50  83.5  0.0125
 pier 506.1  4.50 2.50  82.0  0.0125
-pier 564.4  4.50 2.40  76.5  0.0125
+pier 564.5  4.50 2.40  76.5  0.0125
 pier 618.3  4.50 2.20  70.0  0.0125
 pier 666.5  4.50 2.00  61.5  0.0125
-pier 708.3  4.50 1.70  54.0  0.0125
+pier 708.4  4.50 1.70  54.0  0.0125
 pier 744.4  4.50 1.50  46.5  0.0125
-pier 775.0  4.50 1.50  39.5  0.0125
+pier 775.0  4.50 1.50  39.0  0.0125
 pier 804.3  4.50 1.50  33.0  0.0000
 pier 833.7  4.50 1.50  27.0  0.0000
 pier 863.0  4.50 1.50  20.0  0.0000
@@ -348,8 +369,8 @@ pier 892.3  4.50 1.50  13.5  0.0000
 clears 1.000 4.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 3307 to 3414 m: earthwork
-supports 3307.000 3414.000 Westbound 1
+earthwork Westbound 1, 2863 to 2970 m: earthwork
+supports 2863.000 2970.000 Westbound 1
 left 0.0  1.000 1.5  0.667 15.0
 left 18.4  1.000 5.0  0.667 6.5
 left 36.7  1.000 7.5  0.667 0.5
@@ -367,18 +388,18 @@ right 110.1  1.000 2.5  4.000 2.5
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Westbound 1, 3414 to 4101 m: bridge
-supports 3414.000 4101.000 Westbound 1
+bridge Westbound 1, 2970 to 3657 m: bridge
+supports 2970.000 3657.000 Westbound 1
 slab 0.30
 girder 3.00
 deep 0.00  1.50
 deep 418.02  1.50
 deep 432.00  2.00
 deep 433.60  2.00
-deep 452.35  1.50
-deep 471.10  2.00
-deep 472.70  2.00
-deep 491.10  1.50
+deep 452.40  1.50
+deep 471.20  2.00
+deep 472.80  2.00
+deep 491.15  1.50
 deep 509.50  2.00
 deep 511.10  2.00
 deep 527.28  1.50
@@ -400,33 +421,33 @@ pier 345.7  3.00 1.50  9.0  0.0000
 pier 374.5  3.00 1.50  11.5  0.0000
 pier 403.3  3.00 1.50  28.0  0.0000
 pier 432.8  3.00 1.60  50.5  0.0125
-pier 471.9  3.00 1.60  58.5  0.0125
+pier 472.0  3.00 1.60  58.5  0.0125
 pier 510.3  3.00 1.60  53.0  0.0125
 pier 544.2  3.00 1.50  46.5  0.0125
 pier 573.2  3.00 1.50  37.5  0.0125
 pier 601.9  3.00 1.50  28.5  0.0000
 pier 630.7  3.00 1.50  23.0  0.0000
-pier 659.5  3.00 1.50  13.0  0.0000
+pier 659.5  3.00 1.50  12.5  0.0000
 clears 2.000 24.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 4101 to 4177 m: earthwork
-supports 4101.000 4177.000 Westbound 1
+earthwork Westbound 1, 3657 to 3733 m: earthwork
+supports 3657.000 3733.000 Westbound 1
 left 0.0  1.000 14.0  4.000 2.0
 left 19.2  1.000 14.0  0.667 0.5
 left 38.4  1.000 14.0  0.667 0.5
 left 57.6  1.000 10.5  0.667 0.5
 left 76.8  1.000 10.5  4.000 1.5
 right 0.0  1.000 4.0  4.000 2.0
-right 19.2  1.000 0.5  4.000 2.0
+right 19.2  1.000 0.5  4.000 1.5
 right 38.4  1.000 0.5  1.000 10.0
 right 57.6  1.000 0.5  4.000 1.5
 right 76.8  1.000 8.0  4.000 1.5
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Westbound 1, 4177 to 4501 m: bridge
-supports 4177.000 4501.000 Westbound 1
+bridge Westbound 1, 3733 to 4057 m: bridge
+supports 3733.000 4057.000 Westbound 1
 slab 0.30
 girder 3.00
 deep 0.00  1.50
@@ -443,57 +464,57 @@ pier 293.8  3.00 1.50  9.5  0.0000
 clears 1.000 17.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 4501 to 4559 m: earthwork
-supports 4501.000 4559.000 Westbound 1
+earthwork Westbound 1, 4057 to 4114 m: earthwork
+supports 4057.000 4114.000 Westbound 1
 left 0.0  1.000 7.5  4.000 1.5
-left 19.7  1.000 11.5  0.667 0.5
-left 39.4  1.000 11.5  0.667 0.5
-left 59.1  1.000 10.5  4.000 1.5
+left 19.4  1.000 11.5  0.667 0.5
+left 38.8  1.000 11.5  0.667 0.5
+left 58.1  1.000 10.5  4.000 1.5
 right 0.0  1.000 3.0  4.000 1.5
-right 19.7  1.000 2.0  4.000 1.5
-right 39.4  1.000 2.0  4.000 2.0
-right 59.1  1.000 3.5  4.000 2.0
+right 19.4  1.000 2.0  4.000 1.5
+right 38.8  1.000 2.0  4.000 1.5
+right 58.1  1.000 4.0  4.000 1.5
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Westbound 1, 4559 to 5096 m: bridge
-supports 4559.000 5096.000 Westbound 1
+bridge Westbound 1, 4114 to 4652 m: bridge
+supports 4114.000 4652.000 Westbound 1
 slab 0.30
 girder 3.00
 deep 0.00  1.50
-pier 29.8  3.00 1.50  8.0  0.0000
-pier 59.7  3.00 1.50  9.5  0.0000
-pier 89.5  3.00 1.50  16.0  0.0000
-pier 119.4  3.00 1.50  22.5  0.0000
-pier 149.2  3.00 1.50  25.0  0.0000
-pier 179.0  3.00 1.50  23.5  0.0000
-pier 208.9  3.00 1.50  18.0  0.0000
-pier 238.7  3.00 1.50  15.0  0.0000
-pier 268.6  3.00 1.50  12.5  0.0000
-pier 298.4  3.00 1.50  11.0  0.0000
-pier 328.2  3.00 1.50  12.0  0.0000
-pier 358.1  3.00 1.50  14.5  0.0000
-pier 387.9  3.00 1.50  16.5  0.0000
-pier 417.8  3.00 1.50  14.5  0.0000
-pier 447.6  3.00 1.50  12.0  0.0000
-pier 477.5  3.00 1.50  9.5  0.0000
-pier 507.3  3.00 1.50  7.0  0.0000
+pier 29.9  3.00 1.50  7.5  0.0000
+pier 59.8  3.00 1.50  9.5  0.0000
+pier 89.7  3.00 1.50  15.5  0.0000
+pier 119.6  3.00 1.50  22.5  0.0000
+pier 149.5  3.00 1.50  25.0  0.0000
+pier 179.4  3.00 1.50  23.5  0.0000
+pier 209.3  3.00 1.50  18.0  0.0000
+pier 239.2  3.00 1.50  15.0  0.0000
+pier 269.1  3.00 1.50  12.5  0.0000
+pier 299.0  3.00 1.50  11.0  0.0000
+pier 328.9  3.00 1.50  12.0  0.0000
+pier 358.8  3.00 1.50  14.5  0.0000
+pier 388.7  3.00 1.50  16.5  0.0000
+pier 418.6  3.00 1.50  14.5  0.0000
+pier 448.4  3.00 1.50  12.0  0.0000
+pier 478.3  3.00 1.50  9.5  0.0000
+pier 508.2  3.00 1.50  7.0  0.0000
 clears 2.000 5.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 5096 to 5123 m: earthwork
-supports 5096.000 5123.000 Westbound 1
+earthwork Westbound 1, 4652 to 4679 m: earthwork
+supports 4652.000 4679.000 Westbound 1
 left 0.0  2.000 4.5  4.000 1.5
 left 14.2  2.000 6.5  1.000 2.5
 left 28.4  2.000 6.5  1.000 2.5
 right 0.0  1.000 11.5  4.000 1.5
 right 14.2  2.000 6.5  4.000 1.5
-right 28.4  2.000 6.5  4.000 1.5
+right 28.4  2.000 6.5  4.000 1.0
 deep 5.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-box Westbound 1, 5123 to 5143 m: box tunnel
-supports 5123.000 5143.000 Westbound 1
+box Westbound 1, 4679 to 4699 m: box tunnel
+supports 4679.000 4699.000 Westbound 1
 high 5.70
 concrete 0.50 0.60 0.50 0.60
 cover 1.00 grass
@@ -514,8 +535,8 @@ slope 16.1  0.020 0.5
 slope 20.1  0.020 0.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 5143 to 5150 m: earthwork
-supports 5143.000 5150.000 Westbound 1
+earthwork Westbound 1, 4699 to 4706 m: earthwork
+supports 4699.000 4706.000 Westbound 1
 left 0.0  2.000 8.0  1.000 6.5
 left 8.0  2.000 8.0  4.000 1.5
 right 0.0  2.000 7.5  4.000 1.5
@@ -523,8 +544,8 @@ right 8.0  1.000 9.5  4.000 1.5
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Westbound 1, 5150 to 5949 m: bridge
-supports 5150.000 5949.000 Westbound 1
+bridge Westbound 1, 4706 to 5505 m: bridge
+supports 4706.000 5505.000 Westbound 1
 slab 0.30
 girder 3.00
 deep 0.00  1.50
@@ -557,8 +578,8 @@ pier 769.3  3.00 1.50  8.5  0.0000
 clears 2.000 7.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 5949 to 6275 m: earthwork
-supports 5949.000 6275.000 Westbound 1
+earthwork Westbound 1, 5505 to 5831 m: earthwork
+supports 5505.000 5831.000 Westbound 1
 left 0.0  1.000 0.5  0.667 12.0
 left 19.3  1.000 0.5  0.667 3.5
 left 38.7  1.000 0.5  0.667 2.5
@@ -598,8 +619,8 @@ right 328.9  1.000 0.5  0.667 13.5
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Westbound 1, 6275 to 6781 m: bridge
-supports 6275.000 6781.000 Westbound 1
+bridge Westbound 1, 5831 to 6337 m: bridge
+supports 5831.000 6337.000 Westbound 1
 slab 0.30
 girder 3.00
 deep 0.00  1.50
@@ -622,11 +643,11 @@ pier 474.6  3.00 1.50  9.0  0.0000
 clears 1.000 0.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 6781 to 6995 m: earthwork
-supports 6781.000 6995.000 Westbound 1
+earthwork Westbound 1, 6337 to 6551 m: earthwork
+supports 6337.000 6551.000 Westbound 1
 left 0.0  1.000 0.5  0.667 8.0
 left 19.5  1.000 0.5  0.667 6.0
-left 39.0  1.000 1.0  0.667 4.5
+left 39.0  1.000 1.5  0.667 4.5
 left 58.5  1.000 2.0  0.667 3.0
 left 78.0  1.000 2.0  0.667 0.5
 left 97.5  1.000 2.0  0.667 1.0
@@ -651,16 +672,16 @@ right 214.5  1.000 0.5  0.667 9.0
 deep 5.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Westbound 1, 6995 to 7025 m: bridge
-supports 6995.000 7025.000 Westbound 1
+bridge Westbound 1, 6551 to 6581 m: bridge
+supports 6551.000 6581.000 Westbound 1
 slab 0.30
 girder 3.00
 deep 29.94  1.50
 clears 1.000 0.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 7025 to 7492 m: earthwork
-supports 7025.000 7492.000 Westbound 1
+earthwork Westbound 1, 6581 to 7048 m: earthwork
+supports 6581.000 7048.000 Westbound 1
 left 0.0  1.000 0.5  0.667 8.5
 left 19.6  1.000 0.5  0.667 4.0
 left 39.1  1.000 0.5  0.667 4.0
@@ -714,8 +735,8 @@ right 469.8  1.000 0.5  0.667 11.0
 deep 6.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-bridge Westbound 1, 7492 to 8722 m: bridge
-supports 7492.000 8722.000 Westbound 1
+bridge Westbound 1, 7048 to 8278 m: bridge
+supports 7048.000 8278.000 Westbound 1
 slab 0.30
 girder 3.00
 deep 0.00  1.50
@@ -762,8 +783,8 @@ pier 1197.2  3.00 1.50  9.0  0.0000
 clears 1.000 0.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
-earthwork Westbound 1, 8722 to 9766 m: earthwork
-supports 8722.000 9766.228 Westbound 1
+earthwork Westbound 1, 8278 to 9322 m: earthwork
+supports 8278.000 9322.179 Westbound 1
 left 0.0  1.000 0.5  0.667 9.5
 left 19.8  1.000 0.5  0.667 6.0
 left 39.5  1.000 0.5  0.667 4.0
@@ -777,45 +798,45 @@ left 177.9  1.000 0.5  0.667 2.0
 left 197.7  1.000 0.5  0.667 2.0
 left 217.4  1.000 0.5  0.667 2.0
 left 237.2  1.000 0.5  0.667 2.0
-left 257.0  1.000 0.5  0.667 2.0
+left 256.9  1.000 0.5  0.667 2.0
 left 276.7  1.000 0.5  0.667 2.0
 left 296.5  1.000 0.5  0.667 1.5
-left 316.3  1.000 0.5  0.667 0.5
+left 316.2  1.000 0.5  0.667 0.5
 left 336.0  1.000 0.5  0.667 0.5
 left 355.8  1.000 0.5  0.667 1.0
-left 375.6  1.000 0.5  0.667 1.0
+left 375.5  1.000 0.5  0.667 1.0
 left 395.3  1.000 0.5  0.667 1.0
 left 415.1  1.000 1.0  0.667 1.0
-left 434.9  1.000 1.5  0.667 0.5
+left 434.8  1.000 1.5  0.667 0.5
 left 454.6  1.000 1.5  0.667 0.5
 left 474.4  1.000 1.5  0.667 0.5
-left 494.2  1.000 1.5  0.667 0.5
+left 494.1  1.000 1.5  0.667 0.5
 left 513.9  1.000 1.0  0.667 1.0
 left 533.7  1.000 0.5  0.667 1.5
-left 553.5  1.000 0.5  0.667 1.5
+left 553.4  1.000 0.5  0.667 1.5
 left 573.2  1.000 0.5  0.667 2.0
 left 593.0  1.000 0.5  0.667 2.5
-left 612.8  1.000 0.5  0.667 2.5
+left 612.7  1.000 0.5  0.667 2.5
 left 632.5  1.000 0.5  0.667 2.5
 left 652.3  1.000 0.5  0.667 2.5
 left 672.0  1.000 0.5  0.667 3.0
 left 691.8  1.000 0.5  0.667 3.0
-left 711.6  1.000 0.5  0.667 3.0
+left 711.5  1.000 0.5  0.667 3.0
 left 731.3  1.000 0.5  0.667 2.5
 left 751.1  1.000 0.5  0.667 2.5
-left 770.9  1.000 0.5  0.667 3.0
+left 770.8  1.000 0.5  0.667 3.0
 left 790.6  1.000 0.5  0.667 3.0
 left 810.4  1.000 0.5  0.667 3.0
-left 830.2  1.000 0.5  0.667 2.5
+left 830.1  1.000 0.5  0.667 2.5
 left 849.9  1.000 0.5  0.667 2.0
 left 869.7  1.000 0.5  0.667 1.5
-left 889.5  1.000 0.5  0.667 1.0
+left 889.4  1.000 0.5  0.667 1.0
 left 909.2  1.000 0.5  0.667 0.5
 left 929.0  1.000 0.5  0.667 1.0
-left 948.8  1.000 0.5  0.667 1.0
+left 948.7  1.000 0.5  0.667 1.0
 left 968.5  1.000 0.5  0.667 1.0
 left 988.3  1.000 1.0  0.667 0.5
-left 1008.1  1.000 1.0  0.667 0.5
+left 1008.0  1.000 1.0  0.667 0.5
 left 1027.8  1.000 1.0  0.667 0.5
 left 1047.6  1.000 1.0  0.667 0.5
 right 0.0  1.000 0.5  0.667 9.5
@@ -831,45 +852,45 @@ right 177.9  1.000 0.5  0.667 4.0
 right 197.7  1.000 0.5  0.667 4.0
 right 217.4  1.000 0.5  0.667 4.0
 right 237.2  1.000 0.5  0.667 3.5
-right 257.0  1.000 0.5  0.667 3.5
+right 256.9  1.000 0.5  0.667 3.5
 right 276.7  1.000 0.5  0.667 3.5
 right 296.5  1.000 0.5  0.667 2.5
-right 316.3  1.000 0.5  0.667 1.5
+right 316.2  1.000 0.5  0.667 1.5
 right 336.0  1.000 0.5  0.667 1.5
 right 355.8  1.000 0.5  0.667 1.5
-right 375.6  1.000 0.5  0.667 1.5
+right 375.5  1.000 0.5  0.667 1.5
 right 395.3  1.000 0.5  0.667 1.5
 right 415.1  1.000 0.5  0.667 1.5
-right 434.9  1.000 1.0  0.667 1.5
+right 434.8  1.000 1.0  0.667 1.5
 right 454.6  1.000 1.0  0.667 0.5
 right 474.4  1.000 1.0  0.667 0.5
-right 494.2  1.000 1.0  0.667 1.5
+right 494.1  1.000 1.0  0.667 1.5
 right 513.9  1.000 0.5  0.667 2.5
 right 533.7  1.000 0.5  0.667 3.0
-right 553.5  1.000 0.5  0.667 3.0
+right 553.4  1.000 0.5  0.667 3.0
 right 573.2  1.000 0.5  0.667 3.0
 right 593.0  1.000 0.5  0.667 4.0
-right 612.8  1.000 0.5  0.667 4.0
+right 612.7  1.000 0.5  0.667 4.0
 right 632.5  1.000 0.5  0.667 4.0
 right 652.3  1.000 0.5  0.667 4.0
 right 672.0  1.000 0.5  0.667 4.0
 right 691.8  1.000 0.5  0.667 4.0
-right 711.6  1.000 0.5  0.667 4.0
+right 711.5  1.000 0.5  0.667 4.0
 right 731.3  1.000 0.5  0.667 3.5
 right 751.1  1.000 0.5  0.667 3.5
-right 770.9  1.000 0.5  0.667 3.5
+right 770.8  1.000 0.5  0.667 3.5
 right 790.6  1.000 0.5  0.667 3.5
 right 810.4  1.000 0.5  0.667 3.0
-right 830.2  1.000 0.5  0.667 2.5
+right 830.1  1.000 0.5  0.667 2.5
 right 849.9  1.000 0.5  0.667 2.0
 right 869.7  1.000 0.5  0.667 1.5
-right 889.5  1.000 0.5  0.667 1.0
+right 889.4  1.000 0.5  0.667 1.0
 right 909.2  1.000 0.5  0.667 0.5
 right 929.0  1.000 1.0  0.667 0.5
-right 948.8  1.000 1.0  0.667 0.5
+right 948.7  1.000 1.0  0.667 0.5
 right 968.5  1.000 1.0  0.667 0.5
 right 988.3  1.000 1.5  0.667 0.5
-right 1008.1  1.000 1.5  0.667 0.5
+right 1008.0  1.000 1.5  0.667 0.5
 right 1027.8  1.000 1.5  0.667 0.5
 right 1047.6  1.000 1.0  0.667 0.5
 deep 5.0

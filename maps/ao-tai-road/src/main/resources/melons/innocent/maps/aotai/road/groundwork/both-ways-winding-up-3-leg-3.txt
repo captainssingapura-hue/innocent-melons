@@ -1,0 +1,25 @@
+# Found on the land by Beds, and kept. Its surface is had from the road.
+earthwork Both ways winding up 3 leg 3, 0 to 63 m: earthwork
+supports 0.000 63.000 Both ways winding up 3 leg 3
+left 0.0  1.000 7.0  0.667 0.5
+left 16.0  1.000 7.5  0.667 0.5
+left 32.0  1.000 7.5  0.667 0.5
+left 48.0  1.000 7.5  0.667 0.5
+left 64.0  1.000 4.5  1.000 8.5
+right 0.0  1.000 6.5  0.667 0.5
+right 16.0  1.000 4.5  0.667 0.5
+right 32.0  1.000 4.5  0.667 5.0
+right 48.0  1.000 3.0  1.000 8.5
+right 64.0  1.000 1.0  1.000 8.5
+deep 6.0
+
+# Found on the land by Beds, and kept. Its surface is had from the road.
+bridge Both ways winding up 3 leg 3, 63 to 144 m: bridge
+supports 63.000 143.562 Both ways winding up 3 leg 3
+slab 0.30
+girder 3.00
+deep 0.00  1.50
+pier 26.3  3.00 1.50  12.0  0.0000
+pier 52.7  3.00 1.50  19.0  0.0000
+pier 78.2  3.00 1.50  25.0  0.0000
+clears 1.000 4.5

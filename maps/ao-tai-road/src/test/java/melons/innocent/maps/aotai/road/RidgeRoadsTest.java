@@ -45,7 +45,7 @@ class RidgeRoadsTest {
         assertEquals(1, works.exits().size());
         assertEquals(1, works.courses(RidgeRoads.NAME).size());
         // a section to each stretch and each way round a ramp, one to each leg and hairpin, and one where it turns back
-        final int winds = roads.winding().legs().size() + roads.winding().hairpins().size();
+        final int winds = roads.windings().stream().mapToInt(one -> one.legs().size() + one.hairpins().size()).sum();
         final int together = (int) roads.ramps().stream().filter(Ramp::together).count() + winds;
         assertEquals(2 * many + 2 * (roads.ramps().size() + winds) - together + 1, roads.map().sections().size());
         // and what both go along as one road is gone twice, once each way
@@ -111,18 +111,15 @@ class RidgeRoadsTest {
         assertEquals(5, standard.rules(RidgeRoad.ALONG).falls().steepest());
         assertEquals(60, standard.rules(RidgeRoad.ALONG).motion().speed());
         assertEquals(40, standard.rules(RidgeRoad.WINDING).motion().speed());
-        // the ramp's rings can be gone round at that, and are no steeper than the road may be
+        // a ramp's rings could be gone round at that
         final double bank = standard.rules(RidgeRoad.WINDING).falls().banking();
         assertTrue(standard.rules(RidgeRoad.WINDING).motion().tightest(bank) < 5_600);
-        for (final boolean westbound : new boolean[] {false, true}) {
-            roads.ramps().forEach(ramp -> assertTrue(Math.abs(ramp.slope(westbound)) <= 5));
-        }
     }
 
     @Test
     void whatIsWrongIsFoundOrRefused() {
         final Carriageway east = roads.stretch(1, false);
-        final Ramp ramp = roads.ramps().getFirst();
+        final Landing ramp = roads.landings().getFirst();
         // a corner moved aside so that there is no room to go round it; and the road raised by a tenth of its way
         final List<Carriageway.Place> moved = new ArrayList<>(east.corners());
         final Carriageway.Place next = moved.get(6);
@@ -135,7 +132,7 @@ class RidgeRoadsTest {
         final Carriageway steep = new Carriageway(east.name(), false, east.begins(), 0, east.corners(), east.before(),
                 raised);
         assertThrows(IllegalArgumentException.class, () -> steep.trace(Optional.empty(), ramp));
-        // and one that begins at a ramp where there is none
+        // and one that begins at a landing where there is none
         assertThrows(IllegalStateException.class, () -> roads.stretch(2, false).trace(Optional.empty(), ramp));
     }
 
@@ -160,21 +157,28 @@ class RidgeRoadsTest {
             for (final boolean westbound : new boolean[] {false, true}) {
                 final Deck deck = over.deck((westbound ? "Westbound " : "Eastbound ") + k, List.of(roads.trace(k,
                         westbound)));
+                // to the top of a winding road the westbound goes beside the eastbound, once it has come over the
+                // crest; and from there it climbs on the land, which rises faster than it may
+                final boolean beside = westbound && k > 1 && roads.landings().get(k - 2) instanceof Winding;
+                final double crossed = beside ? deck.stops().stream().filter(stop -> left(ridge.crest(), stop) > 0)
+                        .mapToDouble(Deck.Stop::gone).max().orElse(0) : Double.POSITIVE_INFINITY;
                 for (final Deck.Stop stop : deck.stops()) {
                     final Profile.Stop crest = nearest(ridge.crest(), stop);
                     final double left = left(ridge.crest(), stop);
-                    assertTrue((westbound ? left > 0 : left < 0) || westbound && comesOver(stop), deck.name()
+                    final boolean own = westbound ? left > 0 : left < 0;
+                    assertTrue(own || stop.gone() > crossed || westbound && comesOver(stop), deck.name()
                             + " is over the crest at " + stop);
                     // but by a ramp: from the top of one it is some way to the mountain
                     final double ramp = Math.min(stop.gone(), deck.length() - stop.gone());
                     assertTrue(stop.up() - crest.metres() < 115 || ramp < 400, deck.name() + " is too high at " + stop);
-                    // but before the first ramp, where the westbound comes over in a tunnel under the crest
+                    // but before the road winds down at the crest's km 9.9, where the westbound comes over under it
                     final boolean under = westbound && k == 1 && stop.gone() < 1_100;
-                    assertTrue(stop.over() > (under ? -60 : -30), deck.name() + " is too deep at " + stop);
+                    assertTrue(stop.over() > (under ? -75 : -30), deck.name() + " is too deep at " + stop);
                 }
-                // before the first ramp the westbound comes over under the crest, and is in it for half a kilometre
-                assertTrue(deck.where(metres -> metres < Lines.CUT) < deck.length() / (westbound && k == 1 ? 12 : 20));
-                assertTrue(deck.where(metres -> metres > Lines.BRIDGED) > deck.length() / 2);
+                // there the westbound comes over under the crest, and is in it for a few hundred metres
+                final boolean dug = westbound && k == 1 || beside;
+                assertTrue(deck.where(metres -> metres < Lines.CUT) < deck.length() / (dug ? 12 : 20));
+                assertTrue(deck.where(metres -> metres > Lines.BRIDGED) > deck.length() / (beside ? 3 : 2));
             }
         }
     }
@@ -208,20 +212,6 @@ class RidgeRoadsTest {
 
     private MapChecks checks(final MapWorks works) {
         return new MapChecks(works, asked -> standard.rules((RidgeRoad) asked));
-    }
-
-    @Test
-    void aRampLiesAcrossTheCrestWithEitherWayOnItsOwnSide() {
-        for (final Ramp ramp : roads.ramps()) {
-            final double way = Math.toRadians(ramp.way());
-            for (final boolean westbound : new boolean[] {false, true}) {
-                for (final End end : List.of(ramp.westward(westbound), ramp.eastward(westbound))) {
-                    final double right = (end.at().x() / 100 - ramp.x()) * Math.cos(way) - (end.at().z() / 100 - ramp
-                            .z()) * Math.sin(way);
-                    assertTrue(westbound && !ramp.together() ? right < -60 : right > 50, "" + right);
-                }
-            }
-        }
     }
 
     @Test
