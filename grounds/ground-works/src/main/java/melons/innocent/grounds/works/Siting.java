@@ -1,6 +1,7 @@
 package melons.innocent.grounds.works;
 
 import melons.innocent.core.attributes.Kind;
+import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.core.Matrix;
@@ -53,20 +54,22 @@ record Siting(Relief natural, List<Generic> kinds, List<Sited.Asked> asked) {
             final Matrix.Stood stood = stand.matrix().stood().stream().filter(it -> it.existence().equals(
                     one.building())).findFirst().orElseThrow();
             final Skeleton frame = stand.skeleton(stood);
-            final Site site = new Site(stood.across(), stood.along(), one.level().orElseGet(() -> level(stood,
-                    frame)));
+            final Site unlevelled = new Site(stood.across(), stood.along(), 0, one.facing());
+            final Site site = new Site(stood.across(), stood.along(), one.level().orElseGet(() -> level(unlevelled,
+                    frame)), one.facing());
             found.add(new Sited.Plot(stood, site, one.filled()));
         }
         return List.copyOf(found);
     }
 
-    /** The level a building's foot is put at: the mean of the land as it lies under it. */
-    private double level(final Matrix.Stood stood, final Skeleton frame) {
+    /** The level a building's foot is put at: the mean of the land as it lies under it, as it faces. */
+    private double level(final Site site, final Skeleton frame) {
         double sum = 0;
         int count = 0;
         for (double x = -frame.wide(); x <= frame.wide(); x += LOOKED) {
             for (double z = -frame.deep(); z <= frame.deep(); z += LOOKED) {
-                sum += natural.natural(stood.across() + x, stood.along() + z);
+                final Spot under = site.onLand(x, z);
+                sum += natural.natural(under.across(), under.along());
                 count++;
             }
         }

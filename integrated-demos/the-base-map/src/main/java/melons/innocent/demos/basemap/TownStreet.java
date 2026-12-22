@@ -5,11 +5,11 @@ import hue.captains.singapura.tao.ontology.ValueObject;
 import melons.innocent.core.attributes.Attribute;
 import melons.innocent.core.faces.Cover;
 import melons.innocent.furniture.StreetLamp;
+import melons.innocent.grounds.core.Facing;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.works.Filled;
 import melons.innocent.grounds.works.Furniture;
 import melons.innocent.grounds.works.Sited;
-import melons.innocent.shophouses.core.Fronts;
 import melons.innocent.shophouses.core.Row;
 import melons.innocent.shophouses.core.ShopHouse;
 import melons.innocent.tenancies.lettings.Letting;
@@ -84,18 +84,18 @@ record TownStreet(String called, Relief natural, ShopHouse kind, double west, do
         double north = west;
         double south = west;
         for (final Terrace row : rows) {
-            final boolean mirrored = row.south();
-            final double at = mirrored ? south : north;
+            // the rows on its south side front north, as a row is made, and those on its north side front south
+            final boolean southern = row.south();
+            final double at = southern ? south : north;
             final Map<Attribute, ValueObject> given = new HashMap<>(Map.of(kind.row(), new Row(row.bays(), BAY,
-                    DEEP), kind.storeys(), row.storeys(), kind.arcade(), row.arcade(), kind.finish(), row.finish(),
-                    kind.fronts(), mirrored ? new Fronts.TowardMore() : new Fronts.TowardLess()));
+                    DEEP), kind.storeys(), row.storeys(), kind.arcade(), row.arcade(), kind.finish(), row.finish()));
             final double wide = row.bays() * BAY;
-            final double along = mirrored ? middle - GAP / 2 - DEEP / 2 : middle + GAP / 2 + DEEP / 2;
+            final double along = southern ? middle - GAP / 2 - DEEP / 2 : middle + GAP / 2 + DEEP / 2;
             all.add(new Sited.Asked(kind.existence(name(row), given), row.bays() + " bays on " + called + "'s "
                     + row.side() + " side", at + wide / 2, along, Optional.of(new Filled.Earth(GROWN, PAVED,
-                    new Cover(new Materials.DressedStone()), mirrored ? 0 : BEFORE, mirrored ? BEFORE : 0)),
-                    OptionalDouble.of(level)));
-            if (mirrored) {
+                    new Cover(new Materials.DressedStone()), 0, BEFORE)),
+                    OptionalDouble.of(level), southern ? new Facing() : new Facing(0, -1)));
+            if (southern) {
                 south = at + wide + APART;
             } else {
                 north = at + wide + APART;

@@ -18,21 +18,28 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PitTest {
 
     private final Random chance = new Random(11);
+    /** Which way each pit faces: chosen apart, so the rest is chosen as it was. */
+    private final Random facing = new Random(12);
 
     private Surface hilly() {
         return new Lined(new Bounds(new Spot(0, 0, 0), new Spot(8_000, 0, 8_000)), 1_000, (x, z) -> 500 + 0.1 * x + 200
                 * Math.sin(x / 900) * Math.cos(z / 1_300)).surface();
     }
 
-    /** Pits, and every other one a trench that bends, climbs and leans. */
+    /** Pits, each facing any way, and every other one a trench that bends, climbs and leans. */
     private Surface dug(final int pits) {
         final List<Dug> all = new ArrayList<>();
         for (int k = 0; k < pits; k++) {
             all.add(chance.nextBoolean() ? trench() : new Pad(8_000 * chance.nextDouble(), 8_000 * chance.nextDouble(),
                     100 + 900 * chance.nextDouble(), 100 + 900 * chance.nextDouble(), 300 + 600 * chance.nextDouble(),
-                    0.5 + chance.nextDouble(), 4_000));
+                    0.5 + chance.nextDouble(), 4_000, facing()));
         }
         return hilly().with(all);
+    }
+
+    private Facing facing() {
+        final double way = 2 * Math.PI * facing.nextDouble();
+        return new Facing(Math.sin(way), Math.cos(way));
     }
 
     private Trench trench() {

@@ -16,7 +16,8 @@ record Reaching(Relief land, Site site) {
         final double[] along = {least.along(), most.along(), (least.along() + most.along()) / 2};
         for (final double x : across) {
             for (final double z : along) {
-                down = Math.min(down, land.solid(site.across() + x, site.along() + z) - site.foot());
+                final Spot under = site.onLand(x, z);
+                down = Math.min(down, land.solid(under.across(), under.along()) - site.foot());
             }
         }
         return down;

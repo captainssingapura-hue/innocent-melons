@@ -2,7 +2,6 @@ package melons.innocent.grounds.works;
 
 import melons.innocent.core.attributes.Kind;
 import melons.innocent.core.index.Bounds;
-import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Changes;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Made;
@@ -37,7 +36,7 @@ record SitedScene(Sited sited, Map<Kind, Stand> stands, Furniture furniture, Opt
         sited.stands().forEach(stand -> stand.fits(stand.moves()));
         Changes changes = sited.land().scene().changes();
         for (final Sited.Plot plot : sited.plots()) {
-            final Frame at = new Frame(new Spot(plot.site().across(), plot.site().foot(), plot.site().along()));
+            final Frame at = plot.site().frame();
             final Umbrella building = stands.get(plot.kind()).umbrella(plot.stood());
             if (plot.filled().isPresent()) {
                 changes = changes.rooted(plot.work(), umbrella(plot), at).rooted(plot.name(), building, at);

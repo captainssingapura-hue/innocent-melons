@@ -1,7 +1,6 @@
 package melons.innocent.grounds.works;
 
 import melons.innocent.core.index.Bounds;
-import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.towers.core.Glue;
 
@@ -51,9 +50,9 @@ public record Joined(Sited sited) {
         return onTheLand(plot, sited.block(plot));
     }
 
+    /** The upright box on the land round a box of the building's own frame. */
     private Bounds onTheLand(final Sited.Plot plot, final Bounds box) {
-        final Spot at = new Spot(plot.site().across(), plot.site().foot(), plot.site().along());
-        return new Bounds(box.least().plus(at), box.most().plus(at));
+        return plot.site().round(box);
     }
 
     /** Whether two boxes have any room in common, more than a hair. */

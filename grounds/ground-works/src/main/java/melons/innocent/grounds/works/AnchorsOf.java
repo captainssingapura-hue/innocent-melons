@@ -65,7 +65,8 @@ public record AnchorsOf(Attribute of, Attribute site, Attribute land, Attribute 
         final double far = frame.deep() + apron + with.more();
         for (double x = -frame.wide() - apron; x <= frame.wide() + apron; x += LOOKED) {
             for (double z = near; z <= far; z += LOOKED) {
-                lowest = Math.min(lowest, ground.solid(stands.across() + x, stands.along() + z) - stands.foot());
+                final Spot under = stands.onLand(x, z);
+                lowest = Math.min(lowest, ground.solid(under.across(), under.along()) - stands.foot());
             }
         }
         return new Anchors(new Bounds(new Spot(-frame.wide() - apron, lowest, near), new Spot(frame.wide() + apron, 0,

@@ -14,8 +14,8 @@ import java.util.List;
  * The faces of a row of shop houses: every piece of the structure it is raised of, each in what it is made of. Nothing
  * that is let in it is among them.
  */
-public record RowFacesOf(Attribute skeleton, Attribute arcade, Attribute finish, Attribute walls, Attribute open,
-                         Attribute fronts) implements Derivation {
+public record RowFacesOf(Attribute skeleton, Attribute arcade, Attribute finish, Attribute walls, Attribute open)
+        implements Derivation {
 
     @Override
     public String name() {
@@ -24,14 +24,13 @@ public record RowFacesOf(Attribute skeleton, Attribute arcade, Attribute finish,
 
     @Override
     public List<Stage> stages() {
-        return List.of(new Own(List.of(skeleton, arcade, finish, walls, open, fronts)));
+        return List.of(new Own(List.of(skeleton, arcade, finish, walls, open)));
     }
 
     @Override
     public ValueObject computed(final Told told) {
         final List<ValueObject> given = told.all(0, ValueObject.class);
-        return new Raised(new Bays((Skeleton) given.get(0), (Arcade) given.get(1),
-                given.get(5) instanceof Fronts.TowardMore), (Finish) given.get(2), (Walls) given.get(3),
-                (Open) given.get(4)).faces();
+        return new Raised(new Bays((Skeleton) given.get(0), (Arcade) given.get(1)), (Finish) given.get(2), (Walls)
+                given.get(3), (Open) given.get(4)).faces();
     }
 }
