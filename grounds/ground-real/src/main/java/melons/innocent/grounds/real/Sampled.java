@@ -124,9 +124,19 @@ public final class Sampled implements Heights {
      */
     @Override
     public List<melons.innocent.grounds.core.Grown> grown(final DoubleBinaryOperator high) {
-        final boolean wanted = Boolean.parseBoolean(System.getProperty("land.growth", Boolean.toString(place.wide()
-                * place.deep() <= 64e6)));
-        return mapped && wanted ? new Fields(place, seen, base).grown(high) : List.of();
+        return grows() ? new Fields(place, seen, base).grown(high) : List.of();
+    }
+
+    @Override
+    public boolean grows() {
+        return mapped && Boolean.parseBoolean(System.getProperty("land.growth", Boolean.toString(place.wide() * place
+                .deep() <= 64e6)));
+    }
+
+    @Override
+    public List<melons.innocent.grounds.core.Grown> grown(final double across, final double along, final double reach,
+                                                          final DoubleBinaryOperator high) {
+        return grows() ? new Fields(place, seen, base).grown(across, along, reach, high) : List.of();
     }
 
     /**

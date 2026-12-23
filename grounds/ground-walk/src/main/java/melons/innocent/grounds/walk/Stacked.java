@@ -1,5 +1,7 @@
 package melons.innocent.grounds.walk;
 
+import melons.innocent.grounds.core.Heights;
+import melons.innocent.core.scene.Changes;
 import hue.captains.singapura.tao.ontology.ValueObject;
 import melons.innocent.core.aspects.Fit;
 import melons.innocent.core.aspects.Needs;
@@ -43,6 +45,8 @@ public final class Stacked {
 
     /** The land's name in the scene. */
     public static final String LAND = "the land";
+    /** What the land's trees are called in a scene, where it has any. */
+    public static final String TREES = "the trees";
 
     private final Relief relief;
     private final Tile tile = new Tile();
@@ -169,6 +173,9 @@ public final class Stacked {
         if (!problems.isEmpty()) {
             throw new IllegalStateException(String.join("; ", problems));
         }
-        return new Scene().changes().rooted(LAND, umbrella(), new Frame(new Spot(0, 0, 0))).scene();
+        final Changes land = new Scene().changes().rooted(LAND, umbrella(), new Frame(new Spot(0, 0, 0)));
+        // and its trees beside it, where the land knows any to grow: one thing, its trunks made as they are met
+        return relief().heights().filter(Heights::grows).map(heights -> land.rooted(TREES, new TreesInScene(relief(),
+                heights, umbrella().bounds()), new Frame(new Spot(0, 0, 0)))).orElse(land).scene();
     }
 }

@@ -35,30 +35,55 @@ record Fields(Place place, LandCover cover, double base) {
 
     /** What grows, each where {@code high} says the land is. */
     List<Grown> grown(final DoubleBinaryOperator high) {
+        return grown(0, (int) (place.wide() / APART) - 1, 0, (int) (place.deep() / APART) - 1, high);
+    }
+
+    /** What grows within {@code reach} of a spot, across or along, in centimetres: the same things, for there alone. */
+    List<Grown> grown(final double across, final double along, final double reach, final DoubleBinaryOperator high) {
+        final List<Grown> near = new ArrayList<>();
+        for (final Grown one : grown(square(across - reach, place.wide()) - 1, square(across + reach, place.wide()) + 1,
+                square(along - reach, place.deep()) - 1, square(along + reach, place.deep()) + 1, high)) {
+            if (Math.abs(one.foot().across() - across) <= reach && Math.abs(one.foot().along() - along) <= reach) {
+                near.add(one);
+            }
+        }
+        return near;
+    }
+
+    /** Which square a spot so far from the middle is in, of a place so many metres through. */
+    private int square(final double far, final double through) {
+        return (int) Math.floor((far / 100 + through / 2) / APART);
+    }
+
+    /** What grows in the squares of some columns and rows, as many of them as the place has. */
+    private List<Grown> grown(final int west, final int east, final int south, final int north,
+                              final DoubleBinaryOperator high) {
         final List<Grown> grown = new ArrayList<>();
-        final int columns = (int) (place.wide() / APART);
-        final int rows = (int) (place.deep() / APART);
-        for (int row = 0; cover.had(place.north(), place.east()) && row < rows; row++) {
-            for (int column = 0; column < columns; column++) {
-                final double east = (column + 0.5) * APART - place.wide() / 2;
-                final double north = (row + 0.5) * APART - place.deep() / 2;
-                final long chance = chance(column, row);
-                switch (cover.at(place.north(north), place.east(east))) {
-                    case TREES, MANGROVE -> tree(grown, high, (east + share(chance, 8) * 6 - 3) * 100, (north + share(
-                            chance, 16) * 6 - 3) * 100, chance);
-                    case GRASS, WETLAND -> patch(grown, high, east * 100, north * 100, Growing.GRASS, 0);
-                    case SHRUB -> patch(grown, high, east * 100, north * 100, Growing.SHRUBS, 0);
-                    case CROPS -> {
-                        final long field = chance((int) Math.floor(east / FIELD) + 7_919, (int) Math.floor(north
-                                / FIELD));
-                        patch(grown, high, east * 100, north * 100, crop(share(field, 8)), share(field, 24) < 0.5 ? 0
-                                : 90);
-                    }
-                    default -> { }
-                }
+        final boolean mapped = cover.had(place.north(), place.east());
+        for (int row = Math.max(0, south); mapped && row <= Math.min((int) (place.deep() / APART) - 1, north); row++) {
+            for (int column = Math.max(0, west); column <= Math.min((int) (place.wide() / APART) - 1, east); column++) {
+                squared(grown, high, column, row);
             }
         }
         return grown;
+    }
+
+    /** What grows in one square. */
+    private void squared(final List<Grown> grown, final DoubleBinaryOperator high, final int column, final int row) {
+        final double east = (column + 0.5) * APART - place.wide() / 2;
+        final double north = (row + 0.5) * APART - place.deep() / 2;
+        final long chance = chance(column, row);
+        switch (cover.at(place.north(north), place.east(east))) {
+            case TREES, MANGROVE -> tree(grown, high, (east + share(chance, 8) * 6 - 3) * 100, (north + share(chance,
+                    16) * 6 - 3) * 100, chance);
+            case GRASS, WETLAND -> patch(grown, high, east * 100, north * 100, Growing.GRASS, 0);
+            case SHRUB -> patch(grown, high, east * 100, north * 100, Growing.SHRUBS, 0);
+            case CROPS -> {
+                final long field = chance((int) Math.floor(east / FIELD) + 7_919, (int) Math.floor(north / FIELD));
+                patch(grown, high, east * 100, north * 100, crop(share(field, 8)), share(field, 24) < 0.5 ? 0 : 90);
+            }
+            default -> { }
+        }
     }
 
     /** A tree at a spot, where the land is not too steep for one: a conifer the likelier the higher. */

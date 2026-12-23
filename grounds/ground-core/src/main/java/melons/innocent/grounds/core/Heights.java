@@ -52,6 +52,20 @@ public interface Heights extends Scalar {
         return List.of();
     }
 
+    /** Whether the heights know anything to grow on the land: not, unless they say so. */
+    default boolean grows() {
+        return false;
+    }
+
+    /**
+     * What grows within {@code reach} of a spot, across or along: the very things {@link #grown} gives there, worked
+     * out for that ground alone, so whoever goes about among them need keep no list of all.
+     */
+    default List<Grown> grown(final double across, final double along, final double reach,
+                              final DoubleBinaryOperator high) {
+        return List.of();
+    }
+
     /**
      * How far apart the points of the land as it is drawn and walked are at the finest, where the points of its shape
      * are {@code usual} apart: as far apart, unless the heights say they are made finer.
