@@ -7,6 +7,9 @@ import org.lwjgl.vulkan.VkAccelerationStructureBuildGeometryInfoKHR;
 import org.lwjgl.vulkan.VkAccelerationStructureBuildRangeInfoKHR;
 import org.lwjgl.vulkan.VkBufferCopy;
 import org.lwjgl.vulkan.VkBufferImageCopy;
+import org.lwjgl.vulkan.VkClearColorValue;
+import org.lwjgl.vulkan.VkImageCopy;
+import org.lwjgl.vulkan.VkImageSubresourceRange;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkImageMemoryBarrier;
 import org.lwjgl.vulkan.VkRect2D;
@@ -14,6 +17,7 @@ import org.lwjgl.vulkan.VkRenderingAttachmentInfo;
 import org.lwjgl.vulkan.VkRenderingInfo;
 import org.lwjgl.vulkan.VkViewport;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -133,8 +137,13 @@ final class Strokes {
         moved(on.depths().image(), Move.TO_BE_DRAWN_AGAINST);
         begun(on.view(), on.depths().view(), on.width(), on.height(), sky, wide.isPresent());
         final Pass pass = new Pass(commands, frame, Optional.of(read), Optional.empty(),
-                wide.<Runnable>map(picture -> () -> picture.brought(commands, ground)));
+                wide.<Runnable>map(picture -> () -> picture.brought(commands, ground)), counting());
         drawn(pass, drawing);
+    }
+
+    /** What is told of each draw. */
+    private Counting counting() {
+        return recording.map(Recording::counting).orElseGet(Counting::new);
     }
 
     /** Whatever {@code drawing} draws drawn by {@code pass}, which is ended as soon as it is done. */
@@ -181,7 +190,7 @@ final class Strokes {
     void traced(final Sheet depths, final int size, final Filling frame, final Drawing with,
                 final Consumer<Pass> drawing) {
         against(depths, size);
-        final Pass pass = new Pass(commands, frame, Optional.empty(), Optional.of(with));
+        final Pass pass = new Pass(commands, frame, Optional.empty(), Optional.of(with), counting());
         drawn(pass, drawing);
         moved(depths.image(), Move.TO_BE_LOOKED_UP);
     }
@@ -203,6 +212,40 @@ final class Strokes {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             vkCmdCopyBuffer(commands, from.buffer().raw(), into.buffer().raw(),
                     VkBufferCopy.calloc(1, stack).size(from.size()));
+        }
+    }
+
+    /**
+     * {@code onto}, a window's picture so wide and tall, ready to be filled: {@code ground} all over, and on it
+     * {@code pictures}, each as much of it as there is room for.
+     */
+    void hung(final Kept<Of.Image> onto, final int width, final int height, final Vec3 ground,
+              final List<Hung> pictures) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            final VkClearColorValue colour = VkClearColorValue.calloc(stack).float32(0, (float) ground.x()).float32(1,
+                    (float) ground.y()).float32(2, (float) ground.z()).float32(3, SOLID);
+            vkCmdClearColorImage(commands, onto.raw(), VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, colour,
+                    VkImageSubresourceRange.calloc(stack).aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).levelCount(1)
+                            .layerCount(1));
+        }
+        for (final Hung one : pictures) {
+            final int wide = Math.min(one.picture().width(), width - one.across());
+            final int tall = Math.min(one.picture().height(), height - one.down());
+            if (wide > 0 && tall > 0) {
+                hung(one, onto, wide, tall);
+            }
+        }
+    }
+
+    private void hung(final Hung one, final Kept<Of.Image> onto, final int wide, final int tall) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            final VkImageCopy.Buffer whole = VkImageCopy.calloc(1, stack)
+                    .srcSubresource(part -> part.aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).layerCount(1))
+                    .dstSubresource(part -> part.aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).layerCount(1))
+                    .dstOffset(at -> at.x(one.across()).y(one.down()))
+                    .extent(size -> size.width(wide).height(tall).depth(1));
+            vkCmdCopyImage(commands, one.picture().image().raw(), VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, onto.raw(),
+                    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, whole);
         }
     }
 

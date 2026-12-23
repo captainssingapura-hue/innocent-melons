@@ -20,6 +20,7 @@ import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.walk.Edge;
 import melons.innocent.grounds.walk.LandPlace;
 import melons.innocent.grounds.walk.GrowthDrawn;
+import melons.innocent.grounds.walk.Reach;
 import melons.innocent.grounds.walk.HousesDrawn;
 import melons.innocent.grounds.walk.PoolsDrawn;
 import melons.innocent.grounds.walk.Called;
@@ -72,6 +73,13 @@ public final class WorksPlace implements Place {
     /** As the other, its land's peaks called as {@code called} says. */
     public WorksPlace(final Card card, final Laid laid, final Composed composed, final InScene setting,
                       final Optional<Engines> walking, final Optional<String> what, final Called called) {
+        this(card, laid, composed, setting, walking, what, called, new Reach());
+    }
+
+    /** As the other, what grows on it drawn as it is out to {@code reach}. */
+    public WorksPlace(final Card card, final Laid laid, final Composed composed, final InScene setting,
+                      final Optional<Engines> walking, final Optional<String> what, final Called called,
+                      final Reach reach) {
         this.composed = composed;
         this.gallery = new Gallery(card);
         this.sited = composed.sited();
@@ -80,11 +88,11 @@ public final class WorksPlace implements Place {
         final Supplier<Scene> scene = setting::scene;
         try {
             land = new LandPlace(card, laid, sited.land(), Optional.empty(), what.orElse("a basin, a plateau and"
-                    + " a valley between"), Optional.empty(), called);
+                    + " a valley between"), Optional.empty(), called, reach.nearer());
             towers = new TowersPlace(card, laid, sited.stands(), scene, walking, false);
             pools = new PoolsDrawn(card, laid, sited.relief());
             houses = new HousesDrawn(card, laid, sited.relief());
-            growth = new GrowthDrawn(card, laid, sited.relief(), gallery);
+            growth = new GrowthDrawn(card, laid, sited.relief(), gallery, reach);
             looks = new Looks(card, laid);
             final Meshed meshed = new Meshed(looks, new Surfaced());
             said = made(card, laid, meshed, setting.scene());

@@ -1,22 +1,16 @@
 package melons.innocent.grounds.real;
 
+import com.example.fxsuite.vulkan.bake.Difference;
 import com.example.fxsuite.vulkan.bench.Asked;
-import com.example.fxsuite.vulkan.bench.Developing;
 import com.example.fxsuite.vulkan.bench.Dial;
+import com.example.fxsuite.vulkan.bench.Viewing;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
-import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.onfoot.InScene;
-import com.example.fxsuite.vulkan.render.Framed;
-import com.example.fxsuite.vulkan.render.Shaded;
-import com.example.fxsuite.vulkan.render.Shadowing;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Vec3;
-import com.example.fxsuite.vulkan.view.Beam;
 import com.example.fxsuite.vulkan.view.Camera;
-import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
-import com.example.fxsuite.vulkan.worked.Truly;
 import melons.innocent.grounds.walk.Called;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Composed;
@@ -25,7 +19,6 @@ import melons.innocent.towers.core.Tower;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
 
 /**
  * The farmed valley north of the Ao-Tai ridge, as its walk has it, on a card with no window: pictures of it from
@@ -37,16 +30,15 @@ final class ValleySeen implements AutoCloseable {
     enum Woods { REAL, BAKED, NEAR }
 
     private final Card card = new Card();
-    private final Laid laid = new Laid().asking(card.rays());
-    private final Shaded shadows = new Shaded(card, laid, 4_096);
-    private final Developing developing = new Developing(card);
-    private final RealLand real = new RealLand(new Place("A valley north of the Ao-Tai ridge", 34.055, 107.56, 8_000,
-            4_000, new Covering(9_999, 3_500, 3_300)), List.of(), 5);
+    private final Asked asked = new Asked(1, true, new Asked.Sun(60, 232));
+    private final Viewing viewing;
+    private final RealLand real = new RealLand(new Valley().place(), List.of(), 5);
     private final WorksPlace place;
-    private double high = 60;
-    private double round = 232;
 
     ValleySeen() {
+        final Laid laid = new Laid().asking(card.rays());
+        asked.brightness(new Asked.Brightness(true, true, 0, 0.02));
+        viewing = new Viewing(card, laid, asked);
         final Base base = new Mapped(real).base("the valley", List.of(new Tower()), List.of(), "0,0,0,10");
         final Composed composed = new Composed(base);
         place = new WorksPlace(card, laid, composed, new InScene(composed.scene(), false), Optional.empty(), Optional
@@ -61,13 +53,8 @@ final class ValleySeen implements AutoCloseable {
         return place;
     }
 
-    RealLand real() {
-        return real;
-    }
-
-    void sun(final double nowHigh, final double nowRound) {
-        this.high = nowHigh;
-        this.round = nowRound;
+    void sun(final double high, final double round) {
+        asked.sun(high, round);
     }
 
     private Dial dial(final String begins) {
@@ -95,53 +82,31 @@ final class ValleySeen implements AutoCloseable {
 
     /** Readied for {@code seen} until nothing more is wanted for it. */
     void settled(final Camera seen) {
-        place.readied(seen);
-        while (!place.settled()) {
-            Thread.onSpinWait();
-            place.readied(seen);
-        }
+        viewing.settled(place, seen);
     }
 
     Picture taken(final Canvas canvas, final Camera seen) {
-        settled(seen);
-        frame(canvas, seen);
-        return new Picture(canvas.width(), canvas.pixels());
+        return viewing.taken(canvas, place, seen);
+    }
+
+    /** How {@code other}, of the same view in the same light, differs from {@code real}. */
+    Difference difference(final Canvas canvas, final Picture one, final Picture other) {
+        return new Difference(one, other, viewing.open(canvas));
     }
 
     void frame(final Canvas canvas, final Camera seen) {
-        final Daylight day = new Truly().set(high, round, false);
-        place.readied(seen);
-        final Consumer<Pass> casting = pass -> place.drawn(pass, seen);
-        final Consumer<Pass> all = pass -> {
-            place.drawn(pass, seen);
-            place.seenThrough(pass, seen);
-        };
-        developing.told(canvas, new Asked.Brightness(true, true, 0, 0.02), day.light());
-        shadows.drawn(canvas, day.sky(), new Framed(laid, seen, day.light()).brightened(true), laid.rays()
-                ? Shadowing.RAYS : Shadowing.PICTURE, new Beam(new Vec3(seen.eye().x(), 0, seen.eye().z()), day.light()
-                        .sunTowards(), 12_000, 12_000), casting, all);
+        viewing.frame(canvas, place, seen);
     }
 
-    /** How long a frame takes, in thousandths of a second, once what it wants is there. */
-    double timed(final Canvas canvas, final Camera seen) {
-        settled(seen);
-        // for as long as the card takes to come to its full pace from standing idle
-        final long idle = System.nanoTime();
-        while (System.nanoTime() - idle < 2_000_000_000L) {
-            frame(canvas, seen);
-        }
-        final long began = System.nanoTime();
-        for (int picture = 0; picture < 40; picture++) {
-            frame(canvas, seen);
-        }
-        return (System.nanoTime() - began) / 1e6 / 40;
+    /** What a frame takes, once what it wants is there. */
+    Viewing.Took timed(final Canvas canvas, final Camera seen) {
+        return viewing.timed(card, canvas, place, seen);
     }
 
     @Override
     public void close() {
         place.close();
-        developing.close();
-        shadows.close();
+        viewing.close();
         card.close();
     }
 }

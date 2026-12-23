@@ -9,6 +9,7 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import static org.lwjgl.glfw.Callbacks.glfwFreeCallbacks;
@@ -235,17 +236,37 @@ public final class Window implements Target, AutoCloseable {
         }
     }
 
+    /**
+     * A frame that is {@code pictures}, each drawn beforehand on a picture of its own, hung on {@code ground}, a
+     * colour as a screen takes it: for a window that shows several views at once, each drawn as a frame is. What of a
+     * picture is past the window's edge is not seen.
+     */
+    public void hung(final Vec3 ground, final List<Hung> pictures) {
+        // one never drawn on is refused before anything is begun
+        pictures.forEach(one -> one.picture().image());
+        handed((strokes, onto) -> {
+            strokes.moved(onto.colours(), Move.TO_BE_HUNG_ON);
+            strokes.hung(onto.colours(), onto.width(), onto.height(), ground, pictures);
+            strokes.moved(onto.colours(), Move.HUNG_TO_BE_SHOWN);
+        });
+    }
+
     private void drawn(final Vec3 sky, final Filling frame, final Read read, final Consumer<Pass> drawing) {
+        handed((strokes, ground) -> {
+            strokes.drawn(ground, sky, frame, read.lit(lamps), drawing, wide);
+            strokes.moved(ground.colours(), Move.TO_BE_SHOWN);
+        });
+    }
+
+    /** What {@code writing} writes for the window's next picture done, and that handed to the screen. */
+    private void handed(final BiConsumer<Strokes, Ground> writing) {
         final int which = ahead >= 0 ? ahead : fitted() ? lent() : -1;
         ahead = -1;
         if (which < 0) {
             return;
         }
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            final Ground ground = shown.ground(which);
-            final Strokes strokes = recording.begun();
-            strokes.drawn(ground, sky, frame, read.lit(lamps), drawing, wide);
-            strokes.moved(ground.colours(), Move.TO_BE_SHOWN);
+            writing.accept(recording.begun(), shown.ground(which));
             final Kept<Of.Signal> done = shown.drawn(which);
             recording.sent(ready, done);
             final long showing = System.nanoTime();

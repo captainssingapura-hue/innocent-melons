@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.onfoot.FourWalk;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.shade.Laid;
+import melons.innocent.grounds.walk.Reach;
 
 import java.util.List;
 import java.util.Optional;
@@ -39,8 +40,13 @@ public record Opened(Base base, List<Besides> besides, Composed composed, InScen
 
     /** All of it on {@code card}: closed by whoever asked. */
     public Place place(final Card card, final Laid laid) {
+        return place(card, laid, new Reach());
+    }
+
+    /** The same, what grows on its land drawn as it is out to {@code reach}. */
+    public Place place(final Card card, final Laid laid, final Reach reach) {
         final WorksPlace works = new WorksPlace(card, laid, composed, setting, Optional.of(walking), Optional.of(base
-                .said()), base.called());
+                .said()), base.called(), reach);
         Place place = works;
         for (final Besides one : besides) {
             place = one.drawn(card, laid, place, works.gallery(), setting::scene);

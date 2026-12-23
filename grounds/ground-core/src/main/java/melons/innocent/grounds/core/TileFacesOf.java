@@ -71,8 +71,8 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
         }
         final int last = new Stack(land).across() - 1;
         final int far = new Stack(land).along() - 1;
-        final double skirt = land.skirt();
-        final double rim = Math.max(land.rim(), skirt * 1.01);
+        final Hang skirt = new Hang(land.skirt(), false);
+        final Hang rim = new Hang(land.rim(), true);
         for (int point = 0; point + 1 < rows.columns(); point++) {
             cut(covered, land, level, faced, top.point(point + 1, 0), top.point(point, 0), new Spot(0, 0, -1), size,
                     at.row() == 0 ? rim : skirt);
@@ -113,7 +113,10 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
         }
     }
 
-    /** As the other, from one point of the surface to the next, its edge going down into whatever is dug across it. */
+    /** What hangs from an edge: how far down, and whether it is the land's cut face, at the map's edge, or a skirt. */
+    private record Hang(double down, boolean cut) {
+    }
+
     /**
      * A face straight down from the surface's edge between two points, so far down and no further than the tile's
      * foot. At the map's edge it is the land's cut face, of rock and facing out. At an edge shared with another tile
@@ -122,7 +125,7 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
      */
     private void cut(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
                      final Leaning faced, final Spot one, final Spot other, final Spot out, final double size,
-                     final double down) {
+                     final Hang down) {
         final List<Spot> along = new Edge(faced.top()).from(one, other);
         for (int point = 0; point + 1 < along.size(); point++) {
             straight(covered, land, level, faced, along.get(point), along.get(point + 1), out, size, down);
@@ -135,7 +138,7 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
      */
     private void straight(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
                           final Leaning faced, final Spot one, final Spot other, final Spot out, final double size,
-                          final double down) {
+                          final Hang down) {
         hung(covered, land, level, faced, new Risen(one, other).from(), new Risen(other, one).from(), out, size, down);
     }
 
@@ -150,14 +153,16 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
 
     private void hung(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
                       final Leaning faced, final Spot one, final Spot other, final Spot out, final double size,
-                      final double down) {
-        final double rim = Math.max(land.rim(), land.skirt() * 1.01);
+                      final Hang down) {
         final double first = Math.clamp(one.up(), 0, size);
         final double second = Math.clamp(other.up(), 0, size);
-        final double under = Math.clamp(one.up() - down, 0, size);
-        final double beneath = Math.clamp(other.up() - down, 0, size);
+        // a block with a level foot is cut down to it all along its edge, and nothing hangs lower
+        final double foot = Math.clamp(land.foot().orElse(level) - level, 0, size);
+        final boolean footed = down.cut() && land.foot().isPresent();
+        final double under = footed ? foot : Math.max(foot, Math.clamp(one.up() - down.down(), 0, size));
+        final double beneath = footed ? foot : Math.max(foot, Math.clamp(other.up() - down.down(), 0, size));
         if (first > under || second > beneath) {
-            final boolean skirt = down < rim;
+            final boolean skirt = !down.cut();
             final Spot faces = faced.facing(one.across(), one.along());
             final Spot facing = faced.facing(other.across(), other.along());
             final Ground cover = skirt ? faced.covered(List.of(one, other), level + (one.up() + other.up()) / 2,

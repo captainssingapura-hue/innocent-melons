@@ -50,7 +50,8 @@ final class Shown {
                     .minImageCount(can.maxImageCount() > 0 ? Math.min(spare, can.maxImageCount()) : spare)
                     .imageFormat(Paper.COLOUR.format()).imageColorSpace(VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
                     .imageExtent(size -> size.width(width).height(height)).imageArrayLayers(1)
-                    .imageUsage(VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT).imageSharingMode(VK_SHARING_MODE_EXCLUSIVE)
+                    .imageUsage(VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT)
+                    .imageSharingMode(VK_SHARING_MODE_EXCLUSIVE)
                     .preTransform(can.currentTransform()).compositeAlpha(VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR)
                     .presentMode(VK_PRESENT_MODE_FIFO_KHR).clipped(true);
             final LongBuffer made = stack.mallocLong(1);

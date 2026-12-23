@@ -70,8 +70,11 @@ public record RealLand(Place place, Sampled heights, Heights shape, List<Lake> l
                 : heights, lakes);
     }
 
+    /** It as a land: in tiles of a kilometre, or as large as itself, with as many points each, where it is smaller. */
     public Relief relief() {
-        return new Relief(shape, place.wide() * 100, place.deep() * 100, TILE, APART).with(lakes.stream().map(
+        final double tile = Math.min(TILE, 100 * Math.min(place.wide(), place.deep()));
+        return new Relief(shape, place.wide() * 100, place.deep() * 100, tile, APART * tile / TILE).with(lakes.stream()
+                .map(
                 lake -> (Dug) new Pool(lake.bed(place, heights.base()), (lake.surface() - heights.base()) * 100))
                 .toList());
     }

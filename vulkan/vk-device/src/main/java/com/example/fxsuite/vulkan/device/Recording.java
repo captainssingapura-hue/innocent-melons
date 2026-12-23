@@ -30,6 +30,8 @@ final class Recording {
     private final Kept<Of.Fence> done;
     /** Where the time of what it sends goes, told as it is spent. */
     private final Spending spending = new Spending();
+    /** What it draws, told as it is drawn. */
+    private final Counting counting = new Counting();
     /** When the commands now being written were begun, by the machine's clock. */
     private long began;
     private boolean drawing;
@@ -100,7 +102,8 @@ final class Recording {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             sent(VkSubmitInfo.calloc(stack).sType$Default()
                     .waitSemaphoreCount(1).pWaitSemaphores(stack.longs(after.raw()))
-                    .pWaitDstStageMask(stack.ints(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT))
+                    .pWaitDstStageMask(stack.ints(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT
+                            | VK_PIPELINE_STAGE_TRANSFER_BIT))
                     .pSignalSemaphores(stack.longs(then.raw())), stack);
         }
     }
@@ -108,6 +111,11 @@ final class Recording {
     /** Where the time of what it sends goes: how long its commands took to write, and the card to do them. */
     Spending spending() {
         return spending;
+    }
+
+    /** What it draws, counted. */
+    Counting counting() {
+        return counting;
     }
 
     private void sent(final VkSubmitInfo all, final MemoryStack stack) {

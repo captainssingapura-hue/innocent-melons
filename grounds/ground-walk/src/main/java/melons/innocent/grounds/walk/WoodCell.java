@@ -1,5 +1,6 @@
 package melons.innocent.grounds.walk;
 
+import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Relief;
 
@@ -15,13 +16,30 @@ record WoodCell(Relief land, int column, int row) {
     /** How far each is across, and along, in centimetres. */
     static final double SIZE = 25_000;
 
-    /** Its least corner. */
+    /**
+     * Its least corner. Cells are counted from the land's middle, or, on a land an odd number of them wide, from half a
+     * cell aside of it, so that none is half on the land.
+     */
     double across() {
-        return column * SIZE;
+        return column * SIZE - aside(land.side());
     }
 
     double along() {
-        return row * SIZE;
+        return row * SIZE - aside(land.deep());
+    }
+
+    private double aside(final double reach) {
+        return reach % (2 * SIZE) == SIZE ? SIZE / 2 : 0;
+    }
+
+    /** The cell of {@code land} a spot is in. */
+    WoodCell(final Relief land, final Spot spot) {
+        this(land, new WoodCell(land, 0, 0), spot);
+    }
+
+    private WoodCell(final Relief land, final WoodCell first, final Spot spot) {
+        this(land, (int) Math.floor((spot.across() - first.across()) / SIZE), (int) Math.floor((spot.along() - first
+                .along()) / SIZE));
     }
 
     double middle() {

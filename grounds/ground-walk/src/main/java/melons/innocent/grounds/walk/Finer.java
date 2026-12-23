@@ -65,8 +65,8 @@ final class Finer {
         if (block.children().isEmpty()) {
             final double half = block.size() / 2;
             for (int child = 0; child < 4; child++) {
-                block.children().add(new Block(1, block.finer() + 1, block.across() + child % 2 * half,
-                        block.along() + child / 2 * half, half));
+                block.children().add(new Block(block, block.across() + child % 2 * half, block.along() + child / 2
+                        * half));
             }
         }
         return true;

@@ -28,8 +28,8 @@ import java.util.TreeMap;
  * The stand-ins for what grows on a land, on the card. Its trees are drawn as {@link WoodsDrawn} has them: each where
  * it stands, or, further off, a cell of them at a time as one sheet that wears a bake of them. What grows low is each
  * sort once, and each patch a copy of its sort where it lies: the land is taken in cells 250 m each way and a cell's
- * copies of a sort are drawn together, only while the eye is near enough ({@code -Dland.growth.low=}, metres: 700
- * unless said); beyond that the land's own cover is what is seen, and none of it casts a shadow. Nothing here is in
+ * copies of a sort are drawn together, only while the eye is near enough ({@link Reach}); beyond that the land's
+ * own cover is what is seen, and none of it casts a shadow. Nothing here is in
  * anybody's way.
  */
 public final class GrowthDrawn implements AutoCloseable {
@@ -44,10 +44,17 @@ public final class GrowthDrawn implements AutoCloseable {
     private final Looks looks;
     private final WoodsDrawn woods;
     private final int grown;
-    private final double low = Double.parseDouble(System.getProperty("land.growth.low", "700")) * 100;
+    private final double low;
 
     /** What grows on {@code land}, its far woods' baked pictures among those of {@code gallery}. */
     public GrowthDrawn(final Card card, final Laid laid, final Relief land, final Gallery gallery) {
+        this(card, laid, land, gallery, new Reach());
+    }
+
+    /** The same, drawn as it is out to {@code reach}. */
+    public GrowthDrawn(final Card card, final Laid laid, final Relief land, final Gallery gallery,
+                       final Reach reach) {
+        this.low = reach.low() * 100;
         this.looks = new Looks(card, laid);
         final List<Grown> all = land.heights().map(heights -> heights.grown(land::high)).orElse(List.of());
         this.grown = all.size();
@@ -67,7 +74,7 @@ public final class GrowthDrawn implements AutoCloseable {
                             .map(one -> laid.copied(formed.placed(one)))
                             .toList()).standing(false)));
         }
-        this.woods = new WoodsDrawn(card, laid, land, all, gallery);
+        this.woods = new WoodsDrawn(card, laid, land, all, gallery, reach);
     }
 
     /** How many things grow. */

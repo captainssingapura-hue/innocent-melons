@@ -1,5 +1,6 @@
 package melons.innocent.grounds.real;
 
+import com.example.fxsuite.vulkan.bake.Difference;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.worked.Picture;
@@ -9,7 +10,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import javax.imageio.ImageIO;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -74,8 +77,9 @@ class ValleyWoodsOnTheCardTest {
                     final Picture real = valley.taken(canvas, view.getValue());
                     for (final ValleySeen.Woods how : List.of(ValleySeen.Woods.BAKED, ValleySeen.Woods.NEAR)) {
                         valley.woods(how);
-                        final Beside beside = new Beside(valley.taken(canvas, view.getValue()), real, real.at(5, 5));
-                        beside.kept("valley-" + view.getKey().replace(' ', '-') + "-sun-" + sun + "-" + how.name()
+                        final Difference beside = valley.difference(canvas, real, valley.taken(canvas, view
+                                .getValue()));
+                        kept(beside, "valley-" + view.getKey().replace(' ', '-') + "-sun-" + sun + "-" + how.name()
                                 .toLowerCase(Locale.ROOT));
                         System.out.println("VALLEY " + view.getKey() + ", the sun " + sun + " degrees up, " + how + ": "
                                 + beside.apart().said());
@@ -99,10 +103,13 @@ class ValleyWoodsOnTheCardTest {
                 final Picture trees = valley.taken(canvas, view.getValue());
                 valley.near(1_500);
                 final Picture sheets = valley.taken(canvas, view.getValue());
-                final Beside beside = new Beside(sheets, trees, 0);
-                System.out.println("VALLEY " + view.getKey() + ", cells between 1,500 m and 1,700 changing: " + beside
-                        .changed());
-                beside.kept("valley-changing-" + view.getKey().replace(' ', '-'));
+                final Difference beside = valley.difference(canvas, trees, sheets);
+                final Difference.Apart apart = beside.apart();
+                System.out.printf(Locale.ROOT, "VALLEY %s, cells between 1,500 m and 1,700 changing: %.1f%% of the"
+                        + " picture, where the two are %.1f of 255 apart on the mean%n", view.getKey(), 100.0 * apart
+                                .changed() / trees.width() / trees.height(), apart.mean() * apart.looked() / Math.max(1,
+                                        apart.changed()));
+                kept(beside, "valley-changing-" + view.getKey().replace(' ', '-'));
             }
             assertEquals(List.of(), valley.card().heard(), "the validation layer has nothing to say");
         }
@@ -123,7 +130,8 @@ class ValleyWoodsOnTheCardTest {
                 System.out.printf(Locale.ROOT, "VALLEY %s: made in %.1f s, and all of it ready for the first view in"
                         + " %.1f s more%n", how, made, (System.nanoTime() - asked) / 1e9);
                 for (final Map.Entry<String, Camera> view : views(valley).entrySet()) {
-                    final double[] took = {valley.timed(small, view.getValue()), valley.timed(large, view.getValue())};
+                    final double[] took = {valley.timed(small, view.getValue()).mean(), valley.timed(large, view
+                            .getValue()).mean()};
                     frames.putIfAbsent(how, took);
                     System.out.printf(Locale.ROOT, "VALLEY %s, %s: %.2f ms a frame at 1,920 by 1,080, %.2f at 3,840 by"
                             + " 2,080%s%n", how, view.getKey(), took[0], took[1], woods(valley));
@@ -133,6 +141,12 @@ class ValleyWoodsOnTheCardTest {
             }
         }
         assertTrue(frames.get(ValleySeen.Woods.BAKED)[1] > 0);
+    }
+
+    private void kept(final Difference beside, final String name) throws IOException {
+        final Path to = Path.of("target", "card", name + ".png");
+        Files.createDirectories(to.getParent());
+        ImageIO.write(beside.row().image(), "png", to.toFile());
     }
 
     private String woods(final ValleySeen valley) {

@@ -84,6 +84,15 @@ public interface Heights extends Scalar {
     }
 
     /**
+     * How high the foot of the land is, where it is a block with a level one, as a piece cut out and shown by itself
+     * is: its cut faces go down to there and nothing of it is drawn lower. Most have none, their edge being nowhere
+     * anybody looks from.
+     */
+    default Optional<Double> foot() {
+        return Optional.empty();
+    }
+
+    /**
      * Which way the land faces at a spot, where the heights know it of themselves, as smooth heights do; else
      * nothing, and whoever draws the land reckons it from the points round the spot.
      */

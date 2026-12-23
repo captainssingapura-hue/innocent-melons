@@ -26,18 +26,19 @@ import java.util.List;
  * on the sheet itself; one, at a wall's top; two, at its foot. A wall has the colours of the crowns over it and faces
  * as it stands, and is the darker the further down, as it is under trees.
  */
-record WoodWorn() {
+record WoodWorn() implements WoodForm {
 
     /** How much of its light a wall has not at its top, and as much again at its foot. */
     private static final double DARKER = 0.15;
 
     /** What is baked of a cell: what is worn, and how high it is, which the sheet's own points have. */
-    List<Fact> facts() {
+    @Override
+    public List<Fact> facts() {
         return List.of(Fact.COLOUR, Fact.FACING, Fact.RELIEF, Fact.HORIZON);
     }
 
-    /** How many layers a cell's picture has. */
-    int layers() {
+    @Override
+    public int layers() {
         return 3;
     }
 
@@ -45,7 +46,8 @@ record WoodWorn() {
      * {@code bake} as the one picture a cell wears, in layers: its colours, and beside each how much of the open sky it
      * sees; the ways it faces; and its horizon. How high it is is in the sheet's own points and in none of them.
      */
-    Layers picture(final Bake bake) {
+    @Override
+    public Layers picture(final Bake bake) {
         final int[] colours = bake.picture(Fact.COLOUR).clone();
         final int[] relief = bake.picture(Fact.RELIEF);
         for (int point = 0; point < colours.length; point++) {
@@ -56,7 +58,8 @@ record WoodWorn() {
     }
 
     /** What the sheet is of, read where each of its points says in the pictures it is. */
-    Surface surface() {
+    @Override
+    public Surface surface() {
         final Point at = new Seen().at();
         final Baked baked = new Baked(List.of(Fact.COLOUR, Fact.FACING, Fact.HORIZON), at.across(), at.up());
         final Level level = new Level();
@@ -67,8 +70,15 @@ record WoodWorn() {
                         .facing().length().least(new Real(1)).times(baked.sunned(level)).mixed(lit, wall));
     }
 
-    /** What the pictures of any wood come to from afar, more or less: what answers a ray that meets a sheet. */
-    Layers afar() {
+    @Override
+    public Layers afar() {
         return new Layers(1, List.of(new int[] {0xc03f5f30}, new int[] {0xff8080f0}, new int[] {0x40404040}));
+    }
+
+    /** The sheet draped over the cell ({@link WoodSheet}). */
+    @Override
+    public Raised raised(final WoodBake asked, final TreesFormed formed, final Bake had, final int across) {
+        final WoodSheet sheet = new WoodSheet(asked.cell(), across, asked.trees(), formed, had, asked.view());
+        return new Raised(sheet.formed(), sheet.stands());
     }
 }

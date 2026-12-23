@@ -34,23 +34,25 @@ final class Block {
     private Optional<Future<BlockMaker.Worked>> working = Optional.empty();
     private boolean ready;
     private double away;
-    /**
-     * How many times a long lens brings the land nearer, as {@code -Dland.lens=} says: one unless said. A block opens
-     * by how far off it is, which is right for the walks' own view; a film through a long lens says how much nearer
-     * its land is to be taken, until a block opens by what the camera itself sees.
-     */
-    private final double lens = Math.max(1, Double.parseDouble(System.getProperty("land.lens", "1")));
+    /** How many times nearer than it is it is taken to be ({@link Reach#nearer}). */
+    private final double nearer;
 
-    /** A block {@code times} as large as a tile, its least corner at ({@code across}, {@code along}). */
-    Block(final int times, final double across, final double along, final double size) {
-        this(times, 0, across, along, size);
+    /**
+     * A block {@code times} as large as a tile, its least corner at ({@code across}, {@code along}), taken to be so
+     * many times nearer than it is.
+     */
+    Block(final int times, final double across, final double along, final double size, final double nearer) {
+        this(times, 0, across, along, size, nearer);
     }
 
-    /**
-     * A block {@code times} as large as a tile, or, where that is one, a tile halved {@code finer} times each way,
-     * its least corner at ({@code across}, {@code along}).
-     */
-    Block(final int times, final int finer, final double across, final double along, final double size) {
+    /** One of the four a block that is a tile, or finer, opens into. */
+    Block(final Block of, final double across, final double along) {
+        this(1, of.finer + 1, across, along, of.size / 2, of.nearer);
+    }
+
+    private Block(final int times, final int finer, final double across, final double along, final double size,
+                  final double nearer) {
+        this.nearer = nearer;
         this.times = times;
         this.finer = finer;
         this.across = across;
@@ -154,7 +156,7 @@ final class Block {
     }
 
     double away() {
-        return away / lens;
+        return away / nearer;
     }
 
     /**

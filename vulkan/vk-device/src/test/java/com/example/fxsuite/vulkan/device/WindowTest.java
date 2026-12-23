@@ -56,6 +56,29 @@ class WindowTest {
     }
 
     @Test
+    void picturesDrawnBeforehandHangInAWindowSeveralAtOnceAndOnePastItsEdge() {
+        try (Desk desk = new Desk(); Card card = new Card(desk)) {
+            try (Window window = card.window("a window never shown", 128, 64);
+                 Canvas canvas = card.canvas(48, 48); Canvas never = card.canvas(16, 16);
+                 Drawing drawing = card.drawing(laid, look.vertex(), look.fragment());
+                 Sent mesh = card.sent(new Packed(laid.point(), square))) {
+                canvas.drawn(sky, frame(1), pass -> pass.draw(drawing, mesh, told()));
+                final int middle = new Picture(48, canvas.pixels()).at(24, 24);
+                for (int frame = 0; frame < 4; frame++) {
+                    desk.heard();
+                    window.hung(sky, List.of(new Hung(canvas, 0, 0), new Hung(canvas, 60, 8), new Hung(canvas,
+                            window.width() - 20, 30), new Hung(canvas, window.width() + 5, 0)));
+                    window.drawn(sky, frame(2), pass -> pass.draw(drawing, mesh, told()));
+                }
+                assertEquals(middle, new Picture(48, canvas.pixels()).at(24, 24), "hung, it is as it was");
+                assertThrows(IllegalStateException.class, () -> window.hung(sky, List.of(new Hung(never, 0, 0))),
+                        "nothing has been drawn on it");
+            }
+            assertEquals(List.of(), card.heard(), "the validation layer has nothing to say of it");
+        }
+    }
+
+    @Test
     void aCardThatIsNotCheckedDrawsToAWindowAllTheSame() {
         try (Desk desk = new Desk(); Card card = new Card(desk, false);
              Window window = card.window("a window never shown", 64, 64);

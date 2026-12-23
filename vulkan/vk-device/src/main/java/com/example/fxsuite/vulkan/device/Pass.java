@@ -47,14 +47,15 @@ public final class Pass {
     private Sent meshed;
     private Copies copied;
     private boolean ended;
+    private final Counting counting;
 
     /**
      * What draws, each look told {@code frame}: on colours, each look reading what {@code read} has; or, on
-     * depths alone, everything drawn with {@code instead}.
+     * depths alone, everything drawn with {@code instead}. Each draw is told {@code counting}.
      */
     Pass(final VkCommandBuffer commands, final Filling frame, final Optional<Read> read,
-         final Optional<Drawing> instead) {
-        this(commands, frame, read, instead, Optional.empty());
+         final Optional<Drawing> instead, final Counting counting) {
+        this(commands, frame, read, instead, Optional.empty(), counting);
     }
 
     /**
@@ -62,7 +63,8 @@ public final class Pass {
      * begins drawing there once whatever draws is laid over, or is done.
      */
     Pass(final VkCommandBuffer commands, final Filling frame, final Optional<Read> read,
-         final Optional<Drawing> instead, final Optional<Runnable> bringing) {
+         final Optional<Drawing> instead, final Optional<Runnable> bringing, final Counting counting) {
+        this.counting = counting;
         this.bringing = bringing;
         this.paper = bringing.isPresent() ? Paper.WIDE : Paper.COLOUR;
         this.commands = commands;
@@ -74,6 +76,7 @@ public final class Pass {
 
     /** What draws on no picture: each thing drawn is added to {@code gathered}, where it stands, and no more. */
     Pass(final Gathered gathered) {
+        this.counting = new Counting();
         this.bringing = Optional.empty();
         this.paper = Paper.COLOUR;
         this.commands = null;
@@ -163,6 +166,7 @@ public final class Pass {
             final ByteBuffer pushed = stack.malloc(telling.remaining()).put(telling).flip();
             vkCmdPushConstants(commands, with.telling().raw(), Described.PUSHED, 0, pushed);
             vkCmdDrawIndexed(commands, part.many(), copies.count(), part.from(), 0, 0);
+            counting.drawn(part.many(), copies.count());
         }
     }
 

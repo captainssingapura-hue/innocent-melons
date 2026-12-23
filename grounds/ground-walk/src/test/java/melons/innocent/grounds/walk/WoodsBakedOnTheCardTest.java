@@ -232,7 +232,7 @@ class WoodsBakedOnTheCardTest {
         try (Card card = new Card(); Gallery gallery = new Gallery(card, 0.85)) {
             final Laid laid = new Laid().asking(card.rays());
             try (WoodsDrawn woods = new WoodsDrawn(card, laid, land, new Copse().grown(land::high),
-                    gallery)) {
+                    gallery, new Reach())) {
                 woods.dials().getFirst().set(NEAR);
                 woods.dials().getLast().set(300);
                 final Vec3 west = new Vec3(-90_000, 6_500, -90_000);
