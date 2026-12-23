@@ -9,6 +9,7 @@ import melons.innocent.extended.travel.Moved;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.frame.spec.RearKind;
 import melons.innocent.glm.core.Assembled;
+import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Side;
 import melons.innocent.vehiclelab.forms.Shapes;
 import org.junit.jupiter.api.Test;

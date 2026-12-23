@@ -16,16 +16,15 @@ import java.util.function.DoubleUnaryOperator;
  * dipping between, holes through its top and its bottom; each end cut to where it ends on the right, and its mirror. In
  * its own frame, at its middle halfway up its ends, x to the right; one closed skin, inside and out.
  *
- * @param of    its figures
- * @param thick how thick its sheet is
- * @param end   how far out it ends, at each place ahead of its own middle
+ * @param of       its figures
+ * @param thick    how thick its sheet is
+ * @param end      how far out it ends, at each place ahead of its own middle
+ * @param straight how much of it is level at each end
  */
-record Tube(Crossmember of, double thick, DoubleUnaryOperator end) {
+record Tube(Crossmember of, double thick, DoubleUnaryOperator end, double straight) {
 
     private static final int ROUND = 24;
     private static final double APART = 2;
-    /** How much of it is level by each rail. */
-    private static final double LEVEL = 4;
     /** The least its corners are rounded inside. */
     private static final double SHARPEST = 0.1;
     private static final double STEP = 0.01;
@@ -55,7 +54,7 @@ record Tube(Crossmember of, double thick, DoubleUnaryOperator end) {
         if (of.dip() == 0) {
             return 0;
         }
-        final double down = Math.clamp((nearest() - LEVEL - Math.abs(x)) / of.slope(), 0, 1);
+        final double down = Math.clamp((nearest() - straight - Math.abs(x)) / of.slope(), 0, 1);
         return -of.dip() * down * down * (3 - 2 * down);
     }
 
@@ -73,8 +72,8 @@ record Tube(Crossmember of, double thick, DoubleUnaryOperator end) {
         final double steep = (level(x + STEP) - level(x - STEP)) / (2 * STEP);
         final double over = thick * Math.hypot(1, steep);
         return new Cut(round(new Ring(of.wide(), of.high(), of.round()), x, side, steep, 1),
-                round(new Ring(of.wide() - 2 * thick, of.high() - 2 * over, Math.max(of.round() - thick, SHARPEST)), x,
-                        side, steep, -1));
+                round(new Ring(of.wide() - 2 * thick, of.high() - 2 * over, Math.max(Math.min(of.round() - thick,
+                        of.high() / 2 - over), SHARPEST)), x, side, steep, -1));
     }
 
     private List<Skin.Corner> round(final Ring ring, final double x, final int side, final double steep,
@@ -106,7 +105,8 @@ record Tube(Crossmember of, double thick, DoubleUnaryOperator end) {
 
     private void strip(final Skin skin, final List<Skin.Corner> a, final List<Skin.Corner> b, final int j,
                        final int k) {
-        if (a.get(j).at().minus(a.get(k).at()).length() > 1e-9) {
+        if (a.get(j).at().minus(a.get(k).at()).length() > 1e-9
+                || b.get(j).at().minus(b.get(k).at()).length() > 1e-9) {
             skin.round(a.get(j), a.get(k), b.get(k), b.get(j));
         }
     }

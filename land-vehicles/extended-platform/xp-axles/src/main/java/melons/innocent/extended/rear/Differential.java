@@ -32,6 +32,9 @@ record Differential(FiveLinkPoints points, SubframeLines subframe, Shapes shapes
     /** How high its middle is over the wheels', and how far under that the pinion is. */
     private static final double OVER = 2.5;
     private static final double PINION = 3.2;
+    private static final double NOSE = 27;
+    /** How far its nose is tipped up toward the gearbox, in degrees, so its shaft bends alike at both ends. */
+    private static final double TIPPED = 3;
     /** How far out its sides are, where the half shafts go in. */
     private static final double SIDE = 14;
     /** How far a mount's bolt stands out past its sleeve; half as long as each sleeve is. */
@@ -39,6 +42,11 @@ record Differential(FiveLinkPoints points, SubframeLines subframe, Shapes shapes
     private static final double FRONT_HALF = 4.55;
     private static final double REAR_HALF = 3.05;
     private static final double BOLT = 0.8;
+
+    /** What the propeller shaft is bolted to. */
+    Flange flange() {
+        return new Flange(nose(NOSE), nose(NOSE).minus(nose(0)).unit());
+    }
 
     /** Where a half shaft goes into it, on the right. */
     Vec3 side() {
@@ -53,7 +61,7 @@ record Differential(FiveLinkPoints points, SubframeLines subframe, Shapes shapes
         named.put("rear mount, left", mirrored(subframe.diffPlateAt()));
         named.put("side, right", side());
         named.put("side, left", mirrored(side()));
-        named.put("propeller shaft", points.at(0, OVER - PINION, 27));
+        named.put("propeller shaft", flange().at());
         return CAST.part(points.called() + "differential", Group.DRIVELINE, false, named, form());
     }
 
@@ -66,19 +74,25 @@ record Differential(FiveLinkPoints points, SubframeLines subframe, Shapes shapes
             made.add(shapes.drum(middle.plus(ACROSS.times(side * 9.9)), middle.plus(ACROSS.times(side * SIDE)), 4.4));
         }
         made.add(shapes.drum(points.at(0, OVER, -13), points.at(0, OVER, -8), 8.5));
-        final double pinion = OVER - PINION;
-        made.add(shapes.drum(points.at(0, pinion, 6), points.at(0, pinion, 14), 5.6));
-        made.add(shapes.drum(points.at(0, pinion, 13.9), points.at(0, pinion, 24.5), 3.9));
-        made.add(shapes.drum(points.at(0, pinion, 24.4), points.at(0, pinion, 27), 4.8));
-        made.addAll(mounts(pinion));
+        made.add(shapes.drum(nose(6), nose(14), 5.6));
+        made.add(shapes.drum(nose(13.9), nose(24.5), 3.9));
+        made.add(shapes.drum(nose(24.4), nose(NOSE), 4.3));
+        made.addAll(mounts());
         return shapes.joined(made);
     }
 
+    /** The place {@code along} ahead on its pinion's line, tipped about its middle. */
+    private Vec3 nose(final double along) {
+        final double tipped = Math.toRadians(TIPPED);
+        return points.at(0, OVER - PINION * Math.cos(tipped) + along * Math.sin(tipped),
+                PINION * Math.sin(tipped) + along * Math.cos(tipped));
+    }
+
     /** What its three mounts' sleeves are met by, and the bolts through them. */
-    private List<Mesh> mounts(final double pinion) {
+    private List<Mesh> mounts() {
         final List<Mesh> made = new ArrayList<>();
         final Vec3 tube = subframe.diffTube();
-        made.add(shapes.drum(points.at(0, pinion, 22), tube.minus(UP.times(FRONT_HALF)), 2.6));
+        made.add(shapes.drum(new Vec3(tube.x(), nose(22).y(), tube.z()), tube.minus(UP.times(FRONT_HALF)), 2.6));
         made.add(shapes.drum(tube.minus(UP.times(FRONT_HALF)), tube.plus(UP.times(FRONT_HALF + PAST)), BOLT));
         for (final int side : List.of(1, -1)) {
             final Vec3 plate = side > 0 ? subframe.diffPlateAt() : mirrored(subframe.diffPlateAt());

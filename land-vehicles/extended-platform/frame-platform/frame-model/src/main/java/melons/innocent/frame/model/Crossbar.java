@@ -20,7 +20,8 @@ import java.util.function.DoubleUnaryOperator;
  * A crossmember as it is made: its section across from rail to rail ({@link Tube}), fixed to them as its figures say:
  * cut to fit their inner sides and welded round; run through both sides of each, standing a little out, and welded at
  * both; or with a plate at each end, bolted. Its own frame is down the frame's middle, as high as the rails' middles
- * there. Its points: where it meets each rail's inner side; and, on the front one, where the steering gear is bolted.
+ * there. Its points: where it meets each rail's inner side; on the front one, where the steering gear is bolted; and on
+ * the gearbox's, the middle of its top, which the gearbox rests on.
  *
  * @param frame the frame it is of
  * @param is    its figures
@@ -32,7 +33,11 @@ public record Crossbar(PickupFrame frame, Crossmember is) {
     /** The point the front one carries the steering gear at. */
     public static final String GEAR = "steering gear, right";
 
+    /** The point the gearbox rests on. */
+    public static final String REST = "gearbox mount";
     private static final int ROUND = 24;
+    /** How much of it is level by each rail. */
+    private static final double LEVEL = 4;
     /** The most a weld round it reaches along what it joins; else as far as its sheet is thick. */
     private static final double WELD = 0.5;
     /** How far it stands out past the weld, where it goes through a rail. */
@@ -54,6 +59,9 @@ public record Crossbar(PickupFrame frame, Crossmember is) {
             points.add(new Point(GEAR, behind()));
             points.add(new Point("steering gear, left", new Vec3(-behind().x(), behind().y(), behind().z())));
         }
+        if (is.kind() instanceof FrameParts.GearboxCrossmember) {
+            points.add(new Point(REST, rest()));
+        }
         return new Part(is.name(), Group.FRAME, false, points, new Shapes(ROUND).joined(meshes()),
                 new Made(Material.STEEL, false)).as(is.kind());
     }
@@ -63,9 +71,14 @@ public record Crossbar(PickupFrame frame, Crossmember is) {
         return new Vec3(0, frame.upright().at(is.along()).middle(), is.along());
     }
 
+    /** The middle of its top, in its own frame. */
+    public Vec3 rest() {
+        return new Vec3(0, new Tube(is, thick(), this::inner, LEVEL).level(0) + is.high() / 2, 0);
+    }
+
     /** Where the steering gear's boss is bolted up behind it, on the right, in its own frame. */
     public Vec3 behind() {
-        return new Vec3(GEAR_OUT, new Tube(is, thick(), this::inner).level(GEAR_OUT), -is.wide() / 2 - GEAR_BOSS);
+        return new Vec3(GEAR_OUT, new Tube(is, thick(), this::inner, LEVEL).level(GEAR_OUT), -is.wide() / 2 - GEAR_BOSS);
     }
 
     /** What it is made of, each a closed form: its section first, then what fixes it. */
@@ -76,7 +89,7 @@ public record Crossbar(PickupFrame frame, Crossmember is) {
             case WELDED -> this::inner;
             case THROUGH -> u -> outer(u) + weld + PROUD;
             case BOLTED -> u -> inner(u) - thick();
-        }).mesh());
+        }, is.met() == Crossmember.Met.THROUGH ? outer(0) - inner(0) + LEVEL : LEVEL).mesh());
         for (final int side : List.of(1, -1)) {
             switch (is.met()) {
                 case WELDED -> all.add(weld(this::inner, -1, weld, side));

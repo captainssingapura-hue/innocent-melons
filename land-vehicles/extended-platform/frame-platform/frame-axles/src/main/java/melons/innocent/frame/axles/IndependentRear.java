@@ -1,5 +1,6 @@
 package melons.innocent.frame.axles;
 
+import melons.innocent.extended.rear.Flange;
 import melons.innocent.extended.corner.Corner;
 import melons.innocent.extended.corner.Wheel;
 import melons.innocent.extended.rear.FinalDrive;
@@ -55,5 +56,16 @@ record IndependentRear(IndependentPoints points, RearSpring spring) implements R
             case Holds.DAMPER_TOP -> new Holds.Hold(frame.named(IndependentMounts.DAMPER), "arm");
             default -> throw new IllegalArgumentException("nothing on the frame for " + what);
         };
+    }
+
+    /** The differential's, which stays where it is as the wheels go up and down. */
+    @Override
+    public Flange flange(final double up) {
+        return new FinalDrive(points, points.run(), new Shapes(ROUND)).flange();
+    }
+
+    @Override
+    public String driven() {
+        return "rear differential";
     }
 }

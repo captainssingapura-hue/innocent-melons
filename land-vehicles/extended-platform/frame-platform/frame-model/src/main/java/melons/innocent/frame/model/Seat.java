@@ -3,7 +3,7 @@ package melons.innocent.frame.model;
 import melons.innocent.frame.spec.PickupFrame;
 
 /**
- * Where a bracket sits against a rail: just clear of its top, its bottom and its outer side, over as much of the rail
+ * Where a bracket sits against a rail: just clear of its top, its bottom and either side, over as much of the rail
  * as the bracket's sheet is thick.
  *
  * @param frame the frame the rail is of
@@ -29,6 +29,15 @@ record Seat(PickupFrame frame, double thick) {
         double least = Double.POSITIVE_INFINITY;
         for (int k = -STEPS; k <= STEPS; k++) {
             least = Math.min(least, frame.upright().at(along + thick * k / STEPS).near());
+        }
+        return least - GAP;
+    }
+
+    /** Inside its inner side. */
+    double within(final double along) {
+        double least = Double.POSITIVE_INFINITY;
+        for (int k = -STEPS; k <= STEPS; k++) {
+            least = Math.min(least, frame.across().at(along + thick * k / STEPS).near());
         }
         return least - GAP;
     }

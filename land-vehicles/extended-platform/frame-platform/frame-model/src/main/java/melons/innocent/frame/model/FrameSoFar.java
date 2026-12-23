@@ -48,6 +48,7 @@ public record FrameSoFar(PickupFrame frame) {
         frame.rearCrossmembers().forEach(c -> joined.add(across(rear, c)));
         joined.add(on(front, new CoilTower(frame).part()));
         frame.suspension().brackets().forEach(b -> joined.add(on(front, new Clevis(frame, b).part())));
+        joined.add(on(front, new EnginePerch(frame, frame.engineShelf()).part()));
         rearMounts().forEach(m -> joined.add(on(rear, m)));
         return new Platform("The pickup's frame, so far", root, joined);
     }

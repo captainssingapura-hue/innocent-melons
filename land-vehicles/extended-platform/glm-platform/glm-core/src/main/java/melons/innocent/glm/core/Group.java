@@ -14,7 +14,7 @@ public enum Group {
     DAMPERS("Dampers"),
     BRAKES("Brake discs"),
     CALIPERS("Brake calipers"),
-    DRIVELINE("Differential and shafts"),
+    DRIVELINE("Driveline"),
     ENGINE("Engine"),
     COVERS("Engine covers"),
     BODYWORK("Body panels"),

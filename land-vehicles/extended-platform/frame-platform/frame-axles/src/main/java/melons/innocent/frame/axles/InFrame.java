@@ -6,14 +6,14 @@ import melons.innocent.glm.core.Platform;
 import java.util.stream.Stream;
 
 /**
- * A frame's own parts, by name, for what is joined to them.
+ * What has been joined to a frame so far, by name, for what is joined to it next.
  *
- * @param frame the frame
+ * @param frame the frame, with it
  */
-record InFrame(Platform frame) {
+public record InFrame(Platform frame) {
 
     /** The part called {@code name}. */
-    Part named(final String name) {
+    public Part named(final String name) {
         return frame.connections().stream().flatMap(c -> Stream.of(c.carrier(), c.carried()))
                 .filter(p -> p.name().equals(name)).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("nothing in the frame called " + name));

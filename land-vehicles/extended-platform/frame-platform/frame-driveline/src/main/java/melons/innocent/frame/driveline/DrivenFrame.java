@@ -1,0 +1,46 @@
+package melons.innocent.frame.driveline;
+
+import melons.innocent.frame.axles.InFrame;
+import melons.innocent.frame.axles.RollingFrame;
+import melons.innocent.frame.model.FrameSoFar;
+import melons.innocent.glm.core.Assembled;
+import melons.innocent.glm.core.Connection;
+import melons.innocent.glm.core.Platform;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The light pickup's frame on its axles with what drives them in it: its engine, its gearbox, its transfer case and its
+ * rear propeller shaft. Its front wheels are not driven yet, and it has no exhaust and no tank.
+ *
+ * @param rolling the frame on its axles
+ */
+public record DrivenFrame(RollingFrame rolling) {
+
+    /** It as its parts and how they are joined. */
+    public Platform platform() {
+        final Platform bare = rolling.platform();
+        final InFrame made = new InFrame(bare);
+        final EngineInFrame engine = engine();
+        final List<Connection> joined = new ArrayList<>(bare.connections());
+        final List<Connection> mounted = engine.joined(made);
+        joined.addAll(mounted);
+        joined.addAll(drive().joined(made, mounted.get(2).carried()));
+        return new Platform("The pickup's frame, driven", bare.root(), joined);
+    }
+
+    /** What carries the engine's turning to the rear axle. */
+    public RearDrive drive() {
+        return new RearDrive(rolling.frame(), engine().behind(), rolling.rear());
+    }
+
+    /** It put together: the ground at nought, and the front axle's line at nought along. */
+    public Assembled assembled() {
+        return new FrameSoFar(rolling.frame()).stood(platform());
+    }
+
+    private EngineInFrame engine() {
+        return new EngineInFrame(rolling.frame());
+    }
+}

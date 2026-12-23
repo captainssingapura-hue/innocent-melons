@@ -39,6 +39,11 @@ public record FinalDrive(FiveLinkPoints points, SubframeRun run, Shapes shapes) 
                 new Connection(shaft.name() + ", outer", shaft, "outer", hub, "carrier", Joining.SPLINED));
     }
 
+    /** What the propeller shaft is bolted to. */
+    public Flange flange() {
+        return differential().flange();
+    }
+
     /** A half shaft's form, for wherever the wheel is. */
     public HalfShaft halfShaft() {
         return new HalfShaft(differential().side(), shapes);

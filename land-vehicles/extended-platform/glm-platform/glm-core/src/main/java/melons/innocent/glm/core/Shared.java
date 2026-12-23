@@ -1,4 +1,4 @@
-package melons.innocent.frame.axles;
+package melons.innocent.glm.core;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -14,10 +14,10 @@ import java.util.List;
  * @param b     the other
  * @param apart how far apart the places looked at are
  */
-record Shared(Mesh a, Mesh b, double apart) {
+public record Shared(Mesh a, Mesh b, double apart) {
 
     /** How many cubic centimetres. */
-    double volume() {
+    public double volume() {
         final double[] p = box(a);
         final double[] q = box(b);
         final double[] low = new double[3];

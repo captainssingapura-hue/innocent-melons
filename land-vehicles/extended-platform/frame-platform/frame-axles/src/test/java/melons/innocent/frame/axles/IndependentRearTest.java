@@ -17,6 +17,7 @@ import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Joining;
+import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Side;
 import melons.innocent.vehiclelab.forms.Shapes;
 import org.junit.jupiter.api.Test;

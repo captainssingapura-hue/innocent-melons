@@ -60,7 +60,10 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
                 over(r + 35.3, 23.8, 36.3), over(r, 26.1, 36.4), over(r - 89, 26.1, 36.4)));
     }
 
-    /** The rail's middle piece: all of the rail that is straight and level, whatever the wheelbase. */
+    /**
+     * The rail's middle piece: all of the rail that is straight and level, whatever the wheelbase. The crossmembers
+     * under the cab dip between the rails, for the propeller shaft to go over them.
+     */
     public MiddlePiece middle() {
         final double from = -125;
         final double to = -wheelbase + 147;
@@ -71,9 +74,9 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
                         new Hole(from - 0.80 * length, -7, 3, 1.2)),
                 List.of(new Hole(from - 0.17 * length, 0, 2), new Hole(from - 0.70 * length, 0, 2)),
                 List.of(new Crossmember("front cab crossmember", new FrameParts.CabCrossmember(),
-                        from - 0.25 * length, 7.8, 7.8, 3.9, Crossmember.Met.THROUGH),
+                        from - 0.25 * length, 7.8, 7.8, 3.9, 5, 18, List.of(), Crossmember.Met.THROUGH),
                         new Crossmember("rear cab crossmember", new FrameParts.CabCrossmember(),
-                                from - 0.78 * length, 9.9, 7.8, 3.9, Crossmember.Met.THROUGH)),
+                                from - 0.78 * length, 9.9, 7.8, 3.9, 5, 18, List.of(), Crossmember.Met.THROUGH)),
                 from - 0.42 * length);
     }
 
@@ -85,7 +88,8 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
                         new Hole(-112, -7, 3, 1.2)),
                 List.of(new Hole(60, 0, 2), new Hole(-82, 0, 2)),
                 mounted(Stream.concat(Stream.of(new Mount("front body mount", 51, true),
-                        new Mount("front cab mount", -60.1, true)), suspension().mounts().stream()).toList(),
+                        new Mount("front cab mount", -60.1, true),
+                        new Mount(EngineShelf.NAME, engineShelf().along(), false)), suspension().mounts().stream()).toList(),
                         frontCrossmembers()));
     }
 
@@ -100,6 +104,11 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
                 mounted(Stream.concat(Stream.of(new Mount("front bed mount", r + 135.6, true),
                         new Mount("middle bed mount", r + 88.6, true), new Mount("rear bed mount", r - 77.1, true)),
                         rearSuspension().mounts().stream()).toList(), rearCrossmembers()));
+    }
+
+    /** What the engine's mounts stand on: where the light pickup's six cylinders come to. */
+    public EngineShelf engineShelf() {
+        return new EngineShelf(-5.3, 28, ground + 26, 9, 23, 6, 2.5);
     }
 
     /** What the front suspension is carried by. */

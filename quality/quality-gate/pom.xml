@@ -135,7 +135,7 @@
         </dependency>
         <dependency>
             <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-axles</artifactId>
+            <artifactId>frame-driveline</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>

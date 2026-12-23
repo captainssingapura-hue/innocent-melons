@@ -1,5 +1,6 @@
 package melons.innocent.frame.axles;
 
+import melons.innocent.extended.rear.Flange;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
@@ -27,6 +28,8 @@ import java.util.Map;
  */
 record LiveAxle(LeafPoints points, Shapes shapes) {
 
+    /** What it is called. */
+    static final String NAME = "rear axle";
     private static final Making CAST = new Making(new Made(Material.IRON, false));
     private static final int ROUND = 24;
     private static final Vec3 ACROSS = new Vec3(1, 0, 0);
@@ -37,6 +40,8 @@ record LiveAxle(LeafPoints points, Shapes shapes) {
     /** How far under its middle its pinion is, and how far ahead its flange. */
     private static final double PINION = 3.8;
     private static final double NOSE = 32;
+    /** How far its nose is tipped up toward the gearbox, in degrees, so its shaft bends alike at both ends. */
+    private static final double TIPPED = 3;
     /** The tubes' walls, and how far in from the hub they end. */
     private static final double WALL = 0.8;
     private static final double SHORT = 4.55;
@@ -54,8 +59,13 @@ record LiveAxle(LeafPoints points, Shapes shapes) {
         both(named, "end", points.hub());
         both(named, "pad", points.seat());
         both(named, "damper", points.damperFoot());
-        named.put("propeller shaft", at(0, -PINION, NOSE));
-        return CAST.part("rear axle", Group.DRIVELINE, false, named, form());
+        named.put("propeller shaft", flange().at());
+        return CAST.part(NAME, Group.DRIVELINE, false, named, form());
+    }
+
+    /** What the propeller shaft is bolted to, standing. */
+    Flange flange() {
+        return new Flange(nose(NOSE), nose(NOSE).minus(nose(0)).unit());
     }
 
     private Mesh form() {
@@ -63,9 +73,9 @@ record LiveAxle(LeafPoints points, Shapes shapes) {
                 shapes.drum(at(-SIDE, 0, 0), at(SIDE, 0, 0), CASE),
                 shapes.drum(at(0, 0, -14.5), at(0, 0, -6), 11),
                 shapes.drum(at(0, 0, -16), at(0, 0, -14.4), 8.5),
-                shapes.drum(at(0, -PINION, 6), at(0, -PINION, 19), 7),
-                shapes.drum(at(0, -PINION, 18.9), at(0, -PINION, NOSE - 2), 4.6),
-                shapes.drum(at(0, -PINION, NOSE - 2.1), at(0, -PINION, NOSE), 5.4)));
+                shapes.drum(nose(6), nose(19), 7),
+                shapes.drum(nose(18.9), nose(NOSE - 2), 4.6),
+                shapes.drum(nose(NOSE - 2.1), nose(NOSE), 5.4)));
         for (final int side : List.of(1, -1)) {
             final double end = points.hub().x() - SHORT;
             made.add(shapes.drum(at(side * (SIDE - 0.1), 0, 0), at(side * SOCKET, 0, 0), 6.5));
@@ -89,6 +99,13 @@ record LiveAxle(LeafPoints points, Shapes shapes) {
         final Vec3 tube = new Vec3(pivot.x(), points.middle().y(), points.middle().z());
         return new Clevis(pivot, tube.plus(pivot.minus(tube).unit().times(LeafPoints.TUBE - 0.4)), ACROSS, LUG,
                 LUG_THICK, 2.2, 0.75, 6, ROUND).mesh();
+    }
+
+    /** The place {@code along} ahead on its pinion's line, tipped about its middle. */
+    private Vec3 nose(final double along) {
+        final double tipped = Math.toRadians(TIPPED);
+        return at(0, along * Math.sin(tipped) - PINION * Math.cos(tipped),
+                PINION * Math.sin(tipped) + along * Math.cos(tipped));
     }
 
     private Vec3 at(final double x, final double up, final double along) {

@@ -1,5 +1,7 @@
 package melons.innocent.frame.axles;
 
+import melons.innocent.extended.travel.Moved;
+import melons.innocent.extended.rear.Flange;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Corner;
 import melons.innocent.extended.corner.Making;
@@ -45,6 +47,19 @@ record LeafRear(LeafPoints points) implements RearEnd {
         joined.addAll(new WheelJoined(corner, new Wheel(points.end().size(), points, shapes, rim), points.called())
                 .to(carrier));
         return joined;
+    }
+
+    /** The axle's own, which goes up and down with it and tips as the springs bend. */
+    @Override
+    public Flange flange(final double up) {
+        final Flange standing = new LiveAxle(points, new Shapes(ROUND)).flange();
+        final Moved axle = new LeafTravel(points).at(up).axle();
+        return new Flange(axle.of(standing.at()), axle.turned(standing.way()));
+    }
+
+    @Override
+    public String driven() {
+        return LiveAxle.NAME;
     }
 
     /** The springs from the frame, the axle on them, and the dampers. */
