@@ -22,6 +22,15 @@ public interface RearSpring {
     Joining held();
 
     /**
+     * How hard it pushes, in newtons.
+     *
+     * @param standing how hard it pushes as the vehicle stands
+     * @param length   how long it is then, in centimetres
+     * @param shorter  how much shorter it is now
+     */
+    double pushes(double standing, double length, double shorter);
+
+    /**
      * It, wherever its seat has got to.
      *
      * @param seat   the middle of its seat

@@ -1,5 +1,6 @@
 package melons.innocent.frame.axles;
 
+import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.extended.corner.Corner;
 import melons.innocent.extended.corner.Wheel;
@@ -9,6 +10,11 @@ import melons.innocent.extended.rear.Holds;
 import melons.innocent.extended.rear.RearSpring;
 import melons.innocent.extended.rear.RearSprings;
 import melons.innocent.extended.rear.RearSubframe;
+import melons.innocent.extended.travel.FiveLinkTravel;
+import melons.innocent.extended.travel.Springing;
+import melons.innocent.extended.travel.SprungWheel;
+import melons.innocent.extended.travel.Stops;
+import melons.innocent.extended.travel.Tabled;
 import melons.innocent.frame.spec.IndependentMounts;
 import melons.innocent.frame.spec.SpringShelf;
 import melons.innocent.glm.core.Connection;
@@ -18,6 +24,7 @@ import melons.innocent.glm.core.Platform;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.wheels.Rim;
 import melons.innocent.vehiclelab.wheels.RimDesign;
+import melons.innocent.vehiclelab.wheels.WheelSize;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +41,9 @@ import java.util.List;
 record IndependentRear(IndependentPoints points, RearSpring spring) implements RearEnd {
 
     private static final int ROUND = 24;
+    /** How far each way its travel is followed; where its stops are met. */
+    private static final int REACH = 12;
+    private static final Stops STOPS = new Stops(8, 11);
 
     @Override
     public List<Connection> joined(final Platform frame) {
@@ -69,6 +79,26 @@ record IndependentRear(IndependentPoints points, RearSpring spring) implements R
     @Override
     public Flange flange(final double up) {
         return new FinalDrive(points, points.run(), new Shapes(ROUND)).flange();
+    }
+
+    @Override
+    public Vec3 wheel() {
+        return points.wheel();
+    }
+
+    @Override
+    public WheelSize size() {
+        return points.end().size();
+    }
+
+    /** Each wheel on its own: it has no anti-roll bar. */
+    @Override
+    public Springing springing(final double standing) {
+        final FiveLinkTravel travel = new FiveLinkTravel(points);
+        final Tabled length = new Tabled(up -> travel.at(up).spring(), REACH);
+        final SprungWheel wheel = new SprungWheel(length, (own, shorter) -> spring.pushes(own, length.of(0), shorter),
+                standing, STOPS);
+        return (left, right) -> new Springing.Pushed(wheel.push(left), wheel.push(right));
     }
 
     @Override

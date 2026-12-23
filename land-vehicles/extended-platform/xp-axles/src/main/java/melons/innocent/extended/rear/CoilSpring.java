@@ -44,6 +44,11 @@ public record CoilSpring(double reach, double wire, double turns) implements Rea
         return Joining.SEATED;
     }
 
+    @Override
+    public double pushes(final double standing, final double length, final double shorter) {
+        return standing + 10 * stiffness() * shorter;
+    }
+
     /** How stiff it is, in newtons to the millimetre: its closed turns, which do not give, left out. */
     public double stiffness() {
         final double thick = 20 * wire;

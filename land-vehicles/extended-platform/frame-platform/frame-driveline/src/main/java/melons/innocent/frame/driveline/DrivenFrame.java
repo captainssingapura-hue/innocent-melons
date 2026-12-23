@@ -6,18 +6,25 @@ import melons.innocent.frame.model.FrameSoFar;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Platform;
+import melons.innocent.glm.engine.EngineFigures;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * The light pickup's frame on its axles with what drives them in it: its engine, its gearbox, its transfer case and
- * what goes from that to the rear axle and to the front wheels. What its engine's
- * belt turns, its cooling, its fuel tank and its exhaust are in it too.
+ * what goes from that to the rear axle and to the front wheels. What its engine's belt turns, its cooling, its fuel
+ * tank and its exhaust are in it too.
  *
  * @param rolling the frame on its axles
+ * @param figures its engine's figures, one in a V
  */
-public record DrivenFrame(RollingFrame rolling) {
+public record DrivenFrame(RollingFrame rolling, EngineFigures figures) {
+
+    /** With the V6. */
+    public DrivenFrame(final RollingFrame rolling) {
+        this(rolling, PickupEngine.V6.figures());
+    }
 
     /** It as its parts and how they are joined. */
     public Platform platform() {
@@ -53,6 +60,6 @@ public record DrivenFrame(RollingFrame rolling) {
     }
 
     private EngineInFrame engine() {
-        return new EngineInFrame(rolling.frame());
+        return new EngineInFrame(rolling.frame(), figures);
     }
 }

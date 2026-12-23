@@ -1,6 +1,7 @@
 package melons.innocent.frame.axles;
 
 import melons.innocent.extended.travel.Moved;
+import melons.innocent.extended.travel.Springing;
 import melons.innocent.extended.rear.Flange;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Corner;
@@ -18,6 +19,7 @@ import melons.innocent.glm.core.Platform;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.wheels.Rim;
 import melons.innocent.vehiclelab.wheels.RimDesign;
+import melons.innocent.vehiclelab.wheels.WheelSize;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -61,6 +63,21 @@ record LeafRear(LeafPoints points) implements RearEnd {
         final Flange standing = new LiveAxle(points, new Shapes(ROUND)).flange();
         final Moved axle = new LeafTravel(points).at(up).axle();
         return new Flange(axle.of(standing.at()), axle.turned(standing.way()));
+    }
+
+    @Override
+    public Vec3 wheel() {
+        return points.wheel();
+    }
+
+    @Override
+    public WheelSize size() {
+        return points.end().size();
+    }
+
+    @Override
+    public Springing springing(final double standing) {
+        return new LeafSpringing(points, standing);
     }
 
     @Override

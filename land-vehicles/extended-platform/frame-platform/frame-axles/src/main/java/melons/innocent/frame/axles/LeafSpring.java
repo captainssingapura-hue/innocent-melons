@@ -61,7 +61,16 @@ record LeafSpring(double wide, double thick, int leaves, double flat, double cla
      * graded to bend evenly is, clamped in its middle.
      */
     double stiffness() {
-        final double free = 10 * (ahead + behind - 2 * clamped);
+        return stiffness(10 * (ahead + behind - 2 * clamped));
+    }
+
+    /** How stiff it is once its leaves lie on the flat one, so much the thicker that they give only beyond its ends. */
+    double stiffnessFlat() {
+        return stiffness(10 * (ahead + behind) * (1 - FLAT_REACH));
+    }
+
+    /** With so much of it free to bend, in millimetres. */
+    private double stiffness(final double free) {
         final double sheet = 10 * thick;
         return 8 * STEEL * leaves * 10 * wide * sheet * sheet * sheet / (3 * free * free * free);
     }

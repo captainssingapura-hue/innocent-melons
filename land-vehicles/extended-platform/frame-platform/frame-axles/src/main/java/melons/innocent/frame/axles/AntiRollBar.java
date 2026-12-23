@@ -47,6 +47,8 @@ record AntiRollBar(FrontPoints points) {
     private static final double PIN = 0.75;
     private static final double EYE = 1.5;
     private static final double EYE_LONG = 1.8;
+    /** How stiff steel is in twisting, in newtons to the square millimetre. */
+    private static final double TWISTING = 79_000;
 
     /** Where the link meets the arm's end, on the right, standing. */
     Vec3 end() {
@@ -71,6 +73,16 @@ record AntiRollBar(FrontPoints points) {
         named.put("end, right", end());
         named.put("end, left", mirrored(end()));
         return STEEL.part("front anti-roll bar", Group.LINKS, false, named, shapes.joined(made));
+    }
+
+    /** How stiff it is, in newtons at each link to the millimetre between them: its twist alone, not its arms. */
+    double stiffness() {
+        final double in = BAR - WALL;
+        final double round = Math.PI / 2 * (BAR * BAR * BAR * BAR - in * in * in * in);
+        final double arm = points.frame().antiRollBar().along() - end().z();
+        final double across = 2 * (end().x() - IN);
+        // newtons to the square millimetre, on centimetres: ten times as many newtons to the millimetre
+        return 10 * TWISTING * round / (across * arm * arm);
     }
 
     /** The two rubbers it turns in, said together. */

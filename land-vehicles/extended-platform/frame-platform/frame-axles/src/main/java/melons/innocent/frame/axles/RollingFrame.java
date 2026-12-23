@@ -2,6 +2,7 @@ package melons.innocent.frame.axles;
 
 import melons.innocent.extended.rear.CoilSpring;
 import melons.innocent.extended.rear.RearSpring;
+import melons.innocent.extended.travel.Springing;
 import melons.innocent.frame.model.FrameSoFar;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.glm.core.Assembled;
@@ -40,6 +41,21 @@ public record RollingFrame(PickupFrame frame, RearEnd rear) {
         joined.addAll(new FrontAxle(new FrontPoints(frame)).joined(bare));
         joined.addAll(rear.joined(bare));
         return new Platform("The pickup's frame on its axles", bare.root(), joined);
+    }
+
+    /** Where its right wheels stand and on which tyres: the front one, then the rear. */
+    public List<Stood> wheels() {
+        final FrontPoints front = new FrontPoints(frame);
+        return List.of(new Stood("front", front.wheel(), front.wheelSize()),
+                new Stood("rear", rear.wheel(), rear.size()));
+    }
+
+    /**
+     * How hard its front springs push back, each wheel pushed down with {@code standing} newtons as it stands; the
+     * rear's are its rear axle's ({@link RearEnd#springing}).
+     */
+    public Springing frontSprings(final double standing) {
+        return new FrontSpringing(new FrontPoints(frame), standing);
     }
 
     /** It put together: the ground at nought, and the front axle's line at nought along. */

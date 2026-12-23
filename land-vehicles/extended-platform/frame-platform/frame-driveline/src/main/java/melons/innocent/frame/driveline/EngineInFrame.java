@@ -16,6 +16,7 @@ import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Platform;
 import melons.innocent.glm.engine.DeepSump;
+import melons.innocent.glm.engine.CastBlock;
 import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.engine.EngineInternals;
 import melons.innocent.glm.engine.EngineRange;
@@ -96,7 +97,7 @@ public record EngineInFrame(PickupFrame frame, EngineFigures engine) {
 
     /** What carries it, and what is bolted behind it, from its own frame into the vehicle's. */
     Carrying carrying() {
-        final Vec3 mount = new EngineInternals(engine).platform().root().point("mount, right").at();
+        final Vec3 mount = new CastBlock(engine).mount();
         final double down = Math.sin(Math.toRadians(TIPPED));
         final double level = Math.cos(Math.toRadians(TIPPED));
         return new Carrying(new Mat4(new double[] {-1, 0, 0, 0,

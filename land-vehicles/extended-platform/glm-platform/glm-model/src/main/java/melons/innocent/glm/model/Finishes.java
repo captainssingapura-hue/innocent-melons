@@ -77,7 +77,8 @@ public record Finishes(Map<Group, Coat> coats, Map<Material, Coat> bare) {
                 Map.entry(Group.PLATES, new Coat(Coat.Kind.ENAMEL, "#f1f1ec")),
                 Map.entry(Group.BADGES, new Coat(Coat.Kind.GLOSS_PAINT, "#16264a")),
                 Map.entry(Group.WHEELS, new Coat(Coat.Kind.GUN_METAL)),
-                Map.entry(Group.TYRES, new Coat(Coat.Kind.RUBBER, "#1b1d20"))));
+                Map.entry(Group.TYRES, new Coat(Coat.Kind.RUBBER, "#1b1d20")),
+                Map.entry(Group.RACK, new Coat(Coat.Kind.GLOSS_PAINT, "#2f6796"))));
     }
 
     /** What {@code group}'s coated parts are coated in. */

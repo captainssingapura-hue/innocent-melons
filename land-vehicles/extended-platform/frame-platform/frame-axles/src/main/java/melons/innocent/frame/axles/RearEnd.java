@@ -1,8 +1,11 @@
 package melons.innocent.frame.axles;
 
+import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.rear.Flange;
+import melons.innocent.extended.travel.Springing;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Platform;
+import melons.innocent.vehiclelab.wheels.WheelSize;
 
 import java.util.List;
 
@@ -17,4 +20,13 @@ public interface RearEnd {
 
     /** The part that is on, by name. */
     String driven();
+
+    /** Where its right wheel's middle is, standing. */
+    Vec3 wheel();
+
+    /** Its tyres. */
+    WheelSize size();
+
+    /** How hard its springs push back, each wheel pushed down with {@code standing} newtons as it stands. */
+    Springing springing(double standing);
 }

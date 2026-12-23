@@ -41,14 +41,15 @@ class FrontDriveTest {
     private final PickupFrame frame = new PickupFrame();
     private final FrontPoints points = new FrontPoints(frame);
     private final DrivenFrame driven = new DrivenFrame(new RollingFrame(frame));
-    private final Assembled made = driven.assembled();
 
     @ParameterizedTest
-    @CsvSource({"0,0", "0,6", "0,-6", "10,0", "10,6", "10,-6", "-10,0", "-10,6", "-10,-6"})
-    void aHalfShaftClearWithItsWheelUpDownAndTurned(final double up, final double rack) {
+    @CsvSource({"V6,0,0", "V6,0,6", "V6,0,-6", "V6,10,0", "V6,10,6", "V6,10,-6", "V6,-10,0", "V6,-10,6", "V6,-10,-6",
+        "V8,0,0", "V8,0,6", "V8,0,-6", "V8,10,0", "V8,10,6", "V8,10,-6", "V8,-10,0", "V8,-10,6", "V8,-10,-6"})
+    void aHalfShaftClearWithItsWheelUpDownAndTurned(final PickupEngine engine, final double up, final double rack) {
+        final Assembled made = new DrivenFrame(new RollingFrame(frame), engine.figures()).assembled();
         final FrontTravel.Pose pose = new FrontTravel(points).at(up, rack);
         final Mesh half = driven.front().half().to(pose.wheel().of(points.hub()), pose.wheel().turned(OUT));
-        final Map<String, Mesh> round = round(pose, rack);
+        final Map<String, Mesh> round = round(made, pose, rack);
         assertEquals(List.of(), round.entrySet().parallelStream().map(e -> met(half, e.getKey(), e.getValue()))
                 .filter(s -> !s.isEmpty()).sorted().toList());
     }
@@ -81,7 +82,7 @@ class FrontDriveTest {
     }
 
     /** All that is round a half shaft on the right, where it is now; and round the left one, seen in the mirror. */
-    private Map<String, Mesh> round(final FrontTravel.Pose pose, final double rack) {
+    private Map<String, Mesh> round(final Assembled made, final FrontTravel.Pose pose, final double rack) {
         final Moved damper = swung(points.damperFoot(), points.damperTop(), pose.lower().of(points.damperFoot()),
                 points.damperTop());
         final Moved rod = swung(points.rackEnd(), points.tieRodOuter(), points.rackEnd().plus(OUT.times(rack)),

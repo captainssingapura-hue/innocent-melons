@@ -62,6 +62,11 @@ public record CastBlock(EngineFigures figures) {
                 form.mesh(), new Made(Material.ALUMINIUM, true)).as(kind());
     }
 
+    /** Where its right mount's boss is, without casting it. */
+    public Vec3 mount() {
+        return new BlockForm(figures).mount(-1);
+    }
+
     /** What kind of block it is: for one bank in line, two in a V, or two lying flat; a twin's crankcase. */
     private Leaf<?> kind() {
         if (figures.twin()) {

@@ -1,0 +1,109 @@
+package melons.innocent.rack.model;
+
+import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.glm.core.Assembled;
+import melons.innocent.glm.core.Assembly;
+import melons.innocent.glm.core.Connection;
+import melons.innocent.glm.core.Part;
+import melons.innocent.glm.core.PartAt;
+import melons.innocent.glm.core.Platform;
+import melons.innocent.glm.core.Side;
+import melons.innocent.rack.spec.Foot;
+import melons.innocent.rack.spec.Hold;
+import melons.innocent.rack.spec.RackFigures;
+import melons.innocent.rack.spec.RackSet;
+import melons.innocent.rack.spec.Stand;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+
+/**
+ * A test rack, made of its parts as it is set for a vehicle: the floor at nought, the vehicle's middle and its front
+ * axle at nought across and along. The vehicle's own ground is {@link RackFigures#ground} over the floor.
+ *
+ * @param set how it is set
+ */
+public record Rack(RackSet set) {
+
+    /** One post or stand: its saddle, what stands on that, which of its parts move, and how far on each side. */
+    private record Standing(Bolted saddle, Function<Part, List<Connection>> stood, List<String> moving, double left,
+                            double right) {
+    }
+
+    public Rack {
+        final List<String> wrong = set.problems();
+        if (!wrong.isEmpty()) {
+            throw new IllegalArgumentException(set.stance().name() + " on the rack: " + String.join("; ", wrong));
+        }
+    }
+
+    /** Its parts and how they are joined, every ram half way and every stand holding. */
+    public Platform platform() {
+        final List<Standing> all = standing();
+        final Map<String, Vec3> points = new LinkedHashMap<>();
+        all.forEach(s -> points.putAll(s.saddle().points()));
+        final Part bed = new BedPart(set.rack().bed(), set.stance().middle()).part(points);
+        final List<Connection> joined = new ArrayList<>();
+        for (final Standing one : all) {
+            final List<Connection> footing = one.saddle().joined(bed);
+            joined.addAll(footing);
+            joined.addAll(one.stood().apply(footing.getFirst().carried()));
+        }
+        return new Platform("The test rack", bed, joined);
+    }
+
+    /** It put together, its posts as high as they are set and its stands holding or let down. */
+    public Assembled assembled() {
+        return moved(new Assembly(platform()).assembled());
+    }
+
+    /** {@code vehicle}, put together with its own ground at nought, where it stands with every ram half way. */
+    public Assembled carrying(final Assembled vehicle) {
+        final Vec3 up = new Vec3(0, set.rack().ground(), 0);
+        final Assembled own = assembled();
+        final Map<PartAt, Vec3> placed = new HashMap<>(own.placed());
+        vehicle.placed().forEach((part, at) -> placed.put(part, at.plus(up)));
+        final List<Assembled.Gap> gaps = new ArrayList<>(own.gaps());
+        gaps.addAll(vehicle.gaps());
+        return new Assembled(placed, gaps, vehicle.unreached());
+    }
+
+    /** {@code made}, its rams and what is on them as high as they are set, its jaws let down unless they hold. */
+    private Assembled moved(final Assembled made) {
+        final Map<String, Standing> moving = new HashMap<>();
+        standing().forEach(s -> s.moving().forEach(name -> moving.put(name, s)));
+        final Map<PartAt, Vec3> placed = new HashMap<>();
+        made.placed().forEach((part, at) -> {
+            final Standing one = moving.get(part.part().name());
+            final double up = one == null ? 0 : part.side() == Side.LEFT ? one.left() : one.right();
+            placed.put(part, at.plus(new Vec3(0, up, 0)));
+        });
+        return new Assembled(placed, made.gaps(), made.unreached());
+    }
+
+    /** Its posts, from the front, and then its stands. */
+    private List<Standing> standing() {
+        final RackFigures rack = set.rack();
+        final List<Standing> all = new ArrayList<>();
+        for (int k = 0; k < set.stance().feet().size(); k++) {
+            final Foot foot = set.stance().feet().get(k);
+            final Bolted saddle = new Bolted(foot.name() + " post", rack.bed(), rack.post().saddle(), foot.out(),
+                    foot.along());
+            final PostParts post = new PostParts(saddle.name(), rack.post(), saddle.top());
+            all.add(new Standing(saddle, post::joined, post.moving(), set.heights().left().get(k),
+                    set.heights().right().get(k)));
+        }
+        final double down = set.held() ? 0 : -Stand.DROP;
+        for (final Hold hold : set.stance().holds()) {
+            final Bolted saddle = new Bolted(hold.name() + " stand", rack.bed(), rack.stand().saddle(), hold.out(),
+                    hold.along());
+            final StandParts stand = new StandParts(saddle.name(), rack.stand(), hold, saddle.top(), rack.ground());
+            all.add(new Standing(saddle, stand::joined, stand.moving(), down, down));
+        }
+        return all;
+    }
+}

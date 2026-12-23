@@ -30,7 +30,9 @@ public enum Group {
     BADGES("Badges"),
     STEERING("Steering"),
     WHEELS("Wheels"),
-    TYRES("Tyres");
+    TYRES("Tyres"),
+    /** No vehicle's: what one is stood on to be tried. */
+    RACK("Test rack");
 
     private final String title;
 

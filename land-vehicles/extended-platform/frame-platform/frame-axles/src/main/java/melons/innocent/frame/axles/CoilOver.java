@@ -10,6 +10,7 @@ import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
 import melons.innocent.extended.corner.Coil;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.rear.CoilSpring;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.forms.Sleeve;
 
@@ -101,6 +102,11 @@ record CoilOver(FrontPoints points, Shapes shapes) {
         named.put("top", down(COIL_TOP));
         return MADE.part("front coil spring", Group.SPRINGS, true, named,
                 new Coil(down(SEAT), down(COIL_TOP), REACH, WIRE, TURNS).mesh(new Shapes(12)));
+    }
+
+    /** How stiff the coil is, in newtons to the millimetre: its closed turns, which do not give, left out. */
+    double stiffness() {
+        return new CoilSpring(REACH, WIRE, TURNS).stiffness();
     }
 
     /** The bolt through its eye and the wishbone's fork. */

@@ -42,6 +42,11 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
         return new PickupFrame(wheelbase, ground, pressed, thick.with(part, centimetres), kind);
     }
 
+    /** The same, made for {@code other} kind of rear axle. */
+    public PickupFrame on(final RearKind other) {
+        return new PickupFrame(wheelbase, ground, pressed, thick, other);
+    }
+
     /** The rail's inner and outer sides, out from the frame's middle. */
     public Edges across() {
         final double r = -wheelbase;

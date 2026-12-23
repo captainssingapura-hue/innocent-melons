@@ -1,0 +1,76 @@
+package melons.innocent.rack.vehicles;
+
+import com.example.fxsuite.vulkan.form.Merged;
+import com.example.fxsuite.vulkan.form.Mesh;
+import com.example.fxsuite.vulkan.space.Mat4;
+import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.frame.axles.SprungOn;
+import melons.innocent.frame.driveline.Chassis;
+import melons.innocent.frame.driveline.PickupEngine;
+import melons.innocent.frame.spec.PickupFrame;
+import melons.innocent.glm.core.Assembled;
+import melons.innocent.glm.core.Group;
+import melons.innocent.glm.core.PartAt;
+import melons.innocent.glm.core.Shared;
+import melons.innocent.glm.core.Side;
+import melons.innocent.rack.model.Rack;
+import melons.innocent.rack.spec.RackSet;
+import melons.innocent.rack.spec.RackSize;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * Each vehicle on the light rack: it takes it, every tyre stands on its pan, and nothing of the rack is where any of
+ * the vehicle is, held or let go.
+ */
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class OnTheRackTest {
+
+    /** A part, and its form where it stands. */
+    private record Placed(PartAt part, Mesh form) {
+    }
+
+    private Stream<OnRack> vehicles() {
+        return Stream.concat(Stream.of(new GlmOnRack()), Arrays.stream(SprungOn.values()).map(s -> new PickupOnRack(
+                new Chassis(new PickupFrame(), PickupEngine.V8, s).made())));
+    }
+
+    @ParameterizedTest
+    @MethodSource("vehicles")
+    void standsOnItAndNothingOfItInTheRacksWay(final OnRack vehicle) {
+        final RackSet free = new RackSet(RackSize.LIGHT.figures(), vehicle.stance());
+        assertEquals(List.of(), free.problems());
+        final Assembled own = vehicle.assembled();
+        for (final RackSet set : List.of(free, free.holding(true))) {
+            final List<Placed> all = new Rack(set).carrying(own).placed().entrySet().parallelStream()
+                    .map(e -> new Placed(e.getKey(), standing(e.getKey(), e.getValue()))).toList();
+            assertEquals(List.of(), all.parallelStream().filter(r -> r.part().part().group() == Group.RACK
+                    && r.part().side() != Side.LEFT).flatMap(r -> all.stream()
+                    .filter(p -> p.part().part().group() != Group.RACK).map(p -> met(r, p))
+                    .filter(s -> !s.isEmpty())).toList(), "held: " + set.held());
+        }
+        own.placed().forEach((part, at) -> {
+            if (part.part().group() == Group.TYRES) {
+                assertEquals(0, part.shape().form().points().stream().mapToDouble(v -> v.y() + at.y()).min()
+                        .orElseThrow(), 0.02, part.said());
+            }
+        });
+    }
+
+    /** How much of {@code part} is in {@code rack}'s place, in words; nothing where none is. */
+    private String met(final Placed rack, final Placed part) {
+        final double shared = new Shared(rack.form(), part.form(), 0.25).volume();
+        return shared > 0.05 ? rack.part().said() + " in " + part.part().said() + ": " + shared : "";
+    }
+
+    private Mesh standing(final PartAt part, final Vec3 at) {
+        return new Merged(List.of(new Merged.Placed(part.shape().form(), new Mat4(at)))).mesh();
+    }
+}

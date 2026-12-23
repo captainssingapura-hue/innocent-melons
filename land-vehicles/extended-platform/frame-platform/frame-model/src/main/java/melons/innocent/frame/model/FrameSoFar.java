@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * The pickup's frame as far as it is made: its rails, both sides, the crossmembers between them, what the front and the
@@ -78,6 +80,22 @@ public record FrameSoFar(PickupFrame frame) {
     /** It put together: the ground at nought, and the front axle's line at nought along. */
     public Assembled assembled() {
         return stood(platform());
+    }
+
+    /**
+     * {@code built} with this frame's parts in place of those of the same names in it, all else where it was: for a
+     * frame whose steel alone is thicker or thinner, as big outside as it was.
+     */
+    public Assembled in(final Assembled built) {
+        final Map<PartAt, Vec3> own = assembled().placed();
+        final Set<String> named = own.keySet().stream().map(PartAt::said).collect(Collectors.toSet());
+        final Map<PartAt, Vec3> placed = new HashMap<>(own);
+        built.placed().forEach((part, where) -> {
+            if (!named.contains(part.said())) {
+                placed.put(part, where);
+            }
+        });
+        return new Assembled(placed, built.gaps(), built.unreached());
     }
 
     /** {@code platform}, this frame the root of it, put together so. */

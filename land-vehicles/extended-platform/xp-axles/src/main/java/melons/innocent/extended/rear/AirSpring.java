@@ -14,6 +14,9 @@ import melons.innocent.vehiclelab.forms.Shapes;
  */
 public record AirSpring(double round) implements RearSpring {
 
+    /** How much of its length is air. */
+    private static final double AIR = 0.5;
+
     /** The GLM's. */
     public AirSpring() {
         this(7);
@@ -32,6 +35,16 @@ public record AirSpring(double round) implements RearSpring {
     @Override
     public Joining held() {
         return Joining.BOLTED;
+    }
+
+    /**
+     * Its air shut in: squeezed into less room it pushes harder. Its lower half is taken as the piston it rolls down
+     * over, so only the rest is air, an estimate; and what keeps it level by letting air in is left out.
+     */
+    @Override
+    public double pushes(final double standing, final double length, final double shorter) {
+        final double air = length * AIR;
+        return standing * air / Math.max(1, air - shorter);
     }
 
     @Override
