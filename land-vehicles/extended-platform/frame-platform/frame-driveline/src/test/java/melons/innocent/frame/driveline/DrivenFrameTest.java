@@ -53,7 +53,7 @@ class DrivenFrameTest {
 
     private boolean drives(final PartAt p) {
         final Group group = p.part().group();
-        return group == Group.ENGINE || group == Group.EXHAUST || group == Group.COVERS
+        return group == Group.ENGINE || group == Group.EXHAUST || group == Group.COOLING || group == Group.COVERS
                 || Stream.of("gearbox", "torque converter", "gearbox mount", "transfer case",
                 RearDrive.SHAFT, FrontDrive.SHAFT, FrontDrive.HALF, FrontDifferential.NAME, FuelTank.NAME,
                 FuelTank.STRAPS)
@@ -76,8 +76,9 @@ class DrivenFrameTest {
                 || n.contains("crankshaft") || n.contains("oil pan")).toList();
         final List<String> met = Stream.concat(drives.keySet().parallelStream().flatMap(a -> rest.keySet().stream()
                 .map(b -> met(a, drives.get(a), b, rest.get(b)))), own.parallelStream().flatMap(a -> drives.keySet()
-                .stream().filter(b -> a.compareTo(b) < 0 && !(a.startsWith("V6") && b.startsWith("V6")
-                && !b.contains("oil pan"))).map(b -> met(a, drives.get(a), b, drives.get(b)))))
+                .stream().filter(b -> (a.compareTo(b) < 0 || b.startsWith("V6") && !a.startsWith("V6"))
+                && !(a.startsWith("V6") && b.startsWith("V6") && !b.contains("oil pan")))
+                .map(b -> met(a, drives.get(a), b, drives.get(b)))))
                 .filter(s -> !s.isEmpty()).sorted().toList();
         assertEquals(List.of(), met);
     }

@@ -87,7 +87,7 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
                 List.of(new Hole(60, 0, 3), new Hole(-28, 0.5, 5.6), new Hole(-82, 0, 3.6),
                         new Hole(-112, -7, 3, 1.2)),
                 List.of(new Hole(60, 0, 2), new Hole(-82, 0, 2)),
-                mounted(Stream.concat(Stream.of(new Mount("front body mount", 51, true),
+                mounted(Stream.concat(Stream.of(new Mount(frontBodyMount().name(), frontBodyMount().along(), true),
                         new Mount("front cab mount", -60.1, true),
                         new Mount(EngineShelf.NAME, engineShelf().along(), false)),
                         suspension().mounts().stream()).toList(),
@@ -105,6 +105,11 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
                 mounted(Stream.concat(Stream.of(new Mount("front bed mount", r + 135.6, true),
                         new Mount("middle bed mount", r + 88.6, true), new Mount("rear bed mount", r - 77.1, true)),
                         rearSuspension().mounts().stream()).toList(), rearCrossmembers()));
+    }
+
+    /** What carries the radiator's support, and later the front of the body. */
+    public BodyMount frontBodyMount() {
+        return new BodyMount("front body mount", 51, 53, ground + 25, 9, 6.5, 1.4);
     }
 
     /** What the engine's mounts stand on: where the light pickup's six cylinders come to. */

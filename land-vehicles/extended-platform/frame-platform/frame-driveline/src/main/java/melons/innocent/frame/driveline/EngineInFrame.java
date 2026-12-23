@@ -104,11 +104,20 @@ public record EngineInFrame(PickupFrame frame, EngineFigures engine) {
             0, -down, -level, frame.engineShelf().along() + level * mount.z(), 0, 0, 0, 1}));
     }
 
+    /** What tips as far what is on the engine's front, about its crank's line where its block begins. */
+    Carrying ahead() {
+        return tipped(carrying().at(new Vec3(0, 0, 0)));
+    }
+
     /** What tips the gearbox and all behind it as far, about where the engine ends. */
     Carrying behind() {
+        return tipped(rear());
+    }
+
+    /** Tipped as the engine is about {@code at}, ahead still ahead. */
+    private Carrying tipped(final Vec3 at) {
         final double down = Math.sin(Math.toRadians(TIPPED));
         final double level = Math.cos(Math.toRadians(TIPPED));
-        final Vec3 at = rear();
         return new Carrying(new Mat4(new double[] {1, 0, 0, at.x(), 0, level, down, at.y(), 0, -down, level, at.z(),
             0, 0, 0, 1}));
     }

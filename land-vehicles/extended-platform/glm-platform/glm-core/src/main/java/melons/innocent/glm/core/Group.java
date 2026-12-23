@@ -16,6 +16,7 @@ public enum Group {
     CALIPERS("Brake calipers"),
     DRIVELINE("Driveline"),
     FUEL("Fuel tank"),
+    COOLING("Cooling"),
     ENGINE("Engine"),
     COVERS("Engine covers"),
     BODYWORK("Body panels"),

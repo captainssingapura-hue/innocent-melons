@@ -12,8 +12,8 @@ import java.util.List;
 
 /**
  * The light pickup's frame on its axles with what drives them in it: its engine, its gearbox, its transfer case and
- * what goes from that to the rear axle and to the front wheels. Its fuel tank and its exhaust
- * are in it too.
+ * what goes from that to the rear axle and to the front wheels. What its engine's
+ * belt turns, its cooling, its fuel tank and its exhaust are in it too.
  *
  * @param rolling the frame on its axles
  */
@@ -30,6 +30,9 @@ public record DrivenFrame(RollingFrame rolling) {
         joined.addAll(drive().joined(made, mounted.get(2).carried()));
         joined.addAll(front().joined(new InFrame(new Platform("so far", bare.root(), joined))));
         joined.addAll(new FuelTank(rolling.frame()).joined(made));
+        final BeltDriven driven = new BeltDriven(engine);
+        joined.addAll(driven.joined(new InFrame(new Platform("so far", bare.root(), joined))));
+        joined.addAll(new Cooling(driven).joined(new InFrame(new Platform("so far", bare.root(), joined))));
         joined.addAll(new Exhaust(engine).joined(new InFrame(new Platform("so far", bare.root(), joined))));
         return new Platform("The pickup's frame, driven", bare.root(), joined);
     }

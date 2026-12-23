@@ -60,7 +60,7 @@ class CrossbarTest {
         final Assembled made = new FrameSoFar(frame).assembled();
         assertEquals(List.of(), new FrameSoFar(frame).platform().problems());
         assertEquals(List.of(), made.problems(1e-9));
-        assertEquals(40, made.placed().size(), "six rails, eight across, ten mounts a side, six more across");
+        assertEquals(42, made.placed().size(), "six rails, eight across, ten mounts a side, six more across");
         made.placed().forEach((part, at) -> frame.crossmembers().stream().filter(c -> c.name()
                 .equals(part.part().name())).forEach(c -> assertEquals(0, new Crossbar(frame, c).at().minus(at)
                 .length(), 1e-9, c.name())));
