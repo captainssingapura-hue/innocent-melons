@@ -26,6 +26,11 @@ public record Direction(Node node) {
         return new Direction(new Three(node).negated().node());
     }
 
+    /** So much of the way to {@code towards}: this, for a share of nothing; that, for one; and not made one long. */
+    public Direction mixed(final Direction towards, final Real share) {
+        return new Direction(new Three(node).mixed(new Three(towards.node), share).node());
+    }
+
     /** How much of each lies along the other: one for two ways one long that are the same, nothing for two square. */
     public Real dot(final Direction other) {
         return new Three(node).dot(new Three(other.node));

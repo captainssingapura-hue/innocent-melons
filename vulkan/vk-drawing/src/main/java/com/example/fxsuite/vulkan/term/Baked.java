@@ -45,7 +45,7 @@ public record Baked(List<Fact> facts, Real across, Real down) {
 
     /**
      * Which way it faces, said by how much of that lies across, up and out of the plane it was baked on: what a
-     * surface that wears it turns into the world's ways ({@link Upon#facing}).
+     * surface that wears it turns into the world's ways ({@link Ways#facing}).
      */
     public Direction facing() {
         return picture(Fact.FACING).facing();
@@ -59,7 +59,7 @@ public record Baked(List<Fact> facts, Real across, Real down) {
      * much sun as the tile. The horizon that way is evened from the two of the four ways it was taken that are nearest
      * it, by how much of the sun's way lies along each.
      */
-    public Real sunned(final Upon upon) {
+    public Real sunned(final Ways upon) {
         final Pictured horizon = picture(Fact.HORIZON);
         final Direction sun = new Sunward().way();
         final Real right = sun.dot(upon.across());

@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.device.Pictures;
 import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.onfoot.InScene;
@@ -141,7 +142,7 @@ public final class WorksPlace implements Place {
 
     @Override
     public String said() {
-        return land.said() + said + (rays() ? "\n" + sighted.said() + "; tiles drawn: "
+        return land.said() + growth.said() + said + (rays() ? "\n" + sighted.said() + "; tiles drawn: "
                 + land.drawing() : "");
     }
 
@@ -154,6 +155,7 @@ public final class WorksPlace implements Place {
     public List<Dial> dials() {
         final List<Dial> dials = new ArrayList<>(towers.dials());
         dials.addAll(land.dials());
+        dials.addAll(growth.dials());
         dials.add(edge.dial());
         dials.add(drawn);
         return dials;
@@ -163,6 +165,7 @@ public final class WorksPlace implements Place {
     public void readied(final Camera camera) {
         edge.told();
         land.readied(camera);
+        growth.readied(camera);
         towers.readied(camera);
         if (rays()) {
             sighted.looked(camera);
@@ -188,7 +191,13 @@ public final class WorksPlace implements Place {
 
     @Override
     public boolean settled() {
-        return land.settled();
+        return land.settled() && growth.settled();
+    }
+
+    /** What its far woods wear, or else what its buildings do: one of the two, a frame having one stack. */
+    @Override
+    public Optional<Pictures> pictures() {
+        return growth.pictures().or(towers::pictures);
     }
 
     @Override

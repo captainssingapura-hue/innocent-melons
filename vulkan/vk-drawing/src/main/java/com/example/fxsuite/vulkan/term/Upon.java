@@ -10,9 +10,9 @@ package com.example.fxsuite.vulkan.term;
  *
  * <p>A surface as good as level has no up of its own: across it is then the world's right and up it the world's ahead,
  * seen from over it, however the thing is turned. So what lies level and turns is not for this; a way said in the
- * world's own directions is for land ({@link Pictured#facing}).
+ * world's own directions is for land ({@link Level}).
  */
-public record Upon() {
+public record Upon() implements Ways {
 
     /** What the way the thing's form faces goes by where it is given, as the lighting has it. */
     private static final String FACES = "faces";
@@ -20,11 +20,13 @@ public record Upon() {
     private static final double LEVEL = 0.999;
 
     /** The way the thing's form faces at the point, one long: out of its surface. */
+    @Override
     public Direction out() {
         return new Direction(new Given(FACES, 3)).unit();
     }
 
     /** Level along the surface, to the right as it is looked at; one long. */
+    @Override
     public Direction across() {
         final Direction out = out();
         final Real upright = new Three(out.node()).picked(Shaped.SECOND);
@@ -33,18 +35,8 @@ public record Upon() {
     }
 
     /** Up the surface, as steeply as it goes; one long. */
+    @Override
     public Direction up() {
         return across().crossed(out());
-    }
-
-    /**
-     * {@code read}, a way said by how much of it lies across the surface, how much up it and how much out of it, as a
-     * way of the world's; as long as it was.
-     */
-    public Direction facing(final Direction read) {
-        final Three said = new Three(read.node());
-        return new Direction(new Three(across().node()).scaled(said.picked(Shaped.FIRST))
-                .plus(new Three(up().node()).scaled(said.picked(Shaped.SECOND)))
-                .plus(new Three(out().node()).scaled(said.picked(Shaped.THIRD))).node());
     }
 }
