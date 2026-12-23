@@ -1,5 +1,6 @@
 package melons.innocent.grounds.walk;
 
+import com.example.fxsuite.vulkan.bake.Gallery;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.space.Mat4;
@@ -11,13 +12,13 @@ import java.util.Optional;
 
 /**
  * A cell of a land's trees on the card: every tree of it, a copy of its sort; and, once it is made, the sheet that
- * wears a bake of them, with the slot of the stack its pictures are in. Which of the two it is drawn as is said each
- * frame.
+ * wears a bake of them, whose picture is in a room of its own among the place's. Which of the two it is drawn as is
+ * said each frame; and wherever its picture has gone, it is its trees.
  */
 final class Wooded implements AutoCloseable {
 
-    /** A cell's sheet on the card: where it stands, and which slot of the stack its pictures are in. */
-    record Sheet(Shaped shape, Mat4 stands, int slot, int triangles) {
+    /** A cell's sheet on the card, and where it stands. */
+    record Sheet(Shaped shape, Mat4 stands, int triangles) {
     }
 
     private final WoodCell cell;
@@ -25,8 +26,9 @@ final class Wooded implements AutoCloseable {
     private final int triangles;
     private final double top;
     private Optional<Sheet> sheet = Optional.empty();
+    private Gallery.Room room;
     private boolean asked;
-    private boolean wanted;
+    private boolean wished;
     private boolean baked;
     private double away;
     private long worn;
@@ -47,8 +49,22 @@ final class Wooded implements AutoCloseable {
         return trees;
     }
 
+    /** Its sheet, where it has one and the picture that wears: with its picture gone, the sheet is let go too. */
     Optional<Sheet> sheet() {
+        if (sheet.isPresent() && room.print().isEmpty()) {
+            sheet.get().shape().close();
+            sheet = Optional.empty();
+        }
         return sheet;
+    }
+
+    /** Where its picture is, once room has been asked for one. */
+    Gallery.Room room() {
+        return room;
+    }
+
+    void roomed(final Gallery.Room now) {
+        this.room = now;
     }
 
     /** Its sheet is on the card now, or it has none any more. */
@@ -66,18 +82,29 @@ final class Wooded implements AutoCloseable {
         this.asked = now;
     }
 
-    /** Whether it is to be drawn as its sheet as soon as it has one. */
+    /** Whether it is to be drawn as its sheet as soon as it has one: it would be, and there is room for its picture. */
     boolean wanted() {
-        return wanted;
+        return wished && room.granted();
     }
 
-    void wanted(final boolean now) {
-        this.wanted = now;
+    /** Whether it would be, by how far off it is. */
+    boolean wished() {
+        return wished;
     }
 
-    /** Whether it is drawn as its sheet in this frame. */
+    /** Whether it would be is said: its picture asked for as much as it is near, or not at all. */
+    void wished(final boolean now) {
+        this.wished = now;
+        if (room != null && now) {
+            room.wanted(away);
+        } else if (room != null) {
+            room.unwanted();
+        }
+    }
+
+    /** Whether it is drawn as its sheet in this frame, its picture being still there. */
     boolean baked() {
-        return baked;
+        return baked && room.print().isPresent();
     }
 
     void baked(final boolean now, final long frame) {
@@ -92,7 +119,7 @@ final class Wooded implements AutoCloseable {
 
     /** How many triangles it is now drawn in. */
     int triangles() {
-        return baked ? sheet.orElseThrow().triangles() : triangles;
+        return baked() ? sheet.orElseThrow().triangles() : triangles;
     }
 
     /** Reckons how far {@code eye} is from the nearest of it: over the ground, and up from its highest foot. */

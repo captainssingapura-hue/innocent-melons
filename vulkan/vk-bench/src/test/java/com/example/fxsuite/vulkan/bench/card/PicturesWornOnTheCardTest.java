@@ -4,10 +4,12 @@ import com.example.fxsuite.vulkan.bench.Asked;
 import com.example.fxsuite.vulkan.bench.Developing;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
+import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Lamps;
 import com.example.fxsuite.vulkan.device.Pass;
-import com.example.fxsuite.vulkan.device.Pictures;
+import com.example.fxsuite.vulkan.device.Print;
 import com.example.fxsuite.vulkan.form.Forming;
+import com.example.fxsuite.vulkan.form.Layers;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.form.Panel;
 import com.example.fxsuite.vulkan.render.Framed;
@@ -16,6 +18,7 @@ import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Shaded;
 import com.example.fxsuite.vulkan.render.Shadowing;
 import com.example.fxsuite.vulkan.render.Shaped;
+import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Lamp;
 import com.example.fxsuite.vulkan.shade.Lamping;
@@ -25,7 +28,6 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Colour;
-import com.example.fxsuite.vulkan.term.Layers;
 import com.example.fxsuite.vulkan.term.Pictured;
 import com.example.fxsuite.vulkan.term.Point;
 import com.example.fxsuite.vulkan.term.Real;
@@ -43,11 +45,14 @@ import javax.imageio.ImageIO;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.IntUnaryOperator;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -56,9 +61,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Pictures worn by flat plates on the card. A plate of one oblong wears a picture of a chequer for its colour and one
  * of a field of round bumps for the way it faces: the card draws it as Java works it out from the same points; and it
  * is lit as a plate is whose own mesh faces at its many points as the bumps do, by the sun with shadows found either
- * way, and by a lamp where brightness is true. And a thousand plates, each told a layer of its own, are drawn with one
- * look, each in its own colour. The validation layer has nothing to say of any of it, and the pictures are kept in
- * {@code target/card} to be looked at.
+ * way, and by a lamp where brightness is true. An oblong picture is Java's too. And a thousand plates, each told a
+ * picture of its own, are drawn with one look, each in its own colour, by a draw to each and by one for all. The
+ * validation layer has nothing to say of any of it, and the pictures are kept in {@code target/card} to be looked at.
  */
 class PicturesWornOnTheCardTest {
 
@@ -85,44 +90,47 @@ class PicturesWornOnTheCardTest {
     private final Surface worn = smooth.facing(picture(1).facing());
     private final int[] chequer = chequer();
     private final int[] bumps = bumps();
+    /** The two as one picture of two layers. */
+    private final Layers relief = new Layers(POINTS, List.of(chequer, bumps));
 
     /** What draws a plate in {@code look}, its mesh {@code form}, standing where it is said to. */
-    private record Plate(Looked look, Shaped form) {
+    private record Plate(Looked look, Shaped form, int wears) {
 
         private void drawn(final Pass pass, final Vec3 at, final Camera seen) {
-            look.drawn(pass, form, new Mat4(at), seen, 1, new Vec3(1, 1, 1), 0);
+            look.drawn(pass, form, new Mat4(at), seen, 1, new Vec3(1, 1, 1), wears);
         }
     }
 
     @Test
     void aFlatPlateWearingAPictureOfAReliefIsJavasAtEveryPixelAndIsLitAsOneThatHasIt() throws IOException {
         try (Card card = new Card(); Canvas canvas = card.canvas(SIZE, SIZE);
-             Pictures pictures = card.pictures(POINTS, 2); Looked wearing = new Looked(card, new Look(laid, worn));
+             Print print = card.print(relief); Looked wearing = new Looked(card, new Look(laid, worn));
              Looked plain = new Looked(card, new Look(laid, smooth)); Shaped flat = new Shaped(card, laid, plate);
              Shaped faced = new Shaped(card, laid, faced())) {
-            pictures.filled(0, chequer).filled(1, bumps);
-            canvas.pictured(Optional.of(pictures));
-            final Picture baked = drawn(canvas, pass -> new Plate(wearing, flat).drawn(pass, here, camera));
+            final Picture baked = drawn(canvas, pass -> new Plate(wearing, flat, print.place()).drawn(pass, here,
+                    camera));
             kept(baked, "relief-worn.png");
             final Picture java = new Worked(new Look(laid, worn), plate, here, camera, light, day.sky(), 1)
-                    .wearing(new Layers(POINTS, List.of(chequer, bumps)), 0).picture(SIZE, SIZE);
+                    .wearing(relief).picture(SIZE, SIZE);
             kept(java, "relief-worn-by-java.png");
             final Apart within = new Apart(baked, java, day.sky(), true);
             final Apart whole = new Apart(baked, java, day.sky(), false);
             System.out.println("a relief worn, the card against Java, away from its edge: " + within.said());
             System.out.println("the same, its edge and all: " + whole.said());
-            final Picture formed = drawn(canvas, pass -> new Plate(plain, faced).drawn(pass, here, camera));
+            final Picture formed = drawn(canvas, pass -> new Plate(plain, faced, print.place()).drawn(pass, here,
+                    camera));
             kept(formed, "relief-on-the-mesh.png");
             final Apart mesh = new Apart(baked, formed, day.sky(), true);
             System.out.println("a relief worn against one on the mesh's own points: " + mesh.said());
-            final Picture unworn = drawn(canvas, pass -> new Plate(plain, flat).drawn(pass, here, camera));
+            final Picture unworn = drawn(canvas, pass -> new Plate(plain, flat, print.place()).drawn(pass, here,
+                    camera));
             kept(unworn, "relief-left-off.png");
             final Apart left = new Apart(baked, unworn, day.sky(), true);
             System.out.println("a relief worn against none: " + left.said());
             final Camera aside = new Orbit(new Vec3(0, WIDE / 2, 0), -20, 15, 330).camera(40, 1);
             kept(drawn(canvas, aside, pass -> {
-                new Plate(wearing, flat).drawn(pass, new Vec3(-WIDE * 0.55, 0, 0), aside);
-                new Plate(plain, faced).drawn(pass, new Vec3(WIDE * 0.55, 0, 0), aside);
+                new Plate(wearing, flat, print.place()).drawn(pass, new Vec3(-WIDE * 0.55, 0, 0), aside);
+                new Plate(plain, faced, print.place()).drawn(pass, new Vec3(WIDE * 0.55, 0, 0), aside);
             }), "relief-worn-beside-the-mesh.png");
             assertTrue(within.looked() > 100_000, "the plate fills the picture: " + within.looked());
             assertTrue(within.most() <= CLOSE, "the card and Java: " + within.said());
@@ -135,11 +143,9 @@ class PicturesWornOnTheCardTest {
     @Test
     void withShadowsFoundEitherWayAndByALampWhereBrightnessIsTrueItIsStillLitAsTheMeshThatHasIt() throws IOException {
         try (Card card = new Card(); Canvas canvas = card.canvas(SIZE, SIZE);
-             Pictures pictures = card.pictures(POINTS, 2); Developing developing = new Developing(card);
+             Print print = card.print(relief); Developing developing = new Developing(card);
              Lamps lamps = card.lamps()) {
             final Laid asking = laid.asking(card.rays());
-            pictures.filled(0, chequer).filled(1, bumps);
-            canvas.pictured(Optional.of(pictures));
             try (Looked wearing = new Looked(card, new Look(asking, worn));
                  Looked plain = new Looked(card, new Look(asking, smooth));
                  Shaped flat = new Shaped(card, asking, plate); Shaped faced = new Shaped(card, asking, faced());
@@ -148,15 +154,15 @@ class PicturesWornOnTheCardTest {
                 // goes down into the mesh itself, which is not what is compared here
                 for (final Shadowing way : shadows.offered()) {
                     final Framed framed = new Framed(asking, camera, light, false);
-                    final Picture baked = shaded(canvas, shadows, framed, way, new Plate(wearing, flat));
-                    final Picture formed = shaded(canvas, shadows, framed, way, new Plate(plain, faced));
+                    final Picture baked = shaded(canvas, shadows, framed, way, new Plate(wearing, flat, print.place()));
+                    final Picture formed = shaded(canvas, shadows, framed, way, new Plate(plain, faced, print.place()));
                     kept(baked, "relief-shaded-by-" + way + ".png");
                     final Apart apart = new Apart(baked, formed, day.sky(), true);
                     System.out.println("shadows by " + way + ", worn against on the mesh: " + apart.said());
                     assertTrue(apart.most() <= CLOSE, "shadows by " + way + ": " + apart.said());
                     // and with such rays sent, the plate alone in the world has only the sky and the ground to mirror
                     final Picture mirroring = shaded(canvas, shadows, new Framed(asking, camera, light), way,
-                            new Plate(wearing, flat));
+                            new Plate(wearing, flat, print.place()));
                     final Apart itself = new Apart(mirroring, baked, day.sky(), true);
                     assertTrue(itself.most() <= 1, "it never mirrors itself, by " + way + ": " + itself.said());
                 }
@@ -169,8 +175,8 @@ class PicturesWornOnTheCardTest {
                 final Framed framed = new Framed(asking, camera, dark, false).brightened(true)
                         .lamped(new Framed.Lamped(Lighting.NEAREST, 0, 1, 0));
                 final Shadowing way = shadows.offered().getLast();
-                final Picture baked = shaded(canvas, shadows, framed, way, new Plate(wearing, flat));
-                final Picture formed = shaded(canvas, shadows, framed, way, new Plate(plain, faced));
+                final Picture baked = shaded(canvas, shadows, framed, way, new Plate(wearing, flat, print.place()));
+                final Picture formed = shaded(canvas, shadows, framed, way, new Plate(plain, faced, print.place()));
                 kept(baked, "relief-by-a-lamp.png");
                 kept(formed, "relief-by-a-lamp-on-the-mesh.png");
                 final Apart apart = new Apart(baked, formed, new Vec3(0, 0, 0), true);
@@ -182,8 +188,13 @@ class PicturesWornOnTheCardTest {
         }
     }
 
+    /**
+     * Each told its own picture with its own draw, and then all of them copies in one draw, each copy told its own; and
+     * then with every seventh picture let go and made again in another colour, which has a place that was free.
+     */
     @Test
-    void aThousandPlatesOfAThousandLayersAreOneLookAndEachIsInItsOwnColour() throws IOException {
+    void aThousandPlatesOfAThousandPicturesAreOneLookAndEachIsInItsOwnColourDrawnByItselfOrAsACopy()
+            throws IOException {
         final int across = 40;
         final int many = 1_000;
         final int points = 64;
@@ -191,45 +202,111 @@ class PicturesWornOnTheCardTest {
         final Camera before = new Camera(new Vec3(0, 0, -1_000), new Vec3(1, 0, 0), new Vec3(0, 1, 0),
                 new Vec3(0, 0, 1), 40, 1);
         final Surface flat = new Surface(picture(0).colour(), List.of(), new Colour(0, 0, 0), 8);
-        try (Card card = new Card(); Canvas canvas = card.canvas(1_280, 1_280)) {
-            final double held = card.memory().carded();
-            try (Pictures pictures = card.pictures(points, many); Looked look = new Looked(card,
-                    new Look(laid, flat)); Shaped form = new Shaped(card, laid, plate)) {
-                final double stack = card.memory().carded() - held;
-                final long began = System.nanoTime();
-                for (int layer = 0; layer < many; layer++) {
-                    final int[] own = new int[points * points];
-                    Arrays.fill(own, colour(layer));
-                    pictures.filled(layer, own);
-                }
-                final double filled = (System.nanoTime() - began) / 1e6;
-                canvas.pictured(Optional.of(pictures));
-                final Consumer<Pass> all = pass -> {
-                    for (int one = 0; one < many; one++) {
-                        look.drawn(pass, form, stands(one, across), before, 1, new Vec3(1, 1, 1), one);
-                    }
-                };
-                final Framed framed = new Framed(laid, before, even);
-                final int times = 60;
-                long from = 0;
-                for (int time = -20; time < times; time++) {
-                    if (time == 0) {
-                        from = System.nanoTime();
-                    }
-                    canvas.drawn(new Vec3(0, 0, 0), framed.filling(1), all);
-                }
-                System.out.printf("a thousand plates of a thousand layers, one look: %.2f ms a frame, the validation"
-                        + " layer on; filled in %.0f ms; with the plate and look %.1f MB of the card's own%n",
-                        (System.nanoTime() - from) / 1e6 / times, filled, stack);
-                final Picture picture = new Picture(canvas.width(), canvas.pixels());
-                kept(picture, "a-thousand-plates.png");
+        try (Card card = new Card(); Canvas canvas = card.canvas(1_280, 1_280);
+             Looked look = new Looked(card, new Look(laid, flat)); Shaped form = new Shaped(card, laid, plate);
+             Copies copies = card.copies(laid, many)) {
+            final List<Print> prints = new ArrayList<>(card.prints(IntStream.range(0, many).mapToObj(one -> plain(
+                    points, colour(one))).toList()));
+            System.out.println("a thousand plates of a thousand pictures: " + card.printed().said());
+            final Consumer<Pass> each = pass -> {
                 for (int one = 0; one < many; one++) {
-                    final Vec3 middle = new Vec3((one % across - 19.5) * 17, (one / across - 12) * 17, 0);
-                    final Vec3 shown = before.seen(1).clip(before.from(middle)).shown();
-                    assertEquals(colour(one), picture.at((int) ((shown.x() + 1) / 2 * canvas.width()),
-                            (int) ((shown.y() + 1) / 2 * canvas.height())), "plate " + one);
+                    look.drawn(pass, form, stands(one, across), before, 1, new Vec3(1, 1, 1), prints.get(one).place());
                 }
+            };
+            canvas.drawn(new Vec3(0, 0, 0), new Framed(laid, before, even).filling(1), each);
+            final Picture picture = new Picture(canvas.width(), canvas.pixels());
+            kept(picture, "a-thousand-plates.png");
+            coloured(picture, before, across, one -> colour(one));
+            for (int one = 0; one < many; one += 7) {
+                prints.get(one).close();
             }
+            for (int one = 0; one < many; one += 7) {
+                prints.set(one, card.print(plain(one % 2 == 0 ? 16 : 100, colour(many - 1 - one))));
+            }
+            copies.filled(IntStream.range(0, many).mapToObj(one -> laid.copied(stands(one, across), prints.get(one)
+                    .place())).toList());
+            canvas.drawn(new Vec3(0, 0, 0), new Framed(laid, before, even).filling(1), pass -> look.drawn(pass, form,
+                    new Mat4(), before, 1, new Vec3(1, 1, 1), copies));
+            coloured(new Picture(canvas.width(), canvas.pixels()), before, across, one -> colour(one % 7 == 0 ? many
+                    - 1 - one : one));
+            prints.forEach(Print::close);
+            assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
+        }
+    }
+
+    private Layers plain(final int points, final int colour) {
+        final int[] all = new int[points * points];
+        Arrays.fill(all, colour);
+        return new Layers(points, List.of(all));
+    }
+
+    /** Every plate's middle in the picture is of the colour {@code expected} has for it. */
+    private void coloured(final Picture picture, final Camera before, final int across,
+                          final IntUnaryOperator expected) {
+        for (int one = 0; one < 1_000; one++) {
+            final Vec3 middle = new Vec3((one % across - 19.5) * 17, (one / across - 12) * 17, 0);
+            final Vec3 shown = before.seen(1).clip(before.from(middle)).shown();
+            assertEquals(expected.applyAsInt(one), picture.at((int) ((shown.x() + 1) / 2 * picture.width()),
+                    (int) ((shown.y() + 1) / 2 * picture.height())), "plate " + one);
+        }
+    }
+
+    /** A picture wider than it is tall, and no power of two either way, is read by the card as Java reads it. */
+    @Test
+    void anOblongPictureIsJavasAtEveryPixelToo() throws IOException {
+        final int across = 300;
+        final int down = 130;
+        final int[] colours = new int[across * down];
+        for (int point = 0; point < colours.length; point++) {
+            final int x = point % across;
+            final int y = point / across;
+            colours[point] = 0xff000000 | (int) (127 + 120 * Math.sin(x / 9.0)) << 16 | (int) (127 + 120 * Math.cos(y
+                    / 7.0)) << 8 | (x * 255 / across);
+        }
+        final Layers oblong = new Layers(across, down, List.of(colours));
+        final Surface plain = new Surface(picture(0).colour(), List.of(), new Colour(0, 0, 0), 8);
+        try (Card card = new Card(); Canvas canvas = card.canvas(SIZE, SIZE); Print print = card.print(oblong);
+             Looked look = new Looked(card, new Look(laid, plain)); Shaped flat = new Shaped(card, laid, plate)) {
+            final Picture shown = drawn(canvas, pass -> new Plate(look, flat, print.place()).drawn(pass, here, camera));
+            kept(shown, "oblong-worn.png");
+            final Apart apart = new Apart(shown, new Worked(new Look(laid, plain), plate, here, camera, light, day
+                    .sky(), 1).wearing(oblong).picture(SIZE, SIZE), day.sky(), true);
+            System.out.println("an oblong picture worn, the card against Java: " + apart.said());
+            assertTrue(apart.looked() > 100_000 && apart.most() <= CLOSE, apart.said());
+            assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
+        }
+    }
+
+    /**
+     * A whole of three plates in one look, two of them wearing a picture each and the third none: each as its piece
+     * says; and all of them as a copy says, where the copy says a picture of its own.
+     */
+    @Test
+    void thePiecesOfAWholeWearEachItsOwnPictureUnlessACopySaysOne() {
+        final Surface flat = new Surface(picture(0).colour(), List.of(), new Colour(0, 0, 0), 8);
+        final Light even = new Light(new Vec3(0, -1, 0), new Vec3(0, 0, 0), new Vec3(1, 1, 1));
+        final Vec3 white = new Vec3(1, 1, 1);
+        final Camera wide = new Orbit(new Vec3(0, WIDE / 2, 0), 0, 0, 700).camera(40, 1);
+        try (Card card = new Card(); Canvas canvas = card.canvas(300, 300); Looked look = new Looked(card,
+                new Look(laid, flat)); Print red = card.print(plain(4, 0xffc02040));
+             Print blue = card.print(plain(8, 0xff10a0f0));
+             Print green = card.print(plain(1, 0xff20c040)); Whole whole = new Whole(card, laid, List.of(
+                     new Whole.Piece(look, white, plate, new Mat4(new Vec3(-120, 0, 0)), red.place()),
+                     new Whole.Piece(look, white, plate, new Mat4(), blue.place()),
+                     new Whole.Piece(look, white, plate, new Mat4(new Vec3(120, 0, 0)))));
+             Copies plain = card.copies(laid, 1).filled(List.of(laid.copied(new Mat4())));
+             Copies own = card.copies(laid, 1).filled(List.of(laid.copied(new Mat4(), green.place())))) {
+            assertEquals(3, whole.draws(), "one look, and a draw to each picture");
+            canvas.drawn(new Vec3(0, 0, 0), new Framed(laid, wide, even).filling(1), pass -> whole.drawn(pass, wide,
+                    plain));
+            final Picture each = new Picture(300, canvas.pixels());
+            assertEquals(List.of(0xffc02040, 0xff10a0f0, 0xffffffff), List.of(each.at(80, 150), each.at(150, 150), each
+                    .at(220, 150)));
+            canvas.drawn(new Vec3(0, 0, 0), new Framed(laid, wide, even).filling(1), pass -> whole.drawn(pass, wide,
+                    own));
+            final Picture copied = new Picture(300, canvas.pixels());
+            assertEquals(List.of(0xff20c040, 0xff20c040, 0xff20c040), List.of(copied.at(80, 150), copied.at(150, 150),
+                    copied.at(220, 150)));
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
         }
     }

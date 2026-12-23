@@ -1,5 +1,7 @@
 package com.example.fxsuite.vulkan.term;
 
+import com.example.fxsuite.vulkan.form.Layers;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -11,7 +13,7 @@ import java.util.Optional;
 public final class Sample {
 
     private final Map<String, double[]> given;
-    /** The pictures that are read there, where any are given. */
+    /** The picture that is read there, where any is given. */
     private final Optional<Layers> worn;
 
     /** A sample with nothing given: enough for an expression of constants alone. */
@@ -31,14 +33,14 @@ public final class Sample {
         return new Sample(more, worn);
     }
 
-    /** This, and {@code layers} the pictures that are read there ({@link Worn}). */
+    /** This, and {@code layers} the picture that is read there ({@link Worn}). */
     Sample wearing(final Layers layers) {
         return new Sample(given, Optional.of(layers));
     }
 
-    /** The pictures that are read there; asking where none were given is a fault as below. */
+    /** The picture that is read there; asking where none was given is a fault as below. */
     Layers worn() {
-        return worn.orElseThrow(() -> new IllegalStateException("no pictures were given to be read"));
+        return worn.orElseThrow(() -> new IllegalStateException("no picture was given to be read"));
     }
 
     /** What was given as {@code name}; asking for what was not given is a fault in whoever sampled, and says so. */

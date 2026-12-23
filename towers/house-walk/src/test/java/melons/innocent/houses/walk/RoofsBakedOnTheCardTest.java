@@ -103,7 +103,6 @@ class RoofsBakedOnTheCardTest {
         private void frame(final Camera seen) {
             final Daylight day = new Truly().set(high, round, false);
             place.readied(seen);
-            canvas.pictured(place.pictures());
             final Consumer<Pass> casting = pass -> place.drawn(pass, seen);
             final Consumer<Pass> all = pass -> {
                 place.drawn(pass, seen);
@@ -135,7 +134,7 @@ class RoofsBakedOnTheCardTest {
     private Field field(final String said, final boolean front) {
         final Tiled tiles = tiles(said);
         final Vec3 at = new Vec3(called(said).across(), 0, called(said).along());
-        final Mesh sheets = new Slope(tiles).sheets(tiles, new Bake(1, List.of(), List.of(), 0.5));
+        final Mesh sheets = new Slope(tiles).sheets(tiles, new Bake(1, 1, List.of(), List.of(), 0.5));
         final int first = front ? 0 : 4;
         final List<Vec3> corners = List.of(first, first + 1, first + 3, first + 2).stream().map(point -> sheets.points()
                 .get(point).plus(at)).toList();
@@ -162,7 +161,7 @@ class RoofsBakedOnTheCardTest {
         assertEquals(usual, new Slope(tiles("concrete, whole")), "on another frame");
         assertNotEquals(usual, new Slope(tiles("22 degrees")), "but laid otherwise, another");
         assertEquals(usual.order(64), new Slope(tiles("red tiles")).order(64));
-        final Mesh sheets = usual.sheets(tiles(USUAL), new Bake(1, List.of(), List.of(), 0.5));
+        final Mesh sheets = usual.sheets(tiles(USUAL), new Bake(1, 1, List.of(), List.of(), 0.5));
         assertEquals(sheets.ons().subList(0, 4), sheets.ons().subList(4, 8), "each slope wears all of it, the"
                 + " same way");
         assertEquals(5, roofs.stream().map(roof -> new Slope(roof.tiles())).distinct().count(), "of " + roofs.size());

@@ -46,7 +46,6 @@ public final class Window implements Target, AutoCloseable {
     private int ahead = -1;
     private Optional<Wide> wide = Optional.empty();
     private Optional<Lamps> lamps = Optional.empty();
-    private Optional<Pictures> pictures = Optional.empty();
 
     /** A window on {@code desk}; a frame drawn to it with nothing to look up looks things up in {@code nothing}. */
     Window(final Reach reach, final Recording recording, final Read nothing, final Desk desk, final String title,
@@ -193,11 +192,6 @@ public final class Window implements Target, AutoCloseable {
     }
 
     @Override
-    public void pictured(final Optional<Pictures> pictures) {
-        this.pictures = pictures;
-    }
-
-    @Override
     public void widened(final Optional<Wide> wide) {
         this.wide = wide;
     }
@@ -250,7 +244,7 @@ public final class Window implements Target, AutoCloseable {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             final Ground ground = shown.ground(which);
             final Strokes strokes = recording.begun();
-            strokes.drawn(ground, sky, frame, read.lit(lamps).pictured(pictures), drawing, wide);
+            strokes.drawn(ground, sky, frame, read.lit(lamps), drawing, wide);
             strokes.moved(ground.colours(), Move.TO_BE_SHOWN);
             final Kept<Of.Signal> done = shown.drawn(which);
             recording.sent(ready, done);

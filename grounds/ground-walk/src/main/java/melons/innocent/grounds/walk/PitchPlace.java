@@ -12,7 +12,6 @@ import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Block;
 import com.example.fxsuite.vulkan.form.Forming;
 import com.example.fxsuite.vulkan.form.Mesh;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Looks;
@@ -67,8 +66,8 @@ final class PitchPlace implements Place {
                         slab.least().up(), slab.least().along()), new Vec3(slab.most().across(), slab.most().up(),
                         slab.most().along())).formed(), new Mat4()));
             }
-            all.add(new Drawn(new Whole(card, laid, slabs), card.copies(laid, 1).filled(List.of(new Filling(
-                    laid.copy()).with("copied", new Mat4().columns())))));
+            all.add(new Drawn(new Whole(card, laid, slabs), card.copies(laid, 1).filled(List.of(laid.copied(
+                    new Mat4())))));
             final StringBuilder lines = new StringBuilder();
             for (final melons.innocent.grounds.walk.Laid.Stood one : pitches.stood()) {
                 final List<Whole.Piece> pieces = new ArrayList<>();
@@ -86,9 +85,8 @@ final class PitchPlace implements Place {
                                 formed(sheet), new Mat4()));
                     }
                 }
-                all.add(new Drawn(new Whole(card, laid, pieces), card.copies(laid, 1).filled(List.of(new Filling(
-                        laid.copy()).with("copied", new Mat4(new Vec3(one.at().across(), one.at().up(),
-                        one.at().along())).columns())))));
+                all.add(new Drawn(new Whole(card, laid, pieces), card.copies(laid, 1).filled(List.of(laid
+                        .copied(new Mat4(new Vec3(one.at().across(), one.at().up(), one.at().along())))))));
                 final Bounds box = pitches.box(one);
                 lines.append(lines.isEmpty() ? "" : "\n").append(String.format("%s, %.0f by %.0f m and %.2f m deep in"
                         + " %d pieces, %s", one.existence().id().address(), (box.most().along() - box.least().along())

@@ -2,7 +2,6 @@ package melons.innocent.grounds.walk;
 
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.form.Forming;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -124,8 +123,8 @@ final class BlockMaker implements AutoCloseable {
         final Spot base = done.base();
         block.laid(done.layers());
         block.made(done.prepared().triangles() == 0 ? Optional.empty() : Optional.of(new Whole(card, laid,
-                done.prepared(), true)), card.copies(laid, 1).filled(List.of(new Filling(laid.copy())
-                .with("copied", new Mat4(new Vec3(base.across(), base.up(), base.along())).columns()))));
+                done.prepared(), true)), card.copies(laid, 1).filled(List.of(laid.copied(new Mat4(
+                new Vec3(base.across(), base.up(), base.along()))))));
         made++;
         final long took = System.nanoTime() - began;
         sent += took;

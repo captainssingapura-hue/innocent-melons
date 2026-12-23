@@ -1,5 +1,6 @@
 package com.example.fxsuite.vulkan.device;
 
+import com.example.fxsuite.vulkan.form.Layers;
 import com.example.fxsuite.vulkan.form.Packed;
 import com.example.fxsuite.vulkan.shade.Covered;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -38,10 +39,12 @@ public final class Card implements AutoCloseable {
     private final Reach reach;
     private final Recording recording;
     /**
-     * A picture of depths with nothing on it, and with it nothing standing, no lights and one white picture: what a
-     * frame's looks read when it is given no other.
+     * A picture of depths with nothing on it, and with it nothing standing and no lights: what a frame's looks read
+     * when it is given no other.
      */
     private final Read nothing;
+    /** The pictures kept for things to wear, once any is wanted, or a look that reads one. */
+    private Optional<Prints> prints = Optional.empty();
     private boolean closed;
 
     /** The card, to draw pictures on with no window; its shaders compiled by the standard compiler. */
@@ -83,7 +86,7 @@ public final class Card implements AutoCloseable {
             this.recording = new Recording(reach, own);
             this.nothing = new Read(new Depths(reach, recording, 1),
                     reach.rays() ? Optional.of(new Standing(reach, recording)) : Optional.empty(), new Lamps(reach),
-                    false, new Pictures(reach, recording, 1, 1));
+                    false);
         } catch (final RuntimeException refused) {
             theirs.swept();
             own.swept();
@@ -170,11 +173,42 @@ public final class Card implements AutoCloseable {
     }
 
     /**
-     * A stack of {@code layers} pictures kept for the looks that read them ({@link Target#pictured}), each
-     * {@code size} points across and as many down, a power of two: each white, until it is filled.
+     * {@code picture} kept for things to wear, of whatever size and shape it is, in a place of its own in the one list
+     * of them that every look that reads pictures reads from.
      */
-    public Pictures pictures(final int size, final int layers) {
-        return made(() -> new Pictures(reach, recording, size, layers));
+    public Print print(final Layers picture) {
+        return prints(List.of(picture)).getFirst();
+    }
+
+    /** The same of several, in their order, handed to the card all at once: quicker than one after another. */
+    public List<Print> prints(final List<Layers> pictures) {
+        return printing().made(pictures);
+    }
+
+    /** What of its list of pictures is in use. */
+    public Printed printed() {
+        return printing().said();
+    }
+
+    /** Whether the card builds looks that read pictures: every one of the last ten years does. */
+    public boolean pictures() {
+        return reach().lists();
+    }
+
+    private Prints printing() {
+        if (!pictures()) {
+            throw new IllegalStateException("the card " + name() + " keeps no list of pictures, and builds no look that"
+                    + " reads any");
+        }
+        if (prints.isEmpty()) {
+            prints = Optional.of(made(() -> new Prints(reach, recording)));
+        }
+        return prints.get();
+    }
+
+    /** The list of pictures, for a look laid out as {@code laid} to read, where it reads any. */
+    private Optional<Listing> listing(final Laid laid) {
+        return laid.pictures() ? Optional.of(printing().listing()) : Optional.empty();
     }
 
     /** What stands in a frame, kept for rays to be asked of: nothing, until it is gathered. */
@@ -196,7 +230,8 @@ public final class Card implements AutoCloseable {
 
     /** The look of {@code vertex} and {@code fragment}, laid out as {@code laid} says, built ready to draw with. */
     public Drawing drawing(final Laid laid, final Shader vertex, final Shader fragment) {
-        return made(() -> new Drawing(reach, compiler, answered(laid), vertex, Optional.of(fragment), false));
+        final Optional<Listing> listing = listing(laid);
+        return made(() -> new Drawing(reach, compiler, answered(laid), vertex, Optional.of(fragment), false, listing));
     }
 
     /**
@@ -206,7 +241,8 @@ public final class Card implements AutoCloseable {
      * and of several such, the furthest first.
      */
     public Drawing mixing(final Laid laid, final Shader vertex, final Shader fragment) {
-        return made(() -> new Drawing(reach, compiler, answered(laid), vertex, Optional.of(fragment), true));
+        final Optional<Listing> listing = listing(laid);
+        return made(() -> new Drawing(reach, compiler, answered(laid), vertex, Optional.of(fragment), true, listing));
     }
 
     /** The look of {@code vertex} alone, which colours nothing: what a picture of depths is drawn with. */
@@ -283,7 +319,7 @@ public final class Card implements AutoCloseable {
         }
         closed = true;
         new Checked("vkDeviceWaitIdle").of(vkDeviceWaitIdle(reach.device()));
-        nothing.pictures().close();
+        prints.ifPresent(Prints::close);
         nothing.lamps().close();
         nothing.standing().ifPresent(Standing::close);
         nothing.depths().close();

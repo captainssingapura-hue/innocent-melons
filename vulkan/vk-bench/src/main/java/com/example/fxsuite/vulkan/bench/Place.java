@@ -2,7 +2,6 @@ package com.example.fxsuite.vulkan.bench;
 
 import com.example.fxsuite.avatar.sim.Obstacles;
 import com.example.fxsuite.vulkan.device.Pass;
-import com.example.fxsuite.vulkan.device.Pictures;
 import com.example.fxsuite.vulkan.shade.Lamp;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.motion.Motion;
@@ -75,15 +74,6 @@ public interface Place extends AutoCloseable {
      */
     default List<Lamp> lights() {
         return List.of();
-    }
-
-    /**
-     * The stack of pictures that what stands there wears, where any of it does: what the looks of each frame that read
-     * pictures read them from. One stack to a frame, so of places within one another the one that has any says it.
-     * None, of most.
-     */
-    default Optional<Pictures> pictures() {
-        return Optional.empty();
     }
 
     /**

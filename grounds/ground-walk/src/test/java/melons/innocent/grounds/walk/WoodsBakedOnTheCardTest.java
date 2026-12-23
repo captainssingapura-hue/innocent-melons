@@ -5,6 +5,7 @@ import com.example.fxsuite.vulkan.bake.Bake;
 import com.example.fxsuite.vulkan.bake.BakeShelf;
 import com.example.fxsuite.vulkan.bake.Baker;
 import com.example.fxsuite.vulkan.bake.Baking;
+import com.example.fxsuite.vulkan.bake.Gallery;
 import com.example.fxsuite.vulkan.bake.Kiln;
 import com.example.fxsuite.vulkan.bake.Order;
 import com.example.fxsuite.vulkan.bench.Asked;
@@ -48,13 +49,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * A made-up wood on the card, every tree of it beside the sheets that wear its bakes: a cell baked twice is the same
  * bytes, whether at once or a step at a time; straight down the two are as light as each other and nearly alike; from
- * further and further aside less and less so, which is said and not held. A stack too small for every cell has the
- * nearest; and nothing drawn waits for a bake.
+ * further and further aside less and less so, which is said and not held. With room for a few cells the nearest have
+ * it; and nothing drawn waits for a bake.
  */
 class WoodsBakedOnTheCardTest {
 
     private static final String BAKED_DIR = "baked.dir";
-    private static final String BUDGET = "land.growth.budget";
     private static final String SHADOWS = "land.growth.shadows";
     private static final int REAL = 0;
     private static final int BAKED = 1;
@@ -73,7 +73,6 @@ class WoodsBakedOnTheCardTest {
 
     @AfterEach
     void andAsTheyWereAfter() {
-        System.clearProperty(BUDGET);
         System.clearProperty(SHADOWS);
         if (before == null) {
             System.clearProperty(BAKED_DIR);
@@ -130,7 +129,6 @@ class WoodsBakedOnTheCardTest {
                 growth.readied(camera);
             } while (!ground.settled() || !growth.settled());
             final Daylight day = new Truly().set(60, 232, false);
-            canvas.pictured(growth.pictures());
             final Consumer<Pass> all = pass -> {
                 ground.drawn(pass, camera);
                 if (grown) {
@@ -180,7 +178,8 @@ class WoodsBakedOnTheCardTest {
             final Laid laid = new Laid().asking(card.rays());
             try (Shaded shadows = new Shaded(card, laid, 1_024); Developing developing = new Developing(card);
                  LandPlace ground = new LandPlace(card, laid, new Stacked(land), Optional.empty(), "a copse");
-                 GrowthDrawn plain = growth(card, laid, 0); GrowthDrawn shadowed = growth(card, laid, 2_000)) {
+                 Gallery gallery = new Gallery(card); GrowthDrawn plain = growth(card, laid, 0, gallery);
+                 GrowthDrawn shadowed = growth(card, laid, 2_000, gallery)) {
                 for (final int aside : List.of(0, 30, 60, 80)) {
                     // the cell and some of those about it from as far off as sheets are, close by a long lens
                     final Vec3 middle = new Vec3(-37_500, land.high(-37_500, 12_500), 12_500);
@@ -213,9 +212,9 @@ class WoodsBakedOnTheCardTest {
         }
     }
 
-    private GrowthDrawn growth(final Card card, final Laid laid, final int metres) {
+    private GrowthDrawn growth(final Card card, final Laid laid, final int metres, final Gallery gallery) {
         System.setProperty(SHADOWS, Integer.toString(metres));
-        return new GrowthDrawn(card, laid, land);
+        return new GrowthDrawn(card, laid, land, gallery);
     }
 
     private void kept(final Picture picture, final String name) {
@@ -228,12 +227,12 @@ class WoodsBakedOnTheCardTest {
     }
 
     @Test
-    void aStackTooSmallForAllHasTheNearestAndTheRestAreTheirTreesAndNoFrameWaits() {
+    void withRoomForAFewTheNearestHaveItAndTheRestAreTheirTreesAndNoFrameWaits() {
         // room for three cells and no more
-        System.setProperty(BUDGET, "0.9");
-        try (Card card = new Card()) {
+        try (Card card = new Card(); Gallery gallery = new Gallery(card, 0.85)) {
             final Laid laid = new Laid().asking(card.rays());
-            try (WoodsDrawn woods = new WoodsDrawn(card, laid, land, new Copse().grown(land::high))) {
+            try (WoodsDrawn woods = new WoodsDrawn(card, laid, land, new Copse().grown(land::high),
+                    gallery)) {
                 woods.dials().getFirst().set(NEAR);
                 woods.dials().getLast().set(300);
                 final Vec3 west = new Vec3(-90_000, 6_500, -90_000);
@@ -246,7 +245,7 @@ class WoodsBakedOnTheCardTest {
                     while (!woods.settled()) {
                         woods.readied(eye);
                     }
-                    assertTrue(woods.said().contains(" 3 baked,") && woods.said().contains("3 sheets on the card of 3"),
+                    assertTrue(woods.said().contains(" 3 baked,") && woods.said().contains(" 3 sheets on the card"),
                             woods.said());
                 }
                 assertTrue(woods.said().contains("6 baked now") && woods.said().contains("found kept"), "those let go"

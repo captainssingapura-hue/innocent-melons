@@ -43,7 +43,6 @@ final class Planting {
     private static final long CHANCE = 20261124L;
     /** How much nearer than where it turned far a tree turns near again. */
     private static final double BACK = 0.9;
-    private static final String COPIED = "copied";
 
     /** What is chosen for a camera: the near trees by grown tree and stage, the furthest first; the far, by grown. */
     record Chosen(List<List<List<Filling>>> near, List<List<Filling>> far) {
@@ -76,8 +75,7 @@ final class Planting {
         this.middle = new Mat4(planted.stream().map(this::foot).reduce(new Vec3(0, 0, 0), Vec3::plus)
                 .times(1.0 / Math.max(1, planted.size())));
         final Mat4 back = new Mat4(new Vec3(-middle.at(0, 3), -middle.at(1, 3), -middle.at(2, 3)));
-        planted.forEach(one -> fromTheMiddle.add(new Filling(laid.copy()).with(COPIED,
-                back.times(one.placed()).columns())));
+        planted.forEach(one -> fromTheMiddle.add(laid.copied(back.times(one.placed()))));
         final List<Stand> patches = new Patched(PATCH, FEWEST).stands(planted.stream()
                 .map(one -> new Patched.Rooted(foot(one), heights.get(one.grown()) * one.times())).toList());
         this.standOf = new int[planted.size()];

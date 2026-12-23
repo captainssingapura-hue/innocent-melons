@@ -111,7 +111,6 @@ final class ValleySeen implements AutoCloseable {
     void frame(final Canvas canvas, final Camera seen) {
         final Daylight day = new Truly().set(high, round, false);
         place.readied(seen);
-        canvas.pictured(place.pictures());
         final Consumer<Pass> casting = pass -> place.drawn(pass, seen);
         final Consumer<Pass> all = pass -> {
             place.drawn(pass, seen);

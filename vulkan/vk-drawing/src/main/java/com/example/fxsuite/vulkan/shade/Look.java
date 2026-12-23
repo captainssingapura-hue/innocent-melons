@@ -17,7 +17,9 @@ import java.util.Optional;
  * reads; the fragment shader works the surface's colour out at each pixel and lights it, having looked up in the
  * sun's own picture of the frame how much of the sun reaches the pixel. Their declarations are made
  * from the layouts, and what one hands on is what the other takes, since both are made from the one layout. Only a
- * look laid out to read pictures ({@link Laid#picturing}) is bound the stack of them its surface may read.
+ * look laid out to read pictures ({@link Laid#picturing}) is bound the list of them, and hands on which of it the thing
+ * drawn wears: the copy's own, or the draw's; and that only where its surface does read one, else it is laid out to
+ * read none.
  */
 public record Look(Laid laid, Surface surface) {
 
@@ -30,6 +32,8 @@ public record Look(Laid laid, Surface surface) {
             + "#extension GL_EXT_ray_tracing_position_fetch : require";
     private static final String STANDING = "standing";
     private static final String ANSWERS = "answers";
+    /** What has a shader read one picture of a list, and another in the pixel beside it. */
+    private static final String LISTED = "#extension GL_EXT_nonuniform_qualifier : require";
 
     public Look {
         // asked now: the vertex shader's own lines name these, so a layout without one is refused here
@@ -42,10 +46,15 @@ public record Look(Laid laid, Surface surface) {
         laid.copy().field("copied");
         laid.draw().field("coarsened");
         laid.draw().field("tint");
-        laid.draw().field("layer");
+        laid.draw().field("wears");
+        laid.copy().field("wears");
         laid.frame().field("beam");
         laid.frame().field("eased");
         laid.frame().field("rays");
+        // a surface that reads none is drawn by the very look it would be if no look read any
+        if (laid.pictures() && !new Written(new Lit(laid.passed(), laid.frame(), FRAME), surface).reads()) {
+            laid = laid.picturing(false);
+        }
     }
 
     /** The light on the surface at a point, as an expression: what the fragment shader is written from. */
@@ -86,19 +95,43 @@ public record Look(Laid laid, Surface surface) {
     public Shader vertex() {
         final List<String> lines = new ArrayList<>(List.of(VERSION));
         lines.addAll(new Declared(laid.point()).taken());
-        lines.addAll(new Declared(laid.copy()).takenFrom(laid.copyPlace()));
+        lines.addAll(new Declared(laid.heededCopy()).takenFrom(laid.copyPlace()));
         lines.addAll(new Declared(laid.frame()).block(laid.frameBound(), FRAME));
         lines.addAll(new Declared(laid.heeded()).pushed(DRAW));
         lines.addAll(new Declared(laid.passed()).handedOn());
+        if (laid.pictures()) {
+            lines.add(worn("out"));
+        }
         lines.addAll(List.of(
                 "void main() {",
                 "    vec4 seenFrom = draw.placed * (copied * vec4(point, 1.0));",
                 "    at = on;",
                 "    faces = mat3(draw.placed) * (mat3(copied) * facing);",
                 "    from = seenFrom.xyz;",
-                "    gl_Position = frame.seen * seenFrom;",
-                "}"));
+                "    gl_Position = frame.seen * seenFrom;"));
+        if (laid.pictures()) {
+            lines.add("    " + new Worn().wornName() + " = wears > 0.0 ? wears : draw.wears;");
+        }
+        lines.add("}");
         return new Shader(Stage.VERTEX, String.join("\n", lines) + "\n");
+    }
+
+    /** What is written of a surface that is lit as {@code lighting} has it, and whether any of it reads a picture. */
+    private record Written(Lit lighting, Surface surface) {
+
+        private boolean reads() {
+            final Writing writing = new Writing();
+            writing.named(lighting.of(surface).node().folded());
+            writing.named(lighting.hides(surface).node().folded());
+            surface.faces().ifPresent(said -> writing.named(said.node().folded()));
+            return writing.lines().stream().anyMatch(line -> line.contains(new Worn().picturesName() + "["));
+        }
+    }
+
+    /** Which picture the thing wears, one for the whole of a triangle, handed {@code way} after all else handed on. */
+    private String worn(final String way) {
+        return "layout(location = " + laid.passed().fields().size() + ") flat " + way + " float " + new Worn()
+                .wornName() + ";";
     }
 
     /** The shader run for each pixel the mesh covers. */
@@ -157,7 +190,7 @@ public record Look(Laid laid, Surface surface) {
 
     /** {@code code}, refused where it reads a picture and the look's layouts bind it none. */
     String wearable(final String code) {
-        if (!laid.pictures() && code.contains("(" + new Worn().picturesName() + ",")) {
+        if (!laid.pictures() && code.contains(new Worn().picturesName() + "[")) {
             throw new IllegalStateException("the surface reads pictures, and the look is laid out to read none:"
                     + " lay it out picturing");
         }
@@ -167,7 +200,13 @@ public record Look(Laid laid, Surface surface) {
     /** What the fragment shader begins with: what it is handed and told, and all that is bound for it to read. */
     List<String> declared() {
         final List<String> lines = new ArrayList<>(List.of(laid.rays() ? RAYED : VERSION));
+        if (laid.pictures()) {
+            lines.add(LISTED);
+        }
         lines.addAll(new Declared(laid.passed()).handedIn());
+        if (laid.pictures()) {
+            lines.add(worn("in"));
+        }
         lines.addAll(new Declared(laid.frame()).block(laid.frameBound(), FRAME));
         lines.addAll(new Declared(laid.heeded()).pushed(DRAW));
         lines.add("layout(set = 0, binding = " + laid.depthsBound() + ") uniform sampler2DShadow " + DEPTHS + ";");
@@ -182,8 +221,8 @@ public record Look(Laid laid, Surface surface) {
         lines.add("layout(std430, set = 0, binding = " + laid.lampsBound() + ") readonly buffer Lamps { vec4 "
                 + Lamplit.LAMPS + "[]; };");
         if (laid.pictures()) {
-            lines.add("layout(set = 0, binding = " + laid.picturesBound() + ") uniform sampler2DArray "
-                    + new Worn().picturesName() + ";");
+            lines.add("layout(set = " + laid.picturesSet() + ", binding = " + laid.picturesBound()
+                    + ") uniform sampler2DArray " + new Worn().picturesName() + "[];");
         }
         return lines;
     }

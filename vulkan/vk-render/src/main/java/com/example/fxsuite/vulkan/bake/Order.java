@@ -15,18 +15,22 @@ import java.util.List;
  * @param described what makes the thing, in words of whoever asks, all of it: two things that differ in anything are
  *                  described otherwise, and so is a thing whose making has changed
  * @param view      the plane it is seen through
- * @param size      how many points each picture is across, and down: a power of two, four or more
+ * @param width     how many points each picture is across: a power of two, four or more
+ * @param height    how many down: another, or the same; so a thing much wider than it is tall need not have more of
+ *                  them up it than it has across
  * @param facts     what the pictures say, a picture to each, in this order
  * @param reach     how far, in centimetres, what stands about a point may hide sky from it
  * @param toldLater whether whoever wears it says its colour: its pieces are then told a colour only to have what of
  *                  theirs goes by it told apart from what does not
  */
-public record Order(String described, Plane view, int size, List<Fact> facts, double reach, boolean toldLater) {
+public record Order(String described, Plane view, int width, int height, List<Fact> facts, double reach,
+                    boolean toldLater) {
 
     public Order {
         facts = List.copyOf(facts);
-        if (size < 4 || Integer.bitCount(size) != 1) {
-            throw new IllegalArgumentException("a bake's pictures are 4, 8, 16 or so on points each way, not " + size);
+        if (Math.min(width, height) < 4 || Integer.bitCount(width) != 1 || Integer.bitCount(height) != 1) {
+            throw new IllegalArgumentException("a bake's pictures are 4, 8, 16 or so on points each way, not " + width
+                    + " by " + height);
         }
         if (facts.isEmpty() || facts.stream().distinct().count() != facts.size()) {
             throw new IllegalArgumentException("a bake says something, and each thing once: " + facts);
@@ -40,12 +44,19 @@ public record Order(String described, Plane view, int size, List<Fact> facts, do
         }
     }
 
+    /** Pictures {@code size} points across and as many down. */
+    public Order(final String described, final Plane view, final int size, final List<Fact> facts, final double reach,
+                 final boolean toldLater) {
+        this(described, view, size, size, facts, reach, toldLater);
+    }
+
     /**
      * The one word a bake is kept and found by: a digest of everything that made it, this and {@code by}, whatever else
      * the baker goes by. Anything changed, another word.
      */
     String word(final String by) {
-        final String all = String.join("\n", by, described, view.toString(), Integer.toString(size), facts.toString(),
+        final String all = String.join("\n", by, described, view.toString(), width == height ? Integer.toString(width)
+                : width + " by " + height, facts.toString(),
                 Double.toString(reach), Boolean.toString(toldLater));
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(all.getBytes(

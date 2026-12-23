@@ -1,5 +1,6 @@
 package com.example.fxsuite.vulkan.worked;
 
+import com.example.fxsuite.vulkan.form.Layers;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.form.Panel;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -9,7 +10,6 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Colour;
 import com.example.fxsuite.vulkan.term.Direction;
 import com.example.fxsuite.vulkan.term.Constant;
-import com.example.fxsuite.vulkan.term.Layers;
 import com.example.fxsuite.vulkan.term.Pictured;
 import com.example.fxsuite.vulkan.term.Point;
 import com.example.fxsuite.vulkan.term.Real;
@@ -51,12 +51,12 @@ class WearingTest {
     void aPlateWhosePictureFacesTheSunOnItsLeftAndAwayOnItsRightIsBrightAndDark() {
         final Surface worn = new Surface(picture(0).colour(), List.of(), none, 8).facing(picture(1).facing());
         final Picture picture = new Worked(new Look(laid, worn), plate, new Vec3(0, 0, 0), camera, side, sky, 1)
-                .wearing(parted, 0).picture(SIZE, SIZE);
+                .wearing(parted).picture(SIZE, SIZE);
         assertEquals(255, picture.part(SIZE / 4, SIZE / 2, 0), 1, "the half that faces the sun");
         assertEquals(51, picture.part(3 * SIZE / 4, SIZE / 2, 0), 1, "the half that faces away: a fifth");
         final Surface plain = new Surface(picture(0).colour(), List.of(), none, 8);
         final Picture flat = new Worked(new Look(laid, plain), plate, new Vec3(0, 0, 0), camera, side, sky, 1)
-                .wearing(parted, 0).picture(SIZE, SIZE);
+                .wearing(parted).picture(SIZE, SIZE);
         assertEquals(flat.at(SIZE / 4, SIZE / 2), flat.at(3 * SIZE / 4, SIZE / 2), "said nothing, one flat plate");
         assertEquals(51, flat.part(SIZE / 4, SIZE / 2, 0), 1, "with the sun along it, lit by none of it");
     }
@@ -83,26 +83,30 @@ class WearingTest {
     @Test
     void whichPictureAThingWearsIsToldWithItAndNotInItsLook() {
         final Look look = new Look(laid, new Surface(picture(0).colour(), List.of(), none, 8));
-        final Layers two = new Layers(1, List.of(new int[] {0xffff0000}, new int[] {0xff0000ff}));
+        final Layers red = new Layers(1, List.of(new int[] {0xffff0000}));
+        final Layers blue = new Layers(1, List.of(new int[] {0xff0000ff}));
         final Light even = new Light(new Vec3(0, -1, 0), new Vec3(0, 0, 0), new Vec3(1, 1, 1));
         final Worked bare = new Worked(look, plate, new Vec3(0, 0, 0), camera, even, sky, 1);
-        assertEquals(0xffff0000, bare.wearing(two, 0).picture(SIZE, SIZE).at(SIZE / 2, SIZE / 2));
-        assertEquals(0xff0000ff, bare.wearing(two, 1).picture(SIZE, SIZE).at(SIZE / 2, SIZE / 2));
+        assertEquals(0xffff0000, bare.wearing(red).picture(SIZE, SIZE).at(SIZE / 2, SIZE / 2));
+        assertEquals(0xff0000ff, bare.wearing(blue).picture(SIZE, SIZE).at(SIZE / 2, SIZE / 2));
     }
 
     @Test
     void onlyALookLaidOutToReadPicturesIsBoundThemAndAnyOtherIsAsItWas() {
         final Surface worn = new Surface(picture(0).colour(), List.of(), none, 8).facing(picture(1).facing());
         final String code = new Look(laid, worn).fragment().code();
-        assertTrue(code.contains("layout(set = 0, binding = 5) uniform sampler2DArray pictures;"));
+        assertTrue(code.contains("layout(set = 1, binding = 0) uniform sampler2DArray pictures[];"));
         assertTrue(code.contains("vec3 faced = "));
         assertFalse(code.contains("normalize(faces)"), "nothing goes by the way its form faces");
         assertThrows(IllegalStateException.class, () -> new Look(new Laid(), worn).fragment());
         final Look plain = new Look(new Laid(), new Surface(new Colour(1, 0, 0), List.of(), none, 8));
         for (final String shader : List.of(plain.fragment().code(), plain.vertex().code())) {
-            assertFalse(shader.contains("pictures") || shader.contains("layer") || shader.contains("faced"), shader);
+            assertFalse(shader.contains("pictures") || shader.contains("wears") || shader.contains("worn")
+                    || shader.contains("faced"), shader);
         }
         assertEquals(new Laid().draw(), laid.draw(), "what a thing is told is laid out alike for both");
+        assertEquals(new Laid().copy(), laid.copy(), "and so is a copy");
+        assertTrue(new Look(laid, worn).vertex().code().contains("worn = wears > 0.0 ? wears : draw.wears;"));
         assertEquals(new Laid(true).picturing(true), new Laid().picturing(true).asking(true));
         assertNotEquals(new Laid(), laid);
     }

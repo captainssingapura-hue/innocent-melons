@@ -9,7 +9,6 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Cuboid;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Looks;
@@ -156,8 +155,8 @@ public final class TowersPlace implements Place {
             final Whole whole = new Whole(card, laid, meshing.pieces(faces));
             lit.put(name, lampsOf.of(faces, now.frame(new Path(name))));
             // where the scene has it, whatever it stands on, and turned as it is there
-            final Copies copies = card.copies(laid, 1).filled(List.of(new Filling(laid.copy()).with("copied",
-                    new StoodAt(now.frame(new Path(name))).matrix().columns())));
+            final Copies copies = card.copies(laid, 1).filled(List.of(laid.copied(new StoodAt(now.frame(
+                    new Path(name))).matrix())));
             all.put(name, new Stood(whole, copies, states));
             if (before != null) {
                 before.whole().close();

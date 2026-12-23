@@ -9,8 +9,10 @@ import com.example.fxsuite.vulkan.bench.Asked;
 import com.example.fxsuite.vulkan.bench.Developing;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
-import com.example.fxsuite.vulkan.device.Pictures;
+import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.device.Print;
 import com.example.fxsuite.vulkan.form.Forming;
+import com.example.fxsuite.vulkan.form.Layers;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.form.Panel;
 import com.example.fxsuite.vulkan.render.Framed;
@@ -27,7 +29,6 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Baked;
 import com.example.fxsuite.vulkan.term.Colour;
 import com.example.fxsuite.vulkan.term.Fact;
-import com.example.fxsuite.vulkan.term.Layers;
 import com.example.fxsuite.vulkan.term.Point;
 import com.example.fxsuite.vulkan.term.Real;
 import com.example.fxsuite.vulkan.term.Scatter;
@@ -156,7 +157,7 @@ class BakedOnTheCardTest {
 
     /** Everything a relief and the sheet that wears it are drawn with. */
     private record Drawing(Canvas canvas, Shaded shadows, Laid laid, Looked real, Looked baked, Shaped relief,
-                           Shaped sheet) {
+                           Shaped sheet, Print print) {
 
         private Picture drawn(final boolean wearing, final Mat4 stands, final Camera camera, final Light light,
                               final Vec3 sky, final boolean shadowed) {
@@ -165,12 +166,17 @@ class BakedOnTheCardTest {
             final Framed framed = new Framed(laid, camera, light, false);
             if (shadowed) {
                 shadows.drawn(canvas, sky, framed, Shadowing.RAYS, new Beam(new Vec3(0, 0, 0), light.sunTowards(), 400,
-                        400), pass -> look.drawn(pass, form, stands, camera, 1),
-                        pass -> look.drawn(pass, form, stands, camera, 1));
+                        400), pass -> drawn(pass, look, form, stands, camera),
+                        pass -> drawn(pass, look, form, stands, camera));
             } else {
-                canvas.drawn(sky, framed.filling(1), pass -> look.drawn(pass, form, stands, camera, 1));
+                canvas.drawn(sky, framed.filling(1), pass -> drawn(pass, look, form, stands, camera));
             }
             return new Picture(SIZE, canvas.pixels());
+        }
+
+        private void drawn(final Pass pass, final Looked look, final Shaped form, final Mat4 stands,
+                           final Camera camera) {
+            look.drawn(pass, form, stands, camera, 1, new Vec3(1, 1, 1), print.place());
         }
     }
 
@@ -183,14 +189,12 @@ class BakedOnTheCardTest {
             System.out.printf("BAKED bumps: %.2f cm out on the mean; baked in %.0f ms%n", front.high(bake.mean()),
                     (System.nanoTime() - began) / 1e6);
             final Laid laid = new Laid().asking(card.rays()).picturing(true);
-            try (Pictures stack = card.pictures(POINTS, ALL.size()); Shaded shadows = new Shaded(card, laid, 256);
+            try (Print print = card.print(bake.worn()); Shaded shadows = new Shaded(card, laid, 256);
                  Looked real = new Looked(card, new Look(laid, squared)); Looked look = new Looked(card,
                     new Look(laid, worn)); Looked dark = new Looked(card, new Look(laid, shaded));
                  Shaped relief = new Shaped(card, laid, relief()); Shaped sheet = new Shaped(card, laid, flat)) {
-                bake.put(stack, 0);
-                canvas.pictured(Optional.of(stack));
-                final Drawing drawing = new Drawing(canvas, shadows, laid, real, look, relief, sheet);
-                final Picture shade = new Drawing(canvas, shadows, laid, real, dark, relief, sheet).drawn(true,
+                final Drawing drawing = new Drawing(canvas, shadows, laid, real, look, relief, sheet, print);
+                final Picture shade = new Drawing(canvas, shadows, laid, real, dark, relief, sheet, print).drawn(true,
                         new Mat4(), before(front, 0), light, day.sky(), false);
                 kept(shade, "bumps-0-baked-and-shaded.png");
                 final Picture bare = drawing.drawn(false, new Mat4(), before(front, 0), light, day.sky(), false);
@@ -229,7 +233,7 @@ class BakedOnTheCardTest {
         final Apart without = new Apart(with.drawn(true, new Mat4(), camera, low, day.sky(), true), there, sky);
         try (Looked heeding = new Looked(card, look)) {
             final Picture taken = new Drawing(with.canvas(), with.shadows(), with.laid(), with.real(), heeding, with
-                    .relief(), with.sheet()).drawn(true, new Mat4(), camera, low, day.sky(), true);
+                    .relief(), with.sheet(), with.print()).drawn(true, new Mat4(), camera, low, day.sky(), true);
             kept(there, "bumps-low-sun-real.png");
             kept(taken, "bumps-low-sun-baked.png");
             final Apart heeded = new Apart(taken, there, sky);
@@ -255,7 +259,7 @@ class BakedOnTheCardTest {
         final Picture there = new Worked(new Look(laid, squared), relief(), new Vec3(0, 0, 0), camera, light,
                 day.sky(), 1).picture(SIZE, SIZE);
         final Picture taken = new Worked(new Look(laid, worn), flat, new Vec3(0, 0, 0), camera, light, day.sky(), 1)
-                .wearing(new Layers(POINTS, bake.pictures()), 0).picture(SIZE, SIZE);
+                .wearing(bake.worn()).picture(SIZE, SIZE);
         kept(there, "bumps-by-java-real.png");
         kept(taken, "bumps-by-java-baked.png");
         final Apart apart = new Apart(taken, there, sky);
@@ -268,13 +272,11 @@ class BakedOnTheCardTest {
         try (Card card = new Card(); Canvas canvas = card.canvas(SIZE, SIZE)) {
             final Bake bake = new Baker(card, new BakeShelf(kept)).baked(order("bumps", front, POINTS), this::bumps);
             final Laid laid = new Laid().asking(card.rays()).picturing(true);
-            try (Pictures stack = card.pictures(POINTS, ALL.size()); Shaded shadows = new Shaded(card, laid, 256);
+            try (Print print = card.print(bake.worn()); Shaded shadows = new Shaded(card, laid, 256);
                  Looked real = new Looked(card, new Look(laid, squared)); Looked look = new Looked(card,
                     new Look(laid, worn)); Shaped relief = new Shaped(card, laid, relief()); Shaped sheet = new Shaped(
                             card, laid, front.sheet(front.high(bake.mean())))) {
-                bake.put(stack, 0);
-                canvas.pictured(Optional.of(stack));
-                final Drawing drawing = new Drawing(canvas, shadows, laid, real, look, relief, sheet);
+                final Drawing drawing = new Drawing(canvas, shadows, laid, real, look, relief, sheet, print);
                 final Light high = day.light().sunAt(60, 200);
                 for (final int round : List.of(0, 90, 180, 270)) {
                     // leant back till it is a slope of 28 degrees, and then turned about the upright
@@ -292,6 +294,36 @@ class BakedOnTheCardTest {
                     System.out.println("BAKED bumps on a slope turned " + round + " degrees: " + apart.said());
                     assertTrue(apart.looked() > 100_000 && apart.mean() < 3, apart.said());
                 }
+            }
+            assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
+        }
+    }
+
+    /** Half as many points up as across, of the same bumps: as if each two of the square ones had been evened. */
+    @Test
+    void aBakeMayHaveFewerPointsOneWayThanTheOtherAndIsTheSameThingSeen() throws IOException {
+        try (Card card = new Card()) {
+            final Baker baker = new Baker(card, new BakeShelf(kept));
+            final Bake square = baker.baked(order("bumps", front, 128), this::bumps);
+            final Order wide = new Order("bumps", front, 128, 64, ALL, 60, false);
+            final Bake oblong = baker.baked(wide, this::bumps);
+            assertEquals(2, baker.made());
+            assertEquals(List.of(128, 64), List.of(oblong.width(), oblong.height()));
+            assertEquals(square.mean(), oblong.mean(), 0.01);
+            for (final Fact fact : List.of(Fact.COLOUR, Fact.RELIEF)) {
+                double apart = 0;
+                for (int point = 0; point < 128 * 64; point++) {
+                    final int above = point / 128 * 2 * 128 + point % 128;
+                    for (int part = 0; part < 24; part += 8) {
+                        apart += Math.abs((oblong.picture(fact)[point] >> part & 0xff) - ((square.picture(fact)[above]
+                                >> part & 0xff) + (square.picture(fact)[above + 128] >> part & 0xff)) / 2.0);
+                    }
+                }
+                assertTrue(apart / (128 * 64 * 3) < 1.5, fact + ": " + apart / (128 * 64 * 3));
+            }
+            final Bake again = baker.kept(wide).orElseThrow();
+            for (final Fact fact : ALL) {
+                assertArrayEquals(oblong.picture(fact), again.picture(fact), "kept as it was made");
             }
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");
         }
@@ -316,12 +348,10 @@ class BakedOnTheCardTest {
             }
             assertEquals(0, front.high(bake.mean()), 0.02);
             final Laid laid = new Laid().asking(card.rays()).picturing(true);
-            try (Pictures stack = card.pictures(64, ALL.size()); Shaded shadows = new Shaded(card, laid, 256);
+            try (Print print = card.print(bake.worn()); Shaded shadows = new Shaded(card, laid, 256);
                  Looked real = new Looked(card, new Look(laid, plain)); Looked look = new Looked(card,
                     new Look(laid, worn)); Shaped flat = new Shaped(card, laid, plate); Shaped sheet = new Shaped(card,
                             laid, front.sheet(0))) {
-                bake.put(stack, 0);
-                canvas.pictured(Optional.of(stack));
                 final Camera camera = before(front, 20);
                 for (final boolean truly : List.of(false, true)) {
                     final Daylight time = truly ? new com.example.fxsuite.vulkan.worked.Truly().set(35, 240, false)
@@ -331,7 +361,7 @@ class BakedOnTheCardTest {
                     canvas.drawn(time.sky(), framed.filling(1), pass -> real.drawn(pass, flat, stands, camera, 1));
                     final Picture there = new Picture(SIZE, canvas.pixels());
                     canvas.drawn(time.sky(), framed.filling(1), pass -> look.drawn(pass, sheet, new Mat4(), camera,
-                            1));
+                            1, new Vec3(1, 1, 1), print.place()));
                     final Picture taken = new Picture(SIZE, canvas.pixels());
                     kept(there, "plain-" + (truly ? "true" : "as-it-was") + "-real.png");
                     kept(taken, "plain-" + (truly ? "true" : "as-it-was") + "-baked.png");
@@ -416,13 +446,11 @@ class BakedOnTheCardTest {
         try {
             for (int way = 0; way < 2; way++) {
                 System.setProperty("vulkan.slanted", way == 0 ? "1" : "16");
-                try (Card card = new Card(); Canvas canvas = card.canvas(SIZE, SIZE); Pictures stack = card.pictures(
-                        1024, 1); Looked look = new Looked(card, new Look(laid, paved)); Shaped sheet = new Shaped(card,
-                                laid, ground.sheet(0))) {
-                    stack.filled(0, pictured);
-                    canvas.pictured(Optional.of(stack));
+                try (Card card = new Card(); Canvas canvas = card.canvas(SIZE, SIZE); Print print = card.print(
+                        new Layers(1024, List.of(pictured))); Looked look = new Looked(card, new Look(laid, paved));
+                     Shaped sheet = new Shaped(card, laid, ground.sheet(0))) {
                     canvas.drawn(day.sky(), new Framed(laid, low, light).filling(1), pass -> look.drawn(pass, sheet,
-                            new Mat4(), low, 1));
+                            new Mat4(), low, 1, new Vec3(1, 1, 1), print.place()));
                     final Picture picture = new Picture(SIZE, canvas.pixels());
                     kept(picture, "paving-seen-low-" + (way == 0 ? "read-evenly" : "read-along-the-slant") + ".png");
                     told[way] = contrast(picture);

@@ -3,9 +3,10 @@ package com.example.fxsuite.vulkan.term;
 import java.util.List;
 
 /**
- * What is read of a picture at a place: done to how far across it the place is, how far down, and which layer of the
- * stack it is ({@link Worn}). What comes of it is not told by those three alone, but by what is in the pictures: in
- * the shader the stack the frame is drawn with, in Java's working the pictures the sample gives ({@link Layers}).
+ * What is read of a picture at a place: done to how far across it the place is, how far down, and which layer of it is
+ * read ({@link Worn}). What comes of it is not told by those three alone, but by what is in the picture: in the shader
+ * the one of the frame's list that the thing drawn is told, in Java's working the one the sample gives
+ * ({@link com.example.fxsuite.vulkan.form.Layers}).
  */
 public enum Reading implements Op {
     /** Its red, green and blue there. */

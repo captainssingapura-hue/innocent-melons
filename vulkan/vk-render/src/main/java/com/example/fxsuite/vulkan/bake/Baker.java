@@ -66,7 +66,7 @@ public final class Baker {
 
     /** What is kept of what {@code order} asks; none, where it is to be baked. */
     public Optional<Bake> kept(final Order order) {
-        return shelf.taken(word(order), order.size(), order.facts());
+        return shelf.taken(word(order), order.width(), order.height(), order.facts());
     }
 
     /** What {@code order} asks, of a thing of {@code pieces}, to be made step by step with what {@code kiln} keeps. */

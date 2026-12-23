@@ -81,11 +81,18 @@ record Slope(Tiled tiles) {
         }
     }
 
-    /** What is asked of the baker: pictures {@code size} points each way, their colour told by whoever wears them. */
+    /**
+     * What is asked of the baker: pictures {@code size} points across and as few up the slope as leave a point no
+     * taller than it is wide, for a slope is much wider than it is long; their colour told by whoever wears them.
+     */
     Order order(final int size) {
+        final Plane view = view(tiles.slopes().getFirst());
+        int up = size;
+        while (up > 4 && view.tall() / (up / 2) <= view.wide() / size) {
+            up /= 2;
+        }
         return new Order("the field of a tiled roof's slope, formed as " + FORMED + ": " + tiles + "\n" + new Look(
-                new Laid(), surface()).fragment().code(), view(tiles.slopes().getFirst()), size, List.of(Fact.values()),
-                REACH, true);
+                new Laid(), surface()).fragment().code(), view, size, up, List.of(Fact.values()), REACH, true);
     }
 
     private Surface surface() {
@@ -106,13 +113,17 @@ record Slope(Tiled tiles) {
      */
     private Plane view(final Bed bed) {
         final Courses up = tiles.up();
-        final double length = tiles.arc().tile().length();
-        final double low = up.first() + up.exposed();
-        final double high = up.first() + (up.count() - 1) * up.exposed() + length * Math.cos(up.tilt());
-        final double over = length * Math.sin(up.tilt()) + tiles.covers() + tiles.arc().outer();
+        return view(bed, up.first() + up.exposed(), up.first() + (up.count() - 1) * up.exposed() + tiles.arc().tile()
+                .length() * Math.cos(up.tilt()), tiles.pans() * tiles.apart());
+    }
+
+    /** So wide of the slope on {@code bed}, from {@code low} up it to {@code high}, looked at the same way. */
+    private Plane view(final Bed bed, final double low, final double high, final double wide) {
+        final double over = tiles.arc().tile().length() * Math.sin(tiles.up().tilt()) + tiles.covers() + tiles.arc()
+                .outer();
         // to the right of whoever looks at a slope from before it is back along its foot
-        return new Plane(vec(bed.at(0, (low + high) / 2, 0)), vec(bed.aside().times(-1)), vec(bed.up()), tiles.pans()
-                * tiles.apart(), high - low, over + ROOM, ROOM);
+        return new Plane(vec(bed.at(0, (low + high) / 2, 0)), vec(bed.aside().times(-1)), vec(bed.up()), wide, high
+                - low, over + ROOM, ROOM);
     }
 
     /** How far over the deck {@code bake} has the tiles, on the mean. */
@@ -127,6 +138,20 @@ record Slope(Tiled tiles) {
     Mesh sheets(final Tiled roof, final Bake bake) {
         return new Merged(roof.slopes().stream().map(bed -> new Merged.Placed(view(bed).sheet(high(bake)), new Mat4()))
                 .toList()).mesh();
+    }
+
+    /**
+     * What wears {@code bake} on {@code roof} where not even its outline is laid: a flat sheet over the whole of each
+     * slope, from the lower ends of the lowest course to where the two meet over the ridge, and from verge to verge.
+     * It wears the field's picture drawn out over all of it, by a tile or so in a whole slope.
+     */
+    Mesh covers(final Tiled roof, final Bake bake) {
+        final double high = high(bake);
+        return new Merged(roof.slopes().stream().map(bed -> {
+            final double ridge = -(bed.foot().along() + bed.out().along() * high) / bed.up().along();
+            return new Merged.Placed(view(bed, roof.up().first(), ridge, roof.pans() * roof.apart() + roof.arc().tile()
+                    .wide()).sheet(high), new Mat4());
+        }).toList()).mesh();
     }
 
     /** What a sheet is told for its colour, on a roof of {@code clay}. */

@@ -23,7 +23,7 @@ record Composed(Order order, Map<Taken.What, Evened> all, Optional<Evened> own) 
 
     Bake bake() {
         final Evened any = all.values().iterator().next();
-        final int points = order.size() * order.size();
+        final int points = order.width() * order.height();
         final boolean[] full = new boolean[points];
         int covered = 0;
         for (int point = 0; point < points; point++) {
@@ -35,9 +35,9 @@ record Composed(Order order, Map<Taken.What, Evened> all, Optional<Evened> own) 
         }
         final List<int[]> pictures = order.facts().stream().map(fact -> picture(fact, points)).toList();
         if (covered < points) {
-            pictures.forEach(picture -> new Spread(order.size()).over(picture, full));
+            pictures.forEach(picture -> new Spread(order.width(), order.height()).over(picture, full));
         }
-        return new Bake(order.size(), order.facts(), pictures, mean(points));
+        return new Bake(order.width(), order.height(), order.facts(), pictures, mean(points));
     }
 
     private int[] picture(final Fact fact, final int points) {

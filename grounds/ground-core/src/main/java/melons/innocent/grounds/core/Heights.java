@@ -45,6 +45,15 @@ public interface Heights extends Scalar {
     }
 
     /**
+     * The houses whose middles are within {@code reach} of a spot, across or along: the very ones {@link #houses} gives
+     * there, worked out for that ground alone, so whoever goes about among them need keep no list of all.
+     */
+    default List<Housed> houses(final double across, final double along, final double reach,
+                                final DoubleBinaryOperator high) {
+        return List.of();
+    }
+
+    /**
      * What the heights know to grow on the land, as stand-ins where {@code high} says the land is: nothing, unless
      * the heights say so.
      */

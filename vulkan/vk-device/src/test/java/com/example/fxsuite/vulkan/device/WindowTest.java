@@ -124,6 +124,6 @@ class WindowTest {
 
     private Filling told() {
         return new Filling(laid.draw()).with("placed", camera.placed(new Vec3(0, 0, 0)).columns())
-                .with("coarsened", 1).with("tint", 1, 1, 1).with("layer", 0);
+                .with("coarsened", 1).with("tint", 1, 1, 1).with("wears", 0);
     }
 }

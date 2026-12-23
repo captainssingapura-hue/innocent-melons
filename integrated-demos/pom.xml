@@ -36,6 +36,8 @@
         <module>the-base-map</module>
         <module>mount-everest</module>
         <module>the-ao-tai-ridge</module>
+        <!-- A piece of the valley north of that ridge with everything on it: woods, fields, waters, a village. -->
+        <module>the-mini-map</module>
         <!-- A walk with a map of its roads beside it; a variant of one of those that has a road: the ridge with that
              along it; and level land with roads of every kind. -->
         <module>road-walks</module>

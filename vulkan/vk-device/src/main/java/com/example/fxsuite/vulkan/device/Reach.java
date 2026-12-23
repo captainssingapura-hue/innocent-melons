@@ -23,8 +23,9 @@ import static org.lwjgl.vulkan.VK13.*;
 /**
  * The card as the kit's own classes reach it: the card chosen, opened; the queue its commands are sent down; and the
  * owner of whatever is made on it for others. Opened with what the kit draws by: drawing straight to a picture's
- * views, with no pass described ahead; and, where the card has it, with what answers rays and what reads pictures
- * finely along a slant. Nothing made on it outlives it: its own owner closes it last of all.
+ * views, with no pass described ahead; and, where the card has it, with what answers rays, what keeps a long
+ * list of pictures and what reads them finely along a slant. Nothing made on it outlives it: its own owner closes it
+ * last of all.
  */
 final class Reach {
 
@@ -36,6 +37,8 @@ final class Reach {
     private final Holding holding = new Holding();
     /** Whether it was opened to answer rays. */
     private final boolean rays;
+    /** Whether it was opened to keep a long list of pictures. */
+    private final boolean lists;
     /** How many readings of a picture it takes along a slant, at the most. */
     private final float slanted;
 
@@ -52,9 +55,14 @@ final class Reach {
                     .queueFamilyIndex(chosen.family()).pQueuePriorities(stack.floats(1));
             final VkPhysicalDeviceVulkan13Features drawnBy = VkPhysicalDeviceVulkan13Features.calloc(stack)
                     .sType$Default().dynamicRendering(true);
+            final Listed listed = new Listed(chosen.card());
+            this.lists = listed.can();
+            final VkPhysicalDeviceVulkan12Features switched = listed.asked(VkPhysicalDeviceVulkan12Features.calloc(
+                    stack).sType$Default().bufferDeviceAddress(rays));
             if (rays) {
-                drawnBy.pNext(rayed(stack));
+                switched.pNext(rayed(stack));
             }
+            drawnBy.pNext(switched.address());
             final Slanted reading = new Slanted(chosen.card());
             this.slanted = reading.readings();
             final PointerBuffer extensions = stack.mallocPointer(opened.size());
@@ -81,11 +89,8 @@ final class Reach {
                 VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR.calloc(stack).sType$Default()
                         .rayTracingPositionFetch(true);
         asks.pNext(reads.address());
-        final VkPhysicalDeviceAccelerationStructureFeaturesKHR keeps =
-                VkPhysicalDeviceAccelerationStructureFeaturesKHR.calloc(stack).sType$Default()
-                        .accelerationStructure(true).pNext(asks.address());
-        return VkPhysicalDeviceVulkan12Features.calloc(stack).sType$Default().bufferDeviceAddress(true)
-                .pNext(keeps.address()).address();
+        return VkPhysicalDeviceAccelerationStructureFeaturesKHR.calloc(stack).sType$Default()
+                .accelerationStructure(true).pNext(asks.address()).address();
     }
 
     /**
@@ -94,6 +99,11 @@ final class Reach {
      */
     boolean rays() {
         return rays;
+    }
+
+    /** Whether the card keeps a long list of pictures for its looks to read any of ({@link Listed}). */
+    boolean lists() {
+        return lists;
     }
 
     /**

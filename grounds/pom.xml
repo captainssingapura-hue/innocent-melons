@@ -43,6 +43,8 @@
         <module>ground-tenancies</module>
         <!-- The base test of the ride tried on a village house, its tiled roof with it. -->
         <module>ground-houses</module>
+        <!-- A land's stand-in houses as true ones: a whole village of frame houses, gone about and walked into. -->
+        <module>ground-villages</module>
     </modules>
 
     <dependencyManagement>

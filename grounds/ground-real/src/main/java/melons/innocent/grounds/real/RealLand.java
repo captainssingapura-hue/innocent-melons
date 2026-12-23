@@ -83,6 +83,17 @@ public record RealLand(Place place, Sampled heights, Heights shape, List<Lake> l
     /** What is said of it. */
     public String said() {
         return String.format("%s as it is measured, its highest point %.0f m over the sea; heights are over %.0f m",
-                place.name(), heights.most(), heights.base());
+                place.name(), heights.of(place) ? heights.most() : most(), heights.base());
+    }
+
+    /** How high over the sea the highest of its points is, where it is a piece of what was measured. */
+    private double most() {
+        double most = -Double.MAX_VALUE;
+        for (double x = -50 * place.wide(); x <= 50 * place.wide(); x += APART) {
+            for (double z = -50 * place.deep(); z <= 50 * place.deep(); z += APART) {
+                most = Math.max(most, shape.high(x, z));
+            }
+        }
+        return heights.base() + most / 100;
     }
 }

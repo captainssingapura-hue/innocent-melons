@@ -26,7 +26,7 @@ public enum Shown {
     }
 
     /** What {@code -Dhouses.tiles=} asks: {@code real}, {@code baked} or {@code near}; near, unless it says. */
-    Shown asked() {
+    public Shown asked() {
         final String asked = System.getProperty("houses.tiles", "near");
         return Stream.of(values()).filter(one -> one.name().toLowerCase(Locale.ROOT).equals(asked)).findFirst()
                 .orElse(NEAR);

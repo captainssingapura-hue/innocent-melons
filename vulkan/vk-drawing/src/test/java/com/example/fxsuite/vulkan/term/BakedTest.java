@@ -1,5 +1,6 @@
 package com.example.fxsuite.vulkan.term;
 
+import com.example.fxsuite.vulkan.form.Layers;
 import com.example.fxsuite.vulkan.space.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -87,7 +88,7 @@ class BakedTest {
         final double out = Math.sin(Math.toRadians(high));
         return new Reckoning(new Baked(List.of(Fact.HORIZON), new Real(0.5), new Real(0.5)).sunned(new Upon()).node())
                 .at(new Worn().given(new Sample().with("faces", 0, 0, -1).with("frame.sunTowards", -right * along, -up
-                        * along, out), new Layers(1, List.of(new int[] {horizon})), 0))[0];
+                        * along, out), new Layers(1, List.of(new int[] {horizon}))))[0];
     }
 
     private Vec3 upon(final Vec3 said, final Vec3 faces) {
@@ -98,7 +99,7 @@ class BakedTest {
 
     private double[] at(final Node read, final int colour, final int facing, final int relief) {
         return new Reckoning(read).at(new Worn().given(new Sample(), new Layers(1, List.of(new int[] {colour},
-                new int[] {facing}, new int[] {relief})), 0));
+                new int[] {facing}, new int[] {relief}))));
     }
 
     private void same(final Vec3 expected, final Vec3 found) {

@@ -53,6 +53,13 @@
             <artifactId>tx-materials</artifactId>
         </dependency>
         <dependency>
+            <!-- for a wood and tiled houses baked in one frame -->
+            <groupId>melons.innocent.towers</groupId>
+            <artifactId>house-walk</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>

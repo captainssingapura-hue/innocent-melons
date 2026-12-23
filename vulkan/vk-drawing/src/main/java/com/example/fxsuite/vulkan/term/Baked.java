@@ -3,8 +3,8 @@ package com.example.fxsuite.vulkan.term;
 import java.util.List;
 
 /**
- * A bake as a surface wears it: pictures of a finer thing seen straight on, one to each of {@code facts} in their
- * order, the first the first of the layers the thing drawn is told; read {@code across} them from their left and
+ * A bake as a surface wears it: a picture of a finer thing seen straight on, a layer to each of {@code facts} in their
+ * order; read {@code across} them from their left and
  * {@code down} them from their top, each from nothing to one. What each says is read by its own name here, and a fact
  * not among them is refused.
  */

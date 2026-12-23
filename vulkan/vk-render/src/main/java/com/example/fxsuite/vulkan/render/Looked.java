@@ -6,13 +6,13 @@ import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Drawing;
 import com.example.fxsuite.vulkan.device.Part;
 import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.form.Layers;
 import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Look;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Colour;
-import com.example.fxsuite.vulkan.term.Layers;
 import com.example.fxsuite.vulkan.term.Reckoning;
 import com.example.fxsuite.vulkan.term.Seen;
 import com.example.fxsuite.vulkan.term.Tint;
@@ -24,16 +24,16 @@ import java.util.List;
 /**
  * A look on the card, built once, to draw any form with: so one material is drawn on many shapes, and many shapes
  * need no look of their own each. A form is drawn with it standing wherever it is said to stand. A look whose
- * surface is seen through is built to be mixed with what is already drawn. A look whose surface reads pictures reads
- * them from the stack its frame is drawn with, and is told with each form which layer of it is the first of the
- * form's own; so forms of any number of pictures are drawn with the one look. Closed, it is gone from the card.
+ * surface is seen through is built to be mixed with what is already drawn. A look whose surface reads a picture reads
+ * it from the card's list of them, and is told with each form, or with each copy, the place of the one it wears; so
+ * forms of any number of pictures are drawn with the one look. Closed, it is gone from the card.
  */
 public final class Looked implements AutoCloseable {
 
     private static final String PLACED = "placed";
     private static final String COARSENED = "coarsened";
     private static final String TINT = "tint";
-    private static final String LAYER = "layer";
+    private static final String WEARS = "wears";
     private static final int WHITE = 0xffffffff;
     private static final int PLACES = 8;
     /** How much a pixel covers, centimetres, where a look is taken to be seen from afar. */
@@ -57,7 +57,7 @@ public final class Looked implements AutoCloseable {
     }
 
     /**
-     * The same, {@code worn} being what the pictures its surface reads come to from afar, those of any one thing it is
+     * The same, {@code worn} being what the picture its surface reads comes to from afar, that of any one thing it is
      * to draw: what a ray that meets such a thing is answered by, scaled by the thing's own colour ({@link #afar}).
      */
     public Looked(final Card card, final Look look, final Layers worn) {
@@ -93,15 +93,15 @@ public final class Looked implements AutoCloseable {
      * One of the look's colours from afar, a white thing wearing it: its surface's own colour, or its glow, where a
      * pixel covers some metres, so every pattern in it has come to its average, taken over a few places. It is what
      * a thing drawn with the look answers a ray that meets it, scaled by the thing's own colour: the first lit as the
-     * thing is where it is met, the glow as it is, lit by nothing. What pictures each thing will wear is not known
-     * here: they are taken to be {@code worn}, and white where nothing was said of them.
+     * thing is where it is met, the glow as it is, lit by nothing. What picture each thing will wear is not known
+     * here: it is taken to be {@code worn}, and white where nothing was said of it.
      */
     private Vec3 afar(final Colour of, final Layers worn) {
         final Reckoning colour = new Reckoning(of.node());
         Vec3 sum = new Vec3(0, 0, 0);
         for (int place = 0; place < PLACES; place++) {
             final double[] there = colour.at(new Worn().given(new Tint().given(new Seen().sample(new Vec3(37.0
-                    * place, 53.0 * place, 71.0 * place), AFAR), 1, 1, 1), worn, 0));
+                    * place, 53.0 * place, 71.0 * place), AFAR), 1, 1, 1), worn));
             sum = sum.plus(new Vec3(there[0], there[1], there[2]));
         }
         return sum.times(1.0 / PLACES);
@@ -143,12 +143,13 @@ public final class Looked implements AutoCloseable {
     }
 
     /**
-     * The same, the thing drawn wearing the pictures of the frame's stack from layer {@code layer} on, counted from
-     * nothing: for a look whose surface reads pictures. A look that reads none is not changed by it.
+     * The same, the thing drawn wearing the picture whose place in the card's list is {@code wears} ({@link
+     * com.example.fxsuite.vulkan.device.Print#place}): for a look whose surface reads one. A look that reads none is
+     * not changed by it.
      */
     public void drawn(final Pass pass, final Shaped form, final Mat4 stands, final Camera camera,
-                      final double coarsened, final Vec3 tint, final int layer) {
-        pass.draw(drawing, form.sent(), told(stands, camera, coarsened, tint, layer));
+                      final double coarsened, final Vec3 tint, final int wears) {
+        pass.draw(drawing, form.sent(), told(stands, camera, coarsened, tint, wears));
     }
 
     /**
@@ -170,14 +171,14 @@ public final class Looked implements AutoCloseable {
         return told(stands, camera, coarsened, tint, 0);
     }
 
-    /** The same, of a thing wearing the pictures of the frame's stack from layer {@code layer} on. */
+    /** The same, of a thing wearing the picture whose place in the card's list is {@code wears}. */
     public Filling told(final Mat4 stands, final Camera camera, final double coarsened, final Vec3 tint,
-                        final int layer) {
+                        final int wears) {
         return new Filling(laid.draw())
                 .with(PLACED, camera.placed(new Vec3(0, 0, 0)).times(stands).columns())
                 .with(COARSENED, coarsened)
                 .with(TINT, tint.x(), tint.y(), tint.z())
-                .with(LAYER, layer);
+                .with(WEARS, wears);
     }
 
     /**
@@ -186,7 +187,7 @@ public final class Looked implements AutoCloseable {
      */
     public Answered answered(final Vec3 tint) {
         return new Answered(drawing, new Filling(laid.draw()).with(PLACED, new Mat4().columns()).with(COARSENED, 1)
-                .with(TINT, tint.x(), tint.y(), tint.z()).with(LAYER, 0));
+                .with(TINT, tint.x(), tint.y(), tint.z()).with(WEARS, 0));
     }
 
     /** {@code form} drawn as every one of {@code copies} in one draw, told what {@code told} says. */

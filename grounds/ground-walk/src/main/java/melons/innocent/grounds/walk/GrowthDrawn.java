@@ -2,12 +2,11 @@ package melons.innocent.grounds.walk;
 
 import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.texture.materials.Surfaced;
+import com.example.fxsuite.vulkan.bake.Gallery;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
-import com.example.fxsuite.vulkan.device.Pictures;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Whole;
@@ -23,7 +22,6 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.TreeMap;
 
 /**
@@ -48,7 +46,8 @@ public final class GrowthDrawn implements AutoCloseable {
     private final int grown;
     private final double low = Double.parseDouble(System.getProperty("land.growth.low", "700")) * 100;
 
-    public GrowthDrawn(final Card card, final Laid laid, final Relief land) {
+    /** What grows on {@code land}, its far woods' baked pictures among those of {@code gallery}. */
+    public GrowthDrawn(final Card card, final Laid laid, final Relief land, final Gallery gallery) {
         this.looks = new Looks(card, laid);
         final List<Grown> all = land.heights().map(heights -> heights.grown(land::high)).orElse(List.of());
         this.grown = all.size();
@@ -65,10 +64,10 @@ public final class GrowthDrawn implements AutoCloseable {
             final Spot first = cell.getValue().getFirst().foot();
             cells.add(new Cell(sort, (Math.floor(first.across() / CELL) + 0.5) * CELL, (Math.floor(first.along()
                     / CELL) + 0.5) * CELL, card.copies(laid, cell.getValue().size()).filled(cell.getValue().stream()
-                            .map(one -> new Filling(laid.copy()).with("copied", formed.placed(one).columns()))
+                            .map(one -> laid.copied(formed.placed(one)))
                             .toList()).standing(false)));
         }
-        this.woods = new WoodsDrawn(card, laid, land, all);
+        this.woods = new WoodsDrawn(card, laid, land, all, gallery);
     }
 
     /** How many things grow. */
@@ -84,11 +83,6 @@ public final class GrowthDrawn implements AutoCloseable {
     /** Whether everything the last view wants is on the card. */
     public boolean settled() {
         return woods.settled();
-    }
-
-    /** The stack of pictures its far woods wear, where they wear any. */
-    public Optional<Pictures> pictures() {
-        return woods.pictures();
     }
 
     /** What may be set of it while it is walked. */

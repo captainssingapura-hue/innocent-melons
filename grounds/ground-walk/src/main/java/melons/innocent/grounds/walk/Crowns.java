@@ -33,7 +33,7 @@ final class Crowns {
 
     /** What {@code bake}, taken of {@code cell} through {@code view}, has. */
     Crowns(final WoodCell cell, final Plane view, final Bake bake) {
-        this.size = bake.size();
+        this.size = bake.width();
         this.point = WoodCell.SIZE / size;
         final int[] relief = bake.picture(Fact.RELIEF);
         this.over = new double[relief.length];

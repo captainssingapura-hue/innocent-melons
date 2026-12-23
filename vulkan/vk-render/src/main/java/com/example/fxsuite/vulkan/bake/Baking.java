@@ -65,7 +65,7 @@ public final class Baking implements AutoCloseable {
         asked.forEach(what -> pieces.forEach(piece -> steps.add(() -> kiln.look(piece.surface(), what))));
         pieces.forEach(piece -> steps.add(() -> sat.add(sent(piece))));
         if (order.toldLater()) {
-            final Evened untold = new Evened(order.size(), PIXELS);
+            final Evened untold = new Evened(order.width(), order.height(), PIXELS);
             own = Optional.of(untold);
             parts(Taken.What.COLOUR, true, untold);
         }
@@ -73,7 +73,7 @@ public final class Baking implements AutoCloseable {
             steps.add(() -> kiln.gathering(this).stood(pass -> pieces(pass, asked.getFirst(), false)));
         }
         for (final Taken.What what : asked) {
-            final Evened evened = new Evened(order.size(), PIXELS);
+            final Evened evened = new Evened(order.width(), order.height(), PIXELS);
             all.put(what, evened);
             parts(what, false, evened);
         }
@@ -83,8 +83,7 @@ public final class Baking implements AutoCloseable {
         final Sent sent = kiln.card().sent(new Packed(laid.point(), piece.mesh()));
         return new Sat(piece, sent, new Mat4(order.view().middle().times(-1)).times(piece.stands()).columns(),
                 piece.copies().isEmpty() ? Optional.empty() : Optional.of(kiln.card().copies(laid, piece.copies()
-                        .size()).filled(piece.copies().stream().map(copy -> new Filling(laid.copy()).with("copied", copy
-                                .columns())).toList())));
+                        .size()).filled(piece.copies().stream().map(copy -> laid.copied(copy)).toList())));
     }
 
     private List<Taken.What> drawnFor(final Fact fact) {
@@ -110,7 +109,7 @@ public final class Baking implements AutoCloseable {
     private void part(final Taken.What what, final boolean untold, final Evened evened, final int column,
                       final int row) {
         final Plane view = order.view();
-        final Canvas canvas = kiln.canvas(order.size());
+        final Canvas canvas = kiln.canvas(order.width(), order.height());
         final Filling frame = new Taken(laid, sat.getFirst().piece().surface(), what, PIXELS).framed(view, view
                 .part(column, row, PIXELS), EASED, order.reach());
         final Consumer<Pass> drawing = pass -> pieces(pass, what, untold);
@@ -119,8 +118,7 @@ public final class Baking implements AutoCloseable {
         } else {
             canvas.drawn(new Vec3(0, 0, 0), frame, drawing);
         }
-        final int each = order.size() / PIXELS;
-        evened.taken(column * each, row * each, order.size(), canvas.pixels());
+        evened.taken(column * order.width() / PIXELS, row * order.height() / PIXELS, order.width(), canvas.pixels());
     }
 
     /** Every piece drawn; those that only stand, only where what stands is gathered. */
@@ -129,7 +127,7 @@ public final class Baking implements AutoCloseable {
             if (one.piece().shown() || pass.gathers()) {
                 final Vec3 tint = untold ? new Vec3(0, 0, 0) : one.piece().tint();
                 final Filling told = new Filling(laid.draw()).with("placed", one.placed()).with("coarsened", 1)
-                        .with("tint", tint.x(), tint.y(), tint.z()).with("layer", 0);
+                        .with("tint", tint.x(), tint.y(), tint.z()).with("wears", 0);
                 one.copies().ifPresentOrElse(copies -> pass.draw(kiln.look(one.piece().surface(), what), one
                         .sent(), told, copies), () -> pass.draw(kiln.look(one.piece().surface(), what), one
                                 .sent(), told));

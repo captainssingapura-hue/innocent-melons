@@ -3,8 +3,8 @@ package melons.innocent.houses.walk;
 import com.example.fxsuite.vulkan.bake.Bake;
 import com.example.fxsuite.vulkan.bake.BakeShelf;
 import com.example.fxsuite.vulkan.bake.Baker;
+import com.example.fxsuite.vulkan.bake.Gallery;
 import com.example.fxsuite.vulkan.device.Card;
-import com.example.fxsuite.vulkan.device.Pictures;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Look;
@@ -23,36 +23,41 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalInt;
 
 /**
- * The bakes of several roofs' slopes on the card, one to each slope that is laid otherwise than the rest: a stack of
- * their pictures, and the one look every sheet that wears any of them is drawn with, told which are its own and the
- * colour of its clay. Baked, or found kept, as this is made. Closed, they are gone from the card.
+ * The bakes of several roofs' slopes, one to each slope that is laid otherwise than the rest, and the one look every
+ * sheet that wears any of them is drawn with, told which is its own and the colour of its clay. Baked, or found kept,
+ * as this is made; and each has its picture on the card while there is room for it among all the baked pictures of the
+ * place ({@link Gallery}), the nearest roof's first. Closed, they are gone from the card.
  */
 final class Slopes implements AutoCloseable {
 
-    /** A slope's bake, and which layer of the stack is its first. */
-    record Kept(Bake bake, int layer) {
+    /** A slope's bake, and where its picture is on the card. */
+    private record Kept(Bake bake, Gallery.Room room) {
     }
 
     private final Map<Slope, Kept> all = new LinkedHashMap<>();
     private final int made;
     private final double seconds;
-    private Pictures stack;
+    private final int size;
+    private final Gallery gallery;
     private Looked look;
 
-    /** Each of {@code slopes} baked in pictures {@code size} points each way, its looks laid out as {@code laid}. */
-    Slopes(final Card card, final Laid laid, final List<Slope> slopes, final int size) {
+    /**
+     * Each of {@code slopes} baked in pictures {@code size} points across, its look laid out as {@code laid}; to be on
+     * the card among those of {@code gallery}.
+     */
+    Slopes(final Card card, final Laid laid, final List<Slope> slopes, final int size, final Gallery gallery) {
+        this.size = size;
+        this.gallery = gallery;
         final long began = System.nanoTime();
         final List<Slope> each = slopes.stream().distinct().toList();
-        final int facts = Fact.values().length;
         try {
             final Baker baker = new Baker(card, new BakeShelf());
-            stack = card.pictures(size, facts * each.size());
             for (final Slope slope : each) {
-                final Kept kept = new Kept(baker.baked(slope.order(size), slope::pieces), facts * all.size());
-                kept.bake().put(stack, kept.layer());
-                all.put(slope, kept);
+                final Bake bake = baker.baked(slope.order(size), slope::pieces);
+                all.put(slope, new Kept(bake, gallery.room(bake.width(), bake.height(), bake.facts().size())));
             }
             made = baker.made();
             look = new Looked(card, new Look(laid.picturing(true), worn()), all.values().iterator().next().bake()
@@ -84,12 +89,32 @@ final class Slopes implements AutoCloseable {
         return all.size();
     }
 
-    Kept of(final Slope slope) {
-        return all.get(slope);
+    Bake of(final Slope slope) {
+        return all.get(slope).bake();
     }
 
-    Pictures stack() {
-        return stack;
+    /**
+     * Each slope's picture asked for as much as the nearest roof that would wear it is near, as {@code nearest} says,
+     * or not at all where none is said; and put on the card where there is room.
+     */
+    void wanted(final Map<Slope, Double> nearest) {
+        all.forEach((slope, kept) -> {
+            if (nearest.containsKey(slope)) {
+                kept.room().wanted(nearest.get(slope));
+            } else {
+                kept.room().unwanted();
+            }
+        });
+        for (final Kept kept : all.values()) {
+            if (kept.room().granted() && kept.room().print().isEmpty()) {
+                kept.room().put(kept.bake().worn());
+            }
+        }
+    }
+
+    /** The place of a slope's picture in the card's list: none, where there is no room for it and it is not there. */
+    OptionalInt place(final Slope slope) {
+        return all.get(slope).room().print().map(print -> OptionalInt.of(print.place())).orElse(OptionalInt.empty());
     }
 
     Looked look() {
@@ -99,7 +124,7 @@ final class Slopes implements AutoCloseable {
     /** In a few words, what they are and how they came. */
     String said() {
         return String.format(Locale.ENGLISH, "%d slopes baked, %d of them now and the rest kept, %d points"
-                + " each way, in %.2f s", all.size(), made, stack.size(), seconds);
+                + " across, in %.2f s", all.size(), made, size, seconds);
     }
 
     @Override
@@ -107,8 +132,7 @@ final class Slopes implements AutoCloseable {
         if (look != null) {
             look.close();
         }
-        if (stack != null) {
-            stack.close();
-        }
+        all.values().forEach(kept -> gallery.left(kept.room()));
+        all.clear();
     }
 }

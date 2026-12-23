@@ -11,7 +11,6 @@ import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Block;
 import com.example.fxsuite.vulkan.form.Cuboid;
 import com.example.fxsuite.vulkan.form.Drum;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Looks;
@@ -124,10 +123,8 @@ public final class RidePlace implements Place {
     @Override
     public void readied(final Camera camera) {
         walking.ifPresent(engines -> engines.chosen(figure.step()));
-        decked.filled(List.of(new Filling(laid.copy()).with("copied", stands(new Path(OnTheRide.SHUTTLE, "deck"))
-                .columns())));
-        drawn.forEach(one -> one.copies().filled(List.of(new Filling(laid.copy()).with("copied",
-                stands(one.path()).columns()))));
+        decked.filled(List.of(laid.copied(stands(new Path(OnTheRide.SHUTTLE, "deck")))));
+        drawn.forEach(one -> one.copies().filled(List.of(laid.copied(stands(one.path())))));
     }
 
     @Override

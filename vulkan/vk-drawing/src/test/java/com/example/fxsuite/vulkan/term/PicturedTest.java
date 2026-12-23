@@ -1,5 +1,6 @@
 package com.example.fxsuite.vulkan.term;
 
+import com.example.fxsuite.vulkan.form.Layers;
 import com.example.fxsuite.vulkan.space.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -36,21 +37,20 @@ class PicturedTest {
     }
 
     @Test
-    void aLayerIsCountedFromTheFirstOfTheThingsOwnAndPastTheLastIsTheLast() {
+    void aLayerIsCountedFromThePicturesFirstAndPastTheLastIsTheLast() {
         final double[] grey = {0.2, 0.4, 0.6};
-        assertArrayEquals(grey, at(new Pictured(1, new Real(0.25), new Real(0.25)).colour().node(), 0), CLOSE);
-        assertArrayEquals(grey, at(new Pictured(0, new Real(0.25), new Real(0.25)).colour().node(), 1), CLOSE);
-        assertArrayEquals(grey, at(new Pictured(1, new Real(0.25), new Real(0.25)).colour().node(), 5), CLOSE);
+        assertArrayEquals(grey, at(new Pictured(1, new Real(0.25), new Real(0.25)).colour().node()), CLOSE);
+        assertArrayEquals(grey, at(new Pictured(6, new Real(0.25), new Real(0.25)).colour().node()), CLOSE);
         assertThrows(IllegalArgumentException.class, () -> new Pictured(-1, new Real(0), new Real(0)));
     }
 
     @Test
     void aWayIsAHalfAndAHalfOfItselfAndANumberIsTheRedAndHowSolidIsKeptBeside() {
         final Pictured first = new Pictured(0, new Real(0.25), new Real(0.25));
-        assertArrayEquals(new double[] {1, -1, -1}, at(first.facing().node(), 0), CLOSE);
-        assertArrayEquals(new double[] {1}, at(first.number().node(), 0), CLOSE);
+        assertArrayEquals(new double[] {1, -1, -1}, at(first.facing().node()), CLOSE);
+        assertArrayEquals(new double[] {1}, at(first.number().node()), CLOSE);
         assertArrayEquals(new double[] {128 / 255.0}, at(new Pictured(0, new Real(0.75), new Real(0.75)).solid()
-                .node(), 0), CLOSE);
+                .node()), CLOSE);
     }
 
     @Test
@@ -58,7 +58,7 @@ class PicturedTest {
         final Point at = new Seen().at();
         final Node read = new Pictured(0, at.across().over(100), at.up().over(100)).colour()
                 .mixed(new Colour(0, 0, 0), new Real(0.5)).node().folded();
-        final Sample there = new Worn().given(new Seen().sample(new Vec3(75, 25, 0), 1), layers, 0);
+        final Sample there = new Worn().given(new Seen().sample(new Vec3(75, 25, 0), 1), layers);
         assertArrayEquals(new double[] {0, 0.5, 0}, new Reckoning(read).at(there), CLOSE);
         assertArrayEquals(new double[] {0, 0.5, 0}, read.worked(there), CLOSE);
         assertThrows(IllegalStateException.class, () -> read.worked(new Seen().sample(new Vec3(75, 25, 0), 1)),
@@ -66,15 +66,16 @@ class PicturedTest {
     }
 
     @Test
-    void theShaderReadsTheStackAtTheSamePlaceAndLayer() {
+    void theShaderReadsThePictureTheThingWearsAtTheSamePlaceAndLayer() {
         final Writing writing = new Writing();
         writing.named(new Pictured(2, new Seen().at().across(), new Seen().at().up()).colour().node());
-        assertEquals(List.of("float t0 = at.x;", "float t1 = at.y;", "float t2 = (draw.layer + 2.0);",
-                "vec3 t3 = texture(pictures, vec3(t0, t1, t2), log2(draw.coarsened)).rgb;"), writing.lines());
+        assertEquals(List.of("float t0 = at.x;", "float t1 = at.y;", "vec3 t2 = texture("
+                + "pictures[nonuniformEXT(int(worn))], vec3(t0, t1, 2.0), log2(draw.coarsened)).rgb;"),
+                writing.lines());
     }
 
     @Test
-    void aStackIsOfPicturesAllOfOneSizeAndKeepsItsOwnCopyOfTheirPoints() {
+    void aPictureIsOfLayersAllOfOneSizeAndKeepsItsOwnCopyOfTheirPoints() {
         assertThrows(IllegalArgumentException.class, () -> new Layers(2, List.of(new int[3])));
         assertThrows(IllegalArgumentException.class, () -> new Layers(2, List.of()));
         final int[] points = {0xffffffff};
@@ -83,11 +84,19 @@ class PicturedTest {
         assertTrue(one.at(0, 0.5, 0.5)[0] > 0.99, "changed after, what was handed over is not changed");
     }
 
-    private double[] colour(final double across, final double down) {
-        return at(new Pictured(0, new Real(across), new Real(down)).colour().node(), 0);
+    @Test
+    void aPictureMayBeWiderThanItIsTallAndIsReadByItsOwnShape() {
+        final Layers wide = new Layers(4, 1, List.of(new int[] {0xff000000, 0xffff0000, 0xff00ff00, 0xff0000ff}));
+        assertArrayEquals(new double[] {1, 0, 0, 1}, wide.at(0, 0.375, 0.9), CLOSE, "the second of its one row");
+        assertArrayEquals(new double[] {0, 0.5, 0.5, 1}, wide.at(0, 0.75, 0), CLOSE, "half way to the last");
+        assertThrows(IllegalArgumentException.class, () -> new Layers(4, 2, List.of(new int[4])));
     }
 
-    private double[] at(final Node read, final int first) {
-        return new Reckoning(read).at(new Worn().given(new Sample(), layers, first));
+    private double[] colour(final double across, final double down) {
+        return at(new Pictured(0, new Real(across), new Real(down)).colour().node());
+    }
+
+    private double[] at(final Node read) {
+        return new Reckoning(read).at(new Worn().given(new Sample(), layers));
     }
 }

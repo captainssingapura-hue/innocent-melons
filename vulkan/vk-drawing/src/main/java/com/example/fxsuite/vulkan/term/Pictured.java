@@ -3,8 +3,8 @@ package com.example.fxsuite.vulkan.term;
 import java.util.List;
 
 /**
- * A picture read at a place, in an expression: one of the pictures the thing drawn wears ({@link Worn}), the
- * {@code layer}th of its own counted from nothing, read {@code across} it and {@code down} it, each from nothing at
+ * A picture read at a place, in an expression: a layer of the picture the thing drawn wears ({@link Worn}), the
+ * {@code layer}th counted from nothing, read {@code across} it and {@code down} it, each from nothing at
  * its left or its top to one at its right or its foot. What a picture holds is for whoever made it: a colour, a way
  * a surface faces, or a number; each is asked for by its own name here, and the compiler keeps them apart as it
  * keeps every colour from every way.
@@ -54,8 +54,6 @@ public record Pictured(int layer, Real across, Real down) {
     }
 
     private Node read(final Reading what) {
-        final Real first = new Worn().layer();
-        final Real which = layer == 0 ? first : first.plus(new Real(layer));
-        return new Applied(what, List.of(across.node(), down.node(), which.node()));
+        return new Applied(what, List.of(across.node(), down.node(), new Real(layer).node()));
     }
 }

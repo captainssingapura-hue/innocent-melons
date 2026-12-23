@@ -31,18 +31,18 @@ import java.util.Set;
  * each sheet is its patches, two triangles to each, lit as its corners say it faces, the pattern of one that stands
  * upright facing across lying on it as on such a face of a box, so a gable's courses go on from the wall under it.
  */
-record Meshing(Looks looks, Surfaced surfaces) {
+public record Meshing(Looks looks, Surfaced surfaces) {
 
     /** How nearly straight across each corner of a patch faces, for it to be of a face square to that way. */
     private static final double ACROSS = 0.999;
 
     /** What it needs to be told of a thing. */
-    Needs needs() {
+    public Needs needs() {
         return new Needs(new Askers.MeshGenerator(), Set.of(new Aspects.SurfaceLayout()));
     }
 
     /** The pieces of a thing whose faces are {@code faces}, each in its material's look. */
-    List<Whole.Piece> pieces(final Faces faces) {
+    public List<Whole.Piece> pieces(final Faces faces) {
         final List<Whole.Piece> pieces = new ArrayList<>();
         for (final Panel panel : faces.panels()) {
             final Bounds box = panel.box();

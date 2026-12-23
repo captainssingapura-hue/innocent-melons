@@ -29,7 +29,7 @@ record Stored(Reach reach) {
             final VkMemoryRequirements needs = VkMemoryRequirements.malloc(stack);
             vkGetBufferMemoryRequirements(reach.device(), buffer.raw(), needs);
             final int kind = kind(needs.memoryTypeBits(), wanted, liked, stack);
-            final Kept<Of.Memory> memory = made(buffer.name(), needs, kind, addressed, stack);
+            final Kept<Of.Memory> memory = made(buffer.name(), needs.size(), kind, addressed, stack);
             new Checked("vkBindBufferMemory")
                     .of(vkBindBufferMemory(reach.device(), buffer.raw(), memory.raw(), 0));
             return memory;
@@ -41,25 +41,34 @@ record Stored(Reach reach) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             final VkMemoryRequirements needs = VkMemoryRequirements.malloc(stack);
             vkGetImageMemoryRequirements(reach.device(), image.raw(), needs);
-            final Kept<Of.Memory> memory = made(image.name(), needs, kind(needs.memoryTypeBits(), wanted, 0,
+            final Kept<Of.Memory> memory = made(image.name(), needs.size(), kind(needs.memoryTypeBits(), wanted, 0,
                     stack), false, stack);
             new Checked("vkBindImageMemory").of(vkBindImageMemory(reach.device(), image.raw(), memory.raw(), 0));
             return memory;
         }
     }
 
-    private Kept<Of.Memory> made(final String of, final VkMemoryRequirements needs, final int kind,
-                                 final boolean addressed, final MemoryStack stack) {
+    /**
+     * {@code bytes} of the card's own memory called {@code name}, for several things to stand in, of one of the kinds
+     * {@code allowed} has: what each of them is allowed, which for pictures of one sort is the same however large.
+     */
+    Kept<Of.Memory> field(final String name, final long bytes, final int allowed) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            return made(name, bytes, kind(allowed, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0, stack), false, stack);
+        }
+    }
+
+    private Kept<Of.Memory> made(final String of, final long bytes, final int kind, final boolean addressed,
+                                 final MemoryStack stack) {
         final VkDevice device = reach.device();
         final VkMemoryAllocateInfo asked = VkMemoryAllocateInfo.calloc(stack).sType$Default()
-                .allocationSize(needs.size()).memoryTypeIndex(kind);
+                .allocationSize(bytes).memoryTypeIndex(kind);
         if (addressed) {
             asked.pNext(VkMemoryAllocateFlagsInfo.calloc(stack).sType$Default()
                     .flags(VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT).address());
         }
         final LongBuffer made = stack.mallocLong(1);
         new Checked("vkAllocateMemory").of(vkAllocateMemory(device, asked, null, made));
-        final long bytes = needs.size();
         final boolean own = own(kind, stack);
         reach.holding().more(bytes, own);
         return reach.owner().kept("the memory of " + of, made.get(0), raw -> {

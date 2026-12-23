@@ -26,11 +26,14 @@ public final class Kiln implements AutoCloseable {
     private record Worded(Taken.What what, Shader vertex, Shader fragment) {
     }
 
+    private record Shape(int width, int height) {
+    }
+
     private final Card card;
     private final Laid laid;
     private final Map<Surface, Map<Taken.What, Drawing>> found = new IdentityHashMap<>();
     private final Map<Worded, Drawing> looks = new HashMap<>();
-    private final Map<Integer, Canvas> canvases = new HashMap<>();
+    private final Map<Shape, Canvas> canvases = new HashMap<>();
     private Standing standing;
     /** Whose things stand for rays now. */
     private Object gathered;
@@ -67,9 +70,9 @@ public final class Kiln implements AutoCloseable {
         }
     }
 
-    /** The picture drawn on for bakes {@code size} points each way. */
-    Canvas canvas(final int size) {
-        return canvases.computeIfAbsent(size, each -> card.canvas(each, each));
+    /** The picture drawn on for bakes {@code width} points across and {@code height} down. */
+    Canvas canvas(final int width, final int height) {
+        return canvases.computeIfAbsent(new Shape(width, height), each -> card.canvas(each.width(), each.height()));
     }
 
     /** What {@code of} is to have stand for its rays, to be gathered now; only where the card answers any. */

@@ -46,7 +46,7 @@ class WoodSheetTest {
             relief[point] = Share.HEIGHT.packed(view.share(cell.land().high(x, z) + over.applyAsDouble(x, z) - view
                     .middle().y()));
         }
-        return new Bake(SIZE, List.of(Fact.RELIEF), List.of(relief), 0.5);
+        return new Bake(SIZE, SIZE, List.of(Fact.RELIEF), List.of(relief), 0.5);
     }
 
     private WoodSheet sheet(final WoodCell cell, final DoubleBinaryOperator over) {

@@ -5,7 +5,6 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Cuboid;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.render.Formed;
 import com.example.fxsuite.vulkan.render.Framed;
 import com.example.fxsuite.vulkan.render.Looked;
@@ -74,8 +73,7 @@ class WholeInAMirrorOnTheCardTest {
                  Looked greens = new Looked(card, new Look(asking, green));
                  Looked blues = new Looked(card, new Look(asking, blue));
                  Whole whole = new Whole(card, asking, List.of(part(reds, 0), part(greens, 1), part(blues, 2)));
-                 Copies once = card.copies(asking, 1).filled(List.of(new Filling(asking.copy()).with("copied",
-                         new Mat4().columns())))) {
+                 Copies once = card.copies(asking, 1).filled(List.of(asking.copied(new Mat4())))) {
                 final Consumer<Pass> all = pass -> {
                     ground.drawn(pass, new Mat4(new Vec3(0, -50, 0)).times(new Sized(4000, 100, 4000).matrix()),
                             camera, 1);

@@ -1,10 +1,10 @@
 package melons.innocent.grounds.walk;
 
 import com.example.fxsuite.vulkan.bake.Bake;
+import com.example.fxsuite.vulkan.form.Layers;
 import com.example.fxsuite.vulkan.term.Baked;
 import com.example.fxsuite.vulkan.term.Colour;
 import com.example.fxsuite.vulkan.term.Fact;
-import com.example.fxsuite.vulkan.term.Layers;
 import com.example.fxsuite.vulkan.term.Level;
 import com.example.fxsuite.vulkan.term.Pictured;
 import com.example.fxsuite.vulkan.term.Point;
@@ -36,22 +36,23 @@ record WoodWorn() {
         return List.of(Fact.COLOUR, Fact.FACING, Fact.RELIEF, Fact.HORIZON);
     }
 
-    /** How many pictures of the stack a cell takes. */
+    /** How many layers a cell's picture has. */
     int layers() {
         return 3;
     }
 
     /**
-     * {@code bake}'s pictures as the stack has them: its colours, and beside each how much of the open sky it sees; the
-     * ways it faces; and its horizon. How high it is is in the sheet's own points and in none of them.
+     * {@code bake} as the one picture a cell wears, in layers: its colours, and beside each how much of the open sky it
+     * sees; the ways it faces; and its horizon. How high it is is in the sheet's own points and in none of them.
      */
-    List<int[]> pictures(final Bake bake) {
+    Layers picture(final Bake bake) {
         final int[] colours = bake.picture(Fact.COLOUR).clone();
         final int[] relief = bake.picture(Fact.RELIEF);
         for (int point = 0; point < colours.length; point++) {
             colours[point] = colours[point] & 0xffffff | (int) Math.round(255 * Share.SHADE.of(relief[point])) << 24;
         }
-        return List.of(colours, bake.picture(Fact.FACING), bake.picture(Fact.HORIZON));
+        return new Layers(bake.width(), bake.height(), List.of(colours, bake.picture(Fact.FACING), bake.picture(
+                Fact.HORIZON)));
     }
 
     /** What the sheet is of, read where each of its points says in the pictures it is. */

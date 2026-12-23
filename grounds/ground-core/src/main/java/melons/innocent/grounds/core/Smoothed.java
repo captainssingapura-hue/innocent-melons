@@ -236,6 +236,12 @@ public final class Smoothed implements Heights {
     }
 
     @Override
+    public List<Housed> houses(final double across, final double along, final double reach,
+                               final DoubleBinaryOperator high) {
+        return data.houses(across, along, reach, high);
+    }
+
+    @Override
     public List<Grown> grown(final DoubleBinaryOperator high) {
         return data.grown(high);
     }

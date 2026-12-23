@@ -10,26 +10,26 @@ final class Evened {
     private static final int PARTS = 3;
     private static final double BRIGHTEST = 255;
 
-    private final int size;
+    private final int width;
     private final int pixels;
     private final int[] sums;
     private final int[] covered;
 
-    /** Nothing yet, of a picture {@code size} points each way. */
-    Evened(final int size, final int pixels) {
-        this.size = size;
+    /** Nothing yet, of a picture {@code width} points across and {@code height} down. */
+    Evened(final int width, final int height, final int pixels) {
+        this.width = width;
         this.pixels = pixels;
-        this.sums = new int[PARTS * size * size];
-        this.covered = new int[size * size];
+        this.sums = new int[PARTS * width * height];
+        this.covered = new int[width * height];
     }
 
     /**
-     * {@code drawn}, {@code wide} pixels each way, added: the part of the picture whose first point is {@code left}
+     * {@code drawn}, {@code wide} pixels to a row, added: the part of the picture whose first point is {@code left}
      * across and {@code top} down.
      */
     void taken(final int left, final int top, final int wide, final int[] drawn) {
-        for (int y = 0; y < wide; y++) {
-            final int row = (top + y / pixels) * size + left;
+        for (int y = 0; y < drawn.length / wide; y++) {
+            final int row = (top + y / pixels) * width + left;
             for (int x = 0; x < wide; x++) {
                 final int pixel = drawn[y * wide + x];
                 if (pixel >>> 24 == 0) {

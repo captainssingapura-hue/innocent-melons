@@ -10,6 +10,7 @@ import org.lwjgl.vulkan.VkDevice;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.LongBuffer;
+import java.util.function.Consumer;
 
 import static org.lwjgl.vulkan.VK13.*;
 
@@ -65,6 +66,12 @@ final class Bytes {
             throw new IllegalArgumentException(buffer.name() + " holds " + size + " bytes, not " + from.remaining());
         }
         reached().put(from.duplicate());
+        vkUnmapMemory(reach.device(), memory.raw());
+    }
+
+    /** Filled by whoever writes to {@code writing}'s bytes, from the first on, as many as it holds or fewer. */
+    void written(final Consumer<ByteBuffer> writing) {
+        writing.accept(reached());
         vkUnmapMemory(reach.device(), memory.raw());
     }
 

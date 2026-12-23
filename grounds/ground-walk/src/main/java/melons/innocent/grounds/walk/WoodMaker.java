@@ -11,6 +11,7 @@ import com.example.fxsuite.vulkan.bake.Kiln;
 import com.example.fxsuite.vulkan.bake.Order;
 import com.example.fxsuite.vulkan.bake.Stood;
 import com.example.fxsuite.vulkan.device.Card;
+import com.example.fxsuite.vulkan.form.Layers;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.grounds.core.Ground;
@@ -36,8 +37,8 @@ final class WoodMaker implements AutoCloseable {
 
     private static final int THREADS = 3;
 
-    /** A cell's sheet made and not yet on the card: its mesh, where that stands and the pictures it wears. */
-    record Made(Mesh mesh, Vec3 stands, List<int[]> pictures) {
+    /** A cell's sheet made and not yet on the card: its mesh, where that stands and the picture it wears. */
+    record Made(Mesh mesh, Vec3 stands, Layers picture) {
     }
 
     /** A cell looked up: what is asked of the baker, and its pieces where no bake was kept, or else its sheet. */
@@ -112,7 +113,7 @@ final class WoodMaker implements AutoCloseable {
 
     private Made made(final WoodBake bake, final Bake had) {
         final WoodSheet sheet = new WoodSheet(bake.cell(), across, bake.trees(), formed, had, bake.view());
-        return new Made(sheet.formed(), sheet.stands(), worn.pictures(had));
+        return new Made(sheet.formed(), sheet.stands(), worn.picture(had));
     }
 
     /** A cell whose sheet is made, and what was made; handed over once. */

@@ -32,9 +32,19 @@ final class Strokes {
     private static final float FURTHEST = 0;
 
     private final VkCommandBuffer commands;
+    /** What is told while drawing is begun and not ended. */
+    private final Optional<Recording> recording;
 
+    /** Commands of a frame already begun, to add to them: no drawing is begun by these. */
     Strokes(final VkCommandBuffer commands) {
         this.commands = commands;
+        this.recording = Optional.empty();
+    }
+
+    /** The commands {@code recording} has begun. */
+    Strokes(final VkCommandBuffer commands, final Recording recording) {
+        this.commands = commands;
+        this.recording = Optional.of(recording);
     }
 
     /**
@@ -124,9 +134,16 @@ final class Strokes {
         begun(on.view(), on.depths().view(), on.width(), on.height(), sky, wide.isPresent());
         final Pass pass = new Pass(commands, frame, Optional.of(read), Optional.empty(),
                 wide.<Runnable>map(picture -> () -> picture.brought(commands, ground)));
+        drawn(pass, drawing);
+    }
+
+    /** Whatever {@code drawing} draws drawn by {@code pass}, which is ended as soon as it is done. */
+    private void drawn(final Pass pass, final Consumer<Pass> drawing) {
+        recording.ifPresent(told -> told.drawing(true));
         try {
             drawing.accept(pass);
         } finally {
+            recording.ifPresent(told -> told.drawing(false));
             pass.ended();
         }
     }
@@ -165,11 +182,7 @@ final class Strokes {
                 final Consumer<Pass> drawing) {
         against(depths, size);
         final Pass pass = new Pass(commands, frame, Optional.empty(), Optional.of(with));
-        try {
-            drawing.accept(pass);
-        } finally {
-            pass.ended();
-        }
+        drawn(pass, drawing);
         moved(depths.image(), Move.TO_BE_LOOKED_UP);
     }
 

@@ -5,6 +5,7 @@ import melons.innocent.grounds.core.Housed;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.DoubleBinaryOperator;
 
 /**
@@ -27,36 +28,63 @@ record Villages(Place place, LandCover cover) {
 
     /** The houses, each where {@code high} says the land is. */
     List<Housed> houses(final DoubleBinaryOperator high) {
+        return houses(0, columns() - 1, 0, rows() - 1, high);
+    }
+
+    /** Those whose middles are within {@code reach} of a spot, across or along, in centimetres: the same ones. */
+    List<Housed> houses(final double across, final double along, final double reach, final DoubleBinaryOperator high) {
+        return houses(plot(across - reach, place.wide()) - 1, plot(across + reach, place.wide()) + 1,
+                plot(along - reach, place.deep()) - 1, plot(along + reach, place.deep()) + 1, high).stream()
+                .filter(house -> Math.abs(house.foot().across() - across) <= reach && Math.abs(house.foot().along()
+                        - along) <= reach).toList();
+    }
+
+    private int columns() {
+        return (int) (place.wide() / (2 * APART));
+    }
+
+    private int rows() {
+        return (int) (place.deep() / (2 * APART));
+    }
+
+    /** Which plot a spot so far from the middle is in, of a place so many metres through. */
+    private int plot(final double far, final double through) {
+        return (int) Math.floor((far / 100 + through / 2) / (2 * APART));
+    }
+
+    /** The houses of the plots of some columns and rows, as many of them as the place has. */
+    private List<Housed> houses(final int west, final int east, final int south, final int north,
+                                final DoubleBinaryOperator high) {
         final List<Housed> houses = new ArrayList<>();
-        if (!cover.had(place.north(), place.east())) {
-            return houses;
-        }
-        final int columns = (int) (place.wide() / (2 * APART));
-        final int rows = (int) (place.deep() / (2 * APART));
-        for (int row = 0; row < rows; row++) {
-            for (int column = 0; column < columns; column++) {
-                final List<double[]> built = new ArrayList<>();
-                for (int square = 0; square < 4; square++) {
-                    final double east = (2 * column + square % 2 + 0.5) * APART - place.wide() / 2;
-                    final double north = (2 * row + square / 2 + 0.5) * APART - place.deep() / 2;
-                    if (cover.at(place.north(north), place.east(east)) == Cover.BUILT) {
-                        built.add(new double[] {east, north});
-                    }
-                }
-                if (built.size() >= ENOUGH) {
-                    final long chance = chance(column, row);
-                    final double[] on = built.get((int) (chance % built.size()));
-                    final double across = (on[0] + share(chance, 8) * 3 - 1.5) * 100;
-                    final double along = (on[1] + share(chance, 16) * 3 - 1.5) * 100;
-                    if (level(high, across, along)) {
-                        houses.add(new Housed(new Spot(across, high.applyAsDouble(across, along), along), (share(
-                                chance, 24) < 0.5 ? 0 : 90) + share(chance, 32) * 30 - 15, 0.85 + share(chance, 40)
-                                        * 0.3, (int) ((chance >>> 48) % Housed.SORTS)));
-                    }
-                }
+        final boolean had = cover.had(place.north(), place.east());
+        for (int row = Math.max(0, south); had && row <= Math.min(rows() - 1, north); row++) {
+            for (int column = Math.max(0, west); column <= Math.min(columns() - 1, east); column++) {
+                house(column, row, high).ifPresent(houses::add);
             }
         }
         return houses;
+    }
+
+    /** The house of one plot, where enough of it is built on and the land there is level enough. */
+    private Optional<Housed> house(final int column, final int row, final DoubleBinaryOperator high) {
+        final List<double[]> built = new ArrayList<>();
+        for (int square = 0; square < 4; square++) {
+            final double east = (2 * column + square % 2 + 0.5) * APART - place.wide() / 2;
+            final double north = (2 * row + square / 2 + 0.5) * APART - place.deep() / 2;
+            if (cover.at(place.north(north), place.east(east)) == Cover.BUILT) {
+                built.add(new double[] {east, north});
+            }
+        }
+        if (built.size() < ENOUGH) {
+            return Optional.empty();
+        }
+        final long chance = chance(column, row);
+        final double[] on = built.get((int) (chance % built.size()));
+        final double across = (on[0] + share(chance, 8) * 3 - 1.5) * 100;
+        final double along = (on[1] + share(chance, 16) * 3 - 1.5) * 100;
+        return level(high, across, along) ? Optional.of(new Housed(new Spot(across, high.applyAsDouble(across, along),
+                along), (share(chance, 24) < 0.5 ? 0 : 90) + share(chance, 32) * 30 - 15, 0.85 + share(chance, 40)
+                        * 0.3, (int) ((chance >>> 48) % Housed.SORTS))) : Optional.empty();
     }
 
     /** Whether the land round a spot falls little enough to build on. */

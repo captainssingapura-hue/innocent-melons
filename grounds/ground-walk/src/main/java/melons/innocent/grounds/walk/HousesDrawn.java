@@ -44,8 +44,8 @@ public final class HousesDrawn implements AutoCloseable {
         final boolean stands = !"false".equals(System.getProperty("land.houses.shadows"));
         for (int sort = 0; sort < Housed.SORTS; sort++) {
             final int one = sort;
-            final List<Filling> copies = all.stream().filter(house -> house.sort() == one).map(house -> new Filling(
-                    laid.copy()).with("copied", placed(house).columns())).toList();
+            final List<Filling> copies = all.stream().filter(house -> house.sort() == one).map(house -> laid
+                    .copied(placed(house))).toList();
             if (!copies.isEmpty()) {
                 final HouseFormed formed = formed(sort);
                 drawn.add(new Drawn(new Whole(card, laid, List.of(new Whole.Piece(render, walls(sort), formed.walls(),

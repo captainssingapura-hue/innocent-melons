@@ -170,7 +170,7 @@ class DepthsTest {
     /** What a thing standing at {@code stands} is told: where it stands, as the camera sees it. */
     private Filling told(final Vec3 stands) {
         return new Filling(laid.draw()).with("placed", camera.placed(stands).columns()).with("coarsened", 1)
-                .with("tint", 1, 1, 1).with("layer", 0);
+                .with("tint", 1, 1, 1).with("wears", 0);
     }
 
     private void near(final Picture picture, final int x, final int y, final int red, final int green,

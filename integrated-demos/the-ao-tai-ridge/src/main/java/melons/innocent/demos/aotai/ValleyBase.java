@@ -18,9 +18,14 @@ public record ValleyBase() {
 
     private static final int FINE = 5;
 
+    /** Where it is. */
+    public Place place() {
+        return new Place("A valley north of the Ao-Tai ridge", 34.055, 107.56, 8_000, 4_000, new Covering(9_999, 3_500,
+                3_300));
+    }
+
     public Base base() {
-        final RealLand real = new RealLand(new Place("A valley north of the Ao-Tai ridge", 34.055, 107.56, 8_000,
-                4_000, new Covering(9_999, 3_500, 3_300)), List.of(), FINE);
+        final RealLand real = new RealLand(place(), List.of(), FINE);
         return new Mapped(real).base("A valley north of the Ao-Tai ridge, with what grows there", List.of(
                 new Tower()), List.of(), "2086,488,251,70");
     }

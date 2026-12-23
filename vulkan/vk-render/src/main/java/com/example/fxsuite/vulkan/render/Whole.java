@@ -19,11 +19,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A thing of many pieces and several materials, a building, as one mesh on the card: what is of one look and one colour
- * lies together in it and is a draw. So it stands in the way of a ray as one thing with its own bounds, and a ray that
- * passes it by looks at none of it; what lies together is a group of it to a ray as well, so a ray that meets it
- * is answered in the colour and glow of the very part it met. What of it is seen through is a mesh of its own,
- * which casts no shadow.
+ * A thing of many pieces and several materials, a building, as one mesh on the card: what is of one look and one
+ * colour, and wears one picture if any, lies together in it and is a draw. So it stands in the way of a ray as one
+ * thing with its own bounds, and a ray that passes it by looks at none of it; what lies together is a group of it to a
+ * ray as well, so a ray that meets it is answered in the colour and glow of the very part it met. What of it is seen
+ * through is a mesh of its own, which casts no shadow.
  */
 public final class Whole implements AutoCloseable {
 
@@ -34,12 +34,19 @@ public final class Whole implements AutoCloseable {
      * @param tint   the colour that is told, for a look that takes one; else white
      * @param mesh   its form, in its own frame
      * @param placed where it stands in the whole's
+     * @param wears  the place in the card's list of the picture it wears, for a look that reads one; else nothing. A
+     *               copy of the whole that says a picture of its own has every piece wear that
      */
-    public record Piece(Looked look, Vec3 tint, Mesh mesh, Mat4 placed) {
+    public record Piece(Looked look, Vec3 tint, Mesh mesh, Mat4 placed, int wears) {
+
+        /** A piece that wears no picture. */
+        public Piece(final Looked look, final Vec3 tint, final Mesh mesh, final Mat4 placed) {
+            this(look, tint, mesh, placed, 0);
+        }
     }
 
     /** What lies together in it. */
-    private record Alike(Looked look, Vec3 tint) {
+    private record Alike(Looked look, Vec3 tint, int wears) {
     }
 
     /** A draw of it. */
@@ -76,7 +83,8 @@ public final class Whole implements AutoCloseable {
         private List<Lain> lain() {
             final Map<Alike, List<Merged.Placed>> together = new LinkedHashMap<>();
             pieces.stream().filter(piece -> piece.look().seenThrough() == seenThrough && piece.mesh().triangles() > 0)
-                    .forEach(piece -> together.computeIfAbsent(new Alike(piece.look(), piece.tint()),
+                    .forEach(piece -> together.computeIfAbsent(new Alike(piece.look(), piece.tint(), piece
+                            .wears()),
                             any -> new ArrayList<>()).add(new Merged.Placed(piece.mesh(), piece.placed())));
             if (together.isEmpty()) {
                 return List.of();
@@ -161,7 +169,8 @@ public final class Whole implements AutoCloseable {
     private void drawn(final Pass pass, final Camera camera, final Copies copies, final List<Lying> all) {
         for (final Lying lying : all) {
             for (final Drawn one : lying.draws()) {
-                final Filling told = one.alike().look().told(new Mat4(), camera, 1, one.alike().tint());
+                final Filling told = one.alike().look().told(new Mat4(), camera, 1, one.alike().tint(), one
+                        .alike().wears());
                 one.alike().look().drawn(pass, lying.shape(), one.part(), told, copies);
             }
         }

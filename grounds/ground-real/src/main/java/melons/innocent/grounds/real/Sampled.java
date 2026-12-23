@@ -60,6 +60,11 @@ public final class Sampled implements Heights {
         }
     }
 
+    /** Whether it is the heights of {@code other}, all of it and no more. */
+    boolean of(final Place other) {
+        return place.equals(other);
+    }
+
     /** How high over the sea its base level is, in metres. */
     public double base() {
         return base;
@@ -111,11 +116,20 @@ public final class Sampled implements Heights {
         return waters;
     }
 
-    /** A stand-in house for every few squares the land-cover map has as built on ({@code -Dland.houses=false}, none). */
+    /** A stand-in house for every few squares the cover map has as built on ({@code -Dland.houses=false}, none). */
     @Override
     public List<melons.innocent.grounds.core.Housed> houses(final DoubleBinaryOperator high) {
-        return mapped && !"false".equals(System.getProperty("land.houses")) ? new Villages(place, seen).houses(high)
-                : List.of();
+        return housed() ? new Villages(place, seen).houses(high) : List.of();
+    }
+
+    @Override
+    public List<melons.innocent.grounds.core.Housed> houses(final double across, final double along,
+                                                            final double reach, final DoubleBinaryOperator high) {
+        return housed() ? new Villages(place, seen).houses(across, along, reach, high) : List.of();
+    }
+
+    private boolean housed() {
+        return mapped && !"false".equals(System.getProperty("land.houses"));
     }
 
     /**

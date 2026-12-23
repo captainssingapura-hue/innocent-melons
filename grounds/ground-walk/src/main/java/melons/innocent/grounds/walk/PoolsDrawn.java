@@ -7,7 +7,6 @@ import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Forming;
 import com.example.fxsuite.vulkan.form.Mesh;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -40,9 +39,8 @@ public final class PoolsDrawn implements AutoCloseable {
             final Whole.Piece piece = new Whole.Piece(looks.of(new Surfaced().of(new Materials.LakeWater())), new Vec3(
                     1, 1, 1), formed(water), new Mat4());
             final Spot middle = water.middle();
-            drawn.add(new Drawn(new Whole(card, laid, List.of(piece)), card.copies(laid, 1).filled(List.of(new Filling(
-                    laid.copy()).with("copied", new Mat4(new Vec3(middle.across(), middle.up(), middle.along()))
-                    .columns())))));
+            drawn.add(new Drawn(new Whole(card, laid, List.of(piece)), card.copies(laid, 1).filled(List.of(laid
+                    .copied(new Mat4(new Vec3(middle.across(), middle.up(), middle.along())))))));
         }
     }
 

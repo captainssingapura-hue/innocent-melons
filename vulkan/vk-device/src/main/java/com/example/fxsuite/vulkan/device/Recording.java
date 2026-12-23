@@ -32,6 +32,7 @@ final class Recording {
     private final Spending spending = new Spending();
     /** When the commands now being written were begun, by the machine's clock. */
     private long began;
+    private boolean drawing;
 
     /** One frame's commands on {@code reach}'s card, what they need kept by {@code own}. */
     Recording(final Reach reach, final Owner own) {
@@ -54,8 +55,25 @@ final class Recording {
         }
     }
 
-    /** The commands, emptied and begun, to be written to. */
+    /**
+     * Refused while a frame is being drawn: nothing is put on the card then, nor taken from it, since what is being
+     * drawn may read it and its commands are being written where that would be.
+     */
+    void between() {
+        if (drawing) {
+            throw new IllegalStateException("a frame is being drawn: what is put on the card or let go is put or let go"
+                    + " between frames");
+        }
+    }
+
+    /** Whether a frame is being drawn from now on. */
+    void drawing(final boolean now) {
+        drawing = now;
+    }
+
+    /** The commands, emptied and begun, to be written to; refused while a frame is being drawn. */
     Strokes begun() {
+        between();
         pool.raw();
         began = System.nanoTime();
         try (MemoryStack stack = MemoryStack.stackPush()) {
@@ -64,7 +82,7 @@ final class Recording {
                     VkCommandBufferBeginInfo.calloc(stack).sType$Default()
                             .flags(VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT)));
         }
-        return new Strokes(commands);
+        return new Strokes(commands, this);
     }
 
     /** The commands ended, sent to the card, and waited for until every one is done. */

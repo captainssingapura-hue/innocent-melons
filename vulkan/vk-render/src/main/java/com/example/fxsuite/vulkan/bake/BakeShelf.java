@@ -45,23 +45,26 @@ public final class BakeShelf {
         return folder.resolve(word + KEPT);
     }
 
-    /** What is kept as {@code word}, of {@code facts} and {@code size} points each way: none, where none is, whole. */
-    Optional<Bake> taken(final String word, final int size, final List<Fact> facts) {
+    /**
+     * What is kept as {@code word}, of {@code facts} and so many points across and down: none, where none is,
+     * whole.
+     */
+    Optional<Bake> taken(final String word, final int width, final int height, final List<Fact> facts) {
         final Path at = where(word);
         if (!Files.isRegularFile(at)) {
             return Optional.empty();
         }
         try {
-            return read(ByteBuffer.wrap(Files.readAllBytes(at)), size, facts);
+            return read(ByteBuffer.wrap(Files.readAllBytes(at)), width, height, facts);
         } catch (final IOException | RuntimeException unread) {
             return Optional.empty();
         }
     }
 
-    private Optional<Bake> read(final ByteBuffer bytes, final int size, final List<Fact> facts) {
-        final int whole = HEADING + facts.size() * size * size * Integer.BYTES;
-        if (bytes.remaining() != whole || bytes.getInt() != MAGIC || bytes.getInt() != VERSION || bytes.getInt() != size
-                || bytes.getInt() != facts.size()) {
+    private Optional<Bake> read(final ByteBuffer bytes, final int width, final int height, final List<Fact> facts) {
+        final int whole = HEADING + facts.size() * width * height * Integer.BYTES;
+        if (bytes.remaining() != whole || bytes.getInt() != MAGIC || bytes.getInt() != VERSION
+                || bytes.getInt() != shape(width, height) || bytes.getInt() != facts.size()) {
             return Optional.empty();
         }
         final int sum = bytes.getInt();
@@ -71,12 +74,17 @@ public final class BakeShelf {
         final double mean = bytes.getDouble();
         final List<int[]> pictures = new ArrayList<>();
         for (int one = 0; one < facts.size(); one++) {
-            final int[] points = new int[size * size];
+            final int[] points = new int[width * height];
             bytes.asIntBuffer().get(points);
             bytes.position(bytes.position() + points.length * Integer.BYTES);
             pictures.add(points);
         }
-        return Optional.of(new Bake(size, facts, pictures, mean));
+        return Optional.of(new Bake(width, height, facts, pictures, mean));
+    }
+
+    /** One number for how many points across and down: across, and over that how many down where it is not as many. */
+    private int shape(final int width, final int height) {
+        return width == height ? width : height << Short.SIZE | width;
     }
 
     private int summed(final ByteBuffer rest) {
@@ -87,10 +95,10 @@ public final class BakeShelf {
 
     /** {@code bake} kept as {@code word}; whether it could be. */
     boolean put(final String word, final Bake bake) {
-        final int each = bake.size() * bake.size() * Integer.BYTES;
+        final int each = bake.width() * bake.height() * Integer.BYTES;
         final ByteBuffer bytes = ByteBuffer.allocate(HEADING + bake.pictures().size() * each);
-        bytes.putInt(MAGIC).putInt(VERSION).putInt(bake.size()).putInt(bake.facts().size()).putInt(0)
-                .putDouble(bake.mean());
+        bytes.putInt(MAGIC).putInt(VERSION).putInt(shape(bake.width(), bake.height())).putInt(bake.facts().size())
+                .putInt(0).putDouble(bake.mean());
         for (final int[] picture : bake.pictures()) {
             bytes.asIntBuffer().put(picture);
             bytes.position(bytes.position() + each);

@@ -7,7 +7,6 @@ import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Whole;
@@ -87,8 +86,8 @@ final class RoofsPlace implements Place {
     public void readied(final Camera camera) {
         towers.readied(camera);
         final Scene now = scene.get();
-        fixtures.forEach(one -> one.copies().filled(List.of(new Filling(laid.copy()).with("copied", new Standing(
-                now.frame(new Path(one.name()))).matrix().columns()))));
+        fixtures.forEach(one -> one.copies().filled(List.of(laid.copied(new Standing(now.frame(new Path(
+                one.name()))).matrix()))));
     }
 
     @Override

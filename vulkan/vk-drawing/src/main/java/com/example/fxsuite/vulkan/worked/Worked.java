@@ -1,5 +1,6 @@
 package com.example.fxsuite.vulkan.worked;
 
+import com.example.fxsuite.vulkan.form.Layers;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.shade.Light;
 import com.example.fxsuite.vulkan.shade.Lit;
@@ -7,7 +8,6 @@ import com.example.fxsuite.vulkan.shade.Look;
 import com.example.fxsuite.vulkan.space.Clip;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import com.example.fxsuite.vulkan.term.Layers;
 import com.example.fxsuite.vulkan.term.Reckoning;
 import com.example.fxsuite.vulkan.term.Sample;
 import com.example.fxsuite.vulkan.term.Seen;
@@ -31,22 +31,22 @@ import java.util.Optional;
  * <p>A subject whose surface is seen through shows the sky through it, and only the sky: the nearest of its faces
  * is laid over the sky as the card would lay it, and nothing of the subject is seen through itself.
  *
- * <p>A subject whose surface reads pictures wears those of {@code worn} from layer {@code layer} on. They are read as
- * finely as they were made, however much of them a pixel covers, so the picture is the card's only where the subject
- * is seen from near enough that a pixel covers no more than one of their points.
+ * <p>A subject whose surface reads a picture wears {@code worn}. It is read as finely as it was made, however much of
+ * it a pixel covers, so what is drawn is the card's only where the subject is seen from near enough that a pixel covers
+ * no more than one of its points.
  */
 public record Worked(Look look, Mesh form, Vec3 placed, Camera camera, Light light, Vec3 sky, double coarsened,
-                     Vec3 tint, Optional<Layers> worn, int layer) {
+                     Vec3 tint, Optional<Layers> worn) {
 
-    /** A thing that wears no pictures: for a look whose surface reads none. */
+    /** A thing that wears no picture: for a look whose surface reads none. */
     public Worked(final Look look, final Mesh form, final Vec3 placed, final Camera camera, final Light light,
                   final Vec3 sky, final double coarsened, final Vec3 tint) {
-        this(look, form, placed, camera, light, sky, coarsened, tint, Optional.empty(), 0);
+        this(look, form, placed, camera, light, sky, coarsened, tint, Optional.empty());
     }
 
-    /** The same picture, the subject wearing {@code layers} from layer {@code first} on. */
-    public Worked wearing(final Layers layers, final int first) {
-        return new Worked(look, form, placed, camera, light, sky, coarsened, tint, Optional.of(layers), first);
+    /** The same, the subject wearing {@code picture}. */
+    public Worked wearing(final Layers picture) {
+        return new Worked(look, form, placed, camera, light, sky, coarsened, tint, Optional.of(picture));
     }
 
     /** A white thing: for a look whose surface takes no colour from the thing, which is nearly every look. */
@@ -122,7 +122,7 @@ public record Worked(Look look, Mesh form, Vec3 placed, Camera camera, Light lig
         final double covers = beside.plus(below).length() * coarsened;
         final Lit lighting = look.lighting();
         final Sample bare = new Seen().sample(here.at(), covers);
-        final Sample there = worn.map(layers -> new Worn().given(bare, layers, layer)).orElse(bare);
+        final Sample there = worn.map(layers -> new Worn().given(bare, layers)).orElse(bare);
         final Sample formed = lighting.given(there, here.faces(), here.from(), light, tint);
         // a surface that says for itself which way it faces is asked first, and lit as it says
         final Sample sample = asked.faced().map(says -> says.at(formed)).map(way -> lighting.given(there,

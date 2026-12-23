@@ -2,6 +2,7 @@ package melons.innocent.houses.walk;
 
 import melons.innocent.core.attributes.Ask;
 import melons.innocent.core.attributes.Id;
+import melons.innocent.core.scene.Frame;
 import melons.innocent.houses.core.Enclosure;
 import melons.innocent.houses.core.House;
 import melons.innocent.houses.core.Part;
@@ -13,6 +14,7 @@ import melons.innocent.towers.walk.Stand;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * How the houses of a stand are roofed, by the name of each in the scene: for whoever draws tiles. A house whose roof
@@ -20,8 +22,19 @@ import java.util.List;
  */
 public record Roofs(Stand stand, House house) {
 
-    /** One house's roof. */
-    public record Roof(String house, Tiled tiles) {
+    /**
+     * One house's roof.
+     *
+     * @param house  the house's name in the scene
+     * @param tiles  how it is tiled
+     * @param stands where the house stands for good, where nothing will ever move it; else it is asked of the scene
+     */
+    public record Roof(String house, Tiled tiles, Optional<Frame> stands) {
+
+        /** Of a house that is wherever the scene has it. */
+        public Roof(final String house, final Tiled tiles) {
+            this(house, tiles, Optional.empty());
+        }
     }
 
     public List<Roof> all() {
