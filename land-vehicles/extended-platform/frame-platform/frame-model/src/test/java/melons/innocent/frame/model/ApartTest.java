@@ -3,6 +3,7 @@ package melons.innocent.frame.model;
 import com.example.fxsuite.vulkan.form.Cuboid;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.spec.PickupFrame;
+import melons.innocent.frame.spec.RearKind;
 import melons.innocent.frame.spec.Thicknesses;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
@@ -12,7 +13,7 @@ import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Side;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,11 +30,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ApartTest {
 
     @ParameterizedTest
-    @ValueSource(doubles = {Thicknesses.THINNEST, 0.35, 0.5, Thicknesses.THICKEST})
-    void noSteelOfOneWhereAnothersIs(final double thick) {
+    @CsvSource({"0.1,INDEPENDENT", "0.35,INDEPENDENT", "0.5,INDEPENDENT", "1.2,INDEPENDENT", "0.1,LEAF", "0.35,LEAF",
+            "0.5,LEAF", "1.2,LEAF"})
+    void noSteelOfOneWhereAnothersIs(final double thick, final RearKind kind) {
         final PickupFrame said = new PickupFrame();
         final PickupFrame frame = new PickupFrame(said.wheelbase(), said.ground(), said.pressed(),
-                new Thicknesses(thick));
+                new Thicknesses(thick), kind);
         final Map<PartAt, Vec3> placed = new FrameSoFar(frame).assembled().placed();
         final List<PartAt> parts = new ArrayList<>(placed.keySet());
         parts.removeIf(p -> p.side() == Side.LEFT);

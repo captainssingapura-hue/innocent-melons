@@ -1,7 +1,6 @@
 package melons.innocent.frame.axles;
 
 import melons.innocent.extended.corner.Corner;
-import melons.innocent.extended.corner.Hub;
 import melons.innocent.extended.corner.Wheel;
 import melons.innocent.extended.rear.FinalDrive;
 import melons.innocent.extended.rear.FiveLinkAxle;
@@ -29,19 +28,18 @@ import java.util.List;
  * @param points its points
  * @param spring which spring it stands on
  */
-public record IndependentRear(IndependentPoints points, RearSpring spring) {
+record IndependentRear(IndependentPoints points, RearSpring spring) implements RearEnd {
 
     private static final int ROUND = 24;
 
-    /** How its parts are joined to {@code frame}'s, in the order they are walked. */
+    @Override
     public List<Connection> joined(final Platform frame) {
         final Shapes shapes = new Shapes(ROUND);
         final Rim rim = RimDesign.SPOKED.rim(shapes);
-        final Corner corner = new Corner(points, shapes, rim.inside(points.wheelSize()),
-                new VentedBrake(16.8, 2, 4.5), new Hub(7.8, 6, 13.5, 4));
+        final Corner corner = points.end().corner(points, rim, shapes);
         final RearSubframe subframe = new RearSubframe(points, points.run());
         final List<Connection> joined = new ArrayList<>(new FiveLinkAxle(points, subframe, spring, shapes).joined(
-                what -> held(new InFrame(frame), what), corner, new Wheel(points.wheelSize(), points, shapes, rim)));
+                what -> held(new InFrame(frame), what), corner, new Wheel(points.end().size(), points, shapes, rim)));
         final Part hub = joined.stream().map(Connection::carried).filter(p -> p.name().equals("rear hub")).findFirst()
                 .orElseThrow();
         joined.addAll(new FinalDrive(points, points.run(), shapes).joined(subframe, hub));

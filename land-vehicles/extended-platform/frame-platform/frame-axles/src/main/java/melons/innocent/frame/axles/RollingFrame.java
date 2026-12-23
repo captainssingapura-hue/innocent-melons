@@ -12,16 +12,25 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The light pickup's frame on its axles, both ends: the front one on wishbones, the rear one independent too.
+ * The light pickup's frame on its axles, both ends: the front one on wishbones, the rear one of the kind the frame is
+ * made for.
  *
- * @param frame  the frame's figures
- * @param spring which spring its rear axle stands on, each side
+ * @param frame the frame's figures
+ * @param rear  its rear axle
  */
-public record RollingFrame(PickupFrame frame, RearSpring spring) {
+public record RollingFrame(PickupFrame frame, RearEnd rear) {
 
-    /** On coils at both ends. */
+    /** Its rear axle independent, on {@code spring} each side. */
+    public RollingFrame(final PickupFrame frame, final RearSpring spring) {
+        this(frame, new IndependentRear(new IndependentPoints(frame), spring));
+    }
+
+    /** On what comes with the kind of rear axle it is made for: leaf springs, or coils. */
     public RollingFrame(final PickupFrame frame) {
-        this(frame, new CoilSpring());
+        this(frame, switch (frame.kind()) {
+            case INDEPENDENT -> new IndependentRear(new IndependentPoints(frame), new CoilSpring());
+            case LEAF -> new LeafRear(new LeafPoints(frame));
+        });
     }
 
     /** It as its parts and how they are joined. */
@@ -29,7 +38,7 @@ public record RollingFrame(PickupFrame frame, RearSpring spring) {
         final Platform bare = new FrameSoFar(frame).platform();
         final List<Connection> joined = new ArrayList<>(bare.connections());
         joined.addAll(new FrontAxle(new FrontPoints(frame)).joined(bare));
-        joined.addAll(new IndependentRear(new IndependentPoints(frame), spring).joined(bare));
+        joined.addAll(rear.joined(bare));
         return new Platform("The pickup's frame on its axles", bare.root(), joined);
     }
 

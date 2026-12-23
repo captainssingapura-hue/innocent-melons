@@ -20,8 +20,9 @@ import java.util.List;
  * middle. Its points: that, and where it meets the rail. The welds round it are not drawn.
  *
  * @param frame the frame it is of
+ * @param is    its figures
  */
-public record Shelf(PickupFrame frame) {
+public record Shelf(PickupFrame frame, SpringShelf is) {
 
     private static final int BENT = 6;
     private static final int ACROSS = 6;
@@ -32,17 +33,17 @@ public record Shelf(PickupFrame frame) {
     /** It. */
     public Part part() {
         return new Part(SpringShelf.NAME, Group.FRAME, true, List.of(new Point("spring", new Vec3(0, 0, 0)),
-                new Point(Clevis.RAIL, new Railed(frame, at()).side(is().along(), true))), form(),
+                new Point(Clevis.RAIL, new Railed(frame, at()).side(is.along(), true))), form(),
                 new Made(Material.STEEL, false)).as(new FrameParts.SpringSeat());
     }
 
     /** Where its own frame stands in the frame's. */
     public Vec3 at() {
-        return new Vec3(is().out(), is().up(), is().along());
+        return new Vec3(is.out(), is.up(), is.along());
     }
 
     Mesh form() {
-        final double flat = is().wide() / 2 - is().round();
+        final double flat = is.wide() / 2 - is.round();
         final List<Strap.Place> places = new ArrayList<>();
         places.add(foot(1));
         for (int k = 0; k <= BENT; k++) {
@@ -61,15 +62,15 @@ public record Shelf(PickupFrame frame) {
 
     /** The foot of its edge ahead ({@code side} 1) or behind (-1), cut away to a little out from the rail. */
     private Strap.Place foot(final int side) {
-        final double ahead = side * is().wide() / 2;
-        return new Strap.Place(new Vec3(0, top() - is().deep(), ahead), new Vec3(0, 0, side), beside(ahead),
-                beside(ahead) + is().foot());
+        final double ahead = side * is.wide() / 2;
+        return new Strap.Place(new Vec3(0, top() - is.deep(), ahead), new Vec3(0, 0, side), beside(ahead),
+                beside(ahead) + is.foot());
     }
 
     /** On one of its bends, {@code turn} round from its edge to its top. */
     private Strap.Place bend(final double flat, final double turn, final int side) {
-        final double ahead = side * (flat + is().round() * Math.cos(turn));
-        return new Strap.Place(new Vec3(0, top() - is().round() * (1 - Math.sin(turn)), ahead),
+        final double ahead = side * (flat + is.round() * Math.cos(turn));
+        return new Strap.Place(new Vec3(0, top() - is.round() * (1 - Math.sin(turn)), ahead),
                 new Vec3(0, Math.sin(turn), side * Math.cos(turn)), beside(ahead), reach());
     }
 
@@ -79,15 +80,11 @@ public record Shelf(PickupFrame frame) {
     }
 
     private double reach() {
-        return is().reach() - is().out();
+        return is.reach() - is.out();
     }
 
     private double beside(final double ahead) {
-        return new Seat(frame, thick()).beside(is().along() + ahead) - is().out();
-    }
-
-    private SpringShelf is() {
-        return frame.rearSuspension().shelf();
+        return new Seat(frame, thick()).beside(is.along() + ahead) - is.out();
     }
 
     private double thick() {

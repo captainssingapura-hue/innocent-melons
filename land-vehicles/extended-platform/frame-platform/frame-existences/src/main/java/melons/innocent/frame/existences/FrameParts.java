@@ -24,8 +24,8 @@ public record FrameParts() {
                 new FrontCrossmember(), new EngineCrossmember(), new GearboxCrossmember(), new CabCrossmember(),
                 new AxleCrossmember(), new SpareWheelCrossmember(),
                 new SpringTower(), new UpperArmBracket(), new LowerArmBracket(),
-                new SubframeMount(), new TrailingArmBracket(), new SpringSeat(), new DamperBracket(),
-                new PanhardBracket(),
+                new SubframeMount(), new SpringHanger(), new TrailingArmBracket(), new SpringSeat(),
+                new DamperBracket(), new PanhardBracket(),
                 new CabMount(), new BedMount(), new EngineMountBracket(),
                 new BumperBracket(), new TowHook()),
                 Meanings.INSTANCE.beside(FrameParts.class));
@@ -81,6 +81,9 @@ public record FrameParts() {
         public FramePart parent() { return new FramePart(); }
     }
     public record SubframeMount() implements Leaf<RearSuspensionMounts> {
+        public RearSuspensionMounts parent() { return new RearSuspensionMounts(); }
+    }
+    public record SpringHanger() implements Leaf<RearSuspensionMounts> {
         public RearSuspensionMounts parent() { return new RearSuspensionMounts(); }
     }
     public record TrailingArmBracket() implements Leaf<RearSuspensionMounts> {

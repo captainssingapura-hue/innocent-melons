@@ -76,6 +76,10 @@ What the rear axle is held and carried by, each side but for one.
 
 What an independent rear axle's subframe is bolted up to, under the rail: two each side, ahead of the axle and behind.
 
+## SpringHanger
+
+What a leaf spring is held by at its ends: ahead, what its front eye is bolted in, which takes what drives and brakes the vehicle into the rail; behind, what its shackle swings from.
+
 ## TrailingArmBracket
 
 What a trailing arm's front end is hinged in: it takes what drives and brakes the vehicle into the rail.

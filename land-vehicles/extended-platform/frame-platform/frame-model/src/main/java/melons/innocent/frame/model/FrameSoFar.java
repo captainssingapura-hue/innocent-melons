@@ -2,6 +2,8 @@ package melons.innocent.frame.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.spec.Crossmember;
+import melons.innocent.frame.spec.IndependentMounts;
+import melons.innocent.frame.spec.LeafMounts;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Assembly;
@@ -46,10 +48,23 @@ public record FrameSoFar(PickupFrame frame) {
         frame.rearCrossmembers().forEach(c -> joined.add(across(rear, c)));
         joined.add(on(front, new CoilTower(frame).part()));
         frame.suspension().brackets().forEach(b -> joined.add(on(front, new Clevis(frame, b).part())));
-        frame.rearSuspension().subframe().forEach(m -> joined.add(on(rear, new Boss(frame, m).part())));
-        joined.add(on(rear, new Shelf(frame).part()));
-        joined.add(on(rear, new Clevis(frame, frame.rearSuspension().damper()).part()));
+        rearMounts().forEach(m -> joined.add(on(rear, m)));
         return new Platform("The pickup's frame, so far", root, joined);
+    }
+
+    /** What its rear suspension is carried by, one side's. */
+    private List<Part> rearMounts() {
+        return switch (frame.rearSuspension()) {
+            case final IndependentMounts mounts -> {
+                final List<Part> made = new ArrayList<>(mounts.subframe().stream().map(m -> new Boss(frame, m).part())
+                        .toList());
+                made.add(new Shelf(frame, mounts.shelf()).part());
+                made.add(new Clevis(frame, mounts.damper()).part());
+                yield made;
+            }
+            case final LeafMounts mounts -> List.of(new Hanger(frame, mounts.front()).part(),
+                    new Hanger(frame, mounts.back()).part(), new Hanger(frame, mounts.damper()).part());
+        };
     }
 
     /** It put together: the ground at nought, and the front axle's line at nought along. */

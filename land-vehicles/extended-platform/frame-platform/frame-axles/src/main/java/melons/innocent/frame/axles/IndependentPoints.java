@@ -8,7 +8,6 @@ import melons.innocent.frame.spec.IndependentMounts;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.frame.spec.SpringShelf;
 import melons.innocent.frame.spec.SubframeMount;
-import melons.innocent.vehiclelab.wheels.WheelSize;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,11 +20,10 @@ import java.util.Map;
  * half shaft. Where the frame holds them is the frame's; the rest was searched for, so that the wheel keeps its toe as
  * it goes up and down, leans in as it goes up, and nothing meets anything on the way.
  *
- * @param frame     the frame it is under
- * @param track     how far apart its wheels are, middle to middle
- * @param wheelSize its wheels' size
+ * @param frame the frame it is under
+ * @param end   where its wheels are
  */
-public record IndependentPoints(PickupFrame frame, double track, WheelSize wheelSize) implements FiveLinkPoints {
+record IndependentPoints(PickupFrame frame, RearWheel end) implements FiveLinkPoints {
 
     /** How far out along the spring's link the spring stands, and the damper; how far over it and behind that one. */
     private static final double SPRING = 0.5;
@@ -33,9 +31,9 @@ public record IndependentPoints(PickupFrame frame, double track, WheelSize wheel
     private static final double DAMPER_OVER = 3;
     private static final double DAMPER_BEHIND = 3;
 
-    /** Under the light pickup: as wide as the off-road one its figures are after, on its tyres. */
-    public IndependentPoints(final PickupFrame frame) {
-        this(frame, 187, new WheelSize(315, 70, 17));
+    /** Under the light pickup. */
+    IndependentPoints(final PickupFrame frame) {
+        this(frame, new RearWheel(frame));
     }
 
     /** How its subframe runs: over the differential's nose, down to the links, and up behind to the rail. */
@@ -48,12 +46,12 @@ public record IndependentPoints(PickupFrame frame, double track, WheelSize wheel
 
     @Override
     public Vec3 at(final double x, final double up, final double along) {
-        return new Vec3(x, wheelSize.radius() + up, along - frame.wheelbase());
+        return end.at(x, up, along);
     }
 
     /** The same, {@code in} inboard of the wheel's middle. */
     private Vec3 out(final double in, final double up, final double along) {
-        return at(track / 2 - in, up, along);
+        return end.out(in, up, along);
     }
 
     @Override
@@ -116,28 +114,27 @@ public record IndependentPoints(PickupFrame frame, double track, WheelSize wheel
 
     @Override
     public Vec3 wheel() {
-        return out(0, 0, 0);
+        return end.middle();
     }
 
     @Override
     public Vec3 hub() {
-        return out(8, 0, 0);
+        return end.hub();
     }
 
     @Override
     public Vec3 disc() {
-        return out(3.5, 0, 0);
+        return end.disc();
     }
 
     @Override
     public Vec3 hubFace() {
-        return out(1, 0, 0);
+        return end.face();
     }
 
-    /** Ahead of the axle, the links' outer ends being behind. */
     @Override
     public Vec3 caliper() {
-        return out(15, -1, 14.5);
+        return end.caliper();
     }
 
     @Override
@@ -231,6 +228,9 @@ public record IndependentPoints(PickupFrame frame, double track, WheelSize wheel
     }
 
     private IndependentMounts mounts() {
-        return frame.rearSuspension();
+        if (frame.rearSuspension() instanceof final IndependentMounts mounts) {
+            return mounts;
+        }
+        throw new IllegalArgumentException("a frame made for " + frame.kind() + ", not for an independent rear axle");
     }
 }

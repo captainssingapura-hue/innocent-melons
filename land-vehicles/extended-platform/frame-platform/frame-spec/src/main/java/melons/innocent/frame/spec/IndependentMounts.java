@@ -14,7 +14,7 @@ import java.util.stream.Stream;
  * @param axle   where the rear axle is along the frame, ahead of the front one: less than nought
  * @param ground how high the bottom of the rails' straight middle stands over the ground
  */
-public record IndependentMounts(double axle, double ground) {
+public record IndependentMounts(double axle, double ground) implements RearMounts {
 
     /** What the front one of a side's subframe mounts is called, and the back one. */
     public static final String FRONT = "front subframe mount";
@@ -36,7 +36,7 @@ public record IndependentMounts(double axle, double ground) {
                 1.5);
     }
 
-    /** Where each meets the rail. */
+    @Override
     public List<Mount> mounts() {
         return Stream.concat(subframe().stream().map(m -> new Mount(m.name(), m.along(), true)),
                 Stream.of(new Mount(SpringShelf.NAME, shelf().along(), true),

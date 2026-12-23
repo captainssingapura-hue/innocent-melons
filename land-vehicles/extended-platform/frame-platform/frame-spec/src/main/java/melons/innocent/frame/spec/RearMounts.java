@@ -1,0 +1,10 @@
+package melons.innocent.frame.spec;
+
+import java.util.List;
+
+/** What a rear axle is carried by, of whichever kind it is. */
+public sealed interface RearMounts permits IndependentMounts, LeafMounts {
+
+    /** Where each meets the rail. */
+    List<Mount> mounts();
+}

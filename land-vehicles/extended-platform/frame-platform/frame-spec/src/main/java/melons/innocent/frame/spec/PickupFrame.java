@@ -18,17 +18,28 @@ import java.util.stream.Stream;
  * @param ground    how high the bottom of the rails' straight middle stands over the ground
  * @param pressed   how the rails are pressed and closed
  * @param thick     how thick each kind of part's steel is
+ * @param kind      which rear axle it is made for
  */
-public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thicknesses thick) {
+public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thicknesses thick, RearKind kind) {
 
-    /** As the pickup has it: on tyres 87 cm high, every part 5 mm thick until it is given its own. */
-    public PickupFrame() {
-        this(369.4, 35, new Pressed(0.5, 1.8), new Thicknesses(0.5));
+    /** As the pickup has it: on tyres 87 cm high, every part 5 mm thick until it is given its own; for {@code kind}. */
+    public PickupFrame(final RearKind kind) {
+        this(369.4, 35, new Pressed(0.5, 1.8), new Thicknesses(0.5), kind);
     }
 
-    /** The same, {@code kind} {@code centimetres} thick: as wide and as deep outside, so only its walls change. */
-    public PickupFrame thickened(final Leaf<?> kind, final double centimetres) {
-        return new PickupFrame(wheelbase, ground, pressed, thick.with(kind, centimetres));
+    /** One for an independent rear axle. */
+    public PickupFrame(final double wheelbase, final double ground, final Pressed pressed, final Thicknesses thick) {
+        this(wheelbase, ground, pressed, thick, RearKind.INDEPENDENT);
+    }
+
+    /** The pickup's, for an independent rear axle. */
+    public PickupFrame() {
+        this(RearKind.INDEPENDENT);
+    }
+
+    /** The same, {@code part} {@code centimetres} thick: as wide and as deep outside, so only its walls change. */
+    public PickupFrame thickened(final Leaf<?> part, final double centimetres) {
+        return new PickupFrame(wheelbase, ground, pressed, thick.with(part, centimetres), kind);
     }
 
     /** The rail's inner and outer sides, out from the frame's middle. */
@@ -96,9 +107,12 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
         return new FrontMounts(ground);
     }
 
-    /** What the rear suspension is carried by: an independent one's. */
-    public IndependentMounts rearSuspension() {
-        return new IndependentMounts(-wheelbase, ground);
+    /** What the rear suspension is carried by, of the kind it is made for. */
+    public RearMounts rearSuspension() {
+        return switch (kind) {
+            case INDEPENDENT -> new IndependentMounts(-wheelbase, ground);
+            case LEAF -> new LeafMounts(-wheelbase, ground);
+        };
     }
 
     /**

@@ -8,14 +8,14 @@ import java.util.function.UnaryOperator;
  *
  * @param off how far off each thing is, by the figures; as many as there are figures
  */
-record Solved(UnaryOperator<double[]> off) {
+public record Solved(UnaryOperator<double[]> off) {
 
     private static final int TIMES = 40;
     private static final double NEAR = 1e-10;
     private static final double STEP = 1e-6;
 
     /** The figures at which all are nought, looked for from {@code from}. */
-    double[] from(final double[] from) {
+    public double[] from(final double[] from) {
         double[] at = from.clone();
         for (int k = 0; k < TIMES; k++) {
             final double[] now = off.apply(at);
