@@ -111,6 +111,13 @@ public final class Sampled implements Heights {
         return waters;
     }
 
+    /** A stand-in house for every few squares the land-cover map has as built on ({@code -Dland.houses=false}, none). */
+    @Override
+    public List<melons.innocent.grounds.core.Housed> houses(final DoubleBinaryOperator high) {
+        return mapped && !"false".equals(System.getProperty("land.houses")) ? new Villages(place, seen).houses(high)
+                : List.of();
+    }
+
     /**
      * What covers the very spot, as the land-cover map has it where its file is in the cache: forest where it has
      * trees, grass where grass or shrub, earth where crops, scree where it is bare, built on or water, snow where

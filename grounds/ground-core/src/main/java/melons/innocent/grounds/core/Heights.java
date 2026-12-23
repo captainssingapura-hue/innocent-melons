@@ -37,6 +37,14 @@ public interface Heights extends Scalar {
     }
 
     /**
+     * The houses the heights know to stand on the land, each a stand-in where {@code high} says the land is: none,
+     * unless the heights say so.
+     */
+    default List<Housed> houses(final DoubleBinaryOperator high) {
+        return List.of();
+    }
+
+    /**
      * How far apart the points of the land as it is drawn and walked are at the finest, where the points of its shape
      * are {@code usual} apart: as far apart, unless the heights say they are made finer.
      */

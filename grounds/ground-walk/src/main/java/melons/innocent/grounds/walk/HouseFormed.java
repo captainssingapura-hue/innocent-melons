@@ -1,0 +1,66 @@
+package melons.innocent.grounds.walk;
+
+import com.example.fxsuite.vulkan.form.Forming;
+import com.example.fxsuite.vulkan.form.Mesh;
+import com.example.fxsuite.vulkan.space.Vec3;
+
+/**
+ * A stand-in house as two meshes, its walls and its roof: an oblong of walls under a pitched roof whose ridge lies
+ * along it, with no door, window or room. Its floor's middle is its frame's; its walls go on down under its floor, so
+ * on ground that falls across it no side hangs in the air. In centimetres, with no card asked.
+ *
+ * @param wide  how far across it is
+ * @param deep  how long it is, along its ridge
+ * @param eaves how high its walls are
+ * @param ridge how high its ridge is
+ */
+public record HouseFormed(double wide, double deep, double eaves, double ridge) {
+
+    /** How far its walls go under its floor, and how far its roof reaches out past them. */
+    private static final double UNDER = 400;
+    private static final double OUT = 40;
+
+    /** Its four walls and the two gables over them. */
+    public Mesh walls() {
+        final Forming forming = new Forming(new Vec3(0, eaves / 2, 0));
+        final double x = wide / 2;
+        final double z = deep / 2;
+        for (final int side : new int[] {-1, 1}) {
+            sheet(forming, new Vec3(side, 0, 0), new Vec3(side * x, -UNDER, -z), new Vec3(side * x, -UNDER, z),
+                    new Vec3(side * x, eaves, z), new Vec3(side * x, eaves, -z));
+            sheet(forming, new Vec3(0, 0, side), new Vec3(-x, -UNDER, side * z), new Vec3(x, -UNDER, side * z),
+                    new Vec3(x, eaves, side * z), new Vec3(-x, eaves, side * z));
+            sheet(forming, new Vec3(0, 0, side), new Vec3(-x, eaves, side * z), new Vec3(x, eaves, side * z),
+                    new Vec3(0, ridge, side * z));
+        }
+        return forming.formed();
+    }
+
+    /** Its roof's two slopes, each with a face under it too, since it is a sheet. */
+    public Mesh roof() {
+        final Forming forming = new Forming(new Vec3(0, (eaves + ridge) / 2, 0));
+        final double z = deep / 2 + OUT;
+        final double fall = (ridge - eaves) / (wide / 2);
+        final double x = wide / 2 + OUT;
+        final double low = eaves - OUT * fall;
+        final double long1 = Math.hypot(fall, 1);
+        for (final int side : new int[] {-1, 1}) {
+            for (final int face : new int[] {-1, 1}) {
+                sheet(forming, new Vec3(face * side * fall / long1, face / long1, 0), new Vec3(side * x, low, -z),
+                        new Vec3(side * x, low, z), new Vec3(0, ridge, z), new Vec3(0, ridge, -z));
+            }
+        }
+        return forming.formed();
+    }
+
+    /** A flat piece through its corners going round, facing one way. */
+    private void sheet(final Forming forming, final Vec3 facing, final Vec3... corners) {
+        final int[] points = new int[corners.length];
+        for (int corner = 0; corner < corners.length; corner++) {
+            points[corner] = forming.point(corners[corner], facing, corners[corner]);
+        }
+        for (int corner = 1; corner + 1 < corners.length; corner++) {
+            forming.faced(points[0], points[corner], points[corner + 1]);
+        }
+    }
+}
