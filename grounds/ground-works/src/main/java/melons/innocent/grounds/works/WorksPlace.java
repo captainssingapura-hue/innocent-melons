@@ -19,6 +19,7 @@ import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.walk.Edge;
 import melons.innocent.grounds.walk.LandPlace;
+import melons.innocent.grounds.walk.GrowthDrawn;
 import melons.innocent.grounds.walk.HousesDrawn;
 import melons.innocent.grounds.walk.PoolsDrawn;
 import melons.innocent.grounds.walk.Called;
@@ -51,6 +52,7 @@ public final class WorksPlace implements Place {
     private LandPlace land;
     private PoolsDrawn pools;
     private HousesDrawn houses;
+    private GrowthDrawn growth;
     private TowersPlace towers;
     private Looks looks;
 
@@ -79,6 +81,7 @@ public final class WorksPlace implements Place {
             towers = new TowersPlace(card, laid, sited.stands(), scene, walking, false);
             pools = new PoolsDrawn(card, laid, sited.relief());
             houses = new HousesDrawn(card, laid, sited.relief());
+            growth = new GrowthDrawn(card, laid, sited.relief());
             looks = new Looks(card, laid);
             final Meshed meshed = new Meshed(looks, new Surfaced());
             said = made(card, laid, meshed, setting.scene());
@@ -192,6 +195,7 @@ public final class WorksPlace implements Place {
     public void drawn(final Pass pass, final Camera camera) {
         land.drawn(pass, camera);
         houses.drawn(pass, camera);
+        growth.drawn(pass, camera);
         final List<Sited.Plot> plots = sited.plots();
         if (plots.stream().anyMatch(plot -> seen(plot.name()))) {
             towers.drawn(pass, camera);
@@ -223,6 +227,10 @@ public final class WorksPlace implements Place {
         if (looks != null) {
             looks.close();
             looks = null;
+        }
+        if (growth != null) {
+            growth.close();
+            growth = null;
         }
         if (houses != null) {
             houses.close();

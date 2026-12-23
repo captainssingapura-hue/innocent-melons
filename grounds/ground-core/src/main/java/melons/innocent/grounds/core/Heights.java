@@ -45,6 +45,14 @@ public interface Heights extends Scalar {
     }
 
     /**
+     * What the heights know to grow on the land, as stand-ins where {@code high} says the land is: nothing, unless
+     * the heights say so.
+     */
+    default List<Grown> grown(final DoubleBinaryOperator high) {
+        return List.of();
+    }
+
+    /**
      * How far apart the points of the land as it is drawn and walked are at the finest, where the points of its shape
      * are {@code usual} apart: as far apart, unless the heights say they are made finer.
      */

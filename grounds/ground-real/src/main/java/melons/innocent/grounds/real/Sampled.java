@@ -119,6 +119,17 @@ public final class Sampled implements Heights {
     }
 
     /**
+     * Stand-ins for what grows, by the land-cover map: where {@code -Dland.growth=true}, or, that unsaid, where the
+     * place is small enough for a tree to each ten metres of its woods, 64 square kilometres at most.
+     */
+    @Override
+    public List<melons.innocent.grounds.core.Grown> grown(final DoubleBinaryOperator high) {
+        final boolean wanted = Boolean.parseBoolean(System.getProperty("land.growth", Boolean.toString(place.wide()
+                * place.deep() <= 64e6)));
+        return mapped && wanted ? new Fields(place, seen, base).grown(high) : List.of();
+    }
+
+    /**
      * What covers the very spot, as the land-cover map has it where its file is in the cache: forest where it has
      * trees, grass where grass or shrub, earth where crops, scree where it is bare, built on or water, snow where
      * snow; and bare rock wherever the land is too steep for any of it. Where the map says nothing, or
