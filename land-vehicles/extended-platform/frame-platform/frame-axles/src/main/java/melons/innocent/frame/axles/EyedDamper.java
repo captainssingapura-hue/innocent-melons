@@ -16,19 +16,20 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A damper with an eye at each end, its bolts across: its body on a neck over the lower eye, its rod out of the top of
- * that to the upper one, and a sleeve over both hung from the rod's top. Its body and its sleeve are as long as they
- * are, however far it is drawn out.
+ * A damper with an eye at each end, its bolts across or along: its body on a neck over the lower eye, its rod out of
+ * the top of that to the upper one, and a sleeve over both hung from the rod's top. Its body and its sleeve are as long
+ * as they are, however far it is drawn out.
  *
  * @param foot   its lower eye
  * @param top    its upper one
  * @param size   how big it is
+ * @param low    the way the bolt through its foot runs
+ * @param high   the way the one through its top does
  * @param shapes what it is shaped with
  */
-record EyedDamper(Vec3 foot, Vec3 top, DamperSize size, Shapes shapes) {
+record EyedDamper(Vec3 foot, Vec3 top, DamperSize size, Vec3 low, Vec3 high, Shapes shapes) {
 
     private static final Making MADE = new Making(new Made(Material.STEEL, false));
-    private static final Vec3 ACROSS = new Vec3(1, 0, 0);
     /** How much further round its sleeve is than its body, and how much of its body's its neck is. */
     private static final double OVER = 0.4;
     private static final double NECK = 1.5;
@@ -43,6 +44,11 @@ record EyedDamper(Vec3 foot, Vec3 top, DamperSize size, Shapes shapes) {
         }
     }
 
+    /** One with its bolts across. */
+    EyedDamper(final Vec3 foot, final Vec3 top, final DamperSize size, final Shapes shapes) {
+        this(foot, top, size, new Vec3(1, 0, 0), new Vec3(1, 0, 0), shapes);
+    }
+
     /** It, called {@code name}. */
     Part part(final String name) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
@@ -52,7 +58,7 @@ record EyedDamper(Vec3 foot, Vec3 top, DamperSize size, Shapes shapes) {
         final double to = size.shut() - SLEEVE_FROM;
         final double sleeve = size.shut() - SLEEVE_SHORT;
         final double over = size.body() + OVER;
-        return MADE.part(name, Group.DAMPERS, true, named, shapes.joined(List.of(eye(foot), eye(top),
+        return MADE.part(name, Group.DAMPERS, true, named, shapes.joined(List.of(eye(foot, low), eye(top, high),
                 shapes.drum(foot.plus(way.times(size.eye() - 0.3)), foot.plus(way.times(FROM)), size.body() / NECK),
                 shapes.drum(foot.plus(way.times(FROM - 0.1)), foot.plus(way.times(to)), size.body()),
                 shapes.drum(foot.plus(way.times(to - 0.5)), top.minus(way.times(size.eye() - 0.3)), size.rod()),
@@ -61,7 +67,7 @@ record EyedDamper(Vec3 foot, Vec3 top, DamperSize size, Shapes shapes) {
                         size.body() + 0.1, 24).mesh()))).as(new AxleParts.Damper());
     }
 
-    private Mesh eye(final Vec3 at) {
-        return new Sleeve(at, ACROSS, size.wide(), size.eye(), size.bolt(), 24).mesh();
+    private Mesh eye(final Vec3 at, final Vec3 axis) {
+        return new Sleeve(at, axis, size.wide(), size.eye(), size.bolt(), 24).mesh();
     }
 }

@@ -14,8 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A pickup's frame on its axles: the front one on wishbones, where the frame has anything to hinge them in; the rear
- * one of the kind the frame is made for.
+ * A pickup's frame on its axles: the front one on wishbones, where the frame has anything to hinge them in, and else
+ * a live one on coils; the rear one of the kind the frame is made for.
  *
  * @param frame the frame's figures
  * @param rear  its rear axle
@@ -39,25 +39,21 @@ public record RollingFrame(PickupFrame frame, RearEnd rear) {
     public Platform platform() {
         final Platform bare = new FrameSoFar(frame).platform();
         final List<Connection> joined = new ArrayList<>(bare.connections());
-        if (frame.suspension().wishbones()) {
-            joined.addAll(new FrontAxle(front()).joined(bare));
-        }
+        joined.addAll(front().joined(bare));
         joined.addAll(rear.joined(bare));
         return new Platform("The pickup's frame on its axles", bare.root(), joined);
     }
 
-    /** Its front axle's points; refused where the frame has none yet. */
-    private FrontPoints front() {
-        if (!frame.suspension().wishbones()) {
-            throw new IllegalStateException(frame.size().title() + ": no front axle under its frame yet");
-        }
-        return new FrontPoints(frame);
+    /** Its front axle, of the kind the frame has anything to hold. */
+    private FrontEnd front() {
+        return frame.suspension().wishbones() ? new FrontAxle(new FrontPoints(frame))
+                : new LiveFrontAxle(new LiveFrontPoints(frame));
     }
 
     /** Where its right wheels stand and on which tyres: the front one, then the rear. */
     public List<Stood> wheels() {
-        final FrontPoints front = front();
-        return List.of(new Stood("front", front.wheel(), front.wheelSize()),
+        final FrontEnd front = front();
+        return List.of(new Stood("front", front.wheel(), front.size()),
                 new Stood("rear", rear.wheel(), rear.size()));
     }
 
@@ -66,7 +62,7 @@ public record RollingFrame(PickupFrame frame, RearEnd rear) {
      * rear's are its rear axle's ({@link RearEnd#springing}).
      */
     public Springing frontSprings(final double standing) {
-        return new FrontSpringing(front(), standing);
+        return front().springing(standing);
     }
 
     /**
@@ -74,7 +70,7 @@ public record RollingFrame(PickupFrame frame, RearEnd rear) {
      * right}.
      */
     public Posture frontPosed(final double left, final double right) {
-        return new FrontPosed(front()).at(left, right);
+        return front().posed(left, right);
     }
 
     /** It put together: the ground at nought, and the front axle's line at nought along. */

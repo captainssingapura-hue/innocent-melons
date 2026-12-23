@@ -1,19 +1,23 @@
 package melons.innocent.frame.axles;
 
+import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.corner.Corner;
+import melons.innocent.extended.corner.Hub;
+import melons.innocent.extended.corner.SteeringGear;
+import melons.innocent.extended.corner.Wheel;
+import melons.innocent.extended.corner.WheelJoined;
+import melons.innocent.extended.travel.Posture;
+import melons.innocent.extended.travel.Springing;
 import melons.innocent.frame.model.Crossbar;
 import melons.innocent.frame.spec.SpringTower;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Joining;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Platform;
-import melons.innocent.extended.corner.Corner;
-import melons.innocent.extended.corner.Hub;
-import melons.innocent.extended.corner.SteeringGear;
-import melons.innocent.extended.corner.Wheel;
-import melons.innocent.extended.corner.WheelJoined;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.wheels.Rim;
 import melons.innocent.vehiclelab.wheels.RimDesign;
+import melons.innocent.vehiclelab.wheels.WheelSize;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,12 +32,12 @@ import java.util.List;
  *
  * @param points its points
  */
-public record FrontAxle(FrontPoints points) {
+public record FrontAxle(FrontPoints points) implements FrontEnd {
 
     private static final int ROUND = 24;
     private static final String CALLED = "front ";
 
-    /** How its parts are joined to {@code frame}'s, in the order they are walked. */
+    @Override
     public List<Connection> joined(final Platform frame) {
         final Shapes shapes = new Shapes(ROUND);
         final Rim rim = RimDesign.SPOKED.rim(shapes);
@@ -45,6 +49,26 @@ public record FrontAxle(FrontPoints points) {
         joined.addAll(steering(frame, shapes, carrier));
         joined.addAll(new WheelJoined(corner, new Wheel(points.wheelSize(), points, shapes, rim), CALLED).to(carrier));
         return joined;
+    }
+
+    @Override
+    public Vec3 wheel() {
+        return points.wheel();
+    }
+
+    @Override
+    public WheelSize size() {
+        return points.wheelSize();
+    }
+
+    @Override
+    public Springing springing(final double standing) {
+        return new FrontSpringing(points, standing);
+    }
+
+    @Override
+    public Posture posed(final double left, final double right) {
+        return new FrontPosed(points).at(left, right);
     }
 
     private List<Connection> arms(final Platform frame, final Shapes shapes, final Part carrier) {

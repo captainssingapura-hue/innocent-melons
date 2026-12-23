@@ -4,8 +4,7 @@ import melons.innocent.extended.travel.Springing;
 import melons.innocent.extended.travel.Stops;
 
 /**
- * How hard a live axle's leaf springs push back. They stand nearer the middle than the wheels, so with one wheel up and
- * the other down they give more than they would under the wheels.
+ * How hard a live axle's leaf springs push back: harder once the leaves have come flat.
  */
 final class LeafSpringing implements Springing {
 
@@ -39,13 +38,7 @@ final class LeafSpringing implements Springing {
 
     @Override
     public Pushed at(final double left, final double right) {
-        final double middle = (left + right) / 2;
-        final double leaning = (right - left) / 2 * inward;
-        final double one = push(middle - leaning);
-        final double other = push(middle + leaning);
-        final double both = (one + other) / 2;
-        final double more = (other - one) / 2 * inward;
-        return new Pushed(both - more, both + more);
+        return new LeaningSprings(inward, this::push).at(left, right);
     }
 
     /** How hard one spring pushes, the axle {@code up} there. */

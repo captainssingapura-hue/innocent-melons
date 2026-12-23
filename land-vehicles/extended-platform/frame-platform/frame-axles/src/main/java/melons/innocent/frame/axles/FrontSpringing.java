@@ -28,7 +28,7 @@ final class FrontSpringing implements Springing {
         this.wheel = new SprungWheel(new Tabled(up -> travel.at(up, 0).damper(), REACH),
                 (own, shorter) -> own + coil * shorter, standing, STOPS);
         this.link = new Tabled(up -> travel.at(up, 0).lower().of(points.antiRollLink()).y(), REACH);
-        this.bar = 10 * new AntiRollBar(points).stiffness();
+        this.bar = 10 * new AntiRollBar(points).made().stiffness();
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.spec.Crossmember;
 import melons.innocent.frame.spec.IndependentMounts;
 import melons.innocent.frame.spec.LeafMounts;
+import melons.innocent.frame.spec.LiveMounts;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Assembly;
@@ -55,6 +56,7 @@ public record FrameSoFar(PickupFrame frame) {
         frame.rearCrossmembers().forEach(c -> joined.add(across(rear, c)));
         joined.add(on(front, new CoilTower(frame).part()));
         frame.suspension().brackets().forEach(b -> joined.add(on(front, new Clevis(frame, b).part())));
+        frame.suspension().live().ifPresent(l -> joined.addAll(live(front, l)));
         if (fitted) {
             joined.add(on(front, new EnginePerch(frame, frame.engineShelf()).part()));
         }
@@ -64,6 +66,15 @@ public record FrameSoFar(PickupFrame frame) {
             joined.addAll(new Slung(frame).on(joined));
         }
         return new Platform("The pickup's frame, so far", root, joined);
+    }
+
+    /** What a live front axle is held by, on the {@code front} rails. */
+    private List<Connection> live(final Part front, final LiveMounts mounts) {
+        final Part rod = new RodHanger(frame, mounts.rod()).part();
+        return List.of(on(front, new Hanger(frame, mounts.arm()).part()),
+                on(front, new Clevis(frame, mounts.damper()).part()),
+                on(front, new Hanger(frame, mounts.link()).part()),
+                new Connection(rod.name() + " on the rail", front, rod.name(), rod, RodHanger.RAIL, Joining.WELDED));
     }
 
     /** How what a front differential hangs from is joined to its crossmember, one of those {@code joined} already. */

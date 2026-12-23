@@ -25,7 +25,6 @@ import java.util.TreeMap;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -68,11 +67,10 @@ class HeavyAxleTest {
     }
 
     @Test
-    void underItsFrameReachedAndMeetingWithNoFrontAxleYet() {
+    void underItsFrameReachedAndMeeting() {
         assertEquals(List.of(), made.problems(1e-6));
         assertTrue(right.keySet().containsAll(Set.of("rear axle", "rear rail", "front spring hanger",
                 LeafMounts.STOP)));
-        assertThrows(IllegalStateException.class, rolling::wheels);
     }
 
     @Test

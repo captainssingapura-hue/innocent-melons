@@ -15,7 +15,8 @@ import java.util.stream.Stream;
  * <p>Chosen: the laps, the holes, and how high the crossmembers are and how far they dip. The big one between the
  * coil towers does not dip: a live front axle goes up and down under it.
  *
- * <p>Nothing on it holds a front axle but the coils' towers, nor an engine, until those are made.
+ * <p>Its front axle is a live one on coils, held by a radius arm each side and a Panhard rod. Nothing on it holds an
+ * engine yet.
  *
  * @param wheelbase how far behind the front axle the rear one is, in centimetres
  * @param ground    how high the bottom of the rails' straight middle stands over the ground
@@ -87,9 +88,22 @@ record HeavyLayout(double wheelbase, double ground) implements FrameLayout {
         return new BodyMount("front body mount", 54.4, 58.2, ground + 24, 10, 7, 1.6);
     }
 
+    /**
+     * The tower round the coil alone, and the damper's own bracket close behind it; the radius arms' rear eyes just
+     * inside the rails, and the steering gear's bolts: all read off the drawing, to a few centimetres. That the gear
+     * is inside the rail, and where the brackets of the Panhard rod and of the anti-roll bar's links are, is chosen.
+     */
     @Override
     public FrontMounts suspension() {
-        return new FrontMounts(new SpringTower(1, 56, ground + 57, 30, 6, 44, 63, 12, 7, 5.2), List.of(), List.of());
+        return new FrontMounts(new SpringTower(2, 56, ground + 57, 24, 6, 44, 63, 12, 7, 5.2), List.of(), List.of(),
+                Optional.of(new LiveMounts(new BoltHanger("front radius arm hanger",
+                        new FrameParts.TrailingArmBracket(), -93, 41.4, ground + 1, 6.8, 10.5, 3.2, 9, false, 9, 1.9,
+                        BoltHanger.On.INSIDE),
+                        new ArmBracket("front damper bracket", new FrameParts.DamperBracket(), -15, 54, ground + 49, 7,
+                                46, 3, 8, 1.7),
+                        new RodBracket("front Panhard bracket", 19.5, 45.5, ground + 13, 4.4, 2.9, 7, 1.7), 30,
+                        new BoltHanger("front anti-roll bar link bracket", new FrameParts.AntiRollBarBracket(), -46,
+                                52.8, ground + 16, 3, 2.8, 2.1, 5, false, 5, 1.4, BoltHanger.On.OUTSIDE))));
     }
 
     /**

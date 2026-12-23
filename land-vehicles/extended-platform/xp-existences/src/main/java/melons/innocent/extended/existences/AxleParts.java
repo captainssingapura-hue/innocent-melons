@@ -30,6 +30,8 @@ public final class AxleParts {
     public record SpringLink() implements Leaf<Links> { public Links parent() { return new Links(); } }
     public record ToeLink() implements Leaf<Links> { public Links parent() { return new Links(); } }
     public record LocatingLink() implements Leaf<Links> { public Links parent() { return new Links(); } }
+    public record RadiusArm() implements Leaf<Links> { public Links parent() { return new Links(); } }
+    public record PanhardRod() implements Leaf<Links> { public Links parent() { return new Links(); } }
     public record BallJoint() implements Leaf<Links> { public Links parent() { return new Links(); } }
 
     // RollControl: what keeps the body from leaning in a bend
@@ -51,6 +53,7 @@ public final class AxleParts {
     public record LeafSpring() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
     public record SpringClamps() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
     public record SpringShackle() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
+    public record CoilSeat() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
 
     // Damping: what takes the bounce out of the springs, and stops the wheel at the end of its way
     public record Damping() implements L2<Suspension> { public Suspension parent() { return new Suspension(); } }
@@ -91,4 +94,6 @@ public final class AxleParts {
     public record Steering() implements L1<VehiclePart> { public VehiclePart parent() { return new VehiclePart(); } }
     public record SteeringGear() implements Leaf<Steering> { public Steering parent() { return new Steering(); } }
     public record TieRod() implements Leaf<Steering> { public Steering parent() { return new Steering(); } }
+    public record DragLink() implements Leaf<Steering> { public Steering parent() { return new Steering(); } }
+    public record PitmanArm() implements Leaf<Steering> { public Steering parent() { return new Steering(); } }
 }

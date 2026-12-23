@@ -39,6 +39,14 @@ Keeps a rear wheel pointing the way it should as it rises and falls.
 
 Holds the carrier along one line, and carries no weight: several together leave the wheel only its way up and down.
 
+## RadiusArm
+
+Holds a live axle from ahead or behind, fixed to it at two places so that it cannot turn over as it drives and brakes.
+
+## PanhardRod
+
+Keeps a live axle under the middle of the vehicle: hinged to the frame on one side and to the axle on the other.
+
 ## BallJoint
 
 Joins a link to a carrier so that it may both swing and turn.
@@ -82,6 +90,10 @@ Hold a leaf spring down on its axle.
 ## SpringShackle
 
 Holds one end of a leaf spring, and swings as the spring grows longer in bending.
+
+## CoilSeat
+
+What a coil is held square against, where it pushes on the frame.
 
 ## Damping
 
@@ -186,3 +198,11 @@ Makes the steering wheel's turning a push to one side or the other.
 ## TieRod
 
 Carries that push to a wheel's carrier.
+
+## DragLink
+
+Carries the steering gear's push across to a live axle, whose carriers a tie rod turns together.
+
+## PitmanArm
+
+The arm on the steering gear's shaft, which swings the drag link.

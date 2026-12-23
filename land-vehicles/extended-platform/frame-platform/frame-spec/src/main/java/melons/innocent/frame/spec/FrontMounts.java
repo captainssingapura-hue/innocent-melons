@@ -3,17 +3,20 @@ package melons.innocent.frame.spec;
 import melons.innocent.frame.existences.FrameParts;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
  * What a front suspension is carried by, each side: a tower a coil round its damper pushes up against; and where it is
- * on wishbones, what those are hinged in.
+ * on wishbones, what those are hinged in; or what a live axle is held by.
  *
  * @param tower the coil's tower
  * @param upper the upper wishbone's two brackets, the front one first; none where there is none
  * @param lower the lower wishbone's, likewise
+ * @param live  what a live axle is held by; nothing where there is none
  */
-public record FrontMounts(SpringTower tower, List<ArmBracket> upper, List<ArmBracket> lower) {
+public record FrontMounts(SpringTower tower, List<ArmBracket> upper, List<ArmBracket> lower,
+                          Optional<LiveMounts> live) {
 
     public FrontMounts {
         upper = List.copyOf(upper);
@@ -37,7 +40,7 @@ public record FrontMounts(SpringTower tower, List<ArmBracket> upper, List<ArmBra
                 List.of(new ArmBracket("front lower arm bracket", new FrameParts.LowerArmBracket(), 25.3, 42.5,
                         ground + 0.3, 11.5, 38.6, 2.8, 8, 1.7),
                 new ArmBracket("rear lower arm bracket", new FrameParts.LowerArmBracket(), -15.4, 44, ground + 0.3, 9,
-                        40.6, 2.8, 8, 1.7)));
+                        40.6, 2.8, 8, 1.7)), Optional.empty());
     }
 
     /** Whether it is on wishbones. */
@@ -52,7 +55,8 @@ public record FrontMounts(SpringTower tower, List<ArmBracket> upper, List<ArmBra
 
     /** Where each meets the rail. */
     public List<Mount> mounts() {
-        return Stream.concat(Stream.of(new Mount(SpringTower.NAME, tower().along(), true)),
-                brackets().stream().map(b -> new Mount(b.name(), b.along(), true))).toList();
+        return Stream.of(Stream.of(new Mount(SpringTower.NAME, tower().along(), true)),
+                brackets().stream().map(b -> new Mount(b.name(), b.along(), true)),
+                live.stream().flatMap(l -> l.mounts().stream())).flatMap(s -> s).toList();
     }
 }
