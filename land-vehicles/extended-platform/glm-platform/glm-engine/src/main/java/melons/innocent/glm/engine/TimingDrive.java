@@ -24,7 +24,7 @@ final class TimingDrive {
 
     /** Its parts, made to {@code figures}. */
     TimingDrive(final EngineFigures figures) {
-        for (int b = 0; b < figures.banks(); b++) {
+        for (int b = 0; b < figures.chains(); b++) {
             final TimingChain chain = new TimingChain(figures, b);
             chains.put(chain.part(), chain);
             final ChainGuides kept = new ChainGuides(figures, b);

@@ -19,9 +19,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What moves in one cylinder, each in titanium, bare, where the crank at rest puts it: the piston, up its bore as far
- * as its rod reaches from the pin, its crown, its three rings and its skirt, a slipper's, only on the two sides the
- * rod pushes it against, its pin's bosses either side of the rod;
+ * What moves in one cylinder, each in titanium, a pushrod engine's in steel and its piston in aluminium, bare, where
+ * the crank at rest puts it: the piston, up its bore as far as its rod reaches from the pin, its crown, its three rings
+ * and its skirt, a slipper's, only on the two sides the rod pushes it against, its pin's bosses either side of the rod;
  * the gudgeon pin through them; and the connecting rod, an I beam its web in the crank's plane, its big end split
  * round the crankpin and bolted, its small end round the gudgeon pin.
  *
@@ -31,13 +31,16 @@ import java.util.List;
  */
 record Cylinder(EngineFigures figures, int bank, int k) {
 
-    private static final Made TITANIUM = new Made(Material.TITANIUM, true);
     private static final Vec3 ALONG = new Vec3(0, 0, 1);
     private static final int ROUND = 24;
     /** How deep a piston's crown is; where its rings sit under its top; how far its skirt reaches under its pin. */
     private static final double CROWN = 2.4;
     private static final List<Double> RINGS = List.of(0.5, 1.0, 1.5);
     private static final double SKIRT = 2.6;
+    /** How far out a dished crown's dish reaches, of the piston's radius. */
+    private static final double DISH = 0.8;
+    /** How deep the middle of its crown is, from its top, over the rod's small end; its wall goes on down. */
+    private static final double THIN = 1.55;
     /** How far a slipper skirt reaches along the crank either side, of the bore's radius; in how many steps round. */
     private static final double SLIPPER = 0.6;
     private static final int SLIPPER_STEPS = 6;
@@ -127,7 +130,7 @@ record Cylinder(EngineFigures figures, int bank, int k) {
         }
         final List<Point> points = List.of(new Point("big end", p), new Point("small end", q));
         return new Part(figures.name() + " rod " + where(), Group.ENGINE, false, points, shapes.joined(made),
-                TITANIUM).as(new EngineParts.ConnectingRod());
+                forged()).as(new EngineParts.ConnectingRod());
     }
 
     /** The piston. */
@@ -138,7 +141,7 @@ record Cylinder(EngineFigures figures, int bank, int k) {
         final double r = figures.bore() / 2;
         final Shapes shapes = new Shapes(ROUND);
         final List<Mesh> made = new ArrayList<>();
-        made.add(shapes.drum(top.minus(up().times(CROWN)), top, r - 0.05));
+        made.addAll(crown(top));
         for (final double down : RINGS) {
             made.add(new Sleeve(top.minus(up().times(down)), up(), 0.18, r - 0.01, r - 0.3, ROUND).mesh());
         }
@@ -154,7 +157,30 @@ record Cylinder(EngineFigures figures, int bank, int k) {
         }
         final List<Point> points = List.of(new Point("pin", q), new Point("bore", deck()));
         return new Part(figures.name() + " piston " + where(), Group.ENGINE, false, points, shapes.joined(made),
-                TITANIUM).as(new EngineParts.Piston());
+                new Made(figures.pushrod().isPresent() ? Material.ALUMINIUM : figures.forged(), true))
+                .as(new EngineParts.Piston());
+    }
+
+    /** A piston's crown, its top at {@code top}: flat, or a pushrod engine's, dished as its compression asks. */
+    private List<Mesh> crown(final Vec3 top) {
+        final double r = figures.bore() / 2 - 0.05;
+        final Shapes shapes = new Shapes(ROUND);
+        final Vec3 foot = top.minus(up().times(CROWN));
+        if (figures.pushrod().isEmpty()) {
+            return List.of(shapes.drum(foot, top, r));
+        }
+        final double deep = dish();
+        final Vec3 floor = top.minus(up().times(THIN));
+        return List.of(shapes.drum(floor, top.minus(up().times(deep)), r),
+                new Sleeve(foot.plus(floor).times(0.5), up(), CROWN - THIN, r, r * DISH, ROUND).mesh(),
+                new Sleeve(top.minus(up().times(deep / 2)), up(), deep, r, r * DISH, ROUND).mesh());
+    }
+
+    /** How deep its piston's crown is dished: nought, but in a pushrod engine. */
+    double dish() {
+        final double round = (figures.bore() / 2 - 0.05) * DISH;
+        return figures.pushrod().map(p -> p.dish(figures.displacement() / figures.cylinders()) / (Math.PI * round
+                * round)).orElse(0.0);
     }
 
     /** The gudgeon pin, through the piston's bosses and the rod's small end. */
@@ -163,7 +189,11 @@ record Cylinder(EngineFigures figures, int bank, int k) {
         final Vec3 q = smallEnd();
         return new Part(figures.name() + " gudgeon pin " + where(), Group.ENGINE, false,
                 List.of(new Point("middle", q)), new Sleeve(q, ALONG, figures.bore() * 0.62 - 0.2, crank.gudgeon(),
-                crank.gudgeon() * 0.55, ROUND).mesh(), TITANIUM).as(new EngineParts.GudgeonPin());
+                crank.gudgeon() * 0.55, ROUND).mesh(), forged()).as(new EngineParts.GudgeonPin());
+    }
+
+    private Made forged() {
+        return new Made(figures.forged(), true);
     }
 
     private String where() {

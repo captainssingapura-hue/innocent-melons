@@ -19,7 +19,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
  *
  * @param figures the engine's figures
  */
-record HeadFigures(EngineFigures figures) {
+record HeadFigures(EngineFigures figures) implements Roofed {
 
     private static final Vec3 ALONG = new Vec3(0, 0, 1);
     /** The valves' angle from the bore, in degrees; how far the ridge stands over the roof where it meets the bore. */
@@ -32,17 +32,20 @@ record HeadFigures(EngineFigures figures) {
     static final double WALL = 0.5;
 
     /** How far round a bore is. */
-    double radius() {
+    @Override
+    public double radius() {
         return figures.bore() / 2;
     }
 
     /** How high the roof's ridge stands over the deck. */
-    double ridge() {
+    @Override
+    public double ridge() {
         return radius() * slope() + RIDGE;
     }
 
     /** How high the roof stands over the deck {@code u} across from the bore's axis. */
-    double roof(final double u) {
+    @Override
+    public double roof(final double u) {
         return ridge() - Math.abs(u) * slope();
     }
 
@@ -116,7 +119,7 @@ record HeadFigures(EngineFigures figures) {
     /** What carries bank {@code bank}'s cylinder {@code k}'s frame to the block's, its nought at its bore's top. */
     Mat4 frame(final int bank, final int k) {
         final BlockForm block = new BlockForm(figures);
-        final Vec3 u = figures.twin() ? block.out(bank).times(-1) : block.out(bank);
+        final Vec3 u = figures.inward() ? block.out(bank).times(-1) : block.out(bank);
         final Vec3 v = block.up(bank);
         final Vec3 o = v.times(figures.deck()).plus(ALONG.times(figures.along(bank, k)));
         return new Mat4(new double[] {u.x(), v.x(), 0, o.x(), u.y(), v.y(), 0, o.y(), u.z(), v.z(), 1, o.z(),

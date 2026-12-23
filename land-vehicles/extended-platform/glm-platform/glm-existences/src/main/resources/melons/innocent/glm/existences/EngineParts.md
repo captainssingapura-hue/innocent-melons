@@ -2,7 +2,8 @@
 
 The kinds of part an engine needs, by what each does in it. Each group is split twice: the GLM's own, generic to every
 engine its one modular design casts, in line, in a V or flat; and the V2's, the motorcycle twin's own kinds where its
-parts are not the GLM's. The V2 takes the GLM's kinds wherever they serve it.
+parts are not the GLM's. The V2 takes the GLM's kinds wherever they serve it. A third split, the pushrod engine's own, is
+there where a truck's engine with its cam in its block needs kinds that neither has.
 
 ## EnginePart
 
@@ -137,6 +138,31 @@ What its cam pushes on to open a valve, taking up its own clearance with oil, so
 
 An exhaust valve hollow and part filled with sodium, which carries the heat from its head to its stem to be cooled.
 
+## PushrodHeads
+
+The pushrod engine's own: one cam low in its block, and what carries each lobe's lift up to a valve in the head.
+
+## WedgeHead
+
+What closes a pushrod engine's bank, its chambers shallow wedges with two valves in a row in each, its rockers on its top
+and its pushrods up through it.
+
+## BlockCamshaft
+
+The one cam that opens every valve of both banks, carried in the block over the crank.
+
+## RollerLifter
+
+What rides a lobe on its roller, up and down its bore in the block, taking up its own clearance with oil.
+
+## Pushrod
+
+What carries a lifter's lift up through the block and the head to its rocker.
+
+## RockerArm
+
+What swings on the head, pushed up at one end by its pushrod and pushing its valve open with the other, further.
+
 ## Covers
 
 What closes the engine over what works inside it, keeping its oil in and the dirt out.
@@ -231,7 +257,7 @@ What turns one head's cams from the crank, up its own cylinder's side.
 
 ## Fluids
 
-What keeps the oil round the engine and the water through it.
+What keeps the oil round the engine, the water through it and the air into it.
 
 ## GlmFluids
 
@@ -256,3 +282,11 @@ The motorcycle twin's own: its oil cooled.
 ## OilCooler
 
 What cools the oil with the engine's water before it is fed round again.
+
+## PushrodFluids
+
+The pushrod engine's own: its air shared out.
+
+## InletManifold
+
+What shares the air out from one throttle to every cylinder's inlet port, lying between the banks.

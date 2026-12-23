@@ -42,7 +42,7 @@ public final class Firing {
         this.figures = figures;
         this.crank = new CrankFigures(figures);
         final List<Integer> known = KNOWN.get(List.of(figures.banks(), figures.perBank(), (int) figures.vee()));
-        this.order = known != null ? known : derived();
+        this.order = figures.pushrod().map(PushrodFigures::order).orElseGet(() -> known != null ? known : derived());
         final List<Double> at = new ArrayList<>(List.of(top(bank(order.getFirst()), k(order.getFirst()))));
         for (int i = 1; i < order.size(); i++) {
             at.add(next(at.getLast(), order.get(i)));

@@ -74,6 +74,9 @@ record BlockForm(EngineFigures figures) {
         if (figures.boxer()) {
             return new BoxerCase(figures, this);
         }
+        if (figures.pushrod().isPresent()) {
+            return new PushrodCase(figures, figures.pushrod().get(), this);
+        }
         return figures.twin() ? new TwinCase(figures, this) : new UprightCase(figures, this);
     }
 
@@ -94,7 +97,9 @@ record BlockForm(EngineFigures figures) {
             made.add(wall(a, b, length));
         }
         final Outlines outlines = new Outlines(ROUND);
-        final List<List<Spot>> seal = List.of(outlines.circle(new Spot(0, 0), MAIN));
+        final List<List<Spot>> seal = new ArrayList<>(List.of(outlines.circle(new Spot(0, 0), MAIN)));
+        casing.carried().forEach(hole -> seal.add(outlines.circle(new Spot(hole.at().x(), hole.at().y()),
+                hole.round())));
         final List<List<Spot>> ends = new ArrayList<>(seal);
         casing.shafts().forEach(shaft -> ends.add(outlines.circle(shaft, SHAFT)));
         final List<Double> at = bulkheads();
@@ -108,6 +113,7 @@ record BlockForm(EngineFigures figures) {
                 made.add(liner(b, k));
             }
         }
+        made.addAll(casing.bosses());
         for (final int side : List.of(1, -1)) {
             made.add(new Sleeve(mount(side), new Vec3(1, 0, 0), 3, 3.2, 1.2, ROUND).mesh());
         }
@@ -117,7 +123,8 @@ record BlockForm(EngineFigures figures) {
     /**
      * How deep a liner reaches from the deck: past the piston's reach; in a boxer or a twin, whose short deck brings
      * its bores down into the crank's swing, short of that, the pistons' skirts leaving their bores at the bottom of
-     * the stroke; in a twin short too of the other bank's liner, across its narrow V ({@link TwinCase#linerFoot()}).
+     * the stroke; in a twin short too of the other bank's liner, across its narrow V ({@link TwinCase#linerFoot()}); in
+     * a pushrod engine, whose stroke is long for its deck, no further than clears its crank's webs.
      */
     double deep() {
         if (figures.twin()) {
@@ -126,7 +133,10 @@ record BlockForm(EngineFigures figures) {
         if (figures.boxer()) {
             return figures.deck() - new CrankFigures(figures).swing() - CLEAR / 2;
         }
-        return figures.stroke() + figures.crown() + 3;
+        final double past = figures.stroke() + figures.crown() + 3;
+        final CrankFigures crank = new CrankFigures(figures);
+        return figures.pushrod().isEmpty() ? past
+                : Math.min(past, figures.deck() - crank.throwing() - crank.pin() - 1 - CLEAR / 2);
     }
 
     /** How thick a liner is: as thick as it may be, siamesed cylinders thinner. */
@@ -173,6 +183,8 @@ record BlockForm(EngineFigures figures) {
                 for (int k = 0; k < figures.perBank(); k++) {
                     holes.add(outlines.circle(new Spot(u, figures.along(bank, k)), hole));
                 }
+                casing().passages(bank).forEach(through -> holes.add(outlines.circle(new Spot(through.at().minus(from)
+                        .dot(way), through.at().z()), through.round())));
             }
         }
         return new Plate(List.of(new Spot(0, 0), new Spot(wide, 0), new Spot(wide, length), new Spot(0, length)), holes,

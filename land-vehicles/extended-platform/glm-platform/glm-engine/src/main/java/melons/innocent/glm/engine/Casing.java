@@ -1,5 +1,6 @@
 package melons.innocent.glm.engine;
 
+import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.vehiclelab.forms.Spot;
 
@@ -21,6 +22,30 @@ interface Casing {
 
     /** Where the engine's mount is on side {@code side}. */
     Vec3 mount(int side);
+
+    /**
+     * A hole through one of its walls.
+     *
+     * @param at    where its middle is, in the block's frame
+     * @param round how far round it is
+     */
+    record Hole(Vec3 at, double round) {
+    }
+
+    /** What goes through bank {@code bank}'s deck beside its bores: nothing, but a pushrod engine's pushrods. */
+    default List<Hole> passages(final int bank) {
+        return List.of();
+    }
+
+    /** What every bulkhead carries besides the crank, in a bearing: nothing, but a pushrod engine's camshaft. */
+    default List<Hole> carried() {
+        return List.of();
+    }
+
+    /** What is cast inside it besides its bulkheads and its liners: nothing, but a pushrod engine's lifters' bores. */
+    default List<Mesh> bosses() {
+        return List.of();
+    }
 
     /** Where shafts besides the crank go through its ends, each in its bearing: none, but a gearbox's. */
     default List<Spot> shafts() {

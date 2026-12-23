@@ -26,8 +26,8 @@ class ExistencesTest {
         assertEquals(List.of(), new Existences().problems());
         assertEquals(List.of("engine parts", "motorcycle parts"),
                 new Existences().trees().stream().map(Taxonomy::name).toList());
-        assertEquals(58, parts.leaves().size());
-        assertEquals(83, parts.nodes().size());
+        assertEquals(64, parts.leaves().size());
+        assertEquals(91, parts.nodes().size());
         assertEquals(46, bike.leaves().size());
         assertEquals(71, bike.nodes().size());
         assertEquals("What turns one head's cams from the crank, up its own cylinder's side.",
@@ -43,7 +43,9 @@ class ExistencesTest {
                 new EngineParts.Covers(), new EngineParts.Electrics(), new EngineParts.Drives(),
                 new EngineParts.Fluids()), groups);
         for (final Branch group : groups) {
-            assertEquals(List.of("Glm" + group.title(), "V2" + group.title()), split(parts, group), group.title());
+            final boolean pushrod = List.of(new EngineParts.Heads(), new EngineParts.Fluids()).contains(group);
+            assertEquals(pushrod ? List.of("Glm" + group.title(), "V2" + group.title(), "Pushrod" + group.title())
+                    : List.of("Glm" + group.title(), "V2" + group.title()), split(parts, group), group.title());
         }
     }
 
@@ -62,7 +64,7 @@ class ExistencesTest {
         assertEquals("v2-drives", new EngineParts.V2Drives().name());
         for (final var part : parts.leaves()) {
             final String side = side(part);
-            assertTrue(side.startsWith("Glm") || side.startsWith("V2"), part.title());
+            assertTrue(side.startsWith("Glm") || side.startsWith("V2") || side.startsWith("Pushrod"), part.title());
         }
     }
 

@@ -108,22 +108,7 @@ record Valve(EngineFigures figures, int bank, int k, boolean inlet, int side) {
 
     /** How far its spring has been squeezed, its valve lifted {@code lift}: shorter along its stem, from its seat. */
     Mat4 squeezed(final double lift) {
-        final Vec3 a = way();
-        final Vec3 o = springAt();
-        final double f = lift / fitted();
-        final double[] m = new double[16];
-        final double[] w = {a.x(), a.y(), a.z()};
-        final double[] p = {o.x(), o.y(), o.z()};
-        for (int i = 0; i < 3; i++) {
-            double moved = 0;
-            for (int j = 0; j < 3; j++) {
-                m[i * 4 + j] = (i == j ? 1 : 0) - f * w[i] * w[j];
-                moved += m[i * 4 + j] * p[j];
-            }
-            m[i * 4 + 3] = p[i] - moved;
-        }
-        m[15] = 1;
-        return new Mat4(m);
+        return new Squeezed(springAt(), way(), fitted()).by(lift);
     }
 
     /** How long its spring is as fitted, the valve shut: from its seat to the retainer's underside. */

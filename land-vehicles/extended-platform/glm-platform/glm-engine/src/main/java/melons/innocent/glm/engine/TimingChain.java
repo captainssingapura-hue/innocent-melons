@@ -36,7 +36,7 @@ record TimingChain(EngineFigures figures, int bank) {
     /** What it is called. */
     String called() {
         return figures.name() + (figures.twin() ? " cam chain" : " timing chain")
-                + (figures.banks() == 2 ? ", bank " + (bank + 1) : "");
+                + (figures.chains() == 2 ? ", bank " + (bank + 1) : "");
     }
 
     /** It, its links where they are at rest. */

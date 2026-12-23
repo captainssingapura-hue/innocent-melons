@@ -13,7 +13,8 @@ import java.util.List;
  * chains are, from a sprocket of 21 teeth on the crank's nose up round the bank's two camshafts' sprockets of 42, so
  * the cams turn half as fast as the crank; wrapped round the three to the left, the crank's sprocket first
  * ({@link Belt}). The run the crank pulls the chain down is its tight side, along a fixed guide; the other its slack
- * side, along the tensioner's blade.
+ * side, along the tensioner's blade. A pushrod engine has one in all, from its crank up round the one camshaft in its
+ * block, of a three eighths inch pitch, 20 teeth to 40, an estimate.
  *
  * @param figures the engine's figures
  * @param bank    its bank, from nought
@@ -30,6 +31,10 @@ record ChainFigures(EngineFigures figures, int bank) {
     private static final double FIRST = -2.2;
     private static final double APART = 1.0;
 
+    /** The same, a pushrod engine's: a longer pitch, so its crank's sprocket goes round a thicker crank. */
+    private static final double LONG_PITCH = 0.9525;
+    private static final int CRANK_FEW = 20;
+
     /** Where its plane is, along the crank. */
     double plane() {
         return FIRST + bank * APART;
@@ -37,24 +42,27 @@ record ChainFigures(EngineFigures figures, int bank) {
 
     /** How far round the crank's sprocket is to the chain's line, and a camshaft's. */
     double crank() {
-        return round(CRANK_TEETH);
+        return round(crankTeeth());
     }
 
     double cam() {
-        return round(CAM_TEETH);
+        return round(camTeeth());
     }
 
     /** How many teeth the crank's sprocket has, and a camshaft's. */
     int crankTeeth() {
-        return CRANK_TEETH;
+        return figures.pushrod().isPresent() ? CRANK_FEW : CRANK_TEETH;
     }
 
     int camTeeth() {
-        return CAM_TEETH;
+        return figures.pushrod().isPresent() ? 2 * CRANK_FEW : CAM_TEETH;
     }
 
     /** Where a camshaft's middle is across the crank, the inlets' or the exhausts', in the block's frame. */
     Spot cam(final boolean inlet) {
+        if (figures.pushrod().isPresent()) {
+            return new Spot(0, figures.pushrod().get().camshaft());
+        }
         final HeadFigures head = new HeadFigures(figures);
         final Vec3 at = head.at(bank, 0, head.cam(inlet));
         return new Spot(at.x(), at.y());
@@ -62,6 +70,9 @@ record ChainFigures(EngineFigures figures, int bank) {
 
     /** The line it runs along: round the crank's sprocket first, then the camshafts', to the left round them. */
     Belt belt() {
+        if (figures.pushrod().isPresent()) {
+            return new Belt(List.of(new Belt.Wheel(new Spot(0, 0), crank()), new Belt.Wheel(cam(true), cam())));
+        }
         final List<Belt.Wheel> wheels = new ArrayList<>(List.of(new Belt.Wheel(new Spot(0, 0), crank()),
                 new Belt.Wheel(cam(true), cam()), new Belt.Wheel(cam(false), cam())));
         final double u = wheels.stream().mapToDouble(w -> w.middle().u()).average().orElse(0);
@@ -74,7 +85,7 @@ record ChainFigures(EngineFigures figures, int bank) {
 
     /** How many links it has, all round. */
     int links() {
-        return (int) Math.round(belt().length() / PITCH);
+        return (int) Math.round(belt().length() / nominal());
     }
 
     /** How far one link is from the next, as many as go round evenly. */
@@ -92,12 +103,17 @@ record ChainFigures(EngineFigures figures, int bank) {
 
     /** Its slack side, which the tensioner presses on: the run the crank pays the chain out up. */
     Belt.Run slack() {
-        return belt().run(2);
+        return belt().run(figures.pushrod().isPresent() ? 1 : 2);
     }
 
     /** How far round a sprocket of {@code teeth} is to the chain's line, the pitch its chord. */
     private double round(final int teeth) {
-        return PITCH / (2 * Math.sin(Math.PI / teeth));
+        return nominal() / (2 * Math.sin(Math.PI / teeth));
+    }
+
+    /** How far one link is from the next, as such chains are made. */
+    private double nominal() {
+        return figures.pushrod().isPresent() ? LONG_PITCH : PITCH;
     }
 
     private double around(final double a) {

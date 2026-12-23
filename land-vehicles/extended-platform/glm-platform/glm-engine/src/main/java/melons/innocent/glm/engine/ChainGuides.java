@@ -80,6 +80,6 @@ record ChainGuides(EngineFigures figures, int bank) {
     }
 
     private String called(final String what) {
-        return figures.name() + " " + what + (figures.banks() == 2 ? ", bank " + (bank + 1) : "");
+        return figures.name() + " " + what + (figures.chains() == 2 ? ", bank " + (bank + 1) : "");
     }
 }

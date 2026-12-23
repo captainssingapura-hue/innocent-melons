@@ -18,7 +18,7 @@ import java.util.Map;
  * about its axis; each valve lifted as far as its cylinder's cycle says ({@link ValveTiming}); each spring as much
  * shorter.
  */
-final class Valvetrain {
+final class Valvetrain implements ValveGear {
 
     private final EngineFigures figures;
     private final Firing firing;
@@ -47,8 +47,9 @@ final class Valvetrain {
         }
     }
 
-    /** How its parts are joined to the heads {@code heads}, one for each bank, in the order they are walked. */
-    List<Connection> joined(final List<Part> heads) {
+    /** How its parts are joined to the heads {@code heads}, one for each bank; none of them to the block. */
+    @Override
+    public List<Connection> joined(final Part block, final List<Part> heads) {
         final List<Connection> joined = new ArrayList<>();
         cams.forEach((part, cam) -> joined.add(new Connection(part.name() + " in its towers", heads.get(cam.bank()),
                 (cam.inlet() ? "inlet" : "exhaust") + " camshaft, front", part, "front", Joining.HINGE)));
@@ -60,8 +61,8 @@ final class Valvetrain {
         return joined;
     }
 
-    /** How far {@code part} has moved, the crank turned {@code turned} degrees on from rest; or none, not its part. */
-    Mat4 moved(final Part part, final double turned) {
+    @Override
+    public Mat4 moved(final Part part, final double turned) {
         final Camshaft cam = cams.get(part);
         if (cam != null) {
             return cam.turned(turned);

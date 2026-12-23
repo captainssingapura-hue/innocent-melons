@@ -7,15 +7,15 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import java.util.function.UnaryOperator;
 
 /**
- * A combustion chamber in the head, over its bore: its pent roof, two planes falling from a ridge along the bank, and
- * the band of the bore's wall carried up into the head round it, from the deck to the roof. Formed in its cylinder's
- * own frame ({@link HeadFigures}), carried where it is told. Either as the head has it, its surfaces facing into the
- * chamber, open at the deck to the bore below; or whole, closed across the deck and facing out, as the charge burning
- * in it fills it.
+ * A combustion chamber in the head, over its bore: its roof, a pent one of two planes falling from a ridge along the
+ * bank, or a wedge's one plane ({@link Roofed}), and the band of the bore's wall carried up into the head round it,
+ * from the deck to the roof. Formed in its cylinder's own frame ({@link HeadFigures}), carried where it is told. Either
+ * as the head has it, its surfaces facing into the chamber, open at the deck to the bore below; or whole, closed across
+ * the deck and facing out, as the charge burning in it fills it.
  *
  * @param head how the head is laid out
  */
-record Chamber(HeadFigures head) {
+record Chamber(Roofed head) {
 
     /** How many rings out from the bore's axis its roof is drawn in, and how many points round. */
     private static final int RINGS = 8;

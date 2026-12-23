@@ -12,7 +12,8 @@ import java.util.List;
  * twin's split so it fires as a 90 degree twin does, 270 degrees then 450, and shakes as one; in a boxer, each
  * cylinder its own pin, the other bank's half a spacing behind it and turned half a turn from it, so opposed pistons
  * come in and go out together, the four's two pairs half a turn apart and the six's three a third of a turn. And how
- * big its journals, pins and rods are, as a share of the bore: estimates.
+ * big its journals, pins and rods are, as a share of the bore: estimates, but a pushrod engine's, which its figures
+ * say.
  *
  * @param figures the engine's figures
  */
@@ -42,15 +43,15 @@ record CrankFigures(EngineFigures figures) {
 
     /** How far round a main journal is, a crankpin and a gudgeon pin. */
     double main() {
-        return figures.bore() * 0.32;
+        return figures.pushrod().map(p -> p.journals().main()).orElse(figures.bore() * 0.32);
     }
 
     double pin() {
-        return figures.bore() * 0.29;
+        return figures.pushrod().map(p -> p.journals().pin()).orElse(figures.bore() * 0.29);
     }
 
     double gudgeon() {
-        return figures.bore() * 0.135;
+        return figures.pushrod().map(p -> p.journals().gudgeon()).orElse(figures.bore() * 0.135);
     }
 
     /** How wide a connecting rod's big end is: in a V, as far as the banks are set apart, so two share a pin. */

@@ -4,7 +4,6 @@ import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Point;
 import melons.innocent.glm.existences.EngineParts;
@@ -14,12 +13,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * An engine's block, cast in aluminium, bare, to its figures, in its own frame: the crank's axis along z from the
- * block's front. Its points: the crank's axis at its front and at its rear, where the gearbox is bolted; each main
- * bearing; the middle of each bank's deck, where its head is bolted, and each cylinder's middle at its deck, or in a
- * twin's crankcase each barrel's foot ({@link Barrel}); its mounts, right and left, a twin's ahead and behind; and a
- * twin's oil pan's rim on its bottom ({@link OilPan}) and its countershaft at its back end, where the output
- * pulley turns ({@link BeltDrive}), and its shift shaft at its front end, where the gear lever's linkage turns it.
+ * An engine's block, cast in aluminium, a pushrod engine's in iron, bare, to its figures, in its own frame: the
+ * crank's axis along z from the block's front. Its points: the crank's axis at its front and at its rear, where the
+ * gearbox is bolted; each main bearing; the middle of each bank's deck, where its head is bolted, and each cylinder's
+ * middle at its deck, or in a twin's crankcase each barrel's foot ({@link Barrel}); its mounts, right and left, a
+ * twin's ahead and behind; and a twin's oil pan's rim on its bottom ({@link OilPan}) and its countershaft at its back
+ * end, where the output pulley turns ({@link BeltDrive}), and its shift shaft at its front end, where the gear lever's
+ * linkage turns it.
  *
  * @param figures the engine's figures
  */
@@ -58,8 +58,9 @@ public record CastBlock(EngineFigures figures) {
             final Spot shift = new GearboxFigures(figures).shiftShaft();
             points.add(new Point("shift shaft, left", new Vec3(shift.u(), shift.v(), 0)));
         }
+        figures.pushrod().ifPresent(p -> points.addAll(new PushrodCase(figures, p, form).points()));
         return new Part(figures.name() + (figures.twin() ? " crankcase" : " block"), Group.ENGINE, false, points,
-                form.mesh(), new Made(Material.ALUMINIUM, true)).as(kind());
+                form.mesh(), new Made(figures.cast(), true)).as(kind());
     }
 
     /** Where its right mount's boss is, without casting it. */

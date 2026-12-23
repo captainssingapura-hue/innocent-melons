@@ -11,6 +11,7 @@ import melons.innocent.glm.existences.EngineParts;
 import melons.innocent.vehiclelab.forms.Outlines;
 import melons.innocent.vehiclelab.forms.Plate;
 import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.vehiclelab.forms.Sleeve;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;
@@ -35,6 +36,8 @@ record TimingCover(EngineFigures figures) {
     /** How far past a camshaft's wheel it reaches, and round the crank's sprocket. */
     private static final double PAST = 0.5;
     private static final double SPROCKET = 7;
+    /** How far round its dome over a cam phaser is. */
+    private static final double PHASER = BlockCamshaft.PHASER + 0.4;
 
     /**
      * Its outline, across the crank: round the crank's sprocket and every camshaft's; in a V, round each bank's
@@ -42,6 +45,9 @@ record TimingCover(EngineFigures figures) {
      * own ({@link Union}).
      */
     List<Spot> outline() {
+        if (figures.pushrod().isPresent()) {
+            return round(0, SPROCKET);
+        }
         if (figures.banks() == 2 && !figures.boxer()) {
             return new Union(round(1, SPROCKET), round(0, SPROCKET - 0.1)).outline();
         }
@@ -69,8 +75,13 @@ record TimingCover(EngineFigures figures) {
         final List<Spot> outline = outline();
         final List<Mesh> made = new ArrayList<>();
         final double nose = new CrankFigures(figures).main() * 0.8 + 0.3;
-        made.add(new Plate(outline, List.of(outlines.circle(new Spot(0, 0), nose)), new Vec3(0, 0, FACE),
-                new Vec3(1, 0, 0), new Vec3(0, 1, 0), THICK).mesh());
+        final List<List<Spot>> through = new ArrayList<>(List.of(outlines.circle(new Spot(0, 0), nose)));
+        figures.pushrod().ifPresent(p -> {
+            through.add(outlines.circle(new Spot(0, p.camshaft()), PHASER));
+            made.addAll(domed(new Vec3(0, p.camshaft(), FACE)));
+        });
+        made.add(new Plate(outline, through, new Vec3(0, 0, FACE), new Vec3(1, 0, 0), new Vec3(0, 1, 0), THICK)
+                .mesh());
         for (int i = 0; i < outline.size(); i++) {
             final Spot a = outline.get(i);
             final Spot b = outline.get((i + 1) % outline.size());
@@ -85,6 +96,14 @@ record TimingCover(EngineFigures figures) {
         return new Part(figures.name() + " timing cover", Group.COVERS, false,
                 List.of(new Point("crank", new Vec3(0, 0, 0))), new Shapes(ROUND)
                 .joined(made), new Made(Material.ALUMINIUM, true)).as(new EngineParts.TimingCover());
+    }
+
+    /** Its dome over a pushrod engine's cam phaser, which stands out ahead of its face at {@code middle}. */
+    private List<Mesh> domed(final Vec3 middle) {
+        final double deep = BlockCamshaft.AHEAD - new ChainFigures(figures, 0).plane() + FACE + PAST;
+        final Vec3 front = middle.minus(ALONG.times(deep));
+        return List.of(new Sleeve(middle.minus(ALONG.times(deep / 2)), ALONG, deep, PHASER + THICK, PHASER, ROUND)
+                .mesh(), new Shapes(ROUND).drum(front.minus(ALONG.times(THICK)), front, PHASER + THICK));
     }
 
     /** Where its face is along the crank. */

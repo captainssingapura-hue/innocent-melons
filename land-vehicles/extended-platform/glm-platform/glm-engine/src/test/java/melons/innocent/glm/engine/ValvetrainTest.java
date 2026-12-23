@@ -28,7 +28,7 @@ class ValvetrainTest {
             final EngineInternals inside = new EngineInternals(e);
             final Assembled built = new Assembly(inside.platform()).assembled();
             assertEquals(List.of(), built.problems(1e-6), e.name());
-            assertEquals(2 * e.banks() + 8 * e.cylinders(), inside.valvetrain().count(), e.name());
+            assertEquals(2 * e.banks() + 8 * e.cylinders(), new Valvetrain(e).count(), e.name());
             for (final var p : built.placed().keySet()) {
                 assertEquals(0, built.at(p).length(), 1e-9, p.part().name() + " made where it goes");
             }
@@ -38,7 +38,7 @@ class ValvetrainTest {
     @Test
     void everyValveShutAsItsCylinderFiresAndOpenInItsOwnStroke() {
         for (final EngineFigures e : range.all()) {
-            final Valvetrain train = new EngineInternals(e).valvetrain();
+            final Valvetrain train = new Valvetrain(e);
             final Firing firing = new Firing(e);
             final ValveTiming timing = new ValveTiming(e);
             for (final Valve v : train.valves()) {
@@ -55,7 +55,7 @@ class ValvetrainTest {
     @Test
     void eachLobeReachingAsFarAsItsValveIsLifted() {
         for (final EngineFigures e : List.of(range.l5(), range.v6(), range.v12())) {
-            final Valvetrain train = new EngineInternals(e).valvetrain();
+            final Valvetrain train = new Valvetrain(e);
             for (final Camshaft cam : train.camshafts()) {
                 for (final Valve v : train.valves()) {
                     if (v.bank() == cam.bank() && v.inlet() == cam.inlet()) {
@@ -72,7 +72,7 @@ class ValvetrainTest {
     @Test
     void noValveEverMeetingItsPiston() {
         for (final EngineFigures e : range.all()) {
-            final Valvetrain train = new EngineInternals(e).valvetrain();
+            final Valvetrain train = new Valvetrain(e);
             final HeadFigures head = new HeadFigures(e);
             for (final Valve v : train.valves()) {
                 final Vec3 a = head.axis(v.inlet());
@@ -91,7 +91,7 @@ class ValvetrainTest {
     @Test
     void theValveAndItsSpringMovingTogether() {
         final EngineFigures e = range.v8();
-        final Valvetrain train = new EngineInternals(e).valvetrain();
+        final Valvetrain train = new Valvetrain(e);
         final Valve v = train.valves().getFirst();
         final double lift = 0.8;
         final Vec3 top = v.springAt().plus(v.way().times(v.fitted()));

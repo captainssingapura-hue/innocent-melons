@@ -4,7 +4,6 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Point;
 import melons.innocent.glm.existences.EngineParts;
@@ -16,10 +15,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * An engine's crankshaft, forged from titanium, bare, at rest in its block: a main journal in each bulkhead; a pin
- * for each throw, half the stroke out, where its rods' big ends turn, one rod's wide in line, two rods' wide where a
- * V's banks share it, two pins side by side where a V6's are split, a pin to each cylinder between two journals in
- * a boxer; webs from each throw's ends to the journals beside
+ * An engine's crankshaft, forged from titanium, a pushrod engine's from steel, bare, at rest in its block: a main
+ * journal in each bulkhead; a pin for each throw, half the stroke out, where its rods' big ends turn, one rod's wide in
+ * line, two rods' wide where a V's banks share it, two pins side by side where a V6's are split, a pin to each cylinder
+ * between two journals in a boxer; webs from each throw's ends to the journals beside
  * it, each with its counterweight swung opposite the pin; the nose at the front, a sprocket on it for each bank's
  * timing chain ({@link ChainFigures}), the flange at the rear for the flywheel. Its points: each main journal, each
  * cylinder's pin under its rod, and each sprocket's middle.
@@ -46,10 +45,13 @@ record Crankshaft(EngineFigures figures) {
             for (int k = 0; k < figures.perBank(); k++) {
                 points.add(new Point("pin " + (b + 1) + "." + (k + 1), crank.pin(b, k)));
             }
+            if (b >= figures.chains()) {
+                continue;
+            }
             points.add(new Point("sprocket, bank " + (b + 1), new Vec3(0, 0, new ChainFigures(figures, b).plane())));
         }
         return new Part(figures.name() + " crankshaft", Group.ENGINE, false, points, mesh(crank, mains),
-                new Made(Material.TITANIUM, true))
+                new Made(figures.forged(), true))
                 .as(figures.twin() ? new EngineParts.SplitPinCrankshaft() : new EngineParts.Crankshaft());
     }
 
@@ -68,7 +70,7 @@ record Crankshaft(EngineFigures figures) {
             }
         }
         made.add(shapes.drum(new Vec3(0, 0, -5), new Vec3(0, 0, mains.getFirst()), crank.main() * 0.8));
-        for (int b = 0; b < figures.banks(); b++) {
+        for (int b = 0; b < figures.chains(); b++) {
             final ChainFigures chain = new ChainFigures(figures, b);
             made.add(new Sprocket(chain.crankTeeth(), chain.crank(), ChainFigures.WIDE + 0.2)
                     .mesh(new Vec3(0, 0, chain.plane()), 0));

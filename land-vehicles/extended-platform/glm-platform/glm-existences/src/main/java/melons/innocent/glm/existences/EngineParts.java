@@ -19,7 +19,8 @@ import java.util.stream.Stream;
  * primary drive, its clutch and its gearbox, each a group of its own ({@link Transmission}); and
  * the fluids, its oil and its water. Each group is split twice: the GLM's own, generic to every engine its one
  * modular design casts; and the V2's, the motorcycle twin's own kinds, where its parts are not the GLM's. The V2 takes
- * the GLM's kinds wherever they serve it: its pistons, rods, valves and plugs are theirs.
+ * the GLM's kinds wherever they serve it: its pistons, rods, valves and plugs are theirs. A third split, the pushrod
+ * engine's own, is there where a truck's engine with its cam in its block needs kinds that neither has.
  *
  * <p>Only the kinds the engines need are here, made so far or wanted next. Each node is a record, its parent in its
  * type; what each means is beside this class, in {@code EngineParts.md}.
@@ -35,6 +36,7 @@ public record EngineParts() {
                 new SplitPinCrankshaft(), new PrimaryBalancer(), new SecondaryBalancer(),
                 new CylinderHead(), new CamTower(), new Camshaft(), new Valve(), new ValveSpring(),
                 new TwinCamHead(), new CamPhaser(), new HydraulicTappet(), new SodiumValve(),
+                new WedgeHead(), new BlockCamshaft(), new RollerLifter(), new Pushrod(), new RockerArm(),
                 new HeadCover(), new TimingCover(), new TrimCover(),
                 new CamCover(), new ClutchCover(), new AlternatorCover(),
                 new CoilPack(), new SparkPlug(),
@@ -49,7 +51,7 @@ public record EngineParts() {
                 new Transmission.FreeGear(), new Transmission.SlidingGear(), new Transmission.ShiftDrum(),
                 new Transmission.ShiftFork(), new Transmission.ShiftShaft(), new Transmission.OutputPulley(),
                 new OilSump(), new OilPump(), new WaterPump(),
-                new OilCooler()),
+                new OilCooler(), new InletManifold()),
                 Stream.of(EngineParts.class, Transmission.class).map(Meanings.INSTANCE::beside)
                         .collect(LinkedHashMap<String, String>::new, Map::putAll, Map::putAll));
     }
@@ -94,6 +96,22 @@ public record EngineParts() {
     public record CamPhaser() implements Leaf<V2Heads> { public V2Heads parent() { return new V2Heads(); } }
     public record HydraulicTappet() implements Leaf<V2Heads> { public V2Heads parent() { return new V2Heads(); } }
     public record SodiumValve() implements Leaf<V2Heads> { public V2Heads parent() { return new V2Heads(); } }
+    public record PushrodHeads() implements L2<Heads> { public Heads parent() { return new Heads(); } }
+    public record WedgeHead() implements Leaf<PushrodHeads> {
+        public PushrodHeads parent() { return new PushrodHeads(); }
+    }
+    public record BlockCamshaft() implements Leaf<PushrodHeads> {
+        public PushrodHeads parent() { return new PushrodHeads(); }
+    }
+    public record RollerLifter() implements Leaf<PushrodHeads> {
+        public PushrodHeads parent() { return new PushrodHeads(); }
+    }
+    public record Pushrod() implements Leaf<PushrodHeads> {
+        public PushrodHeads parent() { return new PushrodHeads(); }
+    }
+    public record RockerArm() implements Leaf<PushrodHeads> {
+        public PushrodHeads parent() { return new PushrodHeads(); }
+    }
 
     // Covers: what closes the engine over what works inside it
     public record Covers() implements L1<EnginePart> { public EnginePart parent() { return new EnginePart(); } }
@@ -134,7 +152,7 @@ public record EngineParts() {
     public record V2Drives() implements L2<Drives> { public Drives parent() { return new Drives(); } }
     public record CamChain() implements Leaf<V2Drives> { public V2Drives parent() { return new V2Drives(); } }
 
-    // Fluids: what keeps the oil round the engine and the water through it
+    // Fluids: what keeps the oil round the engine, the water through it and the air into it
     public record Fluids() implements L1<EnginePart> { public EnginePart parent() { return new EnginePart(); } }
     public record GlmFluids() implements L2<Fluids> { public Fluids parent() { return new Fluids(); } }
     public record OilSump() implements Leaf<GlmFluids> { public GlmFluids parent() { return new GlmFluids(); } }
@@ -142,4 +160,8 @@ public record EngineParts() {
     public record WaterPump() implements Leaf<GlmFluids> { public GlmFluids parent() { return new GlmFluids(); } }
     public record V2Fluids() implements L2<Fluids> { public Fluids parent() { return new Fluids(); } }
     public record OilCooler() implements Leaf<V2Fluids> { public V2Fluids parent() { return new V2Fluids(); } }
+    public record PushrodFluids() implements L2<Fluids> { public Fluids parent() { return new Fluids(); } }
+    public record InletManifold() implements Leaf<PushrodFluids> {
+        public PushrodFluids parent() { return new PushrodFluids(); }
+    }
 }

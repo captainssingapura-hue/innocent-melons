@@ -1,5 +1,9 @@
 package melons.innocent.glm.engine;
 
+import melons.innocent.glm.core.Material;
+
+import java.util.Optional;
+
 /**
  * An engine's figures, the one modular design's, in centimetres: what it is called; how many banks of cylinders it
  * has, one in line or two in a V, and the angle between them, or two lying flat either side of the crank, opposed, a
@@ -8,7 +12,8 @@ package melons.innocent.glm.engine;
  * connecting rods sit side
  * by side on the crank's pins, or a boxer's each on its own pin between the other bank's; how long a connecting rod
  * is, centre to centre; and how far a piston's pin is under its crown. From these the block is cast: how high its
- * deck stands over the crank, how long it is, and where each cylinder is.
+ * deck stands over the crank, how long it is, and where each cylinder is. An engine whose one camshaft is in its block,
+ * its valves worked by pushrods, has figures more ({@link PushrodFigures}).
  *
  * @param name    what it is called
  * @param banks   how many banks: 1 in line, 2 in a V or a boxer
@@ -20,9 +25,11 @@ package melons.innocent.glm.engine;
  * @param offset  how far the second bank is set back from the first
  * @param rod     a connecting rod's length, centre to centre
  * @param crown   how far a piston's pin is under its crown
+ * @param pushrod what else a pushrod engine's figures are; none, if its camshafts are over its heads
  */
 public record EngineFigures(String name, int banks, double vee, int perBank, double bore, double stroke,
-                            double spacing, double offset, double rod, double crown) {
+                            double spacing, double offset, double rod, double crown,
+                            Optional<PushrodFigures> pushrod) {
 
     /** How far past the end cylinders the block reaches, beyond half a spacing. */
     private static final double END = 2.2;
@@ -41,6 +48,13 @@ public record EngineFigures(String name, int banks, double vee, int perBank, dou
         }
     }
 
+    /** An engine whose camshafts are over its heads. */
+    public EngineFigures(final String name, final int banks, final double vee, final int perBank, final double bore,
+                         final double stroke, final double spacing, final double offset, final double rod,
+                         final double crown) {
+        this(name, banks, vee, perBank, bore, stroke, spacing, offset, rod, crown, Optional.empty());
+    }
+
     /** Whether its banks lie flat, opposed either side of the crank, each piston on its own pin: a boxer. */
     public boolean boxer() {
         return banks == 2 && vee == 180;
@@ -52,6 +66,26 @@ public record EngineFigures(String name, int banks, double vee, int perBank, dou
      */
     public boolean twin() {
         return banks == 2 && !boxer() && perBank == 1;
+    }
+
+    /** Whether its heads breathe in from its V and out of its banks' outer sides: a twin's do, and a pushrod V's. */
+    boolean inward() {
+        return twin() || pushrod.isPresent();
+    }
+
+    /** How many timing chains it has: one to a bank, or one in all to a camshaft in its block. */
+    int chains() {
+        return pushrod.isPresent() ? 1 : banks;
+    }
+
+    /** What its block is cast in: a pushrod engine's in iron. */
+    Material cast() {
+        return pushrod.isPresent() ? Material.IRON : Material.ALUMINIUM;
+    }
+
+    /** What its crank, its rods and its pins are forged in: a pushrod engine's in steel. */
+    Material forged() {
+        return pushrod.isPresent() ? Material.STEEL : Material.TITANIUM;
     }
 
     /** How many cylinders, in all. */

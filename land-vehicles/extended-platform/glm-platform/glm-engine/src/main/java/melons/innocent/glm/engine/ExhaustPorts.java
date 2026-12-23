@@ -21,8 +21,11 @@ public record ExhaustPorts(EngineFigures figures) {
     public record Port(Vec3 at, Vec3 out) {
     }
 
-    /** Bank {@code bank}'s, two to a cylinder, from its front. */
+    /** Bank {@code bank}'s, two to a cylinder, a pushrod engine's one, from its front. */
     public List<Port> of(final int bank) {
+        if (figures.pushrod().isPresent()) {
+            return single(new PushrodHead(figures, figures.pushrod().get()), bank);
+        }
         final HeadFigures head = new HeadFigures(figures);
         final Vec3 out = head.way(bank, new Vec3(-1, 0, 0));
         final List<Port> ports = new ArrayList<>();
@@ -35,14 +38,28 @@ public record ExhaustPorts(EngineFigures figures) {
         return ports;
     }
 
+    private List<Port> single(final PushrodHead head, final int bank) {
+        final Vec3 out = head.way(bank, new Vec3(-1, 0, 0));
+        final List<Port> ports = new ArrayList<>();
+        for (int k = 0; k < figures.perBank(); k++) {
+            ports.add(new Port(head.at(bank, k, head.out(bank, false)).plus(out.times(HeadFigures.WALL / 2)), out));
+        }
+        return ports;
+    }
+
     /** The place the head calls bank {@code bank}'s first cylinder's exhaust port: in its wall, between its two. */
     public Vec3 first(final int bank) {
+        if (figures.pushrod().isPresent()) {
+            final PushrodHead head = new PushrodHead(figures, figures.pushrod().get());
+            return head.at(bank, 0, head.out(bank, false));
+        }
         final HeadFigures head = new HeadFigures(figures);
         return head.at(bank, 0, new Vec3(-head.side(false), CylinderHead.PORT, 0));
     }
 
     /** How far round each is. */
     public double round() {
-        return new HeadFigures(figures).port(false);
+        return figures.pushrod().map(p -> new PushrodHead(figures, p).port(false))
+                .orElseGet(() -> new HeadFigures(figures).port(false));
     }
 }

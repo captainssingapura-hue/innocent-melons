@@ -14,10 +14,12 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * What turns and runs inside an engine's block, joined as it moves, and the heads over it, each bolted to its bank's
- * deck ({@link CylinderHead}), with what opens and shuts their valves ({@link Valvetrain}) and the chains that turn
+ * deck ({@link CylinderHead}, a pushrod engine's {@link WedgeHead}), with what opens and shuts their valves
+ * ({@link ValveGear}) and the chains that turn
  * their cams from the crank ({@link TimingDrive}); a twin's barrels bolted on its crankcase, its heads on them
  * ({@link Barrel}): the crankshaft turning in the block's main bearings; each connecting rod's big end turning on its
  * crankpin and its small end on its gudgeon pin; each gudgeon pin seated in its piston; each piston sliding in its
@@ -38,7 +40,7 @@ public final class EngineInternals {
     private final List<Part> heads = new ArrayList<>();
     private final List<Part> barrels = new ArrayList<>();
     private final List<Part> pan = new ArrayList<>();
-    private final Valvetrain valvetrain;
+    private final ValveGear valvetrain;
     private final Drives drives;
     private final Covers covers;
 
@@ -46,14 +48,16 @@ public final class EngineInternals {
     public EngineInternals(final EngineFigures figures) {
         this.figures = figures;
         this.crank = new Crankshaft(figures).part();
-        this.valvetrain = new Valvetrain(figures);
+        final Optional<PushrodHead> pushrod = figures.pushrod().map(p -> new PushrodHead(figures, p));
+        this.valvetrain = pushrod.isPresent() ? new PushrodGear(pushrod.get()) : new Valvetrain(figures);
         this.drives = new Drives(figures);
         this.covers = new Covers(figures);
         if (figures.twin()) {
             pan.add(new OilPan(figures).part());
         }
         for (int b = 0; b < figures.banks(); b++) {
-            heads.add(new CylinderHead(figures, b).part());
+            heads.add(pushrod.isPresent() ? new WedgeHead(pushrod.get(), b).part()
+                    : new CylinderHead(figures, b).part());
             if (figures.twin()) {
                 barrels.add(new Barrel(figures, b).part());
             }
@@ -112,7 +116,7 @@ public final class EngineInternals {
             joined.add(new Connection(heads.get(b).name() + " on its deck", bored(block, b), "deck, bank " + (b + 1),
                     heads.get(b), "deck", Joining.BOLTED));
         }
-        joined.addAll(valvetrain.joined(heads));
+        joined.addAll(valvetrain.joined(block, heads));
         joined.addAll(drives.joined(block, crank));
         joined.addAll(inside);
         pistons.forEach((piston, at) -> joined.add(new Connection(figures.name() + " " + at + " in its bore", piston,
@@ -172,11 +176,6 @@ public final class EngineInternals {
         return drives;
     }
 
-    /** What opens and shuts its valves. */
-    Valvetrain valvetrain() {
-        return valvetrain;
-    }
-
     /** Whether {@code part} is one of its cylinder heads, cast as its block is. */
     public boolean head(final Part part) {
         return heads.contains(part);
@@ -189,7 +188,9 @@ public final class EngineInternals {
 
     /** A cylinder's combustion chamber whole, in its own frame, as the charge burning in it fills it. */
     public Mesh flame() {
-        return new Chamber(new HeadFigures(figures)).filled();
+        final Roofed roof = figures.pushrod().<Roofed>map(p -> new PushrodHead(figures, p))
+                .orElseGet(() -> new HeadFigures(figures));
+        return new Chamber(roof).filled();
     }
 
     /** What carries bank {@code bank}'s cylinder {@code k}'s own frame, its nought at its bore's top, to the block's. */
