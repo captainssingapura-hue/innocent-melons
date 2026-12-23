@@ -11,8 +11,7 @@ package melons.innocent.extended.running;
  */
 record Changing(Works works) {
 
-    /** How far over its idle the engine is let turn with the pedal hardly down, and how near its limit all the way. */
-    private static final double EASY = 850;
+    /** How near its limit the engine is let turn with the pedal all the way down. */
     private static final double HARD = 0.96;
     private static final double BENDS = 1.2;
     /**
@@ -105,7 +104,7 @@ record Changing(Works works) {
 
     /** How fast it lets the engine turn, the pedal {@code down}. */
     private double up(final double down) {
-        final double easy = works.motor().idle() + EASY;
+        final double easy = works.motor().idle() + works.gearing().easy();
         return easy + (HARD * works.motor().limit() - easy) * Math.pow(down, BENDS);
     }
 

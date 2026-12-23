@@ -32,10 +32,10 @@ public record Instruments() {
     private static final String KEYS = "W THROTTLE  S BRAKE  E UP  Q DOWN  SHIFT A/M  C CRUISE  R/F +5/-5";
 
     /** {@code driven}'s instruments by {@code pass} over {@code over}. */
-    public void drawn(final Pass pass, final Overlay.Over over, final Drivetrain driven) {
+    public void drawn(final Pass pass, final Overlay.Over over, final Driven driven) {
         final double edge = over.aspect();
-        final double idle = driven.engine().idle();
-        final double red = driven.engine().redline();
+        final double idle = driven.idle();
+        final double red = driven.redline();
         final double share = Math.clamp((driven.rpm() - idle) / (red - idle), 0, 1.02);
         final double left = -edge + 0.08;
         for (int k = 0; k < SEGMENTS; k++) {

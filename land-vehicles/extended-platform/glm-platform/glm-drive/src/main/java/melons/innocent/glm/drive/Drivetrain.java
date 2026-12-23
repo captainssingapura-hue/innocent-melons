@@ -15,26 +15,18 @@ import com.example.fxsuite.avatar.sound.Vehicle;
  * speed, the driver's foot over it if pressed harder; raised or lowered five at a time, let go at a touch of the
  * brake.
  */
-public final class Drivetrain {
+public final class Drivetrain implements Driven {
 
     /** In neutral, it slows this hard rolling, and this hard more with the brake full on, in m/s each second. */
     private static final double ROLLING = 0.25;
     private static final double BRAKING = 8;
-    /** The slowest the cruise control holds, a step of its speed, and how hard it works the throttle. */
-    private static final double SLOWEST = 20;
-    private static final double STEP = 5;
-    private static final double PULL = 0.08;
-    private static final double GATHER = 0.02;
-    private static final double GATHERED = 20;
-
     private Vehicle vehicle;
     private Driving driving;
     private boolean neutral;
     private boolean auto = true;
     private Revs revs;
     private double coasting;
-    private double cruise = -1;
-    private double gathered;
+    private final Cruise cruise = new Cruise();
     private double opened;
 
     /** {@code vehicle}, stopped in first, idling, its gearbox changing by itself. */
@@ -54,8 +46,7 @@ public final class Drivetrain {
         if (driver.switched()) {
             auto = !auto;
         }
-        cruised(driver, seconds);
-        final double throttle = cruise > 0 ? Math.max(driver.throttle(), held()) : driver.throttle();
+        final double throttle = cruise.throttle(driver, kmh(), seconds);
         opened = throttle;
         boolean engaged = false;
         if (neutral) {
@@ -79,60 +70,49 @@ public final class Drivetrain {
         driving = driving.step(vehicle, throttle, driver.brake(), lever, auto, seconds);
     }
 
-    /** The cruise control: set, let go, raised or lowered as the driver asks; its throttle gathered. */
-    private void cruised(final Driver driver, final double seconds) {
-        if (driver.cruise()) {
-            cruise = cruise > 0 || kmh() < SLOWEST ? -1 : kmh();
-            gathered = 0;
-        }
-        if (cruise > 0) {
-            if (driver.brake() > 0.05) {
-                cruise = -1;
-            } else {
-                cruise = Math.max(SLOWEST, cruise + (driver.faster() ? STEP : 0) - (driver.slower() ? STEP : 0));
-                gathered = Math.clamp(gathered + (cruise - kmh()) * seconds, -GATHERED, GATHERED);
-            }
-        }
-    }
-
-    /** The throttle the cruise control asks for, to hold its speed. */
-    private double held() {
-        return Math.clamp(PULL * (cruise - kmh()) + GATHER * gathered + 0.15, 0, 1);
-    }
-
-    /** How fast the engine turns. */
+    @Override
     public double rpm() {
         return neutral ? revs.rpm() : driving.rpm();
     }
 
-    /** How fast it goes, in kilometres an hour. */
+    @Override
     public double kmh() {
         return (neutral ? coasting : driving.speed()) * 3.6;
     }
 
-    /** The gear as a dashboard shows it: N in neutral, else the gear it is in or going into. */
+    @Override
     public String gear() {
         return neutral ? "N" : driving.shown();
     }
 
-    /** Whether the gearbox changes by itself. */
+    @Override
     public boolean automatic() {
         return auto;
     }
 
-    /** The speed the cruise control holds, in kilometres an hour; or none, below nought, when it is not set. */
+    @Override
     public double cruise() {
-        return cruise;
+        return cruise.speed();
     }
 
-    /** The throttle the cylinders get, for its sound: none while it changes gear or the limiter cuts. */
+    @Override
     public double firing() {
         return neutral ? opened : driving.firing();
     }
 
-    /** How hard the engine works, for its sound: none in neutral or out of gear. */
+    @Override
     public double load() {
         return neutral ? 0 : driving.load();
+    }
+
+    @Override
+    public double idle() {
+        return vehicle.engine().idle();
+    }
+
+    @Override
+    public double redline() {
+        return vehicle.engine().redline();
     }
 
     /** The throttle the driver, or the cruise control, opened it to. */

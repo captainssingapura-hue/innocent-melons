@@ -23,7 +23,7 @@ import com.example.fxsuite.vulkan.worked.Daylight;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.drive.Drivetrain;
+import melons.innocent.glm.drive.Driven;
 import melons.innocent.glm.drive.Instruments;
 import melons.innocent.glm.engine.EngineInternals;
 import melons.innocent.glm.engine.Firing;
@@ -126,7 +126,7 @@ final class EngineView implements AutoCloseable {
      */
     void drawn(final Target target, final double turned, final double rolled, final EngineRun.Block block,
                final MadeOf madeOf, final Vec3 lift, final Camera camera, final Daylight time, final boolean shadowed,
-               final Shadowing by, final Drivetrain driven) {
+               final Shadowing by, final Driven driven) {
         final double aspect = (double) target.width() / target.height();
         final Framed framed = new Framed(laid, camera, time.light());
         final Consumer<Pass> solid = pass -> parts(pass, camera, turned, rolled, block, madeOf, lift, false);

@@ -1,8 +1,6 @@
 package melons.innocent.glm.enginebench;
 
 import com.example.fxsuite.avatar.bench.kit.Bus;
-import com.example.fxsuite.avatar.sound.Engine;
-import com.example.fxsuite.avatar.sound.Vehicle;
 import com.example.fxsuite.vulkan.bench.Asked;
 import com.example.fxsuite.vulkan.bench.Skies;
 import com.example.fxsuite.vulkan.device.Canvas;
@@ -21,13 +19,14 @@ import com.example.fxsuite.vulkan.worked.Picture;
 import javafx.application.Platform;
 import melons.innocent.glm.core.Assembly;
 import melons.innocent.glm.core.Material;
+import melons.innocent.glm.drive.Driven;
 import melons.innocent.glm.drive.Driver;
 import melons.innocent.glm.drive.DriverKeys;
-import melons.innocent.glm.drive.Drivetrain;
 import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.engine.EngineInternals;
 import melons.innocent.glm.engine.EngineRange;
 import melons.innocent.glm.engine.Firing;
+import melons.innocent.glm.engine.TruckEngines;
 import melons.innocent.glm.model.MadeOf;
 
 import javax.imageio.ImageIO;
@@ -35,14 +34,14 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 
 /**
- * The GLM engine bench: one engine of the range running, seen and heard. On the card, its crank turns in its block,
- * its rods swinging and its pistons sliding, each charge seen burning as its cylinder fires, slowed as much as asked
- * so the eye can follow; on the speakers, the same engine at its true revs, in its own voice ({@link EngineVoices}),
- * firing in the order its crank and cam make it, turbocharged if asked. It drives a car
+ * The GLM engine bench: one engine of the range, or the truck's, running, seen and heard. On the card, its crank turns
+ * in its block, its rods swinging and its pistons sliding, each charge seen burning as its cylinder fires, slowed as
+ * much as asked so the eye can follow; on the speakers, the same engine at its true revs, in its own voice ({@link
+ * EngineVoices}), firing in the order its crank and cam make it, turbocharged if asked. It drives a car
  * as that engine would ({@link Drivetrain}), driven at the card's window by its keys ({@link DriverKeys}): pulling
  * away, changing gear by itself or at the driver's word, held at a speed by its cruise control; its revs, gear and
  * speed drawn over the picture. Two windows, as every bench has: the card's, where the keys drive and the mouse moves
@@ -68,26 +67,17 @@ public final class EngineBench {
     private static final double METRE = 100;
     /** How high the crank stands over the floor. */
     private static final Vec3 LIFT = new Vec3(0, 45, 0);
-    /**
-     * The car each engine of the range drives, by its name, its own engine put in: the boxers the cars nearest the
-     * sports cars they are after, the four the light coupe and the six the saloon of its power; the twin a motorcycle,
-     * the cruiser of its torque.
-     */
-    private static final Map<String, Vehicle> CARS = Map.of("V2", Vehicle.CRUISER, "L4", Vehicle.HATCHBACK,
-            "B4", Vehicle.RALLY, "L5", Vehicle.RALLY, "V6", Vehicle.SALOON, "B6", Vehicle.SALOON, "V8", Vehicle.MUSCLE,
-            "V12", Vehicle.SUPERCAR);
-
     private final Light noon = new Daylight().light();
     private final Asked asked = new Asked(1, true, new Asked.Sun(noon.sunHigh(), noon.sunRound()));
     private final Skies skies = new Skies(asked);
     private final Bus bus = new Bus();
-    private final List<EngineFigures> range = new EngineRange().all();
+    private final List<EngineFigures> range = Stream.of(new EngineRange().all(), new TruckEngines().all())
+            .flatMap(List::stream).toList();
     private final AtomicReference<EngineRun> run = new AtomicReference<>();
     private final DriverKeys keys = new DriverKeys();
     private final String held = System.getProperty("engine.throttle");
-    private final EngineVoices voices = new EngineVoices();
     private Orbit orbit;
-    private Drivetrain driven;
+    private Runs runs;
     private EngineRun fitted;
     private EngineFigures engine;
     private Firing firing;
@@ -104,17 +94,18 @@ public final class EngineBench {
         run.set(first);
         bus.subscribe(EngineRun.class, run::set, Bus.HERE);
         final EngineConsole console = new EngineConsole(bus, asked, range);
-        final boolean quiet = System.getProperty("bench.settle") != null;
         try (Desk desk = new Desk();
              Card card = new Card(desk);
              Window window = card.window("The GLM engine bench, drawn on " + card.name(), WIDTH, HEIGHT);
-             EngineView view = new EngineView(card, new Laid().asking(card.rays()));
-             EngineSound sound = new EngineSound(voice(first), quiet)) {
+             EngineView view = new EngineView(card, new Laid().asking(card.rays()))) {
             asked.offered(view.offered());
             Platform.startup(() -> console.shown(LEFT, TOP, first));
             window.shown(LEFT + BESIDE, TOP);
-            drawn(desk, card, window, view, sound, console);
+            drawn(desk, card, window, view, console);
         } finally {
+            if (runs != null) {
+                runs.close();
+            }
             Platform.exit();
         }
     }
@@ -130,7 +121,7 @@ public final class EngineBench {
 
     /** Frame after frame, until a window is closed, the time asked for is up or the validation layer speaks. */
     private void drawn(final Desk desk, final Card card, final Window window, final EngineView view,
-                       final EngineSound sound, final EngineConsole console) throws IOException {
+                       final EngineConsole console) throws IOException {
         final long settle = Long.getLong("bench.settle", -1);
         final long began = System.nanoTime();
         long last = began;
@@ -138,20 +129,19 @@ public final class EngineBench {
         while (window.open() && !asked.stopped()) {
             desk.heard();
             final EngineRun now = run.get();
-            fit(now, view, sound);
+            fit(now, view);
             orbit = moved(window.mouse());
             final long time = System.nanoTime();
             final double seconds = (time - last) / BILLION;
             last = time;
-            driven.step(held != null ? new Driver(Double.parseDouble(held)) : keys.read(window, seconds), seconds);
-            turned = (turned + driven.rpm() / 60 * 360 * seconds * now.slow()) % 720;
-            rolled += driven.kmh() / 3.6 * 100 * seconds * now.slow();
-            sound.set(driven.rpm(), driven.firing(), driven.load());
-            sound.volume(now.volume());
+            runs.on(held != null ? new Driver(Double.parseDouble(held)) : keys.read(window, seconds), seconds,
+                    now.volume());
+            turned = (turned + runs.driven().rpm() / 60 * 360 * seconds * now.slow()) % 720;
+            rolled += runs.driven().kmh() / 3.6 * 100 * seconds * now.slow();
             skies.stepped(seconds);
             frame(window, view, now);
             if (++frames % EVENED == 0) {
-                bus.publish(new Bus.Figures(figures(now, sound)));
+                bus.publish(new Bus.Figures(figures(now)));
                 console.sky(skies.said());
             }
             final List<String> heard = card.heard();
@@ -174,7 +164,7 @@ public final class EngineBench {
     /** One frame of the engine as it runs now, drawn on {@code target}. */
     private void frame(final Target target, final EngineView view, final EngineRun now) {
         view.drawn(target, turned, rolled, now.block(), new MadeOf().with(Material.TITANIUM, now.made()), LIFT,
-                orbit.camera(48, 1), skies.lit(), asked.shadowed(), asked.shadowing(), driven);
+                orbit.camera(48, 1), skies.lit(), asked.shadowed(), asked.shadowing(), runs.driven());
     }
 
     /**
@@ -182,7 +172,7 @@ public final class EngineBench {
      * same one covered or uncovered shown afresh, the car going on; turbocharged or made otherwise, voiced afresh, the
      * car going on as it was.
      */
-    private void fit(final EngineRun now, final EngineView view, final EngineSound sound) {
+    private void fit(final EngineRun now, final EngineView view) {
         final boolean other = fitted == null || now.engine() != fitted.engine();
         if (other || now.covered() != fitted.covered()) {
             engine = range.get(now.engine());
@@ -198,32 +188,27 @@ public final class EngineBench {
                         METRE * said("bench.distance", 1.6));
             }
         }
-        if (other || now.turbo() != fitted.turbo() || now.made() != fitted.made()) {
-            final Engine voice = voice(now);
-            sound.engine(voice);
-            if (other) {
-                driven = new Drivetrain(CARS.get(engine.name()).with(voice));
-            } else {
-                driven.fitted(voice);
+        if (other) {
+            if (runs != null) {
+                runs.close();
             }
+            final boolean quiet = System.getProperty("bench.settle") != null;
+            runs = engine.pushrod().isPresent() ? new TruckRuns(now, quiet) : new RangeRuns(engine, now, quiet);
+        } else if (now.turbo() != fitted.turbo() || now.made() != fitted.made()) {
+            runs.fitted(now);
         }
         fitted = now;
     }
 
-    /** What the bench says back of the engine as it runs {@code now}, heard on {@code sound}. */
-    private String figures(final EngineRun now, final EngineSound sound) {
+    /** What the bench says back of the engine as it runs {@code now}. */
+    private String figures(final EngineRun now) {
+        final Driven driven = runs.driven();
         return String.format(Locale.ENGLISH, "%s, %.0f cc, in the %s%nFires %s%n%.0f rpm, firing %.0f a second%n"
                         + "Gear %s, %s, %.0f km/h%nBoost %.2f bar%n%s%nPlays on %s", engine.name(),
-                engine.displacement(), driven.vehicle().name().toLowerCase(Locale.ENGLISH), firing.written(),
-                driven.rpm(), driven.rpm() / 120 * engine.cylinders(), driven.gear(),
-                driven.automatic() ? "automatic" : "manual", driven.kmh(), sound.boost(), now.slow() >= 1
-                        ? "Shown at its actual speed" : String.format(Locale.ENGLISH, "Shown %.0f times slower",
-                        1 / now.slow()), sound.device());
-    }
-
-    /** The engine {@code now} picks, in its own voice, what turns in it made as asked, turbocharged if asked. */
-    private Engine voice(final EngineRun now) {
-        return voices.voiced(range.get(now.engine()), now.made(), now.turbo());
+                engine.displacement(), runs.in(), firing.written(), driven.rpm(),
+                driven.rpm() / 120 * engine.cylinders(), driven.gear(), driven.automatic() ? "automatic" : "manual",
+                driven.kmh(), runs.boost(), now.slow() >= 1 ? "Shown at its actual speed"
+                        : String.format(Locale.ENGLISH, "Shown %.0f times slower", 1 / now.slow()), runs.device());
     }
 
     /** The way of looking, moved as the mouse moved. */

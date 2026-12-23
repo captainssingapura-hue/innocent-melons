@@ -21,7 +21,7 @@ class WorksTest {
     private final Works works = new Works(new Motor("V8", new Pulling(List.of(new Pulling.At(600, 330),
             new Pulling.At(1_500, 440), new Pulling.At(4_250, 556), new Pulling.At(6_000, 475))), 650, 6_500, 28, 0.008,
             0.3), new Converter(100, 1.9, 0.88, 250, 0.06), new Gearing(List.of(4.696, 2.985, 2.146, 1.769, 1.520,
-            1.275, 1.0, 0.854, 0.689, 0.636), 4.866, 2.64, 3.55, 0.3, 0.9), 0.39, 48, 24_000);
+            1.275, 1.0, 0.854, 0.689, 0.636), 4.866, 2.64, 3.55, 0.3, 0.9, 850), 0.39, 48, 24_000);
     private final Road road = new Road(2_230, 1.35, 260, 9_000);
 
     private Driver in(final Lever lever, final double throttle, final double brake) {
@@ -160,7 +160,7 @@ class WorksTest {
     @Test
     void figuresThatAreNoneRefused() {
         assertThrows(IllegalArgumentException.class, () -> new Pulling(List.of()));
-        assertThrows(IllegalArgumentException.class, () -> new Gearing(List.of(1.0, 2.0), 3, 2, 3, 0.3, 0.9));
+        assertThrows(IllegalArgumentException.class, () -> new Gearing(List.of(1.0, 2.0), 3, 2, 3, 0.3, 0.9, 850));
         assertThrows(IllegalArgumentException.class, () -> new Driver(true, 1.2, 0, Lever.D, 0, Axles.REAR));
     }
 }

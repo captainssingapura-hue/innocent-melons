@@ -30,6 +30,16 @@
             <groupId>melons.innocent.glm</groupId>
             <artifactId>glm-drive</artifactId>
         </dependency>
+        <!-- the heavy pickup's gears and its engine's sound -->
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>frame-running</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>sound-device</artifactId>
+            <version>${sound.version}</version>
+        </dependency>
         <dependency>
             <groupId>melons.innocent.vehiclelab</groupId>
             <artifactId>vl-drawn</artifactId>

@@ -11,8 +11,11 @@ import java.util.List;
  * @param last   the axles'
  * @param takes  how long it takes to change, in seconds
  * @param passes how much of what goes in comes out at the wheels, a share of one
+ * @param easy   how far over its idle it lets the engine turn before it changes up with the pedal hardly down, in turns
+ * a minute: less behind an engine that pulls hard turning slowly
  */
-public record Gearing(List<Double> ahead, double back, double low, double last, double takes, double passes) {
+public record Gearing(List<Double> ahead, double back, double low, double last, double takes, double passes,
+                      double easy) {
 
     public Gearing {
         ahead = List.copyOf(ahead);
@@ -22,7 +25,7 @@ public record Gearing(List<Double> ahead, double back, double low, double last, 
             }
         }
         if (ahead.isEmpty() || !(ahead.getLast() > 0 && back > 0 && low >= 1 && last > 0 && takes > 0 && passes > 0
-                && passes <= 1)) {
+                && passes <= 1 && easy > 0)) {
             throw new IllegalArgumentException("gears that turn something: " + ahead);
         }
     }

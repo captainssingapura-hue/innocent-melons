@@ -29,6 +29,7 @@ public record PickupWorks(PickupEngine engine, double wheel) {
     private static final double AXLES = 4.10;
     private static final double TAKES = 0.3;
     private static final double PASSES = 0.9;
+    private static final double EASY = 850;
     private static final double IDLE = 650;
     private static final double DRAGS = 28;
     private static final double RISING = 0.008;
@@ -38,7 +39,7 @@ public record PickupWorks(PickupEngine engine, double wheel) {
     /** All of it. */
     public Works works() {
         return new Works(motor(), new Converter(100, 1.9, 0.88, 250, 0.06), new Gearing(GEARS, REVERSE, LOW, AXLES,
-                TAKES, PASSES), wheel, FASTEST, BRAKES);
+                TAKES, PASSES, EASY), wheel, FASTEST, BRAKES);
     }
 
     /** Its engine. */
