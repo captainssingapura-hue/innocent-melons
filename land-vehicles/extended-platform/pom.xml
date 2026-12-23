@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>melons.innocent.extended</groupId>
+    <artifactId>extended-platform</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <description>
+        The extended platform: the two kinds of platform land vehicles are built on, and what those share. The GLM, its
+        engine lengthwise and its body its own frame, for cars; and body on frame, a ladder frame with the axles, the
+        engine and the body carried on it, for pickups and the trucks after them. Both are put together of the same
+        parts, points and joints (glm-core). An axle's parts that either may use are in xp-axles, made to whatever
+        points a platform gives.
+    </description>
+
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <engine.version>0.1.0-SNAPSHOT</engine.version>
+    </properties>
+
+    <modules>
+        <!-- An axle's parts, shaped to any platform's points: wheel ends, steering, five links and their subframe. -->
+        <module>xp-axles</module>
+        <!-- Cars: the engine lengthwise, the body its own frame. -->
+        <module>glm-platform</module>
+        <!-- Pickups, and trucks later: a ladder frame with all else carried on it. -->
+        <module>frame-platform</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>melons.innocent.glm</groupId>
+                <artifactId>glm-core</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.vehiclelab</groupId>
+                <artifactId>vl-forms</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.vehiclelab</groupId>
+                <artifactId>vl-wheels</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>5.11.3</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.5.2</version>
+                </plugin>
+                <plugin>
+                    <!-- its sources in a jar beside its classes, installed with it, for the studio's checks -->
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <version>3.3.1</version>
+                    <executions>
+                        <execution>
+                            <id>sources</id>
+                            <goals>
+                                <goal>jar-no-fork</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

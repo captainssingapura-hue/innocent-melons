@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>melons.innocent.land</groupId>
+    <artifactId>land-vehicles</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <description>
+        The Land Vehicle Department: every vehicle that goes over land, modelled as it is made. The vehicles lab, which
+        has the shapes, the wheels and the finishes they are all made with, and the motorcycle; and the extended
+        platform, which every car, pickup and truck is built on. Driving them is its own project, and what flies or
+        floats is with the other vehicles.
+    </description>
+
+    <modules>
+        <!-- What they are made with: frames of tubes, shapes, wheels, finishes; and a motorcycle. -->
+        <module>vehicles-lab</module>
+        <!-- The platforms cars, pickups and trucks are built on, and what those share. -->
+        <module>extended-platform</module>
+    </modules>
+</project>

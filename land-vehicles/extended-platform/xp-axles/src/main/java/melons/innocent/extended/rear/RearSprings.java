@@ -1,0 +1,59 @@
+package melons.innocent.extended.rear;
+
+import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.glm.core.Group;
+import melons.innocent.glm.core.Made;
+import melons.innocent.glm.core.Material;
+import melons.innocent.glm.core.Part;
+import melons.innocent.extended.corner.Making;
+import melons.innocent.vehiclelab.forms.Shapes;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * A rear corner's spring and damper: the spring, of whichever kind, standing on the spring link's seat up to its top
+ * on the body; and the damper, from its foot on the carrier behind the axle up to its top in the body's tower, its
+ * body stout below and its rod slim above.
+ *
+ * @param points the rear axle's points
+ * @param kind   which spring it stands on
+ * @param shapes what it is shaped with
+ */
+public record RearSprings(FiveLinkPoints points, RearSpring kind, Shapes shapes) {
+
+    /** What the damper is made of, and whether it is bare. */
+    private static final Making DAMPER_MADE = new Making(new Made(Material.STEEL, false));
+
+    /** How round the damper's body is and its rod; how much of it is body. */
+    private static final double BODY = 3.2;
+    private static final double ROD = 1.2;
+    private static final double BODY_SHARE = 0.55;
+
+    /** The way square off the spring's seat: square to its link, upward. */
+    public Vec3 square() {
+        final Vec3 along = points.springOuter().minus(points.springInner()).unit();
+        return along.cross(new Vec3(0, 1, 0).cross(along)).unit();
+    }
+
+    /** The spring. */
+    public Part spring() {
+        final Map<String, Vec3> named = new LinkedHashMap<>();
+        named.put("seat", points.springSeat());
+        named.put("top", points.springTop());
+        return new Making(kind.made()).part(points.called() + kind.called(), Group.SPRINGS, true, named,
+                kind.between(points.springSeat(), square(), points.springTop(), shapes));
+    }
+
+    /** The damper. */
+    public Part damper() {
+        final Map<String, Vec3> named = new LinkedHashMap<>();
+        named.put("foot", points.damperFoot());
+        named.put("top", points.damperTop());
+        final Vec3 foot = points.damperFoot();
+        final Vec3 knee = foot.plus(points.damperTop().minus(foot).times(BODY_SHARE));
+        return DAMPER_MADE.part(points.called() + "damper", Group.DAMPERS, true, named, shapes.joined(List.of(
+                shapes.capsule(foot, knee, BODY), shapes.drum(knee, points.damperTop(), ROD))));
+    }
+}
