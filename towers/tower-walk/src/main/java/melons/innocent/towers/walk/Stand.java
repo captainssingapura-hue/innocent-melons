@@ -11,17 +11,20 @@ import melons.innocent.core.attributes.Resolved;
 import melons.innocent.core.attributes.Resolver;
 import melons.innocent.core.faces.Faces;
 import melons.innocent.core.faces.Panel;
+import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.core.scene.Blocks;
 import melons.innocent.core.scene.Boxes;
 import melons.innocent.core.scene.Changes;
 import melons.innocent.core.scene.Frame;
+import melons.innocent.core.scene.Massed;
 import melons.innocent.core.scene.Path;
+import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.physics.existences.Askers;
 import melons.innocent.physics.existences.Aspects;
+import melons.innocent.physics.existences.SubWorlds;
 import melons.innocent.towers.core.Attached;
 import melons.innocent.towers.core.AttachedKind;
 import melons.innocent.towers.core.Attachments;
@@ -32,6 +35,7 @@ import melons.innocent.towers.core.Skeleton;
 import melons.innocent.towers.core.Standable;
 import melons.innocent.towers.core.Tower;
 import melons.innocent.towers.core.TowerInScene;
+import melons.innocent.towers.core.Units;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -74,6 +78,7 @@ public record Stand(Standable tower, Matrix matrix, Resolved resolved) {
         final List<Ask> asks = new ArrayList<>(towers);
         for (final Ask one : towers) {
             tower.offers().aspects().values().forEach(aspect -> asks.add(new Ask(one.of(), aspect)));
+            tower.rooms().ifPresent(rooms -> asks.add(new Ask(one.of(), rooms)));
             for (final Attached attached : first.value(one, Attachments.class).orElseThrow().all()) {
                 final AttachedKind kind = kind(attached);
                 kind.offers().aspects().values().forEach(aspect -> asks.add(new Ask(kind.id(one.of(),
@@ -120,11 +125,13 @@ public record Stand(Standable tower, Matrix matrix, Resolved resolved) {
         final Id id = one.existence().id();
         final Faces own = had(new Ask(id, tower.faces()), Faces.class);
         final List<Panel> all = new ArrayList<>(own.panels());
+        final List<Sheet> sheets = new ArrayList<>(own.sheets());
         for (final Attached attached : attached(id)) {
-            answer(id, attached, new Aspects.SurfaceLayout(), Faces.class).panels().forEach(piece -> all.add(
-                    new Panel(attached.seat().out(piece.box()), piece.cover())));
+            final Faces seated = attached.seat().out(answer(id, attached, new Aspects.SurfaceLayout(), Faces.class));
+            all.addAll(seated.panels());
+            sheets.addAll(seated.sheets());
         }
-        return new Faces(all, own.sheets());
+        return new Faces(all, sheets);
     }
 
     /** The boxes of {@code one} and of all that is attached to it, where it stands. */
@@ -144,7 +151,10 @@ public record Stand(Standable tower, Matrix matrix, Resolved resolved) {
         return new Needs(new Askers.SurfaceMoves(), Set.of(new Aspects.SolidShape()));
     }
 
-    /** {@code one} as an umbrella object of the scene, each thing attached to it as it is set beforehand. */
+    /**
+     * {@code one} as an umbrella object of the scene, each thing attached to it as it is set beforehand; and each of
+     * its rooms, where its kind says it has any, a space to be in.
+     */
     public Umbrella umbrella(final Matrix.Stood one) {
         final Id id = one.existence().id();
         final Map<String, Umbrella> parts = new HashMap<>();
@@ -154,7 +164,10 @@ public record Stand(Standable tower, Matrix matrix, Resolved resolved) {
             parts.put(attached.name(), kind.inScene(attribute -> had(new Ask(its, attribute), ValueObject.class),
                     attached.seat()));
         }
-        return new TowerInScene(had(new Ask(id, tower.solid()), Blocks.class).all(), parts).umbrella();
+        tower.rooms().ifPresent(rooms -> had(new Ask(id, rooms), Units.class).all().forEach(room -> parts.put(
+                "room " + (room.division() + 1) + " of storey " + (room.storey() + 1), new Plain(room.room(),
+                        new SubWorlds.GenericBuilding()))));
+        return new TowerInScene(had(new Ask(id, tower.solid()), Massed.class).solids(), parts).umbrella();
     }
 
     /** What {@code one} is called in the scene. */
@@ -185,12 +198,14 @@ public record Stand(Standable tower, Matrix matrix, Resolved resolved) {
         final Id id = one.existence().id();
         final Faces own = had(new Ask(id, tower.faces()), Faces.class);
         final List<Panel> all = new ArrayList<>(own.panels());
+        final List<Sheet> sheets = new ArrayList<>(own.sheets());
         for (final Attached attached : attached(id)) {
             if (scene.umbrella(new Path(name(one), attached.name())) instanceof Faced now) {
                 all.addAll(now.faces());
+                sheets.addAll(now.sheets());
             }
         }
-        return new Faces(all, own.sheets());
+        return new Faces(all, sheets);
     }
 
     /** The first look at what a flight among them meets. */

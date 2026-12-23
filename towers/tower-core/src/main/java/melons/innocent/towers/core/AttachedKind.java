@@ -14,9 +14,9 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * A kind of thing that is attached to a tower: a panel of its wall, what runs along its top, what stands at its
- * corners. Whoever puts a tower together asks this and never which kind it is, so another kind is another one of
- * these and a line where the tower lists what is attached to it.
+ * A kind of thing that is attached to a building, a tower or a house: a panel of its wall, what runs along its top,
+ * what stands at its corners, what covers its roof. Whoever puts a building together asks this and never which kind it
+ * is, so another kind is another one of these and a line where the building lists what is attached to it.
  */
 public interface AttachedKind {
 

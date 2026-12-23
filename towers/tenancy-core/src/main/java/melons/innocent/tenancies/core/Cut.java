@@ -10,13 +10,13 @@ import java.util.List;
  * Boxes as renovation cuts them: a box with the room of others taken out of it, as the fewest boxes that are the
  * rest; and whether two boxes truly run into each other, more than a hair, where only touching is not counting.
  */
-record Cut() {
+public record Cut() {
 
     /** How far two boxes must run into each other before it counts, in centimetres. */
     private static final double HAIR = 0.01;
 
     /** Whether {@code one} and {@code other} run into each other more than a hair every way. */
-    boolean into(final Bounds one, final Bounds other) {
+    public boolean into(final Bounds one, final Bounds other) {
         return Math.min(one.most().across(), other.most().across()) - Math.max(one.least().across(),
                 other.least().across()) > HAIR
                 && Math.min(one.most().up(), other.most().up()) - Math.max(one.least().up(), other.least().up()) > HAIR
@@ -25,7 +25,7 @@ record Cut() {
     }
 
     /** Whether {@code inner} lies within {@code outer}, to a hair. */
-    boolean within(final Bounds inner, final Bounds outer) {
+    public boolean within(final Bounds inner, final Bounds outer) {
         return inner.least().across() >= outer.least().across() - HAIR
                 && inner.least().up() >= outer.least().up() - HAIR
                 && inner.least().along() >= outer.least().along() - HAIR
@@ -35,7 +35,7 @@ record Cut() {
     }
 
     /** What is left of {@code box} once each of {@code holes} is taken out of it. */
-    List<Bounds> without(final Bounds box, final List<Bounds> holes) {
+    public List<Bounds> without(final Bounds box, final List<Bounds> holes) {
         List<Bounds> left = List.of(box);
         for (final Bounds hole : holes) {
             final List<Bounds> next = new ArrayList<>();

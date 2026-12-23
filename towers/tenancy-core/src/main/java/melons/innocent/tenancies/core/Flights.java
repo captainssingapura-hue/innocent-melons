@@ -15,7 +15,7 @@ import java.util.List;
  * along; the next flight beside it further across, so none stands over the hole left for another. Over each flight
  * the floor above is left open where whoever climbs would else strike their head on it, with a rail round the hole.
  */
-record Flights(Stair.Straight stair, Levels levels) {
+public record Flights(Stair.Straight stair, Levels levels) {
 
     /** How high a riser may be at the most, and how much clear room a climber is left over a tread. */
     static final double RISER = 17.5;
@@ -33,7 +33,7 @@ record Flights(Stair.Straight stair, Levels levels) {
     }
 
     /** How many risers the flight from floor {@code flight} has. */
-    int risers(final int flight) {
+    public int risers(final int flight) {
         return (int) Math.ceil(rise(flight) / RISER - 1e-9);
     }
 
@@ -52,7 +52,7 @@ record Flights(Stair.Straight stair, Levels levels) {
     }
 
     /** Where the floor over the flight from floor {@code flight} is left open, as the room the hole takes. */
-    Bounds hole(final int flight) {
+    public Bounds hole(final int flight) {
         final double top = levels.tops().get(flight + 1);
         final int first = Math.max(0, (int) Math.floor((rise(flight) - Renovation.SLAB - CLEAR) / riser(flight))
                 - SPARE);
@@ -62,7 +62,7 @@ record Flights(Stair.Straight stair, Levels levels) {
     }
 
     /** Every tread of every flight, and the rails round each hole. */
-    List<Work> works() {
+    public List<Work> works() {
         final List<Work> all = new ArrayList<>();
         for (int flight = 0; flight < count(); flight++) {
             final double floor = levels.tops().get(flight);

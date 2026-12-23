@@ -28,9 +28,13 @@ import java.util.Set;
  * What makes a thing's mesh: from how its faces are laid out and from nothing else of it, so it makes one for anything
  * that offers that, whatever kind of thing it is. Each piece is a box whose faces each lay their material's pattern as
  * that face lies, counted in the thing's own frame, so a wall's courses run level round it and on from piece to piece;
- * each sheet is its patches, two triangles to each, lit as its corners say it faces.
+ * each sheet is its patches, two triangles to each, lit as its corners say it faces, the pattern of one that stands
+ * upright facing across lying on it as on such a face of a box, so a gable's courses go on from the wall under it.
  */
 record Meshing(Looks looks, Surfaced surfaces) {
+
+    /** How nearly straight across each corner of a patch faces, for it to be of a face square to that way. */
+    private static final double ACROSS = 0.999;
 
     /** What it needs to be told of a thing. */
     Needs needs() {
@@ -63,12 +67,14 @@ record Meshing(Looks looks, Surfaced surfaces) {
     private Mesh formed(final Sheet sheet) {
         final Forming forming = new Forming(new Vec3(0, 0, 0));
         for (final Patch patch : sheet.patches()) {
+            final boolean across = patch.facings().stream().allMatch(way -> Math.abs(way.across()) > ACROSS);
             int first = -1;
             for (int corner = 0; corner < 4; corner++) {
                 final Spot at = patch.corners().get(corner);
                 final Spot faces = patch.facings().get(corner);
                 final int point = forming.point(new Vec3(at.across(), at.up(), at.along()), new Vec3(faces.across(),
-                        faces.up(), faces.along()), new Vec3(at.across(), at.up(), at.along()));
+                        faces.up(), faces.along()), across ? new Vec3(at.along(), at.up(),
+                        at.across()) : new Vec3(at.across(), at.up(), at.along()));
                 first = corner == 0 ? point : first;
             }
             forming.faced(first, first + 1, first + 2);

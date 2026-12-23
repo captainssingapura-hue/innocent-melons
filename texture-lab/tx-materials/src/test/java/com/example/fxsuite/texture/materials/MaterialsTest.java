@@ -25,8 +25,8 @@ class MaterialsTest {
     void fortyTwoLeavesUnderEightBranchesEveryNodeWithItsMeaning() {
         assertEquals(List.of(), tree.problems());
         assertEquals("materials", tree.name());
-        assertEquals(58, tree.leaves().size());
-        assertEquals(70, tree.nodes().size(), "the leaves, their eight branches, the three parts of two, and the root");
+        assertEquals(59, tree.leaves().size());
+        assertEquals(71, tree.nodes().size(), "the leaves, their eight branches, the three parts of two, and the root");
         for (final Node node : tree.nodes()) {
             assertFalse(tree.meaning(node).isBlank(), node.title() + " has its meaning");
         }
@@ -42,7 +42,7 @@ class MaterialsTest {
         assertEquals(List.of(new Materials.CommonRedBrick(), new Materials.ChineseGreyBrick(),
                 new Materials.Adobe(), new Materials.Rubble(),
                 new Materials.DressedStone(), new Materials.Concrete(), new Materials.Asphalt(),
-                new Materials.Render()),
+                new Materials.Render(), new Materials.ClayTile()),
                 tree.under(new Materials.Masonry()));
         assertEquals(List.of(new Materials.Water(), new Materials.LakeWater()), tree.under(new Materials.Liquid()));
     }

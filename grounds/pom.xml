@@ -41,6 +41,8 @@
         <module>ground-real</module>
         <!-- The base test of the ride tried on a tenancy: a two-storey restaurant in a shell on the turntable. -->
         <module>ground-tenancies</module>
+        <!-- The base test of the ride tried on a village house, its tiled roof with it. -->
+        <module>ground-houses</module>
     </modules>
 
     <dependencyManagement>
