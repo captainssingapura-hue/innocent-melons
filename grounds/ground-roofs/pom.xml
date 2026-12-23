@@ -25,6 +25,11 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-works</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.towers</groupId>
             <artifactId>tower-walk</artifactId>
             <version>${project.version}</version>

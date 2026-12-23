@@ -165,10 +165,21 @@ public final class WorksPlace implements Place {
 
     @Override
     public void readied(final Camera camera) {
+        begun(camera);
+        loaded(camera);
+    }
+
+    @Override
+    public void begun(final Camera camera) {
         edge.told();
-        land.readied(camera);
-        growth.readied(camera);
+        land.begun(camera);
         towers.readied(camera);
+    }
+
+    @Override
+    public void loaded(final Camera camera) {
+        land.loaded(camera);
+        growth.readied(camera);
         if (rays()) {
             sighted.looked(camera);
             land.only(sighted::sees);

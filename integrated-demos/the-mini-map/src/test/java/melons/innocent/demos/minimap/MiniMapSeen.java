@@ -6,11 +6,14 @@ import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
+import com.example.fxsuite.vulkan.device.Lamps;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.render.Framed;
+import com.example.fxsuite.vulkan.render.Lighting;
 import com.example.fxsuite.vulkan.render.Shaded;
 import com.example.fxsuite.vulkan.render.Shadowing;
 import com.example.fxsuite.vulkan.shade.Laid;
+import com.example.fxsuite.vulkan.shade.Lamping;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Beam;
 import com.example.fxsuite.vulkan.view.Camera;
@@ -21,6 +24,7 @@ import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.villages.Village;
 import melons.innocent.grounds.works.Opened;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -42,12 +46,21 @@ final class MiniMapSeen implements AutoCloseable {
     private final Place place;
     private double high = 48;
     private double round = 232;
+    private final Lamps lamps;
+    private boolean night;
 
     MiniMapSeen() {
         final Opened opened = new MiniMap().walk().opened();
         village = (Village) opened.besides().getFirst();
         land = opened.composed().sited().relief();
         place = opened.place(card, laid);
+        lamps = card.lamps();
+        lamps.filled(new Lamping(place.lights()).packed());
+    }
+
+    /** From now on by night, lit by the moon and by the nearest of the map's own lights; or by day. */
+    void night(final boolean now) {
+        this.night = now;
     }
 
     Card card() {
@@ -105,17 +118,20 @@ final class MiniMapSeen implements AutoCloseable {
     }
 
     void frame(final Canvas canvas, final Camera seen) {
-        final Daylight day = new Truly().set(high, round, false);
+        final Daylight day = new Truly().set(high, round, night);
         place.readied(seen);
         final Consumer<Pass> casting = pass -> place.drawn(pass, seen);
         final Consumer<Pass> all = pass -> {
             place.drawn(pass, seen);
             place.seenThrough(pass, seen);
         };
+        final Framed.Lamped lit = new Framed.Lamped(night ? Lighting.NEAREST : Lighting.GLOW, 0, 1, 0);
+        canvas.lit(night ? Optional.of(lamps) : Optional.empty());
         developing.told(canvas, new Asked.Brightness(true, true, 0, 0.02), day.light());
-        shadows.drawn(canvas, day.sky(), new Framed(laid, seen, day.light()).brightened(true), laid.rays()
+        shadows.drawn(canvas, day.sky(), new Framed(laid, seen, day.light()).brightened(true).lamped(lit), laid.rays()
                 ? Shadowing.RAYS : Shadowing.PICTURE, new Beam(new Vec3(seen.eye().x(), 0, seen.eye().z()), day.light()
                         .sunTowards(), 12_000, 12_000), casting, all);
+        canvas.lit(Optional.empty());
     }
 
     /** How long a frame takes once what it wants is there. */
@@ -140,6 +156,7 @@ final class MiniMapSeen implements AutoCloseable {
 
     @Override
     public void close() {
+        lamps.close();
         place.close();
         developing.close();
         shadows.close();

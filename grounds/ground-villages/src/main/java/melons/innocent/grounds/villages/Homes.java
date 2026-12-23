@@ -8,6 +8,7 @@ import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Still;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -28,12 +29,17 @@ public final class Homes {
     /** How far from a house's middle its ground reaches at the most. */
     static final double REACH = 1_300;
     private static final double LOOKED = 100;
+    private static final double SQUARE = 2_500;
     /** How far over the highest land under it a plinth's top is, and how near it water may run. */
     private static final double OVER = 3;
     private static final double SHORE = 500;
 
     /** Why a stand-in has no house, or that it has. */
     public enum Came { STANDS, TOO_STEEP, IN_WATER, KEPT, IN_ANOTHERS_WAY }
+
+    /** A square of ground, by its column and row from the land's middle. */
+    private record Square(long column, long row) {
+    }
 
     /** A stand-in as the house it would be, and whether it may stand but for the others. */
     private record Would(Home home, Came came, long chance) {
@@ -46,6 +52,7 @@ public final class Homes {
     private final List<Spot> wet;
     private final Map<Spot, Would> would = new ConcurrentHashMap<>();
     private final Map<Spot, Came> settled = new ConcurrentHashMap<>();
+    private final Map<Square, List<Home>> standing = new ConcurrentHashMap<>();
 
     /** Those of {@code land}, whose heights say where houses are, none standing on any of the ground {@code kept}. */
     public Homes(final Relief land, final HouseKinds kinds, final List<Oblong> kept) {
@@ -70,9 +77,34 @@ public final class Homes {
         return stand(heights.houses(land::high));
     }
 
-    /** Those whose stand-ins' middles are within {@code reach} of a spot, across or along. */
+    /**
+     * Those whose stand-ins' middles are within {@code reach} of a spot, across or along. They are found a square of
+     * ground at a time, and which stand on a square is kept: a figure among them asks this many times a step.
+     */
     public List<Home> near(final double across, final double along, final double reach) {
-        return stand(heights.houses(across, along, reach, land::high));
+        final List<Home> near = new ArrayList<>();
+        for (long row = square(along - reach); row <= square(along + reach); row++) {
+            for (long column = square(across - reach); column <= square(across + reach); column++) {
+                for (final Home home : standing.computeIfAbsent(new Square(column, row), this::standing)) {
+                    if (Math.abs(home.stands().at().across() - across) <= reach && Math.abs(home.stands().at().along()
+                            - along) <= reach) {
+                        near.add(home);
+                    }
+                }
+            }
+        }
+        return near;
+    }
+
+    private long square(final double at) {
+        return (long) Math.floor(at / SQUARE);
+    }
+
+    /** Those on one square, each on one alone. */
+    private List<Home> standing(final Square on) {
+        return stand(heights.houses((on.column() + 0.5) * SQUARE, (on.row() + 0.5) * SQUARE, SQUARE / 2, land::high)
+                .stream().filter(one -> square(one.foot().across()) == on.column() && square(one.foot().along()) == on
+                        .row()).toList());
     }
 
     private List<Home> stand(final List<Housed> all) {

@@ -68,9 +68,21 @@ public abstract class Within implements Place {
         return around.said();
     }
 
+    /** Both parts of it: whatever is within a place says of either what is its own, and nothing of the whole. */
     @Override
-    public void readied(final Camera camera) {
-        around.readied(camera);
+    public final void readied(final Camera camera) {
+        begun(camera);
+        loaded(camera);
+    }
+
+    @Override
+    public void begun(final Camera camera) {
+        around.begun(camera);
+    }
+
+    @Override
+    public void loaded(final Camera camera) {
+        around.loaded(camera);
     }
 
     @Override

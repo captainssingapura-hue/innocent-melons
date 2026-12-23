@@ -15,6 +15,7 @@ import com.example.fxsuite.taxonomy.Leaf;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,11 +33,18 @@ final class TreesInScene implements Umbrella {
     private static final double UNDER = 150;
     private static final double TALLEST = 2_000;
     private static final double WIDEST = 40;
+    private static final double SQUARE = 1_500;
+
+    /** A square of ground, by its column and row from the land's middle. */
+    private record Square(long column, long row) {
+    }
 
     private final Relief land;
     private final Heights heights;
     private final Bounds bounds;
     private final Map<String, Fitted> made = new ConcurrentHashMap<>();
+    /** Which trees stand on each square of ground that has been asked about, which it is many times a step. */
+    private final Map<Square, Map<String, Fitted>> standing = new ConcurrentHashMap<>();
 
     TreesInScene(final Relief land, final Heights heights, final Bounds over) {
         this.land = land;
@@ -65,22 +73,37 @@ final class TreesInScene implements Umbrella {
         if (!bounds.overlaps(where)) {
             return List.of();
         }
-        final Spot middle = where.least().plus(where.most()).times(0.5);
-        final double reach = Math.max(where.most().across() - where.least().across(), where.most().along() - where
-                .least().along()) / 2 + WIDEST;
         final List<String> parts = new ArrayList<>();
-        for (final Grown one : heights.grown(middle.across(), middle.along(), reach, land::high)) {
-            if (one.sort().tree()) {
-                final Fitted tree = fitted(one);
-                if (tree.round().overlaps(where)) {
-                    final String name = name(one.foot());
-                    made.putIfAbsent(name, tree);
-                    parts.add(name);
-                }
+        for (long row = square(where.least().along() - WIDEST); row <= square(where.most().along() + WIDEST); row++) {
+            for (long column = square(where.least().across() - WIDEST); column <= square(where.most().across()
+                    + WIDEST); column++) {
+                standing.computeIfAbsent(new Square(column, row), this::standing).forEach((name, tree) -> {
+                    if (tree.round().overlaps(where)) {
+                        parts.add(name);
+                    }
+                });
             }
         }
         parts.sort(null);
         return parts;
+    }
+
+    private long square(final double at) {
+        return (long) Math.floor(at / SQUARE);
+    }
+
+    /** The trees whose feet are on one square of ground, by their names, each on one alone. */
+    private Map<String, Fitted> standing(final Square on) {
+        final Map<String, Fitted> trees = new TreeMap<>();
+        for (final Grown one : heights.grown((on.column() + 0.5) * SQUARE, (on.row() + 0.5) * SQUARE, SQUARE / 2,
+                land::high)) {
+            if (one.sort().tree() && square(one.foot().across()) == on.column() && square(one.foot().along()) == on
+                    .row()) {
+                trees.put(name(one.foot()), fitted(one));
+            }
+        }
+        made.putAll(trees);
+        return trees;
     }
 
     @Override

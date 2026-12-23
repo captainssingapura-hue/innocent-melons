@@ -65,6 +65,8 @@ public final class Roofed implements Place {
     private final Card card;
     private final Laid laid;
     private final Supplier<Scene> scene;
+    /** The scene as it was when the picture that is being made was begun: a value, so no step changes it. */
+    private Scene standing;
     private final Map<Tiled, AlikeRoofs> all = new LinkedHashMap<>();
     private final Dial shown;
     private final Dial near = new Dial("Every tile of a roof laid out to, metres", 0, 300, Integer.getInteger(
@@ -101,6 +103,7 @@ public final class Roofed implements Place {
         this.card = card;
         this.laid = laid;
         this.scene = scene;
+        this.standing = scene.get();
         this.shown = new Dial("Roofs' tiles", first.all(), first.ordinal());
         try {
             looks = new Looks(card, laid);
@@ -109,8 +112,8 @@ public final class Roofed implements Place {
                     material -> looks.of(surfaces.computeIfAbsent(material, new Shades()::of)))).on(roof));
             if (first == Shown.NEAR && !all.isEmpty()) {
                 // both forms of every roof on the card before anything is drawn, so that nothing waits for them after
-                followed(new Vec3(0, 0, 0), Shown.REAL);
-                followed(new Vec3(0, 0, 0), Shown.BAKED);
+                followed(standing, new Vec3(0, 0, 0), Shown.REAL);
+                followed(standing, new Vec3(0, 0, 0), Shown.BAKED);
             }
         } catch (final RuntimeException refused) {
             close();
@@ -119,8 +122,7 @@ public final class Roofed implements Place {
     }
 
     /** Puts the tiles where the houses now are, and each roof in the form it is to be drawn in from {@code eye}. */
-    private void followed(final Vec3 eye, final Shown how) {
-        final Scene now = scene.get();
+    private void followed(final Scene now, final Vec3 eye, final Shown how) {
         final Map<Slope, Double> nearest = new HashMap<>();
         all.values().forEach(alike -> alike.wished(now, eye, how, near.value() * METRE,
                 outline.value() * METRE).ifPresent(far -> nearest.merge(
@@ -166,8 +168,20 @@ public final class Roofed implements Place {
 
     @Override
     public void readied(final Camera camera) {
-        around.readied(camera);
-        followed(camera.eye(), Shown.values()[shown.step()]);
+        begun(camera);
+        loaded(camera);
+    }
+
+    @Override
+    public void begun(final Camera camera) {
+        around.begun(camera);
+        standing = scene.get();
+    }
+
+    @Override
+    public void loaded(final Camera camera) {
+        around.loaded(camera);
+        followed(standing, camera.eye(), Shown.values()[shown.step()]);
     }
 
     @Override

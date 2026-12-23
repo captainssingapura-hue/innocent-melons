@@ -18,7 +18,6 @@ import melons.innocent.grounds.core.Stack;
 import melons.innocent.grounds.core.TileAt;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,10 +35,6 @@ import java.util.function.Predicate;
  */
 public final class LandPlace implements Place {
 
-    /** How long blocks are put on the card for in one picture, at most, milliseconds; one is always put. */
-    private static final double A_PICTURE = 2;
-    /** How many blocks are worked out at once on other threads. */
-    private static final int AT_ONCE = 12;
     /** How far ahead of the eye blocks are made ready, seconds of its going. */
     private static final double AHEAD = 2.5;
     /** A block opens where the eye is within so many of its widths, or so near whatever its width, centimetres. */
@@ -59,7 +54,6 @@ public final class LandPlace implements Place {
     private final String what;
     private Predicate<String> only = name -> true;
     private Looks looks;
-    private final List<Block> working = new ArrayList<>();
     private BlockMaker maker;
     private final Finer finer;
     private Optional<Motion> moving = Optional.empty();
@@ -171,7 +165,7 @@ public final class LandPlace implements Place {
 
     @Override
     public String said() {
-        return new Saying(land, List.copyOf(shown), maker.said(), working.size(), what).said();
+        return new Saying(land, List.copyOf(shown), maker.said(), maker.busy(), what).said();
     }
 
     @Override
@@ -191,35 +185,27 @@ public final class LandPlace implements Place {
 
     @Override
     public void readied(final Camera camera) {
+        begun(camera);
+        loaded(camera);
+    }
+
+    @Override
+    public void begun(final Camera camera) {
         walking.ifPresent(engines -> engines.chosen(figure.step()));
         edge.ifPresent(Edge::told);
+    }
+
+    /** The land's blocks chosen and put on the card: no step changes the land, so the run steps on meanwhile. */
+    @Override
+    public void loaded(final Camera camera) {
         peaks.from(camera.eye());
         shown.clear();
         final Spot soon = moving.map(observer -> observer.ahead(AHEAD)).orElse(new Spot(camera.eye().x(),
                 camera.eye().y(), camera.eye().z()));
         final List<Block> wanted = new ArrayList<>();
         roots.forEach(root -> looked(root, camera.eye(), soon, wanted));
-        settled = wanted.isEmpty() && working.isEmpty();
-        // worked out on other threads, the nearest first, so many at once and no more
-        wanted.sort(Comparator.comparingDouble(Block::away));
-        for (final Block block : wanted) {
-            if (working.size() < AT_ONCE && block.working().isEmpty()) {
-                block.working(maker.begun(block));
-                working.add(block);
-            }
-        }
-        // and put on the card as they are done, the nearest first, for a little of each picture and no longer
-        final long began = System.nanoTime();
-        working.sort(Comparator.comparingDouble(Block::away));
-        boolean put = false;
-        for (final Block block : List.copyOf(working)) {
-            final Future<BlockMaker.Worked> done = block.working().orElseThrow();
-            if (done.isDone() && (!put || (System.nanoTime() - began) / 1e6 < A_PICTURE)) {
-                maker.put(block, maker.had(done));
-                working.remove(block);
-                put = true;
-            }
-        }
+        settled = wanted.isEmpty() && maker.busy() == 0;
+        maker.wanted(wanted);
     }
 
     /** Settles whether a block is drawn itself or as what it opens into, and what is wanted on the card for that. */
@@ -286,7 +272,6 @@ public final class LandPlace implements Place {
             maker.close();
             maker = null;
         }
-        working.clear();
         roots.forEach(this::closed);
         roots.clear();
         shown.clear();

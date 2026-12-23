@@ -30,7 +30,7 @@
             <artifactId>ground-villages</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
-        <!-- its centre: a row of shops let throughout, street lamps, and the lab's plain car body -->
+        <!-- its centre: a row of shops let throughout, and street lamps -->
         <dependency>
             <groupId>melons.innocent.towers</groupId>
             <artifactId>shophouse-core</artifactId>
@@ -51,9 +51,21 @@
             <artifactId>street-furniture</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
+        <!-- its towers' roofs and what is installed on them, its road, and the machines that go along that -->
         <dependency>
-            <groupId>com.example.fxsuite.texture</groupId>
-            <artifactId>tx-lab</artifactId>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-roofs</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-roads</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.demos</groupId>
+            <artifactId>road-rides</artifactId>
+            <version>${project.version}</version>
         </dependency>
         <!-- for the valley it is cut out of -->
         <dependency>

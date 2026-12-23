@@ -36,7 +36,7 @@ public record Oblong(Spot middle, Spot right, Spot ahead, double wide, double de
     }
 
     /** Whether there is less than {@code room} between it and {@code other}. */
-    boolean meets(final Oblong other, final double room) {
+    public boolean meets(final Oblong other, final double room) {
         final Spot between = other.middle.minus(middle);
         for (final Spot way : List.of(right, ahead, other.right, other.ahead)) {
             if (Math.abs(along(between, way)) >= half(way) + other.half(way) + room) {
@@ -56,7 +56,7 @@ public record Oblong(Spot middle, Spot right, Spot ahead, double wide, double de
     }
 
     /** Spots all over it, its edges among them, no two beside each other further apart than {@code apart}. */
-    List<Spot> spots(final double apart) {
+    public List<Spot> spots(final double apart) {
         final int columns = (int) Math.ceil(2 * wide / apart);
         final int rows = (int) Math.ceil(2 * deep / apart);
         final List<Spot> all = new ArrayList<>();

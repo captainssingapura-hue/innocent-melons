@@ -2,8 +2,6 @@ package melons.innocent.demos.minimap;
 
 import com.example.fxsuite.texture.materials.Materials;
 import melons.innocent.core.faces.Cover;
-import melons.innocent.core.motion.Spot;
-import melons.innocent.core.scene.Frame;
 import melons.innocent.furniture.StreetLamp;
 import melons.innocent.grounds.core.Facing;
 import melons.innocent.grounds.core.Relief;
@@ -16,6 +14,8 @@ import melons.innocent.shophouses.core.Row;
 import melons.innocent.shophouses.core.ShopHouse;
 import melons.innocent.tenancies.brands.Brand;
 import melons.innocent.tenancies.brands.Brands;
+import melons.innocent.tenancies.core.FastFood;
+import melons.innocent.tenancies.lettings.Letting;
 import melons.innocent.tenancies.lettings.Lettings;
 import melons.innocent.tenancies.lettings.Throughout;
 import melons.innocent.towers.core.Storeys;
@@ -27,91 +27,107 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 
 /**
- * The village's centre: one row of shop houses, a shop to each bay under one of the invented brands and flats over,
- * fronting south on a level yard paved with stone, with a few lamps about it and a few cars left on it. It is where
- * the village lies most nearly level with houses on every side. The yard is the row's own earthwork reaching on before
- * its front, its top at the highest the land comes under it, so the land is cut nowhere and it is stepped up onto.
+ * The village's centre: two rows of shop houses fronting each other across the village's road, where the village lies
+ * most nearly level with houses on every side. In the row on the north there is a shop to each bay and a flat to each
+ * over it; in the one on the south the standard restaurant over three bays and two storeys, and shops and flats in the
+ * rest. Each row stands on an earthwork of its own, paved with stone up to the road's kerb, the yard before the north
+ * row twice as deep as the pavement before the south; both tops are at the highest the land comes under either, so the
+ * land is cut for neither. Lamps stand along both kerbs.
  *
  * @param natural the land as it lies
- * @param kind    what the row is a building of
+ * @param kind    what the rows are buildings of
  */
 record Centre(Relief natural, ShopHouse kind) {
 
-    /** Where its middle is, and how far it reaches from there, across and along, in centimetres. */
+    /** Where its middle is across, and how far it reaches from there, in centimetres. */
     private static final double ACROSS = -23_000;
-    private static final double ALONG = 8_000;
     private static final double WIDE = 1_600;
-    private static final double LONG = 1_700;
-    /** The row: how many bays, how wide each, how deep, and how far its earthwork reaches round it. */
+    /** Where the front of either row is, along the map. */
+    private static final double NORTH = 8_250;
+    private static final double SOUTH = 6_450;
+    /** The rows: how many bays, how wide each, how deep, and how far their earthworks reach round them. */
     private static final int BAYS = 6;
     private static final double BAY = 450;
     private static final double DEEP = 1_200;
-    private static final double ROUND = WIDE - BAYS * BAY / 2;
+    private static final double ROUND = 250;
     private static final double GROWN = 20;
-    private static final String ROW = "the village's shops";
-    /** How far in from the yard's edge its lamps stand, and its cars, and how far apart those are. */
-    private static final double IN = 150;
-    private static final double PARKED = 420;
-    private static final double APART = 310;
+    private static final int STOREYS = 3;
+    static final String SHOPS = "the village's shops";
+    static final String ACROSS_THE_STREET = "the shops across the street";
+    static final String RESTAURANT = "McDaniels in the village";
+    /** The road's kerb, which the paving comes up to; how high its top is over the road; how far behind lamps are. */
+    static final double KERB = 15;
+    static final double HIGH = 10;
+    private static final double BEHIND = 60;
     private static final double LOOKED = 100;
     private static final double ROUNDED = 5;
 
-    /** The ground all of it takes. */
-    Oblong ground() {
-        return new Oblong(ACROSS, ALONG, WIDE, LONG);
+    /** The road's edge on one side of its middle. */
+    private double edge(final int side) {
+        return VillageRoad.MIDDLE * 100 + side * (VillageRoad.HALF + KERB);
     }
 
-    /** The level of the yard: the highest the land comes under it. */
+    /** The ground each row takes, its paving with it. */
+    List<Oblong> ground() {
+        final double north = NORTH + DEEP + ROUND;
+        final double south = SOUTH - DEEP - ROUND;
+        return List.of(new Oblong(ACROSS, (north + edge(1)) / 2, WIDE, (north - edge(1)) / 2), new Oblong(ACROSS, (south
+                + edge(-1)) / 2, WIDE, (edge(-1) - south) / 2));
+    }
+
+    /** The level of the paving: the highest the land comes under either row. */
     double level() {
-        double most = -Double.MAX_VALUE;
-        for (double x = -WIDE; x <= WIDE; x += LOOKED) {
-            for (double z = -LONG; z <= LONG; z += LOOKED) {
-                most = Math.max(most, natural.high(ACROSS + x, ALONG + z));
-            }
-        }
+        final double most = ground().stream().flatMap(one -> one.spots(LOOKED).stream()).mapToDouble(spot -> natural
+                .high(spot.across(), spot.along())).max().orElseThrow();
         return Math.ceil(most / ROUNDED) * ROUNDED;
     }
 
-    /** The row, at the north end of its yard. */
-    Sited.Asked asked() {
-        return new Sited.Asked(kind.existence(ROW, Map.of(kind.row(), new Row(BAYS, BAY, DEEP), kind.storeys(),
-                new Storeys(3, 420, 300), kind.finish(), new Finish.Painted(0.86, 0.80, 0.68))), "the shops at the"
-                        + " village's centre", ACROSS, ALONG + LONG - ROUND - DEEP / 2, Optional.of(new Filled.Earth(
-                                GROWN, ROUND, new Cover(new Materials.DressedStone()), 0, 2 * LONG - 2 * ROUND - DEEP)),
-                OptionalDouble.of(level()), new Facing(0, -1));
+    /** How high the road's top is between the rows: a kerb under the paving. */
+    double road() {
+        return level() - HIGH;
     }
 
-    /** A shop to each bay and a flat to each over it. */
+    List<Sited.Asked> asked() {
+        final Cover paved = new Cover(new Materials.DressedStone());
+        return List.of(row(SHOPS, new Finish.Painted(0.86, 0.80, 0.68), NORTH + DEEP / 2, new Filled.Earth(GROWN, ROUND,
+                paved, 0, NORTH - ROUND - edge(1)), new Facing(0, -1)), row(ACROSS_THE_STREET, new Finish.Painted(0.72,
+                        0.52, 0.40), SOUTH - DEEP / 2, new Filled.Earth(GROWN, ROUND, paved, 0, edge(-1) - SOUTH
+                                - ROUND), new Facing()));
+    }
+
+    private Sited.Asked row(final String name, final Finish finish, final double along, final Filled filled,
+                            final Facing facing) {
+        return new Sited.Asked(kind.existence(name, Map.of(kind.row(), new Row(BAYS, BAY, DEEP), kind.storeys(),
+                new Storeys(STOREYS, 420, 300), kind.finish(), finish)), "a row on the village street", ACROSS, along,
+                Optional.of(filled), OptionalDouble.of(level()), facing);
+    }
+
+    /** A shop to each bay and a flat to each over it, but for the restaurant over three bays and two storeys. */
     Lettings lettings() {
         final Brands brands = new Brands();
-        final List<Brand> shops = List.of(brands.convenience().getFirst(), brands.stalls().get(0), brands.tea()
-                .getFirst(), brands.stalls().get(1), brands.coffee().getFirst(), brands.outdoor().getFirst());
-        return new Lettings(new Throughout(ROW, BAYS, 3, shops.stream().map(brand -> brand.design().signage()).toList(),
-                true).all());
+        final List<Letting> all = new ArrayList<>(through(SHOPS, true, List.of(brands.convenience().getFirst(), brands
+                .stalls().get(0), brands.tea().getFirst(), brands.stalls().get(1), brands.coffee().getFirst(), brands
+                        .outdoor().getFirst())).all());
+        all.addAll(through(ACROSS_THE_STREET, false, List.of(brands.stalls().get(2), brands.tea().get(1), brands.food()
+                .getFirst())).around(List.of(new Letting(ACROSS_THE_STREET, 0, 3, 0, 2, RESTAURANT, new FastFood(brands
+                        .restaurants().getFirst().design().signage())))));
+        return new Lettings(all);
     }
 
-    /** A lamp at each corner of the yard before the row, each reaching in over it. */
+    private Throughout through(final String row, final boolean balconies, final List<Brand> shops) {
+        return new Throughout(row, BAYS, STOREYS, shops.stream().map(brand -> brand.design().signage()).toList(),
+                balconies);
+    }
+
+    /** Lamps along both kerbs, those on the one side between those on the other, each reaching out over the road. */
     Furniture lamps() {
         final StreetLamp lamp = new StreetLamp();
         final List<Furniture.Standing> all = new ArrayList<>();
-        final double before = ALONG + LONG - 2 * ROUND - DEEP;
-        for (final int side : new int[] {-1, 1}) {
-            for (final boolean far : new boolean[] {true, false}) {
-                all.add(new Furniture.Standing(lamp.one("the village yard's lamp " + (all.size() + 1), far ? 1 : -1),
-                        "a lamp on the village's yard", ACROSS + side * (WIDE - IN), far ? ALONG - LONG + IN : before,
-                        level()));
-            }
+        for (int k = 0; k < 5; k++) {
+            final int side = k % 2 == 0 ? 1 : -1;
+            all.add(new Furniture.Standing(lamp.one("the village street's lamp " + (k + 1), -side), "a street lamp",
+                    ACROSS + (k - 2) * 650, edge(side) + side * BEHIND, level()));
         }
         return new Furniture(lamp, all);
-    }
-
-    /** The cars left on the yard, side by side along its south edge, one the other way about. */
-    ParkedCars cars() {
-        final List<ParkedCars.Car> all = new ArrayList<>();
-        for (int car = 0; car < 3; car++) {
-            all.add(new ParkedCars.Car("a car on the village's yard " + (car + 1), new Frame(new Spot(ACROSS + (car - 1)
-                    * APART, level(), ALONG - LONG + PARKED), car == 1 ? -90 : 90), ParkedCars.Paint.values()[car]));
-        }
-        return new ParkedCars(all);
     }
 }

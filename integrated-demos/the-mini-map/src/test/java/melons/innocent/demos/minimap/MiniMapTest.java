@@ -15,6 +15,7 @@ import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.villages.Home;
 import melons.innocent.grounds.villages.Homes;
+import melons.innocent.grounds.villages.Oblong;
 import melons.innocent.grounds.villages.Village;
 import melons.innocent.grounds.works.BaseWalk;
 import melons.innocent.grounds.works.Opened;
@@ -131,17 +132,19 @@ class MiniMapTest {
     }
 
     @Test
-    void nothingGrowsInAHouseOrOnTheYard() {
-        final Opened opened = map.walk().opened();
+    void nothingGrowsInAHouseNorOnWhatIsTakenForAnythingElseAndNoHouseStandsThere() {
+        final MiniMap.Whole whole = map.whole();
+        final Opened opened = whole.walk().opened();
         final Relief lived = opened.composed().sited().relief();
         final List<Home> homes = village(opened).homes().all();
         final List<Grown> all = lived.heights().orElseThrow().grown(lived::high);
-        final Oblongs yard = new Oblongs(new Centre(village(opened).land(), new melons.innocent.shophouses.core
-                .ShopHouse()).ground());
+        final List<Oblong> taken = whole.ground().values().stream().flatMap(List::stream).toList();
+        homes.forEach(home -> taken.forEach(ground -> assertTrue(!home.ground().meets(ground, 0), home.name() + " on "
+                + ground)));
         for (final Grown one : all) {
             final double off = homes.stream().mapToDouble(home -> home.ground().off(one.foot())).min().orElseThrow();
             assertTrue(off > (one.sort().tree() ? 249 : 0), one + " is " + off + " cm from a house");
-            assertTrue(yard.of().off(one.foot()) > 0, one + " is on the yard");
+            taken.forEach(ground -> assertTrue(ground.off(one.foot()) > 0, one + " grows on " + ground));
         }
         assertEquals(List.of(), lived.heights().orElseThrow().houses(lived::high), "and no stand-in is left");
         // and what is near a spot is the same
