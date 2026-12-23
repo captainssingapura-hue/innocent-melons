@@ -6,24 +6,17 @@ import com.example.fxsuite.texture.materials.Shades;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
-import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
-import com.example.fxsuite.vulkan.layout.Filling;
+import com.example.fxsuite.vulkan.device.Pictures;
 import com.example.fxsuite.vulkan.render.Looks;
-import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Lamp;
-import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.view.Camera;
-import melons.innocent.core.faces.Cover;
 import melons.innocent.core.motion.Motion;
-import melons.innocent.core.scene.Frame;
-import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.houses.core.Tiled;
-import melons.innocent.towers.walk.StoodAt;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -37,82 +30,130 @@ import java.util.function.Supplier;
  * draws everything else of a house, the plain decks of its slopes among it, and knows nothing of tiles; so the same
  * houses are drawn without this, or with something else in its stead. Roofs tiled alike are one mesh, drawn a copy to
  * each house.
+ *
+ * <p>A roof near by is every tile of it, truly there. One further off is its outline's tiles alone, along its eaves,
+ * its verges and its ridge, and over the field between them on each slope a flat sheet that wears a bake of the field,
+ * taken once for every roof laid the same ({@link Slope}). {@code -Dhouses.tiles=real} or {@code baked} has every roof
+ * the one or the other to begin with, and {@code -Dhouses.tiles.near=} says how near is near, in metres; both may be
+ * set while the place is walked. {@code -Dhouses.bake=} says how many points each way a bake's pictures are.
  */
 public final class Roofed implements Place {
 
-    /** Roofs tiled alike: which houses they are on, their one mesh, and where the houses were when it was last told. */
-    private static final class Alike {
-
-        private final List<String> houses = new ArrayList<>();
-        private Whole whole;
-        private Copies copies;
-        private List<Frame> stood = List.of();
-    }
+    private static final double METRE = 100;
+    /**
+     * How near a roof is drawn by its tiles, in metres, unless a run says: about where, seen along its slope from the
+     * ground in a window two thousand pixels high, what shows of a tile comes to two pixels, and its tiles drawn a
+     * pixel at a time are no longer lines but glitter; in one half as high they are so from nearer than that.
+     */
+    private static final int NEAR = 50;
+    /**
+     * How many points each way a bake's pictures are, unless a run says: on a usual slope one is two centimetres across
+     * it and nearly one up it, and as near as a roof is baked, a pixel of such a window covers two. A roof baked from
+     * nearer wants twice as many.
+     */
+    private static final int POINTS = 512;
 
     private final Place around;
+    private final Card card;
     private final Laid laid;
     private final Supplier<Scene> scene;
-    private final Map<Tiled, Alike> all = new LinkedHashMap<>();
+    private final Map<Tiled, AlikeRoofs> all = new LinkedHashMap<>();
+    private final Dial shown;
+    private final Dial near = new Dial("Every tile of a roof laid out to, metres", 0, 300, Integer.getInteger(
+            "houses.tiles.near", NEAR));
     private Looks looks;
+    private Slopes slopes;
 
-    /** {@code around} with the tiles of {@code roofs}, whose houses are wherever the scene has them. */
+    /** {@code around} with the tiles of {@code roofs}, whose houses are wherever the scene has them, drawn as asked. */
     public Roofed(final Card card, final Laid laid, final Place around, final List<Roofs.Roof> roofs,
                   final Supplier<Scene> scene) {
+        this(card, laid, around, roofs, scene, Shown.NEAR.asked());
+    }
+
+    /** The same, drawn as {@code first} says to begin with. */
+    public Roofed(final Card card, final Laid laid, final Place around, final List<Roofs.Roof> roofs,
+                  final Supplier<Scene> scene, final Shown first) {
         this.around = around;
+        this.card = card;
         this.laid = laid;
         this.scene = scene;
+        this.shown = new Dial("Roofs' tiles", first.all(), first.ordinal());
         try {
             looks = new Looks(card, laid);
             final Map<Material, Surface> surfaces = new LinkedHashMap<>();
-            roofs.forEach(roof -> all.computeIfAbsent(roof.tiles(), any -> new Alike()).houses.add(roof.house()));
-            all.forEach((tiles, alike) -> {
-                final Cover cover = tiles.clay().cover();
-                alike.whole = new Whole(card, laid, List.of(new Whole.Piece(looks.of(surfaces.computeIfAbsent(
-                        (Material) cover.material(), new Shades()::of)), new Vec3(cover.red(), cover.green(),
-                        cover.blue()), new TilesFormed(tiles).formed(), new Mat4())));
-                alike.copies = card.copies(laid, alike.houses.size());
-            });
-            followed();
+            roofs.forEach(roof -> all.computeIfAbsent(roof.tiles(), tiles -> new AlikeRoofs(card, laid, tiles,
+                    material -> looks.of(surfaces.computeIfAbsent(material, new Shades()::of)))).on(roof.house()));
+            if (first == Shown.NEAR && !all.isEmpty()) {
+                // both forms of every roof on the card before anything is drawn, so that nothing waits for them after
+                followed(new Vec3(0, 0, 0), Shown.REAL);
+                followed(new Vec3(0, 0, 0), Shown.BAKED);
+            }
         } catch (final RuntimeException refused) {
             close();
             throw refused;
         }
     }
 
-    /** Puts the tiles where the houses now are, those that have moved. */
-    private void followed() {
+    /** Puts the tiles where the houses now are, and each roof in the form it is to be drawn in from {@code eye}. */
+    private void followed(final Vec3 eye, final Shown how) {
         final Scene now = scene.get();
-        for (final Alike alike : all.values()) {
-            final List<Frame> frames = alike.houses.stream().map(house -> now.frame(new Path(house))).toList();
-            if (!frames.equals(alike.stood)) {
-                alike.copies.filled(frames.stream().map(frame -> new Filling(laid.copy()).with("copied", new StoodAt(
-                        frame).matrix().columns())).toList());
-                alike.stood = frames;
-            }
-        }
+        all.values().forEach(alike -> alike.readied(now, eye, how, near.value() * METRE, this::slopes));
     }
 
-    /** How many triangles the tiles of all of them are, each roof counted. */
+    /** The bakes of all of them: made, or found kept, the first time any is wanted. */
+    private Slopes slopes() {
+        if (slopes == null) {
+            slopes = new Slopes(card, laid, all.values().stream().map(AlikeRoofs::slope).toList(), Integer.getInteger(
+                    "houses.bake", POINTS));
+        }
+        return slopes;
+    }
+
+    /** From the next frame on, every roof drawn as {@code how} says. */
+    public void shown(final Shown how) {
+        shown.set(how.ordinal());
+    }
+
+    /** How many bakes they wear, where any has been drawn baked: one to each roof laid otherwise than the rest. */
+    public int bakes() {
+        return slopes == null ? 0 : slopes.count();
+    }
+
+    /** How many roofs are now drawn baked. */
+    public int baked() {
+        return all.values().stream().mapToInt(AlikeRoofs::baked).sum();
+    }
+
+    /** From the next frame on, roofs nearer than so many metres drawn by their tiles, where those near are. */
+    public void near(final double metres) {
+        near.set(metres);
+    }
+
+    /** How many triangles the roofs are now drawn in, each roof counted. */
     public long triangles() {
-        return all.values().stream().mapToLong(alike -> (long) alike.whole.triangles() * alike.houses.size()).sum();
+        return all.values().stream().mapToLong(AlikeRoofs::triangles).sum();
     }
 
     /** How many tiles there are on all of them. */
     public long tiles() {
-        return all.entrySet().stream().mapToLong(one -> (long) one.getKey().count() * one.getValue().houses.size())
-                .sum();
+        return all.values().stream().mapToLong(AlikeRoofs::tiled).sum();
     }
 
     @Override
     public void readied(final Camera camera) {
         around.readied(camera);
-        followed();
+        followed(camera.eye(), Shown.values()[shown.step()]);
     }
 
     @Override
     public void drawn(final Pass pass, final Camera camera) {
         around.drawn(pass, camera);
-        all.values().forEach(alike -> alike.whole.drawn(pass, camera, alike.copies));
+        all.values().forEach(alike -> alike.drawn(pass, camera, slopes));
+    }
+
+    @Override
+    public Optional<Pictures> pictures() {
+        return slopes == null ? around.pictures() : Optional.of(slopes.stack());
     }
 
     @Override
@@ -127,8 +168,9 @@ public final class Roofed implements Place {
 
     @Override
     public String said() {
-        return tiles() + " tiles laid on " + all.values().stream().mapToInt(alike -> alike.houses.size()).sum()
-                + " roofs, " + triangles() + " triangles in " + all.size() + " meshes\n" + around.said();
+        return tiles() + " tiles laid on " + all.values().stream().mapToInt(AlikeRoofs::roofs).sum() + " roofs, "
+                + baked() + " of them drawn baked: " + triangles()
+                + " triangles\n" + (slopes == null ? "" : slopes.said() + "\n") + around.said();
     }
 
     @Override
@@ -158,7 +200,13 @@ public final class Roofed implements Place {
 
     @Override
     public List<Dial> dials() {
-        return around.dials();
+        if (all.isEmpty()) {
+            return around.dials();
+        }
+        final List<Dial> dials = new ArrayList<>(around.dials());
+        dials.add(shown);
+        dials.add(near);
+        return dials;
     }
 
     @Override
@@ -173,15 +221,12 @@ public final class Roofed implements Place {
 
     @Override
     public void close() {
-        all.values().forEach(alike -> {
-            if (alike.whole != null) {
-                alike.whole.close();
-            }
-            if (alike.copies != null) {
-                alike.copies.close();
-            }
-        });
+        all.values().forEach(AlikeRoofs::close);
         all.clear();
+        if (slopes != null) {
+            slopes.close();
+            slopes = null;
+        }
         if (looks != null) {
             looks.close();
             looks = null;

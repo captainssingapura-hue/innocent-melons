@@ -49,13 +49,15 @@ class HousesWalkedTest {
     }
 
     @Test
-    void aRoofsMeshHasEveryTileInACellOfItsOwnAndAFewTrianglesToEach() {
+    void aRoofsMeshHasEveryTileOfASlopeInACellOfItsOwnTheTwoSlopesAlikeAndAFewTrianglesToEach() {
         final Tiled tiles = new Roofs(timber.stand(), house).all().getFirst().tiles();
         final Mesh mesh = new TilesFormed(tiles).formed();
         final double cell = new FiredTile().cell();
         final long cells = mesh.ons().stream().map(on -> List.of(Math.floor(on.x() / cell), Math.floor(on.y() / cell),
                 Math.floor(on.z() / cell))).distinct().count();
-        assertEquals(tiles.count(), cells);
+        assertEquals(tiles.slope() + tiles.along().count(), cells, "one slope's and the ridge's");
+        assertEquals(mesh.triangles(), new TilesFormed(tiles).edges().triangles() + new TilesFormed(tiles).field()
+                .triangles(), "its outline and its field are all of it");
         System.out.println("HOUSE the usual one has " + tiles.count() + " tiles in " + mesh.triangles()
                 + " triangles, " + mesh.points().size() + " points");
         assertTrue(mesh.triangles() < 32L * tiles.count(), "few to each");

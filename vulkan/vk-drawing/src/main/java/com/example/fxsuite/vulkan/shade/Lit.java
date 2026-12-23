@@ -111,7 +111,11 @@ public record Lit(Layout passed, Layout frame, String held) {
                 .mixed(new Colour(new Given(SHOWS, 3)), new Real(new Given(MET, 1)));
         final Colour mirrored = said(mirrored(surface, faces, toEye), surface, truly);
         final Colour own = own(surface, truly, faces, toEye);
-        final Colour whole = own.lit(ambient.plus(sun.scaled(falls.times(reaches))))
+        // of the light on everything alike, and of the sun's, as much as the surface says reaches the point
+        final Colour open = surface.open().map(light -> ambient.scaled(light.sky())).orElse(ambient);
+        final Real sunned = surface.open().map(light -> falls.times(reaches).times(light.sun()))
+                .orElse(falls.times(reaches));
+        final Colour whole = own.lit(open.plus(sun.scaled(sunned)))
                 .plus(said(surface.shine(), surface, truly).lit(sun).scaled(glint))
                 .plus(glowing(surface, truly)).plus(mirrored.lit(around));
         final Real sunward = falls.times(SHARPLY).least(new Real(1)).times(reaches);

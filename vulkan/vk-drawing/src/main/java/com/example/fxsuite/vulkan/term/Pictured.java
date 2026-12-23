@@ -38,6 +38,16 @@ public record Pictured(int layer, Real across, Real down) {
         return new Three(read(Reading.COLOURED)).picked(Shaped.FIRST);
     }
 
+    /** The second number a picture of several has there: its green. */
+    public Real second() {
+        return new Three(read(Reading.COLOURED)).picked(Shaped.SECOND);
+    }
+
+    /** The third: its blue. */
+    public Real third() {
+        return new Three(read(Reading.COLOURED)).picked(Shaped.THIRD);
+    }
+
     /** How solid it says it is there: the number kept beside its colour. */
     public Real solid() {
         return new Real(read(Reading.SOLID));

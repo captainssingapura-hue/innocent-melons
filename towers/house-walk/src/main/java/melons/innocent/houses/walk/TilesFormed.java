@@ -8,21 +8,43 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.houses.core.LaidTile;
 import melons.innocent.houses.core.Tiled;
 
+import java.util.function.Predicate;
+
 /**
  * A roof's tiles as one mesh, each of them truly there: its face that is seen, its lower end and its two edges, curved
  * round its arc; and its underside and upper end as well where those can be seen, on the lowest course, on the covers
  * up the verges and along the ridge. Everywhere else they lie on the tile below and are left out. Each point says
  * which tile it is on and where on it, by the cell that fired clay gives each ({@link FiredTile#cell}), so each has a
- * shade of its own. No card is asked, so it may be made on any thread.
+ * shade of its own, but for the like tile of the other slope, which has the same. No card is asked, so it may be made
+ * on any thread.
  */
 public record TilesFormed(Tiled tiles) {
 
     /** How many flat pieces a tile's arc is made in: none is more than a millimetre off it. */
     private static final int ROUND = 6;
 
+    /** All of them. */
     public Mesh formed() {
+        return formed(tile -> true);
+    }
+
+    /**
+     * Those that are the roof's outline: the lowest course, which hangs out over the eave, the covers up the verges,
+     * and the row along the ridge.
+     */
+    public Mesh edges() {
+        return formed(this::whole);
+    }
+
+    /** All the rest: what a slope has between them, each tile lying on the one below it. */
+    public Mesh field() {
+        return formed(tile -> !whole(tile));
+    }
+
+    /** Those of them that {@code which} has. */
+    public Mesh formed(final Predicate<LaidTile> which) {
         final Forming forming = new Forming(new Vec3(0, 0, 0));
-        for (final LaidTile tile : tiles.laid()) {
+        for (final LaidTile tile : tiles.laid().stream().filter(which).toList()) {
             final double thick = tile.arc().tile().thick();
             final double seen = tile.hollow() ? 0 : thick;
             face(forming, tile, seen);
@@ -94,8 +116,9 @@ public record TilesFormed(Tiled tiles) {
     private int point(final Forming forming, final LaidTile tile, final double round, final double up,
                       final double into, final Spot out) {
         final double cell = new FiredTile().cell();
-        // each kind on each slope has a sheet of cells to itself, a tile's by its column and course
-        final double sheet = 2 * tile.on() + (tile.hollow() ? 0 : 1);
+        // each kind has a sheet of cells to itself, a tile's by its column and course, the two slopes' the same: they
+        // are laid alike, and one bake is worn by both
+        final double sheet = 2 * (tile.on() == tiles.slopes().size() ? tile.on() : 0) + (tile.hollow() ? 0 : 1);
         return forming.point(vec(tile.at(round, up, into)), vec(out), new Vec3((tile.column() + 0.5) * cell
                 + round * tile.arc().inner(), (tile.course() + 0.5) * cell + up - tile.length() / 2,
                 (sheet + 0.5) * cell + into));

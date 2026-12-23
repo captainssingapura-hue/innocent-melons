@@ -22,7 +22,7 @@ import java.util.Optional;
  * Village houses in their variations, walked round and into, by the bot or the robot dog: frames of timber and of
  * concrete, bare and closed in, under roofs whose every tile is laid. A house is entered by the way in in the middle of
  * its front, and one of two storeys has a stair at its left end. With {@code -Dhouses.tiles=false} the tiles are left
- * out and the roofs are their bare decks.
+ * out and the roofs are their bare decks; {@link Roofed} says what else may be asked of them.
  */
 public final class HousesWalk {
 

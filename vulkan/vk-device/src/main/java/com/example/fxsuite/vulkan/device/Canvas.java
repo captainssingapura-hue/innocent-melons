@@ -7,8 +7,6 @@ import java.nio.IntBuffer;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-import static org.lwjgl.vulkan.VK13.VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-
 /**
  * A picture drawn on the card with no window: so many pixels wide and tall, drawn exactly as a window is drawn, then
  * read back. What tests look at, since it needs no screen and its pixels can be asked one by one.
@@ -41,8 +39,7 @@ public final class Canvas implements Target, AutoCloseable {
         this.height = height;
         this.colours = new Sheet(reach, "a picture's colours", Paper.COLOUR, width, height);
         this.depths = new Sheet(reach, "a picture's depths", Paper.DEPTH, width, height);
-        this.read = new Bytes(reach, "a picture read back", PIXEL * width * height,
-                VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+        this.read = new Bytes(reach, "a picture read back", PIXEL * width * height);
     }
 
     @Override

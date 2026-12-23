@@ -156,7 +156,7 @@ public record Look(Laid laid, Surface surface) {
     }
 
     /** {@code code}, refused where it reads a picture and the look's layouts bind it none. */
-    private String wearable(final String code) {
+    String wearable(final String code) {
         if (!laid.pictures() && code.contains("(" + new Worn().picturesName() + ",")) {
             throw new IllegalStateException("the surface reads pictures, and the look is laid out to read none:"
                     + " lay it out picturing");
@@ -165,7 +165,7 @@ public record Look(Laid laid, Surface surface) {
     }
 
     /** What the fragment shader begins with: what it is handed and told, and all that is bound for it to read. */
-    private List<String> declared() {
+    List<String> declared() {
         final List<String> lines = new ArrayList<>(List.of(laid.rays() ? RAYED : VERSION));
         lines.addAll(new Declared(laid.passed()).handedIn());
         lines.addAll(new Declared(laid.frame()).block(laid.frameBound(), FRAME));

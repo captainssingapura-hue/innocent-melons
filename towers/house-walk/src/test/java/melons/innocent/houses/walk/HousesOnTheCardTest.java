@@ -58,6 +58,7 @@ class HousesOnTheCardTest {
         void frame(final Camera seen, final double high, final double round, final double stops) {
             final Daylight day = new Truly().set(high, round, false);
             place.readied(seen);
+            canvas.pictured(place.pictures());
             final Consumer<Pass> all = pass -> place.drawn(pass, seen);
             final Consumer<Pass> last = pass -> {
                 place.drawn(pass, seen);

@@ -83,6 +83,7 @@ record Picturing(Staged staged, Skies skies, Asked asked, Laid laid, double shad
         final Consumer<Pass> standing = stood.apply(whole);
         // lit by the lights the place says, where they light anything; made as many times over as asked, and gathered
         staged.lamps().lit(target, asked, staged.place());
+        target.pictured(staged.place().pictures());
         final int times = staged.lamps().times(asked, staged.place());
         for (int made = 0; made < times; made++) {
             final boolean last = made == times - 1;

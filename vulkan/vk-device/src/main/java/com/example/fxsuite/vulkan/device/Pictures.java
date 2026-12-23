@@ -108,8 +108,9 @@ public final class Pictures implements AutoCloseable {
     }
 
     /**
-     * How the stack is read: between points, the four nearest blended; between sizes, the two nearest blended; and
-     * past a picture's edge, the edge's own colours.
+     * How the stack is read: between points, the four nearest blended; between sizes, the two nearest blended; seen at
+     * a slant, as finely as the short way of what a pixel covers asks, read several times along the long way, where the
+     * card can ({@link Slanted}); and past a picture's edge, the edge's own colours.
      */
     private Kept<Of.Sampler> sampler(final Reach reach) {
         final VkDevice device = reach.device();
@@ -117,6 +118,7 @@ public final class Pictures implements AutoCloseable {
             final VkSamplerCreateInfo asked = VkSamplerCreateInfo.calloc(stack).sType$Default()
                     .magFilter(VK_FILTER_LINEAR).minFilter(VK_FILTER_LINEAR)
                     .mipmapMode(VK_SAMPLER_MIPMAP_MODE_LINEAR).maxLod(VK_LOD_CLAMP_NONE)
+                    .anisotropyEnable(reach.slanted() > 1).maxAnisotropy(reach.slanted())
                     .addressModeU(VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE)
                     .addressModeV(VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE)
                     .addressModeW(VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE);

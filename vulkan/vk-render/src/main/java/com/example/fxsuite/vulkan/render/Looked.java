@@ -53,12 +53,20 @@ public final class Looked implements AutoCloseable {
 
     /** {@code look}, on {@code card}. */
     public Looked(final Card card, final Look look) {
+        this(card, look, new Layers(1, List.of(new int[] {WHITE})));
+    }
+
+    /**
+     * The same, {@code worn} being what the pictures its surface reads come to from afar, those of any one thing it is
+     * to draw: what a ray that meets such a thing is answered by, scaled by the thing's own colour ({@link #afar}).
+     */
+    public Looked(final Card card, final Look look, final Layers worn) {
         this.laid = look.laid();
         this.drawing = look.mixed() ? card.mixing(laid, look.vertex(), look.fragment())
                 : card.drawing(laid, look.vertex(), look.fragment());
-        final Vec3 afar = afar(look.surface().colour());
+        final Vec3 afar = afar(look.surface().colour(), worn);
         drawing.answering(afar.x(), afar.y(), afar.z());
-        this.glows = look.surface().glows() ? afar(look.surface().glow()) : new Vec3(0, 0, 0);
+        this.glows = look.surface().glows() ? afar(look.surface().glow(), worn) : new Vec3(0, 0, 0);
         this.nits = look.surface().nits();
         this.asLight = look.surface().light();
         drawing.glowing(glows.x(), glows.y(), glows.z(), look.surface().nits());
@@ -85,17 +93,15 @@ public final class Looked implements AutoCloseable {
      * One of the look's colours from afar, a white thing wearing it: its surface's own colour, or its glow, where a
      * pixel covers some metres, so every pattern in it has come to its average, taken over a few places. It is what
      * a thing drawn with the look answers a ray that meets it, scaled by the thing's own colour: the first lit as the
-     * thing is where it is met, the glow as it is, lit by nothing. What pictures the thing will wear is not known
-     * here, so a surface's pictures are taken as white: a thing that wears any is met in its own colour alone, which
-     * whoever draws it may say as what its picture comes to from afar.
+     * thing is where it is met, the glow as it is, lit by nothing. What pictures each thing will wear is not known
+     * here: they are taken to be {@code worn}, and white where nothing was said of them.
      */
-    private Vec3 afar(final Colour of) {
+    private Vec3 afar(final Colour of, final Layers worn) {
         final Reckoning colour = new Reckoning(of.node());
-        final Layers white = new Layers(1, List.of(new int[] {WHITE}));
         Vec3 sum = new Vec3(0, 0, 0);
         for (int place = 0; place < PLACES; place++) {
             final double[] there = colour.at(new Worn().given(new Tint().given(new Seen().sample(new Vec3(37.0
-                    * place, 53.0 * place, 71.0 * place), AFAR), 1, 1, 1), white, 0));
+                    * place, 53.0 * place, 71.0 * place), AFAR), 1, 1, 1), worn, 0));
             sum = sum.plus(new Vec3(there[0], there[1], there[2]));
         }
         return sum.times(1.0 / PLACES);
