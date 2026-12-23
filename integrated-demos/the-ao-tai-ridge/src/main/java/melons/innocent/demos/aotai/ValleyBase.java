@@ -1,9 +1,9 @@
 package melons.innocent.demos.aotai;
 
-import melons.innocent.grounds.real.Covering;
 import melons.innocent.grounds.real.Mapped;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
+import melons.innocent.grounds.real.Valley;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.towers.core.Tower;
 
@@ -20,8 +20,7 @@ public record ValleyBase() {
 
     /** Where it is. */
     public Place place() {
-        return new Place("A valley north of the Ao-Tai ridge", 34.055, 107.56, 8_000, 4_000, new Covering(9_999, 3_500,
-                3_300));
+        return new Valley().place();
     }
 
     public Base base() {

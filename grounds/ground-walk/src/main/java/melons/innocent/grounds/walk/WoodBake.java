@@ -37,12 +37,12 @@ final class WoodBake {
     private final WoodCell cell;
     private final TreesFormed formed;
     private final Surfaced surfaced;
-    private final WoodWorn worn;
+    private final WoodForm worn;
     private final List<Grown> trees;
     private final WoodGround ground;
     private final Plane view;
 
-    WoodBake(final WoodCell cell, final TreesFormed formed, final Surfaced surfaced, final WoodWorn worn) {
+    WoodBake(final WoodCell cell, final TreesFormed formed, final Surfaced surfaced, final WoodForm worn) {
         this.cell = cell;
         this.formed = formed;
         this.surfaced = surfaced;

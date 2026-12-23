@@ -39,7 +39,12 @@ public record BaseWalk(Base base, List<Besides> besides) {
     }
 
     public void walked() throws IOException {
-        walk(roamer -> roamer).run();
+        walk().run();
+    }
+
+    /** The walk, not yet begun: for whoever opens it beside something else, or is to stop it. */
+    public Walk walk() {
+        return walk(roamer -> roamer);
     }
 
     /** With {@code window} open beside it, told where the figure is; unless it is filmed, which has no windows. */

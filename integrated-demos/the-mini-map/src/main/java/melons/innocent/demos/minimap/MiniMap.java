@@ -1,11 +1,11 @@
 package melons.innocent.demos.minimap;
 
-import melons.innocent.demos.aotai.ValleyBase;
 import melons.innocent.demos.roads.ride.Ridable;
 import melons.innocent.demos.roads.ride.Works;
 import melons.innocent.grounds.real.Cut;
 import melons.innocent.grounds.real.Mapped;
 import melons.innocent.grounds.real.RealLand;
+import melons.innocent.grounds.real.Valley;
 import melons.innocent.grounds.roads.LaidMap;
 import melons.innocent.grounds.villages.Oblong;
 import melons.innocent.grounds.villages.Village;
@@ -46,7 +46,7 @@ public record MiniMap(Cut cut) {
 
     /** 2 km by 1 km, the village a little south and west of its middle. */
     public MiniMap() {
-        this(new Cut(new ValleyBase().place(), "A village of the Qinling and its fields", -750, 250, 2_000, 1_000));
+        this(new Valley().village());
     }
 
     /** The piece as the map it is opened as. */

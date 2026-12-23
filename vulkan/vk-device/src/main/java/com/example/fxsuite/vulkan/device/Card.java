@@ -111,6 +111,12 @@ public final class Card implements AutoCloseable {
         return recording.spending().taken();
     }
 
+    /** How many triangles were drawn, and in how many draws, since this was last asked. */
+    public Counted counted() {
+        open();
+        return recording.counting().taken();
+    }
+
     /** The card's own name, as its maker has it. */
     public String name() {
         return reach.name();

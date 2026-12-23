@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * A land's trees on the card, taken in cells of 250 m ({@link WoodCell}). A cell near the eye is every tree of it, a
@@ -48,6 +49,9 @@ import java.util.Optional;
  * every tree is drawn where it is not baked, and {@code shadows=} how near trees cast shadows, metres; {@code points=}
  * a bake's points each way, {@code sheet=} metres from point to point of a sheet, {@code baking=} thousandths of a
  * second of each frame; {@code stand=true}, sheets cast shadows too.
+ *
+ * <p>What a cell wears its bake on is one of several forms ({@link WoodForm}), and which goes by which way is chosen;
+ * another chosen, all that was made for the one before is let go.
  */
 final class WoodsDrawn implements AutoCloseable {
 
@@ -64,10 +68,9 @@ final class WoodsDrawn implements AutoCloseable {
     private final Card card;
     private final Laid laid;
     private final TreesFormed formed = new TreesFormed();
-    private final WoodWorn worn = new WoodWorn();
-    private final double trees = number("land.growth.trees", 4_000) * METRE + WoodCell.SIZE;
+    private final double trees;
     /** How near a cell must be for its trees to cast shadows. */
-    private final double shadows = number("land.growth.shadows", 300) * METRE;
+    private final double shadows;
     private final double budget = number("land.growth.baking", 2);
     private final boolean standing = Boolean.getBoolean("land.growth.stand");
     private final Dial shown = new Dial("Woods", WoodsShown.NEAR.all(), WoodsShown.NEAR.asked().ordinal());
@@ -77,6 +80,10 @@ final class WoodsDrawn implements AutoCloseable {
     private final Deque<Runnable> putting = new ArrayDeque<>();
     private final Looks looks;
     private final Gallery gallery;
+    /** What stands in for the trees of a cell in each way of drawing them. */
+    private final Function<WoodsShown, Optional<WoodForm>> forms;
+    /** What stands in for the trees of a cell now, once any has, and what makes it and draws it. */
+    private Optional<WoodForm> worn = Optional.empty();
     private WoodMaker maker;
     private Looked look;
     private long frame;
@@ -85,17 +92,28 @@ final class WoodsDrawn implements AutoCloseable {
     private double longest;
     private Vec3 eye = new Vec3(0, 0, 0);
 
-    WoodsDrawn(final Card card, final Laid laid, final Relief land, final List<Grown> all, final Gallery gallery) {
+    WoodsDrawn(final Card card, final Laid laid, final Relief land, final List<Grown> all, final Gallery gallery,
+               final Reach reach) {
+        this(card, laid, land, all, gallery, reach, WoodsShown::form);
+    }
+
+    /** The same, what stands in for a cell in each way of drawing them being what {@code forms} says. */
+    WoodsDrawn(final Card card, final Laid laid, final Relief land, final List<Grown> all, final Gallery gallery,
+               final Reach reach, final Function<WoodsShown, Optional<WoodForm>> forms) {
+        this.forms = forms;
+        this.trees = reach.trees() * METRE + WoodCell.SIZE;
+        this.shadows = reach.shadows() * METRE;
         this.gallery = gallery;
         this.card = card;
         this.laid = laid;
         this.looks = new Looks(card, laid);
         final Looked render = looks.of(new Surfaced().of(new Materials.Render()));
         final Map<At, Map<Growing, List<Grown>>> gathered = new LinkedHashMap<>();
-        all.stream().filter(one -> one.sort().tree()).forEach(tree -> gathered.computeIfAbsent(new At((int) Math.floor(
-                tree.foot().across() / WoodCell.SIZE), (int) Math.floor(tree.foot().along() / WoodCell.SIZE)),
-                        cell -> new EnumMap<>(Growing.class)).computeIfAbsent(tree.sort(), sort -> new ArrayList<>())
-                                .add(tree));
+        for (final Grown tree : all.stream().filter(one -> one.sort().tree()).toList()) {
+            final WoodCell in = new WoodCell(land, tree.foot());
+            gathered.computeIfAbsent(new At(in.column(), in.row()), cell -> new EnumMap<>(Growing.class))
+                    .computeIfAbsent(tree.sort(), sort -> new ArrayList<>()).add(tree);
+        }
         gathered.forEach((at, sorts) -> {
             final Map<Growing, Copies> copies = new EnumMap<>(Growing.class);
             int triangles = 0;
@@ -132,16 +150,18 @@ final class WoodsDrawn implements AutoCloseable {
         frame++;
         final WoodsShown how = WoodsShown.values()[shown.step()];
         cells.forEach(cell -> cell.seenFrom(eye));
-        if (how == WoodsShown.REAL || cells.isEmpty()) {
+        final Optional<WoodForm> form = forms.apply(how);
+        if (form.isEmpty() || cells.isEmpty()) {
             cells.forEach(cell -> cell.wished(false));
             cells.forEach(cell -> cell.baked(false, frame));
             settled = true;
             return;
         }
-        final double reach = how == WoodsShown.BAKED ? 0 : near.value() * METRE;
+        final double reach = how.near() ? near.value() * METRE : 0;
         cells.sort(Comparator.comparingDouble(Wooded::away));
-        if (maker == null) {
-            opened();
+        if (!form.equals(worn)) {
+            bared();
+            opened(form.get());
         }
         cells.forEach(cell -> cell.wished(cell.away() >= (cell.worn() == frame - 1 ? reach * BACK : reach)));
         final long began = System.nanoTime();
@@ -155,13 +175,34 @@ final class WoodsDrawn implements AutoCloseable {
         longest = frame > 1 ? Math.max(longest, (System.nanoTime() - began) / 1e6) : 0;
     }
 
-    private void opened() {
+    private void opened(final WoodForm form) {
         final int size = Integer.getInteger("land.growth.points", 128);
-        cells.forEach(cell -> cell.roomed(gallery.room(size, size, worn.layers())));
-        look = new Looked(card, new Look(laid.picturing(true), worn.surface()), worn.afar());
-        maker = new WoodMaker(card, formed, worn, size, (int) Math.round(WoodCell.SIZE / METRE / number(
+        worn = Optional.of(form);
+        cells.forEach(cell -> cell.roomed(gallery.room(size, size, form.layers())));
+        look = new Looked(card, new Look(laid.picturing(true), form.surface()), form.afar());
+        maker = new WoodMaker(card, formed, form, size, (int) Math.round(WoodCell.SIZE / METRE / number(
                 "land.growth.sheet", 5)));
         maker.warmed(cells.getFirst().cell());
+    }
+
+    /** All that was made of the form worn now let go, where there is any: each cell is its trees. */
+    private void bared() {
+        putting.clear();
+        if (maker != null) {
+            maker.close();
+            maker = null;
+        }
+        for (final Wooded cell : cells) {
+            if (cell.room() != null) {
+                gallery.left(cell.room());
+                cell.bared();
+            }
+        }
+        if (look != null) {
+            look.close();
+            look = null;
+        }
+        worn = Optional.empty();
     }
 
     /**
@@ -235,23 +276,11 @@ final class WoodsDrawn implements AutoCloseable {
 
     @Override
     public void close() {
-        if (maker != null) {
-            maker.close();
-            maker = null;
-        }
-        cells.forEach(cell -> {
-            if (cell.room() != null) {
-                gallery.left(cell.room());
-            }
-            cell.close();
-        });
+        bared();
+        cells.forEach(Wooded::close);
         cells.clear();
         wholes.values().forEach(Whole::close);
         wholes.clear();
-        if (look != null) {
-            look.close();
-            look = null;
-        }
         looks.close();
     }
 }

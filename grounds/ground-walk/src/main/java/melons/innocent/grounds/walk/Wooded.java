@@ -73,6 +73,16 @@ final class Wooded implements AutoCloseable {
         this.asked = false;
     }
 
+    /** Nothing stands in for its trees any more, nor is asked to: its room is no longer its own. */
+    void bared() {
+        sheet.ifPresent(one -> one.shape().close());
+        sheet = Optional.empty();
+        room = null;
+        asked = false;
+        wished = false;
+        baked = false;
+    }
+
     /** Whether its sheet is being made. */
     boolean asked() {
         return asked;

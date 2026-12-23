@@ -69,6 +69,13 @@ class CopiesTest {
             canvas.drawn(sky, frame(plain), pass -> pass.draw(drawing, sentFace, told(plain), copies));
             final Picture more = new Picture(SIZE, canvas.pixels());
             assertNotEquals(more.at(1, 1), more.at(50, 17), "the last of forty-one, more than there was room for");
+            card.counted();
+            canvas.drawn(sky, frame(plain), pass -> {
+                pass.draw(drawing, sentFace, told(plain), copies);
+                pass.draw(drawing, sentFace, told(plain));
+            });
+            assertEquals(new Counted(42.0 * face.triangles(), 2), card.counted(), "each copy, and in two draws");
+            assertEquals(new Counted(0, 0), card.counted(), "taken, the count is begun again");
             assertThrows(IllegalArgumentException.class, () -> copies.filled(List.of(told(plain))));
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say of it");
         }

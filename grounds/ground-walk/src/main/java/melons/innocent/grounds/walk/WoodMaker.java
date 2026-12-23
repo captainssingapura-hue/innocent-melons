@@ -54,7 +54,7 @@ final class WoodMaker implements AutoCloseable {
     private final Baker baker;
     private final Kiln kiln;
     private final TreesFormed formed;
-    private final WoodWorn worn;
+    private final WoodForm worn;
     private final Surfaced surfaced = new Surfaced();
     private final int size;
     private final int across;
@@ -67,7 +67,7 @@ final class WoodMaker implements AutoCloseable {
     private double spent;
 
     /** For bakes {@code size} points each way, worn as {@code worn} says by sheets {@code across} squares each way. */
-    WoodMaker(final Card card, final TreesFormed formed, final WoodWorn worn, final int size, final int across) {
+    WoodMaker(final Card card, final TreesFormed formed, final WoodForm worn, final int size, final int across) {
         this.baker = new Baker(card, new BakeShelf());
         this.kiln = new Kiln(card);
         this.formed = formed;
@@ -112,8 +112,8 @@ final class WoodMaker implements AutoCloseable {
     }
 
     private Made made(final WoodBake bake, final Bake had) {
-        final WoodSheet sheet = new WoodSheet(bake.cell(), across, bake.trees(), formed, had, bake.view());
-        return new Made(sheet.formed(), sheet.stands(), worn.picture(had));
+        final WoodForm.Raised raised = worn.raised(bake, formed, had, across);
+        return new Made(raised.mesh(), raised.stands(), worn.picture(had));
     }
 
     /** A cell whose sheet is made, and what was made; handed over once. */

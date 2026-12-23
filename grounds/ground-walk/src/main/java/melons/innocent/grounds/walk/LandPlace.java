@@ -56,6 +56,7 @@ public final class LandPlace implements Place {
     private Looks looks;
     private BlockMaker maker;
     private final Finer finer;
+    private final double nearer;
     private Optional<Motion> moving = Optional.empty();
     private boolean settled;
 
@@ -79,6 +80,13 @@ public final class LandPlace implements Place {
     /** As the other, its peaks' signs saying what {@code called} has them called and how high over the sea. */
     public LandPlace(final Card card, final Laid laid, final Stacked land, final Optional<Engines> walking,
                      final String what, final Optional<Edge> edge, final Called called) {
+        this(card, laid, land, walking, what, edge, called, new Reach().nearer());
+    }
+
+    /** As the other, taken to be so many times nearer than it is: its blocks open as if it were ({@link Reach}). */
+    public LandPlace(final Card card, final Laid laid, final Stacked land, final Optional<Engines> walking,
+                     final String what, final Optional<Edge> edge, final Called called, final double nearer) {
+        this.nearer = nearer;
         this.walking = walking;
         this.edge = edge;
         this.land = land;
@@ -121,7 +129,7 @@ public final class LandPlace implements Place {
         for (final TileAt at : stack.tiles()) {
             final Spot corner = stack.corner(at);
             final Block block = all.computeIfAbsent(key(at.column(), at.row()), key -> {
-                final Block one = new Block(times, corner.across(), corner.along(), size);
+                final Block one = new Block(times, corner.across(), corner.along(), size, nearer);
                 for (int child = 0; child < 4 && times > 1; child++) {
                     one.children().add(smaller.get(key(2 * at.column() + child % 2, 2 * at.row() + child / 2)));
                 }

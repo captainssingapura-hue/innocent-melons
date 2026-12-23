@@ -89,6 +89,14 @@ public final class Canvas implements Target, AutoCloseable {
         drawn = true;
     }
 
+    /** Its colours, ready to be read or copied once anything has been drawn on it: for a window it is to hang in. */
+    Kept<Of.Image> image() {
+        if (!drawn) {
+            throw new IllegalStateException("nothing has been drawn on this picture yet");
+        }
+        return colours.image();
+    }
+
     /**
      * The picture last drawn, read back: its pixels row by row from the top, each as a screen takes it, solid, then
      * red, green and blue, a byte each.

@@ -81,9 +81,17 @@ public record Relief(double side, double deep, double tile, double apart, double
                 valleyHead, soft, pads, heights, grown * times);
     }
 
-    /** How far down the land's cut face goes at the map's edge: a tile of the land as it is, however large a block. */
+    /**
+     * How far down the land's cut face goes at the map's edge: a tile of the land as it is, however large a block, and
+     * more than a skirt.
+     */
     public double rim() {
-        return tile / grown;
+        return Math.max(tile / grown, skirt() * 1.01);
+    }
+
+    /** How high the land's level foot is, where it is a block that has one ({@link Heights#foot}). */
+    public Optional<Double> foot() {
+        return heights.flatMap(Heights::foot);
     }
 
     /**
