@@ -91,6 +91,12 @@ public record FrontPoints(PickupFrame frame, double track, WheelSize wheelSize) 
         return true;
     }
 
+    /** Its carrier is bored for a half shaft, whether one goes through it or not. */
+    @Override
+    public boolean driven() {
+        return true;
+    }
+
     /** The ball the lower wishbone carries the wheel by, low inside the wheel. */
     public Vec3 lowerBall() {
         return out(13, -14.5, 1.5);

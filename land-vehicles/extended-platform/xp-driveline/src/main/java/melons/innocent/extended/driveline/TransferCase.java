@@ -34,8 +34,8 @@ public record TransferCase(Vec3 gearbox, Shapes shapes) {
     private static final int ROUND = 32;
     private static final double WALL = 0.6;
     /** Its front output: how far to the left of its rear one and how far under. */
-    private static final double LEFT = 22;
-    private static final double DOWN = 13;
+    private static final double LEFT = 20.5;
+    private static final double DOWN = 15.5;
     /** The chain's case: from where to where, and how round about each shaft. */
     private static final double CHAIN_FROM = 14;
     private static final double CHAIN_TO = 23;

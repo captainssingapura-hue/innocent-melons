@@ -29,7 +29,8 @@ import java.util.Map;
 /**
  * What carries the engine's turning to the rear axle: the gearbox bolted behind it and resting by a rubber mount on its
  * crossmember, the transfer case behind that, and one propeller shaft from there, over the crossmembers under the cab,
- * to the rear axle's flange. Its front output drives nothing yet.
+ * to the rear axle's flange. Its front output is
+ * the front axle's ({@link FrontDrive}).
  *
  * @param frame  the frame it is in
  * @param behind what carries what is bolted to the engine from where its crank's line ends, level, to where it is
@@ -48,9 +49,17 @@ public record RearDrive(PickupFrame frame, Carrying behind, RearEnd rear) {
 
     /** The propeller shaft. */
     public PropellerShaft shaft() {
-        final Flange out = transfer().rear();
-        return new PropellerShaft(new Flange(behind.at(out.at()), behind.way(out.way())), rear.flange(0), TUBE,
-                shapes());
+        return new PropellerShaft(where(transfer().rear()), rear.flange(0), TUBE, shapes());
+    }
+
+    /** The transfer case's front output. */
+    public Flange front() {
+        return where(transfer().front());
+    }
+
+    /** {@code flange}, tipped with the engine. */
+    private Flange where(final Flange flange) {
+        return new Flange(behind.at(flange.at()), behind.way(flange.way()));
     }
 
     /** How its parts are joined to the {@code engine}'s block, the frame's and the axle's {@code made} so far. */

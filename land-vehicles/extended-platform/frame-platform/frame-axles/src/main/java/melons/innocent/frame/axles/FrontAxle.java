@@ -23,7 +23,7 @@ import java.util.List;
  * brackets and to the wheel's carrier by a ball joint each; the damper in the lower one's fork, up to the tower, the
  * coil round it; the steering gear bolted behind the front crossmember, a tie rod from each end of its rack; and the
  * GLM's own wheel end, made to this axle's points and its brake's and hub's sizes. Said as on the right, the left its
- * mirror. Nothing drives it yet, and it has no anti-roll bar.
+ * mirror. It has no anti-roll bar.
  *
  * @param points its points
  */

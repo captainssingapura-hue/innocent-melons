@@ -27,6 +27,7 @@ public record FrameParts() {
                 new SubframeMount(), new SpringHanger(), new TrailingArmBracket(), new SpringSeat(),
                 new DamperBracket(), new PanhardBracket(),
                 new CabMount(), new BedMount(), new EngineMountBracket(),
+                new DifferentialBracket(),
                 new BumperBracket(), new TowHook()),
                 Meanings.INSTANCE.beside(FrameParts.class));
     }
@@ -104,6 +105,10 @@ public record FrameParts() {
     public record CabMount() implements Leaf<Carriers> { public Carriers parent() { return new Carriers(); } }
     public record BedMount() implements Leaf<Carriers> { public Carriers parent() { return new Carriers(); } }
     public record EngineMountBracket() implements Leaf<Carriers> { public Carriers parent() { return new Carriers(); } }
+
+    public record DifferentialBracket() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
 
     // Ends: front and back
     public record Ends() implements L1<FramePart> { public FramePart parent() { return new FramePart(); } }

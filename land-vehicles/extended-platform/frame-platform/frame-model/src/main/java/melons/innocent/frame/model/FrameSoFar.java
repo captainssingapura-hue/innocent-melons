@@ -44,6 +44,11 @@ public record FrameSoFar(PickupFrame frame) {
         joined.add(new Connection("front lap", middle, "front lap", front, EndRail.LAP, Joining.WELDED));
         joined.add(new Connection("rear lap", middle, "rear lap", rear, EndRail.LAP, Joining.WELDED));
         frame.frontCrossmembers().forEach(c -> joined.add(across(front, c)));
+        final DifferentialBrackets brackets = new DifferentialBrackets(frame);
+        joined.add(new Connection(DifferentialBrackets.NAME + " on the crossmember", joined.stream()
+                .map(Connection::carried).filter(p -> p.name().equals(brackets.member().name())).findFirst()
+                .orElseThrow(),
+                Crossbar.FRONT, brackets.part(), DifferentialBrackets.MEMBER, Joining.WELDED));
         joined.add(across(middle, frame.middle().crossmembers().getLast()));
         frame.rearCrossmembers().forEach(c -> joined.add(across(rear, c)));
         joined.add(on(front, new CoilTower(frame).part()));

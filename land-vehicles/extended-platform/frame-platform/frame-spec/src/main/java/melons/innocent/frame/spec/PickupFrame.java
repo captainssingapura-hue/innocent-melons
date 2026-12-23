@@ -89,7 +89,8 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
                 List.of(new Hole(60, 0, 2), new Hole(-82, 0, 2)),
                 mounted(Stream.concat(Stream.of(new Mount("front body mount", 51, true),
                         new Mount("front cab mount", -60.1, true),
-                        new Mount(EngineShelf.NAME, engineShelf().along(), false)), suspension().mounts().stream()).toList(),
+                        new Mount(EngineShelf.NAME, engineShelf().along(), false)),
+                        suspension().mounts().stream()).toList(),
                         frontCrossmembers()));
     }
 
@@ -109,6 +110,12 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
     /** What the engine's mounts stand on: where the light pickup's six cylinders come to. */
     public EngineShelf engineShelf() {
         return new EngineShelf(-5.3, 28, ground + 26, 9, 23, 6, 2.5);
+    }
+
+    /** What a front differential is hung by, all on the engine's crossmember: two ahead of it and one behind. */
+    public List<MountEye> differentialEyes() {
+        return List.of(new MountEye("left", -12, ground + 15, -10.4), new MountEye("right", 14, ground + 15, -10.4),
+                new MountEye("rear", -20.5, ground + 16.5, -26));
     }
 
     /** What the front suspension is carried by. */
@@ -134,7 +141,7 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
                         Crossmember.Met.WELDED),
                 new Crossmember("engine crossmember", new FrameParts.EngineCrossmember(), -18.2, 8.3, 6, 1.2, 9, 20,
                         List.of(new Hole(-9, 0, 2), new Hole(0, 0, 2.5), new Hole(9, 0, 2)), Crossmember.Met.WELDED),
-                new Crossmember("gearbox crossmember", new FrameParts.GearboxCrossmember(), -104.9, 8, 5, 1, 4, 12,
+                new Crossmember("gearbox crossmember", new FrameParts.GearboxCrossmember(), -104.9, 8, 5, 1, 6, 12,
                         List.of(new Hole(-26, 0, 5, 2), new Hole(-6, 0, 5, 2), new Hole(6, 0, 5, 2),
                                 new Hole(26, 0, 5, 2)), Crossmember.Met.BOLTED));
     }

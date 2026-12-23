@@ -21,7 +21,7 @@ import java.util.function.DoubleUnaryOperator;
  * cut to fit their inner sides and welded round; run through both sides of each, standing a little out, and welded at
  * both; or with a plate at each end, bolted. Its own frame is down the frame's middle, as high as the rails' middles
  * there. Its points: where it meets each rail's inner side; on the front one, where the steering gear is bolted; and on
- * the gearbox's, the middle of its top, which the gearbox rests on.
+ * the gearbox's, the middle of its top, which the gearbox rests on; and on the engine's, the middle of its front.
  *
  * @param frame the frame it is of
  * @param is    its figures
@@ -33,6 +33,8 @@ public record Crossbar(PickupFrame frame, Crossmember is) {
     /** The point the front one carries the steering gear at. */
     public static final String GEAR = "steering gear, right";
 
+    /** The point what holds a front differential is welded about. */
+    static final String FRONT = "front";
     /** The point the gearbox rests on. */
     public static final String REST = "gearbox mount";
     private static final int ROUND = 24;
@@ -62,6 +64,9 @@ public record Crossbar(PickupFrame frame, Crossmember is) {
         if (is.kind() instanceof FrameParts.GearboxCrossmember) {
             points.add(new Point(REST, rest()));
         }
+        if (is.kind() instanceof FrameParts.EngineCrossmember) {
+            points.add(new Point(FRONT, new Vec3(0, level(0), is.wide() / 2)));
+        }
         return new Part(is.name(), Group.FRAME, false, points, new Shapes(ROUND).joined(meshes()),
                 new Made(Material.STEEL, false)).as(is.kind());
     }
@@ -73,12 +78,17 @@ public record Crossbar(PickupFrame frame, Crossmember is) {
 
     /** The middle of its top, in its own frame. */
     public Vec3 rest() {
-        return new Vec3(0, new Tube(is, thick(), this::inner, LEVEL).level(0) + is.high() / 2, 0);
+        return new Vec3(0, level(0) + is.high() / 2, 0);
     }
 
     /** Where the steering gear's boss is bolted up behind it, on the right, in its own frame. */
     public Vec3 behind() {
-        return new Vec3(GEAR_OUT, new Tube(is, thick(), this::inner, LEVEL).level(GEAR_OUT), -is.wide() / 2 - GEAR_BOSS);
+        return new Vec3(GEAR_OUT, level(GEAR_OUT), -is.wide() / 2 - GEAR_BOSS);
+    }
+
+    /** How high its middle is {@code out} from the frame's middle, in its own frame, but for one run through. */
+    private double level(final double out) {
+        return new Tube(is, thick(), this::inner, LEVEL).level(out);
     }
 
     /** What it is made of, each a closed form: its section first, then what fixes it. */

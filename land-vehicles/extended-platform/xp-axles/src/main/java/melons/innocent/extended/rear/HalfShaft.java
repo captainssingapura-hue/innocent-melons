@@ -46,6 +46,22 @@ public record HalfShaft(Vec3 side, Shapes shapes) {
                 shapes.drum(hub.minus(out.times(STUB)), hub, SPLINES)));
     }
 
+    /** From the middle of its inner joint to the middle of its outer one: as that changes, the inner one slides. */
+    public double length(final Vec3 hub, final Vec3 out) {
+        return between(hub, out).length();
+    }
+
+    /** How far it bends at each joint, in degrees, the inner one first. */
+    public double[] bent(final Vec3 hub, final Vec3 out) {
+        final Vec3 way = between(hub, out).unit();
+        return new double[] {Math.toDegrees(Math.acos(Math.min(1, way.dot(ACROSS)))),
+                Math.toDegrees(Math.acos(Math.min(1, way.dot(out))))};
+    }
+
+    private Vec3 between(final Vec3 hub, final Vec3 out) {
+        return hub.minus(out.times(STUB + OUTER / 2)).minus(side.plus(ACROSS.times(INNER / 2)));
+    }
+
     /** A boot's fold {@code k} on from {@code mouth} along {@code way}. */
     private Mesh fold(final Vec3 mouth, final Vec3 way, final int k) {
         return shapes.drum(mouth.plus(way.times((k - 0.1) * FOLD)), mouth.plus(way.times((k + 1) * FOLD)),

@@ -11,8 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The light pickup's frame on its axles with what drives them in it: its engine, its gearbox, its transfer case and its
- * rear propeller shaft. Its front wheels are not driven yet, and it has no exhaust and no tank.
+ * The light pickup's frame on its axles with what drives them in it: its engine, its gearbox, its transfer case and
+ * what goes from that to the rear axle and to the front wheels. It has no exhaust and no tank.
  *
  * @param rolling the frame on its axles
  */
@@ -27,12 +27,18 @@ public record DrivenFrame(RollingFrame rolling) {
         final List<Connection> mounted = engine.joined(made);
         joined.addAll(mounted);
         joined.addAll(drive().joined(made, mounted.get(2).carried()));
+        joined.addAll(front().joined(new InFrame(new Platform("so far", bare.root(), joined))));
         return new Platform("The pickup's frame, driven", bare.root(), joined);
     }
 
     /** What carries the engine's turning to the rear axle. */
     public RearDrive drive() {
         return new RearDrive(rolling.frame(), engine().behind(), rolling.rear());
+    }
+
+    /** What carries it to the front wheels. */
+    public FrontDrive front() {
+        return new FrontDrive(rolling.frame(), drive().front());
     }
 
     /** It put together: the ground at nought, and the front axle's line at nought along. */

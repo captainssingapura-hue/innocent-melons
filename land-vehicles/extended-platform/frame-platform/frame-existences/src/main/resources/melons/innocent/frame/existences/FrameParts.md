@@ -112,6 +112,10 @@ An arm or a pad on the rail which the bed is bolted to.
 
 What an engine mount is bolted to, on the rail's inner side.
 
+## DifferentialBracket
+
+What a front differential is hung from, on the engine's crossmember.
+
 ## Ends
 
 What is at the frame's two ends.

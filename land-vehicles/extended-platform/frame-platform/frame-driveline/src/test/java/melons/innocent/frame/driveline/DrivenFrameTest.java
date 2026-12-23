@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.form.Merged;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.driveline.FrontDifferential;
 import melons.innocent.extended.driveline.PropellerShaft;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.axles.RollingFrame;
@@ -53,7 +54,8 @@ class DrivenFrameTest {
     private boolean drives(final PartAt p) {
         final Group group = p.part().group();
         return group == Group.ENGINE || group == Group.COVERS || Stream.of("gearbox", "torque converter",
-                "gearbox mount", "transfer case", RearDrive.SHAFT).anyMatch(p.part().name()::equals);
+                "gearbox mount", "transfer case", RearDrive.SHAFT, FrontDrive.SHAFT,
+                FrontDrive.HALF, FrontDifferential.NAME).anyMatch(p.part().name()::equals);
     }
 
     @ParameterizedTest
