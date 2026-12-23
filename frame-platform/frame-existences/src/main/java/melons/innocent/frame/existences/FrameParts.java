@@ -1,0 +1,105 @@
+package melons.innocent.frame.existences;
+
+import com.example.fxsuite.taxonomy.L0;
+import com.example.fxsuite.taxonomy.L1;
+import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Meanings;
+import com.example.fxsuite.taxonomy.Taxonomy;
+
+import java.util.List;
+
+/**
+ * Frame parts: the kinds of part a light pickup's ladder frame is broken down into, by what each does in it. Its
+ * rails, in three pieces a side; its crossmembers; what carries its front and its rear suspension; what carries its
+ * cab, its bed and its engine; and what is at its ends. Each kind is made, and looked at alone, before the next.
+ *
+ * <p>Each node is a record, its parent in its type; what each means is beside this class, in {@code FrameParts.md}.
+ */
+public record FrameParts() {
+
+    /** The tree, read from its leaves, each node with its meaning. */
+    public Taxonomy tree() {
+        return new Taxonomy("frame parts", new FramePart(), List.of(
+                new FrontRail(), new MiddleRail(), new RearRail(),
+                new FrontCrossmember(), new EngineCrossmember(), new GearboxCrossmember(), new CabCrossmember(),
+                new AxleCrossmember(), new SpareWheelCrossmember(),
+                new SpringTower(), new UpperArmBracket(), new LowerArmBracket(),
+                new TrailingArmBracket(), new SpringSeat(), new DamperBracket(), new PanhardBracket(),
+                new CabMount(), new BedMount(), new EngineMountBracket(),
+                new BumperBracket(), new TowHook()),
+                Meanings.INSTANCE.beside(FrameParts.class));
+    }
+
+    /** The root: a part of a ladder frame. */
+    public record FramePart() implements L0 {
+    }
+
+    // Rails: the length of it
+    public record Rails() implements L1<FramePart> { public FramePart parent() { return new FramePart(); } }
+    public record FrontRail() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
+    public record MiddleRail() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
+    public record RearRail() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
+
+    // Crossmembers: across it
+    public record Crossmembers() implements L1<FramePart> { public FramePart parent() { return new FramePart(); } }
+    public record FrontCrossmember() implements Leaf<Crossmembers> {
+        public Crossmembers parent() { return new Crossmembers(); }
+    }
+    public record EngineCrossmember() implements Leaf<Crossmembers> {
+        public Crossmembers parent() { return new Crossmembers(); }
+    }
+    public record GearboxCrossmember() implements Leaf<Crossmembers> {
+        public Crossmembers parent() { return new Crossmembers(); }
+    }
+    public record CabCrossmember() implements Leaf<Crossmembers> {
+        public Crossmembers parent() { return new Crossmembers(); }
+    }
+    public record AxleCrossmember() implements Leaf<Crossmembers> {
+        public Crossmembers parent() { return new Crossmembers(); }
+    }
+    public record SpareWheelCrossmember() implements Leaf<Crossmembers> {
+        public Crossmembers parent() { return new Crossmembers(); }
+    }
+
+    // FrontSuspensionMounts: the front wheels
+    public record FrontSuspensionMounts() implements L1<FramePart> {
+        public FramePart parent() { return new FramePart(); }
+    }
+    public record SpringTower() implements Leaf<FrontSuspensionMounts> {
+        public FrontSuspensionMounts parent() { return new FrontSuspensionMounts(); }
+    }
+    public record UpperArmBracket() implements Leaf<FrontSuspensionMounts> {
+        public FrontSuspensionMounts parent() { return new FrontSuspensionMounts(); }
+    }
+    public record LowerArmBracket() implements Leaf<FrontSuspensionMounts> {
+        public FrontSuspensionMounts parent() { return new FrontSuspensionMounts(); }
+    }
+
+    // RearSuspensionMounts: the rear axle
+    public record RearSuspensionMounts() implements L1<FramePart> {
+        public FramePart parent() { return new FramePart(); }
+    }
+    public record TrailingArmBracket() implements Leaf<RearSuspensionMounts> {
+        public RearSuspensionMounts parent() { return new RearSuspensionMounts(); }
+    }
+    public record SpringSeat() implements Leaf<RearSuspensionMounts> {
+        public RearSuspensionMounts parent() { return new RearSuspensionMounts(); }
+    }
+    public record DamperBracket() implements Leaf<RearSuspensionMounts> {
+        public RearSuspensionMounts parent() { return new RearSuspensionMounts(); }
+    }
+    public record PanhardBracket() implements Leaf<RearSuspensionMounts> {
+        public RearSuspensionMounts parent() { return new RearSuspensionMounts(); }
+    }
+
+    // Carriers: the cab, the bed and the engine
+    public record Carriers() implements L1<FramePart> { public FramePart parent() { return new FramePart(); } }
+    public record CabMount() implements Leaf<Carriers> { public Carriers parent() { return new Carriers(); } }
+    public record BedMount() implements Leaf<Carriers> { public Carriers parent() { return new Carriers(); } }
+    public record EngineMountBracket() implements Leaf<Carriers> { public Carriers parent() { return new Carriers(); } }
+
+    // Ends: front and back
+    public record Ends() implements L1<FramePart> { public FramePart parent() { return new FramePart(); } }
+    public record BumperBracket() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
+    public record TowHook() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
+}

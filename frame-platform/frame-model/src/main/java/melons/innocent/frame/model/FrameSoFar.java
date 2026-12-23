@@ -1,0 +1,68 @@
+package melons.innocent.frame.model;
+
+import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.frame.spec.Crossmember;
+import melons.innocent.frame.spec.PickupFrame;
+import melons.innocent.glm.core.Assembled;
+import melons.innocent.glm.core.Assembly;
+import melons.innocent.glm.core.Connection;
+import melons.innocent.glm.core.Joining;
+import melons.innocent.glm.core.Part;
+import melons.innocent.glm.core.PartAt;
+import melons.innocent.glm.core.Platform;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The pickup's frame as far as it is made: its rails, both sides, and the crossmembers between them, put together from
+ * the front one under the cab by how each is joined to the next.
+ *
+ * @param frame the frame's figures
+ */
+public record FrameSoFar(PickupFrame frame) {
+
+    /** The light pickup's. */
+    public FrameSoFar() {
+        this(new PickupFrame());
+    }
+
+    /** It as its parts and how they are joined. */
+    public Platform platform() {
+        final Part middle = new MiddleRail(frame).part();
+        final Part front = new FrontRail(frame).part();
+        final Part rear = new RearRail(frame).part();
+        final Part root = new Crossbar(frame, root()).part();
+        final List<Connection> joined = new ArrayList<>();
+        joined.add(new Connection(root.name() + " in the rail", root, Crossbar.RAIL, middle, root.name(),
+                Joining.WELDED));
+        joined.add(new Connection("front lap", middle, "front lap", front, EndRail.LAP, Joining.WELDED));
+        joined.add(new Connection("rear lap", middle, "rear lap", rear, EndRail.LAP, Joining.WELDED));
+        frame.frontCrossmembers().forEach(c -> joined.add(across(front, c)));
+        joined.add(across(middle, frame.middle().crossmembers().getLast()));
+        frame.rearCrossmembers().forEach(c -> joined.add(across(rear, c)));
+        return new Platform("The pickup's frame, so far", root, joined);
+    }
+
+    /** It put together: the ground at nought, and the front axle's line at nought along. */
+    public Assembled assembled() {
+        final Assembled made = new Assembly(platform()).assembled();
+        final Vec3 at = new Crossbar(frame, root()).at();
+        final Map<PartAt, Vec3> placed = new HashMap<>();
+        made.placed().forEach((part, where) -> placed.put(part, where.plus(at)));
+        return new Assembled(placed, made.gaps(), made.unreached());
+    }
+
+    private Crossmember root() {
+        return frame.middle().crossmembers().getFirst();
+    }
+
+    /** How {@code crossmember} is joined to {@code rail}, at the rail's point of its name. */
+    private Connection across(final Part rail, final Crossmember crossmember) {
+        return new Connection(crossmember.name() + " on the rail", rail, crossmember.name(),
+                new Crossbar(frame, crossmember).part(), Crossbar.RAIL,
+                crossmember.met() == Crossmember.Met.BOLTED ? Joining.BOLTED : Joining.WELDED);
+    }
+}

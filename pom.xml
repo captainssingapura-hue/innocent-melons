@@ -41,6 +41,8 @@
         <module>plants-lab</module>
         <module>vehicles-lab</module>
         <module>glm-platform</module>
+        <!-- vehicles whose root is a ladder frame, the body carried on it: a pickup first -->
+        <module>frame-platform</module>
         <module>towers</module>
         <module>grounds</module>
         <module>integrated-demos</module>
