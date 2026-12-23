@@ -25,19 +25,25 @@ import static org.lwjgl.vulkan.VK13.*;
  * What a look is told, as the card has it described, made from the layouts and from nothing else: a block told once
  * a frame, and a picture of depths to look things up in, each bound where {@code laid} says the shaders'
  * declarations have it; and what is pushed with each thing drawn. Both of its shaders read the block and what is
- * pushed; the picture is looked up by the shader run for each pixel.
+ * pushed; the picture is looked up by the shader run for each pixel. Lights to be lit by are bound beside them; what
+ * stands for rays, for a look that asks any; and a stack of pictures, for a look that reads any.
  */
 record Described(Reach reach, Laid laid) {
 
     /** Which shaders read what is pushed with each thing drawn: both. */
     static final int PUSHED = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
 
+    /** How many things a look is bound: the frame, its depths and its lights; two for rays; one for pictures. */
+    private int bindings() {
+        return (laid.rays() ? 5 : 3) + (laid.pictures() ? 1 : 0);
+    }
+
     /** The frame's block and the picture of depths, described. */
     Kept<Of.Told> told() {
         final VkDevice device = reach.device();
         try (MemoryStack stack = MemoryStack.stackPush()) {
             final VkDescriptorSetLayoutBinding.Buffer both = VkDescriptorSetLayoutBinding
-                    .calloc(laid.rays() ? 5 : 3, stack);
+                    .calloc(bindings(), stack);
             if (laid.rays()) {
                 both.get(2).binding(laid.standingBound())
                         .descriptorType(VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR)
@@ -51,6 +57,11 @@ record Described(Reach reach, Laid laid) {
                     .descriptorCount(1).stageFlags(VK_SHADER_STAGE_FRAGMENT_BIT);
             both.get(1).binding(laid.depthsBound()).descriptorType(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER)
                     .descriptorCount(1).stageFlags(VK_SHADER_STAGE_FRAGMENT_BIT);
+            if (laid.pictures()) {
+                both.get(bindings() - 1).binding(laid.picturesBound())
+                        .descriptorType(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1)
+                        .stageFlags(VK_SHADER_STAGE_FRAGMENT_BIT);
+            }
             final LongBuffer made = stack.mallocLong(1);
             new Checked("vkCreateDescriptorSetLayout").of(vkCreateDescriptorSetLayout(device,
                     VkDescriptorSetLayoutCreateInfo.calloc(stack).sType$Default().pBindings(both), null, made));
@@ -78,7 +89,7 @@ record Described(Reach reach, Laid laid) {
     Kept<Of.Tellings> tellings() {
         final VkDevice device = reach.device();
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            final VkDescriptorPoolSize.Buffer each = VkDescriptorPoolSize.calloc(laid.rays() ? 5 : 3, stack);
+            final VkDescriptorPoolSize.Buffer each = VkDescriptorPoolSize.calloc(bindings(), stack);
             if (laid.rays()) {
                 each.get(2).type(VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR).descriptorCount(1);
                 each.get(3).type(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER).descriptorCount(1);
@@ -86,6 +97,9 @@ record Described(Reach reach, Laid laid) {
             each.get(0).type(VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER).descriptorCount(1);
             each.get(1).type(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1);
             each.get(laid.rays() ? 4 : 2).type(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER).descriptorCount(1);
+            if (laid.pictures()) {
+                each.get(bindings() - 1).type(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1);
+            }
             final LongBuffer made = stack.mallocLong(1);
             new Checked("vkCreateDescriptorPool").of(vkCreateDescriptorPool(device,
                     VkDescriptorPoolCreateInfo.calloc(stack).sType$Default().maxSets(1).pPoolSizes(each), null, made));
@@ -126,6 +140,22 @@ record Described(Reach reach, Laid laid) {
                     .imageLayout(VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL);
             final VkWriteDescriptorSet.Buffer written = VkWriteDescriptorSet.calloc(1, stack).sType$Default()
                     .dstSet(bound.raw()).dstBinding(laid.depthsBound())
+                    .descriptorType(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1).pImageInfo(read);
+            vkUpdateDescriptorSets(reach.device(), written, null);
+        }
+    }
+
+    /**
+     * {@code bound} set to read the pictures things wear from {@code pictures}: for the frames drawn from now on,
+     * until it is set to others. Only for a look laid out to read pictures.
+     */
+    void pictured(final Kept<Of.Bound> bound, final Pictures pictures) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            final VkDescriptorImageInfo.Buffer read = VkDescriptorImageInfo.calloc(1, stack)
+                    .sampler(pictures.sampler().raw()).imageView(pictures.view().raw())
+                    .imageLayout(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+            final VkWriteDescriptorSet.Buffer written = VkWriteDescriptorSet.calloc(1, stack).sType$Default()
+                    .dstSet(bound.raw()).dstBinding(laid.picturesBound())
                     .descriptorType(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1).pImageInfo(read);
             vkUpdateDescriptorSets(reach.device(), written, null);
         }

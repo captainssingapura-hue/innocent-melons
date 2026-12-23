@@ -28,7 +28,7 @@ public record Outlined(Laid laid) {
         lines.addAll(new Declared(laid.point()).taken(laid.placing()));
         lines.addAll(new Declared(laid.copy()).takenFrom(laid.copyPlace()));
         lines.addAll(new Declared(laid.frame()).block(laid.frameBound(), FRAME));
-        lines.addAll(new Declared(laid.draw()).pushed(DRAW));
+        lines.addAll(new Declared(laid.heeded()).pushed(DRAW));
         lines.addAll(List.of(
                 "void main() {",
                 "    gl_Position = frame.seen * (draw.placed * (copied * vec4(point, 1.0)));",

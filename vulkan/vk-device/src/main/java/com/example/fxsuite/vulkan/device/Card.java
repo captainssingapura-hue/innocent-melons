@@ -37,7 +37,10 @@ public final class Card implements AutoCloseable {
     private final Optional<Desk> desk;
     private final Reach reach;
     private final Recording recording;
-    /** A picture of depths with nothing on it: what a frame's looks look things up in when it is given no other. */
+    /**
+     * A picture of depths with nothing on it, and with it nothing standing, no lights and one white picture: what a
+     * frame's looks read when it is given no other.
+     */
     private final Read nothing;
     private boolean closed;
 
@@ -80,7 +83,7 @@ public final class Card implements AutoCloseable {
             this.recording = new Recording(reach, own);
             this.nothing = new Read(new Depths(reach, recording, 1),
                     reach.rays() ? Optional.of(new Standing(reach, recording)) : Optional.empty(), new Lamps(reach),
-                    false);
+                    false, new Pictures(reach, recording, 1, 1));
         } catch (final RuntimeException refused) {
             theirs.swept();
             own.swept();
@@ -164,6 +167,14 @@ public final class Card implements AutoCloseable {
     /** Lights kept for the looks that are lit by them ({@link Target#lit}): none, until it is filled. */
     public Lamps lamps() {
         return made(() -> new Lamps(reach));
+    }
+
+    /**
+     * A stack of {@code layers} pictures kept for the looks that read them ({@link Target#pictured}), each
+     * {@code size} points across and as many down, a power of two: each white, until it is filled.
+     */
+    public Pictures pictures(final int size, final int layers) {
+        return made(() -> new Pictures(reach, recording, size, layers));
     }
 
     /** What stands in a frame, kept for rays to be asked of: nothing, until it is gathered. */
@@ -272,6 +283,7 @@ public final class Card implements AutoCloseable {
         }
         closed = true;
         new Checked("vkDeviceWaitIdle").of(vkDeviceWaitIdle(reach.device()));
+        nothing.pictures().close();
         nothing.lamps().close();
         nothing.standing().ifPresent(Standing::close);
         nothing.depths().close();

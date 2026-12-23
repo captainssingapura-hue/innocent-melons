@@ -14,6 +14,14 @@ public interface Op {
     /** What comes of it, done to {@code of}. */
     double[] worked(List<double[]> of);
 
+    /**
+     * The same, where what is given is as {@code at} says: for what goes by more than what it is done to, a picture
+     * read at a place. For everything else, what is given makes no difference.
+     */
+    default double[] worked(final List<double[]> of, final Sample at) {
+        return worked(of);
+    }
+
     /** Its code, done to what goes by the names {@code of}. */
     String written(List<String> of);
 

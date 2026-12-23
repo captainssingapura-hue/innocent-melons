@@ -170,9 +170,9 @@ class CardTest {
         final Look clear = new Look(laid,
                 new Surface(new Colour(1, 0, 0), List.of(), new Colour(0, 0, 0), 8).clear(0.5));
         final Filling nearer = new Filling(laid.draw()).with("placed", camera.placed(new Vec3(0, 0, -1)).columns())
-                .with("coarsened", 1).with("tint", 1, 1, 1);
+                .with("coarsened", 1).with("tint", 1, 1, 1).with("layer", 0);
         final Filling further = new Filling(laid.draw()).with("placed", camera.placed(new Vec3(0, 0, 1)).columns())
-                .with("coarsened", 1).with("tint", 1, 1, 1);
+                .with("coarsened", 1).with("tint", 1, 1, 1).with("layer", 0);
         try (Card card = new Card();
              Canvas canvas = card.canvas(SIZE, SIZE);
              Drawing over = card.drawing(laid, look.vertex(), look.fragment());
@@ -242,7 +242,7 @@ class CardTest {
     /** What the triangle is told: where it stands, as the camera sees it. */
     private Filling told() {
         return new Filling(laid.draw()).with("placed", camera.placed(placed).columns()).with("coarsened", 1)
-                .with("tint", 1, 1, 1);
+                .with("tint", 1, 1, 1).with("layer", 0);
     }
 
     private void near(final Picture picture, final int x, final int y, final int red, final int green,

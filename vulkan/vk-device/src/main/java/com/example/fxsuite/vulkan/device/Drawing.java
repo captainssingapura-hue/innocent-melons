@@ -41,6 +41,8 @@ public final class Drawing implements AutoCloseable {
     private Optional<Asked> asked = Optional.empty();
     /** The lights it is set to be lit by, as the card keeps them, once it has been set to any. */
     private Optional<Bytes> lamped = Optional.empty();
+    /** The stack of pictures it is set to read, once it has been set to any. */
+    private Optional<Pictures> pictured = Optional.empty();
 
     /** What stands in a frame and the table of what it answers, as a look is set to ask rays of them. */
     private record Asked(Kept<Of.Structure> structure, Bytes answers) {
@@ -121,8 +123,8 @@ public final class Drawing implements AutoCloseable {
 
     /**
      * Told what {@code filling} holds of the frame, and to read what {@code read} has where there is any: its
-     * picture of depths to look things up in and, for a look that asks rays, what stands in the frame;
-     * a frame laid out otherwise than the look reads it is refused.
+     * picture of depths to look things up in and, for a look that asks rays, what stands in the frame, and for one
+     * that reads pictures, the stack of them; a frame laid out otherwise than the look reads it is refused.
      */
     void told(final Filling filling, final Optional<Read> read) {
         final Optional<Depths> depths = read.map(Read::depths);
@@ -145,6 +147,15 @@ public final class Drawing implements AutoCloseable {
         if (lamps.isPresent() && !lamps.equals(lamped)) {
             described.lit(bound, lamps.get());
             lamped = lamps;
+        }
+        final Optional<Pictures> worn = read.map(Read::pictures);
+        if (laid.pictures() && worn.isPresent()) {
+            // asked each frame, so a stack closed since it was last read is refused by name
+            worn.get().view().raw();
+            if (!worn.equals(pictured)) {
+                described.pictured(bound, worn.get());
+                pictured = worn;
+            }
         }
     }
 

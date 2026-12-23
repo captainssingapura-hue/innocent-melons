@@ -16,8 +16,9 @@ import java.util.Locale;
  * @param laid      the layouts the look is laid out by: whether it may ask rays
  * @param tightness how tight the surface's shine is, as {@link com.example.fxsuite.vulkan.term.Surface} says
  * @param lit       the lighting, for the names it reads
+ * @param faces     what the shader calls the way the surface faces at the point ({@link Lit#faces})
  */
-public record Lamplit(Laid laid, double tightness, Lit lit) {
+public record Lamplit(Laid laid, double tightness, Lit lit, String faces) {
 
     /** Where the lights are, as the shader declares them. */
     static final String LAMPS = "lamps";
@@ -33,7 +34,7 @@ public record Lamplit(Laid laid, double tightness, Lit lit) {
                 "vec4 lampGrid = " + LAMPS + "[0];",
                 "vec4 lampSizes = " + LAMPS + "[1];",
                 "vec3 lampAt = from + frame.eye;",
-                "vec3 lampNormal = normalize(faces);",
+                "vec3 lampNormal = normalize(" + faces + ");",
                 "vec3 lampEye = normalize(-from);",
                 "ivec2 lampCell = ivec2(floor((lampAt.xz - lampGrid.xy) / max(lampGrid.z, 1.0)));",
                 "if (frame.lamps.x > 0.5 && lampSizes.y > 0.5 && lampCell.x >= 0 && lampCell.y >= 0"

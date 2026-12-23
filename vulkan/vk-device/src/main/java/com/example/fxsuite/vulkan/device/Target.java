@@ -48,4 +48,10 @@ public interface Target {
      * drawn on a wide picture, by looks built to be lit; or, with none, by nothing but the light the frame tells.
      */
     void lit(Optional<Lamps> lamps);
+
+    /**
+     * From the next frame on, each frame's looks that read pictures reading them from {@code pictures} where there is
+     * such a stack; or, with none, from one white picture, whatever layer they ask for.
+     */
+    void pictured(Optional<Pictures> pictures);
 }

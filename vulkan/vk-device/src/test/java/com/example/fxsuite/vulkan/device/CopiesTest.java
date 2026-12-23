@@ -157,6 +157,6 @@ class CopiesTest {
     /** What the whole is told: standing at the world's middle, as the camera sees it. */
     private Filling told(final Laid layouts) {
         return new Filling(layouts.draw()).with("placed", camera.placed(new Vec3(0, 0, 0)).columns())
-                .with("coarsened", 1).with("tint", 1, 1, 1);
+                .with("coarsened", 1).with("tint", 1, 1, 1).with("layer", 0);
     }
 }

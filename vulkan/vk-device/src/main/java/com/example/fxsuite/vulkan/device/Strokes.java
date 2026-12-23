@@ -37,15 +37,33 @@ final class Strokes {
         this.commands = commands;
     }
 
-    /** {@code image} made ready as {@code move} says. */
+    /**
+     * Part of a picture kept in layers, each at several sizes: so many {@code levels} of size from {@code level} on,
+     * the first the largest, of so many {@code layers} from {@code layer} on.
+     */
+    record Within(int level, int levels, int layer, int layers) {
+    }
+
+    /** The commands themselves, for what writes down more than is written here. */
+    VkCommandBuffer commands() {
+        return commands;
+    }
+
+    /** {@code image}, a picture of one layer and one size, made ready as {@code move} says. */
     void moved(final Kept<Of.Image> image, final Move move) {
+        moved(image, move, new Within(0, 1, 0, 1));
+    }
+
+    /** What {@code part} says of {@code image} made ready as {@code move} says. */
+    void moved(final Kept<Of.Image> image, final Move move, final Within part) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             final VkImageMemoryBarrier.Buffer change = VkImageMemoryBarrier.calloc(1, stack).sType$Default()
                     .srcAccessMask(move.finished()).dstAccessMask(move.begun())
                     .oldLayout(move.from()).newLayout(move.to())
                     .srcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED).dstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
                     .image(image.raw())
-                    .subresourceRange(all -> all.aspectMask(move.aspect()).levelCount(1).layerCount(1));
+                    .subresourceRange(of -> of.aspectMask(move.aspect()).baseMipLevel(part.level())
+                            .levelCount(part.levels()).baseArrayLayer(part.layer()).layerCount(part.layers()));
             vkCmdPipelineBarrier(commands, move.after(), move.before(), 0, null, null, change);
         }
     }

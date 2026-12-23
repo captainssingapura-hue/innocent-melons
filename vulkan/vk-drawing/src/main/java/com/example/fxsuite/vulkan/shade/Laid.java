@@ -13,7 +13,10 @@ import java.util.List;
  */
 public final class Laid {
 
+    private static final String LAYER = "layer";
+
     private final boolean rays;
+    private final boolean pictures;
     private final Layout point = new Layout("Point", List.of(new Field("point", Kind.TRIPLE),
             new Field("facing", Kind.TRIPLE), new Field("on", Kind.TRIPLE)));
     private final Layout copy = new Layout("Copy", List.of(new Field("copied", Kind.MATRIX)));
@@ -25,11 +28,19 @@ public final class Laid {
             new Field("eased", Kind.PAIR), new Field("rays", Kind.PAIR), new Field("mirrors", Kind.REAL),
             new Field("bright", Kind.REAL), new Field("eye", Kind.TRIPLE), new Field("lamps", Kind.QUAD)));
     private final Layout draw = new Layout("Draw", List.of(new Field("placed", Kind.MATRIX),
-            new Field("coarsened", Kind.REAL), new Field("tint", Kind.TRIPLE)));
+            new Field("coarsened", Kind.REAL), new Field("tint", Kind.TRIPLE), new Field(LAYER, Kind.REAL)));
+    private final Layout heeded;
 
     /** The layouts, for looks that ask rays where {@code rays}: each made here, once, and handed out from then on. */
     public Laid(final boolean rays) {
+        this(rays, false);
+    }
+
+    private Laid(final boolean rays, final boolean pictures) {
         this.rays = rays;
+        this.pictures = pictures;
+        this.heeded = pictures ? draw : new Layout(draw.name(), draw.fields().stream()
+                .filter(field -> !field.name().equals(LAYER)).toList());
     }
 
     /** Whether its looks ask rays. */
@@ -37,19 +48,24 @@ public final class Laid {
         return rays;
     }
 
+    /** Whether its looks read pictures. */
+    public boolean pictures() {
+        return pictures;
+    }
+
     @Override
     public boolean equals(final Object other) {
-        return other instanceof Laid laid && laid.rays == rays;
+        return other instanceof Laid laid && laid.rays == rays && laid.pictures == pictures;
     }
 
     @Override
     public int hashCode() {
-        return Boolean.hashCode(rays);
+        return 2 * Boolean.hashCode(rays) + Boolean.hashCode(pictures);
     }
 
     @Override
     public String toString() {
-        return "Laid[rays=" + rays + "]";
+        return "Laid[rays=" + rays + ", pictures=" + pictures + "]";
     }
 
     /** The layouts of looks that ask no rays: what any card draws. */
@@ -63,7 +79,16 @@ public final class Laid {
      * builds such looks.
      */
     public Laid asking(final boolean able) {
-        return new Laid(able);
+        return new Laid(able, pictures);
+    }
+
+    /**
+     * The same layouts, for looks that read pictures where {@code worn}: the stack of them a frame is drawn with, of
+     * which each thing drawn is told the first of its own. What a point, a frame and a thing drawn are told is laid
+     * out alike either way, so looks that read pictures and looks that read none are drawn in one frame.
+     */
+    public Laid picturing(final boolean worn) {
+        return new Laid(rays, worn);
     }
 
     /**
@@ -131,6 +156,14 @@ public final class Laid {
     }
 
     /**
+     * Where the stack of pictures a thing's surface is read from is bound, for a look that reads pictures, the same
+     * way.
+     */
+    public int picturesBound() {
+        return 5;
+    }
+
+    /**
      * Which of what a thing is told is its colour: what a thing that stands for rays answers a ray with is scaled
      * by it, so a thing painted a colour of its own answers in that colour.
      */
@@ -175,9 +208,19 @@ public final class Laid {
      * seem as it is, each pixel on it counted as covering that many times as much of its surface. 1, for a thing
      * shown as it is; more, for a bench to show what the game would from further off without the thing shrinking.
      * And the thing's own colour, for a look whose surface takes its colour from the thing and not from its
-     * material: one look then draws a thing of any colour.
+     * material: one look then draws a thing of any colour. Last, which layer of the frame's stack of pictures is the
+     * first of its own ({@code layer}), counted from nothing, for a look whose surface reads any; nothing, for a
+     * thing that wears none.
      */
     public Layout draw() {
         return draw;
+    }
+
+    /**
+     * What of {@link #draw} a look's shaders declare: all of it, for looks that read pictures; for any other, all but
+     * the layer, which is last, so what they declare lies where it does in the whole.
+     */
+    public Layout heeded() {
+        return heeded;
     }
 }

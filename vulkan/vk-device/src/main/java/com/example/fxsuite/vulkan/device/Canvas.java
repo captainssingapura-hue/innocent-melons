@@ -27,6 +27,7 @@ public final class Canvas implements Target, AutoCloseable {
     private boolean drawn;
     private Optional<Wide> wide = Optional.empty();
     private Optional<Lamps> lamps = Optional.empty();
+    private Optional<Pictures> pictures = Optional.empty();
 
     /** A picture; a frame drawn on it with nothing to look up looks things up in {@code nothing}. */
     Canvas(final Reach reach, final Recording recording, final Read nothing, final int width, final int height) {
@@ -47,6 +48,11 @@ public final class Canvas implements Target, AutoCloseable {
     @Override
     public void lit(final Optional<Lamps> lamps) {
         this.lamps = lamps;
+    }
+
+    @Override
+    public void pictured(final Optional<Pictures> pictures) {
+        this.pictures = pictures;
     }
 
     @Override
@@ -85,7 +91,7 @@ public final class Canvas implements Target, AutoCloseable {
     private void drawn(final Vec3 sky, final Filling frame, final Read looks, final Consumer<Pass> drawing) {
         final Strokes strokes = recording.begun();
         strokes.drawn(new Ground(colours.image(), colours.view(), depths, width, height), sky, frame,
-                looks.lit(lamps),
+                looks.lit(lamps).pictured(pictures),
                 drawing, wide);
         strokes.moved(colours.image(), Move.TO_BE_READ);
         strokes.read(colours.image(), read, width, height);
