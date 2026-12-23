@@ -3,6 +3,7 @@ package melons.innocent.glm.model;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.glm.core.Carrying;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Group;
@@ -65,11 +66,11 @@ public record EngineBay(EngineFigures engine, boolean covered) {
         final Vec3 boss = block.point("mount, right").at();
         final Shapes shapes = new Shapes(16);
         final Part rubber = RUBBER_MADE.part("engine mount", Group.ENGINE, true, named("foot", seat, "top", top),
-                shapes.drum(seat, top, RUBBER));
+                shapes.drum(seat, top, RUBBER)).as(new DriveParts.EngineMount());
         final Mesh arm = shapes.joined(List.of(shapes.pipe(List.of(top, new Vec3(top.x(), boss.y(), top.z()), boss),
                 ARM), shapes.drum(top, top.plus(new Vec3(0, 1.2, 0)), RUBBER + 0.8)));
         final Part bracket = CAST.part("engine mount arm", Group.ENGINE, true, named("mount", top, "block", boss),
-                arm);
+                arm).as(new DriveParts.EngineMountArm());
         final List<Connection> joined = new ArrayList<>();
         joined.add(new Connection("engine mount", strut, "engine mount", rubber, "foot", Joining.SEATED));
         joined.add(new Connection("engine mount arm", rubber, "top", bracket, "mount", Joining.BUSHED));

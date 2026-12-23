@@ -3,6 +3,7 @@ package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.extended.pipes.BentPipe;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.glm.core.Group;
@@ -95,7 +96,7 @@ record Radiator(double bottom, double along) {
             made.add(shapes.box(middle().plus(UP.times(side * (HIGH / 2 + SHEET / 2))), 2 * HALF, SHEET, DEEP));
         }
         return new Making(new Made(Material.ALUMINIUM, true)).part(CORE, Group.COOLING, false,
-                Map.of("middle", middle()), shapes.joined(made));
+                Map.of("middle", middle()), shapes.joined(made)).as(new ServiceParts.RadiatorCore());
     }
 
     Part tanks() {
@@ -125,7 +126,7 @@ record Radiator(double bottom, double along) {
             named.put("upper pin" + which, new Vec3(side * tank(), pin(true).y(), along));
         }
         return new Making(new Made(Material.PLASTIC, true)).part(TANKS, Group.COOLING, false, named,
-                shapes.joined(made));
+                shapes.joined(made)).as(new ServiceParts.RadiatorTanks());
     }
 
     /** A tank cut across, {@code in} from its outside, its corners taken off. */

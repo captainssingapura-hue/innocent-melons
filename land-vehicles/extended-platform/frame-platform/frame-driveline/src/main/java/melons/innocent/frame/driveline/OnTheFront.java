@@ -4,14 +4,17 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.belts.Pulley;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.glm.core.Carrying;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
+import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -23,6 +26,12 @@ record OnTheFront(Carrying ahead) {
 
     static final Vec3 AHEAD = new Vec3(0, 0, 1);
     private static final double RIM = 2.7;
+    /** A driven pulley's shaft: how far round it is, how far through the nut that holds the pulley on, and the nut. */
+    static final double BORE = 0.8;
+    private static final double THROUGH = 1.9;
+    private static final double NUT = 1.45;
+    private static final double NUT_HIGH = 0.9;
+    private static final double GAP = 0.02;
 
     /** A part of {@code material}, bare or painted, its points and its form in the belt's frame. */
     Part part(final String name, final Material material, final boolean bare, final Map<String, Vec3> points,
@@ -47,5 +56,19 @@ record OnTheFront(Carrying ahead) {
     /** The pulley for {@code turned}, bored {@code bore}. */
     Mesh pulley(final BeltLayout.Turned turned, final double bore) {
         return new Pulley(turned.round(), RIM, bore, !turned.backed()).mesh(at(turned.at(), BeltLayout.AHEAD), AHEAD);
+    }
+
+    /**
+     * The pulley {@code turned} is, with the shaft it is held on by a nut: that goes into what it drives {@code from}
+     * ahead. Both turn, and what they are in does not.
+     */
+    Part driving(final String name, final BeltLayout.Turned turned, final double from) {
+        final double face = BeltLayout.AHEAD + RIM / 2;
+        final Shapes shapes = new Shapes(32);
+        return part(name, Material.STEEL, true, named("shaft", at(turned.at(), from), "belt",
+                at(turned.at(), BeltLayout.AHEAD)), shapes.joined(List.of(
+                shapes.drum(at(turned.at(), from + GAP), at(turned.at(), BeltLayout.AHEAD + THROUGH + NUT_HIGH), BORE),
+                new Shapes(6).drum(at(turned.at(), face), at(turned.at(), face + NUT_HIGH), NUT),
+                pulley(turned, BORE)))).as(new DriveParts.AccessoryPulley());
     }
 }

@@ -10,8 +10,8 @@ import java.util.List;
 
 /**
  * Rack parts: the kinds of part a test rack is made of, by what each does in it: what all of it stands on; what lifts a
- * wheel and says how hard it presses; and what holds the vehicle's frame still. The same kinds whatever stands on the
- * rack, a car or a truck.
+ * wheel and says how hard it presses; what runs under a wheel as a road does; and what holds the vehicle's frame still.
+ * The same kinds whatever stands on the rack, a car or a truck.
  *
  * <p>Each node is a record, its parent in its type; what each means is beside this class, in {@code RackParts.md}.
  */
@@ -21,6 +21,7 @@ public record RackParts() {
     public Taxonomy tree() {
         return new Taxonomy("rack parts", new RackPart(), List.of(new Bed(), new Saddle(), new SlotBolts(),
                 new Barrel(), new Ram(), new LoadCell(), new WheelPan(),
+                new BeltFrame(), new Drum(), new RoadBelt(), new BeltMotor(),
                 new Column(), new Riser(), new Jaw()),
                 Meanings.INSTANCE.beside(RackParts.class));
     }
@@ -41,6 +42,13 @@ public record RackParts() {
     public record Ram() implements Leaf<Posts> { public Posts parent() { return new Posts(); } }
     public record LoadCell() implements Leaf<Posts> { public Posts parent() { return new Posts(); } }
     public record WheelPan() implements Leaf<Posts> { public Posts parent() { return new Posts(); } }
+
+    // Roads: what runs under a wheel that turns
+    public record Roads() implements L1<RackPart> { public RackPart parent() { return new RackPart(); } }
+    public record BeltFrame() implements Leaf<Roads> { public Roads parent() { return new Roads(); } }
+    public record Drum() implements Leaf<Roads> { public Roads parent() { return new Roads(); } }
+    public record RoadBelt() implements Leaf<Roads> { public Roads parent() { return new Roads(); } }
+    public record BeltMotor() implements Leaf<Roads> { public Roads parent() { return new Roads(); } }
 
     // Stands: what holds the frame still
     public record Stands() implements L1<RackPart> { public RackPart parent() { return new RackPart(); } }

@@ -23,10 +23,13 @@ import java.util.List;
  * @param leaves  how many there are, without the flat one
  * @param flat    how thick that is
  * @param clamped how far from its middle it is clamped flat to the axle
+ * @param eye     how far round its eyes are outside
+ * @param hole    how far round the holes in them are, for the bolts
  * @param ahead   how far along its longest leaf it is from its middle to the middle of its front eye
  * @param behind  how far to the rear one's
  */
-record LeafSpring(double wide, double thick, int leaves, double flat, double clamped, double ahead, double behind) {
+record LeafSpring(double wide, double thick, int leaves, double flat, double clamped, double eye, double hole,
+                  double ahead, double behind) {
 
     private static final Vec3 ACROSS = new Vec3(1, 0, 0);
     private static final int ROUND = 24;
@@ -34,9 +37,6 @@ record LeafSpring(double wide, double thick, int leaves, double flat, double cla
     private static final double SHORTER = 0.92;
     private static final double SHORTER_STILL = 0.3;
     private static final double FLAT_REACH = 0.38;
-    /** How round its eyes are outside, and their bolts. */
-    private static final double EYE = 2.6;
-    private static final double BOLT = 0.8;
     /** Its clips: how far out, how wide a strap, how thick. */
     private static final double CLIP = 0.45;
     private static final double CLIP_LONG = 2.5;
@@ -46,9 +46,14 @@ record LeafSpring(double wide, double thick, int leaves, double flat, double cla
     /** How stiff steel is in stretching, in newtons to the square millimetre. */
     private static final double STEEL = 206_000;
 
-    /** The light pickup's, {@code ahead} from its middle to its front eye. */
-    LeafSpring(final double ahead) {
-        this(7.62, 0.95, 3, 2.2, 7, ahead, 80.3);
+    /** The light pickup's, before it is known how far ahead it reaches. */
+    LeafSpring() {
+        this(7.62, 0.95, 3, 2.2, 7, 2.6, 0.8, 0, 80.3);
+    }
+
+    /** The same, {@code far} from its middle to its front eye. */
+    LeafSpring reaching(final double far) {
+        return new LeafSpring(wide, thick, leaves, flat, clamped, eye, hole, far, behind);
     }
 
     /** How far the middle line of its longest leaf is over what it stands on. */
@@ -78,7 +83,7 @@ record LeafSpring(double wide, double thick, int leaves, double flat, double cla
     /** It, lying as {@code bent} says. */
     Mesh mesh(final Bent bent) {
         final List<Mesh> made = new ArrayList<>();
-        made.add(leaf(bent, ahead - EYE + 0.3, behind - EYE + 0.3, 0, thick));
+        made.add(leaf(bent, ahead - eye + 0.3, behind - eye + 0.3, 0, thick));
         for (int k = 1; k < leaves; k++) {
             final double reach = SHORTER - (k - 1) * SHORTER_STILL;
             made.add(leaf(bent, ahead * reach, behind * reach, k * thick, thick));
@@ -86,7 +91,7 @@ record LeafSpring(double wide, double thick, int leaves, double flat, double cla
         made.add(leaf(bent.curved(Math.min(0, bent.curve())), ahead * FLAT_REACH, behind * FLAT_REACH,
                 deep() - flat / 2, flat));
         for (final double at : new double[] {ahead, -behind}) {
-            made.add(new Sleeve(bent.place(at, 0), ACROSS, wide, EYE, BOLT, ROUND).mesh());
+            made.add(new Sleeve(bent.place(at, 0), ACROSS, wide, eye, hole, ROUND).mesh());
         }
         made.add(clip(bent, ahead * CLIP));
         made.add(clip(bent, -behind * CLIP));

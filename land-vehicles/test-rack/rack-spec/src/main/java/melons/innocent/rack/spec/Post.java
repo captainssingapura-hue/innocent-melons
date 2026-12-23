@@ -1,5 +1,7 @@
 package melons.innocent.rack.spec;
 
+import java.util.Optional;
+
 /**
  * One of the rack's posts, as figures, in centimetres: a barrel, a ram that oil pushes up and down in it, a load cell
  * and a pan. How long it is follows from how far it moves.
@@ -10,9 +12,11 @@ package melons.innocent.rack.spec;
  * @param wall     how thick its barrel is
  * @param pressure how hard its oil pushes at most, in megapascals
  * @param saddle   the plate it stands on
- * @param pan      what the tyre stands on
+ * @param pan      what the tyre stands on, or its belt
+ * @param belt     what runs under the tyre, if anything does
  */
-public record Post(double stroke, double bore, double rod, double wall, double pressure, Saddle saddle, Pan pan) {
+public record Post(double stroke, double bore, double rod, double wall, double pressure, Saddle saddle, Pan pan,
+                   Optional<Belt> belt) {
 
     /** The barrel's foot; how near its foot and its head the piston comes; the piston; the head the rod slides in. */
     public static final double FOOT = 3;
@@ -31,6 +35,25 @@ public record Post(double stroke, double bore, double rod, double wall, double p
             throw new IllegalArgumentException("a ram that moves, its rod slimmer than its barrel's bore: " + stroke
                     + ", " + rod + " in " + bore);
         }
+        if (belt.isPresent() && (belt.get().length() > pan.flat() || belt.get().frame() > pan.wide())) {
+            throw new IllegalArgumentException("a belt that goes in its pan: " + belt.get());
+        }
+    }
+
+    /** One the tyre stands still on, on its pan. */
+    public Post(final double stroke, final double bore, final double rod, final double wall, final double pressure,
+                final Saddle saddle, final Pan pan) {
+        this(stroke, bore, rod, wall, pressure, saddle, pan, Optional.empty());
+    }
+
+    /** The same, {@code running} on its pan. */
+    public Post with(final Belt running) {
+        return new Post(stroke, bore, rod, wall, pressure, saddle, pan, Optional.of(running));
+    }
+
+    /** Whether a tyre {@code radius} high at its axle and {@code across} wide stands on it. */
+    public boolean takes(final double radius, final double across) {
+        return belt.map(b -> across < b.wide()).orElseGet(() -> pan.takes(radius, across));
     }
 
     /** How long its barrel is. */
@@ -38,9 +61,10 @@ public record Post(double stroke, double bore, double rod, double wall, double p
         return FOOT + CUSHION + PISTON + stroke + HEAD;
     }
 
-    /** How high the pan's top is over the bed, the ram half way. */
+    /** How high what the tyre stands on is over the bed, the ram half way. */
     public double standing() {
-        return saddle.thick() + barrel() + SHOWN + stroke / 2 + CELL + pan.thick();
+        return saddle.thick() + barrel() + SHOWN + stroke / 2 + CELL + pan.thick()
+                + belt.map(Belt::high).orElse(0.0);
     }
 
     /** How far up or down of half way it goes. */

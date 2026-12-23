@@ -3,6 +3,7 @@ package melons.innocent.extended.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
@@ -65,7 +66,7 @@ public record FrontDifferential(Vec3 middle, double pinion, double tipped, Map<S
         named.put("side, right", side());
         named.put("side, left", middle.minus(ACROSS.times(SIDE)));
         named.put("propeller shaft", flange().at());
-        return CAST.part(NAME, Group.DRIVELINE, false, named, form());
+        return CAST.part(NAME, Group.DRIVELINE, false, named, form()).as(new DriveParts.Differential());
     }
 
     private Mesh form() {

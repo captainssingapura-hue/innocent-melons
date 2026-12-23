@@ -24,7 +24,6 @@ import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Platform;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.wheels.Rim;
-import melons.innocent.vehiclelab.wheels.RimDesign;
 import melons.innocent.vehiclelab.wheels.WheelSize;
 
 import java.util.ArrayList;
@@ -49,7 +48,7 @@ record IndependentRear(IndependentPoints points, RearSpring spring) implements R
     @Override
     public List<Connection> joined(final Platform frame) {
         final Shapes shapes = new Shapes(ROUND);
-        final Rim rim = RimDesign.SPOKED.rim(shapes);
+        final Rim rim = points.end().rim(shapes);
         final Corner corner = points.end().corner(points, rim, shapes);
         final RearSubframe subframe = new RearSubframe(points, points.run());
         final List<Connection> joined = new ArrayList<>(new FiveLinkAxle(points, subframe, spring, shapes).joined(

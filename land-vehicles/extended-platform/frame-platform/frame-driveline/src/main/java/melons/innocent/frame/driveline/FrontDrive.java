@@ -5,6 +5,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.driveline.FrontDifferential;
 import melons.innocent.extended.driveline.PropellerShaft;
+import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.extended.rear.HalfShaft;
 import melons.innocent.extended.travel.Moved;
@@ -94,7 +95,7 @@ public record FrontDrive(PickupFrame frame, Flange output) {
         named.put("inner", differential().side());
         named.put("outer", hub);
         return new Making(new Made(Material.STEEL, true)).part(HALF, Group.DRIVELINE, true, named,
-                half().to(hub, new Vec3(1, 0, 0)));
+                half().to(hub, new Vec3(1, 0, 0))).as(new DriveParts.HalfShaft());
     }
 
     private Shapes shapes() {

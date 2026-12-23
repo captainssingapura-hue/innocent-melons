@@ -57,6 +57,12 @@ record BeltLayout() {
         return new Turned(new Spot(-12.6, 6), 3.4, true);
     }
 
+    /** How many times {@code turned} goes round to the crank's once: less than nought, the other way. */
+    double faster(final Turned turned) {
+        final double more = THICK / 2 + 0.02;
+        return (crank().round() + more) / (turned.round() + more) * (turned.backed() ? -1 : 1);
+    }
+
     /** All of them, in the order it comes to them. */
     List<Turned> all() {
         return List.of(crank(), idler(), alternator(), upperIdler(), pump(), compressor(), tensioner());

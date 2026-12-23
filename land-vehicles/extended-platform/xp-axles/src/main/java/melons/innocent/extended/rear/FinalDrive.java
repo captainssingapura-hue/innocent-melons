@@ -2,6 +2,7 @@ package melons.innocent.extended.rear;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Joining;
@@ -54,7 +55,7 @@ public record FinalDrive(FiveLinkPoints points, SubframeRun run, Shapes shapes) 
         named.put("inner", differential().side());
         named.put("outer", points.hub());
         return STEEL.part(points.called() + "half shaft", Group.DRIVELINE, true, named,
-                halfShaft().to(points.hub(), new Vec3(1, 0, 0)));
+                halfShaft().to(points.hub(), new Vec3(1, 0, 0))).as(new DriveParts.HalfShaft());
     }
 
     private Differential differential() {

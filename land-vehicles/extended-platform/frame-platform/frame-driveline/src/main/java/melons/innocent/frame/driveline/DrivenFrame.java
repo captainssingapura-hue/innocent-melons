@@ -84,7 +84,7 @@ public record DrivenFrame(RollingFrame rolling, EngineFigures figures) {
         return new FrameSoFar(rolling.frame()).stood(platform());
     }
 
-    private EngineInFrame engine() {
+    EngineInFrame engine() {
         return new EngineInFrame(rolling.frame(), figures);
     }
 }

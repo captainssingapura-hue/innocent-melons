@@ -2,6 +2,7 @@ package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.frame.spec.ArmBracket;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
@@ -64,7 +65,8 @@ record Wishbones(FrontPoints points, Shapes shapes) {
         made.addAll(eyes(points.frame().suspension().upper(), hinge, 2.4, 1.5));
         made.add(new Sleeve(ball, UP, 3, 2.3, 1.2, ROUND).mesh());
         made.add(new BallJoint(ball, UP.times(-1), 1.4, 5, ROUND).mesh());
-        return CAST.part("front upper wishbone", Group.LINKS, true, named(hinge, ball), shapes.joined(made));
+        return CAST.part("front upper wishbone", Group.LINKS, true, named(hinge, ball), shapes.joined(made))
+                .as(new AxleParts.UpperWishbone());
     }
 
     /** The lower one, which the wheel's load comes in by and the damper stands on. */
@@ -91,7 +93,8 @@ record Wishbones(FrontPoints points, Shapes shapes) {
         final Map<String, Vec3> named = named(hinge, ball);
         named.put("damper", foot);
         named.put("anti-roll link", link);
-        return CAST.part("front lower wishbone", Group.LINKS, true, named, shapes.joined(made));
+        return CAST.part("front lower wishbone", Group.LINKS, true, named, shapes.joined(made))
+                .as(new AxleParts.LowerWishbone());
     }
 
     /** The upper hinge's bolts. */
@@ -121,7 +124,7 @@ record Wishbones(FrontPoints points, Shapes shapes) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("front bush", hinge.getFirst());
         named.put("rear bush", hinge.getLast());
-        return STEEL.part(name, Group.LINKS, true, named, shapes.joined(made));
+        return STEEL.part(name, Group.LINKS, true, named, shapes.joined(made)).as(new AxleParts.WishboneBolts());
     }
 
     private Map<String, Vec3> named(final List<Vec3> hinge, final Vec3 ball) {

@@ -2,6 +2,7 @@ package melons.innocent.glm.model;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
@@ -55,7 +56,7 @@ record FrontLinks(FrontPoints points, Shapes shapes) {
         named.put("inner", in);
         named.put("outer", out);
         named.put("fork", points.fork());
-        return FORGED.part("front control arm", Group.LINKS, true, named, form);
+        return FORGED.part("front control arm", Group.LINKS, true, named, form).as(new AxleParts.ControlArm());
     }
 
     /** The control arm's ball joint, bolted in the housing, the arm's outer bush on it. */
@@ -63,7 +64,7 @@ record FrontLinks(FrontPoints points, Shapes shapes) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("ball", points.controlArmOuter());
         return STEEL.part("front control arm ball joint", Group.LINKS, true, named,
-                new BallJoint(points.controlArmOuter(), UP, 1.8, 9, ROUND).mesh());
+                new BallJoint(points.controlArmOuter(), UP, 1.8, 9, ROUND).mesh()).as(new AxleParts.BallJoint());
     }
 
     /** The guide link: its big bush across the car in the front mount, its ball pin up into the housing. */
@@ -101,7 +102,7 @@ record FrontLinks(FrontPoints points, Shapes shapes) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("inner", in);
         named.put("outer", out);
-        return STEEL.part("tie rod", Group.STEERING, true, named, shapes.joined(made));
+        return STEEL.part("tie rod", Group.STEERING, true, named, shapes.joined(made)).as(new AxleParts.TieRod());
     }
 
     /** An upper link, bowed {@code bow} in plan, its ball pin pressed in at the housing, pointing down into it. */
@@ -118,6 +119,6 @@ record FrontLinks(FrontPoints points, Shapes shapes) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("inner", inner);
         named.put("outer", outer);
-        return FORGED.part("front " + name, Group.LINKS, true, named, form);
+        return FORGED.part("front " + name, Group.LINKS, true, named, form).as(new AxleParts.LocatingLink());
     }
 }

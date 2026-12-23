@@ -6,6 +6,7 @@ import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.driveline.Gearbox;
 import melons.innocent.extended.driveline.PropellerShaft;
 import melons.innocent.extended.driveline.TransferCase;
+import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.axles.RearEnd;
@@ -92,7 +93,7 @@ public record RearDrive(PickupFrame frame, Carrying behind, RearEnd rear) {
         named.put("foot", rest());
         named.put("top", top);
         return new Making(new Made(Material.RUBBER, true)).part("gearbox mount", Group.DRIVELINE, false, named,
-                shapes().drum(rest(), top.minus(new Vec3(0, WEDGE, 0)), RUBBER));
+                shapes().drum(rest(), top.minus(new Vec3(0, WEDGE, 0)), RUBBER)).as(new DriveParts.GearboxMount());
     }
 
     /** {@code part} tipped with the engine, about its own first point. */

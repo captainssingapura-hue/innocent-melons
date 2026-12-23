@@ -69,6 +69,11 @@ public final class StoodOn {
                 .with(rack));
     }
 
+    /** Where {@code parts}, said against its body, are as it rests so. */
+    Posture carried(final Resting resting, final Posture parts) {
+        return parts.carried(List.copyOf(parts.parts().keySet()), body(resting)).raised(level.rack().ground());
+    }
+
     /** How its body has moved: leant and tipped about where its middle line meets the ground, and up. */
     private Moved body(final Resting resting) {
         final Vec3 middle = new Vec3(0, 0, 0);

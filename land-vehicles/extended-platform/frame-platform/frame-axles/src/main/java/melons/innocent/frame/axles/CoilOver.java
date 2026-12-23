@@ -2,6 +2,7 @@ package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.SpringTower;
 import melons.innocent.glm.core.Group;
@@ -63,7 +64,8 @@ record CoilOver(FrontPoints points, Shapes shapes) {
         named.put("spring seat", ends.seat());
         named.put("spring top", ends.top());
         named.put("top", points.damperTop());
-        return MADE.part("front damper", Group.DAMPERS, true, named, damper(points.damperFoot()));
+        return MADE.part("front damper", Group.DAMPERS, true, named, damper(points.damperFoot()))
+                .as(new AxleParts.Damper());
     }
 
     /** The damper's form with its foot at {@code foot}: its body as long as it is, its rod in or out of it. */
@@ -94,7 +96,7 @@ record CoilOver(FrontPoints points, Shapes shapes) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("top", under(points.damperFoot(), COIL_TOP));
         return new Making(new Made(Material.RUBBER, true)).part("front bump stop", Group.DAMPERS, true, named,
-                stop(points.damperFoot()));
+                stop(points.damperFoot())).as(new AxleParts.BumpStop());
     }
 
     /** The stop's form with the damper's foot at {@code foot}. */
@@ -119,7 +121,8 @@ record CoilOver(FrontPoints points, Shapes shapes) {
         named.put("seat", ends.seat());
         named.put("top", ends.top());
         return MADE.part("front coil spring", Group.SPRINGS, true, named,
-                new Coil(ends.seat(), ends.top(), REACH, WIRE, TURNS).mesh(new Shapes(12)));
+                new Coil(ends.seat(), ends.top(), REACH, WIRE, TURNS).mesh(new Shapes(12)))
+                .as(new AxleParts.CoilSpring());
     }
 
     /** How stiff the coil is, in newtons to the millimetre: its closed turns, which do not give, left out. */
@@ -136,7 +139,8 @@ record CoilOver(FrontPoints points, Shapes shapes) {
         return new Making(new Made(Material.STEEL, true)).part("front damper bolt", Group.DAMPERS, true, named,
                 shapes.joined(List.of(shapes.drum(foot.minus(along.times(4.9)), foot.plus(along.times(4.5)), 0.65),
                         new Shapes(6).drum(foot.minus(along.times(4.7)), foot.minus(along.times(3.7)), 1.3),
-                        new Shapes(6).drum(foot.plus(along.times(3.7)), foot.plus(along.times(4.5)), 1.3))));
+                        new Shapes(6).drum(foot.plus(along.times(3.7)), foot.plus(along.times(4.5)), 1.3))))
+                .as(new AxleParts.DamperBolt());
     }
 
     /** Where the coil sits and what it is up against, the damper's foot at {@code foot}. */

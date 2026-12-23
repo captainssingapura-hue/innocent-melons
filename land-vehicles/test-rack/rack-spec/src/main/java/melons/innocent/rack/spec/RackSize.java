@@ -5,9 +5,10 @@ package melons.innocent.rack.spec;
  */
 public enum RackSize {
 
-    /** For cars and pickups: a post for each wheel, 40 cm of movement, tyres to 35 cm wide. */
+    /** For cars and pickups: a post for each wheel, 40 cm of movement, a belt under each, tyres to 36 cm wide. */
     LIGHT(new RackFigures(new Bed(290, 620, 20, 6, 22),
-            new Post(40, 5, 4, 1.6, 21, new Saddle(60, 56, 4), new Pan(46, 44, 2, 6)),
+            new Post(40, 5, 4, 1.6, 21, new Saddle(60, 56, 4), new Pan(46, 52, 2, 6))
+            .with(new Belt(36, 0.1, 5, 40)),
             new Stand(15, 70, 5.5, 0.8, new Saddle(54, 34, 3)))),
 
     /** For trucks: longer, pans wide enough for twin tyres side by side, each post for a wheel of some ten tonnes. */

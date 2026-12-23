@@ -2,6 +2,7 @@ package melons.innocent.extended.rear;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
@@ -44,7 +45,7 @@ public record RearSprings(FiveLinkPoints points, RearSpring kind, Shapes shapes)
         named.put("seat", points.springSeat());
         named.put("top", points.springTop());
         return new Making(kind.made()).part(points.called() + kind.called(), Group.SPRINGS, true, named,
-                kind.between(points.springSeat(), square(), points.springTop(), shapes));
+                kind.between(points.springSeat(), square(), points.springTop(), shapes)).as(kind.kind());
     }
 
     /** How far over its foot the damper's body ends, all that is left being rod. */
@@ -57,7 +58,8 @@ public record RearSprings(FiveLinkPoints points, RearSpring kind, Shapes shapes)
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("foot", points.damperFoot());
         named.put("top", points.damperTop());
-        return DAMPER_MADE.part(points.called() + "damper", Group.DAMPERS, true, named, damper(points.damperFoot()));
+        return DAMPER_MADE.part(points.called() + "damper", Group.DAMPERS, true, named, damper(points.damperFoot()))
+                .as(new AxleParts.Damper());
     }
 
     /** The damper's form with its foot at {@code foot}: its body as long as it is, its rod in or out of it. */

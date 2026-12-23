@@ -46,6 +46,11 @@ public interface WheelEnd {
         return false;
     }
 
+    /** How far round the carrier's ring is, which the hub turns in. */
+    default double ring() {
+        return 7.5;
+    }
+
     /** How far over a ball joint the middle of its boss on the carrier is. */
     default double pinned() {
         return 3.4;

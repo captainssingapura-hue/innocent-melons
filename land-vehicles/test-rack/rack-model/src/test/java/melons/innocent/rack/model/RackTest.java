@@ -2,6 +2,8 @@ package melons.innocent.rack.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.travel.Posture;
+import melons.innocent.extended.travel.Spinning;
+import melons.innocent.extended.travel.Turns;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Overlapping;
@@ -53,7 +55,8 @@ class RackTest {
         assertEquals(List.of(), made.problems(1e-6));
         assertTrue(made.placed().keySet().stream().allMatch(p -> p.part().group() == Group.RACK
                 && p.part().kind().isPresent()));
-        assertEquals(1 + 2 * (6 * set(size).stance().feet().size() + 5 * set(size).stance().holds().size()),
+        final int post = size.figures().post().belt().isPresent() ? 11 : 6;
+        assertEquals(1 + 2 * (post * set(size).stance().feet().size() + 5 * set(size).stance().holds().size()),
                 made.placed().size());
         assertEquals(0, most(made, "rack bed", v -> -v.y()), 1e-9);
         assertTrue(new Weighing().kilograms(made) > 5_000, "heavy enough not to be shaken by what it shakes");
@@ -76,11 +79,11 @@ class RackTest {
     void theTyresGroundWhereItSaysAndEachPostItsOwn() {
         final RackSet level = set(RackSize.LIGHT);
         final RackFigures rack = level.rack();
-        assertEquals(114, rack.ground(), 1e-9);
+        assertEquals(125.2, rack.ground(), 1e-9);
         final Assembled made = new Rack(level.at(new Heights(2).left(0, 12))).assembled();
-        assertEquals(rack.ground() + 12, tyre(made, "left front post wheel pan"), 1e-9);
-        assertEquals(rack.ground(), tyre(made, "right front post wheel pan"), 1e-9);
-        assertEquals(rack.ground(), tyre(made, "left rear post wheel pan"), 1e-9);
+        assertEquals(rack.ground() + 12, tyre(made, "left front post belt"), 1e-9);
+        assertEquals(rack.ground(), tyre(made, "right front post belt"), 1e-9);
+        assertEquals(rack.ground(), tyre(made, "left rear post belt"), 1e-9);
         assertEquals(12, tyre(made, "left front post load cell", "top") - tyre(made, "right front post load cell",
                 "top"), 1e-9);
     }
@@ -88,8 +91,27 @@ class RackTest {
     @Test
     void itsJawsRoundWhatTheyHoldAndLetDown() {
         final RackSet level = set(RackSize.LIGHT);
-        assertEquals(114 + 35, tyre(new Rack(level.holding(true)).assembled(), "right front stand jaw", "held"), 1e-9);
-        assertEquals(114 + 15 - 12, tyre(new Rack(level).assembled(), "right front stand jaw", "held"), 1e-9);
+        assertEquals(125.2 + 35, tyre(new Rack(level.holding(true)).assembled(), "right front stand jaw", "held"),
+                1e-9);
+        assertEquals(125.2 + 15 - 12, tyre(new Rack(level).assembled(), "right front stand jaw", "held"), 1e-9);
+    }
+
+    /** Each drum round once as its belt goes as far as it is round, its top backward under a wheel going ahead. */
+    @Test
+    void itsDrumsAsItsBeltsRun() {
+        final Rack rack = new Rack(set(RackSize.LIGHT));
+        final Assembled made = rack.assembled();
+        assertEquals(8, rack.spinning().size());
+        for (final Spinning drum : rack.spinning()) {
+            final PartAt part = part(made, drum.part());
+            final Vec3 middle = made.at(part).plus(part.point("middle").at());
+            assertEquals(0, drum.about().at().minus(middle).length(), 1e-9, drum.part());
+            final Vec3 top = middle.plus(new Vec3(0, 5, 0));
+            assertTrue(drum.moved(new Turns().on(Map.of(drum.shaft(), 60.0), 0.05)).of(top).z() < top.z() - 1);
+            assertEquals(0, drum.moved(new Turns().on(Map.of(drum.shaft(), 60.0), 1)).of(top).minus(top).length(),
+                    1e-9);
+        }
+        assertEquals(0, new Rack(set(RackSize.HEAVY)).spinning().size());
     }
 
     /** Whether put together so, or put together level and its parts moved: it is the same. */

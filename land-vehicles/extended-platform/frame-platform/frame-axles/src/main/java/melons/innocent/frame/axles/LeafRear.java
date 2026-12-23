@@ -1,5 +1,6 @@
 package melons.innocent.frame.axles;
 
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.extended.travel.Moved;
 import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.Springing;
@@ -19,7 +20,6 @@ import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Platform;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.wheels.Rim;
-import melons.innocent.vehiclelab.wheels.RimDesign;
 import melons.innocent.vehiclelab.wheels.WheelSize;
 
 import java.util.ArrayList;
@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The light pickup's live rear axle on leaf springs, joined to its frame part to part: each spring bolted by its front
+ * A pickup's live rear axle on leaf springs, joined to its frame part to part: each spring bolted by its front
  * eye in its hanger and hung by its rear one in a shackle; the axle on the springs, held by U-bolts; the wheels' ends
  * on the axle's, the same as the independent axle's but for its links; and a damper each side. A rubber stop is
  * under each rail, over the axle, and a motor on each caliper for parking. It has no anti-roll bar, as light pickups
@@ -42,10 +42,31 @@ record LeafRear(LeafPoints points) implements RearEnd {
 
     @Override
     public List<Connection> joined(final Platform frame) {
+        final Part axle = axle();
+        final List<Connection> joined = new ArrayList<>(sprung(new InFrame(frame), axle));
+        joined.addAll(ends(axle));
+        joined.add(new Connection(LeafMounts.STOP, new InFrame(frame).named("rear rail"), LeafMounts.STOP,
+                new RailStop(points).part(), "rail", Joining.BOLTED));
+        return joined;
+    }
+
+    /** Its housing. */
+    Part axle() {
+        return new LiveAxle(points, new Shapes(ROUND)).part();
+    }
+
+    /** How its parts are joined to {@code axle} with no frame over it. */
+    List<Connection> alone(final Part axle) {
+        final List<Connection> joined = new ArrayList<>(own(spring(), shackle(), damper(), axle));
+        joined.addAll(ends(axle));
+        return joined;
+    }
+
+    /** What is at the ends of {@code axle}. */
+    private List<Connection> ends(final Part axle) {
         final Shapes shapes = new Shapes(ROUND);
-        final Part axle = new LiveAxle(points, shapes).part();
-        final List<Connection> joined = new ArrayList<>(sprung(new InFrame(frame), shapes, axle));
-        final Rim rim = RimDesign.SPOKED.rim(shapes);
+        final List<Connection> joined = new ArrayList<>();
+        final Rim rim = points.end().rim(shapes);
         final Corner corner = points.end().corner(points, rim, shapes);
         final Part carrier = corner.carrier();
         joined.add(new Connection("rear axle, end", axle, "end, right", carrier, "hub", Joining.BOLTED));
@@ -53,8 +74,6 @@ record LeafRear(LeafPoints points) implements RearEnd {
                 .to(carrier));
         joined.add(new ParkingBrake(points.end(), shapes).joined(joined.stream().map(Connection::carried)
                 .filter(p -> p.name().equals("rear brake caliper")).findFirst().orElseThrow()));
-        joined.add(new Connection(LeafMounts.STOP, new InFrame(frame).named("rear rail"), LeafMounts.STOP,
-                new RailStop(points).part(), "rail", Joining.BOLTED));
         return joined;
     }
 
@@ -97,21 +116,38 @@ record LeafRear(LeafPoints points) implements RearEnd {
     }
 
     /** The springs from the frame, the axle on them, and the dampers. */
-    private List<Connection> sprung(final InFrame frame, final Shapes shapes, final Part axle) {
+    private List<Connection> sprung(final InFrame frame, final Part axle) {
         final Part spring = spring();
-        final LeafHardware hardware = new LeafHardware(points, shapes);
-        final Part shackle = hardware.shackle();
-        final Part damper = new EyedDamper(points.damperFoot(), points.damperTop(), shapes).part("rear damper");
-        return List.of(new Connection(spring.name() + ", front eye", frame.named(points.mounts().front().name()),
-                        "bolt", spring, "front eye", Joining.BUSHED),
+        final Part shackle = shackle();
+        final Part damper = damper();
+        final List<Connection> joined = new ArrayList<>(List.of(
+                new Connection(spring.name() + ", front eye", frame.named(points.mounts().front().name()), "bolt",
+                        spring, "front eye", Joining.BUSHED),
                 new Connection(shackle.name() + ", pivot", frame.named(points.mounts().back().name()), "bolt", shackle,
-                        "pivot", Joining.BUSHED),
+                        "pivot", Joining.BUSHED)));
+        joined.addAll(own(spring, shackle, damper, axle));
+        joined.add(new Connection(damper.name() + ", top", frame.named(points.mounts().damper().name()), "bolt",
+                damper, "top", Joining.BUSHED));
+        return joined;
+    }
+
+    /** How they are joined to each other, whatever holds them. */
+    private List<Connection> own(final Part spring, final Part shackle, final Part damper, final Part axle) {
+        return List.of(
                 new Connection(spring.name() + ", rear eye", shackle, "eye", spring, "rear eye", Joining.BUSHED),
                 new Connection("rear axle on its springs", spring, "pad", axle, "pad, right", Joining.BOLTED),
-                new Connection("rear spring U-bolts", axle, "pad, right", hardware.bolts(), "pad", Joining.BOLTED),
-                new Connection(damper.name() + ", foot", axle, "damper, right", damper, "foot", Joining.BUSHED),
-                new Connection(damper.name() + ", top", frame.named(points.mounts().damper().name()), "bolt", damper,
-                        "top", Joining.BUSHED));
+                new Connection("rear spring U-bolts", axle, "pad, right",
+                        new LeafHardware(points, new Shapes(ROUND)).bolts(), "pad", Joining.BOLTED),
+                new Connection(damper.name() + ", foot", axle, "damper, right", damper, "foot", Joining.BUSHED));
+    }
+
+    private Part shackle() {
+        return new LeafHardware(points, new Shapes(ROUND)).shackle();
+    }
+
+    private Part damper() {
+        return new EyedDamper(points.damperFoot(), points.damperTop(), points.axle().damper(), new Shapes(ROUND))
+                .part("rear damper");
     }
 
     private Part spring() {
@@ -120,6 +156,6 @@ record LeafRear(LeafPoints points) implements RearEnd {
         named.put("pad", points.seat());
         named.put("rear eye", points.rearEye());
         return new Making(new Made(Material.STEEL, false)).part("rear leaf spring", Group.SPRINGS, true, named,
-                points.spring().mesh(points.standing()));
+                points.spring().mesh(points.standing())).as(new AxleParts.LeafSpring());
     }
 }

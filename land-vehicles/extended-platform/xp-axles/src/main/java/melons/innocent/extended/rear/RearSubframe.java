@@ -2,6 +2,7 @@ package melons.innocent.extended.rear;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Joining;
@@ -67,14 +68,16 @@ public final class RearSubframe {
                 onSide.put(link + " clevis", feet.get(link));
             }
         }
-        this.tube = STEEL.part("tube cross member", Group.SUBFRAMES, false, onTubeMember, pieces.tubeCrossMember());
-        this.side = STEEL.part("side member", Group.SUBFRAMES, true, onSide, pieces.sideMember());
+        this.tube = STEEL.part("tube cross member", Group.SUBFRAMES, false, onTubeMember, pieces.tubeCrossMember())
+                .as(new AxleParts.SubframeCrossMember());
+        this.side = STEEL.part("side member", Group.SUBFRAMES, true, onSide, pieces.sideMember())
+                .as(new AxleParts.SubframeSideMember());
         final Map<String, Vec3> onPressed = new LinkedHashMap<>();
         onPressed.put("middle", lines.webMiddle());
         both(onPressed, "side member", lines.webEnd());
         both(onPressed, "differential mount", lines.diffPlateAt());
         this.pressed = STEEL.part("pressed cross member", Group.SUBFRAMES, false, onPressed,
-                pieces.pressedCrossMember());
+                pieces.pressedCrossMember()).as(new AxleParts.SubframeCrossMember());
         this.frontSleeve = sleeve("front mount sleeve", true, pieces.mountSleeve(points.mountFront()).mesh(),
                 points.mountFront());
         this.backSleeve = sleeve("back mount sleeve", true, pieces.mountSleeve(points.mountBack()).mesh(),
@@ -139,13 +142,14 @@ public final class RearSubframe {
         named.put("pivot", inner);
         feet.put(link, made.foot());
         onTube.put(link, high);
-        clevises.put(link, STEEL.part(link + " clevis", Group.SUBFRAMES, true, named, made.mesh()));
+        clevises.put(link, STEEL.part(link + " clevis", Group.SUBFRAMES, true, named, made.mesh())
+                .as(new AxleParts.LinkClevis()));
     }
 
     private Part sleeve(final String name, final boolean paired, final Mesh form, final Vec3 at) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("centre", at);
-        return STEEL.part(name, Group.SUBFRAMES, paired, named, form);
+        return STEEL.part(name, Group.SUBFRAMES, paired, named, form).as(new AxleParts.SubframeSleeve());
     }
 
     /** {@code name} on the right at {@code at}, and its mirror on the left. */

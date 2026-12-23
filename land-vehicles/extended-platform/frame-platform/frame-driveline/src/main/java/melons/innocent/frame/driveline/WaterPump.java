@@ -8,6 +8,7 @@ import melons.innocent.extended.rear.Flange;
 import melons.innocent.glm.core.Carrying;
 import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
+import melons.innocent.glm.existences.EngineParts;
 import melons.innocent.vehiclelab.forms.Outlines;
 import melons.innocent.vehiclelab.forms.Plate;
 import melons.innocent.vehiclelab.forms.Shapes;
@@ -34,10 +35,9 @@ record WaterPump(Carrying ahead, BeltLayout layout) {
     private static final double BACK = 3.25;
     /** How far ahead its foot's face is, its case's, its necks' middles and their ends. */
     static final double FOOT = 4.25;
-    private static final double CASE = 6.3;
+    static final double CASE = 6.3;
     private static final double MIDDLE = 5.2;
     private static final double END = 14;
-    private static final double BORE = 0.8;
     private static final Vec3 OUT = new Vec3(0, 27.9, END);
     private static final Vec3 IN = new Vec3(-11.5, 26, END);
 
@@ -50,7 +50,7 @@ record WaterPump(Carrying ahead, BeltLayout layout) {
         return new Flange(ahead.at(IN), ahead.way(OnTheFront.AHEAD));
     }
 
-    /** It, its pulley on it. */
+    /** It, but for its pulley. */
     Part part() {
         final OnTheFront front = new OnTheFront(ahead);
         final Spot at = layout.pump().at();
@@ -65,12 +65,10 @@ record WaterPump(Carrying ahead, BeltLayout layout) {
                 new Plate(new Around(foot).outline(), List.of(), new Vec3(0, 0, (BACK + FOOT) / 2),
                         new Vec3(1, 0, 0), new Vec3(0, 1, 0), FOOT - BACK).mesh(),
                 shapes.drum(front.at(at, FOOT), front.at(at, CASE), 5.4),
-                shapes.drum(front.at(at, CASE), front.at(at, BeltLayout.AHEAD + 1.9), BORE),
-                front.pulley(layout.pump(), BORE),
                 neck(new Vec3(0, 23, MIDDLE), OUT), neck(new Vec3(-4.2, 21, MIDDLE), IN)));
-        return front.part(NAME, Material.ALUMINIUM, true, front.named("cover", new Vec3(0, 0, 0), "belt",
-                front.at(at, BeltLayout.AHEAD), "idler", front.at(idler, FOOT), "out", OUT, "in", IN),
-                shapes.joined(made));
+        return front.part(NAME, Material.ALUMINIUM, true, front.named("cover", new Vec3(0, 0, 0), "shaft",
+                front.at(at, CASE), "idler", front.at(idler, FOOT), "out", OUT, "in", IN),
+                shapes.joined(made)).as(new EngineParts.WaterPump());
     }
 
     /** A neck from its case, along the cover and then ahead. */

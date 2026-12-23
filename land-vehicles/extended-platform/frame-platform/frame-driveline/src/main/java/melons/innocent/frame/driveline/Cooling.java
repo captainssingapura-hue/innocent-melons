@@ -2,6 +2,7 @@ package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.extended.pipes.Bends;
 import melons.innocent.extended.pipes.BentPipe;
 import melons.innocent.extended.rear.Flange;
@@ -65,7 +66,8 @@ public record Cooling(BeltDriven driven) {
         named.put("pump", from.at());
         named.put("radiator", to.at());
         return new Making(new Made(Material.RUBBER, true)).part(name, Group.COOLING, false, named,
-                new BentPipe(new Bends(all, BENT).course(), BORE + WALL, WALL, 24).mesh());
+                new BentPipe(new Bends(all, BENT).course(), BORE + WALL, WALL, 24).mesh())
+                .as(new ServiceParts.RadiatorHose());
     }
 
     /** How its parts are joined to what is {@code made} so far, and to each other. */

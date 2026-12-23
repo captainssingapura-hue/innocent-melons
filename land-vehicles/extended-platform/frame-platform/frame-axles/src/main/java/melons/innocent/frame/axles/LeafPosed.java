@@ -86,8 +86,8 @@ record LeafPosed(LeafPoints points) {
         all.put(RIGHT + LeafMounts.STOP, new Placed(stop.with(axle.of(new Vec3(stop.top().x(), points.middle().y(),
                 points.middle().z())).y())));
         final Vec3 foot = axle.of(points.damperFoot());
-        all.put(RIGHT + "rear damper", new Placed(Optional.of(new EyedDamper(foot, points.damperTop(), shapes)
-                .part("rear damper").form()), new Moved(p -> p.plus(foot))));
+        all.put(RIGHT + "rear damper", new Placed(Optional.of(new EyedDamper(foot, points.damperTop(),
+                points.axle().damper(), shapes).part("rear damper").form()), new Moved(p -> p.plus(foot))));
         return new Posture(all);
     }
 }

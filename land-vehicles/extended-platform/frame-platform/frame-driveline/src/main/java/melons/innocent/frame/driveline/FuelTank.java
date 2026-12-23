@@ -3,6 +3,7 @@ package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.extended.pipes.Bends;
 import melons.innocent.extended.pipes.Vessel;
 import melons.innocent.frame.axles.InFrame;
@@ -71,7 +72,7 @@ public record FuelTank(PickupFrame frame) {
         named.put("rear top", held(1).point("tongue 1").at().plus(slung(1)));
         return MOULDED.part(NAME, Group.FUEL, false, named, shapes.joined(List.of(vessel().mesh(),
                 shapes.drum(pump, pump.plus(up.times(1)), 7), shapes.drum(pump, pump.plus(up.times(2)), 4.5),
-                shapes.drum(filler, filler.plus(new Vec3(-1, 4, 0)), 2.4))));
+                shapes.drum(filler, filler.plus(new Vec3(-1, 4, 0)), 2.4)))).as(new ServiceParts.FuelTank());
     }
 
     /** Its two straps, from the front brackets under it to the rear ones. */
@@ -99,7 +100,7 @@ public record FuelTank(PickupFrame frame) {
             made.add(shapes.drum(front.plus(new Vec3(0, 0, -2 * off)), front.plus(new Vec3(0, 0, -2 * off - 0.9)), 0.9));
             made.add(shapes.drum(rear.plus(new Vec3(0, 0, 2 * off)), rear.plus(new Vec3(0, 0, 2 * off + 0.9)), 0.9));
         }
-        return STEEL.part(STRAPS, Group.FUEL, false, named, shapes.joined(made));
+        return STEEL.part(STRAPS, Group.FUEL, false, named, shapes.joined(made)).as(new ServiceParts.FuelTankStraps());
     }
 
     /** How they are joined to what is {@code made} so far. */

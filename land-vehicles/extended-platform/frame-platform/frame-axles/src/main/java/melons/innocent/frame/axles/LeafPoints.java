@@ -9,45 +9,43 @@ import melons.innocent.frame.spec.PickupFrame;
 import java.util.Map;
 
 /**
- * The points the light pickup's live rear axle is made to, on its right. Its frame says where the springs are held and
+ * The points a live rear axle on leaf springs is made to, on its right. Its frame says where the springs are held and
  * its tyres how high the axle is; the spring between them lies level on the axle, bent just as much as takes its front
  * eye to its hanger, and its shackle is as long as is left behind.
  *
- * @param frame the frame it is under
- * @param end   where its wheels are
+ * @param over what the frame it is under has over it
+ * @param axle how big it is
  */
-record LeafPoints(PickupFrame frame, RearWheel end) implements WheelEnd {
+record LeafPoints(OverAxle over, LeafAxle axle) implements WheelEnd {
 
-    /** How round the axle's tubes are, and how far over its middle the springs stand on it. */
-    static final double TUBE = 4.2;
-    static final double PERCH = 4.8;
-
-    /** Under the light pickup. */
+    /** The one that goes under {@code frame}. */
     LeafPoints(final PickupFrame frame) {
-        this(frame, new RearWheel(frame));
+        this(new OverAxle(frame), new SizedAxle(frame.size()).leaf());
     }
 
     LeafMounts mounts() {
-        if (frame.rearSuspension() instanceof final LeafMounts mounts) {
-            return mounts;
-        }
-        throw new IllegalArgumentException("a frame made for " + frame.kind() + ", not for leaf springs");
+        return over.mounts();
+    }
+
+    /** Where its wheels are. */
+    RearWheel end() {
+        return new RearWheel(mounts().axle(), axle.ends());
     }
 
     /** The spring, as long ahead of its middle as reaches its hanger. */
     LeafSpring spring() {
-        final LeafSpring any = new LeafSpring(0);
-        return new LeafSpring(any.clamped() + Math.atan2(run(any), 1 / curve() - rise(any)) / curve());
+        final LeafSpring any = axle.pack();
+        return any.reaching(any.clamped() + Math.atan2(run(any), 1 / curve() - rise(any)) / curve());
     }
 
     /** How it lies, standing. */
     Bent standing() {
-        return new Bent(main(new LeafSpring(0)), 0, curve(), new LeafSpring(0).clamped());
+        return new Bent(main(axle.pack()), 0, curve(), axle.pack().clamped());
     }
 
     /** One over how round it is bent: round enough to be level where it is clamped and go through its front eye. */
     private double curve() {
-        final LeafSpring any = new LeafSpring(0);
+        final LeafSpring any = axle.pack();
         final double run = run(any);
         final double rise = rise(any);
         return 2 * rise / (run * run + rise * rise);
@@ -68,7 +66,7 @@ record LeafPoints(PickupFrame frame, RearWheel end) implements WheelEnd {
 
     /** Where the spring stands on the axle. */
     Vec3 seat() {
-        return end.at(mounts().front().out(), PERCH, 0);
+        return end().at(mounts().front().out(), axle.housing().perch(), 0);
     }
 
     Vec3 frontEye() {
@@ -88,14 +86,14 @@ record LeafPoints(PickupFrame frame, RearWheel end) implements WheelEnd {
         return at(mounts().damper());
     }
 
-    /** Behind the axle's tube, under its middle. */
+    /** Behind the axle's tube or ahead of it, under its middle. */
     Vec3 damperFoot() {
-        return end.at(mounts().damper().out(), -6, -10);
+        return end().at(mounts().damper().out(), -axle.foot(), -axle.behind());
     }
 
     /** The axle's own middle, on the frame's. */
     Vec3 middle() {
-        return end.at(0, 0, 0);
+        return end().at(0, 0, 0);
     }
 
     private Vec3 at(final BoltHanger hanger) {
@@ -109,27 +107,27 @@ record LeafPoints(PickupFrame frame, RearWheel end) implements WheelEnd {
 
     @Override
     public Vec3 wheel() {
-        return end.middle();
+        return end().middle();
     }
 
     @Override
     public Vec3 hub() {
-        return end.hub();
+        return end().hub();
     }
 
     @Override
     public Vec3 disc() {
-        return end.disc();
+        return end().disc();
     }
 
     @Override
     public Vec3 hubFace() {
-        return end.face();
+        return end().face();
     }
 
     @Override
     public Vec3 caliper() {
-        return end.caliper();
+        return end().caliper();
     }
 
     /** No link meets it: it is bolted to the axle. */
@@ -146,5 +144,10 @@ record LeafPoints(PickupFrame frame, RearWheel end) implements WheelEnd {
     @Override
     public boolean forged() {
         return false;
+    }
+
+    @Override
+    public double ring() {
+        return axle.ends().ring();
     }
 }

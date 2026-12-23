@@ -3,6 +3,7 @@ package melons.innocent.extended.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
@@ -56,7 +57,7 @@ public record Gearbox(Vec3 engine, Vec3 rest, Shapes shapes) {
         named.put("converter", at(1.5));
         named.put("rest", rest);
         named.put("transfer case", at(CASE));
-        return CAST.part("gearbox", Group.DRIVELINE, false, named, form());
+        return CAST.part("gearbox", Group.DRIVELINE, false, named, form()).as(new DriveParts.AutomaticGearbox());
     }
 
     /** The torque converter in its bell, turned by the engine's flywheel. */
@@ -65,7 +66,8 @@ public record Gearbox(Vec3 engine, Vec3 rest, Shapes shapes) {
         named.put("front", at(1.5));
         return STEEL.part("torque converter", Group.DRIVELINE, false, named, shapes.joined(List.of(
                 shapes.drum(at(1.5), at(4.5), CONVERTER - 1), shapes.drum(at(4.4), at(10), CONVERTER),
-                shapes.drum(at(9.9), at(12), CONVERTER - 2.5), shapes.drum(at(11.9), at(18), 2.6))));
+                shapes.drum(at(9.9), at(12), CONVERTER - 2.5), shapes.drum(at(11.9), at(18), 2.6))))
+                .as(new DriveParts.TorqueConverter());
     }
 
     private Mesh form() {

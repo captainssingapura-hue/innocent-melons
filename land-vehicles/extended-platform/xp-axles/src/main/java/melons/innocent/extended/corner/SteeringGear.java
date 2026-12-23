@@ -2,6 +2,7 @@ package melons.innocent.extended.corner;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
@@ -53,7 +54,8 @@ public record SteeringGear(Vec3 end, Vec3 mount, Shapes shapes) {
         named.put("node mount, left", mirrored(mount, -1));
         named.put("rack end, right", end);
         named.put("rack end, left", left);
-        return CAST.part("steering gear", Group.STEERING, false, named, shapes.joined(made));
+        return CAST.part("steering gear", Group.STEERING, false, named, shapes.joined(made))
+                .as(new AxleParts.SteeringGear());
     }
 
     private Vec3 mirrored(final Vec3 p, final int side) {

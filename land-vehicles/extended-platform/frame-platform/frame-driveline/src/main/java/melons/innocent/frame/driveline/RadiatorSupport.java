@@ -3,6 +3,7 @@ package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.frame.spec.BodyMount;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.glm.core.Group;
@@ -67,7 +68,7 @@ record RadiatorSupport(PickupFrame frame) {
         named.put("arm", foot());
         named.put("support", foot().plus(up.times(RUBBER + 2 * GAP)));
         return SOFT.part(MOUNT, Group.COOLING, true, named, new Sleeve(foot().plus(up.times(RUBBER / 2 + GAP)), up,
-                RUBBER, RUBBER_ROUND, 0.7, ROUND).mesh());
+                RUBBER, RUBBER_ROUND, 0.7, ROUND).mesh()).as(new ServiceParts.BodyMount());
     }
 
     /** It: two bars across and two uprights, all square tube. */
@@ -88,7 +89,7 @@ record RadiatorSupport(PickupFrame frame) {
         named.put("mount, left", new Vec3(-right.x(), right.y(), right.z()));
         named.put("radiator", new Vec3(radiator.tank(), low() + BAR, along));
         return new Making(new Made(Material.STEEL, false)).part(NAME, Group.COOLING, false, named,
-                new Shapes(12).joined(made));
+                new Shapes(12).joined(made)).as(new ServiceParts.RadiatorSupport());
     }
 
     /** Four sheets, a tube {@code reach} long, across or upright, {@code thick} the other way and as deep as all. */
@@ -120,6 +121,7 @@ record RadiatorSupport(PickupFrame frame) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("support", new Vec3(radiator.tank(), low() + BAR, radiator.along()));
         named.put("pin", radiator.pin(false));
-        return SOFT.part(RUBBERS, Group.COOLING, false, named, new Shapes(ROUND).joined(made));
+        return SOFT.part(RUBBERS, Group.COOLING, false, named, new Shapes(ROUND).joined(made))
+                .as(new ServiceParts.RadiatorRubbers());
     }
 }

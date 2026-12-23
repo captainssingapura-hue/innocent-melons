@@ -2,6 +2,7 @@ package melons.innocent.extended.corner;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
@@ -45,6 +46,11 @@ public record Corner(WheelEnd points, Shapes shapes, double inside, Brake brake,
     private static final double SHIELD_PAST = 1.5;
     private static final double SHIELD_IN = 8;
     private static final double SHIELD_GAP = 40;
+    /** How far round a bigger hub its hole is. */
+    private static final double SHIELD_ROUND = 0.2;
+    /** How far off the wheel's barrel it is kept, its disc nearly filling the wheel. */
+    private static final double SHIELD_CLEAR = 0.4;
+
     /** One with a large car's brake and hub. */
     public Corner(final WheelEnd points, final Shapes shapes, final double inside) {
         this(points, shapes, inside, new BlockBrake(), new Hub());
@@ -58,7 +64,7 @@ public record Corner(WheelEnd points, Shapes shapes, double inside, Brake brake,
         named.put("caliper", points.caliper());
         final Section arm = points.forged() ? FORGED_ARM : CAST_ARM;
         return CARRIER_MADE.part(points.called() + "wheel carrier", Group.CARRIERS, true, named,
-                new CarrierForm(points, arm, ROUND).mesh());
+                new CarrierForm(points, arm, ROUND).mesh()).as(new AxleParts.WheelCarrier());
     }
 
     /** The hub, from the carrier out to its flange. */
@@ -68,7 +74,7 @@ public record Corner(WheelEnd points, Shapes shapes, double inside, Brake brake,
         named.put("disc", points.disc());
         named.put("wheel", points.hubFace());
         return HUB_MADE.part(points.called() + "hub", Group.CARRIERS, true, named,
-                flange.mesh(points.hub(), points.hubFace(), shapes));
+                flange.mesh(points.hub(), points.hubFace(), shapes)).as(new AxleParts.WheelHub());
     }
 
     /** The brake's disc, on the hub's flange. */
@@ -76,7 +82,7 @@ public record Corner(WheelEnd points, Shapes shapes, double inside, Brake brake,
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("hub", points.disc());
         return DISC_MADE.part(points.called() + "brake disc", Group.BRAKES, true, named,
-                brake.disc(points.disc(), round(), shapes));
+                brake.disc(points.disc(), round(), shapes)).as(new AxleParts.BrakeDisc());
     }
 
     /**
@@ -90,18 +96,20 @@ public record Corner(WheelEnd points, Shapes shapes, double inside, Brake brake,
         final Vec3 off = points.caliper().minus(points.wheel());
         final double gap = Math.toDegrees(Math.atan2(off.y(), off.z()));
         final List<Spot> outline = new ArrayList<>();
+        final double past = Math.min(round() + SHIELD_PAST, inside - SHIELD_CLEAR);
+        final double in = Math.max(SHIELD_IN, flange.round() + SHIELD_ROUND);
         final int steps = 36;
         for (int k = 0; k <= steps; k++) {
             final double a = Math.toRadians(gap + SHIELD_GAP + (360 - 2 * SHIELD_GAP) * k / steps);
-            outline.add(new Spot((round() + SHIELD_PAST) * Math.cos(a), (round() + SHIELD_PAST) * Math.sin(a)));
+            outline.add(new Spot(past * Math.cos(a), past * Math.sin(a)));
         }
         for (int k = steps; k >= 0; k--) {
             final double a = Math.toRadians(gap + SHIELD_GAP + (360 - 2 * SHIELD_GAP) * k / steps);
-            outline.add(new Spot(SHIELD_IN * Math.cos(a), SHIELD_IN * Math.sin(a)));
+            outline.add(new Spot(in * Math.cos(a), in * Math.sin(a)));
         }
         return SHIELD_MADE.part(points.called() + "brake shield", Group.BRAKES, true, named,
                 new Plate(outline, List.of(), new Vec3(at.x(), points.wheel().y(), points.wheel().z()),
-                        new Vec3(0, 0, 1), new Vec3(0, 1, 0), 0.15).mesh());
+                        new Vec3(0, 0, 1), new Vec3(0, 1, 0), 0.15).mesh()).as(new AxleParts.BrakeShield());
     }
 
     /** How far round the disc is, in this wheel. */
@@ -114,6 +122,6 @@ public record Corner(WheelEnd points, Shapes shapes, double inside, Brake brake,
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("carrier", points.caliper());
         return CALIPER_MADE.part(points.called() + "brake caliper", Group.CALIPERS, true, named,
-                brake.caliper(points, round(), shapes));
+                brake.caliper(points, round(), shapes)).as(new AxleParts.BrakeCaliper());
     }
 }

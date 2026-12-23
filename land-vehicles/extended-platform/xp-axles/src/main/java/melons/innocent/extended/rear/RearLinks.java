@@ -2,6 +2,7 @@ package melons.innocent.extended.rear;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
@@ -72,7 +73,7 @@ public record RearLinks(FiveLinkPoints points, Shapes shapes) {
         named.put("damper", points.damperFoot());
         return FORGED.part(points.called() + "spring link", Group.LINKS, true, named,
                 forms().springLink(points.springInner(), points.springOuter(), points.springSeat(),
-                        points.damperFoot(), new LinkForms.Eye(6.3, 3.2, 2.3), 14));
+                        points.damperFoot(), new LinkForms.Eye(6.3, 3.2, 2.3), 14)).as(new AxleParts.SpringLink());
     }
 
     /** The spring link's ball joint, pressed into its outer end, its stud rising into the carrier. */
@@ -80,7 +81,8 @@ public record RearLinks(FiveLinkPoints points, Shapes shapes) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("ball", points.springOuter());
         return JOINT.part(points.called() + "spring link ball joint", Group.LINKS, true, named,
-                new BallJoint(points.springOuter(), new Vec3(0, 1, 0), BALL, STUD, ROUND).mesh());
+                new BallJoint(points.springOuter(), new Vec3(0, 1, 0), BALL, STUD, ROUND).mesh())
+                .as(new AxleParts.BallJoint());
     }
 
     /** The lower front link, slim, bowed a little in plan. */
@@ -96,7 +98,7 @@ public record RearLinks(FiveLinkPoints points, Shapes shapes) {
         final Vec3 in = points.toeInner();
         final Vec3 out = points.toeOuter();
         return link("toe link", in, out, forms().link(in, out, forms().bolt(in, out).times(-points.toeBow()), eye(4.6),
-                new LinkForms.Eye(4.4, 2.4, 1.6), TOE));
+                new LinkForms.Eye(4.4, 2.4, 1.6), TOE)).as(new AxleParts.ToeLink());
     }
 
     /** An eye inboard, as long as its clevis on the subframe is wide, less its bush's flanges. */
@@ -108,6 +110,6 @@ public record RearLinks(FiveLinkPoints points, Shapes shapes) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("inner", inner);
         named.put("outer", outer);
-        return FORGED.part(points.called() + name, Group.LINKS, true, named, form);
+        return FORGED.part(points.called() + name, Group.LINKS, true, named, form).as(new AxleParts.LocatingLink());
     }
 }

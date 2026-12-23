@@ -42,6 +42,11 @@
             <groupId>melons.innocent.frame</groupId>
             <artifactId>frame-driveline</artifactId>
         </dependency>
+        <!-- what makes the pickup go, and its voice -->
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>frame-running</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

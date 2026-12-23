@@ -3,6 +3,7 @@ package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
@@ -80,11 +81,11 @@ record Fans(Radiator radiator) {
         named.put("radiator", radiator.middle());
         named.put("fan, right", motor());
         named.put("fan, left", new Vec3(-motor().x(), motor().y(), motor().z()));
-        return PLASTIC.part(SHROUD, Group.COOLING, false, named, shapes.joined(made));
+        return PLASTIC.part(SHROUD, Group.COOLING, false, named, shapes.joined(made)).as(new ServiceParts.FanShroud());
     }
 
     /** Where the right fan's motor is held. */
-    private Vec3 motor() {
+    Vec3 motor() {
         return sheet().plus(ACROSS.times(OUT)).minus(AHEAD.times(DEEP));
     }
 
@@ -105,6 +106,7 @@ record Fans(Radiator radiator) {
             made.add(new Plate(List.of(new Spot(-half, -1.8), new Spot(half, -3), new Spot(half, 3),
                     new Spot(-half, 1.8)), List.of(), blades.plus(out.times(middle)), out, round, WALL).mesh());
         }
-        return PLASTIC.part(FAN, Group.COOLING, true, Map.of("shroud", back), shapes.joined(made));
+        return PLASTIC.part(FAN, Group.COOLING, true, Map.of("shroud", back), shapes.joined(made))
+                .as(new ServiceParts.CoolingFan());
     }
 }

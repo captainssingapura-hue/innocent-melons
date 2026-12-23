@@ -1,8 +1,10 @@
 package melons.innocent.extended.rear;
 
+import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Coil;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.glm.core.Joining;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
@@ -32,6 +34,11 @@ public record CoilSpring(double reach, double wire, double turns) implements Rea
     @Override
     public String called() {
         return "coil spring";
+    }
+
+    @Override
+    public Leaf<?> kind() {
+        return new AxleParts.CoilSpring();
     }
 
     @Override

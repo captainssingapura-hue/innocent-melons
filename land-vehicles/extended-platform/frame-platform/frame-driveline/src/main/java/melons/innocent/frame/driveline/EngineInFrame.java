@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.spec.EngineShelf;
 import melons.innocent.frame.spec.PickupFrame;
@@ -72,13 +73,14 @@ public record EngineInFrame(PickupFrame frame, EngineFigures engine) {
         final Vec3 boss = block.point("mount, right").at();
         final Shapes shapes = new Shapes(16);
         final Part rubber = SOFT.part("engine mount", Group.ENGINE, true, named("foot", seat, "top", top),
-                shapes.drum(seat, top, RUBBER));
+                shapes.drum(seat, top, RUBBER)).as(new DriveParts.EngineMount());
         final Vec3 face = boss.plus(new Vec3(BOSS + 0.02, 0, 0));
         final Vec3 pad = face.plus(new Vec3(1.6, 0, 0));
         final Mesh form = shapes.joined(List.of(shapes.drum(top, top.plus(new Vec3(0, 1.2, 0)), RUBBER + 0.5),
                 shapes.pipe(List.of(top.plus(new Vec3(0, ARM + 0.2, 0)), pad), ARM), shapes.drum(face, pad, 3),
                 shapes.drum(boss, face, BOLT)));
-        final Part arm = CAST.part("engine mount arm", Group.ENGINE, true, named("mount", top, "block", boss), form);
+        final Part arm = CAST.part("engine mount arm", Group.ENGINE, true, named("mount", top, "block", boss), form)
+                .as(new DriveParts.EngineMountArm());
         final List<Connection> joined = new ArrayList<>();
         joined.add(new Connection("engine mount", bare.named(EngineShelf.NAME), "mount", rubber, "foot",
                 Joining.BOLTED));

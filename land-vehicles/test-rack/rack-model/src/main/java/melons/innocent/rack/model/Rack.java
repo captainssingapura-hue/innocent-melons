@@ -3,6 +3,7 @@ package melons.innocent.rack.model;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.travel.Moved;
 import melons.innocent.extended.travel.Posture;
+import melons.innocent.extended.travel.Spinning;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Assembly;
 import melons.innocent.glm.core.Connection;
@@ -31,8 +32,8 @@ import java.util.function.Function;
 public record Rack(RackSet set) {
 
     /** One post or stand: its saddle, what stands on that, which of its parts move, and how far on each side. */
-    private record Standing(Bolted saddle, Function<Part, List<Connection>> stood, List<String> moving, double left,
-                            double right) {
+    private record Standing(Bolted saddle, Function<Part, List<Connection>> stood, List<String> moving,
+                            List<Spinning> spinning, double left, double right) {
     }
 
     public Rack {
@@ -74,6 +75,11 @@ public record Rack(RackSet set) {
         return new Posture(all);
     }
 
+    /** What turns under its wheels, as {@link #posture} has it before any of it is moved. */
+    public List<Spinning> spinning() {
+        return standing().stream().flatMap(s -> s.spinning().stream()).toList();
+    }
+
     private Posture.Placed up(final double by) {
         return new Posture.Placed(new Moved(p -> p.plus(new Vec3(0, by, 0))));
     }
@@ -111,7 +117,8 @@ public record Rack(RackSet set) {
             final Bolted saddle = new Bolted(foot.name() + " post", rack.bed(), rack.post().saddle(), foot.out(),
                     foot.along());
             final PostParts post = new PostParts(saddle.name(), rack.post(), saddle.top());
-            all.add(new Standing(saddle, post::joined, post.moving(), set.heights().left().get(k),
+            all.add(new Standing(saddle, post::joined, post.moving(),
+                    post.belt().map(b -> b.spinning(foot.name())).orElse(List.of()), set.heights().left().get(k),
                     set.heights().right().get(k)));
         }
         for (final Hold hold : set.stance().holds()) {
@@ -119,7 +126,7 @@ public record Rack(RackSet set) {
                     hold.along());
             final StandParts stand = new StandParts(saddle.name(), rack.stand(), hold, saddle.top(), rack.ground());
             final double down = set.held() ? 0 : -rack.stand().down(hold.up());
-            all.add(new Standing(saddle, stand::joined, stand.moving(), down, down));
+            all.add(new Standing(saddle, stand::joined, stand.moving(), List.of(), down, down));
         }
         return all;
     }

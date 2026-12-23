@@ -1,7 +1,9 @@
 package melons.innocent.extended.rear;
 
+import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.glm.core.Joining;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
@@ -25,6 +27,11 @@ public record AirSpring(double round) implements RearSpring {
     @Override
     public String called() {
         return "air spring";
+    }
+
+    @Override
+    public Leaf<?> kind() {
+        return new AxleParts.AirSpring();
     }
 
     @Override

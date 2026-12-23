@@ -12,7 +12,7 @@ import java.util.List;
  * @param lapped       how much of each end is inside its neighbour
  * @param outer        the holes in its outer side
  * @param inner        the holes in its inner side
- * @param crossmembers the cab's two crossmembers, which go through it, the front one first
+ * @param crossmembers the cab's crossmembers, which go through it, from the front: one at least
  * @param cabMount     where the cab's middle mount is on its outer side
  */
 public record MiddlePiece(double from, double to, double lapped, List<Hole> outer, List<Hole> inner,
@@ -25,8 +25,8 @@ public record MiddlePiece(double from, double to, double lapped, List<Hole> oute
         if (from - to <= 2 * lapped) {
             throw new IllegalArgumentException("a middle piece longer than its two laps: " + from + " to " + to);
         }
-        if (crossmembers.size() != 2) {
-            throw new IllegalArgumentException("two crossmembers under the cab, not " + crossmembers.size());
+        if (crossmembers.isEmpty()) {
+            throw new IllegalArgumentException("a crossmember under the cab at least");
         }
     }
 

@@ -3,6 +3,7 @@ package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.extended.pipes.Bends;
 import melons.innocent.extended.pipes.BentPipe;
 import melons.innocent.extended.rear.Flange;
@@ -84,7 +85,8 @@ record Manifold(EngineInFrame engine, int bank) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("head", engine.carrying().at(new ExhaustPorts(engine.engine()).first(bank)));
         named.put("pipe", flange.at());
-        return CAST.part(called(), Group.EXHAUST, false, named, shapes.joined(made));
+        return CAST.part(called(), Group.EXHAUST, false, named, shapes.joined(made))
+                .as(new ServiceParts.ExhaustManifold());
     }
 
     /** The flange on the head, holed for each port. */

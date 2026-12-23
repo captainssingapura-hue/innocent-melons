@@ -31,10 +31,9 @@ record CarrierForm(WheelEnd points, Section arm, int round) {
 
     private static final Vec3 ACROSS = new Vec3(1, 0, 0);
     private static final Vec3 UP = new Vec3(0, 1, 0);
-    /** The ring: how far round outside, how long across; the bolts' bosses, how far out and how round. */
-    private static final double RING = 7.5;
+    /** The ring: how long across; the bolts' bosses, how far in from its outside and how round. */
     private static final double RING_LONG = 6;
-    private static final double BOLTS = 6.2;
+    private static final double BOLTS = 1.3;
     private static final double BOLT_BOSS = 1.5;
     /** How thick the web is cast, and how far toward each arm's end it spreads. */
     private static final double WEB = 2.6;
@@ -47,10 +46,11 @@ record CarrierForm(WheelEnd points, Section arm, int round) {
         final Vec3 hub = points.hub();
         final Vec3 ring = hub.minus(ACROSS.times(1.5));
         final List<Mesh> made = new ArrayList<>();
-        made.add(new Sleeve(ring, ACROSS, RING_LONG, RING, RING - 2.6, round).mesh());
+        made.add(new Sleeve(ring, ACROSS, RING_LONG, points.ring(), points.ring() - 2.6, round).mesh());
+        final double bolts = points.ring() - BOLTS;
         for (final int y : List.of(1, -1)) {
             for (final int z : List.of(1, -1)) {
-                made.add(new Sleeve(ring.plus(new Vec3(RING_LONG / 2, y * BOLTS, z * BOLTS)), ACROSS, 2,
+                made.add(new Sleeve(ring.plus(new Vec3(RING_LONG / 2, y * bolts, z * bolts)), ACROSS, 2,
                         BOLT_BOSS, 0.6, round).mesh());
             }
         }
@@ -88,7 +88,7 @@ record CarrierForm(WheelEnd points, Section arm, int round) {
     private Mesh arm(final Vec3 ring, final Vec3 end) {
         final Vec3 way = end.minus(ring);
         final Vec3 level = new Vec3(0, way.y(), way.z());
-        final Vec3 start = ring.plus(level.unit().times(RING * 0.6));
+        final Vec3 start = ring.plus(level.unit().times(points.ring() * 0.6));
         return new Swept(new Course(List.of(start, end), 4), List.of(arm, arm), round).mesh();
     }
 
@@ -101,7 +101,7 @@ record CarrierForm(WheelEnd points, Section arm, int round) {
         }
         for (int k = 0; k < 8; k++) {
             final double a = 2 * Math.PI * k / 8;
-            spots.add(new Spot(RING * Math.cos(a), RING * Math.sin(a)));
+            spots.add(new Spot(points.ring() * Math.cos(a), points.ring() * Math.sin(a)));
         }
         final List<List<Spot>> shaft = points.driven()
                 ? List.of(new Outlines(round).circle(new Spot(0, 0), SHAFT)) : List.of();

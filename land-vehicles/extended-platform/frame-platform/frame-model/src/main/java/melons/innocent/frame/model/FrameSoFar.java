@@ -21,9 +21,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * The pickup's frame as far as it is made: its rails, both sides, the crossmembers between them, what the front and the
- * rear suspension are carried by, the front body mounts, and what the differential, the tank and the exhaust hang from,
- * put together from the front crossmember under the cab by how each is joined to the next.
+ * A pickup's frame as far as it is made: its rails, both sides, the crossmembers between them, what the front and the
+ * rear suspension are carried by, the front body mounts, and what the differential, the tank and the exhaust hang from
+ * where an engine has been put in it, put together from the front crossmember under the cab by how each is
+ * joined to the next.
  *
  * @param frame the frame's figures
  */
@@ -46,20 +47,32 @@ public record FrameSoFar(PickupFrame frame) {
         joined.add(new Connection("front lap", middle, "front lap", front, EndRail.LAP, Joining.WELDED));
         joined.add(new Connection("rear lap", middle, "rear lap", rear, EndRail.LAP, Joining.WELDED));
         frame.frontCrossmembers().forEach(c -> joined.add(across(front, c)));
-        final DifferentialBrackets brackets = new DifferentialBrackets(frame);
-        joined.add(new Connection(DifferentialBrackets.NAME + " on the crossmember", joined.stream()
-                .map(Connection::carried).filter(p -> p.name().equals(brackets.member().name())).findFirst()
-                .orElseThrow(),
-                Crossbar.FRONT, brackets.part(), DifferentialBrackets.MEMBER, Joining.WELDED));
-        joined.add(across(middle, frame.middle().crossmembers().getLast()));
+        final boolean fitted = frame.fittings().isPresent();
+        if (fitted) {
+            joined.add(differential(joined));
+        }
+        frame.middle().crossmembers().stream().skip(1).forEach(c -> joined.add(across(middle, c)));
         frame.rearCrossmembers().forEach(c -> joined.add(across(rear, c)));
         joined.add(on(front, new CoilTower(frame).part()));
         frame.suspension().brackets().forEach(b -> joined.add(on(front, new Clevis(frame, b).part())));
-        joined.add(on(front, new EnginePerch(frame, frame.engineShelf()).part()));
+        if (fitted) {
+            joined.add(on(front, new EnginePerch(frame, frame.engineShelf()).part()));
+        }
         joined.add(on(front, new CabArm(frame, frame.frontBodyMount()).part()));
         rearMounts().forEach(m -> joined.add(on(rear, m)));
-        joined.addAll(new Slung(frame).on(joined));
+        if (fitted) {
+            joined.addAll(new Slung(frame).on(joined));
+        }
         return new Platform("The pickup's frame, so far", root, joined);
+    }
+
+    /** How what a front differential hangs from is joined to its crossmember, one of those {@code joined} already. */
+    private Connection differential(final List<Connection> joined) {
+        final DifferentialBrackets brackets = new DifferentialBrackets(frame);
+        return new Connection(DifferentialBrackets.NAME + " on the crossmember", joined.stream()
+                .map(Connection::carried).filter(p -> p.name().equals(brackets.member().name())).findFirst()
+                .orElseThrow(),
+                Crossbar.FRONT, brackets.part(), DifferentialBrackets.MEMBER, Joining.WELDED);
     }
 
     /** What its rear suspension is carried by, one side's. */

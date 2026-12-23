@@ -42,7 +42,27 @@ What is between a ram and its pan and says how hard the wheel presses on it.
 
 ## WheelPan
 
-The plate a tyre stands on, turned up ahead and behind so the wheel cannot roll off.
+The plate a tyre stands on, or the belt it runs on does, turned up ahead and behind.
+
+## Roads
+
+What runs under a wheel as a road does, so that it can turn while the vehicle stays where it is.
+
+## BeltFrame
+
+What holds a belt's two drums apart on their pan, with a flat plate close under the belt that takes the tyre's weight.
+
+## Drum
+
+One of the two rollers a belt runs round, one ahead of the tyre and one behind.
+
+## RoadBelt
+
+The endless band of thin steel a tyre stands and rolls on, flat between its two drums.
+
+## BeltMotor
+
+The electric motor on a drum's end: it holds the belt back as hard as the road and the air would, or drives it on.
 
 ## Stands
 

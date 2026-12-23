@@ -80,6 +80,19 @@ public record Posture(Map<String, Placed> parts) {
         return new Posture(on);
     }
 
+    /**
+     * Those of its parts that are {@code spinning}, each gone round by the {@code turns} made and then moved as it is
+     * here.
+     */
+    public Posture spun(final Collection<Spinning> spinning, final Turns turns) {
+        final Map<String, Placed> all = new LinkedHashMap<>();
+        spinning.forEach(s -> {
+            final Placed placed = parts.getOrDefault(s.part(), new Placed(new Moved()));
+            all.put(s.part(), new Placed(placed.form(), s.moved(turns).then(placed.moved())));
+        });
+        return new Posture(all);
+    }
+
     /** The same of a vehicle that stands {@code up} higher. */
     public Posture raised(final double up) {
         final Vec3 on = new Vec3(0, up, 0);

@@ -2,6 +2,7 @@ package melons.innocent.glm.model;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
@@ -66,7 +67,8 @@ record FrontStrut(FrontPoints points, Shapes shapes) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("arm", at);
         named.put("strut", top);
-        return FORGED.part("shock absorber fork", Group.DAMPERS, true, named, shapes.joined(made));
+        return FORGED.part("shock absorber fork", Group.DAMPERS, true, named, shapes.joined(made))
+                .as(new AxleParts.DamperFork());
     }
 
     /** The damper, from the fork's collar up to the tower. */
@@ -80,7 +82,8 @@ record FrontStrut(FrontPoints points, Shapes shapes) {
         named.put("top", top);
         return DAMPER.part("front damper", Group.DAMPERS, true, named, shapes.joined(List.of(
                 shapes.capsule(foot.minus(UP.times(2)), seat, BODY), shapes.drum(seat, top, ROD),
-                shapes.drum(seat.minus(UP.times(1)), seat.plus(UP.times(0.6)), BELLOWS_ROUND - 1))));
+                shapes.drum(seat.minus(UP.times(1)), seat.plus(UP.times(0.6)), BELLOWS_ROUND - 1))))
+                .as(new AxleParts.Damper());
     }
 
     /** The air spring, round the damper's upper half, its top held in the tower. */
@@ -93,7 +96,7 @@ record FrontStrut(FrontPoints points, Shapes shapes) {
         final Vec3 lift = top.minus(seat).unit().times(BELLOWS_ROUND);
         return BELLOWS.part("front air spring", Group.SPRINGS, true, named, shapes.joined(List.of(
                 shapes.capsule(seat.plus(lift), top.minus(lift.times(1.2)), BELLOWS_ROUND),
-                shapes.drum(top.minus(UP.times(3)), top, BELLOWS_ROUND - 1.5))));
+                shapes.drum(top.minus(UP.times(3)), top, BELLOWS_ROUND - 1.5)))).as(new AxleParts.AirSpring());
     }
 
     private Vec3 seat() {

@@ -9,11 +9,13 @@ import melons.innocent.extended.travel.Stops;
  */
 final class LeafSpringing implements Springing {
 
-    private static final Stops STOPS = new Stops(8, 11);
+    /** How far down a wheel is with its damper all out. */
+    private static final double DOWN = 11;
     /** How far up it is looked for that the leaves have come flat, and how finely. */
     private static final double MOST = 12;
     private static final double FINE = 0.05;
 
+    private final Stops stops;
     private final double standing;
     private final double inward;
     private final double soft;
@@ -22,6 +24,7 @@ final class LeafSpringing implements Springing {
 
     /** The axle with {@code points}, each wheel pushed down with {@code standing} newtons as it stands. */
     LeafSpringing(final LeafPoints points, final double standing) {
+        this.stops = new Stops(points.axle().free(), DOWN);
         this.standing = standing;
         this.inward = points.seat().x() / points.wheel().x();
         this.soft = 10 * points.spring().stiffness();
@@ -47,6 +50,6 @@ final class LeafSpringing implements Springing {
 
     /** How hard one spring pushes, the axle {@code up} there. */
     private double push(final double up) {
-        return standing + soft * Math.min(up, flat) + hard * Math.max(0, up - flat) + STOPS.push(up);
+        return standing + soft * Math.min(up, flat) + hard * Math.max(0, up - flat) + stops.push(up);
     }
 }

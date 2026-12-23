@@ -1,6 +1,7 @@
 package melons.innocent.glm.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Joining;
@@ -43,22 +44,26 @@ final class FrontSubframe {
         onNode.put("strut tube", points.strutFoot());
         onNode.put("control arm", points.controlArmInner());
         onNode.put("steering gear", points.steeringMount());
-        this.node = CAST.part("front node", Group.SUBFRAMES, true, onNode, pieces.node());
+        this.node = CAST.part("front node", Group.SUBFRAMES, true, onNode, pieces.node())
+                .as(new AxleParts.SubframeNode());
         final Map<String, Vec3> onCross = new LinkedHashMap<>();
         onCross.put("node, right", points.crossMember());
         onCross.put("node, left", new Vec3(-points.crossMember().x(), points.crossMember().y(),
                 points.crossMember().z()));
-        this.cross = CAST.part("front beam", Group.SUBFRAMES, false, onCross, pieces.crossMember());
+        this.cross = CAST.part("front beam", Group.SUBFRAMES, false, onCross, pieces.crossMember())
+                .as(new AxleParts.SubframeCrossMember());
         final Map<String, Vec3> onStrut = new LinkedHashMap<>();
         onStrut.put("foot", points.strutFoot());
         onStrut.put("head", points.strutHead());
         onStrut.put("engine mount", points.engineMount());
-        this.strut = COATED.part("front strut", Group.SUBFRAMES, true, onStrut, pieces.strutTube());
+        this.strut = COATED.part("front strut", Group.SUBFRAMES, true, onStrut, pieces.strutTube())
+                .as(new AxleParts.SubframeStrut());
         final Map<String, Vec3> onMount = new LinkedHashMap<>();
         onMount.put("body", points.mountFront());
         onMount.put("strut tube", points.strutHead());
         onMount.put("guide link", points.guideInner());
-        this.mount = CAST.part("front hook", Group.SUBFRAMES, true, onMount, pieces.frontMount());
+        this.mount = CAST.part("front hook", Group.SUBFRAMES, true, onMount, pieces.frontMount())
+                .as(new AxleParts.SubframeHook());
     }
 
     /** A main node: where the control arm and the steering gear are fixed to it. */

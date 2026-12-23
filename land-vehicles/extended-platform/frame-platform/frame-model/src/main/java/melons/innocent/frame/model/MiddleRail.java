@@ -12,13 +12,14 @@ import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Point;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
 /**
  * The middle rail: the straight, level piece under the cab, one each side, said as the right one. A closed box
  * ({@link Box}) whose ends are inside its neighbours' mouths. Its own frame is at the middle of its front end, out to
- * the right as x. Its points: where its neighbours lap it, the middle of each end; where the cab's two crossmembers,
+ * the right as x. Its points: where its neighbours lap it, the middle of each end; where the cab's crossmembers,
  * which go through it, meet its inner side; and where the cab's middle mount meets its outer side.
  *
  * @param frame the frame it is a piece of
@@ -29,13 +30,12 @@ public record MiddleRail(PickupFrame frame) {
     public Part part() {
         final MiddlePiece piece = frame.middle();
         final Railed rail = rail();
-        return new Part("middle rail", Group.FRAME, true, List.of(
-                new Point("front lap", new Vec3(0, 0, 0)),
-                new Point("rear lap", new Vec3(0, 0, -piece.length())),
-                new Point("front cab crossmember", rail.side(piece.crossmembers().getFirst().along(), false)),
-                new Point("rear cab crossmember", rail.side(piece.crossmembers().getLast().along(), false)),
-                new Point("middle cab mount", rail.side(piece.cabMount(), true))),
-                box().form(), new Made(Material.STEEL, false)).as(new FrameParts.MiddleRail());
+        final List<Point> points = new ArrayList<>(List.of(new Point("front lap", new Vec3(0, 0, 0)),
+                new Point("rear lap", new Vec3(0, 0, -piece.length()))));
+        piece.crossmembers().forEach(c -> points.add(new Point(c.name(), rail.side(c.along(), false))));
+        points.add(new Point("middle cab mount", rail.side(piece.cabMount(), true)));
+        return new Part("middle rail", Group.FRAME, true, points, box().form(), new Made(Material.STEEL, false))
+                .as(new FrameParts.MiddleRail());
     }
 
     /** Where its own frame stands in the frame's. */

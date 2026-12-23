@@ -44,7 +44,7 @@ public record RackSet(RackFigures rack, Stance stance, Heights heights, boolean 
         final Post post = rack.post();
         for (final Foot foot : stance.feet()) {
             final String its = foot.name() + " wheels: ";
-            if (!post.pan().takes(foot.radius(), foot.wide())) {
+            if (!post.takes(foot.radius(), foot.wide())) {
                 wrong.add(its + "the tyre does not fit in the pan");
             }
             placed(its, foot.out(), foot.along(), post.saddle(), wrong);

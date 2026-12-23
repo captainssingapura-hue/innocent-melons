@@ -3,6 +3,7 @@ package melons.innocent.frame.axles;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.extended.rear.RearSprings;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
@@ -32,7 +33,7 @@ record DamperStop(IndependentPoints points, RearSprings springs) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("top", points.damperTop());
         return new Making(new Made(Material.RUBBER, true)).part(NAME, Group.DAMPERS, true, named,
-                with(points.damperFoot()));
+                with(points.damperFoot())).as(new AxleParts.BumpStop());
     }
 
     /** As it is with the damper's foot at {@code foot}. */

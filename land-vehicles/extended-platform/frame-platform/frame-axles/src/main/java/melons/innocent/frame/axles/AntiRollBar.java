@@ -3,6 +3,7 @@ package melons.innocent.frame.axles;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.extended.pipes.Bends;
 import melons.innocent.extended.pipes.BentPipe;
 import melons.innocent.extended.travel.Hinge;
@@ -72,7 +73,8 @@ record AntiRollBar(FrontPoints points) {
         named.put("rubber, right", new Vec3(held.out(), held.up(), held.along()));
         named.put("end, right", end());
         named.put("end, left", mirrored(end()));
-        return STEEL.part("front anti-roll bar", Group.LINKS, false, named, shapes.joined(made));
+        return STEEL.part("front anti-roll bar", Group.LINKS, false, named, shapes.joined(made))
+                .as(new AxleParts.AntiRollBar());
     }
 
     /** How stiff it is, in newtons at each link to the millimetre between them: its twist alone, not its arms. */
@@ -92,7 +94,7 @@ record AntiRollBar(FrontPoints points) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("bracket, right", right);
         return SOFT.part("front anti-roll bar rubbers", Group.LINKS, false, named, new Shapes(ROUND).joined(List.of(
-                rubber(right, held), rubber(mirrored(right), held))));
+                rubber(right, held), rubber(mirrored(right), held)))).as(new AxleParts.AntiRollBarRubbers());
     }
 
     private Mesh rubber(final Vec3 at, final BarBracket held) {
@@ -109,7 +111,8 @@ record AntiRollBar(FrontPoints points) {
         return STEEL.part("front anti-roll bar link", Group.LINKS, true, named, new Shapes(ROUND).joined(List.of(
                 new Sleeve(foot, ACROSS, EYE_LONG, EYE, PIN + 0.03, ROUND).mesh(),
                 new Sleeve(end(), ACROSS, EYE_LONG, EYE, PIN + 0.03, ROUND).mesh(),
-                new Shapes(ROUND).drum(foot.plus(up.times(EYE - 0.2)), end().minus(up.times(EYE - 0.2)), 0.7))));
+                new Shapes(ROUND).drum(foot.plus(up.times(EYE - 0.2)), end().minus(up.times(EYE - 0.2)), 0.7))))
+                .as(new AxleParts.AntiRollBarLink());
     }
 
     /** How it is joined to {@code frame} and to the {@code lower} wishbone. */

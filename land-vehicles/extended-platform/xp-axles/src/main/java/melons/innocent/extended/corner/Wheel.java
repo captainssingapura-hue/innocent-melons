@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.form.Merged;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
@@ -41,7 +42,7 @@ public record Wheel(WheelSize size, WheelEnd points, Shapes shapes, Rim rim) {
         named.put("tyre", points.wheel());
         final double mount = points.hubFace().x() - points.wheel().x();
         return WHEEL_MADE.part(points.called() + "wheel", Group.WHEELS, true, named,
-                placed(rim.mesh(size, mount)));
+                placed(rim.mesh(size, mount))).as(new AxleParts.RoadWheel());
     }
 
     /** The tyre, seated on the rim. */
@@ -49,7 +50,7 @@ public record Wheel(WheelSize size, WheelEnd points, Shapes shapes, Rim rim) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("rim", points.wheel());
         return TYRE_MADE.part(points.called() + "tyre", Group.TYRES, true, named,
-                placed(new Tyre(size, shapes).mesh()));
+                placed(new Tyre(size, shapes).mesh())).as(new AxleParts.Tyre());
     }
 
     /** {@code made} in the wheel's own frame, set where the corner's wheel is. */

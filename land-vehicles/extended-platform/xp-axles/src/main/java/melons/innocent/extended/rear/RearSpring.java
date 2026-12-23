@@ -1,5 +1,6 @@
 package melons.innocent.extended.rear;
 
+import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.glm.core.Joining;
@@ -14,6 +15,9 @@ public interface RearSpring {
 
     /** What kind it is, as it is called. */
     String called();
+
+    /** That kind, among a vehicle's parts. */
+    Leaf<?> kind();
 
     /** What it is made of, and whether that is bare. */
     Made made();

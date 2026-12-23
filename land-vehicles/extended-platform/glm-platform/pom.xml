@@ -101,6 +101,12 @@
                 <artifactId>fxsuite-taxonomy-core</artifactId>
                 <version>${taxonomy.version}</version>
             </dependency>
+            <!-- the kinds of part any land vehicle runs on -->
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-existences</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
             <!-- its own modules, at its own version -->
             <dependency>
                 <groupId>melons.innocent.glm</groupId>

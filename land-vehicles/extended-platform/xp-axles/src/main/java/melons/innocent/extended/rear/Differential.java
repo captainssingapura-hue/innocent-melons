@@ -3,6 +3,7 @@ package melons.innocent.extended.rear;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
@@ -62,7 +63,8 @@ record Differential(FiveLinkPoints points, SubframeLines subframe, Shapes shapes
         named.put("side, right", side());
         named.put("side, left", mirrored(side()));
         named.put("propeller shaft", flange().at());
-        return CAST.part(points.called() + "differential", Group.DRIVELINE, false, named, form());
+        return CAST.part(points.called() + "differential", Group.DRIVELINE, false, named, form())
+                .as(new DriveParts.Differential());
     }
 
     private Mesh form() {

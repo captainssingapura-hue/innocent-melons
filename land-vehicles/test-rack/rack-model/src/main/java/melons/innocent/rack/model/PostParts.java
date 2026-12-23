@@ -20,10 +20,11 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * One of the rack's posts, on the right, its ram half way: the barrel, open at the top for the rod; the ram, its piston
- * down in the barrel; the load cell on the rod; and the pan on that.
+ * down in the barrel; the load cell on the rod; the pan on that; and the belt on the pan, if one runs there.
  *
  * @param name what it is called: "front post"
  * @param post its figures
@@ -57,15 +58,26 @@ record PostParts(String name, Post post, Vec3 at) {
         final Part barrel = barrel();
         final Part ram = ram();
         final Part cell = cell();
-        return List.of(new Connection(barrel.name() + " on its saddle", saddle, "top", barrel, "foot", Joining.BOLTED),
+        final Part pan = pan();
+        final List<Connection> all = new ArrayList<>(List.of(new Connection(barrel.name()
+                + " on its saddle", saddle, "top", barrel, "foot", Joining.BOLTED),
                 new Connection(ram.name() + " in its barrel", barrel, "foot", ram, "foot", Joining.SLIDING),
                 new Connection(cell.name() + " on its ram", ram, "top", cell, "under", Joining.BOLTED),
-                new Connection(name + " wheel pan on its cell", cell, "top", pan(), "under", Joining.BOLTED));
+                new Connection(name + " wheel pan on its cell", cell, "top", pan, "under", Joining.BOLTED)));
+        belt().ifPresent(b -> all.addAll(b.joined(pan)));
+        return all;
     }
 
     /** Which of its parts go up and down. */
     List<String> moving() {
-        return List.of(name + " ram", name + " load cell", name + " wheel pan");
+        final List<String> all = new ArrayList<>(List.of(name + " ram", name + " load cell", name + " wheel pan"));
+        belt().ifPresent(b -> all.addAll(b.named()));
+        return all;
+    }
+
+    /** What runs on its pan, if anything does. */
+    Optional<BeltParts> belt() {
+        return post.belt().map(b -> new BeltParts(name, b, up(rodTop() + Post.CELL + post.pan().thick())));
     }
 
     private Part barrel() {
@@ -116,7 +128,7 @@ record PostParts(String name, Post post, Vec3 at) {
                         shapes.drum(up(top - CELL_END), up(top), CELL_ENDS)))).as(new RackParts.LoadCell());
     }
 
-    /** The pan: one plate, bent up at both ends, the tyre's own ground its top. */
+    /** The pan: one plate, bent up at both ends. */
     private Part pan() {
         final double half = post.pan().flat() / 2;
         final double lip = post.pan().lip();
@@ -127,7 +139,7 @@ record PostParts(String name, Post post, Vec3 at) {
                 new Spot(half + lip - edge, lip + edge), new Spot(half - in, thick), new Spot(in - half, thick),
                 new Spot(edge - half - lip, lip + edge), new Spot(-half - lip, lip));
         final Vec3 under = up(rodTop() + Post.CELL);
-        return made(false).part(name + " wheel pan", Group.RACK, true, points("under", under, "tyre",
+        return made(false).part(name + " wheel pan", Group.RACK, true, points("under", under, "top",
                         under.plus(UP.times(thick))),
                 new Plate(section, List.of(), under, new Vec3(0, 0, 1), UP, post.pan().wide()).mesh())
                 .as(new RackParts.WheelPan());

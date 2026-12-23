@@ -1,11 +1,20 @@
 package melons.innocent.rack.vehicles;
 
+import melons.innocent.extended.running.Axles;
+import melons.innocent.extended.running.Works;
 import melons.innocent.extended.travel.Posture;
+import melons.innocent.extended.travel.Spinning;
+import melons.innocent.extended.travel.Turns;
 import melons.innocent.frame.axles.RollingFrame;
 import melons.innocent.frame.axles.SprungOn;
 import melons.innocent.frame.axles.Stood;
 import melons.innocent.frame.driveline.Chassis;
 import melons.innocent.frame.driveline.DrivenFrame;
+import melons.innocent.frame.driveline.FrontDrive;
+import melons.innocent.frame.driveline.RearDrive;
+import melons.innocent.frame.driveline.TurningParts;
+import melons.innocent.frame.running.PickupVoice;
+import melons.innocent.frame.running.PickupWorks;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.frame.spec.Station;
 import melons.innocent.glm.core.Assembled;
@@ -16,8 +25,11 @@ import melons.innocent.rack.loads.Weighed;
 import melons.innocent.rack.spec.Foot;
 import melons.innocent.rack.spec.Hold;
 import melons.innocent.rack.spec.Stance;
+import melons.innocent.sound.voices.PistonSpec;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The light pickup's chassis on the rack: on its four wheels, and held by its rails where they are level, under the
@@ -25,7 +37,7 @@ import java.util.List;
  *
  * @param made the chassis, made
  */
-public record PickupOnRack(Chassis.Made made) implements Moving {
+public record PickupOnRack(Chassis.Made made) implements Running {
 
     /** Where the front stands hold, clear of where the rail's pieces lap; and the rear ones, behind the rear axle. */
     private static final double FRONT = -145;
@@ -42,6 +54,9 @@ public record PickupOnRack(Chassis.Made made) implements Moving {
     private static final double LIVE = 100;
     private static final double TYRE = 2_600;
     private static final double HIGH = 80;
+    /** How much air it pushes, as a crew cab pickup does: an estimate. How fast its radiator's fans turn. */
+    private static final double AIR = 1.35;
+    private static final double FANS = 2_100;
 
     @Override
     public Stance stance() {
@@ -64,6 +79,48 @@ public record PickupOnRack(Chassis.Made made) implements Moving {
     @Override
     public Posture posed(final Resting resting) {
         return made.chassis().driven().posed(wheels(resting, 0), wheels(resting, 1));
+    }
+
+    @Override
+    public Works works() {
+        return new PickupWorks(made.chassis().engine(), stance().feet().getLast().radius() / 100).works();
+    }
+
+    @Override
+    public PistonSpec voice() {
+        return new PickupVoice(made.chassis().engine()).spec();
+    }
+
+    @Override
+    public double air() {
+        return AIR;
+    }
+
+    /** The rear one always, the front one where the transfer case is told to. */
+    @Override
+    public boolean drives(final int axle, final Axles axles) {
+        return axle > 0 || axles != Axles.REAR;
+    }
+
+    @Override
+    public List<Spinning> spinning() {
+        return new TurningParts(made.chassis().driven()).spinning();
+    }
+
+    @Override
+    public Posture shafts(final Resting resting, final Turns turns) {
+        return new TurningParts(made.chassis().driven()).shafts(wheels(resting, 1), turns);
+    }
+
+    /** Its front shaft stands with only the rear axle driven: the front wheels let go of theirs. */
+    @Override
+    public Map<String, Double> speeds(final Turning turning) {
+        final Map<String, Double> all = new LinkedHashMap<>();
+        all.put(TurningParts.CRANK, turning.revs());
+        all.put(TurningParts.FAN, turning.fires() ? FANS : 0);
+        all.put(RearDrive.SHAFT, turning.propeller());
+        all.put(FrontDrive.SHAFT, turning.axles() == Axles.REAR ? 0 : turning.propeller());
+        return all;
     }
 
     private DrivenFrame.Wheels wheels(final Resting resting, final int axle) {

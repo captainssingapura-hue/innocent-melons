@@ -3,6 +3,7 @@ package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.extended.pipes.Bends;
 import melons.innocent.extended.pipes.BentPipe;
 import melons.innocent.extended.pipes.Vessel;
@@ -84,7 +85,7 @@ public record Exhaust(EngineInFrame engine) {
             made.add(ring(f.at(), f.way(), BRANCH));
         }
         return PIPES.part(DOWN, Group.EXHAUST, false, named("bank 1", right.at(), "bank 2", left.at(), "rear",
-                rear.at()), shapes.joined(made));
+                rear.at()), shapes.joined(made)).as(new ServiceParts.Downpipe());
     }
 
     /** The pipe on from there, the silencer, and what they hang by. */
@@ -109,7 +110,7 @@ public record Exhaust(EngineInFrame engine) {
                         pinned.plus(new Vec3(2.1, 0, 0))), PIN));
         final Map<String, Vec3> named = named("front", front.at(), "rear", rear.at(), "front hanger", pins);
         named.put("rear hanger", pinned);
-        return PIPES.part(SILENCER, Group.EXHAUST, false, named, shapes.joined(made));
+        return PIPES.part(SILENCER, Group.EXHAUST, false, named, shapes.joined(made)).as(new ServiceParts.Silencer());
     }
 
     /** The pipe out from under the rail, ahead of the rear wheel. */
@@ -120,7 +121,8 @@ public record Exhaust(EngineInFrame engine) {
         named.put("end", back(93, 0, 74));
         return PIPES.part(TAIL, Group.EXHAUST, false, named, new Shapes(ROUND).joined(List.of(
                 ring(from.at(), from.way(), END), pipe(List.of(from.at(), on(from.at(), 86),
-                        back(46, 2.8, 82), back(60, 1.5, 78.5), named.get("end")), END, BENT))));
+                        back(46, 2.8, 82), back(60, 1.5, 78.5), named.get("end")), END, BENT))))
+                .as(new ServiceParts.Tailpipe());
     }
 
     /** How its parts are joined to what is {@code made} so far. */
@@ -160,7 +162,7 @@ public record Exhaust(EngineInFrame engine) {
         return SOFT.part(end + RUBBER, Group.EXHAUST, false, named, new Plate(
                 outlines.slot(new Spot(0, 0), HUNG + 3, 3), List.of(outlines.circle(new Spot(-HUNG / 2, 0), PIN + 0.05),
                 outlines.circle(new Spot(HUNG / 2, 0), PIN + 0.05)), pin.plus(up.times(0.5)), new Vec3(0, 1, 0),
-                new Vec3(0, 0, 1), SOFT_THICK).mesh());
+                new Vec3(0, 0, 1), SOFT_THICK).mesh()).as(new ServiceParts.ExhaustRubber());
     }
 
     /** Where hook {@code which}'s rubber holds the silencer: under the hook's pin. */

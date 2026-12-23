@@ -3,6 +3,7 @@ package melons.innocent.extended.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
@@ -63,7 +64,7 @@ public record TransferCase(Vec3 gearbox, Shapes shapes) {
         named.put("gearbox", gearbox);
         named.put("rear output", rear().at());
         named.put("front output", front().at());
-        return CAST.part("transfer case", Group.DRIVELINE, false, named, form());
+        return CAST.part("transfer case", Group.DRIVELINE, false, named, form()).as(new DriveParts.TransferCase());
     }
 
     private Mesh form() {

@@ -20,8 +20,11 @@ import java.util.List;
 /**
  * A hanger as it is made, a leaf spring's or a damper's, one each side, said as the right one: four plates welded
  * together, two cheeks with a hole through each for the bolt, a roof over them cut to the rail's side, and a web
- * across ahead of them or behind, cut to it too. Its own frame is at the middle of the bolt. Its points: that, and
- * where it meets the rail. The welds round it and the bolt are not drawn.
+ * across ahead of them or behind, cut to it too. One under the rail has a roof only as wide as its cheeks, and two
+ * plates more up from that to the rail's bottom: over its web's side, and along over its inner cheek.
+ *
+ * <p>Its own frame is at the middle of the bolt. Its points: that, and where it meets the rail. The welds round it and
+ * the bolt are not drawn.
  *
  * @param frame the frame it is of
  * @param is    its figures
@@ -37,8 +40,8 @@ public record Hanger(PickupFrame frame, BoltHanger is) {
     /** It. */
     public Part part() {
         return new Part(is.name(), Group.FRAME, true, List.of(new Point("bolt", new Vec3(0, 0, 0)),
-                new Point(Clevis.RAIL, new Railed(frame, at()).side(is.along(), true))), form(),
-                new Made(Material.STEEL, false)).as(is.kind());
+                new Point(Clevis.RAIL, new Railed(frame, at()).side(is.along(),
+                        is.on() != BoltHanger.On.INSIDE))), form(), new Made(Material.STEEL, false)).as(is.kind());
     }
 
     /** Where its own frame stands in the frame's. */
@@ -47,7 +50,12 @@ public record Hanger(PickupFrame frame, BoltHanger is) {
     }
 
     Mesh form() {
-        return new Shapes(ROUND).joined(List.of(cheek(1), cheek(-1), roof(), web()));
+        final List<Mesh> made = new ArrayList<>(List.of(cheek(1), cheek(-1), roof(), web()));
+        if (is.on() == BoltHanger.On.UNDER) {
+            made.add(neckAcross());
+            made.add(neckAlong());
+        }
+        return new Shapes(ROUND).joined(made);
     }
 
     /** Its outer cheek ({@code side} 1) or its inner. */
@@ -65,25 +73,61 @@ public record Hanger(PickupFrame frame, BoltHanger is) {
         final List<Spot> outline = new ArrayList<>(List.of(new Spot(end(), back), new Spot(end(), front)));
         for (int k = 0; k <= ALONG; k++) {
             final double ahead = front + (back - front) * k / ALONG;
-            outline.add(new Spot(beside(ahead), ahead));
+            outline.add(new Spot(near(ahead), ahead));
         }
         return new Plate(outline, List.of(), UP.times(is.over() + thick() / 2), OUT, AHEAD, thick()).mesh();
     }
 
     private Mesh web() {
         final double ahead = (is.ahead() ? 1 : -1) * (is.wide() + thick()) / 2;
-        final double rail = beside(ahead);
+        final double rail = near(ahead);
         return new Plate(List.of(new Spot(rail, -is.deep()), new Spot(end(), -is.deep()), new Spot(end(), 0),
                 new Spot(rail, 0)), List.of(), new Vec3(0, is.over(), ahead), OUT, UP, thick()).mesh();
     }
 
-    /** How far out its outer cheek's outside is. */
-    private double end() {
-        return is.between() / 2 + thick();
+    /** Up from the roof to the rail's bottom, across, over the web. */
+    private Mesh neckAcross() {
+        final double ahead = (is.ahead() ? 1 : -1) * (is.wide() + thick()) / 2;
+        return new Plate(List.of(new Spot(near(ahead), roofed()), new Spot(end(), roofed()),
+                new Spot(end(), bottom(ahead)), new Spot(near(ahead), bottom(ahead))), List.of(),
+                new Vec3(0, 0, ahead), OUT, UP, thick()).mesh();
     }
 
-    private double beside(final double ahead) {
-        return new Seat(frame, thick()).beside(is.along() + ahead) - is.out();
+    /** The same along, over the inner cheek, cut to the rail's bottom as it rises. */
+    private Mesh neckAlong() {
+        final double half = is.wide() / 2;
+        final List<Spot> outline = new ArrayList<>(List.of(new Spot(-half, roofed()), new Spot(half, roofed())));
+        for (int k = 0; k <= ALONG; k++) {
+            final double ahead = half - is.wide() * k / ALONG;
+            outline.add(new Spot(ahead, bottom(ahead)));
+        }
+        return new Plate(outline, List.of(), new Vec3(-(is.between() + thick()) / 2, 0, 0), AHEAD, UP, thick())
+                .mesh();
+    }
+
+    /** How high the top of its roof is. */
+    private double roofed() {
+        return is.over() + thick();
+    }
+
+    /** How high the rail's bottom is, {@code ahead} of the bolt. */
+    private double bottom(final double ahead) {
+        return new Seat(frame, thick()).under(is.along() + ahead) - is.up();
+    }
+
+    /** How far out its cheek's outside is, away from the rail: less than nought for one inside it. */
+    private double end() {
+        return (is.on() == BoltHanger.On.INSIDE ? -1 : 1) * (is.between() / 2 + thick());
+    }
+
+    /** How far out its roof and its web reach toward the rail, {@code ahead} of the bolt. */
+    private double near(final double ahead) {
+        final Seat seat = new Seat(frame, thick());
+        return switch (is.on()) {
+            case OUTSIDE -> seat.beside(is.along() + ahead) - is.out();
+            case INSIDE -> seat.within(is.along() + ahead) - is.out();
+            case UNDER -> -end();
+        };
     }
 
     private double thick() {
