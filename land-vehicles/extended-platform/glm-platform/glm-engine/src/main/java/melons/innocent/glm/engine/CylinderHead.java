@@ -41,7 +41,7 @@ record CylinderHead(EngineFigures figures, int bank) {
     private static final double GUIDE = 0.75;
     private static final double GUIDE_BORE = 0.35;
     /** How high over the deck the ports come out of the head's sides. */
-    private static final double PORT = 3.8;
+    static final double PORT = 3.8;
 
     /** It, called as its engine and its bank are. */
     Part part() {
@@ -117,8 +117,7 @@ record CylinderHead(EngineFigures figures, int bank) {
         final List<List<Spot>> ports = new ArrayList<>();
         for (int k = 0; k < figures.perBank(); k++) {
             for (final int s : List.of(-1, 1)) {
-                ports.add(outlines.circle(new Spot(figures.along(bank, k) + s * head.apart(), PORT), port(head,
-                        inlet)));
+                ports.add(outlines.circle(new Spot(figures.along(bank, k) + s * head.apart(), PORT), head.port(inlet)));
             }
         }
         final List<Spot> outline = List.of(new Spot(head.front(bank), 0), new Spot(head.rear(bank), 0),
@@ -157,7 +156,7 @@ record CylinderHead(EngineFigures figures, int bank) {
                 final Vec3 elbow = new Vec3((bend.x() + out) / 2, PORT, seat.z());
                 final Vec3 exit = new Vec3(out, PORT, seat.z());
                 made.add(new Shapes(ROUND).pipe(List.of(head.at(bank, k, seat), head.at(bank, k, bend),
-                        head.at(bank, k, elbow), head.at(bank, k, exit)), port(head, inlet)));
+                        head.at(bank, k, elbow), head.at(bank, k, exit)), head.port(inlet)));
             }
         }
         return made;
@@ -176,10 +175,5 @@ record CylinderHead(EngineFigures figures, int bank) {
         final double bore = valve.bucket() + 0.05;
         return List.of(new Sleeve(pad.minus(way.times(0.1)), way, 0.2, 1.3, GUIDE_BORE, ROUND).mesh(),
                 new Sleeve(seat.plus(way.times((from + top) / 2)), way, top - from, bore + 0.35, bore, ROUND).mesh());
-    }
-
-    /** How far round a port is: an inlet's, or an exhaust's, a little narrower than its valve. */
-    private double port(final HeadFigures head, final boolean inlet) {
-        return head.valve(inlet) / 2 * 0.8;
     }
 }

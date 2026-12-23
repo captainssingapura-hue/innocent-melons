@@ -15,8 +15,8 @@ import java.util.Map;
 /**
  * The points the light pickup's front axle is made to, on its right: across as x from the middle, up as y over the
  * ground, along as z from the axle, ahead. Two wishbones hinged in the frame's brackets, a coil round its damper from
- * the lower one up to the tower, and the steering gear ahead of the axle. Where the frame holds them is the frame's; the
- * rest is chosen, so that the wheel keeps its toe as it goes up and down and leans in as it goes up.
+ * the lower one up to the tower, and the steering gear ahead of the axle. Where the frame holds them is the frame's;
+ * the rest is chosen, so that the wheel keeps its toe as it goes up and down and leans in as it goes up.
  *
  * @param frame     the frame it is under
  * @param track     how far apart its wheels are, middle to middle
@@ -136,6 +136,11 @@ public record FrontPoints(PickupFrame frame, double track, WheelSize wheelSize) 
 
     private Vec3 bolt(final ArmBracket bracket) {
         return new Vec3(bracket.out(), bracket.up(), bracket.along());
+    }
+
+    /** Where the anti-roll bar's link is held on the lower wishbone: over its front leg, clear of the tie rod. */
+    public Vec3 antiRollLink() {
+        return lowerHinge().getFirst().plus(new Vec3(14.6, 3, -5.7));
     }
 
     /** Where the damper stands on the lower wishbone: behind the axle, so a drive shaft could pass ahead of it. */

@@ -53,9 +53,11 @@ class DrivenFrameTest {
 
     private boolean drives(final PartAt p) {
         final Group group = p.part().group();
-        return group == Group.ENGINE || group == Group.COVERS || Stream.of("gearbox", "torque converter",
-                "gearbox mount", "transfer case", RearDrive.SHAFT, FrontDrive.SHAFT,
-                FrontDrive.HALF, FrontDifferential.NAME).anyMatch(p.part().name()::equals);
+        return group == Group.ENGINE || group == Group.EXHAUST || group == Group.COVERS
+                || Stream.of("gearbox", "torque converter", "gearbox mount", "transfer case",
+                RearDrive.SHAFT, FrontDrive.SHAFT, FrontDrive.HALF, FrontDifferential.NAME, FuelTank.NAME,
+                FuelTank.STRAPS)
+                .anyMatch(p.part().name()::equals);
     }
 
     @ParameterizedTest

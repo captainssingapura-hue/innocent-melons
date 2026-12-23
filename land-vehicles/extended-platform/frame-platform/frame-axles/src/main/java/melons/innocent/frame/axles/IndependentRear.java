@@ -7,10 +7,12 @@ import melons.innocent.extended.rear.FinalDrive;
 import melons.innocent.extended.rear.FiveLinkAxle;
 import melons.innocent.extended.rear.Holds;
 import melons.innocent.extended.rear.RearSpring;
+import melons.innocent.extended.rear.RearSprings;
 import melons.innocent.extended.rear.RearSubframe;
 import melons.innocent.frame.spec.IndependentMounts;
 import melons.innocent.frame.spec.SpringShelf;
 import melons.innocent.glm.core.Connection;
+import melons.innocent.glm.core.Joining;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Platform;
 import melons.innocent.vehiclelab.forms.Shapes;
@@ -23,8 +25,8 @@ import java.util.List;
 /**
  * The light pickup's independent rear axle, joined to its frame part to part: the GLM's own subframe, five links a
  * side, springs, air or coil, dampers and wheel ends, made to this axle's points and bolted up to the frame's
- * brackets; and the differential in the subframe, a half shaft from it to each hub. It has no anti-roll bar, and no
- * brake for parking.
+ * brackets; and the differential in the subframe, a half shaft from it to each hub. A rubber stop is round each
+ * damper's rod, and a motor on each caliper for parking. It has no anti-roll bar.
  *
  * @param points its points
  * @param spring which spring it stands on
@@ -41,10 +43,15 @@ record IndependentRear(IndependentPoints points, RearSpring spring) implements R
         final RearSubframe subframe = new RearSubframe(points, points.run());
         final List<Connection> joined = new ArrayList<>(new FiveLinkAxle(points, subframe, spring, shapes).joined(
                 what -> held(new InFrame(frame), what), corner, new Wheel(points.end().size(), points, shapes, rim)));
-        final Part hub = joined.stream().map(Connection::carried).filter(p -> p.name().equals("rear hub")).findFirst()
-                .orElseThrow();
-        joined.addAll(new FinalDrive(points, points.run(), shapes).joined(subframe, hub));
+        joined.addAll(new FinalDrive(points, points.run(), shapes).joined(subframe, carried(joined, "rear hub")));
+        joined.add(new Connection(DamperStop.NAME, carried(joined, "rear damper"), "top",
+                new DamperStop(points, new RearSprings(points, spring, shapes)).part(), "top", Joining.SEATED));
+        joined.add(new ParkingBrake(points.end(), shapes).joined(carried(joined, "rear brake caliper")));
         return joined;
+    }
+
+    private Part carried(final List<Connection> joined, final String name) {
+        return joined.stream().map(Connection::carried).filter(p -> p.name().equals(name)).findFirst().orElseThrow();
     }
 
     /** What of the frame's holds {@code what}. */

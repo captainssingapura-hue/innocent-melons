@@ -55,8 +55,12 @@ record RearWheel(PickupFrame frame, double track, WheelSize size) {
         return out(15, -1, 14.5);
     }
 
+    VentedBrake brake() {
+        return new VentedBrake(16.8, 2, 4.5);
+    }
+
     /** What is at its end, held as {@code points} says. */
     Corner corner(final WheelEnd points, final Rim rim, final Shapes shapes) {
-        return new Corner(points, shapes, rim.inside(size), new VentedBrake(16.8, 2, 4.5), new Hub(7.8, 6, 13.5, 4));
+        return new Corner(points, shapes, rim.inside(size), brake(), new Hub(7.8, 6, 13.5, 4));
     }
 }

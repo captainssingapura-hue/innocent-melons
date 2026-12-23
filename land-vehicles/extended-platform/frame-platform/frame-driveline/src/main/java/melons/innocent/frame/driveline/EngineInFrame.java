@@ -95,7 +95,7 @@ public record EngineInFrame(PickupFrame frame, EngineFigures engine) {
     }
 
     /** What carries it, and what is bolted behind it, from its own frame into the vehicle's. */
-    private Carrying carrying() {
+    Carrying carrying() {
         final Vec3 mount = new EngineInternals(engine).platform().root().point("mount, right").at();
         final double down = Math.sin(Math.toRadians(TIPPED));
         final double level = Math.cos(Math.toRadians(TIPPED));

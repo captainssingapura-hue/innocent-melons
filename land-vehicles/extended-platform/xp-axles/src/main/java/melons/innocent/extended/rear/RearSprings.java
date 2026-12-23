@@ -46,6 +46,11 @@ public record RearSprings(FiveLinkPoints points, RearSpring kind, Shapes shapes)
                 kind.between(points.springSeat(), square(), points.springTop(), shapes));
     }
 
+    /** How far over its foot the damper's body ends, all that is left being rod. */
+    public double bodyTop() {
+        return points.damperTop().minus(points.damperFoot()).length() * BODY_SHARE + BODY;
+    }
+
     /** The damper. */
     public Part damper() {
         final Map<String, Vec3> named = new LinkedHashMap<>();

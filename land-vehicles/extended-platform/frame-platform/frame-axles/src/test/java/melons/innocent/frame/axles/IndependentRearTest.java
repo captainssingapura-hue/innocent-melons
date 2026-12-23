@@ -44,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class IndependentRearTest {
 
     private static final Set<String> CARRIED = Set.of("rear wheel carrier", "rear hub", "rear brake shield",
-            "rear brake disc", "rear brake caliper", "rear wheel", "rear tyre");
+            "rear brake disc", "rear brake caliper", ParkingBrake.NAME, "rear wheel", "rear tyre");
     /** What is fitted into what: each pair of parts that may take up the same room, and how much of it. */
     private static final Map<String, Double> FITTED = Map.ofEntries(
             Map.entry("rear hub in rear wheel", 40.0), Map.entry("rear hub in rear wheel carrier", 165.0),
@@ -150,6 +150,20 @@ class IndependentRearTest {
                         names.get(j)))).filter(Objects::nonNull).toList());
     }
 
+    private DamperStop stop(final RearSpring spring) {
+        return new DamperStop(points, new RearSprings(points, spring, new Shapes(24)));
+    }
+
+    @Test
+    void itsStopsSqueezedOnlyAtTheEndOfTheTravel() {
+        final FiveLinkTravel travel = new FiveLinkTravel(points);
+        for (int up = -10; up <= 10; up++) {
+            final double out = stop(new CoilSpring()).squeezed(
+                    travel.at(up).links().get("spring link").of(points.damperFoot()));
+            assertTrue(up < 8 ? out == 0 : up < 10 || out > 0.2 && out < 0.5, "at " + up + " squeezed by " + out);
+        }
+    }
+
     /** Every part near the rear axle on {@code spring}, where it is with the wheel {@code up}. */
     private Map<String, Mesh> posed(final double up, final RearSpring spring) {
         final FiveLinkTravel.Pose pose = new FiveLinkTravel(points).at(up);
@@ -165,6 +179,7 @@ class IndependentRearTest {
         final Vec3 on = carrying.of(points.damperFoot()).minus(points.damperFoot());
         final Moved tipped = new Tipped(points.damperFoot(), points.damperTop(), points.damperTop().minus(on)).moved();
         now.computeIfPresent("rear damper", (k, m) -> moved(m, new Moved(p -> tipped.of(p).plus(on)).placing()));
+        now.put(DamperStop.NAME, stop(spring).with(points.damperFoot().plus(on)));
         now.put("rear half shaft", new FinalDrive(points, points.run(), shapes).halfShaft().to(
                 pose.wheel().of(points.hub()), pose.wheel().right()));
         return now;

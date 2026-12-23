@@ -33,6 +33,8 @@ public record Crossbar(PickupFrame frame, Crossmember is) {
     /** The point the front one carries the steering gear at. */
     public static final String GEAR = "steering gear, right";
 
+    /** The point in its middle, which what is slung from it is said about. */
+    public static final String MIDDLE = "middle";
     /** The point what holds a front differential is welded about. */
     static final String FRONT = "front";
     /** The point the gearbox rests on. */
@@ -56,7 +58,7 @@ public record Crossbar(PickupFrame frame, Crossmember is) {
     public Part part() {
         final double out = inner(0);
         final List<Point> points = new ArrayList<>(List.of(new Point(RAIL, new Vec3(out, 0, 0)),
-                new Point("rail, left", new Vec3(-out, 0, 0))));
+                new Point("rail, left", new Vec3(-out, 0, 0)), new Point(MIDDLE, new Vec3(0, level(0), 0))));
         if (is.kind() instanceof FrameParts.FrontCrossmember) {
             points.add(new Point(GEAR, behind()));
             points.add(new Point("steering gear, left", new Vec3(-behind().x(), behind().y(), behind().z())));

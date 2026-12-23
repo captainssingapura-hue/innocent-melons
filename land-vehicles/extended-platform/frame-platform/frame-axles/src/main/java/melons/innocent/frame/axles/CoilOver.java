@@ -21,7 +21,7 @@ import java.util.Map;
 /**
  * A front corner's damper and the coil round it, said as the right ones: the damper, steel, from its eye in the lower
  * wishbone's fork up to its mount, which is held up under the tower by three studs; and the coil, from the seat on the
- * damper's body up under the mount.
+ * damper's body up under the mount; and the rubber stop round its rod.
  *
  * @param points the axle's points
  * @param shapes what they are shaped with
@@ -40,6 +40,8 @@ record CoilOver(FrontPoints points, Shapes shapes) {
     private static final double NECK = 4;
     private static final double ROD = 1;
     private static final double REACH = 5;
+    /** Its stop, reached with the wheel some eight up. */
+    private static final BumpStop STOP = new BumpStop(5.9, 2.4, 1.05);
     private static final double WIRE = 0.7;
     private static final double TURNS = 7;
     /** Its mount: how round, how thick, and how far its studs stand up through the tower. */
@@ -75,6 +77,21 @@ record CoilOver(FrontPoints points, Shapes shapes) {
             made.add(shapes.drum(under.plus(off).minus(UP.times(0.3)), top.plus(off).plus(UP.times(STUD_UP)), STUD));
         }
         return MADE.part("front damper", Group.DAMPERS, true, named, shapes.joined(made));
+    }
+
+    /** The rubber stop round its rod, under its mount, which its body comes up against. */
+    Part stop() {
+        final Vec3 top = points.damperTop();
+        final Map<String, Vec3> named = new LinkedHashMap<>();
+        named.put("top", down(COIL_TOP));
+        return new Making(new Made(Material.RUBBER, true)).part("front bump stop", Group.DAMPERS, true, named,
+                STOP.mesh(down(COIL_TOP + 0.05), points.damperFoot().minus(top).unit(), STOP.length()));
+    }
+
+    /** How much of the stop's length is squeezed out of it, the damper {@code long1} from its foot to its top. */
+    double squeezed(final double long1) {
+        final double shorter = points.damperTop().minus(points.damperFoot()).length() - long1;
+        return STOP.squeezed(BODY_TOP - COIL_TOP - 0.05 - shorter);
     }
 
     /** The coil. */

@@ -118,6 +118,11 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
                 new MountEye("rear", -20.5, ground + 16.5, -26));
     }
 
+    /** What the front anti-roll bar turns in, ahead of the front crossmember and under the rails. */
+    public BarBracket antiRollBar() {
+        return new BarBracket("front anti-roll bar brackets", "front crossmember", 26, ground + 10.1, 42.5, 3, 4);
+    }
+
     /** What the front suspension is carried by. */
     public FrontMounts suspension() {
         return new FrontMounts(ground);

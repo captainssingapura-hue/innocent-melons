@@ -27,7 +27,8 @@ public record FrameParts() {
                 new SubframeMount(), new SpringHanger(), new TrailingArmBracket(), new SpringSeat(),
                 new DamperBracket(), new PanhardBracket(),
                 new CabMount(), new BedMount(), new EngineMountBracket(),
-                new DifferentialBracket(),
+                new DifferentialBracket(), new FuelTankBracket(), new ExhaustHook(),
+                new AntiRollBarBracket(),
                 new BumperBracket(), new TowHook()),
                 Meanings.INSTANCE.beside(FrameParts.class));
     }
@@ -107,6 +108,17 @@ public record FrameParts() {
     public record EngineMountBracket() implements Leaf<Carriers> { public Carriers parent() { return new Carriers(); } }
 
     public record DifferentialBracket() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
+
+    public record FuelTankBracket() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
+    public record ExhaustHook() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
+
+    public record AntiRollBarBracket() implements Leaf<Carriers> {
         public Carriers parent() { return new Carriers(); }
     }
 

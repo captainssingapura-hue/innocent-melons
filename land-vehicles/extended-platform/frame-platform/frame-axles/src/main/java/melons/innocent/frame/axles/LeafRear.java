@@ -7,6 +7,7 @@ import melons.innocent.extended.corner.Corner;
 import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.corner.Wheel;
 import melons.innocent.extended.corner.WheelJoined;
+import melons.innocent.frame.spec.LeafMounts;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Joining;
@@ -26,8 +27,9 @@ import java.util.Map;
 /**
  * The light pickup's live rear axle on leaf springs, joined to its frame part to part: each spring bolted by its front
  * eye in its hanger and hung by its rear one in a shackle; the axle on the springs, held by U-bolts; the wheels' ends
- * on the axle's, the same as the independent axle's but for its links; and a damper each side. It has no anti-roll
- * bar, no brake for parking and nothing to stop it at the end of its travel.
+ * on the axle's, the same as the independent axle's but for its links; and a damper each side. A rubber stop is
+ * under each rail, over the axle, and a motor on each caliper for parking. It has no anti-roll bar, as light pickups
+ * on leaf springs mostly have none.
  *
  * @param points its points
  */
@@ -46,6 +48,10 @@ record LeafRear(LeafPoints points) implements RearEnd {
         joined.add(new Connection("rear axle, end", axle, "end, right", carrier, "hub", Joining.BOLTED));
         joined.addAll(new WheelJoined(corner, new Wheel(points.end().size(), points, shapes, rim), points.called())
                 .to(carrier));
+        joined.add(new ParkingBrake(points.end(), shapes).joined(joined.stream().map(Connection::carried)
+                .filter(p -> p.name().equals("rear brake caliper")).findFirst().orElseThrow()));
+        joined.add(new Connection(LeafMounts.STOP, new InFrame(frame).named("rear rail"), LeafMounts.STOP,
+                new RailStop(points).part(), "rail", Joining.BOLTED));
         return joined;
     }
 

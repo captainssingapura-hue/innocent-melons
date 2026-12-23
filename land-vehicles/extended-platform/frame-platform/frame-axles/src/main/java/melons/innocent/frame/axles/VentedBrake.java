@@ -50,6 +50,11 @@ record VentedBrake(double round, double thick, double piston) implements Brake {
         this(17.5, 3.4, 5.1);
     }
 
+    /** How far in from the disc's middle the caliper's inner cheek ends. */
+    double inner() {
+        return thick / 2 + 0.05 + PAD + INNER;
+    }
+
     /** Close behind the disc, clear of the links' outer ends. */
     @Override
     public double shielded() {

@@ -57,7 +57,7 @@ class FrontAxleTest {
         assertEquals(List.of(), made.problems(1e-6));
         final long axle = made.placed().keySet().stream().filter(p -> p.part().group() != Group.FRAME
                 && !p.part().name().startsWith("rear ") && p.part().group() != Group.SUBFRAMES).count();
-        assertEquals(31, axle, "fifteen a side, and the steering gear");
+        assertEquals(37, axle, "seventeen a side, the steering gear, the anti-roll bar and its rubbers");
     }
 
     @Test

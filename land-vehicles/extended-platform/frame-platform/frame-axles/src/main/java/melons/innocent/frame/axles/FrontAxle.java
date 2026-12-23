@@ -23,7 +23,8 @@ import java.util.List;
  * brackets and to the wheel's carrier by a ball joint each; the damper in the lower one's fork, up to the tower, the
  * coil round it; the steering gear bolted behind the front crossmember, a tie rod from each end of its rack; and the
  * GLM's own wheel end, made to this axle's points and its brake's and hub's sizes. Said as on the right, the left its
- * mirror. It has no anti-roll bar.
+ * mirror. An anti-roll bar goes across ahead of it, linked to
+ * both lower wishbones.
  *
  * @param points its points
  */
@@ -40,6 +41,7 @@ public record FrontAxle(FrontPoints points) {
                 new Hub(7.8, 6, 13.5, 4));
         final Part carrier = corner.carrier();
         final List<Connection> joined = new ArrayList<>(arms(frame, shapes, carrier));
+        joined.addAll(new AntiRollBar(points).joined(new InFrame(frame), joined.getFirst().carried()));
         joined.addAll(steering(frame, shapes, carrier));
         joined.addAll(new WheelJoined(corner, new Wheel(points.wheelSize(), points, shapes, rim), CALLED).to(carrier));
         return joined;
@@ -67,6 +69,7 @@ public record FrontAxle(FrontPoints points) {
         joined.add(new Connection("front damper bolt", lower, "damper", over.bolt(), "foot", Joining.BOLTED));
         joined.add(new Connection("front damper, top", new InFrame(frame).named(SpringTower.NAME), "damper", damper,
                 "top", Joining.BOLTED));
+        joined.add(new Connection("front bump stop", damper, "spring top", over.stop(), "top", Joining.SEATED));
         joined.add(new Connection("front coil spring, seat", damper, "spring seat", spring, "seat", Joining.SEATED));
         joined.add(new Connection("front coil spring, top", damper, "spring top", spring, "top", Joining.SEATED));
         return joined;

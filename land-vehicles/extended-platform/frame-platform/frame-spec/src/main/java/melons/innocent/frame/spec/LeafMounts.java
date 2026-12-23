@@ -16,6 +16,8 @@ import java.util.List;
  */
 public record LeafMounts(double axle, double ground) implements RearMounts {
 
+    /** The rubber stop under the rail, over the axle. */
+    public static final String STOP = "rear bump stop";
     /** How far out the springs' middles are. */
     private static final double OUT = 63.6;
 
@@ -40,6 +42,6 @@ public record LeafMounts(double axle, double ground) implements RearMounts {
     @Override
     public List<Mount> mounts() {
         return List.of(new Mount(front().name(), front().along(), true), new Mount(back().name(), back().along(), true),
-                new Mount(damper().name(), damper().along(), true));
+                new Mount(damper().name(), damper().along(), true), new Mount(STOP, axle, false));
     }
 }

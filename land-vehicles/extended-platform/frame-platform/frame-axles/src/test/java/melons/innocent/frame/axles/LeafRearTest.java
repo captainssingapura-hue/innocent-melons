@@ -6,6 +6,7 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.travel.Hinge;
 import melons.innocent.extended.travel.Moved;
+import melons.innocent.frame.spec.LeafMounts;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.frame.spec.RearKind;
 import melons.innocent.glm.core.Assembled;
@@ -35,7 +36,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LeafRearTest {
 
     private static final Set<String> ON_THE_AXLE = Set.of("rear axle", "rear spring U-bolts", "rear wheel carrier",
-            "rear hub", "rear brake shield", "rear brake disc", "rear brake caliper", "rear wheel", "rear tyre");
+            "rear hub", "rear brake shield", "rear brake disc", "rear brake caliper", ParkingBrake.NAME, "rear wheel",
+            "rear tyre");
     /** What is fitted into what: each pair of parts that may take up the same room, and how much of it. */
     private static final Map<String, Double> FITTED = Map.of("rear hub in rear wheel", 40.0,
             "rear hub in rear wheel carrier", 165.0, "rear brake caliper in rear wheel carrier", 15.0);
@@ -125,11 +127,26 @@ class LeafRearTest {
         ON_THE_AXLE.forEach(n -> now.computeIfPresent(n, (k, m) -> moved(m, axle.placing())));
         now.computeIfPresent("rear spring shackle", (k, m) -> moved(m, pose.shackle().placing()));
         now.put("rear leaf spring", points.spring().mesh(pose.spring()));
+        now.put(LeafMounts.STOP, new RailStop(points).with(under(axle)));
         final Vec3 foot = axle.of(points.damperFoot());
         final Vec3 top = points.damperTop();
         now.put("rear damper", new Merged(List.of(new Merged.Placed(new EyedDamper(foot, top, new Shapes(24))
                 .part("rear damper").form(), new Mat4(foot)))).mesh());
         return now;
+    }
+
+    /** How high the middle of the axle's tube is under its stop. */
+    private double under(final Moved axle) {
+        return axle.of(new Vec3(new RailStop(points).top().x(), points.middle().y(), points.middle().z())).y();
+    }
+
+    @Test
+    void itsStopsSqueezedOnlyAtTheEndOfTheTravel() {
+        final RailStop stop = new RailStop(points);
+        for (int up = -10; up <= 10; up++) {
+            final double out = stop.squeezed(under(new LeafTravel(points).at(up).axle()));
+            assertTrue(up < 8 ? out == 0 : up < 10 || out > 0.2 && out < 0.5, "at " + up + " squeezed by " + out);
+        }
     }
 
     private String met(final Map<String, Mesh> now, final String a, final String b) {

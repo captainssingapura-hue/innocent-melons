@@ -27,7 +27,8 @@ import java.util.Map;
 /**
  * The front axle's two wishbones each side, said as the right ones, of aluminium, bare: each two legs of I section, as
  * the GLM's links are, from a bush in each of its brackets out to one ball joint in the wheel's carrier. The lower one
- * is the stouter: a web between its legs, and a fork on the rear one for the damper's foot. Each hinge's bolts are a
+ * is the stouter: a web between its legs, a fork on the rear one for the damper's foot, and a small one
+ * on the front one for the anti-roll bar's link. Each hinge's bolts are a
  * part of their own, steel.
  *
  * @param points the axle's points
@@ -81,10 +82,15 @@ record Wishbones(FrontPoints points, Shapes shapes) {
         made.addAll(eyes(points.frame().suspension().lower(), hinge, 2.8, 1.7));
         made.add(web(hinge, ball));
         made.add(new Clevis(foot, under, ALONG, 5, 1.1, 2.4, 0.75, 5, ROUND).mesh());
+        final Vec3 link = points.antiRollLink();
+        final Vec3 pin = new Vec3(2.6, 0, 0);
+        made.add(new Clevis(link, link.minus(UP.times(3.4)), new Vec3(1, 0, 0), 3.4, 0.7, 1.5, 0.75, 3, ROUND).mesh());
+        made.add(shapes.drum(link.minus(pin), link.plus(pin), 0.75));
         made.add(new Sleeve(ball, UP, 3.6, 2.9, 1.6, ROUND).mesh());
         made.add(new BallJoint(ball, UP, 1.8, 7, ROUND).mesh());
         final Map<String, Vec3> named = named(hinge, ball);
         named.put("damper", foot);
+        named.put("anti-roll link", link);
         return CAST.part("front lower wishbone", Group.LINKS, true, named, shapes.joined(made));
     }
 

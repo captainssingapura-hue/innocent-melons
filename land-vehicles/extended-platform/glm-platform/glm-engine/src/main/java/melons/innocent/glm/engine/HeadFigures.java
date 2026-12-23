@@ -51,6 +51,11 @@ record HeadFigures(EngineFigures figures) {
         return figures.bore() * (inlet ? 0.39 : 0.33);
     }
 
+    /** How far round a port is: an inlet's, or an exhaust's, a little narrower than its valve. */
+    double port(final boolean inlet) {
+        return valve(inlet) / 2 * 0.8;
+    }
+
     /** How far apart along the bank a cylinder's two valves of a kind are, each side of its middle. */
     double apart() {
         return figures.bore() * 0.21;
