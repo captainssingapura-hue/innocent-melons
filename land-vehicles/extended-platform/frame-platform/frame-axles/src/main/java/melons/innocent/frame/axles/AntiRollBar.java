@@ -128,12 +128,45 @@ record AntiRollBar(FrontPoints points) {
 
     /** Where its right arm has got to with the lower wishbone gone {@code lower}, the link as long as it is. */
     Moved arm(final Moved lower) {
-        final BarBracket held = points.frame().antiRollBar();
-        final Hinge turning = new Hinge(new Vec3(0, held.up(), held.along()), ACROSS);
-        final Vec3 foot = lower.of(points.antiRollLink());
-        final double turn = turning.reaching(end(), foot, LINK).orElseThrow(
-                () -> new IllegalArgumentException("the link does not reach"));
+        final Hinge turning = turning();
+        final double turn = turn(lower);
         return new Moved(p -> turning.turned(p, turn));
+    }
+
+    private Hinge turning() {
+        final BarBracket held = points.frame().antiRollBar();
+        return new Hinge(new Vec3(0, held.up(), held.along()), ACROSS);
+    }
+
+    private double turn(final Moved lower) {
+        return turning().reaching(end(), lower.of(points.antiRollLink()), LINK).orElseThrow(
+                () -> new IllegalArgumentException("the link does not reach"));
+    }
+
+    /**
+     * Its form with the left lower wishbone gone {@code left}, said as a right one, and the right one {@code right}.
+     */
+    Mesh twisted(final Moved left, final Moved right) {
+        final double from = turn(left);
+        final double to = turn(right);
+        final Vec3 knee = end().minus(ACROSS.times(IN));
+        final Hinge turning = turning();
+        final Hinge about = new Hinge(new Vec3(0, 0, 0), ACROSS);
+        final Part bar = bar();
+        final Mesh form = bar.form();
+        // made in its own frame, which stands at its first point
+        final Vec3 stands = new Vec3(points.frame().antiRollBar().out(), points.frame().antiRollBar().up(),
+                points.frame().antiRollBar().along());
+        final List<Vec3> at = new ArrayList<>();
+        final List<Vec3> facing = new ArrayList<>();
+        for (int k = 0; k < form.points().size(); k++) {
+            final Vec3 p = form.points().get(k).plus(stands);
+            final double across = Math.clamp((p.x() / knee.x() + 1) / 2, 0, 1);
+            final double turn = from + (to - from) * across;
+            at.add(turning.turned(p, turn));
+            facing.add(about.turned(form.facings().get(k), turn));
+        }
+        return new Mesh(at, facing, form.corners(), form.ons());
     }
 
     /** Where the right link has got to then. */

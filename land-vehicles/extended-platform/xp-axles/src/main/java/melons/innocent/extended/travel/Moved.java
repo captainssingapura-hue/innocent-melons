@@ -23,6 +23,25 @@ public record Moved(Vec3 at, Vec3 right, Vec3 up, Vec3 ahead) {
                 moving.apply(new Vec3(0, 0, 1)).minus(moving.apply(new Vec3(0, 0, 0))));
     }
 
+    /** Not moved at all. */
+    public Moved() {
+        this(new Vec3(0, 0, 0), new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, 1));
+    }
+
+    /** Moved so, and then as {@code next} says. */
+    public Moved then(final Moved next) {
+        return new Moved(next.of(at), next.turned(right), next.turned(up), next.turned(ahead));
+    }
+
+    /** The same on the other side of the vehicle's middle. */
+    public Moved mirrored() {
+        return new Moved(flipped(at), flipped(right).times(-1), flipped(up), flipped(ahead));
+    }
+
+    private Vec3 flipped(final Vec3 v) {
+        return new Vec3(-v.x(), v.y(), v.z());
+    }
+
     /** Where {@code p} is now. */
     public Vec3 of(final Vec3 p) {
         return at.plus(turned(p));

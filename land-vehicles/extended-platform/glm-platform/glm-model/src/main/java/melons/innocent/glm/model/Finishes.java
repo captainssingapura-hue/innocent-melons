@@ -6,6 +6,7 @@ import melons.innocent.glm.core.Part;
 import melons.innocent.vehiclelab.forms.Coat;
 
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -18,12 +19,14 @@ import java.util.Map;
  *
  * @param coats each group's coat, for its coated parts
  * @param bare  how each material looks, bare
+ * @param own   the coats of the parts that have one of their own, by name, whatever their group's and material's are
  */
-public record Finishes(Map<Group, Coat> coats, Map<Material, Coat> bare) {
+public record Finishes(Map<Group, Coat> coats, Map<Material, Coat> bare, Map<String, Coat> own) {
 
     public Finishes {
         coats = Map.copyOf(coats);
         bare = Map.copyOf(bare);
+        own = Map.copyOf(own);
         for (final Group group : Group.values()) {
             if (!coats.containsKey(group)) {
                 throw new IllegalArgumentException("a coat for every group, and none for " + group);
@@ -45,7 +48,7 @@ public record Finishes(Map<Group, Coat> coats, Map<Material, Coat> bare) {
                 Material.TITANIUM, new Coat(Coat.Kind.TITANIUM),
                 Material.RUBBER, new Coat(Coat.Kind.RUBBER, "#1b1d20"),
                 Material.PLASTIC, new Coat(Coat.Kind.RUBBER, "#2a2d31"),
-                Material.GLASS, new Coat(Coat.Kind.GLASS)));
+                Material.GLASS, new Coat(Coat.Kind.GLASS)), Map.of());
     }
 
     /** As such parts come. */
@@ -86,8 +89,14 @@ public record Finishes(Map<Group, Coat> coats, Map<Material, Coat> bare) {
         return coats.get(group);
     }
 
-    /** What {@code part} is seen in, made of what {@code madeOf} says: its group's coat, or bare, its material. */
+    /**
+     * What {@code part} is seen in, made of what {@code madeOf} says: a coat of its own, its group's, or bare, its
+     * material.
+     */
     public Coat of(final Part part, final MadeOf madeOf) {
+        if (own.containsKey(part.name())) {
+            return own.get(part.name());
+        }
         return part.made().bare() ? bare.get(madeOf.of(part.made().material())) : coats.get(part.group());
     }
 
@@ -95,6 +104,13 @@ public record Finishes(Map<Group, Coat> coats, Map<Material, Coat> bare) {
     public Finishes with(final Group group, final Coat coat) {
         final Map<Group, Coat> changed = new EnumMap<>(coats);
         changed.put(group, coat);
-        return new Finishes(changed, bare);
+        return new Finishes(changed, bare, own);
+    }
+
+    /** The same, the part called {@code name} coated in {@code coat} instead. */
+    public Finishes with(final String name, final Coat coat) {
+        final Map<String, Coat> changed = new HashMap<>(own);
+        changed.put(name, coat);
+        return new Finishes(coats, bare, changed);
     }
 }

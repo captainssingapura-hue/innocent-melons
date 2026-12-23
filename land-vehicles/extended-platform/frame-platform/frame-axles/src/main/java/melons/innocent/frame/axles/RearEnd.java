@@ -2,6 +2,7 @@ package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.rear.Flange;
+import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Platform;
@@ -26,6 +27,17 @@ public interface RearEnd {
 
     /** Its tyres. */
     WheelSize size();
+
+    /** The same, leaning from its left wheel {@code left} up to its right one {@code right}. */
+    default Flange flange(final double left, final double right) {
+        return flange((left + right) / 2);
+    }
+
+    /**
+     * Where all its parts have got to, its left wheel {@code left} up from where it stands and its right {@code
+     * right}.
+     */
+    Posture posed(double left, double right);
 
     /** How hard its springs push back, each wheel pushed down with {@code standing} newtons as it stands. */
     Springing springing(double standing);

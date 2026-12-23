@@ -3,9 +3,7 @@ package melons.innocent.glm.core;
 import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.vulkan.form.Mesh;
-import com.example.fxsuite.vulkan.space.Vec3;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -83,22 +81,7 @@ public record Part(String name, Group group, boolean paired, List<Point> points,
 
     /** The same, on the other side of the middle: its points and its form mirrored. */
     public Part mirrored() {
-        return new Part(name, group, paired, points.stream().map(Point::mirrored).toList(), mirrored(form), made,
-                kind);
-    }
-
-    /** {@code mesh} mirrored across the middle, its triangles turned so they still face out. */
-    private Mesh mirrored(final Mesh mesh) {
-        final List<Integer> corners = new ArrayList<>(mesh.corners().size());
-        for (int k = 0; k + 2 < mesh.corners().size(); k += 3) {
-            corners.add(mesh.corners().get(k));
-            corners.add(mesh.corners().get(k + 2));
-            corners.add(mesh.corners().get(k + 1));
-        }
-        return new Mesh(flipped(mesh.points()), flipped(mesh.facings()), corners, flipped(mesh.ons()));
-    }
-
-    private List<Vec3> flipped(final List<Vec3> all) {
-        return all.stream().map(v -> new Vec3(-v.x(), v.y(), v.z())).toList();
+        return new Part(name, group, paired, points.stream().map(Point::mirrored).toList(), new Mirrored(form).mesh(),
+                made, kind);
     }
 }

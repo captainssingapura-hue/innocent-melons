@@ -1,6 +1,8 @@
 package melons.innocent.rack.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.travel.Moved;
+import melons.innocent.extended.travel.Posture;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Assembly;
 import melons.innocent.glm.core.Connection;
@@ -12,7 +14,6 @@ import melons.innocent.rack.spec.Foot;
 import melons.innocent.rack.spec.Hold;
 import melons.innocent.rack.spec.RackFigures;
 import melons.innocent.rack.spec.RackSet;
-import melons.innocent.rack.spec.Stand;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -61,6 +62,22 @@ public record Rack(RackSet set) {
         return moved(new Assembly(platform()).assembled());
     }
 
+    /** Where its rams, its pans and its jaws are, against it with every post level and every stand holding. */
+    public Posture posture() {
+        final Map<String, Posture.Placed> all = new LinkedHashMap<>();
+        for (final Standing one : standing()) {
+            for (final String name : one.moving()) {
+                all.put("left " + name, up(one.left()));
+                all.put("right " + name, up(one.right()));
+            }
+        }
+        return new Posture(all);
+    }
+
+    private Posture.Placed up(final double by) {
+        return new Posture.Placed(new Moved(p -> p.plus(new Vec3(0, by, 0))));
+    }
+
     /** {@code vehicle}, put together with its own ground at nought, where it stands with every ram half way. */
     public Assembled carrying(final Assembled vehicle) {
         final Vec3 up = new Vec3(0, set.rack().ground(), 0);
@@ -97,11 +114,11 @@ public record Rack(RackSet set) {
             all.add(new Standing(saddle, post::joined, post.moving(), set.heights().left().get(k),
                     set.heights().right().get(k)));
         }
-        final double down = set.held() ? 0 : -Stand.DROP;
         for (final Hold hold : set.stance().holds()) {
             final Bolted saddle = new Bolted(hold.name() + " stand", rack.bed(), rack.stand().saddle(), hold.out(),
                     hold.along());
             final StandParts stand = new StandParts(saddle.name(), rack.stand(), hold, saddle.top(), rack.ground());
+            final double down = set.held() ? 0 : -rack.stand().down(hold.up());
             all.add(new Standing(saddle, stand::joined, stand.moving(), down, down));
         }
         return all;

@@ -29,6 +29,10 @@ import java.util.Map;
  */
 record CoilOver(FrontPoints points, Shapes shapes) {
 
+    /** A coil's two ends: the middle of its seat, and of its top. */
+    record Ends(Vec3 seat, Vec3 top) {
+    }
+
     private static final Making MADE = new Making(new Made(Material.STEEL, false));
     private static final int ROUND = 24;
     private static final Vec3 UP = new Vec3(0, 1, 0);
@@ -53,23 +57,28 @@ record CoilOver(FrontPoints points, Shapes shapes) {
 
     /** The damper, its mount on it. */
     Part damper() {
-        final Vec3 foot = points.damperFoot();
-        final Vec3 top = points.damperTop();
+        final Ends ends = ends(points.damperFoot());
         final Map<String, Vec3> named = new LinkedHashMap<>();
-        named.put("foot", foot);
-        named.put("spring seat", down(SEAT));
-        named.put("spring top", down(COIL_TOP));
-        named.put("top", top);
+        named.put("foot", points.damperFoot());
+        named.put("spring seat", ends.seat());
+        named.put("spring top", ends.top());
+        named.put("top", points.damperTop());
+        return MADE.part("front damper", Group.DAMPERS, true, named, damper(points.damperFoot()));
+    }
+
+    /** The damper's form with its foot at {@code foot}: its body as long as it is, its rod in or out of it. */
+    Mesh damper(final Vec3 foot) {
+        final Vec3 top = points.damperTop();
         final Vec3 way = top.minus(foot).unit();
         final Vec3 under = top.minus(UP.times(points.frame().thick().of(new FrameParts.SpringTower()) + 0.05));
         final List<Mesh> made = new ArrayList<>(List.of(
                 new Sleeve(foot, new Vec3(0, 0, 1), 4.7, 2.1, 0.75, ROUND).mesh(),
                 shapes.drum(foot.plus(way.times(1.4)), foot.plus(way.times(NECK + 0.5)), 2),
-                shapes.drum(foot.plus(way.times(NECK)), down(BODY_TOP), BODY),
-                shapes.drum(down(BODY_TOP + 0.5), down(1.5), ROD),
-                shapes.drum(down(SEAT + 0.9), down(SEAT), REACH + WIRE),
-                shapes.drum(down(COIL_TOP), down(COIL_TOP - 0.7), REACH + WIRE),
-                shapes.drum(down(COIL_TOP - 0.6), down(2.6), REACH - 1.4),
+                shapes.drum(foot.plus(way.times(NECK)), over(foot, BODY_TOP), BODY),
+                shapes.drum(over(foot, BODY_TOP + 0.5), under(foot, 1.5), ROD),
+                shapes.drum(over(foot, SEAT + 0.9), over(foot, SEAT), REACH + WIRE),
+                shapes.drum(under(foot, COIL_TOP), under(foot, COIL_TOP - 0.7), REACH + WIRE),
+                shapes.drum(under(foot, COIL_TOP - 0.6), under(foot, 2.6), REACH - 1.4),
                 shapes.drum(under.minus(UP.times(MOUNT_THICK)), under, MOUNT)));
         final SpringTower tower = points.frame().suspension().tower();
         for (int k = 0; k < 3; k++) {
@@ -77,31 +86,40 @@ record CoilOver(FrontPoints points, Shapes shapes) {
             final Vec3 off = new Vec3(Math.cos(turn), 0, Math.sin(turn)).times(tower.bolts());
             made.add(shapes.drum(under.plus(off).minus(UP.times(0.3)), top.plus(off).plus(UP.times(STUD_UP)), STUD));
         }
-        return MADE.part("front damper", Group.DAMPERS, true, named, shapes.joined(made));
+        return shapes.joined(made);
     }
 
     /** The rubber stop round its rod, under its mount, which its body comes up against. */
     Part stop() {
-        final Vec3 top = points.damperTop();
         final Map<String, Vec3> named = new LinkedHashMap<>();
-        named.put("top", down(COIL_TOP));
+        named.put("top", under(points.damperFoot(), COIL_TOP));
         return new Making(new Made(Material.RUBBER, true)).part("front bump stop", Group.DAMPERS, true, named,
-                STOP.mesh(down(COIL_TOP + 0.05), points.damperFoot().minus(top).unit(), STOP.length()));
+                stop(points.damperFoot()));
+    }
+
+    /** The stop's form with the damper's foot at {@code foot}. */
+    Mesh stop(final Vec3 foot) {
+        return STOP.mesh(under(foot, COIL_TOP + 0.05), foot.minus(points.damperTop()).unit(),
+                room(foot.minus(points.damperTop()).length()));
     }
 
     /** How much of the stop's length is squeezed out of it, the damper {@code long1} from its foot to its top. */
     double squeezed(final double long1) {
-        final double shorter = points.damperTop().minus(points.damperFoot()).length() - long1;
-        return STOP.squeezed(BODY_TOP - COIL_TOP - 0.05 - shorter);
+        return STOP.squeezed(room(long1));
+    }
+
+    private double room(final double long1) {
+        return BODY_TOP - COIL_TOP - 0.05 - (points.damperTop().minus(points.damperFoot()).length() - long1);
     }
 
     /** The coil. */
     Part spring() {
         final Map<String, Vec3> named = new LinkedHashMap<>();
-        named.put("seat", down(SEAT));
-        named.put("top", down(COIL_TOP));
+        final Ends ends = ends(points.damperFoot());
+        named.put("seat", ends.seat());
+        named.put("top", ends.top());
         return MADE.part("front coil spring", Group.SPRINGS, true, named,
-                new Coil(down(SEAT), down(COIL_TOP), REACH, WIRE, TURNS).mesh(new Shapes(12)));
+                new Coil(ends.seat(), ends.top(), REACH, WIRE, TURNS).mesh(new Shapes(12)));
     }
 
     /** How stiff the coil is, in newtons to the millimetre: its closed turns, which do not give, left out. */
@@ -121,9 +139,20 @@ record CoilOver(FrontPoints points, Shapes shapes) {
                         new Shapes(6).drum(foot.plus(along.times(3.7)), foot.plus(along.times(4.5)), 1.3))));
     }
 
-    /** The place {@code by} under its top, along it. */
-    private Vec3 down(final double by) {
+    /** Where the coil sits and what it is up against, the damper's foot at {@code foot}. */
+    Ends ends(final Vec3 foot) {
+        return new Ends(over(foot, SEAT), under(foot, COIL_TOP));
+    }
+
+    /** The place on its rod {@code by} under its top, its foot at {@code foot}. */
+    private Vec3 under(final Vec3 foot, final double by) {
         final Vec3 top = points.damperTop();
-        return top.plus(points.damperFoot().minus(top).unit().times(by));
+        return top.plus(foot.minus(top).unit().times(by));
+    }
+
+    /** The place on its body that is {@code by} under its top as it stands. */
+    private Vec3 over(final Vec3 foot, final double by) {
+        final Vec3 top = points.damperTop();
+        return under(foot, by + foot.minus(top).length() - points.damperFoot().minus(top).length());
     }
 }

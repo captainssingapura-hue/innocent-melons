@@ -1,12 +1,15 @@
 package melons.innocent.frame.driveline;
 
+import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.driveline.FrontDifferential;
 import melons.innocent.extended.driveline.PropellerShaft;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.extended.rear.HalfShaft;
+import melons.innocent.extended.travel.Moved;
 import melons.innocent.frame.axles.FrontPoints;
+import melons.innocent.frame.axles.FrontTravel;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.model.DifferentialBrackets;
 import melons.innocent.frame.spec.PickupFrame;
@@ -51,6 +54,12 @@ public record FrontDrive(PickupFrame frame, Flange output) {
     /** A half shaft, said as the right one. */
     public HalfShaft half() {
         return new HalfShaft(differential().side(), shapes());
+    }
+
+    /** A half shaft's form with its wheel {@code up} from where it stands, said as the right one. */
+    Mesh half(final double up) {
+        final Moved wheel = new FrontTravel(new FrontPoints(frame)).at(up, 0).wheel();
+        return half().to(wheel.of(new FrontPoints(frame).hub()), wheel.right());
     }
 
     /** The differential. */

@@ -1,6 +1,7 @@
 package melons.innocent.frame.axles;
 
 import melons.innocent.extended.travel.Moved;
+import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.extended.rear.Flange;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -60,9 +61,19 @@ record LeafRear(LeafPoints points) implements RearEnd {
     /** The axle's own, which goes up and down with it and tips as the springs bend. */
     @Override
     public Flange flange(final double up) {
+        return flange(up, up);
+    }
+
+    @Override
+    public Flange flange(final double left, final double right) {
         final Flange standing = new LiveAxle(points, new Shapes(ROUND)).flange();
-        final Moved axle = new LeafTravel(points).at(up).axle();
+        final Moved axle = new LeafPosed(points).axle(left, right);
         return new Flange(axle.of(standing.at()), axle.turned(standing.way()));
+    }
+
+    @Override
+    public Posture posed(final double left, final double right) {
+        return new LeafPosed(points).at(left, right);
     }
 
     @Override

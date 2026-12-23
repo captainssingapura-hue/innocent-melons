@@ -1,5 +1,6 @@
 package melons.innocent.extended.rear;
 
+import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
@@ -56,9 +57,14 @@ public record RearSprings(FiveLinkPoints points, RearSpring kind, Shapes shapes)
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("foot", points.damperFoot());
         named.put("top", points.damperTop());
-        final Vec3 foot = points.damperFoot();
-        final Vec3 knee = foot.plus(points.damperTop().minus(foot).times(BODY_SHARE));
-        return DAMPER_MADE.part(points.called() + "damper", Group.DAMPERS, true, named, shapes.joined(List.of(
-                shapes.capsule(foot, knee, BODY), shapes.drum(knee, points.damperTop(), ROD))));
+        return DAMPER_MADE.part(points.called() + "damper", Group.DAMPERS, true, named, damper(points.damperFoot()));
+    }
+
+    /** The damper's form with its foot at {@code foot}: its body as long as it is, its rod in or out of it. */
+    public Mesh damper(final Vec3 foot) {
+        final Vec3 top = points.damperTop();
+        final double body = top.minus(points.damperFoot()).length() * BODY_SHARE;
+        final Vec3 knee = foot.plus(top.minus(foot).unit().times(body));
+        return shapes.joined(List.of(shapes.capsule(foot, knee, BODY), shapes.drum(knee, top, ROD)));
     }
 }

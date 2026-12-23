@@ -166,22 +166,14 @@ class IndependentRearTest {
 
     /** Every part near the rear axle on {@code spring}, where it is with the wheel {@code up}. */
     private Map<String, Mesh> posed(final double up, final RearSpring spring) {
-        final FiveLinkTravel.Pose pose = new FiveLinkTravel(points).at(up);
-        final Shapes shapes = new Shapes(24);
-        final Map<String, Mesh> now = new TreeMap<>(right);
-        CARRIED.forEach(n -> now.computeIfPresent(n, (k, m) -> moved(m, pose.wheel().placing())));
-        pose.links().forEach((n, by) -> now.computeIfPresent("rear " + n, (k, m) -> moved(m, by.placing())));
-        final Moved carrying = pose.links().get("spring link");
-        now.computeIfPresent("rear spring link ball joint", (k, m) -> moved(m, carrying.placing()));
-        now.keySet().removeIf(n -> n.equals("rear coil spring"));
-        now.put("rear " + spring.called(), spring.between(carrying.of(points.springSeat()),
-                carrying.turned(new RearSprings(points, spring, shapes).square()), points.springTop(), shapes));
-        final Vec3 on = carrying.of(points.damperFoot()).minus(points.damperFoot());
-        final Moved tipped = new Tipped(points.damperFoot(), points.damperTop(), points.damperTop().minus(on)).moved();
-        now.computeIfPresent("rear damper", (k, m) -> moved(m, new Moved(p -> tipped.of(p).plus(on)).placing()));
-        now.put(DamperStop.NAME, stop(spring).with(points.damperFoot().plus(on)));
-        now.put("rear half shaft", new FinalDrive(points, points.run(), shapes).halfShaft().to(
-                pose.wheel().of(points.hub()), pose.wheel().right()));
+        final Map<String, Mesh> now = right(new RollingFrame(frame, spring).assembled());
+        new RollingFrame(frame, spring).rear().posed(0, up).parts().forEach((name, placed) -> {
+            if (!name.startsWith("left ")) {
+                final String own = name.replace("right ", "");
+                assertTrue(now.containsKey(own), own);
+                now.put(own, moved(placed.form().orElse(now.get(own)), placed.moved().placing()));
+            }
+        });
         return now;
     }
 

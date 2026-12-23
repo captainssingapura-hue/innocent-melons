@@ -117,21 +117,14 @@ class LeafRearTest {
 
     /** Every part near the rear axle, where it is with the right wheel {@code up} and the left one {@code other}. */
     private Map<String, Mesh> posed(final double up, final double other) {
-        final double lean = Math.asin((up - other) / points.end().track());
-        final double rise = (up + other) / 2 + points.seat().x() * Math.sin(lean);
-        final LeafTravel.Pose pose = new LeafTravel(points).at(rise);
-        final Hinge along = new Hinge(points.middle(), new Vec3(0, 0, 1));
-        final Vec3 level = new Vec3(0, (up + other) / 2 - rise, 0);
-        final Moved axle = new Moved(p -> pose.axle().of(along.turned(p, lean)).plus(level));
         final Map<String, Mesh> now = new TreeMap<>(right);
-        ON_THE_AXLE.forEach(n -> now.computeIfPresent(n, (k, m) -> moved(m, axle.placing())));
-        now.computeIfPresent("rear spring shackle", (k, m) -> moved(m, pose.shackle().placing()));
-        now.put("rear leaf spring", points.spring().mesh(pose.spring()));
-        now.put(LeafMounts.STOP, new RailStop(points).with(under(axle)));
-        final Vec3 foot = axle.of(points.damperFoot());
-        final Vec3 top = points.damperTop();
-        now.put("rear damper", new Merged(List.of(new Merged.Placed(new EyedDamper(foot, top, new Shapes(24))
-                .part("rear damper").form(), new Mat4(foot)))).mesh());
+        new RollingFrame(frame).rear().posed(other, up).parts().forEach((name, placed) -> {
+            if (!name.startsWith("left ")) {
+                final String own = name.replace("right ", "");
+                assertTrue(right.containsKey(own), own);
+                now.put(own, moved(placed.form().orElse(right.get(own)), placed.moved().placing()));
+            }
+        });
         return now;
     }
 

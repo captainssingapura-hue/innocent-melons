@@ -1,6 +1,7 @@
 package melons.innocent.rack.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.travel.Posture;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Overlapping;
@@ -88,7 +89,22 @@ class RackTest {
     void itsJawsRoundWhatTheyHoldAndLetDown() {
         final RackSet level = set(RackSize.LIGHT);
         assertEquals(114 + 35, tyre(new Rack(level.holding(true)).assembled(), "right front stand jaw", "held"), 1e-9);
-        assertEquals(114 + 35 - 12, tyre(new Rack(level).assembled(), "right front stand jaw", "held"), 1e-9);
+        assertEquals(114 + 15 - 12, tyre(new Rack(level).assembled(), "right front stand jaw", "held"), 1e-9);
+    }
+
+    /** Whether put together so, or put together level and its parts moved: it is the same. */
+    @Test
+    void itsPartsWhereItSaysTheyHaveMoved() {
+        final RackSet level = set(RackSize.LIGHT);
+        final RackSet other = level.at(new Heights(2).left(0, 12).right(1, -20));
+        final Assembled standing = new Rack(level.holding(true)).assembled();
+        final Posture posture = new Rack(other).posture();
+        new Rack(other).assembled().placed().forEach((part, at) -> {
+            final Vec3 was = standing.at(part(standing, part.said()));
+            final Vec3 now = posture.parts().containsKey(part.said())
+                    ? posture.parts().get(part.said()).moved().of(was) : was;
+            assertEquals(0, now.minus(at).length(), 1e-9, part.said());
+        });
     }
 
     @Test

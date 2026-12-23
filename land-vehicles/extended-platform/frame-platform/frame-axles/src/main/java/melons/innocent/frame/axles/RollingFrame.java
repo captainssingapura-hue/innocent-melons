@@ -2,6 +2,7 @@ package melons.innocent.frame.axles;
 
 import melons.innocent.extended.rear.CoilSpring;
 import melons.innocent.extended.rear.RearSpring;
+import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.frame.model.FrameSoFar;
 import melons.innocent.frame.spec.PickupFrame;
@@ -56,6 +57,14 @@ public record RollingFrame(PickupFrame frame, RearEnd rear) {
      */
     public Springing frontSprings(final double standing) {
         return new FrontSpringing(new FrontPoints(frame), standing);
+    }
+
+    /**
+     * Where all of its front axle has got to, its left wheel {@code left} up from where it stands, its right {@code
+     * right}.
+     */
+    public Posture frontPosed(final double left, final double right) {
+        return new FrontPosed(new FrontPoints(frame)).at(left, right);
     }
 
     /** It put together: the ground at nought, and the front axle's line at nought along. */

@@ -27,6 +27,11 @@ public record Axle(double out, double along, double carries, double unsprung, do
         }
     }
 
+    /** How far each of its tyres is pressed in, standing empty and level, in centimetres. */
+    public double pressed() {
+        return carries * G / tyre;
+    }
+
     /** What each of its springs' ends carries of the body, in kilograms. */
     double sprung() {
         return carries - unsprung;

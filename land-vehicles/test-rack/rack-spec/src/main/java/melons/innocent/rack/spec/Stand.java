@@ -13,7 +13,10 @@ package melons.innocent.rack.spec;
  */
 public record Stand(double least, double most, double round, double wall, Saddle saddle) {
 
-    /** How far the jaw is let down to let go; its floor and its cheeks; how long it is along the vehicle. */
+    /**
+     * How far the jaw is let down from the lowest it holds; its floor and its cheeks; how long it is along the
+     * vehicle.
+     */
     public static final double DROP = 12;
     public static final double FLOOR = 2;
     public static final double CHEEK = 1.2;
@@ -27,6 +30,11 @@ public record Stand(double least, double most, double round, double wall, Saddle
         if (!(least > 0 && most > least && wall > 0 && round > 4 * wall)) {
             throw new IllegalArgumentException("a stand that goes from low to high: " + least + ", " + most);
         }
+    }
+
+    /** How far its jaw is let down from holding something {@code up} over the pans: as low as it goes. */
+    public double down(final double up) {
+        return up - least + DROP;
     }
 
     /** How long its column is, the vehicle's ground {@code standing} over the bed. */

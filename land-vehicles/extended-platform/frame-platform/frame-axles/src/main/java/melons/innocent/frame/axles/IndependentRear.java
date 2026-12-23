@@ -11,6 +11,7 @@ import melons.innocent.extended.rear.RearSpring;
 import melons.innocent.extended.rear.RearSprings;
 import melons.innocent.extended.rear.RearSubframe;
 import melons.innocent.extended.travel.FiveLinkTravel;
+import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.extended.travel.SprungWheel;
 import melons.innocent.extended.travel.Stops;
@@ -79,6 +80,11 @@ record IndependentRear(IndependentPoints points, RearSpring spring) implements R
     @Override
     public Flange flange(final double up) {
         return new FinalDrive(points, points.run(), new Shapes(ROUND)).flange();
+    }
+
+    @Override
+    public Posture posed(final double left, final double right) {
+        return new IndependentPosed(points, spring).at(left, right);
     }
 
     @Override
