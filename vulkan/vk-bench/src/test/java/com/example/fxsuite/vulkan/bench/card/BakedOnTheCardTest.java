@@ -488,8 +488,8 @@ class BakedOnTheCardTest {
         final Colour told = new Tint().colour();
         final Real across = seen.at().across().over(5).floored();
         final Real over = seen.at().up().over(5).floored();
-        final Surface clay = new Surface(told, List.of(new Term("shades", told.scaled(new Real(0.6)), new Scatter(across,
-                over, 5, 5).settling(seen.covers()).times(0.7), 5), new Term("pale", new Colour("#a9a69c"), new Scatter(
+        final Surface clay = new Surface(told, List.of(new Term("shades", told.scaled(new Real(0.6)),
+                new Scatter(across, over, 5, 5).settling(seen.covers()).times(0.7), 5), new Term("pale", new Colour("#a9a69c"), new Scatter(
                         across, over, 6, 5).some(0.3, seen.covers()).times(0.4), 5)), none, 1);
         final Mesh plate = new Panel(WIDE, WIDE, WIDE).formed();
         final Mat4 stands = new Mat4(new Vec3(0, -WIDE / 2, 0));
