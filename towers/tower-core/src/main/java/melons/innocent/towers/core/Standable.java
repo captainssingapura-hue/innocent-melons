@@ -10,6 +10,7 @@ import melons.innocent.core.attributes.Slot;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * A kind of thing that stands still and is made of pieces, as whatever stands such things, draws them or puts them in
@@ -37,6 +38,11 @@ public interface Standable {
 
     /** What is attached to it: an {@link Attachments}. */
     Attribute attached();
+
+    /** The rooms in it that are spaces to be in, its {@link Units}, where it says any: whoever is there is in it. */
+    default Optional<Attribute> rooms() {
+        return Optional.empty();
+    }
 
     Attribute boxes();
 

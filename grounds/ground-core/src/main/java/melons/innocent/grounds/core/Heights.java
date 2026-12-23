@@ -37,6 +37,45 @@ public interface Heights extends Scalar {
     }
 
     /**
+     * The houses the heights know to stand on the land, each a stand-in where {@code high} says the land is: none,
+     * unless the heights say so.
+     */
+    default List<Housed> houses(final DoubleBinaryOperator high) {
+        return List.of();
+    }
+
+    /**
+     * The houses whose middles are within {@code reach} of a spot, across or along: the very ones {@link #houses} gives
+     * there, worked out for that ground alone, so whoever goes about among them need keep no list of all.
+     */
+    default List<Housed> houses(final double across, final double along, final double reach,
+                                final DoubleBinaryOperator high) {
+        return List.of();
+    }
+
+    /**
+     * What the heights know to grow on the land, as stand-ins where {@code high} says the land is: nothing, unless
+     * the heights say so.
+     */
+    default List<Grown> grown(final DoubleBinaryOperator high) {
+        return List.of();
+    }
+
+    /** Whether the heights know anything to grow on the land: not, unless they say so. */
+    default boolean grows() {
+        return false;
+    }
+
+    /**
+     * What grows within {@code reach} of a spot, across or along: the very things {@link #grown} gives there, worked
+     * out for that ground alone, so whoever goes about among them need keep no list of all.
+     */
+    default List<Grown> grown(final double across, final double along, final double reach,
+                              final DoubleBinaryOperator high) {
+        return List.of();
+    }
+
+    /**
      * How far apart the points of the land as it is drawn and walked are at the finest, where the points of its shape
      * are {@code usual} apart: as far apart, unless the heights say they are made finer.
      */

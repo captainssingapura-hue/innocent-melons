@@ -60,6 +60,11 @@ public final class Sampled implements Heights {
         }
     }
 
+    /** Whether it is the heights of {@code other}, all of it and no more. */
+    boolean of(final Place other) {
+        return place.equals(other);
+    }
+
     /** How high over the sea its base level is, in metres. */
     public double base() {
         return base;
@@ -97,10 +102,55 @@ public final class Sampled implements Heights {
         return covering.cover(base + over / 100, upward);
     }
 
-    /** The water the land-cover map marks in the place, as sheets lying where {@code high} says the land is. */
+    /**
+     * The water of the place as sheets lying where {@code high} says the land is: what the land-cover map marks, and
+     * the rivers and streams the map of the world has, laid in our own valleys ({@code -Dland.streams=false}, none).
+     */
     @Override
     public List<Still.Lying> waters(final DoubleBinaryOperator high) {
-        return mapped ? new SeenWaters(place, seen).waters(high) : List.of();
+        final List<Still.Lying> waters = new java.util.ArrayList<>(mapped ? new SeenWaters(place, seen).waters(high)
+                : List.of());
+        if (!"false".equals(System.getProperty("land.streams"))) {
+            waters.addAll(new Streams(place, new MappedWaters(place).all()).waters(high));
+        }
+        return waters;
+    }
+
+    /** A stand-in house for every few squares the cover map has as built on ({@code -Dland.houses=false}, none). */
+    @Override
+    public List<melons.innocent.grounds.core.Housed> houses(final DoubleBinaryOperator high) {
+        return housed() ? new Villages(place, seen).houses(high) : List.of();
+    }
+
+    @Override
+    public List<melons.innocent.grounds.core.Housed> houses(final double across, final double along,
+                                                            final double reach, final DoubleBinaryOperator high) {
+        return housed() ? new Villages(place, seen).houses(across, along, reach, high) : List.of();
+    }
+
+    private boolean housed() {
+        return mapped && !"false".equals(System.getProperty("land.houses"));
+    }
+
+    /**
+     * Stand-ins for what grows, by the land-cover map: where {@code -Dland.growth=true}, or, that unsaid, where the
+     * place is small enough for a tree to each ten metres of its woods, 64 square kilometres at most.
+     */
+    @Override
+    public List<melons.innocent.grounds.core.Grown> grown(final DoubleBinaryOperator high) {
+        return grows() ? new Fields(place, seen, base).grown(high) : List.of();
+    }
+
+    @Override
+    public boolean grows() {
+        return mapped && Boolean.parseBoolean(System.getProperty("land.growth", Boolean.toString(place.wide() * place
+                .deep() <= 64e6)));
+    }
+
+    @Override
+    public List<melons.innocent.grounds.core.Grown> grown(final double across, final double along, final double reach,
+                                                          final DoubleBinaryOperator high) {
+        return grows() ? new Fields(place, seen, base).grown(across, along, reach, high) : List.of();
     }
 
     /**

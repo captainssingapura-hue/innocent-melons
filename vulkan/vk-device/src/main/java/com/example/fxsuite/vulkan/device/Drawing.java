@@ -3,6 +3,7 @@ package com.example.fxsuite.vulkan.device;
 import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Shader;
+import com.example.fxsuite.vulkan.space.Mat4;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,8 +19,6 @@ import static org.lwjgl.vulkan.VK13.VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT;
  * all it made, newest first.
  */
 public final class Drawing implements AutoCloseable {
-
-    private static final String COPIED = "copied";
 
     private final Laid laid;
     private final boolean mixed;
@@ -41,6 +40,8 @@ public final class Drawing implements AutoCloseable {
     private Optional<Asked> asked = Optional.empty();
     /** The lights it is set to be lit by, as the card keeps them, once it has been set to any. */
     private Optional<Bytes> lamped = Optional.empty();
+    /** The list of pictures, for a look that reads any. */
+    private final Optional<Listing> listing;
 
     /** What stands in a frame and the table of what it answers, as a look is set to ask rays of them. */
     private record Asked(Kept<Of.Structure> structure, Bytes answers) {
@@ -48,23 +49,27 @@ public final class Drawing implements AutoCloseable {
 
     /**
      * The look of {@code vertex} and, where it colours anything, {@code fragment}; where {@code mixed}, what it
-     * draws is mixed with what is already drawn and not written over it.
+     * draws is mixed with what is already drawn and not written over it. Laid out to read pictures, it reads those of
+     * {@code listing}.
      */
     Drawing(final Reach reach, final Compiler compiler, final Laid laid, final Shader vertex,
-            final Optional<Shader> fragment, final boolean mixed) {
+            final Optional<Shader> fragment, final boolean mixed, final Optional<Listing> listing) {
+        if (laid.pictures() && listing.isEmpty()) {
+            throw new IllegalArgumentException("a look that reads pictures is built with the list of them");
+        }
+        this.listing = laid.pictures() ? listing : Optional.empty();
         this.described = new Described(reach, laid);
         this.laid = laid;
         this.mixed = mixed;
         this.told = described.told();
-        this.telling = described.telling(told, laid.draw());
+        this.telling = described.telling(told, laid.draw(), this.listing);
         this.pipelines = new Piped(reach, compiler).pipelines(laid, vertex, fragment, mixed, telling,
                 List.of(Paper.COLOUR, Paper.WIDE));
         this.frame = new Bytes(reach, "a look's frame", laid.frame().blockBytes(),
                 VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT);
         this.tellings = described.tellings();
         this.bound = described.bound(tellings, told, frame);
-        this.once = new Copies(reach, laid.copy(), 1).filled(List.of(new Filling(laid.copy())
-                .with(COPIED, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)));
+        this.once = new Copies(reach, laid.copy(), 1).filled(List.of(laid.copied(new Mat4())));
     }
 
     /** The layouts it was built from. */
@@ -121,8 +126,8 @@ public final class Drawing implements AutoCloseable {
 
     /**
      * Told what {@code filling} holds of the frame, and to read what {@code read} has where there is any: its
-     * picture of depths to look things up in and, for a look that asks rays, what stands in the frame;
-     * a frame laid out otherwise than the look reads it is refused.
+     * picture of depths to look things up in and, for a look that asks rays, what stands in the frame; a frame laid out
+     * otherwise than the look reads it is refused.
      */
     void told(final Filling filling, final Optional<Read> read) {
         final Optional<Depths> depths = read.map(Read::depths);
@@ -164,6 +169,11 @@ public final class Drawing implements AutoCloseable {
 
     Kept<Of.Bound> bound() {
         return bound;
+    }
+
+    /** The list of pictures it reads, where it reads any: bound after what is of the frame. */
+    Optional<Listing> listing() {
+        return listing;
     }
 
     /** One copy, unmoved. */

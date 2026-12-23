@@ -4,7 +4,6 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Mesh;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Shaped;
@@ -32,7 +31,6 @@ import java.util.Set;
 public final class Dressed implements AutoCloseable {
 
     /** The name of the field a copy is told where it stands by. */
-    private static final String COPIED = "copied";
 
     /** All that is drawn alike, and what each of it goes with. */
     private static final class Alike {
@@ -127,8 +125,7 @@ public final class Dressed implements AutoCloseable {
             alike.copies = card.copies(laid, stand.size());
         }
         alike.stand = stand;
-        alike.copies.filled(stand.stream().map(one -> new Filling(laid.copy()).with(COPIED,
-                new Stands(one).matrix().columns())).toList());
+        alike.copies.filled(stand.stream().map(one -> laid.copied(new Stands(one).matrix())).toList());
     }
 
     /** What is seen {@code through}, or all else, each where the scene has what it goes with. */

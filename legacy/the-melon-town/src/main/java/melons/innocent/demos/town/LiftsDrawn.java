@@ -5,7 +5,6 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Merged;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Shaped;
@@ -27,7 +26,6 @@ import java.util.Map;
  */
 final class LiftsDrawn implements AutoCloseable {
 
-    private static final String COPIED = "copied";
 
     /** What is drawn together: one material, in one colour. */
     private record Alike(Material of, Vec3 tint) {
@@ -81,8 +79,7 @@ final class LiftsDrawn implements AutoCloseable {
     /** A copy for each building of the design whose lifts are not in the scene. */
     private void filled(final Coat coat) {
         coat.copies().filled(town.housing().stream().filter(block -> block.design() == coat.design()
-                && !lifts.in(block)).map(block -> new Filling(laid.copy()).with(COPIED, block.built().placed()
-                .columns())).toList());
+                && !lifts.in(block)).map(block -> laid.copied(block.built().placed())).toList());
     }
 
     /** They are as {@code scene} has them from now on. */

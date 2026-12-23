@@ -9,7 +9,6 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Cuboid;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Looks;
@@ -21,9 +20,7 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.faces.Faces;
-import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
-import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.States;
 import melons.innocent.towers.core.Matrix;
@@ -44,6 +41,8 @@ public final class TowersPlace implements Place {
     /** How far the ground reaches each way and how thick it is, in centimetres. */
     private static final double GROUND = 200_000;
     private static final double THICK = 100;
+    /** How far it is drawn under where height is nothing, so a ground floor laid there is not in one plane with it. */
+    private static final double UNDER = 2;
 
     /** How many towers are still said one by one in the walk's window. */
     private static final int LISTED = 20;
@@ -156,8 +155,8 @@ public final class TowersPlace implements Place {
             final Whole whole = new Whole(card, laid, meshing.pieces(faces));
             lit.put(name, lampsOf.of(faces, now.frame(new Path(name))));
             // where the scene has it, whatever it stands on, and turned as it is there
-            final Copies copies = card.copies(laid, 1).filled(List.of(new Filling(laid.copy()).with("copied",
-                    placed(now.frame(new Path(name))).columns())));
+            final Copies copies = card.copies(laid, 1).filled(List.of(laid.copied(new StoodAt(now.frame(
+                    new Path(name))).matrix())));
             all.put(name, new Stood(whole, copies, states));
             if (before != null) {
                 before.whole().close();
@@ -165,19 +164,6 @@ public final class TowersPlace implements Place {
             }
             remade++;
         }
-    }
-
-    /** The matrix that takes a point of a thing's own frame to where {@code frame} puts it, moved and turned. */
-    private Mat4 placed(final Frame frame) {
-        final Spot at = frame.outward(new Spot(0, 0, 0));
-        final Spot right = frame.outward(new Spot(1, 0, 0)).minus(at);
-        final Spot up = frame.outward(new Spot(0, 1, 0)).minus(at);
-        final Spot ahead = frame.outward(new Spot(0, 0, 1)).minus(at);
-        // each of the frame's own ways is a column, so a point's share of each is carried along it
-        return new Mat4(new double[] {right.across(), up.across(), ahead.across(), at.across(),
-                right.up(), up.up(), ahead.up(), at.up(),
-                right.along(), up.along(), ahead.along(), at.along(),
-                0, 0, 0, 1});
     }
 
     /** How many times a tower's mesh has been made again since the first. */
@@ -236,7 +222,7 @@ public final class TowersPlace implements Place {
     @Override
     public void drawn(final Pass pass, final Camera camera) {
         if (grounded) {
-            paved.drawn(pass, ground, new Mat4(new Vec3(0, -THICK / 2, 0)), camera, 1);
+            paved.drawn(pass, ground, new Mat4(new Vec3(0, -THICK / 2 - UNDER, 0)), camera, 1);
         }
         all.values().forEach(one -> one.whole().drawn(pass, camera, one.copies()));
     }

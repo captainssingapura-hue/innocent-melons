@@ -1,0 +1,74 @@
+package melons.innocent.grounds.walk;
+
+import com.example.fxsuite.vulkan.bake.Bake;
+import com.example.fxsuite.vulkan.form.Layers;
+import com.example.fxsuite.vulkan.term.Baked;
+import com.example.fxsuite.vulkan.term.Colour;
+import com.example.fxsuite.vulkan.term.Fact;
+import com.example.fxsuite.vulkan.term.Level;
+import com.example.fxsuite.vulkan.term.Pictured;
+import com.example.fxsuite.vulkan.term.Point;
+import com.example.fxsuite.vulkan.term.Real;
+import com.example.fxsuite.vulkan.term.Seen;
+import com.example.fxsuite.vulkan.term.Share;
+import com.example.fxsuite.vulkan.term.Surface;
+import com.example.fxsuite.vulkan.term.Upon;
+
+import java.util.List;
+
+/**
+ * How a sheet wears the bake of a cell of a wood: the bake's own colours, facing as its crowns and its ground do in the
+ * world's own ways, since land never turns; as dark among the trees as so much of the open sky leaves it; and out of
+ * the sun as far as the trees and the ground keep it from one another. A point of a picture stands for many leaves that
+ * face many ways, so it has as much less sun as the mean of those ways is short of one.
+ *
+ * <p>Where on a sheet a point says it is is across the pictures, down them, and how far down one of its walls: nothing,
+ * on the sheet itself; one, at a wall's top; two, at its foot. A wall has the colours of the crowns over it and faces
+ * as it stands, and is the darker the further down, as it is under trees.
+ */
+record WoodWorn() {
+
+    /** How much of its light a wall has not at its top, and as much again at its foot. */
+    private static final double DARKER = 0.15;
+
+    /** What is baked of a cell: what is worn, and how high it is, which the sheet's own points have. */
+    List<Fact> facts() {
+        return List.of(Fact.COLOUR, Fact.FACING, Fact.RELIEF, Fact.HORIZON);
+    }
+
+    /** How many layers a cell's picture has. */
+    int layers() {
+        return 3;
+    }
+
+    /**
+     * {@code bake} as the one picture a cell wears, in layers: its colours, and beside each how much of the open sky it
+     * sees; the ways it faces; and its horizon. How high it is is in the sheet's own points and in none of them.
+     */
+    Layers picture(final Bake bake) {
+        final int[] colours = bake.picture(Fact.COLOUR).clone();
+        final int[] relief = bake.picture(Fact.RELIEF);
+        for (int point = 0; point < colours.length; point++) {
+            colours[point] = colours[point] & 0xffffff | (int) Math.round(255 * Share.SHADE.of(relief[point])) << 24;
+        }
+        return new Layers(bake.width(), bake.height(), List.of(colours, bake.picture(Fact.FACING), bake.picture(
+                Fact.HORIZON)));
+    }
+
+    /** What the sheet is of, read where each of its points says in the pictures it is. */
+    Surface surface() {
+        final Point at = new Seen().at();
+        final Baked baked = new Baked(List.of(Fact.COLOUR, Fact.FACING, Fact.HORIZON), at.across(), at.up());
+        final Level level = new Level();
+        final Real wall = at.along().least(new Real(1));
+        final Real lit = new Real(1).less(at.along().times(new Real(DARKER)));
+        return new Surface(baked.colour(), List.of(), new Colour(0, 0, 0), 1).facing(level.facing(baked.facing()).mixed(
+                new Upon().out(), wall)).shaded(new Pictured(0, at.across(), at.up()).solid().times(lit), baked
+                        .facing().length().least(new Real(1)).times(baked.sunned(level)).mixed(lit, wall));
+    }
+
+    /** What the pictures of any wood come to from afar, more or less: what answers a ray that meets a sheet. */
+    Layers afar() {
+        return new Layers(1, List.of(new int[] {0xc03f5f30}, new int[] {0xff8080f0}, new int[] {0x40404040}));
+    }
+}

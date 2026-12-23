@@ -17,6 +17,7 @@ import org.lwjgl.vulkan.VkWriteDescriptorSet;
 import org.lwjgl.vulkan.VkWriteDescriptorSetAccelerationStructureKHR;
 
 import java.nio.LongBuffer;
+import java.util.Optional;
 
 import static org.lwjgl.vulkan.KHRAccelerationStructure.VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR;
 import static org.lwjgl.vulkan.VK13.*;
@@ -25,19 +26,26 @@ import static org.lwjgl.vulkan.VK13.*;
  * What a look is told, as the card has it described, made from the layouts and from nothing else: a block told once
  * a frame, and a picture of depths to look things up in, each bound where {@code laid} says the shaders'
  * declarations have it; and what is pushed with each thing drawn. Both of its shaders read the block and what is
- * pushed; the picture is looked up by the shader run for each pixel.
+ * pushed; the picture is looked up by the shader run for each pixel. Lights to be lit by are bound beside them; what
+ * stands for rays, for a look that asks any. The list of pictures a look may read is described by itself, once for all
+ * of them ({@link Listing}).
  */
 record Described(Reach reach, Laid laid) {
 
     /** Which shaders read what is pushed with each thing drawn: both. */
     static final int PUSHED = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
 
+    /** How many things a look is bound: the frame, its depths and its lights; and two for rays. */
+    private int bindings() {
+        return laid.rays() ? 5 : 3;
+    }
+
     /** The frame's block and the picture of depths, described. */
     Kept<Of.Told> told() {
         final VkDevice device = reach.device();
         try (MemoryStack stack = MemoryStack.stackPush()) {
             final VkDescriptorSetLayoutBinding.Buffer both = VkDescriptorSetLayoutBinding
-                    .calloc(laid.rays() ? 5 : 3, stack);
+                    .calloc(bindings(), stack);
             if (laid.rays()) {
                 both.get(2).binding(laid.standingBound())
                         .descriptorType(VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR)
@@ -59,15 +67,19 @@ record Described(Reach reach, Laid laid) {
         }
     }
 
-    /** All a look is told, described: the frame's block as {@code told} has it, and {@code draw} pushed. */
-    Kept<Of.Telling> telling(final Kept<Of.Told> told, final Layout draw) {
+    /**
+     * All a look is told, described: the frame's block as {@code told} has it, and {@code draw} pushed; and after what
+     * is of the frame the list of pictures, as {@code listing} has it, for a look that reads any.
+     */
+    Kept<Of.Telling> telling(final Kept<Of.Told> told, final Layout draw, final Optional<Listing> listing) {
         final VkDevice device = reach.device();
         try (MemoryStack stack = MemoryStack.stackPush()) {
             final VkPushConstantRange.Buffer pushed = VkPushConstantRange.calloc(1, stack)
                     .stageFlags(PUSHED).offset(0).size(draw.blockBytes());
             final LongBuffer made = stack.mallocLong(1);
             new Checked("vkCreatePipelineLayout").of(vkCreatePipelineLayout(device,
-                    VkPipelineLayoutCreateInfo.calloc(stack).sType$Default().pSetLayouts(stack.longs(told.raw()))
+                    VkPipelineLayoutCreateInfo.calloc(stack).sType$Default().pSetLayouts(listing.map(list -> stack
+                            .longs(told.raw(), list.described().raw())).orElseGet(() -> stack.longs(told.raw())))
                             .pPushConstantRanges(pushed), null, made));
             return reach.owner().kept("a look's telling, described", made.get(0),
                     raw -> vkDestroyPipelineLayout(device, raw, null));
@@ -78,7 +90,7 @@ record Described(Reach reach, Laid laid) {
     Kept<Of.Tellings> tellings() {
         final VkDevice device = reach.device();
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            final VkDescriptorPoolSize.Buffer each = VkDescriptorPoolSize.calloc(laid.rays() ? 5 : 3, stack);
+            final VkDescriptorPoolSize.Buffer each = VkDescriptorPoolSize.calloc(bindings(), stack);
             if (laid.rays()) {
                 each.get(2).type(VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR).descriptorCount(1);
                 each.get(3).type(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER).descriptorCount(1);

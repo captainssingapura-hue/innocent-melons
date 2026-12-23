@@ -29,6 +29,23 @@ public interface Place extends AutoCloseable {
     }
 
     /**
+     * The part of being readied for {@code camera} that reads or changes anything the run's steps do, taken while the
+     * run is held still: all of it, unless a place says otherwise. A place that says so has it as short as it can, and
+     * takes the rest in being {@link #loaded}; whoever readies it with nothing stepping beside asks for the whole.
+     */
+    default void begun(final Camera camera) {
+        readied(camera);
+    }
+
+    /**
+     * The rest of being readied, after {@link #begun}: what is worked out for the card and put there from what no step
+     * changes, taken with the run let go where the place is drawn {@link #apart}, so that a slow piece of it holds up
+     * no step. Nothing, unless a place says otherwise.
+     */
+    default void loaded(final Camera camera) {
+    }
+
+    /**
      * Made ready for a frame seen by {@code camera}, before any of it is drawn: what is to be put on the card, or
      * taken off it, for that view, while nothing is being drawn. Most places stand as they are, and do nothing here.
      */

@@ -129,10 +129,11 @@ record Piped(Reach reach, Compiler compiler) {
                                                        final MemoryStack stack) {
         final Layout point = laid.point();
         final Layout copy = laid.copy();
+        final List<Field> heeded = heeded(laid, only);
         final VkVertexInputBindingDescription.Buffer each = VkVertexInputBindingDescription.calloc(2, stack);
         each.get(0).binding(0).stride(point.packedBytes()).inputRate(VK_VERTEX_INPUT_RATE_VERTEX);
         each.get(1).binding(1).stride(copy.packedBytes()).inputRate(VK_VERTEX_INPUT_RATE_INSTANCE);
-        final int copied = copy.fields().stream().mapToInt(field -> columns(field.kind())).sum();
+        final int copied = heeded.stream().mapToInt(field -> columns(field.kind())).sum();
         final VkVertexInputAttributeDescription.Buffer fields = VkVertexInputAttributeDescription
                 .calloc(only.size() + copied, stack);
         int told = 0;
@@ -144,7 +145,7 @@ record Piped(Reach reach, Compiler compiler) {
             }
         }
         int place = laid.copyPlace();
-        for (final Field field : copy.fields()) {
+        for (final Field field : heeded) {
             for (int column = 0; column < columns(field.kind()); column++) {
                 final boolean matrix = field.kind() == Kind.MATRIX;
                 fields.get(told++).location(place++).binding(1)
@@ -154,6 +155,11 @@ record Piped(Reach reach, Compiler compiler) {
         }
         return VkPipelineVertexInputStateCreateInfo.calloc(stack).sType$Default()
                 .pVertexBindingDescriptions(each).pVertexAttributeDescriptions(fields);
+    }
+
+    /** What of a copy a look that takes {@code only} so much of a point takes: colouring nothing, no picture either. */
+    private List<Field> heeded(final Laid laid, final List<String> only) {
+        return (only.equals(laid.placing()) ? laid.picturing(false) : laid).heededCopy().fields();
     }
 
     /** How many places a field of {@code kind} takes in: a matrix four, a column in each; anything else one. */

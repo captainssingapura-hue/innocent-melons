@@ -230,6 +230,33 @@ public final class Smoothed implements Heights {
         return data.waters(high);
     }
 
+    @Override
+    public List<Housed> houses(final DoubleBinaryOperator high) {
+        return data.houses(high);
+    }
+
+    @Override
+    public List<Housed> houses(final double across, final double along, final double reach,
+                               final DoubleBinaryOperator high) {
+        return data.houses(across, along, reach, high);
+    }
+
+    @Override
+    public List<Grown> grown(final DoubleBinaryOperator high) {
+        return data.grown(high);
+    }
+
+    @Override
+    public boolean grows() {
+        return data.grows();
+    }
+
+    @Override
+    public List<Grown> grown(final double across, final double along, final double reach,
+                             final DoubleBinaryOperator high) {
+        return data.grown(across, along, reach, high);
+    }
+
     /** The square of four points a spot is over, and how far across it the spot is each way, of one. */
     private final class Patch {
 

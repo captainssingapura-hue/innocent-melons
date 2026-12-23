@@ -1,8 +1,10 @@
 package com.example.fxsuite.vulkan.shade;
 
 import com.example.fxsuite.vulkan.layout.Field;
+import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.layout.Kind;
 import com.example.fxsuite.vulkan.layout.Layout;
+import com.example.fxsuite.vulkan.space.Mat4;
 
 import java.util.List;
 
@@ -13,10 +15,16 @@ import java.util.List;
  */
 public final class Laid {
 
+    /** Which picture of the list a thing wears, told with each draw and with each copy. */
+    private static final String WEARS = "wears";
+    private static final String COPIED = "copied";
+
     private final boolean rays;
+    private final boolean pictures;
     private final Layout point = new Layout("Point", List.of(new Field("point", Kind.TRIPLE),
             new Field("facing", Kind.TRIPLE), new Field("on", Kind.TRIPLE)));
-    private final Layout copy = new Layout("Copy", List.of(new Field("copied", Kind.MATRIX)));
+    private final Layout copy = new Layout("Copy", List.of(new Field(COPIED, Kind.MATRIX),
+            new Field(WEARS, Kind.REAL)));
     private final Layout passed = new Layout("Passed", List.of(new Field("at", Kind.TRIPLE),
             new Field("faces", Kind.TRIPLE), new Field("from", Kind.TRIPLE)));
     private final Layout frame = new Layout("Frame", List.of(new Field("seen", Kind.MATRIX),
@@ -25,11 +33,26 @@ public final class Laid {
             new Field("eased", Kind.PAIR), new Field("rays", Kind.PAIR), new Field("mirrors", Kind.REAL),
             new Field("bright", Kind.REAL), new Field("eye", Kind.TRIPLE), new Field("lamps", Kind.QUAD)));
     private final Layout draw = new Layout("Draw", List.of(new Field("placed", Kind.MATRIX),
-            new Field("coarsened", Kind.REAL), new Field("tint", Kind.TRIPLE)));
+            new Field("coarsened", Kind.REAL), new Field("tint", Kind.TRIPLE), new Field(WEARS, Kind.REAL)));
+    private final Layout heeded;
+    private final Layout heededCopy;
 
     /** The layouts, for looks that ask rays where {@code rays}: each made here, once, and handed out from then on. */
     public Laid(final boolean rays) {
+        this(rays, false);
+    }
+
+    private Laid(final boolean rays, final boolean pictures) {
         this.rays = rays;
+        this.pictures = pictures;
+        this.heeded = heeded(draw);
+        this.heededCopy = heeded(copy);
+    }
+
+    /** What of {@code all} the looks declare: for looks that read no picture, all but which one is worn. */
+    private Layout heeded(final Layout all) {
+        return pictures ? all : new Layout(all.name(), all.fields().stream().filter(field -> !field.name().equals(
+                WEARS)).toList());
     }
 
     /** Whether its looks ask rays. */
@@ -37,19 +60,24 @@ public final class Laid {
         return rays;
     }
 
+    /** Whether its looks read pictures. */
+    public boolean pictures() {
+        return pictures;
+    }
+
     @Override
     public boolean equals(final Object other) {
-        return other instanceof Laid laid && laid.rays == rays;
+        return other instanceof Laid laid && laid.rays == rays && laid.pictures == pictures;
     }
 
     @Override
     public int hashCode() {
-        return Boolean.hashCode(rays);
+        return 2 * Boolean.hashCode(rays) + Boolean.hashCode(pictures);
     }
 
     @Override
     public String toString() {
-        return "Laid[rays=" + rays + "]";
+        return "Laid[rays=" + rays + ", pictures=" + pictures + "]";
     }
 
     /** The layouts of looks that ask no rays: what any card draws. */
@@ -63,7 +91,17 @@ public final class Laid {
      * builds such looks.
      */
     public Laid asking(final boolean able) {
-        return new Laid(able);
+        return new Laid(able, pictures);
+    }
+
+    /**
+     * The same layouts, for looks that read pictures where {@code worn}: the long list of them the card keeps, of
+     * which each thing drawn, or each copy of it, is told its own. What a point, a frame, a thing drawn and a copy are
+     * told is laid out alike either way, so looks that read pictures and looks that read none are drawn in one frame,
+     * and with the same copies.
+     */
+    public Laid picturing(final boolean worn) {
+        return new Laid(rays, worn);
     }
 
     /**
@@ -78,9 +116,27 @@ public final class Laid {
      * One copy of a mesh, of the many one draw may make of it: what takes the mesh from its own frame to the frame of
      * the thing drawn, turned, moved and made bigger or smaller alike every way (never stretched one way more than
      * another, or the way its surface faces would come out wrong). A thing drawn once is drawn as one copy, unmoved.
+     * And which picture of the card's list the copy wears ({@code wears}), for a look that reads any: its own, where it
+     * says one; or nothing, and it wears what the draw says ({@link #draw}). Whoever fills a copy by hand must fill
+     * both, whatever look it is for; {@link #copied} fills them.
      */
     public Layout copy() {
         return copy;
+    }
+
+    /** What of {@link #copy} a look's shaders declare: all, where they read pictures; else all but the picture. */
+    public Layout heededCopy() {
+        return heededCopy;
+    }
+
+    /** A copy taken from the mesh's own frame by {@code placed}, wearing whatever picture the draw says, if any. */
+    public Filling copied(final Mat4 placed) {
+        return copied(placed, 0);
+    }
+
+    /** The same, wearing the picture whose place in the card's list is {@code wears}; nothing, the draw's. */
+    public Filling copied(final Mat4 placed, final int wears) {
+        return new Filling(copy).with(COPIED, placed.columns()).with(WEARS, wears);
     }
 
     /** Where a vertex shader takes a copy in: straight after a point's fields. */
@@ -131,6 +187,19 @@ public final class Laid {
     }
 
     /**
+     * Where the list of pictures is bound, for a look that reads any: by itself, in a set after everything else a look
+     * is bound, since it is one and the same for every look of every frame.
+     */
+    public int picturesSet() {
+        return 1;
+    }
+
+    /** Where in that set it is. */
+    public int picturesBound() {
+        return 0;
+    }
+
+    /**
      * Which of what a thing is told is its colour: what a thing that stands for rays answers a ray with is scaled
      * by it, so a thing painted a colour of its own answers in that colour.
      */
@@ -175,9 +244,20 @@ public final class Laid {
      * seem as it is, each pixel on it counted as covering that many times as much of its surface. 1, for a thing
      * shown as it is; more, for a bench to show what the game would from further off without the thing shrinking.
      * And the thing's own colour, for a look whose surface takes its colour from the thing and not from its
-     * material: one look then draws a thing of any colour.
+     * material: one look then draws a thing of any colour. Last, which picture of the card's list it wears
+     * ({@code wears}), for a look whose surface reads one: its place, as the picture says it. Nothing, for a thing that
+     * wears none: a look that reads one all the same finds it white. A copy that says a picture of its own wears that
+     * instead ({@link #copy}). Whoever fills this by hand must fill that too, whatever look it is for.
      */
     public Layout draw() {
         return draw;
+    }
+
+    /**
+     * What of {@link #draw} a look's shaders declare: all of it, for looks that read pictures; for any other, all but
+     * the picture, which is last, so what they declare lies where it does in the whole.
+     */
+    public Layout heeded() {
+        return heeded;
     }
 }

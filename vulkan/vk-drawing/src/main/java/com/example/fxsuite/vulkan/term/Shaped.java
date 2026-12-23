@@ -18,6 +18,8 @@ public enum Shaped implements Op {
     DOTTED("dot(%s, %s)", List.of(3, 3), 1),
     /** The same way, one long. */
     UNIT("normalize(%s)", List.of(3), 3),
+    /** The way square to two ways. */
+    CROSSED("cross(%s, %s)", List.of(3, 3), 3),
     /** Between two things of three: the first where the share is nothing, the second where it is one. */
     MIXED("mix(%s, %s, %s)", List.of(3, 3, 1), 3);
 
@@ -49,6 +51,7 @@ public enum Shaped implements Op {
             case THIRD -> new double[] {first[2]};
             case DOTTED -> new double[] {dotted(first, of.get(1))};
             case UNIT -> scaled(first, 1 / Math.sqrt(dotted(first, first)));
+            case CROSSED -> crossed(first, of.get(1));
             case MIXED -> mixed(first, of.get(1), of.get(2)[0]);
         };
     }
@@ -60,6 +63,10 @@ public enum Shaped implements Op {
 
     private double dotted(final double[] a, final double[] b) {
         return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    }
+
+    private double[] crossed(final double[] a, final double[] b) {
+        return new double[] {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
     }
 
     private double[] scaled(final double[] of, final double by) {

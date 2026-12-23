@@ -172,7 +172,8 @@ public final class Pass {
             vkCmdBindPipeline(commands, VK_PIPELINE_BIND_POINT_GRAPHICS,
                     with.pipeline(paper, read.map(Read::lit).orElse(false)).raw());
             vkCmdBindDescriptorSets(commands, VK_PIPELINE_BIND_POINT_GRAPHICS, with.telling().raw(), 0,
-                    stack.longs(with.bound().raw()), null);
+                    with.listing().map(list -> stack.longs(with.bound().raw(), list.ready().raw())).orElseGet(
+                            () -> stack.longs(with.bound().raw())), null);
             drawn = with;
         }
         if (mesh != meshed || copies != copied) {

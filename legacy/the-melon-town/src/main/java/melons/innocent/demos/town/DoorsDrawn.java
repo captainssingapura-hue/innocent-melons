@@ -6,7 +6,6 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.form.Merged;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -40,7 +39,6 @@ import java.util.stream.Collectors;
 final class DoorsDrawn implements AutoCloseable {
 
     /** The name of the field a copy is told where it stands by. */
-    private static final String COPIED = "copied";
 
     /** A door of a design: the way down to it, how it stands in the design, and what it is. */
     private record Hung(List<String> way, Frame stands, DoorInScene door) {
@@ -137,7 +135,7 @@ final class DoorsDrawn implements AutoCloseable {
     private void filled(final Coat coat) {
         coat.copies().filled(housing.stream().filter(block -> block.design() == coat.design())
                 .filter(block -> !coat.leaf() || !opened.contains(block.name()))
-                .map(block -> new Filling(laid.copy()).with(COPIED, block.built().placed().columns())).toList());
+                .map(block -> laid.copied(block.built().placed())).toList());
     }
 
     /** How many triangles all of them are drawn with, shut. */

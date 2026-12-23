@@ -16,7 +16,8 @@ public final class Tracing implements AutoCloseable {
 
     /** The look of {@code vertex} alone, laid out as {@code laid} says. */
     Tracing(final Reach reach, final Compiler compiler, final Laid laid, final Shader vertex) {
-        this.drawing = new Drawing(reach, compiler, laid, vertex, Optional.empty(), false);
+        this.drawing = new Drawing(reach, compiler, laid.picturing(false), vertex, Optional.empty(), false,
+                Optional.empty());
     }
 
     /** The layouts it was built from. */

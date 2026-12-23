@@ -141,7 +141,8 @@ class CopiesTest {
 
     /** A copy moved {@code x}, {@code y}, {@code z} from where the whole stands. */
     private Filling moved(final Laid layouts, final double x, final double y, final double z) {
-        return new Filling(layouts.copy()).with("copied", 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1);
+        return new Filling(layouts.copy()).with("copied", 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1)
+                .with("wears", 0);
     }
 
     /** The camera's frame: a fifth of white on everything, and a sun down and onward that brings a face to white. */
@@ -157,6 +158,6 @@ class CopiesTest {
     /** What the whole is told: standing at the world's middle, as the camera sees it. */
     private Filling told(final Laid layouts) {
         return new Filling(layouts.draw()).with("placed", camera.placed(new Vec3(0, 0, 0)).columns())
-                .with("coarsened", 1).with("tint", 1, 1, 1);
+                .with("coarsened", 1).with("tint", 1, 1, 1).with("wears", 0);
     }
 }

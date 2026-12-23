@@ -45,6 +45,11 @@
         <!-- what stands in a street and is no building: a street lamp; no card -->
         <module>street-furniture</module>
         <module>shophouse-walk</module>
+        <!-- the third kind of generic building: a village house, its frame and what closes it in attached to it, under
+             a roof of clay tiles physically laid; no card -->
+        <module>house-core</module>
+        <!-- houses in their variations on the card, every tile of their roofs laid, to be walked round and into -->
+        <module>house-walk</module>
     </modules>
 
     <dependencyManagement>

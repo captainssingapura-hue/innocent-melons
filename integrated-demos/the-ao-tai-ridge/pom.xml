@@ -18,6 +18,11 @@
         to build on: add to what is composed on it.
     </description>
 
+    <properties>
+        <!-- which of its maps exec:java opens: the ridge, or -Daotai.main=ValleyWalk the valley north of it -->
+        <aotai.main>AoTaiWalk</aotai.main>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>melons.innocent.grounds</groupId>
@@ -52,7 +57,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>
                 <configuration>
-                    <mainClass>melons.innocent.demos.aotai.AoTaiWalk</mainClass>
+                    <mainClass>melons.innocent.demos.aotai.${aotai.main}</mainClass>
                 </configuration>
             </plugin>
             <plugin>

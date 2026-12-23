@@ -20,8 +20,9 @@ import java.util.function.Function;
  * camera is. With shadows, the place and the figures cast them and the ground casts none; they are found the way last
  * asked for: from the sun's picture of the ground round the lead, drawn first, or by rays toward the sun.
  *
- * <p>A place is readied, told how its observer moves and asked what is in the way while the run is held still: a
- * place may change there whatever the run's steps read. It is drawn ({@code drawn}, {@code seenThrough},
+ * <p>A place's being readied is begun, and it is told how its observer moves and asked what is in the way, while the
+ * run is held still: a place may change there whatever the run's steps read. What is left of being readied, its being
+ * loaded, is done with the run let go where a value was handed over. It is drawn ({@code drawn}, {@code seenThrough},
  * {@code laidOver}, its lights) while a run that hands over a value steps on: it is to draw only what it made in being
  * readied, or what no step changes.
  *
@@ -47,6 +48,7 @@ record Picturing(Staged staged, Skies skies, Asked asked, Laid laid, double shad
         if (handed) {
             held.let();
         }
+        staged.place().loaded(camera);
         drawn(target, moment, pictured, camera, seconds, brightness, held);
         held.let();
         if (staged.developing().unmetered(brightness)) {
@@ -55,10 +57,10 @@ record Picturing(Staged staged, Skies skies, Asked asked, Laid laid, double shad
         }
     }
 
-    /** The place readied for {@code camera} and told how {@code pictured}'s lead moves; the sky as it now is. */
+    /** The place's being readied begun, told how {@code pictured}'s lead moves; and the sky as it now is. */
     private Moment readied(final Roaming roaming, final Pictured pictured, final Camera camera) {
         pictured.motion().ifPresent(staged.place()::moving);
-        staged.place().readied(camera);
+        staged.place().begun(camera);
         staged.place().rearranged().ifPresent(roaming::inTheWay);
         return new Moment(skies.lit(), skies.orbs());
     }

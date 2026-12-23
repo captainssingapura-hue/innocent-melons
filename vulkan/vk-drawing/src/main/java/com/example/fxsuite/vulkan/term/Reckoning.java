@@ -40,7 +40,7 @@ public final class Reckoning {
                 for (final int from : made.get(place)) {
                     of.add(worked[from]);
                 }
-                worked[place] = applied.op().worked(of);
+                worked[place] = applied.op().worked(of, sample);
             } else {
                 worked[place] = step.worked(sample);
             }

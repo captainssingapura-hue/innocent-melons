@@ -26,9 +26,9 @@ public record Outlined(Laid laid) {
     public Shader vertex() {
         final List<String> lines = new ArrayList<>(List.of(VERSION));
         lines.addAll(new Declared(laid.point()).taken(laid.placing()));
-        lines.addAll(new Declared(laid.copy()).takenFrom(laid.copyPlace()));
+        lines.addAll(new Declared(laid.picturing(false).heededCopy()).takenFrom(laid.copyPlace()));
         lines.addAll(new Declared(laid.frame()).block(laid.frameBound(), FRAME));
-        lines.addAll(new Declared(laid.draw()).pushed(DRAW));
+        lines.addAll(new Declared(laid.picturing(false).heeded()).pushed(DRAW));
         lines.addAll(List.of(
                 "void main() {",
                 "    gl_Position = frame.seen * (draw.placed * (copied * vec4(point, 1.0)));",

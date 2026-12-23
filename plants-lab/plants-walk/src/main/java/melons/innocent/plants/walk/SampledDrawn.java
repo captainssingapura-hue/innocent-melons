@@ -57,7 +57,6 @@ public final class SampledDrawn implements AutoCloseable {
     private static final double HALF = 750;
     /** A level no square has used for so many frames may go when the card is over what it may hold. */
     private static final int UNUSED = 240;
-    private static final String COPIED = "copied";
 
     /** A sample at a level. */
     private record Key(int sample, Stage level) {
@@ -192,8 +191,8 @@ public final class SampledDrawn implements AutoCloseable {
             if (!casts && !shows) {
                 continue;
             }
-            final Filling copy = new Filling(laid.copy()).with(COPIED, new Mat4(middle.minus(anchor))
-                    .times(endless.turned(seen.quarters())).columns());
+            final Filling copy = laid.copied(new Mat4(middle.minus(anchor))
+                    .times(endless.turned(seen.quarters())));
             if (casts) {
                 kept.get(new Key(seen.sample(), Stage.BOUGHS)).casting.add(copy);
             }

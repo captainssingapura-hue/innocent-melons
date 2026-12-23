@@ -2,7 +2,6 @@ package melons.innocent.grounds.walk;
 
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.form.Forming;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -18,6 +17,7 @@ import melons.innocent.grounds.core.Stack;
 import melons.innocent.grounds.core.TileAt;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -37,8 +37,11 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 final class BlockMaker implements AutoCloseable {
 
-    /** How many threads work blocks out. */
+    /** How many threads work blocks out, and how many blocks are worked out at once. */
     private static final int THREADS = 3;
+    private static final int AT_ONCE = 12;
+    /** How long blocks are put on the card for in one picture, at most, milliseconds; one is always put. */
+    private static final double A_PICTURE = 2;
 
     /** A block worked out and not yet on the card: what it is drawn as, where its frame stands, and its layers. */
     record Worked(Whole.Prepared prepared, Spot base, List<TileAt> layers) {
@@ -50,6 +53,7 @@ final class BlockMaker implements AutoCloseable {
     private final Meshed meshed;
     private final Map<Cover, Looked> looked = new HashMap<>();
     private final AtomicLong worked = new AtomicLong();
+    private final List<Block> working = new ArrayList<>();
     private final ExecutorService workers;
     private int made;
     private long sent;
@@ -73,6 +77,36 @@ final class BlockMaker implements AutoCloseable {
             thread.setDaemon(true);
             return thread;
         });
+    }
+
+    /**
+     * Has the blocks a picture wants worked out on other threads, the nearest first, so many at once and no more; and
+     * puts what is done on the card, the nearest first, for a little of each picture and no longer.
+     */
+    void wanted(final List<Block> wanted) {
+        wanted.sort(Comparator.comparingDouble(Block::away));
+        for (final Block block : wanted) {
+            if (working.size() < AT_ONCE && block.working().isEmpty()) {
+                block.working(begun(block));
+                working.add(block);
+            }
+        }
+        final long began = System.nanoTime();
+        working.sort(Comparator.comparingDouble(Block::away));
+        boolean put = false;
+        for (final Block block : List.copyOf(working)) {
+            final Future<Worked> done = block.working().orElseThrow();
+            if (done.isDone() && (!put || (System.nanoTime() - began) / 1e6 < A_PICTURE)) {
+                put(block, had(done));
+                working.remove(block);
+                put = true;
+            }
+        }
+    }
+
+    /** How many blocks are being worked out, or wait to be put on the card. */
+    int busy() {
+        return working.size();
     }
 
     /** Begins working a block out on another thread. */
@@ -124,8 +158,8 @@ final class BlockMaker implements AutoCloseable {
         final Spot base = done.base();
         block.laid(done.layers());
         block.made(done.prepared().triangles() == 0 ? Optional.empty() : Optional.of(new Whole(card, laid,
-                done.prepared(), true)), card.copies(laid, 1).filled(List.of(new Filling(laid.copy())
-                .with("copied", new Mat4(new Vec3(base.across(), base.up(), base.along())).columns()))));
+                done.prepared(), true)), card.copies(laid, 1).filled(List.of(laid.copied(new Mat4(
+                new Vec3(base.across(), base.up(), base.along()))))));
         made++;
         final long took = System.nanoTime() - began;
         sent += took;

@@ -157,15 +157,8 @@ public final class Flown implements Roaming {
     @Override
     public void carried(final Carried by) {
         grounding.carried(by);
-        now = carried(now, by);
-        before = carried(before, by);
-    }
-
-    private Aloft carried(final Aloft is, final Carried by) {
-        final Spot to = by.spot(spot(is));
-        final Spot going = by.way(new Spot(is.going().x(), is.going().y(), is.going().z()));
-        return new Aloft(new Vec3(to.across(), to.up(), to.along()), is.yaw() + by.degrees(),
-                new Vec3(going.across(), going.up(), going.along()), is.gear(), is.thrust());
+        now = now.carried(by);
+        before = before.carried(by);
     }
 
     @Override
@@ -201,23 +194,31 @@ public final class Flown implements Roaming {
 
     @Override
     public Camera camera(final double blend) {
+        return camera(blend, below);
+    }
+
+    private Camera camera(final double blend, final Below under) {
         final Chasing looking = chasing.between(chased, blend);
         return own ? looking.own(eyes(blend), yaw(blend))
-                : unhidden(looking, blend).camera(head(blend), yaw(blend), below);
+                : unhidden(looking, blend, under).camera(head(blend), yaw(blend), under);
     }
 
     /** {@code looking}, brought in to this side of whatever stands between it and the figure's head. */
-    private Chasing unhidden(final Chasing looking, final double blend) {
+    private Chasing unhidden(final Chasing looking, final double blend, final Below under) {
         final Vec3 head = head(blend);
-        final double clear = barred.clear(head, looking.camera(head, yaw(blend), below).eye());
+        final double clear = barred.clear(head, looking.camera(head, yaw(blend), under).eye());
         return clear >= 1 ? looking : new Chasing(looking.round(), looking.down(),
                 Math.max(LEAST, looking.distance() * clear));
     }
 
     @Override
     public Vec3 foot(final double blend) {
+        return foot(blend, below);
+    }
+
+    private Vec3 foot(final double blend, final Below under) {
         final Vec3 feet = shown(blend).feet();
-        return new Vec3(feet.x(), below.under(feet.x(), feet.z(), feet.y() + 1), feet.z());
+        return new Vec3(feet.x(), under.under(feet.x(), feet.z(), feet.y() + 1), feet.z());
     }
 
     @Override
@@ -252,12 +253,12 @@ public final class Flown implements Roaming {
     /** What the flight is told by over its picture: see {@link Readout}. */
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
-        readout(blend).drawn(pass, over);
+        readout(blend, below).drawn(pass, over);
     }
 
-    private Readout readout(final double blend) {
+    private Readout readout(final double blend, final Below under) {
         final Aloft shown = shown(blend);
-        return new Readout(shown, moving.motion().hourly(), grounding.afoot(), below.under(shown.feet().x(),
+        return new Readout(shown, moving.motion().hourly(), grounding.afoot(), under.under(shown.feet().x(),
                 shown.feet().z(), shown.feet().y() + 1), below.datum(), onEarth(shown.feet()));
     }
 
@@ -268,8 +269,9 @@ public final class Flown implements Roaming {
      */
     @Override
     public Optional<Pictured> pictured(final double blend) {
-        return grounding.still().map(still -> new FlownPicture(camera(blend), foot(blend), figures(blend),
-                seen(blend), motion(), readout(blend), figure.filter(drawing -> grounding.drawn(blend, false)
+        final Below once = new BelowOnce(below);
+        return grounding.still().map(still -> new FlownPicture(camera(blend, once), foot(blend, once), figures(blend),
+                seen(blend), motion(), readout(blend, once), figure.filter(drawing -> grounding.drawn(blend, false)
                 .isEmpty()), new Flier(shown(blend), still, scale, false), own));
     }
 

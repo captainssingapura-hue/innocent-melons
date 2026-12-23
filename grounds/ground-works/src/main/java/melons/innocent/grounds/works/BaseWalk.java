@@ -6,10 +6,8 @@ import com.example.fxsuite.vulkan.bench.Walk;
 import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.flight.Flying;
 import com.example.fxsuite.vulkan.onfoot.Engines;
-import com.example.fxsuite.vulkan.onfoot.FourWalk;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
-import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
 import javafx.application.Platform;
 import melons.innocent.figures.walked.Picked;
@@ -18,7 +16,6 @@ import melons.innocent.testkit.umbrella.AtWork;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.UnaryOperator;
 
 /**
@@ -26,8 +23,20 @@ import java.util.function.UnaryOperator;
  * gone about on foot and on the wing; the land's edge and its peaks' signs in the walk's window. Every map is opened by
  * this and by nothing of its own. Its figure is the walks' bot unless {@code -Dfigure=shelled} or {@code framed}
  * says one of the Life unit's robots, walking by a simple gait whose feet are not planted.
+ *
+ * @param base    the base
+ * @param besides what stands on its land besides what is composed on it
  */
-public record BaseWalk(Base base) {
+public record BaseWalk(Base base, List<Besides> besides) {
+
+    public BaseWalk {
+        besides = List.copyOf(besides);
+    }
+
+    /** A base with nothing on it but what is composed. */
+    public BaseWalk(final Base base) {
+        this(base, List.of());
+    }
 
     public void walked() throws IOException {
         walk(roamer -> roamer).run();
@@ -74,14 +83,18 @@ public record BaseWalk(Base base) {
         }
     }
 
+    /** All of it, opened and with no window. */
+    public Opened opened() {
+        return new Opened(base, besides);
+    }
+
     private Walk walk(final UnaryOperator<Roamer> with) {
-        final Composed composed = new Composed(base);
-        final InScene setting = new InScene(composed.scene(), false);
-        final Engines walking = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
+        final Opened opened = opened();
+        final InScene setting = opened.setting();
+        final Engines walking = opened.walking();
         final Roamer roamer = with.apply(new AtWork(setting, walking, scene -> { }).told(new Flying(base.over().apply(
                 new Underneath(setting, -30_000)), base.start(), new KeptOut(setting), walking,
                 new Picked(System.getProperty("figure", "bot")).flier())));
-        return new Walk(base.title(), (card, look) -> new WorksPlace(card, look, composed, setting, Optional.of(
-                walking), Optional.of(base.said()), base.called()), roamer);
+        return new Walk(base.title(), opened::place, roamer);
     }
 }

@@ -2,12 +2,12 @@ package melons.innocent.grounds.works;
 
 import com.example.fxsuite.avatar.sim.Obstacles;
 import com.example.fxsuite.texture.materials.Surfaced;
+import com.example.fxsuite.vulkan.bake.Gallery;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.render.Looks;
@@ -19,6 +19,8 @@ import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.walk.Edge;
 import melons.innocent.grounds.walk.LandPlace;
+import melons.innocent.grounds.walk.GrowthDrawn;
+import melons.innocent.grounds.walk.HousesDrawn;
 import melons.innocent.grounds.walk.PoolsDrawn;
 import melons.innocent.grounds.walk.Called;
 import melons.innocent.grounds.walk.Meshed;
@@ -32,7 +34,8 @@ import java.util.function.Supplier;
 
 /**
  * The land, the buildings sited on it and their groundworks, on the card: the land by its own place, the buildings
- * by the towers' own, and each groundwork drawn where the scene has it.
+ * by the towers' own, and each groundwork drawn where the scene has it. Whatever of it is drawn baked has its pictures
+ * within one budget ({@link #gallery}).
  */
 public final class WorksPlace implements Place {
 
@@ -47,8 +50,11 @@ public final class WorksPlace implements Place {
     private final Dial drawn = new Dial("Drawn", List.of("everything", "only what returns a ray"),
             Boolean.getBoolean("works.rays") ? 1 : 0);
     private final Sighted sighted;
+    private final Gallery gallery;
     private LandPlace land;
     private PoolsDrawn pools;
+    private HousesDrawn houses;
+    private GrowthDrawn growth;
     private TowersPlace towers;
     private Looks looks;
 
@@ -67,6 +73,7 @@ public final class WorksPlace implements Place {
     public WorksPlace(final Card card, final Laid laid, final Composed composed, final InScene setting,
                       final Optional<Engines> walking, final Optional<String> what, final Called called) {
         this.composed = composed;
+        this.gallery = new Gallery(card);
         this.sited = composed.sited();
         this.edge = new Edge(sited.land(), setting);
         this.sighted = new Sighted(new Surveyed(sited).blocks());
@@ -76,6 +83,8 @@ public final class WorksPlace implements Place {
                     + " a valley between"), Optional.empty(), called);
             towers = new TowersPlace(card, laid, sited.stands(), scene, walking, false);
             pools = new PoolsDrawn(card, laid, sited.relief());
+            houses = new HousesDrawn(card, laid, sited.relief());
+            growth = new GrowthDrawn(card, laid, sited.relief(), gallery);
             looks = new Looks(card, laid);
             final Meshed meshed = new Meshed(looks, new Surfaced());
             said = made(card, laid, meshed, setting.scene());
@@ -110,8 +119,8 @@ public final class WorksPlace implements Place {
     }
 
     private Drawn drawn(final Card card, final Laid laid, final List<Whole.Piece> pieces, final Frame at) {
-        return new Drawn(new Whole(card, laid, pieces), card.copies(laid, 1).filled(List.of(new Filling(laid.copy())
-                .with("copied", new Standing(at).matrix().columns()))));
+        return new Drawn(new Whole(card, laid, pieces), card.copies(laid, 1).filled(List.of(laid.copied(new Standing(
+                at).matrix()))));
     }
 
     @Override
@@ -135,8 +144,8 @@ public final class WorksPlace implements Place {
 
     @Override
     public String said() {
-        return land.said() + said + (rays() ? "\n" + sighted.said() + "; tiles drawn: "
-                + land.drawing() : "");
+        return land.said() + growth.said() + "\n" + gallery.said() + said + (rays() ? "\n" + sighted.said()
+                + "; tiles drawn: " + land.drawing() : "");
     }
 
     @Override
@@ -148,6 +157,7 @@ public final class WorksPlace implements Place {
     public List<Dial> dials() {
         final List<Dial> dials = new ArrayList<>(towers.dials());
         dials.addAll(land.dials());
+        dials.addAll(growth.dials());
         dials.add(edge.dial());
         dials.add(drawn);
         return dials;
@@ -155,9 +165,21 @@ public final class WorksPlace implements Place {
 
     @Override
     public void readied(final Camera camera) {
+        begun(camera);
+        loaded(camera);
+    }
+
+    @Override
+    public void begun(final Camera camera) {
         edge.told();
-        land.readied(camera);
+        land.begun(camera);
         towers.readied(camera);
+    }
+
+    @Override
+    public void loaded(final Camera camera) {
+        land.loaded(camera);
+        growth.readied(camera);
         if (rays()) {
             sighted.looked(camera);
             land.only(sighted::sees);
@@ -182,12 +204,19 @@ public final class WorksPlace implements Place {
 
     @Override
     public boolean settled() {
-        return land.settled();
+        return land.settled() && growth.settled();
+    }
+
+    /** The baked pictures it has on the card: whatever else is drawn in it and wears any has its own among them. */
+    public Gallery gallery() {
+        return gallery;
     }
 
     @Override
     public void drawn(final Pass pass, final Camera camera) {
         land.drawn(pass, camera);
+        houses.drawn(pass, camera);
+        growth.drawn(pass, camera);
         final List<Sited.Plot> plots = sited.plots();
         if (plots.stream().anyMatch(plot -> seen(plot.name()))) {
             towers.drawn(pass, camera);
@@ -219,6 +248,15 @@ public final class WorksPlace implements Place {
         if (looks != null) {
             looks.close();
             looks = null;
+        }
+        if (growth != null) {
+            growth.close();
+            growth = null;
+        }
+        gallery.close();
+        if (houses != null) {
+            houses.close();
+            houses = null;
         }
         if (pools != null) {
             pools.close();

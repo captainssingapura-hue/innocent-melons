@@ -30,7 +30,7 @@ class LayersTest {
     private final Map<String, List<String>> layers = Map.of(
             "vk-drawing", List.of("space", "sky", "layout", "form", "view", "term", "shade", "worked", "develop"),
             "vk-device", List.of("device"),
-            "vk-render", List.of("render"),
+            "vk-render", List.of("render", "bake"),
             "vk-bench", List.of("bench"),
             "vk-flight", List.of("flight"),
             "vk-afloat", List.of("afloat"),
@@ -41,7 +41,7 @@ class LayersTest {
         final List<String> wrong = new ArrayList<>();
         for (final String layer : layers.get("vk-drawing")) {
             forbid(wrong, "vk-drawing", layer, "org.lwjgl", "javafx.", "com.example.fxsuite.avatar",
-                    BASE + "bench", BASE + "device", BASE + "render");
+                    BASE + "bench", BASE + "device", BASE + "render", BASE + "bake");
             // a picture worked out is handed over as an image; nothing below it has any use for one
             if (!layer.equals("worked")) {
                 forbid(wrong, "vk-drawing", layer, "java.awt");
@@ -68,6 +68,7 @@ class LayersTest {
     void onlyTheDeviceKitCallsTheCard() throws IOException {
         final List<String> wrong = new ArrayList<>();
         forbid(wrong, "vk-render", "render", "org.lwjgl");
+        forbid(wrong, "vk-render", "bake", "org.lwjgl");
         forbid(wrong, "vk-bench", "bench", "org.lwjgl");
         forbid(wrong, "vk-flight", "flight", "org.lwjgl");
         forbid(wrong, "vk-afloat", "afloat", "org.lwjgl");
@@ -79,14 +80,16 @@ class LayersTest {
     void theDeviceKitKnowsNothingOfTermsSolidsBenchesOrJavaFx() throws IOException {
         final List<String> wrong = new ArrayList<>();
         forbid(wrong, "vk-device", "device", "javafx.", "java.awt", "com.example.fxsuite.avatar", BASE + "term",
-                BASE + "worked", BASE + "view", BASE + "render", BASE + "bench");
+                BASE + "worked", BASE + "view", BASE + "render", BASE + "bake", BASE + "bench");
         assertEquals(List.of(), wrong);
     }
 
     @Test
     void aRendererKnowsNoBenchAndNoJavaFx() throws IOException {
         final List<String> wrong = new ArrayList<>();
-        forbid(wrong, "vk-render", "render", "javafx.", "java.awt", "com.example.fxsuite.avatar", BASE + "bench");
+        for (final String layer : layers.get("vk-render")) {
+            forbid(wrong, "vk-render", layer, "javafx.", "java.awt", "com.example.fxsuite.avatar", BASE + "bench");
+        }
         assertEquals(List.of(), wrong);
     }
 

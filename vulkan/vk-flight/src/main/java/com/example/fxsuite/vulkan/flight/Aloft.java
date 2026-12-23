@@ -2,6 +2,8 @@ package com.example.fxsuite.vulkan.flight;
 
 import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.core.motion.Carried;
+import melons.innocent.core.motion.Spot;
 
 /**
  * A figure on its jets, as one step leaves it: where its feet are, which way round it is turned (0 along the world,
@@ -111,6 +113,14 @@ public record Aloft(Vec3 feet, double yaw, Vec3 going, int gear, double thrust) 
     /** One where {@code key} is held, else nothing. */
     private double held(final Step told, final String key) {
         return told.held().contains(key) ? 1 : 0;
+    }
+
+    /** The same flight taken along by what carries it: where it is, the way it goes and the way it faces. */
+    Aloft carried(final Carried by) {
+        final Spot to = by.spot(new Spot(feet.x(), feet.y(), feet.z()));
+        final Spot along = by.way(new Spot(going.x(), going.y(), going.z()));
+        return new Aloft(new Vec3(to.across(), to.up(), to.along()), yaw + by.degrees(), new Vec3(along.across(), along
+                .up(), along.along()), gear, thrust);
     }
 
     /** Between {@code before} and this, {@code blend} of the way on, as it is drawn. */

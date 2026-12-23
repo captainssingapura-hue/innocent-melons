@@ -40,6 +40,7 @@ public record Shades() {
             case Materials.Concrete concrete -> new CastConcrete().surface();
             case Materials.Asphalt asphalt -> new Tarmac().surface();
             case Materials.Render render -> new PaintedRender().surface();
+            case Materials.ClayTile tile -> new FiredTile().surface();
             case Materials.RoadPaint paint -> new LinePaint().surface();
             case Materials.Enamel enamel -> Tone.SHELL.surface();
             case Materials.Rubber rubber -> Tone.JOINT.surface();

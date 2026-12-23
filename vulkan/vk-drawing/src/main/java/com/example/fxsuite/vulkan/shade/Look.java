@@ -4,17 +4,22 @@ import com.example.fxsuite.vulkan.term.Averaged;
 import com.example.fxsuite.vulkan.term.Node;
 import com.example.fxsuite.vulkan.term.Seen;
 import com.example.fxsuite.vulkan.term.Surface;
+import com.example.fxsuite.vulkan.term.Worn;
 import com.example.fxsuite.vulkan.term.Writing;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * How a thing looks, whole: a surface, and the two shaders that draw it, written here from the layouts and the
  * surface's terms. The vertex shader places each point as the camera sees it and hands on what the fragment shader
  * reads; the fragment shader works the surface's colour out at each pixel and lights it, having looked up in the
  * sun's own picture of the frame how much of the sun reaches the pixel. Their declarations are made
- * from the layouts, and what one hands on is what the other takes, since both are made from the one layout.
+ * from the layouts, and what one hands on is what the other takes, since both are made from the one layout. Only a
+ * look laid out to read pictures ({@link Laid#picturing}) is bound the list of them, and hands on which of it the thing
+ * drawn wears: the copy's own, or the draw's; and that only where its surface does read one, else it is laid out to
+ * read none.
  */
 public record Look(Laid laid, Surface surface) {
 
@@ -27,6 +32,8 @@ public record Look(Laid laid, Surface surface) {
             + "#extension GL_EXT_ray_tracing_position_fetch : require";
     private static final String STANDING = "standing";
     private static final String ANSWERS = "answers";
+    /** What has a shader read one picture of a list, and another in the pixel beside it. */
+    private static final String LISTED = "#extension GL_EXT_nonuniform_qualifier : require";
 
     public Look {
         // asked now: the vertex shader's own lines name these, so a layout without one is refused here
@@ -39,9 +46,15 @@ public record Look(Laid laid, Surface surface) {
         laid.copy().field("copied");
         laid.draw().field("coarsened");
         laid.draw().field("tint");
+        laid.draw().field("wears");
+        laid.copy().field("wears");
         laid.frame().field("beam");
         laid.frame().field("eased");
         laid.frame().field("rays");
+        // a surface that reads none is drawn by the very look it would be if no look read any
+        if (laid.pictures() && !new Written(new Lit(laid.passed(), laid.frame(), FRAME), surface).reads()) {
+            laid = laid.picturing(false);
+        }
     }
 
     /** The light on the surface at a point, as an expression: what the fragment shader is written from. */
@@ -65,6 +78,14 @@ public record Look(Laid laid, Surface surface) {
         return surface.seenThrough();
     }
 
+    /**
+     * Which way the surface says it faces at a point, one long, as an expression, where it says so for itself: to be
+     * worked out before {@link #lit}, which reads it. Nothing, for a surface that faces as the thing's form does.
+     */
+    public Optional<Node> faced() {
+        return surface.faces().map(said -> said.unit().node().folded());
+    }
+
     /** The lighting, for whoever works {@link #lit} out in Java and has to give it what it reads. */
     public Lit lighting() {
         return new Lit(laid.passed(), laid.frame(), FRAME);
@@ -74,19 +95,43 @@ public record Look(Laid laid, Surface surface) {
     public Shader vertex() {
         final List<String> lines = new ArrayList<>(List.of(VERSION));
         lines.addAll(new Declared(laid.point()).taken());
-        lines.addAll(new Declared(laid.copy()).takenFrom(laid.copyPlace()));
+        lines.addAll(new Declared(laid.heededCopy()).takenFrom(laid.copyPlace()));
         lines.addAll(new Declared(laid.frame()).block(laid.frameBound(), FRAME));
-        lines.addAll(new Declared(laid.draw()).pushed(DRAW));
+        lines.addAll(new Declared(laid.heeded()).pushed(DRAW));
         lines.addAll(new Declared(laid.passed()).handedOn());
+        if (laid.pictures()) {
+            lines.add(worn("out"));
+        }
         lines.addAll(List.of(
                 "void main() {",
                 "    vec4 seenFrom = draw.placed * (copied * vec4(point, 1.0));",
                 "    at = on;",
                 "    faces = mat3(draw.placed) * (mat3(copied) * facing);",
                 "    from = seenFrom.xyz;",
-                "    gl_Position = frame.seen * seenFrom;",
-                "}"));
+                "    gl_Position = frame.seen * seenFrom;"));
+        if (laid.pictures()) {
+            lines.add("    " + new Worn().wornName() + " = wears > 0.0 ? wears : draw.wears;");
+        }
+        lines.add("}");
         return new Shader(Stage.VERTEX, String.join("\n", lines) + "\n");
+    }
+
+    /** What is written of a surface that is lit as {@code lighting} has it, and whether any of it reads a picture. */
+    private record Written(Lit lighting, Surface surface) {
+
+        private boolean reads() {
+            final Writing writing = new Writing();
+            writing.named(lighting.of(surface).node().folded());
+            writing.named(lighting.hides(surface).node().folded());
+            surface.faces().ifPresent(said -> writing.named(said.node().folded()));
+            return writing.lines().stream().anyMatch(line -> line.contains(new Worn().picturesName() + "["));
+        }
+    }
+
+    /** Which picture the thing wears, one for the whole of a triangle, handed {@code way} after all else handed on. */
+    private String worn(final String way) {
+        return "layout(location = " + laid.passed().fields().size() + ") flat " + way + " float " + new Worn()
+                .wornName() + ";";
     }
 
     /** The shader run for each pixel the mesh covers. */
@@ -101,21 +146,10 @@ public record Look(Laid laid, Surface surface) {
         // and what lights near it give it, apart again, for a look built to draw with lights
         final Writing lamply = new Writing("l");
         final String lamped = lamply.named(lighting().lamped(surface).node().folded());
-        final List<String> lines = new ArrayList<>(List.of(laid.rays() ? RAYED : VERSION));
-        lines.addAll(new Declared(laid.passed()).handedIn());
-        lines.addAll(new Declared(laid.frame()).block(laid.frameBound(), FRAME));
-        lines.addAll(new Declared(laid.draw()).pushed(DRAW));
-        lines.add("layout(set = 0, binding = " + laid.depthsBound() + ") uniform sampler2DShadow " + DEPTHS + ";");
-        if (laid.rays()) {
-            lines.add("layout(set = 0, binding = " + laid.standingBound() + ") uniform accelerationStructureEXT "
-                    + STANDING + ";");
-        }
-        if (laid.rays() && surface.mirrors()) {
-            lines.add("layout(std430, set = 0, binding = " + laid.answersBound() + ") readonly buffer Answers {"
-                    + " uvec2 " + ANSWERS + "[]; };");
-        }
-        lines.add("layout(std430, set = 0, binding = " + laid.lampsBound() + ") readonly buffer Lamps { vec4 "
-                + Lamplit.LAMPS + "[]; };");
+        // and which way the surface says it faces, where it does, before anything the light does is worked out
+        final Writing facing = new Writing("f");
+        final Optional<String> said = faced().map(facing::named);
+        final List<String> lines = declared();
         // whether it is built to draw on wide colours, the picture of a frame whose brightness is true: told as it is
         // built, so what is not for the one is left out of the other altogether
         lines.add("layout(constant_id = 0) const bool WIDE = false;");
@@ -123,14 +157,20 @@ public record Look(Laid laid, Surface surface) {
         lines.add("layout(constant_id = 1) const bool LAMPS = false;");
         lines.add("layout(location = 0) out vec4 shown;");
         lines.addAll(writing.declared());
+        if (!writing.declared().containsAll(facing.declared())) {
+            lines.addAll(facing.declared());
+        }
         if (!writing.declared().containsAll(brightly.declared())
                 || !writing.declared().containsAll(lamply.declared())) {
             throw new IllegalStateException("what is lit truly declares nothing that what is lit as it was does not");
         }
         lines.add("void main() {");
         lines.add("    float " + seen.coversName() + " = length(fwidth(" + seen.atName() + ")) * draw.coarsened;");
+        facing.lines().forEach(line -> lines.add("    " + line));
+        final String faces = lighting().faces(surface);
+        said.ifPresent(name -> lines.add("    vec3 " + faces + " = " + name + ";"));
         // where the sun's own picture has the point, eased a little the way its surface faces and toward the sun
-        lines.add("    vec4 inBeam = frame.beam * vec4(from + normalize(faces) * frame.eased.x, 1.0);");
+        lines.add("    vec4 inBeam = frame.beam * vec4(from + normalize(" + faces + ") * frame.eased.x, 1.0);");
         lines.add("    float " + lighting().sunlit() + " = texture(" + DEPTHS
                 + ", vec3(inBeam.xy * 0.5 + 0.5, clamp(inBeam.z + frame.eased.y, 0.0, 1.0)));");
         lines.addAll(rayed());
@@ -145,7 +185,46 @@ public record Look(Laid laid, Surface surface) {
         lines.add("    shown = vec4(clamp(" + lit + ", 0.0, 1.0), " + hidden + ");");
         lines.addAll(widely(brightly, truly, lamply, lamped));
         lines.add("}");
-        return new Shader(Stage.FRAGMENT, String.join("\n", lines) + "\n");
+        return new Shader(Stage.FRAGMENT, wearable(String.join("\n", lines) + "\n"));
+    }
+
+    /** {@code code}, refused where it reads a picture and the look's layouts bind it none. */
+    String wearable(final String code) {
+        if (!laid.pictures() && code.contains(new Worn().picturesName() + "[")) {
+            throw new IllegalStateException("the surface reads pictures, and the look is laid out to read none:"
+                    + " lay it out picturing");
+        }
+        return code;
+    }
+
+    /** What the fragment shader begins with: what it is handed and told, and all that is bound for it to read. */
+    List<String> declared() {
+        final List<String> lines = new ArrayList<>(List.of(laid.rays() ? RAYED : VERSION));
+        if (laid.pictures()) {
+            lines.add(LISTED);
+        }
+        lines.addAll(new Declared(laid.passed()).handedIn());
+        if (laid.pictures()) {
+            lines.add(worn("in"));
+        }
+        lines.addAll(new Declared(laid.frame()).block(laid.frameBound(), FRAME));
+        lines.addAll(new Declared(laid.heeded()).pushed(DRAW));
+        lines.add("layout(set = 0, binding = " + laid.depthsBound() + ") uniform sampler2DShadow " + DEPTHS + ";");
+        if (laid.rays()) {
+            lines.add("layout(set = 0, binding = " + laid.standingBound() + ") uniform accelerationStructureEXT "
+                    + STANDING + ";");
+        }
+        if (laid.rays() && surface.mirrors()) {
+            lines.add("layout(std430, set = 0, binding = " + laid.answersBound() + ") readonly buffer Answers {"
+                    + " uvec2 " + ANSWERS + "[]; };");
+        }
+        lines.add("layout(std430, set = 0, binding = " + laid.lampsBound() + ") readonly buffer Lamps { vec4 "
+                + Lamplit.LAMPS + "[]; };");
+        if (laid.pictures()) {
+            lines.add("layout(set = " + laid.picturesSet() + ", binding = " + laid.picturesBound()
+                    + ") uniform sampler2DArray " + new Worn().picturesName() + "[];");
+        }
+        return lines;
     }
 
     /**
@@ -159,7 +238,8 @@ public record Look(Laid laid, Surface surface) {
         brightly.lines().forEach(line -> lines.add("        " + line));
         lines.add("        shown.rgb = clamp(" + truly + ", 0.0, 65504.0);");
         lines.add("        if (LAMPS) {");
-        new Lamplit(laid, surface.tightness(), lighting()).lines().forEach(line -> lines.add("            " + line));
+        new Lamplit(laid, surface.tightness(), lighting(), lighting().faces(surface)).lines()
+                .forEach(line -> lines.add("            " + line));
         lamply.lines().forEach(line -> lines.add("            " + line));
         lines.add("            shown.rgb = clamp(" + truly + " + " + lamped + ", 0.0, 65504.0);");
         lines.add("        }");
@@ -182,7 +262,8 @@ public record Look(Laid laid, Surface surface) {
                 "    if (frame.rays.y > 0.0) {",
                 "        rayQueryEXT asked;",
                 "        rayQueryInitializeEXT(asked, " + STANDING + ", gl_RayFlagsTerminateOnFirstHitEXT"
-                        + " | gl_RayFlagsOpaqueEXT, 0xFF, from + normalize(faces) * frame.rays.x, 0.0,"
+                        + " | gl_RayFlagsOpaqueEXT, 0xFF, from + normalize(" + lighting().faces(surface)
+                        + ") * frame.rays.x, 0.0,"
                         + " -normalize(frame.sunTowards), frame.rays.y);",
                 "        while (rayQueryProceedEXT(asked)) {",
                 "        }",
@@ -209,13 +290,13 @@ public record Look(Laid laid, Surface surface) {
         final String none = "gl_RayQueryCommittedIntersectionNoneEXT";
         return List.of(
                 "    if (frame.rays.y > 0.0 && frame.mirrors > 0.0) {",
-                "        vec3 outward = normalize(faces);",
+                "        vec3 outward = normalize(" + lighting().faces(surface) + ");",
                 "        outward = dot(outward, from) > 0.0 ? -outward : outward;",
                 "        vec3 sent = reflect(normalize(from), outward);",
                 "        vec3 leaving = from + outward * frame.rays.x;",
                 "        rayQueryEXT mirror;",
                 "        rayQueryInitializeEXT(mirror, " + STANDING + ", gl_RayFlagsOpaqueEXT, 0xFF, leaving, 0.0,"
-                        + " sent, frame.rays.y);",
+                        + " sent, " + reaches() + ");",
                 "        while (rayQueryProceedEXT(mirror)) {",
                 "        }",
                 "        if (rayQueryGetIntersectionTypeEXT(mirror, true) != " + none + ") {",
@@ -251,6 +332,16 @@ public record Look(Laid laid, Surface surface) {
                 "            " + lighting().met() + " = 1.0;",
                 "        }",
                 "    }");
+    }
+
+    /**
+     * How far the ray sent the mirror's way reaches: as far as the frame says. A surface that says for itself which
+     * way it faces may send it down into the thing's own form, which is not where what it stands for lies: such a ray
+     * reaches nothing, and the mirror shows the sky or the ground.
+     */
+    private String reaches() {
+        return surface.faces().isEmpty() ? "frame.rays.y"
+                : "dot(sent, faces) * dot(from, faces) < 0.0 ? frame.rays.y : 0.0";
     }
 
     /**

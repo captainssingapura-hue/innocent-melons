@@ -6,7 +6,7 @@ import static org.lwjgl.vulkan.VK13.*;
  * What a picture on the card is of, and so how it is kept and used: the colours that are shown, a byte each of blue,
  * green, red and how solid, as a screen takes them; wide colours, running far past what a screen shows; or how
  * deep each pixel is, a single number each, kept only while a frame is drawn or kept on to be looked up by what is
- * drawn afterwards. Every picture the kit draws on is
+ * drawn afterwards; or colours handed over to be read. Every picture the kit draws on is
  * one of these, so a look built once draws to a window and to a picture alike.
  */
 enum Paper {
@@ -25,6 +25,14 @@ enum Paper {
      * read back.
      */
     WIDE(VK_FORMAT_R16G16B16A16_SFLOAT, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT
+            | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
+            VK_IMAGE_ASPECT_COLOR_BIT),
+
+    /**
+     * Colours handed over by Java and never drawn on: kept as the colours that are shown are, a byte each, and read by
+     * looks; smaller sizes of them made by the card from larger.
+     */
+    PICTURED(VK_FORMAT_B8G8R8A8_UNORM, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT
             | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
             VK_IMAGE_ASPECT_COLOR_BIT);
 

@@ -4,7 +4,6 @@ import com.example.fxsuite.texture.materials.Surfaced;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -32,7 +31,6 @@ import java.util.function.BiConsumer;
 final class BuildingsDrawn implements AutoCloseable {
 
     /** The name of the field a copy is told where it stands by. */
-    private static final String COPIED = "copied";
 
     /** A design, and every one there is of it. */
     private record Stood(Whole whole, Copies copies) {
@@ -91,7 +89,7 @@ final class BuildingsDrawn implements AutoCloseable {
         }
         final Whole whole = new Whole(card, laid, pieces);
         all.add(new Stood(whole, card.copies(laid, placed.size()).filled(placed.stream().map(one ->
-                new Filling(laid.copy()).with(COPIED, one.columns())).toList())));
+                laid.copied(one)).toList())));
         triangles += (long) whole.triangles() * placed.size();
     }
 

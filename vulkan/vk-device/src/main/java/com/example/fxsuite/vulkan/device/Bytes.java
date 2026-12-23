@@ -10,6 +10,7 @@ import org.lwjgl.vulkan.VkDevice;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.LongBuffer;
+import java.util.function.Consumer;
 
 import static org.lwjgl.vulkan.VK13.*;
 
@@ -31,6 +32,20 @@ final class Bytes {
 
     /** The same, in memory of the kind {@code wanted}: the card's own, say, which Java does not reach. */
     Bytes(final Reach reach, final String name, final int size, final int use, final int wanted) {
+        this(reach, name, size, use, wanted, 0);
+    }
+
+    /**
+     * The same, to be read back by Java and not filled: in memory the processor keeps a copy of as it reads, where the
+     * card has any that Java reaches, since reading any other a number at a time is many times slower.
+     */
+    Bytes(final Reach reach, final String name, final int size) {
+        this(reach, name, size, VK_BUFFER_USAGE_TRANSFER_DST_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT
+                | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, VK_MEMORY_PROPERTY_HOST_CACHED_BIT);
+    }
+
+    private Bytes(final Reach reach, final String name, final int size, final int use, final int wanted,
+                  final int liked) {
         this.reach = reach;
         this.size = size;
         final VkDevice device = reach.device();
@@ -41,7 +56,7 @@ final class Bytes {
             new Checked("vkCreateBuffer").of(vkCreateBuffer(device, asked, null, made));
             this.buffer = reach.owner().kept(name, made.get(0), raw -> vkDestroyBuffer(device, raw, null));
         }
-        this.memory = new Stored(reach).under(buffer, wanted,
+        this.memory = new Stored(reach).under(buffer, wanted, liked,
                 (use & VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT) != 0);
     }
 
@@ -51,6 +66,12 @@ final class Bytes {
             throw new IllegalArgumentException(buffer.name() + " holds " + size + " bytes, not " + from.remaining());
         }
         reached().put(from.duplicate());
+        vkUnmapMemory(reach.device(), memory.raw());
+    }
+
+    /** Filled by whoever writes to {@code writing}'s bytes, from the first on, as many as it holds or fewer. */
+    void written(final Consumer<ByteBuffer> writing) {
+        writing.accept(reached());
         vkUnmapMemory(reach.device(), memory.raw());
     }
 

@@ -30,6 +30,7 @@ import com.example.fxsuite.vulkan.term.Tint;
 public record Lit(Layout passed, Layout frame, String held) {
 
     private static final String FACES = "faces";
+    private static final String FACED = "faced";
     private static final String FROM = "from";
     private static final String SUN_TOWARDS = "sunTowards";
     private static final String SUN = "sun";
@@ -92,7 +93,7 @@ public record Lit(Layout passed, Layout frame, String held) {
      * shares of light they stand for ({@link #said}) and its glow as bright as it says.
      */
     private Colour lit(final Surface surface, final boolean truly) {
-        final Direction faces = new Direction(new Given(FACES, 3)).unit();
+        final Direction faces = new Direction(new Given(faces(surface), 3)).unit();
         final Direction toSun = new Direction(new Given(held + "." + SUN_TOWARDS, 3)).unit().negated();
         final Colour sun = new Colour(new Given(held + "." + SUN, 3));
         final Colour ambient = new Colour(new Given(held + "." + AMBIENT, 3));
@@ -110,7 +111,11 @@ public record Lit(Layout passed, Layout frame, String held) {
                 .mixed(new Colour(new Given(SHOWS, 3)), new Real(new Given(MET, 1)));
         final Colour mirrored = said(mirrored(surface, faces, toEye), surface, truly);
         final Colour own = own(surface, truly, faces, toEye);
-        final Colour whole = own.lit(ambient.plus(sun.scaled(falls.times(reaches))))
+        // of the light on everything alike, and of the sun's, as much as the surface says reaches the point
+        final Colour open = surface.open().map(light -> ambient.scaled(light.sky())).orElse(ambient);
+        final Real sunned = surface.open().map(light -> falls.times(reaches).times(light.sun()))
+                .orElse(falls.times(reaches));
+        final Colour whole = own.lit(open.plus(sun.scaled(sunned)))
                 .plus(said(surface.shine(), surface, truly).lit(sun).scaled(glint))
                 .plus(glowing(surface, truly)).plus(mirrored.lit(around));
         final Real sunward = falls.times(SHARPLY).least(new Real(1)).times(reaches);
@@ -137,7 +142,7 @@ public record Lit(Layout passed, Layout frame, String held) {
      * what they give toward the eye as a mirror would send it ({@link #lampShine}); both worked out first.
      */
     public Colour lamped(final Surface surface) {
-        final Direction faces = new Direction(new Given(FACES, 3)).unit();
+        final Direction faces = new Direction(new Given(faces(surface), 3)).unit();
         final Direction toEye = new Point(new Given(FROM, 3)).back();
         return own(surface, true, faces, toEye).lit(new Colour(new Given(LAMPED, 3)))
                 .plus(said(surface.shine(), surface, true).lit(new Colour(new Given(LAMP_SHINE, 3))));
@@ -185,7 +190,7 @@ public record Lit(Layout passed, Layout frame, String held) {
         if (!surface.seenThrough()) {
             return new Real(1);
         }
-        final Direction faces = new Direction(new Given(FACES, 3)).unit();
+        final Direction faces = new Direction(new Given(faces(surface), 3)).unit();
         final Direction toEye = new Point(new Given(FROM, 3)).back();
         if (surface.haze()) {
             return hazed(surface, faces.dot(toEye).most(new Real(0)));
@@ -239,6 +244,15 @@ public record Lit(Layout passed, Layout frame, String held) {
         return wide.times(sunward).times(flakes.caught(faces.mirrored(toEye).dot(askew).times(TWINKLE)));
     }
 
+    /**
+     * What the shader calls the way {@code surface} faces at the point: what the vertex shader hands on, the way the
+     * thing's form faces; or, for a surface that says for itself which way it faces, what it says, one long, which has
+     * to have been worked out first, as {@link #sunlit}. Everything the light does at the point goes by it.
+     */
+    public String faces(final Surface surface) {
+        return surface.faces().isPresent() ? FACED : FACES;
+    }
+
     /** What the shader calls how much of the sun reaches the point: a number it has to have worked out first. */
     public String sunlit() {
         return SUNLIT;
@@ -260,7 +274,8 @@ public record Lit(Layout passed, Layout frame, String held) {
 
     /**
      * {@code sample}, and what the lighting reads there: the way the surface faces, where the point is, the light.
-     * The thing drawn is white, for a surface that takes its colour from the thing.
+     * The thing drawn is white, for a surface that takes its colour from the thing. A surface that says for itself
+     * which way it faces is to be asked first, and what it says handed here.
      */
     public Sample given(final Sample sample, final Vec3 faces, final Vec3 from, final Light light) {
         return given(sample, faces, from, light, new Vec3(1, 1, 1));
@@ -270,6 +285,7 @@ public record Lit(Layout passed, Layout frame, String held) {
     public Sample given(final Sample sample, final Vec3 faces, final Vec3 from, final Light light, final Vec3 tint) {
         return new Tint().given(sample, tint.x(), tint.y(), tint.z())
                 .with(FACES, faces.x(), faces.y(), faces.z())
+                .with(FACED, faces.x(), faces.y(), faces.z())
                 .with(FROM, from.x(), from.y(), from.z())
                 .with(held + "." + SUN_TOWARDS, light.sunTowards().x(), light.sunTowards().y(), light.sunTowards().z())
                 .with(held + "." + SUN, light.sun().x(), light.sun().y(), light.sun().z())

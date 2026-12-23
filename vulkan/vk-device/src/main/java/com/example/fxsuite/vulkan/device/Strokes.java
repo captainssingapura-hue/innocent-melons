@@ -32,20 +32,48 @@ final class Strokes {
     private static final float FURTHEST = 0;
 
     private final VkCommandBuffer commands;
+    /** What is told while drawing is begun and not ended. */
+    private final Optional<Recording> recording;
 
+    /** Commands of a frame already begun, to add to them: no drawing is begun by these. */
     Strokes(final VkCommandBuffer commands) {
         this.commands = commands;
+        this.recording = Optional.empty();
     }
 
-    /** {@code image} made ready as {@code move} says. */
+    /** The commands {@code recording} has begun. */
+    Strokes(final VkCommandBuffer commands, final Recording recording) {
+        this.commands = commands;
+        this.recording = Optional.of(recording);
+    }
+
+    /**
+     * Part of a picture kept in layers, each at several sizes: so many {@code levels} of size from {@code level} on,
+     * the first the largest, of so many {@code layers} from {@code layer} on.
+     */
+    record Within(int level, int levels, int layer, int layers) {
+    }
+
+    /** The commands themselves, for what writes down more than is written here. */
+    VkCommandBuffer commands() {
+        return commands;
+    }
+
+    /** {@code image}, a picture of one layer and one size, made ready as {@code move} says. */
     void moved(final Kept<Of.Image> image, final Move move) {
+        moved(image, move, new Within(0, 1, 0, 1));
+    }
+
+    /** What {@code part} says of {@code image} made ready as {@code move} says. */
+    void moved(final Kept<Of.Image> image, final Move move, final Within part) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             final VkImageMemoryBarrier.Buffer change = VkImageMemoryBarrier.calloc(1, stack).sType$Default()
                     .srcAccessMask(move.finished()).dstAccessMask(move.begun())
                     .oldLayout(move.from()).newLayout(move.to())
                     .srcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED).dstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
                     .image(image.raw())
-                    .subresourceRange(all -> all.aspectMask(move.aspect()).levelCount(1).layerCount(1));
+                    .subresourceRange(of -> of.aspectMask(move.aspect()).baseMipLevel(part.level())
+                            .levelCount(part.levels()).baseArrayLayer(part.layer()).layerCount(part.layers()));
             vkCmdPipelineBarrier(commands, move.after(), move.before(), 0, null, null, change);
         }
     }
@@ -106,9 +134,16 @@ final class Strokes {
         begun(on.view(), on.depths().view(), on.width(), on.height(), sky, wide.isPresent());
         final Pass pass = new Pass(commands, frame, Optional.of(read), Optional.empty(),
                 wide.<Runnable>map(picture -> () -> picture.brought(commands, ground)));
+        drawn(pass, drawing);
+    }
+
+    /** Whatever {@code drawing} draws drawn by {@code pass}, which is ended as soon as it is done. */
+    private void drawn(final Pass pass, final Consumer<Pass> drawing) {
+        recording.ifPresent(told -> told.drawing(true));
         try {
             drawing.accept(pass);
         } finally {
+            recording.ifPresent(told -> told.drawing(false));
             pass.ended();
         }
     }
@@ -147,11 +182,7 @@ final class Strokes {
                 final Consumer<Pass> drawing) {
         against(depths, size);
         final Pass pass = new Pass(commands, frame, Optional.empty(), Optional.of(with));
-        try {
-            drawing.accept(pass);
-        } finally {
-            pass.ended();
-        }
+        drawn(pass, drawing);
         moved(depths.image(), Move.TO_BE_LOOKED_UP);
     }
 
