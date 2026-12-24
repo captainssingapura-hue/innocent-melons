@@ -13,9 +13,9 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * The broadleaved woods of a land in winter, bare. They are met as the land's own trees are, and nothing is added to
- * the
- * scene for them; what else the land grows is drawn by the land's own place.
+ * The woods of a land in winter, its broadleaved trees bare and its conifers pines with their needles. They are met as
+ * the land's own trees are, and nothing is added to the scene for them; what else the land grows is drawn by the land's
+ * own place.
  *
  * @param land the land
  * @param base how high over the sea its base level is, in metres

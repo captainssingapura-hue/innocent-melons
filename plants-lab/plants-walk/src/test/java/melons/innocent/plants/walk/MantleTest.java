@@ -34,7 +34,8 @@ class MantleTest {
     private final Mantle mantle = new Mantle(List.of(new WoodDrawn.Grown(Kind.OAK, Kind.OAK.tree(1))), List.of(1.0),
             WIDE,
             WIDE, MOST);
-    private final Reckoning veils = new Reckoning(mantle.surface(false, false).veils().orElseThrow().node().folded());
+    private final Reckoning veils = new Reckoning(mantle.surface(Mantle.Apart.NOTHING,
+            false).veils().orElseThrow().node().folded());
 
     private Layers land(final double lets, final DoubleBinaryOperator high) {
         final int[] picture = new int[SPOTS * SPOTS];

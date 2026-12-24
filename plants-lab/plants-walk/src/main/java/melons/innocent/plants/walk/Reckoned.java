@@ -1,11 +1,14 @@
 package melons.innocent.plants.walk;
 
+import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.texture.materials.Shades;
 import com.example.fxsuite.vulkan.space.Clip;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.plants.tree.Bough;
+import melons.innocent.plants.tree.Needled;
 import melons.innocent.plants.tree.Screen;
+import melons.innocent.plants.tree.Stage;
 import melons.innocent.plants.tree.Wooded;
 
 import java.util.ArrayList;
@@ -79,7 +82,7 @@ final class Reckoned {
     }
 
     private Own own(final WoodDrawn.Grown grown, final Predicate<Bough> counted) {
-        final List<Bough> boughs = grown.tree().boughs().stream().filter(counted).toList();
+        final List<Bough> boughs = grown.tree().reckoned().stream().filter(counted).toList();
         final Screen screen = new Screen(boughs);
         final double[] seen = new double[UP.length];
         for (int up = 0; up < UP.length; up++) {
@@ -93,9 +96,22 @@ final class Reckoned {
             all += wood;
         }
         final double wide = aside / all;
-        return new Own(boughs, seen, screen.bands(MANY, FINELY), screen.top(), wide, new Afar(new Shades().of(new
-                Barks()
-                .of(grown.kind()))).over(new Wooded(boughs).formed()));
+        return new Own(boughs, seen, screen.bands(MANY, FINELY), screen.top(), wide, hue(grown, boughs));
+    }
+
+    /** What colour a tree comes to: its bark's; or, its needles kept, theirs and its bark's by how much each shows. */
+    private Vec3 hue(final WoodDrawn.Grown grown, final List<Bough> boughs) {
+        final List<Bough> wood = boughs.stream().filter(bough -> bough.forks() != Needled.NEEDLE).toList();
+        final Vec3 bark = new Afar(new Shades().of(new Barks().of(grown.kind()))).over(new Wooded(wood).formed());
+        if (!grown.kind().evergreen()) {
+            return bark;
+        }
+        final double all = new Screen(boughs).from(0);
+        // what the needles hide of the wood is not seen: the wood is only what more is filled for it
+        final double green = new Screen(boughs.stream().filter(bough -> bough.forks() == Needled.NEEDLE).toList())
+                .from(0) / all;
+        return new Afar(new Shades().of(new Materials.PineNeedles())).over(new Needled(grown.tree(),
+                Stage.TWIGS_GONE).formed()).times(green).plus(bark.times(1 - green));
     }
 
     /** What stands at a height, put in its band: shared between the two whose middles it lies between. */

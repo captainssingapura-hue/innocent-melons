@@ -93,7 +93,8 @@ public final class RoadForestPlace implements Place {
     /** The forest of {@code samples} samples on {@code card}, with {@code road} through it. */
     public RoadForestPlace(final Card card, final Laid laid, final Road road, final int samples,
                            final Reaches reaches) {
-        for (final Kind kind : Arrays.stream(Kind.values()).filter(Kind::hardy).toList()) {
+        for (final Kind kind : Arrays.stream(Kind.values()).filter(kind -> kind.hardy() && !kind.evergreen())
+                .toList()) {
             for (int number = 1; number <= EACH; number++) {
                 grown.add(new WoodDrawn.Grown(kind, kind.tree(number)));
             }

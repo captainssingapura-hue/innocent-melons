@@ -160,6 +160,11 @@ The tough outer skin of a fruit.
 Wood sawn and worked, its grain running along it, under a coat of varnish that shines a little: a boat's posts,
 rails and benches.
 
+## PineNeedles
+
+A pine's needles in the brushes they grow in: dense dark green the whole year, streaked along, yellower at their tips
+and darker within the crown.
+
 ## Bark
 
 The outer skin of a tree's trunk and boughs, as each kind of tree grows its own.
@@ -197,6 +202,11 @@ wood is young and slender.
 ## RainTreeBark
 
 The bark of a rain tree: dark, and furrowed deep into long narrow plates.
+
+## PineBark
+
+An old Chinese pine's bark: thick scaly plates of grey-brown with dark fissures between, flaking to a thin
+orange-brown on the upper trunk and the boughs, where the wood is younger.
 
 ## Liquid
 

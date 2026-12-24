@@ -101,7 +101,8 @@ public final class EndlessForestPlace implements Place {
      */
     public EndlessForestPlace(final Card card, final Laid laid, final int samples, final double side,
                               final Reaches reaches, final double shadows, final boolean beforehand) {
-        for (final Kind kind : Arrays.stream(Kind.values()).filter(Kind::hardy).toList()) {
+        for (final Kind kind : Arrays.stream(Kind.values()).filter(kind -> kind.hardy() && !kind.evergreen())
+                .toList()) {
             for (int number = 1; number <= EACH; number++) {
                 grown.add(new WoodDrawn.Grown(kind, kind.tree(number)));
                 trunks.add(grown.getLast().tree().boughs().getFirst());

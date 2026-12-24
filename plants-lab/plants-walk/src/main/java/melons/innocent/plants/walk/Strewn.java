@@ -19,7 +19,8 @@ import java.util.stream.IntStream;
  * where every bough of every tree is; the land is taken a tile at a time, many at once. The picture's left is the least
  * across, and its first row the least along. Beside it is how high the land is at each spot, in the picture's second
  * and
- * third numbers ({@link com.example.fxsuite.vulkan.term.Pictured#finely}), of the most it is said to be anywhere.
+ * third numbers ({@link com.example.fxsuite.vulkan.term.Pictured#finely}), of the most it is said to be anywhere; and,
+ * where a picture says how solid it is, how much of what stands at the spot is evergreen, of all of it.
  *
  * @param grown the trees as grown, by their numbers
  * @param wide  how far across the land is, about the world's middle, in centimetres
@@ -60,14 +61,16 @@ public record Strewn(List<WoodDrawn.Grown> grown, double wide, double deep, doub
         }
         final int[] picture = new int[across * along];
         Arrays.fill(picture, 0xff0000);
+        final boolean[] green = new boolean[grown.size()];
+        IntStream.range(0, green.length).forEach(one -> green[one] = grown.get(one).kind().evergreen());
         IntStream.range(0, rows * columns).parallel().filter(over::containsKey).forEach(tile -> laid(picture, across,
                 along,
-                tile % columns, tile / columns, over.get(tile), splats));
+                tile % columns, tile / columns, over.get(tile), splats, green));
         IntStream.range(0, along).parallel().forEach(row -> {
             for (int column = 0; column < across; column++) {
                 // the outermost spots are told as low as may be: past the edge there is no land for a line to come to
                 final boolean edge = row == 0 || column == 0 || row == along - 1 || column == across - 1;
-                picture[row * across + column] |= 0xff000000 | (edge ? 0 : (int) Math.round(65_535 * Math.clamp(high
+                picture[row * across + column] |= (edge ? 0 : (int) Math.round(65_535 * Math.clamp(high
                         .applyAsDouble((column + 0.5) * SPOT - wide / 2, (row + 0.5) * SPOT - deep / 2) / most, 0, 1)));
             }
         });
@@ -75,11 +78,12 @@ public record Strewn(List<WoodDrawn.Grown> grown, double wide, double deep, doub
     }
 
     private void laid(final int[] picture, final int across, final int along, final int column, final int row,
-                      final List<WoodDrawn.Planted> trees, final List<List<Splat>> splats) {
+                      final List<WoodDrawn.Planted> trees, final List<List<Splat>> splats, final boolean[] green) {
         final int spots = (int) Math.round(TILE / SPOT);
         final int side = spots * FINE;
         final double square = SPOT / FINE;
         final float[] wood = new float[side * side];
+        final double[][] each = new double[2][spots * spots + 1];
         for (final WoodDrawn.Planted tree : trees) {
             final double much = tree.times() * tree.times() / (square * square);
             for (final Splat splat : splats.get(tree.grown())) {
@@ -88,6 +92,8 @@ public record Strewn(List<WoodDrawn.Grown> grown, double wide, double deep, doub
                 final int z = (int) Math.floor((at.z() + deep / 2 - row * TILE) / square);
                 if (x >= 0 && z >= 0 && x < side && z < side) {
                     wood[z * side + x] += (float) (splat.wood() * much);
+                    each[green[tree.grown()] ? 1 : 0][z / FINE * spots + x / FINE] += splat.wood() * much;
+                    each[green[tree.grown()] ? 1 : 0][spots * spots] += splat.wood() * much;
                 }
             }
         }
@@ -100,7 +106,10 @@ public record Strewn(List<WoodDrawn.Grown> grown, double wide, double deep, doub
                     left += Math.exp(-wood[(spot / spots * FINE + one / FINE) * side + spot % spots * FINE + one %
                             FINE]);
                 }
-                picture[z * across + x] = (int) Math.round(255 * left / (FINE * FINE)) << 16;
+                // a spot with nothing over it is said as the ground about it is, for where spots are looked at together
+                final int of = each[0][spot] + each[1][spot] > 0 ? spot : spots * spots;
+                picture[z * across + x] = (int) Math.round(255 * each[1][of] / Math.max(1e-9, each[0][of]
+                        + each[1][of])) << 24 | (int) Math.round(255 * left / (FINE * FINE)) << 16;
             }
         }
     }
@@ -109,7 +118,7 @@ public record Strewn(List<WoodDrawn.Grown> grown, double wide, double deep, doub
     private List<Splat> splats(final WoodDrawn.Grown tree) {
         final double square = SPOT / FINE;
         final Map<Long, double[]> gathered = new HashMap<>();
-        for (final Bough bough : tree.tree().boughs()) {
+        for (final Bough bough : tree.tree().reckoned()) {
             for (int point = 1; point < bough.points().size(); point++) {
                 final Vec3 from = bough.points().get(point - 1);
                 final Vec3 on = bough.points().get(point).minus(from);

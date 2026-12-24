@@ -1,5 +1,6 @@
 package melons.innocent.plants.walk;
 
+import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.texture.materials.Shades;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
@@ -13,6 +14,8 @@ import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import melons.innocent.plants.tree.Kind;
+import melons.innocent.plants.tree.Needled;
+import melons.innocent.plants.tree.Stage;
 import melons.innocent.plants.tree.Tree;
 import melons.innocent.plants.tree.Wooded;
 import org.junit.jupiter.api.Test;
@@ -50,14 +53,21 @@ class KindsOnTheCardTest {
                 final Tree tree = kind.tree(1);
                 final String named = kind.name().toLowerCase(Locale.ROOT);
                 try (Formed wood = new Formed(card, new Look(laid, new Shades().of(new Barks().of(kind))),
-                        new Wooded(tree).formed())) {
+                        new Wooded(tree).formed());
+                     Formed needles = kind.evergreen() ? new Formed(card, new Look(laid,
+                             new Shades().of(new Materials.PineNeedles())), new Needled(tree, Stage.FINE).formed())
+                             : null) {
                     final Camera whole = new Orbit(new Vec3(0, tree.height() / 2, 0), 25, 4, tree.height() * 1.45)
                             .camera(48, 10);
                     final Camera trunk = new Orbit(new Vec3(0, 160, 0), 25, 2, 420).camera(48, 10);
                     for (final Camera camera : List.of(whole, trunk)) {
                         canvas.drawn(day.sky(), new Framed(laid, camera, day.light())
-                                .filling((double) WIDTH / HEIGHT), pass -> wood.drawn(pass, new Vec3(0, 0, 0),
-                                camera));
+                                .filling((double) WIDTH / HEIGHT), pass -> {
+                                    wood.drawn(pass, new Vec3(0, 0, 0), camera);
+                                    if (needles != null) {
+                                        needles.drawn(pass, new Vec3(0, 0, 0), camera);
+                                    }
+                                });
                         final Picture picture = new Picture(canvas.width(), canvas.pixels());
                         ImageIO.write(picture.image(), "png", folder.resolve("kind-" + named
                                 + (camera == whole ? "-whole.png" : "-trunk.png")).toFile());

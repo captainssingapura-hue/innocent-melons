@@ -4,7 +4,9 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import org.junit.jupiter.api.Test;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,6 +25,38 @@ class KindTest {
     @Test
     void theOakIsTheOakItWas() {
         assertEquals(new Tree().boughs(), Kind.OAK.tree(1).boughs());
+    }
+
+    /** Each figure was taken before a kind that grows in rings was added, of the trees as they stood then. */
+    @Test
+    void everyKindThatForksIsToTheLastBitTheTreeItWas() {
+        final Map<Kind, List<Long>> were = Map.of(Kind.OAK, List.of(8485844005267896283L, -8049066596968880719L),
+                Kind.WALNUT, List.of(1562468272568609123L, -7853406467678773322L),
+                Kind.BIRCH, List.of(2333655013812304546L, -3404376587425476523L),
+                Kind.POPLAR, List.of(-6236665347738923502L, -6531929868152674372L),
+                Kind.WILLOW, List.of(-928063465210782642L, 4386954809110173407L),
+                Kind.PLANE, List.of(3479360023350752877L, 2497015965399087502L),
+                Kind.RAIN_TREE, List.of(1394998125270054819L, 5005818628351400350L));
+        were.forEach((kind, prints) -> {
+            assertEquals(prints, List.of(print(kind.tree(1)), print(kind.tree(2))), kind.said());
+            assertEquals(List.of(), kind.tree(1).tufts(), kind.said() + " is bare");
+        });
+        assertEquals(EnumSet.complementOf(EnumSet.copyOf(were.keySet())), EnumSet.of(Kind.PINE));
+    }
+
+    /** One number for every point, thickness and fork of a tree. */
+    private long print(final Tree tree) {
+        long print = 1;
+        for (final Bough bough : tree.boughs()) {
+            for (int point = 0; point < bough.points().size(); point++) {
+                final Vec3 at = bough.points().get(point);
+                for (final double one : new double[] {at.x(), at.y(), at.z(), bough.thick().get(point)}) {
+                    print = 31 * print + Double.doubleToLongBits(one);
+                }
+            }
+            print = 31 * (31 * print + bough.forks()) + bough.from();
+        }
+        return print;
     }
 
     @Test

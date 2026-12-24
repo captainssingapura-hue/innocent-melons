@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * A tree with no leaves, as finely as it is made: every bough from the trunk to the twigs. It is grown, not drawn:
- * a habit says how its kind grows, and a number says which tree of that kind this is, so the same habit and the
+ * A tree as it stands in winter, with no leaves but a pine's needles, as finely as it is made: every bough from the
+ * trunk to the twigs. It is grown, not drawn: a habit says how its kind grows, and a number says which tree of that kind this is, so the same habit and the
  * same number are the same tree every time, and another number is another tree of the same kind.
  *
  * <p>How it grows. A bough runs its length in a few pieces, thinning as it goes, straying a little from straight
@@ -17,6 +17,9 @@ import java.util.Random;
  * bough's thickness so that what they are through together is what the bough was through, which is how wood
  * grows: so the thicker of the two is nearly as thick as the bough, and turns less from the way the bough was
  * going, and the thinner turns more. Each is shorter than the bough before it.
+ *
+ * <p>A kind whose boughs leave its trunk in rings, as a pine's do, is grown another way ({@link Whorled}), and keeps
+ * its needles ({@link #tufts}).
  *
  * <p>This is the fine model, and the only one written. Coarser forms of the same tree, for a forest seen from
  * far off, are to be worked out from these boughs.
@@ -45,10 +48,25 @@ public record Tree(Habit habit, long number) {
 
     /** Every bough of it, the trunk first, each after the bough it forks from. */
     public List<Bough> boughs() {
+        if (habit.whorls().isPresent()) {
+            return new Whorled(habit, habit.whorls().get(), number).boughs();
+        }
         final List<Bough> boughs = new ArrayList<>();
         grown(boughs, new Random(number), new Sprout(new Vec3(0, 0, 0), new Vec3(0, 1, 0), habit.trunkThick(),
                 habit.trunkTall(), 0, -1, habit.step() > 0));
         return boughs;
+    }
+
+    /** The needles at the ends of its twigs, for a kind that keeps them all winter: none, for a kind that is bare. */
+    public List<Tuft> tufts() {
+        return habit.whorls().map(whorls -> new Whorled(habit, whorls, number).tufts()).orElse(List.of());
+    }
+
+    /** All of it that hides anything: its boughs, and after them its needles as if each were one ({@link Needled}). */
+    public List<Bough> reckoned() {
+        final List<Bough> all = new ArrayList<>(boughs());
+        all.addAll(new Needled(tufts(), Stage.FINE).reckoned());
+        return all;
     }
 
     /** How high it stands. */

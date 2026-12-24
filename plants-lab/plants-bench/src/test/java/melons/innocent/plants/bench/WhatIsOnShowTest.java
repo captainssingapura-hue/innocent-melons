@@ -85,7 +85,7 @@ class WhatIsOnShowTest {
         try {
             assertEquals(new OnShow(Subject.PATCH, Kinds.BIRCH, Optional.of(Stage.TWIGS_GONE), false),
                     new Told().first());
-            System.setProperty("bench.kinds", "pine");
+            System.setProperty("bench.kinds", "spruce");
             assertThrows(IllegalArgumentException.class, () -> new Told().first());
         } finally {
             Arrays.asList("bench.subject", "bench.kinds", "bench.stage", "bench.beside")

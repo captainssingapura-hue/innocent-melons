@@ -11,12 +11,15 @@ import com.example.fxsuite.vulkan.term.Real;
 import com.example.fxsuite.vulkan.term.Standpoint;
 import com.example.fxsuite.vulkan.term.Sunward;
 import com.example.fxsuite.vulkan.term.Surface;
+import com.example.fxsuite.vulkan.term.Term;
 import com.example.fxsuite.vulkan.term.Upon;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
 
 /**
- * The bare woods of a land as one mass lying on it, seen through: a slab as thick as the highest tree, whose floor is
+ * The winter woods of a land as one mass lying on it, seen through: a slab as thick as the highest tree, whose floor is
  * the
  * land. What a point of its outside hides is worked out as it is drawn: the eye's line is followed on through the slab
  * to
@@ -33,6 +36,11 @@ import java.util.List;
  * to, as
  * far as the picture says there is wood toward the sun from there: so the shadow of a wood falls beside it as well, as
  * far as the slab is cut wider than the wood.
+ *
+ * <p>Where some of its trees are evergreens, those are reckoned apart from the bare ones, each with its own shape by
+ * height and its own colour; the picture says how much of what stands at a spot is theirs, and what is seen is as much
+ * of
+ * either's colour as each adds to what is seen.
  *
  * <p>A mesh of it says where each point is and which way the land faces under it, and nothing more.
  */
@@ -51,8 +59,9 @@ public final class Mantle {
     private static final double LOW = 0.15;
     private static final double LEAST = 1e-4;
 
-    private final Grove all;
-    private final Grove bare;
+    private final Stood all;
+    private final Stood crowns;
+    private final Stood leafless;
     private final double wide;
     private final double deep;
     private final double most;
@@ -63,11 +72,54 @@ public final class Mantle {
      */
     public Mantle(final List<WoodDrawn.Grown> grown, final List<Double> shares, final double wide, final double deep,
                   final double most) {
-        this.all = new Grove(grown, shares);
-        this.bare = new Grove(grown, shares, all);
+        final Optional<Grove> bare = grove(grown, shares, false);
+        final Optional<Grove> green = grove(grown, shares, true);
+        this.all = new Stood(bare, green, false);
+        this.crowns = new Stood(crowns(grown, shares, bare, false), crowns(grown, shares, green, true), false);
+        this.leafless = new Stood(crowns.bare(), crowns.green(), true);
         this.wide = wide;
         this.deep = deep;
         this.most = most;
+    }
+
+    /** What of its trees something else draws within it: nothing, their trunks, or those and all of the evergreens. */
+    public enum Apart { NOTHING, TRUNKS, EVERGREENS }
+
+    /** Those of {@code grown} that are evergreens, or those that are not: nothing, where none of them stands. */
+    private Optional<Grove> grove(final List<WoodDrawn.Grown> grown, final List<Double> shares, final boolean green) {
+        final Some some = new Some(grown, shares, green);
+        return some.any() ? Optional.of(new Grove(some.trees(), some.each())) : Optional.empty();
+    }
+
+    /** The same without what the coarsest stage of a tree keeps. */
+    private Optional<Grove> crowns(final List<WoodDrawn.Grown> grown, final List<Double> shares,
+                                   final Optional<Grove> whole, final boolean green) {
+        final Some some = new Some(grown, shares, green);
+        return whole.map(grove -> new Grove(some.trees(), some.each(), grove));
+    }
+
+    /** Some of a wood's trees, the evergreens or the others, and how many of those each is, of one. */
+    private record Some(List<WoodDrawn.Grown> grown, List<Double> shares, boolean green) {
+
+        private IntStream which() {
+            return IntStream.range(0, grown.size()).filter(one -> grown.get(one).kind().evergreen() == green);
+        }
+
+        private double sum() {
+            return which().mapToDouble(shares::get).sum();
+        }
+
+        private boolean any() {
+            return sum() > 0;
+        }
+
+        private List<WoodDrawn.Grown> trees() {
+            return which().mapToObj(grown::get).toList();
+        }
+
+        private List<Double> each() {
+            return which().mapToObj(one -> shares.get(one) / sum()).toList();
+        }
     }
 
     /** How thick it is: a mesh of it has its top so high over the land. */
@@ -85,21 +137,25 @@ public final class Mantle {
      * ground
      * under it is shaded by it, unless something else shades that ({@code grounded}).
      */
-    public Surface surface(final boolean trunks, final boolean grounded) {
-        return new Lines(trunks ? bare : all).surface(grounded);
+    public Surface surface(final Apart apart, final boolean grounded) {
+        return new Lines(switch (apart) {
+            case NOTHING -> all;
+            case TRUNKS -> crowns;
+            case EVERGREENS -> leafless;
+        }).surface(grounded);
     }
 
     /** The eye's lines through {@code grove}. */
     private final class Lines {
 
-        private final Grove grove;
+        private final Stood grove;
         private final Point at = new Standpoint().at();
         private final Point way = new Point(new Eyeward().way().negated().node());
         private final Direction lies = new Upon().out();
         private final Point sun = new Point(new Sunward().way().node());
         private final Real up = sun.up().most(new Real(LOW));
 
-        Lines(final Grove grove) {
+        Lines(final Stood grove) {
             this.grove = grove;
         }
 
@@ -140,11 +196,10 @@ public final class Mantle {
 
         Surface surface(final boolean grounded) {
             final Real each = through().over(PLACES);
-            final Real filled = grove.fills(way.up().times(way.up()).plus(new Real(LEAST * LEAST)).root()).times(grove
-                    .amount()).times(each);
-            final Real sunned = all.fills(up).over(steep());
+            final Real level = way.up().times(way.up()).plus(new Real(LEAST * LEAST)).root();
             Real left = new Real(1);
             Real lit = new Real(0);
+            Real greenlit = new Real(0);
             // whether the line is still over the ground; how far it came before it was not; and how high it was last
             Real aloft = new Real(1);
             Real came = new Real(0);
@@ -159,20 +214,23 @@ public final class Mantle {
                         .held(0, 1)));
                 was = high.most(new Real(0));
                 aloft = still;
-                final Real by = over.raised(grove.at(high).times(filled).times(still));
-                lit = lit.plus(left.times(new Real(1).less(by)).times(over.raised(new
-                        Real(1).less(all.under(high)).times(
-                        sunned))));
+                final Real green = grove.mixed() ? picture(at.on(way, far)).solid() : new Real(0);
+                final Stood.Filled here = grove.filled(high, level, green);
+                final Real by = over.raised(here.all().times(each).times(still));
+                final Real sunlit = left.times(new Real(1).less(by)).times(over.raised(all.over(high, up, green)
+                        .over(steep())));
+                lit = lit.plus(sunlit);
+                greenlit = greenlit.plus(sunlit.times(here.green().over(here.all().most(new Real(1e-9)))));
                 left = left.times(by);
             }
             final Real hidden = new Real(1).less(left);
-            final Real ground = grounded ? new Real(1).mixed(ground(at.on(way, came), sunned), new Real(1)
+            final Real ground = grounded ? new Real(1).mixed(ground(at.on(way, came)), new Real(1)
                     .less(aloft)) : new Real(1);
             final Real veils = new Real(1).less(left.times(ground));
             final Real own = hidden.over(veils.most(new Real(LEAST)));
-            final Vec3 hue = grove.hue();
-            return new Surface(new Colour(hue.x(), hue.y(), hue.z()), List.of(), new Colour(0, 0, 0), 1).facing(new
-                    Sunward()
+            return new Surface(grove.hue(false), grove.mixed() ? List.of(new Term("evergreens", grove.hue(true),
+                    greenlit.over(lit.most(new Real(1e-6))).held(0, 1), 1)) : List.of(), new Colour(0, 0, 0), 1)
+                    .facing(new Sunward()
                     .way()).shaded(own, ball().times(lit).over(hidden.most(new Real(LEAST))).times(own)).veiling(veils);
         }
 
@@ -185,13 +243,15 @@ public final class Mantle {
         }
 
         /** How light the ground is at a spot, of how light it is in the open. */
-        private Real ground(final Point there, final Real sunned) {
+        private Real ground(final Point there) {
             final Real each = new Real(all.top()).over(steep()).over(SUNWARD);
             Real left = new Real(1);
             for (int place = 0; place < SUNWARD; place++) {
                 final double share = (place + 0.5) / SUNWARD;
-                final double wood = all.share(share - 0.5 / SUNWARD, share + 0.5 / SUNWARD);
-                left = left.times(over(there, sun, each.times(place + 0.5)).raised(sunned.times(wood)));
+                final Real far = each.times(place + 0.5);
+                final Real green = all.mixed() ? picture(there.on(sun, far)).solid() : new Real(0);
+                left = left.times(over(there, sun, far).raised(all.between(share - 0.5 / SUNWARD, share + 0.5
+                        / SUNWARD, up, green).over(steep())));
             }
             return new Standpoint().light(left, up);
         }

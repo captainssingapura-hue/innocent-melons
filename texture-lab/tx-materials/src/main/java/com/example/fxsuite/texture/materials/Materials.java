@@ -40,7 +40,8 @@ public record Materials() {
                 new LitGlass(),
                 new Flame(), new LitPaper(), new LitPanel(), new Luminaire(),
                 new Rind(), new Timber(), new OakBark(), new WalnutBark(), new BirchBark(), new PoplarBark(),
-                new WillowBark(), new PlaneBark(), new RainTreeBark(), new Water(), new LakeWater(),
+                new WillowBark(), new PlaneBark(), new RainTreeBark(), new PineBark(),
+                new PineNeedles(), new Water(), new LakeWater(),
                 new Turf(), new Topsoil(), new Sand(), new Gravel(), new Bedrock(), new Mud(), new Canopy(),
                 new Skin(), new Lip(), new Nail(), new Hair(), new Sclera(), new Iris(), new Cornea(),
                 new ToothEnamel(), new Bone(), new Cartilage(), new Muscle(), new Tendon(), new Fat()),
@@ -131,6 +132,7 @@ public record Materials() {
     public record Timber() implements Leaf<Grown>, Material, Mirroring {
         public Grown parent() { return new Grown(); }
     }
+    public record PineNeedles() implements Leaf<Grown>, Material { public Grown parent() { return new Grown(); } }
     public record Bark() implements L2<Grown> { public Grown parent() { return new Grown(); } }
     public record OakBark() implements Leaf<Bark>, Material { public Bark parent() { return new Bark(); } }
     public record WalnutBark() implements Leaf<Bark>, Material { public Bark parent() { return new Bark(); } }
@@ -139,6 +141,7 @@ public record Materials() {
     public record WillowBark() implements Leaf<Bark>, Material { public Bark parent() { return new Bark(); } }
     public record PlaneBark() implements Leaf<Bark>, Material { public Bark parent() { return new Bark(); } }
     public record RainTreeBark() implements Leaf<Bark>, Material { public Bark parent() { return new Bark(); } }
+    public record PineBark() implements Leaf<Bark>, Material { public Bark parent() { return new Bark(); } }
 
     // Liquid: what flows, and lies level
     public record Liquid() implements L1<Matter>, Mirroring { public Matter parent() { return new Matter(); } }

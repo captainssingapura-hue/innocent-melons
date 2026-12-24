@@ -1,5 +1,6 @@
 package melons.innocent.plants.bench;
 
+import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.texture.materials.Shades;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
@@ -70,6 +71,8 @@ final class OneMesh implements AutoCloseable {
     private final Map<Kind, Looked> barks = new EnumMap<>(Kind.class);
     private final Map<Double, Looked> hazes = new LinkedHashMap<>();
     private final Map<Kind, Shaped> wood = new EnumMap<>(Kind.class);
+    private Optional<Shaped> needles = Optional.empty();
+    private Optional<Looked> foliage = Optional.empty();
     private final List<Hazed> hazed = new ArrayList<>();
     private final ExecutorService worker = Executors.newSingleThreadExecutor(work -> {
         final Thread thread = new Thread(work, "the one mesh's worker");
@@ -92,6 +95,7 @@ final class OneMesh implements AutoCloseable {
             for (final Kind kind : Kind.values()) {
                 barks.put(kind, new Looked(card, new Look(laid, new Shades().of(new Barks().of(kind)))));
             }
+            foliage = Optional.of(new Looked(card, new Look(laid, new Shades().of(new Materials.PineNeedles()))));
             for (final double hides : levels) {
                 final Surface haze = new Surface(new Tint().colour(), List.of(), new Colour("#000000"), 1);
                 hazes.put(hides, new Looked(card, new Look(laid, haze.clear(1 - hides).hazy())));
@@ -146,6 +150,8 @@ final class OneMesh implements AutoCloseable {
                 wood.put(kind, new Shaped(card, laid, mesh));
                 triangles += mesh.triangles();
             });
+            needles = done.whole().needles().map(mesh -> new Shaped(card, laid, mesh));
+            triangles += done.whole().needles().map(Mesh::triangles).orElse(0);
             for (final Baked.Haze haze : done.whole().hazes()) {
                 hazed.add(new Hazed(new Shaped(card, laid, haze.mesh()), haze.hue(), hazes.get(haze.hides())));
                 triangles += haze.mesh().triangles();
@@ -170,6 +176,8 @@ final class OneMesh implements AutoCloseable {
         mass = Optional.empty();
         hazed.forEach(haze -> haze.shape().close());
         hazed.clear();
+        needles.ifPresent(Shaped::close);
+        needles = Optional.empty();
         wood.values().forEach(Shaped::close);
         wood.clear();
     }
@@ -178,6 +186,7 @@ final class OneMesh implements AutoCloseable {
     void drawn(final Pass pass, final Camera camera, final Vec3 at) {
         if (sent != null && sent.equals(asked)) {
             wood.forEach((kind, shape) -> barks.get(kind).drawn(pass, shape, new Mat4(at), camera, 1));
+            needles.ifPresent(shape -> foliage.orElseThrow().drawn(pass, shape, new Mat4(at), camera, 1));
         }
     }
 
@@ -206,7 +215,7 @@ final class OneMesh implements AutoCloseable {
         }
         return sent != null && sent.equals(asked)
                 ? String.format(Locale.ENGLISH, "One mesh: %,d triangles in %d draws", triangles,
-                wood.size() + hazed.size() + (mass.isPresent() ? 1 : 0))
+                wood.size() + (needles.isPresent() ? 1 : 0) + hazed.size() + (mass.isPresent() ? 1 : 0))
                 : "Making the one mesh...";
     }
 
@@ -216,6 +225,8 @@ final class OneMesh implements AutoCloseable {
         let();
         hazes.values().forEach(Looked::close);
         hazes.clear();
+        foliage.ifPresent(Looked::close);
+        foliage = Optional.empty();
         barks.values().forEach(Looked::close);
         barks.clear();
     }

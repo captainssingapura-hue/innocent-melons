@@ -1,7 +1,10 @@
 package melons.innocent.plants.tree;
 
+import java.util.Optional;
+
 /**
- * The kinds of tree there are, each with the habit it grows by, as it stands in winter with no leaves. Each habit's
+ * The kinds of tree there are, each with the habit it grows by, as it stands in winter: all but the pine with no
+ * leaves. Each habit's
  * figures are their author's, from no measured tree; they were set by eye against what each kind is known for.
  */
 public enum Kind {
@@ -41,7 +44,16 @@ public enum Kind {
      * lorry's height, forking there into a few heavy limbs near alike, that spread into a crown wider than the tree is
      * high. Its boughs clear the road under it by the way it grows here, and not by being cut.
      */
-    RAIN_TREE("Rain tree", new Habit(560, 45, 1.35, 0.95, 0.78, 34, 0.1, 0.06, 0.8, 0.62, 0, 0));
+    RAIN_TREE("Rain tree", new Habit(560, 45, 1.35, 0.95, 0.78, 34, 0.1, 0.06, 0.8, 0.62, 0, 0)),
+
+    /**
+     * A Chinese pine (油松, Pinus tabuliformis) grown old: a straight trunk clear for its lowest stretch, and from it
+     * rings of boughs running out nearly level, the longest low in the crown and the topmost nearly as long, so it is
+     * flat-topped; its needles all winter, dark green, in flat pads one over another at the ends of its boughs, with
+     * trunk and limbs seen between.
+     */
+    PINE("Chinese pine", new Habit(430, 21, 1.35, 0.95, 0.5, 52, 0.05, 0.42, 0.38, 0.9, 0.14, 112,
+            Optional.of(new Whorls(9, 5, 0.1, 460, 0.66, -6, 26))));
 
     private final String said;
     private final Habit habit;
@@ -64,6 +76,11 @@ public enum Kind {
     /** Whether it grows where winters are cold, as the woods without end are. */
     public boolean hardy() {
         return this != RAIN_TREE;
+    }
+
+    /** Whether it keeps its leaves all winter: bare, its wood is all there is of it. */
+    public boolean evergreen() {
+        return habit.whorls().isPresent();
     }
 
     /** A tree of this kind, the {@code number}th: the same number is the same tree. */
