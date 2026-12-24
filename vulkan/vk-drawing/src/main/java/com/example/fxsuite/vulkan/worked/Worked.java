@@ -11,6 +11,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Reckoning;
 import com.example.fxsuite.vulkan.term.Sample;
 import com.example.fxsuite.vulkan.term.Seen;
+import com.example.fxsuite.vulkan.term.Stands;
 import com.example.fxsuite.vulkan.term.Worn;
 import com.example.fxsuite.vulkan.view.Camera;
 
@@ -124,7 +125,7 @@ public record Worked(Look look, Mesh form, Vec3 placed, Camera camera, Light lig
         final Vec3 below = spread(flat.at(x, y + 1).at().minus(here.at()));
         final double covers = beside.plus(below).length() * coarsened;
         final Lit lighting = look.lighting();
-        final Sample bare = new Seen().sample(here.at(), covers);
+        final Sample bare = new Stands().given(new Seen().sample(here.at(), covers), camera.from(placed));
         final Sample there = worn.map(layers -> new Worn().given(bare, layers)).orElse(bare);
         final Sample formed = lighting.given(there, here.faces(), here.from(), light, tint);
         // a surface that says for itself which way it faces is asked first, and lit as it says
