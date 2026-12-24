@@ -50,14 +50,6 @@ public record Shades() {
             case Materials.CoatedGlass glass -> new MirrorGlass().surface();
             case Materials.Water water -> new StillWater().surface();
             case Materials.LakeWater lake -> new GlacialWater().surface();
-            case Materials.Turf turf -> Grounds.TURF.surface();
-            case Materials.Topsoil soil -> Grounds.TOPSOIL.surface();
-            case Materials.Sand sand -> Grounds.SAND.surface();
-            case Materials.Gravel gravel -> Grounds.GRAVEL.surface();
-            case Materials.Bedrock rock -> Grounds.BEDROCK.surface();
-            case Materials.Mud mud -> Grounds.MUD.surface();
-            case Materials.Canopy canopy -> Grounds.CANOPY.surface();
-            case Materials.Snow snow -> Grounds.SNOW.surface();
             case Materials.Skin skin -> Tissues.SKIN.surface();
             case Materials.Lip lip -> Tissues.LIP.surface();
             case Materials.Nail nail -> Tissues.NAIL.surface();
@@ -71,6 +63,21 @@ public record Shades() {
             case Materials.Muscle muscle -> Tissues.MUSCLE.surface();
             case Materials.Tendon tendon -> Tissues.TENDON.surface();
             case Materials.Fat fat -> Tissues.FAT.surface();
+            default -> ground(material);
+        };
+    }
+
+    /** What covers the land; and whatever is none of it glows or is grown. */
+    private Surface ground(final Material material) {
+        return switch (material) {
+            case Materials.Turf turf -> Grounds.TURF.surface();
+            case Materials.Topsoil soil -> Grounds.TOPSOIL.surface();
+            case Materials.Sand sand -> Grounds.SAND.surface();
+            case Materials.Gravel gravel -> Grounds.GRAVEL.surface();
+            case Materials.Bedrock rock -> Grounds.BEDROCK.surface();
+            case Materials.Mud mud -> Grounds.MUD.surface();
+            case Materials.Canopy canopy -> Grounds.CANOPY.surface();
+            case Materials.Snow snow -> Grounds.SNOW.surface();
             default -> glowing(material);
         };
     }
