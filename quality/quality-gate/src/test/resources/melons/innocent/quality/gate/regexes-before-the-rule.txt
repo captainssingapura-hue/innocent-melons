@@ -45,8 +45,6 @@ com.example.fxsuite.vulkan.flight.Flying
 com.example.fxsuite.vulkan.flight.Piloting
 com.example.fxsuite.vulkan.flight.Readout
 com.example.fxsuite.vulkan.form.Lettering
-com.example.fxsuite.vulkan.layout.Field
-com.example.fxsuite.vulkan.layout.Layout
 com.example.fxsuite.vulkan.onfoot.ByTheCore
 com.example.fxsuite.vulkan.onfoot.Held
 com.example.fxsuite.vulkan.term.Colour

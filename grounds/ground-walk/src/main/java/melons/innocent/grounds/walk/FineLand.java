@@ -11,6 +11,7 @@ import melons.innocent.grounds.core.Column;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Stack;
 import melons.innocent.grounds.core.TileAt;
+import melons.innocent.grounds.core.Words;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -138,12 +139,12 @@ final class FineLand implements Umbrella {
 
     @Override
     public Fitted part(final String name) {
-        final String[] said = name.split(" ");
-        if (!name.startsWith(COLUMN) || said.length != 3) {
+        final List<String> said = new Words(name).all();
+        if (!name.startsWith(COLUMN) || said.size() != 3) {
             throw new NoSuchElementException("the land has no part called " + name);
         }
         try {
-            return column(Integer.parseInt(said[1]), Integer.parseInt(said[2]));
+            return column(Integer.parseInt(said.get(1)), Integer.parseInt(said.get(2)));
         } catch (final NumberFormatException wrong) {
             throw new NoSuchElementException("the land has no part called " + name);
         }
