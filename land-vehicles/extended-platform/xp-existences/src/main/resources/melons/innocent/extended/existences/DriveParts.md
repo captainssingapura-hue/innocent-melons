@@ -34,6 +34,14 @@ Does so in a case held by the frame, and lets one wheel turn faster than the oth
 
 Does so in one housing with the half shafts, from wheel to wheel, and carries the vehicle's weight as well.
 
+## Pinion
+
+Is turned by the propeller shaft, and turns the crown wheel, square to it and slower.
+
+## CrownWheel
+
+Carries the turning round to across the vehicle, and in it the gears that let one wheel turn faster than the other in a bend.
+
 ## Shafts
 
 What carries turning from one place to another. The pull they carry sets their size.
@@ -45,6 +53,22 @@ Carries it along the vehicle, to an axle.
 ## HalfShaft
 
 Carries it from the differential out to one wheel, bending as the wheel rises and falls.
+
+## AxleShaft
+
+Carries it from the crown wheel's gears out through a live axle's tube, held straight in it.
+
+## UniversalJoint
+
+Joins two shafts that meet at an angle by a cross, each shaft's fork on two of its four ends.
+
+## StubShaft
+
+Carries it on from there through the wheel's carrier to its hub, turning with the wheel as it is steered.
+
+## HubLock
+
+Locks a front wheel's hub to its shaft, or lets it go, so that the shafts stand still when only the rear wheels drive.
 
 ## EngineMounting
 
@@ -93,6 +117,10 @@ Makes the vehicle's current.
 ## ClimateCompressor
 
 Moves what cools the cab's air.
+
+## PowerSteeringPump
+
+Presses the oil that helps the driver turn the steering gear.
 
 ## AccessoryBracket
 

@@ -16,9 +16,9 @@ import java.util.List;
  * @param outline its outline, each place so far along and so far out, more than nought; either way round
  * @param round   how many flat sides it is round in
  */
-record Lathed(Vec3 from, Vec3 way, List<Spot> outline, int round) {
+public record Lathed(Vec3 from, Vec3 way, List<Spot> outline, int round) {
 
-    Lathed {
+    public Lathed {
         way = way.unit();
         outline = List.copyOf(outline);
         if (outline.size() < 3 || outline.stream().anyMatch(s -> s.v() <= 0)) {
@@ -27,7 +27,7 @@ record Lathed(Vec3 from, Vec3 way, List<Spot> outline, int round) {
     }
 
     /** It. */
-    Mesh mesh() {
+    public Mesh mesh() {
         final Forming forming = new Forming(from);
         final Vec3 any = Math.abs(way.y()) < 0.9 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
         final Vec3 a = way.cross(any).unit();

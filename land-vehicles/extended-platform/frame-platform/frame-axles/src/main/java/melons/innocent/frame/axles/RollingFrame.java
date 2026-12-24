@@ -1,8 +1,10 @@
 package melons.innocent.frame.axles;
 
 import melons.innocent.extended.rear.CoilSpring;
+import melons.innocent.extended.rear.Flange;
 import melons.innocent.extended.rear.RearSpring;
 import melons.innocent.extended.travel.Posture;
+import melons.innocent.extended.travel.Spinning;
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.frame.model.FrameSoFar;
 import melons.innocent.frame.spec.PickupFrame;
@@ -12,6 +14,7 @@ import melons.innocent.glm.core.Platform;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A pickup's frame on its axles: the front one on wishbones, where the frame has anything to hinge them in, and else
@@ -66,11 +69,38 @@ public record RollingFrame(PickupFrame frame, RearEnd rear) {
     }
 
     /**
+     * What the front propeller shaft is bolted to on a live front axle, its left wheel {@code left} up from where it
+     * stands and its right {@code right}; none on wishbones.
+     */
+    public Optional<Flange> frontFlange(final double left, final double right) {
+        return front().flange(left, right);
+    }
+
+    /**
      * Where all of its front axle has got to, its left wheel {@code left} up from where it stands, its right {@code
      * right}.
      */
     public Posture frontPosed(final double left, final double right) {
         return front().posed(left, right);
+    }
+
+    /**
+     * What turns in its axles, as it stands, with the propeller shafts called {@code front} and {@code back} or with a
+     * wheel; but not what bends as it turns, {@link #frontShafts}.
+     */
+    public List<Spinning> turning(final String front, final String back) {
+        final List<Spinning> all = new ArrayList<>(front().turning(front));
+        all.addAll(rear.turning(back));
+        return all;
+    }
+
+    /**
+     * Where the shafts in its front axle have got to, its left wheel {@code left} up from where it stands and its right
+     * {@code right}, those to them turned so many radians as the wheels roll ahead; none where it has none.
+     */
+    public Posture frontShafts(final double left, final double right, final double turnedLeft,
+                               final double turnedRight) {
+        return front().shafts(left, right, turnedLeft, turnedRight);
     }
 
     /** It put together: the ground at nought, and the front axle's line at nought along. */

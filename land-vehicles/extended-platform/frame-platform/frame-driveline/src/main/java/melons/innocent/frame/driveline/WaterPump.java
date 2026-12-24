@@ -18,62 +18,61 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The water pump on the timing cover, over the crank: a foot across the V that the upper idler is bolted to as well,
- * the pump's round case, a neck up and ahead that the water leaves by for the radiator, and one to the left that it
- * comes back by. What is inside, and the thermostat, are not drawn.
+ * The water pump on the engine's front, over the crank: a foot that the upper idler is bolted to as well, the pump's
+ * round case, a neck that the water leaves by for the radiator, and one that it comes back by. What is inside, and the
+ * thermostat, are not drawn.
  *
  * @param ahead  what carries it to the engine's front
  * @param layout where the belt runs
+ * @param size   how it is made
  */
-record WaterPump(Carrying ahead, BeltLayout layout) {
+record WaterPump(Carrying ahead, BeltLayout layout, PumpSize size) {
 
     static final String NAME = "water pump";
-    /** How far round a neck is, for a hose of an inch and a half; its wall. */
-    static final double NECK = 1.905;
     private static final double WALL = 0.4;
     private static final int ROUND = 32;
-    private static final double BACK = 3.25;
-    /** How far ahead its foot's face is, its case's, its necks' middles and their ends. */
-    static final double FOOT = 4.25;
-    static final double CASE = 6.3;
-    private static final double MIDDLE = 5.2;
-    private static final double END = 14;
-    private static final Vec3 OUT = new Vec3(0, 27.9, END);
-    private static final Vec3 IN = new Vec3(-11.5, 26, END);
+
+    /** The light pickup's. */
+    WaterPump(final Carrying ahead, final BeltLayout layout) {
+        this(ahead, layout, new PumpSize());
+    }
 
     /** Where the water leaves for the radiator, in the vehicle's frame, and where it comes back. */
     Flange outlet() {
-        return new Flange(ahead.at(OUT), ahead.way(OnTheFront.AHEAD));
+        return end(size.out());
     }
 
     Flange inlet() {
-        return new Flange(ahead.at(IN), ahead.way(OnTheFront.AHEAD));
+        return end(size.in());
+    }
+
+    private Flange end(final List<Vec3> neck) {
+        return new Flange(ahead.at(neck.getLast()), ahead.way(neck.getLast().minus(neck.get(neck.size() - 2)).unit()));
     }
 
     /** It, but for its pulley. */
     Part part() {
-        final OnTheFront front = new OnTheFront(ahead);
+        final OnTheFront front = new OnTheFront(ahead, layout);
         final Spot at = layout.pump().at();
-        final Spot idler = layout.upperIdler().at();
+        final Spot idler = layout.of(BeltLayout.What.UPPER_IDLER).at();
         final Shapes shapes = new Shapes(ROUND);
         final Outlines outlines = new Outlines(ROUND);
-        final Spot left = new Spot(-12.5, 21);
         final List<Spot> foot = new ArrayList<>(outlines.circle(at, 5.8));
         foot.addAll(outlines.circle(idler, 1.9));
-        foot.addAll(outlines.circle(left, 1.7));
+        size.feet().forEach(f -> foot.addAll(outlines.circle(f, 1.7)));
         final List<Mesh> made = new ArrayList<>(List.of(
-                new Plate(new Around(foot).outline(), List.of(), new Vec3(0, 0, (BACK + FOOT) / 2),
-                        new Vec3(1, 0, 0), new Vec3(0, 1, 0), FOOT - BACK).mesh(),
-                shapes.drum(front.at(at, FOOT), front.at(at, CASE), 5.4),
-                neck(new Vec3(0, 23, MIDDLE), OUT), neck(new Vec3(-4.2, 21, MIDDLE), IN)));
+                new Plate(new Around(foot).outline(), List.of(), new Vec3(0, 0, (size.back() + size.foot()) / 2),
+                        new Vec3(1, 0, 0), new Vec3(0, 1, 0), size.foot() - size.back()).mesh(),
+                shapes.drum(front.at(at, size.foot()), front.at(at, size.ahead()), 5.4),
+                neck(size.out()), neck(size.in())));
+        size.legs().forEach(leg -> made.add(shapes.drum(front.at(leg.at(), leg.from() + 0.03),
+                front.at(leg.at(), size.back()), 1.5)));
         return front.part(NAME, Material.ALUMINIUM, true, front.named("cover", new Vec3(0, 0, 0), "shaft",
-                front.at(at, CASE), "idler", front.at(idler, FOOT), "out", OUT, "in", IN),
-                shapes.joined(made)).as(new EngineParts.WaterPump());
+                front.at(at, size.ahead()), "idler", front.at(idler, size.foot()), "out", size.out().getLast(), "in",
+                size.in().getLast()), shapes.joined(made)).as(new EngineParts.WaterPump());
     }
 
-    /** A neck from its case, along the cover and then ahead. */
-    private Mesh neck(final Vec3 from, final Vec3 to) {
-        return new BentPipe(new Bends(List.of(from, new Vec3(to.x(), to.y(), MIDDLE), to), 2.3).course(), NECK, WALL,
-                ROUND).mesh();
+    private Mesh neck(final List<Vec3> through) {
+        return new BentPipe(new Bends(through, size.bent()).course(), size.neck(), WALL, ROUND).mesh();
     }
 }

@@ -7,6 +7,7 @@ import melons.innocent.frame.spec.LeafMounts;
 import melons.innocent.frame.spec.PickupFrame;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * The points a live rear axle on leaf springs is made to, on its right. Its frame says where the springs are held and
@@ -96,6 +97,16 @@ record LeafPoints(OverAxle over, LeafAxle axle) implements WheelEnd {
         return end().at(0, 0, 0);
     }
 
+    /** Its gears and its shafts, if they are drawn. */
+    Optional<FullFloat> drive() {
+        return axle.drive();
+    }
+
+    /** How its gears lie at its middle, as big as {@code drive} says: the propeller shaft ahead, the pinion low. */
+    Geared geared(final FullFloat drive) {
+        return new Geared(called(), middle(), axle.housing(), drive.gears(), drive.round(), drive.inner(), 1, -1);
+    }
+
     private Vec3 at(final BoltHanger hanger) {
         return new Vec3(hanger.out(), hanger.up(), hanger.along());
     }
@@ -144,6 +155,11 @@ record LeafPoints(OverAxle over, LeafAxle axle) implements WheelEnd {
     @Override
     public boolean forged() {
         return false;
+    }
+
+    @Override
+    public boolean driven() {
+        return drive().isPresent();
     }
 
     @Override

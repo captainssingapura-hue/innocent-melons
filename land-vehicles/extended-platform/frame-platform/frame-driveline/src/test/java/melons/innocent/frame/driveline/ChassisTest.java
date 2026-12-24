@@ -7,6 +7,7 @@ import melons.innocent.extended.driveline.PropellerShaft;
 import melons.innocent.frame.axles.RollingFrame;
 import melons.innocent.frame.axles.SprungOn;
 import melons.innocent.frame.model.FrameSoFar;
+import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.frame.spec.RearKind;
 import melons.innocent.glm.core.Assembled;
@@ -22,26 +23,29 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The pickup's chassis whichever way it is chosen, either engine with any of the springs: every part reached and
- * meeting where it is joined, and none where another is; its shafts held in their splines, bent alike at both joints,
- * clear and far from whirling as the axle goes up and down; and its steel made thicker without making the rest again.
+ * A pickup's chassis whichever way it is chosen, light or heavy, any engine with any of the springs it goes with: every
+ * part reached and meeting where it is joined, and none where another is; its shafts held in their splines, bent alike
+ * at both joints, clear and far from whirling as the axle goes up and down; and its steel made thicker without making
+ * the rest again.
  */
 class ChassisTest {
 
     private final PickupFrame frame = new PickupFrame();
 
     @ParameterizedTest
-    @CsvSource({"V6,COILS", "V6,AIR", "V6,LEAVES", "V8,COILS", "V8,AIR", "V8,LEAVES"})
+    @CsvSource({"V6,COILS", "V6,AIR", "V6,LEAVES", "V8,COILS", "V8,AIR", "V8,LEAVES",
+            "TRUCK_V8,LEAVES"})
     void allOfItMeetingWhereJoinedAndNothingWhereAnotherIs(final PickupEngine engine, final SprungOn springs) {
-        final Chassis.Made made = new Chassis(frame, engine, springs).made();
+        final Chassis.Made made = new Chassis(new PickupFrame(engine.size()), engine, springs).made();
         assertEquals(List.of(), made.assembled().problems(1e-6));
         assertEquals(List.of(), made.overlaps().stream().map(p -> p.one().said() + " in " + p.other().said() + ": "
                 + p.volume()).toList());
         final List<String> named = made.assembled().placed().keySet().stream().map(PartAt::said).toList();
-        assertTrue(named.contains(engine.name() + " block"), "its engine");
+        assertTrue(named.contains(engine.figures().name() + " block"), "its engine");
         assertTrue(named.contains(switch (springs) {
             case COILS -> "right rear coil spring";
             case AIR -> "right rear air spring";
@@ -52,7 +56,7 @@ class ChassisTest {
     @ParameterizedTest
     @CsvSource({"V6,COILS", "V6,LEAVES", "V8,COILS", "V8,LEAVES"})
     void itsShaftsHeldBentAlikeAndFarFromWhirling(final PickupEngine engine, final SprungOn springs) {
-        final DrivenFrame driven = new Chassis(frame, engine, springs).driven();
+        final DrivenFrame driven = new DrivenFrame(springs.under(frame), engine.figures());
         final PropellerShaft rear = driven.drive().shaft();
         for (int up = -10; up <= 10; up++) {
             final double[] bent = rear.bent(driven.rolling().rear().flange(up));
@@ -111,5 +115,16 @@ class ChassisTest {
         assertEquals(RearKind.INDEPENDENT, chassis.frame().kind());
         final RollingFrame rolling = SprungOn.LEAVES.under(chassis.frame());
         assertEquals(RearKind.LEAF, rolling.frame().kind());
+    }
+
+    /** The heavy one has its own V8 and leaf springs, and neither size has what the other alone is offered with. */
+    @Test
+    void eachSizeWithWhatItIsOfferedWith() {
+        final PickupFrame heavy = new PickupFrame(FrameSize.HEAVY);
+        assertEquals(List.of(PickupEngine.TRUCK_V8), new Offered(FrameSize.HEAVY).engines());
+        assertEquals(List.of(PickupEngine.V6, PickupEngine.V8), new Offered(FrameSize.LIGHT).engines());
+        assertThrows(IllegalArgumentException.class, () -> new Chassis(heavy, PickupEngine.V8, SprungOn.LEAVES));
+        assertThrows(IllegalArgumentException.class, () -> new Chassis(heavy, PickupEngine.TRUCK_V8, SprungOn.COILS));
+        assertThrows(IllegalArgumentException.class, () -> new Chassis(frame, PickupEngine.TRUCK_V8, SprungOn.AIR));
     }
 }

@@ -1,7 +1,6 @@
 package melons.innocent.frame.spec;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * The figures one size of ladder frame is made to, placed: along from the front axle, up from the ground. What a frame
@@ -39,6 +38,6 @@ interface FrameLayout {
     /** What the rear suspension is carried by, of {@code kind}; refused where it is not made for that. */
     RearMounts rearMounts(RearKind kind);
 
-    /** What its engine and what goes with it are held by; nothing where no engine has been put in it yet. */
-    Optional<Fittings> fittings();
+    /** What its engine and what goes with it are held by. */
+    Fittings fittings();
 }

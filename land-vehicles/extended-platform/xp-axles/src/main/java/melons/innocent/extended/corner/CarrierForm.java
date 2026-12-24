@@ -38,15 +38,15 @@ record CarrierForm(WheelEnd points, Section arm, int round) {
     /** How thick the web is cast, and how far toward each arm's end it spreads. */
     private static final double WEB = 2.6;
     private static final double SPREAD = 0.7;
-    /** How round the hole through the web is where a half shaft goes to the hub. */
-    private static final double SHAFT = 3.2;
+    /** How much of the way out a bowed arm is straight. */
+    private static final double SQUARE = 0.6;
 
     /** It. */
     Mesh mesh() {
-        final Vec3 hub = points.hub();
-        final Vec3 ring = hub.minus(ACROSS.times(1.5));
+        final Vec3 ring = points.hub().minus(ACROSS.times(1.5));
         final List<Mesh> made = new ArrayList<>();
-        made.add(new Sleeve(ring, ACROSS, RING_LONG, points.ring(), points.ring() - 2.6, round).mesh());
+        made.add(new Sleeve(ring.plus(ACROSS.times(points.cut() / 2)), ACROSS, RING_LONG - points.cut(),
+                points.ring(), points.ring() - 2.6, round).mesh());
         final double bolts = points.ring() - BOLTS;
         for (final int y : List.of(1, -1)) {
             for (final int z : List.of(1, -1)) {
@@ -59,7 +59,8 @@ record CarrierForm(WheelEnd points, Section arm, int round) {
             final Vec3 axis = points.axes().get(c.getKey());
             final Vec3 end = ended(c.getValue(), axis);
             ends.add(end);
-            made.add(arm(ring, end));
+            final double bow = points.bowed(c.getKey());
+            made.add(bow == 0 ? arm(ring, end) : bowed(ring, end, bow));
             made.add(Math.abs(axis.y()) > 0.9
                     ? new Sleeve(end, axis, 3.2, 2.6, 1.0, round).mesh()
                     : new Clevis(c.getValue(), end, axis, 5.2, 1.2, 2.8, 0.8, 6, round).mesh());
@@ -84,11 +85,23 @@ record CarrierForm(WheelEnd points, Section arm, int round) {
         return at.plus(square.times(4.5));
     }
 
+    /** A round one as stout, straight out {@code bow} outboard of the ring before it comes in to {@code end}. */
+    private Mesh bowed(final Vec3 ring, final Vec3 end, final double bow) {
+        final Vec3 start = start(ring, end).plus(ACROSS.times(bow));
+        final Vec3 square = new Vec3(start.x(), start.y() + (end.y() - start.y()) * SQUARE,
+                start.z() + (end.z() - start.z()) * SQUARE);
+        return new Shapes(round).pipe(List.of(start, square, end), (arm.wide() + arm.high()) / 4);
+    }
+
+    /** Where an arm to {@code end} begins, in the ring. */
+    private Vec3 start(final Vec3 ring, final Vec3 end) {
+        final Vec3 way = end.minus(ring);
+        return ring.plus(new Vec3(0, way.y(), way.z()).unit().times(points.root()));
+    }
+
     /** An arm from the ring out to {@code end}. */
     private Mesh arm(final Vec3 ring, final Vec3 end) {
-        final Vec3 way = end.minus(ring);
-        final Vec3 level = new Vec3(0, way.y(), way.z());
-        final Vec3 start = ring.plus(level.unit().times(points.ring() * 0.6));
+        final Vec3 start = start(ring, end);
         return new Swept(new Course(List.of(start, end), 4), List.of(arm, arm), round).mesh();
     }
 
@@ -104,8 +117,8 @@ record CarrierForm(WheelEnd points, Section arm, int round) {
             spots.add(new Spot(points.ring() * Math.cos(a), points.ring() * Math.sin(a)));
         }
         final List<List<Spot>> shaft = points.driven()
-                ? List.of(new Outlines(round).circle(new Spot(0, 0), SHAFT)) : List.of();
-        return new Plate(hull(spots), shaft, ring.minus(ACROSS.times(RING_LONG / 2 - WEB / 2)),
+                ? List.of(new Outlines(round).circle(new Spot(0, 0), points.through())) : List.of();
+        return new Plate(hull(spots), shaft, ring.minus(ACROSS.times(RING_LONG / 2 - WEB / 2 - points.cut())),
                 new Vec3(0, 0, 1), UP, WEB).mesh();
     }
 

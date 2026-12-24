@@ -75,7 +75,8 @@ public record EarClipping(List<Spot> outline, List<List<Spot>> holes) {
         int best = -1;
         for (int k = 0; k < loop.size(); k++) {
             final Spot p = all.get(loop.get(k));
-            if ((best < 0 || m.distance(p) < m.distance(all.get(loop.get(best)))) && clear(all, loop, m, p)) {
+            if ((best < 0 || m.distance(p) < m.distance(all.get(loop.get(best))))
+                    && inside(all, loop, k, m) && clear(all, loop, m, p)) {
                 best = k;
             }
         }
@@ -87,8 +88,25 @@ public record EarClipping(List<Spot> outline, List<List<Spot>> holes) {
         loop.addAll(best + 1, spliced);
     }
 
-    /** Whether the cut from {@code a} to {@code b} crosses no edge of the outline or any hole. */
+    /**
+     * Whether {@code to} is on the inner side of {@code loop}'s {@code k}th corner. A spot other holes are joined to is
+     * in the loop once for each, and a cut to it goes to the one that it does not cross their cuts to reach.
+     */
+    private boolean inside(final List<Spot> all, final List<Integer> loop, final int k, final Spot to) {
+        final int n = loop.size();
+        final Spot before = all.get(loop.get((k + n - 1) % n));
+        final Spot at = all.get(loop.get(k));
+        final Spot after = all.get(loop.get((k + 1) % n));
+        final boolean in = before.turn(at, to) > 0;
+        final boolean out = at.turn(after, to) > 0;
+        return before.turn(at, after) >= 0 ? in && out : in || out;
+    }
+
+    /** Whether the cut from {@code a} to {@code b} crosses no edge and goes through no spot. */
     private boolean clear(final List<Spot> all, final List<Integer> loop, final Spot a, final Spot b) {
+        if (all.stream().anyMatch(p -> between(a, b, p))) {
+            return false;
+        }
         for (int k = 0; k < loop.size(); k++) {
             if (crosses(a, b, all.get(loop.get(k)), all.get(loop.get((k + 1) % loop.size())))) {
                 return false;
@@ -104,6 +122,14 @@ public record EarClipping(List<Spot> outline, List<List<Spot>> holes) {
             from += h.size();
         }
         return true;
+    }
+
+    /** Whether {@code p} is on the way from {@code a} to {@code b}, not at an end. */
+    private boolean between(final Spot a, final Spot b, final Spot p) {
+        final Spot way = a.to(b);
+        final Spot to = a.to(p);
+        final double along = way.u() * to.u() + way.v() * to.v();
+        return Math.abs(a.turn(b, p)) <= 1e-9 && along > 1e-9 && along < way.u() * way.u() + way.v() * way.v() - 1e-9;
     }
 
     /** Whether {@code a}–{@code b} and {@code c}–{@code d} cross, not merely meet at an end. */

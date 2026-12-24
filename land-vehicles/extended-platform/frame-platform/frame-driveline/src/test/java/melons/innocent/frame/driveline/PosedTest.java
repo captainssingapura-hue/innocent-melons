@@ -5,11 +5,13 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.travel.Moved;
 import melons.innocent.extended.travel.Posture;
 import melons.innocent.frame.axles.SprungOn;
-import melons.innocent.frame.driveline.DrivenFrame.Wheels;
+import melons.innocent.frame.driveline.DrivenPickup.Wheels;
+import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.PartAt;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
@@ -24,13 +26,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The light pickup's chassis with its wheels anywhere: every part still meets what it is joined to, on both sides, so
+ * Either pickup's chassis with its wheels anywhere: every part still meets what it is joined to, on both sides, so
  * none that should have moved was left behind; and each wheel is as far up as it was said to be.
  */
 class PosedTest {
 
     /** How far a joint may come apart, in centimetres: its rubber gives as much. */
     private static final double RUBBER = 0.35;
+    /**
+     * And the heavy one's front arms': both are bolted to one stiff axle, so with its wheels 22 cm apart in height it
+     * twists the rubber in their eyes, by more the further it leans.
+     */
+    private static final double TWISTED = 0.85;
     private static final List<Wheels> FRONT = List.of(new Wheels(0, 0), new Wheels(11, -11), new Wheels(-11, 8),
             new Wheels(7, 7));
     private static final List<Wheels> BACK = List.of(new Wheels(0, 0), new Wheels(-11, 11), new Wheels(9, 9),
@@ -39,13 +46,23 @@ class PosedTest {
     @ParameterizedTest
     @EnumSource(SprungOn.class)
     void everyJointStillMeetsWithItsWheelsAnywhere(final SprungOn springs) {
-        final Chassis.Made made = new Chassis(new PickupFrame(), PickupEngine.V8, springs).made();
+        everyJointMeets(new Chassis(new PickupFrame(), PickupEngine.V8, springs), RUBBER);
+    }
+
+    @Test
+    void theHeavyOnesToo() {
+        everyJointMeets(new Chassis(new PickupFrame(FrameSize.HEAVY), PickupEngine.TRUCK_V8, SprungOn.LEAVES),
+                TWISTED);
+    }
+
+    private void everyJointMeets(final Chassis chassis, final double arms) {
+        final Chassis.Made made = chassis.made();
         final Map<String, PartAt> parts = made.assembled().placed().keySet().stream().collect(Collectors.toMap(
                 PartAt::said, Function.identity()));
         for (int k = 0; k < FRONT.size(); k++) {
             final Posture posed = made.chassis().driven().posed(FRONT.get(k), BACK.get(k));
             assertTrue(parts.keySet().containsAll(posed.parts().keySet()), "nothing said that it has not");
-            assertEquals(List.of(), apart(made, posed, parts), springs + ", " + k);
+            assertEquals(List.of(), apart(made, posed, parts, arms), chassis.springs() + ", " + k);
             for (final Map.Entry<String, Double> one : Map.of("left front tyre", FRONT.get(k).left(),
                     "right front tyre", FRONT.get(k).right(), "left rear tyre", BACK.get(k).left(),
                     "right rear tyre", BACK.get(k).right()).entrySet()) {
@@ -57,7 +74,8 @@ class PosedTest {
     }
 
     /** The joints that have come apart, in words. */
-    private List<String> apart(final Chassis.Made made, final Posture posed, final Map<String, PartAt> parts) {
+    private List<String> apart(final Chassis.Made made, final Posture posed, final Map<String, PartAt> parts,
+                               final double arms) {
         final List<String> wrong = new ArrayList<>();
         for (final Connection c : made.platform().connections()) {
             if (c.carrier().group() == Group.ENGINE || c.carried().group() == Group.ENGINE) {
@@ -77,7 +95,7 @@ class PosedTest {
                         : on != null ? off(made, carried, posed, on) - before
                         : other != null ? off(made, carrier, posed, other) - off(made, carrier, new Posture(Map.of()),
                                 joint) : 0;
-                if (gap > RUBBER) {
+                if (gap > (c.name().startsWith("front radius arm, eye") ? arms : RUBBER)) {
                     wrong.add(c.name() + " " + side + Math.round(gap * 100) / 100.0);
                 }
             }

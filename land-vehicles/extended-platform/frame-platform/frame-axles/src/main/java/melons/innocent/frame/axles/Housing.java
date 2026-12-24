@@ -16,16 +16,17 @@ package melons.innocent.frame.axles;
  * @param pad     how long the pads they stand on are
  * @param padWide how wide those are
  * @param lug     how far apart the cheeks its dampers are hinged between are
+ * @param tipped  how far its nose is tipped up toward the gearbox, in degrees
  */
 record Housing(double round, double side, double socket, double pinion, double nose, double tube, double wall,
-               double flange, double perch, double pad, double padWide, double lug) {
+               double flange, double perch, double pad, double padWide, double lug, double tipped) {
 
     /** How round the light pickup's case is. */
     private static final double LIGHT = 13;
 
     /** The light pickup's, every size chosen. */
     Housing() {
-        this(LIGHT, 8, 15, 3.8, 32, 4.2, 0.8, 5.8, 4.8, 14, 7.6, 4.8);
+        this(LIGHT, 8, 15, 3.8, 32, 4.2, 0.8, 5.8, 4.8, 14, 7.6, 4.8, 3);
     }
 
     /** How many times as big as the light pickup's its case is. */

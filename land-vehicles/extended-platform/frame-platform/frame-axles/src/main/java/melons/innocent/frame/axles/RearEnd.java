@@ -3,6 +3,7 @@ package melons.innocent.frame.axles;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.extended.travel.Posture;
+import melons.innocent.extended.travel.Spinning;
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Platform;
@@ -38,6 +39,11 @@ public interface RearEnd {
      * right}.
      */
     Posture posed(double left, double right);
+
+    /** What in it goes round with the propeller shaft called {@code shaft} or with a wheel, as it stands. */
+    default List<Spinning> turning(final String shaft) {
+        return List.of();
+    }
 
     /** How hard its springs push back, each wheel pushed down with {@code standing} newtons as it stands. */
     Springing springing(double standing);

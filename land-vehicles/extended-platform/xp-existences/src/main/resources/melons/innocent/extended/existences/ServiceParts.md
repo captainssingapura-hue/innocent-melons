@@ -30,6 +30,10 @@ Takes the water between the engine and the radiator, and gives as the engine mov
 
 Draws air through the core when the vehicle is not moving fast enough to.
 
+## FanClutch
+
+Turns a fan with the engine, but lets it slip while what comes through the radiator is cool enough.
+
 ## FanShroud
 
 Makes the fans draw through all of the core, and holds them.

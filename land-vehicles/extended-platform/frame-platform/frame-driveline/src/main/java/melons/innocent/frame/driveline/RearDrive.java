@@ -30,8 +30,7 @@ import java.util.Map;
 /**
  * What carries the engine's turning to the rear axle: the gearbox bolted behind it and resting by a rubber mount on its
  * crossmember, the transfer case behind that, and one propeller shaft from there, over the crossmembers under the cab,
- * to the rear axle's flange. Its front output is
- * the front axle's ({@link FrontDrive}).
+ * to the rear axle's flange. Its front output is the front axle's ({@link FrontDrive}, {@link HeavyFrontDrive}).
  *
  * @param frame  the frame it is in
  * @param behind what carries what is bolted to the engine from where its crank's line ends, level, to where it is
@@ -41,16 +40,13 @@ public record RearDrive(PickupFrame frame, Carrying behind, RearEnd rear) {
 
     /** What the shaft is called. */
     public static final String SHAFT = "rear propeller shaft";
-    /** Its tube, 4.75 inches across, as such long ones are sold. */
-    private static final double TUBE = 6.03;
-    private static final double RUBBER = 3.2;
     private static final double RUBBER_HIGH = 5;
     /** What is left over the rubber for the pad on it to be tipped. */
     private static final double WEDGE = 0.25;
 
     /** The propeller shaft. */
     public PropellerShaft shaft() {
-        return new PropellerShaft(where(transfer().rear()), rear.flange(0), TUBE, shapes());
+        return new PropellerShaft(where(transfer().rear()), rear.flange(0), size().rear(), shapes());
     }
 
     /** The transfer case's front output. */
@@ -66,7 +62,7 @@ public record RearDrive(PickupFrame frame, Carrying behind, RearEnd rear) {
     /** How its parts are joined to the {@code engine}'s block, the frame's and the axle's {@code made} so far. */
     List<Connection> joined(final InFrame made, final Part block) {
         final Gearbox gearbox = new Gearbox(new Vec3(0, 0, 0), level(rest().plus(new Vec3(0, RUBBER_HIGH, 0))),
-                shapes());
+                size().gearbox(), shapes());
         final Part box = tipped(gearbox.part());
         final Part transfer = tipped(transfer().part());
         final Part mount = mount();
@@ -84,7 +80,7 @@ public record RearDrive(PickupFrame frame, Carrying behind, RearEnd rear) {
     }
 
     private TransferCase transfer() {
-        return new TransferCase(new Vec3(0, 0, -Gearbox.CASE), shapes());
+        return new TransferCase(new Vec3(0, 0, -size().gearbox().length()), size().transfer(), shapes());
     }
 
     private Part mount() {
@@ -93,7 +89,8 @@ public record RearDrive(PickupFrame frame, Carrying behind, RearEnd rear) {
         named.put("foot", rest());
         named.put("top", top);
         return new Making(new Made(Material.RUBBER, true)).part("gearbox mount", Group.DRIVELINE, false, named,
-                shapes().drum(rest(), top.minus(new Vec3(0, WEDGE, 0)), RUBBER)).as(new DriveParts.GearboxMount());
+                shapes().drum(rest(), top.minus(new Vec3(0, WEDGE, 0)), size().rubber()))
+                .as(new DriveParts.GearboxMount());
     }
 
     /** {@code part} tipped with the engine, about its own first point. */
@@ -118,6 +115,10 @@ public record RearDrive(PickupFrame frame, Carrying behind, RearEnd rear) {
     private Crossmember crossmember() {
         return frame.frontCrossmembers().stream().filter(c -> c.kind() instanceof FrameParts.GearboxCrossmember)
                 .findFirst().orElseThrow();
+    }
+
+    private DriveSize size() {
+        return new DriveSize(frame.size());
     }
 
     private Shapes shapes() {

@@ -8,6 +8,7 @@ import melons.innocent.extended.travel.Posture.Placed;
 import melons.innocent.frame.spec.LeafMounts;
 import melons.innocent.vehiclelab.forms.Shapes;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +37,13 @@ record LeafPosed(LeafPoints points) {
         final Leaning leaning = leaning(left, right);
         final Map<String, Placed> all = new LinkedHashMap<>();
         all.put(LiveAxle.NAME, new Placed(leaning.axle()));
-        for (final String name : CARRIED) {
+        final List<String> ends = new ArrayList<>(CARRIED);
+        if (points.driven()) {
+            all.put(points.called() + AxleGears.PINION, new Placed(leaning.axle()));
+            all.put(points.called() + AxleGears.CROWN, new Placed(leaning.axle()));
+            ends.add(FloatingShafts.NAME);
+        }
+        for (final String name : ends) {
             all.put(RIGHT + name, new Placed(leaning.axle()));
             all.put("left " + name, new Placed(leaning.axle()));
         }

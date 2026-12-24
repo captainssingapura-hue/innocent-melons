@@ -65,8 +65,8 @@ public record OnBelts(Running vehicle, RackFigures rack) {
         final Axles axles = going.box().axles();
         final double wheels = vehicle.works().wheels(going.speed());
         final boolean belts = drives(resting, axles);
-        final Map<String, Double> all = new LinkedHashMap<>(vehicle.speeds(new Running.Turning(going.engine().revs(),
-                going.engine().fires(), vehicle.works().propeller(going.speed()), axles)));
+        final Map<String, Double> all = new LinkedHashMap<>();
+        final Map<String, Double> under = new LinkedHashMap<>();
         final List<Foot> feet = vehicle.stance().feet();
         for (int k = 0; k < feet.size(); k++) {
             for (final String side : SIDES) {
@@ -75,9 +75,13 @@ public record OnBelts(Running vehicle, RackFigures rack) {
                 final Resting.Wheel other = (left ? resting.right() : resting.left()).get(k);
                 all.put(side + feet.get(k).name() + " wheel", !own.lifted() ? belts ? wheels : 0
                         : !vehicle.drives(k, axles) ? 0 : belts || other.lifted() ? wheels : 2 * wheels);
-                all.put(side + feet.get(k).name() + " belt", belts ? drums(going.speed()) : 0);
+                under.put(side + feet.get(k).name() + " belt", belts ? drums(going.speed()) : 0);
             }
         }
+        final Map<String, Double> own = vehicle.speeds(new Running.Turning(going.engine().revs(),
+                going.engine().fires(), vehicle.works().propeller(going.speed()), axles, all));
+        all.putAll(own);
+        all.putAll(under);
         return all;
     }
 

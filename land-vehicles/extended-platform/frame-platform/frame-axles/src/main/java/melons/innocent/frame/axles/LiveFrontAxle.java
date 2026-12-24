@@ -4,7 +4,10 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Corner;
 import melons.innocent.extended.corner.Wheel;
 import melons.innocent.extended.corner.WheelJoined;
+import melons.innocent.extended.rear.Flange;
+import melons.innocent.extended.travel.Moved;
 import melons.innocent.extended.travel.Posture;
+import melons.innocent.extended.travel.Spinning;
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.frame.spec.LiveMounts;
 import melons.innocent.frame.spec.SpringTower;
@@ -18,13 +21,14 @@ import melons.innocent.vehiclelab.wheels.WheelSize;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A heavy pickup's live front axle on coils, joined to its frame part to part: a coil each side between the axle and a
  * seat under its tower; a radius arm each side from the axle back to its hanger, and the Panhard rod across; a damper
  * behind each coil; the anti-roll bar on the axle, a link from each end of it up to the rail; the wheels' ends turning
  * on the axle's ball joints; and the steering gear inside the left rail, its arm, the drag link and the tie rod. A
- * rubber stop is under each rail, over the axle. Its shafts are not made yet.
+ * rubber stop is under each rail, over the axle. In it are its gears and the shafts that turn its wheels.
  *
  * @param points its points
  */
@@ -41,7 +45,7 @@ record LiveFrontAxle(LiveFrontPoints points) implements FrontEnd {
         final List<Connection> joined = new ArrayList<>(sprung(in, axle, shapes));
         joined.addAll(held(in, axle, shapes));
         joined.addAll(new LiveFrontBar(points).joined(in, axle));
-        final Rim rim = points.end().rim(shapes);
+        final Rim rim = points.end().rim(shapes, points.axle().drive().lock().wheel());
         final Corner corner = points.end().corner(points, rim, shapes);
         final Part carrier = corner.carrier();
         joined.add(new Connection("front lower ball joint", axle, "lower joint, right", carrier, "lower joint",
@@ -49,7 +53,10 @@ record LiveFrontAxle(LiveFrontPoints points) implements FrontEnd {
         joined.add(new Connection("front upper ball joint", axle, "upper joint, right", carrier, "upper joint",
                 Joining.BALL_JOINT));
         joined.addAll(steering(in, carrier, shapes));
-        joined.addAll(new WheelJoined(corner, new Wheel(size(), points, shapes, rim), points.called()).to(carrier));
+        final List<Connection> wheel = new WheelJoined(corner, new Wheel(size(), points, shapes, rim),
+                points.called()).to(carrier);
+        joined.addAll(wheel);
+        joined.addAll(new AxleShafts(points, shapes).joined(axle, wheel.getFirst().carried()));
         return joined;
     }
 
@@ -120,7 +127,28 @@ record LiveFrontAxle(LiveFrontPoints points) implements FrontEnd {
     }
 
     @Override
+    public Optional<Flange> flange(final double left, final double right) {
+        final Flange standing = new GearCase(points.geared(), new Shapes(ROUND)).flange();
+        final Moved axle = new LiveFrontTravel(points).axle(left, right);
+        return Optional.of(new Flange(axle.of(standing.at()), axle.turned(standing.way())));
+    }
+
+    @Override
     public Posture posed(final double left, final double right) {
         return new LiveFrontPosed(points).at(left, right, 0);
+    }
+
+    /** Its gears, and what locks its hubs to their shafts. */
+    @Override
+    public List<Spinning> turning(final String shaft) {
+        final List<Spinning> all = new ArrayList<>(new AxleGears(points.geared(), new Shapes(ROUND)).turning(shaft));
+        all.addAll(points.end().turning(AxleShafts.LOCK, "front wheel"));
+        return all;
+    }
+
+    @Override
+    public Posture shafts(final double left, final double right, final double turnedLeft, final double turnedRight) {
+        return new AxleShafts(points, new Shapes(ROUND)).posed(new LiveFrontTravel(points).at(left, right, 0),
+                turnedLeft, turnedRight);
     }
 }

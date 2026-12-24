@@ -1,6 +1,11 @@
 package melons.innocent.frame.driveline;
+import com.example.fxsuite.vulkan.form.Mesh;
+import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.driveline.PropellerShaft;
+import melons.innocent.extended.travel.Hinge;
 
 import melons.innocent.extended.travel.Posture;
+import melons.innocent.extended.travel.Spinning;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.axles.RearEnd;
 import melons.innocent.frame.axles.RollingFrame;
@@ -24,18 +29,18 @@ import java.util.Map;
  * @param rolling the frame on its axles
  * @param figures its engine's figures, one in a V
  */
-public record DrivenFrame(RollingFrame rolling, EngineFigures figures) {
+public record DrivenFrame(RollingFrame rolling, EngineFigures figures) implements DrivenPickup {
 
-    /** How far up from where they stand an axle's two wheels are, against the frame, in centimetres. */
-    public record Wheels(double left, double right) {
-    }
+    private static final Vec3 AHEAD = new Vec3(0, 0, 1);
+    /** How fast its radiator's fans turn, driven by motors of their own: an estimate. */
+    private static final double FANS = 2_100;
 
     /** With the V6. */
     public DrivenFrame(final RollingFrame rolling) {
         this(rolling, PickupEngine.V6.figures());
     }
 
-    /** It as its parts and how they are joined. */
+    @Override
     public Platform platform() {
         final Platform bare = rolling.platform();
         final InFrame made = new InFrame(bare);
@@ -53,7 +58,7 @@ public record DrivenFrame(RollingFrame rolling, EngineFigures figures) {
         return new Platform("The pickup's frame, driven", bare.root(), joined);
     }
 
-    /** What carries the engine's turning to the rear axle. */
+    @Override
     public RearDrive drive() {
         return new RearDrive(rolling.frame(), engine().behind(), rolling.rear());
     }
@@ -63,12 +68,7 @@ public record DrivenFrame(RollingFrame rolling, EngineFigures figures) {
         return new FrontDrive(rolling.frame(), drive().front());
     }
 
-    /**
-     * Where all that goes with its wheels has got to, the shafts that drive them too.
-     *
-     * @param front how far up from where they stand its front wheels are
-     * @param back  and its rear ones
-     */
+    @Override
     public Posture posed(final Wheels front, final Wheels back) {
         final RearEnd rear = rolling.rear();
         final Map<String, Posture.Placed> shafts = new LinkedHashMap<>();
@@ -79,9 +79,32 @@ public record DrivenFrame(RollingFrame rolling, EngineFigures figures) {
                 .with(new Posture(shafts));
     }
 
-    /** It put together: the ground at nought, and the front axle's line at nought along. */
-    public Assembled assembled() {
-        return new FrameSoFar(rolling.frame()).stood(platform());
+    @Override
+    public List<Spinning> ahead() {
+        final BeltTurning belt = new BeltTurning(engine(), new BeltDriven(engine()).layout());
+        final Vec3 fan = new Fans(new Cooling(new BeltDriven(engine())).support().radiator()).motor();
+        return List.of(belt.of(BeltDriven.CRANK, BeltLayout.What.CRANK),
+                belt.of(Accessories.IDLER, BeltLayout.What.IDLER),
+                belt.of(BeltDriven.ALTERNATOR, BeltLayout.What.ALTERNATOR),
+                belt.of(Accessories.UPPER_IDLER, BeltLayout.What.UPPER_IDLER),
+                belt.of(BeltDriven.PUMP, BeltLayout.What.PUMP),
+                belt.of(BeltDriven.COMPRESSOR, BeltLayout.What.COMPRESSOR),
+                belt.of(BeltDriven.TENSIONER, BeltLayout.What.TENSIONER),
+                new Spinning("right " + Fans.FAN, new Hinge(fan, AHEAD), TurningParts.FAN, 1),
+                new Spinning("left " + Fans.FAN, new Hinge(new Vec3(-fan.x(), fan.y(), fan.z()), AHEAD),
+                        TurningParts.FAN, -1));
+    }
+
+    @Override
+    public double fans(final double revs, final boolean fires) {
+        return fires ? FANS : 0;
+    }
+
+    /** It is held at both ends, whatever the wheels do. */
+    @Override
+    public Mesh frontShaft(final Wheels front, final double turn) {
+        final PropellerShaft shaft = front().shaft();
+        return shaft.mesh(shaft.to(), turn);
     }
 
     EngineInFrame engine() {

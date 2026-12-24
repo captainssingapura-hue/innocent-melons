@@ -32,7 +32,7 @@ record AntiRollBar(FrontPoints points) {
 
     /** It as it is made. */
     RollBar made() {
-        final BarBracket held = points.frame().antiRollBar();
+        final BarBracket held = points.frame().antiRollBar().orElseThrow();
         return new RollBar(new BarSize(), new Vec3(held.out(), held.up(), held.along()), held.round(),
                 held.wide() + 0.6, end(), points.antiRollLink());
     }
@@ -43,8 +43,9 @@ record AntiRollBar(FrontPoints points) {
         final Part rubbers = made.rubbers();
         final Part bar = made.bar();
         final Part link = made.link();
-        return List.of(new Connection("front anti-roll bar rubbers", frame.named(points.frame().antiRollBar().name()),
-                        Slung.BAR, rubbers, "bracket, right", Joining.SEATED),
+        final String held = points.frame().antiRollBar().orElseThrow().name();
+        return List.of(new Connection("front anti-roll bar rubbers", frame.named(held), Slung.BAR, rubbers,
+                        "bracket, right", Joining.SEATED),
                 new Connection("front anti-roll bar in its rubbers", rubbers, "bracket, right", bar, "rubber, right",
                         Joining.BUSHED),
                 new Connection("front anti-roll bar link, foot", lower, "anti-roll link", link, "foot",

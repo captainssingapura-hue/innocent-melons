@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * Where an engine's exhaust comes out of its heads, in the block's frame: what a manifold is made to.
@@ -55,6 +56,16 @@ public record ExhaustPorts(EngineFigures figures) {
         }
         final HeadFigures head = new HeadFigures(figures);
         return head.at(bank, 0, new Vec3(-head.side(false), CylinderHead.PORT, 0));
+    }
+
+    /**
+     * Where spark plugs come out of bank {@code bank}'s head beside its ports, which what is bolted on there leaves
+     * room for; none where they are in the middle of the head's top.
+     */
+    public List<Vec3> plugs(final int bank) {
+        return figures.pushrod().map(p -> new PushrodHead(figures, p)).map(head -> IntStream.range(0,
+                figures.perBank()).mapToObj(k -> head.at(bank, k, new PlugWell(head, bank, k).mouth())).toList())
+                .orElse(List.of());
     }
 
     /** How far round each is. */

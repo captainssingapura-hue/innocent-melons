@@ -62,7 +62,8 @@ class HeavyFrameTest {
         final Assembled made = new FrameSoFar(frame).assembled();
         assertEquals(List.of(), new FrameSoFar(frame).platform().problems());
         assertEquals(List.of(), made.problems(1e-9));
-        assertEquals(30, made.placed().size(), "six rails, seven across, eight mounts a side and one on the left");
+        assertEquals(35, made.placed().size(), "six rails, seven across, eight mounts a side, one on the left, "
+                + "two hangers for the tank and three hooks");
         assertTrue(made.placed().keySet().stream().allMatch(p -> p.part().kind().isPresent()));
     }
 

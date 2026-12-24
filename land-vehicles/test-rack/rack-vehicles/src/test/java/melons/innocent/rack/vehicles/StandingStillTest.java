@@ -3,6 +3,7 @@ package melons.innocent.rack.vehicles;
 import melons.innocent.frame.axles.SprungOn;
 import melons.innocent.frame.driveline.Chassis;
 import melons.innocent.frame.driveline.PickupEngine;
+import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.rack.loads.OnPosts;
 import melons.innocent.rack.loads.Resting;
@@ -41,6 +42,16 @@ class StandingStillTest {
     @EnumSource(SprungOn.class)
     void thePickupOnEachOfItsSprings(final SprungOn springs) {
         everyWay(pickup(springs).weighed());
+    }
+
+    @Test
+    void theHeavyPickup() {
+        final OnRack heavy = new PickupOnRack(new Chassis(new PickupFrame(FrameSize.HEAVY), PickupEngine.TRUCK_V8,
+                SprungOn.LEAVES).made());
+        everyWay(heavy.weighed());
+        final Resting level = new OnPosts(heavy.weighed()).free(new Heights(2));
+        assertEquals(2 * 864, level.left().getFirst().load() + level.right().getFirst().load(), 1);
+        assertEquals(0, level.up(), 0.05, "it stands as it is drawn");
     }
 
     @Test

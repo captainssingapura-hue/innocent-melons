@@ -3,6 +3,7 @@ package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.belts.Pulley;
+import melons.innocent.extended.belts.RibbedBelt;
 import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.glm.core.Carrying;
@@ -20,12 +21,12 @@ import java.util.Map;
 /**
  * How what is on the engine's front is made: in the belt's own frame, and carried to where the engine is.
  *
- * @param ahead what carries it there
+ * @param ahead  what carries it there
+ * @param layout where the belt runs
  */
-record OnTheFront(Carrying ahead) {
+record OnTheFront(Carrying ahead, BeltLayout layout) {
 
     static final Vec3 AHEAD = new Vec3(0, 0, 1);
-    private static final double RIM = 2.7;
     /** A driven pulley's shaft: how far round it is, how far through the nut that holds the pulley on, and the nut. */
     static final double BORE = 0.8;
     private static final double THROUGH = 1.9;
@@ -53,9 +54,20 @@ record OnTheFront(Carrying ahead) {
         return new Vec3(spot.u(), spot.v(), along);
     }
 
+    /** The belt, a point on it at the middle of each of {@code pulleys}. */
+    Part belt(final String name, final BeltLayout.What... pulleys) {
+        final Map<String, Vec3> named = new LinkedHashMap<>();
+        for (final BeltLayout.What what : pulleys) {
+            named.put(what.name(), at(layout.of(what).at(), layout.ahead()));
+        }
+        return part(name, Material.RUBBER, true, named, new RibbedBelt(layout.line(), layout.wide(), BeltLayout.THICK)
+                .mesh(layout.ahead())).as(new DriveParts.AccessoryBelt());
+    }
+
     /** The pulley for {@code turned}, bored {@code bore}. */
     Mesh pulley(final BeltLayout.Turned turned, final double bore) {
-        return new Pulley(turned.round(), RIM, bore, !turned.backed()).mesh(at(turned.at(), BeltLayout.AHEAD), AHEAD);
+        return new Pulley(turned.round(), layout.rim(), bore, !turned.backed())
+                .mesh(at(turned.at(), layout.ahead()), AHEAD);
     }
 
     /**
@@ -63,11 +75,11 @@ record OnTheFront(Carrying ahead) {
      * ahead. Both turn, and what they are in does not.
      */
     Part driving(final String name, final BeltLayout.Turned turned, final double from) {
-        final double face = BeltLayout.AHEAD + RIM / 2;
+        final double face = layout.ahead() + layout.rim() / 2;
         final Shapes shapes = new Shapes(32);
         return part(name, Material.STEEL, true, named("shaft", at(turned.at(), from), "belt",
-                at(turned.at(), BeltLayout.AHEAD)), shapes.joined(List.of(
-                shapes.drum(at(turned.at(), from + GAP), at(turned.at(), BeltLayout.AHEAD + THROUGH + NUT_HIGH), BORE),
+                at(turned.at(), layout.ahead())), shapes.joined(List.of(
+                shapes.drum(at(turned.at(), from + GAP), at(turned.at(), layout.ahead() + THROUGH + NUT_HIGH), BORE),
                 new Shapes(6).drum(at(turned.at(), face), at(turned.at(), face + NUT_HIGH), NUT),
                 pulley(turned, BORE)))).as(new DriveParts.AccessoryPulley());
     }

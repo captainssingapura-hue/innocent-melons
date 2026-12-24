@@ -82,8 +82,7 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
 
     /** The rail's front piece: what it carries and is joined by where the drawings have it, its holes chosen. */
     public EndPiece front() {
-        return layout().front(mounted(Stream.concat(fittings().stream()
-                .map(f -> new Mount(EngineShelf.NAME, f.engine().along(), false)), suspension().mounts().stream()),
+        return layout().front(mounted(Stream.concat(shelf(), suspension().mounts().stream()),
                 frontCrossmembers()));
     }
 
@@ -97,28 +96,29 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
         return layout().frontBodyMount();
     }
 
-    /** What its engine and what goes with it are held by; nothing where none has been put in it yet. */
-    public Optional<Fittings> fittings() {
+    /** What its engine and what goes with it are held by. */
+    public Fittings fittings() {
         return layout().fittings();
     }
 
     /** What the engine's mounts stand on. */
-    public EngineShelf engineShelf() {
-        return fitted().engine();
+    public EngineRest engineRest() {
+        return fittings().engine();
     }
 
-    /** What a front differential is hung by. */
+    /** What a front differential is hung by; nothing where it is in a live axle. */
     public List<MountEye> differentialEyes() {
-        return fitted().differential();
+        return fittings().differential();
     }
 
-    /** What the front anti-roll bar turns in. */
-    public BarBracket antiRollBar() {
-        return fitted().bar();
+    /** What the front anti-roll bar turns in, where that is the frame. */
+    public Optional<BarBracket> antiRollBar() {
+        return fittings().bar();
     }
 
-    private Fittings fitted() {
-        return fittings().orElseThrow(() -> new IllegalStateException(size.title() + ": no engine in its frame yet"));
+    /** What its tank and its exhaust hang from. */
+    public Underslung underslung() {
+        return fittings().under();
     }
 
     /** What the front suspension is carried by. */
@@ -145,6 +145,12 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
     public List<Crossmember> crossmembers() {
         return Stream.of(frontCrossmembers(), middle().crossmembers(), rearCrossmembers()).flatMap(List::stream)
                 .toList();
+    }
+
+    /** Where the engine's mounts' bracket meets a rail, if they stand on one. */
+    private Stream<Mount> shelf() {
+        return engineRest() instanceof EngineShelf ? Stream.of(new Mount(EngineShelf.NAME, engineRest().along(), false))
+                : Stream.empty();
     }
 
     private FrameLayout layout() {

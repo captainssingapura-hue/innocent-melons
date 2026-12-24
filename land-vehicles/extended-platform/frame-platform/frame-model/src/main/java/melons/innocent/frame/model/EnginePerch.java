@@ -27,6 +27,8 @@ import java.util.List;
  */
 public record EnginePerch(PickupFrame frame, EngineShelf is) {
 
+    /** The point a mount stands on. */
+    static final String MOUNT = "mount";
     private static final int ALONG = 6;
     private static final Vec3 OUT = new Vec3(1, 0, 0);
     private static final Vec3 UP = new Vec3(0, 1, 0);
@@ -34,7 +36,7 @@ public record EnginePerch(PickupFrame frame, EngineShelf is) {
 
     /** It. */
     public Part part() {
-        return new Part(EngineShelf.NAME, Group.FRAME, true, List.of(new Point("mount", new Vec3(0, 0, 0)),
+        return new Part(EngineShelf.NAME, Group.FRAME, true, List.of(new Point(MOUNT, new Vec3(0, 0, 0)),
                 new Point(Clevis.RAIL, new Railed(frame, at()).side(is.along(), false))), form(),
                 new Made(Material.STEEL, false)).as(new FrameParts.EngineMountBracket());
     }

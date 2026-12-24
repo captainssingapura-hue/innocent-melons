@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.Crossmember;
+import melons.innocent.frame.spec.EngineFoot;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
@@ -21,7 +22,8 @@ import java.util.function.DoubleUnaryOperator;
  * cut to fit their inner sides and welded round; run through both sides of each, standing a little out, and welded at
  * both; or with a plate at each end, bolted. Its own frame is down the frame's middle, as high as the rails' middles
  * there. Its points: where it meets each rail's inner side; on the front one, where the steering gear is bolted; and on
- * the gearbox's, the middle of its top, which the gearbox rests on; and on the engine's, the middle of its front.
+ * the gearbox's, the middle of its top, which the gearbox rests on; on the engine's, the middle of its front; and on
+ * one an engine stands on, where its mounts are.
  *
  * @param frame the frame it is of
  * @param is    its figures
@@ -39,9 +41,9 @@ public record Crossbar(PickupFrame frame, Crossmember is) {
     static final String FRONT = "front";
     /** The point the gearbox rests on. */
     public static final String REST = "gearbox mount";
+    /** The point an engine's right mount is bolted down at, on the one it stands on. */
+    public static final String ENGINE = "engine mount, right";
     private static final int ROUND = 24;
-    /** How much of it is level by each rail. */
-    private static final double LEVEL = 4;
     /** The most a weld round it reaches along what it joins; else as far as its sheet is thick. */
     private static final double WELD = 0.5;
     /** How far it stands out past the weld, where it goes through a rail. */
@@ -69,6 +71,11 @@ public record Crossbar(PickupFrame frame, Crossmember is) {
         if (is.kind() instanceof FrameParts.EngineCrossmember) {
             points.add(new Point(FRONT, new Vec3(0, level(0), is.wide() / 2)));
         }
+        if (frame.engineRest() instanceof final EngineFoot foot && foot.crossmember().equals(is.name())) {
+            final Vec3 right = new Vec3(foot.out(), level(foot.out()) + is.high() / 2, foot.along() - is.along());
+            points.add(new Point(ENGINE, right));
+            points.add(new Point("engine mount, left", new Vec3(-right.x(), right.y(), right.z())));
+        }
         return new Part(is.name(), Group.FRAME, false, points, new Shapes(ROUND).joined(meshes()),
                 new Made(Material.STEEL, false)).as(is.kind());
     }
@@ -90,7 +97,7 @@ public record Crossbar(PickupFrame frame, Crossmember is) {
 
     /** How high its middle is {@code out} from the frame's middle, in its own frame, but for one run through. */
     private double level(final double out) {
-        return new Tube(is, thick(), this::inner, LEVEL).level(out);
+        return new Tube(is, thick(), this::inner, is.level()).level(out);
     }
 
     /** What it is made of, each a closed form: its section first, then what fixes it. */
@@ -101,7 +108,7 @@ public record Crossbar(PickupFrame frame, Crossmember is) {
             case WELDED -> this::inner;
             case THROUGH -> u -> outer(u) + weld + PROUD;
             case BOLTED -> u -> inner(u) - thick();
-        }, is.met() == Crossmember.Met.THROUGH ? outer(0) - inner(0) + LEVEL : LEVEL).mesh());
+        }, is.met() == Crossmember.Met.THROUGH ? outer(0) - inner(0) + is.level() : is.level()).mesh());
         for (final int side : List.of(1, -1)) {
             switch (is.met()) {
                 case WELDED -> all.add(weld(this::inner, -1, weld, side));

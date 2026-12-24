@@ -1,6 +1,5 @@
 package melons.innocent.extended.pipes;
 
-import com.example.fxsuite.vulkan.form.Forming;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.vehiclelab.forms.Course;
@@ -33,7 +32,7 @@ public record BentPipe(Course course, List<Double> rounds, double wall, int roun
 
     /** It. */
     public Mesh mesh() {
-        final Forming forming = new Forming(new Vec3(0, 0, 0));
+        final Wound wound = new Wound();
         final List<Vec3> points = course.points();
         final List<Vec3> ways = course.ways();
         final List<Double> shares = course.shares();
@@ -44,17 +43,17 @@ public record BentPipe(Course course, List<Double> rounds, double wall, int roun
             final Vec3 way = ways.get(k);
             up = up.minus(way.times(up.dot(way))).unit();
             final double out = out(shares.get(k));
-            outside.add(ring(forming, points.get(k), way, up, out, 1));
-            inside.add(ring(forming, points.get(k), way, up, out - wall, -1));
+            outside.add(ring(wound, points.get(k), way, up, out, 1));
+            inside.add(ring(wound, points.get(k), way, up, out - wall, -1));
             if (k == 0 || k == points.size() - 1) {
-                ended(forming, points.get(k), way.times(k == 0 ? -1 : 1), up, out);
+                ended(wound, points.get(k), way.times(k == 0 ? -1 : 1), up, out);
             }
         }
         for (int k = 1; k < points.size(); k++) {
-            between(forming, outside.get(k - 1), outside.get(k));
-            between(forming, inside.get(k - 1), inside.get(k));
+            between(wound, outside.get(k - 1), outside.get(k), true);
+            between(wound, inside.get(k - 1), inside.get(k), false);
         }
-        return forming.formed();
+        return wound.formed();
     }
 
     private double out(final double share) {
@@ -67,12 +66,12 @@ public record BentPipe(Course course, List<Double> rounds, double wall, int roun
         return way.cross(Math.abs(way.y()) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).unit();
     }
 
-    private int[] ring(final Forming forming, final Vec3 middle, final Vec3 way, final Vec3 up, final double out,
+    private int[] ring(final Wound wound, final Vec3 middle, final Vec3 way, final Vec3 up, final double out,
                        final int facing) {
         final int[] made = new int[round];
         for (int k = 0; k < round; k++) {
             final Vec3 off = off(way, up, k);
-            made[k] = forming.point(middle.plus(off.times(out)), off.times(facing));
+            made[k] = wound.point(middle.plus(off.times(out)), off.times(facing));
         }
         return made;
     }
@@ -82,23 +81,24 @@ public record BentPipe(Course course, List<Double> rounds, double wall, int roun
         return up.times(Math.cos(turn)).plus(way.cross(up).times(Math.sin(turn)));
     }
 
-    private void between(final Forming forming, final int[] a, final int[] b) {
+    /** A strip from ring {@code a} on to ring {@code b}, facing {@code out} from their middle or in to it. */
+    private void between(final Wound wound, final int[] a, final int[] b, final boolean out) {
         for (int k = 0; k < round; k++) {
             final int next = (k + 1) % round;
-            forming.faced(a[k], b[k], b[next]);
-            forming.faced(a[k], b[next], a[next]);
+            wound.triangle(a[k], out ? b[next] : b[k], out ? b[k] : b[next]);
+            wound.triangle(a[k], out ? a[next] : b[next], out ? b[next] : a[next]);
         }
     }
 
     /** The end of its wall at {@code middle}, facing {@code out}. */
-    private void ended(final Forming forming, final Vec3 middle, final Vec3 facing, final Vec3 up, final double out) {
+    private void ended(final Wound wound, final Vec3 middle, final Vec3 facing, final Vec3 up, final double out) {
         final int[] a = new int[round];
         final int[] b = new int[round];
         for (int k = 0; k < round; k++) {
             final Vec3 off = off(facing, up, k);
-            a[k] = forming.point(middle.plus(off.times(out)), facing);
-            b[k] = forming.point(middle.plus(off.times(out - wall)), facing);
+            a[k] = wound.point(middle.plus(off.times(out)), facing);
+            b[k] = wound.point(middle.plus(off.times(out - wall)), facing);
         }
-        between(forming, a, b);
+        between(wound, a, b, true);
     }
 }

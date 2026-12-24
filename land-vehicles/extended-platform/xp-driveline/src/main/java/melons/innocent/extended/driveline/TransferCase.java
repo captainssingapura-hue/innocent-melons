@@ -23,39 +23,27 @@ import java.util.Map;
 /**
  * A two-speed transfer case, bolted behind a gearbox: the housing round its low gears, a flat case behind for the chain
  * across to its front output, down to the left, and a tail to its rear one, a flange on each. The gears, the chain and
- * the motor that shifts it are not drawn. Every size chosen, about a light pickup's.
+ * the motor that shifts it are not drawn.
  *
  * @param gearbox where it is bolted to the gearbox, on its shaft's line
+ * @param size    how big it is
  * @param shapes  what it is shaped with
  */
-public record TransferCase(Vec3 gearbox, Shapes shapes) {
+public record TransferCase(Vec3 gearbox, CaseSize size, Shapes shapes) {
 
     private static final Making CAST = new Making(new Made(Material.ALUMINIUM, true));
     private static final Vec3 BEHIND = new Vec3(0, 0, -1);
     private static final int ROUND = 32;
     private static final double WALL = 0.6;
-    /** Its front output: how far to the left of its rear one and how far under. */
-    private static final double LEFT = 20.5;
-    private static final double DOWN = 15.5;
-    /** The chain's case: from where to where, and how round about each shaft. */
-    private static final double CHAIN_FROM = 14;
-    private static final double CHAIN_TO = 23;
-    private static final double ROUND_MAIN = 11.5;
-    private static final double ROUND_FRONT = 8.5;
-    /** Where its rear flange's face is, and its front one's. */
-    private static final double REAR = 37;
-    private static final double FRONT = 3;
-    private static final double FLANGE = 4.8;
-    private static final double SHAFT = 2;
 
     /** What the rear propeller shaft is bolted to. */
     public Flange rear() {
-        return new Flange(at(REAR), BEHIND);
+        return new Flange(at(size.rear()), BEHIND);
     }
 
     /** What the front one is. */
     public Flange front() {
-        return new Flange(across(FRONT), BEHIND.times(-1));
+        return new Flange(across(size.front()), BEHIND.times(-1));
     }
 
     /** It. */
@@ -69,20 +57,20 @@ public record TransferCase(Vec3 gearbox, Shapes shapes) {
 
     private Mesh form() {
         final List<Mesh> made = new ArrayList<>();
-        made.add(ring(at(0.6), 1.2, Gearbox.BACK, 9.4));
-        made.add(new Casing(List.of(new Spot(0, 10), new Spot(3, 11), new Spot(CHAIN_FROM + 0.2, 11)), WALL)
-                .mesh(gearbox, BEHIND));
+        made.add(ring(at(0.6), 1.2, size.bolted(), size.bolted() - 1.1));
+        made.add(new Casing(List.of(new Spot(0, size.bolted() - 0.5), new Spot(3, size.main() - 0.5),
+                new Spot(size.from() + 0.2, size.main() - 0.5)), WALL).mesh(gearbox, BEHIND));
         made.addAll(chain());
         made.add(new Casing(List.of(new Spot(0, 8), new Spot(5, 6), new Spot(11, 4.2)), WALL)
-                .mesh(at(CHAIN_TO - 0.1), BEHIND));
-        made.add(ring(at(CHAIN_TO + 10.4), 1, 4, SHAFT + 0.1));
-        made.add(shapes.drum(at(CHAIN_TO), at(REAR), SHAFT));
-        made.add(shapes.drum(at(REAR - 1.2), at(REAR), FLANGE));
-        made.add(new Casing(List.of(new Spot(0, 6.2), new Spot(7, 4.4)), WALL).mesh(across(CHAIN_FROM + 0.1),
+                .mesh(at(size.to() - 0.1), BEHIND));
+        made.add(ring(at(size.to() + 10.4), 1, 4, size.shaft() + 0.1));
+        made.add(shapes.drum(at(size.to()), at(size.rear()), size.shaft()));
+        made.add(shapes.drum(at(size.rear() - 1.2), at(size.rear()), size.rearPlate()));
+        made.add(new Casing(List.of(new Spot(0, 6.2), new Spot(7, 4.4)), WALL).mesh(across(size.from() + 0.1),
                 BEHIND.times(-1)));
-        made.add(ring(across(CHAIN_FROM - 6.4), 1, 4.2, SHAFT + 0.1));
-        made.add(shapes.drum(across(FRONT), across(CHAIN_TO - 1), SHAFT));
-        made.add(shapes.drum(across(FRONT), across(FRONT + 1.2), FLANGE));
+        made.add(ring(across(size.from() - 6.4), 1, 4.2, size.shaft() + 0.1));
+        made.add(shapes.drum(across(size.front()), across(size.to() - 1), size.shaft()));
+        made.add(shapes.drum(across(size.front()), across(size.front() + 1.2), size.frontPlate()));
         return shapes.joined(made);
     }
 
@@ -92,12 +80,13 @@ public record TransferCase(Vec3 gearbox, Shapes shapes) {
         final Vec3 across = new Vec3(1, 0, 0);
         final Vec3 up = new Vec3(0, 1, 0);
         final Outlines outlines = new Outlines(ROUND);
-        final Spot front = new Spot(-LEFT, -DOWN);
-        return List.of(new Plate(outside, List.of(round(WALL)), at((CHAIN_FROM + CHAIN_TO) / 2), across, up,
-                        CHAIN_TO - CHAIN_FROM).mesh(),
-                new Plate(outside, List.of(outlines.circle(new Spot(0, 0), 10), outlines.circle(front, 3)),
-                        at(CHAIN_FROM + WALL / 2), across, up, WALL).mesh(),
-                new Plate(outside, List.of(outlines.circle(new Spot(0, 0), 3)), at(CHAIN_TO - WALL / 2), across, up,
+        final Spot front = new Spot(-size.left(), -size.down());
+        return List.of(new Plate(outside, List.of(round(WALL)), at((size.from() + size.to()) / 2), across, up,
+                        size.to() - size.from()).mesh(),
+                new Plate(outside, List.of(outlines.circle(new Spot(0, 0), size.main() - 1.5),
+                        outlines.circle(front, 3)),
+                        at(size.from() + WALL / 2), across, up, WALL).mesh(),
+                new Plate(outside, List.of(outlines.circle(new Spot(0, 0), 3)), at(size.to() - WALL / 2), across, up,
                         WALL).mesh());
     }
 
@@ -108,9 +97,9 @@ public record TransferCase(Vec3 gearbox, Shapes shapes) {
             final double turn = Math.PI * (k + 0.5) / ROUND;
             final double u = Math.cos(turn);
             final double v = Math.sin(turn);
-            final boolean main = ROUND_MAIN > -LEFT * u - DOWN * v + ROUND_FRONT;
-            final double out = (main ? ROUND_MAIN : ROUND_FRONT) - in;
-            spots.add(new Spot((main ? 0 : -LEFT) + out * u, (main ? 0 : -DOWN) + out * v));
+            final boolean main = size.main() > -size.left() * u - size.down() * v + size.round();
+            final double out = (main ? size.main() : size.round()) - in;
+            spots.add(new Spot((main ? 0 : -size.left()) + out * u, (main ? 0 : -size.down()) + out * v));
         }
         return spots;
     }
@@ -125,6 +114,6 @@ public record TransferCase(Vec3 gearbox, Shapes shapes) {
     }
 
     private Vec3 across(final double along) {
-        return at(along).plus(new Vec3(-LEFT, -DOWN, 0));
+        return at(along).plus(new Vec3(-size.left(), -size.down(), 0));
     }
 }

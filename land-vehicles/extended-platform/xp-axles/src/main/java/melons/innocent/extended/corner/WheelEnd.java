@@ -46,9 +46,29 @@ public interface WheelEnd {
         return false;
     }
 
+    /** How far round the hole in its carrier that shaft goes through is. */
+    default double through() {
+        return 3.2;
+    }
+
     /** How far round the carrier's ring is, which the hub turns in. */
     default double ring() {
         return 7.5;
+    }
+
+    /** How much shorter that ring is, inboard, than a wheel's bearing alone lets it be. */
+    default double cut() {
+        return 0;
+    }
+
+    /** How far out from the hub's middle its arms begin, in that ring. */
+    default double root() {
+        return ring() * 0.6;
+    }
+
+    /** How far outboard of its ring its arm to the {@code link} bows, round what is inside it; nought, straight. */
+    default double bowed(final String link) {
+        return 0;
     }
 
     /** How far over a ball joint the middle of its boss on the carrier is. */

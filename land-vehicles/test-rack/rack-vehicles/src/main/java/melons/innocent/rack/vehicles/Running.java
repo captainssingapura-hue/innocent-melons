@@ -45,7 +45,12 @@ public interface Running extends Moving {
      * @param fires     whether that runs
      * @param propeller how fast its propeller shafts do, those that are driven
      * @param axles     which axles are
+     * @param wheels    how fast each of its wheels does, by what that is called
      */
-    record Turning(double revs, boolean fires, double propeller, Axles axles) {
+    record Turning(double revs, boolean fires, double propeller, Axles axles, Map<String, Double> wheels) {
+
+        public Turning {
+            wheels = Map.copyOf(wheels);
+        }
     }
 }

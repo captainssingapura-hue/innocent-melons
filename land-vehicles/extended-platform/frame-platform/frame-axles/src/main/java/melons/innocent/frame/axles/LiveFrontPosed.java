@@ -22,7 +22,7 @@ record LiveFrontPosed(LiveFrontPoints points) {
 
     private static final int ROUND = 24;
     private static final List<String> TURNING = List.of("front wheel carrier", "front hub", "front brake shield",
-            "front brake disc", "front brake caliper", "front wheel", "front tyre");
+            "front brake disc", "front brake caliper", "front wheel", "front tyre", AxleShafts.LOCK);
 
     /**
      * The left wheel {@code left} up from where it stands, the right one {@code right}, the steering gear's arm turned
@@ -31,7 +31,8 @@ record LiveFrontPosed(LiveFrontPoints points) {
     Posture at(final double left, final double right, final double steered) {
         final LiveFrontTravel.Pose pose = new LiveFrontTravel(points).at(left, right, steered);
         final Map<String, Placed> all = new LinkedHashMap<>();
-        all.put(LiveFrontHousing.NAME, new Placed(pose.axle()));
+        List.of(LiveFrontHousing.NAME, points.called() + AxleGears.PINION, points.called() + AxleGears.CROWN)
+                .forEach(name -> all.put(name, new Placed(pose.axle())));
         all.put("front Panhard rod", new Placed(new LiveFrontLinks(points, new Shapes(ROUND))
                 .between(pose.axle().of(points.rod()), pose.axle().ahead())));
         all.put("front tie rod", new Placed(pose.tie()));
@@ -44,7 +45,8 @@ record LiveFrontPosed(LiveFrontPoints points) {
             all.put("right " + name, new Placed(pose.right()));
             all.put("left " + name, new Placed(pose.left()));
         });
-        return new Posture(all).with(side(pose.axle())).with(side(pose.axle().mirrored()).mirrored());
+        return new Posture(all).with(new AxleShafts(points, new Shapes(ROUND)).posed(pose, 0))
+                .with(side(pose.axle())).with(side(pose.axle().mirrored()).mirrored());
     }
 
     /** What is between the axle and the frame, on the right. */

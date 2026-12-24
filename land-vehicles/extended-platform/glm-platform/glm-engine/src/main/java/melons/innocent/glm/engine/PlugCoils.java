@@ -31,6 +31,8 @@ record PlugCoils(PushrodHead head, int bank) {
     private static final double OFF = 0.3;
     private static final double LEAD = 0.4;
     private static final double BOOT = 0.7;
+    /** How far up its well from its plug's tip a boot begins, over the chamber's cast roof. */
+    private static final double LOW = 2.5;
 
     /** Them. */
     Part part() {
@@ -45,7 +47,7 @@ record PlugCoils(PushrodHead head, int bank) {
                     new Spot(left + WIDE, foot + HIGH), new Spot(left, foot + HIGH)), List.of(),
                     head.at(bank, k, new Vec3(0, 0, z)), head.way(bank, new Vec3(1, 0, 0)),
                     head.way(bank, new Vec3(0, 1, 0)), LONG).mesh());
-            final Vec3 plug = head.at(bank, k, well.tip()).plus(well.out().times(1.5));
+            final Vec3 plug = head.at(bank, k, well.tip()).plus(well.out().times(LOW));
             final Vec3 boot = head.at(bank, k, well.mouth()).plus(well.out().times(1.6));
             made.add(shapes.drum(plug, boot, BOOT));
             made.add(shapes.pipe(List.of(boot, boot.plus(well.out().times(1)),

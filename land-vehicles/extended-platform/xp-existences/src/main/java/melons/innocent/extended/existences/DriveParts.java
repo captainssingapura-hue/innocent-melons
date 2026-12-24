@@ -33,11 +33,19 @@ public final class DriveParts {
         public FinalDrives parent() { return new FinalDrives(); }
     }
     public record LiveAxle() implements Leaf<FinalDrives> { public FinalDrives parent() { return new FinalDrives(); } }
+    public record Pinion() implements Leaf<FinalDrives> { public FinalDrives parent() { return new FinalDrives(); } }
+    public record CrownWheel() implements Leaf<FinalDrives> {
+        public FinalDrives parent() { return new FinalDrives(); }
+    }
 
     // Shafts: what carries turning from one place to another
     public record Shafts() implements L2<Driveline> { public Driveline parent() { return new Driveline(); } }
     public record PropellerShaft() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
     public record HalfShaft() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
+    public record AxleShaft() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
+    public record UniversalJoint() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
+    public record StubShaft() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
+    public record HubLock() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
 
     // EngineMounting: what holds the engine and its gearbox in the vehicle
     public record EngineMounting() implements L1<VehiclePart> {
@@ -77,6 +85,9 @@ public final class DriveParts {
         public Accessories parent() { return new Accessories(); }
     }
     public record ClimateCompressor() implements Leaf<Accessories> {
+        public Accessories parent() { return new Accessories(); }
+    }
+    public record PowerSteeringPump() implements Leaf<Accessories> {
         public Accessories parent() { return new Accessories(); }
     }
     public record AccessoryBracket() implements Leaf<Accessories> {

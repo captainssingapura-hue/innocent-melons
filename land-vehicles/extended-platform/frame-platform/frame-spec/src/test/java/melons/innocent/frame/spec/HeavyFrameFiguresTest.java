@@ -52,8 +52,8 @@ class HeavyFrameFiguresTest {
     @Test
     void refusingWhatIsNotMadeForItYet() {
         assertThrows(IllegalArgumentException.class, () -> frame.on(RearKind.INDEPENDENT).rearSuspension());
-        assertThrows(IllegalStateException.class, frame::engineShelf);
-        assertTrue(frame.fittings().isEmpty());
+        assertTrue(frame.underslung().tank().isEmpty() && frame.underslung().hangers().size() == 2);
+        assertTrue(frame.differentialEyes().isEmpty() && frame.antiRollBar().isEmpty());
         assertFalse(frame.suspension().wishbones());
         assertEquals(FrameSize.HEAVY, frame.thickened(new FrameParts.MiddleRail(), 0.7).size());
     }

@@ -19,6 +19,11 @@ import java.util.Map;
  */
 record LiveFrontPoints(PickupFrame frame, LiveFront axle) implements WheelEnd {
 
+    /** How far past the hole its shaft goes through the middle of a wheel carrier's arm is, where it begins. */
+    private static final double ROOT = 2.1;
+    private static final double BOW = 0.9;
+    private static final double CUT = 1.9;
+
     /** The heavy pickup's, under {@code frame}. */
     LiveFrontPoints(final PickupFrame frame) {
         this(frame, new LiveFront());
@@ -44,6 +49,12 @@ record LiveFrontPoints(PickupFrame frame, LiveFront axle) implements WheelEnd {
         return end().at(-axle.aside(), 0, 0);
     }
 
+    /** How its gears lie there: the propeller shaft behind them, the pinion high. */
+    Geared geared() {
+        return new Geared(called(), gears(), axle.housing(), axle.drive().gears(), axle.drive().shaft().round(),
+                axle.drive().shaft().inner(), -1, 1);
+    }
+
     /** What the wheel is turned about, at its top. */
     Vec3 upperBall() {
         return end().out(axle.swivel().upperIn(), axle.swivel().up(), -axle.swivel().back());
@@ -51,6 +62,11 @@ record LiveFrontPoints(PickupFrame frame, LiveFront axle) implements WheelEnd {
 
     Vec3 lowerBall() {
         return end().out(axle.swivel().lowerIn(), -axle.swivel().up(), axle.swivel().back());
+    }
+
+    /** The middle of the joint its shaft bends in: midway between the two, on the line the wheel is turned about. */
+    Vec3 joint() {
+        return lowerBall().plus(upperBall()).times(0.5);
     }
 
     /** The tie rod's end. */
@@ -149,7 +165,7 @@ record LiveFrontPoints(PickupFrame frame, LiveFront axle) implements WheelEnd {
     /** Behind the axle, what steers it being ahead. */
     @Override
     public Vec3 caliper() {
-        return end().out(15, 1, -axle.ends().caliper());
+        return end().caliper(1, -1);
     }
 
     @Override
@@ -182,8 +198,31 @@ record LiveFrontPoints(PickupFrame frame, LiveFront axle) implements WheelEnd {
     }
 
     @Override
+    public double through() {
+        return axle.drive().shaft().hole();
+    }
+
+    @Override
     public double ring() {
         return axle.ends().ring();
+    }
+
+    /** Clear of the hole through it. */
+    @Override
+    public double root() {
+        return through() + ROOT;
+    }
+
+    /** Clear of the axle's lower ball joint. */
+    @Override
+    public double cut() {
+        return CUT;
+    }
+
+    /** Those to its ball joints bow out round the ends of the axle's yoke. */
+    @Override
+    public double bowed(final String link) {
+        return link.endsWith("joint") ? BOW : 0;
     }
 
     @Override

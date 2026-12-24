@@ -1,4 +1,5 @@
 package melons.innocent.frame.driveline;
+import melons.innocent.frame.axles.RollingFrame;
 
 import melons.innocent.frame.axles.SprungOn;
 import melons.innocent.frame.model.FrameSoFar;
@@ -12,8 +13,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A pickup's chassis as it is chosen: its frame, its engine and what its rear stands on. Any of each goes with any of
- * the others; the frame's rear is made for the axle the springs come with.
+ * A pickup's chassis as it is chosen: its frame, light or heavy, its engine and what its rear stands on. Any of each
+ * that its size is offered with ({@link Offered}) goes with any of the others; the frame's rear is made for the axle
+ * the springs come with.
  *
  * @param frame   the frame, made for that axle whichever it was said for
  * @param engine  its engine
@@ -32,6 +34,11 @@ public record Chassis(PickupFrame frame, PickupEngine engine, SprungOn springs) 
             "tube cross member in upper rear link clevis", 6.0, "front subframe mount in tube cross member", 3.0);
 
     public Chassis {
+        final Offered offered = new Offered(frame.size());
+        if (!offered.engines().contains(engine) || !offered.springs().contains(springs)) {
+            throw new IllegalArgumentException("the " + frame.size().title() + " is not made with a " + engine.title()
+                    + " and " + springs.title());
+        }
         frame = frame.on(springs.axle());
     }
 
@@ -52,8 +59,12 @@ public record Chassis(PickupFrame frame, PickupEngine engine, SprungOn springs) 
     }
 
     /** With what drives it in it. */
-    public DrivenFrame driven() {
-        return new DrivenFrame(springs.under(frame), engine.figures());
+    public DrivenPickup driven() {
+        final RollingFrame rolling = springs.under(frame);
+        return switch (frame.size()) {
+            case LIGHT -> new DrivenFrame(rolling, engine.figures());
+            case HEAVY -> new HeavyDriven(rolling, engine.figures());
+        };
     }
 
     /** It made. */

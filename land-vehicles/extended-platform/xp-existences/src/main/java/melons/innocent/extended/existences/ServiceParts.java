@@ -24,6 +24,7 @@ public final class ServiceParts {
     public record RadiatorRubbers() implements Leaf<Cooling> { public Cooling parent() { return new Cooling(); } }
     public record RadiatorHose() implements Leaf<Cooling> { public Cooling parent() { return new Cooling(); } }
     public record CoolingFan() implements Leaf<Cooling> { public Cooling parent() { return new Cooling(); } }
+    public record FanClutch() implements Leaf<Cooling> { public Cooling parent() { return new Cooling(); } }
     public record FanShroud() implements Leaf<Cooling> { public Cooling parent() { return new Cooling(); } }
 
     // Exhausts: what takes the engine's burnt gas away, and quiets it

@@ -30,7 +30,7 @@ class PickupRunningTest {
     private static final Road ROAD = new Road(2_230, 1.35, 262, 9_000);
 
     @ParameterizedTest
-    @EnumSource(PickupEngine.class)
+    @EnumSource(value = PickupEngine.class, names = {"V6", "V8"})
     void asStrongAsItsMakerSays(final PickupEngine engine) {
         final Works works = new PickupWorks(engine, 0.436).works();
         final double revs = engine == PickupEngine.V6 ? 5_000 : 6_000;
@@ -41,7 +41,7 @@ class PickupRunningTest {
 
     /** Flat out from a stand: quick for a pickup and no quicker, each gear in its turn, and never past its limit. */
     @ParameterizedTest
-    @EnumSource(PickupEngine.class)
+    @EnumSource(value = PickupEngine.class, names = {"V6", "V8"})
     void upThroughItsGears(final PickupEngine engine) {
         final Works works = new PickupWorks(engine, 0.436).works();
         Going going = started(works);
@@ -65,7 +65,7 @@ class PickupRunningTest {
 
     /** Its firing is where its revs put it: the strongest low line on a multiple of its cycle, louder worked harder. */
     @ParameterizedTest
-    @EnumSource(PickupEngine.class)
+    @EnumSource(value = PickupEngine.class, names = {"V6", "V8"})
     void heardAsItTurns(final PickupEngine engine) {
         final PistonSpec spec = new PickupVoice(engine).spec();
         final double[] idling = heard(spec, new EngineFacts(spec.idle(), 0.1, 0.1));

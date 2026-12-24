@@ -53,14 +53,14 @@ record Fans(Radiator radiator) {
 
     /** Where the shroud's sheet is: its middle, behind the core's. */
     private Vec3 sheet() {
-        return radiator.middle().minus(AHEAD.times(Radiator.DEEP / 2 + BEHIND));
+        return radiator.middle().minus(AHEAD.times(radiator.size().deep() / 2 + BEHIND));
     }
 
     Part shroud() {
         final Outlines outlines = new Outlines(ROUND);
         final Shapes shapes = new Shapes(ROUND);
-        final double half = Radiator.HALF - 0.3;
-        final double high = Radiator.HIGH / 2;
+        final double half = radiator.size().half() - 0.3;
+        final double high = radiator.size().high() / 2;
         final List<Mesh> made = new ArrayList<>(List.of(new Plate(List.of(new Spot(-half, -high), new Spot(half, -high),
                 new Spot(half, high), new Spot(-half, high)), List.of(outlines.circle(new Spot(-OUT, 0), RING),
                 outlines.circle(new Spot(OUT, 0), RING)), sheet(), ACROSS, UP, WALL).mesh()));

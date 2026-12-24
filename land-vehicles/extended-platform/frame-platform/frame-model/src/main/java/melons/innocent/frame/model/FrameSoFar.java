@@ -2,6 +2,7 @@ package melons.innocent.frame.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.spec.Crossmember;
+import melons.innocent.frame.spec.EngineShelf;
 import melons.innocent.frame.spec.IndependentMounts;
 import melons.innocent.frame.spec.LeafMounts;
 import melons.innocent.frame.spec.LiveMounts;
@@ -23,8 +24,8 @@ import java.util.stream.Collectors;
 
 /**
  * A pickup's frame as far as it is made: its rails, both sides, the crossmembers between them, what the front and the
- * rear suspension are carried by, the front body mounts, and what the differential, the tank and the exhaust hang from
- * where an engine has been put in it, put together from the front crossmember under the cab by how each is
+ * rear suspension are carried by, the front body mounts, and what the engine stands on and the differential, the tank
+ * and the exhaust hang from, where it has them, put together from the front crossmember under the cab by how each is
  * joined to the next.
  *
  * @param frame the frame's figures
@@ -48,8 +49,7 @@ public record FrameSoFar(PickupFrame frame) {
         joined.add(new Connection("front lap", middle, "front lap", front, EndRail.LAP, Joining.WELDED));
         joined.add(new Connection("rear lap", middle, "rear lap", rear, EndRail.LAP, Joining.WELDED));
         frame.frontCrossmembers().forEach(c -> joined.add(across(front, c)));
-        final boolean fitted = frame.fittings().isPresent();
-        if (fitted) {
+        if (!frame.differentialEyes().isEmpty()) {
             joined.add(differential(joined));
         }
         frame.middle().crossmembers().stream().skip(1).forEach(c -> joined.add(across(middle, c)));
@@ -57,14 +57,12 @@ public record FrameSoFar(PickupFrame frame) {
         joined.add(on(front, new CoilTower(frame).part()));
         frame.suspension().brackets().forEach(b -> joined.add(on(front, new Clevis(frame, b).part())));
         frame.suspension().live().ifPresent(l -> joined.addAll(live(front, l)));
-        if (fitted) {
-            joined.add(on(front, new EnginePerch(frame, frame.engineShelf()).part()));
+        if (frame.engineRest() instanceof final EngineShelf shelf) {
+            joined.add(on(front, new EnginePerch(frame, shelf).part()));
         }
         joined.add(on(front, new CabArm(frame, frame.frontBodyMount()).part()));
         rearMounts().forEach(m -> joined.add(on(rear, m)));
-        if (fitted) {
-            joined.addAll(new Slung(frame).on(joined));
-        }
+        joined.addAll(new Slung(frame).on(joined));
         return new Platform("The pickup's frame, so far", root, joined);
     }
 

@@ -35,13 +35,14 @@ class LiveFrontAxleTest {
 
     /**
      * What is fitted into what: each pair of parts that may take up the same room, and how much of it. The radius arms'
-     * bolts are drawn with them, and stand a little aside in their brackets where the rubber round them gives.
+     * bolts are drawn with them, and stand a little aside in their brackets where the rubber round them gives. The hub
+     * is drawn as one drum set into the carrier's ring and the roots of its arms.
      */
     private static final Map<String, Double> FITTED = Map.ofEntries(
             Map.entry("front hub in front wheel", 59.0),
-            Map.entry("front hub in front wheel carrier", 197.0),
-            Map.entry("front brake caliper in front wheel carrier", 6.0),
-            Map.entry("front axle in front wheel carrier", 19.0),
+            Map.entry("front hub in front wheel carrier", 213.0),
+            Map.entry("front brake caliper in front wheel carrier", 8.0),
+            Map.entry("front axle in front wheel carrier", 14.0),
             Map.entry("front tie rod in front wheel carrier", 13.0),
             Map.entry("drag link in front tie rod", 10.0),
             Map.entry("drag link in pitman arm", 10.0),

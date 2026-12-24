@@ -5,6 +5,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.driveline.FrontDifferential;
 import melons.innocent.extended.driveline.PropellerShaft;
+import melons.innocent.extended.driveline.ShaftSize;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.extended.rear.HalfShaft;
@@ -49,7 +50,7 @@ public record FrontDrive(PickupFrame frame, Flange output) {
 
     /** The propeller shaft. */
     public PropellerShaft shaft() {
-        return new PropellerShaft(output, differential().flange(), TUBE, shapes());
+        return new PropellerShaft(output, differential().flange(), new ShaftSize(TUBE), shapes());
     }
 
     /** A half shaft, said as the right one. */

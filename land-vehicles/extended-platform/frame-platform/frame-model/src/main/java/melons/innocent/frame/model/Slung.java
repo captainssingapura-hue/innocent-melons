@@ -7,6 +7,7 @@ import melons.innocent.frame.spec.BarBracket;
 import melons.innocent.frame.spec.Crossmember;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.frame.spec.RodHook;
+import melons.innocent.frame.spec.StrapHanger;
 import melons.innocent.frame.spec.TankBracket;
 import melons.innocent.frame.spec.Underslung;
 import melons.innocent.glm.core.Connection;
@@ -21,6 +22,7 @@ import melons.innocent.vehiclelab.forms.Sleeve;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * What a frame carries for its fuel tank, its exhaust and its front anti-roll bar, on its crossmembers. The own frame
@@ -42,16 +44,17 @@ public record Slung(PickupFrame frame) {
     /** How each is joined to its crossmember, one of those {@code joined} already. */
     List<Connection> on(final List<Connection> joined) {
         final List<Connection> made = new ArrayList<>();
-        final Underslung under = new Underslung(frame);
+        final Underslung under = frame.underslung();
         under.tank().forEach(b -> made.add(welded(joined, b.crossmember(), bracket(b))));
+        under.hangers().forEach(h -> made.add(welded(joined, h.crossmember(), hanger(h))));
         under.exhaust().forEach(h -> made.add(welded(joined, h.crossmember(), hook(h))));
-        made.add(welded(joined, frame.antiRollBar().crossmember(), saddles()));
+        frame.antiRollBar().ifPresent(b -> made.add(welded(joined, b.crossmember(), saddles(b))));
         return made;
     }
 
     private Connection welded(final List<Connection> joined, final String crossmember, final Part part) {
-        final Part on = joined.stream().map(Connection::carried).filter(p -> p.name().equals(crossmember)).findFirst()
-                .orElseThrow();
+        final Part on = joined.stream().flatMap(c -> Stream.of(c.carried(), c.carrier()))
+                .filter(p -> p.name().equals(crossmember)).findFirst().orElseThrow();
         return new Connection(part.name() + " on the crossmember", on, Crossbar.MIDDLE, part, MEMBER, Joining.WELDED);
     }
 
@@ -81,9 +84,27 @@ public record Slung(PickupFrame frame) {
                 .as(new FrameParts.FuelTankBracket());
     }
 
+    /** What a strap across under the tank hangs from. Its points: where that is bolted to each plate, from the left. */
+    public Part hanger(final StrapHanger is) {
+        final double thick = frame.thick().of(new FrameParts.FuelTankBracket());
+        final Crossmember member = member(is.crossmember());
+        final Vec3 at = at(member);
+        final Shapes shapes = new Shapes(12);
+        final List<Point> points = new ArrayList<>(List.of(new Point(MEMBER, new Vec3(0, 0, 0))));
+        final List<Mesh> made = new ArrayList<>();
+        for (int k = 0; k < is.plates().size(); k++) {
+            final StrapHanger.Hung plate = is.plates().get(k);
+            final double middle = plate.out() + (k == 0 ? -1 : 1) * thick / 2;
+            made.add(shapes.box(new Vec3(middle, (is.bottom() + plate.top()) / 2, member.along()).minus(at), thick,
+                    plate.top() - is.bottom(), is.wide()));
+            points.add(new Point("strap " + (k + 1), new Vec3(plate.out(), is.strap(), member.along()).minus(at)));
+        }
+        return new Part(is.name(), Group.FRAME, false, points, shapes.joined(made), new Made(Material.STEEL, false))
+                .as(new FrameParts.FuelTankBracket());
+    }
+
     /** What the front anti-roll bar turns in, both sides; its point, the bar's middle in the right one. */
-    Part saddles() {
-        final BarBracket is = frame.antiRollBar();
+    Part saddles(final BarBracket is) {
         final Crossmember member = member(is.crossmember());
         final double thick = frame.thick().of(new FrameParts.AntiRollBarBracket());
         final Vec3 at = at(member);

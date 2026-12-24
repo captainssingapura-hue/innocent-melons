@@ -13,10 +13,11 @@ import java.util.stream.Stream;
  * the cab is the same on both, and the rest from the rear one.
  *
  * <p>Chosen: the laps, the holes, and how high the crossmembers are and how far they dip. The big one between the
- * coil towers does not dip: a live front axle goes up and down under it.
+ * coil towers carries the engine, as such a truck's does, its mounts bolted down to it by the rails; between them it
+ * dips a little under the engine's oil pan, no further than leaves a live front axle room to go up and down under it.
+ * The one behind the cab arches over the propeller shaft, and the one ahead of it dips under.
  *
- * <p>Its front axle is a live one on coils, held by a radius arm each side and a Panhard rod. Nothing on it holds an
- * engine yet.
+ * <p>Its front axle is a live one on coils, held by a radius arm each side and a Panhard rod.
  *
  * @param wheelbase how far behind the front axle the rear one is, in centimetres
  * @param ground    how high the bottom of the rails' straight middle stands over the ground
@@ -55,7 +56,7 @@ record HeavyLayout(double wheelbase, double ground) implements FrameLayout {
                         new Hole(from - 0.65 * length, -8, 3, 1.2)),
                 List.of(new Hole(from - 0.35 * length, 0, 2), new Hole(from - 0.60 * length, 0, 2)),
                 List.of(new Crossmember("front cab crossmember", new FrameParts.CabCrossmember(), UNDER_CAB, 14.6, 8,
-                        4, 5, 18, List.of(), Crossmember.Met.THROUGH)),
+                        4, 7.5, 18, List.of(), Crossmember.Met.THROUGH)),
                 CAB_MOUNT);
     }
 
@@ -124,16 +125,19 @@ record HeavyLayout(double wheelbase, double ground) implements FrameLayout {
                         3.3, 2.6, 7, true, 10, 1.7, BoltHanger.On.INSIDE));
     }
 
+    /** The front one of its mounts' bolts behind the axle's line, so the gearbox rests over its crossmember. */
     @Override
-    public Optional<Fittings> fittings() {
-        return Optional.empty();
+    public Fittings fittings() {
+        return new Fittings(new EngineFoot("front crossmember", -7.5, 28), List.of(), Optional.empty(),
+                new HeavySlung(wheelbase, ground).all());
     }
 
     @Override
     public List<Crossmember> frontCrossmembers() {
-        return List.of(new Crossmember("front crossmember", new FrameParts.FrontCrossmember(), 0.6, 26.8, 9, 2, 0, 0,
-                        List.of(new Hole(-18, 0, 4), new Hole(0, 0, 6), new Hole(18, 0, 4)), Crossmember.Met.WELDED),
-                new Crossmember("gearbox crossmember", new FrameParts.GearboxCrossmember(), -120.4, 14.6, 6, 1.2, 4,
+        return List.of(new Crossmember("front crossmember", new FrameParts.FrontCrossmember(), 0.6, 26.8, 9, 2, 5, 12,
+                        17, List.of(new Hole(-18, 0, 4), new Hole(0, 0, 6), new Hole(18, 0, 4)),
+                        Crossmember.Met.WELDED),
+                new Crossmember("gearbox crossmember", new FrameParts.GearboxCrossmember(), -120.4, 14.6, 6, 1.2, 5,
                         14, List.of(new Hole(-26, 0, 5, 2), new Hole(-6, 0, 5, 2), new Hole(6, 0, 5, 2),
                         new Hole(26, 0, 5, 2)), Crossmember.Met.BOLTED));
     }
@@ -145,7 +149,7 @@ record HeavyLayout(double wheelbase, double ground) implements FrameLayout {
         final List<Hole> four = List.of(new Hole(-28, 0, 3), new Hole(-10, 0, 3), new Hole(10, 0, 3),
                 new Hole(28, 0, 3));
         return List.of(new Crossmember("rear cab crossmember", new FrameParts.CabCrossmember(), r + 113.3, 14.1, 8,
-                        1.6, 0, 0, four, Crossmember.Met.WELDED),
+                        1.6, -10, 14, four, Crossmember.Met.WELDED),
                 new Crossmember("axle crossmember", new FrameParts.AxleCrossmember(), r + 74.3, 13.5, 8, 1.6, 0, 0,
                         four, Crossmember.Met.WELDED),
                 new Crossmember("front spare wheel crossmember", new FrameParts.SpareWheelCrossmember(), r - 48.4,

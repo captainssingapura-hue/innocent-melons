@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.axles.SprungOn;
 import melons.innocent.frame.driveline.Chassis;
 import melons.innocent.frame.driveline.PickupEngine;
+import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Group;
@@ -38,8 +39,9 @@ class OnTheRackTest {
     }
 
     private Stream<OnRack> vehicles() {
-        return Stream.concat(Stream.of(new GlmOnRack()), Arrays.stream(SprungOn.values()).map(s -> new PickupOnRack(
-                new Chassis(new PickupFrame(), PickupEngine.V8, s).made())));
+        return Stream.concat(Stream.of(new GlmOnRack(), new PickupOnRack(new Chassis(new PickupFrame(FrameSize.HEAVY),
+                PickupEngine.TRUCK_V8, SprungOn.LEAVES).made())), Arrays.stream(SprungOn.values()).map(s ->
+                new PickupOnRack(new Chassis(new PickupFrame(), PickupEngine.V8, s).made())));
     }
 
     @ParameterizedTest

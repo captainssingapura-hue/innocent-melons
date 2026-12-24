@@ -2,8 +2,8 @@ package melons.innocent.frame.running;
 
 /** The heavy pickup's axles, by how many times its propeller shaft turns to its wheels' once. */
 public enum HeavyAxles {
-    /** As it comes. */
-    STANDARD("3.73", 3.73),
+    /** As it comes: 41 teeth to 11, as they are drawn. */
+    STANDARD("3.73", 41.0 / 11),
     /** For pulling, or for tall tyres. */
     PULLING("4.30", 4.30);
 

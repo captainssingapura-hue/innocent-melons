@@ -38,7 +38,7 @@ record Tube(Crossmember of, double thick, DoubleUnaryOperator end, double straig
         final List<Places.Span> spans = of.holes().stream().map(h -> new Places.Span(h.along(), h.length())).toList();
         final List<Cut> cuts = new ArrayList<>();
         cuts.add(cut(-reach, -1));
-        new Places(-reach, reach, of.dip() > 0 ? APART : 2 * reach, spans).all().forEach(x -> cuts.add(cut(x, 0)));
+        new Places(-reach, reach, of.dip() != 0 ? APART : 2 * reach, spans).all().forEach(x -> cuts.add(cut(x, 0)));
         cuts.add(cut(reach, 1));
         final Skin skin = new Skin();
         for (int k = 1; k < cuts.size(); k++) {

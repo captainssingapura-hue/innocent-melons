@@ -102,11 +102,12 @@ record LightLayout(double wheelbase, double ground) implements FrameLayout {
      * engine's crossmember, two ahead of it and one behind; the bar ahead of the front one and under the rails.
      */
     @Override
-    public Optional<Fittings> fittings() {
-        return Optional.of(new Fittings(new EngineShelf(-5.3, 28, ground + 26, 9, 23, 6, 2.5),
+    public Fittings fittings() {
+        return new Fittings(new EngineShelf(-5.3, 28, ground + 26, 9, 23, 6, 2.5),
                 List.of(new MountEye("left", -12, ground + 15, -10.4), new MountEye("right", 14, ground + 15, -10.4),
                         new MountEye("rear", -20.5, ground + 16.5, -26)),
-                new BarBracket("front anti-roll bar brackets", "front crossmember", 26, ground + 10.1, 42.5, 3, 4)));
+                Optional.of(new BarBracket("front anti-roll bar brackets", "front crossmember", 26, ground + 10.1, 42.5,
+                        3, 4)), new LightSlung(wheelbase, ground).all());
     }
 
     @Override
