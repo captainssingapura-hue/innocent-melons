@@ -5,6 +5,7 @@ import java.util.function.DoubleBinaryOperator;
 import java.util.List;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
+import melons.innocent.grounds.core.Snowfall;
 
 /**
  * A square of the Earth's heights taken once from the elevation files, as a land's shape: a point every so far each
@@ -29,7 +30,11 @@ public final class Sampled implements Heights {
     private final Covering covering;
     private final Place place;
     private final LandCover seen = new LandCover();
+    /** Whether the woods are bare: what lies under them is what fell from them, and no canopy. */
+    private final boolean bare = "winter".equals(System.getProperty("land.growth.woods"));
     private final boolean mapped = !"rule".equals(System.getProperty("land.cover"));
+    /** Whether snow lies: then all that is not too steep for it is under snow, but where there is water. */
+    private final boolean snowed = new Snowfall().lies();
 
     /** The heights of {@code place}, a point every {@code apart} centimetres, read from {@code elevation} now. */
     public Sampled(final Place place, final double apart, final Elevation elevation) {
@@ -162,9 +167,13 @@ public final class Sampled implements Heights {
     @Override
     public Ground cover(final double across, final double along, final double over, final double upward) {
         final Cover said = mapped ? seen.at(place.north(along / 100), place.east(across / 100)) : Cover.NONE;
+        if (snowed && said != Cover.NONE && said != Cover.WATER) {
+            return upward >= (said == Cover.TREES || said == Cover.MANGROVE ? CLIFF : STEEP) ? Ground.SNOW
+                    : Ground.ROCK;
+        }
         return switch (said) {
             case NONE -> cover(over, upward);
-            case TREES, MANGROVE -> upward >= CLIFF ? Ground.FOREST : Ground.ROCK;
+            case TREES, MANGROVE -> upward >= CLIFF ? bare ? Ground.SOIL : Ground.FOREST : Ground.ROCK;
             case GRASS, SHRUB, WETLAND -> upward >= STEEP ? Ground.GRASS : Ground.ROCK;
             case CROPS -> upward >= STEEP ? Ground.SOIL : Ground.ROCK;
             case SNOW -> Ground.SNOW;

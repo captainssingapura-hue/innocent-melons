@@ -15,6 +15,8 @@ public enum Single implements Op {
     /** The angle whose cosine it is: from 0 to pi. */
     ARC("acos(%s)", Math::acos),
     ROOT("sqrt(%s)", Math::sqrt),
+    /** The base of the natural logarithms to the power of it. */
+    GROWN("exp(%s)", Math::exp),
     NEGATED("(-%s)", number -> -number);
 
     private final String form;

@@ -54,7 +54,7 @@ class OneMeshOnTheCardTest {
                     System.out.println("BENCH: " + name + ": " + new Darkness(picture).said());
                 }
                 for (final int rows : new int[] {4, 8}) {
-                    for (final Joined joined : Joined.values()) {
+                    for (final Joined joined : List.of(Joined.APART, Joined.AS_ONE)) {
                         final OnShow alone = new OnShow(Subject.PATCH, Kinds.MIXED, Optional.of(Stage.FINE), false,
                                 rows, joined);
                         final Camera camera = new Orbit(new Vec3(0, 700, 0), 0, 30, Subject.PATCH.apart(rows) * 1.6)

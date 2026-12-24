@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.device.Print;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Shaped;
@@ -48,7 +49,8 @@ import java.util.function.Function;
  * how near a cell is every tree in {@code near}, metres, both also in the walk's window; {@code trees=} how far off
  * every tree is drawn where it is not baked, and {@code shadows=} how near trees cast shadows, metres; {@code points=}
  * a bake's points each way, {@code sheet=} metres from point to point of a sheet, {@code baking=} thousandths of a
- * second of each frame; {@code stand=true}, sheets cast shadows too.
+ * second of each frame; {@code stand=}, sheets cast shadows too ({@link WoodHull}); {@code shade=}, what keeps the sun
+ * from trees too far off to cast shadows on each other ({@link WoodShade}).
  *
  * <p>What a cell wears its bake on is one of several forms ({@link WoodForm}), and which goes by which way is chosen;
  * another chosen, all that was made for the one before is let go.
@@ -72,7 +74,8 @@ final class WoodsDrawn implements AutoCloseable {
     /** How near a cell must be for its trees to cast shadows. */
     private final double shadows;
     private final double budget = number("land.growth.baking", 2);
-    private final boolean standing = Boolean.getBoolean("land.growth.stand");
+    private final WoodHull hull = new WoodHull();
+    private final WoodShade shade = WoodShade.NONE.asked();
     private final Dial shown = new Dial("Woods", WoodsShown.NEAR.all(), WoodsShown.NEAR.asked().ordinal());
     private final Dial near = new Dial("Every tree drawn out to, metres", 0, 4_000, number("land.growth.baked", 1_500));
     private final Map<Growing, Whole> wholes = new EnumMap<>(Growing.class);
@@ -86,6 +89,8 @@ final class WoodsDrawn implements AutoCloseable {
     private Optional<WoodForm> worn = Optional.empty();
     private WoodMaker maker;
     private Looked look;
+    /** The trees shaded by their cells' pictures, where any are. */
+    private Optional<WoodFar> far = Optional.empty();
     private long frame;
     private boolean settled;
     private boolean waited;
@@ -121,8 +126,9 @@ final class WoodsDrawn implements AutoCloseable {
                 triangles += sort.getValue().size() * wholes.computeIfAbsent(sort.getKey(), made -> new Whole(card,
                         laid, formed.parts(made).stream().map(part -> new Whole.Piece(render, part.tint(), part.mesh(),
                                 new Mat4())).toList())).triangles();
+                final Mat4 back = new Mat4(shade.from(new WoodCell(land, at.column(), at.row())).times(-1));
                 copies.put(sort.getKey(), card.copies(laid, sort.getValue().size()).filled(sort.getValue().stream().map(
-                        one -> laid.copied(formed.placed(one))).toList()));
+                        one -> laid.copied(back.times(formed.placed(one)))).toList()));
             }
             cells.add(new Wooded(new WoodCell(land, at.column(), at.row()), copies, triangles, sorts.values().stream()
                     .flatMap(List::stream).mapToDouble(tree -> tree.foot().up()).max().orElseThrow()));
@@ -152,7 +158,7 @@ final class WoodsDrawn implements AutoCloseable {
         cells.forEach(cell -> cell.seenFrom(eye));
         final Optional<WoodForm> form = forms.apply(how);
         if (form.isEmpty() || cells.isEmpty()) {
-            cells.forEach(cell -> cell.wished(false));
+            cells.forEach(cell -> cell.wished(false, false));
             cells.forEach(cell -> cell.baked(false, frame));
             settled = true;
             return;
@@ -163,7 +169,8 @@ final class WoodsDrawn implements AutoCloseable {
             bared();
             opened(form.get());
         }
-        cells.forEach(cell -> cell.wished(cell.away() >= (cell.worn() == frame - 1 ? reach * BACK : reach)));
+        cells.forEach(cell -> cell.wished(cell.away() >= (cell.worn() == frame - 1 ? reach * BACK : reach), beyond(cell,
+                eye)));
         final long began = System.nanoTime();
         do {
             made(began);
@@ -175,6 +182,12 @@ final class WoodsDrawn implements AutoCloseable {
         longest = frame > 1 ? Math.max(longest, (System.nanoTime() - began) / 1e6) : 0;
     }
 
+    /** Whether the trees of a cell, drawn as such, go by its sheet: too far off to stand for rays themselves. */
+    private boolean beyond(final Wooded cell, final Vec3 from) {
+        final double away = cell.from(from);
+        return (shade != WoodShade.NONE || hull.woods()) && away > shadows && away <= trees;
+    }
+
     private void opened(final WoodForm form) {
         final int size = Integer.getInteger("land.growth.points", 128);
         worn = Optional.of(form);
@@ -183,6 +196,7 @@ final class WoodsDrawn implements AutoCloseable {
         maker = new WoodMaker(card, formed, form, size, (int) Math.round(WoodCell.SIZE / METRE / number(
                 "land.growth.sheet", 5)));
         maker.warmed(cells.getFirst().cell());
+        far = shade == WoodShade.NONE ? Optional.empty() : Optional.of(new WoodFar(card, laid, formed, form, shade));
     }
 
     /** All that was made of the form worn now let go, where there is any: each cell is its trees. */
@@ -198,6 +212,8 @@ final class WoodsDrawn implements AutoCloseable {
                 cell.bared();
             }
         }
+        far.ifPresent(WoodFar::close);
+        far = Optional.empty();
         if (look != null) {
             look.close();
             look = null;
@@ -245,22 +261,40 @@ final class WoodsDrawn implements AutoCloseable {
             cell.sheeted(Optional.empty());
             return;
         }
-        putting.add(() -> cell.sheeted(Optional.of(new Wooded.Sheet(new Shaped(card, laid, made.mesh(), standing),
+        putting.add(() -> cell.sheeted(Optional.of(new Wooded.Sheet(new Shaped(card, laid, made.mesh(), hull
+                .sheets()),
                 new Mat4(made.stands()), made.mesh().triangles()))));
     }
 
-    /** Every cell drawn, as its sheet or as its trees where they are near enough for trees. */
+    /**
+     * Every cell drawn, as its sheet or as its trees where they are near enough for trees; or, gathered for rays, what
+     * stands for it: its trees near by, and further off its sheet, where it is asked to and has one.
+     */
     void drawn(final Pass pass, final Camera camera) {
         for (final Wooded cell : cells) {
-            if (cell.baked()) {
-                final Wooded.Sheet sheet = cell.sheet().orElseThrow();
-                look.drawn(pass, sheet.shape(), sheet.stands(), camera, 1, new Vec3(1, 1, 1), cell.room().print()
-                        .orElseThrow().place());
-            } else if (cell.from(camera.eye()) <= trees) {
-                cell.trees().forEach((sort, copies) -> wholes.get(sort).drawn(pass, camera, copies.standing(cell.from(
-                        camera.eye()) <= shadows)));
+            final double away = cell.from(camera.eye());
+            if (cell.baked() || pass.gathers() && hull.woods() && away > shadows && away <= trees && cell.sheet()
+                    .isPresent()) {
+                sheet(pass, camera, cell);
+            } else if (away <= trees) {
+                trees(pass, camera, cell, away <= shadows);
             }
         }
+    }
+
+    private void sheet(final Pass pass, final Camera camera, final Wooded cell) {
+        final Wooded.Sheet sheet = cell.sheet().orElseThrow();
+        look.drawn(pass, sheet.shape(), pass.gathers() ? hull.stands(sheet.stands()) : sheet.stands(), camera, 1,
+                new Vec3(1, 1, 1), cell.room().print().orElseThrow().place());
+    }
+
+    /** Its trees, {@code near} enough to stand for rays; or shaded by its picture, where that is asked and there. */
+    private void trees(final Pass pass, final Camera camera, final Wooded cell, final boolean near) {
+        final Mat4 stands = new Mat4(shade.from(cell.cell()));
+        final Optional<Print> worn = near || far.isEmpty() ? Optional.empty() : cell.room().print();
+        cell.trees().forEach((sort, copies) -> worn.ifPresentOrElse(print -> far.orElseThrow().drawn(pass, camera, sort,
+                copies.standing(false), stands, print.place()), () -> wholes.get(sort).drawn(pass, camera, copies
+                        .standing(near), stands, 0)));
     }
 
     /** How many cells are drawn each way, in how much, and how the sheets came. */

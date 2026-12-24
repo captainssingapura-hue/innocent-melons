@@ -77,7 +77,7 @@ public final class PlantsView implements AutoCloseable {
         }
         oneMesh.wanted(shown);
         oneMesh.readied();
-        final boolean one = shown.joined() == Joined.AS_ONE;
+        final boolean one = shown.joined() != Joined.APART;
         final double aspect = (double) target.width() / target.height();
         final Framed framed = new Framed(laid, camera, time.light());
         final Consumer<Pass> casting = pass -> {
@@ -92,6 +92,7 @@ public final class PlantsView implements AutoCloseable {
             wood.seenThrough(pass, camera);
             if (one) {
                 oneMesh.seenThrough(pass, camera, shown.where());
+                oneMesh.massed(pass, camera, shown.where(), shadowed);
             }
         };
         if (shadowed) {
@@ -102,11 +103,18 @@ public final class PlantsView implements AutoCloseable {
         }
     }
 
+    /** The ground alone, as {@code camera} sees it with nothing on it: what a wood hides so much of. */
+    void nothing(final Target target, final Camera camera, final Daylight time) {
+        target.drawn(time.sky(), new Framed(laid, camera, time.light()).filling((double) target.width() / target
+                .height()), pass -> cast.ground(pass, camera));
+    }
+
     /** What is drawn of {@code shown}, in a line: the stage on each side, or the one mesh. */
     public String said(final OnShow shown) {
-        final String right = shown.joined() == Joined.AS_ONE ? "as one mesh. " + oneMesh.said()
+        final String right = shown.joined() != Joined.APART ? "as one mesh. " + oneMesh.said()
                 : stage(shown.beside() ? shown.planted().size() / 2 : 0);
-        return "Drawn: " + (shown.beside() ? "as grown on the left, " + right + " on the right" : right);
+        return "Drawn: " + (shown.beside() ? (shown.joined().massed() ? stage(0) : "as grown") + " on the left, " +
+                right + " on the right" : right);
     }
 
     /** The stage tree number {@code tree} on show was last drawn at, in words. */

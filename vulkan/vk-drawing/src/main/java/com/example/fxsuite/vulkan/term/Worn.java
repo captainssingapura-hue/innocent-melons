@@ -36,6 +36,13 @@ public record Worn() {
                 + "), log2(" + COARSENED + "))";
     }
 
+    /** The same, as finely as the picture was made. */
+    String finely(final String across, final String down, final String layer) {
+        return "textureLod(" + PICTURES + "[nonuniformEXT(int(" + WORN + "))], vec3(" + across + ", " + down + ", " +
+                layer
+                + "), 0.0)";
+    }
+
     /** {@code sample}, and the picture the thing there wears. */
     public Sample given(final Sample sample, final Layers picture) {
         return sample.wearing(picture);

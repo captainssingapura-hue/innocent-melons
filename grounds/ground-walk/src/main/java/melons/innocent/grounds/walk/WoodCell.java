@@ -1,5 +1,6 @@
 package melons.innocent.grounds.walk;
 
+import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Relief;
@@ -40,6 +41,11 @@ record WoodCell(Relief land, int column, int row) {
     private WoodCell(final Relief land, final WoodCell first, final Spot spot) {
         this(land, (int) Math.floor((spot.across() - first.across()) / SIZE), (int) Math.floor((spot.along() - first
                 .along()) / SIZE));
+    }
+
+    /** Where its least corner is, at the level heights are counted from. */
+    Vec3 corner() {
+        return new Vec3(across(), 0, along());
     }
 
     double middle() {

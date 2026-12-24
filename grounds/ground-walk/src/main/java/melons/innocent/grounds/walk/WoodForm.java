@@ -33,6 +33,15 @@ interface WoodForm {
     /** What the mesh is of, read where each of its points says in the picture it is. */
     Surface surface();
 
+    /**
+     * {@code tree}, the surface of a tree drawn by itself, as dark as the picture its cell wears says it is there among
+     * the others: of the sun's light, and where {@code sky} of the open sky's. Its points are said from the cell's least
+     * corner ({@link com.example.fxsuite.vulkan.term.Stands}). As it is, for a form whose picture says nothing of that.
+     */
+    default Surface among(final Surface tree, final boolean sky) {
+        return tree;
+    }
+
     /** What the pictures of any wood come to from afar, more or less: what answers a ray that meets one. */
     Layers afar();
 

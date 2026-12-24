@@ -45,6 +45,8 @@
         <module>ground-houses</module>
         <!-- A land's stand-in houses as true ones: a whole village of frame houses, gone about and walked into. -->
         <module>ground-villages</module>
+        <!-- A land's woods in winter: bare trees twig by twig near by, and one mass lying on the land further off. -->
+        <module>ground-winter</module>
         <!-- One piece of real land by itself, and the techniques it is shown by: what the bakery bench shows. -->
         <module>ground-pieces</module>
     </modules>

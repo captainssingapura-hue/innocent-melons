@@ -11,6 +11,7 @@ import com.example.fxsuite.vulkan.term.Point;
 import com.example.fxsuite.vulkan.term.Real;
 import com.example.fxsuite.vulkan.term.Seen;
 import com.example.fxsuite.vulkan.term.Share;
+import com.example.fxsuite.vulkan.term.Stands;
 import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.term.Upon;
 
@@ -68,6 +69,16 @@ record WoodWorn() implements WoodForm {
         return new Surface(baked.colour(), List.of(), new Colour(0, 0, 0), 1).facing(level.facing(baked.facing()).mixed(
                 new Upon().out(), wall)).shaded(new Pictured(0, at.across(), at.up()).solid().times(lit), baked
                         .facing().length().least(new Real(1)).times(baked.sunned(level)).mixed(lit, wall));
+    }
+
+    /** Read straight under where a point of the tree is: what lies highest there is most often that tree's own crown. */
+    @Override
+    public Surface among(final Surface tree, final boolean sky) {
+        final Point at = new Stands().at();
+        final Real across = at.across().over(WoodCell.SIZE).held(0, 1);
+        final Real down = new Real(1).less(at.along().over(WoodCell.SIZE)).held(0, 1);
+        final Baked baked = new Baked(List.of(Fact.COLOUR, Fact.FACING, Fact.HORIZON), across, down);
+        return tree.shaded(sky ? new Pictured(0, across, down).solid() : new Real(1), baked.sunned(new Level()));
     }
 
     @Override

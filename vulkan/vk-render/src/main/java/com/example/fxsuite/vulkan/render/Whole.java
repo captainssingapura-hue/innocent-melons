@@ -144,6 +144,14 @@ public final class Whole implements AutoCloseable {
 
     /** It drawn as every one of {@code copies}, but what of it is seen through; or, gathered for rays, standing so. */
     public void drawn(final Pass pass, final Camera camera, final Copies copies) {
+        drawn(pass, camera, copies, new Mat4(), 0);
+    }
+
+    /**
+     * The same, its copies placed from where {@code stands} says, and every piece that wears no picture of its own
+     * wearing the one at {@code wears} in the card's list, if any.
+     */
+    public void drawn(final Pass pass, final Camera camera, final Copies copies, final Mat4 stands, final int wears) {
         if (pass.gathers()) {
             if (!standing) {
                 return;
@@ -151,26 +159,27 @@ public final class Whole implements AutoCloseable {
             for (int which = 0; which < solid.size(); which++) {
                 final Lying lying = solid.get(which);
                 final Alike first = lying.draws().getFirst().alike();
-                pass.stood(lying.shape().sent(), first.look().told(new Mat4(), camera, 1, first.tint()),
+                pass.stood(lying.shape().sent(), first.look().told(stands, camera, 1, first.tint()),
                         answers.get(which), copies);
             }
         } else {
-            drawn(pass, camera, copies, solid);
+            drawn(pass, camera, copies, solid, stands, wears);
         }
     }
 
     /** What of it is seen through, the same way, after everything that is not. */
     public void seenThrough(final Pass pass, final Camera camera, final Copies copies) {
         if (!pass.gathers()) {
-            drawn(pass, camera, copies, clear);
+            drawn(pass, camera, copies, clear, new Mat4(), 0);
         }
     }
 
-    private void drawn(final Pass pass, final Camera camera, final Copies copies, final List<Lying> all) {
+    private void drawn(final Pass pass, final Camera camera, final Copies copies, final List<Lying> all,
+                       final Mat4 stands, final int wears) {
         for (final Lying lying : all) {
             for (final Drawn one : lying.draws()) {
-                final Filling told = one.alike().look().told(new Mat4(), camera, 1, one.alike().tint(), one
-                        .alike().wears());
+                final Filling told = one.alike().look().told(stands, camera, 1, one.alike().tint(), one
+                        .alike().wears() == 0 ? wears : one.alike().wears());
                 one.alike().look().drawn(pass, lying.shape(), one.part(), told, copies);
             }
         }

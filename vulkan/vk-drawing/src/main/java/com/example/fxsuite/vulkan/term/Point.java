@@ -25,6 +25,16 @@ public record Point(Node node) {
         return new Point(new Three(node).times(new Three(across, up, along)).node());
     }
 
+    /** The place so {@code far} on from it as {@code way} goes in one. */
+    public Point on(final Point way, final Real far) {
+        return new Point(new Three(node).plus(new Three(way.node).scaled(far)).node());
+    }
+
+    /** Each of its numbers {@code by} times as much. */
+    public Point times(final Real by) {
+        return new Point(new Three(node).scaled(by).node());
+    }
+
     public Real across() {
         return new Three(node).picked(Shaped.FIRST);
     }

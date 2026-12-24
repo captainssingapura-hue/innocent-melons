@@ -49,6 +49,23 @@ final class ValleySeen implements AutoCloseable {
         return card;
     }
 
+    Asked asked() {
+        return asked;
+    }
+
+    Viewing viewing() {
+        return viewing;
+    }
+
+    RealLand land() {
+        return real;
+    }
+
+    /** Another view of it in the same light, whose sun's own picture covers so many metres round the eye. */
+    Viewing wider(final double metres) {
+        return new Viewing(card, new Laid().asking(card.rays()), asked, metres);
+    }
+
     WorksPlace place() {
         return place;
     }

@@ -78,6 +78,11 @@ public record Real(Node node) {
         return both(Pairwise.RAISED, new Real(power));
     }
 
+    /** This, more than nothing, to the power of {@code power}, which may be another at each point. */
+    public Real raised(final Real power) {
+        return both(Pairwise.RAISED, power);
+    }
+
     /** The whole number at or below it. */
     public Real floored() {
         return alone(Single.FLOORED);
@@ -95,6 +100,15 @@ public record Real(Node node) {
     /** The angle whose cosine it is: from 0 to pi. */
     public Real arc() {
         return alone(Single.ARC);
+    }
+
+    /**
+     * What is left of light that has gone through so much of what takes a like share of it from each like stretch of
+     * its
+     * way: all, of none; a little over a third, of one; next to none, of five.
+     */
+    public Real left() {
+        return alone(Single.NEGATED).alone(Single.GROWN);
     }
 
     public Real root() {

@@ -3,6 +3,7 @@ package com.example.fxsuite.vulkan.render;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Part;
 import com.example.fxsuite.vulkan.device.Sent;
+import com.example.fxsuite.vulkan.form.Levelled;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.form.Packed;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -37,6 +38,14 @@ public final class Shaped implements AutoCloseable {
      */
     public Shaped(final Card card, final Laid laid, final Mesh form, final List<Part> groups) {
         this.sent = card.sent(new Packed(laid.point(), form), groups);
+    }
+
+    /**
+     * {@code form} on {@code card}, each of its points with the height it slides from: for a look whose points slide.
+     * A ray meets it where its points are at their own heights, however far they have slid as it is drawn.
+     */
+    public Shaped(final Card card, final Laid laid, final Levelled form) {
+        this.sent = card.sent(new Packed(laid.point(), form));
     }
 
     /** The form as the card has it, for a look to draw. */

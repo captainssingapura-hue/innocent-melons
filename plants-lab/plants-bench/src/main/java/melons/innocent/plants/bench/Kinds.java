@@ -8,14 +8,15 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Which kinds of tree are on show: one kind, or all three mixed. The bench grows two trees of each kind
+ * Which kinds of tree are on show: one kind, or three mixed. The bench grows two trees of each kind
  * ({@link #grown}), and a tree on show is one of those, by its number among them.
  */
 public enum Kinds {
     OAK("Oak", Kind.OAK),
     WALNUT("Walnut", Kind.WALNUT),
     BIRCH("White birch", Kind.BIRCH),
-    MIXED("All three, mixed", null);
+    PINE("Chinese pine", Kind.PINE),
+    MIXED("Oak, walnut and birch, mixed", null);
 
     /** How many trees of each kind the bench grows. */
     private static final int EACH = 2;
@@ -35,10 +36,15 @@ public enum Kinds {
         return title;
     }
 
-    /** The trees the bench grows: two of each kind, numbers 1 and 2, the oaks first, then walnuts, then birches. */
+    /** The kinds the bench grows trees of, in order: those that are mixed first. */
+    private List<Kind> each() {
+        return List.of(Kind.OAK, Kind.WALNUT, Kind.BIRCH, Kind.PINE);
+    }
+
+    /** The trees the bench grows: two of each kind, numbers 1 and 2, the oaks first and the pines last. */
     public List<WoodDrawn.Grown> grown() {
         final List<WoodDrawn.Grown> grown = new ArrayList<>();
-        for (final Kind each : List.of(Kind.OAK, Kind.WALNUT, Kind.BIRCH)) {
+        for (final Kind each : each()) {
             for (int number = 1; number <= EACH; number++) {
                 grown.add(new WoodDrawn.Grown(each, each.tree(number)));
             }
@@ -48,12 +54,12 @@ public enum Kinds {
 
     /** The first tree grown of these kinds, by its number among {@link #grown}: for mixed, the first oak. */
     public int first() {
-        return kind == null ? 0 : kind.ordinal() * EACH;
+        return kind == null ? 0 : each().indexOf(kind) * EACH;
     }
 
     /** Some tree grown of these kinds, chosen by {@code chance}, by its number among {@link #grown}. */
     public int any(final Random chance) {
-        final int of = kind == null ? chance.nextInt(THREE) : kind.ordinal();
+        final int of = kind == null ? chance.nextInt(THREE) : each().indexOf(kind);
         return of * EACH + chance.nextInt(EACH);
     }
 }

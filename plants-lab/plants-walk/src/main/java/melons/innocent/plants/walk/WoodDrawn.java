@@ -1,5 +1,6 @@
 package melons.innocent.plants.walk;
 
+import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.texture.materials.Shades;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
@@ -77,6 +78,8 @@ public final class WoodDrawn implements AutoCloseable {
     private final List<StagedTree> trees = new ArrayList<>();
     private final Map<Kind, Looked> barks = new EnumMap<>(Kind.class);
     private final Map<Double, Looked> hazes = new LinkedHashMap<>();
+    /** What an evergreen's needles are drawn in, where any of the trees is one. */
+    private Optional<Looked> foliage = Optional.empty();
     private final List<Map<Stage, Copies>> copies = new ArrayList<>();
     /** The far trees, as copies, by which grown tree each is: drawn, not gathered for rays. */
     private final List<Copies> far = new ArrayList<>();
@@ -118,6 +121,10 @@ public final class WoodDrawn implements AutoCloseable {
                 final Surface bark = new Shades().of(new Barks().of(tree.kind()));
                 if (!barks.containsKey(tree.kind())) {
                     barks.put(tree.kind(), new Looked(card, new Look(laid, bark)));
+                }
+                if (tree.kind().evergreen() && foliage.isEmpty()) {
+                    foliage = Optional.of(new Looked(card, new Look(laid,
+                            new Shades().of(new Materials.PineNeedles()))));
                 }
                 trees.add(new StagedTree(card, laid, tree.tree(), bark, levels));
                 final Map<Stage, Copies> each = new EnumMap<>(Stage.class);
@@ -180,16 +187,22 @@ public final class WoodDrawn implements AutoCloseable {
      */
     public void drawn(final Pass pass, final Camera camera) {
         chosen(camera);
-        final Mat4 middle = planting.middle();
         for (int grown = 0; grown < trees.size(); grown++) {
             for (final Stage stage : Stage.values()) {
-                barks.get(kinds.get(grown)).drawn(pass, trees.get(grown).wood(stage), middle, camera, 1,
-                        new Vec3(1, 1, 1), copies.get(grown).get(stage));
+                solid(pass, camera, grown, stage, copies.get(grown).get(stage));
             }
             // the far trees' trunks, their coarsest wood: it hides what is behind it, so needs no sorting
-            barks.get(kinds.get(grown)).drawn(pass, trees.get(grown).wood(Stage.WHOLE), middle, camera, 1,
-                    new Vec3(1, 1, 1), far.get(grown));
+            solid(pass, camera, grown, Stage.WHOLE, far.get(grown));
         }
+    }
+
+    /** What is solid of grown tree {@code grown} at {@code stage}, its wood and its needles, at {@code these}. */
+    private void solid(final Pass pass, final Camera camera, final int grown, final Stage stage, final Copies these) {
+        final StagedTree tree = trees.get(grown);
+        final Vec3 untinted = new Vec3(1, 1, 1);
+        barks.get(kinds.get(grown)).drawn(pass, tree.wood(stage), planting.middle(), camera, 1, untinted, these);
+        tree.needles(stage).ifPresent(needles -> foliage.orElseThrow().drawn(pass, needles, planting.middle(), camera,
+                1, untinted, these));
     }
 
     /** Each tree chosen for {@code camera} and its copies filled: once for a camera, however many passes ask. */
@@ -252,6 +265,8 @@ public final class WoodDrawn implements AutoCloseable {
         copies.clear();
         trees.reversed().forEach(StagedTree::close);
         trees.clear();
+        foliage.ifPresent(Looked::close);
+        foliage = Optional.empty();
         barks.values().forEach(Looked::close);
         barks.clear();
     }

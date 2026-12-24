@@ -29,6 +29,7 @@ final class Wooded implements AutoCloseable {
     private Gallery.Room room;
     private boolean asked;
     private boolean wished;
+    private boolean needed;
     private boolean baked;
     private double away;
     private long worn;
@@ -80,6 +81,7 @@ final class Wooded implements AutoCloseable {
         room = null;
         asked = false;
         wished = false;
+        needed = false;
         baked = false;
     }
 
@@ -92,9 +94,9 @@ final class Wooded implements AutoCloseable {
         this.asked = now;
     }
 
-    /** Whether it is to be drawn as its sheet as soon as it has one: it would be, and there is room for its picture. */
+    /** Whether its sheet is wanted as soon as may be: it goes by it, and there is room for its picture. */
     boolean wanted() {
-        return wished && room.granted();
+        return needed && room.granted();
     }
 
     /** Whether it would be, by how far off it is. */
@@ -102,10 +104,14 @@ final class Wooded implements AutoCloseable {
         return wished;
     }
 
-    /** Whether it would be is said: its picture asked for as much as it is near, or not at all. */
-    void wished(final boolean now) {
+    /**
+     * Whether it would be drawn as its sheet is said, and whether its trees go by its picture {@code besides}: its
+     * picture asked for as much as it is near, or not at all.
+     */
+    void wished(final boolean now, final boolean besides) {
         this.wished = now;
-        if (room != null && now) {
+        this.needed = now || besides;
+        if (room != null && needed) {
             room.wanted(away);
         } else if (room != null) {
             room.unwanted();

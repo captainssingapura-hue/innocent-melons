@@ -12,7 +12,12 @@ public enum Reading implements Op {
     /** Its red, green and blue there. */
     COLOURED(3, ".rgb"),
     /** Its fourth number there, as one number: how solid it is. */
-    SOLID(1, ".a");
+    SOLID(1, ".a"),
+    /**
+     * Its red, green and blue there as finely as it was made, however much of it a pixel covers: for numbers that are
+     * kept in more than one of them, and would come out wrong of a picture brought down.
+     */
+    FINELY(3, ".rgb");
 
     private static final int SOLIDITY = 3;
 
@@ -46,6 +51,9 @@ public enum Reading implements Op {
 
     @Override
     public String written(final List<String> of) {
-        return new Worn().read(of.get(0), of.get(1), of.get(2)) + picked;
+        final Worn worn = new Worn();
+        return (this == FINELY ? worn.finely(of.get(0), of.get(1), of.get(2)) : worn.read(of.get(0), of.get(1),
+                of.get(2)))
+                + picked;
     }
 }

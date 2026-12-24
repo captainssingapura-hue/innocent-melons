@@ -11,6 +11,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Reckoning;
 import com.example.fxsuite.vulkan.term.Sample;
 import com.example.fxsuite.vulkan.term.Seen;
+import com.example.fxsuite.vulkan.term.Stands;
 import com.example.fxsuite.vulkan.term.Worn;
 import com.example.fxsuite.vulkan.view.Camera;
 
@@ -34,6 +35,9 @@ import java.util.Optional;
  * <p>A subject whose surface reads a picture wears {@code worn}. It is read as finely as it was made, however much of
  * it a pixel covers, so what is drawn is the card's only where the subject is seen from near enough that a pixel covers
  * no more than one of its points.
+ *
+ * <p>A look whose points slide is drawn with the mesh as it is handed: whoever wants it as the card draws it hands it
+ * as it has slid ({@link com.example.fxsuite.vulkan.form.Levelled#slid}), by the look's own rule.
  */
 public record Worked(Look look, Mesh form, Vec3 placed, Camera camera, Light light, Vec3 sky, double coarsened,
                      Vec3 tint, Optional<Layers> worn) {
@@ -121,7 +125,7 @@ public record Worked(Look look, Mesh form, Vec3 placed, Camera camera, Light lig
         final Vec3 below = spread(flat.at(x, y + 1).at().minus(here.at()));
         final double covers = beside.plus(below).length() * coarsened;
         final Lit lighting = look.lighting();
-        final Sample bare = new Seen().sample(here.at(), covers);
+        final Sample bare = new Stands().given(new Seen().sample(here.at(), covers), camera.from(placed));
         final Sample there = worn.map(layers -> new Worn().given(bare, layers)).orElse(bare);
         final Sample formed = lighting.given(there, here.faces(), here.from(), light, tint);
         // a surface that says for itself which way it faces is asked first, and lit as it says

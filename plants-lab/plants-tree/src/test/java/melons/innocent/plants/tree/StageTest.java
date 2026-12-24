@@ -75,7 +75,9 @@ class StageTest {
             for (final Stage stage : Stage.values()) {
                 final Pruned pruned = new Pruned(tree, stage);
                 final int wood = pruned.wood().triangles();
-                final int haze = pruned.hazes(levels).values().stream().mapToInt(mesh -> mesh.triangles()).sum();
+                // an evergreen's crown is its needles, solid, and not a haze of twigs
+                final int haze = kind.evergreen() ? new Needled(tree, stage).formed().triangles()
+                        : pruned.hazes(levels).values().stream().mapToInt(mesh -> mesh.triangles()).sum();
                 assertTrue(wood <= woodBefore, kind + " " + stage + ": kept wood " + wood + " after " + woodBefore);
                 // a kind whose twigs are thick drops little of them at the first stage, and gains its clumps
                 assertTrue(stage.ordinal() < Stage.BOUGHS.ordinal() || wood + haze < before,

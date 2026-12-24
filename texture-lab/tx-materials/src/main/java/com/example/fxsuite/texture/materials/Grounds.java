@@ -50,7 +50,13 @@ public enum Grounds {
      * A wood seen from over it: crowns some metres across, each its own green, darker between them, a few paler
      * where the light is caught, and whole stands of another green; it shines nowhere.
      */
-    CANOPY("#40572f", "#2b3d22", 520, true, 0.7, "#5d7740", 140, 0.16, "#4c5e31", 9000, 0);
+    CANOPY("#40572f", "#2b3d22", 520, true, 0.7, "#5d7740", 140, 0.16, "#4c5e31", 9000, 0),
+    /**
+     * Snow as it has fallen and lain: white, a little blue where the wind has packed it in slabs some metres
+     * across, drifting toward a greyer white over tens of metres, with a few crystals that catch the light; it
+     * shines hardly at all.
+     */
+    SNOW("#f3f5f9", "#dbe3ee", 320, false, 0.45, "#ffffff", 0.4, 0.05, "#e6ebf2", 2600, 0.06);
 
     /** How far a drift goes toward its colour. */
     private static final double DRIFTED = 0.6;
