@@ -107,6 +107,12 @@ public final class HouseKinds {
         return all.size();
     }
 
+    /** How high one of them is from the ground it stands on to its top, in centimetres. */
+    public double high(final int kind) {
+        final Bounds all = things.get(kind).bounds();
+        return all.most().up() - all.least().up();
+    }
+
     public String said(final int kind) {
         return all.get(kind).said();
     }
