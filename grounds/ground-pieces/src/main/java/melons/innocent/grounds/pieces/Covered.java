@@ -2,13 +2,14 @@ package melons.innocent.grounds.pieces;
 
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Canvas;
+import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.render.Framed;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.worked.Daylight;
 
-import java.util.Optional;
+import java.util.function.BiConsumer;
 
 /**
  * How much of a picture a place really covers: counted, pixel by pixel, on a picture of it before a sky of a colour
@@ -23,14 +24,14 @@ public record Covered(int pixels, int across, int down, boolean whole) {
 
     /**
      * What is counted on the picture {@code canvas} of {@code place}, readied already, as {@code seen} sees it: all of
-     * it, or without what {@code less} hides, where that is said.
+     * it but what whatever {@code less} draws hides.
      */
     public Covered(final Canvas canvas, final Laid laid, final Place place, final Camera seen,
-                   final Optional<CutSide> less) {
+                   final BiConsumer<Pass, Camera> less) {
         canvas.drawn(new Vec3(1, 0, 1), new Framed(laid, seen, new Daylight().light()).filling((double) canvas.width()
                 / canvas.height()), pass -> {
                     place.drawn(pass, seen);
-                    less.ifPresent(side -> side.drawn(pass, seen));
+                    less.accept(pass, seen);
                     place.seenThrough(pass, seen);
                 });
         this(canvas.pixels(), canvas.width(), canvas.height());

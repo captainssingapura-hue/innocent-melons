@@ -15,6 +15,8 @@ import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.grounds.core.Relief;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.function.BiPredicate;
 
 /**
  * What hides the cut sides of a piece that stands by itself, for whoever counts how much of a picture it covers: they
@@ -26,14 +28,22 @@ public final class CutSide implements AutoCloseable {
     private static final double STEP = 200;
     private static final double OUT = 20;
 
-    private final Formed strip;
+    /** The strip; nothing, for one with no side to hide. */
+    private final Optional<Formed> strip;
 
+    /** All four of the sides of {@code land}. */
     public CutSide(final Card card, final Laid laid, final Relief land) {
-        this.strip = new Formed(card, new Look(laid, new Surface(new Colour(0, 0, 0), List.of(), new Colour(0, 0, 0), 1)
-                .glowing(new Colour(1, 0, 1))), mesh(land));
+        this(card, laid, land, (across, along) -> true);
     }
 
-    private Mesh mesh(final Relief land) {
+    /** Those of its sides {@code of} says, told how far across and along each faces: one, nothing or less by one. */
+    public CutSide(final Card card, final Laid laid, final Relief land, final BiPredicate<Integer, Integer> of) {
+        final Mesh mesh = mesh(land, of);
+        this.strip = mesh.triangles() == 0 ? Optional.empty() : Optional.of(new Formed(card, new Look(laid, new Surface(
+                new Colour(0, 0, 0), List.of(), new Colour(0, 0, 0), 1).glowing(new Colour(1, 0, 1))), mesh));
+    }
+
+    private Mesh mesh(final Relief land, final BiPredicate<Integer, Integer> of) {
         final double half = land.side() / 2;
         final double foot = land.foot().orElseThrow() - OUT;
         final Forming forming = new Forming(new Vec3(0, foot, 0));
@@ -41,6 +51,9 @@ public final class CutSide implements AutoCloseable {
             final double way = side * Math.PI / 2;
             final Vec3 out = new Vec3(Math.round(Math.sin(way)), 0, Math.round(Math.cos(way)));
             final Vec3 along = new Vec3(out.z(), 0, -out.x());
+            if (!of.test((int) out.x(), (int) out.z())) {
+                continue;
+            }
             for (double at = -half; at < half - 1e-6; at += STEP) {
                 final int first = forming.point(top(land, out, along, at), out);
                 forming.point(top(land, out, along, Math.min(half, at + STEP)), out);
@@ -62,12 +75,13 @@ public final class CutSide implements AutoCloseable {
         return new Vec3(of.x(), foot, of.z());
     }
 
-    void drawn(final Pass pass, final Camera camera) {
-        strip.drawn(pass, new Mat4(), camera, 1);
+    /** Drawn by {@code pass} as {@code camera} sees it. */
+    public void drawn(final Pass pass, final Camera camera) {
+        strip.ifPresent(one -> one.drawn(pass, new Mat4(), camera, 1));
     }
 
     @Override
     public void close() {
-        strip.close();
+        strip.ifPresent(Formed::close);
     }
 }
