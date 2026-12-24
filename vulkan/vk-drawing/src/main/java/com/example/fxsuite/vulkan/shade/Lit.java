@@ -132,6 +132,9 @@ public record Lit(Layout passed, Layout frame, String held) {
         final Real square = faces.dot(toEye).most(new Real(0));
         final Colour unflaked = surface.flakes().map(flakes -> said(surface.colour(), surface, truly)
                 .scaled(flakes.dulled(square))).orElse(said(surface.colour(), surface, truly));
+        if (surface.veils().isPresent()) {
+            return unflaked.scaled(surface.veils().get().held(0, 1));
+        }
         return !surface.seenThrough() ? unflaked
                 : unflaked.scaled(surface.haze() ? hazed(surface, square) : new Real(1).less(through(surface)));
     }
@@ -189,6 +192,9 @@ public record Lit(Layout passed, Layout frame, String held) {
     public Real hides(final Surface surface) {
         if (!surface.seenThrough()) {
             return new Real(1);
+        }
+        if (surface.veils().isPresent()) {
+            return surface.veils().get().held(0, 1);
         }
         final Direction faces = new Direction(new Given(faces(surface), 3)).unit();
         final Direction toEye = new Point(new Given(FROM, 3)).back();

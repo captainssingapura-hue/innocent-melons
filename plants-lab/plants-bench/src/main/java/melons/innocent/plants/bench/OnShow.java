@@ -69,8 +69,9 @@ public record OnShow(Subject subject, Kinds kinds, Optional<Stage> stage, boolea
     public List<WoodDrawn.Planted> planted() {
         final List<WoodDrawn.Planted> planted = new ArrayList<>();
         if (beside) {
-            planted.addAll(standing(new Vec3(-half(), 0, 0),
-                    subject == Subject.AREA ? Optional.empty() : Optional.of(Stage.FINE)));
+            // beside a mass, which has no stage, the stage held is that of its trees
+            planted.addAll(standing(new Vec3(-half(), 0, 0), joined.massed() ? stage
+                    : subject == Subject.AREA ? Optional.empty() : Optional.of(Stage.FINE)));
         }
         if (joined == Joined.APART) {
             planted.addAll(standing(where(), stage));
@@ -97,6 +98,11 @@ public record OnShow(Subject subject, Kinds kinds, Optional<Stage> stage, boolea
                 : subject.planted(kinds, middle, held, rows);
     }
 
+    /** How far across what is on show is, square on, in centimetres: what its trees stand in. */
+    double wide() {
+        return subject == Subject.AREA ? across * METRE : subject.apart(rows) - subject.apart(0);
+    }
+
     /** Where what is on show stands: at the middle; or, beside the same, on the right of it. */
     public Vec3 where() {
         return beside ? new Vec3(half(), 0, 0) : new Vec3(0, 0, 0);
@@ -121,6 +127,7 @@ public record OnShow(Subject subject, Kinds kinds, Optional<Stage> stage, boolea
         };
         final String named = level().name().toLowerCase(Locale.ROOT).replace('_', ' ');
         final String how = joined == Joined.AS_ONE ? "all as one mesh, at " + named
+                : joined.massed() ? joined.title().toLowerCase(Locale.ROOT)
                 : stage.map(held -> "held at " + named).orElse("at the stage its distance calls for");
         return what + ", " + kinds.title().toLowerCase(Locale.ROOT) + ", " + how
                 + (beside ? "; the same on its left, tree by tree" : "");

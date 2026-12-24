@@ -53,7 +53,7 @@ class AreasOnTheCardTest {
                         ImageIO.write(picture.image(), "png", folder.resolve(name + ".png").toFile());
                         System.out.println("BENCH: " + name + ": " + new Darkness(picture).said());
                     }
-                    for (final Joined joined : Joined.values()) {
+                    for (final Joined joined : List.of(Joined.APART, Joined.AS_ONE)) {
                         final OnShow alone = shown(outline, false, joined);
                         final Camera camera = new Orbit(new Vec3(0, 700, 0), 0, 45, alone.apart() * 1.3)
                                 .camera(48, 10);

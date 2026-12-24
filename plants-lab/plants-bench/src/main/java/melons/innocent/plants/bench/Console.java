@@ -48,7 +48,7 @@ public final class Console {
     private final OnShow first;
     private final LightBoard light;
     /** How far across an area the window offers, in metres. */
-    private final List<Integer> widths = List.of(25, 50, 100, 150, 200, 300, 400, 500);
+    private final List<Integer> widths = List.of(25, 50, 100, 150, 200, 250, 300, 400, 500);
 
     /** A console on {@code bus}, its light asking {@code asked}, with {@code first} on show to begin with. */
     public Console(final Bus bus, final Asked asked, final OnShow first) {
