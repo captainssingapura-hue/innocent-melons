@@ -22,7 +22,7 @@ import java.util.stream.Stream;
  * @param size      which size it is of
  */
 public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thicknesses thick, RearKind kind,
-                          FrameSize size) {
+                          FrameSize size) implements LadderFrame {
 
     /** One of {@code size}, as that has it. */
     public PickupFrame(final FrameSize size) {
@@ -56,6 +56,7 @@ public record PickupFrame(double wheelbase, double ground, Pressed pressed, Thic
     }
 
     /** The same, {@code part} {@code centimetres} thick: as wide and as deep outside, so only its walls change. */
+    @Override
     public PickupFrame thickened(final Leaf<?> part, final double centimetres) {
         return new PickupFrame(wheelbase, ground, pressed, thick.with(part, centimetres), kind, size);
     }

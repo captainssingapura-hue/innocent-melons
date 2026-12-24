@@ -33,6 +33,7 @@ public final class AxleParts {
     public record RadiusArm() implements Leaf<Links> { public Links parent() { return new Links(); } }
     public record PanhardRod() implements Leaf<Links> { public Links parent() { return new Links(); } }
     public record BallJoint() implements Leaf<Links> { public Links parent() { return new Links(); } }
+    public record AxleBeam() implements Leaf<Links> { public Links parent() { return new Links(); } }
 
     // RollControl: what keeps the body from leaning in a bend
     public record RollControl() implements L2<Suspension> { public Suspension parent() { return new Suspension(); } }
@@ -50,6 +51,7 @@ public final class AxleParts {
     public record Springs() implements L2<Suspension> { public Suspension parent() { return new Suspension(); } }
     public record CoilSpring() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
     public record AirSpring() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
+    public record AirSpringPiston() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
     public record LeafSpring() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
     public record SpringClamps() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
     public record SpringShackle() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
@@ -82,6 +84,7 @@ public final class AxleParts {
     public record WheelHub() implements Leaf<WheelEnds> { public WheelEnds parent() { return new WheelEnds(); } }
     public record RoadWheel() implements Leaf<WheelEnds> { public WheelEnds parent() { return new WheelEnds(); } }
     public record Tyre() implements Leaf<WheelEnds> { public WheelEnds parent() { return new WheelEnds(); } }
+    public record KingPin() implements Leaf<WheelEnds> { public WheelEnds parent() { return new WheelEnds(); } }
 
     // Brakes: what slows a wheel, and holds it when stood
     public record Brakes() implements L1<VehiclePart> { public VehiclePart parent() { return new VehiclePart(); } }
@@ -89,6 +92,7 @@ public final class AxleParts {
     public record BrakeShield() implements Leaf<Brakes> { public Brakes parent() { return new Brakes(); } }
     public record BrakeCaliper() implements Leaf<Brakes> { public Brakes parent() { return new Brakes(); } }
     public record ParkingBrakeMotor() implements Leaf<Brakes> { public Brakes parent() { return new Brakes(); } }
+    public record BrakeChamber() implements Leaf<Brakes> { public Brakes parent() { return new Brakes(); } }
 
     // Steering: what turns the wheels to where the driver asks
     public record Steering() implements L1<VehiclePart> { public VehiclePart parent() { return new VehiclePart(); } }
@@ -96,4 +100,5 @@ public final class AxleParts {
     public record TieRod() implements Leaf<Steering> { public Steering parent() { return new Steering(); } }
     public record DragLink() implements Leaf<Steering> { public Steering parent() { return new Steering(); } }
     public record PitmanArm() implements Leaf<Steering> { public Steering parent() { return new Steering(); } }
+    public record SteeringArm() implements Leaf<Steering> { public Steering parent() { return new Steering(); } }
 }

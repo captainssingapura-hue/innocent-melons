@@ -9,9 +9,10 @@ import com.example.fxsuite.taxonomy.Taxonomy;
 import java.util.List;
 
 /**
- * Frame parts: the kinds of part a light pickup's ladder frame is broken down into, by what each does in it. Its
- * rails, in three pieces a side; its crossmembers; what carries its front and its rear suspension; what carries its
- * cab, its bed and its engine; and what is at its ends. Each kind is made, and looked at alone, before the next.
+ * Frame parts: the kinds of part a ladder frame is broken down into, a pickup's or a truck's, by what each does in
+ * it. Its rails, a pickup's in three pieces a side and a truck's in one; its crossmembers; what carries its front and
+ * its rear suspension; what carries its cab, its bed and its engine; and what is at its ends. Each kind is made, and
+ * looked at alone, before the next.
  *
  * <p>Each node is a record, its parent in its type; what each means is beside this class, in {@code FrameParts.md}.
  */
@@ -20,16 +21,17 @@ public record FrameParts() {
     /** The tree, read from its leaves, each node with its meaning. */
     public Taxonomy tree() {
         return new Taxonomy("frame parts", new FramePart(), List.of(
-                new FrontRail(), new MiddleRail(), new RearRail(),
+                new FrontRail(), new MiddleRail(), new RearRail(), new ChannelRail(),
                 new FrontCrossmember(), new EngineCrossmember(), new GearboxCrossmember(), new CabCrossmember(),
-                new AxleCrossmember(), new SpareWheelCrossmember(),
+                new AxleCrossmember(), new SpareWheelCrossmember(), new MiddleCrossmember(),
+                new RadiatorCrossmember(), new BumperCrossmember(), new EndCrossmember(), new CrossmemberGusset(),
                 new SpringTower(), new UpperArmBracket(), new LowerArmBracket(),
                 new SubframeMount(), new SpringHanger(), new TrailingArmBracket(), new SpringSeat(),
                 new DamperBracket(), new PanhardBracket(),
                 new CabMount(), new BedMount(), new EngineMountBracket(),
                 new DifferentialBracket(), new FuelTankBracket(), new ExhaustHook(),
                 new AntiRollBarBracket(),
-                new BumperBracket(), new TowHook()),
+                new BumperBracket(), new TowHook(), new FrontHorn()),
                 Meanings.INSTANCE.beside(FrameParts.class));
     }
 
@@ -42,6 +44,7 @@ public record FrameParts() {
     public record FrontRail() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
     public record MiddleRail() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
     public record RearRail() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
+    public record ChannelRail() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
 
     // Crossmembers: across it
     public record Crossmembers() implements L1<FramePart> { public FramePart parent() { return new FramePart(); } }
@@ -61,6 +64,21 @@ public record FrameParts() {
         public Crossmembers parent() { return new Crossmembers(); }
     }
     public record SpareWheelCrossmember() implements Leaf<Crossmembers> {
+        public Crossmembers parent() { return new Crossmembers(); }
+    }
+    public record MiddleCrossmember() implements Leaf<Crossmembers> {
+        public Crossmembers parent() { return new Crossmembers(); }
+    }
+    public record RadiatorCrossmember() implements Leaf<Crossmembers> {
+        public Crossmembers parent() { return new Crossmembers(); }
+    }
+    public record BumperCrossmember() implements Leaf<Crossmembers> {
+        public Crossmembers parent() { return new Crossmembers(); }
+    }
+    public record EndCrossmember() implements Leaf<Crossmembers> {
+        public Crossmembers parent() { return new Crossmembers(); }
+    }
+    public record CrossmemberGusset() implements Leaf<Crossmembers> {
         public Crossmembers parent() { return new Crossmembers(); }
     }
 
@@ -126,4 +144,5 @@ public record FrameParts() {
     public record Ends() implements L1<FramePart> { public FramePart parent() { return new FramePart(); } }
     public record BumperBracket() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
     public record TowHook() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
+    public record FrontHorn() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
 }

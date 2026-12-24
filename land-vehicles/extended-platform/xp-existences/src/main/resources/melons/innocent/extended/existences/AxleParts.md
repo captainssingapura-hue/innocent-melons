@@ -51,6 +51,10 @@ Keeps a live axle under the middle of the vehicle: hinged to the frame on one si
 
 Joins a link to a carrier so that it may both swing and turn.
 
+## AxleBeam
+
+One solid forging from wheel to wheel under a truck's front, dropped between them, its springs on it.
+
 ## RollControl
 
 What keeps the body from leaning in a bend.
@@ -78,6 +82,10 @@ Carries weight by the twist of a wound bar.
 ## AirSpring
 
 Carries weight on air shut in a bellows, so its height can be set by letting air in or out.
+
+## AirSpringPiston
+
+Stands under an air spring, and its bellows rolls down over it as it is pressed together.
 
 ## LeafSpring
 
@@ -167,6 +175,10 @@ Carries the tyre on the hub.
 
 Meets the road. The load on it, and the air in it, set its size.
 
+## KingPin
+
+The upright pin at the end of an axle beam that a steered wheel's carrier turns on.
+
 ## Brakes
 
 What slows a wheel, and holds it when stood.
@@ -187,6 +199,10 @@ Grips the disc.
 
 Closes the caliper, and leaves it closed, when the vehicle is left.
 
+## BrakeChamber
+
+Pushes a truck's caliper closed with air.
+
 ## Steering
 
 What turns the wheels to where the driver asks.
@@ -206,3 +222,7 @@ Carries the steering gear's push across to a live axle, whose carriers a tie rod
 ## PitmanArm
 
 The arm on the steering gear's shaft, which swings the drag link.
+
+## SteeringArm
+
+Reaches from a wheel's carrier to the rod that turns it.

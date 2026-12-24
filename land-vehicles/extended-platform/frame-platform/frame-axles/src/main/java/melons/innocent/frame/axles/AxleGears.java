@@ -25,7 +25,8 @@ import java.util.Map;
  * The gears in a live axle's case: the pinion, its bearings on its shaft and the flange the propeller shaft is bolted
  * to at its end; and the crown wheel, on whichever side of the pinion turns the wheels ahead as the engine turns, on a
  * cage round the four gears that share the turning between the two shafts: to the pinion's right in a front axle, whose
- * propeller shaft comes from behind, to its left in a rear one. They are drawn as cones, their teeth not drawn.
+ * propeller shaft comes from behind, to its left in a rear one; and the other way where gears before the pinion turn it
+ * backwards. They are drawn as cones, their teeth not drawn.
  *
  * @param in     where they are
  * @param shapes what they are shaped with
@@ -109,7 +110,7 @@ record AxleGears(Geared in, Shapes shapes) {
         final double wide = SIDE * big;
         final Vec3 pin = UP.times(cage - 0.8);
         final List<Mesh> made = new ArrayList<>(List.of(
-                turned(ACROSS.times(-in.way()), new Spot(faced, size().face()),
+                turned(ACROSS.times(in.hand()), new Spot(faced, size().face()),
                         new Spot(size().big() + OFF, size().crown()), new Spot(THICK * big, size().crown()),
                         new Spot(THICK * big, cage), new Spot(faced, cage)),
                 turned(ACROSS, new Spot(-wide, cage - SHELL), new Spot(-wide, cage), new Spot(wide, cage),
@@ -146,7 +147,7 @@ record AxleGears(Geared in, Shapes shapes) {
     /** Both as they turn with the propeller {@code shaft}, the axle standing. */
     List<Spinning> turning(final String shaft) {
         return List.of(new Spinning(in.called() + PINION, new Hinge(in.nose(0), around().flange().way()), shaft,
-                in.way()), new Spinning(in.called() + CROWN, new Hinge(in.middle(), ACROSS), shaft,
+                -in.hand()), new Spinning(in.called() + CROWN, new Hinge(in.middle(), ACROSS), shaft,
                 1 / size().ratio()));
     }
 
