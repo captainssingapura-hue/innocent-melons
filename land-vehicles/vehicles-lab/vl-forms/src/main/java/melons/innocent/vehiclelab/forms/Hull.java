@@ -1,6 +1,4 @@
-package melons.innocent.glm.engine;
-
-import melons.innocent.vehiclelab.forms.Spot;
+package melons.innocent.vehiclelab.forms;
 
 import java.util.ArrayList;
 import java.util.List;

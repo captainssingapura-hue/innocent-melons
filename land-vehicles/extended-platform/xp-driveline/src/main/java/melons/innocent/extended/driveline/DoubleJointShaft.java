@@ -9,6 +9,7 @@ import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
+import melons.innocent.vehiclelab.forms.Lathed;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.forms.Spot;
 

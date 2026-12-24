@@ -1,9 +1,8 @@
-package melons.innocent.extended.driveline;
+package melons.innocent.vehiclelab.forms;
 
 import com.example.fxsuite.vulkan.form.Forming;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.List;
 

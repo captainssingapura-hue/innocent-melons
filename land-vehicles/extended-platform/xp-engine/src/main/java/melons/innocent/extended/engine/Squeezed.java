@@ -1,4 +1,4 @@
-package melons.innocent.glm.engine;
+package melons.innocent.extended.engine;
 
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -10,9 +10,9 @@ import com.example.fxsuite.vulkan.space.Vec3;
  * @param way    the way up it
  * @param fitted how long it is before
  */
-record Squeezed(Vec3 foot, Vec3 way, double fitted) {
+public record Squeezed(Vec3 foot, Vec3 way, double fitted) {
     /** What carries it, squeezed {@code by} shorter. */
-    Mat4 by(final double by) {
+    public Mat4 by(final double by) {
         final double f = by / fitted;
         final double[] m = new double[16];
         final double[] w = {way.x(), way.y(), way.z()};

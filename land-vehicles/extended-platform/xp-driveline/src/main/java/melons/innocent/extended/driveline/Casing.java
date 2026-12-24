@@ -2,6 +2,7 @@ package melons.innocent.extended.driveline;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.vehiclelab.forms.Lathed;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;

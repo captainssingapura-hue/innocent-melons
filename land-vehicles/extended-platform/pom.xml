@@ -15,7 +15,7 @@
         engine and the body carried on it, for pickups and the trucks after them. Both are put together of the same
         parts, points and joints (glm-core), and what kind each part is is said by one tree (xp-existences). An axle's
         parts that either may use are in xp-axles, and a driveline's in xp-driveline, made to whatever points a
-        platform gives; how any of them runs is in xp-running.
+        platform gives; an engine's, made to its figures, in xp-engine; how any of them runs is in xp-running.
     </description>
 
     <properties>
@@ -31,6 +31,8 @@
         <module>xp-axles</module>
         <!-- What carries an engine's turning to an axle: a gearbox, a transfer case, a propeller shaft. -->
         <module>xp-driveline</module>
+        <!-- What turns and slides in an engine, each part made to its own figures, whatever vehicle it is in. -->
+        <module>xp-engine</module>
         <!-- A vehicle running, as figures alone: its engine, its converter, its gears and the road. No card, no window. -->
         <module>xp-running</module>
         <!-- Cars: the engine lengthwise, the body its own frame. -->
@@ -54,6 +56,11 @@
             <dependency>
                 <groupId>melons.innocent.glm</groupId>
                 <artifactId>glm-core</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.glm</groupId>
+                <artifactId>glm-existences</artifactId>
                 <version>${engine.version}</version>
             </dependency>
             <dependency>

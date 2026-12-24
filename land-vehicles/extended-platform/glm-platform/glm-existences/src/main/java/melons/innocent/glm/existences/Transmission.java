@@ -1,8 +1,8 @@
 package melons.innocent.glm.existences;
 
-import com.example.fxsuite.taxonomy.L3;
+import com.example.fxsuite.taxonomy.L2;
 import com.example.fxsuite.taxonomy.Leaf;
-import melons.innocent.glm.existences.EngineParts.V2Drives;
+import melons.innocent.glm.existences.EngineParts.Drives;
 
 /**
  * The motorcycle twin's transmission, in its crankcase with it, among its drives ({@link EngineParts}): from the crank
@@ -18,7 +18,7 @@ public final class Transmission {
     }
 
     // The primary drive: from the crank to the clutch, gear to gear
-    public record PrimaryDrive() implements L3<V2Drives> { public V2Drives parent() { return new V2Drives(); } }
+    public record PrimaryDrive() implements L2<Drives> { public Drives parent() { return new Drives(); } }
     public record ScissorGear() implements Leaf<PrimaryDrive> {
         public PrimaryDrive parent() { return new PrimaryDrive(); }
     }
@@ -27,7 +27,7 @@ public final class Transmission {
     }
 
     // The wet clutch: what lets the engine turn without driving the gearbox
-    public record WetClutch() implements L3<V2Drives> { public V2Drives parent() { return new V2Drives(); } }
+    public record WetClutch() implements L2<Drives> { public Drives parent() { return new Drives(); } }
     public record ClutchBasket() implements Leaf<WetClutch> { public WetClutch parent() { return new WetClutch(); } }
     public record ClutchHub() implements Leaf<WetClutch> { public WetClutch parent() { return new WetClutch(); } }
     public record FrictionPlate() implements Leaf<WetClutch> { public WetClutch parent() { return new WetClutch(); } }
@@ -37,7 +37,7 @@ public final class Transmission {
     public record SlipperRamp() implements Leaf<WetClutch> { public WetClutch parent() { return new WetClutch(); } }
 
     // The gearbox: two shafts, six pairs of gears, chosen in turn by its drum
-    public record Gearbox() implements L3<V2Drives> { public V2Drives parent() { return new V2Drives(); } }
+    public record Gearbox() implements L2<Drives> { public Drives parent() { return new Drives(); } }
     public record Mainshaft() implements Leaf<Gearbox> { public Gearbox parent() { return new Gearbox(); } }
     public record Countershaft() implements Leaf<Gearbox> { public Gearbox parent() { return new Gearbox(); } }
     public record FixedGear() implements Leaf<Gearbox> { public Gearbox parent() { return new Gearbox(); } }

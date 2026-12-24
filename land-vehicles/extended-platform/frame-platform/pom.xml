@@ -36,6 +36,8 @@
         <module>frame-driveline</module>
         <!-- It running, as figures: how hard its engines pull, its gears, and how it sounds. No card, no window. -->
         <module>frame-running</module>
+        <!-- A truck's diesel, each of its parts apart, made to its own figures. No card, no window. -->
+        <module>frame-diesel</module>
     </modules>
 
     <dependencyManagement>
@@ -63,6 +65,11 @@
                 <artifactId>xp-axles</artifactId>
                 <version>0.1.0-SNAPSHOT</version>
             </dependency>
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-engine</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
             <!-- a gearbox, a transfer case and shafts, for any platform; and the GLM's engines -->
             <dependency>
                 <groupId>melons.innocent.extended</groupId>
@@ -83,6 +90,11 @@
                 <groupId>melons.innocent.frame</groupId>
                 <artifactId>frame-driveline</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.glm</groupId>
+                <artifactId>glm-existences</artifactId>
+                <version>${engine.version}</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.glm</groupId>

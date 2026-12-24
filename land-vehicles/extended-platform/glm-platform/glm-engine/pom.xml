@@ -27,6 +27,11 @@
             <groupId>melons.innocent.glm</groupId>
             <artifactId>glm-existences</artifactId>
         </dependency>
+        <!-- its crank, rods, pistons and pins, made to its figures -->
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-engine</artifactId>
+        </dependency>
         <dependency>
             <groupId>melons.innocent.vehiclelab</groupId>
             <artifactId>vl-forms</artifactId>

@@ -47,7 +47,7 @@ public final class EngineInternals {
     /** Its parts, made to {@code figures}. */
     public EngineInternals(final EngineFigures figures) {
         this.figures = figures;
-        this.crank = new Crankshaft(figures).part();
+        this.crank = new EngineCrank(figures).part();
         final Optional<PushrodHead> pushrod = figures.pushrod().map(p -> new PushrodHead(figures, p));
         this.valvetrain = pushrod.isPresent() ? new PushrodGear(pushrod.get()) : new Valvetrain(figures);
         this.drives = new Drives(figures);
