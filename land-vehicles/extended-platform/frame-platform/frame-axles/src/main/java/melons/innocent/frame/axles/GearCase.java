@@ -71,30 +71,45 @@ record GearCase(Geared in, Shapes shapes) {
 
     /** Its forms. */
     List<Mesh> forms() {
-        final List<Mesh> made = new ArrayList<>(List.of(band(), rear(), side(1), side(-1),
-                sleeve(back() + 1, neck(), nose(), seat()),
-                sleeve(neck() - 0.1, housing().nose() - FLANGE - OFF, NECK_ROUND * in.big(), NECK_IN * in.big())));
+        final List<Mesh> made = new ArrayList<>(List.of(band()));
+        made.addAll(open());
         made.addAll(cover());
         return made;
+    }
+
+    /** All but what goes round the crown wheel: the wall the pinion comes in by, its sides and its nose. */
+    List<Mesh> open() {
+        return List.of(rear(), side(1), side(-1), sleeve(back() + 1, neck(), nose(), seat()),
+                sleeve(neck() - 0.1, housing().nose() - FLANGE - OFF, NECK_ROUND * in.big(), NECK_IN * in.big()));
     }
 
     private Housing housing() {
         return in.housing();
     }
 
-    private double nose() {
+    double nose() {
         return NOSE * in.big();
     }
 
     /** Round the crown wheel, from one side of the nose round by the cover to the other. */
     private Mesh band() {
+        return drawn(outline(), List.of(), 0, 2 * (housing().side() - WALL) + 0.02);
+    }
+
+    /** That, drawn round its outside and back round its inside. */
+    List<Spot> outline() {
         final List<Spot> outline = new ArrayList<>(round(0));
         outline.addAll(round(WALL).reversed());
-        return drawn(outline, List.of(), 0, 2 * (housing().side() - WALL) + 0.02);
+        return outline;
+    }
+
+    /** How far on from the middle its cover is bolted: behind it, less than nought. */
+    double face() {
+        return -FLAT * in.big() - WALL;
     }
 
     /** Its outline, {@code within} from its outside, drawn round to the left. */
-    private List<Spot> round(final double within) {
+    List<Spot> round(final double within) {
         final double reach = housing().round() - within;
         final double over = housing().pinion() + nose() - within;
         final double under = housing().pinion() - nose() + within;
@@ -133,7 +148,7 @@ record GearCase(Geared in, Shapes shapes) {
     /** A rim bolted on across from the pinion, and a hollow dome on that. */
     private List<Mesh> cover() {
         final double big = in.big();
-        final double face = -FLAT * big - WALL;
+        final double face = face();
         return List.of(across(face + 0.05, face - 1.1, 12.2 * big, 9.4 * big),
                 across(face - 1, face - 2.8, 10.2 * big, 9.5 * big),
                 shapes.drum(in.at(face - 2.2, 0, 0), in.at(face - 2.8, 0, 0), 9.6 * big));
@@ -154,7 +169,7 @@ record GearCase(Geared in, Shapes shapes) {
     }
 
     /** Drawn toward the propeller shaft and to the pinion's side, {@code right} of the middle. */
-    private Mesh drawn(final List<Spot> outline, final List<List<Spot>> holes, final double right,
+    Mesh drawn(final List<Spot> outline, final List<List<Spot>> holes, final double right,
                        final double thick) {
         final Vec3 origin = in.at(0, 0, right);
         return new Plate(outline, holes, origin, in.at(1, 0, right).minus(origin),

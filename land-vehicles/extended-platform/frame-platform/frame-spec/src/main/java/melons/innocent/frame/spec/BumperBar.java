@@ -1,0 +1,25 @@
+package melons.innocent.frame.spec;
+
+import java.util.List;
+
+/**
+ * The crossmember across a truck's very front, from one horn to the other, which the bumper is bolted to: an open
+ * channel lying across, its web ahead with slots through it. In centimetres.
+ *
+ * @param front how far ahead of the front axle its web's front is
+ * @param out   how far out each end is
+ * @param size  how big the channel is
+ * @param slots the slots in its web, each so far to the right of the middle
+ */
+public record BumperBar(double front, double out, ChannelSize size, List<Hole> slots) {
+
+    /** What it is called. */
+    public static final String NAME = "bumper crossmember";
+
+    public BumperBar {
+        slots = List.copyOf(slots);
+        if (slots.stream().anyMatch(s -> Math.abs(s.along()) + s.length() / 2 >= out)) {
+            throw new IllegalArgumentException("slots within its ends");
+        }
+    }
+}

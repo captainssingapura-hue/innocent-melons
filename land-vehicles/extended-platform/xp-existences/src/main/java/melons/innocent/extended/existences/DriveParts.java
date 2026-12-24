@@ -26,6 +26,8 @@ public final class DriveParts {
     public record AutomaticGearbox() implements Leaf<Gearing> { public Gearing parent() { return new Gearing(); } }
     public record TorqueConverter() implements Leaf<Gearing> { public Gearing parent() { return new Gearing(); } }
     public record TransferCase() implements Leaf<Gearing> { public Gearing parent() { return new Gearing(); } }
+    public record PowerDivider() implements Leaf<Gearing> { public Gearing parent() { return new Gearing(); } }
+    public record DropGear() implements Leaf<Gearing> { public Gearing parent() { return new Gearing(); } }
 
     // FinalDrives: what turns the drive from along the vehicle to across it, and gears it down the last time
     public record FinalDrives() implements L2<Driveline> { public Driveline parent() { return new Driveline(); } }
@@ -46,6 +48,7 @@ public final class DriveParts {
     public record UniversalJoint() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
     public record StubShaft() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
     public record HubLock() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
+    public record ThroughShaft() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
 
     // EngineMounting: what holds the engine and its gearbox in the vehicle
     public record EngineMounting() implements L1<VehiclePart> {

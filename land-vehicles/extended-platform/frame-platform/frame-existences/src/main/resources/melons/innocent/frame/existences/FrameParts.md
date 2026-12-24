@@ -1,6 +1,6 @@
 # Frame parts
 
-The kinds of part a light pickup's ladder frame is broken down into, by what each does in it.
+The kinds of part a ladder frame, a pickup's or a truck's, is broken down into, by what each does in it.
 
 ## FramePart
 
@@ -8,8 +8,8 @@ A part of a ladder frame, by what it does there.
 
 ## Rails
 
-What runs the length of the frame, one each side: a closed box of two pressed channels, in three pieces lapped into
-one another, so another wheelbase needs another middle piece and no more.
+What runs the length of the frame, one each side. A pickup's is a closed box of two pressed channels, in three pieces
+lapped into one another, so another wheelbase needs another middle piece and no more; a truck's is one open channel.
 
 ## FrontRail
 
@@ -23,6 +23,11 @@ The rail under the cab: straight, level and of one section. Its length sets the 
 ## RearRail
 
 The rail from under the back of the cab to the rear bumper: rising over the axle and narrowing between the wheels.
+
+## ChannelRail
+
+A truck's rail: one open channel from end to end, its flanges turned in, straight and level. What it carries is bolted
+to its web, never to its flanges.
 
 ## Crossmembers
 
@@ -51,6 +56,27 @@ The one ahead of the rear axle, where the rails have narrowed: it stiffens them 
 ## SpareWheelCrossmember
 
 One of two behind the rear axle, which the spare wheel hangs between.
+
+## MiddleCrossmember
+
+One of those that only keep a long truck's rails apart, evenly between the gearbox's and the axles'.
+
+## RadiatorCrossmember
+
+A truck's under its radiator: bolted between the rails' front ends, it dips deep, and the radiator stands on it.
+
+## BumperCrossmember
+
+A truck's foremost, from one horn to the other, which the bumper is bolted to.
+
+## EndCrossmember
+
+A truck's hindmost, which closes its frame.
+
+## CrossmemberGusset
+
+A plate that joins a truck's crossmember to a rail, one over it and one under it: broad at the rail, so the two stay
+square.
 
 ## FrontSuspensionMounts
 
@@ -139,3 +165,7 @@ The plate across a rail's end which a bumper is bolted to.
 ## TowHook
 
 What the vehicle is pulled out by.
+
+## FrontHorn
+
+The casting that carries a truck's rail on ahead of its end, to the bumper's crossmember.

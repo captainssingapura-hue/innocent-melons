@@ -18,18 +18,19 @@ class VehiclePartsTest {
     @Test
     void nothingWrongWithTheTreeEveryNodeWithItsMeaning() {
         assertEquals(List.of(), tree.problems());
-        assertEquals(83, tree.leaves().size());
-        assertEquals(103, tree.nodes().size(), "the root, the groups and their kinds");
+        assertEquals(91, tree.leaves().size());
+        assertEquals(111, tree.nodes().size(), "the root, the groups and their kinds");
     }
 
     @Test
     void whatIsSaidOfAGroupIsSaidOfEveryKindInIt() {
-        assertEquals(List.of(new AxleParts.CoilSpring(), new AxleParts.AirSpring(), new AxleParts.LeafSpring(),
+        assertEquals(List.of(new AxleParts.CoilSpring(), new AxleParts.AirSpring(),
+                new AxleParts.AirSpringPiston(), new AxleParts.LeafSpring(),
                 new AxleParts.SpringClamps(), new AxleParts.SpringShackle(),
                 new AxleParts.CoilSeat()), tree.under(new AxleParts.Springs()));
         assertEquals(List.of(new DriveParts.PropellerShaft(), new DriveParts.HalfShaft(),
                 new DriveParts.AxleShaft(), new DriveParts.UniversalJoint(), new DriveParts.StubShaft(),
-                new DriveParts.HubLock()),
+                new DriveParts.HubLock(), new DriveParts.ThroughShaft()),
                 tree.under(new DriveParts.Shafts()));
     }
 }

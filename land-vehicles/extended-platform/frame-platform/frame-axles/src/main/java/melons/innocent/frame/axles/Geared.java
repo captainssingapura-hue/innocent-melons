@@ -14,12 +14,19 @@ import com.example.fxsuite.vulkan.space.Vec3;
  * @param inner   how far from the middle those begin
  * @param way     which way along the propeller shaft is from them: one ahead, less one behind
  * @param up      which way the pinion is off the middle: one over it, less one under
+ * @param hand    which side of its pinion the crown wheel is on: one on the right, less one on the left
  */
 record Geared(String called, Vec3 middle, Housing housing, AxleDrive.Gears gears, double round, double inner, int way,
-              int up) {
+              int up, int hand) {
 
     /** How far round the crown wheel is that what goes round it was shaped to: the heavy front axle's. */
     private static final double SHAPED = 12.38;
+
+    /** Gears whose pinion turns as the engine does, the crown wheel on the side that then turns the wheels ahead. */
+    Geared(final String called, final Vec3 middle, final Housing housing, final AxleDrive.Gears gears,
+           final double round, final double inner, final int way, final int up) {
+        this(called, middle, housing, gears, round, inner, way, up, -way);
+    }
 
     /** How many times as big as that the crown wheel is. */
     double big() {

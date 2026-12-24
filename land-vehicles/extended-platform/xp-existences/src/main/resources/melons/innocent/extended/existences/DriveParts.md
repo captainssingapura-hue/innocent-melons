@@ -22,6 +22,14 @@ Joins the engine to the gearbox through oil, so that the one may turn while the 
 
 Shares the gearbox's turning between the rear axle and the front, and has the low range.
 
+## PowerDivider
+
+Shares the propeller shaft's turning between two driven axles, one behind the other, and lets one turn faster.
+
+## DropGear
+
+Takes the turning down from the divider to the first axle's pinion, two of them, each turning the other backwards.
+
 ## FinalDrives
 
 What turns the drive from along the vehicle to across it, and gears it down the last time.
@@ -69,6 +77,10 @@ Carries it on from there through the wheel's carrier to its hub, turning with th
 ## HubLock
 
 Locks a front wheel's hub to its shaft, or lets it go, so that the shafts stand still when only the rear wheels drive.
+
+## ThroughShaft
+
+Runs from the divider through the first of two driven axles, over its gears, to turn the second.
 
 ## EngineMounting
 

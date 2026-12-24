@@ -12,9 +12,9 @@ import melons.innocent.extended.travel.Tipped;
  * behind. The axle goes with the middle of it, a little ahead or behind and a little tipped. The bushes' own give is
  * left out, and so is the axle's twisting of the springs when it drives or brakes.
  *
- * @param points the axle's points
+ * @param points the axle on its springs
  */
-record LeafTravel(LeafPoints points) {
+record LeafTravel(LeafLine points) {
 
     /** One of the figures looked for is how far the spring turns over this much of it. */
     private static final double OVER = 100;
@@ -38,32 +38,33 @@ record LeafTravel(LeafPoints points) {
 
     /** With the axle's middle {@code up} over where it stands. */
     Pose at(final double up) {
-        final LeafSpring leaf = points.spring();
-        final double[] found = followed(leaf, up);
+        final double ahead = points.ahead();
+        final double behind = points.behind();
+        final double[] found = followed(ahead, behind, up);
         final Moved axle = axle(found, up);
         final Bent bent = bent(found, up);
-        return new Pose(axle, bent, new Tipped(points.pivot(), points.rearEye(), bent.place(-leaf.behind(), 0)).moved(),
+        return new Pose(axle, bent, new Tipped(points.pivot(), points.rearEye(), bent.place(-behind, 0)).moved(),
                 points.damperTop().minus(axle.of(points.damperFoot())).length());
     }
 
     /** Followed there a little at a time from where it stands, so that its shackle does not turn over on the way. */
-    private double[] followed(final LeafSpring leaf, final double up) {
+    private double[] followed(final double ahead, final double behind, final double up) {
         final int steps = Math.max(1, (int) Math.ceil(Math.abs(up) / STEP));
         double[] found = {points.standing().curve() * OVER, 0, 0};
         for (int k = 1; k <= steps; k++) {
             final double so = up * k / steps;
-            found = new Solved(q -> off(leaf, q, so)).from(found);
+            found = new Solved(q -> off(ahead, behind, q, so)).from(found);
         }
         return found;
     }
 
     /** How far its front eye is from its hanger, up and along, and how much too long its shackle would be. */
-    private double[] off(final LeafSpring leaf, final double[] q, final double up) {
+    private double[] off(final double ahead, final double behind, final double[] q, final double up) {
         final Bent bent = bent(q, up);
-        final Vec3 front = bent.place(leaf.ahead(), 0).minus(points.frontEye());
+        final Vec3 front = bent.place(ahead, 0).minus(points.frontEye());
         final double shackle = points.pivot().minus(points.rearEye()).length();
         return new double[] {front.y(), front.z(),
-                points.pivot().minus(bent.place(-leaf.behind(), 0)).length() - shackle};
+                points.pivot().minus(bent.place(-behind, 0)).length() - shackle};
     }
 
     private Bent bent(final double[] q, final double up) {

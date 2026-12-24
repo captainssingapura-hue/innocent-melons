@@ -17,7 +17,7 @@ import java.util.Optional;
  * @param over what the frame it is under has over it
  * @param axle how big it is
  */
-record LeafPoints(OverAxle over, LeafAxle axle) implements WheelEnd {
+record LeafPoints(OverAxle over, LeafAxle axle) implements WheelEnd, LeafLine {
 
     /** The one that goes under {@code frame}. */
     LeafPoints(final PickupFrame frame) {
@@ -39,8 +39,19 @@ record LeafPoints(OverAxle over, LeafAxle axle) implements WheelEnd {
         return any.reaching(any.clamped() + Math.atan2(run(any), 1 / curve() - rise(any)) / curve());
     }
 
+    @Override
+    public double ahead() {
+        return spring().ahead();
+    }
+
+    @Override
+    public double behind() {
+        return axle.pack().behind();
+    }
+
     /** How it lies, standing. */
-    Bent standing() {
+    @Override
+    public Bent standing() {
         return new Bent(main(axle.pack()), 0, curve(), axle.pack().clamped());
     }
 
@@ -66,34 +77,41 @@ record LeafPoints(OverAxle over, LeafAxle axle) implements WheelEnd {
     }
 
     /** Where the spring stands on the axle. */
-    Vec3 seat() {
+    @Override
+    public Vec3 seat() {
         return end().at(mounts().front().out(), axle.housing().perch(), 0);
     }
 
-    Vec3 frontEye() {
+    @Override
+    public Vec3 frontEye() {
         return at(mounts().front());
     }
 
-    Vec3 rearEye() {
+    @Override
+    public Vec3 rearEye() {
         return standing().place(-spring().behind(), 0);
     }
 
     /** Where the shackle swings from. */
-    Vec3 pivot() {
+    @Override
+    public Vec3 pivot() {
         return at(mounts().back());
     }
 
-    Vec3 damperTop() {
+    @Override
+    public Vec3 damperTop() {
         return at(mounts().damper());
     }
 
     /** Behind the axle's tube or ahead of it, under its middle. */
-    Vec3 damperFoot() {
+    @Override
+    public Vec3 damperFoot() {
         return end().at(mounts().damper().out(), -axle.foot(), -axle.behind());
     }
 
     /** The axle's own middle, on the frame's. */
-    Vec3 middle() {
+    @Override
+    public Vec3 middle() {
         return end().at(0, 0, 0);
     }
 

@@ -8,10 +8,7 @@ import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
-import melons.innocent.vehiclelab.forms.Outlines;
-import melons.innocent.vehiclelab.forms.Plate;
 import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -29,7 +26,6 @@ import java.util.Map;
 record LeafHardware(LeafPoints points, Shapes shapes) {
 
     private static final Making MADE = new Making(new Made(Material.STEEL, false));
-    private static final Vec3 ACROSS = new Vec3(1, 0, 0);
     private static final double GAP = 0.05;
 
     private Held held() {
@@ -66,31 +62,9 @@ record LeafHardware(LeafPoints points, Shapes shapes) {
         final Vec3 eye = points.rearEye();
         named.put("pivot", pivot);
         named.put("eye", eye);
-        final double half = points.spring().wide() / 2;
-        final double cheek = half + GAP + held().cheek() / 2;
-        final List<Mesh> made = new ArrayList<>();
-        for (final int side : List.of(1, -1)) {
-            final Vec3 off = ACROSS.times(side * cheek);
-            made.add(plate(pivot.plus(off), eye.plus(off)));
-        }
-        made.add(shapes.drum(pivot.minus(ACROSS.times(half + GAP)), pivot.plus(ACROSS.times(half + GAP)),
-                held().bush()));
-        made.add(through(pivot, cheek + held().cheek() / 2 + 0.7));
-        made.add(through(eye, cheek + held().cheek() / 2 + 0.7));
-        return MADE.part("rear spring shackle", Group.LINKS, true, named, shapes.joined(made))
+        return MADE.part("rear spring shackle", Group.LINKS, true, named,
+                new Shackled(pivot, eye, points.spring().wide() / 2, held(), shapes).mesh())
                 .as(new AxleParts.SpringShackle());
-    }
-
-    /** One of its plates, from {@code from} to {@code to}, its ends rounded about them. */
-    private Mesh plate(final Vec3 from, final Vec3 to) {
-        final Vec3 way = to.minus(from);
-        final double wide = 2 * held().end();
-        return new Plate(new Outlines(24).slot(new Spot(way.length() / 2, 0), way.length() + wide, wide), List.of(),
-                from, way, way.cross(ACROSS).unit(), held().cheek()).mesh();
-    }
-
-    private Mesh through(final Vec3 at, final double reach) {
-        return shapes.drum(at.minus(ACROSS.times(reach)), at.plus(ACROSS.times(reach)), held().bolt());
     }
 
     /** A place {@code x} out from the spring's middle, {@code up} over where it stands and {@code along} ahead. */
