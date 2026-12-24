@@ -21,7 +21,9 @@ public record Reach(double trees, double shadows, double low, double nearer, boo
 
     /** As the run says. */
     public Reach() {
-        this(new Said().number("land.growth.trees", 4_000), new Said().number("land.growth.shadows", 300), new Said()
+        this(new Said().number("land.growth.trees", "winter".equals(System
+                .getProperty("land.growth.woods")) ? 9_000 : 4_000), new Said().number("land.growth.shadows", 300),
+                        new Said()
                 .number("land.growth.low", 700), new Said().number("land.lens", 1));
     }
 

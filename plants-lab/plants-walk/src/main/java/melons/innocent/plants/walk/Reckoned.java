@@ -11,6 +11,7 @@ import melons.innocent.plants.tree.Wooded;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 /**
  * A square block of wood reckoned up from its trees, as far as one mesh of it needs: how much of a view its trees fill
@@ -48,11 +49,11 @@ final class Reckoned {
      */
     Reckoned(final List<WoodDrawn.Grown> grown, final List<WoodDrawn.Planted> planted, final double across,
              final Predicate<Bough> counted) {
-        final List<Own> own = new ArrayList<>();
-        for (int one = 0; one < grown.size(); one++) {
-            final int which = one;
-            own.add(planted.stream().anyMatch(tree -> tree.grown() == which) ? own(grown.get(one), counted) : null);
-        }
+        // each grown tree by itself, many at once; one that stands nowhere is passed over
+        final List<Own> own = java.util.Arrays.asList(IntStream.range(0, grown.size()).parallel().mapToObj(one ->
+                planted
+                .stream().anyMatch(tree -> tree.grown() == one) ? own(grown.get(one), counted) :
+                        null).toArray(Own[]::new));
         this.top = planted.stream().mapToDouble(tree -> own.get(tree.grown()).top() * tree.times()).max().orElseThrow();
         // past the feet of its outermost trees by as far as their wood is from them, on the mean
         this.half = across / 2 + planted.stream().mapToDouble(tree -> own.get(tree.grown()).wide() * tree

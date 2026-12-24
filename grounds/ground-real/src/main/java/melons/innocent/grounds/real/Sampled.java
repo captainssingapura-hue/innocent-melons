@@ -29,6 +29,8 @@ public final class Sampled implements Heights {
     private final Covering covering;
     private final Place place;
     private final LandCover seen = new LandCover();
+    /** Whether the woods are bare: what lies under them is what fell from them, and no canopy. */
+    private final boolean bare = "winter".equals(System.getProperty("land.growth.woods"));
     private final boolean mapped = !"rule".equals(System.getProperty("land.cover"));
 
     /** The heights of {@code place}, a point every {@code apart} centimetres, read from {@code elevation} now. */
@@ -164,7 +166,7 @@ public final class Sampled implements Heights {
         final Cover said = mapped ? seen.at(place.north(along / 100), place.east(across / 100)) : Cover.NONE;
         return switch (said) {
             case NONE -> cover(over, upward);
-            case TREES, MANGROVE -> upward >= CLIFF ? Ground.FOREST : Ground.ROCK;
+            case TREES, MANGROVE -> upward >= CLIFF ? bare ? Ground.SOIL : Ground.FOREST : Ground.ROCK;
             case GRASS, SHRUB, WETLAND -> upward >= STEEP ? Ground.GRASS : Ground.ROCK;
             case CROPS -> upward >= STEEP ? Ground.SOIL : Ground.ROCK;
             case SNOW -> Ground.SNOW;

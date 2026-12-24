@@ -43,9 +43,13 @@ public enum WoodsShown {
         return Stream.of(values()).map(one -> one.said).toList();
     }
 
-    /** What {@code -Dland.growth.woods=} asks: {@code real}, {@code baked} or {@code near}; near, unless it says. */
+    /** What {@code -Dland.growth.woods=} asks: {@code real}, {@code baked} or {@code near}; near, unless it says. In
+     * {@code winter} what is drawn here is conifers alone, every one ({@link GrowthDrawn}). */
     WoodsShown asked() {
         final String asked = System.getProperty("land.growth.woods", "near");
+        if (asked.equals("winter")) {
+            return REAL;
+        }
         return Stream.of(values()).filter(one -> one.name().toLowerCase(Locale.ROOT).equals(asked)).findFirst()
                 .orElse(NEAR);
     }

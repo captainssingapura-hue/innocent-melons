@@ -48,6 +48,16 @@ public record Pictured(int layer, Real across, Real down) {
         return new Three(read(Reading.COLOURED)).picked(Shaped.THIRD);
     }
 
+    /**
+     * A number kept in two of a picture's three, its green so many steps and its blue what is left over of one, read as
+     * finely as the picture was made: of one, from nothing to the most it can keep, some sixty-five thousand steps of
+     * it.
+     */
+    public Real finely() {
+        final Three read = new Three(read(Reading.FINELY));
+        return read.picked(Shaped.SECOND).times(new Real(256)).plus(read.picked(Shaped.THIRD)).over(new Real(257));
+    }
+
     /** How solid it says it is there: the number kept beside its colour. */
     public Real solid() {
         return new Real(read(Reading.SOLID));

@@ -74,7 +74,11 @@ public final class GrowthDrawn implements AutoCloseable {
                             .map(one -> laid.copied(formed.placed(one)))
                             .toList()).standing(false)));
         }
-        this.woods = new WoodsDrawn(card, laid, land, all, gallery, reach);
+        // in winter the broadleaves are bare, and are not these to be drawn
+        final boolean winter = "winter".equals(System.getProperty("land.growth.woods"));
+        this.woods = new WoodsDrawn(card, laid, land, all.stream().filter(one -> !winter || one.sort() ==
+                Growing.CONIFER)
+                .toList(), gallery, reach);
     }
 
     /** How many things grow. */
