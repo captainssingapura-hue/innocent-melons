@@ -46,6 +46,16 @@ record BlockWalls(DieselFigures figures) {
         return new Vec3(side * (figures.casting().sides().skirt() + pad.out()), pad.up(), pad.ahead());
     }
 
+    /** How far ahead each bolt of its sump's is, on either side. */
+    List<Double> bolts() {
+        final int count = (int) Math.floor(figures.length() / figures.casting().rail().pitch());
+        final List<Double> all = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            all.add(figures.length() * (i + 0.5) / count);
+        }
+        return all;
+    }
+
     /** A section across the engine, {@code thick} along it about {@code z}. */
     private Mesh along(final List<Spot> section, final double z, final double thick) {
         return new Plate(section, List.of(), new Vec3(0, 0, z), new Vec3(1, 0, 0), new Vec3(0, 1, 0), thick).mesh();
@@ -76,12 +86,8 @@ record BlockWalls(DieselFigures figures) {
         final Casting.Rail rail = figures.casting().rail();
         final double in = figures.casting().sides().skirt();
         final double end = figures.length();
-        final int bolts = (int) Math.floor(end / rail.pitch());
-        final List<List<Spot>> holes = new ArrayList<>();
-        for (int i = 0; i < bolts; i++) {
-            holes.add(new Outlines(10).circle(new Spot(side * (in + rail.out() / 2), end * (i + 0.5) / bolts),
-                    rail.hole()));
-        }
+        final List<List<Spot>> holes = bolts().stream().map(z -> new Outlines(10)
+                .circle(new Spot(side * (in + rail.out() / 2), z), rail.hole())).toList();
         return new Plate(List.of(new Spot(side * in, 0), new Spot(side * (in + rail.out()), 0),
                 new Spot(side * (in + rail.out()), end), new Spot(side * in, end)), holes,
                 new Vec3(0, rail.thick() / 2 - figures.casting().sides().foot(), 0), new Vec3(1, 0, 0), ALONG,

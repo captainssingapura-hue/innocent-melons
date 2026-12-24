@@ -40,8 +40,19 @@ public record HeadCasting(double half, double high, Spot walls, double fire, dou
      * @param nozzle how far round the hole through its floor is
      * @param bore   how far round it is over that
      * @param boss   how far round what is cast round it is
+     * @param feed   where its fuel comes in to it through the head's side
      */
-    public record Injector(double nozzle, double bore, double boss) {
+    public record Injector(double nozzle, double bore, double boss, Feed feed) {
+    }
+
+    /**
+     * Where an injector's fuel comes in, over the inlets' ports.
+     *
+     * @param high how high it is
+     * @param hole how far round
+     * @param boss how far round what is cast round it is
+     */
+    public record Feed(double high, double hole, double boss) {
     }
 
     /**

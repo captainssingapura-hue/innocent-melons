@@ -23,7 +23,7 @@ import java.util.List;
  * and square under it for the bearing's cap. It is open under the crank, and at its ends under the water.
  *
  * <p>Its points: each main bearing; where each cap meets it; each liner's seat; the middle of its top; its crank at its
- * front face and at its rear; and the pads its mounts are bolted to.
+ * front face and at its rear; the middle of its open foot; and the pads its mounts are bolted to.
  *
  * @param figures what the engine is made to
  */
@@ -66,6 +66,7 @@ record DieselBlock(DieselFigures figures) {
         points.add(new Point("top", new Vec3(0, deck, figures.length() / 2)));
         points.add(new Point("crank, front", new Vec3(0, 0, figures.length())));
         points.add(new Point("crank, rear", new Vec3(0, 0, 0)));
+        points.add(new Point("sump", new Vec3(0, -figures.casting().sides().foot(), figures.length() / 2)));
         points.add(new Point("mount, right", new BlockWalls(figures).mount(1)));
         points.add(new Point("mount, left", new BlockWalls(figures).mount(-1)));
         return points;

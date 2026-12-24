@@ -1,6 +1,7 @@
 package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.belts.BeltLayout;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Weighing;
@@ -19,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class BeltDrivenTest {
 
     private final EngineInFrame engine = new EngineInFrame(new PickupFrame());
-    private final BeltLayout layout = new BeltLayout();
+    private final BeltLayout layout = new PickupBelts().light();
     private final Cooling cooling = new Cooling(new BeltDriven(engine));
 
     @Test

@@ -2,6 +2,7 @@ package melons.innocent.glm.engine;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.engine.FoldedCover;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
@@ -9,12 +10,11 @@ import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Point;
 import melons.innocent.glm.existences.EngineParts;
 import melons.innocent.vehiclelab.forms.Outlines;
-import melons.innocent.vehiclelab.forms.Plate;
-import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A bank's cylinder head cover, cast in aluminium: bolted round the head's top on its gasket, closing in its
@@ -29,7 +29,6 @@ import java.util.List;
 record HeadCover(EngineFigures figures, int bank) {
 
     private static final int ROUND = 20;
-    private static final Vec3 ALONG = new Vec3(0, 0, 1);
     /** How far its sides rise straight, how far they lean in, how far clear of the cams it stands; how thick. */
     private static final double STRAIGHT = 1.2;
     private static final double IN = 1.5;
@@ -74,39 +73,27 @@ record HeadCover(EngineFigures figures, int bank) {
     }
 
     private Mesh mesh(final HeadFigures head) {
-        final List<Spot> section = section();
         final double front = head.front(bank);
-        final double length = head.rear(bank) - front;
-        final List<Mesh> made = new ArrayList<>();
-        for (int i = 0; i + 1 < section.size(); i++) {
-            made.add(wall(head, section.get(i), section.get(i + 1), front, length, i == 2));
+        final List<List<Spot>> holes = new ArrayList<>();
+        for (int k = 0; k < figures.perBank(); k++) {
+            holes.add(new Outlines(ROUND).circle(new Spot(section().get(2).u(), figures.along(bank, k) - front), COIL));
         }
-        for (final double z : List.of(front + THICK / 2, front + length - THICK / 2)) {
-            made.add(new Plate(section, List.of(), head.at(bank, 0, new Vec3(0, 0, z - figures.along(bank, 0))),
-                    head.way(bank, new Vec3(1, 0, 0)), head.way(bank, new Vec3(0, 1, 0)), THICK).mesh());
-        }
-        if (bank == 0) {
-            final Vec3 cap = head.at(bank, 0, new Vec3(head.side(true) - IN - 3, top(), front + 4
-                    - figures.along(bank, 0)));
-            made.add(new Shapes(ROUND).drum(cap, cap.plus(head.way(bank, new Vec3(0, 1.4, 0))), 2.2));
-        }
-        return new Shapes(ROUND).joined(made);
+        final Optional<FoldedCover.Filler> filler = bank == 0 ? Optional.of(new FoldedCover.Filler(
+                new Spot(head.side(true) - IN - 3, top()), front + 4, 2.2, 1.4)) : Optional.empty();
+        return new FoldedCover(section(), section(), front, head.rear(bank) - front, THICK, 2, holes, filler)
+                .mesh(new OnBank(head, bank, figures), ROUND);
     }
 
-    /** Its wall from {@code a} to {@code b} in section, its whole length; its top holed for the coils. */
-    private Mesh wall(final HeadFigures head, final Spot a, final Spot b, final double front, final double length,
-                      final boolean holed) {
-        final Vec3 from = head.at(bank, 0, new Vec3(a.u(), a.v(), front - figures.along(bank, 0)));
-        final Vec3 to = head.at(bank, 0, new Vec3(b.u(), b.v(), front - figures.along(bank, 0)));
-        final double wide = to.minus(from).length();
-        final List<List<Spot>> holes = new ArrayList<>();
-        if (holed) {
-            final Outlines outlines = new Outlines(ROUND);
-            for (int k = 0; k < figures.perBank(); k++) {
-                holes.add(outlines.circle(new Spot(a.u(), figures.along(bank, k) - front), COIL));
-            }
+    /** What is drawn across and up from its bank's deck. */
+    private record OnBank(HeadFigures head, int bank, EngineFigures figures) implements FoldedCover.Laid {
+        @Override
+        public Vec3 at(final Spot spot, final double along) {
+            return head.at(bank, 0, new Vec3(spot.u(), spot.v(), along - figures.along(bank, 0)));
         }
-        return new Plate(List.of(new Spot(0, 0), new Spot(wide, 0), new Spot(wide, length), new Spot(0, length)),
-                holes, from, to.minus(from), ALONG, THICK).mesh();
+
+        @Override
+        public Vec3 way(final Spot spot) {
+            return head.way(bank, new Vec3(spot.u(), spot.v(), 0));
+        }
     }
 }

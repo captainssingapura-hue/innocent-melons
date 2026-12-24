@@ -3,7 +3,9 @@ package melons.innocent.frame.diesel;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.ValveSeat;
+import melons.innocent.glm.core.Point;
 import melons.innocent.vehiclelab.forms.Duct;
+import melons.innocent.vehiclelab.forms.Outlines;
 import melons.innocent.vehiclelab.forms.Section;
 import melons.innocent.vehiclelab.forms.Spot;
 
@@ -35,7 +37,10 @@ record HeadPorts(HeadPlan plan) {
         return all;
     }
 
-    /** The holes they make in the inlets' or the exhausts' side of the head: along the engine, and up from its face. */
+    /**
+     * The holes in the inlets' or the exhausts' side of the head: along the engine, and up from its face; theirs, and
+     * on the inlets' side those the fuel comes in by.
+     */
     List<List<Spot>> openings(final boolean in) {
         final HeadCasting.Port port = plan.top().head().port();
         final List<List<Spot>> all = new ArrayList<>();
@@ -49,8 +54,19 @@ record HeadPorts(HeadPlan plan) {
                 }
                 all.add(hole);
             }
+            if (in) {
+                final HeadCasting.Feed feed = plan.top().head().injector().feed();
+                all.add(new Outlines(ROUND).circle(new Spot(plan.figures().along(k), feed.high()), feed.hole()));
+            }
         }
         return all;
+    }
+
+    /** Where cylinder {@code k}'s two ports come out of the head's side, half way between them. */
+    Point outside(final boolean in, final int k) {
+        final HeadCasting head = plan.top().head();
+        return new Point((in ? "inlet" : "exhaust") + " port " + (k + 1), plan.at(in, new Spot(head.half(),
+                head.port().from() + head.port().bend()), plan.figures().along(k)));
     }
 
     private Section outlet() {

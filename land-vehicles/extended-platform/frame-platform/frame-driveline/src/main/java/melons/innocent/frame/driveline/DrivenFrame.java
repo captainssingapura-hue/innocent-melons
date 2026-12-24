@@ -1,16 +1,14 @@
 package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.belts.BeltLayout;
 import melons.innocent.extended.driveline.PropellerShaft;
 import melons.innocent.extended.travel.Hinge;
-
 import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.Spinning;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.axles.RearEnd;
 import melons.innocent.frame.axles.RollingFrame;
-import melons.innocent.frame.model.FrameSoFar;
-import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Mirrored;
 import melons.innocent.glm.core.Platform;

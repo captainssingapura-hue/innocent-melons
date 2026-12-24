@@ -69,7 +69,8 @@ public record TruckHeads() {
     private HeadCasting head() {
         return new HeadCasting(13.2, HIGH, new Spot(0.9, 1.2), 1.8, 1.4,
                 new HeadCasting.Wells(0.8, 1.2, 13, 0.6, 1.75, 0.4), new Spot(7.4, 1.3),
-                new HeadCasting.Injector(0.45, 1.3, 1.6), new HeadCasting.Port(2.2, 4.5, 1.6, 7, 1.1, 0.3), IRON);
+                new HeadCasting.Injector(0.45, 1.3, 1.6, new HeadCasting.Feed(12.5, 0.55, 1)),
+                new HeadCasting.Port(2.2, 4.5, 1.6, 7, 1.1, 0.3), IRON);
     }
 
     private HousingCasting housing() {

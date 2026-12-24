@@ -101,6 +101,19 @@ What turns against the twin's shaking at the crank's own speed, in the crankcase
 
 What turns against the twin's lesser shaking, at twice the crank's speed, in its front head between the cams.
 
+## Flywheel
+
+A heavy disc behind the crank that keeps it turning evenly from one cylinder's push to the next, and that the clutch is
+pressed on.
+
+## StarterRing
+
+The toothed ring round a flywheel that the starter turns the engine over by.
+
+## CrankDamper
+
+A heavy ring on the crank's nose that keeps it from winding up and springing back as its cylinders push it round.
+
 ## Heads
 
 What closes the cylinders over the pistons, and what works the valves that let the charge in and the burnt gas out.
@@ -229,9 +242,17 @@ One that closes a whole bank's head.
 
 One light one, cast in magnesium, over one of a twin's heads.
 
+## TimingCovers
+
+What closes an engine over the drive from its crank to its cams.
+
 ## TimingCover
 
 What closes the front of the engine over the drive from the crank to the cams.
+
+## TimingCoverForGears
+
+What closes the engine behind its head over the gears that turn its camshafts.
 
 ## TrimCover
 
@@ -244,6 +265,15 @@ What closes the crankcase over the clutch and the primary drive, on one side.
 ## AlternatorCover
 
 What closes the crankcase over the alternator, on the other.
+
+## FrontCover
+
+What closes the front of a block round the crank's nose, where no drive to the cams is.
+
+## FlywheelHousing
+
+What goes round the flywheel, and round the gears ahead of it if the engine has them there; the gearbox is bolted to
+it.
 
 ## Electrics
 
@@ -289,9 +319,34 @@ What a timing chain runs along on its tight side, keeping it on its line.
 
 What presses on a timing chain's slack side, so it never runs slack however it stretches.
 
+## TimingGears
+
+The gears that carry the crank's turning to the cams, and to what else the engine drives, where no chain does.
+
+## TimingGear
+
+The gear on the crank, or the one on a camshaft.
+
+## IdlerGear
+
+A gear between two others, on a shaft of its own: it carries the turning on, and turns nothing itself.
+
+## AccessoryGear
+
+The gear on the shaft of something the engine drives: its oil pump, its fuel pump, a compressor.
+
+## IdlerShaft
+
+What an idler gear turns on, bolted by its foot to what holds it.
+
+## GearPlate
+
+What stands between the block and its gears, for the idlers to stand on where the block does not reach.
+
 ## Fluids
 
-What keeps the oil round the engine, the water through it and the air into it.
+What keeps the oil round the engine, the water through it, and the air and the fuel into it; and what presses air for
+the brakes.
 
 ## OilSump
 
@@ -309,6 +364,22 @@ What cools the oil with the engine's water before it is fed round again.
 
 What moves the water through the block, the heads and the radiator.
 
+## InletManifolds
+
+What shares the air out to every cylinder's inlet port.
+
 ## InletManifold
 
-What shares the air out from one throttle to every cylinder's inlet port, lying between the banks.
+Shares it out from one throttle, lying between the banks.
+
+## InletManifoldForInline
+
+Shares it out along the one side of a head whose cylinders are all in a line.
+
+## FuelPump
+
+What presses the fuel as hard as it is sprayed into the cylinders, and brings it from the tank.
+
+## AirCompressor
+
+What presses the air a vehicle's brakes work by, turned by the engine.

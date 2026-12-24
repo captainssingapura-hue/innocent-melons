@@ -16,8 +16,8 @@ import java.util.stream.Stream;
  * Engine parts: the kinds of part an engine needs, by what each does in it. The blocks the cylinders are bored in and
  * the crank is carried by; the cranks, what turns and what goes up and down; the heads and what works the valves in
  * them; the covers; the electrics; the drives, from the crank to the cams and, in a motorcycle, on through its primary
- * drive, its clutch and its gearbox, each a group of its own ({@link Transmission}); and the fluids, its oil and its
- * water.
+ * drive, its clutch and its gearbox, each a group of its own ({@link Transmission}); and the fluids, its oil, its
+ * water, its air and its fuel ({@link AirAndFuel}).
  *
  * <p>A part is one kind whatever engine it is in, and is made to that engine's figures: a car's piston and a truck's
  * are both a {@link Piston}. Only where one cannot be made so is there a second kind, called after what is different in
@@ -36,15 +36,17 @@ public record EngineParts() {
                 new TwinCrankcase(), new CylinderBarrel(), new CylinderLiner(), new MainBearingCap(),
                 new Crankshaft(), new SplitPinCrankshaft(), new BearingShells(), new ConnectingRod(), new RodCap(),
                 new Piston(), new PistonRing(), new GudgeonPin(), new PrimaryBalancer(), new SecondaryBalancer(),
+                new Flywheel(), new StarterRing(), new CrankDamper(),
                 new CylinderHead(), new TwinCamHead(), new WedgeHead(), new CylinderHeadForDiesel(), new HeadGasket(),
                 new HeadBolt(), new CamTower(), new CamshaftHousing(), new CamshaftCap(), new Camshaft(),
                 new BlockCamshaft(), new CamPhaser(), new Valve(), new SodiumValve(), new ValveSeat(),
                 new ValveGuide(), new ValveSpring(), new ValveBridge(), new HydraulicTappet(), new RollerLifter(),
                 new Pushrod(), new RockerArm(), new RockerShaft(),
-                new HeadCover(), new CamCover(), new TimingCover(), new TrimCover(), new ClutchCover(),
-                new AlternatorCover(),
+                new HeadCover(), new CamCover(), new TimingCover(), new TimingCoverForGears(), new TrimCover(),
+                new ClutchCover(), new AlternatorCover(), new FrontCover(), new FlywheelHousing(),
                 new CoilPack(), new SparkPlug(), new Alternator(), new StarterMotor(),
                 new TimingChain(), new CamChain(), new ChainGuide(), new ChainTensioner(),
+                new TimingGear(), new IdlerGear(), new AccessoryGear(), new IdlerShaft(), new GearPlate(),
                 new Transmission.ScissorGear(), new Transmission.ClutchGear(),
                 new Transmission.ClutchBasket(), new Transmission.ClutchHub(), new Transmission.FrictionPlate(),
                 new Transmission.SteelPlate(), new Transmission.PressurePlate(), new Transmission.ClutchSpring(),
@@ -52,8 +54,12 @@ public record EngineParts() {
                 new Transmission.Mainshaft(), new Transmission.Countershaft(), new Transmission.FixedGear(),
                 new Transmission.FreeGear(), new Transmission.SlidingGear(), new Transmission.ShiftDrum(),
                 new Transmission.ShiftFork(), new Transmission.ShiftShaft(), new Transmission.OutputPulley(),
-                new OilSump(), new OilPump(), new OilCooler(), new WaterPump(), new InletManifold()),
-                Stream.of(EngineParts.class, Transmission.class).map(Meanings.INSTANCE::beside)
+                new OilSump(), new OilPump(), new OilCooler(), new WaterPump(), new InletManifold(),
+                new InletManifoldForInline(), new FuelPump(), new AirCompressor(),
+                new AirAndFuel.TurbineHousing(), new AirAndFuel.TurbineWheel(), new AirAndFuel.BearingHousing(),
+                new AirAndFuel.CompressorCover(), new AirAndFuel.CompressorWheel(), new AirAndFuel.FuelInjector(),
+                new AirAndFuel.FuelConnector(), new AirAndFuel.FuelRail(), new AirAndFuel.FuelPipe()),
+                Stream.of(EngineParts.class, Transmission.class, AirAndFuel.class).map(Meanings.INSTANCE::beside)
                         .collect(LinkedHashMap<String, String>::new, Map::putAll, Map::putAll));
     }
 
@@ -94,6 +100,9 @@ public record EngineParts() {
     public record GudgeonPin() implements Leaf<Cranks> { public Cranks parent() { return new Cranks(); } }
     public record PrimaryBalancer() implements Leaf<Cranks> { public Cranks parent() { return new Cranks(); } }
     public record SecondaryBalancer() implements Leaf<Cranks> { public Cranks parent() { return new Cranks(); } }
+    public record Flywheel() implements Leaf<Cranks> { public Cranks parent() { return new Cranks(); } }
+    public record StarterRing() implements Leaf<Cranks> { public Cranks parent() { return new Cranks(); } }
+    public record CrankDamper() implements Leaf<Cranks> { public Cranks parent() { return new Cranks(); } }
 
     // Heads: what closes the cylinders, and what works the valves in it
     public record Heads() implements L1<EnginePart> { public EnginePart parent() { return new EnginePart(); } }
@@ -137,10 +146,18 @@ public record EngineParts() {
     public record HeadCovers() implements L2<Covers> { public Covers parent() { return new Covers(); } }
     public record HeadCover() implements Leaf<HeadCovers> { public HeadCovers parent() { return new HeadCovers(); } }
     public record CamCover() implements Leaf<HeadCovers> { public HeadCovers parent() { return new HeadCovers(); } }
-    public record TimingCover() implements Leaf<Covers> { public Covers parent() { return new Covers(); } }
+    public record TimingCovers() implements L2<Covers> { public Covers parent() { return new Covers(); } }
+    public record TimingCover() implements Leaf<TimingCovers> {
+        public TimingCovers parent() { return new TimingCovers(); }
+    }
+    public record TimingCoverForGears() implements Leaf<TimingCovers> {
+        public TimingCovers parent() { return new TimingCovers(); }
+    }
     public record TrimCover() implements Leaf<Covers> { public Covers parent() { return new Covers(); } }
     public record ClutchCover() implements Leaf<Covers> { public Covers parent() { return new Covers(); } }
     public record AlternatorCover() implements Leaf<Covers> { public Covers parent() { return new Covers(); } }
+    public record FrontCover() implements Leaf<Covers> { public Covers parent() { return new Covers(); } }
+    public record FlywheelHousing() implements Leaf<Covers> { public Covers parent() { return new Covers(); } }
 
     // Electrics: what fires the charge, makes the current and turns the engine over
     public record Electrics() implements L1<EnginePart> { public EnginePart parent() { return new EnginePart(); } }
@@ -160,12 +177,32 @@ public record EngineParts() {
     }
     public record ChainGuide() implements Leaf<Drives> { public Drives parent() { return new Drives(); } }
     public record ChainTensioner() implements Leaf<Drives> { public Drives parent() { return new Drives(); } }
+    public record TimingGears() implements L2<Drives> { public Drives parent() { return new Drives(); } }
+    public record TimingGear() implements Leaf<TimingGears> {
+        public TimingGears parent() { return new TimingGears(); }
+    }
+    public record IdlerGear() implements Leaf<TimingGears> {
+        public TimingGears parent() { return new TimingGears(); }
+    }
+    public record AccessoryGear() implements Leaf<TimingGears> {
+        public TimingGears parent() { return new TimingGears(); }
+    }
+    public record IdlerShaft() implements Leaf<Drives> { public Drives parent() { return new Drives(); } }
+    public record GearPlate() implements Leaf<Drives> { public Drives parent() { return new Drives(); } }
 
-    // Fluids: what keeps the oil round the engine, the water through it and the air into it
+    // Fluids: what keeps the oil round the engine, the water through it, and the air and the fuel into it
     public record Fluids() implements L1<EnginePart> { public EnginePart parent() { return new EnginePart(); } }
     public record OilSump() implements Leaf<Fluids> { public Fluids parent() { return new Fluids(); } }
     public record OilPump() implements Leaf<Fluids> { public Fluids parent() { return new Fluids(); } }
     public record OilCooler() implements Leaf<Fluids> { public Fluids parent() { return new Fluids(); } }
     public record WaterPump() implements Leaf<Fluids> { public Fluids parent() { return new Fluids(); } }
-    public record InletManifold() implements Leaf<Fluids> { public Fluids parent() { return new Fluids(); } }
+    public record InletManifolds() implements L2<Fluids> { public Fluids parent() { return new Fluids(); } }
+    public record InletManifold() implements Leaf<InletManifolds> {
+        public InletManifolds parent() { return new InletManifolds(); }
+    }
+    public record InletManifoldForInline() implements Leaf<InletManifolds> {
+        public InletManifolds parent() { return new InletManifolds(); }
+    }
+    public record FuelPump() implements Leaf<Fluids> { public Fluids parent() { return new Fluids(); } }
+    public record AirCompressor() implements Leaf<Fluids> { public Fluids parent() { return new Fluids(); } }
 }

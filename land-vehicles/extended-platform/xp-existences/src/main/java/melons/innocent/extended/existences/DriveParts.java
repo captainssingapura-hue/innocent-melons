@@ -93,6 +93,9 @@ public final class DriveParts {
     public record PowerSteeringPump() implements Leaf<Accessories> {
         public Accessories parent() { return new Accessories(); }
     }
+    public record FanHub() implements Leaf<Accessories> {
+        public Accessories parent() { return new Accessories(); }
+    }
     public record AccessoryBracket() implements Leaf<Accessories> {
         public Accessories parent() { return new Accessories(); }
     }

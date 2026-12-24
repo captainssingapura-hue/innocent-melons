@@ -23,6 +23,11 @@
             <groupId>melons.innocent.extended</groupId>
             <artifactId>xp-existences</artifactId>
         </dependency>
+        <!-- a water pump is one of an engine's own parts -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-existences</artifactId>
+        </dependency>
         <dependency>
             <groupId>melons.innocent.glm</groupId>
             <artifactId>glm-core</artifactId>

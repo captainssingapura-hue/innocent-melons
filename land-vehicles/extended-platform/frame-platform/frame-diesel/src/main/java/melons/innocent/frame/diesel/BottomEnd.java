@@ -76,6 +76,11 @@ public final class BottomEnd {
         return slid == null ? new Mat4() : new Mat4(at.small(slid, turned).minus(at.small(slid, 0)));
     }
 
+    /** Its crank. */
+    Part crank() {
+        return crank;
+    }
+
     /** Whether {@code part} moves when the crank turns. */
     public boolean moves(final Part part) {
         return part == crank || swinging.containsKey(part) || sliding.containsKey(part);

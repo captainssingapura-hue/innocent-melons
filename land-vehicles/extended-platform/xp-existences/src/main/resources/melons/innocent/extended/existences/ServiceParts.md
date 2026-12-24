@@ -42,9 +42,18 @@ Makes the fans draw through all of the core, and holds them.
 
 What takes the engine's burnt gas away, and quiets it.
 
+## ExhaustManifolds
+
+What gathers the gas from the cylinders at the head's side.
+
 ## ExhaustManifold
 
 Gathers the gas from one bank's cylinders.
+
+## ExhaustManifoldForTurbocharger
+
+Gathers the gas from the cylinders of an engine in line to a turbocharger it carries, one half's apart from the
+other's, in pieces that slide as they grow hot.
 
 ## Downpipe
 

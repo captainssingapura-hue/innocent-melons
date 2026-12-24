@@ -20,7 +20,9 @@ import java.util.List;
  * A diesel's head, one casting over all its cylinders: a floor over the fire, holed for its valves' seats, its
  * injectors, its bolts and its water; a roof its springs stand on; two sides and two ends round the water between; and
  * through that its ports ({@link HeadPorts}), the wells its bolts stand in, and what its injectors and its valves'
- * guides go down. Its points: its face; each valve's seat and its spring's; each bolt's; and the top of its roof.
+ * guides go down. Its points: its face; each
+ * cylinder's injector and where that's fuel and its ports come out at the sides; each valve's seat and its spring's;
+ * each bolt's; and the top of its roof.
  *
  * @param plan where all is in it
  */
@@ -41,8 +43,7 @@ record DieselHead(HeadPlan plan) {
         }
         final double under = cast.high() - cast.roof();
         for (int k = 0; k < plan.figures().cylinders().count(); k++) {
-            made.add(tube(new Vec3(0, 0, plan.figures().along(k)), new Spot(cast.fire(), under),
-                    cast.injector().boss(), cast.injector().bore()));
+            made.addAll(new InjectorWell(plan, k).meshes());
             for (final boolean in : List.of(true, false)) {
                 for (final int end : List.of(1, -1)) {
                     made.add(tube(plan.seat(in, k, end), new Spot(cast.guide().u(), under), cast.guide().v(),
@@ -59,7 +60,13 @@ record DieselHead(HeadPlan plan) {
         final double middle = plan.figures().length() / 2;
         final List<Point> points = new ArrayList<>(List.of(
                 new Point("face", new Vec3(0, plan.figures().face(), middle)),
+                new Point("rear", new Vec3(0, plan.figures().face(), 0)),
                 new Point("top", new Vec3(0, plan.figures().face() + high, middle))));
+        for (int k = 0; k < plan.figures().cylinders().count(); k++) {
+            points.addAll(new InjectorWell(plan, k).points());
+            points.add(new HeadPorts(plan).outside(true, k));
+            points.add(new HeadPorts(plan).outside(false, k));
+        }
         for (final boolean in : List.of(true, false)) {
             for (int k = 0; k < plan.figures().cylinders().count(); k++) {
                 for (final int end : List.of(1, -1)) {

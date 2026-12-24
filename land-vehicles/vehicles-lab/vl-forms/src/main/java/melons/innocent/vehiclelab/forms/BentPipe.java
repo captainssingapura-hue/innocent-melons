@@ -1,8 +1,7 @@
-package melons.innocent.extended.pipes;
+package melons.innocent.vehiclelab.forms;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Course;
 
 import java.util.ArrayList;
 import java.util.List;

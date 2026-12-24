@@ -21,6 +21,10 @@
     <dependencies>
         <!-- the kinds of engine part each of its parts is -->
         <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-existences</artifactId>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.glm</groupId>
             <artifactId>glm-existences</artifactId>
         </dependency>

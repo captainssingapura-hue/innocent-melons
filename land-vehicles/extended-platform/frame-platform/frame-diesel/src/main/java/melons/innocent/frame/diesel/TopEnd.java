@@ -29,6 +29,8 @@ public final class TopEnd {
 
     private final HeadPlan plan;
     private final Part gasket;
+    private final Part head;
+    private final Part housing;
     private final Map<Part, DieselCams> cams = new IdentityHashMap<>();
     private final List<ValveRow> rows = new ArrayList<>();
     private final List<Connection> joined = new ArrayList<>();
@@ -38,19 +40,20 @@ public final class TopEnd {
         this.plan = new HeadPlan(figures, top);
         this.gasket = gasket();
         final DieselHead made = new DieselHead(plan);
-        final Part head = made.part();
+        this.head = made.part();
         join(gasket, "top", head, "face", Joining.BOLTED);
         final List<Vec3> bolts = plan.bolts();
         for (int i = 0; i < bolts.size(); i++) {
             join(head, "bolt " + (i + 1), top.bolt().part(figures.name() + " head bolt " + (i + 1), bolts.get(i),
                     HeadPlan.UP), "head", Joining.BOLTED);
         }
-        final CamHousing housing = new CamHousing(plan);
-        final Part frame = housing.frame();
+        final CamHousing carries = new CamHousing(plan);
+        final Part frame = carries.frame();
+        this.housing = frame;
         join(head, "top", frame, "foot", Joining.BOLTED);
         final List<Part> caps = new ArrayList<>();
         for (int j = 0; j <= figures.cylinders().count(); j++) {
-            caps.add(housing.cap(j));
+            caps.add(carries.cap(j));
             join(frame, "cap " + (j + 1), caps.getLast(), "foot", Joining.BOLTED);
         }
         for (final boolean in : List.of(true, false)) {
@@ -83,6 +86,21 @@ public final class TopEnd {
         }
         return rows.stream().filter(row -> row.moves(part)).findFirst().map(row -> row.moved(part, turned))
                 .orElseGet(Mat4::new);
+    }
+
+    /** Its cylinder head. */
+    Part head() {
+        return head;
+    }
+
+    /** What its camshafts turn in. */
+    Part housing() {
+        return housing;
+    }
+
+    /** The inlets' camshaft, or the exhausts'. */
+    Part camshaft(final boolean in) {
+        return cams.entrySet().stream().filter(e -> e.getValue().in() == in).findFirst().orElseThrow().getKey();
     }
 
     /** Whether {@code part} is one of its parts. */

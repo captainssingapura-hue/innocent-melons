@@ -1,5 +1,8 @@
 package melons.innocent.frame.driveline;
 
+import melons.innocent.extended.belts.BeltLayout;
+import melons.innocent.extended.belts.OnTheFront;
+import melons.innocent.extended.belts.WaterPump;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.glm.core.Connection;
@@ -24,17 +27,17 @@ public record HeavyBelts(EngineInFrame engine) {
 
     /** Where the belt furthest ahead runs. */
     BeltLayout main() {
-        return new BeltLayout().heavy();
+        return new PickupBelts().heavy();
     }
 
     /** And the compressor's, behind it. */
     BeltLayout climate() {
-        return new BeltLayout().climate();
+        return new PickupBelts().climate();
     }
 
     /** The water pump, the engine's end of both radiator hoses, its pulley turning the fan too. */
     WaterPump pump() {
-        return new WaterPump(engine.ahead(), main(), new PumpSize().heavy());
+        return new WaterPump(engine.ahead(), main(), new PickupPumps().heavy());
     }
 
     HeavyAccessories held() {

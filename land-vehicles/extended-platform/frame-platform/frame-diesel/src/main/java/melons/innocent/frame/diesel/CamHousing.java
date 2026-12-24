@@ -27,7 +27,7 @@ record CamHousing(HeadPlan plan) {
     private static final int STEPS = 12;
     private static final int ROUND = 12;
 
-    /** The frame. Its points: its foot; each cap's place; and each camshaft's middle, at the engine's middle. */
+    /** The frame. Its points: its foot; its top; each cap's place; and each camshaft's middle, half way along. */
     Part frame() {
         final HousingCasting cast = plan.top().housing();
         final int last = plan.figures().cylinders().count();
@@ -44,6 +44,7 @@ record CamHousing(HeadPlan plan) {
         }
         final List<Point> points = new ArrayList<>(List.of(new Point("foot",
                 new Vec3(0, plan.figures().face() + plan.top().head().high(), end / 2))));
+        points.add(new Point("top", new Vec3(0, high(), end / 2)));
         for (int j = 0; j <= last; j++) {
             points.add(new Point("cap " + (j + 1), new Vec3(0, high(), plan.figures().main(j))));
         }

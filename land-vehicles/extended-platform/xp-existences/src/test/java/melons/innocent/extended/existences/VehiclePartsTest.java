@@ -18,8 +18,8 @@ class VehiclePartsTest {
     @Test
     void nothingWrongWithTheTreeEveryNodeWithItsMeaning() {
         assertEquals(List.of(), tree.problems());
-        assertEquals(91, tree.leaves().size());
-        assertEquals(111, tree.nodes().size(), "the root, the groups and their kinds");
+        assertEquals(93, tree.leaves().size());
+        assertEquals(114, tree.nodes().size(), "the root, the groups and their kinds");
     }
 
     @Test

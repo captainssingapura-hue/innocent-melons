@@ -1,6 +1,7 @@
 package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.belts.BeltLayout;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.frame.axles.RollingFrame;

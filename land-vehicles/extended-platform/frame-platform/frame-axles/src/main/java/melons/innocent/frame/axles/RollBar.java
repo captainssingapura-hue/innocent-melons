@@ -4,13 +4,13 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.existences.AxleParts;
-import melons.innocent.extended.pipes.Bends;
-import melons.innocent.extended.pipes.BentPipe;
 import melons.innocent.extended.travel.Hinge;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
+import melons.innocent.vehiclelab.forms.Bends;
+import melons.innocent.vehiclelab.forms.BentPipe;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.forms.Sleeve;
 

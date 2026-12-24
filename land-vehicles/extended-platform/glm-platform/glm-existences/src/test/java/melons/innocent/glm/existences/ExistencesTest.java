@@ -28,8 +28,8 @@ class ExistencesTest {
         assertEquals(List.of(), new Existences().problems());
         assertEquals(List.of("engine parts", "motorcycle parts"),
                 new Existences().trees().stream().map(Taxonomy::name).toList());
-        assertEquals(78, parts.leaves().size());
-        assertEquals(96, parts.nodes().size());
+        assertEquals(101, parts.leaves().size());
+        assertEquals(124, parts.nodes().size());
         assertEquals(46, bike.leaves().size());
         assertEquals(71, bike.nodes().size());
         assertEquals("What turns one head's cams from the crank, up its own cylinder's side.",
@@ -44,8 +44,9 @@ class ExistencesTest {
                 new EngineParts.Covers(), new EngineParts.Electrics(), new EngineParts.Drives(),
                 new EngineParts.Fluids()), groups(parts));
         assertEquals(List.of("InlineBlocks", "Crankshafts", "CylinderHeads", "Camshafts", "Valves", "HeadCovers",
-                "TimingChains", "PrimaryDrive", "WetClutch", "Gearbox"), groups(parts).stream()
-                .flatMap(group -> split(parts, group).stream()).toList());
+                "TimingCovers", "TimingChains", "TimingGears", "PrimaryDrive", "WetClutch", "Gearbox", "InletManifolds",
+                "Turbocharger", "Injection"),
+                groups(parts).stream().flatMap(group -> split(parts, group).stream()).toList());
         for (final Branch branch : parts.branches()) {
             assertTrue(parts.under(branch).size() > 1, branch.title() + " has one kind, so needs no branch");
         }
@@ -80,7 +81,7 @@ class ExistencesTest {
         assertEquals(2, parts.under(new Transmission.PrimaryDrive()).size());
         assertEquals(7, parts.under(new Transmission.WetClutch()).size());
         assertEquals(9, parts.under(new Transmission.Gearbox()).size());
-        assertEquals(18 + 4, parts.under(new EngineParts.Drives()).size(), "and what turns the cams");
+        assertEquals(18 + 4 + 5, parts.under(new EngineParts.Drives()).size(), "and what turns the cams");
     }
 
     @Test

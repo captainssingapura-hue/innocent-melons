@@ -134,6 +134,10 @@ Moves what cools the cab's air.
 
 Presses the oil that helps the driver turn the steering gear.
 
+## FanHub
+
+What a fan's pulley turns on, where the engine carries its fan apart from its water pump.
+
 ## AccessoryBracket
 
 Holds one of them, and a pulley beside it, on the engine's front.

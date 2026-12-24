@@ -3,8 +3,6 @@ package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.existences.ServiceParts;
-import melons.innocent.extended.pipes.Bends;
-import melons.innocent.extended.pipes.BentPipe;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Group;
@@ -12,6 +10,8 @@ import melons.innocent.glm.core.Joining;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
+import melons.innocent.vehiclelab.forms.Bends;
+import melons.innocent.vehiclelab.forms.BentPipe;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

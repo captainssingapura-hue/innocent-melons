@@ -114,7 +114,7 @@ public record TruckDiesels() {
     }
 
     private Casting casting() {
-        return new Casting(new Casting.Sides(13.2, 20.5, 15.5, 0.9, 8, 21), new Casting.Floors(2, 3, 1),
+        return new Casting(new Casting.Sides(13.2, 18.35, 15.5, 0.9, 8, 21), new Casting.Floors(2, 3, 1),
                 new Casting.Webs(2, 11), 2.4, new Casting.HeadBolts(0.8, 1.4, 12, 1.9, 3.6),
                 new Casting.Water(0.8, 6.2), new Casting.Rail(2.2, 1.4, 9, 0.45), new Casting.Rib(1, 1.2, 3),
                 new Casting.Pad(75, -0.45, 9.5, 7.95, 1.4, 1.8, 0.8, new Spot(5.5, 4)), IRON);

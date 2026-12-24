@@ -35,6 +35,10 @@
             <artifactId>xp-engine</artifactId>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-driveline</artifactId>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.glm</groupId>
             <artifactId>glm-engine</artifactId>
         </dependency>

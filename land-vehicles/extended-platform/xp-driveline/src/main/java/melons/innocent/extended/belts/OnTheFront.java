@@ -1,9 +1,7 @@
-package melons.innocent.frame.driveline;
+package melons.innocent.extended.belts;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.belts.Pulley;
-import melons.innocent.extended.belts.RibbedBelt;
 import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.glm.core.Carrying;
@@ -24,24 +22,25 @@ import java.util.Map;
  * @param ahead  what carries it there
  * @param layout where the belt runs
  */
-record OnTheFront(Carrying ahead, BeltLayout layout) {
+public record OnTheFront(Carrying ahead, BeltLayout layout) {
 
-    static final Vec3 AHEAD = new Vec3(0, 0, 1);
+    /** Which way ahead is, in the belt's frame. */
+    public static final Vec3 AHEAD = new Vec3(0, 0, 1);
     /** A driven pulley's shaft: how far round it is, how far through the nut that holds the pulley on, and the nut. */
-    static final double BORE = 0.8;
+    public static final double BORE = 0.8;
     private static final double THROUGH = 1.9;
     private static final double NUT = 1.45;
     private static final double NUT_HIGH = 0.9;
     private static final double GAP = 0.02;
 
     /** A part of {@code material}, bare or painted, its points and its form in the belt's frame. */
-    Part part(final String name, final Material material, final boolean bare, final Map<String, Vec3> points,
+    public Part part(final String name, final Material material, final boolean bare, final Map<String, Vec3> points,
               final Mesh form) {
         return ahead.carried(new Making(new Made(material, bare)).root(name, Group.ENGINE, points, form));
     }
 
     /** Points by name, two and two. */
-    Map<String, Vec3> named(final Object... pairs) {
+    public Map<String, Vec3> named(final Object... pairs) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         for (int k = 0; k < pairs.length; k += 2) {
             named.put((String) pairs[k], (Vec3) pairs[k + 1]);
@@ -50,12 +49,12 @@ record OnTheFront(Carrying ahead, BeltLayout layout) {
     }
 
     /** The place at {@code spot}, {@code along} ahead. */
-    Vec3 at(final Spot spot, final double along) {
+    public Vec3 at(final Spot spot, final double along) {
         return new Vec3(spot.u(), spot.v(), along);
     }
 
     /** The belt, a point on it at the middle of each of {@code pulleys}. */
-    Part belt(final String name, final BeltLayout.What... pulleys) {
+    public Part belt(final String name, final BeltLayout.What... pulleys) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         for (final BeltLayout.What what : pulleys) {
             named.put(what.name(), at(layout.of(what).at(), layout.ahead()));
@@ -65,7 +64,7 @@ record OnTheFront(Carrying ahead, BeltLayout layout) {
     }
 
     /** The pulley for {@code turned}, bored {@code bore}. */
-    Mesh pulley(final BeltLayout.Turned turned, final double bore) {
+    public Mesh pulley(final BeltLayout.Turned turned, final double bore) {
         return new Pulley(turned.round(), layout.rim(), bore, !turned.backed())
                 .mesh(at(turned.at(), layout.ahead()), AHEAD);
     }
@@ -74,7 +73,7 @@ record OnTheFront(Carrying ahead, BeltLayout layout) {
      * The pulley {@code turned} is, with the shaft it is held on by a nut: that goes into what it drives {@code from}
      * ahead. Both turn, and what they are in does not.
      */
-    Part driving(final String name, final BeltLayout.Turned turned, final double from) {
+    public Part driving(final String name, final BeltLayout.Turned turned, final double from) {
         final double face = layout.ahead() + layout.rim() / 2;
         final Shapes shapes = new Shapes(32);
         return part(name, Material.STEEL, true, named("shaft", at(turned.at(), from), "belt",
