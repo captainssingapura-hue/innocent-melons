@@ -18,18 +18,14 @@ public enum Ground {
             case SUBSOIL, SOIL -> new Materials.Topsoil();
             case ROCK -> new Materials.Bedrock();
             case SCREE -> new Materials.Gravel();
-            // the lab has no snow yet: white gloss paint stands in for it
-            case SNOW -> new Materials.GlossPaint();
+            case SNOW -> new Materials.Snow();
             case FOREST -> new Materials.Canopy();
             case NOTHING -> throw new IllegalStateException("nothing is of no material");
         };
     }
 
-    /** What a face of it is covered with: its material, and for snow its white. */
+    /** What a face of it is covered with: its material. */
     public Cover cover() {
-        return switch (this) {
-            case SNOW -> new Cover(material(), 0.93, 0.95, 0.98, false);
-            default -> new Cover(material());
-        };
+        return new Cover(material());
     }
 }

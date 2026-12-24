@@ -252,6 +252,10 @@ Earth and water together, soft, at a water's edge or in a hollow.
 
 A wood as it is seen from over it or from far off: the tops of its trees run together, each crown its own green, darker between them; matt, mirroring nothing.
 
+## Snow
+
+Snow lying on the ground as it fell: white and matt, bluer where the wind has packed it, with a few crystals that catch the light.
+
 ## Bodily
 
 What a human body is made of.

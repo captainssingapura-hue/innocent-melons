@@ -17,6 +17,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Growing;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Snowfall;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -60,7 +61,9 @@ public final class GrowthDrawn implements AutoCloseable {
         this.grown = all.size();
         final Looked render = looks.of(new Surfaced().of(new Materials.Render()));
         final Map<String, List<Grown>> gathered = new TreeMap<>();
-        all.stream().filter(one -> !one.sort().tree()).forEach(one -> gathered.computeIfAbsent(one.sort().ordinal()
+        // under snow nothing low shows: no crop, grass or shrub is drawn
+        final boolean snowed = new Snowfall().lies();
+        all.stream().filter(one -> !snowed && !one.sort().tree()).forEach(one -> gathered.computeIfAbsent(one.sort().ordinal()
                 + " " + (long) Math.floor(one.foot().across() / CELL) + " " + (long) Math.floor(one.foot().along()
                         / CELL), key -> new ArrayList<>()).add(one));
         final TreesFormed formed = new TreesFormed();

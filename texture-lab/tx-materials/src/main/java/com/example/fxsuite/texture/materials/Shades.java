@@ -57,6 +57,7 @@ public record Shades() {
             case Materials.Bedrock rock -> Grounds.BEDROCK.surface();
             case Materials.Mud mud -> Grounds.MUD.surface();
             case Materials.Canopy canopy -> Grounds.CANOPY.surface();
+            case Materials.Snow snow -> Grounds.SNOW.surface();
             case Materials.Skin skin -> Tissues.SKIN.surface();
             case Materials.Lip lip -> Tissues.LIP.surface();
             case Materials.Nail nail -> Tissues.NAIL.surface();
