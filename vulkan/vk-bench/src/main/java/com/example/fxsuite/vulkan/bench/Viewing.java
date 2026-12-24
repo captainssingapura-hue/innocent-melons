@@ -20,6 +20,7 @@ import com.example.fxsuite.vulkan.worked.Picture;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.function.Consumer;
 
 /**
@@ -43,6 +44,8 @@ public final class Viewing implements AutoCloseable {
     private final Developing developing;
     private final Lamplighter lamps;
     private final double shaded;
+    /** How far a point is eased before a ray is sent from it, where that is not as usual. */
+    private OptionalDouble easing = OptionalDouble.empty();
 
     /**
      * How long a frame takes on the mean and the longest of those timed, in thousandths of a second; how much of it is
@@ -78,6 +81,11 @@ public final class Viewing implements AutoCloseable {
         return shadows.offered();
     }
 
+    /** From now on a point is eased so many centimetres the way it faces before a ray is sent from it. */
+    public void eased(final double centimetres) {
+        easing = OptionalDouble.of(centimetres);
+    }
+
     /** The light and the sky it is looked at in. */
     public Skies skies() {
         return skies;
@@ -110,8 +118,9 @@ public final class Viewing implements AutoCloseable {
         final Asked.Brightness brightness = new Asked.Brightness(said.offered(), said.truly(), said.stops(), said
                 .glow());
         developing.told(target, brightness, time.light());
-        final Framed framed = new Framed(laid, camera, time.light()).mirroring(asked.mirrored()).brightened(brightness
+        final Framed usual = new Framed(laid, camera, time.light()).mirroring(asked.mirrored()).brightened(brightness
                 .truly()).lamped(lamps.lamped(asked, 0, 1));
+        final Framed framed = easing.isPresent() ? usual.eased(easing.getAsDouble()) : usual;
         lamps.lit(target, asked, place);
         final Consumer<Pass> all = pass -> {
             place.drawn(pass, camera);

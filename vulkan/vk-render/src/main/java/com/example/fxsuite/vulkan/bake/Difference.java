@@ -75,6 +75,15 @@ public record Difference(Picture real, Picture other, int sky) {
                 / PARTS, sum.bright / each / PARTS);
     }
 
+    /** How many pixels are more than {@code much} of 255 apart, in the one of their three colours that is most so. */
+    public int over(final int much) {
+        int all = 0;
+        for (int at = 0; at < real.width() * real.height(); at++) {
+            all += most(at % real.width(), at / real.width()) > much ? 1 : 0;
+        }
+        return all;
+    }
+
     /** What is added up over the pixels, in whole parts of 255. */
     private static final class Sum {
         private int looked;

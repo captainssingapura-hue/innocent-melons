@@ -13,7 +13,8 @@ import com.example.fxsuite.vulkan.view.Camera;
  * given shape, since the camera's flattening depends on how wide the picture is for its height; with shadows, or
  * with none; or filled for the sun's own picture of the frame, which is drawn first where there are shadows.
  */
-public record Framed(Laid laid, Camera camera, Light light, boolean mirrors, boolean bright, Lamped lamped) {
+public record Framed(Laid laid, Camera camera, Light light, boolean mirrors, boolean bright, Lamped lamped,
+                     double easing) {
 
     /** How many of the sun's picture's pixels a point is eased the way its surface faces, before it is looked up. */
     private static final double EASED = 2;
@@ -31,7 +32,7 @@ public record Framed(Laid laid, Camera camera, Light light, boolean mirrors, boo
 
     /** A frame of brightness as it always was, in which what mirrors shows what stands as {@code mirrors} says. */
     public Framed(final Laid laid, final Camera camera, final Light light, final boolean mirrors) {
-        this(laid, camera, light, mirrors, false, new Lamped(Lighting.GLOW, 0, 1, 0));
+        this(laid, camera, light, mirrors, false, new Lamped(Lighting.GLOW, 0, 1, 0), RAY_EASED);
     }
 
     /**
@@ -40,7 +41,15 @@ public record Framed(Laid laid, Camera camera, Light light, boolean mirrors, boo
      * on a wide picture. Otherwise as it always was.
      */
     public Framed brightened(final boolean truly) {
-        return new Framed(laid, camera, light, mirrors, truly, lamped);
+        return new Framed(laid, camera, light, mirrors, truly, lamped, easing);
+    }
+
+    /**
+     * The same frame, a point eased so many centimetres the way its surface faces before a ray is sent from it: more
+     * than the half that is usual, for what is drawn a little off where rays meet it.
+     */
+    public Framed eased(final double centimetres) {
+        return new Framed(laid, camera, light, mirrors, bright, lamped, centimetres);
     }
 
     /**
@@ -55,7 +64,7 @@ public record Framed(Laid laid, Camera camera, Light light, boolean mirrors, boo
      * brightness is true and the looks are handed lights ({@link com.example.fxsuite.vulkan.device.Target#lit}).
      */
     public Framed lamped(final Lamped with) {
-        return new Framed(laid, camera, light, mirrors, bright, with);
+        return new Framed(laid, camera, light, mirrors, bright, with, easing);
     }
 
     /**
@@ -63,7 +72,7 @@ public record Framed(Laid laid, Camera camera, Light light, boolean mirrors, boo
      * the sky and the ground as it did before rays were asked of mirrors. It tells only a frame drawn by rays.
      */
     public Framed mirroring(final boolean shown) {
-        return new Framed(laid, camera, light, shown, bright, lamped);
+        return new Framed(laid, camera, light, shown, bright, lamped, easing);
     }
 
     /** The frame's block, filled, for a picture {@code aspect} times as wide as it is tall, with no shadows. */
@@ -103,7 +112,7 @@ public record Framed(Laid laid, Camera camera, Light light, boolean mirrors, boo
             throw new IllegalStateException("these looks are laid out to ask no rays");
         }
         return lit(camera.seen(aspect)).with("beam", new double[16]).with("eased", 0, 0)
-                .with("rays", RAY_EASED, RAY_REACHES).with("mirrors", mirrors ? 1 : 0);
+                .with("rays", easing, RAY_REACHES).with("mirrors", mirrors ? 1 : 0);
     }
 
     private Filling lit(final Mat4 seen) {

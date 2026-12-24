@@ -20,8 +20,11 @@ import java.util.Optional;
  * look laid out to read pictures ({@link Laid#picturing}) is bound the list of them, and hands on which of it the thing
  * drawn wears: the copy's own, or the draw's; and that only where its surface does read one, else it is laid out to
  * read none.
+ *
+ * <p>A look whose points slide ({@code slides}) works out, for each, how far it has slid between the two heights the
+ * mesh has for it, and places it there; the way the point faces and where on the surface it is are left as they are.
  */
-public record Look(Laid laid, Surface surface) {
+public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
 
     private static final String VERSION = "#version 450";
     private static final String FRAME = "frame";
@@ -35,7 +38,16 @@ public record Look(Laid laid, Surface surface) {
     /** What has a shader read one picture of a list, and another in the pixel beside it. */
     private static final String LISTED = "#extension GL_EXT_nonuniform_qualifier : require";
 
+    /** A look whose points are where their mesh has them. */
+    public Look(final Laid laid, final Surface surface) {
+        this(laid, surface, Optional.empty());
+    }
+
     public Look {
+        if (laid.slides() != slides.isPresent()) {
+            throw new IllegalArgumentException("a look whose points slide is laid out for them to, and has a rule for"
+                    + " how far: " + laid);
+        }
         // asked now: the vertex shader's own lines name these, so a layout without one is refused here
         laid.point().field("point");
         laid.point().field("facing");
@@ -93,27 +105,16 @@ public record Look(Laid laid, Surface surface) {
 
     /** The shader run for each point of the mesh. */
     public Shader vertex() {
-        final List<String> lines = new ArrayList<>(List.of(VERSION));
-        lines.addAll(new Declared(laid.point()).taken());
-        lines.addAll(new Declared(laid.heededCopy()).takenFrom(laid.copyPlace()));
-        lines.addAll(new Declared(laid.frame()).block(laid.frameBound(), FRAME));
-        lines.addAll(new Declared(laid.heeded()).pushed(DRAW));
-        lines.addAll(new Declared(laid.passed()).handedOn());
-        if (laid.pictures()) {
-            lines.add(worn("out"));
-        }
-        lines.addAll(List.of(
-                "void main() {",
-                "    vec4 seenFrom = draw.placed * (copied * vec4(point, 1.0));",
-                "    at = on;",
-                "    faces = mat3(draw.placed) * (mat3(copied) * facing);",
-                "    from = seenFrom.xyz;",
-                "    gl_Position = frame.seen * seenFrom;"));
-        if (laid.pictures()) {
-            lines.add("    " + new Worn().wornName() + " = wears > 0.0 ? wears : draw.wears;");
-        }
-        lines.add("}");
-        return new Shader(Stage.VERTEX, String.join("\n", lines) + "\n");
+        return new Placing(laid, slides).vertex();
+    }
+
+    /**
+     * The shader that places each point and colours nothing, for a look whose points slide: what draws its things into
+     * the sun's own picture, so that they stand there as they stand in the frame. Nothing, for any other look, whose
+     * things are drawn there by the one shader for all ({@link Outlined}).
+     */
+    public Optional<Shader> outline() {
+        return slides.map(rule -> new Outlined(laid, slides).vertex());
     }
 
     /** What is written of a surface that is lit as {@code lighting} has it, and whether any of it reads a picture. */
@@ -126,12 +127,6 @@ public record Look(Laid laid, Surface surface) {
             surface.faces().ifPresent(said -> writing.named(said.node().folded()));
             return writing.lines().stream().anyMatch(line -> line.contains(new Worn().picturesName() + "["));
         }
-    }
-
-    /** Which picture the thing wears, one for the whole of a triangle, handed {@code way} after all else handed on. */
-    private String worn(final String way) {
-        return "layout(location = " + laid.passed().fields().size() + ") flat " + way + " float " + new Worn()
-                .wornName() + ";";
     }
 
     /** The shader run for each pixel the mesh covers. */
@@ -205,7 +200,7 @@ public record Look(Laid laid, Surface surface) {
         }
         lines.addAll(new Declared(laid.passed()).handedIn());
         if (laid.pictures()) {
-            lines.add(worn("in"));
+            lines.add(new Placing(laid, slides).worn("in"));
         }
         lines.addAll(new Declared(laid.frame()).block(laid.frameBound(), FRAME));
         lines.addAll(new Declared(laid.heeded()).pushed(DRAW));
@@ -358,6 +353,6 @@ public record Look(Laid laid, Surface surface) {
      * its surface can no longer be seen worked out once by {@code averaged} and left out of its shader.
      */
     public Look coarser(final double covers, final Averaged averaged) {
-        return new Look(laid, surface.coarser(covers, averaged));
+        return new Look(laid, surface.coarser(covers, averaged), slides);
     }
 }

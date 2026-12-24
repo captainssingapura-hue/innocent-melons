@@ -6,6 +6,7 @@ import com.example.fxsuite.vulkan.layout.Kind;
 import com.example.fxsuite.vulkan.layout.Layout;
 import com.example.fxsuite.vulkan.space.Mat4;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -18,11 +19,17 @@ public final class Laid {
     /** Which picture of the list a thing wears, told with each draw and with each copy. */
     private static final String WEARS = "wears";
     private static final String COPIED = "copied";
+    /** How high a point lies besides its own height, and what is told of how far it has slid: for looks that slide. */
+    private static final String LIES = "lies";
+    private static final String BAND = "band";
+    private static final String WAY_ACROSS = "wayAcross";
+    private static final String WAY_ALONG = "wayAlong";
+    private static final String MOVED = "moved";
 
     private final boolean rays;
     private final boolean pictures;
-    private final Layout point = new Layout("Point", List.of(new Field("point", Kind.TRIPLE),
-            new Field("facing", Kind.TRIPLE), new Field("on", Kind.TRIPLE)));
+    private final boolean slides;
+    private final Layout point;
     private final Layout copy = new Layout("Copy", List.of(new Field(COPIED, Kind.MATRIX),
             new Field(WEARS, Kind.REAL)));
     private final Layout passed = new Layout("Passed", List.of(new Field("at", Kind.TRIPLE),
@@ -32,21 +39,36 @@ public final class Laid {
             new Field("sky", Kind.TRIPLE), new Field("ground", Kind.TRIPLE), new Field("beam", Kind.MATRIX),
             new Field("eased", Kind.PAIR), new Field("rays", Kind.PAIR), new Field("mirrors", Kind.REAL),
             new Field("bright", Kind.REAL), new Field("eye", Kind.TRIPLE), new Field("lamps", Kind.QUAD)));
-    private final Layout draw = new Layout("Draw", List.of(new Field("placed", Kind.MATRIX),
-            new Field("coarsened", Kind.REAL), new Field("tint", Kind.TRIPLE), new Field(WEARS, Kind.REAL)));
+    private final Layout draw;
     private final Layout heeded;
     private final Layout heededCopy;
 
     /** The layouts, for looks that ask rays where {@code rays}: each made here, once, and handed out from then on. */
     public Laid(final boolean rays) {
-        this(rays, false);
+        this(rays, false, false);
     }
 
-    private Laid(final boolean rays, final boolean pictures) {
+    private Laid(final boolean rays, final boolean pictures, final boolean slides) {
         this.rays = rays;
         this.pictures = pictures;
+        this.slides = slides;
+        this.point = new Layout("Point", also(List.of(new Field("point", Kind.TRIPLE), new Field("facing",
+                Kind.TRIPLE), new Field("on", Kind.TRIPLE)), new Field(LIES, Kind.REAL)));
+        this.draw = new Layout("Draw", also(List.of(new Field("placed", Kind.MATRIX), new Field("coarsened",
+                Kind.REAL), new Field("tint", Kind.TRIPLE), new Field(WEARS, Kind.REAL)), new Field(BAND,
+                        Kind.TRIPLE), new Field(WAY_ACROSS, Kind.REAL), new Field(MOVED, Kind.TRIPLE),
+                new Field(WAY_ALONG, Kind.REAL)));
         this.heeded = heeded(draw);
         this.heededCopy = heeded(copy);
+    }
+
+    /** {@code fields}, and for looks whose points slide {@code more} after them. */
+    private List<Field> also(final List<Field> fields, final Field... more) {
+        final List<Field> all = new ArrayList<>(fields);
+        if (slides) {
+            all.addAll(List.of(more));
+        }
+        return all;
     }
 
     /** What of {@code all} the looks declare: for looks that read no picture, all but which one is worn. */
@@ -67,17 +89,18 @@ public final class Laid {
 
     @Override
     public boolean equals(final Object other) {
-        return other instanceof Laid laid && laid.rays == rays && laid.pictures == pictures;
+        return other instanceof Laid laid && laid.rays == rays && laid.pictures == pictures
+                && laid.slides == slides;
     }
 
     @Override
     public int hashCode() {
-        return 2 * Boolean.hashCode(rays) + Boolean.hashCode(pictures);
+        return 4 * Boolean.hashCode(rays) + 2 * Boolean.hashCode(pictures) + Boolean.hashCode(slides);
     }
 
     @Override
     public String toString() {
-        return "Laid[rays=" + rays + ", pictures=" + pictures + "]";
+        return "Laid[rays=" + rays + ", pictures=" + pictures + ", slides=" + slides + "]";
     }
 
     /** The layouts of looks that ask no rays: what any card draws. */
@@ -91,7 +114,7 @@ public final class Laid {
      * builds such looks.
      */
     public Laid asking(final boolean able) {
-        return new Laid(able, pictures);
+        return new Laid(able, pictures, slides);
     }
 
     /**
@@ -101,12 +124,34 @@ public final class Laid {
      * and with the same copies.
      */
     public Laid picturing(final boolean worn) {
-        return new Laid(rays, worn);
+        return new Laid(rays, worn, slides);
+    }
+
+    /**
+     * The same layouts, for looks whose points slide where {@code able}: a point of a mesh then says besides how high
+     * it lies on a plainer form ({@code lies}), and each thing drawn is told what its rule goes by, of which and of
+     * where a point is the look's own rule works out how far the point has slid ({@link Sliding}). A frame and a copy
+     * are laid out alike either way, so what slides and what does not are drawn in one frame.
+     */
+    public Laid sliding(final boolean able) {
+        return new Laid(rays, pictures, able);
+    }
+
+    /** Whether its looks' points slide. */
+    public boolean slides() {
+        return slides;
+    }
+
+    /** A telling of {@link #draw}, filled as far as {@code by} says it: how far the points of what is drawn slide. */
+    public Filling slid(final Filling telling, final Sliding.Told by) {
+        return telling.with(BAND, by.band().x(), by.band().y(), by.band().z()).with(WAY_ACROSS,
+                by.across()).with(WAY_ALONG, by.along()).with(MOVED, by.moved().x(), by.moved().y(), by.moved().z());
     }
 
     /**
      * A point of a mesh: where it is, the way the thing's surface faces there, and where on the thing's surface it
-     * is, which is what the surface's terms are worked out from.
+     * is, which is what the surface's terms are worked out from. And, for looks whose points slide, how high it lies on
+     * the plainer form.
      */
     public Layout point() {
         return point;
@@ -144,9 +189,9 @@ public final class Laid {
         return point().fields().size();
     }
 
-    /** What of a point a look that colours nothing takes: where it is, and no more. */
+    /** What of a point a look that colours nothing takes: where it is, with how it may slide, and no more. */
     public List<String> placing() {
-        return List.of("point");
+        return slides ? List.of("point", LIES) : List.of("point");
     }
 
     /**

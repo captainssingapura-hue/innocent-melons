@@ -34,6 +34,8 @@ public final class Drawing implements AutoCloseable {
     private final Copies once;
     /** The picture of depths it is set to look things up in, once it has been set to one. */
     private Optional<Depths> looked = Optional.empty();
+    /** What draws its things into a picture of depths alone, for a look that moves its points by a rule of its own. */
+    private Optional<Drawing> outline = Optional.empty();
     private int answers = 0x808080;
     private int glows;
     /** What it is set to ask rays of, as the card has it, once it has been set to any. */
@@ -78,9 +80,24 @@ public final class Drawing implements AutoCloseable {
     }
 
     /**
-     * Whether what it draws is mixed with what is already drawn. Such a look is drawn after every look that
-     * writes over what is there, and leaves nothing in a picture of depths.
+     * This, whose things are drawn into a picture of depths alone by {@code by} and not by the one look for all: for a
+     * look that moves the points of what it draws by a rule of its own, so that they stand there as they do in a frame.
+     * It is laid out as this is; whoever made it closes it, after this.
      */
+    public Drawing outlinedBy(final Tracing by) {
+        if (!by.laid().point().equals(laid.point()) || !by.laid().draw().equals(laid.draw())) {
+            throw new IllegalArgumentException("what draws a look's things as depths takes and is told what it is: "
+                    + by.laid() + ", and not " + laid);
+        }
+        outline = Optional.of(by.drawing());
+        return this;
+    }
+
+    /** What draws its things into a picture of depths alone, where it has one of its own. */
+    Optional<Drawing> outline() {
+        return outline;
+    }
+
     /**
      * This, answering a ray that meets what is drawn with it with {@code red}, {@code green} and {@code blue}, each
      * from nothing to one and kept to eight bits: what stands for rays keeps this with each thing, scaled by the
@@ -120,6 +137,10 @@ public final class Drawing implements AutoCloseable {
         return glows;
     }
 
+    /**
+     * Whether what it draws is mixed with what is already drawn. Such a look is drawn after every look that
+     * writes over what is there, and leaves nothing in a picture of depths.
+     */
     public boolean mixes() {
         return mixed;
     }

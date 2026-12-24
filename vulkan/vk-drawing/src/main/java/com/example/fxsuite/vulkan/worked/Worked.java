@@ -34,6 +34,9 @@ import java.util.Optional;
  * <p>A subject whose surface reads a picture wears {@code worn}. It is read as finely as it was made, however much of
  * it a pixel covers, so what is drawn is the card's only where the subject is seen from near enough that a pixel covers
  * no more than one of its points.
+ *
+ * <p>A look whose points slide is drawn with the mesh as it is handed: whoever wants it as the card draws it hands it
+ * as it has slid ({@link com.example.fxsuite.vulkan.form.Levelled#slid}), by the look's own rule.
  */
 public record Worked(Look look, Mesh form, Vec3 placed, Camera camera, Light light, Vec3 sky, double coarsened,
                      Vec3 tint, Optional<Layers> worn) {

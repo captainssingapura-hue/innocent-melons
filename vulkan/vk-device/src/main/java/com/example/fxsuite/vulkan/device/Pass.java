@@ -20,7 +20,8 @@ import static org.lwjgl.vulkan.VK13.*;
  *
  * <p>Drawing on a picture of depths alone, it draws everything with the one look that colours nothing, whatever
  * look a thing is asked to be drawn with: only where a thing is goes into such a picture. Whoever draws cannot tell
- * which kind of picture it draws on, so what is drawn for the one can be drawn for the other as it stands.
+ * which kind of picture it draws on, so what is drawn for the one can be drawn for the other as it stands. A look that
+ * moves its things' points by a rule of its own brings one of its own for that ({@link Drawing#outlinedBy}).
  *
  * <p>A look that is mixed with what is already drawn ({@link Drawing#mixes}) is for what is seen through. Drawn on
  * colours, it has to come after every look that writes over what is there, since it leaves no depth to hide what
@@ -148,7 +149,7 @@ public final class Pass {
                     + " mixed with it: once one is mixed in, nothing more is written over");
         }
         mixing = drawing.mixes();
-        final Drawing with = instead.orElse(drawing);
+        final Drawing with = instead.map(plain -> drawing.outline().orElse(plain)).orElse(drawing);
         if (!mesh.layout().equals(with.laid().point())) {
             throw new IllegalArgumentException("the look takes points laid out as " + with.laid().point()
                     + ", and the mesh's are " + mesh.layout());

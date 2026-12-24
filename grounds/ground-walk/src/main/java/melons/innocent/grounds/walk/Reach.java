@@ -11,8 +11,9 @@ package melons.innocent.grounds.walk;
  * @param shadows how near a tree must be for its shadow
  * @param low     how far off what grows low is drawn
  * @param nearer  how many times nearer the land is taken to be, one at the least
+ * @param ground  whether the land's own ground is drawn: not, where something else draws it
  */
-public record Reach(double trees, double shadows, double low, double nearer) {
+public record Reach(double trees, double shadows, double low, double nearer, boolean ground) {
 
     public Reach {
         nearer = Math.max(1, nearer);
@@ -30,6 +31,15 @@ public record Reach(double trees, double shadows, double low, double nearer) {
      */
     public Reach(final double metres) {
         this(metres, metres, metres, metres);
+    }
+
+    private Reach(final double trees, final double shadows, final double low, final double nearer) {
+        this(trees, shadows, low, nearer, true);
+    }
+
+    /** The same, of all that is on the land and not of its ground. */
+    public Reach groundless() {
+        return new Reach(trees, shadows, low, nearer, false);
     }
 
     private record Said() {

@@ -52,6 +52,8 @@ public final class WorksPlace implements Place {
             Boolean.getBoolean("works.rays") ? 1 : 0);
     private final Sighted sighted;
     private final Gallery gallery;
+    /** Whether the land's own ground is drawn here: not, where something else draws it. */
+    private final boolean ground;
     private LandPlace land;
     private PoolsDrawn pools;
     private HousesDrawn houses;
@@ -81,6 +83,7 @@ public final class WorksPlace implements Place {
                       final Optional<Engines> walking, final Optional<String> what, final Called called,
                       final Reach reach) {
         this.composed = composed;
+        this.ground = reach.ground();
         this.gallery = new Gallery(card);
         this.sited = composed.sited();
         this.edge = new Edge(sited.land(), setting);
@@ -186,7 +189,9 @@ public final class WorksPlace implements Place {
 
     @Override
     public void loaded(final Camera camera) {
-        land.loaded(camera);
+        if (ground) {
+            land.loaded(camera);
+        }
         growth.readied(camera);
         if (rays()) {
             sighted.looked(camera);
@@ -212,7 +217,7 @@ public final class WorksPlace implements Place {
 
     @Override
     public boolean settled() {
-        return land.settled() && growth.settled();
+        return (!ground || land.settled()) && growth.settled();
     }
 
     /** The baked pictures it has on the card: whatever else is drawn in it and wears any has its own among them. */
@@ -222,7 +227,9 @@ public final class WorksPlace implements Place {
 
     @Override
     public void drawn(final Pass pass, final Camera camera) {
-        land.drawn(pass, camera);
+        if (ground) {
+            land.drawn(pass, camera);
+        }
         houses.drawn(pass, camera);
         growth.drawn(pass, camera);
         final List<Sited.Plot> plots = sited.plots();
