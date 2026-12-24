@@ -7,6 +7,7 @@ import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Still;
+import melons.innocent.grounds.core.Words;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -113,9 +114,10 @@ public final class Homes {
 
     /** The house called {@code name}, if one is. */
     Optional<Home> called(final String name) {
-        final String[] said = name.split(" ");
-        return said.length != 3 || !"house".equals(said[0]) ? Optional.empty() : near(Double.parseDouble(said[1]),
-                Double.parseDouble(said[2]), 2).stream().filter(home -> home.name().equals(name)).findFirst();
+        final List<String> said = new Words(name).all();
+        return said.size() != 3 || !"house".equals(said.getFirst()) ? Optional.empty() : near(Double.parseDouble(said
+                .get(1)), Double.parseDouble(said.get(2)), 2).stream().filter(home -> home.name().equals(name))
+                .findFirst();
     }
 
     /** Whether a stand-in has a house, or why not. */

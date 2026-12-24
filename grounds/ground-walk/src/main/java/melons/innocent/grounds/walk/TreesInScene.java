@@ -10,6 +10,7 @@ import melons.innocent.grounds.core.Growing;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Words;
 import com.example.fxsuite.taxonomy.Leaf;
 
 import java.util.ArrayList;
@@ -109,12 +110,12 @@ final class TreesInScene implements Umbrella {
     @Override
     public Fitted part(final String name) {
         return made.computeIfAbsent(name, asked -> {
-            final String[] said = asked.split(" ");
-            if (said.length != 3 || !"tree".equals(said[0])) {
+            final List<String> said = new Words(asked).all();
+            if (said.size() != 3 || !"tree".equals(said.getFirst())) {
                 throw new NoSuchElementException("no tree is called " + asked);
             }
-            final double across = Double.parseDouble(said[1]);
-            final double along = Double.parseDouble(said[2]);
+            final double across = Double.parseDouble(said.get(1));
+            final double along = Double.parseDouble(said.get(2));
             return heights.grown(across, along, 2, land::high).stream().filter(one -> one.sort().tree() && name(one
                     .foot()).equals(asked)).findFirst().map(this::fitted).orElseThrow(
                             () -> new NoSuchElementException("no tree is called " + asked));

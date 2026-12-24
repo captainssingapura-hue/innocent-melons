@@ -96,10 +96,19 @@ public record Enclosure(House house, Part part) implements AttachedKind {
         if (!id.kind().equals(kind()) || at < 0) {
             return Optional.empty();
         }
-        final String[] said = part.where(id.address().substring(at + ON.length())).split(" ");
         return Optional.of(new Existence(id, Map.of(of(), new Id(house.kind(), id.address().substring(0, at)), where(),
-                new Where(Side.valueOf(said[0].toUpperCase()), Integer.parseInt(said[1]),
-                        Integer.parseInt(said[2])))));
+                said(part.where(id.address().substring(at + ON.length()))))));
+    }
+
+    /** The place that a part's name says: its side, its storey and its bay, a space after each but the last. */
+    private Where said(final String place) {
+        final String words = place + " ";
+        final int side = words.indexOf(' ');
+        final int storey = words.indexOf(' ', side + 1);
+        final int bay = words.indexOf(' ', storey + 1);
+        return new Where(Side.valueOf(words.substring(0, side).toUpperCase()),
+                Integer.parseInt(words.substring(side + 1, storey)),
+                Integer.parseInt(words.substring(storey + 1, bay)));
     }
 
     @Override
