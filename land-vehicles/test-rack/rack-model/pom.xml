@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.rack</groupId>
+        <artifactId>test-rack</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>rack-model</artifactId>
+
+    <description>
+        The test rack's parts, made from its figures and put together as it is set: the bed, a post under each wheel and a
+        stand under each place the vehicle may be held. No card, no window.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.rack</groupId>
+            <artifactId>rack-existences</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.rack</groupId>
+            <artifactId>rack-spec</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-axles</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.vehiclelab</groupId>
+            <artifactId>vl-forms</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

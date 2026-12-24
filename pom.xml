@@ -39,8 +39,8 @@
         <module>lifts</module>
         <module>terrain</module>
         <module>plants-lab</module>
-        <module>vehicles-lab</module>
-        <module>glm-platform</module>
+        <!-- the Land Vehicle Department: the vehicles lab, and the platform cars, pickups and trucks are built on -->
+        <module>land-vehicles</module>
         <module>towers</module>
         <module>grounds</module>
         <module>integrated-demos</module>

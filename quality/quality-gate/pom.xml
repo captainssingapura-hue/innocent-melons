@@ -122,8 +122,26 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-part-lab</artifactId>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>frame-model</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-axles</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>frame-driveline</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.rack</groupId>
+            <artifactId>rack-vehicles</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>melons.innocent.frame</groupId>
+    <artifactId>frame-platform</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <description>
+        The body-on-frame platform: vehicles whose root is a ladder frame, two rails joined by crossmembers, with the
+        axles, the engine and the body carried on it; a pickup first, others of its line-up and the trucks after it. Made
+        a part at a time, each looked at alone on the parts bench (melons-benches) before the next, of the GLM's own
+        parts, points and joints (glm-core). No maker's name or badge.
+    </description>
+
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <engine.version>0.1.0-SNAPSHOT</engine.version>
+        <sound.version>0.1.0-SNAPSHOT</sound.version>
+    </properties>
+
+    <modules>
+        <!-- What exists in a frame: the kinds of part one is broken down into. No card, no window. -->
+        <module>frame-existences</module>
+        <!-- A frame said as figures alone: its rails' lines, where they are cut and joined, their sheet and holes. -->
+        <module>frame-spec</module>
+        <!-- The frame's parts, made from what the spec says. No card, no window. -->
+        <module>frame-model</module>
+        <!-- The axles under it, the front one first, their wheel ends the GLM's own at other sizes. No card, no window. -->
+        <module>frame-axles</module>
+        <!-- What drives them: an engine on its mounts, a gearbox, a transfer case and shafts. No card, no window. -->
+        <module>frame-driveline</module>
+        <!-- It running, as figures: how hard its engines pull, its gears, and how it sounds. No card, no window. -->
+        <module>frame-running</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.example.fxsuite</groupId>
+                <artifactId>fxsuite-taxonomy-core</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <!-- parts, their points and how they are joined -->
+            <dependency>
+                <groupId>melons.innocent.glm</groupId>
+                <artifactId>glm-core</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <!-- the kinds of part any land vehicle runs on -->
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-existences</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <!-- a wheel's end, shaped to any platform's points -->
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-axles</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <!-- a gearbox, a transfer case and shafts, for any platform; and the GLM's engines -->
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-driveline</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-running</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.sound</groupId>
+                <artifactId>sound-voices</artifactId>
+                <version>${sound.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>frame-driveline</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.glm</groupId>
+                <artifactId>glm-engine</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>frame-axles</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- the vehicles lab's shapes: plates with holes, drums; and its wheels -->
+            <dependency>
+                <groupId>melons.innocent.vehiclelab</groupId>
+                <artifactId>vl-wheels</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.vehiclelab</groupId>
+                <artifactId>vl-forms</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>frame-existences</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>frame-spec</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>frame-model</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>5.11.3</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.5.2</version>
+                </plugin>
+                <plugin>
+                    <!-- its sources in a jar beside its classes, installed with it, for the studio's checks -->
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <version>3.3.1</version>
+                    <executions>
+                        <execution>
+                            <id>sources</id>
+                            <goals>
+                                <goal>jar-no-fork</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

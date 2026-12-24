@@ -60,7 +60,6 @@ melons.innocent.driving.guidance.Directions
 melons.innocent.driving.navigator.Directions
 melons.innocent.driving.roads.RoadDrive
 melons.innocent.glm.bench.GlmBench
-melons.innocent.glm.lab.PartLab
 melons.innocent.glm.model.FrontAxle
 melons.innocent.glm.testdrive.GlmDrive
 melons.innocent.grounds.real.Names
