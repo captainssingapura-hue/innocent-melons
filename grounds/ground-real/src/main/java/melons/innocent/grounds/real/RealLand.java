@@ -21,14 +21,28 @@ import java.util.List;
  * @param heights its heights as they are measured
  * @param shape   its shape: those heights, or those heights made smooth and finer
  * @param lakes   the lakes of it whose beds are known
+ * @param cut     what else is cut in it: level ground for what is to stand on it, say
  */
-public record RealLand(Place place, Sampled heights, Heights shape, List<Lake> lakes) {
+public record RealLand(Place place, Sampled heights, Heights shape, List<Lake> lakes, List<Dug> cut) {
 
     private static final double TILE = 100_000;
     private static final double APART = 3_125;
 
     public RealLand {
         lakes = List.copyOf(lakes);
+        cut = List.copyOf(cut);
+    }
+
+    /** With nothing cut in it but its lakes' beds. */
+    public RealLand(final Place place, final Sampled heights, final Heights shape, final List<Lake> lakes) {
+        this(place, heights, shape, lakes, List.of());
+    }
+
+    /** The same land with {@code more} cut in it as well: level ground for what is to stand, say. */
+    public RealLand cutting(final List<Dug> more) {
+        final List<Dug> all = new java.util.ArrayList<>(cut);
+        all.addAll(more);
+        return new RealLand(place, heights, shape, lakes, all);
     }
 
     public RealLand() {
@@ -76,7 +90,7 @@ public record RealLand(Place place, Sampled heights, Heights shape, List<Lake> l
         return new Relief(shape, place.wide() * 100, place.deep() * 100, tile, APART * tile / TILE).with(lakes.stream()
                 .map(
                 lake -> (Dug) new Pool(lake.bed(place, heights.base()), (lake.surface() - heights.base()) * 100))
-                .toList());
+                .toList()).with(cut);
     }
 
     public Stacked land() {

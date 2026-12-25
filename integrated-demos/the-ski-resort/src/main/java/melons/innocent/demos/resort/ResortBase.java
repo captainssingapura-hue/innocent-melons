@@ -40,7 +40,8 @@ public record ResortBase() {
 
     /** {@code land} with no tree on whatever ground is clear, asked each time. */
     public RealLand cleared(final RealLand land, final Felled.Clear clear) {
-        return new RealLand(land.place(), land.heights(), new Felled(land.shape(), clear), land.lakes());
+        return new RealLand(land.place(), land.heights(), new Felled(land.shape(), clear), land.lakes(), land
+                .cut());
     }
 
     /** The base on {@code real}, which is its land: begun over the hill's top, looking east down its runs. */

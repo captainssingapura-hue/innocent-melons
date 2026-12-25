@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -54,6 +55,7 @@ public final class AtWork {
     private static final double FINE = 100;
 
     private final Consumer<Scene> told;
+    private final BiFunction<Scene, Double, Scene> also;
     private final Supplier<Map<String, Mover>> motions;
     private final Riders riders = new Riders();
     private final InScene setting;
@@ -77,6 +79,16 @@ public final class AtWork {
     /** At work on a scene in which what {@code motions} says, at each tick, moves of itself. */
     public AtWork(final InScene setting, final Engines engines, final Consumer<Scene> told,
                    final Supplier<Map<String, Mover>> motions) {
+        this(setting, engines, told, motions, (scene, seconds) -> scene);
+    }
+
+    /**
+     * The same, and whatever else goes of itself by no mover: {@code also} gives the scene so many seconds on, the
+     * very same scene where nothing of its own has moved.
+     */
+    public AtWork(final InScene setting, final Engines engines, final Consumer<Scene> told,
+                   final Supplier<Map<String, Mover>> motions, final BiFunction<Scene, Double, Scene> also) {
+        this.also = also;
         this.motions = motions;
         this.setting = setting;
         this.engines = engines;
@@ -98,7 +110,7 @@ public final class AtWork {
         typed(step.pressed());
         setting.become(working.ticked(setting.scene(), bodies, TICK));
         final Scene before = setting.scene();
-        setting.moved(new Machinery(motions.get()).ticked(before, TICK), TICK);
+        setting.moved(also.apply(new Machinery(motions.get()).ticked(before, TICK), TICK), TICK);
         riders.carried(before, setting.scene(), FIGURE).ifPresent(going::carried);
         told.accept(setting.scene());
     }

@@ -12,10 +12,12 @@ import com.example.fxsuite.vulkan.onfoot.Underneath;
 import javafx.application.Platform;
 import melons.innocent.figures.walked.Picked;
 import melons.innocent.testkit.Stepping;
+import melons.innocent.core.scene.Scene;
 import melons.innocent.testkit.umbrella.AtWork;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.function.UnaryOperator;
 
 /**
@@ -97,7 +99,13 @@ public record BaseWalk(Base base, List<Besides> besides) {
         final Opened opened = opened();
         final InScene setting = opened.setting();
         final Engines walking = opened.walking();
-        final Roamer roamer = with.apply(new AtWork(setting, walking, scene -> { }).told(new Flying(base.over().apply(
+        final Roamer roamer = with.apply(new AtWork(setting, walking, scene -> { }, Map::of, (scene, seconds) -> {
+            Scene now = scene;
+            for (final Besides one : besides) {
+                now = one.ticked(now, seconds);
+            }
+            return now;
+        }).told(new Flying(base.over().apply(
                 new Underneath(setting, -30_000)), base.start(), new KeptOut(setting), walking,
                 new Picked(System.getProperty("figure", "bot")).flier())));
         return new Walk(base.title(), opened::place, roamer);

@@ -24,4 +24,12 @@ public interface Besides {
      * among those of {@code gallery}. Closed, it closes {@code around}.
      */
     Place drawn(Card card, Laid laid, Place around, Gallery gallery, Supplier<Scene> scene);
+
+    /**
+     * {@code scene} so many {@code seconds} on, as far as it goes of itself: the very same scene unless something of
+     * its own has moved. Nothing of most things does.
+     */
+    default Scene ticked(final Scene scene, final double seconds) {
+        return scene;
+    }
 }

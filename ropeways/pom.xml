@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>melons.innocent.ropeways</groupId>
+    <artifactId>ropeways</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <description>
+        Ropeways: ski lifts and cable cars. One machine, a rope in a loop between two stations over towers, with
+        carriers hung from it, a chair or a cabin; adjusted to an application by its sizes alone. What exists in one is
+        listed first, its kinds and its kinds of part; its carriers are built part by part and joined as a car's
+        platform is.
+    </description>
+
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <vulkan.version>0.1.0-SNAPSHOT</vulkan.version>
+        <lab.version>0.1.0-SNAPSHOT</lab.version>
+        <taxonomy.version>0.1.0-SNAPSHOT</taxonomy.version>
+        <glm.version>0.1.0-SNAPSHOT</glm.version>
+        <vehicles.version>0.1.0-SNAPSHOT</vehicles.version>
+        <core.version>0.1.0-SNAPSHOT</core.version>
+        <grounds.version>0.1.0-SNAPSHOT</grounds.version>
+    </properties>
+
+    <modules>
+        <!-- What exists in a ropeway: its kinds, and the kinds of part it is made of. No card, no window. -->
+        <module>ropeway-existences</module>
+        <!-- A chair and a cabin, each built part by part and joined as a car's platform is. No card, no window. -->
+        <module>ropeway-carriers</module>
+        <!-- The machine: a lift's sizes, its line and towers, the rope's loop, and where each carrier is when. -->
+        <module>ropeway-machine</module>
+        <!-- A ropeway as a thing of the scene: its carriers parts that go along the loop, whoever rides carried. -->
+        <module>ropeway-scene</module>
+        <!-- A station: the building that hosts the great wheel, its sizes one typed value. -->
+        <module>ropeway-station</module>
+        <!-- A ropeway beside a base map: drawn on the card and run with the walk. -->
+        <module>ropeway-walk</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.example.fxsuite</groupId>
+                <artifactId>fxsuite-taxonomy-core</artifactId>
+                <version>${taxonomy.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-drawing</artifactId>
+                <version>${vulkan.version}</version>
+            </dependency>
+            <!-- parts, their points, how they are joined, and a platform put together from them: a car's own way -->
+            <dependency>
+                <groupId>melons.innocent.glm</groupId>
+                <artifactId>glm-core</artifactId>
+                <version>${glm.version}</version>
+            </dependency>
+            <!-- the vehicles lab's shapes, which parts are formed with -->
+            <dependency>
+                <groupId>melons.innocent.vehiclelab</groupId>
+                <artifactId>vl-forms</artifactId>
+                <version>${vehicles.version}</version>
+            </dependency>
+            <!-- the core: spots, and parts that move by a freedom of their own -->
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-motion</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-moving</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-scene</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-index</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.ropeways</groupId>
+                <artifactId>ropeway-station</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.ropeways</groupId>
+                <artifactId>ropeway-scene</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.ropeways</groupId>
+                <artifactId>ropeway-machine</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.ropeways</groupId>
+                <artifactId>ropeway-carriers</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.ropeways</groupId>
+                <artifactId>ropeway-existences</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>5.11.3</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.5.2</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <version>3.3.1</version>
+                    <executions>
+                        <execution>
+                            <id>attach-sources</id>
+                            <goals>
+                                <goal>jar-no-fork</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>
