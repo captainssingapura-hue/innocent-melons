@@ -47,10 +47,11 @@ public record ResortRuns() {
         runs.add(new Run("小将军", "G5", BLUE, List.of("大将军顶", "小将军上", "小将军下")));
         runs.add(new Run("三将军树林道", "", BLUE, List.of("三将军树林道")));
         runs.add(new Run("小帅", "S6", BLUE, List.of("小帅")));
-        runs.add(new Run("淑女", "M1", BLUE, List.of("淑女上", "淑女下", "淑女末")));
-        runs.add(new Run("淑女至绅士", "", BLUE, List.of("淑女至绅士")));
-        runs.add(new Run("隧道", "E3", BLUE, List.of("隧道引", "隧道", "隧道末")));
-        runs.add(new Run("绅士至隧道", "", BLUE, List.of("绅士至隧道")));
+        runs.add(new Run("淑女", "M1", BLUE, List.of("淑女首", "淑女中", "淑女下")));
+        runs.add(new Run("绅士至淑女", "", BLUE, List.of("绅士至淑女")));
+        runs.add(new Run("隧道至淑女", "", BLUE, List.of("隧道至淑女")));
+        runs.add(new Run("隧道", "E3", BLUE, List.of("隧道上", "隧道")));
+        runs.add(new Run("隧道至绅士", "", BLUE, List.of("隧道至绅士")));
         runs.add(new Run("小白虎", "E2", BLUE, List.of("小白虎上", "小白虎下")));
         runs.add(new Run("绅士", "F1", BLUE, List.of("绅士")));
         runs.add(new Run("白虎", "E1", BLACK, List.of("白虎上", "白虎下")));
@@ -70,7 +71,7 @@ public record ResortRuns() {
         return List.of(new Lift("龙索", "L", Lift.Kind.CHAIR, "果松", "主峰"),
                 new Lift("将军索", "G", Lift.Kind.GONDOLA, "小镇", "主峰"),
                 new Lift("帅索", "S", Lift.Kind.GONDOLA, "帅索站", "主峰"),
-                new Lift("淑女索", "SN", Lift.Kind.CHAIR, "淑女索底", "帅索站"),
+                new Lift("淑女索", "SN", Lift.Kind.CHAIR, "帅索站", "淑女索顶"),
                 new Lift("绅士索", "F", Lift.Kind.CHAIR, "绅士索底", "绅士顶"),
                 new Lift("白虎索", "E", Lift.Kind.CHAIR, "凯柏", "白虎索顶"),
                 new Lift("果松魔毯", "", Lift.Kind.CARPET, "果松", "果松初级顶"),

@@ -7,10 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The joints of the resort's ski area, read from its operator's own diagram of what is open: the main peak; its three
- * feet, at the pine base, in the town and by the eastern hotels, the town's in three places, one to each lift; the top
+ * The joints of the resort's ski area, read from its operator's own diagram of what is open: the main peak; its feet,
+ * at the pine base, at the marshal's lift to the north-west, which is the lowest of all, and in the town in three
+ * places, one to each lift there; the top
  * of each beginners' field; and every place between where runs part or come together. Where each is put on a sheet is
- * where that diagram has it, which is to no scale. The reading is ours, to be checked against the ground.
+ * where that diagram has it, which is to no scale. Which way is down between two joints the diagram does not say: that is from our own land's heights at the lifts'
+ * stations. The reading is ours.
  */
 record ResortJoints() {
 
@@ -40,12 +42,12 @@ record ResortJoints() {
         put.add(new Put("野雪口", Joint.Kind.MEETING, 1200, 300));
         put.add(new Put("野雪汇", Joint.Kind.MEETING, 1385, 305));
         put.add(new Put("绅士顶", Joint.Kind.MEETING, 1287, 400));
-        put.add(new Put("帅索站", Joint.Kind.MEETING, 1470, 220));
+        put.add(new Put("帅索站", Joint.Kind.FOOT, 1470, 220));
         put.add(new Put("淑女口", Joint.Kind.MEETING, 1395, 345));
-        put.add(new Put("淑女索底", Joint.Kind.MEETING, 1427, 380));
+        put.add(new Put("淑女索顶", Joint.Kind.MEETING, 1427, 380));
         put.add(new Put("隧道口", Joint.Kind.MEETING, 1450, 410));
         put.add(new Put("小白虎岔", Joint.Kind.MEETING, 1560, 450));
-        put.add(new Put("白虎索顶", Joint.Kind.MEETING, 1625, 470));
+        put.add(new Put("白虎索顶", Joint.Kind.TOP, 1625, 470));
         put.add(new Put("趣味口", Joint.Kind.MEETING, 1385, 592));
         put.add(new Put("白虎汇", Joint.Kind.MEETING, 1450, 680));
         put.add(new Put("MOMO口", Joint.Kind.MEETING, 1335, 692));

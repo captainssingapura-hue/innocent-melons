@@ -8,7 +8,8 @@ import java.util.List;
 /**
  * The stretches of run between the resort's joints, each skied down from the first joint to the second, read from its
  * operator's diagram: the dragons' side, down to the pine base; the generals' side, down to the town; and the eastern
- * side, the marshals', the gentlemen's and the tigers', down to the town's other two lifts. The reading is ours.
+ * side, where the tunnel run comes down from the tigers' lift to the gentlemen's, the lady's run goes on down to the
+ * marshal's lift, and the gentlemen's and the tigers' go down to the town's other two lifts. The reading is ours.
  */
 record ResortStretches() {
 
@@ -47,14 +48,14 @@ record ResortStretches() {
 
     private void eastern(final List<Stretch> all) {
         all.add(new Stretch("小帅", "主峰", "帅索站"));
-        all.add(new Stretch("淑女上", "帅索站", "野雪汇"));
-        all.add(new Stretch("淑女下", "野雪汇", "淑女口"));
-        all.add(new Stretch("淑女至绅士", "淑女口", "绅士顶"));
-        all.add(new Stretch("淑女末", "淑女口", "淑女索底"));
-        all.add(new Stretch("隧道引", "淑女索底", "隧道口"));
-        all.add(new Stretch("绅士至隧道", "绅士顶", "隧道口"));
-        all.add(new Stretch("隧道", "隧道口", "小白虎岔"));
-        all.add(new Stretch("隧道末", "小白虎岔", "白虎索顶"));
+        all.add(new Stretch("隧道上", "白虎索顶", "小白虎岔"));
+        all.add(new Stretch("隧道", "小白虎岔", "隧道口"));
+        all.add(new Stretch("隧道至绅士", "隧道口", "绅士顶"));
+        all.add(new Stretch("隧道至淑女", "隧道口", "淑女索顶"));
+        all.add(new Stretch("淑女首", "淑女索顶", "淑女口"));
+        all.add(new Stretch("绅士至淑女", "绅士顶", "淑女口"));
+        all.add(new Stretch("淑女中", "淑女口", "野雪汇"));
+        all.add(new Stretch("淑女下", "野雪汇", "帅索站"));
         all.add(new Stretch("小白虎上", "小白虎岔", "趣味口"));
         all.add(new Stretch("小白虎下", "趣味口", "绅士索底"));
         all.add(new Stretch("小白虎趣味", "趣味口", "白虎汇"));
