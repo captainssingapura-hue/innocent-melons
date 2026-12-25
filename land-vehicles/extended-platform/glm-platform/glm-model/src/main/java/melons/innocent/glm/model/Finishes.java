@@ -49,6 +49,7 @@ public record Finishes(Map<Group, Coat> coats, Map<Material, Coat> bare, Map<Str
                 Material.LEAD, new Coat(Coat.Kind.GUN_METAL),
                 Material.RUBBER, new Coat(Coat.Kind.RUBBER, "#1b1d20"),
                 Material.PLASTIC, new Coat(Coat.Kind.RUBBER, "#2a2d31"),
+                Material.FIBRE, new Coat(Coat.Kind.GLOSS_PAINT, "#c9c6ba"),
                 Material.GLASS, new Coat(Coat.Kind.GLASS)), Map.of());
     }
 

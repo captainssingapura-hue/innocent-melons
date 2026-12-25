@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * What carries a truck's rail on ahead of its end, said as the right one: a cast channel, its web against the rail's
  * outer side and bolted to it, sweeping out to the bumper's crossmember. Its own frame is the rail's. Its points: where
- * it is on the rail, where it is in the crossmember, and where the radiator stands on it.
+ * it is on the rail, where it is in the crossmember, and where the bar the radiator stands on is bolted to it.
  *
  * @param frame the frame it is of
  */
@@ -29,22 +29,20 @@ public record FrontHorn(TruckFrame frame) {
     /** Its points. */
     static final String RAIL = "rail";
     static final String BUMPER = "bumper crossmember";
-    public static final String RADIATOR = "radiator";
+    static final String SLING = "radiator crossmember";
     private static final int ROUND = 24;
     private static final double APART = 1.5;
 
     /** It. */
     public Part part() {
         return new Part(Horn.NAME, Group.FRAME, true, List.of(new Point(RAIL, new Vec3(frame.across().at(0).far(), 0,
-                frame.front())), new Point(BUMPER, tip()), new Point(RADIATOR, rest())),
+                frame.front())), new Point(BUMPER, tip()), new Point(SLING, sling())),
                 new Shapes(ROUND).joined(meshes()), new Made(Material.STEEL, false)).as(new FrameParts.FrontHorn());
     }
 
-    /** On its top, where the radiator stands. */
-    public Vec3 rest() {
-        final Horn horn = frame.horn();
-        return new Vec3(horn.across().at(horn.radiator()).middle(), horn.upright().at(horn.radiator()).far(),
-                horn.radiator());
+    /** Where the bar the radiator stands on is on its inner side. */
+    private Vec3 sling() {
+        return new Vec3(frame.sling().out(), 0, frame.sling().along());
     }
 
     /** The middle of its front end. */

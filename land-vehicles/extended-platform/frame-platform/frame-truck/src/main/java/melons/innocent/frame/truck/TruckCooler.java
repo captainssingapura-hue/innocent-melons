@@ -10,8 +10,9 @@ import melons.innocent.extended.cooling.RadiatorSupport;
 import melons.innocent.extended.cooling.SupportSize;
 import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.frame.axles.InFrame;
-import melons.innocent.frame.model.FrontHorn;
-import melons.innocent.frame.spec.Horn;
+import melons.innocent.frame.model.SlungBar;
+import melons.innocent.frame.spec.RadiatorSling;
+import melons.innocent.frame.spec.TruckFrame;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Joining;
 import melons.innocent.glm.core.Part;
@@ -22,14 +23,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What keeps a truck's engine cool: over the frame's horns a radiator that the water runs down through, in a frame that
- * stands on them; behind it one large fan that the engine turns, in a shroud; the hoses between it and the engine; and
- * ahead of it the cooler for the engine's air ({@link ChargeAir}).
+ * What keeps a truck's engine cool: low between the frame's horns a radiator that the water runs down through, in a
+ * frame that stands on the bar between them; behind it one large fan that the engine turns, in a shroud; the hoses
+ * between it and the engine; and ahead of it the cooler for the engine's air ({@link ChargeAir}).
  *
  * <p>As listed by those who sell them for the long sleeper tractor with this engine: a core 35.75 in high, 38.6 wide
  * and 2 deep, the water running down through it, in on the right and out on the left by necks for hoses of 2.5 in; a
- * fan of nine blades, 32 in across, in a shroud with an opening of 33. The rest is chosen. Its middle is about where
- * the fan's is, so it is as high as the engine makes it. What swells into a bottle, the cooler for the cab's air, and
+ * fan of nine blades, 32 in across, in a shroud with an opening of 33. The rest is chosen. It stands as low as
+ * lets a sloping bonnet over it; the fan is higher, as the engine makes it, and reaches a little past the core's top,
+ * under a hood of the shroud's. What swells into a bottle, the cooler for the cab's air, and
  * the rods that stay its top to the cab are not made.
  *
  * @param engine the engine, in its frame
@@ -42,10 +44,10 @@ public record TruckCooler(DieselInTruck engine) {
     public static final String MOUNT = "radiator mount rubber";
     private static final double INCH = 2.54;
     /** Where the middle of the radiator is: how high, and how far ahead of the front axle. */
-    private static final double HIGH = 155.1;
+    private static final double HIGH = 112.1;
     private static final double AHEAD = 95.5;
     private static final RadiatorSize CORE = new RadiatorSize(35.75 * INCH / 2, 38.625 * INCH, 2 * INCH, 96, 6.5, 99, 7,
-            3.15, 21.5, 1);
+            3.15, 14, 1);
     private static final SupportSize HELD = new SupportSize(4.3, 2.5, 3, 7.4, 2.4, 53.6);
     /** How far out the fan's blades reach at their middles, their corners being 16 in out. */
     private static final double TIP = 40.2;
@@ -55,9 +57,9 @@ public record TruckCooler(DieselInTruck engine) {
 
     /** The radiator in what holds it. */
     public RadiatorSupport support() {
-        final Vec3 rest = new FrontHorn(engine.frame()).rest();
+        final RadiatorSling on = engine.frame().sling();
         return new RadiatorSupport(new Radiator(new Vec3(0, HIGH, AHEAD), true, CORE), HELD,
-                rest.plus(new Vec3(0, engine.frame().middle(), 0)));
+                new Vec3(on.rests(), on.top(), on.along()));
     }
 
     /** The fan, on the pulley over the crank's. */
@@ -84,8 +86,8 @@ public record TruckCooler(DieselInTruck engine) {
 
     /** How all of it is joined to the truck {@code made} so far, and to each other. */
     List<Connection> joined(final Platform made) {
-        final Part horn = new InFrame(made).named(Horn.NAME);
-        final List<Connection> joined = new ArrayList<>(support().joined(horn, FrontHorn.RADIATOR,
+        final Part bar = new InFrame(made).named(TruckFrame.RADIATOR);
+        final List<Connection> joined = new ArrayList<>(support().joined(bar, SlungBar.RADIATOR,
                 support().mount(MOUNT, new ServiceParts.RadiatorRubbers())));
         final Part held = joined.get(1).carried();
         final Part tanks = joined.getLast().carrier();

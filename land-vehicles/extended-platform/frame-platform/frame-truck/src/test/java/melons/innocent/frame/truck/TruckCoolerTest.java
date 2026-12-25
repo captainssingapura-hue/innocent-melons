@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * What keeps the truck's engine cool: as big as is listed for such a truck; the fan within the radiator's core and
- * clear of its shroud, and of whatever is behind it; the water and the air each going all the way round.
+ * What keeps the truck's engine cool: as big as is listed for such a truck; the fan all but within the radiator's core
+ * and clear of its shroud, and of whatever is behind it; the water and the air each going all the way round.
  */
 class TruckCoolerTest {
 
@@ -49,8 +49,9 @@ class TruckCoolerTest {
         assertEquals(16 * INCH, reach, 0.3);
         assertTrue(cooler.shroud().ring() - reach > 1, "clear by " + (cooler.shroud().ring() - reach));
         final Radiator radiator = cooler.support().radiator();
-        assertTrue(Math.abs(middle.y() - radiator.middle().y()) + cooler.shroud().ring() < radiator.size().half(),
-                "no higher or lower than the core");
+        assertTrue(radiator.middle().y() - radiator.size().half() < middle.y() - reach, "no lower than the core");
+        final double over = Math.acos((radiator.middle().y() + radiator.size().half() - middle.y()) / reach);
+        assertTrue((over - Math.sin(over) * Math.cos(over)) / Math.PI < 0.1, "less than a tenth of it over the core");
         assertTrue(cooler.shroud().ring() < radiator.size().high() / 2, "nor wider");
     }
 

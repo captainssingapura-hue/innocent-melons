@@ -32,7 +32,8 @@ public record FrameParts() {
                 new SubframeMount(), new SpringHanger(), new TrailingArmBracket(), new SpringSeat(),
                 new DamperBracket(), new PanhardBracket(), new SlideRail(), new SlidePlate(), new SlidePad(),
                 new SlidePin(), new SlidePinHousing(),
-                new CabMount(), new BedMount(), new BodyBracket(), new BodyPlate(), new EngineMountBracket(),
+                new CabMount(), new CabSpringBracket(),
+                new BedMount(), new BodyBracket(), new BodyPlate(), new EngineMountBracket(),
                 new DifferentialBracket(), new FuelTankBracket(), new ExhaustHook(), new ExhaustBracket(),
                 new ExhaustFluidTankBracket(), new AirTankBracket(), new BatteryBearer(), new BatteryTray(),
                 new CouplingAngle(), new CouplingPlate(), new AntiRollBarBracket(), new CouplerPlate(),
@@ -157,6 +158,9 @@ public record FrameParts() {
     // Carriers: the cab, the bed and the engine
     public record Carriers() implements L1<FramePart> { public FramePart parent() { return new FramePart(); } }
     public record CabMount() implements Leaf<Carriers> { public Carriers parent() { return new Carriers(); } }
+    public record CabSpringBracket() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
     public record BedMount() implements Leaf<Carriers> { public Carriers parent() { return new Carriers(); } }
     public record BodyBracket() implements Leaf<Carriers> {
         public Carriers parent() { return new Carriers(); }

@@ -1,10 +1,7 @@
-package melons.innocent.glm.model;
+package melons.innocent.vehiclelab.forms;
 
-import com.example.fxsuite.vulkan.form.Forming;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.EarClipping;
-import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,28 +24,29 @@ import java.util.List;
  * @param along   how finely its faces are cut along
  * @param up      how finely its faces are cut up
  */
-record Pressing(List<Spot> outline, List<List<Spot>> holes, Laid laid, Vec3 outward, double thick, double rim,
+public record Pressing(List<Spot> outline, List<List<Spot>> holes, Laid laid, Vec3 outward, double thick, double rim,
                 double flange, double along, double up) {
 
     /** Where each spot of a drawing comes to, laid on a curved face. */
-    interface Laid {
+    public interface Laid {
         /** Where {@code spot} comes to. */
         Vec3 at(Spot spot);
     }
 
     private static final double NUDGE = 1e-3;
 
-    Pressing {
+    public Pressing {
         outline = List.copyOf(outline);
         holes = holes.stream().map(List::copyOf).toList();
     }
 
     /** It. */
-    Mesh mesh() {
-        final Forming forming = new Forming(new Vec3(0, 0, 0));
+    public Mesh mesh() {
         final EarClipping cut = new EarClipping(outline, holes);
         final List<Spot> spots = cut.spots();
         final List<Integer> triangles = cut.triangles();
+        final Turned forming = new Turned(right(spots.get(triangles.get(0)), spots.get(triangles.get(1)),
+                spots.get(triangles.get(2))));
         for (int k = 0; k + 2 < triangles.size(); k += 3) {
             final List<Spot> triangle = List.of(spots.get(triangles.get(k)), spots.get(triangles.get(k + 1)),
                     spots.get(triangles.get(k + 2)));
@@ -66,7 +64,7 @@ record Pressing(List<Spot> outline, List<List<Spot>> holes, Laid laid, Vec3 outw
     }
 
     /** A piece of its faces, a flat drawing's small convex patch laid on the curve, outer and inner. */
-    private void faced(final Forming forming, final List<Spot> piece) {
+    private void faced(final Turned forming, final List<Spot> piece) {
         for (final int side : List.of(1, -1)) {
             final int[] at = new int[piece.size()];
             for (int k = 0; k < piece.size(); k++) {
@@ -75,7 +73,7 @@ record Pressing(List<Spot> outline, List<List<Spot>> holes, Laid laid, Vec3 outw
                 at[k] = forming.point(side > 0 ? where : where.minus(n.times(thick)), n.times(side));
             }
             for (int k = 1; k + 1 < at.length; k++) {
-                forming.faced(at[0], at[k], at[k + 1]);
+                forming.triangle(at[0], at[k], at[k + 1], side > 0);
             }
         }
     }
@@ -84,8 +82,9 @@ record Pressing(List<Spot> outline, List<List<Spot>> holes, Laid laid, Vec3 outw
      * The edge round a loop drawn with the sheet on its left, turned in {@code deep}: a strip square to the faces,
      * facing out of the sheet, and, where it is deeper than the sheet is thick, its back a sheet's thickness behind.
      */
-    private void edged(final Forming forming, final List<Spot> loop, final double deep) {
-        final List<Spot> fine = finer(loop);
+    private void edged(final Turned forming, final List<Spot> loop, final double deep) {
+        final boolean folded = deep > thick * 1.5;
+        final List<Spot> fine = folded ? stepped(loop) : cut(loop);
         for (int k = 0; k < fine.size(); k++) {
             final Spot a = fine.get(k);
             final Spot b = fine.get((k + 1) % fine.size());
@@ -99,28 +98,42 @@ record Pressing(List<Spot> outline, List<List<Spot>> holes, Laid laid, Vec3 outw
             final Vec3 n = facing(middle);
             final Vec3 raw = laid.at(new Spot(middle.u() + off.u(), middle.v() + off.v())).minus(laid.at(middle));
             final Vec3 out = raw.minus(n.times(raw.dot(n))).unit();
-            strip(forming, a, b, deep, out, new Vec3(0, 0, 0));
-            if (deep > thick * 1.5) {
-                strip(forming, a, b, deep, out.times(-1), out.times(-thick));
+            strip(forming, List.of(a, b), deep, out, new Vec3(0, 0, 0), true);
+            if (folded) {
+                strip(forming, List.of(a, b), deep, out.times(-1), out.times(-thick), false);
             }
         }
     }
 
-    /** One strip of an edge, from {@code a} to {@code b}, {@code deep} in from the outer face, facing {@code out}. */
-    private void strip(final Forming forming, final Spot a, final Spot b, final double deep, final Vec3 out,
-                       final Vec3 shift) {
+    /**
+     * One strip of an edge, along {@code side}, {@code deep} in from the outer face, facing {@code out}: the edge
+     * itself if {@code outer}, else its back.
+     */
+    private void strip(final Turned forming, final List<Spot> side, final double deep, final Vec3 out,
+                       final Vec3 shift, final boolean outer) {
+        final Spot a = side.getFirst();
+        final Spot b = side.getLast();
         final Vec3 pa = laid.at(a).plus(shift);
         final Vec3 pb = laid.at(b).plus(shift);
         final int p = forming.point(pa, out);
         final int q = forming.point(pb, out);
         final int r = forming.point(pb.minus(facing(b).times(deep)), out);
         final int s = forming.point(pa.minus(facing(a).times(deep)), out);
-        forming.faced(p, q, r);
-        forming.faced(p, r, s);
+        forming.triangle(p, q, r, !outer);
+        forming.triangle(p, r, s, !outer);
     }
 
-    /** {@code loop} with spots put in along its sides, none further apart than its faces are cut. */
-    private List<Spot> finer(final List<Spot> loop) {
+    /** {@code loop} with a spot put in wherever its faces are cut across its sides, so its edge meets them. */
+    private List<Spot> cut(final List<Spot> loop) {
+        final List<Spot> out = new ArrayList<>();
+        for (int k = 0; k < loop.size(); k++) {
+            out.addAll(new Slicing(along, up).begun(loop.get(k), loop.get((k + 1) % loop.size())));
+        }
+        return out;
+    }
+
+    /** {@code loop} with spots put in evenly along its sides, none further apart than its faces are cut. */
+    private List<Spot> stepped(final List<Spot> loop) {
         final double step = Math.min(along, up);
         final List<Spot> out = new ArrayList<>();
         for (int k = 0; k < loop.size(); k++) {
@@ -134,13 +147,23 @@ record Pressing(List<Spot> outline, List<List<Spot>> holes, Laid laid, Vec3 outw
         return out;
     }
 
+    /** Whether what runs round to the left as it is drawn does so seen from outside, in the middle of a triangle. */
+    private boolean right(final Spot a, final Spot b, final Spot c) {
+        return square(new Spot((a.u() + b.u() + c.u()) / 3, (a.v() + b.v() + c.v()) / 3)).dot(outward) > 0;
+    }
+
     /** The way its outer face faces at {@code spot}. */
     private Vec3 facing(final Spot spot) {
+        final Vec3 n = square(spot);
+        return n.dot(outward) < 0 ? n.times(-1) : n;
+    }
+
+    /** Square to its faces at {@code spot}, one way or the other. */
+    private Vec3 square(final Spot spot) {
         final Vec3 du = laid.at(new Spot(spot.u() + NUDGE, spot.v())).minus(laid.at(new Spot(spot.u() - NUDGE,
                 spot.v())));
         final Vec3 dv = laid.at(new Spot(spot.u(), spot.v() + NUDGE)).minus(laid.at(new Spot(spot.u(),
                 spot.v() - NUDGE)));
-        final Vec3 n = du.cross(dv).unit();
-        return n.dot(outward) < 0 ? n.times(-1) : n;
+        return du.cross(dv).unit();
     }
 }

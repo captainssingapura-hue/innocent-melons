@@ -36,16 +36,19 @@ import java.util.Map;
 import java.util.stream.IntStream;
 
 /**
- * A road tractor's chassis on the rack: two wheels in front and two pairs on each driven axle, a pair one foot, and held
- * by its rails behind the front springs and at their ends. Loaded, it carries the front of a trailer on its coupling;
- * the rest of the trailer is not there, but is as heavy to get going and to keep rolling as if it were.
+ * A truck's chassis on the rack, a road tractor's or a rigid one's: two wheels in front and two pairs on each driven
+ * axle, a pair one foot, and held by its rails behind the front springs and behind the last axle. Loaded, a tractor
+ * carries the front of a trailer on its coupling; the rest of the trailer is not there, but is as heavy to get going
+ * and to keep rolling as if it were. A rigid one carries a body and what is in it, all of it.
  *
  * <p>Its driven axles turn together, as they do with the lock between them in; that they can turn unevenly is not
  * worked out. What its parts and its works are is found once and kept.
  */
 public final class TruckOnRack implements Running {
 
-    /** How much of a trailer's weight the tractor carries: what is left where both are as heavy as the law lets them. */
+    /**
+     * How much of a trailer's weight the tractor carries: what is left where both are as heavy as the law lets them.
+     */
     public static final double CARRIED = 0.45;
     /** Heavy tyres roll easier than a car's: as the hauling model has it. */
     private static final double GRAVITY = 9.81;
@@ -53,7 +56,7 @@ public final class TruckOnRack implements Running {
     private static final double METRE = 100;
 
     private final TruckChassis.Made made;
-    private final TruckFigures figures = new TruckFigures();
+    private final TruckFigures figures;
     private final TruckTurning turning;
     private final TruckRiding riding;
     private final Stance stance;
@@ -64,6 +67,7 @@ public final class TruckOnRack implements Running {
     /** {@code made} on the rack. */
     public TruckOnRack(final TruckChassis.Made made) {
         this.made = made;
+        this.figures = new TruckFigures().of(made.frame());
         this.turning = made.truck().turning();
         this.riding = made.truck().riding();
         this.stance = new Stance("The " + made.title(), feet(), List.of(hold("front", figures.frontHold(),
@@ -111,10 +115,10 @@ public final class TruckOnRack implements Running {
         return new Weighed(axles, figures.high()).on(air);
     }
 
-    /** The front of a trailer, that heavy where its pin is, on the coupling. */
+    /** The front of a trailer, that heavy where its pin is, on the coupling; or a body, that heavy with its load. */
     @Override
     public Weighed.Cargo laden(final double kilograms) {
-        return new Weighed.Cargo(kilograms, figures.pin(), figures.pinned());
+        return new Weighed.Cargo(kilograms, figures.load(), figures.loadHigh());
     }
 
     @Override
@@ -164,7 +168,7 @@ public final class TruckOnRack implements Running {
 
     @Override
     public double moves(final Weighed.Cargo cargo) {
-        return weighed.kilograms() + cargo.kilograms() / CARRIED;
+        return weighed.kilograms() + cargo.kilograms() / figures.carried();
     }
 
     @Override
@@ -197,7 +201,9 @@ public final class TruckOnRack implements Running {
         return all;
     }
 
-    /** How hard pressed the air in its springs is, in bar, each driven axle's wheel pushed down as {@code resting}. */
+    /**
+     * How hard pressed the air in its springs is, in bar, each driven axle's wheel pushed down as {@code resting}.
+     */
     public double bar(final Resting resting) {
         final int last = resting.left().size() - 1;
         final double pressed = (resting.left().get(last).load() + resting.right().get(last).load()) / 2;

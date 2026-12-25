@@ -22,10 +22,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A truck's frame as far as it is made: its two rails, the crossmembers bolted between them by their plates, the bars
- * under the radiator and the engine, what the engine stands on, what closes it at its back, ahead of the rails their
- * horns and the bumper's crossmember, and what its axles, its exhaust, its tanks and its coupling or its body are
- * carried by; put together from the crossmember the first rear axle hangs by.
+ * A truck's frame as far as it is made: its two rails, the crossmembers bolted between them by their plates, the bar
+ * under the engine, what the radiator stands in, what the engine stands on, what closes it at its back, ahead of the
+ * rails their horns and the bumper's crossmember, and what its axles, its exhaust, its tanks, its cab and its
+ * coupling or its body are carried by; put together from the crossmember the first rear axle hangs by.
  *
  * @param frame the frame's figures
  */
@@ -71,12 +71,16 @@ public record TruckLadder(TruckFrame frame) {
         joined.addAll(hung(rail));
         frame.coupling().ifPresent(by -> joined.add(on(rail, CouplingMounts.ANGLE, new CouplingAngle(frame, by).part(),
                 CouplingAngle.RAIL)));
+        final CabHolder cab = new CabHolder(frame);
+        joined.add(on(rail, frame.cab().front().name(), cab.front(), CabHolder.RAIL));
+        joined.add(on(rail, frame.cab().rear().ledge().name(), cab.rear(), CabHolder.RAIL));
         final BodyHolder holds = new BodyHolder(frame);
         frame.body().ifPresent(by -> {
             by.brackets().forEach(b -> joined.add(on(rail, b.name(), holds.bracket(b), BodyHolder.RAIL)));
             by.plates().forEach(p -> joined.add(on(rail, p.name(), holds.plate(p), BodyHolder.RAIL)));
         });
         joined.add(on(horn, FrontHorn.BUMPER, new FrontBar(frame).part(), FrontBar.HORN));
+        joined.add(on(horn, FrontHorn.SLING, new SlungBar(frame).part(), SlungBar.HORN));
         return new Platform("The truck's frame, so far", root, joined);
     }
 

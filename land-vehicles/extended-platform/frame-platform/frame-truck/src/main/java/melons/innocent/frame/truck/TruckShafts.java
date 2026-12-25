@@ -45,7 +45,7 @@ public record TruckShafts(RollingTruck truck, Flange from) {
     private static final Tubing TUBE = new Tubing(6.5, 0.5);
     private static final MidshipSize SIZE = new MidshipSize(JOINT, TUBE, 9, 3, 5.5, 7.6, 1.7, 0.6, 5.5);
     /** How far under its crossmember the first bearing's middle is. */
-    private static final double HUNG = 9.6;
+    private static final double HUNG = 15;
     /** How far under the line from there to the axle the second is, so that the joints at both bend alike. */
     private static final double SUNK = 3.4;
     /** The longest the last may be: at 2.25 m it would whirl at twice what its engine is held to. */

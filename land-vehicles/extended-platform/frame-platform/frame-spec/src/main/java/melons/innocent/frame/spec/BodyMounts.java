@@ -17,7 +17,7 @@ import java.util.stream.Stream;
  * @param brackets where it can shift, the front one first
  * @param plates   where it cannot, from the front
  */
-public record BodyMounts(List<Bracket> brackets, List<Fixing> plates) {
+public record BodyMounts(List<LedgeBracket> brackets, List<Fixing> plates) {
 
     /** Where the brackets are, and the plate behind them. */
     private static final double FIRST = -270;
@@ -35,7 +35,9 @@ public record BodyMounts(List<Bracket> brackets, List<Fixing> plates) {
 
     /** The long rigid's, its driven {@code axles} there and its rails' ends at {@code back}. */
     public BodyMounts(final List<Double> axles, final double back) {
-        this(List.of(new Bracket("first body bracket", FIRST), new Bracket("second body bracket", SECOND)),
+        this(List.of(new LedgeBracket("first body bracket", FIRST, 10, 82, 99, 8.5, 4.7,
+                0.9), new LedgeBracket("second body bracket", SECOND, 10, 82, 99, 8.5, 4.7,
+                0.9)),
                 new Along(axles, back).plates());
     }
 
@@ -67,27 +69,6 @@ public record BodyMounts(List<Bracket> brackets, List<Fixing> plates) {
      * @param wide  how long it is
      */
     public record Taken(double along, double wide) {
-    }
-
-    /**
-     * A bracket: a plate on the web, a ledge out from its top with a hole for the bolt, and a rib at either side.
-     *
-     * @param name  what it is called
-     * @param along where its middle is along the frame
-     * @param wide  how wide it is along that
-     * @param low   how high its foot is over the ground
-     * @param top   and its ledge
-     * @param reach how far out from the web that goes
-     * @param bolt  how far out the hole is
-     * @param round how far round it is
-     */
-    public record Bracket(String name, double along, double wide, double low, double top, double reach, double bolt,
-                          double round) {
-
-        /** The long rigid's. */
-        Bracket(final String name, final double along) {
-            this(name, along, 10, 82, 99, 8.5, 4.7, 0.9);
-        }
     }
 
     /**

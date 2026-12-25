@@ -28,7 +28,7 @@ public record TruckGears() {
                 new GearFigures.Cut(22.428 / (third + 2), 0.268), new GearFigures.Cut(0.245, 0),
                 new GearFigures.Levels(new GearFigures.Level(-5.2, -2.6), new GearFigures.Level(-8.8, -5.8),
                         new GearFigures.Level(-12.2, -9.2)),
-                new GearFigures.Places(-46, 160, 205, -70, -75),
+                new GearFigures.Places(-46, 160, 205, -57, -75),
                 new GearFigures.Wheels(0.012, 0.8, 0.4, 0.4, 6, 3.6, 2.2, 1.2, 4, 7.6, 0.05, 48),
                 new IdlerShaft(3.2, 2.17, new Spot(3, 0.6), 0.5, 48, STEEL), plate(), STEEL);
     }

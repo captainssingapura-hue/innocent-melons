@@ -30,6 +30,9 @@ public record WaterHoses(DieselInTruck engine, Radiator radiator) {
 
     private static final double BORE = 2.5 * 2.54 / 2;
     private static final double BENT = 8;
+    /** How far out the lower one goes past the front spring's hanger, and until how far ahead of the axle. */
+    private static final double PAST = 27.5;
+    private static final double UNTIL = 73;
     /** How far ahead of the front axle the upper one goes up, between the fan's belt and the fan. */
     private static final double BEHIND_FAN = 75.4;
     private static final String HOUSING = " thermostat housing";
@@ -53,7 +56,9 @@ public record WaterHoses(DieselInTruck engine, Radiator radiator) {
         final Flange from = new Flange(engine.at(PUMP, IN), engine.carrying().way(new Vec3(0, -1, 0)));
         final Flange to = radiator.outlet();
         final Vec3 under = from.at().plus(from.way().times((to.at().y() - from.at().y()) / from.way().y()));
-        return new Hose(TruckCooler.LOWER, from, to, List.of(under, to.at().plus(to.way().times(6))), BORE,
+        return new Hose(TruckCooler.LOWER, from, to, List.of(from.at().plus(from.way().times(6)),
+                new Vec3(-PAST, under.y(), under.z()),
+                new Vec3(-PAST, under.y(), UNTIL), to.at().plus(to.way().times(3))), BORE,
                 BENT);
     }
 

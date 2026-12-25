@@ -29,13 +29,15 @@ import java.util.Map;
 
 /**
  * What takes a truck's burnt gas away: a bellows on its turbocharger, for the engine rocks and the rest does not; a
- * pipe back over the right rail; out from that, and forward and down into the top of the one box it is cleaned in, that
- * hung beside the rail close behind the front wheel; and from its rear a pipe back under the rail, and out to the right
- * ahead of the first driven wheels. Bands hold each to the next.
+ * pipe back and in over the clutch's right shoulder, under the cab's floor; down between the gearbox and the right
+ * rail, and out under that into the inner side of the one box it is cleaned in, that hung beside the rail close
+ * behind the front wheel; and from its rear a pipe back under the rail, and out to the right ahead of the first
+ * driven wheels. Bands hold each to the next.
  *
- * <p>So the maker's own drawings have it as far as the box, but for how big that is: a seller lists one 35.5 in long
- * and 32.2 wide. The pipe to it is 4 in, as sold for such a truck with this engine, the one from it 5 in of 0.065 wall,
- * as the maker asks. The rest is chosen.
+ * <p>The maker's own drawings have the box there, but for how big it is; its pipe goes over the rail in them, for
+ * which there is no room under this cab. As for the box, a seller lists one 35.5 in long and 32.2 wide. The pipe to
+ * it is 4 in, as sold for such a truck with this engine, the one from it 5 in of 0.065 wall, as the maker asks. The
+ * rest is chosen.
  *
  * @param engine the engine, in its frame
  */
@@ -78,8 +80,8 @@ public record TruckExhaust(DieselInTruck engine) {
     public ExhaustPipe down() {
         final Flange from = bellows().to();
         final Vec3 to = cleaner().inlet().at();
-        return new ExhaustPipe(DOWN, List.of(from.at(), from.at().plus(from.way().times(6)), new Vec3(48, 119, -68),
-                new Vec3(48, to.y(), to.z()), to), TO.u(), TO.v(), BENT, SMALL, false);
+        return new ExhaustPipe(DOWN, List.of(from.at(), from.at().plus(from.way().times(6)), new Vec3(29.6, 107, -46),
+                new Vec3(29.6, 107, -106), new Vec3(26, to.y(), to.z()), to), TO.u(), TO.v(), BENT, SMALL, false);
     }
 
     /** The box. */
@@ -90,7 +92,7 @@ public record TruckExhaust(DieselInTruck engine) {
         final Vec3 middle = new Vec3(arms.getFirst().held().out(), HIGH, (front + rear) / 2);
         return new GasCleaner(CLEANER, middle, new CleanerSize((front - rear) / 2 - EAR, 64, 62, 6, 0.3,
                 new Spot(17, 0.7), new Spot(50, 17), arms.getFirst().held().up() - HIGH,
-                List.of(new Vec3(-17, 53, -13), new Vec3(0, 53, -13), new Vec3(0, 50, 23), new Vec3(0, 28, 23)),
+                List.of(new Vec3(-37, 3, 5), new Vec3(-27, 3, 5)),
                 List.of(new Vec3(-21, -1, -38), new Vec3(-21, -1, -51))),
                 new GasCleaner.Joined(TO.u(), TO.v(), BENT, SMALL),
                 new GasCleaner.Joined(tailpipe(), TAIL_WALL, SWEPT, LARGE));

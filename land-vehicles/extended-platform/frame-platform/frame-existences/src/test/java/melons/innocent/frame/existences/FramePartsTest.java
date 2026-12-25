@@ -18,8 +18,8 @@ class FramePartsTest {
     @Test
     void nothingWrongWithTheTreeEveryNodeWithItsMeaning() {
         assertEquals(List.of(), tree.problems());
-        assertEquals(70, tree.leaves().size());
-        assertEquals(77, tree.nodes().size(), "the root, six groups and their kinds");
+        assertEquals(71, tree.leaves().size());
+        assertEquals(78, tree.nodes().size(), "the root, six groups and their kinds");
     }
 
     @Test

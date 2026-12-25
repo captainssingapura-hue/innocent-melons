@@ -4,7 +4,10 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -27,6 +30,26 @@ class PressingsTest {
         final EarClipping cut = new EarClipping(outline, holes);
         final double expected = 400 - area(holes.get(0)) - area(holes.get(1)) - area(holes.get(2));
         assertEquals(expected, covered(cut.spots(), cut.triangles()), 1e-6);
+    }
+
+    /** One laid on a curve, an opening in it, its edges bare: every edge of its triangles met by another's. */
+    @Test
+    void aPanelPressedOnACurveClosed() {
+        final Mesh panel = new Pressing(List.of(new Spot(0, 0), new Spot(43, 0), new Spot(40, 31), new Spot(2, 29)),
+                List.of(outlines.circle(new Spot(20, 15), 8)), s -> new Vec3(s.u(), s.v(), -s.u() * s.u() / 90),
+                new Vec3(0, 0, 1), 0.2, 0.2, 0.2, 5, 7).mesh();
+        final Map<List<Long>, Integer> edges = new HashMap<>();
+        for (int t = 0; t < panel.triangles(); t++) {
+            for (int k = 0; k < 3; k++) {
+                edges.merge(edge(panel.corner(t, k), panel.corner(t, (k + 1) % 3)), 1, Integer::sum);
+                edges.merge(edge(panel.corner(t, (k + 1) % 3), panel.corner(t, k)), -1, Integer::sum);
+            }
+        }
+        assertTrue(edges.values().stream().allMatch(n -> n == 0));
+    }
+
+    private List<Long> edge(final Vec3 a, final Vec3 b) {
+        return Stream.of(a.x(), a.y(), a.z(), b.x(), b.y(), b.z()).map(d -> Math.round(d * 1e6)).toList();
     }
 
     @Test

@@ -89,7 +89,8 @@ One of those that only keep a long truck's rails apart, evenly between the gearb
 
 ## RadiatorCrossmember
 
-A truck's just behind its radiator: bolted between the rails' front ends, it dips deep, clear of the engine's front.
+A truck's that its radiator stands on: a bar low between the horns ahead of the rails, a plate up from either end of it bolted to
+the inside of a horn, so that the radiator can be wider than the rails are apart and lower than their tops.
 
 ## BumperCrossmember
 
@@ -182,7 +183,11 @@ What carries what the frame is for: its cab, its bed and its engine.
 
 ## CabMount
 
-An arm out from the rail with a rubber mount in it, which the cab stands on.
+An arm out from the rail with a rubber mount in it or on it, which the cab stands on.
+
+## CabSpringBracket
+
+A bracket on a truck's rail behind the cab, that the cab's air spring stands on and its damper's foot is bolted to.
 
 ## BedMount
 

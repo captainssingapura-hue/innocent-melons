@@ -20,11 +20,12 @@ import java.util.List;
  * together; and it is 1373 mm high. From parts sellers: a compressor of one cylinder, 92 by 54 mm, of about 20 kg; an
  * oil pump of about 5; a fuel pump of 17; a flywheel 40.7 mm thick, its starter's ring 160 teeth and 485.8 mm across
  * them, twelve bolts to the crank and twelve to a 17 in clutch, hollow 10 in across, 41 kg as sent; a housing of
- * aluminium, 24 kg; an oil pan deep in front, 1111 by 411 by 381 mm and 19 kg with its bolts, in plastic or aluminium.
- * That housing is to a standard, its size 1: 511 mm across inside and twelve bolts in a ring of 530.2, as makers of
- * such housings list it. Its starter is low on the right, ahead of that housing; from parts sellers, twelve teeth of 3
- * mm for that ring of 160, a nose 92 mm across, its bolts 126 apart, 420 mm long over all, its gear's end 48 behind
- * its flange at rest, and 14 to 16 kg. Their shapes, how thick they are and where they stand are estimated.
+ * aluminium, 24 kg; an oil pan deep in front, 1111 by 411 by 381 mm and 19 kg with its bolts, in plastic or
+ * aluminium; how far back it is deep is chosen, to leave a front axle room under the rest. That housing is to a
+ * standard, its size 1: 511 mm across inside and twelve bolts in a ring of 530.2, as makers of such housings list it.
+ * Its starter is low on the right, ahead of that housing; from parts sellers, twelve teeth of 3 mm for that ring of
+ * 160, a nose 92 mm across, its bolts 126 apart, 420 mm long over all, its gear's end 48 behind its flange at rest,
+ * and 14 to 16 kg. Their shapes, how thick they are and where they stand are estimated.
  */
 public record TruckOutsides() {
 
@@ -51,7 +52,7 @@ public record TruckOutsides() {
         return new OutsideFigures(driven(), wheel(), new RearCasting(-6, -13.2, 1.4, 0.9, 11, 8.3,
                 new RearCasting.Bell(25.55, 1.2, -22, new Spot(27.6, 1.5), new GearWheel.Holes(BOLTS, 26.51, 0.595)),
                 seat, ALUMINIUM), new OutsideFigures.Front(1.6, 26, 5, new Spot(1, 1), ALUMINIUM),
-                new OutsideFigures.Sump(List.of(new Spot(0, 14), new Spot(30, 14), new Spot(44, 38.1),
+                new OutsideFigures.Sump(List.of(new Spot(0, 14), new Spot(62, 14), new Spot(72, 38.1),
                         new Spot(110.2, 38.1)), 0.8, 1.4, PLASTIC),
                 new OutsideFigures.Cover(9, 15, 2.5, 0.5, new Spot(3.2, 2.5), 90, PLASTIC), starter(),
                 new Spot(Math.cos(SWITCH), Math.sin(SWITCH)));
@@ -65,7 +66,7 @@ public record TruckOutsides() {
     private OutsideFigures.Driven driven() {
         return new OutsideFigures.Driven(new GearPump(5.2, new Spot(-5.6, 2.4), new Spot(0.7, 1), SHAFT, SMALL,
                 ALUMINIUM), 7, new AirCompressor(9.2, 5.4, new Spot(1.1, 1.6), 6.2, 15, new Spot(1.2, 1.4), 13.5,
-                new Spot(0.5, 5.5), new Spot(2.4, 3), SHAFT, SMALL, IRON), 75, new FuelPump(6.3, 16, 2,
+                new Spot(0.5, 5.5), new Spot(2.4, 3), SHAFT, SMALL, IRON), 67, new FuelPump(6.3, 16, 2,
                 new Spot(0.7, 1.4), List.of(5.0, 11.5), new Spot(2.6, 13), new Spot(4.2, 6), SHAFT, SMALL, IRON), 10,
                 0.3);
     }

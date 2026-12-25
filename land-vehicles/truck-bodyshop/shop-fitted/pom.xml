@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.bodyshop</groupId>
+        <artifactId>truck-bodyshop</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>shop-fitted</artifactId>
+
+    <description>
+        A truck's cab on its frame: what it stands there by, rubber ahead and air behind, and both put together. No card,
+        no window.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.bodyshop</groupId>
+            <artifactId>shop-existences</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.bodyshop</groupId>
+            <artifactId>shop-spec</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.bodyshop</groupId>
+            <artifactId>shop-model</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>frame-model</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>frame-axles</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-axles</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-existences</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.vehiclelab</groupId>
+            <artifactId>vl-forms</artifactId>
+        </dependency>
+        <!-- whole trucks, to see that nothing is in its way -->
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>frame-truck</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

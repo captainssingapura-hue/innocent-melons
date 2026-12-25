@@ -5,7 +5,8 @@ package melons.innocent.glm.core;
  * and how hard it may be pulled before it gives for good. The figures a handbook gives for each as a car's chassis
  * uses it: high-strength steel, hydroformed or pressed; grey cast iron, as a brake's disc is; aluminium, cast or
  * pushed through a die and heat treated; titanium, as its common alloy (Ti-6Al-4V); rubber, as a bush is or a tyre;
- * plastic, glass-filled polyamide moulded, as an engine's covers and its coils' are; and glass, toughened or
+ * plastic, glass-filled polyamide moulded, as an engine's covers and its coils' are; fibre, glass mats in resin pressed
+ * hot, as a truck's bonnet is; and glass, toughened or
  * laminated, as a car's windows are.
  */
 public enum Material {
@@ -16,6 +17,7 @@ public enum Material {
     RUBBER("Rubber", false, 1_100, 0.005, 15),
     LEAD("Lead", true, 11_340, 16, 12),
     PLASTIC("Plastic", false, 1_350, 9, 150),
+    FIBRE("Moulded fibre", false, 1_850, 10, 80),
     GLASS("Glass", false, 2_500, 70, 45);
 
     private final String title;

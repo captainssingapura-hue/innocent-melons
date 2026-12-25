@@ -13,9 +13,12 @@ package melons.innocent.frame.truck;
  */
 public record DieselSeat(double crank, double rear, double tipped, double rubber, double high, double arm, Foot foot) {
 
-    /** As high as its oil pan, deep in front, needs to be over the front axle when that is up against its stops. */
+    /**
+     * As low as its turbocharger lets it over the right rail, so that the clutch is under the cab's floor; its oil
+     * pan is shallow over the front axle, and deep ahead of that.
+     */
     public DieselSeat() {
-        this(106, -48, 4, 4, 5, 2.3, new Foot(3.4, 1.8));
+        this(90, -48, 4, 4, 5, 2.3, new Foot(3.4, 1.8));
     }
 
     /**

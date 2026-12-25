@@ -84,7 +84,7 @@ class TruckExhaustTest {
 
     private double nearest(final PartAt pipe, final Vec3 at, final PartAt other) {
         final Vec3 there = placed.get(other);
-        return other.shape().form().points().stream().map(p -> p.plus(there)).filter(p -> p.y() > 100 && p.x() > 25)
+        return other.shape().form().points().stream().map(p -> p.plus(there)).filter(p -> p.x() > 10)
                 .mapToDouble(p -> pipe.shape().form().points().stream()
                         .mapToDouble(q -> q.plus(at).minus(p).length()).min().orElseThrow()).min().orElse(100);
     }

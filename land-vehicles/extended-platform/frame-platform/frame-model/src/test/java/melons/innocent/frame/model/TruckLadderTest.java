@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.BumperBar;
+import melons.innocent.frame.spec.CabKind;
 import melons.innocent.frame.spec.GussetedCrossmember;
 import melons.innocent.frame.spec.TandemMounts;
 import melons.innocent.frame.spec.Thicknesses;
@@ -48,6 +49,7 @@ class TruckLadderTest {
         final List<Mesh> forms = new ArrayList<>(List.of(new TruckRail(made).channel().mesh()));
         forms.addAll(new FrontHorn(made).meshes());
         forms.addAll(new FrontBar(made).meshes());
+        forms.addAll(new SlungBar(made).meshes());
         made.dipped().forEach(bar -> forms.addAll(new DippedBar(made, bar).meshes()));
         made.mounts().forEach(by -> forms.addAll(new MountStand(made, by).meshes()));
         forms.addAll(new ClosingBar(made).meshes());
@@ -69,6 +71,8 @@ class TruckLadderTest {
             forms.addAll(new CouplingAngle(made, by).meshes());
             forms.addAll(new CouplingPlate(made, by).meshes());
         });
+        forms.addAll(new CabHolder(made).frontMeshes());
+        forms.addAll(new CabHolder(made).rearMeshes());
         made.body().ifPresent(by -> {
             by.brackets().forEach(b -> forms.addAll(new BodyHolder(made).meshes(b)));
             by.plates().forEach(p -> forms.addAll(new BodyHolder(made).meshes(p)));
@@ -87,7 +91,7 @@ class TruckLadderTest {
         final Assembled made = new TruckLadder(frame).assembled();
         assertEquals(List.of(), new TruckLadder(frame).platform().problems());
         assertEquals(List.of(), made.problems(1e-9));
-        assertEquals(64, made.placed().size(), "two rails, two horns, nine across, twelve plates, 39 brackets");
+        assertEquals(68, made.placed().size(), "two rails, two horns, nine across, twelve plates, 43 brackets");
         assertTrue(made.placed().keySet().stream().allMatch(p -> p.part().kind().isPresent()));
         made.placed().forEach((part, at) -> part.shape().form().points().forEach(p -> assertTrue(
                 p.z() + at.z() < frame.bumper().front() + 1e-6 && p.z() + at.z() > frame.back() - 1e-6,
@@ -112,6 +116,18 @@ class TruckLadderTest {
                     final int both = new Overlap(a, placed.get(a), b, placed.get(b)).places();
                     return both == 0 ? null : a.said() + " in " + b.said() + ": " + both;
                 }).filter(Objects::nonNull)).toList();
+    }
+
+    /** The brackets of a longer cab's springs, inside its rails. */
+    @Test
+    void oneForASleeperReachedMeetingAndNoneInAnother() {
+        for (final double thick : new double[] {0.3, 0.8, 1.2}) {
+            final TruckFrame sleeper = all(new TruckFrame().carrying(CabKind.SLEEPER), thick);
+            everyFormOfItClosed(sleeper);
+            final Assembled made = new TruckLadder(sleeper).assembled();
+            assertEquals(List.of(), made.problems(1e-9));
+            assertEquals(List.of(), inEachOther(made.placed()));
+        }
     }
 
     @Test
@@ -163,6 +179,7 @@ class TruckLadderTest {
 
     /** {@code of}, every part of it {@code thick}. */
     private TruckFrame all(final TruckFrame of, final double thick) {
-        return new TruckFrame(of.wheelbase(), of.spread(), of.tail(), of.ground(), of.rail(), new Thicknesses(thick));
+        return new TruckFrame(of.wheelbase(), of.spread(), of.tail(), of.ground(), of.rail(), new Thicknesses(thick),
+                of.carries());
     }
 }

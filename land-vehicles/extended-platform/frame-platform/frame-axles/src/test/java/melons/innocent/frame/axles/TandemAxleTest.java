@@ -114,7 +114,7 @@ class TandemAxleTest {
     @Test
     void oneAloneWithNoDivider() {
         final RollingTruck one = new RollingTruck(new TruckFrame(480, 0, frame.tail(), frame.ground(), frame.rail(),
-                frame.thick()));
+                frame.thick(), frame.carries()));
         assertEquals(List.of(), one.assembled().problems(1e-6));
         assertEquals(32, one.rear().placed().size());
         assertEquals(3, one.wheels().size());

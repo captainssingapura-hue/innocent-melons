@@ -18,13 +18,14 @@ import java.util.Optional;
  *
  * <p>As those who sell parts for the six of 14.8 litres say: one belt of eight ribs for its alternator, the cab's
  * compressor and its water pump, and one of ten for its fan, each with a tensioner of its own. Measured from the
- * maker's own drawings of its two sides, against its flywheel's housing: its water pump is on the left, 37 cm over the
- * crank and beside the block, and its pulley 13 across; what its alternator is bolted to is on the right, 33 up, and
- * what its compressor is, 10 up; the fan's belt's tensioner is on the right, 22 up; the damper is as large as sellers
- * say one of its two sizes is, 14 1/8 in, and 4 cm thick. From parts sellers: the belts, 2691 and 1635 mm long; the
- * other size of that damper, 8 3/8 in, taken to be the pulley with it; an alternator of 21.7 lb; a pump of about 11.
- * How far out from the block each is, how large the rest of the pulleys are and where the idlers are is chosen so the
- * belts come to those lengths. The damper is drawn solid; what is loose inside it is not.
+ * maker's own drawings of its two sides, against its flywheel's housing: its water pump is on the left, 37 cm over
+ * the crank and beside the block, and its pulley 13 across; what its alternator is bolted to is on the right, 33 up,
+ * and what its compressor is, 10 up; the fan's belt's tensioner is on the right, 22 up; the damper is as large as
+ * sellers say one of its two sizes is, 14 1/8 in, and 4 cm thick. From parts sellers: the belts, 2691 and 1635 mm
+ * long; the other size of that damper, 8 3/8 in, taken to be the pulley with it; an alternator of 21.7 lb; a pump of
+ * about 11. The compressor itself is drawn higher than what it is bolted to, and the fan low, for the engine to go
+ * low in a frame. How far out from the block each is, how large the rest of the pulleys are and where the idlers are
+ * is chosen so the belts come to those lengths. The damper is drawn solid; what is loose inside it is not.
  */
 public record TruckBelts() {
 
@@ -36,7 +37,7 @@ public record TruckBelts() {
     private static final double SPARE = 0.55;
     /** How far round the first belt's crank pulley is, and the fan's belt's; how far ahead each belt's middle is. */
     private static final double INNER = 10.64;
-    private static final double OUTER = 13;
+    private static final double OUTER = 16;
     private static final double INNER_AT = 6.2;
     private static final double OUTER_AT = 14.6;
     /** The first belt's tensioner's arm swings from here, on the water pump's foot. */
@@ -48,16 +49,16 @@ public record TruckBelts() {
                 new Held.Bracing(4.8, 3.1, 2.2, 1.8, 0.85, 1.4), List.of(new Held.Bolt(new Spot(11.3, 29), 0),
                 new Held.Bolt(new Spot(14, 13), 1.6), new Held.Bolt(new Spot(16, 5), 1.6))),
                 new BeltFigures.Bracket(9.6, 10.8, new Held.Bracing(5, 3.1, 2.2, 1.8, 0.85, 1.4), List.of(
-                        new Held.Bolt(new Spot(7, 31), 0), new Held.Bolt(new Spot(-7, 31), 0),
-                        new Held.Bolt(new Spot(10, 41.5), 0), new Held.Bolt(new Spot(-10, 41.5), 0))),
+                        new Held.Bolt(new Spot(6, 29), 0), new Held.Bolt(new Spot(-6, 29), 0),
+                        new Held.Bolt(new Spot(9, 38.5), 0), new Held.Bolt(new Spot(-9, 38.5), 0))),
                 new Held.Body(8.4, 17.5, 4.3), new Held.Body(6.3, 20, 4.3), new Held.Body(4.6, 4.5, 12.4), pump(),
-                new BeltFigures.Arm(SWUNG, 0.5), new BeltFigures.Arm(new Spot(11, 33.5), 0.6));
+                new BeltFigures.Arm(SWUNG, 0.5), new BeltFigures.Arm(new Spot(13, 36), 0.6));
     }
 
     private BeltLayout inner() {
         return belt(8, INNER_AT, List.of(turned(BeltLayout.What.CRANK, new Spot(0, 0), INNER),
-                turned(BeltLayout.What.COMPRESSOR, new Spot(34, 8.5), 6.3),
-                pressing(BeltLayout.What.IDLER, new Spot(20, 21), 3.6),
+                turned(BeltLayout.What.COMPRESSOR, new Spot(33, 17.5), 6.3),
+                pressing(BeltLayout.What.IDLER, new Spot(21, 24.5), 3.6),
                 turned(BeltLayout.What.ALTERNATOR, new Spot(31, 33.4), 3.4),
                 pressing(BeltLayout.What.UPPER_IDLER, new Spot(0, 18), 3.8),
                 turned(BeltLayout.What.PUMP, new Spot(-30, 37), 6.65),
@@ -66,8 +67,8 @@ public record TruckBelts() {
 
     private BeltLayout outer() {
         return belt(10, OUTER_AT, List.of(turned(BeltLayout.What.CRANK, new Spot(0, 0), OUTER),
-                pressing(BeltLayout.What.TENSIONER, new Spot(14, 22), 3.8),
-                turned(BeltLayout.What.FAN, new Spot(0, 41.4), 12)));
+                pressing(BeltLayout.What.TENSIONER, new Spot(17.5, 22), 3.8),
+                turned(BeltLayout.What.FAN, new Spot(0, 32.5), 14.77)));
     }
 
     private BeltLayout belt(final int ribs, final double ahead, final List<BeltLayout.Turned> all) {

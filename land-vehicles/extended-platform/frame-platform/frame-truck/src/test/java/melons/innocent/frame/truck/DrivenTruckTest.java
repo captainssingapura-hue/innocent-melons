@@ -73,7 +73,7 @@ class DrivenTruckTest {
         final PartAt pan = placed.keySet().stream().filter(p -> p.said().endsWith("six oil pan")).findFirst()
                 .orElseThrow();
         final double low = pan.shape().form().points().stream().map(v -> v.plus(placed.get(pan)))
-                .filter(v -> v.z() > -17 && v.z() < 10 || v.z() > 55).mapToDouble(Vec3::y).min().orElseThrow();
+                .filter(v -> v.z() < 15).mapToDouble(Vec3::y).min().orElseThrow();
         assertTrue(low > beam + 0.5, "the pan at " + low + ", the beam up to " + beam);
     }
 
