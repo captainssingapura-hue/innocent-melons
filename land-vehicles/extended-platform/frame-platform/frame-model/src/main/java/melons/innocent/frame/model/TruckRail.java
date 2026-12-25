@@ -56,6 +56,10 @@ public record TruckRail(TruckFrame frame) {
         frame.exhaust().arms().forEach(by -> points.add(new Point(by.name(), beside(frame.middle(), by.along()))));
         frame.exhaust().pipes().forEach(by -> points.add(new Point(by.name(), beside(frame.middle(), by.along()))));
         points.addAll(hung(frame.hung()));
+        frame.body().ifPresent(by -> {
+            by.brackets().forEach(b -> points.add(new Point(b.name(), beside(frame.middle(), b.along()))));
+            by.plates().forEach(p -> points.add(new Point(p.name(), beside(frame.middle(), p.along()))));
+        });
         frame.coupling().ifPresent(by -> points.add(new Point(CouplingMounts.ANGLE, beside(frame.middle(),
                 by.along()))));
         return new Part("rail", Group.FRAME, true, points, channel().mesh(), new Made(Material.STEEL, false))

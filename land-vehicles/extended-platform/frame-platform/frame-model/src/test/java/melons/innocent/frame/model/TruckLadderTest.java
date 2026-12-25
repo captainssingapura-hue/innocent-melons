@@ -69,6 +69,10 @@ class TruckLadderTest {
             forms.addAll(new CouplingAngle(made, by).meshes());
             forms.addAll(new CouplingPlate(made, by).meshes());
         });
+        made.body().ifPresent(by -> {
+            by.brackets().forEach(b -> forms.addAll(new BodyHolder(made).meshes(b)));
+            by.plates().forEach(p -> forms.addAll(new BodyHolder(made).meshes(p)));
+        });
         for (final GussetedCrossmember c : made.crossmembers()) {
             forms.addAll(new BeamBar(made, c).meshes());
             forms.addAll(new Gusset(made, c, true).meshes());
@@ -112,12 +116,14 @@ class TruckLadderTest {
 
     @Test
     void aRigidTrucksReachedMeetingAndNoneInAnother() {
-        final TruckFrame rigid = new TruckFrame(TruckKind.RIGID);
-        everyFormOfItClosed(rigid);
-        assertEquals(List.of(), new TruckLadder(rigid).platform().problems());
-        final Assembled made = new TruckLadder(rigid).assembled();
-        assertEquals(List.of(), made.problems(1e-9));
-        assertEquals(List.of(), inEachOther(made.placed()));
+        for (final double thick : new double[] {0.3, 0.8, 1.2}) {
+            final TruckFrame rigid = all(new TruckFrame(TruckKind.RIGID), thick);
+            everyFormOfItClosed(rigid);
+            assertEquals(List.of(), new TruckLadder(rigid).platform().problems());
+            final Assembled made = new TruckLadder(rigid).assembled();
+            assertEquals(List.of(), made.problems(1e-9));
+            assertEquals(List.of(), inEachOther(made.placed()));
+        }
     }
 
     /** 36.2 kg a metre at 11 mm, less what its holes leave out. */

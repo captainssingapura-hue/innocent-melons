@@ -194,6 +194,11 @@ public record TruckFrame(double wheelbase, double spread, TruckTail tail, double
         return spread == 0 || !tail.draws() ? Optional.empty() : Optional.of(new CouplingMounts(axles().getFirst()));
     }
 
+    /** What a body is held to it by, if it carries one. */
+    public Optional<BodyMounts> body() {
+        return tail.draws() ? Optional.empty() : Optional.of(new BodyMounts(axles(), back()));
+    }
+
     /** What closes it at its back. */
     public EndBar end() {
         return new EndBar(back(), 20, 1, 17.3, 5.2);
@@ -216,10 +221,12 @@ public record TruckFrame(double wheelbase, double spread, TruckTail tail, double
         return new Horn(ENGINE_OUT + 0.02, rail.high() / 2);
     }
 
-    /** Whether no crossmember's plates are at {@code along}. */
+    /** Whether no crossmember's plates and none of what holds a body are at {@code along}. */
     private boolean free(final double along) {
         return crossmembers().stream().allMatch(c -> Math.abs(c.along() - along) > c.gussets().foot() / 2 + HOLE)
                 && hung().bearers().stream().allMatch(b -> Math.abs(b - along) > 6 + HOLE)
+                && body().stream().flatMap(b -> b.taken().stream())
+                        .allMatch(b -> Math.abs(b.along() - along) > b.wide() / 2 + HOLE)
                 && along > back() + end().broad() + HOLE;
     }
 

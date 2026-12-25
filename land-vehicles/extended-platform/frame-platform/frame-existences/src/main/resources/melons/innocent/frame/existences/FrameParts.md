@@ -188,6 +188,16 @@ An arm out from the rail with a rubber mount in it, which the cab stands on.
 
 An arm or a pad on the rail which the bed is bolted to.
 
+## BodyBracket
+
+A bracket on the web of a truck's rail, close behind the cab, that a body is held down to by an upright bolt: it can
+shift a little along the frame there as that bends.
+
+## BodyPlate
+
+A plate on the web of a truck's rail that stands up past its top, for a body's sill to be welded to: it cannot shift
+there.
+
 ## EngineMountBracket
 
 What an engine mount is bolted to, on the rail's inner side.

@@ -43,9 +43,11 @@ class RigidTruckTest {
     void nothingToDrawATrailerByAndNothingOverItsRailsWhereABodyLies() {
         assertTrue(MADE.truck().coupling().fifthWheel().isEmpty());
         final double top = MADE.frame().ground() + MADE.frame().rail().high();
+        final double wide = MADE.frame().across().at(BODY).far();
         final List<String> over = MADE.assembled().placed().keySet().stream()
                 .filter(p -> p.part().group() != Group.TYRES)
-                .filter(p -> form(p).points().stream().anyMatch(v -> v.z() < BODY && v.y() > top + 2))
+                .filter(p -> form(p).points().stream().anyMatch(v -> v.z() < BODY && v.y() > top + 2
+                        && Math.abs(v.x()) < wide))
                 .map(PartAt::said).toList();
         assertEquals(List.of(), over);
     }
