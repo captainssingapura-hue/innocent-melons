@@ -35,4 +35,23 @@ class MapViewTest {
         assertTrue(new Addressed("https://www.google.com/maps/place/somewhere").view().isEmpty());
         assertThrows(IllegalArgumentException.class, () -> new MapView(42, 127, 30));
     }
+
+    @Test
+    void aFewLargeViewsCoverAnOblongLappingOverOneAnother() {
+        final Covering covering = new Covering(42.0900, 127.4793, 42.1121, 127.5110, 18);
+        final java.util.List<MapView> views = covering.views();
+        assertEquals(6, views.size());
+        final double metres = views.getFirst().metres();
+        final double eastward = 111_320 * Math.cos(Math.toRadians(42.101));
+        // every spot of the oblong is well within some view, clear of its very edges
+        for (double north = 42.0900; north <= 42.1121; north += 0.0005) {
+            for (double east = 127.4793; east <= 127.5110; east += 0.0005) {
+                final double atNorth = north;
+                final double atEast = east;
+                assertTrue(views.stream().anyMatch(view -> Math.abs(atEast - view.east()) * eastward
+                        <= 3_818 * metres * 0.46 && Math.abs(atNorth - view.north()) * 111_320
+                        <= 2_062 * metres * 0.46), north + " " + east);
+            }
+        }
+    }
 }

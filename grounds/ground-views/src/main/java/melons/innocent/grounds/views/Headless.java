@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * A browser run with no window, to take one picture of one page: it is started, told to open the page, left as long
  * as the page takes to draw, asked for what is on its screen, and stopped. One point of the page is one point of the
- * picture, whatever the screen is set to. The browser is Chrome or Edge where they are usually installed, or
+ * picture, whatever the screen is set to. The page's own controls are hidden first, its credit line left. The browser is Chrome or Edge where they are usually installed, or
  * whatever {@code -Dviews.browser=} names. It signs in to nothing and keeps its own empty profile.
  *
  * @param wide  how wide its window is, in points
@@ -27,6 +27,15 @@ import java.util.concurrent.TimeUnit;
 public record Headless(int wide, int high, long waits) {
 
     private static final int PORT = 9_417;
+    /**
+     * What the page is told before its picture is taken: whatever is laid over what it draws on is hidden, its search
+     * box, buttons and side bar, but for what lies along its very foot, where a map says whose its pictures are.
+     */
+    private static final String BARED = "for (const one of document.body.querySelectorAll('*')) {"
+            + " if (one.tagName === 'CANVAS' || one.querySelector('canvas')) { continue; }"
+            + " const box = one.getBoundingClientRect();"
+            + " one.style.visibility = box.height > 0 && box.height <= 30 && box.top >= innerHeight - 32"
+            + " ? 'visible' : 'hidden'; }";
 
     /** A window of 1,600 by 1,000, a page left 13 seconds. */
     public Headless() {
@@ -57,7 +66,9 @@ public record Headless(int wide, int high, long waits) {
             talking.asked(socket, 1, "Page.enable", "{}");
             talking.asked(socket, 2, "Page.navigate", "{\"url\":\"" + address + "\"}");
             Thread.sleep(waits);
-            final String answered = talking.asked(socket, 3, "Page.captureScreenshot", "{\"format\":\"png\"}");
+            talking.asked(socket, 3, "Runtime.evaluate", "{\"expression\":\"" + BARED + "\"}");
+            Thread.sleep(1_500);
+            final String answered = talking.asked(socket, 4, "Page.captureScreenshot", "{\"format\":\"png\"}");
             socket.sendClose(WebSocket.NORMAL_CLOSURE, "done");
             final int from = answered.indexOf("\"data\":\"");
             if (from < 0) {
