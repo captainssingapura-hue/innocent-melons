@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * What a diesel's voice has that is not a petrol engine's. Its air is never throttled, only its fuel, so it breathes as
  * loudly pulling or not; its fuel knocks as it lights ({@link Knock}); off its fuel it turns over quietly and evenly,
- * with no bangs in its pipe; and its brake, where that is on, lets the air each cylinder has squeezed out into its pipe
+ * and its brake, where that is on, lets the air each cylinder has squeezed out into its pipe
  * just before it would push the piston down again, and what was let out leaves the cylinder so empty that gas gulps
  * back in when its valves next open. At its limit it is only given less fuel, so nothing is cut.
  *

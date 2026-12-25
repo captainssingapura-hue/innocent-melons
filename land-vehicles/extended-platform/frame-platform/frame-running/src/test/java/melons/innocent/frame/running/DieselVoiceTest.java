@@ -113,6 +113,27 @@ class DieselVoiceTest {
                 < loud(heard(voice.voice(3), new EngineFacts(1_300, 0, 0, 1))) - 2, "its brake heard");
     }
 
+    /**
+     * From its idle up it is one steady sound, not a beat felt more than heard, nor a click now and then in silence.
+     */
+    @Test
+    void isHeardAsOneSoundTurningSlowly() {
+        for (final double revs : new double[] {600, 700, 800, 900, 1_000, 1_100}) {
+            for (final double worked : new double[] {0, 0.4, 1}) {
+                final double[] heard = played(voice.voice(3), new EngineFacts(revs, worked, worked));
+                final Spectrum spectrum = new Fourier(65_536).spectrum(heard, 48_000);
+                double low = 0;
+                double all = 0;
+                for (int k = 1; k < spectrum.strengths().length; k++) {
+                    final double strong = spectrum.strengths()[k] * spectrum.strengths()[k];
+                    low += k * 48_000.0 / 65_536 < 60 ? strong : 0;
+                    all += strong;
+                }
+                assertTrue(low < 0.5 * all, revs + ", " + worked + ": felt, " + low / all);
+            }
+        }
+    }
+
     /** Its turbocharger's whistle is its air's wheel's seven blades going by, and it lets no boost go. */
     @Test
     void itsTurbochargerWhistlesAsItsBladesGoBy() {
@@ -142,8 +163,9 @@ class DieselVoiceTest {
     private PistonSpec alone(final PistonSpec of) {
         final Diesel d = of.diesel().orElseThrow();
         return new PistonSpec(of.name(), of.cycle(), of.cylinders(), of.silencer(), of.tail(), of.intake(), of.idle(),
-                of.limit(), of.blowdown(), of.intakeOpen(), of.turbine(), new Voicing(of.voicing().exhaust(), 0, 0, 0),
-                Optional.of(new Diesel(d.fired(), d.idling(), d.braked(), new Knock(0, 0, 0, d.knock().notes()))));
+                of.limit(), of.blowdown(), of.intakeOpen(), of.turbine(), new Voicing(of.voicing().exhaust(), 0, 0,
+                        of.voicing().over()),
+                Optional.of(new Diesel(d.fired(), d.idling(), d.braked(), new Knock(0, 0, 0, 0, d.knock().notes()))));
     }
 
     /** How loud {@code heard} is as an ear has it, through its revs: braked, or pulling its hardest. */

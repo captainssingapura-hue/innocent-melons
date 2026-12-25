@@ -113,6 +113,34 @@ class GlmAloneTest {
         assertTrue(most < 0.95 && most < 4.2 * loud, engine.title() + " at " + revs + ": " + most + " over " + loud);
     }
 
+    /** Its throttle shut and kept so, turned slowly or fast, it beats on evenly. */
+    @ParameterizedTest
+    @EnumSource(GlmAlone.class)
+    void itDoesNotBurpWithItsThrottleShut(final GlmAlone which) {
+        final EngineRuns<?> engine = which.runs();
+        for (final double times : new double[] {1.4, 2, 3, 5}) {
+            shut(engine, engine.motor().idle() * times);
+        }
+    }
+
+    private <S> void shut(final EngineRuns<S> engine, final double revs) {
+        final Playing<EngineFacts, S> playing = new Playing<>(engine.voice(1), new EngineFacts(revs, 1, 1));
+        for (int k = 0; k < 600; k++) {
+            playing.next(k < 120 ? new EngineFacts(revs, 1, 1) : new EngineFacts(revs, 0, 0), new Tick(k, 120));
+        }
+        double least = 1;
+        double most = 0;
+        for (int k = 600; k < 960; k += 24) {
+            double loudest = 0;
+            for (int i = 0; i < 24; i++) {
+                loudest = Math.max(loudest, playing.next(new EngineFacts(revs, 0, 0), new Tick(k + i, 120)).loudest());
+            }
+            least = Math.min(least, loudest);
+            most = Math.max(most, loudest);
+        }
+        assertTrue(most < 0.2 && most < 2.2 * least, engine.title() + " at " + revs + ": " + least + " to " + most);
+    }
+
     /** The belt to the back wheel is the motorcycle's; what drives that, out of the crankcase, is the engine's. */
     @Test
     void theTwinHasNothingOfTheMotorcycles() {

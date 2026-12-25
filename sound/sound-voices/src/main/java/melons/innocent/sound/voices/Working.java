@@ -78,6 +78,11 @@ final class Working {
         return strength[p];
     }
 
+    /** How many samples pulse {@code p} lasts. */
+    int width(final int p) {
+        return width[p];
+    }
+
     /** How far through pulse {@code p} is, from nought at its start. */
     double through(final int p) {
         return (double) age[p] / width[p];

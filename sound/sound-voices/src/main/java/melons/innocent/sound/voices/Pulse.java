@@ -20,8 +20,6 @@ public record Pulse(Of of, int cylinder, int age, int width, double strength) {
         FIRING,
         /** The intake's pull. */
         INTAKE,
-        /** A bang in the pipe. */
-        POP,
         /** A diesel's fuel lighting. */
         KNOCK,
         /** What a diesel's brake lets through its exhaust valves. */

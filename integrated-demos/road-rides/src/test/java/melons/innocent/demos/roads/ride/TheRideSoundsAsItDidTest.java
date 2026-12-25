@@ -16,13 +16,13 @@ import melons.innocent.sound.device.Silence;
 import org.junit.jupiter.api.Test;
 
 /**
- * The motorcycle's ride sounds bit for bit as it did before the cars were heard: the rider riding the road from its
+ * The motorcycle's ride sounds bit for bit as it last was meant to: the rider riding the road from its
  * start for ten seconds, every sample heard hashed, against the hash it had before.
  */
 class TheRideSoundsAsItDidTest {
 
-    /** The hash of the ride's samples, worked out before any car was heard. */
-    private static final int BEFORE = 212_113_884;
+    /** The hash of the ride's samples, worked out once a shut throttle no longer made it bang. */
+    private static final int BEFORE = -1_164_680_628;
 
     @Test
     void theRidesSamplesAreBitForBitAsTheyWereBeforeTheCarsWereHeard() {

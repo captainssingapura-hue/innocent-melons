@@ -27,9 +27,8 @@ record Cranked(PistonSpec spec, Rate rate, Fired fired, Chance chance) {
      */
     private static final double GUSH = 0.003;
     private static final double SHARPER = 0.7;
-    /** How long a bang in the pipe lasts, in seconds, and a diesel's knock. */
-    private static final double BANGING = 0.008;
-    private static final double KNOCKING = 0.0012;
+    /** How long a diesel's knock lasts, in seconds. */
+    private static final double KNOCKING = 0.003;
     /** How unlike one of a diesel's firings is to the next, at most, as a share; and one knock to the next. */
     private static final double UNEVEN = 0.05;
     private static final double RATTLES = 0.25;
@@ -63,11 +62,9 @@ record Cranked(PistonSpec spec, Rate rate, Fired fired, Chance chance) {
     private void sparked(final int c, final double was, final Working working, final long step, final int at) {
         final double revs = working.revs;
         if (passed(was, working.crank, spec.cylinders().get(c).fires())) {
-            final Fired.Shot shot = fired.shot(c, revs, working.throttle, working.load, step, at);
             final double lasts = Math.clamp(spec.blowdown() / (6 * revs), SHORTEST, LONGEST);
-            final double gush = shot.gush() * StrictMath.pow(GUSH / lasts, SHARPER);
+            final double gush = fired.gush(c, working, step, at) * StrictMath.pow(GUSH / lasts, SHARPER);
             working.started(Pulse.Of.FIRING, c, 0, rate.of(lasts), gush);
-            working.started(Pulse.Of.POP, c, 0, rate.of(BANGING), shot.bang());
         }
         breathed(c, was, working, working.throttle);
     }

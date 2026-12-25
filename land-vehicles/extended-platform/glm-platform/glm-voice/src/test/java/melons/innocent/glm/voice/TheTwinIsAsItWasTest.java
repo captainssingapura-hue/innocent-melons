@@ -12,13 +12,16 @@ import melons.innocent.sound.voices.PistonVoice;
 import org.junit.jupiter.api.Test;
 
 /**
- * The motorcycle's twin sounds bit for bit as it did before the cars were heard: its samples, pulled through its
- * range and driven roughly, hashed, against the hash they had before a turbine could be fitted to a piston voice.
+ * The motorcycle's twin sounds bit for bit as it last was meant to: its samples, pulled through its
+ * range and driven roughly, hashed, against the hash they had then.
  */
 class TheTwinIsAsItWasTest {
 
-    /** The hash of the twin's samples, worked out on the voice as it was before any car was heard. */
-    private static final int BEFORE = 1_601_115_531;
+    /**
+     * The hash of the twin's samples, worked out when a shut throttle no longer made it misfire and bang,
+     * and turning slowly its gas came at once.
+     */
+    private static final int BEFORE = -1_428_266_097;
 
     @Test
     void theTwinsSamplesAreBitForBitAsTheyWereBeforeTheCarsWereHeard() {

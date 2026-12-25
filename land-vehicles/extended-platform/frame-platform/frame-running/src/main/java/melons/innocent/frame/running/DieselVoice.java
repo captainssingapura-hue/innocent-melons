@@ -36,7 +36,8 @@ import java.util.Optional;
  *
  * <p>Claude's estimates, all the rest: over what note what cleans its gas soaks up the rest; the pipe from its
  * turbocharger to what cleans its gas, how much room that has, and the stack after it, for none of those is made yet;
- * how long its way in is; how much its turbine takes; the notes its block rings at; and that its air's wheel's rim goes
+ * how long its way in is; how much its turbine takes; the notes its block rings at, and how
+ * loud its gears and pumps whir; that what it gives off fades under 65 Hz; and that its air's wheel's rim goes
  * at 480 m/s flat out.
  *
  * @param build all the engine is made to
@@ -46,9 +47,9 @@ public record DieselVoice(DieselBuild build, Motor motor) {
 
     private static final Pipes PIPES = new Pipes(12, 12, 12, 420, 0.12, 12.7, 200, 180);
     private static final Turbine TURBINE = new Turbine(0.35, 900);
-    private static final Knock KNOCK = new Knock(0.4, 0.7, 0.35, List.of(new Knock.Note(900, 2, 0.5),
-            new Knock.Note(2_000, 1.6, 1), new Knock.Note(3_600, 2, 0.5)));
-    private static final Voicing VOICING = new Voicing(14, 0.05, 0.12, 0);
+    private static final Knock KNOCK = new Knock(0.35, 0.7, 0.35, 0.08, List.of(new Knock.Note(900, 1.2,
+            0.9), new Knock.Note(2_000, 1.6, 0.8), new Knock.Note(3_600, 2, 0.25)));
+    private static final Voicing VOICING = new Voicing(20, 0.1, 0.12, 65);
     private static final double CYCLE = 720;
     /**
      * How much of a gust's length more than half of it goes through in, as the voice shapes one; and where its most

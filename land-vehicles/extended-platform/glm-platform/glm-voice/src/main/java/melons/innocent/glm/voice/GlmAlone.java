@@ -59,7 +59,7 @@ public enum GlmAlone {
             case FLAT_FOUR -> new CarVoice(title, figures(), pulls.flatFour()).behind(35, 80, 1_950);
             case FIVE -> new CarVoice(title, figures(), pulls.five()).middle(390, 0.020, 6.4, 1_700);
             case SIX -> new BlownRuns(title, pulls.six(), new V6Voice().turbocharged(new Turbine(0.35)),
-                    new Turbocharger(), new Blowing(1_000, 1_370));
+                    new Turbocharger(CarVoice.WHISTLES, CarVoice.DUMPS), new Blowing(1_000, 1_370));
             case FLAT_SIX -> new CarVoice(title, figures(), pulls.flatSix()).behind(35, 35, 1_950);
             case EIGHT -> new CarVoice(title, figures(), pulls.eight()).middle(390, 0.030, 7, 1_700);
             case TWELVE -> new CarVoice(title, figures(), pulls.twelve()).freely();
