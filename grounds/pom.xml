@@ -51,6 +51,8 @@
         <module>ground-pieces</module>
         <!-- A picture taken from above, pinned to the ground by lines known there, and what is measured from it. -->
         <module>ground-pictures</module>
+        <!-- Single views from above fetched from a web map on demand, kept outside the repository. -->
+        <module>ground-views</module>
     </modules>
 
     <dependencyManagement>
