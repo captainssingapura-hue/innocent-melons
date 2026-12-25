@@ -37,8 +37,6 @@ record AirBrake(double round, double thick, double in, double pad, double inner,
     private static final double OVER = 0.3;
     /** How far its bridge stands out over its two sides. */
     private static final double PROUD = 0.2;
-    /** How thick its chamber is. */
-    private static final double SHEET = 0.35;
     /** How far round its axle its chamber's middle is out, as a share from the pads' inside to the disc's edge. */
     private static final double OUT = 0.6;
 
@@ -95,17 +93,7 @@ record AirBrake(double round, double thick, double in, double pad, double inner,
 
     /** The chamber, from there in: two dished halves and the ring that clamps them, and where the air comes in. */
     Mesh chambered(final Vec3 at, final Shapes shapes) {
-        final double full = chamber - 0.6;
-        final double half = -deep / 2;
-        final double in = full - SHEET;
-        return shapes.joined(List.of(new Turned(List.of(new Spot(-SHEET, 0), new Spot(0, 0), new Spot(0, full * 0.6),
-                        new Spot(-1.6, full * 0.92), new Spot(half + 0.9, full), new Spot(half + 0.9, chamber),
-                        new Spot(half - 0.9, chamber), new Spot(half - 0.9, full), new Spot(-deep + 1.6, full * 0.92),
-                        new Spot(-deep, full * 0.6), new Spot(-deep, 0), new Spot(-deep + SHEET, 0),
-                        new Spot(-deep + SHEET, in * 0.6), new Spot(-deep + 1.6 + SHEET, in * 0.92),
-                        new Spot(half - 0.9, in), new Spot(half + 0.9, in), new Spot(-1.6 - SHEET, in * 0.92),
-                        new Spot(-SHEET, in * 0.6)), at, ROUND).mesh(),
-                shapes.drum(at.plus(new Vec3(-deep - 1.6, 0, 0)), at.plus(new Vec3(-deep + 0.3, 0, 0)), 1.1)));
+        return new AirChamber(chamber, deep).mesh(at, shapes);
     }
 
     /** Sheet {@code wide} thick, a stretch of a ring round the axle, {@code far} degrees each way of its middle. */

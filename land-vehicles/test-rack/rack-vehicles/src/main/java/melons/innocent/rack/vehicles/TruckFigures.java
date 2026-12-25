@@ -29,6 +29,6 @@ record TruckFigures(double front, double driven, double frontWheel, double drive
      * front the tailpipe, the tank and the axles are under them.
      */
     TruckFigures() {
-        this(2_300, 900, 330, 560, 9_000, 115, -122, -719, -552.5, 120.3);
+        this(2_300, 900, 330, 560, 9_000, 115, -122, -719, -582.5, 120.3);
     }
 }

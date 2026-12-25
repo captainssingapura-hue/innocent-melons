@@ -31,6 +31,8 @@ public record FifthWheelCoupling(Vec3 at, FifthWheelSize size, double floor, Tra
 
     /** What it is called. */
     public static final String NAME = "fifth wheel";
+    /** What the place on it is called where the trailer's pin comes to. */
+    public static final String PIN = "trailer's pin";
     private static final String PIVOT = "pivot";
     private static final String JAW = "jaw";
     private static final String SHAFT = "yoke shaft";
@@ -82,7 +84,7 @@ public record FifthWheelCoupling(Vec3 at, FifthWheelSize size, double floor, Tra
         named.put(JAW + ", left", other(jaw));
         named.put(SHAFT, lock().through());
         named.put(LEVER, lock().turns());
-        named.put("trailer's pin", at);
+        named.put(PIN, at);
         return part(NAME, false, false, named, new FifthWheel(at, size).meshes(), new ServiceParts.FifthWheel());
     }
 

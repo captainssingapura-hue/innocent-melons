@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * What the truck draws its trailer by: as high as trailers are, over all that is behind the cab; free to rock as far as
- * a hump asks; and some of the trailer's weight on the front axle.
+ * a hump asks; and none of the trailer's weight behind the driven axles' middle, to lift the front one.
  */
 class TruckCouplingTest {
 
@@ -39,12 +39,12 @@ class TruckCouplingTest {
                 .filter(p -> p.z() < -300).forEach(p -> assertTrue(p.y() < wheel.at().y() + 1e-6, part.said())));
     }
 
-    /** The pin ahead of the middle of the two axles, by so much that a twentieth of what lies on it is on the front. */
+    /** The pin ahead of the middle of the two axles, so little that hardly any of what lies on it is in front. */
     @Test
-    void someOfTheTrailersWeightOnTheFrontAxle() {
+    void noneOfTheTrailersWeightLiftingTheFrontAxle() {
         final TruckFrame frame = truck.rolling().frame();
         final double share = (wheel.at().z() + frame.wheelbase()) / frame.wheelbase();
-        assertTrue(share > 0.04 && share < 0.08, "share " + share);
+        assertTrue(share > 0 && share < 0.03, "share " + share);
     }
 
     @Test

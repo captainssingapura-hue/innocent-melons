@@ -27,7 +27,7 @@ public record TruckCoupling(TruckFrame frame) {
     /** The fifth wheel, where there is one. */
     public Optional<FifthWheelCoupling> fifthWheel() {
         return frame.coupling().map(by -> new FifthWheelCoupling(new Vec3(0, frame.ground() + frame.rail().high()
-                + by.high(), by.along()), plate(by).top()));
+                + by.high(), by.pin()), plate(by).top()));
     }
 
     /** How all of it is joined to the truck {@code made} so far. */

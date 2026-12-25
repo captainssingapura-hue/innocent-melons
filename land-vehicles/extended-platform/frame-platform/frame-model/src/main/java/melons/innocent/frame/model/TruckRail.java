@@ -80,8 +80,8 @@ public record TruckRail(TruckFrame frame) {
         by.cradles().forEach(c -> points.add(new Point(c.name(), new Vec3(
                 frame.across().at(c.along() + c.wide() / 2).far(), 0, c.along()))));
         by.rings().forEach(r -> points.add(new Point(r.name(), beside(frame.middle(), r.along()))));
-        points.add(new Point(by.tray().name(), new Vec3(frame.across().at(by.tray().along() + by.tray().length() / 2)
-                .far(), 0, by.tray().along())));
+        by.trays().forEach(t -> points.add(new Point(t.name(), new Vec3(frame.across().at(t.along() + t.length() / 2)
+                .far(), 0, t.along()))));
         return points;
     }
 

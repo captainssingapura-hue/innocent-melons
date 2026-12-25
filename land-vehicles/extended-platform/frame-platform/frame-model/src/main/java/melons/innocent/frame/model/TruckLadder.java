@@ -82,8 +82,8 @@ public record TruckLadder(TruckFrame frame) {
                 TankCradle.RAIL)));
         frame.hung().rings().forEach(by -> joined.add(on(rail, by.name(), new RingHanger(frame, by).part(),
                 RingHanger.RAIL + ", right")));
-        joined.add(on(rail, frame.hung().tray().name(), new HungTray(frame, frame.hung().tray()).part(),
-                HungTray.RAIL + ", right"));
+        frame.hung().trays().forEach(by -> joined.add(on(rail, by.name(), new HungTray(frame, by).part(),
+                HungTray.RAIL + ", right")));
         return joined;
     }
 

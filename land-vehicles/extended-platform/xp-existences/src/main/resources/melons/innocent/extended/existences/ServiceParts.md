@@ -175,6 +175,10 @@ Draws the yoke ahead when the handle is pulled.
 
 What the driver pulls to let the trailer go.
 
+## TrailerPin
+
+The pin under a semitrailer's nose that it is drawn by, and turns about.
+
 ## BodyMounting
 
 What a body rests on, where its frame is not its own.
@@ -182,3 +186,51 @@ What a body rests on, where its frame is not its own.
 ## BodyMount
 
 Bears the body on one of the frame's arms, softly, and keeps the road's noise from it.
+
+## Landing
+
+What a trailer stands on in front when nothing draws it.
+
+## LandingLeg
+
+The outer tube of a leg, that its foot is wound down out of.
+
+## LegSlide
+
+The inner tube, that slides in the outer.
+
+## LandingFoot
+
+What the leg stands on, broad enough for soft ground, and free to tip.
+
+## LegBrace
+
+Between the two legs, low down, so that neither is pushed over.
+
+## LegShaft
+
+Turns both legs' gears together from the one crank.
+
+## LegCrank
+
+What the driver winds the legs up and down with.
+
+## Signs
+
+What a vehicle is seen and known by.
+
+## RearLamp
+
+Red, at the back: lit at night, brighter for braking, and flashing for turning.
+
+## MarkerLamp
+
+A small one that shows how far out, or how far back, the vehicle reaches.
+
+## PlateLamp
+
+Lights the number plate at night.
+
+## NumberPlate
+
+What the vehicle is registered under.

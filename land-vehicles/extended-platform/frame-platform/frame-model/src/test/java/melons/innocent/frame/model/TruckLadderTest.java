@@ -8,6 +8,7 @@ import melons.innocent.frame.spec.GussetedCrossmember;
 import melons.innocent.frame.spec.TandemMounts;
 import melons.innocent.frame.spec.Thicknesses;
 import melons.innocent.frame.spec.TruckFrame;
+import melons.innocent.frame.spec.TruckKind;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.PartAt;
@@ -40,7 +41,10 @@ class TruckLadderTest {
     @ParameterizedTest
     @ValueSource(doubles = {0.3, 0.8, 1.2})
     void everyFormOfItClosed(final double thick) {
-        final TruckFrame made = all(frame, thick);
+        everyFormOfItClosed(all(frame, thick));
+    }
+
+    private void everyFormOfItClosed(final TruckFrame made) {
         final List<Mesh> forms = new ArrayList<>(List.of(new TruckRail(made).channel().mesh()));
         forms.addAll(new FrontHorn(made).meshes());
         forms.addAll(new FrontBar(made).meshes());
@@ -60,7 +64,7 @@ class TruckLadderTest {
         made.exhaust().pipes().forEach(by -> forms.addAll(new RingHanger(made, by).meshes()));
         made.hung().cradles().forEach(by -> forms.addAll(new TankCradle(made, by).meshes()));
         made.hung().rings().forEach(by -> forms.addAll(new RingHanger(made, by).meshes()));
-        forms.addAll(new HungTray(made, made.hung().tray()).meshes());
+        made.hung().trays().forEach(by -> forms.addAll(new HungTray(made, by).meshes()));
         made.coupling().ifPresent(by -> {
             forms.addAll(new CouplingAngle(made, by).meshes());
             forms.addAll(new CouplingPlate(made, by).meshes());
@@ -91,16 +95,29 @@ class TruckLadderTest {
     void noSteelOfOneWhereAnothersIs(final double thick, final double wheelbase, final double spread) {
         final Map<PartAt, Vec3> placed = new TruckLadder(all(new TruckFrame(wheelbase, spread), thick)).assembled()
                 .placed();
+        assertEquals(List.of(), inEachOther(placed));
+    }
+
+    private List<String> inEachOther(final Map<PartAt, Vec3> placed) {
         final List<PartAt> parts = new ArrayList<>(placed.keySet());
         parts.removeIf(p -> p.side() == Side.LEFT);
-        final List<String> wrong = IntStream.range(0, parts.size()).parallel().boxed()
+        return IntStream.range(0, parts.size()).parallel().boxed()
                 .flatMap(i -> IntStream.range(i + 1, parts.size()).mapToObj(j -> {
                     final PartAt a = parts.get(i);
                     final PartAt b = parts.get(j);
                     final int both = new Overlap(a, placed.get(a), b, placed.get(b)).places();
                     return both == 0 ? null : a.said() + " in " + b.said() + ": " + both;
                 }).filter(Objects::nonNull)).toList();
-        assertEquals(List.of(), wrong);
+    }
+
+    @Test
+    void aRigidTrucksReachedMeetingAndNoneInAnother() {
+        final TruckFrame rigid = new TruckFrame(TruckKind.RIGID);
+        everyFormOfItClosed(rigid);
+        assertEquals(List.of(), new TruckLadder(rigid).platform().problems());
+        final Assembled made = new TruckLadder(rigid).assembled();
+        assertEquals(List.of(), made.problems(1e-9));
+        assertEquals(List.of(), inEachOther(made.placed()));
     }
 
     /** 36.2 kg a metre at 11 mm, less what its holes leave out. */
@@ -140,6 +157,6 @@ class TruckLadderTest {
 
     /** {@code of}, every part of it {@code thick}. */
     private TruckFrame all(final TruckFrame of, final double thick) {
-        return new TruckFrame(of.wheelbase(), of.spread(), of.ground(), of.rail(), new Thicknesses(thick));
+        return new TruckFrame(of.wheelbase(), of.spread(), of.tail(), of.ground(), of.rail(), new Thicknesses(thick));
     }
 }

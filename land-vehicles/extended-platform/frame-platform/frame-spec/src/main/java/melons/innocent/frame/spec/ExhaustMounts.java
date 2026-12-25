@@ -15,6 +15,9 @@ public record ExhaustMounts(List<Arm> arms, List<HungRing> pipes) {
 
     /** How far round the pipe is: 5 in across. */
     private static final double TAILPIPE = 6.35;
+    /** Where the pipe is held first, and the most it goes from there unheld. */
+    private static final double FIRST = -236;
+    private static final double FAR = 200;
 
     public ExhaustMounts {
         arms = List.copyOf(arms);
@@ -23,11 +26,14 @@ public record ExhaustMounts(List<Arm> arms, List<HungRing> pipes) {
 
     /**
      * The long tractor's, its first driven axle at {@code axle}: the box close behind the front wheel, as its maker's
-     * drawing has it, and the pipe from there back to ahead of that axle's tyres.
+     * drawing has it, and the pipe from there back to ahead of that axle's tyres, held at both ends and, where that is
+     * long, halfway.
      */
     public ExhaustMounts(final double axle) {
-        this(List.of(new Arm("front", -92, -1), new Arm("rear", -178, 1)), List.of(new TailRing("front", -236).ring(),
-                new TailRing("rear", axle + 112).ring()));
+        this(List.of(new Arm("front", -92, -1), new Arm("rear", -178, 1)), FIRST - axle - 112 <= FAR
+                ? List.of(new TailRing("front", FIRST).ring(), new TailRing("rear", axle + 112).ring())
+                : List.of(new TailRing("front", FIRST).ring(), new TailRing("middle", (FIRST + axle + 112) / 2).ring(),
+                        new TailRing("rear", axle + 112).ring()));
     }
 
     /**

@@ -21,8 +21,8 @@ import java.util.List;
 
 /**
  * A truck's frame on its axles with what drives it in it, as far as that is made: its diesel, its gearbox, the shafts
- * from there to its driven axles, what keeps the engine cool, its exhaust, its tanks and its batteries; and what it
- * draws its trailer by.
+ * from there to its driven axles, what keeps the engine cool, its exhaust, its tanks and its batteries; and, if it
+ * draws a trailer, what by.
  *
  * @param rolling the frame on its axles
  * @param engine  its engine and its gearbox in it

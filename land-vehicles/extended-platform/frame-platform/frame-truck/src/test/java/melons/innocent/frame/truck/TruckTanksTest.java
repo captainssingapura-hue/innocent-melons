@@ -63,9 +63,9 @@ class TruckTanksTest {
     void theBatteriesOverTheShaftAndUnderATrailer() {
         final double shaft = most(one("main propeller shaft"), Vec3::y);
         final PartAt bearer = one("battery bearer 1");
-        assertTrue(least(one(TruckTanks.BOX), Vec3::y) > shaft + 6);
-        assertTrue(least(bearer, Vec3::z) < tanks.box().foot().z() + 30);
-        assertTrue(most(one(TruckTanks.BOX + "'s lid"), Vec3::y) < 118);
+        assertTrue(least(one(TruckBatteries.BOX), Vec3::y) > shaft + 6);
+        assertTrue(least(bearer, Vec3::z) < tanks.batteries().box().orElseThrow().foot().z() + 30);
+        assertTrue(most(one(TruckBatteries.BOX + "'s lid"), Vec3::y) < 118);
     }
 
     @Test

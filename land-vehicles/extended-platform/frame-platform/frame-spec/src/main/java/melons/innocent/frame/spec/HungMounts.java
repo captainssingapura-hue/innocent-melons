@@ -1,13 +1,17 @@
 package melons.innocent.frame.spec;
 
+import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.frame.existences.FrameParts;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * What a truck's tanks and its batteries are carried by: two cradles out from each rail for a round tank of diesel; on
  * the left behind the front wheel a tray for the fluid its exhaust is cleaned with; rings under the left rail for its
- * air tanks; and between the rails behind the cab two bars across for its batteries' box. In centimetres.
+ * air tanks; and for its batteries' box two bars across between the rails behind the cab, or, where a body lies on
+ * those, another tray on the left. In centimetres.
  *
  * <p>A seller's tank for such a truck is 25 in across and 60 long; and another's box for four batteries is said to be
  * behind the cab, in the frame. Where along the frame each is, and what shape its bracket, is chosen: the diesel close
@@ -16,9 +20,11 @@ import java.util.List;
  * @param cradles  what holds the diesel tanks, said as on the right, the front one first
  * @param rings    what holds the air tanks, two for each, from the front
  * @param tray     what holds the fluid's tank
+ * @param beside   what holds the batteries' box, where that is beside a rail
  * @param bearers  where the bars under the batteries' box are along the frame, the front one first
  */
-public record HungMounts(List<Cradle> cradles, List<HungRing> rings, Tray tray, List<Double> bearers) {
+public record HungMounts(List<Cradle> cradles, List<HungRing> rings, Tray tray, Optional<Tray> beside,
+                         List<Double> bearers) {
 
     /** The least far behind the front axle the first driven one is for all of it to have room. */
     private static final double LONG = 500;
@@ -34,17 +40,26 @@ public record HungMounts(List<Cradle> cradles, List<HungRing> rings, Tray tray, 
 
     /**
      * The long tractor's: its first driven axle at {@code axle}, its crossmembers {@code across}, from the front; its
-     * batteries between the first two. A shorter one has but the tray: its own tanks are not worked out.
+     * batteries between the first two if that is {@code open} above, else behind the left tank. A shorter one has but
+     * the fluid's tray: its own tanks are not worked out.
      */
-    public HungMounts(final double axle, final List<Double> across) {
+    public HungMounts(final double axle, final List<Double> across, final boolean open) {
         this(-axle < LONG ? List.of() : List.of(new Cradle("front", -252), new Cradle("rear", -344)),
                 -axle < LONG ? List.of() : List.of(new AirRing("front long", -215).ring(),
                         new AirRing("rear long", -302).ring(), new AirRing("front short", -360).ring(),
                         new AirRing("rear short", -405).ring()),
-                new Tray("exhaust fluid tank bracket", -123.5, 44, 38, 82, 97.5),
-                -axle < LONG || across.get(0) - across.get(1) < ROOM ? List.of()
+                new Tray("exhaust fluid tank bracket", new FrameParts.ExhaustFluidTankBracket(), -123.5, 44, 38, 82,
+                        97.5),
+                -axle < LONG || open ? Optional.empty() : Optional.of(new Tray("battery tray",
+                        new FrameParts.BatteryTray(), -452, 74, 70, 82, 97.5)),
+                -axle < LONG || !open || across.get(0) - across.get(1) < ROOM ? List.of()
                         : List.of((across.get(0) + across.get(1)) / 2 + BEARER,
                                 (across.get(0) + across.get(1)) / 2 - BEARER));
+    }
+
+    /** Its trays. */
+    public List<Tray> trays() {
+        return Stream.concat(Stream.of(tray), beside.stream()).toList();
     }
 
     /**
@@ -91,12 +106,13 @@ public record HungMounts(List<Cradle> cradles, List<HungRing> rings, Tray tray, 
      * A plate down from the left rail's web with a tray out from its foot.
      *
      * @param name   what it is called
+     * @param kind   what kind of part it is
      * @param along  where its middle is along the frame
      * @param length how long it is along that
      * @param up     how high the tray's top is over the ground
      * @param out    how far out it reaches
      * @param top    how high the plate's top is
      */
-    public record Tray(String name, double along, double length, double up, double out, double top) {
+    public record Tray(String name, Leaf<?> kind, double along, double length, double up, double out, double top) {
     }
 }

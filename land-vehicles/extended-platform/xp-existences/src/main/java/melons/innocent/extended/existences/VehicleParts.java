@@ -30,14 +30,18 @@ public record VehicleParts() {
                 new AxleParts.BallJoint(), new AxleParts.AxleBeam(), new AxleParts.AntiRollBar(),
                 new AxleParts.AntiRollBarLink(), new AxleParts.AntiRollBarRubbers(), new AxleParts.CoilSpring(),
                 new AxleParts.AirSpring(), new AxleParts.AirSpringPiston(), new AxleParts.LeafSpring(),
-                new AxleParts.SpringClamps(), new AxleParts.SpringShackle(), new AxleParts.CoilSeat(),
+                new AxleParts.SpringClamps(), new AxleParts.SpringShackle(), new AxleParts.SpringLever(),
+                new AxleParts.CoilSeat(),
                 new AxleParts.Damper(), new AxleParts.DamperFork(), new AxleParts.DamperBolt(),
                 new AxleParts.BumpStop(), new AxleParts.SubframeSideMember(), new AxleParts.SubframeCrossMember(),
                 new AxleParts.SubframeNode(), new AxleParts.SubframeStrut(), new AxleParts.SubframeHook(),
                 new AxleParts.SubframeSleeve(), new AxleParts.LinkClevis(), new AxleParts.WheelCarrier(),
                 new AxleParts.WheelHub(), new AxleParts.RoadWheel(), new AxleParts.Tyre(), new AxleParts.KingPin(),
                 new AxleParts.BrakeDisc(), new AxleParts.BrakeShield(), new AxleParts.BrakeCaliper(),
-                new AxleParts.ParkingBrakeMotor(), new AxleParts.BrakeChamber(), new AxleParts.SteeringGear(),
+                new AxleParts.ParkingBrakeMotor(), new AxleParts.BrakeChamber(), new AxleParts.BrakeDrum(),
+                new AxleParts.BrakeShoe(),
+                new AxleParts.BrakeLining(), new AxleParts.BrakePlate(), new AxleParts.BrakeCamshaft(),
+                new AxleParts.SlackAdjuster(), new AxleParts.BrakeSpring(), new AxleParts.SteeringGear(),
                 new AxleParts.TieRod(), new AxleParts.DragLink(), new AxleParts.PitmanArm(),
                 new AxleParts.SteeringArm(),
                 new DriveParts.AutomaticGearbox(), new DriveParts.TorqueConverter(), new DriveParts.TransferCase(),
@@ -67,7 +71,7 @@ public record VehicleParts() {
                         .collect(LinkedHashMap<String, String>::new, Map::putAll, Map::putAll));
     }
 
-    /** What cools, feeds, quiets and starts an engine, what a trailer is drawn by, and what a body rests on. */
+    /** What cools, feeds, quiets and starts an engine, what a trailer is drawn by and stands on, and what shows it. */
     private List<Leaf<?>> services() {
         return List.of(
                 new ServiceParts.RadiatorCore(), new ServiceParts.RadiatorTanks(), new ServiceParts.RadiatorSupport(),
@@ -83,6 +87,10 @@ public record VehicleParts() {
                 new ServiceParts.BatteryBoxLid(), new ServiceParts.FifthWheel(), new ServiceParts.FifthWheelPin(),
                 new ServiceParts.FifthWheelBracket(), new ServiceParts.LockJaw(), new ServiceParts.JawYoke(),
                 new ServiceParts.JawSpring(), new ServiceParts.JawLever(), new ServiceParts.JawHandle(),
+                new ServiceParts.TrailerPin(), new ServiceParts.LandingLeg(), new ServiceParts.LegSlide(),
+                new ServiceParts.LandingFoot(), new ServiceParts.LegBrace(), new ServiceParts.LegShaft(),
+                new ServiceParts.LegCrank(), new ServiceParts.RearLamp(), new ServiceParts.MarkerLamp(),
+                new ServiceParts.PlateLamp(), new ServiceParts.NumberPlate(),
                 new ServiceParts.BodyMount());
     }
 

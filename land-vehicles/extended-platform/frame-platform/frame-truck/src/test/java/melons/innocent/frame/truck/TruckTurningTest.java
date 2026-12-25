@@ -99,6 +99,6 @@ class TruckTurningTest {
         final Posture posed = made.truck().posed(List.of(new Lifted(5, -5), new Lifted(6, -6), new Lifted(-6, 6)));
         final List<String> parts = made.assembled().placed().keySet().stream().map(PartAt::said).toList();
         posed.parts().keySet().forEach(name -> assertTrue(parts.contains(name), name));
-        assertTrue(posed.parts().keySet().containsAll(List.of(TruckShafts.FIRST, TruckShafts.SECOND)));
+        assertTrue(posed.parts().keySet().containsAll(List.of(TruckShafts.MIDSHIP, TruckShafts.MAIN)));
     }
 }
