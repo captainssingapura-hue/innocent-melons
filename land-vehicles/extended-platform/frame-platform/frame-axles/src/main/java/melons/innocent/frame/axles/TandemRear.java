@@ -85,17 +85,27 @@ record TandemRear(TandemPoints points) {
         return points.first() ? divider().in() : new GearCase(points.geared(), SHAPES).flange();
     }
 
+    /** The part that has it, by its point {@link AxleGears#DRIVEN}. */
+    String driven() {
+        return points.called() + (points.first() ? Divider.NAME : AxleGears.PINION);
+    }
+
     /** Its parts that turn with the propeller {@code shaft}, the truck standing. */
     List<Spinning> turning(final String shaft) {
-        final AxleGears gears = gears();
-        final List<Spinning> all = new ArrayList<>(gears.turning(shaft));
-        final Spinning crown = all.getLast();
-        if (points.first()) {
-            all.addAll(divider().turning(shaft));
-        }
+        final List<Spinning> all = new ArrayList<>(geared(shaft));
+        final Spinning crown = gears().turning(shaft).getLast();
         for (final String side : List.of("right ", "left ")) {
             TwinEnds.TURNING.forEach(name -> all.add(new Spinning(side + points.called() + name, crown.about(), shaft,
                     crown.per())));
+        }
+        return all;
+    }
+
+    /** Its gears alone, and the divider's. */
+    List<Spinning> geared(final String shaft) {
+        final List<Spinning> all = new ArrayList<>(gears().turning(shaft));
+        if (points.first()) {
+            all.addAll(divider().turning(shaft));
         }
         return all;
     }

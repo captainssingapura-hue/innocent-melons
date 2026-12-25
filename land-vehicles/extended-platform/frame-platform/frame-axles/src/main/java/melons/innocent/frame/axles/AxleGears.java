@@ -3,7 +3,6 @@ package melons.innocent.frame.axles;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
-import melons.innocent.extended.driveline.Lathed;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.extended.travel.Hinge;
 import melons.innocent.extended.travel.Spinning;
@@ -13,6 +12,7 @@ import melons.innocent.glm.core.Joining;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
+import melons.innocent.vehiclelab.forms.Lathed;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.forms.Sleeve;
 import melons.innocent.vehiclelab.forms.Spot;
@@ -33,6 +33,8 @@ import java.util.Map;
  */
 record AxleGears(Geared in, Shapes shapes) {
 
+    /** Where the one that a propeller shaft turns is bolted to it. */
+    static final String DRIVEN = "propeller shaft";
     /** What they are called, after which axle's they are. */
     static final String PINION = "pinion";
     static final String CROWN = "crown wheel";

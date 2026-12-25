@@ -51,6 +51,10 @@
             <artifactId>xp-driveline</artifactId>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-cooling</artifactId>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.frame</groupId>
             <artifactId>frame-axles</artifactId>
         </dependency>

@@ -49,6 +49,10 @@ public final class DriveParts {
     public record StubShaft() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
     public record HubLock() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
     public record ThroughShaft() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
+    public record MidshipShaft() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
+    public record MidshipBearing() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
+    public record BearingCushion() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
+    public record BearingHanger() implements Leaf<Shafts> { public Shafts parent() { return new Shafts(); } }
 
     // EngineMounting: what holds the engine and its gearbox in the vehicle
     public record EngineMounting() implements L1<VehiclePart> {
@@ -91,6 +95,9 @@ public final class DriveParts {
         public Accessories parent() { return new Accessories(); }
     }
     public record PowerSteeringPump() implements Leaf<Accessories> {
+        public Accessories parent() { return new Accessories(); }
+    }
+    public record FanHub() implements Leaf<Accessories> {
         public Accessories parent() { return new Accessories(); }
     }
     public record AccessoryBracket() implements Leaf<Accessories> {

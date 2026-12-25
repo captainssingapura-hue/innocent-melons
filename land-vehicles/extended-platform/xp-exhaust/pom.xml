@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.extended</groupId>
+        <artifactId>extended-platform</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>xp-exhaust</artifactId>
+
+    <description>
+        What takes an engine's burnt gas away and cleans it, each part made to its own figures: pipes, a bellows that
+        gives as the engine rocks, and a box the gas is cleaned in. For any vehicle's. No card, no window.
+    </description>
+
+    <dependencies>
+        <!-- the kinds of part any vehicle runs on, what takes its burnt gas among them -->
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-existences</artifactId>
+        </dependency>
+        <!-- the band that holds two hot pipes end to end -->
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-engine</artifactId>
+        </dependency>
+        <!-- a part made where it stands, and which way an opening faces -->
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-axles</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.vehiclelab</groupId>
+            <artifactId>vl-forms</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

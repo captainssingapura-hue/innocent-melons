@@ -30,15 +30,15 @@ import melons.innocent.sound.voices.Voicing;
  *
  * <p>Estimates, Claude's, all here, as no car of the platform states its exhaust: how fast sound goes in the gas (500
  * m/s in the hot pipes, 420 in the cooler tail, 343 in the air drawn in), as the twin's; the runners 35 cm before the
- * cylinder's distance to its bank's back end, freely, and 22 cm before its distance from the V's middle, turbocharged;
- * the downpipes 85 and 105 cm; the tail 3.6 m from where the banks meet, 3.9 m from the turbine; the silencer 22 litres
- * with a tail 6 cm across and 45 cm long after it; the intake 55 cm, 90 turbocharged; the second bank firing 0.97 as
- * strongly as the first; the idle and the limit, 800 and 6,500, the drivetrain's own, so its overrun reckons from where
- * the car truly idles; the exhaust's first gush 60 degrees of crank, and the intake opening 360 degrees after its
- * cylinder fires, as the twin's; and how it is mixed, what leaves its tail 3, its thump 0.3 and its intake 0.55 (0.3
- * turbocharged, the compressor and the cooler between), its bangs on the overrun 0.3 as strong as the twin's, so as
- * loud as the twin's through its louder exhaust, set by the spectrum so its exhaust is what is mostly heard, as a
- * car's is, where the twin's mixing left a car's six pulses a hum under its thump.
+ * cylinder's distance to its bank's back end, freely, and 22 cm before its distance from the V's middle,
+ * turbocharged; the downpipes 85 and 105 cm; the tail 3.6 m from where the banks meet, 3.9 m from the turbine; the
+ * silencer 22 litres with a tail 6 cm across and 45 cm long after it; the intake 55 cm, 90 turbocharged; the second
+ * bank firing 0.97 as strongly as the first; the idle and the limit, 800 and 6,500, the drivetrain's own, so its
+ * overrun reckons from where the car truly idles; the exhaust's first gush 60 degrees of crank, and the intake
+ * opening 360 degrees after its cylinder fires, as the twin's; and how it is mixed, what leaves its tail 3, its thump
+ * 0.3 and its intake 0.55 (0.3 turbocharged, the compressor and the cooler between), set by the spectrum so its
+ * exhaust is what is mostly heard, as a car's is, where the twin's mixing left a car's six pulses a hum under its
+ * thump.
  *
  * @param figures the V6's figures
  */
@@ -66,7 +66,6 @@ public record V6Voice(EngineFigures figures) {
     private static final double THUMP = 0.3;
     private static final double BREATH = 0.55;
     private static final double BLOWN_BREATH = 0.3;
-    private static final double POPS = 0.3;
 
     /** The range's V6. */
     public V6Voice() {
@@ -75,12 +74,12 @@ public record V6Voice(EngineFigures figures) {
 
     /** Its spec, breathing freely: each bank's runners into its own downpipe, the banks met before the silencer. */
     public PistonSpec spec() {
-        return spec(false, TAIL, INTAKE, new Turbine(), new Voicing(EXHAUST, THUMP, BREATH, POPS));
+        return spec(false, TAIL, INTAKE, new Turbine(), new Voicing(EXHAUST, THUMP, BREATH));
     }
 
     /** Its spec turbocharged, the banks met at {@code turbine} in the V, through its scrolls. */
     public PistonSpec turbocharged(final Turbine turbine) {
-        return spec(true, BLOWN_TAIL, BLOWN_INTAKE, turbine, new Voicing(EXHAUST, THUMP, BLOWN_BREATH, POPS));
+        return spec(true, BLOWN_TAIL, BLOWN_INTAKE, turbine, new Voicing(EXHAUST, THUMP, BLOWN_BREATH));
     }
 
     /** Its voice breathing freely, its chances drawn from {@code seed}. */

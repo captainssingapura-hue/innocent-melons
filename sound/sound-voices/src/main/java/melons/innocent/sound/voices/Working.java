@@ -13,6 +13,11 @@ final class Working {
     private static final int MOST = 24;
 
     double crank;
+    /** What the engine is doing at the sample being worked. */
+    double revs;
+    double throttle;
+    double load;
+    double braking;
     final List<Rails.Running> pipes = new ArrayList<>();
     final Rails.Running tail;
     final Rails.Running intake;
@@ -34,6 +39,14 @@ final class Working {
         memory = state.memory();
         into = new double[pipes.size()];
         state.pulses().forEach(p -> started(p.of(), p.cylinder(), p.age(), p.width(), p.strength()));
+    }
+
+    /** What the engine does {@code share} of the way from what it did, {@code was}, to what it does {@code now}. */
+    void told(final EngineFacts was, final EngineFacts now, final double share) {
+        revs = was.revs() + (now.revs() - was.revs()) * share;
+        throttle = was.throttle() + (now.throttle() - was.throttle()) * share;
+        load = was.load() + (now.load() - was.load()) * share;
+        braking = now.braking();
     }
 
     /** A pulse begun: {@code of}, cylinder {@code which}'s, so old, so long and so strong. */
@@ -65,6 +78,11 @@ final class Working {
         return strength[p];
     }
 
+    /** How many samples pulse {@code p} lasts. */
+    int width(final int p) {
+        return width[p];
+    }
+
     /** How far through pulse {@code p} is, from nought at its start. */
     double through(final int p) {
         return (double) age[p] / width[p];
@@ -75,7 +93,7 @@ final class Working {
         int kept = 0;
         for (int p = 0; p < count; p++) {
             age[p]++;
-            final double lasts = of[p] == Pulse.Of.FIRING ? 1.5 * width[p] : width[p];
+            final double lasts = of[p] == Pulse.Of.FIRING || of[p] == Pulse.Of.BRAKED ? 1.5 * width[p] : width[p];
             if (age[p] < lasts) {
                 of[kept] = of[p];
                 cylinder[kept] = cylinder[p];

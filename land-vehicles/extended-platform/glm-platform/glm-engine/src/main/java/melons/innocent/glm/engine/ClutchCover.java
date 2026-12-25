@@ -8,6 +8,7 @@ import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Point;
 import melons.innocent.glm.existences.EngineParts;
+import melons.innocent.vehiclelab.forms.Hull;
 import melons.innocent.vehiclelab.forms.Outlines;
 import melons.innocent.vehiclelab.forms.Plate;
 import melons.innocent.vehiclelab.forms.Shapes;

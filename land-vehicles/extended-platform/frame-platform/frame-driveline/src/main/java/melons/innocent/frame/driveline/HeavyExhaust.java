@@ -4,7 +4,6 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.existences.ServiceParts;
-import melons.innocent.extended.pipes.Vessel;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.model.Slung;
@@ -16,6 +15,7 @@ import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
 import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.vehiclelab.forms.Vessel;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

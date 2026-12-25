@@ -4,7 +4,6 @@ import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
-import melons.innocent.extended.driveline.Lathed;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.extended.travel.Hinge;
@@ -15,6 +14,7 @@ import melons.innocent.glm.core.Joining;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
+import melons.innocent.vehiclelab.forms.Lathed;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.forms.Spot;
 
@@ -77,7 +77,7 @@ record Divider(TandemPoints points, Shapes shapes) {
                 shapes.drum(place(nose() + GAP), place(around().ahead() + GAP), SHAFT),
                 shapes.drum(place(nose() + LONG + 0.2), place(nose() + LONG + 1.9), CAGE),
                 shapes.drum(place(around().ahead() + GAP), in().at(), FLANGED))), "axle", held().get("divider"),
-                "gear", place(nose() + LONG / 2));
+                "gear", place(nose() + LONG / 2), AxleGears.DRIVEN, in().at());
         final Part upper = made(UPPER, new DriveParts.DropGear(), gear(place(0)), "divider", place(nose() + LONG / 2),
                 "teeth", place(nose()));
         final Part lower = made(LOWER, new DriveParts.DropGear(), gear(points.geared().nose(0)), "pinion", end,
@@ -115,9 +115,15 @@ record Divider(TandemPoints points, Shapes shapes) {
 
     private Part made(final String name, final Leaf<?> kind, final Mesh form, final String at, final Vec3 where,
                       final String other, final Vec3 there) {
+        return made(name, kind, form, at, where, other, there, other, there);
+    }
+
+    private Part made(final String name, final Leaf<?> kind, final Mesh form, final String at, final Vec3 where,
+                      final String other, final Vec3 there, final String last, final Vec3 then) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put(at, where);
         named.put(other, there);
+        named.put(last, then);
         return STEEL.part(points.called() + name, Group.DRIVELINE, false, named, form).as(kind);
     }
 

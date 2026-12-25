@@ -1,16 +1,14 @@
 package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.belts.BeltLayout;
 import melons.innocent.extended.driveline.PropellerShaft;
 import melons.innocent.extended.travel.Hinge;
-
 import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.Spinning;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.axles.RearEnd;
 import melons.innocent.frame.axles.RollingFrame;
-import melons.innocent.frame.model.FrameSoFar;
-import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Mirrored;
 import melons.innocent.glm.core.Platform;
@@ -82,7 +80,7 @@ public record DrivenFrame(RollingFrame rolling, EngineFigures figures) implement
     @Override
     public List<Spinning> ahead() {
         final BeltTurning belt = new BeltTurning(engine(), new BeltDriven(engine()).layout());
-        final Vec3 fan = new Fans(new Cooling(new BeltDriven(engine())).support().radiator()).motor();
+        final Vec3 fan = new Fans(new Cooling(new BeltDriven(engine())).radiator()).motor();
         return List.of(belt.of(BeltDriven.CRANK, BeltLayout.What.CRANK),
                 belt.of(Accessories.IDLER, BeltLayout.What.IDLER),
                 belt.of(BeltDriven.ALTERNATOR, BeltLayout.What.ALTERNATOR),

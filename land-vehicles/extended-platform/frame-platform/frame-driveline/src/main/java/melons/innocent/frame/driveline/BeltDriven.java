@@ -1,5 +1,8 @@
 package melons.innocent.frame.driveline;
 
+import melons.innocent.extended.belts.BeltLayout;
+import melons.innocent.extended.belts.OnTheFront;
+import melons.innocent.extended.belts.WaterPump;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.glm.core.Connection;
@@ -28,12 +31,12 @@ public record BeltDriven(EngineInFrame engine) {
 
     /** Where the belt runs. */
     BeltLayout layout() {
-        return new BeltLayout();
+        return new PickupBelts().light();
     }
 
     /** The water pump, the engine's end of both radiator hoses. */
     WaterPump pump() {
-        return new WaterPump(engine.ahead(), layout());
+        return new WaterPump(engine.ahead(), layout(), new PickupPumps().light());
     }
 
     /** How its parts are joined to the engine {@code made} so far, and to each other. */

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.frame</groupId>
+        <artifactId>frame-platform</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>frame-gearbox</artifactId>
+
+    <description>
+        A truck's gearbox, made to its own figures, each of its parts apart: its castings, its clutch, its shafts and
+        its gears. No card, no window.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.vehiclelab</groupId>
+            <artifactId>vl-forms</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-existences</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-engine</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-gearbox</artifactId>
+        </dependency>
+        <!-- how the same gearbox runs: its teeth must give the gears that has -->
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-running</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

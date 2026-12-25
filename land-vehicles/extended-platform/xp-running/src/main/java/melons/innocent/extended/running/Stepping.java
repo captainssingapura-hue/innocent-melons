@@ -11,19 +11,7 @@ package melons.innocent.extended.running;
 final class Stepping {
 
     private static final double MINUTE = 60 / (2 * Math.PI);
-    /** How fast the throttle follows the pedal, a share a second. */
-    private static final double FOLLOWS = 6;
-    /** How hard the engine is held at its idle, in newton metres for each turn a minute it is short of it. */
-    private static final double IDLES = 3;
-    private static final double AT_MOST = 0.4;
-    /**
-     * The starter: how hard it turns the engine, and how fast that must turn to run by itself, and to go on running.
-     */
-    private static final double STARTER = 140;
-    private static final double CATCHES = 260;
-    private static final double STALLS = 180;
-    /** How long the limiter keeps the fuel off; how much of it is left changing up. */
-    private static final double CUT = 0.05;
+    /** How much of the engine's fuel is left changing up. */
     private static final double EASED = 0.35;
     /** The converter's clutch closes this far over idle and opens this far; closed, once it slips less than this. */
     private static final double LOCKS = 450;
@@ -33,11 +21,8 @@ final class Stepping {
     private final Works works;
     private final Road road;
     private final Going.Box box;
+    private final Fuelling fuelling;
     private double revs;
-    private boolean fires;
-    private double open;
-    private double cut;
-    private double fuel;
     private double share;
     private double speed;
     private double pushes;
@@ -51,9 +36,7 @@ final class Stepping {
         this.road = road;
         this.box = going.box();
         this.revs = going.engine().revs();
-        this.fires = going.engine().fires();
-        this.open = going.engine().open();
-        this.cut = going.engine().cut();
+        this.fuelling = new Fuelling(works.motor(), going.engine());
         this.speed = going.speed();
         this.left = box.left();
         this.turned = box.turned();
@@ -63,8 +46,7 @@ final class Stepping {
     /** {@code seconds} on. */
     void on(final Driver driver, final double seconds) {
         left = Math.max(0, left - seconds);
-        cut = Math.max(0, cut - seconds);
-        open += Math.clamp(driver.throttle() - open, -FOLLOWS * seconds, FOLLOWS * seconds);
+        fuelling.followed(driver.throttle(), seconds);
         final double pull = pull(driver);
         final double all = ratio() * works.gearing().behind(box.axles());
         turned = all == 0 ? revs : speed / works.wheel() * all * MINUTE;
@@ -93,23 +75,10 @@ final class Stepping {
                 / works.motor().pulling().pull(revs) * (pushes * all > 0 ? 1 : 0), 0, 1);
     }
 
-    /** What the engine turns its own crank with, in newton metres, held at its idle, cut off at its limit. */
+    /** What the engine turns its own crank with, in newton metres: less as fast as it may go, and changing up. */
     private double pull(final Driver driver) {
-        final Motor motor = works.motor();
-        fires = driver.on() && (fires ? revs > STALLS : revs > CATCHES);
-        if (!fires) {
-            fuel = 0;
-            final double starter = driver.on() && box.lever().out() ? STARTER : 0;
-            return starter - (revs > 0 ? motor.drag(revs) : Math.min(starter, motor.drag(0)));
-        }
-        if (revs >= motor.limit()) {
-            cut = CUT;
-        }
-        fuel = cut > 0 ? 0 : Math.clamp(works.fastest() - speed, 0, 1) * motor.fuel(open)
-                * (left > 0 && box.next() > box.gear() ? EASED : 1);
-        final double idling = motor.drag(revs) + IDLES * (motor.idle() - revs);
-        return motor.made(fuel, revs) + motor.held(fuel, revs) / motor.drag(revs)
-                * Math.clamp(idling, 0, AT_MOST * motor.pulling().most());
+        return fuelling.pull(driver.on(), box.lever().out(), revs, Math.clamp(works.fastest() - speed, 0, 1),
+                left > 0 && box.next() > box.gear() ? EASED : 1);
     }
 
     /** The gearbox's own ratio, on its way from one gear's to the next's while it changes. */
@@ -125,7 +94,7 @@ final class Stepping {
 
     /** The converter's clutch, opened or closed. */
     private void clutch(final double all) {
-        if (all == 0 || !fires || turned < works.motor().idle() + OPENS) {
+        if (all == 0 || !fuelling.fires() || turned < works.motor().idle() + OPENS) {
             locked = false;
         } else if (!locked && closing() && Math.abs(revs - turned) < SLIPS) {
             locked = true;
@@ -133,7 +102,7 @@ final class Stepping {
     }
 
     private boolean closing() {
-        return fires && box.lever().ahead() && turned > works.motor().idle() + LOCKS;
+        return fuelling.fires() && box.lever().ahead() && turned > works.motor().idle() + LOCKS;
     }
 
     /** The engine alone, {@code pull} turning it and {@code taken} holding it back. */
@@ -151,7 +120,7 @@ final class Stepping {
 
     /** As it is now. */
     Going going() {
-        return new Going(new Going.Engine(revs, fires, open, cut, fuel, share), new Going.Box(box.lever(), box.gear(),
+        return new Going(fuelling.now(revs, share), new Going.Box(box.lever(), box.gear(),
                 box.next(), left > 0 ? left : 0, box.since(), locked, turned, box.axles()), speed, pushes);
     }
 }

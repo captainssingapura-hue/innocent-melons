@@ -29,8 +29,9 @@ public record FrameParts() {
                 new SubframeMount(), new SpringHanger(), new TrailingArmBracket(), new SpringSeat(),
                 new DamperBracket(), new PanhardBracket(),
                 new CabMount(), new BedMount(), new EngineMountBracket(),
-                new DifferentialBracket(), new FuelTankBracket(), new ExhaustHook(),
-                new AntiRollBarBracket(),
+                new DifferentialBracket(), new FuelTankBracket(), new ExhaustHook(), new ExhaustBracket(),
+                new ExhaustFluidTankBracket(), new AirTankBracket(), new BatteryBearer(), new CouplingAngle(),
+                new CouplingPlate(), new AntiRollBarBracket(),
                 new BumperBracket(), new TowHook(), new FrontHorn()),
                 Meanings.INSTANCE.beside(FrameParts.class));
     }
@@ -133,6 +134,30 @@ public record FrameParts() {
         public Carriers parent() { return new Carriers(); }
     }
     public record ExhaustHook() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
+
+    public record ExhaustBracket() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
+
+    public record ExhaustFluidTankBracket() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
+
+    public record AirTankBracket() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
+
+    public record BatteryBearer() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
+
+    public record CouplingAngle() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
+
+    public record CouplingPlate() implements Leaf<Carriers> {
         public Carriers parent() { return new Carriers(); }
     }
 

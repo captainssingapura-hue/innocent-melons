@@ -1,19 +1,17 @@
 package melons.innocent.glm.engine;
 
-import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.engine.FoldedCover;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Point;
 import melons.innocent.glm.existences.EngineParts;
-import melons.innocent.vehiclelab.forms.Plate;
-import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.forms.Spot;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A pushrod engine's head's cover, cast in aluminium: bolted round its head's top, closing in its rockers, its springs
@@ -24,8 +22,7 @@ import java.util.List;
  * @param head how the head is laid out
  * @param bank which bank's head it covers, from nought
  */
-record RockerCover(PushrodHead head, int bank) {
-    private static final Vec3 ALONG = new Vec3(0, 0, 1);
+record RockerCover(PushrodHead head, int bank) implements FoldedCover.Laid {
     private static final double THICK = 0.4;
     /** How high its top stands over the deck, and its sides before they lean; how far its top reaches each way. */
     static final double TOP = 14.6;
@@ -35,27 +32,14 @@ record RockerCover(PushrodHead head, int bank) {
 
     /** It. */
     Part part() {
-        final List<Mesh> made = new ArrayList<>();
-        final List<Spot> section = section();
         final double front = head.front(bank);
-        final double length = head.rear(bank) - front;
-        for (int i = 0; i + 1 < section.size(); i++) {
-            final Vec3 from = at(section.get(i), front);
-            final Vec3 way = at(section.get(i + 1), front).minus(from);
-            made.add(new Plate(List.of(new Spot(0, 0), new Spot(way.length(), 0), new Spot(way.length(), length),
-                    new Spot(0, length)), List.of(), from, way, ALONG, THICK).mesh());
-        }
-        for (final double z : List.of(front + THICK / 2, front + length - THICK / 2)) {
-            made.add(new Plate(section, List.of(), at(new Spot(0, 0), z), head.way(bank, new Vec3(1, 0, 0)),
-                    head.way(bank, new Vec3(0, 1, 0)), THICK).mesh());
-        }
-        if (bank == 0) {
-            final Vec3 cap = at(new Spot(INNER - 3.2, TOP), front + 4);
-            made.add(new Shapes(20).drum(cap, cap.plus(head.way(bank, new Vec3(0, 1.6, 0))), 2.4));
-        }
+        final Optional<FoldedCover.Filler> filler = bank == 0
+                ? Optional.of(new FoldedCover.Filler(new Spot(INNER - 3.2, TOP), front + 4, 2.4, 1.6))
+                : Optional.empty();
         return new Part(head.figures().name() + " rocker cover, bank " + (bank + 1), Group.COVERS, false,
                 List.of(new Point("head", at(new Spot(0, PushrodHead.HIGH), middle())), new Point("top", top())),
-                new Shapes(20).joined(made), new Made(Material.ALUMINIUM, true)).as(new EngineParts.HeadCover());
+                new FoldedCover(section(), section(), front, head.rear(bank) - front, THICK, filler).mesh(this, 20),
+                new Made(Material.ALUMINIUM, true)).as(new EngineParts.HeadCover());
     }
 
     /** The middle of its top. */
@@ -74,7 +58,13 @@ record RockerCover(PushrodHead head, int bank) {
         return (head.front(bank) + head.rear(bank)) / 2;
     }
 
-    private Vec3 at(final Spot p, final double z) {
+    @Override
+    public Vec3 at(final Spot p, final double z) {
         return head.at(bank, 0, new Vec3(p.u(), p.v(), z - head.figures().along(bank, 0)));
+    }
+
+    @Override
+    public Vec3 way(final Spot p) {
+        return head.way(bank, new Vec3(p.u(), p.v(), 0));
     }
 }

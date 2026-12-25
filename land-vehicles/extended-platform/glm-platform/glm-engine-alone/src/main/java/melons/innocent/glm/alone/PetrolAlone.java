@@ -1,0 +1,84 @@
+package melons.innocent.glm.alone;
+
+import melons.innocent.extended.alone.EngineAlone;
+import melons.innocent.extended.alone.EngineRuns;
+import melons.innocent.extended.running.Motor;
+import melons.innocent.extended.running.Retarder;
+import melons.innocent.extended.travel.Posture;
+import melons.innocent.glm.core.Assembled;
+import melons.innocent.glm.core.Part;
+import melons.innocent.glm.engine.EngineFigures;
+import melons.innocent.sound.core.Voice;
+import melons.innocent.sound.voices.EngineFacts;
+import melons.innocent.sound.voices.PistonSpec;
+
+import java.util.Optional;
+import java.util.OptionalDouble;
+
+/**
+ * A petrol engine of the one modular design by itself: its parts as its figures have them, and how it runs.
+ *
+ * @param <S> what its voice keeps between steps
+ */
+public final class PetrolAlone<S> implements EngineAlone<S> {
+
+    private final Inside inside;
+    private final EngineRuns<S> runs;
+
+    /** The engine {@code figures} make, running as {@code runs} does. */
+    public PetrolAlone(final EngineFigures figures, final EngineRuns<S> runs) {
+        this.inside = new Inside(figures);
+        this.runs = runs;
+    }
+
+    @Override
+    public Assembled built() {
+        return inside.built();
+    }
+
+    @Override
+    public double raised() {
+        return inside.raised();
+    }
+
+    @Override
+    public boolean closing(final Part part) {
+        return inside.closing(part);
+    }
+
+    /** Its own brake, which it has none of, moves nothing. */
+    @Override
+    public Posture turned(final double degrees, final double braking) {
+        return inside.turned(degrees);
+    }
+
+    @Override
+    public String title() {
+        return runs.title();
+    }
+
+    @Override
+    public Motor motor() {
+        return runs.motor();
+    }
+
+    @Override
+    public Optional<Retarder> brake() {
+        return runs.brake();
+    }
+
+    @Override
+    public OptionalDouble boost(final EngineFacts facts) {
+        return runs.boost(facts);
+    }
+
+    @Override
+    public PistonSpec spec() {
+        return runs.spec();
+    }
+
+    @Override
+    public Voice<EngineFacts, S> voice(final long seed) {
+        return runs.voice(seed);
+    }
+}

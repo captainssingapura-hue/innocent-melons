@@ -3,6 +3,7 @@ import melons.innocent.frame.axles.RollingFrame;
 
 import melons.innocent.frame.axles.SprungOn;
 import melons.innocent.frame.model.FrameSoFar;
+import melons.innocent.frame.model.MadeChassis;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Overlapping;
@@ -10,6 +11,7 @@ import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Platform;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -49,9 +51,19 @@ public record Chassis(PickupFrame frame, PickupEngine engine, SprungOn springs) 
      * @param platform  how its parts are joined
      * @param assembled them put together: the ground at nought, and the front axle's line at nought along
      */
-    public record Made(Chassis chassis, Platform platform, Assembled assembled) {
+    public record Made(Chassis chassis, Platform platform, Assembled assembled) implements MadeChassis {
 
-        /** Which parts are where another is, though nothing joins them, the most first; none if all of it fits. */
+        @Override
+        public String title() {
+            return chassis.frame().size().title().toLowerCase(Locale.ROOT);
+        }
+
+        @Override
+        public PickupFrame frame() {
+            return chassis.frame();
+        }
+
+        @Override
         public List<Overlapping.Pair> overlaps() {
             return new Overlapping(platform, assembled, FINE).found(NONE).stream()
                     .filter(p -> !chassis.known(p)).toList();

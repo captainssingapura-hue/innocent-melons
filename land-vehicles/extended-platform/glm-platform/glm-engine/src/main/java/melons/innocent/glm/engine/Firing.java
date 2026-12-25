@@ -6,16 +6,16 @@ import java.util.Map;
 
 /**
  * When an engine's cylinders fire, as its crank and its cam make them: each cylinder's piston comes to the top of its
- * bore once each turn, when its pin points up its bank's bore; the cam has it fire at one of those two tops in the
- * four strokes' two turns. In the order the engines it is after fire, where they are known, in Audi's numbering, the
- * first bank's cylinders, on the right seen from behind, first, front to back, then the second's: the four 1-3-4-2,
- * the five 1-2-4-5-3, the V6 1-4-3-6-2-5, the V8 1-3-7-2-6-5-4-8, as their makers' training says; the V12, after none,
- * 1-7-5-11-3-9-6-12-2-8-4-10, an even order its crank makes; the flat six 1-6-2-4-3-5, as the group's flat sixes
- * fire, and the flat four, as its crank brings them, 1-2-3-4. Other figures fire as their crank brings each cylinder
- * up, the lowest numbered first. The first cylinder fires at its top in the first turn, each after it at whichever of
- * its two tops comes nearest an even share of the cycle on from the one before: evenly where its crank lets it, and
- * where not, as a twin does, 270 degrees on and then 450. Refused if its crank does not bring each cylinder to its
- * top then, or if they do not all fire within the cycle.
+ * bore once each turn, when its pin points up its bank's bore; the cam has it fire at one of those two tops in the four
+ * strokes' two turns. In the order the engines it is after fire, where they are known, in Audi's numbering, the first
+ * bank's cylinders, on the right seen from behind, first, front to back, then the second's: the four 1-3-4-2, the five
+ * 1-2-4-5-3, a truck's six in line 1-5-3-6-2-4, the V6 1-4-3-6-2-5, the V8 1-3-7-2-6-5-4-8, as their makers' training
+ * says; the V12, after none, 1-7-5-11-3-9-6-12-2-8-4-10, an even order its crank makes; the flat six 1-6-2-4-3-5, as
+ * the group's flat sixes fire, and the flat four, as its crank brings them, 1-2-3-4. Other figures fire as their crank
+ * brings each cylinder up, the lowest numbered first. The first cylinder fires at its top in the first turn, each after
+ * it at whichever of its two tops comes nearest an even share of the cycle on from the one before: evenly where its
+ * crank lets it, and where not, as a twin does, 270 degrees on and then 450. Refused if its crank does not bring each
+ * cylinder to its top then, or if they do not all fire within the cycle.
  */
 public final class Firing {
 
@@ -27,6 +27,7 @@ public final class Firing {
     private static final Map<List<Integer>, List<Integer>> KNOWN = Map.of(
             List.of(1, 4, 0), List.of(1, 3, 4, 2),
             List.of(1, 5, 0), List.of(1, 2, 4, 5, 3),
+            List.of(1, 6, 0), List.of(1, 5, 3, 6, 2, 4),
             List.of(2, 3, 90), List.of(1, 4, 3, 6, 2, 5),
             List.of(2, 4, 90), List.of(1, 3, 7, 2, 6, 5, 4, 8),
             List.of(2, 6, 60), List.of(1, 7, 5, 11, 3, 9, 6, 12, 2, 8, 4, 10),

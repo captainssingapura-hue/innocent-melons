@@ -1,18 +1,15 @@
 package melons.innocent.glm.engine;
 
-import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Group;
+import melons.innocent.extended.engine.PoppetValve;
+import melons.innocent.extended.engine.Squeezed;
+import melons.innocent.extended.engine.ValveSpring;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Point;
-import melons.innocent.glm.existences.EngineParts;
-import melons.innocent.vehiclelab.forms.Shapes;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Optional;
 
 /**
  * One of a cylinder's valves, laid out as {@link HeadFigures} says, and what works it: the valve, its head seated
@@ -50,35 +47,20 @@ record Valve(EngineFigures figures, int bank, int k, boolean inlet, int side) {
     /** The valve, with its retainer and its bucket. */
     Part valve() {
         final HeadFigures head = new HeadFigures(figures);
-        final Shapes shapes = new Shapes(ROUND);
         final double r = head.valve(inlet) / 2;
         final double stem = head.stem();
         final double cup = head.cam(inlet).minus(head.seat(inlet, 0)).length() - head.journal() * 1.1;
-        final List<Mesh> made = new ArrayList<>(List.of(
-                shapes.drum(along(0), along(HEAD), r),
-                shapes.drum(along(HEAD), along(HEAD + 0.35), r * 0.55),
-                shapes.drum(along(0), along(stem), STEM),
-                shapes.drum(along(stem - HELD - 0.25), along(stem - HELD), RETAINER),
-                shapes.drum(along(stem - 0.3), along(cup), bucket())));
-        return new Part(figures.name() + " " + called(), Group.ENGINE, false, List.of(new Point("seat", along(0))),
-                shapes.joined(made), new Made(Material.TITANIUM, true)).as(new EngineParts.Valve());
+        return new PoppetValve(r, HEAD, new PoppetValve.Step(r * 0.55, 0.35), STEM, stem,
+                new PoppetValve.Collar(stem - HELD - 0.25, stem - HELD, RETAINER),
+                Optional.of(new PoppetValve.Collar(stem - 0.3, cup, bucket())), ROUND,
+                new Made(Material.TITANIUM, true)).part(figures.name() + " " + called(), this::along);
     }
 
     /** Its spring, from its seat on the head up to the retainer, as fitted with the valve shut. */
     Part spring() {
-        final Vec3 a = way();
-        final Vec3 b = new Vec3(0, 0, 1);
-        final Vec3 c = a.cross(b).unit();
-        final List<Vec3> coil = new ArrayList<>();
-        final int steps = TURNS * 12;
-        for (int i = 0; i <= steps; i++) {
-            final double t = 2 * Math.PI * i / 12;
-            final Vec3 middle = along(springSeat() + (fitted() - WIRE * 2) * i / steps + WIRE);
-            coil.add(middle.plus(b.times(COIL * Math.cos(t))).plus(c.times(COIL * Math.sin(t))));
-        }
-        return new Part(figures.name() + " " + called().replace("valve", "valve spring"), Group.ENGINE, false,
-                List.of(new Point("seat", along(springSeat()))), new Shapes(6).pipe(coil, WIRE),
-                new Made(Material.STEEL, true)).as(new EngineParts.ValveSpring());
+        return new ValveSpring(COIL, WIRE, TURNS, fitted(), new Made(Material.STEEL, true))
+                .part(figures.name() + " " + called().replace("valve", "valve spring"), this::along, springSeat(),
+                        way());
     }
 
     /** How far round its bucket is. */

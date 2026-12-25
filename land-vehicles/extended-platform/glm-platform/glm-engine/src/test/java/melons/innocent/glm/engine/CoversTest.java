@@ -44,7 +44,7 @@ class CoversTest {
         for (final EngineFigures e : range.all()) {
             final HeadFigures head = new HeadFigures(e);
             final double under = new HeadCover(e, 0).top() - 0.2;
-            final double lobes = head.high() + new Camshaft(e, 0, true).base() + new ValveTiming(e).most();
+            final double lobes = head.high() + new HeadCamshaft(e, 0, true).base() + new ValveTiming(e).most();
             final double bolts = head.high() + head.journal() + 0.8 + 0.6;
             assertTrue(under > lobes + 0.5 && under > bolts + 0.5, e.name() + " " + under);
         }

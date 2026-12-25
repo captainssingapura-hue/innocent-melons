@@ -44,12 +44,17 @@ public record Coil(Vec3 from, Vec3 leaving, Vec3 to, Vec3 arriving, double reach
             final double angle = 2 * Math.PI * turn;
             final double share = risen(turn) / length();
             final Vec3 way = way(share);
-            final Vec3 aside = way.cross(new Vec3(0, 0, 1)).unit();
+            final Vec3 aside = way.cross(aside()).unit();
             final Vec3 ahead = aside.cross(way).unit();
             path.add(middle(share).plus(aside.times(reach * Math.cos(angle)))
                     .plus(ahead.times(reach * Math.sin(angle))));
         }
         return shapes.pipe(path, wire);
+    }
+
+    /** A way its line does not run: ahead, or to the right for one that itself runs ahead. */
+    private Vec3 aside() {
+        return Math.abs(leaving.unit().z()) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 0, 1);
     }
 
     private double length() {

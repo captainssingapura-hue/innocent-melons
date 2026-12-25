@@ -56,7 +56,7 @@ class ValvetrainTest {
     void eachLobeReachingAsFarAsItsValveIsLifted() {
         for (final EngineFigures e : List.of(range.l5(), range.v6(), range.v12())) {
             final Valvetrain train = new Valvetrain(e);
-            for (final Camshaft cam : train.camshafts()) {
+            for (final HeadCamshaft cam : train.camshafts()) {
                 for (final Valve v : train.valves()) {
                     if (v.bank() == cam.bank() && v.inlet() == cam.inlet()) {
                         for (double turned = 0; turned < 720; turned += 7) {

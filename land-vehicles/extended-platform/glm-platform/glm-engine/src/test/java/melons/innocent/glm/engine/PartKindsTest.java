@@ -16,12 +16,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Each engine's parts of their kinds: every part of every engine in the range, covered, of a kind in the engine
- * parts' tree and among the GLM's own, but the twin's crankcase, barrels, crank, heads, cam covers and cam chains,
- * which are the V2's own; its block in line, in a V or flat as its banks are; a crank, and a rod, a piston and a
- * gudgeon pin to each cylinder; a valve and its spring to each valve, two cams to each head and a cover over each, a
- * chain, its guide and its tensioner to each bank, its coils, its timing cover and, but on a boxer or the twin, its
- * trim cover.
+ * Each engine's parts of their kinds: every part of every engine in the range, covered, of a kind in the engine parts'
+ * tree, or, a twin's belt and its pulleys, the motorcycle's; its block in line, in a V or flat as its banks are; a
+ * crank, and a rod, a piston and a gudgeon pin to each cylinder; a valve and its spring to each valve, two cams to each
+ * head and a cover over each, a chain, its guide and its tensioner to each bank, its coils, its timing cover and, but
+ * on a boxer or the twin, its trim cover.
  */
 class PartKindsTest {
 
@@ -29,19 +28,11 @@ class PartKindsTest {
     private final Taxonomy bike = new MotorcycleParts().tree();
 
     @Test
-    void everyPartOfAKindAmongTheGlmsOwnButTheTwinsOwn() {
+    void everyPartOfAKind() {
         for (final EngineFigures e : new EngineRange().all()) {
             for (final Part part : parts(e)) {
                 assertTrue(part.kind().isPresent(), part.name() + " of no kind");
-                final boolean ridden = bike.has(part.kind().get());
-                assertTrue(tree.has(part.kind().get()) || ridden, part.name());
-                final List<Node> lineage = part.kind().get().lineage();
-                final String side = lineage.get(lineage.size() - 3).title();
-                final boolean own = e.twin() && (part.is(new EngineParts.Blocks())
-                        || part.is(new EngineParts.TwinCamHead()) || part.is(new EngineParts.V2Covers())
-                        || part.is(new EngineParts.SplitPinCrankshaft()) || part.is(new EngineParts.V2Drives()));
-                assertTrue(side.startsWith(ridden ? "Moto" : own ? "V2" : "Glm"),
-                        part.name() + " among the right ones, not " + side);
+                assertTrue(tree.has(part.kind().get()) || bike.has(part.kind().get()), part.name());
             }
         }
     }
@@ -69,7 +60,8 @@ class PartKindsTest {
             final int cylinders = e.cylinders();
             final int valves = (int) count(parts, new EngineParts.Valve());
             final int glm = e.twin() ? 0 : 1;
-            assertEquals(glm, count(parts, new EngineParts.GlmBlocks()), e.name());
+            assertEquals(glm, count(parts, new EngineParts.InlineBlocks()) + count(parts, new EngineParts.VeeBlock())
+                    + count(parts, new EngineParts.BoxerBlock()), e.name());
             assertEquals(glm, count(parts, new EngineParts.Crankshaft()), e.name());
             assertEquals(cylinders, count(parts, new EngineParts.ConnectingRod()), e.name());
             assertEquals(cylinders, count(parts, new EngineParts.Piston()), e.name());

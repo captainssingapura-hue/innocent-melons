@@ -3,6 +3,7 @@ package melons.innocent.glm.engine;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.engine.Squeezed;
 import melons.innocent.vehiclelab.forms.Spot;
 
 /**

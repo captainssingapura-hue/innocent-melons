@@ -3,6 +3,7 @@ package melons.innocent.glm.engine;
 import com.example.fxsuite.vulkan.space.Mat4;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Joining;
+import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Part;
 
 import java.util.ArrayList;
@@ -23,7 +24,7 @@ final class Valvetrain implements ValveGear {
     private final EngineFigures figures;
     private final Firing firing;
     private final ValveTiming timing;
-    private final Map<Part, Camshaft> cams = new LinkedHashMap<>();
+    private final Map<Part, HeadCamshaft> cams = new LinkedHashMap<>();
     private final Map<Part, Valve> valves = new LinkedHashMap<>();
     private final Map<Part, Valve> springs = new LinkedHashMap<>();
 
@@ -34,7 +35,7 @@ final class Valvetrain implements ValveGear {
         this.timing = new ValveTiming(figures);
         for (int b = 0; b < figures.banks(); b++) {
             for (final boolean inlet : List.of(true, false)) {
-                final Camshaft cam = new Camshaft(figures, b, inlet);
+                final HeadCamshaft cam = new HeadCamshaft(figures, b, inlet);
                 cams.put(cam.part(), cam);
                 for (int k = 0; k < figures.perBank(); k++) {
                     for (final int side : List.of(-1, 1)) {
@@ -63,7 +64,7 @@ final class Valvetrain implements ValveGear {
 
     @Override
     public Mat4 moved(final Part part, final double turned) {
-        final Camshaft cam = cams.get(part);
+        final HeadCamshaft cam = cams.get(part);
         if (cam != null) {
             return cam.turned(turned);
         }
@@ -81,7 +82,7 @@ final class Valvetrain implements ValveGear {
     }
 
     /** Its camshafts. */
-    List<Camshaft> camshafts() {
+    List<HeadCamshaft> camshafts() {
         return List.copyOf(cams.values());
     }
 

@@ -10,13 +10,24 @@ package melons.innocent.sound.voices;
  * @param length how long the way out is
  * @param speed  how fast sound goes in the gas in it
  * @param q      how sharply it rings at its note
+ * @param dulls  over how many hertz its packing soaks up what gets past the chamber: packed with none, endless
  */
-public record Silencer(double volume, double neck, double length, double speed, double q) {
+public record Silencer(double volume, double neck, double length, double speed, double q, double dulls) {
 
     public Silencer {
-        if (!(volume > 0 && neck > 0 && length > 0 && speed > 0 && q > 0)) {
+        if (!(volume > 0 && neck > 0 && length > 0 && speed > 0 && q > 0 && dulls > 0)) {
             throw new IllegalArgumentException("a chamber with some room and a way out: " + volume + ", " + neck);
         }
+    }
+
+    /** One with nothing packed in it. */
+    public Silencer(final double volume, final double neck, final double length, final double speed, final double q) {
+        this(volume, neck, length, speed, q, Double.POSITIVE_INFINITY);
+    }
+
+    /** Whether anything is packed in it. */
+    public boolean packed() {
+        return dulls < Double.POSITIVE_INFINITY;
     }
 
     /**

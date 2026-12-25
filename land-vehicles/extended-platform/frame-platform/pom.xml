@@ -36,6 +36,12 @@
         <module>frame-driveline</module>
         <!-- It running, as figures: how hard its engines pull, its gears, and how it sounds. No card, no window. -->
         <module>frame-running</module>
+        <!-- A truck's diesel, each of its parts apart, made to its own figures. No card, no window. -->
+        <module>frame-diesel</module>
+        <!-- Its gearbox, the same: its castings, its clutch, its shafts and its gears. No card, no window. -->
+        <module>frame-gearbox</module>
+        <!-- Both in its frame, and the shafts from there to its driven axles. No card, no window. -->
+        <module>frame-truck</module>
     </modules>
 
     <dependencyManagement>
@@ -63,6 +69,36 @@
                 <artifactId>xp-axles</artifactId>
                 <version>0.1.0-SNAPSHOT</version>
             </dependency>
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-engine</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-gearbox</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-cooling</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-exhaust</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-stores</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-coupling</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
             <!-- a gearbox, a transfer case and shafts, for any platform; and the GLM's engines -->
             <dependency>
                 <groupId>melons.innocent.extended</groupId>
@@ -81,8 +117,28 @@
             </dependency>
             <dependency>
                 <groupId>melons.innocent.frame</groupId>
+                <artifactId>frame-diesel</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>frame-gearbox</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>frame-truck</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
                 <artifactId>frame-driveline</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.glm</groupId>
+                <artifactId>glm-existences</artifactId>
+                <version>${engine.version}</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.glm</groupId>

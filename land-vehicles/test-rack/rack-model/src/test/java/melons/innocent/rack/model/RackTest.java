@@ -111,7 +111,7 @@ class RackTest {
             assertEquals(0, drum.moved(new Turns().on(Map.of(drum.shaft(), 60.0), 1)).of(top).minus(top).length(),
                     1e-9);
         }
-        assertEquals(0, new Rack(set(RackSize.HEAVY)).spinning().size());
+        assertEquals(12, new Rack(set(RackSize.HEAVY)).spinning().size(), "two drums under each of six feet");
     }
 
     /** Whether put together so, or put together level and its parts moved: it is the same. */

@@ -44,7 +44,8 @@ class TruckLadderTest {
         final List<Mesh> forms = new ArrayList<>(List.of(new TruckRail(made).channel().mesh()));
         forms.addAll(new FrontHorn(made).meshes());
         forms.addAll(new FrontBar(made).meshes());
-        forms.addAll(new RadiatorBar(made).meshes());
+        made.dipped().forEach(bar -> forms.addAll(new DippedBar(made, bar).meshes()));
+        made.mounts().forEach(by -> forms.addAll(new MountStand(made, by).meshes()));
         forms.addAll(new ClosingBar(made).meshes());
         forms.addAll(new ShelfHanger(made, made.steer().front()).meshes());
         forms.addAll(new ShelfHanger(made, made.steer().back()).meshes());
@@ -55,6 +56,15 @@ class TruckLadderTest {
             forms.addAll(new RailStud(made, by.damper()).meshes());
             forms.addAll(new RodEars(made, by.rod()).meshes());
         }
+        made.exhaust().arms().forEach(by -> forms.addAll(new ExhaustArm(made, by).meshes()));
+        made.exhaust().pipes().forEach(by -> forms.addAll(new RingHanger(made, by).meshes()));
+        made.hung().cradles().forEach(by -> forms.addAll(new TankCradle(made, by).meshes()));
+        made.hung().rings().forEach(by -> forms.addAll(new RingHanger(made, by).meshes()));
+        forms.addAll(new HungTray(made, made.hung().tray()).meshes());
+        made.coupling().ifPresent(by -> {
+            forms.addAll(new CouplingAngle(made, by).meshes());
+            forms.addAll(new CouplingPlate(made, by).meshes());
+        });
         for (final GussetedCrossmember c : made.crossmembers()) {
             forms.addAll(new BeamBar(made, c).meshes());
             forms.addAll(new Gusset(made, c, true).meshes());
@@ -69,7 +79,7 @@ class TruckLadderTest {
         final Assembled made = new TruckLadder(frame).assembled();
         assertEquals(List.of(), new TruckLadder(frame).platform().problems());
         assertEquals(List.of(), made.problems(1e-9));
-        assertEquals(52, made.placed().size(), "two rails, two horns, eight across, twenty plates, twenty brackets");
+        assertEquals(64, made.placed().size(), "two rails, two horns, nine across, twelve plates, 39 brackets");
         assertTrue(made.placed().keySet().stream().allMatch(p -> p.part().kind().isPresent()));
         made.placed().forEach((part, at) -> part.shape().form().points().forEach(p -> assertTrue(
                 p.z() + at.z() < frame.bumper().front() + 1e-6 && p.z() + at.z() > frame.back() - 1e-6,
@@ -104,7 +114,10 @@ class TruckLadderTest {
     @Test
     void theSameOnItsLeftAsOnItsRight() {
         for (final PartAt part : new TruckLadder(frame).assembled().placed().keySet()) {
-            if (part.side() == Side.MIDDLE && !part.part().name().endsWith("rod bracket")) {
+            if (part.side() == Side.MIDDLE && !part.part().name().endsWith("rod bracket")
+                    && !part.part().is(new FrameParts.ExhaustBracket())
+                    && !part.part().is(new FrameParts.AirTankBracket())
+                    && !part.part().is(new FrameParts.ExhaustFluidTankBracket())) {
                 final double left = part.shape().form().points().stream().mapToDouble(Vec3::x).min().orElseThrow();
                 final double right = part.shape().form().points().stream().mapToDouble(Vec3::x).max().orElseThrow();
                 assertEquals(0, left + right, 1e-9, part.said());

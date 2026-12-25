@@ -1,5 +1,6 @@
 package melons.innocent.rack.vehicles;
 
+import melons.innocent.extended.alone.EngineRuns;
 import melons.innocent.extended.running.Axles;
 import melons.innocent.extended.running.Works;
 import melons.innocent.extended.travel.Posture;
@@ -13,7 +14,7 @@ import melons.innocent.frame.driveline.DrivenPickup;
 import melons.innocent.frame.driveline.FrontDrive;
 import melons.innocent.frame.driveline.RearDrive;
 import melons.innocent.frame.driveline.TurningParts;
-import melons.innocent.frame.running.PickupVoice;
+import melons.innocent.frame.running.PickupAlone;
 import melons.innocent.frame.running.PickupWorks;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.frame.spec.Station;
@@ -26,7 +27,6 @@ import melons.innocent.rack.spec.Foot;
 import melons.innocent.rack.spec.Hold;
 import melons.innocent.rack.spec.Stance;
 import melons.innocent.rack.spec.Stand;
-import melons.innocent.sound.voices.PistonSpec;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,6 +40,10 @@ import java.util.Map;
  * @param made the chassis, made
  */
 public record PickupOnRack(Chassis.Made made) implements Running {
+
+    /** Where the middle of what is in its bed is: ahead of the rear axle, and over the ground. */
+    private static final double AHEAD = 19.4;
+    private static final double HIGH = 110;
 
     private PickupFigures figures() {
         return new PickupFigures().of(made.chassis().frame().size());
@@ -79,8 +83,8 @@ public record PickupOnRack(Chassis.Made made) implements Running {
     }
 
     @Override
-    public PistonSpec voice() {
-        return new PickupVoice(made.chassis().engine()).spec();
+    public EngineRuns<?> engine() {
+        return new PickupAlone(made.chassis().engine()).runs();
     }
 
     @Override
@@ -121,6 +125,12 @@ public record PickupOnRack(Chassis.Made made) implements Running {
 
     private DrivenPickup.Wheels wheels(final Resting resting, final int axle) {
         return new DrivenPickup.Wheels(resting.left().get(axle).travel(), resting.right().get(axle).travel());
+    }
+
+    /** In its bed: its middle a little ahead of the rear axle, and as high as goods in a bed are. */
+    @Override
+    public Weighed.Cargo laden(final double kilograms) {
+        return new Weighed.Cargo(kilograms, AHEAD - made.chassis().frame().size().wheelbase(), HIGH);
     }
 
     /** Each wheel's load is a real pickup's, so its springs are as they would be under one. */

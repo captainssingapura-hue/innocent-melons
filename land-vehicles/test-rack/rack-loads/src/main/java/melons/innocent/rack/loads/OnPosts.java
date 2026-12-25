@@ -1,11 +1,13 @@
 package melons.innocent.rack.loads;
 
+import melons.innocent.extended.travel.Lifted;
 import melons.innocent.extended.travel.Solved;
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.rack.spec.Heights;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -83,10 +85,14 @@ public record OnPosts(Weighed vehicle) {
         off[0] = -body - cargo;
         off[1] = leaning * q[1];
         off[2] = leaning * q[2] - body * vehicle.middle() - cargo * way.cargo().along();
+        final List<Lifted> lifted = IntStream.range(0, way.axles().size()).mapToObj(k -> lifted(way, q, k)).toList();
+        final List<Springing.Pushed> air = vehicle.air().at(lifted);
         for (int k = 0; k < way.axles().size(); k++) {
             final Sprung one = way.axles().get(k);
             final Axle axle = one.axle();
-            final Springing.Pushed pushed = one.springs().at(travel(q, k, axle, false), travel(q, k, axle, true));
+            final Springing.Pushed own = one.springs().at(lifted.get(k).left(), lifted.get(k).right());
+            final Springing.Pushed pushed = new Springing.Pushed(own.left() + air.get(k).left(),
+                    own.right() + air.get(k).right());
             off[0] += pushed.left() + pushed.right();
             off[1] += (pushed.right() - pushed.left()) * axle.out();
             off[2] += (pushed.right() + pushed.left()) * axle.along();
@@ -99,6 +105,11 @@ public record OnPosts(Weighed vehicle) {
             off[k] = way.held() && k < BODY ? q[k] : off[k] / SCALE;
         }
         return off;
+    }
+
+    private Lifted lifted(final Way way, final double[] q, final int k) {
+        final Axle axle = way.axles().get(k).axle();
+        return new Lifted(travel(q, k, axle, false), travel(q, k, axle, true));
     }
 
     /** How far up a wheel is against the body. */

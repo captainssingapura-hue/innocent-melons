@@ -1,5 +1,8 @@
 package melons.innocent.vehiclelab.forms;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * A tube's section where it is cut square to its line: {@code wide} across from side to side, {@code high} from top
  * to bottom, and how square it is: 2 round or oval, more toward a box with rounded corners, as a hydroformed tube is
@@ -35,6 +38,17 @@ public record Section(double wide, double high, double round) {
         final double s = Math.sin(turn);
         return new double[]{Math.signum(c) * Math.pow(Math.abs(c), 2 / round) * wide / 2,
                 Math.signum(s) * Math.pow(Math.abs(s), 2 / round) * high / 2};
+    }
+
+    /** Its outline {@code out} outside it, in {@code corners} corners round from its side. */
+    public List<Spot> outline(final int corners, final double out) {
+        final Section grown = new Section(wide + 2 * out, high + 2 * out, round);
+        final List<Spot> all = new ArrayList<>();
+        for (int k = 0; k < corners; k++) {
+            final double[] on = grown.at(2 * Math.PI * k / corners);
+            all.add(new Spot(on[0], on[1]));
+        }
+        return all;
     }
 
     /** Which way its outline faces at {@code turn} round from its side, as {across, up}, not made a unit. */

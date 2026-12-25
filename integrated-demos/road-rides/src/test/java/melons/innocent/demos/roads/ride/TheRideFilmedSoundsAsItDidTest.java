@@ -13,15 +13,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * The motorcycle's ride, as a film's track has it, sounds bit for bit as it did before the cars were heard: ridden
+ * The motorcycle's ride, as a film's track has it, sounds bit for bit as it last was meant to: ridden
  * from the keys for four seconds, its track written as a film's is, every byte of the file hashed, against the hash it
  * had before.
  */
 class TheRideFilmedSoundsAsItDidTest {
 
     private static final Below NOTHING = (x, z) -> -1e7;
-    /** The hash of the track's bytes, worked out before any car was heard. */
-    private static final int BEFORE = -1_858_040_016;
+    /** The hash of the track's bytes, worked out once a shut throttle no longer made it bang. */
+    private static final int BEFORE = -1_653_554_255;
 
     @Test
     void theRidesFilmedTrackIsByteForByteAsItWasBeforeTheCarsWereHeard(@TempDir final Path folder)

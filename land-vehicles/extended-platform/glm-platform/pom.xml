@@ -37,6 +37,8 @@
         <module>glm-core</module>
         <!-- The GLM engines: blocks cast from one modular design, inline fours and fives, V6, V8 and V12. No card. -->
         <module>glm-engine</module>
+        <!-- Any of them by itself: its parts turning, how it runs, and its voice from its firing and its pipes. No card. -->
+        <module>glm-engine-alone</module>
         <!-- A motorcycle round the V twin: its frames, swingarm, fork, wheels and brakes. No card, no window. -->
         <module>glm-motorcycle</module>
         <!-- The platform's parameters and its parts, the rear axle first, the engine in its bay. No card, no window. -->
@@ -127,6 +129,11 @@
             <dependency>
                 <groupId>melons.innocent.extended</groupId>
                 <artifactId>xp-axles</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-engine</artifactId>
                 <version>0.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
