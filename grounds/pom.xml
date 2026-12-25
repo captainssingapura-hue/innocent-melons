@@ -49,6 +49,8 @@
         <module>ground-winter</module>
         <!-- One piece of real land by itself, and the techniques it is shown by: what the bakery bench shows. -->
         <module>ground-pieces</module>
+        <!-- A picture taken from above, pinned to the ground by lines known there, and what is measured from it. -->
+        <module>ground-pictures</module>
     </modules>
 
     <dependencyManagement>

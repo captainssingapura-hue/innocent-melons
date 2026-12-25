@@ -24,6 +24,7 @@
         <module>road-core</module>
         <module>road-spec</module>
         <module>road-standard</module>
+        <module>road-runs</module>
         <module>road-design</module>
         <!-- Sections that carry a road's works, each a piece of its own with ends: a fork, to begin with. -->
         <module>road-sections</module>
