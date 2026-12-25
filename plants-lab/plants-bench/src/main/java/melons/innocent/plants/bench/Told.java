@@ -13,7 +13,8 @@ import java.util.Locale;
  * side (four unless said), {@code -Dbench.one=true} what is on show drawn as one mesh,
  * {@code -Dbench.mass=} even, carpet or trunks as one mass by rule, and for an area of forest
  * ({@code -Dbench.subject=area}) {@code -Dbench.outline=} circle, square, oval, star or crescent and {@code
- * -Dbench.across=} how far across in metres (a circle of 100 unless said). Names in any case, spaces for
+ * -Dbench.across=} how far across in metres (a circle of 100 unless said); {@code -Dbench.mass=impostor} each tree as
+ * its impostor, from {@code -Dbench.gives=} metres off (however near, unless said). Names in any case, spaces for
  * underscores.
  */
 record Told() {
@@ -29,7 +30,8 @@ record Told() {
                 Boolean.getBoolean("bench.one") ? Joined.AS_ONE
                         : Joined.valueOf(System.getProperty("bench.mass", "apart").trim().toUpperCase(Locale.ROOT)),
                 Outline.valueOf(System.getProperty("bench.outline", "circle").trim().toUpperCase(Locale.ROOT)),
-                Integer.parseInt(System.getProperty("bench.across", "100")));
+                Integer.parseInt(System.getProperty("bench.across", "100")),
+                Integer.parseInt(System.getProperty("bench.gives", "0")));
     }
 
     /** A name as an enum's constant is written. */

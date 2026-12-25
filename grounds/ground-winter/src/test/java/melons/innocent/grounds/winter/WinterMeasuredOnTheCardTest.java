@@ -5,6 +5,7 @@ import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.bench.Viewing;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
+import com.example.fxsuite.vulkan.device.Desk;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
@@ -51,7 +52,9 @@ class WinterMeasuredOnTheCardTest {
                 System.getProperty("winter.stops", "0")), 0.02));
         asked.night(Boolean.getBoolean("winter.night"));
         final long began = System.nanoTime();
-        try (Card card = new Card(); Canvas canvas = card.canvas(wide, high)) {
+        // for timing alone the card may be told what it is with nothing looked over: -Dwinter.checks=false
+        try (Desk desk = new Desk(); Card card = new Card(desk, !"false".equals(System.getProperty("winter.checks")));
+             Canvas canvas = card.canvas(wide, high)) {
             final Laid laid = new Laid().asking(card.rays());
             try (Viewing viewing = new Viewing(card, laid, asked);
                  Place place = new BaseWalk(base, new Winter.Asked(real.relief(),
@@ -63,11 +66,37 @@ class WinterMeasuredOnTheCardTest {
                 for (final String eye : System.getProperty("winter.eyes").split(";")) {
                     seen(card, canvas, viewing, place, real, eye.split(","));
                 }
-                System.out.println("WINTER " + place.said().lines().filter(line -> line.contains("bare")).toList() +
+                System.out.println("WINTER " + place.said().lines().filter(line -> line.contains("bare") || line
+                        .contains("cards")).toList() +
                         " heard "
                         + card.heard());
             }
         }
+    }
+
+    /**
+     * Frames one after another, the eye standing, and then going the way it looks at {@code winter.hourly} kilometres an
+     * hour as frames 33 thousandths of a second apart would have it: the middlemost and the longest of either.
+     */
+    private String paced(final Canvas canvas, final Viewing viewing, final Place place, final Camera camera) {
+        final double each = Double.parseDouble(System.getProperty("winter.hourly", "150")) / 3.6 * 100 / 30;
+        final StringBuilder said = new StringBuilder();
+        place.said();
+        for (final double step : new double[] {0, each}) {
+            final double[] took = new double[120];
+            for (int frame = 0; frame < took.length; frame++) {
+                final Vec3 on = new Vec3(camera.ahead().x(), 0, camera.ahead().z()).unit().times(step * frame);
+                final Camera now = new Camera(camera.eye().plus(on), camera.right(), camera.up(), camera.ahead(),
+                        camera.fieldOfView(), 10);
+                final long began = System.nanoTime();
+                viewing.frame(canvas, place, now);
+                took[frame] = (System.nanoTime() - began) / 1e6;
+            }
+            java.util.Arrays.sort(took);
+            said.append(String.format(Locale.ENGLISH, "%s %.1f, %.1f at most ", step == 0 ? "standing" : "going",
+                    took[took.length / 2], took[took.length - 1]));
+        }
+        return said.toString();
     }
 
     private void seen(final Card card, final Canvas canvas, final Viewing viewing, final Place place, final RealLand
@@ -88,7 +117,10 @@ class WinterMeasuredOnTheCardTest {
         viewing.settled(place, camera);
         if (Boolean.getBoolean("winter.timed")) {
             final Viewing.Took took = viewing.timed(card, canvas, place, camera);
-            System.out.printf(Locale.ENGLISH, "WINTER %s: %s; %.0f MB%n", eye[0], took.said(), card.memory().carded());
+            System.out.printf(Locale.ENGLISH, "WINTER %s: %s; %.0f MB; %s%n", eye[0], took.said(), card.memory()
+                    .carded(), paced(canvas, viewing, place, camera));
+            place.said().lines().filter(line -> line.contains("cards")).forEach(line -> System.out.println("WINTER   "
+                    + line));
         }
         viewing.frame(canvas, place, camera);
         final Path to = Path.of(System.getProperty("winter.stills"), eye[0] + ".png");

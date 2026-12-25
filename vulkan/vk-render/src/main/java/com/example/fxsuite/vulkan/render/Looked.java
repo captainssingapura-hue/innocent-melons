@@ -71,8 +71,9 @@ public final class Looked implements AutoCloseable {
                 : card.drawing(laid, look.vertex(), look.fragment());
         this.outline = look.outline().map(shader -> card.tracing(laid, shader));
         outline.ifPresent(drawing::outlinedBy);
-        // what is seen through stands for no ray, so none asks its colour; which may go by where it is seen from
-        final Vec3 afar = look.mixed() ? new Vec3(1, 1, 1) : afar(look.surface().colour(), worn);
+        // what is seen through, or a card turned to the eye, stands for no ray, so none asks its colour; which may go
+        // by where it is seen from
+        final Vec3 afar = look.mixed() || laid.turns() ? new Vec3(1, 1, 1) : afar(look.surface().colour(), worn);
         drawing.answering(afar.x(), afar.y(), afar.z());
         this.glows = look.surface().glows() ? afar(look.surface().glow(), worn) : new Vec3(0, 0, 0);
         this.nits = look.surface().nits();

@@ -8,16 +8,24 @@ import com.example.fxsuite.vulkan.render.Framed;
 import com.example.fxsuite.vulkan.render.Shaded;
 import com.example.fxsuite.vulkan.render.Shadowing;
 import com.example.fxsuite.vulkan.shade.Laid;
+import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Beam;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import melons.innocent.plants.tree.Stage;
+import melons.innocent.plants.walk.Impostors;
+import melons.innocent.plants.walk.Pictures;
 import melons.innocent.plants.walk.WoodDrawn;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * The bench's view, on the card: what is on show standing on level ground, drawn by the plants lab's own wood
@@ -31,6 +39,9 @@ public final class PlantsView implements AutoCloseable {
     /** How many pixels wide and tall the sun's picture is, and how much ground it covers, in centimetres. */
     private static final int PIXELS = 4096;
     private static final double SHADED = 9_000;
+    private static final double METRE = 100;
+    /** How much further than a tree gives way to its impostor it goes before it does, once it is a tree. */
+    private static final double BACK = 1.1;
 
     private final Laid laid;
     private final WoodDrawn wood;
@@ -38,12 +49,17 @@ public final class PlantsView implements AutoCloseable {
     private final Shaded shadows;
     private final OneMesh oneMesh;
     private final List<Runnable> closing = new ArrayList<>();
-    /** What is planted now. */
+    /** What is planted now; and of what is on show as impostors, which are trees yet, being too near. */
     private OnShow planted;
+    private Set<Integer> near = Set.of();
+    private final Card card;
+    private Optional<Impostors> impostors = Optional.empty();
+    private List<WoodDrawn.Planted> pictured = List.of();
 
     /** The view, on {@code card}, its layouts as {@code laid} says, with {@code first} planted to begin with. */
     public PlantsView(final Card card, final Laid laid, final OnShow first) {
         this.laid = laid;
+        this.card = card;
         try {
             this.wood = new WoodDrawn(card, laid, first.kinds().grown(), first.planted());
             closing.add(wood::close);
@@ -53,7 +69,7 @@ public final class PlantsView implements AutoCloseable {
             closing.add(shadows::close);
             this.oneMesh = new OneMesh(card, laid, first.kinds().grown());
             closing.add(oneMesh::close);
-            this.planted = first;
+
         } catch (final RuntimeException refused) {
             close();
             throw refused;
@@ -71,13 +87,13 @@ public final class PlantsView implements AutoCloseable {
      */
     public void drawn(final Target target, final OnShow shown, final Camera camera, final Daylight time,
                       final boolean shadowed, final Shadowing by) {
-        if (!shown.equals(planted)) {
-            wood.replanted(shown.planted());
-            planted = shown;
-        }
+        planted(shown, camera);
         oneMesh.wanted(shown);
         oneMesh.readied();
-        final boolean one = shown.joined() != Joined.APART;
+        final boolean one = !shown.joined().apart();
+        final Optional<Impostors> cards = shown.joined().pictured() ? impostors : Optional.empty();
+        cards.ifPresent(trees -> trees.cut(shown.joined() == Joined.IMPOSTOR));
+        cards.ifPresent(trees -> trees.readied(camera));
         final double aspect = (double) target.width() / target.height();
         final Framed framed = new Framed(laid, camera, time.light());
         final Consumer<Pass> casting = pass -> {
@@ -86,9 +102,15 @@ public final class PlantsView implements AutoCloseable {
                 oneMesh.drawn(pass, camera, shown.where());
             }
         };
+        final Consumer<Pass> shading = pass -> {
+            casting.accept(pass);
+            cards.ifPresent(trees -> trees.casting(pass, camera));
+        };
         final Consumer<Pass> all = pass -> {
             cast.ground(pass, camera);
             casting.accept(pass);
+            cards.ifPresent(trees -> trees.drawn(pass, camera));
+            cards.ifPresent(trees -> trees.seenThrough(pass, camera));
             wood.seenThrough(pass, camera);
             if (one) {
                 oneMesh.seenThrough(pass, camera, shown.where());
@@ -97,9 +119,43 @@ public final class PlantsView implements AutoCloseable {
         };
         if (shadowed) {
             final Beam beam = new Beam(new Vec3(0, 0, 0), time.light().sunTowards(), SHADED, SHADED);
-            shadows.drawn(target, time.sky(), framed, by, beam, casting, all);
+            shadows.drawn(target, time.sky(), framed, by, beam, shading, all);
         } else {
             target.drawn(time.sky(), framed.filling(aspect), all);
+        }
+    }
+
+    /**
+     * What is {@code shown} planted, where it is not yet; and of what is shown as impostors, each tree nearer the eye
+     * than gives way to one, planted as a tree: and one that is a tree stays so until it is a tenth further.
+     */
+    private void planted(final OnShow shown, final Camera camera) {
+        final boolean same = shown.equals(planted);
+        if (!same) {
+            pictured = shown.pictured();
+        }
+        final Set<Integer> now = new TreeSet<>();
+        for (int tree = 0; tree < pictured.size(); tree++) {
+            final Mat4 at = pictured.get(tree).placed();
+            final double off = new Vec3(at.at(0, 3), at.at(1, 3), at.at(2, 3)).minus(camera.eye()).length() / METRE;
+            if (off < shown.gives() * (same && near.contains(tree) ? BACK : 1)) {
+                now.add(tree);
+            }
+        }
+        if (same && now.equals(near)) {
+            return;
+        }
+        near = now;
+        planted = shown;
+        wood.replanted(Stream.concat(shown.planted().stream(), now.stream().map(pictured::get)).toList());
+        if (shown.joined().pictured()) {
+            if (impostors.isEmpty()) {
+                final Impostors made = new Impostors(card, laid, shown.kinds().grown(), new Pictures());
+                closing.add(made::close);
+                impostors = Optional.of(made);
+            }
+            impostors.get().replanted(IntStream.range(0, pictured.size()).filter(tree -> !now.contains(tree)).mapToObj(
+                    pictured::get).toList());
         }
     }
 
@@ -111,7 +167,9 @@ public final class PlantsView implements AutoCloseable {
 
     /** What is drawn of {@code shown}, in a line: the stage on each side, or the one mesh. */
     public String said(final OnShow shown) {
-        final String right = shown.joined() != Joined.APART ? "as one mesh. " + oneMesh.said()
+        final String right = shown.joined().pictured() ? near.size() + " as trees, the rest cards: "
+                + impostors.map(Impostors::said).orElse("none") : !shown.joined().apart() ? "as one mesh. " +
+                        oneMesh.said()
                 : stage(shown.beside() ? shown.planted().size() / 2 : 0);
         return "Drawn: " + (shown.beside() ? (shown.joined().massed() ? stage(0) : "as grown") + " on the left, " +
                 right + " on the right" : right);

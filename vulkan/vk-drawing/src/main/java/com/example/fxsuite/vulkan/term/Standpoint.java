@@ -20,6 +20,12 @@ public record Standpoint() {
         return new Point(new Three(new Given(EYE, 3)).plus(new Three(new Given(FROM, 3))).node());
     }
 
+    /** How far from the eye a point is, in centimetres. */
+    public Real away() {
+        final Three from = new Three(new Given(FROM, 3));
+        return from.dot(from).root();
+    }
+
     /**
      * How light a level thing is with {@code sunned} of the sun's light on it, of how light it is with all of it, the
      * sun

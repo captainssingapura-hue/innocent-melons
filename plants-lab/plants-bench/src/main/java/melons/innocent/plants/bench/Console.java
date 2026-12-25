@@ -48,7 +48,9 @@ public final class Console {
     private final OnShow first;
     private final LightBoard light;
     /** How far across an area the window offers, in metres. */
-    private final List<Integer> widths = List.of(25, 50, 100, 150, 200, 250, 300, 400, 500);
+    private final List<Integer> widths = List.of(25, 50, 100, 150, 200, 250, 300, 400, 500, 1_000);
+    /** From how far off a tree is its impostor the window offers, in metres. */
+    private final List<Integer> given = List.of(0, 50, 100, 150, 200, 270, 350, 500, 700, 1_000);
 
     /** A console on {@code bus}, its light asking {@code asked}, with {@code first} on show to begin with. */
     public Console(final Bus bus, final Asked asked, final OnShow first) {
@@ -73,6 +75,8 @@ public final class Console {
         final ComboBox<String> across = choice(widths.stream().map(metres -> metres + " m").toList(),
                 Math.max(0, widths.indexOf(first.across())));
         final ComboBox<String> joined = choice(titles(Joined.values()), first.joined().ordinal());
+        final ComboBox<String> gives = choice(given.stream().map(metres -> metres == 0 ? "However near" : metres + " m")
+                .toList(), Math.max(0, given.indexOf(first.gives())));
         final CheckBox logged = new CheckBox("Log a frame's time and the memory held, a line each time");
         logged.setSelected(asked.logged());
         logged.setOnAction(set -> asked.logged(logged.isSelected()));
@@ -82,8 +86,8 @@ public final class Console {
                 at(stage) == 0 ? java.util.Optional.empty()
                         : java.util.Optional.of(melons.innocent.plants.tree.Stage.values()[at(stage) - 1]),
                 beside.isSelected(), at(rows) + FEWEST, Joined.values()[at(joined)], Outline.values()[at(outline)],
-                widths.get(at(across))));
-        List.of(subject, kinds, stage, rows, outline, across, joined)
+                widths.get(at(across)), given.get(at(gives))));
+        List.of(subject, kinds, stage, rows, outline, across, joined, gives)
                 .forEach(choice -> choice.setOnAction(set -> changed.run()));
         beside.setOnAction(set -> changed.run());
         final Shell shell = new Shell("The plants bench", bus);
@@ -94,7 +98,8 @@ public final class Console {
                 new Label("Of which kinds"), kinds,
                 new Label("At which stage"), stage, new Label("A patch: trees along each side"), rows,
                 new Label("An area: its outline, and how far across"), new HBox(GAP, outline, across),
-                new Label("Drawn"), joined, beside, new Label("Looked at"), angles(), logged, shell.working(),
+                new Label("Drawn"), joined, new Label("A tree gives way to its impostor from"), gives, beside, new
+                        Label("Looked at"), angles(), logged, shell.working(),
                 shell.figures(), shell.problems());
         middle.setPadding(new Insets(GAP));
         final Stage window = new Stage();

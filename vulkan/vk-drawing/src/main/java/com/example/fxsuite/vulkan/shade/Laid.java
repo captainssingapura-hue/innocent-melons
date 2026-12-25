@@ -8,6 +8,7 @@ import com.example.fxsuite.vulkan.space.Mat4;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * The layouts a look is laid out by, each described here once: what a point of a mesh brings, what the vertex shader
@@ -25,15 +26,17 @@ public final class Laid {
     private static final String WAY_ACROSS = "wayAcross";
     private static final String WAY_ALONG = "wayAlong";
     private static final String MOVED = "moved";
+    /** How far round a copy of a card stands, and how far it reaches: handed on where cards are turned to the eye. */
+    private static final String TURNED = "turned";
 
     private final boolean rays;
     private final boolean pictures;
     private final boolean slides;
+    private final boolean turns;
     private final Layout point;
     private final Layout copy = new Layout("Copy", List.of(new Field(COPIED, Kind.MATRIX),
             new Field(WEARS, Kind.REAL)));
-    private final Layout passed = new Layout("Passed", List.of(new Field("at", Kind.TRIPLE),
-            new Field("faces", Kind.TRIPLE), new Field("from", Kind.TRIPLE)));
+    private final Layout passed;
     private final Layout frame = new Layout("Frame", List.of(new Field("seen", Kind.MATRIX),
             new Field("sunTowards", Kind.TRIPLE), new Field("sun", Kind.TRIPLE), new Field("ambient", Kind.TRIPLE),
             new Field("sky", Kind.TRIPLE), new Field("ground", Kind.TRIPLE), new Field("beam", Kind.MATRIX),
@@ -45,13 +48,17 @@ public final class Laid {
 
     /** The layouts, for looks that ask rays where {@code rays}: each made here, once, and handed out from then on. */
     public Laid(final boolean rays) {
-        this(rays, false, false);
+        this(rays, false, false, false);
     }
 
-    private Laid(final boolean rays, final boolean pictures, final boolean slides) {
+    private Laid(final boolean rays, final boolean pictures, final boolean slides, final boolean turns) {
         this.rays = rays;
         this.pictures = pictures;
         this.slides = slides;
+        this.turns = turns;
+        this.passed = new Layout("Passed", Stream.concat(Stream.of(new Field("at", Kind.TRIPLE),
+                new Field("faces", Kind.TRIPLE), new Field("from", Kind.TRIPLE)), turns
+                ? Stream.of(new Field(TURNED, Kind.TRIPLE)) : Stream.of()).toList());
         this.point = new Layout("Point", also(List.of(new Field("point", Kind.TRIPLE), new Field("facing",
                 Kind.TRIPLE), new Field("on", Kind.TRIPLE)), new Field(LIES, Kind.REAL)));
         this.draw = new Layout("Draw", also(List.of(new Field("placed", Kind.MATRIX), new Field("coarsened",
@@ -90,17 +97,18 @@ public final class Laid {
     @Override
     public boolean equals(final Object other) {
         return other instanceof Laid laid && laid.rays == rays && laid.pictures == pictures
-                && laid.slides == slides;
+                && laid.slides == slides && laid.turns == turns;
     }
 
     @Override
     public int hashCode() {
-        return 4 * Boolean.hashCode(rays) + 2 * Boolean.hashCode(pictures) + Boolean.hashCode(slides);
+        return 8 * Boolean.hashCode(turns) + 4 * Boolean.hashCode(rays) + 2 * Boolean.hashCode(pictures)
+                + Boolean.hashCode(slides);
     }
 
     @Override
     public String toString() {
-        return "Laid[rays=" + rays + ", pictures=" + pictures + ", slides=" + slides + "]";
+        return "Laid[rays=" + rays + ", pictures=" + pictures + ", slides=" + slides + ", turns=" + turns + "]";
     }
 
     /** The layouts of looks that ask no rays: what any card draws. */
@@ -114,7 +122,7 @@ public final class Laid {
      * builds such looks.
      */
     public Laid asking(final boolean able) {
-        return new Laid(able, pictures, slides);
+        return new Laid(able, pictures, slides, turns);
     }
 
     /**
@@ -124,7 +132,7 @@ public final class Laid {
      * and with the same copies.
      */
     public Laid picturing(final boolean worn) {
-        return new Laid(rays, worn, slides);
+        return new Laid(rays, worn, slides, turns);
     }
 
     /**
@@ -134,7 +142,24 @@ public final class Laid {
      * are laid out alike either way, so what slides and what does not are drawn in one frame.
      */
     public Laid sliding(final boolean able) {
-        return new Laid(rays, pictures, able);
+        return new Laid(rays, pictures, able, turns);
+    }
+
+    /**
+     * The same layouts, for looks whose things are flat cards turned to the eye where {@code able}, each standing for
+     * something seen from any side ({@link com.example.fxsuite.vulkan.term.Allround}). A mesh for one is a flat square
+     * about its own middle, two across; a copy puts the middle where that of the thing it stands for is, and is as many
+     * times as big as the thing reaches from there; and the vertex shader turns the square to face the eye. It says
+     * besides, of each point, how far round the copy itself stands and how far it reaches ({@code turned}). What a
+     * point, a frame, a thing drawn and a copy are told is laid out alike either way. A copy stands upright.
+     */
+    public Laid turning(final boolean able) {
+        return new Laid(rays, pictures, slides, able);
+    }
+
+    /** Whether its looks' things are cards turned to the eye. */
+    public boolean turns() {
+        return turns;
     }
 
     /** Whether its looks' points slide. */
@@ -187,6 +212,11 @@ public final class Laid {
     /** Where a vertex shader takes a copy in: straight after a point's fields. */
     public int copyPlace() {
         return point().fields().size();
+    }
+
+    /** What of a point a look that colours takes: all of it; or, of a card turned to the eye, only where it is. */
+    public List<String> taking() {
+        return turns ? List.of("point") : point().fields().stream().map(Field::name).toList();
     }
 
     /** What of a point a look that colours nothing takes: where it is, with how it may slide, and no more. */

@@ -77,6 +77,20 @@ class WhatIsOnShowTest {
     }
 
     @Test
+    void treesShownAsImpostorsAreThoseOnShowAndNoneOfThemIsPlantedAsATreeToo() {
+        for (final Joined joined : List.of(Joined.IMPOSTOR, Joined.SEEN_THROUGH)) {
+            final OnShow shown = new OnShow(Subject.CLUMP, Kinds.PINE, Optional.empty(), true, 4, joined);
+            assertEquals(5, shown.pictured().size());
+            assertEquals(5, shown.planted().size(), "only those beside it, as grown");
+            assertTrue(shown.planted().stream().allMatch(tree -> tree.held().equals(Optional.of(Stage.FINE))));
+        }
+        assertEquals(0, new OnShow(Subject.CLUMP, Kinds.PINE, Optional.empty(), false).pictured().size());
+        final List<WoodDrawn.Planted> pair = Subject.PAIR.planted(Kinds.PINE, new Vec3(0, 0, 0), Optional.empty(), 4);
+        assertEquals(List.of(Kinds.BIRCH.first(), Kinds.OAK.first()), pair.stream().map(WoodDrawn.Planted::grown)
+                .toList(), "whatever kinds are chosen, a birch and the oak behind it");
+    }
+
+    @Test
     void theRunsOptionsAreReadByNameAndANameTheBenchHasNotIsRefused() {
         System.setProperty("bench.subject", "patch");
         System.setProperty("bench.kinds", "birch");

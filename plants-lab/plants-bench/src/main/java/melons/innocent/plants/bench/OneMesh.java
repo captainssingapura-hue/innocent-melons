@@ -108,7 +108,7 @@ final class OneMesh implements AutoCloseable {
 
     /** {@code shown} as one mesh, if that is how it is to be drawn: set making, unless it is made or being made. */
     void wanted(final OnShow shown) {
-        if (shown.joined() == Joined.APART) {
+        if (shown.joined().apart()) {
             return;
         }
         // where it stands and what stands beside it change nothing of the mesh
