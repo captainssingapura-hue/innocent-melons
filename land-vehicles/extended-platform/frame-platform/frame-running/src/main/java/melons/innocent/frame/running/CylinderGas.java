@@ -26,6 +26,7 @@ record CylinderGas(DieselFigures figures, TopFigures top) {
     /** Where its inlet valves shut, and where its brake's valve is long shut again. */
     private static final double SHUT = 570;
     private static final double PAST = 850;
+    private static final double TOP = 360;
     private static final Gas PULLING = new Gas(11 * BAR, 1_150);
     private static final Gas PULLED = new Gas(2.6 * BAR, 800);
     private static final Gas IDLING = new Gas(1.7 * BAR, 500);
@@ -44,8 +45,9 @@ record CylinderGas(DieselFigures figures, TopFigures top) {
      * @param at     when that was, in degrees of crank after it fired
      * @param half   for how many degrees more than half of that went through
      * @param after  what was left in it
+     * @param worked how much it worked on its piston meanwhile, in joules: less than nought squeezed by it
      */
-    record Went(double most, double at, double half, double[] after) {
+    record Went(double most, double at, double half, double[] after, double worked) {
     }
 
     /** What it lets out at {@code revs} when it has burnt all it can. */
@@ -67,6 +69,17 @@ record CylinderGas(DieselFigures figures, TopFigures top) {
     Went gulped(final double revs) {
         final double[] left = released(revs).after();
         return through(new Gas(left[0], left[1]), opens(), top.exhaust().times().shuts(), held(revs), revs, -1);
+    }
+
+    /**
+     * How hard it holds its crank back at {@code revs} with its brake on, evened out over its whole cycle, in newton
+     * metres: what squeezing its air costs, less what that gives back; pushing out what is left; and less what its air,
+     * pressed in, pushes it down with.
+     */
+    double holds(final double revs) {
+        final double drawn = boost(revs) * (room(SHUT) - room(TOP));
+        final double pushed = held(revs).pressed() * (room(TOP) - room(top.exhaust().times().shuts()));
+        return -(released(revs).worked() + gulped(revs).worked() + drawn + pushed) / (4 * Math.PI);
     }
 
     private double opens() {
@@ -96,6 +109,7 @@ record CylinderGas(DieselFigures figures, TopFigures top) {
         final int steps = (int) Math.round((to - from) / FINE);
         final double[] went = new double[steps];
         int most = 0;
+        double worked = 0;
         for (int k = 0; k < steps; k++) {
             final double at = from + k * FINE;
             final boolean out = pressed > outside.pressed();
@@ -108,12 +122,14 @@ record CylinderGas(DieselFigures figures, TopFigures top) {
             final double carried = went[k] * seconds * (out ? hot : outside.hot()) * GAS * GAMMA / (GAMMA - 1);
             final double next = room(at + FINE);
             final double energy = pressed * room(at) / (GAMMA - 1) - pressed * (next - room(at)) - carried;
+            worked += pressed * (next - room(at));
             pressed = energy * (GAMMA - 1) / next;
             mass -= went[k] * seconds;
             hot = pressed * next / (mass * GAS);
             most = way * went[k] > way * went[most] ? k : most;
         }
-        return new Went(went[most], from + most * FINE, half(went, most) * FINE, new double[] {pressed, hot});
+        return new Went(went[most], from + most * FINE, half(went, most) * FINE, new double[] {pressed, hot},
+                worked);
     }
 
     /** Over how many steps about step {@code most} it was more than half of that. */

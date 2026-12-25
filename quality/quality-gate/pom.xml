@@ -140,6 +140,18 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-running</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-engine-alone</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.frame</groupId>
             <artifactId>frame-driveline</artifactId>
             <version>0.1.0-SNAPSHOT</version>
@@ -148,6 +160,12 @@
         <dependency>
             <groupId>melons.innocent.frame</groupId>
             <artifactId>frame-diesel</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>frame-running</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>

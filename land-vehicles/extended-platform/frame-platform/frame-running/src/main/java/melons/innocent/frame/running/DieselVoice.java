@@ -87,7 +87,12 @@ public record DieselVoice(DieselBuild build, Motor motor) {
     /** Both heard, their chances drawn from {@code seed}. */
     public BlownVoice voice(final long seed) {
         return new BlownVoice(new PistonVoice(spec(), seed), new TurboVoice(turbocharger(), seed + 1),
-                new DieselBoost(motor.idle(), 1_100, motor.limit()));
+                boost());
+    }
+
+    /** How hard its turbocharger blows. */
+    DieselBoost boost() {
+        return new DieselBoost(motor.idle(), 1_100, motor.limit());
     }
 
     /** What it has that is a diesel's. */

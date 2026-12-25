@@ -32,6 +32,12 @@
             <groupId>melons.innocent.extended</groupId>
             <artifactId>xp-running</artifactId>
         </dependency>
+        <!-- an engine by itself, whatever it is -->
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-engine-alone</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <!-- when each cylinder fires -->
         <dependency>
             <groupId>melons.innocent.glm</groupId>

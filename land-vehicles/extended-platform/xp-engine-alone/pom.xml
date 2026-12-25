@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.extended</groupId>
+        <artifactId>extended-platform</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>xp-engine-alone</artifactId>
+
+    <description>
+        An engine by itself, whatever it is and whatever it will be put in: its parts and where each has got to when its
+        crank has turned, how hard it pulls and is held back by its own brake, and what it sounds like, all said once and
+        from the one engine. What a bench shows, a test stand measures and a vehicle is given. No card, no window and no
+        speakers.
+    </description>
+
+    <dependencies>
+        <!-- its parts, put together, and where each has got to -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-axles</artifactId>
+        </dependency>
+        <!-- how it runs, as figures -->
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-running</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- what an engine is heard by -->
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>sound-voices</artifactId>
+            <version>${engine.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

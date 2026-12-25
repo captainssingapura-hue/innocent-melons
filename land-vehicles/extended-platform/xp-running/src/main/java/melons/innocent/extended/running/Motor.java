@@ -10,9 +10,10 @@ package melons.innocent.extended.running;
  * @param drags   what turns it against its own friction and its shut throttle, in newton metres, standing
  * @param rising  how much more of that for each turn a minute
  * @param heavy   how hard it is to speed up, in kilogram square metres
+ * @param starter what it is started by
  */
 public record Motor(String name, Pulling pulling, double idle, double limit, double drags, double rising,
-                    double heavy) {
+                    double heavy, Starter starter) {
 
     /** How much sooner than evenly the throttle opens with the pedal; how soon it no longer holds the engine back. */
     private static final double SOONER = 1.5;
@@ -22,6 +23,12 @@ public record Motor(String name, Pulling pulling, double idle, double limit, dou
         if (!(idle > 0 && limit > idle && drags > 0 && rising >= 0 && heavy > 0)) {
             throw new IllegalArgumentException(name + ": it idles, and turns faster than that");
         }
+    }
+
+    /** One started as a car's or a pickup's is. */
+    public Motor(final String name, final Pulling pulling, final double idle, final double limit, final double drags,
+                 final double rising, final double heavy) {
+        this(name, pulling, idle, limit, drags, rising, heavy, new Starter());
     }
 
     /** What it takes to turn it at {@code revs}, its throttle shut and no fuel in it. */

@@ -25,6 +25,12 @@
             <groupId>melons.innocent.glm</groupId>
             <artifactId>glm-motorcycle</artifactId>
         </dependency>
+        <!-- an engine by itself, whatever it is -->
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-engine-alone</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <!-- the sound engine's voices: a piston engine's, from a plain spec -->
         <dependency>
             <groupId>melons.innocent.sound</groupId>
