@@ -13,10 +13,10 @@
     <artifactId>glm-voice</artifactId>
 
     <description>
-        The GLM motorcycle's twin as the sound engine hears it: when each cylinder fires, from the platform's own
-        firing of its crank and cam, 270 degrees and then 450; each cylinder's header, the collector, the muffler and
-        the tailpipe, from the motorcycle's own exhaust as it is drawn; made a piston voice's plain spec. What the ride
-        and the voice bench hear the twin by, so the two hear it one way. It uses nothing of the old engine's sound.
+        The GLM cars' and the motorcycle's engines as the sound engine hears them, and each by itself: when each cylinder
+        fires, from the platform's own firing of its crank and cam; its pipes, the motorcycle's from its own exhaust as it
+        is drawn; how hard it pulls; made a piston voice's plain spec. What the rides and the engine bench hear them by,
+        so all hear them one way. It uses nothing of the old engine's sound.
     </description>
 
     <dependencies>
@@ -24,6 +24,12 @@
         <dependency>
             <groupId>melons.innocent.glm</groupId>
             <artifactId>glm-motorcycle</artifactId>
+        </dependency>
+        <!-- a petrol engine by itself, its voice from its firing and its pipes -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-engine-alone</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
         </dependency>
         <!-- an engine by itself, whatever it is -->
         <dependency>

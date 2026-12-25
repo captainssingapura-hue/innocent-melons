@@ -183,8 +183,8 @@ public final class PistonVoice implements Voice<EngineFacts, PistonState> {
 
     /**
      * What leaves the tail: the pipes met, through the turbine where one is fitted, in the chamber, a bang in the pipe
-     * added, down the tail, into the air. A diesel lets out so much, so evenly, that what of it only streams out
-     * steadily is taken off, for that is not heard.
+     * added, down the tail, into the air. What of it only streams out steadily is taken off a diesel, which lets out so
+     * much, so evenly, and any other said to be so, for that is not heard.
      */
     private double exhaust(final Working working, final double popped) {
         double met = 0;
@@ -199,7 +199,7 @@ public final class PistonVoice implements Voice<EngineFacts, PistonState> {
         final double tail = working.tail.passed(chambered + popped, spec.tail());
         final double radiated = tail + RADIATES * (tail - working.memory[RADIATED]);
         working.memory[RADIATED] = tail;
-        return ringing.isEmpty() ? radiated : centred(radiated, working.memory, FLOW);
+        return ringing.isPresent() || spec.voicing().centred() ? centred(radiated, working.memory, FLOW) : radiated;
     }
 
     /**

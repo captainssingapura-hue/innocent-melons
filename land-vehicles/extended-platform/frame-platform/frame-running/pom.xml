@@ -32,6 +32,12 @@
             <groupId>melons.innocent.extended</groupId>
             <artifactId>xp-running</artifactId>
         </dependency>
+        <!-- a petrol engine by itself, its voice from its firing and its pipes -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-engine-alone</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <!-- an engine by itself, whatever it is -->
         <dependency>
             <groupId>melons.innocent.extended</groupId>

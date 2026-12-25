@@ -2,6 +2,8 @@ package melons.innocent.frame.running;
 
 import melons.innocent.frame.driveline.PickupEngine;
 import melons.innocent.frame.spec.FrameSize;
+import melons.innocent.glm.alone.PipedVoice;
+import melons.innocent.glm.alone.Pipes;
 import melons.innocent.sound.voices.PistonSpec;
 import melons.innocent.sound.voices.Turbine;
 import melons.innocent.sound.voices.Voicing;
@@ -32,7 +34,8 @@ public record PickupVoice(PickupEngine engine) {
         }
         final boolean blown = engine == PickupEngine.V6;
         return new PipedVoice("the pickup's " + engine.title(), engine.figures(),
-                new Pipes(12, 16, 21, 310, 0.030, 6.4, 75, blown ? 90 : 55), new PickupWorks(engine, 1).motor(),
+                new Pipes(12, 16, 21, 310, 0.030, 6.4, 75, blown ? 90 : 55), PipedVoice.Meets.BACK,
+                new PickupMotor(engine).motor(),
                 blown ? new Turbine(TAKES) : new Turbine(), new Voicing(3, 0.3, blown ? 0.3 : 0.55, 0.3)).spec();
     }
 }

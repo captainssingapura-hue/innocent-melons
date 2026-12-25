@@ -1,7 +1,10 @@
 package melons.innocent.frame.running;
 
 import melons.innocent.frame.driveline.HeavyPipes;
+import melons.innocent.frame.driveline.PickupEngine;
 import melons.innocent.frame.spec.FrameSize;
+import melons.innocent.glm.alone.PipedVoice;
+import melons.innocent.glm.alone.Pipes;
 import melons.innocent.glm.engine.TruckEngines;
 import melons.innocent.sound.voices.PistonSpec;
 import melons.innocent.sound.voices.Turbine;
@@ -24,6 +27,7 @@ public record HeavyVoice() {
                 .lengths();
         return new PipedVoice("the heavy pickup's V8", new TruckEngines().v8(),
                 new Pipes(12, made.right(), made.left(), made.tail(), made.room(), made.across(), made.after(), 70),
-                new HeavyWorks(HeavyAxles.STANDARD, 1).motor(), new Turbine(), new Voicing(3.6, 0.3, 0.45, 0.3)).spec();
+                PipedVoice.Meets.BACK, new PickupMotor(PickupEngine.TRUCK_V8).motor(), new Turbine(),
+                new Voicing(3.6, 0.3, 0.45, 0.3)).spec();
     }
 }

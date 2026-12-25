@@ -1,12 +1,12 @@
 package melons.innocent.rack.vehicles;
 
+import melons.innocent.extended.alone.EngineRuns;
 import melons.innocent.extended.running.Axles;
 import melons.innocent.extended.running.Works;
 import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.Spinning;
 import melons.innocent.extended.travel.Turns;
 import melons.innocent.rack.loads.Resting;
-import melons.innocent.sound.voices.PistonSpec;
 
 import java.util.List;
 import java.util.Map;
@@ -17,8 +17,8 @@ public interface Running extends Moving {
     /** What makes it go. */
     Works works();
 
-    /** Its engine as it is heard. */
-    PistonSpec voice();
+    /** Its engine: what makes it go pulls as this does, and this is what is heard of it. */
+    EngineRuns<?> engine();
 
     /** How much air it pushes, in square metres: its drag's share of its front. */
     double air();

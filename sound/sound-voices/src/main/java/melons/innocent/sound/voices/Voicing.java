@@ -10,14 +10,21 @@ package melons.innocent.sound.voices;
  * @param thump   how much of the firings' thump through the engine
  * @param breath  how much of the intake
  * @param pops    how strong a bang in the pipe is, against the twin's
+ * @param centred whether what of the exhaust only streams out steadily is taken off, for that is not heard: of many
+ *                cylinders firing evenly it is much, and would drive the whole into its limit
  */
-public record Voicing(double exhaust, double thump, double breath, double pops) {
+public record Voicing(double exhaust, double thump, double breath, double pops, boolean centred) {
 
     public Voicing {
         if (!(exhaust >= 0 && thump >= 0 && breath >= 0 && exhaust + thump + breath > 0 && pops >= 0)) {
             throw new IllegalArgumentException("something of an engine heard: " + exhaust + ", " + thump + ", "
                     + breath + ", " + pops);
         }
+    }
+
+    /** One with what streams out steadily left in. */
+    public Voicing(final double exhaust, final double thump, final double breath, final double pops) {
+        this(exhaust, thump, breath, pops, false);
     }
 
     /** As the twin was first heard. */

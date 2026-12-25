@@ -1,4 +1,4 @@
-package melons.innocent.frame.running;
+package melons.innocent.glm.alone;
 
 /**
  * An engine's exhaust and its way in, as what is heard of them depends on: how long and how wide. In centimetres, and
@@ -25,7 +25,7 @@ public record Pipes(double port, double right, double left, double tail, double 
     }
 
     /** How wide the pipe after the silencer is inside, its area in square metres. */
-    double neck() {
+    public double neck() {
         return Math.PI * across * across / 4 / 10_000;
     }
 }

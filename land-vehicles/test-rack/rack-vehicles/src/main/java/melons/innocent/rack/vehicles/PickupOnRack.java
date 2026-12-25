@@ -1,5 +1,6 @@
 package melons.innocent.rack.vehicles;
 
+import melons.innocent.extended.alone.EngineRuns;
 import melons.innocent.extended.running.Axles;
 import melons.innocent.extended.running.Works;
 import melons.innocent.extended.travel.Posture;
@@ -13,7 +14,7 @@ import melons.innocent.frame.driveline.DrivenPickup;
 import melons.innocent.frame.driveline.FrontDrive;
 import melons.innocent.frame.driveline.RearDrive;
 import melons.innocent.frame.driveline.TurningParts;
-import melons.innocent.frame.running.PickupVoice;
+import melons.innocent.frame.running.PickupAlone;
 import melons.innocent.frame.running.PickupWorks;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.frame.spec.Station;
@@ -26,7 +27,6 @@ import melons.innocent.rack.spec.Foot;
 import melons.innocent.rack.spec.Hold;
 import melons.innocent.rack.spec.Stance;
 import melons.innocent.rack.spec.Stand;
-import melons.innocent.sound.voices.PistonSpec;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -79,8 +79,8 @@ public record PickupOnRack(Chassis.Made made) implements Running {
     }
 
     @Override
-    public PistonSpec voice() {
-        return new PickupVoice(made.chassis().engine()).spec();
+    public EngineRuns<?> engine() {
+        return new PickupAlone(made.chassis().engine()).runs();
     }
 
     @Override
