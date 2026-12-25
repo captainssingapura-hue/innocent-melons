@@ -46,6 +46,7 @@ public record Finishes(Map<Group, Coat> coats, Map<Material, Coat> bare, Map<Str
                 Material.IRON, new Coat(Coat.Kind.GUN_METAL),
                 Material.ALUMINIUM, new Coat(Coat.Kind.ALUMINIUM),
                 Material.TITANIUM, new Coat(Coat.Kind.TITANIUM),
+                Material.LEAD, new Coat(Coat.Kind.GUN_METAL),
                 Material.RUBBER, new Coat(Coat.Kind.RUBBER, "#1b1d20"),
                 Material.PLASTIC, new Coat(Coat.Kind.RUBBER, "#2a2d31"),
                 Material.GLASS, new Coat(Coat.Kind.GLASS)), Map.of());
@@ -68,6 +69,7 @@ public record Finishes(Map<Group, Coat> coats, Map<Material, Coat> bare, Map<Str
                 Map.entry(Group.DRIVELINE, new Coat(Coat.Kind.GUN_METAL)),
                 Map.entry(Group.FUEL, new Coat(Coat.Kind.GLOSS_PAINT, "#1b1c1f")),
                 Map.entry(Group.COOLING, new Coat(Coat.Kind.GLOSS_PAINT, "#1b1c1f")),
+                Map.entry(Group.COUPLING, new Coat(Coat.Kind.GLOSS_PAINT, "#26282b")),
                 Map.entry(Group.ENGINE, new Coat(Coat.Kind.GLOSS_PAINT, "#2b2d30")),
                 Map.entry(Group.COVERS, new Coat(Coat.Kind.GLOSS_PAINT, "#2b2d30")),
                 Map.entry(Group.BODYWORK, new Coat(Coat.Kind.METALLIC_PAINT, "#1d2a4c")),

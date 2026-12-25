@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.BandJoint;
 import melons.innocent.extended.engine.GasPiping;
+import melons.innocent.extended.engine.ThermostatHousing;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Joining;
@@ -19,9 +20,9 @@ import java.util.List;
 
 /**
  * What cools some of a diesel's burnt gas and puts it in with its air again, on the rest of the engine: on its head's
- * right, over the exhaust manifold, what gathers its water; strapped to that its cooler, the gas brought up to it from
- * the manifold's front half; and the pipes that take that across the engine's front and back along its left into the
- * inlet manifold. Made once and its parts kept.
+ * right, over the exhaust manifold, what gathers its water, and on the front of that what its thermostat is in;
+ * strapped to that its cooler, the gas brought up to it from the manifold's front half; and the pipes that take that
+ * across the engine's front and back along its left into the inlet manifold. Made once and its parts kept.
  */
 public final class GasCooling {
 
@@ -70,6 +71,9 @@ public final class GasCooling {
         final Part gallery = figures.gallery().part(called("water manifold"), feet, RIGHT, figures.ends(),
                 figures.straps(), at.y() - feet.getFirst().y(), figures.water());
         join(head, "water 1", gallery, "foot 1", Joining.BOLTED);
+        final Part housing = figures.housing().part(called("thermostat housing"), gallery.point("front").at(),
+                figures.gallery().outside());
+        join(gallery, "front", housing, ThermostatHousing.ON, Joining.BOLTED);
         final Part cooler = figures.cooler().part(called("exhaust gas cooler"), at, HeadPlan.ALONG, LEFT,
                 figures.water().stream().map(z -> z - at.z()).toList());
         for (int k = 1; k <= figures.straps().size(); k++) {

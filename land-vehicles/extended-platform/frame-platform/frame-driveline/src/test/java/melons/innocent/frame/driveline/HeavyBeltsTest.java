@@ -2,6 +2,7 @@ package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.belts.BeltLayout;
+import melons.innocent.extended.cooling.Radiator;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.frame.axles.RollingFrame;
@@ -70,10 +71,10 @@ class HeavyBeltsTest {
 
     @Test
     void itsRadiatorAsBigAsItsListingAndOverTheRails() {
-        final Radiator radiator = cooling.support().radiator();
+        final Radiator radiator = cooling.radiator();
         assertEquals(29.4, 2 * radiator.size().half() / INCH, 0.1);
         assertEquals(26.5, radiator.size().high() / INCH, 0.1);
-        assertTrue(radiator.bottom() > driven.rolling().frame().upright().at(radiator.along()).far() + 3);
+        assertTrue(radiator.bottom() > driven.rolling().frame().upright().at(radiator.middle().z()).far() + 3);
         assertTrue(radiator.inlet().at().x() < 0 && radiator.outlet().at().x() > 0, "in on the left, out on the right");
         assertTrue(radiator.inlet().at().y() > radiator.outlet().at().y() + 45, "in high, out low");
     }
@@ -86,7 +87,7 @@ class HeavyBeltsTest {
         final double reach = cooling.fan().fan().form().points().stream()
                 .mapToDouble(p -> Math.hypot(p.x() - middle.x(), p.y() - middle.y())).max().orElseThrow();
         assertTrue(ring - reach > 1.4, "clear by " + (ring - reach));
-        final Radiator radiator = cooling.support().radiator();
+        final Radiator radiator = cooling.radiator();
         final double up = Math.abs(middle.y() - radiator.middle().y());
         assertTrue(up + ring < radiator.size().high() / 2 && ring < radiator.size().half(), "no wider than the core");
     }
@@ -108,7 +109,7 @@ class HeavyBeltsTest {
         assertEquals(5, weighing.kilograms(belts.held().alternator()), 2);
         assertEquals(5, weighing.kilograms(belts.held().compressor()), 2);
         assertEquals(4.5, weighing.kilograms(cooling.fan().clutch()), 1.5);
-        final Radiator radiator = cooling.support().radiator();
+        final Radiator radiator = cooling.radiator();
         final double all = weighing.kilograms(radiator.core()) + weighing.kilograms(radiator.tanks());
         assertTrue(all > 3.5 && all < 9, "without its fins or its water: " + all);
     }

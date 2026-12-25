@@ -1,6 +1,7 @@
 package melons.innocent.frame.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.frame.spec.CouplingMounts;
 import melons.innocent.frame.spec.EndBar;
 import melons.innocent.frame.spec.EyeHanger;
 import melons.innocent.frame.spec.GussetedCrossmember;
@@ -21,9 +22,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A truck's frame as far as it is made: its two rails, the crossmembers bolted between them by their plates, the bar
- * under the radiator, what closes it at its back, ahead of the rails their horns and the bumper's crossmember, and what
- * its axles are carried by; put together from the crossmember the first rear axle hangs by.
+ * A truck's frame as far as it is made: its two rails, the crossmembers bolted between them by their plates, the bars
+ * under the radiator and the engine, what the engine stands on, what closes it at its back, ahead of the rails their
+ * horns and the bumper's crossmember, and what its axles, its exhaust, its tanks and its coupling are carried by; put
+ * together from the crossmember the first rear axle hangs by.
  *
  * @param frame the frame's figures
  */
@@ -50,7 +52,10 @@ public record TruckLadder(TruckFrame frame) {
             joined.add(on(beam, BeamBar.OVER, new Gusset(frame, c, true).part(), Gusset.CORNER));
             joined.add(on(beam, BeamBar.UNDER, new Gusset(frame, c, false).part(), Gusset.CORNER));
         }
-        joined.add(on(rail, TruckFrame.RADIATOR, new RadiatorBar(frame).part(), BeamBar.RAIL));
+        frame.dipped().forEach(bar -> joined.add(on(rail, bar.name(), new DippedBar(frame, bar).part(),
+                BeamBar.RAIL)));
+        frame.mounts().forEach(by -> joined.add(on(rail, by.name(), new MountStand(frame, by).part(),
+                MountStand.RAIL)));
         joined.add(on(rail, EndBar.NAME, new ClosingBar(frame).part(), BeamBar.RAIL));
         joined.add(on(rail, Horn.NAME, horn, FrontHorn.RAIL));
         for (final EyeHanger hanger : List.of(frame.steer().front(), frame.steer().back())) {
@@ -59,8 +64,27 @@ public record TruckLadder(TruckFrame frame) {
         joined.add(on(rail, frame.steer().damper().name(), new RailStud(frame, frame.steer().damper()).part(),
                 RailStud.RAIL));
         frame.rear().forEach(by -> joined.addAll(rear(rail, by)));
+        frame.exhaust().arms().forEach(by -> joined.add(on(rail, by.name(), new ExhaustArm(frame, by).part(),
+                ExhaustArm.RAIL + ", right")));
+        frame.exhaust().pipes().forEach(by -> joined.add(on(rail, by.name(), new RingHanger(frame, by).part(),
+                RingHanger.RAIL + ", right")));
+        joined.addAll(hung(rail));
+        frame.coupling().ifPresent(by -> joined.add(on(rail, CouplingMounts.ANGLE, new CouplingAngle(frame, by).part(),
+                CouplingAngle.RAIL)));
         joined.add(on(horn, FrontHorn.BUMPER, new FrontBar(frame).part(), FrontBar.HORN));
         return new Platform("The truck's frame, so far", root, joined);
+    }
+
+    /** What the tanks are carried by, on the {@code rail}. */
+    private List<Connection> hung(final Part rail) {
+        final List<Connection> joined = new ArrayList<>();
+        frame.hung().cradles().forEach(by -> joined.add(on(rail, by.name(), new TankCradle(frame, by).part(),
+                TankCradle.RAIL)));
+        frame.hung().rings().forEach(by -> joined.add(on(rail, by.name(), new RingHanger(frame, by).part(),
+                RingHanger.RAIL + ", right")));
+        joined.add(on(rail, frame.hung().tray().name(), new HungTray(frame, frame.hung().tray()).part(),
+                HungTray.RAIL + ", right"));
+        return joined;
     }
 
     /** What a rear axle is carried by, on the {@code rail}. */

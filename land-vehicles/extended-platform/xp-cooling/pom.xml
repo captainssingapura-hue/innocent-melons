@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.extended</groupId>
+        <artifactId>extended-platform</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>xp-cooling</artifactId>
+
+    <description>
+        What keeps an engine cool, each part made to its own figures: a radiator and what holds it, a cooler for the air
+        it is pressed full of, a fan the engine turns, its shroud, and hoses. For any vehicle's, large or small. No card,
+        no window.
+    </description>
+
+    <dependencies>
+        <!-- the kinds of part any vehicle runs on, what cools it among them -->
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-existences</artifactId>
+        </dependency>
+        <!-- a part made where it stands, and which way an opening faces -->
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-axles</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.vehiclelab</groupId>
+            <artifactId>vl-forms</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

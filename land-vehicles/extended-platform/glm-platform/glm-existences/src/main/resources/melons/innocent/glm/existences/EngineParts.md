@@ -405,6 +405,10 @@ What cools the oil with the engine's water before it is fed round again.
 
 What moves the water through the block, the heads and the radiator.
 
+## ThermostatHousing
+
+Holds the thermostat, which keeps the water from the radiator until the engine is warm.
+
 ## InletManifolds
 
 What shares the air out to every cylinder's inlet port.

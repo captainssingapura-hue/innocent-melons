@@ -63,7 +63,7 @@ One of those that only keep a long truck's rails apart, evenly between the gearb
 
 ## RadiatorCrossmember
 
-A truck's under its radiator: bolted between the rails' front ends, it dips deep, and the radiator stands on it.
+A truck's just behind its radiator: bolted between the rails' front ends, it dips deep, clear of the engine's front.
 
 ## BumperCrossmember
 
@@ -149,6 +149,30 @@ What a fuel tank is held up against and its straps are bolted to, on a crossmemb
 ## ExhaustHook
 
 A rod on a crossmember that a rubber the exhaust hangs by is pushed onto.
+
+## ExhaustBracket
+
+Out or down from a truck's rail, that the box its gas is cleaned in, or its tailpipe, is bolted to.
+
+## ExhaustFluidTankBracket
+
+A tray on a plate down from a truck's rail, that the tank of the fluid its exhaust is cleaned with stands on.
+
+## AirTankBracket
+
+A ring on a plate down from a truck's rail, that an air tank is held in.
+
+## BatteryBearer
+
+A bar across between a truck's rails, that the box its batteries are in stands on.
+
+## CouplingAngle
+
+An angle along a truck's rail outside, flush with its top, that what it draws its trailer by is bolted to.
+
+## CouplingPlate
+
+A plate across a truck's rails on those angles, that the coupling stands on.
 
 ## AntiRollBarBracket
 

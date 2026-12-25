@@ -9,6 +9,7 @@ import melons.innocent.frame.driveline.Chassis;
 import melons.innocent.frame.driveline.PickupEngine;
 import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.frame.spec.PickupFrame;
+import melons.innocent.frame.truck.TruckChassis;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.PartAt;
@@ -28,8 +29,8 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Each vehicle on the light rack: it takes it, every tyre stands on its pan, and nothing of the rack is where any of
- * the vehicle is, held or let go.
+ * Each vehicle on the rack for it, the truck on the heavy one, the rest on the light: it takes it, every tyre stands on
+ * its pan, and nothing of the rack is where any of the vehicle is, held or let go.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class OnTheRackTest {
@@ -39,15 +40,17 @@ class OnTheRackTest {
     }
 
     private Stream<OnRack> vehicles() {
-        return Stream.concat(Stream.of(new GlmOnRack(), new PickupOnRack(new Chassis(new PickupFrame(FrameSize.HEAVY),
-                PickupEngine.TRUCK_V8, SprungOn.LEAVES).made())), Arrays.stream(SprungOn.values()).map(s ->
+        return Stream.concat(Stream.of(new GlmOnRack(), new TruckOnRack(new TruckChassis().made()),
+                new PickupOnRack(new Chassis(new PickupFrame(FrameSize.HEAVY), PickupEngine.TRUCK_V8, SprungOn.LEAVES)
+                        .made())), Arrays.stream(SprungOn.values()).map(s ->
                 new PickupOnRack(new Chassis(new PickupFrame(), PickupEngine.V8, s).made())));
     }
 
     @ParameterizedTest
     @MethodSource("vehicles")
     void standsOnItAndNothingOfItInTheRacksWay(final OnRack vehicle) {
-        final RackSet free = new RackSet(RackSize.LIGHT.figures(), vehicle.stance());
+        final RackSet free = new RackSet((vehicle instanceof TruckOnRack ? RackSize.HEAVY : RackSize.LIGHT)
+                .figures(), vehicle.stance());
         assertEquals(List.of(), free.problems());
         final Assembled own = vehicle.assembled();
         for (final RackSet set : List.of(free, free.holding(true))) {

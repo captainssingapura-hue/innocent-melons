@@ -80,7 +80,7 @@ public record DrivenFrame(RollingFrame rolling, EngineFigures figures) implement
     @Override
     public List<Spinning> ahead() {
         final BeltTurning belt = new BeltTurning(engine(), new BeltDriven(engine()).layout());
-        final Vec3 fan = new Fans(new Cooling(new BeltDriven(engine())).support().radiator()).motor();
+        final Vec3 fan = new Fans(new Cooling(new BeltDriven(engine())).radiator()).motor();
         return List.of(belt.of(BeltDriven.CRANK, BeltLayout.What.CRANK),
                 belt.of(Accessories.IDLER, BeltLayout.What.IDLER),
                 belt.of(BeltDriven.ALTERNATOR, BeltLayout.What.ALTERNATOR),

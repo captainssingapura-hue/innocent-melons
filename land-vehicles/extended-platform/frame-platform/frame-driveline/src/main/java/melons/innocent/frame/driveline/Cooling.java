@@ -1,6 +1,8 @@
 package melons.innocent.frame.driveline;
 
 import melons.innocent.extended.belts.WaterPump;
+import melons.innocent.extended.cooling.Hose;
+import melons.innocent.extended.cooling.Radiator;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.glm.core.Connection;
@@ -26,14 +28,18 @@ public record Cooling(BeltDriven driven) {
     private static final double BORE = 1.935;
     private static final double BENT = 9;
 
-    RadiatorSupport support() {
-        return new RadiatorSupport(driven.engine().frame());
+    Radiator radiator() {
+        return held().support().radiator();
+    }
+
+    private PickupRadiator held() {
+        return new PickupRadiator(driven.engine().frame());
     }
 
     /** From the pump up over the belt, across to the right and ahead. */
     Hose upper() {
         final Flange from = driven.pump().outlet();
-        final Flange to = support().radiator().inlet();
+        final Flange to = radiator().inlet();
         return new Hose(UPPER, from, to, List.of(from.at().plus(from.way().times(13)),
                 to.at().plus(to.way().times(5))), BORE, BENT);
     }
@@ -41,16 +47,16 @@ public record Cooling(BeltDriven driven) {
     /** From the pump ahead over the belt and down to the left. */
     Hose lower() {
         final Flange from = driven.pump().inlet();
-        final Flange to = support().radiator().outlet();
+        final Flange to = radiator().outlet();
         return new Hose(LOWER, from, to, List.of(from.at().plus(from.way().times(9)),
                 to.at().plus(to.way().times(5.5))), BORE, BENT);
     }
 
     /** How its parts are joined to what is {@code made} so far, and to each other. */
     List<Connection> joined(final InFrame made) {
-        final List<Connection> joined = new ArrayList<>(support().joined(made));
+        final List<Connection> joined = new ArrayList<>(held().joined(made));
         final Part tanks = joined.getLast().carrier();
-        final Fans fans = new Fans(support().radiator());
+        final Fans fans = new Fans(radiator());
         final Part shroud = fans.shroud();
         final Part pump = made.named(WaterPump.NAME);
         joined.add(new Connection(Fans.SHROUD + " on the radiator", tanks, "middle", shroud, "radiator",

@@ -82,6 +82,23 @@ Locks a front wheel's hub to its shaft, or lets it go, so that the shafts stand 
 
 Runs from the divider through the first of two driven axles, over its gears, to turn the second.
 
+## MidshipShaft
+
+The first of two shafts where one from the gearbox to the axle would be long enough to whirl: a joint at its front, a
+bearing round its back, and the next shaft bolted behind that.
+
+## MidshipBearing
+
+What a midship shaft's back turns in.
+
+## BearingCushion
+
+The rubber round a midship shaft's bearing, which keeps its shaking out of the frame.
+
+## BearingHanger
+
+What holds a midship shaft's bearing under a crossmember.
+
 ## EngineMounting
 
 What holds the engine and its gearbox in the vehicle.

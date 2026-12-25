@@ -1,6 +1,7 @@
 package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.model.TruckLadder;
 import melons.innocent.frame.spec.TruckFrame;
 import melons.innocent.glm.core.Assembled;
@@ -65,6 +66,19 @@ public record RollingTruck(TruckFrame frame) {
 
     private List<TandemRear> rears() {
         return frame.rear().stream().map(by -> new TandemRear(new TandemPoints(frame, by))).toList();
+    }
+
+    /** What the propeller shaft from the gearbox turns, standing; the part that has it; and that one's point there. */
+    public Flange flange() {
+        return rears().getFirst().flange();
+    }
+
+    public String driven() {
+        return rears().getFirst().driven();
+    }
+
+    public String drivenAt() {
+        return AxleGears.DRIVEN;
     }
 
     /** Where its right wheels stand and on which tyres. */

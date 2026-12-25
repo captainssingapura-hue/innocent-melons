@@ -39,23 +39,19 @@ public final class DieselAlone implements EngineAlone<BlownVoice.State> {
     private final DieselSoFar six;
     private final Assembled built;
     private final List<PartAt> moving;
-    private final Motor motor;
-    private final Retarder brake;
-    private final DieselVoice voice;
+    private final DieselRuns runs;
 
     /** One made to {@code build}, pulling as {@code motor} does. */
     public DieselAlone(final DieselBuild build, final Motor motor) {
         this.six = new DieselSoFar(build);
         this.built = new Assembly(six.platform()).assembled();
         this.moving = built.placed().keySet().stream().filter(p -> six.moves(p.part())).toList();
-        this.motor = motor;
-        this.brake = new DieselBrake(build, motor.limit()).retarder();
-        this.voice = new DieselVoice(build, motor);
+        this.runs = new DieselRuns(build, motor);
     }
 
     @Override
     public String title() {
-        return "The truck's diesel six";
+        return runs.title();
     }
 
     @Override
@@ -88,26 +84,26 @@ public final class DieselAlone implements EngineAlone<BlownVoice.State> {
 
     @Override
     public Motor motor() {
-        return motor;
+        return runs.motor();
     }
 
     @Override
     public Optional<Retarder> brake() {
-        return Optional.of(brake);
+        return runs.brake();
     }
 
     @Override
     public OptionalDouble boost(final EngineFacts facts) {
-        return OptionalDouble.of(voice.boost().apply(facts).boost());
+        return runs.boost(facts);
     }
 
     @Override
     public PistonSpec spec() {
-        return voice.spec();
+        return runs.spec();
     }
 
     @Override
     public BlownVoice voice(final long seed) {
-        return voice.voice(seed);
+        return runs.voice(seed);
     }
 }

@@ -57,7 +57,7 @@ public record EngineParts() {
                 new Transmission.FreeGear(), new Transmission.SlidingGear(), new Transmission.ShiftDrum(),
                 new Transmission.ShiftFork(), new Transmission.ShiftShaft(), new Transmission.OutputPulley(),
                 new OilSump(), new OilPump(), new OilCooler(), new WaterPump(), new InletManifold(),
-                new InletManifoldForInline(), new FuelPump(), new AirCompressor(),
+                new InletManifoldForInline(), new FuelPump(), new AirCompressor(), new ThermostatHousing(),
                 new AirAndFuel.TurbineHousing(), new AirAndFuel.TurbineWheel(), new AirAndFuel.BearingHousing(),
                 new AirAndFuel.CompressorCover(), new AirAndFuel.CompressorWheel(), new AirAndFuel.FuelInjector(),
                 new AirAndFuel.FuelConnector(), new AirAndFuel.FuelRail(), new AirAndFuel.FuelPipe(),
@@ -222,6 +222,7 @@ public record EngineParts() {
     public record OilPump() implements Leaf<Fluids> { public Fluids parent() { return new Fluids(); } }
     public record OilCooler() implements Leaf<Fluids> { public Fluids parent() { return new Fluids(); } }
     public record WaterPump() implements Leaf<Fluids> { public Fluids parent() { return new Fluids(); } }
+    public record ThermostatHousing() implements Leaf<Fluids> { public Fluids parent() { return new Fluids(); } }
     public record InletManifolds() implements L2<Fluids> { public Fluids parent() { return new Fluids(); } }
     public record InletManifold() implements Leaf<InletManifolds> {
         public InletManifolds parent() { return new InletManifolds(); }

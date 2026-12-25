@@ -1,6 +1,8 @@
 package melons.innocent.frame.running;
 
+import melons.innocent.extended.alone.EngineRuns;
 import melons.innocent.extended.running.Gearboxes;
+import melons.innocent.extended.running.HaulWorks;
 import melons.innocent.extended.running.Hauler;
 import melons.innocent.extended.running.Motor;
 import melons.innocent.extended.running.Pulling;
@@ -35,6 +37,21 @@ public record TruckHaul() {
     private static final double SOONER = 1.1;
     /** How many of its gears it goes over at once at most. */
     private static final int OVER = 3;
+
+    /**
+     * What makes it go with a lever over its gearbox, its engine running as {@code runs}, as heavy as each step says. In
+     * its gear for going back the gearbox's first shaft turns {@code back} times to its last one's once.
+     */
+    public HaulWorks works(final EngineRuns<?> runs, final double back) {
+        final Hauler truck = hauler();
+        return new HaulWorks(runs.motor(), runs.brake(), truck.own().gears(), truck.shifting(), back,
+                truck.haul(truck.own(), false));
+    }
+
+    /** How much air it pushes, its trailer behind it, in square metres: an estimate. */
+    public double air() {
+        return AIR;
+    }
 
     /** The truck with its trailer. */
     public Hauler hauler() {

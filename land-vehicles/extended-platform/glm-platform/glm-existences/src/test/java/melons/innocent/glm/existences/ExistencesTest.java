@@ -28,8 +28,8 @@ class ExistencesTest {
         assertEquals(List.of(), new Existences().problems());
         assertEquals(List.of("engine parts", "motorcycle parts"),
                 new Existences().trees().stream().map(Taxonomy::name).toList());
-        assertEquals(120, parts.leaves().size());
-        assertEquals(147, parts.nodes().size());
+        assertEquals(121, parts.leaves().size());
+        assertEquals(148, parts.nodes().size());
         assertEquals(46, bike.leaves().size());
         assertEquals(71, bike.nodes().size());
         assertEquals("What turns one head's cams from the crank, up its own cylinder's side.",

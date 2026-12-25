@@ -2,6 +2,9 @@ package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.cooling.DeepShroud;
+import melons.innocent.extended.cooling.EngineFan;
+import melons.innocent.extended.cooling.Radiator;
 import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.glm.core.Group;
@@ -28,8 +31,8 @@ import java.util.Map;
  */
 record Fans(Radiator radiator) {
 
-    static final String SHROUD = "fan shroud";
-    static final String FAN = "cooling fan";
+    static final String SHROUD = DeepShroud.SHROUD;
+    static final String FAN = EngineFan.FAN;
     private static final Making PLASTIC = new Making(new Made(Material.PLASTIC, true));
     private static final int ROUND = 48;
     private static final Vec3 ACROSS = new Vec3(1, 0, 0);

@@ -37,19 +37,19 @@ class TruckFrameTest {
 
     @Test
     void itsCrossmembersByTheAxlesAsFarAheadOfThemAsAreDrawn() {
-        assertEquals(List.of(-55.0, -290.0, -376.325, -462.65, -592.15), frame.crossmembers().stream()
+        assertEquals(List.of(-320.0, -462.65, -592.15), frame.crossmembers().stream()
                 .map(GussetedCrossmember::along).map(a -> Math.round(a * 1000) / 1000.0).toList());
         assertEquals("first axle crossmember", frame.root().name());
     }
 
     /** The day cab's, the two shorter sleepers', the longest there is; and two axles, the wheelbase of a European. */
     @ParameterizedTest
-    @CsvSource({"442.5,129.5,3", "492.5,129.5,4", "542.5,129.5,4", "717.5,129.5,6", "370,0,2", "600,0,4"})
+    @CsvSource({"442.5,129.5,2", "492.5,129.5,2", "542.5,129.5,3", "717.5,129.5,4", "370,0,1", "600,0,3"})
     void atAnyWheelbaseNoneOfThemTooFarFromTheNextNorTooNear(final double wheelbase, final double spread,
                                                             final int many) {
         final List<GussetedCrossmember> all = new TruckFrame(wheelbase, spread).crossmembers();
         assertEquals(many, all.size());
-        for (int k = 2; k < all.size(); k++) {
+        for (int k = 1; k < all.size(); k++) {
             final double gap = all.get(k - 1).along() - all.get(k).along();
             assertTrue(gap >= 60 && gap <= 150, all.get(k).name() + ": " + gap);
         }

@@ -8,7 +8,7 @@ package melons.innocent.extended.running;
  * @param speed  how fast its wheels' treads go, in metres a second; less than nought backward
  * @param pushes how hard they push, in newtons; less than nought where the engine holds back
  */
-public record Going(Engine engine, Box box, double speed, double pushes) {
+public record Going(Engine engine, Box box, double speed, double pushes) implements Moment {
 
     /**
      * Its engine.
@@ -62,6 +62,11 @@ public record Going(Engine engine, Box box, double speed, double pushes) {
     /** Parked, its engine off. */
     public Going() {
         this(new Engine(), new Box(), 0, 0);
+    }
+
+    @Override
+    public Going going() {
+        return this;
     }
 
     /** How fast it goes, in kilometres an hour. */

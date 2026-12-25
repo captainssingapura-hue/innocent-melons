@@ -14,6 +14,7 @@ public enum Material {
     ALUMINIUM("Aluminium", true, 2_700, 70, 220),
     TITANIUM("Titanium", true, 4_430, 114, 880),
     RUBBER("Rubber", false, 1_100, 0.005, 15),
+    LEAD("Lead", true, 11_340, 16, 12),
     PLASTIC("Plastic", false, 1_350, 9, 150),
     GLASS("Glass", false, 2_500, 70, 45);
 

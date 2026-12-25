@@ -65,7 +65,7 @@ class TopEndTest {
         final DieselSoFar whole = new DieselSoFar(new TruckBuilds().six());
         final Assembled all = new Assembly(whole.platform()).assembled();
         assertEquals(List.of(), all.problems(1e-6));
-        assertEquals(70 + parts.size() + 15 + 11 + 30 + 18 + 21, all.placed().size());
+        assertEquals(70 + parts.size() + 15 + 11 + 30 + 19 + 21, all.placed().size());
         final double down = figures.bolt().under() - figures.head().bolts().seat() - six.cylinders().gap();
         assertTrue(down > 8 && down < six.casting().floors().deck() + six.casting().bolts().deep(),
                 "a bolt " + down + " into the block");

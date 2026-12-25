@@ -5,6 +5,7 @@ import melons.innocent.extended.engine.CoolerStrap;
 import melons.innocent.extended.engine.GasCooler;
 import melons.innocent.extended.engine.GasPiping;
 import melons.innocent.extended.engine.GasValvePipe;
+import melons.innocent.extended.engine.ThermostatHousing;
 import melons.innocent.extended.engine.WaterGallery;
 import melons.innocent.vehiclelab.forms.Spot;
 
@@ -26,10 +27,11 @@ import java.util.List;
  * @param behind  how far that goes back from there
  * @param piping  what takes it on
  * @param route   where that runs
+ * @param housing what the thermostat is in, on the front of what gathers the water
  */
 public record CoolingFigures(GasCooler cooler, Vec3 at, WaterGallery gallery, Spot ends, List<Double> straps,
                              CoolerStrap strap, List<Double> water, Spot tube, GasValvePipe valve, double behind,
-                             GasPiping piping, Route route) {
+                             GasPiping piping, Route route, ThermostatHousing housing) {
     public CoolingFigures {
         straps = List.copyOf(straps);
         water = List.copyOf(water);

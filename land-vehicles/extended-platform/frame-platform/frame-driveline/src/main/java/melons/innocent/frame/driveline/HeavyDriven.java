@@ -1,6 +1,7 @@
 package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import melons.innocent.extended.belts.BeltLayout;
+import melons.innocent.extended.cooling.EngineFan;
 import melons.innocent.extended.travel.Hinge;
 import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.Spinning;

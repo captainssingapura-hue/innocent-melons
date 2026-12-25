@@ -61,11 +61,16 @@ record TandemPosed(TandemPoints points) {
 
     /** The shaft from this, the first, to the {@code second}, each where it is. */
     Placed between(final TandemPoints second, final Moved here, final Moved there) {
+        return between(second, here, there, 0);
+    }
+
+    /** The same, turned {@code turn} radians as a screw going from the one to the other is. */
+    Placed between(final TandemPoints second, final Moved here, final Moved there, final double turn) {
         final TandemRear first = new TandemRear(points);
         final Flange back = new TandemRear(second).flange();
         final Flange now = new Flange(from(here, there.of(back.at())), from(here, there.turned(back.way()).plus(
                 here.at())));
-        return new Placed(Optional.of(first.between(new TandemRear(second)).mesh(now)), here);
+        return new Placed(Optional.of(first.between(new TandemRear(second)).mesh(now, turn)), here);
     }
 
     /** Where {@code p} is as seen from what has moved {@code here}. */

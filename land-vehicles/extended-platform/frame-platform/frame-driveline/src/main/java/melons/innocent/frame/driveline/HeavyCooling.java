@@ -1,9 +1,15 @@
 package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.belts.OnTheFront;
 import melons.innocent.extended.belts.WaterPump;
+import melons.innocent.extended.cooling.DeepShroud;
+import melons.innocent.extended.cooling.EngineFan;
+import melons.innocent.extended.cooling.Hose;
+import melons.innocent.extended.cooling.Radiator;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.axles.InFrame;
+import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Joining;
 import melons.innocent.glm.core.Part;
@@ -23,23 +29,32 @@ public record HeavyCooling(HeavyBelts belts) {
 
     private static final double BORE = 2.28;
     private static final double BENT = 8;
+    /** How far the fan's blades are from the shroud's ring, and how deep the box of that is: both chosen. */
+    private static final double CLEAR = 2;
+    private static final double DEEP = 5;
 
-    RadiatorSupport support() {
-        return new RadiatorSupport(belts.engine().frame());
+    Radiator radiator() {
+        return held().support().radiator();
+    }
+
+    private PickupRadiator held() {
+        return new PickupRadiator(belts.engine().frame());
     }
 
     EngineFan fan() {
-        return new EngineFan(belts.held().main());
+        final OnTheFront front = belts.held().main();
+        return new EngineFan(front.ahead(), front.layout().pump().at(),
+                new CoolingSize(FrameSize.HEAVY).fan(front.layout().ahead()));
     }
 
     DeepShroud shroud() {
-        return new DeepShroud(support().radiator(), fan().middle(), EngineFan.TIP);
+        return new DeepShroud(radiator(), fan().middle(), fan().size().tip() + CLEAR, DEEP);
     }
 
     /** From the pump out to the left, over the alternator, and up beside the fan's shroud. */
     Hose upper() {
         final Flange from = belts.pump().outlet();
-        final Flange to = support().radiator().inlet();
+        final Flange to = radiator().inlet();
         final Vec3 out = from.at().plus(from.way().times(13));
         return new Hose(Cooling.UPPER, from, to, List.of(out, new Vec3(to.at().x(), to.at().y(), to.at().z() - 12)),
                 BORE, BENT);
@@ -48,7 +63,7 @@ public record HeavyCooling(HeavyBelts belts) {
     /** From the pump out to the right, over the compressor and ahead of its pulley, and down beside the shroud. */
     Hose lower() {
         final Flange from = belts.pump().inlet();
-        final Flange to = support().radiator().outlet();
+        final Flange to = radiator().outlet();
         final Vec3 out = from.at().plus(from.way().times(13));
         final double ahead = to.at().z() - 11;
         return new Hose(Cooling.LOWER, from, to, List.of(out, new Vec3(to.at().x(), out.y() - 5, ahead),
@@ -57,7 +72,7 @@ public record HeavyCooling(HeavyBelts belts) {
 
     /** How its parts are joined to what is {@code made} so far, and to each other. */
     List<Connection> joined(final InFrame made) {
-        final List<Connection> joined = new ArrayList<>(support().joined(made));
+        final List<Connection> joined = new ArrayList<>(held().joined(made));
         final Part tanks = joined.getLast().carrier();
         final Part pump = made.named(WaterPump.NAME);
         final Part clutch = fan().clutch();

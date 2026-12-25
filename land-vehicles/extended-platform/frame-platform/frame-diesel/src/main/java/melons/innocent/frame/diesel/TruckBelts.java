@@ -116,7 +116,7 @@ public record TruckBelts() {
 
     /** Beside the block's left: water comes in under it, and leaves it through the block's side. */
     private PumpSize pump() {
-        return new PumpSize(1.7, 2.9, 4.3, 2.5, List.of(new Vec3(-30, 37, -6), new Vec3(-20, 37, -6),
+        return new PumpSize(1.7, 2.9, 4.3, 3.15, List.of(new Vec3(-30, 37, -6), new Vec3(-20, 37, -6),
                 new Vec3(-13.2, 37, -6)), List.of(new Vec3(-30, 35, -6), new Vec3(-30, 28, -6), new Vec3(-30, 22, -6)),
                 4, List.of(new Spot(-11.5, 36.3), new Spot(-15, 11)), List.of(
                         new Held.Bolt(new Spot(-11.5, 36.3), 0), new Held.Bolt(new Spot(-15, 11), 1.6)), SWUNG,

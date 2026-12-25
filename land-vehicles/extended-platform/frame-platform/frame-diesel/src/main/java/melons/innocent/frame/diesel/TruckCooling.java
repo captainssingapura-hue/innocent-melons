@@ -7,6 +7,7 @@ import melons.innocent.extended.engine.EaredFlange;
 import melons.innocent.extended.engine.GasCooler;
 import melons.innocent.extended.engine.GasPiping;
 import melons.innocent.extended.engine.GasValvePipe;
+import melons.innocent.extended.engine.ThermostatHousing;
 import melons.innocent.extended.engine.WaterGallery;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
@@ -23,7 +24,8 @@ import java.util.List;
  * front three cylinders' pipe, and out in front to its left side. Measured from a drawing there of that side, scaled by
  * the exhaust manifold: how long the cooler is, how high it and its ends are and where its four straps are. From parts
  * sellers: a cooler 32.75 in long, or 36 by 9 by 11 in and 34 lb; a valve and its pipe of 22 lb, an older kind. All
- * else is estimated: how far out each is, how many tubes there are, how thick walls are, and how large the pipes are.
+ * else is estimated: what its thermostat is in; how far out each is, how many tubes there are, how thick walls are, and
+ * how large the pipes are.
  */
 public record TruckCooling() {
 
@@ -45,7 +47,14 @@ public record TruckCooling() {
                 List.of(55.2, 73.1, 88.8, 99.2), new CoolerStrap(new Section(13, 12.6, 6), 0.02, 0.3, 2.4, 40, STEEL),
                 List.of(50.9, 104.5), new Spot(2.1, 0.3), new GasValvePipe(3.3, 0.4, 5,
                 new GasValvePipe.Folds(8, 4.2, 9), new GasValvePipe.Flap(3.2, new Spot(0.6, 5.6), 0.3,
-                new Spot(4, 0.6)), joint, LARGE, STEEL), 9.6, piping(), new CoolingFigures.Route(0.4, 9, 20));
+                new Spot(4, 0.6)), joint, LARGE, STEEL), 9.6, piping(), new CoolingFigures.Route(0.4, 9, 20),
+                housing());
+    }
+
+    /** Its neck under the gas's pipe that crosses the engine's front, as wide as a radiator hose of 2.5 in goes on. */
+    private ThermostatHousing housing() {
+        return new ThermostatHousing(new Section(4.4, 5.6, 5), 3.8, 13, 0.45, 1.4, new ThermostatHousing.Neck(9, 3.15,
+                3.6), LARGE, ALUMINIUM);
     }
 
     private WaterGallery gallery() {

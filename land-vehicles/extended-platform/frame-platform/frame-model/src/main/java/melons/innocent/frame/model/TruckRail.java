@@ -3,13 +3,15 @@ package melons.innocent.frame.model;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.ChannelSize;
+import melons.innocent.frame.spec.CouplingMounts;
 import melons.innocent.frame.spec.EndBar;
 import melons.innocent.frame.spec.EyeHanger;
 import melons.innocent.frame.spec.GussetedCrossmember;
 import melons.innocent.frame.spec.Hole;
 import melons.innocent.frame.spec.Horn;
-import melons.innocent.frame.spec.TandemMounts;
+import melons.innocent.frame.spec.HungMounts;
 import melons.innocent.frame.spec.SteerMounts;
+import melons.innocent.frame.spec.TandemMounts;
 import melons.innocent.frame.spec.TruckFrame;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
@@ -25,8 +27,9 @@ import java.util.List;
 /**
  * A truck's rail, one each side, said as the right one: an open channel from end to end, its web outside and its
  * flanges in, coming in a little behind the cab. Its own frame is over the front axle, down the frame's middle, halfway
- * up it. Its points: where each crossmember meets its web's inner side, where the front horn is on its outer,
- * and where what carries and steers the front axle and what carries the rear ones is.
+ * up it. Its points: where each crossmember meets its web's inner side, where the front horn is on its outer, and where
+ * what carries and steers the front axle, and what carries the rear ones, the exhaust, the tanks and the trailer's
+ * coupling, is.
  *
  * @param frame the frame it is of
  */
@@ -42,12 +45,19 @@ public record TruckRail(TruckFrame frame) {
         for (final GussetedCrossmember c : frame.crossmembers()) {
             points.add(new Point(c.name(), new Vec3(frame.inside(c.along()), c.up(), c.along())));
         }
-        final double radiator = frame.radiator().along();
-        points.add(new Point(TruckFrame.RADIATOR, new Vec3(frame.inside(radiator), 0, radiator)));
+        frame.dipped().forEach(bar -> points.add(new Point(bar.name(), new Vec3(frame.inside(bar.along()), 0,
+                bar.along()))));
+        frame.mounts().forEach(by -> points.add(new Point(by.name(), new Vec3(frame.inside(by.along()),
+                by.up() - frame.middle(), by.along()))));
         points.add(new Point(EndBar.NAME, new Vec3(frame.inside(frame.back()), 0, frame.back())));
         points.add(new Point(Horn.NAME, new Vec3(frame.across().at(0).far(), 0, frame.front())));
         points.addAll(steer());
         frame.rear().forEach(by -> points.addAll(rear(by)));
+        frame.exhaust().arms().forEach(by -> points.add(new Point(by.name(), beside(frame.middle(), by.along()))));
+        frame.exhaust().pipes().forEach(by -> points.add(new Point(by.name(), beside(frame.middle(), by.along()))));
+        points.addAll(hung(frame.hung()));
+        frame.coupling().ifPresent(by -> points.add(new Point(CouplingMounts.ANGLE, beside(frame.middle(),
+                by.along()))));
         return new Part("rail", Group.FRAME, true, points, channel().mesh(), new Made(Material.STEEL, false))
                 .as(new FrameParts.ChannelRail());
     }
@@ -61,6 +71,17 @@ public record TruckRail(TruckFrame frame) {
         }
         points.add(new Point(by.damper().name(), beside(by.damper().up(), by.damper().along())));
         points.add(new Point(SteerMounts.GEAR, beside(by.gearUp(), by.gear())));
+        return points;
+    }
+
+    /** Where what carries the tanks is on it. */
+    private List<Point> hung(final HungMounts by) {
+        final List<Point> points = new ArrayList<>();
+        by.cradles().forEach(c -> points.add(new Point(c.name(), new Vec3(
+                frame.across().at(c.along() + c.wide() / 2).far(), 0, c.along()))));
+        by.rings().forEach(r -> points.add(new Point(r.name(), beside(frame.middle(), r.along()))));
+        points.add(new Point(by.tray().name(), new Vec3(frame.across().at(by.tray().along() + by.tray().length() / 2)
+                .far(), 0, by.tray().along())));
         return points;
     }
 

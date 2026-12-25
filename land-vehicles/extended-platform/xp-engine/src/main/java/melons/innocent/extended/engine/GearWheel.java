@@ -18,9 +18,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A gear on an engine, or a wheel with no teeth: one row of teeth, or two on one piece, and what fills them, each a
- * disc about the same line: its hub, its web, a collar, holed if it is bolted on or lightened. Its line runs along
- * the engine.
+ * A gear on an engine or in a gearbox, or a wheel with no teeth: one row of teeth, or two on one piece, and what fills
+ * them, each a disc about the same line: its hub, its web, a collar, holed if it is bolted on or lightened. Its line
+ * runs along the engine.
  *
  * @param rows  its rows of teeth
  * @param discs what is in them and between them
@@ -74,13 +74,18 @@ public record GearWheel(List<Row> rows, List<Disc> discs, int round, Made made) 
     /** It, called {@code name}, its middle line through {@code axis}, with {@code points} on it, of {@code kind}. */
     public Part part(final String name, final Spot axis, final List<Point> points,
                      final Leaf<?> kind) {
+        return new Part(name, Group.ENGINE, false, points, form(axis), made).as(kind);
+    }
+
+    /** Its form, its middle line through {@code axis}. */
+    public Mesh form(final Spot axis) {
         final List<Mesh> forms = new ArrayList<>();
         for (final Row row : rows) {
             forms.add(row.teeth().mesh(new Vec3(axis.u(), axis.v(), 0), ACROSS, UP, row.from(), row.to(),
                     row.turned()));
         }
         discs.forEach(disc -> forms.add(disced(disc, axis)));
-        return new Part(name, Group.ENGINE, false, points, new Shapes(round).joined(forms), made).as(kind);
+        return new Shapes(round).joined(forms);
     }
 
     private Mesh disced(final Disc disc, final Spot axis) {

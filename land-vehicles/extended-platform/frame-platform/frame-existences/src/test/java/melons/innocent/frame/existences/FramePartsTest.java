@@ -8,7 +8,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * What a ladder frame is broken down into: nothing wrong with the tree, every node with its meaning; thirty-four
+ * What a ladder frame is broken down into: nothing wrong with the tree, every node with its meaning; forty
  * kinds in six groups, a pickup's rail in three pieces and a truck's in one.
  */
 class FramePartsTest {
@@ -18,8 +18,8 @@ class FramePartsTest {
     @Test
     void nothingWrongWithTheTreeEveryNodeWithItsMeaning() {
         assertEquals(List.of(), tree.problems());
-        assertEquals(34, tree.leaves().size());
-        assertEquals(41, tree.nodes().size(), "the root, six groups and their kinds");
+        assertEquals(40, tree.leaves().size());
+        assertEquals(47, tree.nodes().size(), "the root, six groups and their kinds");
     }
 
     @Test

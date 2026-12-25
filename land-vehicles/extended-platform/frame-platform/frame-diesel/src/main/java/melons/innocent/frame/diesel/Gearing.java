@@ -1,5 +1,6 @@
 package melons.innocent.frame.diesel;
 
+import melons.innocent.vehiclelab.forms.Meshing;
 import melons.innocent.vehiclelab.forms.Spot;
 import melons.innocent.vehiclelab.forms.Toothed;
 
@@ -19,7 +20,7 @@ record Gearing(Spot at, int teeth, GearFigures.Cut cut, double turns, double pha
     Gearing turning(final Spot place, final int count) {
         final double way = Math.atan2(place.v() - at.v(), place.u() - at.u());
         final double share = (double) teeth / count;
-        return new Gearing(place, count, cut, -turns * share, way + Math.PI - share * (phase - way) + Math.PI / count);
+        return new Gearing(place, count, cut, -turns * share, new Meshing(teeth, phase).with(way, count).turned());
     }
 
     /** Another on the same piece as this one, of {@code count} teeth cut as {@code other}. */

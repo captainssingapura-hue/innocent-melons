@@ -28,6 +28,8 @@ public record BeamBar(TruckFrame frame, GussetedCrossmember is) {
     /** The points its plates on the right are bolted at. */
     static final String OVER = "upper gusset, right";
     static final String UNDER = "lower gusset, right";
+    /** The middle of its bottom. */
+    public static final String UNDERSIDE = "underside";
     private static final int ROUND = 24;
     /** How far short of the rail's web it ends. */
     private static final double SHORT = 3.2;
@@ -42,7 +44,8 @@ public record BeamBar(TruckFrame frame, GussetedCrossmember is) {
         return new Part(is.name(), Group.FRAME, false, List.of(new Point(RAIL, new Vec3(out, 0, 0)),
                 new Point("rail, left", new Vec3(-out, 0, 0)), new Point(OVER, new Vec3(out, half, 0)),
                 new Point("upper gusset, left", new Vec3(-out, half, 0)), new Point(UNDER, new Vec3(out, -half, 0)),
-                new Point("lower gusset, left", new Vec3(-out, -half, 0))), new Shapes(ROUND).joined(meshes()),
+                new Point("lower gusset, left", new Vec3(-out, -half, 0)), new Point(UNDERSIDE,
+                new Vec3(0, -half, 0))), new Shapes(ROUND).joined(meshes()),
                 new Made(Material.STEEL, false)).as(is.kind());
     }
 

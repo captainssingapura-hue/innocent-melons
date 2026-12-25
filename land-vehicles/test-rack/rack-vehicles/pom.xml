@@ -47,6 +47,11 @@
             <groupId>melons.innocent.frame</groupId>
             <artifactId>frame-running</artifactId>
         </dependency>
+        <!-- the road tractor's chassis -->
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>frame-truck</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

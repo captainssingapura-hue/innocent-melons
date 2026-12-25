@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * What a diesel's crank turns by belts on its front, put on the rest of it. On the crank's nose a pulley, the damper
@@ -39,8 +40,8 @@ public final class FrontBelts {
     private final Map<Part, Going> turning = new IdentityHashMap<>();
     private final List<Connection> joined = new ArrayList<>();
 
-    /** How a part goes round: about where, and how many times to the crank's once. */
-    private record Going(Vec3 middle, double turns) {
+    /** How a part goes round: about where, ahead of the engine's middle, and how many times to the crank's once. */
+    public record Going(Vec3 middle, double turns) {
     }
 
     /** It, made to {@code figures}, on {@code block} and its {@code crank}. */
@@ -65,6 +66,13 @@ public final class FrontBelts {
     /** Whether {@code part} is one of its parts. */
     public boolean has(final Part part) {
         return joined.stream().anyMatch(on -> on.carried() == part);
+    }
+
+    /** What turns as the crank does, by its name, and how. */
+    public Map<String, Going> turning() {
+        final Map<String, Going> all = new TreeMap<>();
+        turning.forEach((part, going) -> all.put(part.name(), going));
+        return all;
     }
 
     /** Whether {@code part} is one of those that turn as the crank does. */

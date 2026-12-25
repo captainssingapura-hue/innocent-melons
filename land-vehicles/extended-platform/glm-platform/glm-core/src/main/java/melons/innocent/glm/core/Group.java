@@ -17,6 +17,7 @@ public enum Group {
     DRIVELINE("Driveline"),
     FUEL("Fuel tank"),
     COOLING("Cooling"),
+    COUPLING("Trailer coupling"),
     ENGINE("Engine"),
     COVERS("Engine covers"),
     BODYWORK("Body panels"),

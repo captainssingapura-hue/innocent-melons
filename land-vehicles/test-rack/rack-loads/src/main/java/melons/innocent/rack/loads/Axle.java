@@ -32,6 +32,11 @@ public record Axle(double out, double along, double carries, double unsprung, do
         return carries * G / tyre;
     }
 
+    /** How hard its springs push each of its wheels down, standing empty and level, in newtons. */
+    public double standing() {
+        return sprung() * G;
+    }
+
     /** What each of its springs' ends carries of the body, in kilograms. */
     double sprung() {
         return carries - unsprung;
@@ -39,6 +44,6 @@ public record Axle(double out, double along, double carries, double unsprung, do
 
     /** How it pushes back, standing as it does. */
     Springing springing() {
-        return springs.apply(sprung() * G);
+        return springs.apply(standing());
     }
 }

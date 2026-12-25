@@ -1,0 +1,68 @@
+package melons.innocent.frame.truck;
+
+import melons.innocent.frame.axles.RollingTruck;
+import melons.innocent.frame.model.MadeChassis;
+import melons.innocent.frame.model.TruckLadder;
+import melons.innocent.frame.spec.TruckFrame;
+import melons.innocent.glm.core.Assembled;
+import melons.innocent.glm.core.Overlapping;
+import melons.innocent.glm.core.PartAt;
+import melons.innocent.glm.core.Platform;
+
+import java.util.List;
+
+/**
+ * A road tractor's chassis: its frame, on its axles and with all that drives it.
+ *
+ * @param frame its frame
+ */
+public record TruckChassis(TruckFrame frame) {
+
+    /** How finely parts in each other are looked for, and how much of it is none, in cubic centimetres. */
+    private static final double FINE = 0.5;
+    private static final double NONE = 0.5;
+    /** What is closed in, its parts meshing and running in each other, and its own tests to see to it. */
+    private static final List<String> INSIDE = List.of("Diesel six ", "Truck gearbox ");
+
+    /** The long sleeper tractor's. */
+    public TruckChassis() {
+        this(new TruckFrame());
+    }
+
+    /**
+     * It made.
+     *
+     * @param truck     what it was made as
+     * @param platform  how its parts are joined
+     * @param assembled them put together
+     */
+    public record Made(DrivenTruck truck, Platform platform, Assembled assembled) implements MadeChassis {
+
+        @Override
+        public String title() {
+            return "road tractor";
+        }
+
+        @Override
+        public TruckFrame frame() {
+            return truck.rolling().frame();
+        }
+
+        @Override
+        public List<Overlapping.Pair> overlaps() {
+            return new Overlapping(platform, assembled, FINE).found(NONE).stream().filter(p -> INSIDE.stream()
+                    .noneMatch(name -> in(p.one(), name) && in(p.other(), name))).toList();
+        }
+
+        private boolean in(final PartAt part, final String name) {
+            return part.said().startsWith(name);
+        }
+    }
+
+    /** It made. */
+    public Made made() {
+        final DrivenTruck truck = new DrivenTruck(new RollingTruck(frame));
+        final Platform platform = truck.platform();
+        return new Made(truck, platform, new TruckLadder(frame).stood(platform));
+    }
+}

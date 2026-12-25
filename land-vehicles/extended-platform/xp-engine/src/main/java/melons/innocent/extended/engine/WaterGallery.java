@@ -45,6 +45,11 @@ public record WaterGallery(Section inside, double wall, Spot off, Foot foot, Vec
     public record Foot(Section inside, Spot flange, double thick, Spot bolt) {
     }
 
+    /** What it is outside, cut across. */
+    public Section outside() {
+        return new Section(inside.wide() + 2 * wall, inside.high() + 2 * wall, inside.round());
+    }
+
     /** How far from the head its far side is, and the far side of its blocks. */
     public Spot side() {
         final double out = off.u() + inside.wide() / 2 + wall;
@@ -53,8 +58,9 @@ public record WaterGallery(Section inside, double wall, Spot off, Foot foot, Vec
 
     /**
      * It, called {@code name}, on the head at {@code feet}, {@code way} from that, from {@code ends}' first along the
-     * engine to its second, a block at each of {@code blocks}, their middles {@code over} its feet. Its points: each
-     * foot; each block's face; and on its far side, as far over its feet as the blocks, each of {@code tubes}.
+     * engine to its second, that open, a block at each of {@code blocks}, their middles {@code over} its feet. Its
+     * points: each foot; its open end, "front"; each block's face; and on its far side, as far over its feet as the
+     * blocks, each of {@code tubes}.
      */
     public Part part(final String name, final List<Vec3> feet, final Vec3 way, final Spot ends,
                      final List<Double> blocks, final double over, final List<Double> tubes) {
@@ -65,15 +71,14 @@ public record WaterGallery(Section inside, double wall, Spot off, Foot foot, Vec
                 new Duct.Station(line.plus(AHEAD.times(ends.u())), new Vec3(1, 0, 0), UP, inside, wall),
                 new Duct.Station(line.plus(AHEAD.times(ends.v())), new Vec3(1, 0, 0), UP, inside, wall)), round)
                 .mesh()));
-        for (final double end : List.of(ends.u() + wall / 2, ends.v() - wall / 2)) {
-            forms.add(new Plate(inside.outline(round, 0), List.of(), line.plus(AHEAD.times(end)),
-                    new Vec3(1, 0, 0), UP, wall).mesh());
-        }
+        forms.add(new Plate(inside.outline(round, 0), List.of(), line.plus(AHEAD.times(ends.u() + wall / 2)),
+                new Vec3(1, 0, 0), UP, wall).mesh());
         final List<Point> points = new ArrayList<>();
         for (int k = 0; k < feet.size(); k++) {
             forms.addAll(footed(feet.get(k), way));
             points.add(new Point("foot " + (k + 1), feet.get(k)));
         }
+        points.add(new Point("front", line.plus(AHEAD.times(ends.v()))));
         final Vec3 face = base.plus(UP.times(over));
         for (int k = 0; k < blocks.size(); k++) {
             final Vec3 at = face.plus(AHEAD.times(blocks.get(k)));

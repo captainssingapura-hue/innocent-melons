@@ -81,7 +81,7 @@ public record TruckBreathing() {
                         new Spot(2.75, 3.93), new Spot(3.5, 3.92), new Spot(7, 4.6), new Spot(7, 5.8),
                         new Spot(6.4, 5.8), new Spot(6.4, 5.1), new Spot(3.6, 4.6), new Spot(2.9, 6.2)),
                 List.of(new Spot(-0.7, 4.42), new Spot(-0.7, 6.2), new Spot(0.1, 6.2), new Spot(0.1, 4.42))), IRON,
-                STEEL), new Turbocharger.Side(air, new Volute(7.4, 2.9, 0.9, 0.6, 315, 8, new Section(5.8), 40, 24),
+                STEEL), new Turbocharger.Side(air, new Volute(7.4, 2.9, 0.9, 0.6, 315, 9.5, new Section(5.8), 40, 24),
                 3.2, List.of(
                 List.of(new Spot(0.82, 7.6), new Spot(0.82, 5.05), new Spot(1.06, 4.58), new Spot(1.75, 3.78),
                         new Spot(2.75, 3.38), new Spot(4.1, 3.33), new Spot(9, 4), new Spot(9, 4.6), new Spot(8.4, 4.6),

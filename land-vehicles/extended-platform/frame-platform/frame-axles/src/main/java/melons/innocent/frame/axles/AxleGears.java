@@ -33,6 +33,8 @@ import java.util.Map;
  */
 record AxleGears(Geared in, Shapes shapes) {
 
+    /** Where the one that a propeller shaft turns is bolted to it. */
+    static final String DRIVEN = "propeller shaft";
     /** What they are called, after which axle's they are. */
     static final String PINION = "pinion";
     static final String CROWN = "crown wheel";

@@ -28,9 +28,8 @@ import java.util.Map;
 public record OnBelts(Running vehicle, RackFigures rack) {
 
     private static final double GRAVITY = 9.81;
-    /** How hard a tyre holds on its belt, and what it takes to roll, as shares of what it carries. Estimates. */
+    /** How hard a tyre holds on its belt, as a share of what it carries. An estimate. */
     private static final double GRIP = 0.9;
-    private static final double ROLLS = 0.012;
     /** What two wheels in the air are to move: as heavy as so many kilograms at their treads, held back so hard. */
     private static final Road FREE = new Road(40, 0, 30, 100_000);
     private static final double METRE = 100;
@@ -46,8 +45,11 @@ public record OnBelts(Running vehicle, RackFigures rack) {
             all += left + right;
             held += vehicle.drives(k, axles) ? 2 * Math.min(left, right) : 0;
         }
-        return held <= 0 ? FREE : new Road(vehicle.weighed().with(cargo).kilograms(), vehicle.air(), ROLLS * GRAVITY
-                * all, GRIP * GRAVITY * held);
+        final double moves = vehicle.moves(cargo);
+        // what it draws rolls on wheels of its own, not on the belts, and is to be drawn all the same
+        final double drawn = moves - vehicle.weighed().with(cargo).kilograms();
+        return held <= 0 ? FREE : new Road(moves, vehicle.air(), vehicle.rolls() * GRAVITY * (all + drawn),
+                GRIP * GRAVITY * held);
     }
 
     /** Whether its wheels drive the belts, or the belts stand. */

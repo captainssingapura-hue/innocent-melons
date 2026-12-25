@@ -31,10 +31,10 @@ class GasCoolingTest {
     private final List<Part> cooling = parts.stream().filter(whole.cooling()::has).toList();
 
     @Test
-    void eighteenPartsOnTheRestOfItClosedAndOfAKind() {
+    void nineteenPartsOnTheRestOfItClosedAndOfAKind() {
         assertEquals(List.of(), built.problems(1e-6));
         built.placed().values().forEach(at -> assertEquals(0, at.length(), 1e-9));
-        assertEquals(18, cooling.size());
+        assertEquals(19, cooling.size());
         for (final Part part : cooling) {
             assertTrue(part.kind().isPresent(), part.name() + " of no kind");
             assertEquals(0, new Closing().open(part.form()), part.name() + " open");
@@ -77,6 +77,9 @@ class GasCoolingTest {
         for (int k = 1; k <= 6; k++) {
             meets(whole.top().head().point("water " + k).at(), gallery.point("foot " + k).at(), 0);
         }
+        final Part housing = named("thermostat housing");
+        meets(gallery.point("front").at(), housing.point("on").at(), 0);
+        assertTrue(housing.point("out").at().y() < gallery.point("front").at().y(), "its neck under the gas's pipe");
         final Part cooler = named("exhaust gas cooler");
         for (int k = 1; k <= 2; k++) {
             final Part tube = named("cooler water tube " + k);

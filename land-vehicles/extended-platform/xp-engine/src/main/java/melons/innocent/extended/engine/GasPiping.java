@@ -115,27 +115,23 @@ public record GasPiping(Spot pipe, double bent, EaredFlange flange, Legs legs, d
 
     /** What is round two ends that meet about {@code at}. Its point: that, "on". */
     public Part tube(final String name, final Vec3 at, final Vec3 way) {
-        return part(name, List.of(new Point("on", at)), List.of(round(at, way, tube.u(), 0, tube.v())), drawn)
+        return part(name, List.of(new Point("on", at)), List.of(round(at, way, tube.u(), tube.v())), drawn)
                 .as(new AirAndFuel.ConnectingTube());
     }
 
-    /** The hose, round two ends about {@code at}. Its points: "on", and where its clamps go, "clamp 1" and "clamp 2".
+    /** The hose, round two ends about {@code at}. Its points are {@link HoseJoint}'s.
      */
     public Part hose(final String name, final Vec3 at, final Vec3 way) {
-        final Vec3 off = way.times(hose.u() / 2 - clamp.u());
-        return part(name, List.of(new Point("on", at), new Point("clamp 1", at.minus(off)), new Point("clamp 2",
-                at.plus(off))), List.of(round(at, way, hose.u(), 0, hose.v())), soft)
-                .as(new AirAndFuel.ConnectingHose());
+        return joint().hose(name, at, way);
     }
 
     /** A clamp round the hose at {@code at}, its screw on top. Its point: "on". */
     public Part clamp(final String name, final Vec3 at, final Vec3 way) {
-        final double over = outer() + hose.v() + clamp.v() + 3 * CLEAR;
-        final Vec3 across = way.cross(UP).times(clamp.u());
-        final Vec3 screw = at.plus(UP.times(over + clamp.u() * 0.3));
-        return part(name, List.of(new Point("on", at)), List.of(round(at, way, clamp.u(), hose.v() + CLEAR, clamp.v()),
-                new Shapes(round).drum(screw.minus(across), screw.plus(across), clamp.u() * 0.35)), drawn)
-                .as(new AirAndFuel.HoseClamp());
+        return joint().clamp(name, 1, at, way);
+    }
+
+    private HoseJoint joint() {
+        return new HoseJoint(new Spot(outer(), outer()), hose, 0, clamp, round, Group.ENGINE, soft, drawn);
     }
 
     private Mesh straight(final Vec3 from, final Vec3 to) {
@@ -143,9 +139,9 @@ public record GasPiping(Spot pipe, double bent, EaredFlange flange, Legs legs, d
                 round).mesh();
     }
 
-    /** A ring {@code thick} thick, {@code over} what is on the pipes. */
-    private Mesh round(final Vec3 at, final Vec3 way, final double wide, final double over, final double thick) {
-        final double inner = outer() + CLEAR + over;
+    /** A ring {@code thick} thick round the pipes. */
+    private Mesh round(final Vec3 at, final Vec3 way, final double wide, final double thick) {
+        final double inner = outer() + CLEAR;
         return new Sleeve(at, way, wide, inner + thick, inner, round).mesh();
     }
 
