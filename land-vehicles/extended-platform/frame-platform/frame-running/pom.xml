@@ -13,12 +13,17 @@
     <artifactId>frame-running</artifactId>
 
     <description>
-        The pickup running: how hard each of its engines pulls, its gears and its axles' as figures for xp-running to
+        The pickup, and a truck's diesel, running: how hard each of its engines pulls, its gears and its axles' as figures for xp-running to
         step; and each engine as the sound engine hears it, its pipes as long as its own exhaust's. No card, no window
         and no speakers.
     </description>
 
     <dependencies>
+        <!-- a truck's diesel, its valves and its lobes -->
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>frame-diesel</artifactId>
+        </dependency>
         <dependency>
             <groupId>melons.innocent.frame</groupId>
             <artifactId>frame-driveline</artifactId>

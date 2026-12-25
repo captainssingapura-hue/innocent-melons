@@ -1,6 +1,7 @@
 package melons.innocent.sound.voices;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A piston engine as its voice needs it, plainly: its cylinders, each with when it fires over the cycle and its own
@@ -21,10 +22,11 @@ import java.util.List;
  * @param intakeOpen how far after each cylinder fires its intake opens, in degrees of crank
  * @param turbine    the turbine its pipes meet at before the silencer: none fitted, of an engine breathing freely
  * @param voicing    how its exhaust, its thump and its intake are mixed
+ * @param diesel     what it has that is a diesel's, if it is one
  */
 public record PistonSpec(String name, double cycle, List<Cylinder> cylinders, Silencer silencer, Tube tail,
                          Tube intake, double idle, double limit, double blowdown, double intakeOpen,
-                         Turbine turbine, Voicing voicing) {
+                         Turbine turbine, Voicing voicing, Optional<Diesel> diesel) {
 
     public PistonSpec {
         cylinders = List.copyOf(cylinders);
@@ -36,6 +38,14 @@ public record PistonSpec(String name, double cycle, List<Cylinder> cylinders, Si
             throw new IllegalArgumentException(name + ": revs up from its idle to its limit, its valves within the"
                     + " cycle");
         }
+    }
+
+    /** A petrol engine. */
+    public PistonSpec(final String name, final double cycle, final List<Cylinder> cylinders, final Silencer silencer,
+                      final Tube tail, final Tube intake, final double idle, final double limit,
+                      final double blowdown, final double intakeOpen, final Turbine turbine, final Voicing voicing) {
+        this(name, cycle, cylinders, silencer, tail, intake, idle, limit, blowdown, intakeOpen, turbine, voicing,
+                Optional.empty());
     }
 
     /** An engine breathing freely, no turbine where its pipes meet, mixed as the twin first was. */
@@ -59,18 +69,24 @@ public record PistonSpec(String name, double cycle, List<Cylinder> cylinders, Si
     /** It with {@code others} for cylinders, everything else the same: an engine fired otherwise, to compare. */
     public PistonSpec with(final List<Cylinder> others) {
         return new PistonSpec(name, cycle, others, silencer, tail, intake, idle, limit, blowdown, intakeOpen, turbine,
-                voicing);
+                voicing, diesel);
     }
 
     /** It with {@code fitted} where its pipes meet, everything else the same. */
     public PistonSpec with(final Turbine fitted) {
         return new PistonSpec(name, cycle, cylinders, silencer, tail, intake, idle, limit, blowdown, intakeOpen,
-                fitted, voicing);
+                fitted, voicing, diesel);
     }
 
     /** It mixed as {@code mixed} says, everything else the same. */
     public PistonSpec with(final Voicing mixed) {
         return new PistonSpec(name, cycle, cylinders, silencer, tail, intake, idle, limit, blowdown, intakeOpen,
-                turbine, mixed);
+                turbine, mixed, diesel);
+    }
+
+    /** It with {@code others} for its silencer, everything else the same. */
+    public PistonSpec with(final Silencer others) {
+        return new PistonSpec(name, cycle, cylinders, others, tail, intake, idle, limit, blowdown, intakeOpen,
+                turbine, voicing, diesel);
     }
 }
