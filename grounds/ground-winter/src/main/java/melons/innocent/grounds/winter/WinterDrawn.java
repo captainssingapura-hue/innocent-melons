@@ -22,12 +22,12 @@ import melons.innocent.plants.walk.WoodDrawn;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -43,8 +43,6 @@ import java.util.function.Supplier;
 final class WinterDrawn extends Within {
 
     private static final double METRE = 100;
-    /** How far across the ground is whose trunks are drawn together. */
-    private static final double TOGETHER = 50_000;
     /** How far on the mass is followed from where it is come to, at the most. */
     private static final double THROUGH = 15_000;
     private static final Vec3 WHITE = new Vec3(1, 1, 1);
@@ -54,39 +52,44 @@ final class WinterDrawn extends Within {
     private final Dial near;
     private final Dial trunked;
     private final Dial pined;
-    private final Map<Long, WinterCell> cells = new HashMap<>();
-    private final List<WinterCell.Copied> standing = new ArrayList<>();
+    private final Card card;
+    private final WinterCells cells;
+    private final WinterFelled felled;
     private final List<AutoCloseable> closing = new ArrayList<>();
     private final Map<Mantle.Apart, Looked> looks = new EnumMap<>(Mantle.Apart.class);
     private final Mantle mantle;
     private final WinterSolids solids;
-    private final Print print;
+    private Print print;
     private final WoodDrawn wood;
     /** The trees that are cards, where any are to be; and what the mass is over where all of its trees are. */
     private final Optional<WinterRing> ring;
     private final Optional<Looked> shade;
-    private final int trees;
+    private int trees;
     private final double made;
     /** The cells drawn tree by tree now, and those drawn as the mass, the furthest first. */
     private List<Long> close = List.of();
     private List<WinterCell> far = List.of();
 
     WinterDrawn(final Card card, final Laid laid, final Place around, final Relief land, final WinterTrees stand,
-                final Wanted wanted) {
+                final Wanted wanted, final LongSupplier counted) {
         super(around);
         final long began = System.nanoTime();
+        this.card = card;
         this.laid = laid;
         this.wanted = wanted;
         this.near = new Dial("Bare trees twig by twig within, metres", 0, 1_000, wanted.near());
         this.trunked = new Dial("Trunks in the mass of a wood within, metres", 0, 8_000, wanted.trunks());
         this.pined = new Dial("Pines one by one in it within, metres", 0, 8_000, wanted.pines());
-        final List<WoodDrawn.Planted> planted = stand.planted();
         final List<WoodDrawn.Grown> grown = stand.grown();
+        final double most = new Highest(land).found();
+        final Strewn strewn = new Strewn(grown, land.side(), land.deep(), most);
+        this.felled = new WinterFelled(counted, stand, strewn, land);
+        final List<WoodDrawn.Planted> planted = stand.planted();
+        felled.of(planted);
         this.trees = planted.size();
         this.wood = kept(new WoodDrawn(card, laid, grown, wanted.every() ? planted : List.of(), wanted.every() ?
                 Optional.of(Stage.FINE) : Optional.empty()));
         this.solids = kept(new WinterSolids(card, laid, grown));
-        final double most = new Highest(land).found();
         this.mantle = new Mantle(grown, stand.shares(planted), land.side(), land.deep(), most);
         final boolean carded = wanted.cards() > 0 && !wanted.every();
         final Laid reading = laid.picturing(true);
@@ -97,9 +100,10 @@ final class WinterDrawn extends Within {
         this.shade = carded ? Optional.of(kept(new Looked(card, new Look(reading, mantle.shade()), mantle.afar()))) :
                 Optional.empty();
         this.ring = carded ? Optional.of(kept(new WinterRing(card, laid, grown, wanted.cards()))) : Optional.empty();
-        this.print = kept(card.print(new Strewn(grown, land.side(), land.deep(), most).picture(planted, land::high)));
+        this.print = card.print(strewn.picture(planted, land::high));
+        this.cells = kept(new WinterCells(card, laid, land, wanted, solids, ring));
         if (!wanted.every()) {
-            celled(card, land, planted);
+            cells.made(mantle, planted);
         }
         this.made = (System.nanoTime() - began) / 1e9;
     }
@@ -109,50 +113,16 @@ final class WinterDrawn extends Within {
         return one;
     }
 
-    private long key(final int column, final int row) {
-        return row * 100_000L + column;
-    }
-
-    private void celled(final Card card, final Relief land, final List<WoodDrawn.Planted> planted) {
-        final Map<Long, List<WoodDrawn.Planted>> gathered = new HashMap<>();
-        planted.forEach(tree -> gathered.computeIfAbsent(key((int) Math.floor((tree.placed().at(0, 3) + land.side() / 2)
-                / WinterSlabs.CELL), (int) Math.floor((tree.placed().at(2, 3) + land.deep() / 2) / WinterSlabs.CELL)),
-                any -> new ArrayList<>()).add(tree));
-        final Map<Long, List<WoodDrawn.Planted>> wider = new HashMap<>();
-        planted.forEach(tree -> wider.computeIfAbsent(key((int) Math.floor(tree.placed().at(0, 3) / TOGETHER), (int)
-                Math.floor(tree.placed().at(2, 3) / TOGETHER)), any -> new ArrayList<>()).add(tree));
-        wider.values().forEach(all -> standing.add(massed(new Vec3((Math.floor(all.getFirst().placed().at(0, 3)
-                / TOGETHER) + 0.5) * TOGETHER, 0, (Math.floor(all.getFirst().placed().at(2, 3) / TOGETHER) + 0.5)
-                        * TOGETHER), all)));
-        final WinterSlabs slabs = new WinterSlabs(land, mantle, planted);
-        for (int row = 0; row * WinterSlabs.CELL < land.deep(); row++) {
-            for (int column = 0; column * WinterSlabs.CELL < land.side(); column++) {
-                final Optional<WinterSlabs.Slabs> of = slabs.of(column, row);
-                if (of.isPresent()) {
-                    cells.put(key(column, row), cell(card, column, row, gathered.getOrDefault(key(column, row),
-                            List.of()), of));
-                }
-            }
-        }
-    }
-
-    private WinterCell cell(final Card card, final int column, final int row, final List<WoodDrawn.Planted> own,
-                      final Optional<WinterSlabs.Slabs> slabs) {
-        final Map<WinterSlabs.Way, Shaped> between = new EnumMap<>(WinterSlabs.Way.class);
-        slabs.orElseThrow().between().forEach((way, mesh) -> between.put(way, kept(new Shaped(card, laid, mesh,
-                false))));
-        final WinterCell cell = new WinterCell(column, row, own, slabs, kept(new Shaped(card, laid, slabs.orElseThrow()
-                .mesh(), wanted.hull())), between, massed(slabs.orElseThrow().corner(), own.stream().filter(
-                        solids::needled).toList()));
-        ring.ifPresent(cards -> cards.cell(key(column, row), cell.middle(), own));
-        return cell;
-    }
-
-    /** {@code all} as copies for the mass, of which, where some are cards, only the others are drawn. */
-    private WinterCell.Copied massed(final Vec3 middle, final List<WoodDrawn.Planted> all) {
-        final WinterCell.Copied copied = solids.copied(middle, all);
-        ring.ifPresent(cards -> cards.massed(solids, copied, all));
-        return copied;
+    /** The woods made to be of the trees left, where ground has been cleared and that is worked out. */
+    private void thinned() {
+        felled.ready(cells).ifPresent(worked -> {
+            print.close();
+            print = card.print(worked.picture());
+            trees = worked.planted().size();
+            cells.felled(worked.planted(), worked.cells(), worked.pieces());
+            ring.ifPresent(WinterRing::stale);
+            close = List.of();
+        });
     }
 
     @Override
@@ -176,12 +146,14 @@ final class WinterDrawn extends Within {
         if (wanted.every()) {
             return;
         }
+        thinned();
         final double reach = near.value() * METRE * (ring.isPresent() ? 1 + Ring.SPREAD : 1);
-        final List<Long> now = cells.entrySet().stream().filter(cell -> cell.getValue().away(camera.eye()) < reach *
+        final Map<Long, WinterCell> every = cells.cells();
+        final List<Long> now = every.entrySet().stream().filter(cell -> cell.getValue().away(camera.eye()) < reach *
                 (close.contains(cell.getKey()) ? 1.1 : 1)).map(Map.Entry::getKey).sorted().toList();
         final boolean other = !now.equals(close);
         close = now;
-        final Supplier<List<WoodDrawn.Planted>> about = () -> now.stream().flatMap(cell -> cells.get(cell).trees()
+        final Supplier<List<WoodDrawn.Planted>> about = () -> now.stream().flatMap(cell -> every.get(cell).trees()
                 .stream()).toList();
         if (ring.isPresent()) {
             ring.get().readied(ring.get().now(near.value()), camera.eye(), Set.copyOf(now), about).ifPresent(
@@ -189,7 +161,7 @@ final class WinterDrawn extends Within {
         } else if (other) {
             wood.replanted(about.get());
         }
-        far = cells.entrySet().stream().filter(cell -> !now.contains(cell.getKey())).map(Map.Entry::getValue).sorted(
+        far = every.entrySet().stream().filter(cell -> !now.contains(cell.getKey())).map(Map.Entry::getValue).sorted(
                 Comparator.comparingDouble((WinterCell cell) -> cell.away(camera.eye())).reversed()).toList();
     }
 
@@ -214,10 +186,11 @@ final class WinterDrawn extends Within {
                 solids.needles(pass, cell.pines(), camera);
             }
         }
-        for (final WinterCell.Copied some : standing) {
+        for (final WinterCell.Copied some : cells.standing().values()) {
             final Vec3 from = some.middle().minus(camera.eye());
-            if (Math.hypot(from.x(), from.z()) < trunked.value() * METRE + TOGETHER / 2 && !unseen.of(some.middle(),
-                    TOGETHER)) {
+            final double reach = trunked.value() * METRE + WinterCells.TOGETHER / 2;
+            if (Math.hypot(from.x(), from.z()) < reach && !unseen.of(some.middle(),
+                    WinterCells.TOGETHER)) {
                 solids.trunks(pass, some, camera);
             }
         }
@@ -243,7 +216,7 @@ final class WinterDrawn extends Within {
                                 Mantle.Apart.NOTHING);
                 final Mat4 stands = new Mat4(cell.slabs().orElseThrow().corner());
                 cell.between().forEach((way, side) -> {
-                    if (close.contains(key(cell.column() + way.column(), cell.row() + way.row()))) {
+                    if (close.contains(cells.key(cell.column() + way.column(), cell.row() + way.row()))) {
                         look.drawn(pass, side, stands, camera, 1, told, print.place());
                     }
                 });
@@ -264,6 +237,7 @@ final class WinterDrawn extends Within {
     @Override
     public void close() {
         new Closing(closing).closed();
+        print.close();
         super.close();
     }
 }

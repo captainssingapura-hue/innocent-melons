@@ -17,13 +17,17 @@ public record Snow(int pale, int grey) {
     public boolean[] lying(final Picture picture) {
         final boolean[] lying = new boolean[picture.colour().length];
         for (int at = 0; at < lying.length; at++) {
-            final int colour = picture.colour()[at];
-            final int red = colour >> 16 & 255;
-            final int green = colour >> 8 & 255;
-            final int blue = colour & 255;
-            final int least = Math.min(red, Math.min(green, blue));
-            lying[at] = least > pale && Math.max(red, Math.max(green, blue)) - least < grey;
+            lying[at] = is(picture.colour()[at]);
         }
         return lying;
+    }
+
+    /** Whether a colour is snow's. */
+    public boolean is(final int colour) {
+        final int red = colour >> 16 & 255;
+        final int green = colour >> 8 & 255;
+        final int blue = colour & 255;
+        final int least = Math.min(red, Math.min(green, blue));
+        return least > pale && Math.max(red, Math.max(green, blue)) - least < grey;
     }
 }
