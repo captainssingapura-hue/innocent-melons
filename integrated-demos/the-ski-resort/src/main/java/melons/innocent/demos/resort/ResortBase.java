@@ -2,6 +2,8 @@ package melons.innocent.demos.resort;
 
 import melons.innocent.grounds.real.Covering;
 import melons.innocent.grounds.real.Mapped;
+import melons.innocent.grounds.core.Felled;
+import melons.innocent.grounds.pictures.Open;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.works.Base;
@@ -29,6 +31,16 @@ public record ResortBase() {
     /** Its land. */
     public RealLand land() {
         return new RealLand(place(), List.of(), FINE);
+    }
+
+    /** {@code land} with no tree left on the open ground {@code open} has: its runs cut through its woods. */
+    public RealLand cleared(final RealLand land, final Open open) {
+        return cleared(land, (across, along) -> open.at(across / 100, along / 100));
+    }
+
+    /** {@code land} with no tree on whatever ground is clear, asked each time. */
+    public RealLand cleared(final RealLand land, final Felled.Clear clear) {
+        return new RealLand(land.place(), land.heights(), new Felled(land.shape(), clear), land.lakes());
     }
 
     /** The base on {@code real}, which is its land: begun over the hill's top, looking east down its runs. */

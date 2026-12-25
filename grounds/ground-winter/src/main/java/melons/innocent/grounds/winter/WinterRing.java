@@ -51,7 +51,7 @@ final class WinterRing implements AutoCloseable {
     /** Each cell's cards: found by its number. */
     private final Map<Long, Carded> cells = new HashMap<>();
     /** The mass's own trunks and pines, of which those that are cards are to be left out. */
-    private final List<Chosen> others = new ArrayList<>();
+    private final Map<WinterCell.Copied, Chosen> others = new java.util.IdentityHashMap<>();
     private final List<AutoCloseable> closing = new ArrayList<>();
     private Set<Long> close = Set.of();
     private Optional<Ring> last = Optional.empty();
@@ -102,9 +102,28 @@ final class WinterRing implements AutoCloseable {
     void massed(final WinterSolids solids, final WinterCell.Copied these, final List<WoodDrawn.Planted> trees) {
         if (!trees.isEmpty()) {
             final List<Filling> each = solids.placed(these.middle(), trees);
-            others.add(new Chosen(these.middle(), trees, Ring.As.MASS, false, some -> solids.filled(these, Arrays
-                    .stream(some).mapToObj(trees::get).toList(), Arrays.stream(some).mapToObj(each::get).toList())));
+            others.put(these, new Chosen(these.middle(), trees, Ring.As.MASS, false, some -> solids.filled(these,
+                    Arrays.stream(some).mapToObj(trees::get).toList(), Arrays.stream(some).mapToObj(each::get)
+                            .toList())));
         }
+    }
+
+    /** The cell called {@code key} to have no cards any more: its trees are others now. */
+    void uncelled(final long key) {
+        final Carded was = cells.remove(key);
+        if (was != null) {
+            was.copies().filled(List.of());
+        }
+    }
+
+    /** {@code these} to be kept up no more, being drawn no more. */
+    void unmassed(final WinterCell.Copied these) {
+        others.remove(these);
+    }
+
+    /** Every tree to be found again at the next readying, the trees being others than they were. */
+    void stale() {
+        last = Optional.empty();
     }
 
     /**
@@ -137,7 +156,7 @@ final class WinterRing implements AutoCloseable {
                 stale.add(cell.chosen());
             }
         });
-        others.stream().filter(one -> one.stale(now, eye)).forEach(stale::add);
+        others.values().stream().filter(one -> one.stale(now, eye)).forEach(stale::add);
         stale.sort(Comparator.comparing(Chosen::blank).reversed().thenComparingDouble(one -> one.least(eye)));
         final long began = System.nanoTime();
         int done = 0;
