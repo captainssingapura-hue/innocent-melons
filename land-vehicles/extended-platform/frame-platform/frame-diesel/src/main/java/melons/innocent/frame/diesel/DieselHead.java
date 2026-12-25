@@ -61,11 +61,14 @@ record DieselHead(HeadPlan plan) {
         final List<Point> points = new ArrayList<>(List.of(
                 new Point("face", new Vec3(0, plan.figures().face(), middle)),
                 new Point("rear", new Vec3(0, plan.figures().face(), 0)),
+                new Point("front", new Vec3(0, plan.figures().face() + high / 2, plan.figures().length())),
                 new Point("top", new Vec3(0, plan.figures().face() + high, middle))));
         for (int k = 0; k < plan.figures().cylinders().count(); k++) {
             points.addAll(new InjectorWell(plan, k).points());
             points.add(new HeadPorts(plan).outside(true, k));
             points.add(new HeadPorts(plan).outside(false, k));
+            points.add(new Point("water " + (k + 1), new Vec3(plan.top().head().half(), plan.figures().face()
+                    + plan.top().head().water(), plan.figures().along(k))));
         }
         for (final boolean in : List.of(true, false)) {
             for (int k = 0; k < plan.figures().cylinders().count(); k++) {

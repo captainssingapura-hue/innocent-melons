@@ -75,17 +75,19 @@ public record Turbocharger(Side turbine, Side compressor, SplitFlange foot, Core
 
     /**
      * It, its parts' names beginning with {@code called}, its foot at {@code at}, its gas going {@code in} there, its
-     * shaft {@code up} from that and running {@code ahead} from the gas's side to the air's; the air going out down,
-     * on the side its gas comes in from.
+     * shaft {@code up} from that and running {@code ahead} from the gas's side to the air's; what is {@code over} it
+     * where its oil comes in, that going out under it, and the air going out on its under side as its wheels turn.
      */
-    public Built placed(final String called, final Vec3 at, final Vec3 in, final Vec3 up, final Vec3 ahead) {
+    public Built placed(final String called, final Vec3 at, final Vec3 in, final Vec3 up, final Vec3 ahead,
+                        final Vec3 over) {
         final Vec3 middle = at.plus(up.times(turbine.volute().out(0))).plus(in.times(turbine.volute().lead()));
         final Vec3 hot = middle.plus(ahead.times(turbine.on()));
         final Vec3 cold = hot.plus(ahead.times(core.length()));
         final Vec3 pressed = cold.plus(ahead.times(compressor.on()));
         final Part gas = gas(called, at, middle, hot, in, up, ahead);
-        final Part between = between(called, hot, cold, up, ahead);
-        final Part air = air(called, cold, pressed, in, up, ahead);
+        final Part between = between(called, hot, cold, over, ahead);
+        final Part air = air(called, cold, pressed, over.times(-1), in.times(over.dot(up))
+                .minus(up.times(over.dot(in))), ahead);
         final Part turning = turning(called, hot, cold, ahead);
         final Part wheel = new Part(called + " compressor wheel", Group.ENGINE, false,
                 List.of(new Point("shaft", cold)), compressor.wheel().mesh(cold, ahead), compressor.spun())
@@ -151,15 +153,16 @@ public record Turbocharger(Side turbine, Side compressor, SplitFlange foot, Core
                 core.made()).as(new AirAndFuel.BearingHousing());
     }
 
-    private Part air(final String called, final Vec3 cold, final Vec3 pressed, final Vec3 in, final Vec3 up,
+    /** What its air goes round in, going out {@code under} its shaft the way {@code out}. */
+    private Part air(final String called, final Vec3 cold, final Vec3 pressed, final Vec3 under, final Vec3 out,
                      final Vec3 ahead) {
         final List<Mesh> made = new ArrayList<>(cast(compressor, cold, ahead));
-        made.add(compressor.volute().mesh(pressed, in.times(-1), up));
+        made.add(compressor.volute().mesh(pressed, under, out.times(-1)));
         final double end = compressor.turned().stream().flatMap(List::stream).mapToDouble(Spot::u).max()
                 .orElseThrow();
         return new Part(called + " compressor cover", Group.ENGINE, false, List.of(new Point("core", cold),
                 new Point("in", cold.plus(ahead.times(end))),
-                new Point("out", compressor.volute().mouth(pressed, in.times(-1), up))),
+                new Point("out", compressor.volute().mouth(pressed, under, out.times(-1)))),
                 new Shapes(round).joined(made), compressor.made()).as(new AirAndFuel.CompressorCover());
     }
 

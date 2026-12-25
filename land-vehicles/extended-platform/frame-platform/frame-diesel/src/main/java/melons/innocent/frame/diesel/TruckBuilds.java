@@ -6,6 +6,7 @@ public record TruckBuilds() {
     /** The six of 14.8 litres. */
     public DieselBuild six() {
         return new DieselBuild(new TruckDiesels().six(), new TruckHeads().six(), new TruckGears().six(),
-                new TruckOutsides().six(), new TruckBreathing().six(), new TruckBelts().six());
+                new TruckOutsides().six(), new TruckBreathing().six(), new TruckCooling().six(),
+                new TruckBelts().six());
     }
 }

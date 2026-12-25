@@ -34,13 +34,23 @@ public record ValveBridge(double apart, double end, double beam, double foot, in
      * {@code along} from the other, {@code up} the way they go up. Its points: the farther stem's tip, and its top.
      */
     public Part part(final String name, final Vec3 top, final double under, final Vec3 along, final Vec3 up) {
+        return bored(name, top, under, along, up, 0);
+    }
+
+    /**
+     * The same, but with a hole {@code bore} round through its nearer end instead of a foot under that, for a
+     * {@link EngineParts.BridgePin} there; with none if that is nought.
+     */
+    public Part bored(final String name, final Vec3 top, final double under, final Vec3 along, final Vec3 up,
+                      final double bore) {
         final Shapes shapes = new Shapes(round);
         final Outlines outlines = new Outlines(round);
         final List<Spot> spots = new ArrayList<>(outlines.circle(new Spot(apart, 0), end));
         spots.addAll(outlines.circle(new Spot(-apart, 0), end));
-        final List<Mesh> forms = new ArrayList<>(List.of(new Plate(new Hull(spots).outline(), List.of(),
+        final List<Mesh> forms = new ArrayList<>(List.of(new Plate(new Hull(spots).outline(),
+                bore > 0 ? List.of(outlines.circle(new Spot(-apart, 0), bore)) : List.of(),
                 top.minus(up.times(beam / 2)), along, up.cross(along), beam).mesh()));
-        for (final int side : List.of(1, -1)) {
+        for (final int side : bore > 0 ? List.of(1) : List.of(1, -1)) {
             final Vec3 on = top.plus(along.times(side * apart));
             forms.add(shapes.drum(on.minus(up.times(under)), on.minus(up.times(beam)), foot));
         }

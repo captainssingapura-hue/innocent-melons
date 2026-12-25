@@ -13,11 +13,12 @@ import melons.innocent.vehiclelab.forms.Spot;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.DoubleUnaryOperator;
 
 /**
- * What a diesel's {@link Camshaft}s are made to: a journal in each of its housing's bearings, a lobe under each
- * cylinder's rocker, cut to what the rocker's roller is to do ({@link Rolled}), and behind the block a flange for its
- * gear. It turns half as fast as the crank.
+ * What a diesel's {@link Camshaft}s are made to: a journal in each of its housing's bearings; a lobe under each
+ * cylinder's rocker, and on the exhausts' one under its brake's, each cut to what that rocker's roller is to do
+ * ({@link Rolled}); and behind the block a flange for its gear. It turns half as fast as the crank.
  *
  * @param plan where all is on the head
  * @param in   the inlets' camshaft, or the exhausts'
@@ -36,6 +37,10 @@ record DieselCams(HeadPlan plan, boolean in) {
         final List<Camshaft.Lobe> lobes = new ArrayList<>();
         for (int k = 0; k < plan.figures().cylinders().count(); k++) {
             lobes.add(new Camshaft.Lobe(plan.figures().along(k), cams.lobe(), lobe(k)));
+            if (!in) {
+                lobes.add(new Camshaft.Lobe(plan.figures().along(k) + plan.top().brake().rocker().fork().along(),
+                        plan.top().brake().lobe(), braking(k)));
+            }
         }
         return new Camshaft(new Camshaft.Length(cams.behind().to(), plan.figures().length() - cams.ahead(),
                 cams.shaft()), Optional.empty(), round, lobes, cams.round(), cams.made())
@@ -52,12 +57,22 @@ record DieselCams(HeadPlan plan, boolean in) {
 
     /** Cylinder {@code k}'s lobe as it stands at rest, about its middle. */
     List<Spot> lobe(final int k) {
+        return cut(turned -> plan.lift(in, k, turned));
+    }
+
+    /** The same of its brake's. */
+    List<Spot> braking(final int k) {
+        return cut(turned -> plan.top().brake().pushed(plan.since(k, turned)));
+    }
+
+    /** A lobe that pushes a rocker's nose down as far as {@code down} says at each turn of the crank. */
+    private List<Spot> cut(final DoubleUnaryOperator down) {
         final TopFigures.Cams cams = plan.top().cams();
         final Vec3 middle = axis(0);
         final List<Spot> rolled = new ArrayList<>();
         for (int j = 0; j < cams.steps(); j++) {
             final double turned = ValveTimes.CYCLE * j / cams.steps();
-            final Vec3 roller = plan.at(in, plan.swinging(in).roller(plan.lift(in, k, turned)), 0).minus(middle);
+            final Vec3 roller = plan.at(in, plan.swinging(in).roller(down.applyAsDouble(turned)), 0).minus(middle);
             final double back = -Math.toRadians(gone(turned));
             rolled.add(new Spot(roller.x() * Math.cos(back) - roller.y() * Math.sin(back),
                     roller.x() * Math.sin(back) + roller.y() * Math.cos(back)));

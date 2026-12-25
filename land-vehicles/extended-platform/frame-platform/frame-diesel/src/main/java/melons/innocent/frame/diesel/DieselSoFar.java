@@ -20,10 +20,11 @@ import java.util.List;
  * @param gears   its gears and what holds them
  * @param outside what is outside it
  * @param breathing what it breathes and burns through
+ * @param cooling what cools some of its burnt gas to be breathed again
  * @param belts   what its crank turns by belts
  */
 public record DieselSoFar(BottomEnd bottom, TopEnd top, GearTrain gears, OutsideParts outside, Breathing breathing,
-                          FrontBelts belts) {
+                          GasCooling cooling, FrontBelts belts) {
 
     /** It, made to {@code build}. */
     public DieselSoFar(final DieselBuild build) {
@@ -42,8 +43,14 @@ public record DieselSoFar(BottomEnd bottom, TopEnd top, GearTrain gears, Outside
 
     private DieselSoFar(final DieselBuild build, final BottomEnd bottom, final TopEnd top, final GearTrain gears,
                         final GearLayout layout, final OutsideParts outside) {
-        this(bottom, top, gears, outside, new Breathing(build.breathing(), layout.plan(), top, outside.fuel()),
-                new FrontBelts(build.belts(), build.bottom().name(), bottom.platform().root(), bottom.crank()));
+        this(build, bottom, top, gears, outside, new Breathing(build.breathing(), layout.plan(), top, outside.fuel()));
+    }
+
+    private DieselSoFar(final DieselBuild build, final BottomEnd bottom, final TopEnd top, final GearTrain gears,
+                        final OutsideParts outside, final Breathing breathing) {
+        this(bottom, top, gears, outside, breathing, new GasCooling(build.cooling(), build.bottom(), top.head(),
+                breathing.manifold(), breathing.inlet()), new FrontBelts(build.belts(),
+                build.bottom().name(), bottom.platform().root(), bottom.crank()));
     }
 
     /** It, its block the root. */
@@ -57,12 +64,21 @@ public record DieselSoFar(BottomEnd bottom, TopEnd top, GearTrain gears, Outside
         all.addAll(gears.joined());
         all.addAll(outside.joined());
         all.addAll(breathing.joined());
+        all.addAll(cooling.joined());
         all.addAll(belts.joined());
         return new Platform("the diesel, so far", under.root(), all);
     }
 
-    /** How far {@code part} has gone from where it was made, the crank turned {@code turned} degrees on from rest. */
+    /**
+     * How far {@code part} has gone from where it was made, the crank turned {@code turned} degrees on from rest, its
+     * brakes off.
+     */
     public Mat4 moved(final Part part, final double turned) {
+        return moved(part, turned, new Braking(false, false));
+    }
+
+    /** The same, with its brakes on or off as {@code braking} says. */
+    public Mat4 moved(final Part part, final double turned, final Braking braking) {
         if (gears.moves(part)) {
             return gears.moved(part, turned);
         }
@@ -72,7 +88,7 @@ public record DieselSoFar(BottomEnd bottom, TopEnd top, GearTrain gears, Outside
         if (belts.moves(part)) {
             return belts.moved(part, turned);
         }
-        return bottom.moves(part) ? bottom.moved(part, turned) : top.moved(part, turned);
+        return bottom.moves(part) ? bottom.moved(part, turned) : top.moved(part, turned, braking);
     }
 
     /** Whether {@code part} moves when the crank turns. */

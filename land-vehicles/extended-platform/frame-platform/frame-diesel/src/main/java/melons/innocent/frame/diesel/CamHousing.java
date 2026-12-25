@@ -55,7 +55,10 @@ record CamHousing(HeadPlan plan) {
                 new Shapes(ROUND).joined(made), cast.made()).as(new EngineParts.CamshaftHousing());
     }
 
-    /** The cap over main bearing {@code j}. Its points: its foot, and where each rocker shaft's middle lies on it. */
+    /**
+     * The cap over main bearing {@code j}. Its points: its foot; where each rocker shaft's middle lies on it; and on
+     * its top, over the exhausts' camshaft, "bar", and between the two, "valve".
+     */
     Part cap(final int j) {
         final HousingCasting.Cap cap = plan.top().housing().cap();
         final double z = plan.figures().main(j);
@@ -69,6 +72,9 @@ record CamHousing(HeadPlan plan) {
             }
             points.add(new Point(in ? "inlet shaft" : "exhaust shaft", plan.at(in, pivot(), z)));
         }
+        points.add(new Point("bar", plan.at(false, new Spot(plan.top().brake().post().u(),
+                cam().v() + cap.over().u()), z)));
+        points.add(new Point("valve", new Vec3(0, high() + cap.middle(), z)));
         return new Part(plan.figures().name() + " camshaft cap " + (j + 1), Group.ENGINE, false, points,
                 shapes.joined(made), plan.top().housing().made()).as(new EngineParts.CamshaftCap());
     }

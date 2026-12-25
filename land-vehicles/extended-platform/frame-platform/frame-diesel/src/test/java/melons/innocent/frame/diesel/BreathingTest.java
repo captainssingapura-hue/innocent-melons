@@ -57,7 +57,7 @@ class BreathingTest {
         assertTrue(wide > 95 && wide < 110.7, "how wide it is " + wide);
         final List<Part> gas = breathing.stream().filter(p -> p.name().contains("exhaust manifold")).toList();
         assertEquals(104, size(gas, Vec3::z, 1) + size(gas, Vec3::z, -1), 8);
-        assertEquals(18, size(gas, Vec3::x, 1) + size(gas, Vec3::x, -1), 1);
+        assertEquals(18, size(gas, Vec3::y, 1) + size(gas, Vec3::y, -1), 1.5);
         final double tall = figures.injector().length();
         assertTrue(tall > 25 && tall < 28.5, "an injector " + tall);
     }

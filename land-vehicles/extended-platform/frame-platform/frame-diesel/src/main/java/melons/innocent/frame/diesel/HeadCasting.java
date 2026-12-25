@@ -16,10 +16,11 @@ import melons.innocent.vehiclelab.forms.Spot;
  * @param guide    what is cast round a valve's guide: from how high, and how far round
  * @param injector where an injector goes down over each cylinder's middle
  * @param port     its ports
+ * @param water    how high the places are that what its water goes out into is bolted to
  * @param made     what it is made of
  */
 public record HeadCasting(double half, double high, Spot walls, double fire, double roof, Wells bolts, Spot guide,
-                          Injector injector, Port port, Made made) {
+                          Injector injector, Port port, double water, Made made) {
 
     /**
      * What its bolts go down: a hole, and over it a well open at its top, so a bolt's head is under it.

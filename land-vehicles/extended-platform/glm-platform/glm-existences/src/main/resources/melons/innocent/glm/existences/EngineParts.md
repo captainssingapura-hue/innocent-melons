@@ -217,14 +217,55 @@ What rides a lobe on its roller, up and down its bore in the block, taking up it
 
 What carries a lifter's lift up through the block and the head to its rocker.
 
+## RockerArms
+
+What swings on a shaft or a stud on the head and passes a push on, one way in and the other way out.
+
 ## RockerArm
 
 What swings on the head, pushed up at one end by its pushrod or by a cam's lobe, and pushing its valve open with the
 other.
 
+## RockerArmForEngineBrake
+
+A rocker beside an exhaust valve's own, worked by a lobe of its own: it only reaches the valve when the brake is on.
+
 ## RockerShaft
 
 What a row of rockers swings on.
+
+## RockerSpacer
+
+What keeps two rockers on one shaft apart, or a rocker from what carries the shaft.
+
+## AdjustingScrew
+
+Set in or out to leave the right gap between a rocker and what it pushes, and locked by its nut.
+
+## BridgePin
+
+Stands on one of the two valves under a bridge and comes up through it, so that valve can be opened alone.
+
+## EngineBrake
+
+What makes an engine hold its vehicle back: it opens the exhaust valves as the air is squeezed most, so the air does
+not push the piston down again.
+
+## EngineBrakePiston
+
+Sits in the brake's rocker, and is pushed out by oil to fill the gap over the valve, so the rocker opens it.
+
+## EngineBrakeSpring
+
+Keeps the brake's rocker on its lobe.
+
+## EngineBrakeSpringBar
+
+What the brake's springs push against, along the camshaft's housing.
+
+## EngineBrakeSolenoid
+
+Lets oil to the brakes of half the cylinders when it is switched on.
 
 ## Covers
 

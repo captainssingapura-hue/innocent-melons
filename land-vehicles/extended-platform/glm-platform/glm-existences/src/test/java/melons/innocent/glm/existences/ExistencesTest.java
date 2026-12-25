@@ -28,8 +28,8 @@ class ExistencesTest {
         assertEquals(List.of(), new Existences().problems());
         assertEquals(List.of("engine parts", "motorcycle parts"),
                 new Existences().trees().stream().map(Taxonomy::name).toList());
-        assertEquals(101, parts.leaves().size());
-        assertEquals(124, parts.nodes().size());
+        assertEquals(120, parts.leaves().size());
+        assertEquals(147, parts.nodes().size());
         assertEquals(46, bike.leaves().size());
         assertEquals(71, bike.nodes().size());
         assertEquals("What turns one head's cams from the crank, up its own cylinder's side.",
@@ -43,9 +43,9 @@ class ExistencesTest {
         assertEquals(List.of(new EngineParts.Blocks(), new EngineParts.Cranks(), new EngineParts.Heads(),
                 new EngineParts.Covers(), new EngineParts.Electrics(), new EngineParts.Drives(),
                 new EngineParts.Fluids()), groups(parts));
-        assertEquals(List.of("InlineBlocks", "Crankshafts", "CylinderHeads", "Camshafts", "Valves", "HeadCovers",
-                "TimingCovers", "TimingChains", "TimingGears", "PrimaryDrive", "WetClutch", "Gearbox", "InletManifolds",
-                "Turbocharger", "Injection"),
+        assertEquals(List.of("InlineBlocks", "Crankshafts", "CylinderHeads", "Camshafts", "Valves", "RockerArms",
+                "EngineBrake", "HeadCovers", "TimingCovers", "TimingChains", "TimingGears", "PrimaryDrive", "WetClutch",
+                "Gearbox", "InletManifolds", "Turbocharger", "Injection", "GasCooling", "PipeJoints"),
                 groups(parts).stream().flatMap(group -> split(parts, group).stream()).toList());
         for (final Branch branch : parts.branches()) {
             assertTrue(parts.under(branch).size() > 1, branch.title() + " has one kind, so needs no branch");

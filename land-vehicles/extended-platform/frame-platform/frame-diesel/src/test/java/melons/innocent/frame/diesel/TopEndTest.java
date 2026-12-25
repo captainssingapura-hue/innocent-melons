@@ -52,7 +52,7 @@ class TopEndTest {
     void everyPartJoinedWhereItGoesClosedAndOfAKind() {
         assertEquals(List.of(), built.problems(1e-6));
         built.placed().values().forEach(at -> assertEquals(0, at.length(), 1e-9));
-        assertEquals(1 + 1 + 38 + 1 + 7 + 2 + 2 + 12 * (2 + 2 * 4), parts.size());
+        assertEquals(1 + 1 + 38 + 1 + 7 + 2 + 2 + 12 * (2 + 2 * 4) + 6 * 7 + 3, parts.size());
         for (final Part part : parts) {
             assertTrue(part.kind().isPresent(), part.name() + " of no kind");
             assertEquals(0, new Closing().open(part.form()), part.name() + " open");
@@ -65,7 +65,7 @@ class TopEndTest {
         final DieselSoFar whole = new DieselSoFar(new TruckBuilds().six());
         final Assembled all = new Assembly(whole.platform()).assembled();
         assertEquals(List.of(), all.problems(1e-6));
-        assertEquals(70 + parts.size() + 15 + 11 + 30 + 21, all.placed().size());
+        assertEquals(70 + parts.size() + 15 + 11 + 30 + 18 + 21, all.placed().size());
         final double down = figures.bolt().under() - figures.head().bolts().seat() - six.cylinders().gap();
         assertTrue(down > 8 && down < six.casting().floors().deck() + six.casting().bolts().deep(),
                 "a bolt " + down + " into the block");

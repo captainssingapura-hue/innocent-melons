@@ -39,9 +39,20 @@ record HeadPlan(DieselFigures figures, TopFigures top) {
 
     /** How far cylinder {@code k}'s are lifted, the crank turned {@code turned} degrees on from rest. */
     double lift(final boolean in, final int k, final double turned) {
+        return top.row(in).times().lift(since(k, turned));
+    }
+
+    /** How far cylinder {@code k}'s rear exhaust valve is lifted, which its brake opens too when that is on. */
+    double rear(final int k, final double turned, final Braking braking) {
+        final double lifted = lift(false, k, turned);
+        return braking.on(k, figures.cylinders().count())
+                ? Math.max(lifted, top.brake().opened(since(k, turned))) : lifted;
+    }
+
+    /** How far the crank has turned since cylinder {@code k} fired, {@code turned} degrees on from rest. */
+    double since(final int k, final double turned) {
         final DieselFigures.Cylinders c = figures.cylinders();
-        final double fires = c.order().indexOf(k + 1) * ValveTimes.CYCLE / c.count();
-        return top.row(in).times().lift(turned - fires);
+        return turned - c.order().indexOf(k + 1) * ValveTimes.CYCLE / c.count();
     }
 
     /** How a rocker of theirs swings. */

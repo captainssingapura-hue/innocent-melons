@@ -41,7 +41,9 @@ public record EngineParts() {
                 new HeadBolt(), new CamTower(), new CamshaftHousing(), new CamshaftCap(), new Camshaft(),
                 new BlockCamshaft(), new CamPhaser(), new Valve(), new SodiumValve(), new ValveSeat(),
                 new ValveGuide(), new ValveSpring(), new ValveBridge(), new HydraulicTappet(), new RollerLifter(),
-                new Pushrod(), new RockerArm(), new RockerShaft(),
+                new Pushrod(), new RockerArm(), new RockerArmForEngineBrake(), new RockerShaft(), new RockerSpacer(),
+                new AdjustingScrew(), new BridgePin(), new EngineBrakePiston(), new EngineBrakeSpring(),
+                new EngineBrakeSpringBar(), new EngineBrakeSolenoid(),
                 new HeadCover(), new CamCover(), new TimingCover(), new TimingCoverForGears(), new TrimCover(),
                 new ClutchCover(), new AlternatorCover(), new FrontCover(), new FlywheelHousing(),
                 new CoilPack(), new SparkPlug(), new Alternator(), new StarterMotor(),
@@ -58,7 +60,11 @@ public record EngineParts() {
                 new InletManifoldForInline(), new FuelPump(), new AirCompressor(),
                 new AirAndFuel.TurbineHousing(), new AirAndFuel.TurbineWheel(), new AirAndFuel.BearingHousing(),
                 new AirAndFuel.CompressorCover(), new AirAndFuel.CompressorWheel(), new AirAndFuel.FuelInjector(),
-                new AirAndFuel.FuelConnector(), new AirAndFuel.FuelRail(), new AirAndFuel.FuelPipe()),
+                new AirAndFuel.FuelConnector(), new AirAndFuel.FuelRail(), new AirAndFuel.FuelPipe(),
+                new AirAndFuel.GasCooler(), new AirAndFuel.WaterManifold(), new AirAndFuel.CoolerStrap(),
+                new AirAndFuel.GasValvePipe(), new AirAndFuel.GasCrossover(), new AirAndFuel.GasVenturi(),
+                new AirAndFuel.GasMixerPipe(), new AirAndFuel.PipeBand(), new AirAndFuel.ConnectingTube(),
+                new AirAndFuel.ConnectingHose(), new AirAndFuel.HoseClamp()),
                 Stream.of(EngineParts.class, Transmission.class, AirAndFuel.class).map(Meanings.INSTANCE::beside)
                         .collect(LinkedHashMap<String, String>::new, Map::putAll, Map::putAll));
     }
@@ -138,8 +144,28 @@ public record EngineParts() {
     public record HydraulicTappet() implements Leaf<Heads> { public Heads parent() { return new Heads(); } }
     public record RollerLifter() implements Leaf<Heads> { public Heads parent() { return new Heads(); } }
     public record Pushrod() implements Leaf<Heads> { public Heads parent() { return new Heads(); } }
-    public record RockerArm() implements Leaf<Heads> { public Heads parent() { return new Heads(); } }
+    public record RockerArms() implements L2<Heads> { public Heads parent() { return new Heads(); } }
+    public record RockerArm() implements Leaf<RockerArms> { public RockerArms parent() { return new RockerArms(); } }
+    public record RockerArmForEngineBrake() implements Leaf<RockerArms> {
+        public RockerArms parent() { return new RockerArms(); }
+    }
     public record RockerShaft() implements Leaf<Heads> { public Heads parent() { return new Heads(); } }
+    public record RockerSpacer() implements Leaf<Heads> { public Heads parent() { return new Heads(); } }
+    public record AdjustingScrew() implements Leaf<Heads> { public Heads parent() { return new Heads(); } }
+    public record BridgePin() implements Leaf<Heads> { public Heads parent() { return new Heads(); } }
+    public record EngineBrake() implements L2<Heads> { public Heads parent() { return new Heads(); } }
+    public record EngineBrakePiston() implements Leaf<EngineBrake> {
+        public EngineBrake parent() { return new EngineBrake(); }
+    }
+    public record EngineBrakeSpring() implements Leaf<EngineBrake> {
+        public EngineBrake parent() { return new EngineBrake(); }
+    }
+    public record EngineBrakeSpringBar() implements Leaf<EngineBrake> {
+        public EngineBrake parent() { return new EngineBrake(); }
+    }
+    public record EngineBrakeSolenoid() implements Leaf<EngineBrake> {
+        public EngineBrake parent() { return new EngineBrake(); }
+    }
 
     // Covers: what closes the engine over what works inside it
     public record Covers() implements L1<EnginePart> { public EnginePart parent() { return new EnginePart(); } }

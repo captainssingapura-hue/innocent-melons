@@ -37,7 +37,7 @@ class TurbochargerTest {
 
     @Test
     void itsPartsClosedAndJoined() {
-        final Turbocharger.Built built = small(0).placed("a small", new Vec3(3, 4, 5), IN, UP, AHEAD);
+        final Turbocharger.Built built = small(0).placed("a small", new Vec3(3, 4, 5), IN, UP, AHEAD, UP);
         final Assembled put = new Assembly(new Platform("it", built.casing(), built.joined())).assembled();
         assertEquals(List.of(), put.problems(1e-9));
         assertEquals(5, built.parts().size());
@@ -45,10 +45,26 @@ class TurbochargerTest {
         assertEquals(0, built.casing().point("manifold").at().minus(new Vec3(3, 4, 5)).length(), 1e-9);
     }
 
+    /** Whichever side its gas comes in on: its oil in over it and out under, and its air out under it. */
+    @Test
+    void upTheSameWayHowEverItHangs() {
+        final Vec3 at = new Vec3(0, 0, 0);
+        for (final Vec3 in : List.of(IN, UP.times(-1))) {
+            final Vec3 up = in == IN ? UP : IN;
+            final List<Part> parts = small(0).placed("a small", at, in, up, AHEAD, UP).parts();
+            final Vec3 shaft = parts.get(1).point("shaft").at();
+            assertEquals(0, parts.get(1).point("oil in").at().minus(shaft).unit().minus(UP).length(), 1e-9);
+            final Vec3 out = parts.get(2).point("out").at().minus(parts.get(2).point("core").at());
+            assertEquals(5, out.x(), 1e-9, "out to the right");
+            assertEquals(-(5 + 0.4 + 1.8), out.y(), 1e-9, "under its shaft");
+        }
+    }
+
     @Test
     void itsWheelsTurnClearOfTheirCasings() {
         for (final double turned : List.of(0.0, 11.0, 25.0)) {
-            final List<Part> parts = small(turned).placed("a small", new Vec3(0, 0, 0), IN, UP, AHEAD).parts();
+            final List<Part> parts = small(turned).placed("a small", new Vec3(0, 0, 0), IN, UP, AHEAD, UP)
+                    .parts();
             for (final int wheel : List.of(3, 4)) {
                 for (int still = 0; still < 3; still++) {
                     assertEquals(0, new Shared(parts.get(wheel).form(), parts.get(still).form(), 0.1).volume(), 0.03,

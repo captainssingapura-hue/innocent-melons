@@ -54,18 +54,10 @@ public record SplitFlange(List<Double> wides, double high, double apart, double 
         final double tall = high / 2 + past;
         final List<List<Spot>> holes = new ArrayList<>();
         for (int k = 0; k < wides.size(); k++) {
-            holes.add(outline(opening(k), new Spot(middle(k), 0)));
+            final double on = middle(k);
+            holes.add(opening(k).outline(ROUND, 0).stream().map(s -> new Spot(s.u() + on, s.v())).toList());
         }
         return new Plate(List.of(new Spot(-wide, -tall), new Spot(wide, -tall), new Spot(wide, tall),
                 new Spot(-wide, tall)), holes, at, along, up, thick).mesh();
-    }
-
-    private List<Spot> outline(final Section section, final Spot at) {
-        final List<Spot> all = new ArrayList<>();
-        for (int i = 0; i < ROUND; i++) {
-            final double[] on = section.at(2 * Math.PI * i / ROUND);
-            all.add(new Spot(at.u() + on[0], at.v() + on[1]));
-        }
-        return all;
     }
 }

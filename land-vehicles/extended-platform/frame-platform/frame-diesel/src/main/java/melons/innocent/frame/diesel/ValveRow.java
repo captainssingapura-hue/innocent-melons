@@ -28,6 +28,8 @@ final class ValveRow {
     private final boolean in;
     private final int k;
     private final Map<Part, DoubleFunction<Mat4>> moving = new IdentityHashMap<>();
+    private final List<Part> behind = new ArrayList<>();
+    private final Part rear;
     private final List<Connection> joined = new ArrayList<>();
 
     /** Cylinder {@code k}'s inlets or exhausts, on {@code head}, their rocker on {@code shaft}. */
@@ -36,7 +38,7 @@ final class ValveRow {
         this.in = in;
         this.k = k;
         final Part front = valve(1, head);
-        valve(-1, head);
+        this.rear = valve(-1, head);
         bridge(front);
         rocker(shaft);
     }
@@ -51,9 +53,18 @@ final class ValveRow {
         return moving.containsKey(part);
     }
 
-    /** How far {@code part}, one that moves, has gone, the crank turned {@code turned} degrees on from rest. */
-    Mat4 moved(final Part part, final double turned) {
-        return moving.get(part).apply(plan.lift(in, k, turned));
+    /** The valve behind. Its point: where its stem ends, "tip". */
+    Part rear() {
+        return rear;
+    }
+
+    /**
+     * How far {@code part}, one that moves, has gone, the crank turned {@code turned} degrees on from rest: the valve
+     * behind farther than the other, if it is an exhaust and its brake is on.
+     */
+    Mat4 moved(final Part part, final double turned, final Braking braking) {
+        final boolean braked = !in && behind.stream().anyMatch(p -> p == part);
+        return moving.get(part).apply(braked ? plan.rear(k, turned, braking) : plan.lift(in, k, turned));
     }
 
     private Part valve(final int end, final Part head) {
@@ -64,7 +75,7 @@ final class ValveRow {
         final double foot = plan.top().head().high();
         final String on = plan.called(in, "valve", k) + (end > 0 ? ", front" : ", rear");
         final Part bare = row.valve().part(called("valve", end), s -> seat.plus(up.times(s)));
-        final Part valve = end < 0 ? bare : pointed(bare, new Point("tip", seat.plus(up.times(row.valve().tip()))));
+        final Part valve = pointed(bare, new Point("tip", seat.plus(up.times(row.valve().tip()))));
         final Part spring = both.spring().part(called("valve spring", end), s -> seat.plus(up.times(s)), foot, up);
         join(head, on, row.seat().part(called("valve seat", end), seat, up), "foot", Joining.SEATED);
         join(head, on, both.guide().part(called("valve guide", end), seat, up), "seat", Joining.SEATED);
@@ -72,13 +83,17 @@ final class ValveRow {
         join(head, on + ", spring", spring, "seat", Joining.SEATED);
         moving.put(valve, lift -> new Mat4(up.times(-lift)));
         moving.put(spring, lift -> new Squeezed(seat.plus(up.times(foot)), up, both.spring().fitted()).by(lift));
+        if (end < 0) {
+            behind.addAll(List.of(valve, spring));
+        }
         return valve;
     }
 
     private void bridge(final Part on) {
         final TopFigures.Valves both = plan.top().valves();
-        final Part bridge = both.bridge().part(called("valve bridge", 0), plan.at(in, new Spot(both.out(), both.top()),
-                plan.figures().along(k)), both.top() - plan.top().row(in).valve().tip(), HeadPlan.ALONG, HeadPlan.UP);
+        final Part bridge = both.bridge().bored(called("valve bridge", 0), plan.at(in, new Spot(both.out(), both.top()),
+                plan.figures().along(k)), both.top() - plan.top().row(in).valve().tip(), HeadPlan.ALONG, HeadPlan.UP,
+                in ? 0 : plan.top().brake().bore());
         join(on, "tip", bridge, "tip", Joining.SEATED);
         moving.put(bridge, lift -> new Mat4(HeadPlan.UP.times(-lift)));
     }

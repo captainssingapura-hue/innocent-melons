@@ -25,9 +25,10 @@ import melons.innocent.vehiclelab.forms.Spot;
  * @param head    how its head is cast
  * @param housing how what carries its camshafts is
  * @param bolt    what holds its head down
+ * @param brake   what its exhaust valves hold the engine back by
  */
 public record TopFigures(Row inlet, Row exhaust, Valves valves, Rockers rockers, Cams cams, HeadCasting head,
-                         HousingCasting housing, HeadBolt bolt) {
+                         HousingCasting housing, HeadBolt bolt, BrakeFigures brake) {
 
     /**
      * All its valves of one use.

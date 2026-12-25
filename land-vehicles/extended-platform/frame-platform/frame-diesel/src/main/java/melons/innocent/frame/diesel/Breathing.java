@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * What a diesel breathes and burns through, put on the rest of it: on its head's right its exhaust manifold in three
- * pieces, and on the middle one its turbocharger; on its left its inlet manifold, its fuel's rail on that; over each
+ * pieces, and under the middle one its turbocharger; on its left its inlet manifold, its fuel's rail on that; over each
  * cylinder its injector, a rod in to that through the head's side and a pipe to the rod from the rail; and from its
  * fuel pump two more to the rail. Made once and its parts kept.
  */
@@ -25,6 +25,8 @@ public final class Breathing {
     private final HeadPlan plan;
     private final Part head;
     private final Turbocharger.Built turbo;
+    private final Part inlet;
+    private final Part manifold;
     private final List<Connection> joined = new ArrayList<>();
 
     /** It, made to {@code figures}, on {@code top}'s head, its fuel from {@code pump}. */
@@ -32,8 +34,9 @@ public final class Breathing {
         this.figures = figures;
         this.plan = plan;
         this.head = top.head();
+        this.manifold = middle();
         this.turbo = exhaust();
-        final Part inlet = figures.inlet().part(called("inlet manifold"), ports(true, 0, count()), LEFT,
+        this.inlet = figures.inlet().part(called("inlet manifold"), ports(true, 0, count()), LEFT,
                 figures.rail().feet());
         join(head, "inlet port 1", inlet, "port 1", Joining.BOLTED);
         final Part rail = rail(inlet);
@@ -49,6 +52,16 @@ public final class Breathing {
         return List.copyOf(joined);
     }
 
+    /** The middle piece of its exhaust manifold. */
+    Part manifold() {
+        return manifold;
+    }
+
+    /** Its inlet manifold. */
+    Part inlet() {
+        return inlet;
+    }
+
     /** Whether {@code part} is one of its parts. */
     public boolean has(final Part part) {
         return joined.stream().anyMatch(on -> on.carried() == part);
@@ -59,21 +72,25 @@ public final class Breathing {
         return turbo.parts().stream().anyMatch(p -> p == part);
     }
 
+    private Part middle() {
+        final int half = count() / 2;
+        return figures.exhaust().middle(called("exhaust manifold, middle"), ports(false, half - 1, half + 1), RIGHT,
+                plan.figures().main(half - 1), plan.figures().main(half + 1));
+    }
+
     /** Its exhaust manifold, each half its cylinders to one side of the turbocharger, and that on it. */
     private Turbocharger.Built exhaust() {
         final int half = count() / 2;
         final double front = plan.figures().main(half - 1);
         final double rear = plan.figures().main(half + 1);
-        final Part middle = figures.exhaust().middle(called("exhaust manifold, middle"),
-                ports(false, half - 1, half + 1), RIGHT, front, rear);
-        join(head, "exhaust port " + half, middle, "port 1", Joining.BOLTED);
+        join(head, "exhaust port " + half, manifold, "port 1", Joining.BOLTED);
         join(head, "exhaust port " + (half - 1), figures.exhaust().end(called("exhaust manifold, front"),
                 ports(false, 0, half - 1).reversed(), RIGHT, front), "port 1", Joining.BOLTED);
         join(head, "exhaust port " + (half + 2), figures.exhaust().end(called("exhaust manifold, rear"),
                 ports(false, half + 1, count()), RIGHT, rear), "port 1", Joining.BOLTED);
         final Turbocharger.Built built = figures.turbo().placed(called("turbocharger's"),
-                middle.point("turbocharger").at(), RIGHT, HeadPlan.UP, HeadPlan.ALONG);
-        join(middle, "turbocharger", built.casing(), "manifold", Joining.BOLTED);
+                manifold.point("turbocharger").at(), HeadPlan.UP.times(-1), RIGHT, HeadPlan.ALONG, HeadPlan.UP);
+        join(manifold, "turbocharger", built.casing(), "manifold", Joining.BOLTED);
         joined.addAll(built.joined());
         return built;
     }

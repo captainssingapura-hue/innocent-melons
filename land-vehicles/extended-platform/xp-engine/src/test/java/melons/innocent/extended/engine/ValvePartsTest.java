@@ -63,7 +63,7 @@ class ValvePartsTest {
         sound(bridge, new EngineParts.ValveBridge());
         assertEquals(0, bridge.point("tip").at().minus(new Vec3(3, 38.4, 9.5)).length(), 1e-9);
         sound(new RockerShaft(1.2, 0.5, 0.8, 2, 24, STEEL).part("shaft", AT, AT.plus(ALONG.times(40)),
-                List.of(AT.plus(ALONG.times(10))), UP, List.of(new Point("middle", AT))),
+                List.of(AT.plus(ALONG.times(10))), List.of(), UP, List.of(new Point("middle", AT))),
                 new EngineParts.RockerShaft());
         sound(new HeadBolt(1.2, 1.4, 0.7, 20, 24, STEEL).part("bolt", AT, UP), new EngineParts.HeadBolt());
     }
