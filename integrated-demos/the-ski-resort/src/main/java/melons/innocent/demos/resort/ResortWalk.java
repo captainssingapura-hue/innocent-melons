@@ -6,6 +6,7 @@ import melons.innocent.grounds.winter.Winter;
 import melons.innocent.grounds.works.BaseWalk;
 
 import melons.innocent.grounds.works.Besides;
+import melons.innocent.grounds.works.RunsLaid;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -18,7 +19,9 @@ import java.util.List;
  * on the land, each a fence of light round it with its name over it, unless {@code -Dresort.marked=false}. Where the
  * views it is covered by are kept, its ski runs are searched for as it is walked, and the trees on them go as they
  * are found ({@link ResortSearch}); with {@code -Dresort.runs=cleared} no tree stands on any open ground from the
- * start, and with {@code -Dresort.runs=wooded} the hill is all woods as the land-cover map has it.
+ * start, and with {@code -Dresort.runs=wooded} the hill is all woods as the land-cover map has it. The runs whose
+ * names {@code -Dresort.laid=} begins, 大将军 unless said and none with {@code none}, are laid as they follow the
+ * land: groomed snow between red fences.
  */
 public final class ResortWalk {
 
@@ -46,6 +49,10 @@ public final class ResortWalk {
             besides.addAll(new Winter.Asked(land.relief(), land.heights().base()).besides(search.clearings()
                     ::counted));
             besides.add(search);
+        }
+        final String laid = System.getProperty("resort.laid", "大将军");
+        if (land != wooded && !"none".equals(laid)) {
+            besides.add(new RunsLaid(land.relief(), new ResortLaid(open, open.open()).runs(List.of(laid.split(",")))));
         }
         if (!"false".equals(System.getProperty("resort.marked"))) {
             besides.add(new ResortHighlights().beside(land.relief()));

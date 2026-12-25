@@ -19,6 +19,12 @@
     </description>
 
     <dependencies>
+        <!-- a run as it follows the land, which is laid on a land here -->
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-runs</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <dependency>
             <groupId>melons.innocent.grounds</groupId>
             <artifactId>ground-walk</artifactId>
