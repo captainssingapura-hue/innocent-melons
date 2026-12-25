@@ -1,11 +1,10 @@
 package melons.innocent.frame.running;
 
 import melons.innocent.extended.running.Converter;
+import melons.innocent.extended.running.Gearboxes;
 import melons.innocent.extended.running.Gearing;
 import melons.innocent.extended.running.Works;
 import melons.innocent.frame.driveline.PickupEngine;
-
-import java.util.List;
 
 /**
  * What makes the heavy pickup go, as figures. Where a comparable truck's maker gives them they are its own: the ten
@@ -22,8 +21,6 @@ import java.util.List;
  */
 public record HeavyWorks(HeavyAxles axles, double wheel) {
 
-    private static final List<Double> GEARS = List.of(4.615, 2.919, 2.132, 1.773, 1.519, 1.277, 1.000, 0.851, 0.687,
-            0.632);
     private static final double REVERSE = 4.695;
     private static final double LOW = 2.72;
     private static final double TAKES = 0.3;
@@ -35,7 +32,7 @@ public record HeavyWorks(HeavyAxles axles, double wheel) {
     /** All of it. */
     public Works works() {
         return new Works(new PickupMotor(PickupEngine.TRUCK_V8).motor(), new Converter(88, 1.9, 0.88, 400,
-                0.1), new Gearing(GEARS, REVERSE, LOW,
-                axles.turns(), TAKES, PASSES, EASY), wheel, FASTEST, BRAKES);
+                0.1), new Gearing(Gearboxes.HEAVY_TEN_SPEED.gears().ladder().ahead(), REVERSE, LOW, axles.turns(),
+                TAKES, PASSES, EASY), wheel, FASTEST, BRAKES);
     }
 }
