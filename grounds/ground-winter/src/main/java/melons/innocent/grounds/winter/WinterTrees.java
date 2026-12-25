@@ -31,6 +31,9 @@ record WinterTrees(Relief land, double base) {
     private static final double LOW = 1_100;
     private static final double HIGH = 1_700;
     private static final double WALNUTS = 0.4;
+    /** At how many places round a trunk's foot the land is asked its height, and how far out for the trunk's own. */
+    private static final int ROUND = 8;
+    private static final double SPREAD = 1.15;
 
     /** The trees as grown: two of each kind, one kind after another. */
     List<WoodDrawn.Grown> grown() {
@@ -59,9 +62,24 @@ record WinterTrees(Relief land, double base) {
         };
         return new WoodDrawn.Planted(kind * EACH + (int) (tree.turned() * 3.7 % EACH), new Mat4(new
                 Vec3(tree.foot().across(),
-                tree.foot().up(), tree.foot().along())).times(new Turned(new Vec3(0, 1, 0),
+                rooted(tree, KINDS.get(kind)), tree.foot().along())).times(new Turned(new Vec3(0, 1, 0),
                         tree.turned()).matrix()).times(
                         new Sized(tree.sized()).matrix()), tree.sized());
+    }
+
+    /**
+     * How high a tree's foot is set: no higher than the land is anywhere round the foot of its trunk, so that on a
+     * slope the trunk goes into the ground all round and no part of its foot hangs over the downhill side.
+     */
+    double rooted(final Grown tree, final Kind kind) {
+        final double out = kind.habit().trunkThick() * kind.habit().flare() * tree.sized() * SPREAD;
+        double lowest = tree.foot().up();
+        for (int step = 0; step < ROUND; step++) {
+            final double angle = 2 * Math.PI * step / ROUND;
+            lowest = Math.min(lowest, land.high(tree.foot().across() + out * Math.cos(angle),
+                    tree.foot().along() + out * Math.sin(angle)));
+        }
+        return lowest;
     }
 
     /** How many of {@code planted} are each of the grown, of one. */

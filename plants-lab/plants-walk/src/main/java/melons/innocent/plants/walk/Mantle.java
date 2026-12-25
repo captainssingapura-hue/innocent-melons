@@ -12,6 +12,7 @@ import com.example.fxsuite.vulkan.term.Standpoint;
 import com.example.fxsuite.vulkan.term.Sunward;
 import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.term.Term;
+import com.example.fxsuite.vulkan.term.Tint;
 import com.example.fxsuite.vulkan.term.Upon;
 
 import java.util.List;
@@ -133,30 +134,59 @@ public final class Mantle {
     }
 
     /**
+     * What it is of where whoever draws it says from how far off it is there at all, as {@link #within} tells it: at
+     * each place the eye's line comes through, as much of its wood as is told for how far that is from the eye, all of
+     * it further off and none nearer, for a wood whose nearer trees something else draws one by one. The ground under
+     * it is shaded by all of the wood wherever it is.
+     */
+    public Surface beyond(final Apart apart, final boolean grounded) {
+        return lines(apart, true).surface(grounded);
+    }
+
+    /** What of it is left where something else draws every one of its trees: their shade on the ground. */
+    public Surface shade() {
+        return lines(Apart.NOTHING, true).shade();
+    }
+
+    /**
+     * What a draw of it made for {@link #beyond} is told, in place of a colour: from how far off, in centimetres, there
+     * is anything of it, and from how far all of it is there.
+     */
+    public Vec3 within(final double from, final double all) {
+        return new Vec3(from, 1 / Math.max(1, all - from), 0);
+    }
+
+    private Lines lines(final Apart apart, final boolean beyond) {
+        return new Lines(switch (apart) {
+            case NOTHING -> all;
+            case TRUNKS -> crowns;
+            case EVERGREENS -> leafless;
+        }, beyond);
+    }
+
+    /**
      * What it is of: all of its wood; or, where its trees' {@code trunks} are drawn within it, all but those. The
      * ground
      * under it is shaded by it, unless something else shades that ({@code grounded}).
      */
     public Surface surface(final Apart apart, final boolean grounded) {
-        return new Lines(switch (apart) {
-            case NOTHING -> all;
-            case TRUNKS -> crowns;
-            case EVERGREENS -> leafless;
-        }).surface(grounded);
+        return lines(apart, false).surface(grounded);
     }
 
     /** The eye's lines through {@code grove}. */
     private final class Lines {
 
         private final Stood grove;
+        private final boolean beyond;
         private final Point at = new Standpoint().at();
         private final Point way = new Point(new Eyeward().way().negated().node());
         private final Direction lies = new Upon().out();
         private final Point sun = new Point(new Sunward().way().node());
         private final Real up = sun.up().most(new Real(LOW));
 
-        Lines(final Stood grove) {
+        Lines(final Stood grove, final boolean beyond) {
             this.grove = grove;
+            this.beyond = beyond;
         }
 
         private Pictured picture(final Point there) {
@@ -194,6 +224,32 @@ public final class Mantle {
             return new Real(far).over(rises(way).times(-1).most(new Real(far / FURTHEST)));
         }
 
+        /** How long a stretch of it is taken to be, of how long it is, so far on: none where nothing of it is there. */
+        private Real there(final Real each, final Real far) {
+            final Point told = new Tint().numbers();
+            return beyond ? each.times(new Standpoint().away().plus(far).less(told.across()).times(told.up())
+                    .held(0, 1)) : each;
+        }
+
+        /** The shade of all of it on the ground, and nothing else. */
+        Surface shade() {
+            final Real each = through().over(PLACES);
+            Real aloft = new Real(1);
+            Real came = new Real(0);
+            Real was = new Real(all.top());
+            for (int place = 0; place < PLACES; place++) {
+                final Real high = high(at.on(way, each.times(place + 0.5)));
+                final Real still = aloft.times(high.past(new Real(0)));
+                came = came.plus(aloft.times(each).times(was.over(was.less(high).most(new Real(1))).mixed(new Real(1),
+                        still).held(0, 1)));
+                was = high.most(new Real(0));
+                aloft = still;
+            }
+            final Real light = new Real(1).mixed(ground(at.on(way, came)), new Real(1).less(aloft));
+            return new Surface(new Colour(0, 0, 0), List.of(), new Colour(0, 0, 0), 1).facing(new Sunward().way())
+                    .shaded(new Real(0), new Real(0)).veiling(new Real(1).less(light));
+        }
+
         Surface surface(final boolean grounded) {
             final Real each = through().over(PLACES);
             final Real level = way.up().times(way.up()).plus(new Real(LEAST * LEAST)).root();
@@ -216,7 +272,7 @@ public final class Mantle {
                 aloft = still;
                 final Real green = grove.mixed() ? picture(at.on(way, far)).solid() : new Real(0);
                 final Stood.Filled here = grove.filled(high, level, green);
-                final Real by = over.raised(here.all().times(each).times(still));
+                final Real by = over.raised(here.all().times(there(each, far)).times(still));
                 final Real sunlit = left.times(new Real(1).less(by)).times(over.raised(all.over(high, up, green)
                         .over(steep())));
                 lit = lit.plus(sunlit);

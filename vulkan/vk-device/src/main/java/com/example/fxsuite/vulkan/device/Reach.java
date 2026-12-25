@@ -54,7 +54,7 @@ final class Reach {
             final VkDeviceQueueCreateInfo.Buffer queues = VkDeviceQueueCreateInfo.calloc(1, stack).sType$Default()
                     .queueFamilyIndex(chosen.family()).pQueuePriorities(stack.floats(1));
             final VkPhysicalDeviceVulkan13Features drawnBy = VkPhysicalDeviceVulkan13Features.calloc(stack)
-                    .sType$Default().dynamicRendering(true);
+                    .sType$Default().dynamicRendering(true).shaderDemoteToHelperInvocation(true);
             final Listed listed = new Listed(chosen.card());
             this.lists = listed.can();
             final VkPhysicalDeviceVulkan12Features switched = listed.asked(VkPhysicalDeviceVulkan12Features.calloc(

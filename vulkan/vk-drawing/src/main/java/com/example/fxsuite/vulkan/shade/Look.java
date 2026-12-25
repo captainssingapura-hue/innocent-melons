@@ -2,6 +2,7 @@ package com.example.fxsuite.vulkan.shade;
 
 import com.example.fxsuite.vulkan.term.Averaged;
 import com.example.fxsuite.vulkan.term.Node;
+import com.example.fxsuite.vulkan.term.Real;
 import com.example.fxsuite.vulkan.term.Seen;
 import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.term.Worn;
@@ -33,8 +34,6 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
     /** What a look that asks rays is written in: the version and the extension that have them. */
     private static final String RAYED = "#version 460\n#extension GL_EXT_ray_query : require\n"
             + "#extension GL_EXT_ray_tracing_position_fetch : require";
-    private static final String STANDING = "standing";
-    private static final String ANSWERS = "answers";
     /** What has a shader read one picture of a list, and another in the pixel beside it. */
     private static final String LISTED = "#extension GL_EXT_nonuniform_qualifier : require";
 
@@ -125,6 +124,7 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
             writing.named(lighting.of(surface).node().folded());
             writing.named(lighting.hides(surface).node().folded());
             surface.faces().ifPresent(said -> writing.named(said.node().folded()));
+            surface.only().ifPresent(said -> writing.named(said.node().folded()));
             return writing.lines().stream().anyMatch(line -> line.contains(new Worn().picturesName() + "["));
         }
     }
@@ -144,6 +144,7 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
         // and which way the surface says it faces, where it does, before anything the light does is worked out
         final Writing facing = new Writing("f");
         final Optional<String> said = faced().map(facing::named);
+        final Writing cutting = new Writing("c");
         final List<String> lines = declared();
         // whether it is built to draw on wide colours, the picture of a frame whose brightness is true: told as it is
         // built, so what is not for the one is left out of the other altogether
@@ -165,13 +166,16 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
         final String faces = lighting().faces(surface);
         said.ifPresent(name -> lines.add("    vec3 " + faces + " = " + name + ";"));
         // where the sun's own picture has the point, eased a little the way its surface faces and toward the sun
-        lines.add("    vec4 inBeam = frame.beam * vec4(from + normalize(" + faces + ") * frame.eased.x, 1.0);");
+        lines.add("    vec4 inBeam = frame.beam * vec4(from" + new Rayed(laid, surface, lighting()).clear()
+                + " + normalize(" + faces + ") * frame.eased.x, 1.0);");
         lines.add("    float " + lighting().sunlit() + " = texture(" + DEPTHS
                 + ", vec3(inBeam.xy * 0.5 + 0.5, clamp(inBeam.z + frame.eased.y, 0.0, 1.0)));");
-        lines.addAll(rayed());
+        final Rayed rays = new Rayed(laid, surface, lighting());
+        lines.addAll(there(cutting));
+        lines.addAll(rays.rayed());
         lines.add("    float " + lighting().met() + " = 0.0;");
         lines.add("    vec3 " + lighting().shows() + " = vec3(0.0);");
-        lines.addAll(mirrored());
+        lines.addAll(rays.mirrored());
         // laid over what is already drawn as far as it hides it: wholly, unless its surface is seen through
         final String hidden = mixed() ? "clamp(" + writing.named(hides()) + ", 0.0, 1.0)" : "1.0";
         writing.lines().forEach(line -> lines.add("    " + line));
@@ -181,6 +185,26 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
         lines.addAll(widely(brightly, truly, lamply, lamped));
         lines.add("}");
         return new Shader(Stage.FRAGMENT, wearable(String.join("\n", lines) + "\n"));
+    }
+
+    /**
+     * Whether anything of a card is at the pixel, asked before the light on it is: for a surface that is not there all
+     * over, or a card that hides nothing of what is behind it wherever the thing it stands for is not. Nothing, for any
+     * other.
+     */
+    private List<String> there(final Writing cutting) {
+        final Optional<Real> asked = surface.only().or(() -> laid.turns() ? surface.veils() : Optional.empty());
+        if (asked.isEmpty()) {
+            return List.of();
+        }
+        final String share = cutting.named(asked.get().node().folded());
+        final List<String> lines = new ArrayList<>(cutting.lines().stream().map(line -> "    " + line).toList());
+        lines.add("    bool " + Rayed.THERE + " = " + share + " >= " + (surface.only().isPresent() ? "0.5" : "0.004")
+                + ";");
+        // thrown away as soon as it is known, so that no light is worked out where there is nothing; what is beside it
+        // still has it to be told by how coarsely a picture is to be read there
+        lines.addAll(List.of("    if (!" + Rayed.THERE + ") {", "        discard;", "    }"));
+        return lines;
     }
 
     /** {@code code}, refused where it reads a picture and the look's layouts bind it none. */
@@ -207,11 +231,11 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
         lines.add("layout(set = 0, binding = " + laid.depthsBound() + ") uniform sampler2DShadow " + DEPTHS + ";");
         if (laid.rays()) {
             lines.add("layout(set = 0, binding = " + laid.standingBound() + ") uniform accelerationStructureEXT "
-                    + STANDING + ";");
+                    + Rayed.STANDING + ";");
         }
         if (laid.rays() && surface.mirrors()) {
             lines.add("layout(std430, set = 0, binding = " + laid.answersBound() + ") readonly buffer Answers {"
-                    + " uvec2 " + ANSWERS + "[]; };");
+                    + " uvec2 " + Rayed.ANSWERS + "[]; };");
         }
         lines.add("layout(std430, set = 0, binding = " + laid.lampsBound() + ") readonly buffer Lamps { vec4 "
                 + Lamplit.LAMPS + "[]; };");
@@ -240,112 +264,6 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
         lines.add("        }");
         lines.add("    }");
         return lines;
-    }
-
-    /**
-     * The fragment shader's lines for a frame whose shadows are found by rays, where the look asks any: a frame
-     * that says how far a ray reaches has the point's share of the sun found by one, sent from the point, eased a
-     * little the way its surface faces, toward the sun. Anything standing along it within reach leaves the point
-     * in shadow. A frame that says no reach leaves what the sun's picture said.
-     */
-    private List<String> rayed() {
-        if (!laid.rays()) {
-            return List.of();
-        }
-        final String sunlit = lighting().sunlit();
-        return List.of(
-                "    if (frame.rays.y > 0.0) {",
-                "        rayQueryEXT asked;",
-                "        rayQueryInitializeEXT(asked, " + STANDING + ", gl_RayFlagsTerminateOnFirstHitEXT"
-                        + " | gl_RayFlagsOpaqueEXT, 0xFF, from + normalize(" + lighting().faces(surface)
-                        + ") * frame.rays.x, 0.0,"
-                        + " -normalize(frame.sunTowards), frame.rays.y);",
-                "        while (rayQueryProceedEXT(asked)) {",
-                "        }",
-                "        " + sunlit + " = rayQueryGetIntersectionTypeEXT(asked, true)"
-                        + " == gl_RayQueryCommittedIntersectionNoneEXT ? 1.0 : 0.0;",
-                "    }");
-    }
-
-    /**
-     * The fragment shader's lines for what a mirror at the point shows, where the look asks rays and its surface
-     * mirrors anything: in a frame that says how far a ray reaches and that mirrors show what stands, a ray is
-     * sent from the point the way a mirror there sends the eye. What it meets first answers with its own colour
-     * from afar, read from the table of what each group of what stands answers, at the group it met; a second ray
-     * from there toward the sun says whether the sun reaches it; and so the mirror shows that colour in the ambient
-     * light and, where the sun reaches, the sun's as it falls on the triangle met, whose corners the ray reads; and
-     * what it gives of its own, its glow from afar, kept beside its colour, is added to that lit by nothing, as bright
-     * by night as by day; where brightness is true, as many times as bright as the eight bits over its three
-     * colours say, each a sixteenth of a doubling. Meeting nothing, the mirror shows the sky or the ground as it did.
-     */
-    private List<String> mirrored() {
-        if (!laid.rays() || !surface.mirrors()) {
-            return List.of();
-        }
-        final String none = "gl_RayQueryCommittedIntersectionNoneEXT";
-        return List.of(
-                "    if (frame.rays.y > 0.0 && frame.mirrors > 0.0) {",
-                "        vec3 outward = normalize(" + lighting().faces(surface) + ");",
-                "        outward = dot(outward, from) > 0.0 ? -outward : outward;",
-                "        vec3 sent = reflect(normalize(from), outward);",
-                "        vec3 leaving = from + outward * frame.rays.x;",
-                "        rayQueryEXT mirror;",
-                "        rayQueryInitializeEXT(mirror, " + STANDING + ", gl_RayFlagsOpaqueEXT, 0xFF, leaving, 0.0,"
-                        + " sent, " + reaches() + ");",
-                "        while (rayQueryProceedEXT(mirror)) {",
-                "        }",
-                "        if (rayQueryGetIntersectionTypeEXT(mirror, true) != " + none + ") {",
-                "            uvec2 answered = " + ANSWERS + "[uint(rayQueryGetIntersectionInstanceCustomIndexEXT("
-                        + "mirror, true)) + uint(rayQueryGetIntersectionGeometryIndexEXT(mirror, true))];",
-                "            uint told = answered.x;",
-                "            uint glows = answered.y;",
-                "            float far = rayQueryGetIntersectionTEXT(mirror, true);",
-                "            vec3 there = leaving + sent * (far - max(frame.rays.x, far * 0.002));",
-                "            vec3 corners[3];",
-                "            rayQueryGetIntersectionTriangleVertexPositionsEXT(mirror, true, corners);",
-                "            vec3 turned = normalize(mat3(rayQueryGetIntersectionObjectToWorldEXT(mirror, true))"
-                        + " * cross(corners[1] - corners[0], corners[2] - corners[0]));",
-                "            turned = dot(turned, sent) > 0.0 ? -turned : turned;",
-                "            float falls = max(dot(turned, -normalize(frame.sunTowards)), 0.0);",
-                "            rayQueryEXT sunned;",
-                "            rayQueryInitializeEXT(sunned, " + STANDING + ", gl_RayFlagsTerminateOnFirstHitEXT"
-                        + " | gl_RayFlagsOpaqueEXT, 0xFF, there, 0.0, -normalize(frame.sunTowards), frame.rays.y);",
-                "            while (rayQueryProceedEXT(sunned)) {",
-                "            }",
-                "            float reached = rayQueryGetIntersectionTypeEXT(sunned, true) == " + none
-                        + " ? falls : 0.0;",
-                "            " + lighting().shows() + " = vec3((told >> 16) & 255u, (told >> 8) & 255u, told & 255u)"
-                        + " / 255.0 * (frame.ambient + frame.sun * reached)",
-                "                + vec3((glows >> 16) & 255u, (glows >> 8) & 255u, glows & 255u) / 255.0;",
-                "            if (WIDE) {",
-                "                vec3 metColour = vec3((told >> 16) & 255u, (told >> 8) & 255u, told & 255u) / 255.0;",
-                "                vec3 metGlow = vec3((glows >> 16) & 255u, (glows >> 8) & 255u, glows & 255u) / 255.0;",
-                "                " + lighting().shows() + " = " + decoded("metColour"),
-                "                    * (frame.ambient + frame.sun * reached) + " + decoded("metGlow")
-                        + " * exp2(float(glows >> 24) / 16.0);",
-                "            }",
-                "            " + lighting().met() + " = 1.0;",
-                "        }",
-                "    }");
-    }
-
-    /**
-     * How far the ray sent the mirror's way reaches: as far as the frame says. A surface that says for itself which
-     * way it faces may send it down into the thing's own form, which is not where what it stands for lies: such a ray
-     * reaches nothing, and the mirror shows the sky or the ground.
-     */
-    private String reaches() {
-        return surface.faces().isEmpty() ? "frame.rays.y"
-                : "dot(sent, faces) * dot(from, faces) < 0.0 ? frame.rays.y : 0.0";
-    }
-
-    /**
-     * {@code colour}, a colour of three numbers as a screen shows it, written as the share of light it stands for:
-     * through the inverse of the screen's own curve, as {@link com.example.fxsuite.vulkan.term.Colour#decoded}.
-     */
-    private String decoded(final String colour) {
-        return "mix(" + colour + " / 12.92, pow((" + colour + " + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), "
-                + colour + "))";
     }
 
     /**

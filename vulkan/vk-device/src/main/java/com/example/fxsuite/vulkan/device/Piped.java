@@ -73,7 +73,7 @@ record Piped(Reach reach, Compiler compiler) {
         final VkGraphicsPipelineCreateInfo.Buffer asked = VkGraphicsPipelineCreateInfo.calloc(1, stack)
                 .sType$Default().pNext(fixed.drawnOn(colours, paper).address())
                 .pStages(stages(modules, stack, paper == Paper.WIDE, lamped))
-                .pVertexInputState(taken(laid, fields(laid, colours), stack))
+                .pVertexInputState(taken(laid, colours, stack))
                 .pInputAssemblyState(fixed.triangles()).pViewportState(fixed.sized())
                 .pRasterizationState(fixed.facing()).pMultisampleState(fixed.sampledOnce())
                 .pDepthStencilState(fixed.nearest(mixed)).pColorBlendState(fixed.written(colours, mixed))
@@ -86,7 +86,7 @@ record Piped(Reach reach, Compiler compiler) {
 
     /** Which of a point's fields a look takes: all of them, or, colouring nothing, only where the point is. */
     private List<String> fields(final Laid laid, final boolean colours) {
-        return colours ? laid.point().fields().stream().map(Field::name).toList() : laid.placing();
+        return colours ? laid.taking() : laid.placing();
     }
 
     /** The shaders a look runs: the one for each point first, and the one for each pixel where there is one. */
@@ -125,11 +125,12 @@ record Piped(Reach reach, Compiler compiler) {
      * it; and, from a second run of bytes, each copy drawn, packed as its copy says, from where the shader looks for
      * it on, a matrix a column at a time.
      */
-    private VkPipelineVertexInputStateCreateInfo taken(final Laid laid, final List<String> only,
+    private VkPipelineVertexInputStateCreateInfo taken(final Laid laid, final boolean colours,
                                                        final MemoryStack stack) {
         final Layout point = laid.point();
         final Layout copy = laid.copy();
-        final List<Field> heeded = heeded(laid, only);
+        final List<String> only = fields(laid, colours);
+        final List<Field> heeded = heeded(laid, colours);
         final VkVertexInputBindingDescription.Buffer each = VkVertexInputBindingDescription.calloc(2, stack);
         each.get(0).binding(0).stride(point.packedBytes()).inputRate(VK_VERTEX_INPUT_RATE_VERTEX);
         each.get(1).binding(1).stride(copy.packedBytes()).inputRate(VK_VERTEX_INPUT_RATE_INSTANCE);
@@ -157,9 +158,9 @@ record Piped(Reach reach, Compiler compiler) {
                 .pVertexBindingDescriptions(each).pVertexAttributeDescriptions(fields);
     }
 
-    /** What of a copy a look that takes {@code only} so much of a point takes: colouring nothing, no picture either. */
-    private List<Field> heeded(final Laid laid, final List<String> only) {
-        return (only.equals(laid.placing()) ? laid.picturing(false) : laid).heededCopy().fields();
+    /** What of a copy a look takes: colouring nothing, no picture. */
+    private List<Field> heeded(final Laid laid, final boolean colours) {
+        return (colours ? laid : laid.picturing(false)).heededCopy().fields();
     }
 
     /** How many places a field of {@code kind} takes in: a matrix four, a column in each; anything else one. */

@@ -24,9 +24,10 @@ import java.util.Optional;
  * @param joined  whether what is on show is drawn as copies or as one mesh
  * @param outline an area's outline
  * @param across  how far across an area is, in metres, from {@value #NARROWEST} to {@value #WIDEST}
+ * @param gives   drawn as impostors, how many metres off a tree gives way to its impostor: none, however near
  */
 public record OnShow(Subject subject, Kinds kinds, Optional<Stage> stage, boolean beside, int rows, Joined joined,
-                     Outline outline, int across) {
+                     Outline outline, int across, int gives) {
 
     /** The fewest and the most trees a patch has along each side. */
     private static final int FEWEST = 2;
@@ -34,7 +35,7 @@ public record OnShow(Subject subject, Kinds kinds, Optional<Stage> stage, boolea
     private static final int USUAL = 4;
     /** The least and the most an area is across, in metres. */
     private static final int NARROWEST = 20;
-    private static final int WIDEST = 500;
+    private static final int WIDEST = 1_000;
     private static final int COMMON = 100;
     private static final double METRE = 100;
     /** How much room is left between two areas side by side, in centimetres. */
@@ -48,6 +49,12 @@ public record OnShow(Subject subject, Kinds kinds, Optional<Stage> stage, boolea
             throw new IllegalArgumentException("an area is " + NARROWEST + " to " + WIDEST + " m across, not "
                     + across);
         }
+    }
+
+    /** The same, every tree its impostor however near, where they are drawn so. */
+    public OnShow(final Subject subject, final Kinds kinds, final Optional<Stage> stage, final boolean beside,
+                  final int rows, final Joined joined, final Outline outline, final int across) {
+        this(subject, kinds, stage, beside, rows, joined, outline, across, 0);
     }
 
     /** A patch of four trees a side, drawn as copies. */
@@ -77,6 +84,11 @@ public record OnShow(Subject subject, Kinds kinds, Optional<Stage> stage, boolea
             planted.addAll(standing(where(), stage));
         }
         return planted;
+    }
+
+    /** The trees on show that are each its impostor, or a tree as its distance calls for: none, unless so drawn. */
+    public List<WoodDrawn.Planted> pictured() {
+        return joined.pictured() ? standing(where(), Optional.empty()) : List.of();
     }
 
     /** The trees on show as merged into one mesh: round the middle, before it is set {@link #where}. */
@@ -128,6 +140,7 @@ public record OnShow(Subject subject, Kinds kinds, Optional<Stage> stage, boolea
         final String named = level().name().toLowerCase(Locale.ROOT).replace('_', ' ');
         final String how = joined == Joined.AS_ONE ? "all as one mesh, at " + named
                 : joined.massed() ? joined.title().toLowerCase(Locale.ROOT)
+                : joined.pictured() ? "each its impostor" + (gives > 0 ? " from " + gives + " m" : "")
                 : stage.map(held -> "held at " + named).orElse("at the stage its distance calls for");
         return what + ", " + kinds.title().toLowerCase(Locale.ROOT) + ", " + how
                 + (beside ? "; the same on its left, tree by tree" : "");

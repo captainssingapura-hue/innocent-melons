@@ -17,6 +17,14 @@ public record Tint() {
         return new Colour(new Given(NAME, 3));
     }
 
+    /**
+     * The three numbers a thing is told where another is told its colour, for a look that takes no colour from the
+     * thing but goes by something else that is said with each: across, up and along, whatever they stand for.
+     */
+    public Point numbers() {
+        return new Point(new Given(NAME, 3));
+    }
+
     /** {@code sample}, and the thing's colour there: so much red, green and blue. */
     public Sample given(final Sample sample, final double red, final double green, final double blue) {
         return sample.with(NAME, red, green, blue);
