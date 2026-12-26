@@ -2,6 +2,7 @@ package melons.innocent.demos.resort;
 
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.real.Surveyed;
+import melons.innocent.grounds.views.Commas;
 import melons.innocent.grounds.winter.Winter;
 import melons.innocent.grounds.works.BaseWalk;
 
@@ -37,7 +38,7 @@ public final class ResortWalk {
         final RealLand wooded = new ResortBase().land();
         final List<Besides> besides = new ArrayList<>();
         final ResortLanes lanes = new ResortLanes(open.place());
-        final List<String> lifts = List.of(System.getProperty("resort.lifts", "all").split(","));
+        final List<String> lifts = new Commas(System.getProperty("resort.lifts", "all")).parts();
         final boolean lifted = !lifts.contains("none");
         final boolean bare = "wooded".equals(runs) || !open.had() || !surveyed.had();
         final Optional<ResortSearch> search = bare || "cleared".equals(runs) ? Optional.empty() : Optional.of(
@@ -62,7 +63,7 @@ public final class ResortWalk {
         }
         final String laid = System.getProperty("resort.laid", "大将军");
         if (!bare && !"none".equals(laid)) {
-            besides.add(new RunsLaid(land.relief(), new ResortLaid(open, open.open()).runs(List.of(laid.split(",")))));
+            besides.add(new RunsLaid(land.relief(), new ResortLaid(open, open.open()).runs(new Commas(laid).parts())));
         }
         if (!"false".equals(System.getProperty("resort.marked"))) {
             besides.add(new ResortHighlights().beside(land.relief()));
