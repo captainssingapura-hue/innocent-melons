@@ -3,42 +3,21 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-
     <parent>
-        <groupId>melons.innocent.glm</groupId>
-        <artifactId>glm-platform</artifactId>
+        <groupId>melons.innocent.vehiclelab</groupId>
+        <artifactId>vehicles-lab</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
-
-    <artifactId>glm-engine-bench</artifactId>
-
+    <artifactId>vl-wheel-bench</artifactId>
     <description>
-        The GLM engine bench: one of the engines running on the card, its crank turning, its rods swinging and its
-        pistons sliding, slowed so the eye can follow; heard as it runs, at its true revs, its sound made as it runs.
+        The wheels bench: one wheel and its tyre standing on level ground, of whatever design and at whatever size, no
+        car's range held to, looked at on the card from any side in whatever light is set, turning if asked; a JavaFX
+        window beside it to choose its rim's design and set its size. mvn -pl labs/vehicles/land-vehicles/vehicles-lab/vl-wheel-bench exec:java
     </description>
-
     <dependencies>
         <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-engine</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-model</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-drive</artifactId>
-        </dependency>
-        <!-- the heavy pickup's gears and its engine's sound -->
-        <dependency>
-            <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-running</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.sound</groupId>
-            <artifactId>sound-device</artifactId>
-            <version>${sound.version}</version>
+            <groupId>melons.innocent.vehiclelab</groupId>
+            <artifactId>vl-wheels</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.vehiclelab</groupId>
@@ -54,7 +33,6 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
-
     <build>
         <plugins>
             <plugin>
@@ -62,12 +40,12 @@
                 <artifactId>maven-source-plugin</artifactId>
             </plugin>
             <plugin>
-                <!-- mvn -pl land-vehicles/extended-platform/glm-platform/glm-engine-bench exec:java opens the bench -->
+                <!-- mvn -pl labs/vehicles/land-vehicles/vehicles-lab/vl-wheel-bench exec:java opens the bench -->
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>
                 <configuration>
-                    <mainClass>melons.innocent.glm.enginebench.EngineBench</mainClass>
+                    <mainClass>melons.innocent.vehiclelab.wheelbench.WheelBench</mainClass>
                 </configuration>
             </plugin>
         </plugins>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>melons.innocent.labs</groupId>
+    <artifactId>machines</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <description>
+        Machines, a lab: what moves people and things and stays where it is, the lifts, the doors and the ropeways.
+    </description>
+
+    <modules>
+        <module>doors</module>
+        <!-- Lifts that go where they are asked: declared, derived, built and moved, each apart. -->
+        <module>lifts</module>
+        <!-- Ropeways: ski lifts and cable cars, their kinds listed first, a chair and a cabin built part by part. -->
+        <module>ropeways</module>
+    </modules>
+</project>

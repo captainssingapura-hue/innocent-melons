@@ -26,16 +26,11 @@
         <module>labs/structures</module>
         <!-- the Life quarter: bodies and figures, early enough for a rider on a GLM machine and the demos it rides in -->
         <module>labs/life</module>
+        <module>labs/machines</module>
+        <!-- what flies and floats, and the Land Vehicle Department: the platform cars, pickups and trucks are built on -->
+        <module>labs/vehicles</module>
         <module>old</module>
-        <module>vehicles</module>
-        <module>doors</module>
-        <!-- Lifts that go where they are asked: declared, derived, built and moved, each apart. -->
-        <module>lifts</module>
-        <!-- the Land Vehicle Department: the vehicles lab, and the platform cars, pickups and trucks are built on -->
-        <module>land-vehicles</module>
         <module>sites</module>
-        <!-- Ropeways: ski lifts and cable cars, their kinds listed first, a chair and a cabin built part by part. -->
-        <module>ropeways</module>
         <module>worlds</module>
         <!-- what all of it is held to, and the gate that checks it: after everything else -->
         <module>office</module>
