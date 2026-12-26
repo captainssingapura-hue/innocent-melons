@@ -17,6 +17,7 @@ import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import melons.innocent.plants.tree.Kind;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -35,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * its trunk. And each tree is drawn on the card, whole, from among its boughs, and at its foot close enough to see
  * its bark, with nothing said by the validation layer, its wood standing out against the sky.
  */
+@Tag("slow")
 class TreePlaceTest {
 
     private final Daylight day = new Daylight();

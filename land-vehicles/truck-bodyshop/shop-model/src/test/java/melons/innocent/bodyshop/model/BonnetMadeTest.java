@@ -8,6 +8,7 @@ import melons.innocent.bodyshop.spec.Bonnet;
 import melons.innocent.bodyshop.spec.BonnetRibs;
 import melons.innocent.bodyshop.spec.Place;
 import melons.innocent.glm.core.Weighing;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * another, however thick and however far it is tipped; no wider than the law lets a truck be; and tipping changing
  * nothing of it but where it is.
  */
+@Tag("slow")
 class BonnetMadeTest {
 
     private static final double LEAST = 0.2;

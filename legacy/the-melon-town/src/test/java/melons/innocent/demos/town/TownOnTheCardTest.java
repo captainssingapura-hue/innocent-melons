@@ -10,6 +10,7 @@ import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * pictured from high over it, from over a corner, along the elevated road and from a street, written to
  * {@code target/card}.
  */
+@Tag("slow")
 class TownOnTheCardTest {
 
     private static final int WIDTH = 1_280;

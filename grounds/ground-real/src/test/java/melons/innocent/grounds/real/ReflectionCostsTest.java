@@ -19,6 +19,7 @@ import melons.innocent.grounds.walk.LandPlace;
 import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.WorksPlace;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * times small, as a box of pictures round a point is; and with a ray asked from every point, as a ray along the
  * mirrored view would be. It says figures and holds nothing but that it ran. Passed over where the cache is empty.
  */
+@Tag("slow")
 class ReflectionCostsTest {
 
     private static final int WARMED = 15;

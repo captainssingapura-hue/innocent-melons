@@ -34,6 +34,7 @@ import melons.innocent.grounds.walk.RidePlace;
 import melons.innocent.houses.walk.Roofed;
 import melons.innocent.testkit.umbrella.AtWork;
 import melons.innocent.towers.walk.StoodAt;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -53,6 +54,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * scene's alone; it and its tiles are drawn where the scene has it; and whoever walks in at its front is carried with
  * it, moved and turned.
  */
+@Tag("slow")
 class HouseRiddenTest {
 
     private static final double TICK = 1.0 / 120;

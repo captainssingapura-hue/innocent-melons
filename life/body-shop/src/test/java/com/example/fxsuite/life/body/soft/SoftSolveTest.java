@@ -2,6 +2,7 @@ package com.example.fxsuite.life.body.soft;
 
 import com.example.fxsuite.life.body.Mesher;
 import com.example.fxsuite.life.body.V3;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -10,6 +11,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@Tag("slow")
 class SoftSolveTest {
 
     private static final SoftRegion ROOM = new SoftRegion(new V3(-10, -10, -10), new V3(10, 10, 10));

@@ -33,6 +33,7 @@ import melons.innocent.towers.walk.Stand;
 import melons.innocent.towers.walk.TowersPlace;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -58,6 +59,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * and so what place each has, makes no difference to a single pixel; both look as they do with every tile and every
  * tree; and with room for a few the nearest have it, roofs or woods.
  */
+@Tag("slow")
 class RoofsBesideAWoodOnTheCardTest {
 
     private static final String BAKED_DIR = "baked.dir";

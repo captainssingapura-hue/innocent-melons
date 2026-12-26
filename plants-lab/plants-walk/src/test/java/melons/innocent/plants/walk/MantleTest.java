@@ -8,6 +8,7 @@ import com.example.fxsuite.vulkan.term.Seen;
 import com.example.fxsuite.vulkan.term.Standpoint;
 import com.example.fxsuite.vulkan.term.Worn;
 import melons.innocent.plants.tree.Kind;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * hidden
  * where the picture says no tree stands.
  */
+@Tag("slow")
 class MantleTest {
 
     private static final double WIDE = 100_000;

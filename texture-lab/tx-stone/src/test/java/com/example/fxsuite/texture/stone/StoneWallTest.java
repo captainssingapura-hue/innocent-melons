@@ -8,6 +8,7 @@ import com.example.fxsuite.vulkan.term.Constant;
 import com.example.fxsuite.vulkan.term.Seen;
 import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.term.Term;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * courses, laid as bricks are; and a wall standing on a footing, stone below a line and brick above it, each coming
  * down to its own colour far off.
  */
+@Tag("slow")
 class StoneWallTest {
 
     private final Seen seen = new Seen();

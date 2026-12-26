@@ -10,6 +10,7 @@ import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Point;
 import melons.innocent.glm.core.Side;
 import melons.innocent.glm.engine.EngineRange;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * roof's two headers each a part of its own, welded on, the headers meeting the left body side again, closing the
  * cage; and the tyres and its engine, the V6, clear of all of it, the engine under the bonnet's line.
  */
+@Tag("slow")
 class SantanaShellTest {
 
     private final Santana car = new Santana();

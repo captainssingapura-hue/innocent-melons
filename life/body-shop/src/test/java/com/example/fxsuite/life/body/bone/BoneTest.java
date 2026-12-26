@@ -9,6 +9,7 @@ import com.example.fxsuite.life.body.bone.foot.Talus;
 import com.example.fxsuite.life.body.bone.hip.HipBone;
 import com.example.fxsuite.life.body.bone.leg.Femur;
 import com.example.fxsuite.life.body.bone.skull.Skull;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumMap;
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The bones, each its own: two hundred and six of them, each where it belongs, each named once; each a closed surface;
  * the joints in the bones that turn on them; a woman's hip bone broader than a man's.
  */
+@Tag("slow")
 class BoneTest {
 
     private final List<Bone> bones = Skeleton.INSTANCE.bones();

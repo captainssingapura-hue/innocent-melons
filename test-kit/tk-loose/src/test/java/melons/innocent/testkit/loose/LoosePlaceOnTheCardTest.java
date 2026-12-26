@@ -18,6 +18,7 @@ import melons.innocent.core.rest.Ground;
 import melons.innocent.testkit.BaseMap;
 import melons.innocent.testkit.Outline;
 import melons.innocent.testkit.TestKit;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -40,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * entry chosen, everything is back as it was described. Each time what is in the way is said afresh.
  * The validation layer has nothing to say, and a picture of each moment is written to {@code target/card/}.
  */
+@Tag("slow")
 class LoosePlaceOnTheCardTest {
 
     private static final int WIDTH = 960;

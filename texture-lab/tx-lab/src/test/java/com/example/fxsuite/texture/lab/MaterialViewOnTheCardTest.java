@@ -11,6 +11,7 @@ import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -34,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * whichever is said. Pictures of each material, of each shape, of both paints and of glass are kept in
  * {@code target/card}.
  */
+@Tag("slow")
 class MaterialViewOnTheCardTest {
 
     private static final int WIDTH = 480;

@@ -15,6 +15,7 @@ import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -31,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * ground; and in no light at all it is black, but for its visor, which is lit from within and shows its own colour
  * exactly. The validation layer has nothing to say of either. The day's picture is kept in {@code target/card}.
  */
+@Tag("slow")
 class CourierOnTheCardTest {
 
     private static final int SIZE = 200;

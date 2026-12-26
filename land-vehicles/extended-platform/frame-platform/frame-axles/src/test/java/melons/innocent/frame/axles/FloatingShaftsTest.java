@@ -11,6 +11,7 @@ import melons.innocent.glm.core.Closing;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.vehiclelab.forms.Shapes;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the wheel's carrier, the hub and all else as the axle goes up, down and leans; its gears meeting, geared as is
  * published and turning the wheels ahead; the propeller shaft bolted on where it was; and none of it in the light one.
  */
+@Tag("slow")
 class FloatingShaftsTest {
 
     private static final double FINE = 0.2;

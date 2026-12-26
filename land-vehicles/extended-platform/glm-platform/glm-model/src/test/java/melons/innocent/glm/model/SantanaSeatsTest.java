@@ -13,6 +13,7 @@ import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Side;
 import melons.innocent.glm.core.Weighing;
 import melons.innocent.vehiclelab.forms.Shapes;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The retro saloon's seats: two in front bolted to the floor, a bench behind; clear of the car round them wherever they
  * are slid; and with the room over heads that the original was sold as having, made as much larger as the car is.
  */
+@Tag("slow")
 class SantanaSeatsTest {
 
     /** How much larger the car is than the original, and an inch. */

@@ -13,6 +13,7 @@ import melons.innocent.road.sections.making.Trace;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Side;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -29,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The carriageways as far as they are specified, stretch by stretch: by themselves, and over the land. */
+@Tag("slow")
 class RidgeRoadsTest {
 
     private final RidgeRoads roads = new RidgeRoads();

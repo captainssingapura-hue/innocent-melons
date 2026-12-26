@@ -7,6 +7,7 @@ import melons.innocent.extended.travel.Spinning;
 import melons.innocent.extended.travel.Turns;
 import melons.innocent.glm.core.Overlapping;
 import melons.innocent.glm.core.PartAt;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -19,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A truck's chassis made, all of it fitting; and what of it turns, every shaft in it the way its crank goes. */
+@Tag("slow")
 class TruckTurningTest {
 
     private static final List<Lifted> LEVEL = List.of(new Lifted(0, 0), new Lifted(0, 0), new Lifted(0, 0));

@@ -24,6 +24,7 @@ import melons.innocent.road.sections.Way;
 import melons.innocent.road.sections.dressing.CommonDressing;
 import melons.innocent.road.sections.town.TownMap;
 import melons.innocent.road.spec.Pose;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -33,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Every fork of the made-up map, each by itself on level land: on an earthwork, or on a bridge where it is high. */
+@Tag("slow")
 class LaidForkTest {
 
     private static final double DATUM = -5_000;

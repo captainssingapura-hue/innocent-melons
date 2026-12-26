@@ -12,6 +12,7 @@ import melons.innocent.lifts.spec.Deriving;
 import melons.innocent.lifts.spec.Landing;
 import melons.innocent.lifts.spec.Shaft;
 import melons.innocent.lifts.spec.Stated;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -24,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Three lifts side by side, called together and sent one by one. */
+@Tag("slow")
 class BankInSceneTest {
 
     private static final double TICK = 1.0 / 120;

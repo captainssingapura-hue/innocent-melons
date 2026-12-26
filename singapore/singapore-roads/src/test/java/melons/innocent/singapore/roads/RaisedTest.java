@@ -13,6 +13,7 @@ import melons.innocent.road.spec.SectionValues;
 import melons.innocent.road.standard.Standards;
 import melons.innocent.road.standard.defaults.Defaults;
 import melons.innocent.road.standard.defaults.Lookup;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -28,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * little each was moved aside to have room: so text left behind by a change to the others is found out. They are
  * written as they are read.
  */
+@Tag("slow")
 class RaisedTest {
 
     /** How far a road may end from where the map has it, and how far along another it may leave it, in centimetres. */

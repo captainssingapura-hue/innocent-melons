@@ -23,6 +23,7 @@ import melons.innocent.maps.aotai.road.RidgeRoads;
 import melons.innocent.road.sections.PlainWorks;
 import melons.innocent.road.spec.Pose;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -43,6 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the scene that is walked in; and where one lies it is the road, its groundwork, or the land as they leave it. Passed
  * over where the elevation files have not been fetched.
  */
+@Tag("slow")
 class AoTaiRoadBaseTest {
 
     /** How many spots are looked at by each length of a groundwork. */

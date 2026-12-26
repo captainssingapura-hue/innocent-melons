@@ -8,6 +8,7 @@ import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * target/card/area-<outline>-<angle>.png} for the eye, with how dark each half comes out and how long a frame takes
  * each way told.
  */
+@Tag("slow")
 class AreasOnTheCardTest {
 
     private static final int WIDE = 960;

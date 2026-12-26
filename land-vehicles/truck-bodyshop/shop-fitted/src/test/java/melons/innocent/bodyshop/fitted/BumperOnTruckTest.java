@@ -12,6 +12,7 @@ import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Side;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * A bumper on a whole truck, its bonnet over it: everything reached, and nothing in the bumper nor in any lamp ahead,
  * the bonnet shut or tipped as far as it goes.
  */
+@Tag("slow")
 class BumperOnTruckTest {
 
     private static final double FINE = 0.3;

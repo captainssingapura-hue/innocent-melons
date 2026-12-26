@@ -7,6 +7,7 @@ import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Soundness;
 import melons.innocent.road.spec.Junction;
 import melons.innocent.road.spec.Network;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -16,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The ring's roundabouts are sound, with every road that comes to them at its mouth. */
+@Tag("slow")
 class RoundsTest {
 
     private final Network was = new Rings().second().network();

@@ -11,6 +11,7 @@ import melons.innocent.frame.spec.TruckKind;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Shared;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** All either truck carries, its engine, exhaust, tanks and coupling, clear of its axles however far these go. */
+@Tag("slow")
 class TruckPosedTest {
 
     private static final double FINE = 0.5;

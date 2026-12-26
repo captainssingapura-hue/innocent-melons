@@ -20,6 +20,7 @@ import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -42,6 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * validation layer; how long a frame of it takes is told, each tree at the stage its distance calls for, and again
  * with every tree as finely as it is grown.
  */
+@Tag("slow")
 class GroveTest {
 
     private final Village village = new Village(8);

@@ -6,6 +6,7 @@ import melons.innocent.road.sections.making.Meeting.Street;
 import melons.innocent.road.spec.Given;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Side;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Junctions of any number of streets, level and on a slope, told from their specifications alone. */
+@Tag("slow")
 class JunctionTest {
 
     private static final Lanes TWO = new Lanes(2, 350, 50);

@@ -4,6 +4,7 @@ import com.example.fxsuite.taxonomy.Branch;
 import com.example.fxsuite.taxonomy.L1;
 import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.taxonomy.Taxonomy;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashMap;
@@ -22,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * nobody has said anything of is held as a march, then as a walk, then as any movement at all; and giving the
  * march a way of its own changes nothing for a walk, a run or a quick march that has its own already.
  */
+@Tag("slow")
 class DefaultsTest {
 
     private final Taxonomy parts = new BodyParts().tree();

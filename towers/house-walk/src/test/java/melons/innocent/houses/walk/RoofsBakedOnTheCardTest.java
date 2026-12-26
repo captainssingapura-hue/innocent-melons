@@ -27,6 +27,7 @@ import melons.innocent.towers.walk.Stand;
 import melons.innocent.towers.walk.TowersPlace;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -53,6 +54,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * what all of the houses take each way: triangles, the card's memory, a frame's time, and the baking itself, afresh and
  * found kept.
  */
+@Tag("slow")
 class RoofsBakedOnTheCardTest {
 
     private static final String USUAL = "the usual three bays";

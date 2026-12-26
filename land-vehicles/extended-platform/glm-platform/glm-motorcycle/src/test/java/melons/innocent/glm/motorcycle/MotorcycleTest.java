@@ -8,6 +8,7 @@ import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Platform;
 import melons.innocent.glm.existences.MotorcycleParts;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -24,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * front end, turned about its steering axis to its lock either way, clear of all the rest but the steering head it
  * turns in.
  */
+@Tag("slow")
 class MotorcycleTest {
 
     /** What the bars turn: the yokes and all they carry, the bars and all on them among them. */

@@ -7,6 +7,7 @@ import melons.innocent.driving.navigator.Place;
 import melons.innocent.driving.navigator.Route;
 import melons.innocent.driving.navigator.Router;
 import melons.innocent.road.design.Layout;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * The made-up map is routed on: every road may be got to from Station Avenue and back, and the cloverleaf turns as one
  * there would, by its slip where that is the way, and else by its loops; and a route is told as a driver is.
  */
+@Tag("slow")
 class TestMapRoutesTest {
 
     private final TestMap map = new TestMap();

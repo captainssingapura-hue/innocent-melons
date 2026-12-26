@@ -28,6 +28,8 @@
         <vehicles.version>0.1.0-SNAPSHOT</vehicles.version>
         <taxonomy.version>0.1.0-SNAPSHOT</taxonomy.version>
         <sound.version>0.1.0-SNAPSHOT</sound.version>
+        <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
+        <excludedGroups>slow</excludedGroups>
     </properties>
 
     <modules>

@@ -29,6 +29,8 @@
         <!-- how tests that open the card are run: LWJGL counting the native memory it is asked for -->
         <card.counted>-Dorg.lwjgl.util.DebugAllocator=true</card.counted>
         <card.tests>${card.counted} --enable-native-access=ALL-UNNAMED</card.tests>
+        <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
+        <excludedGroups>slow</excludedGroups>
     </properties>
 
     <modules>

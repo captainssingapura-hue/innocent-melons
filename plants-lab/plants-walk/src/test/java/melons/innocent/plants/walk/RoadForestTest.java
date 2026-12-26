@@ -18,6 +18,7 @@ import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -40,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * drawn tree by tree, and it is pictured along the way with nothing said by the validation layer: the pictures are
  * written to {@code target/card/road-*.png}, and how long a frame takes is told.
  */
+@Tag("slow")
 class RoadForestTest {
 
     @Test

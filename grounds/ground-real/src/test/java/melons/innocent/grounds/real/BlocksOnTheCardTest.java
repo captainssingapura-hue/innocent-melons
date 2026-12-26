@@ -6,6 +6,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.grounds.walk.LandPlace;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * A place of the Earth on the card as a tree of blocks: few and large from the start, opening where the eye is, and
  * never more than a few hundred draws however large the land. Passed over where the cache has not the files.
  */
+@Tag("slow")
 class BlocksOnTheCardTest {
 
     private void opened(final String known, final int draws) {

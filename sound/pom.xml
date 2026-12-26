@@ -31,6 +31,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- the core engine, whose ticks a step of sound is counted by: the one place its version is said -->
         <core.version>0.1.0-SNAPSHOT</core.version>
+        <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
+        <excludedGroups>slow</excludedGroups>
     </properties>
 
     <dependencyManagement>

@@ -12,6 +12,7 @@ import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Side;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashMap;
@@ -24,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * A cab with its skins on and its inside in, on whole trucks under their bonnets: all reached, and nothing of the truck
  * in either.
  */
+@Tag("slow")
 class CoveredOnTruckTest {
 
     private static final double FINE = 0.2;

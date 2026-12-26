@@ -23,6 +23,7 @@ import melons.innocent.road.spec.Strips;
 import melons.innocent.road.standard.Standards;
 import melons.innocent.road.standard.common.CommonRoad;
 import melons.innocent.road.standard.common.CommonStandard;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.time.Year;
@@ -39,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Streets gathered to junctions of every number of ways, keeping right: the edge of each whole, every corner as far
  * round as it is to be, and every way through on its ground.
  */
+@Tag("slow")
 class GatheringTest {
 
     private static final int TRIED = 25;

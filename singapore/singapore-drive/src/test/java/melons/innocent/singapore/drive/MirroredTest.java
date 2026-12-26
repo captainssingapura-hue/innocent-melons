@@ -22,6 +22,7 @@ import melons.innocent.road.tiles.Sheets;
 import melons.innocent.singapore.roads.RoadText;
 import melons.innocent.singapore.roads.SingaporeDefaults;
 import melons.innocent.singapore.roads.StatedText;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -37,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Nothing that builds roads takes for granted which side traffic keeps to: every expressway in a mirror, where it keeps
  * right, is built as the mirror shows it, each point of every sheet of every tile, and each tree.
  */
+@Tag("slow")
 class MirroredTest {
 
     /** How far a point may be from its image, in centimetres. */

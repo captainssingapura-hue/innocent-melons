@@ -6,6 +6,7 @@ import melons.innocent.road.design.Finding;
 import melons.innocent.road.design.Soundness;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.standard.Standards;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Nothing is wrong between the expressways as their spec has them: what builds them has nothing to decide and nothing
  * to put right, and refuses them if it had.
  */
+@Tag("slow")
 class SoundTest {
 
     private static final Set<Finding.Kind> BETWEEN = Set.of(Finding.Kind.ASTRAY, Finding.Kind.LANES);

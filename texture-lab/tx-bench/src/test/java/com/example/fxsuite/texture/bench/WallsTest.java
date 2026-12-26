@@ -6,6 +6,7 @@ import com.example.fxsuite.texture.stone.Footed;
 import com.example.fxsuite.texture.stone.RubbleWall;
 import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.worked.Picture;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -20,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * and whole; and a house's wall as it stands, grey brick on courses of stone and adobe on rubble, whole and from far
  * off. Each picture is kept in {@code target/worked} to be looked at.
  */
+@Tag("slow")
 class WallsTest {
 
     private static final int WIDTH = 400;

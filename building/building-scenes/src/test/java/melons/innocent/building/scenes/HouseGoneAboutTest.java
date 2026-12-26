@@ -18,6 +18,7 @@ import melons.innocent.core.scene.Scene;
 import melons.innocent.doors.swing.Ajar;
 import melons.innocent.doors.swing.DoorInScene;
 import melons.innocent.testkit.umbrella.Stand;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -33,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * open door, up its stair to the room above, stopped by its glass, and over its parapet onto its roof; up the container
  * house's outer stair onto its deck; and the robot dog in at the door. The scene names the room at each.
  */
+@Tag("slow")
 class HouseGoneAboutTest {
 
     private final List<Frame> stood = List.of(new Frame(), new Frame(new Spot(-400, 0, 250), 30));

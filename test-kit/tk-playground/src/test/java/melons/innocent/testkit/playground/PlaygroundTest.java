@@ -1,5 +1,6 @@
 package melons.innocent.testkit.playground;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -14,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * and how each came out said beside how it should. What today's walk gets wrong at full size is held as it is, so
  * that a change to it is seen; it is a list of faults, not of what is wanted, and an engine that is right has none.
  */
+@Tag("slow")
 class PlaygroundTest {
 
     private final Playground playground = new Playground();

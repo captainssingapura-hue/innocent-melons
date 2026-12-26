@@ -17,6 +17,7 @@ import melons.innocent.road.sections.JunctionSection;
 import melons.innocent.road.sections.Works;
 import melons.innocent.road.sections.town.TownMap;
 import melons.innocent.road.spec.Pose;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** Every junction of the made-up map, each on a formation had from it, on land that knows of neither. */
+@Tag("slow")
 class LaidJunctionTest {
 
     /** How high the land is where height over the sea is nothing. */

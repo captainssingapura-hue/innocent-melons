@@ -23,12 +23,14 @@ import melons.innocent.road.sections.PlainWorks;
 import melons.innocent.road.sections.Way;
 import melons.innocent.road.sections.Works;
 import melons.innocent.road.spec.Pose;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
  * The motorcycle ridden by its bars and its throttle alone, on no line: out of every junction and fork of the made-up
  * map by every way there is, with nothing in its way; and wherever it is steered, on the road.
  */
+@Tag("slow")
 class LooseTest {
 
     private static final double CM = 100;

@@ -5,6 +5,7 @@ import melons.innocent.road.sections.MapWorks;
 import melons.innocent.road.sections.Routes;
 import melons.innocent.road.sections.Way;
 import melons.innocent.road.sections.town.TownMap;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -15,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A car led along routes, over the ridge's road and over the made-up map, by the same guide. */
+@Tag("slow")
 class GuideTest {
 
     private static final String THERE = "You are there";

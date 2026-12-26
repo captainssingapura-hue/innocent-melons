@@ -21,6 +21,7 @@ import melons.innocent.grounds.works.BaseWalk;
 import melons.innocent.grounds.works.Opened;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -37,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * it, and figures that go about it, into its houses and up onto its roofs. Passed over where the data is not in the
  * cache.
  */
+@Tag("slow")
 class MiniMapTest {
 
     private static final double APART = 100;

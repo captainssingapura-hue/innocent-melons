@@ -78,6 +78,8 @@
         <physics.version>0.1.0-SNAPSHOT</physics.version>
         <!-- the taxonomies, of whose trees a kind of thing is a node -->
         <taxonomy.version>0.1.0-SNAPSHOT</taxonomy.version>
+        <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
+        <excludedGroups>slow</excludedGroups>
     </properties>
 
     <dependencyManagement>

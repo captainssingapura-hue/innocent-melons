@@ -9,6 +9,7 @@ import melons.innocent.road.spec.Junction;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.standard.Standards;
 import melons.innocent.road.standard.common.CommonStandard;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -20,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The old city's streets end at junctions where they meet. */
+@Tag("slow")
 class CityTest {
 
     private final Standards standards = new Standards(List.of(new CommonStandard()));

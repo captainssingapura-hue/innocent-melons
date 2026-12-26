@@ -10,6 +10,7 @@ import melons.innocent.frame.spec.SlidingAxleFrame;
 import melons.innocent.glm.core.Closing;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Side;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * is listed for; and no steel where other steel is.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Tag("slow")
 class TrailerAxlesTest {
 
     private static final double FINE = 0.2;

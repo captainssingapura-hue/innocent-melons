@@ -25,6 +25,7 @@ import melons.innocent.core.posture.Leg;
 import melons.innocent.core.posture.Foot;
 import melons.innocent.core.posture.OnFeet;
 import melons.innocent.core.motion.Spot;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -45,6 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * without its head. Pictures of each kept in {@code target/card}; and how long a frame takes with it, and with the
  * walks' bot of boxes in its place, said.
  */
+@Tag("slow")
 class LifeFlierOnTheCardTest {
 
     private static final int WIDTH = 960;

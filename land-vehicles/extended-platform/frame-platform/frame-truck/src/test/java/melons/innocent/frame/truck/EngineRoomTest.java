@@ -10,6 +10,7 @@ import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.vehiclelab.forms.Spot;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The room a truck's engine has, low between its rails: to rock on its mounts without touching the frame, the exhaust
  * or the hood of its fan; under a bonnet that slopes down to the nose; and over the road.
  */
+@Tag("slow")
 class EngineRoomTest {
 
     private static final double FINE = 0.4;

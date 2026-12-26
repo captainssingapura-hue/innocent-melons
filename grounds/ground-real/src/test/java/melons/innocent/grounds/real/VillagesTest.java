@@ -2,6 +2,7 @@ package melons.innocent.grounds.real;
 
 import melons.innocent.grounds.core.Housed;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -10,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Stand-in houses put where the land-cover map has the Ao-Tai ridge built on: passed over where its file is not. */
+@Tag("slow")
 class VillagesTest {
 
     private final Place place = new Place("aotai");

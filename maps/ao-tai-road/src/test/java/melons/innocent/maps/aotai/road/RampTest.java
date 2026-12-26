@@ -11,6 +11,7 @@ import melons.innocent.road.sections.Way;
 import melons.innocent.road.sections.making.Trace;
 import melons.innocent.road.spec.Pose;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Spiral ramps, and both carriageways wound round each: those the road had, before it wound up and down the mountain's
  * side instead.
  */
+@Tag("slow")
 class RampTest {
 
     private static final Owned.Owner ROAD = new Owned.Owner.OfRoad(RidgeRoads.NAME);

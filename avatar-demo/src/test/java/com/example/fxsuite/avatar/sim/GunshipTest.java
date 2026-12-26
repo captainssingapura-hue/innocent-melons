@@ -1,5 +1,6 @@
 package com.example.fxsuite.avatar.sim;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -15,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * sliding it aside), brought down onto its
  * wheels (Ctrl) and stepped out of (T).
  */
+@Tag("slow")
 class GunshipTest {
 
     private static Play run(Play play, final Controls controls, final double seconds, final List<Event> events) {

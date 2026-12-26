@@ -21,6 +21,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <engine.version>0.1.0-SNAPSHOT</engine.version>
         <sound.version>0.1.0-SNAPSHOT</sound.version>
+        <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
+        <excludedGroups>slow</excludedGroups>
     </properties>
 
     <modules>

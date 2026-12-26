@@ -3,6 +3,7 @@ package com.example.fxsuite.texture.bench;
 import com.example.fxsuite.texture.brick.Bond;
 import com.example.fxsuite.texture.brick.Brickwork;
 import com.example.fxsuite.vulkan.worked.Picture;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -19,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * joints and then its bricks fading into one colour; and in each bond. Each picture is kept in {@code target/worked}
  * to be looked at.
  */
+@Tag("slow")
 class SwatchTest {
 
     private static final int WIDTH = 400;

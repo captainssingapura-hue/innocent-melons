@@ -8,6 +8,7 @@ import com.example.fxsuite.vulkan.flight.Below;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.maps.aotai.AoTai;
 import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * rider is drawn without its head there but keeps it for its shadow; a V pressed changes the view, at the same step
  * when a kept run of it is played again; and a ride the user kept by hand plays back as it was ridden.
  */
+@Tag("slow")
 class RideCameraTest {
 
     private static final Below NOTHING = (x, z) -> -1e7;

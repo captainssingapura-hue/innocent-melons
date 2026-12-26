@@ -21,9 +21,11 @@ import melons.innocent.maps.testroads.TestRoads;
 import melons.innocent.road.sections.ForkWorks;
 import melons.innocent.road.sections.JunctionWorks;
 import melons.innocent.road.sections.MapWorks;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** The tour of the made-up map's roads: one line, unbroken and on the roads all the way, and ridden to its end. */
+@Tag("slow")
 class TourTest {
 
     private final TestRoads roads = new TestRoads();

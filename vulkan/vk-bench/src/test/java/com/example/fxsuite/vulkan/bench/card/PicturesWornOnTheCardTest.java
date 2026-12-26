@@ -39,6 +39,7 @@ import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import com.example.fxsuite.vulkan.worked.Worked;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -65,6 +66,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * picture of its own, are drawn with one look, each in its own colour, by a draw to each and by one for all. The
  * validation layer has nothing to say of any of it, and the pictures are kept in {@code target/card} to be looked at.
  */
+@Tag("slow")
 class PicturesWornOnTheCardTest {
 
     private static final int SIZE = 720;

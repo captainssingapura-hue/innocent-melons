@@ -18,6 +18,7 @@ import melons.innocent.core.scene.Scene;
 import melons.innocent.doors.swing.Ajar;
 import melons.innocent.testkit.umbrella.AtWork;
 import melons.innocent.testkit.umbrella.Stand;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * square and turned by 30 degrees: shut it stops them, opened it lets them in, it waits for who stands in its way, and
  * shut behind them it has no state and holds them in.
  */
+@Tag("slow")
 class DoorWorkedTest {
 
     private final Path door = new Path("the house", "ground floor", "front wall door");

@@ -18,6 +18,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.core.Surface;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * A garden installed on a tower's roof and a full football pitch on a lower one's, with no window: the garden tower
  * stands 60 m to the left and 90 m ahead, its roof 47.4 m up; the pitch tower 60 m to the right, its roof 16.2 m up.
  */
+@Tag("slow")
 class RoofsTest {
 
     private final Roofs roofs = new Roofs();

@@ -14,6 +14,7 @@ import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.lifts.spec.Well;
 import melons.innocent.testkit.umbrella.AtWork;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -24,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The town's lifts: there where the figure is and nowhere else, and one ridden by keys alone. */
+@Tag("slow")
 class LiftsRiddenTest {
 
     private static final double TICK = 1.0 / 120;

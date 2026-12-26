@@ -15,6 +15,7 @@ import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import com.example.fxsuite.vulkan.worked.Worked;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * The validation layer has nothing to say of any. Each picture the card drew is kept in {@code target/card} to be
  * looked at beside Java's in {@code target/worked}.
  */
+@Tag("slow")
 class OnTheCardTest {
 
     private static final int WIDTH = 480;

@@ -15,6 +15,7 @@ import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Side;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * wheel up, down and turned as far as it goes, bent no more than its joints may be and held in its inner one; and the
  * shaft from the transfer case bent alike at both its joints and far from whirling.
  */
+@Tag("slow")
 class FrontDriveTest {
 
     private static final double FINE = 0.25;

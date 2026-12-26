@@ -4,11 +4,13 @@ import com.example.fxsuite.avatar.sim.Obstacles;
 import melons.innocent.driving.roads.Underfoot;
 import melons.innocent.road.tiles.Roads;
 import melons.innocent.road.tiles.Row;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** What there is to stand on over a road in a tunnel, on it, and where a road is in a trench. */
+@Tag("slow")
 class GroundTest {
 
     private final Roads roads = new Kept().roads();

@@ -16,6 +16,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.testkit.umbrella.AtWork;
 import melons.innocent.testkit.umbrella.Stand;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -31,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * under it from the street, up its stair from storey to storey, and at a flat's front door, which is opened and gone in
  * at.
  */
+@Tag("slow")
 class BlockWalkedTest {
 
     /** Where the lobby is crossed, the stair's two flights, and its half landing, in the block's own frame. */

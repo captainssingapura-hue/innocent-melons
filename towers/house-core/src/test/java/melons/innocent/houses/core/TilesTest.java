@@ -1,6 +1,7 @@
 package melons.innocent.houses.core;
 
 import melons.innocent.core.motion.Spot;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * out than the lowest course projects; none passing into another; and from straight above no spot of the roof without
  * a tile over it. Held on the usual house and on others whose roofs, tiles and coursing differ.
  */
+@Tag("slow")
 class TilesTest {
 
     private static final int ROUND = 12;

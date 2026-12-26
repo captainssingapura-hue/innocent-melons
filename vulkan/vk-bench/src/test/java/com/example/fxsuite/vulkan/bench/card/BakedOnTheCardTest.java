@@ -45,6 +45,7 @@ import com.example.fxsuite.vulkan.view.Plane;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import com.example.fxsuite.vulkan.worked.Worked;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -69,6 +70,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * plain colour comes back as it went. A groove is darker at its foot than on its shoulders, and a flat plate sees all
  * the sky.
  */
+@Tag("slow")
 class BakedOnTheCardTest {
 
     private static final int SIZE = 720;

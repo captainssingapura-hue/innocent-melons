@@ -9,6 +9,7 @@ import melons.innocent.bodyshop.spec.CabStance;
 import melons.innocent.bodyshop.spec.SafetyCell;
 import melons.innocent.frame.spec.CabKind;
 import melons.innocent.glm.core.Assembled;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * joined to than its glue is thick; every form closed, none in another or in the cell, however thick; as high and as
  * wide as the references.
  */
+@Tag("slow")
 class SkinMadeTest {
 
     private static final double LEAST = 0.2;

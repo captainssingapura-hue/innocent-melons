@@ -29,6 +29,7 @@ import melons.innocent.testkit.BaseMap;
 import melons.innocent.testkit.Outline;
 import melons.innocent.testkit.Site;
 import melons.innocent.testkit.TestKit;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -45,6 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The bench on the card, with nothing said by the validation layer: each subject stood, turned, a crate put on it and
  * taken away, by the console alone. Its pictures are written to {@code target/card/umbrella-*.png}, for the eye.
  */
+@Tag("slow")
 class UmbrellaOnTheCardTest {
 
     private static final int WIDTH = 1_280;

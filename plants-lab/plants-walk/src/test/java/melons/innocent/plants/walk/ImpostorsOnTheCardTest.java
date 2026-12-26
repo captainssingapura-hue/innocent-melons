@@ -16,6 +16,7 @@ import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import melons.innocent.plants.tree.Kind;
 import melons.innocent.plants.tree.Stage;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -34,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * as far between those ways as there is, to within twice that. The true pictures are drawn four times as large and
  * brought down. The sheets are made for the test and kept nowhere.
  */
+@Tag("slow")
 class ImpostorsOnTheCardTest {
 
     private static final int SIDE = 256;

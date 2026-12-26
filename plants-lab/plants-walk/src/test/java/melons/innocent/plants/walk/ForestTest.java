@@ -15,6 +15,7 @@ import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import melons.innocent.plants.tree.Kind;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -37,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * said by the validation layer, from the forest's edge, from above it and from within the mixed wood; and how long a
  * frame takes is told, with a hundred trees, three hundred and a thousand, each way the card finds shadows.
  */
+@Tag("slow")
 class ForestTest {
 
     private static final int WIDE = 1280;

@@ -15,6 +15,7 @@ import melons.innocent.road.sections.MapWorks;
 import melons.innocent.road.sections.Way;
 import melons.innocent.road.sections.Works;
 import melons.innocent.road.spec.Pose;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Whoever goes along any lane of the roads as they are laid has the road under them and nothing in their way, from each
  * piece onto the next as well; and is found there on the roads as they are specified.
  */
+@Tag("slow")
 class TestRoadsBaseTest {
 
     private static final double APART = 1_000;

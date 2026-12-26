@@ -21,6 +21,8 @@
         <demos.version>0.1.0-SNAPSHOT</demos.version>
         <road.version>0.1.0-SNAPSHOT</road.version>
         <javafx.version>25</javafx.version>
+        <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
+        <excludedGroups>slow</excludedGroups>
     </properties>
 
     <modules>

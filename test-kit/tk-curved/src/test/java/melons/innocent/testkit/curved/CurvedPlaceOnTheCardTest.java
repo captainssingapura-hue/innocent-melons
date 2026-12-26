@@ -24,6 +24,7 @@ import melons.innocent.core.walk.Wish;
 import melons.innocent.testkit.BaseMap;
 import melons.innocent.testkit.Outline;
 import melons.innocent.testkit.TestKit;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -42,6 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * validation layer; and the bot stood by the core across the mound's flank, each foot on its own ground. Its
  * pictures are written to {@code target/card/curved-*.png}, for the eye.
  */
+@Tag("slow")
 class CurvedPlaceOnTheCardTest {
 
     private static final int WIDTH = 1_280;

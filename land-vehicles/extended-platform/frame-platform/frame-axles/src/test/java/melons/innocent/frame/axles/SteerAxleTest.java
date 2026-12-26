@@ -9,6 +9,7 @@ import melons.innocent.frame.spec.TruckFrame;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Side;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * published; whatever holds or steers it as long as it was, wherever its wheels are; the inner wheel turned the
  * further; and nothing where something else is, its wheels up, down or turned.
  */
+@Tag("slow")
 class SteerAxleTest {
 
     /**

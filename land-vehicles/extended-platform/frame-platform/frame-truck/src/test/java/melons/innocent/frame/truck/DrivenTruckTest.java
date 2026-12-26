@@ -13,6 +13,7 @@ import melons.innocent.glm.core.Closing;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Shared;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -29,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * in the frame, in the axles or in each other; the front axle clear of the oil pan when it is up against its stops; and
  * the shafts far from whirling, and bending little.
  */
+@Tag("slow")
 class DrivenTruckTest {
 
     /** How much two parts may seem to share, in cubic centimetres, looked at so finely. */

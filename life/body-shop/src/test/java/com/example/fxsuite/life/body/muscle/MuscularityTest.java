@@ -6,6 +6,7 @@ import com.example.fxsuite.life.body.Rig;
 import com.example.fxsuite.life.body.V3;
 import com.example.fxsuite.life.body.cage.Cage;
 import com.example.fxsuite.life.body.BoundPose;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * A muscle's size apart from its anatomy: a body with twice as much of every muscle has each belly about twice as
  * big, lying further out from its bone, on the same tendons at the same places; a band, as drawn whatever the body.
  */
+@Tag("slow")
 class MuscularityTest {
 
     private final Rig rig = new Rig(Proportions.DRAWN, BoundPose.INSTANCE.pose(), false);

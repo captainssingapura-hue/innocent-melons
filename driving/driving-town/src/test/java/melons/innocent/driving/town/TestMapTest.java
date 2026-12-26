@@ -4,6 +4,7 @@ import melons.innocent.road.design.Fault;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.design.Soundness;
 import melons.innocent.road.spec.Network;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -15,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The made-up map is sound, its roads end where they are to, and its loops go round and drive every road. */
+@Tag("slow")
 class TestMapTest {
 
     private final TestMap map = new TestMap();

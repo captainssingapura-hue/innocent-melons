@@ -19,6 +19,7 @@ import melons.innocent.glm.core.Side;
 import melons.innocent.rack.model.Rack;
 import melons.innocent.rack.spec.RackSet;
 import melons.innocent.rack.spec.RackSize;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -34,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * on its pan, and nothing of the rack is where any of the vehicle is, held or let go.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Tag("slow")
 class OnTheRackTest {
 
     /** A part, and its form where it stands. */

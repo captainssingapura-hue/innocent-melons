@@ -25,6 +25,7 @@ import melons.innocent.maps.aotai.road.RidgeGroundworks;
 import melons.innocent.maps.aotai.road.RidgeRoads;
 import melons.innocent.road.sections.MapWorks;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -37,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Every groundwork that is written down fits its section and the ridge, and is what is found there still. Passed over
  * where the elevation files have not been fetched.
  */
+@Tag("slow")
 class BedsTest {
 
     /** A land that is level. */

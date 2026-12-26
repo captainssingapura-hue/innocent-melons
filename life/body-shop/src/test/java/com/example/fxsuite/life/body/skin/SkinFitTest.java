@@ -10,6 +10,7 @@ import com.example.fxsuite.life.body.fat.FatTarget;
 import com.example.fxsuite.life.body.fat.Nearness;
 import com.example.fxsuite.life.body.flesh.Flesh;
 import com.example.fxsuite.life.body.muscle.MuscleBody;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
@@ -20,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * it was found, nowhere torn, no side of it stretched to more than twice and a half its length.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Tag("slow")
 class SkinFitTest {
 
     private final Proportions body = Proportions.PAPERS;

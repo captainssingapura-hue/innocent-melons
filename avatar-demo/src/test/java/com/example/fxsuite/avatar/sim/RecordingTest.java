@@ -1,5 +1,6 @@
 package com.example.fxsuite.avatar.sim;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -13,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A run kept as its inputs, played back to the same run, and caught when it is not. */
+@Tag("slow")
 class RecordingTest {
 
     /** A busy minute's worth: the Gatling gun, turning, walking, the pack, flying, aiming up. */

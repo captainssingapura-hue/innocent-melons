@@ -22,6 +22,8 @@
         <!-- the renderer and its bench, and the material lab: the one place each one's version is said -->
         <vulkan.version>0.1.0-SNAPSHOT</vulkan.version>
         <lab.version>0.1.0-SNAPSHOT</lab.version>
+        <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
+        <excludedGroups>slow</excludedGroups>
     </properties>
 
     <modules>

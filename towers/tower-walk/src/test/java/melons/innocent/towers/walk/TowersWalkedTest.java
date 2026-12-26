@@ -16,6 +16,7 @@ import melons.innocent.core.interaction.Handled;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.working.Working;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -31,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * half built, which stands at the middle, closed in to its seventh floor and its frame up to its thirteenth. A figure
  * is set on a floor beside the core and walks at the side toward the start, 15 m from the tower's middle.
  */
+@Tag("slow")
 class TowersWalkedTest {
 
     private static final String TOWER = "being built 3";

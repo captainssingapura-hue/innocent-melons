@@ -13,6 +13,7 @@ import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Side;
 import melons.innocent.vehiclelab.forms.Shapes;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -31,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * as published; whatever holds it as long as it was, wherever its wheels are; its dampers never pushed all the way in;
  * hardly steered by going up and down; and nothing where something else is, its wheels up, down or turned.
  */
+@Tag("slow")
 class LiveFrontAxleTest {
 
     /**

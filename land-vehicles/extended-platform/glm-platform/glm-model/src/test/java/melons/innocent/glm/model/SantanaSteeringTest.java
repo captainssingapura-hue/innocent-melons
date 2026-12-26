@@ -12,6 +12,7 @@ import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Assembly;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Side;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -20,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What the retro saloon is steered by: on the left, held by the bulkhead, clear of the car, and where hands are. */
+@Tag("slow")
 class SantanaSteeringTest {
 
     private final Santana car = new Santana();
