@@ -42,6 +42,9 @@ public enum Shape {
     PANE("Pane", 160, 55, () -> new Cuboid(160, 110, 1.2).formed()),
     KNOLL("Knoll", 800, 0, () -> new Knoll().formed()),
     LIMB("Limb", 34, 55, () -> new Ellipsoid(34, 110, 34).formed(32, 24)),
+    BEAM("Beam", 200, 10, () -> new Timbered().beam()),
+    PANELS("Panels", 299.6, 120, () -> new Timbered().panels()),
+    FLOOR("Floor", 300, 1, () -> new Timbered().floor()),
     CAR("Car body", 454.5, 0, () -> new Sheeted(new CarFaces(new CarBody().skeleton()).body()).formed(),
             () -> Optional.of(new Sheeted(new CarFaces(new CarBody().skeleton()).glass()).formed()),
             () -> Optional.of(new Sheeted(new CarFaces(new CarBody().skeleton()).body())

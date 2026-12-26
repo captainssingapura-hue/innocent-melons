@@ -160,6 +160,18 @@ The tough outer skin of a fruit.
 Wood sawn and worked, its grain running along it, under a coat of varnish that shines a little: a boat's posts,
 rails and benches.
 
+## Wood
+
+Timber as what fills a log, told species by species: its rings, its pores and its rays, and heartwood within
+sapwood. A piece of it is a cut through a log, and each face shows what the cut meets there: arches where it runs
+along the rings, close stripes where it crosses them, the rings themselves on an end. Bare or lightly oiled; a
+finish is another thing, laid over it.
+
+## OakWood
+
+Oak: pale brown, a ring to a few millimetres, large pores in each year's early wood that show as dark dashes along
+the grain, and broad rays that show as pale flecks on a face sawn across the rings.
+
 ## PineNeedles
 
 A pine's needles in the brushes they grow in: dense dark green the whole year, streaked along, yellower at their tips

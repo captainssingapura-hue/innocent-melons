@@ -99,6 +99,7 @@ public record Shades() {
         return switch (material) {
             case Materials.Rind rind -> new Watermelon().rind();
             case Materials.Timber timber -> new VarnishedTimber().surface();
+            case Materials.OakWood oak -> new SolidWood(new Oak().species(), new Felled(1)).surface();
             case Materials.OakBark bark -> new RoughBark().surface();
             case Materials.WalnutBark bark -> new FurrowedBark().surface();
             case Materials.BirchBark bark -> new PaperBark().surface();

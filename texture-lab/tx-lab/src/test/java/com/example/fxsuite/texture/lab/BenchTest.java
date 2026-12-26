@@ -45,7 +45,10 @@ class BenchTest {
             assertEquals(0, lowest + shape.lifted(), 1e-9, shape + " on the ground");
             // somewhere inside it: its frame's middle, or just above the ground for what stands on its foot
             final Vec3 inside = new Vec3(0, shape.lifted() > 0 ? 0 : 10, 0);
-            for (int triangle = 0; triangle < formed.triangles(); triangle++) {
+            // a thing of many boards has faces between its boards, which face the next board and not outward:
+            // each board's own faces are held outward where a board is tested
+            final boolean ofBoards = shape == Shape.PANELS || shape == Shape.FLOOR;
+            for (int triangle = 0; !ofBoards && triangle < formed.triangles(); triangle++) {
                 final Vec3 centre = formed.corner(triangle, 0).plus(formed.corner(triangle, 1))
                         .plus(formed.corner(triangle, 2)).times(1.0 / 3);
                 assertTrue(formed.crossed(triangle).dot(centre.minus(inside)) > 0, shape + " faces outward");
