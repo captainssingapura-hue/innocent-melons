@@ -62,8 +62,11 @@ public final class AtWork {
     private static final double RISES = 75;
     /** How far from its place room to stand is looked for, at most and how far apart; and how much room a figure wants. */
     private static final double FURTHEST = 260;
-    private static final double APART = 25;
-    private static final double ROOM = 55;
+    private static final double APART = 15;
+    private static final double ROOM = 36;
+    private static final double NEAREST = 45;
+    private static final double DOWN = 110;
+    private static final double BESIDE = 38;
     private static final double CLEAR = 6;
     private static final double TALL = 150;
     private static final String NOT_YET = "NOT YET FOR THIS FIGURE";
@@ -206,40 +209,58 @@ public final class AtWork {
     }
 
     /**
-     * Up again: set on its feet at the nearest spot beside where it rested that has room for it, facing as its place
-     * did. Seated, before its seat first; lying, to either side first, then at its feet, and before its head last,
-     * where a bed has its headboard.
+     * Up again: set on its feet at the nearest spot beside where it rested that has room for it and something to
+     * stand on, facing as its place did. Seated, before its seat first; lying, to either side first, then at its
+     * feet, and before its head last, where a bed has its headboard. Where there is no such spot it stays as it is.
      */
     private void risen() {
-        engines.rested().ifPresent(was -> {
-            final Frame at = was.at().get();
-            final double[][] ways = was.lying() ? new double[][] {{1, 0}, {-1, 0}, {0, -1}, {0, 1}}
-                    : new double[][] {{0, 1}, {1, 0}, {-1, 0}, {0, -1}};
-            Spot found = at.outward(new Spot(0, 0, RISES));
-            search:
-            for (double far = RISES; far <= FURTHEST; far += APART) {
-                for (final double[] way : ways) {
-                    final Spot tried = at.outward(new Spot(way[0] * far, 0, way[1] * far));
-                    if (roomy(tried)) {
-                        found = tried;
-                        break search;
-                    }
+        final Optional<Rested> was = engines.rested();
+        if (was.isEmpty()) {
+            resting = Optional.empty();
+            return;
+        }
+        final Frame at = was.get().at().get();
+        final double half = Math.sqrt(0.5);
+        final double[][] ways = was.get().lying()
+                ? new double[][] {{1, 0}, {-1, 0}, {half, -half}, {-half, -half}, {0, -1}, {half, half}, {-half, half},
+                    {0, 1}}
+                : new double[][] {{0, 1}, {half, half}, {-half, half}, {1, 0}, {-1, 0}, {half, -half}, {-half, -half},
+                    {0, -1}};
+        for (double far = NEAREST; far <= FURTHEST; far += APART) {
+            for (final double[] way : ways) {
+                final Spot tried = at.outward(new Spot(way[0] * far, 0, way[1] * far));
+                if (roomy(tried)) {
+                    engines.resting(Optional.empty());
+                    final Spot ahead = at.outward(new Spot(0, 0, 1)).minus(at.at());
+                    // straight onto what is under it there: what carries it may be going fast, and would be
+                    // gone from under a figure let fall
+                    final double floor = new com.example.fxsuite.vulkan.onfoot.Underneath(setting, tried.up() - DOWN)
+                            .under(tried.across(), tried.along(), tried.up());
+                    engines.sent(new Vec3(tried.across(), floor, tried.along()), Math.toDegrees(Math.atan2(
+                            ahead.across(), ahead.along())));
+                    resting = Optional.empty();
+                    return;
                 }
             }
-            engines.resting(Optional.empty());
-            final Spot ahead = at.outward(new Spot(0, 0, 1)).minus(at.at());
-            engines.sent(new Vec3(found.across(), found.up(), found.along()), Math.toDegrees(Math.atan2(
-                    ahead.across(), ahead.along())));
-        });
-        resting = Optional.empty();
+        }
+        // nowhere near with room to stand and something to stand on: it stays as it is, and is told so
+        said = "NO ROOM TO STAND UP HERE";
     }
 
     /** Whether there is room for a figure over {@code spot}: nothing solid but itself in as much as it fills. */
     private boolean roomy(final Spot spot) {
-        final Bounds body = new Bounds(spot.plus(new Spot(-ROOM, CLEAR, -ROOM)), spot.plus(new Spot(ROOM, TALL,
+        // from a little under what it rested on, so that it is set down beside that and not upon it
+        final Bounds body = new Bounds(spot.plus(new Spot(-ROOM, -BESIDE, -ROOM)), spot.plus(new Spot(ROOM, TALL,
                 ROOM)));
-        return setting.scene().solids(new melons.innocent.core.scene.Place(body), 0).stream().allMatch(
-                solid -> solid.thing().equals(FIGURE));
+        // and something under it to stand on, no further down than a seat is high: never out into the air
+        final Bounds under = new Bounds(spot.plus(new Spot(-ROOM / 2, -DOWN, -ROOM / 2)), spot.plus(new Spot(ROOM / 2,
+                -BESIDE, ROOM / 2)));
+        // each solid asked by its own shape: the first look gives all of a small thing's solids at once
+        final Scene scene = setting.scene();
+        return scene.solids(new melons.innocent.core.scene.Place(body), 0).stream().noneMatch(
+                solid -> !solid.thing().equals(FIGURE) && scene.standing(solid).meets(body))
+                && scene.solids(new melons.innocent.core.scene.Place(under), 0).stream().anyMatch(
+                        solid -> !solid.thing().equals(FIGURE) && scene.standing(solid).meets(under));
     }
 
     private void asked(final Path path, final String word) {

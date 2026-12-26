@@ -12,6 +12,11 @@ import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.State;
 import melons.innocent.core.scene.Umbrella;
+import melons.innocent.core.interaction.Action;
+import melons.innocent.core.working.Furnished;
+import melons.innocent.core.working.Rest;
+import melons.innocent.ropeways.carriers.Seat;
+import com.example.fxsuite.existence.Things;
 import melons.innocent.ropeways.machine.Ropeway;
 import melons.innocent.ropeways.machine.Timetable;
 
@@ -100,6 +105,17 @@ public record RopewayInScene(String named, Ropeway ropeway, Freedom.Follows cour
 
     /** One carrier as an umbrella object, in its own frame: its grip at the origin, the rope running ahead. */
     public Umbrella carrier() {
+        final Umbrella made = made();
+        final List<Seat> seats = ropeway.lift().carrier().seats();
+        if (seats.isEmpty()) {
+            return made;
+        }
+        // with seats it is something to sit on, by the generic operations: a bench, as the tree of things has one
+        return new Furnished(new Things.Bench(), made, seats.stream().map(seat -> new Rest(seat.name(), Action.SIT,
+                new Frame(new Spot(seat.at().x(), seat.at().y(), seat.at().z()), seat.turned()))).toList());
+    }
+
+    private Umbrella made() {
         final Map<String, Umbrella.Fitted> solids = new TreeMap<>();
         int piece = 0;
         for (final Vec3[] box : ropeway.lift().carrier().solids()) {
@@ -166,6 +182,7 @@ public record RopewayInScene(String named, Ropeway ropeway, Freedom.Follows cour
         }
         final Frame[] frames = frames(seconds);
         final Umbrella carrier = carrier();
+        final boolean doored = !ropeway.lift().carrier().doors().isEmpty();
         Changes now = scene.changes();
         for (int number = 0; number < frames.length; number++) {
             final String name = carrier(number);
@@ -175,7 +192,7 @@ public record RopewayInScene(String named, Ropeway ropeway, Freedom.Follows cour
             final boolean there = scene.things().containsKey(name);
             if (wanted) {
                 now = there ? now.moved(name, frames[number]) : now.rooted(name, carrier, frames[number]);
-                final Optional<State> doors = carrier instanceof Doored && !open(number, seconds) ? Optional.of(
+                final Optional<State> doors = doored && !open(number, seconds) ? Optional.of(
                         new Doored.Shut()) : Optional.empty();
                 if (!there || !scene.state(new Path(name)).equals(doors)) {
                     now = now.state(new Path(name), doors);

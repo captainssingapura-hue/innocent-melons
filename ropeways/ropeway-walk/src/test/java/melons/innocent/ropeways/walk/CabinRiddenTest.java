@@ -83,4 +83,60 @@ class CabinRiddenTest {
         System.out.printf(Locale.ROOT, "RIDDEN rose %.0f m in %d s; the longest step %.2f ms%n", rose / 100,
                 each.size(), longest);
     }
+
+    @Test
+    void theBotSitsOnACabinsBenchByTRidesUpSeatedLookingRoundAndStandsUpInItAtT() {
+        final RopewayBeside lift = new RopewayBeside("the lift", new Ropeway(new Lifts().gondola(), new Spot(0, 0,
+                0), new Spot(0, 9_000, 40_000), (across, along) -> Math.max(0, Math.min(9_000, (along - 3_500)
+                        * 0.2535))), new Vec3(0.8, 0.1, 0.1));
+        final Frame[] frames = lift.in().frames(0);
+        int cabin = -1;
+        for (int number = 0; number < frames.length; number++) {
+            final Spot at = frames[number].at();
+            if (at.across() > 0 && at.along() > 100 && at.along() < 800 && (cabin < 0 || at.along()
+                    > frames[cabin].at().along())) {
+                cabin = number;
+            }
+        }
+        final double floor = lift.in().ropeway().lift().carrier().floor().y();
+        final Spot feet = frames[cabin].outward(new Spot(0, floor, 0));
+        final InScene setting = new InScene(lift.into(new Scene().changes()).scene());
+        final Engines engines = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
+        final String at = String.format(Locale.ROOT, "%.2f,%.2f,0,%.2f", feet.across() / 100, feet.along() / 100,
+                (feet.up() + 12) / 100);
+        final AtWork work = new AtWork(setting, engines, scene -> { }, Map::of, lift::ticked);
+        // down onto its floor, T to sit, the ride with a look to the right on the way, T to stand up
+        final Roaming going = work.told(new Flying((x, z) -> 0, at, new KeptOut(setting), engines)).roaming(
+                new Scripted("CONTROL:0.6;:0.5;T;:30;@200:1;:60;T;:3"), Optional.empty(), new Skies(new Asked(0)));
+        final Path carrier = lift.in().path(cabin);
+        boolean sat = false;
+        double turned = 0;
+        double seatedAt = Double.NaN;
+        String offered = "";
+        for (int tick = 1; !going.over(); tick++) {
+            going.stepped(TICK);
+            if (tick == 120) {
+                offered = String.join(" | ", work.hints());
+            }
+            if (tick == 120 * 60) {
+                sat = engines.rested().isPresent();
+                turned = engines.gaze(1).orElseThrow().facing().x();
+                final Scene scene = setting.scene();
+                seatedAt = scene.frame(carrier).inward(scene.frame(FIGURE).at()).up();
+                assertEquals(Optional.of(carrier.thing()), scene.thing("the figure").attached().parent().map(
+                        Path::thing), "attached to its cabin");
+                assertTrue(scene.state(carrier).isPresent(), "whose doors are shut on the line");
+            }
+        }
+        assertTrue(offered.contains("SIT"), "in the cabin, its bench is at hand: " + offered);
+        assertTrue(sat, "seated on the way up");
+        assertTrue(Math.abs(turned) > 0.9, "looking out to one side: " + turned);
+        assertTrue(seatedAt > floor - 10 && seatedAt < floor + 60, "about its bench's height: " + seatedAt);
+        final Scene last = setting.scene();
+        assertTrue(engines.rested().isEmpty(), "up again");
+        final Spot within = last.frame(carrier).inward(last.frame(FIGURE).at());
+        assertTrue(Math.abs(within.across()) < 95 && Math.abs(within.along()) < 100 && Math.abs(within.up() - floor)
+                < 6, "on its feet on the cabin's floor, not out in the air: " + within);
+        assertTrue(last.frame(FIGURE).at().up() > 1_500, "well up the line: " + last.frame(FIGURE).at().up());
+    }
 }

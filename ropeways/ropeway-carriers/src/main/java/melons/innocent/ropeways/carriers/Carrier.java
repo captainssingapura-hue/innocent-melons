@@ -27,6 +27,11 @@ public interface Carrier {
      */
     List<Vec3[]> solids();
 
+    /** Its places to sit, in its own frame: none, unless it says so. */
+    default List<Seat> seats() {
+        return List.of();
+    }
+
     /** What closes it when its doors are shut, as boxes in its own frame: nothing, where it has no doors. */
     default List<Vec3[]> doors() {
         return List.of();

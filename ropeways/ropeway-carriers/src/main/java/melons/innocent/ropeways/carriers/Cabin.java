@@ -33,6 +33,8 @@ public record Cabin(CabinSpec spec) implements Carrier {
     private static final double WALL = 4;
     private static final double SILL = 95;
     private static final double DOORWAY = 120;
+    /** How high over its floor its benches' tops are. */
+    private static final double SEATED = 44;
 
     /** The usual cabin. */
     public Cabin() {
@@ -62,7 +64,7 @@ public record Cabin(CabinSpec spec) implements Carrier {
         return new Vec3(0, ground(), 0);
     }
 
-    /** Its floor, its roof, and its walls on three sides: its right, where its doors are, is left open. */
+    /** Its floor, its roof, its two benches, and its walls on three sides: its right, where its doors are, is left open. */
     @Override
     public List<Vec3[]> solids() {
         final double x = spec.across() / 2;
@@ -71,7 +73,29 @@ public record Cabin(CabinSpec spec) implements Carrier {
                 new Vec3[] {new Vec3(-x, roof() - WALL * 2, -z), new Vec3(x, roof(), z)},
                 new Vec3[] {new Vec3(-x, ground(), -z), new Vec3(-x + WALL, roof(), z)},
                 new Vec3[] {new Vec3(-x, ground(), z - WALL), new Vec3(x, roof(), z)},
-                new Vec3[] {new Vec3(-x, ground(), -z), new Vec3(x, roof(), -z + WALL)});
+                new Vec3[] {new Vec3(-x, ground(), -z), new Vec3(x, roof(), -z + WALL)},
+                // and its two benches, which nobody walks through
+                new Vec3[] {new Vec3(-x + 15, ground(), z - 43), new Vec3(x - 15, ground() + SEATED, z - 5)},
+                new Vec3[] {new Vec3(-x + 15, ground(), -z + 5), new Vec3(x - 15, ground() + SEATED, -z + 43)});
+    }
+
+    /**
+     * Its places to sit: side by side on the bench across each end, facing the other bench, so half its riders face
+     * the way it goes and half look back down the line.
+     */
+    @Override
+    public List<Seat> seats() {
+        final int abreast = Math.max(1, spec.places() / 2);
+        final double room = spec.across() - 2 * WALL - 10;
+        final List<Seat> all = new ArrayList<>();
+        for (final int end : new int[] {1, -1}) {
+            for (int place = 0; place < abreast; place++) {
+                final double across = -room / 2 + room * (place + 0.5) / abreast;
+                all.add(new Seat((end > 0 ? "the fore bench, place " : "the aft bench, place ") + (place + 1),
+                        new Vec3(across, ground() + SEATED, end * (spec.along() / 2 - 28)), end > 0 ? 180 : 0));
+            }
+        }
+        return all;
     }
 
     /** Its doorway closed, from its floor to its roof along its whole right side. */
