@@ -25,6 +25,8 @@
     <modules>
         <!-- The rules, for any gate to check by. -->
         <module>quality-rules</module>
+        <!-- Which department's modules may use which, by what their poms say. -->
+        <module>quality-departments</module>
         <!-- The gate: those rules over every module of the build. It is built last, for it depends on them all. -->
         <module>quality-gate</module>
     </modules>
