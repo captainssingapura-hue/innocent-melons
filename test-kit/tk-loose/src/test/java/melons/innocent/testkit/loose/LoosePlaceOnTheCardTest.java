@@ -151,7 +151,7 @@ class LoosePlaceOnTheCardTest {
         try (Card card = new Card(); Canvas canvas = card.canvas(WIDTH, HEIGHT);
              Place place = new LoosePlace(card, laid, trial, handling)) {
             assertEquals("Do, with what is held or at hand", place.dials().getFirst().name());
-            assertEquals(List.of("Carry / Put down", "Cut", "Crush", "Throw", "Eat", "Open or shut"),
+            assertEquals(List.of("Carry / Put down", "Cut", "Crush", "Throw", "Eat", "Open or shut", "Sit / Stand up", "Lie down / Get up"),
                     place.dials().getFirst().steps());
             ticked(place, trial, 60);
             handling.stepped(none, new Spot(-90, 160, 220), 0, 0);

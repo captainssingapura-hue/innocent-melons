@@ -74,4 +74,17 @@ public interface Grounding {
     default List<String> keys() {
         return List.of();
     }
+
+    /** How its figure rests, where it does: for a figure that draws itself to hold itself so. */
+    default Optional<Reposed> reposed() {
+        return Optional.empty();
+    }
+
+    /**
+     * How its figure's head is held, where it says: the view from the figure's own eyes is then taken from that. Not
+     * said, the view is from its eyes, looking the way the figure faces.
+     */
+    default Optional<Gaze> gaze(final double blend) {
+        return Optional.empty();
+    }
 }

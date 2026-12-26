@@ -11,6 +11,7 @@ import melons.innocent.grounds.works.RunsLaid;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The ski resort walked and flown over. It is always winter there, under snow, unless
@@ -35,28 +36,44 @@ public final class ResortWalk {
         final String runs = System.getProperty("resort.runs", "searched");
         final RealLand wooded = new ResortBase().land();
         final List<Besides> besides = new ArrayList<>();
-        final RealLand land;
-        if ("wooded".equals(runs) || !open.had() || !surveyed.had()) {
-            land = wooded;
-            besides.addAll(new Winter.Asked(land.relief(), land.heights().base()).besides());
-        } else if ("cleared".equals(runs)) {
-            land = new ResortBase().cleared(wooded, open.open());
-            besides.addAll(new Winter.Asked(land.relief(), land.heights().base()).besides());
+        final ResortLanes lanes = new ResortLanes(open.place());
+        final List<String> lifts = List.of(System.getProperty("resort.lifts", "all").split(","));
+        final boolean lifted = !lifts.contains("none");
+        final boolean bare = "wooded".equals(runs) || !open.had() || !surveyed.had();
+        final Optional<ResortSearch> search = bare || "cleared".equals(runs) ? Optional.empty() : Optional.of(
+                new ResortSearch(new ResortSought(open, open.open(), new Evened(surveyed.heights(), 30))));
+        final RealLand felled;
+        if (bare) {
+            felled = wooded;
+        } else if (search.isPresent()) {
+            felled = new ResortBase().cleared(wooded, lanes.with(search.get().clearings()));
         } else {
-            final ResortSearch search = new ResortSearch(new ResortSought(open, open.open(), new Evened(surveyed
-                    .heights(), 30)));
-            land = new ResortBase().cleared(wooded, search.clearings());
-            besides.addAll(new Winter.Asked(land.relief(), land.heights().base()).besides(search.clearings()
+            final var opened = open.open();
+            felled = new ResortBase().cleared(wooded, lanes.with((across, along) -> opened.at(across / 100,
+                    along / 100)));
+        }
+        final RealLand land = felled;
+        if (search.isPresent()) {
+            besides.addAll(new Winter.Asked(land.relief(), land.heights().base()).besides(search.get().clearings()
                     ::counted));
-            besides.add(search);
+            besides.add(search.get());
+        } else {
+            besides.addAll(new Winter.Asked(land.relief(), land.heights().base()).besides());
         }
         final String laid = System.getProperty("resort.laid", "大将军");
-        if (land != wooded && !"none".equals(laid)) {
+        if (!bare && !"none".equals(laid)) {
             besides.add(new RunsLaid(land.relief(), new ResortLaid(open, open.open()).runs(List.of(laid.split(",")))));
         }
         if (!"false".equals(System.getProperty("resort.marked"))) {
             besides.add(new ResortHighlights().beside(land.relief()));
         }
-        new BaseWalk(new ResortBase().base(land), besides).walked();
+        if (lifted) {
+            besides.addAll(new ResortLifts(open.place(), land.relief()).beside(lifts));
+        }
+        // a lift's stations are buildings: sited on the base, each on its groundwork, which levels its ground and
+        // digs its bay before anything of it is built
+        final ResortLifts stations = new ResortLifts(open.place(), land.relief());
+        new BaseWalk(lifted ? new ResortBase().base(land, stations.kinds(), stations.stations(lifts))
+                : new ResortBase().base(land), besides).walked();
     }
 }

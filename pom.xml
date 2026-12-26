@@ -43,6 +43,8 @@
         <module>land-vehicles</module>
         <module>towers</module>
         <module>grounds</module>
+        <!-- Ropeways: ski lifts and cable cars, their kinds listed first, a chair and a cabin built part by part. -->
+        <module>ropeways</module>
         <module>integrated-demos</module>
         <!-- the same bases seen from straight above -->
         <module>maps</module>

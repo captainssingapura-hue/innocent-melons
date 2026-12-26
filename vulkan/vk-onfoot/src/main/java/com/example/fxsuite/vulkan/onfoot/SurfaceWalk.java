@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.flight.Grounding;
 import com.example.fxsuite.vulkan.flight.Still;
+import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Carried;
@@ -287,5 +288,28 @@ public final class SurfaceWalk implements WalkEngine {
                         leap.share(readied) * 100) : "") + System.lineSeparator()
                 + "Ahead: " + now.ahead().map(section -> section.said(now.stood())).orElse("not read yet")
                 + System.lineSeparator() + "Moves: " + (moves.isEmpty() ? "none" : String.join(", ", moves));
+    }
+
+    /** The low-poly bot sits and lies. */
+    @Override
+    public java.util.Set<com.example.fxsuite.taxonomy.Leaf<?>> holds() {
+        return java.util.Set.of(new melons.innocent.physics.existences.Postures.GenericSeated(),
+                new melons.innocent.physics.existences.Postures.GenericLying());
+    }
+
+    @Override
+    public Optional<List<Courier.Placed>> rested(final Rested rested, final double look, final boolean headless) {
+        return new BotRested(rested, setting.scale()).drawn(look, headless);
+    }
+
+    @Override
+    public Optional<Vec3> restedEyes(final Rested rested) {
+        return Optional.of(new BotRested(rested, setting.scale()).eyes());
+    }
+
+    /** Lying, it is on its back: its face is up, and the crown of its head toward where its place heads. */
+    @Override
+    public Optional<com.example.fxsuite.vulkan.flight.Gaze> restedGaze(final Rested rested, final double look) {
+        return restedEyes(rested).map(eyes -> rested.gaze(eyes, look, rested.lying()));
     }
 }

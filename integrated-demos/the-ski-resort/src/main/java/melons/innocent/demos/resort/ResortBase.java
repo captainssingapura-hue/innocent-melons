@@ -7,8 +7,11 @@ import melons.innocent.grounds.pictures.Open;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.works.Base;
+import melons.innocent.grounds.works.Sited;
+import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.core.Tower;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -40,12 +43,20 @@ public record ResortBase() {
 
     /** {@code land} with no tree on whatever ground is clear, asked each time. */
     public RealLand cleared(final RealLand land, final Felled.Clear clear) {
-        return new RealLand(land.place(), land.heights(), new Felled(land.shape(), clear), land.lakes());
+        return new RealLand(land.place(), land.heights(), new Felled(land.shape(), clear), land.lakes(), land
+                .cut());
     }
 
     /** The base on {@code real}, which is its land: begun over the hill's top, looking east down its runs. */
     public Base base(final RealLand real) {
-        return new Mapped(real).base("A ski resort in the Changbai mountains, in winter", List.of(new Tower()),
-                List.of(), "-530,-180,90,80");
+        return base(real, List.of(), List.of());
+    }
+
+    /** The same with {@code composed} built on it, each of one of {@code kinds}: its lifts' stations, say. */
+    public Base base(final RealLand real, final List<Generic> kinds, final List<Sited.Asked> composed) {
+        final List<Generic> all = new ArrayList<>(List.of(new Tower()));
+        all.addAll(kinds);
+        return new Mapped(real).base("A ski resort in the Changbai mountains, in winter", all, composed,
+                "-530,-180,90,80");
     }
 }

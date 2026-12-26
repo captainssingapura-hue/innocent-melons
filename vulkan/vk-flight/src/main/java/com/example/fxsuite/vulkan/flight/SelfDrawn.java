@@ -28,4 +28,12 @@ public interface SelfDrawn {
 
     /** What it put on the card, taken off it. */
     void uncarded();
+
+    /**
+     * Whether it is drawing just now: where it is not, the flight's own figure is drawn as if there were none such.
+     * It always is, unless it says otherwise.
+     */
+    default boolean draws() {
+        return true;
+    }
 }

@@ -63,10 +63,12 @@ class UmbrellaOnTheCardTest {
         final TestKit kit = new TestKit("tried", map)
                 .with((card, laying) -> new UmbrellaPlace(card, laying, subjects, new Stand(subjects.getFirst()),
                         setting, engines, map));
-        final List<Spot> feet = List.of(new Spot(60, 0, 70), new Spot(-60, 0, 0), new Spot(-690, 270, 100));
+        final List<Spot> feet = List.of(new Spot(60, 0, 70), new Spot(-60, 0, 0), new Spot(-690, 270, 100),
+                new Spot(-220, 2, -60));
         final List<Camera> seen = List.of(new Orbit(new Vec3(0, 60, 0), 30, 25, 420).camera(48, 10),
                 new Orbit(new Vec3(0, 100, 0), 205, 40, 1_400).camera(48, 10),
-                new Orbit(new Vec3(0, 300, 0), 40, 25, 2_900).camera(48, 10));
+                new Orbit(new Vec3(0, 300, 0), 40, 25, 2_900).camera(48, 10),
+                new Orbit(new Vec3(0, 60, 0), 25, 30, 900).camera(48, 10));
         try (Card card = new Card(); Canvas canvas = card.canvas(WIDTH, HEIGHT);
              Place place = kit.placing().apply(card, laid)) {
             final List<Dial> dials = place.dials();

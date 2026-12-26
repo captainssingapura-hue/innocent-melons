@@ -69,6 +69,10 @@ public record AnchorsOf(Attribute of, Attribute site, Attribute land, Attribute 
                 lowest = Math.min(lowest, ground.solid(under.across(), under.along()) - stands.foot());
             }
         }
+        // and no pier goes deeper than the block it is of, however steeply the land falls between the spots looked at
+        for (final Bounds pier : piers) {
+            lowest = Math.min(lowest, pier.least().up());
+        }
         return new Anchors(new Bounds(new Spot(-frame.wide() - apron, lowest, near), new Spot(frame.wide() + apron, 0,
                 far)), piers);
     }

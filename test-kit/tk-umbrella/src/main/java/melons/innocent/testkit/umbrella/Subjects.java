@@ -26,7 +26,7 @@ public record Subjects() {
 
     /** All of them. */
     public List<Subject> all() {
-        return List.of(table(), rooms(), ramp());
+        return List.of(table(), rooms(), ramp(), furniture());
     }
 
     private Umbrella box(final double wide, final double high, final double deep) {
@@ -71,6 +71,16 @@ public record Subjects() {
                 new Subject.Put("the table", tableMade(), left, new Frame(new Spot(-40, 2, 90), 8)),
                 new Subject.Put("the cup", box(8, 10, 8), new Path("the table", "top"),
                         new Frame(new Spot(30, 4, 10), 15))));
+    }
+
+    /** A floor with a chair, a bench and a bed on it, to sit and lie on. */
+    private Subject furniture() {
+        final Path floor = new Path("the furniture", "floor");
+        final Furniture made = new Furniture();
+        return new Subject("the furniture", new Made(Map.of("floor", at(0, 0, 0, box(700, 2, 600)))), List.of(
+                new Subject.Put("the chair", made.chair(), floor, new Frame(new Spot(-220, 2, 60))),
+                new Subject.Put("the bench", made.bench(), floor, new Frame(new Spot(0, 2, 120))),
+                new Subject.Put("the bed", made.bed(), floor, new Frame(new Spot(230, 2, 20)))));
     }
 
     private Subject ramp() {

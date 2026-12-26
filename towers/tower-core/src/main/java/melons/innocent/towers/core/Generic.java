@@ -4,6 +4,7 @@ import melons.innocent.core.attributes.Attribute;
 import melons.innocent.core.attributes.Slot;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * A generic kind of building, as whatever stands buildings, sets them on groundwork or puts them in a scene knows
@@ -20,6 +21,11 @@ public interface Generic extends Standable {
 
     /** Where it bears on what is under it: a {@link Bearings}. */
     Attribute bears();
+
+    /** The room it wants empty under its foot, a {@link Hollow}, which its groundwork digs: none, for most. */
+    default Optional<Attribute> hollow() {
+        return Optional.empty();
+    }
 
     /** What the kind says of itself, and of what is attached to it; what every building is let by is laid over it. */
     Map<Attribute, Slot> own();

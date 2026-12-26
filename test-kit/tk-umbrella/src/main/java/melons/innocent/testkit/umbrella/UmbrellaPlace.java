@@ -50,7 +50,8 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
     private final InScene setting;
     private final Engines engines;
     private final Stand stand;
-    private final Dial figured = new Dial("The figure", List.of("the bot", "the robot dog"),
+    private final Dial figured = new Dial("The figure", List.of("the bot", "the robot dog",
+            "the shelled robot", "the framed robot"),
             Integer.getInteger("umbrella.figure", 1) - 1);
     private final Dial size = new Dial("The figure's size, percent of full", 20, 100,
             Double.parseDouble(System.getProperty("umbrella.size", "100")));
@@ -156,7 +157,9 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
         }
         setting.sized(size.value() / 100);
         setting.become(stand.scene());
-        engines.chosen(figured.step());
+        // the robot dog goes by its own engine; the two robots go as the bot does, and draw themselves
+        engines.chosen(figured.step() == 1 ? 1 : 0);
+        engines.worn(Math.max(0, figured.step() - 1));
         told.readied(stand.scene(), clothed() ? stand.subject().worn().keySet().stream().map(Path::thing)
                 .collect(Collectors.toSet()) : Set.of());
         if (clothed()) {

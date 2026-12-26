@@ -18,6 +18,7 @@ import melons.innocent.physics.existences.BodyPlans;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The bot the walks show: a figure built of boxes, as the engine's courier is, but shaped as a man or a woman is
@@ -180,6 +181,13 @@ public record Bot(Build build, double tall, Finish finish) implements Avatar<Bod
      * An arm left free swings and hangs as its carriage has it ({@link Carriage}); one whose hand is held is
      * brought to where it is held ({@link Arms}). Nothing of the old engine's gait is asked.
      */
+    /** It resting, seated or lying, in the frame of where it rests ({@link Resting}). */
+    @Override
+    public Optional<List<Courier.Placed>> rested(final Leaf<?> posture, final double head) {
+        return new Resting(build, tall / OWN).framed(posture, head).map(framed -> parts(framed.stood(), framed.joints(), 0,
+                0));
+    }
+
     @Override
     public List<Courier.Placed> held(final Upright posture, final Hands hands) {
         final Framed framed = framed(posture, hands);

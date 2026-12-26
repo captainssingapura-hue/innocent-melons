@@ -82,3 +82,19 @@ Made to carry things from place to place.
 ## Wagon
 
 A flat carrier that runs on a track.
+
+## Furnishing
+
+Made for a body to rest on.
+
+## Chair
+
+A seat for one, with a back.
+
+## Bench
+
+A seat for several, side by side.
+
+## Bed
+
+Made to lie on at full length, and to sit on at its edge.

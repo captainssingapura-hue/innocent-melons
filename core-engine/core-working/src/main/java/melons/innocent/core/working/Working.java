@@ -88,6 +88,19 @@ public record Working(Bindings bindings) {
                 .allMatch(solid -> scene.standing(solid).clear(hands.at(), near, 0) >= 1);
     }
 
+    /**
+     * The place on what is at {@code path} that {@code action} brings whoever has {@code hands} to: the nearest of
+     * its places for that action; none, where it is nothing to rest on or has no such place.
+     */
+    public Optional<Rest> rest(final Scene scene, final Path path, final Action action, final Hands hands) {
+        if (!(scene.umbrella(path) instanceof Rests resting)) {
+            return Optional.empty();
+        }
+        final Spot own = scene.frame(path).inward(hands.at());
+        return resting.rests().stream().filter(one -> one.by() == action).min(java.util.Comparator.comparingDouble(
+                one -> one.at().at().minus(own).length()));
+    }
+
     /** {@code scene} once {@code action} has been done with what is at {@code path}. */
     public Scene worked(final Scene scene, final Path path, final Action action) {
         if (scene.umbrella(path) instanceof Operated operated && bindings.of(operated.kind()).contains(action)) {
