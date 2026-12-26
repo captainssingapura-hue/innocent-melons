@@ -31,10 +31,10 @@ Java 25 and Maven. From the repository's root:
 mvn install
 ```
 
-or the world alone, once the engine is installed: `mvn -f worlds/qingming/pom.xml install`. Then:
+or the world alone, once the engine is installed: `mvn -f old/qingming/pom.xml install`. Then:
 
 ```
-java -jar worlds/qingming/qm-world/target/qingming.jar
+java -jar old/qingming/qm-world/target/qingming.jar
 ```
 
 The avatar starts on the street north of the bridge. Press J to put on the jet-pack and F to fly. The gate is 540 m
