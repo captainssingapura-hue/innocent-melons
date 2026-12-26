@@ -4,10 +4,12 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.BumperBar;
+import melons.innocent.frame.spec.CabKind;
 import melons.innocent.frame.spec.GussetedCrossmember;
 import melons.innocent.frame.spec.TandemMounts;
 import melons.innocent.frame.spec.Thicknesses;
 import melons.innocent.frame.spec.TruckFrame;
+import melons.innocent.frame.spec.TruckKind;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.PartAt;
@@ -40,10 +42,14 @@ class TruckLadderTest {
     @ParameterizedTest
     @ValueSource(doubles = {0.3, 0.8, 1.2})
     void everyFormOfItClosed(final double thick) {
-        final TruckFrame made = all(frame, thick);
+        everyFormOfItClosed(all(frame, thick));
+    }
+
+    private void everyFormOfItClosed(final TruckFrame made) {
         final List<Mesh> forms = new ArrayList<>(List.of(new TruckRail(made).channel().mesh()));
         forms.addAll(new FrontHorn(made).meshes());
         forms.addAll(new FrontBar(made).meshes());
+        forms.addAll(new SlungBar(made).meshes());
         made.dipped().forEach(bar -> forms.addAll(new DippedBar(made, bar).meshes()));
         made.mounts().forEach(by -> forms.addAll(new MountStand(made, by).meshes()));
         forms.addAll(new ClosingBar(made).meshes());
@@ -60,10 +66,16 @@ class TruckLadderTest {
         made.exhaust().pipes().forEach(by -> forms.addAll(new RingHanger(made, by).meshes()));
         made.hung().cradles().forEach(by -> forms.addAll(new TankCradle(made, by).meshes()));
         made.hung().rings().forEach(by -> forms.addAll(new RingHanger(made, by).meshes()));
-        forms.addAll(new HungTray(made, made.hung().tray()).meshes());
+        made.hung().trays().forEach(by -> forms.addAll(new HungTray(made, by).meshes()));
         made.coupling().ifPresent(by -> {
             forms.addAll(new CouplingAngle(made, by).meshes());
             forms.addAll(new CouplingPlate(made, by).meshes());
+        });
+        forms.addAll(new CabHolder(made).frontMeshes());
+        forms.addAll(new CabHolder(made).rearMeshes());
+        made.body().ifPresent(by -> {
+            by.brackets().forEach(b -> forms.addAll(new BodyHolder(made).meshes(b)));
+            by.plates().forEach(p -> forms.addAll(new BodyHolder(made).meshes(p)));
         });
         for (final GussetedCrossmember c : made.crossmembers()) {
             forms.addAll(new BeamBar(made, c).meshes());
@@ -79,7 +91,7 @@ class TruckLadderTest {
         final Assembled made = new TruckLadder(frame).assembled();
         assertEquals(List.of(), new TruckLadder(frame).platform().problems());
         assertEquals(List.of(), made.problems(1e-9));
-        assertEquals(64, made.placed().size(), "two rails, two horns, nine across, twelve plates, 39 brackets");
+        assertEquals(68, made.placed().size(), "two rails, two horns, nine across, twelve plates, 43 brackets");
         assertTrue(made.placed().keySet().stream().allMatch(p -> p.part().kind().isPresent()));
         made.placed().forEach((part, at) -> part.shape().form().points().forEach(p -> assertTrue(
                 p.z() + at.z() < frame.bumper().front() + 1e-6 && p.z() + at.z() > frame.back() - 1e-6,
@@ -91,16 +103,43 @@ class TruckLadderTest {
     void noSteelOfOneWhereAnothersIs(final double thick, final double wheelbase, final double spread) {
         final Map<PartAt, Vec3> placed = new TruckLadder(all(new TruckFrame(wheelbase, spread), thick)).assembled()
                 .placed();
+        assertEquals(List.of(), inEachOther(placed));
+    }
+
+    private List<String> inEachOther(final Map<PartAt, Vec3> placed) {
         final List<PartAt> parts = new ArrayList<>(placed.keySet());
         parts.removeIf(p -> p.side() == Side.LEFT);
-        final List<String> wrong = IntStream.range(0, parts.size()).parallel().boxed()
+        return IntStream.range(0, parts.size()).parallel().boxed()
                 .flatMap(i -> IntStream.range(i + 1, parts.size()).mapToObj(j -> {
                     final PartAt a = parts.get(i);
                     final PartAt b = parts.get(j);
                     final int both = new Overlap(a, placed.get(a), b, placed.get(b)).places();
                     return both == 0 ? null : a.said() + " in " + b.said() + ": " + both;
                 }).filter(Objects::nonNull)).toList();
-        assertEquals(List.of(), wrong);
+    }
+
+    /** The brackets of a longer cab's springs, inside its rails. */
+    @Test
+    void oneForASleeperReachedMeetingAndNoneInAnother() {
+        for (final double thick : new double[] {0.3, 0.8, 1.2}) {
+            final TruckFrame sleeper = all(new TruckFrame().carrying(CabKind.SLEEPER), thick);
+            everyFormOfItClosed(sleeper);
+            final Assembled made = new TruckLadder(sleeper).assembled();
+            assertEquals(List.of(), made.problems(1e-9));
+            assertEquals(List.of(), inEachOther(made.placed()));
+        }
+    }
+
+    @Test
+    void aRigidTrucksReachedMeetingAndNoneInAnother() {
+        for (final double thick : new double[] {0.3, 0.8, 1.2}) {
+            final TruckFrame rigid = all(new TruckFrame(TruckKind.RIGID), thick);
+            everyFormOfItClosed(rigid);
+            assertEquals(List.of(), new TruckLadder(rigid).platform().problems());
+            final Assembled made = new TruckLadder(rigid).assembled();
+            assertEquals(List.of(), made.problems(1e-9));
+            assertEquals(List.of(), inEachOther(made.placed()));
+        }
     }
 
     /** 36.2 kg a metre at 11 mm, less what its holes leave out. */
@@ -140,6 +179,7 @@ class TruckLadderTest {
 
     /** {@code of}, every part of it {@code thick}. */
     private TruckFrame all(final TruckFrame of, final double thick) {
-        return new TruckFrame(of.wheelbase(), of.spread(), of.ground(), of.rail(), new Thicknesses(thick));
+        return new TruckFrame(of.wheelbase(), of.spread(), of.tail(), of.ground(), of.rail(), new Thicknesses(thick),
+                of.carries());
     }
 }

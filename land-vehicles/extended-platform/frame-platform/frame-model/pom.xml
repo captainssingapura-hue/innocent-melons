@@ -35,6 +35,18 @@
             <artifactId>vl-forms</artifactId>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-existences</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-axles</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-coupling</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>

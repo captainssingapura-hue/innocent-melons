@@ -17,6 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class TruckFrameTest {
 
+    /** Where a cab without a bed ends: 126 in behind the bumper. */
+    private static final double CAB = 118.5 - 126 * 2.54;
     private final TruckFrame frame = new TruckFrame();
 
     @Test
@@ -56,6 +58,22 @@ class TruckFrameTest {
         assertEquals(many, all.stream().map(GussetedCrossmember::name).distinct().count(), "each its own name");
     }
 
+    /** A rigid truck's: the wheelbase it is offered with, room for a body 24 ft long, and no coupling. */
+    @Test
+    void aRigidOneAsLongAsABodyWants() {
+        final TruckFrame rigid = new TruckFrame(TruckKind.RIGID);
+        assertEquals(270 * 2.54, rigid.wheelbase(), 1e-9);
+        assertEquals(24 * 30.48, CAB - rigid.back(), 30, "from the cab to its end");
+        assertEquals(List.of(), rigid.coupling().stream().toList());
+        assertTrue(frame.coupling().isPresent());
+        final List<GussetedCrossmember> all = rigid.crossmembers();
+        assertEquals("overhang crossmember 1", all.getLast().name());
+        for (int k = 1; k <= all.size(); k++) {
+            final double next = k < all.size() ? all.get(k).along() : rigid.back();
+            assertTrue(all.get(k - 1).along() - next <= 150, all.get(k - 1).name());
+        }
+    }
+
     @Test
     void eachPartAsThickAsItIsSaid() {
         assertEquals(1.1, frame.thick().of(new FrameParts.ChannelRail()));
@@ -70,5 +88,6 @@ class TruckFrameTest {
     void refusesAxlesTooNearTheFrontOne() {
         assertThrows(IllegalArgumentException.class, () -> new TruckFrame(300, 0));
         assertThrows(IllegalArgumentException.class, () -> new TruckFrame(500, -1));
+        assertThrows(IllegalArgumentException.class, () -> new TruckTail(50, false));
     }
 }

@@ -13,8 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A truck's wheel, forged aluminium: a disc that stands well out of its barrel, bolted flat to the hub, with a hole
- * through its middle that the hub's pilot fits, one for each stud, and a ring of round ones for the hand and the air.
+ * A truck's wheel, forged aluminium or pressed steel: a disc that stands well out of its barrel, bolted
+ * flat to the hub, with a hole through its middle that the hub's pilot fits, one for each stud, and a ring of round
+ * ones for the hand and the air.
  *
  * @param shapes what it is shaped with
  * @param thick  how thick its barrel is
@@ -23,14 +24,14 @@ import java.util.List;
  * @param studs  how many studs it is bolted on by
  * @param circle how far across the circle they stand on is
  * @param hole   how far round each one's hole is
+ * @param cast   its holes for the hand, and what is between its disc and its barrel
  */
-record DiscWheel(Shapes shapes, double thick, double disc, double bore, int studs, double circle, double hole)
+record DiscWheel(Shapes shapes, double thick, double disc, double bore, int studs, double circle, double hole,
+                 Cast cast)
         implements Rim {
 
     private static final int ROUND = 48;
-    private static final int HANDS = 10;
-    /** The holes for the hand: how far round, and how far out of the wheel's axis. */
-    private static final double HAND = 2;
+    /** How far out of the wheel's axis the holes for the hand are. */
     private static final double HAND_OUT = 18.9;
     /** What keeps the tyre's beads on it: how thick, and how high. */
     private static final double LIP = 1;
@@ -38,22 +39,52 @@ record DiscWheel(Shapes shapes, double thick, double disc, double bore, int stud
     /** How far out the flat of its disc reaches. */
     private static final double FLAT = 22.4;
 
+    /**
+     * How many holes for the hand there are, how far round each is, and how thick the sheet from the disc back to the
+     * barrel is: nought for a forged one, thick there.
+     */
+    record Cast(int hands, double round, double sheet) {
+    }
+
+    /** One with ten small ones, as forged wheels have. */
+    DiscWheel(final Shapes shapes, final double thick, final double disc, final double bore, final int studs,
+              final double circle, final double hole) {
+        this(shapes, thick, disc, bore, studs, circle, hole, new Cast(10, 2, 0));
+    }
+
     @Override
     public Mesh mesh(final WheelSize size, final double mount) {
         final double inside = inside(size);
         final Outlines outlines = new Outlines(ROUND);
         final List<List<Spot>> holes = new ArrayList<>(List.of(outlines.circle(new Spot(0, 0), bore)));
         holes.addAll(ring(studs, circle / 2, hole, 0));
-        holes.addAll(ring(HANDS, HAND_OUT, HAND, 0.5));
+        holes.addAll(ring(cast.hands(), HAND_OUT, cast.round(), 0.5));
         final double lip = barrel(size) / 2;
         return shapes.joined(List.of(lip(size, 1), lip(size, -1),
                 shapes.band(new Vec3(0, 0, 0), inside, thick, barrel(size), 0, 360),
                 new Plate(outlines.circle(new Spot(0, 0), FLAT), holes, new Vec3(mount + disc / 2, 0, 0),
                         new Vec3(0, 1, 0), new Vec3(0, 0, 1), disc).mesh(),
-                new Turned(List.of(new Spot(lip - 3, inside - 0.7), new Spot(mount - 0.2, FLAT - 1),
-                        new Spot(mount + disc - 0.1, FLAT - 0.8), new Spot(mount + disc - 0.1, FLAT + 0.2),
-                        new Spot(mount + 0.4, inside - 2.4), new Spot(lip - 1, inside + 0.2),
-                        new Spot(lip - 3, inside + 0.2)), new Vec3(0, 0, 0), ROUND).mesh()));
+                new Turned(cast.sheet() > 0 ? pressed(mount, inside, lip) : forged(mount, inside, lip),
+                        new Vec3(0, 0, 0), ROUND).mesh()));
+    }
+
+    /** The section of what is between its disc and its barrel, forged. */
+    private List<Spot> forged(final double mount, final double inside, final double lip) {
+        return List.of(new Spot(lip - 3, inside - 0.7), new Spot(mount - 0.2, FLAT - 1),
+                new Spot(mount + disc - 0.1, FLAT - 0.8), new Spot(mount + disc - 0.1, FLAT + 0.2),
+                new Spot(mount + 0.4, inside - 2.4), new Spot(lip - 1, inside + 0.2),
+                new Spot(lip - 3, inside + 0.2));
+    }
+
+    /** The same of sheet, bent back from the disc's edge and welded in the barrel. */
+    private List<Spot> pressed(final double mount, final double inside, final double lip) {
+        final Spot from = new Spot(lip - 2, inside - 0.1);
+        final Spot to = new Spot(mount + disc / 2, FLAT - 0.4);
+        final double far = Math.hypot(to.u() - from.u(), to.v() - from.v());
+        final double u = (from.v() - to.v()) / far * cast.sheet() / 2;
+        final double v = (to.u() - from.u()) / far * cast.sheet() / 2;
+        return List.of(new Spot(from.u() - u, from.v() - v), new Spot(to.u() - u, to.v() - v),
+                new Spot(to.u() + u, to.v() + v), new Spot(from.u() + u, from.v() + v));
     }
 
     /** What keeps the tyre's bead on it, on one {@code side}. */

@@ -224,6 +224,18 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.bodyshop</groupId>
+            <artifactId>shop-fitted</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.bodyshop</groupId>
+            <artifactId>shop-strength</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.towers</groupId>
             <artifactId>shophouse-walk</artifactId>
             <version>0.1.0-SNAPSHOT</version>

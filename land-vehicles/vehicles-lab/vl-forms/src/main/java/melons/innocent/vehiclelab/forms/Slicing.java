@@ -1,8 +1,8 @@
-package melons.innocent.glm.model;
+package melons.innocent.vehiclelab.forms;
 
-import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -35,6 +35,24 @@ record Slicing(double along, double up) {
             }
         }
         return pieces;
+    }
+
+    /** The side from {@code a} to {@code b} as it is cut: where it begins and each spot after, but for its end. */
+    List<Spot> begun(final Spot a, final Spot b) {
+        final List<Spot> all = new ArrayList<>();
+        for (final boolean across : List.of(true, false)) {
+            final double step = across ? along : up;
+            final double low = Math.min(of(a, across), of(b, across));
+            final double high = Math.max(of(a, across), of(b, across));
+            for (long k = (long) Math.floor(low / step) + 1; k * step < high; k++) {
+                if (k * step > low) {
+                    all.add(crossing(a, b, k * step, across));
+                }
+            }
+        }
+        all.sort(Comparator.comparingDouble(a::distance));
+        all.addFirst(a);
+        return all;
     }
 
     /** {@code piece} cut by the line at {@code at}, across if {@code across}, else along: the pieces either side. */

@@ -10,7 +10,7 @@ package melons.innocent.frame.axles;
  * @param bolt how far round the bolts through them are
  * @param shut how long it is from eye to eye, pushed in as far as it goes
  */
-record DamperSize(double body, double rod, double eye, double wide, double bolt, double shut) {
+public record DamperSize(double body, double rod, double eye, double wide, double bolt, double shut) {
 
     /** The light pickup's, chosen. */
     DamperSize() {

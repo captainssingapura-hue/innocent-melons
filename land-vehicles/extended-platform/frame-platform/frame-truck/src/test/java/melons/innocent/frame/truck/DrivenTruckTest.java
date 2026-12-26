@@ -73,14 +73,14 @@ class DrivenTruckTest {
         final PartAt pan = placed.keySet().stream().filter(p -> p.said().endsWith("six oil pan")).findFirst()
                 .orElseThrow();
         final double low = pan.shape().form().points().stream().map(v -> v.plus(placed.get(pan)))
-                .filter(v -> v.z() > -17 && v.z() < 10 || v.z() > 55).mapToDouble(Vec3::y).min().orElseThrow();
+                .filter(v -> v.z() < 15).mapToDouble(Vec3::y).min().orElseThrow();
         assertTrue(low > beam + 0.5, "the pan at " + low + ", the beam up to " + beam);
     }
 
     @Test
     void itsShaftsFarFromWhirlingAndBendingLittle() {
-        final MidshipShaft first = truck.shafts().first();
-        final PropellerShaft second = truck.shafts().second();
+        final MidshipShaft first = truck.shafts().midships().getFirst();
+        final PropellerShaft second = truck.shafts().main();
         assertTrue(first.whirls() > 2 * FASTEST && second.whirls() > 2 * FASTEST,
                 first.whirls() + " and " + second.whirls());
         assertTrue(first.bent() < 4, "the first bends " + first.bent());
@@ -93,7 +93,7 @@ class DrivenTruckTest {
     /** As far up as its stops let the rear axle come, and as far down. */
     @Test
     void theLongShaftClearOfTheFrameAndInItsSplinesHoweverTheAxleGoes() {
-        final PropellerShaft shaft = truck.shafts().second();
+        final PropellerShaft shaft = truck.shafts().main();
         final Flange standing = truck.rolling().flange();
         for (final double up : new double[] {-TRAVEL, TRAVEL}) {
             final Flange now = new Flange(standing.at().plus(new Vec3(0, up, 0)), standing.way());
@@ -134,11 +134,12 @@ class DrivenTruckTest {
                 || part.part().group() == Group.EXHAUST || part.part().is(new FrameParts.ExhaustBracket())
                 || part.part().group() == Group.FUEL || part.part().is(new FrameParts.FuelTankBracket())
                 || part.part().is(new FrameParts.AirTankBracket()) || part.part().is(new FrameParts.BatteryBearer())
+                || part.part().is(new FrameParts.BatteryTray())
                 || part.part().group() == Group.COUPLING || part.part().is(new FrameParts.CouplingAngle())
                 || part.part().is(new FrameParts.CouplingPlate())
                 || part.part().is(new FrameParts.ExhaustFluidTankBracket()) || part.said().startsWith("Truck gearbox")
-                || part.said().startsWith("Diesel six") || part.said().startsWith(TruckShafts.FIRST)
-                || part.said().startsWith(TruckShafts.SECOND);
+                || part.said().startsWith("Diesel six") || part.said().startsWith(TruckShafts.MIDSHIP)
+                || part.said().startsWith(TruckShafts.MAIN);
     }
 
     private boolean meet(final PartAt a, final PartAt b) {

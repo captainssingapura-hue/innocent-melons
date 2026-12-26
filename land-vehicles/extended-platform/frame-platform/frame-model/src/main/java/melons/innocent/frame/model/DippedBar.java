@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.function.DoubleUnaryOperator;
 
 /**
- * A bar behind a truck's radiator or under its engine: a closed section ({@link Tube}) dipping deep between the rails,
+ * A bar under a truck's engine: a closed section ({@link Tube}) dipping deep between the rails,
  * a plate at each end bolted to the rail's web. Its own frame is down the frame's middle, as high as the rails' middle.
  * Its points: where it meets each rail, and the middle of its top.
  *

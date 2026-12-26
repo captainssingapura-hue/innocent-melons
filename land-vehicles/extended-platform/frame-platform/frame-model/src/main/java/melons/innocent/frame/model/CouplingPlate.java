@@ -59,8 +59,8 @@ public record CouplingPlate(TruckFrame frame, CouplingMounts is) {
     /** It, and its bolts' heads. */
     List<Mesh> meshes() {
         final List<Mesh> all = new ArrayList<>(List.of(new Plate(cut(is.wide(), is.broad(), CORNER),
-                List.of(cut(is.open().wide(), is.open().broad(), WITHIN)), new Vec3(0, top() - thick() / 2, is.along()),
-                RIGHT, AHEAD, thick()).mesh()));
+                List.of(cut(is.open().wide(), is.open().broad(), WITHIN)), new Vec3(0, top() - thick() / 2,
+                is.plated()), RIGHT, AHEAD, thick()).mesh()));
         final double out = frame.across().at(is.along()).far() + OUT;
         for (int k = 0; k < BOLTS; k++) {
             for (final int side : List.of(1, -1)) {

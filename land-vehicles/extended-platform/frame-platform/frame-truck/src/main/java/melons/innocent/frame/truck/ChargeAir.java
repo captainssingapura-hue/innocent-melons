@@ -24,8 +24,8 @@ import java.util.List;
  * frame and past the radiator; ahead of that, its cooler; and a pipe back on the left, and behind the fan to the
  * engine. Each is joined to the next by a short hose with two clamps, so the engine may rock.
  *
- * <p>Listed for the long sleeper tractor: a core 34.5 in high, 32.6 wide and 2.25 deep, and pipes of 4 in. The rest is
- * chosen.
+ * <p>Listed for the long sleeper tractor: a core 34.5 in high, 32.6 wide and 2.25 deep, and pipes of 4 in. The rest
+ * is chosen, its necks as high as lets them past the frame's horns.
  *
  * @param engine the engine, in its frame
  * @param held   on the right of what the radiator is in, what the cooler is bolted on
@@ -40,7 +40,7 @@ public record ChargeAir(DieselInTruck engine, Vec3 held) {
     private static final double WALL = 0.2;
     /** How far out the pipes pass the radiator, and how far over its middle. */
     private static final double OUT = 61;
-    private static final double UP = 7.7;
+    private static final double UP = 24;
     private static final double GAP = 0.8;
     /** How far from the turbocharger the first begins, its hose widening between the two, and how round it bends. */
     private static final double WIDENS = 2.5;
@@ -58,7 +58,7 @@ public record ChargeAir(DieselInTruck engine, Vec3 held) {
 
     /** The cooler. */
     public ChargeCooler cooler() {
-        final ChargeSize size = new ChargeSize(32.6 * INCH / 2, 34.5 * INCH, 2.25 * INCH, 34, 0.9, 14, 25, 7, 0.4,
+        final ChargeSize size = new ChargeSize(32.6 * INCH / 2, 34.5 * INCH, 2.25 * INCH, 34, 0.9, 11, 25, 7, 0.4,
                 new ChargeSize.Neck(OUT, UP, ROUND, 6), new ChargeSize.Lugs(held.x(), 36, 1.1), 2.4);
         return new ChargeCooler(new Vec3(0, held.y(), held.z() + size.stood() + size.front() / 2), size);
     }

@@ -9,10 +9,10 @@ import com.example.fxsuite.taxonomy.Taxonomy;
 import java.util.List;
 
 /**
- * Frame parts: the kinds of part a ladder frame is broken down into, a pickup's or a truck's, by what each does in
- * it. Its rails, a pickup's in three pieces a side and a truck's in one; its crossmembers; what carries its front and
- * its rear suspension; what carries its cab, its bed and its engine; and what is at its ends. Each kind is made, and
- * looked at alone, before the next.
+ * Frame parts: the kinds of part a ladder frame is broken down into, a pickup's, a truck's or a trailer's, by what
+ * each does in it. Its rails, a pickup's in three pieces a side, a truck's in one, a trailer's stepped; its
+ * crossmembers; what carries its front and its rear suspension; what carries its cab, its bed and its engine; and what
+ * is at its ends. Each kind is made, and looked at alone, before the next.
  *
  * <p>Each node is a record, its parent in its type; what each means is beside this class, in {@code FrameParts.md}.
  */
@@ -22,17 +22,25 @@ public record FrameParts() {
     public Taxonomy tree() {
         return new Taxonomy("frame parts", new FramePart(), List.of(
                 new FrontRail(), new MiddleRail(), new RearRail(), new ChannelRail(),
+                new IBeamRail(), new NeckRail(), new NeckStrap(), new NeckJoint(), new RailStiffener(),
+                new HoleStrip(),
                 new FrontCrossmember(), new EngineCrossmember(), new GearboxCrossmember(), new CabCrossmember(),
                 new AxleCrossmember(), new SpareWheelCrossmember(), new MiddleCrossmember(),
                 new RadiatorCrossmember(), new BumperCrossmember(), new EndCrossmember(), new CrossmemberGusset(),
+                new ChannelCrossmember(), new DiagonalBrace(),
                 new SpringTower(), new UpperArmBracket(), new LowerArmBracket(),
                 new SubframeMount(), new SpringHanger(), new TrailingArmBracket(), new SpringSeat(),
-                new DamperBracket(), new PanhardBracket(),
-                new CabMount(), new BedMount(), new EngineMountBracket(),
+                new DamperBracket(), new PanhardBracket(), new SlideRail(), new SlidePlate(), new SlidePad(),
+                new SlidePin(), new SlidePinHousing(),
+                new CabMount(), new CabSpringBracket(),
+                new BedMount(), new BodyBracket(), new BodyPlate(), new EngineMountBracket(),
                 new DifferentialBracket(), new FuelTankBracket(), new ExhaustHook(), new ExhaustBracket(),
-                new ExhaustFluidTankBracket(), new AirTankBracket(), new BatteryBearer(), new CouplingAngle(),
-                new CouplingPlate(), new AntiRollBarBracket(),
-                new BumperBracket(), new TowHook(), new FrontHorn()),
+                new ExhaustFluidTankBracket(), new AirTankBracket(), new BatteryBearer(), new BatteryTray(),
+                new CouplingAngle(), new CouplingPlate(), new AntiRollBarBracket(), new CouplerPlate(),
+                new CouplerStiffener(), new LegBracket(), new LegStrut(),
+                new BumperBracket(), new TowHook(), new FrontHorn(), new FrontBolster(), new RearBolster(),
+                new BolsterPlate(), new BolsterGusset(), new LockingPin(), new TwistLock(), new GuardPost(),
+                new GuardBar(), new LampBox(), new PlateBoard()),
                 Meanings.INSTANCE.beside(FrameParts.class));
     }
 
@@ -46,6 +54,12 @@ public record FrameParts() {
     public record MiddleRail() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
     public record RearRail() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
     public record ChannelRail() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
+    public record IBeamRail() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
+    public record NeckRail() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
+    public record NeckStrap() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
+    public record NeckJoint() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
+    public record RailStiffener() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
+    public record HoleStrip() implements Leaf<Rails> { public Rails parent() { return new Rails(); } }
 
     // Crossmembers: across it
     public record Crossmembers() implements L1<FramePart> { public FramePart parent() { return new FramePart(); } }
@@ -80,6 +94,12 @@ public record FrameParts() {
         public Crossmembers parent() { return new Crossmembers(); }
     }
     public record CrossmemberGusset() implements Leaf<Crossmembers> {
+        public Crossmembers parent() { return new Crossmembers(); }
+    }
+    public record ChannelCrossmember() implements Leaf<Crossmembers> {
+        public Crossmembers parent() { return new Crossmembers(); }
+    }
+    public record DiagonalBrace() implements Leaf<Crossmembers> {
         public Crossmembers parent() { return new Crossmembers(); }
     }
 
@@ -119,11 +139,37 @@ public record FrameParts() {
     public record PanhardBracket() implements Leaf<RearSuspensionMounts> {
         public RearSuspensionMounts parent() { return new RearSuspensionMounts(); }
     }
+    public record SlideRail() implements Leaf<RearSuspensionMounts> {
+        public RearSuspensionMounts parent() { return new RearSuspensionMounts(); }
+    }
+    public record SlidePlate() implements Leaf<RearSuspensionMounts> {
+        public RearSuspensionMounts parent() { return new RearSuspensionMounts(); }
+    }
+    public record SlidePad() implements Leaf<RearSuspensionMounts> {
+        public RearSuspensionMounts parent() { return new RearSuspensionMounts(); }
+    }
+    public record SlidePin() implements Leaf<RearSuspensionMounts> {
+        public RearSuspensionMounts parent() { return new RearSuspensionMounts(); }
+    }
+    public record SlidePinHousing() implements Leaf<RearSuspensionMounts> {
+        public RearSuspensionMounts parent() { return new RearSuspensionMounts(); }
+    }
 
     // Carriers: the cab, the bed and the engine
     public record Carriers() implements L1<FramePart> { public FramePart parent() { return new FramePart(); } }
     public record CabMount() implements Leaf<Carriers> { public Carriers parent() { return new Carriers(); } }
+    public record CabSpringBracket() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
     public record BedMount() implements Leaf<Carriers> { public Carriers parent() { return new Carriers(); } }
+    public record BodyBracket() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
+
+    public record BodyPlate() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
+
     public record EngineMountBracket() implements Leaf<Carriers> { public Carriers parent() { return new Carriers(); } }
 
     public record DifferentialBracket() implements Leaf<Carriers> {
@@ -153,6 +199,10 @@ public record FrameParts() {
         public Carriers parent() { return new Carriers(); }
     }
 
+    public record BatteryTray() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
+
     public record CouplingAngle() implements Leaf<Carriers> {
         public Carriers parent() { return new Carriers(); }
     }
@@ -164,10 +214,28 @@ public record FrameParts() {
     public record AntiRollBarBracket() implements Leaf<Carriers> {
         public Carriers parent() { return new Carriers(); }
     }
+    public record CouplerPlate() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
+    public record CouplerStiffener() implements Leaf<Carriers> {
+        public Carriers parent() { return new Carriers(); }
+    }
+    public record LegBracket() implements Leaf<Carriers> { public Carriers parent() { return new Carriers(); } }
+    public record LegStrut() implements Leaf<Carriers> { public Carriers parent() { return new Carriers(); } }
 
     // Ends: front and back
     public record Ends() implements L1<FramePart> { public FramePart parent() { return new FramePart(); } }
     public record BumperBracket() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
     public record TowHook() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
     public record FrontHorn() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
+    public record FrontBolster() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
+    public record RearBolster() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
+    public record BolsterPlate() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
+    public record BolsterGusset() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
+    public record LockingPin() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
+    public record TwistLock() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
+    public record GuardPost() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
+    public record GuardBar() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
+    public record LampBox() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
+    public record PlateBoard() implements Leaf<Ends> { public Ends parent() { return new Ends(); } }
 }

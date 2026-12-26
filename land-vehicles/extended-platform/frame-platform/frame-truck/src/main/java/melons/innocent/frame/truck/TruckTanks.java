@@ -2,17 +2,13 @@ package melons.innocent.frame.truck;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.existences.ServiceParts;
-import melons.innocent.extended.stores.Battery;
-import melons.innocent.extended.stores.BatteryBox;
 import melons.innocent.extended.stores.HoldingStraps;
 import melons.innocent.extended.stores.Neck;
 import melons.innocent.extended.stores.Tank;
 import melons.innocent.frame.axles.InFrame;
-import melons.innocent.frame.model.DippedBar;
 import melons.innocent.frame.model.HungTray;
 import melons.innocent.frame.model.RingHanger;
 import melons.innocent.frame.model.TankCradle;
-import melons.innocent.frame.spec.Crossmember;
 import melons.innocent.frame.spec.HungMounts;
 import melons.innocent.frame.spec.HungRing;
 import melons.innocent.frame.spec.TruckFrame;
@@ -36,12 +32,11 @@ import java.util.stream.IntStream;
 /**
  * What a truck carries to run on: on each side a round tank of diesel in its two cradles, strapped down; on the left
  * behind the front wheel the fluid its exhaust is cleaned with; under the left rail its air, in a long tank and a
- * short; and between the rails behind the cab four batteries in their box. All of it empty but for the batteries.
+ * short; and its batteries ({@link TruckBatteries}). All of it empty but for the batteries.
  *
  * <p>Sellers list for such a truck: a diesel tank 25 in across and 60 long, for 120 gallons, of aluminium an eighth of
- * an inch thick; the fluid's 570 mm long, 375 wide and 599 high, for 23 gallons; an air tank 9.5 in across and 54 long;
- * a box for four batteries 27.25 in wide and 10 high; and batteries of 13 in by 6.75 by 9.5. The short air tank is as
- * long as the brakes' law wants with the other. Where each is, is chosen.
+ * an inch thick; the fluid's 570 mm long, 375 wide and 599 high, for 23 gallons; and an air tank 9.5 in across and 54
+ * long. The short one is as long as the brakes' law wants with the other. Where each is, is chosen.
  *
  * @param frame the frame they are on
  */
@@ -51,7 +46,6 @@ public record TruckTanks(TruckFrame frame) {
     public static final String DIESEL = "diesel tank";
     public static final String FLUID = "exhaust fluid tank";
     public static final String AIR = "air tank";
-    public static final String BOX = "battery box";
     private static final double INCH = 2.54;
     private static final Vec3 UP = new Vec3(0, 1, 0);
     private static final Made STEEL = new Made(Material.STEEL, true);
@@ -68,7 +62,6 @@ public record TruckTanks(TruckFrame frame) {
     /** The room for the pads the fluid's tank stands on, and for the heads of its bracket's bolts behind it. */
     private static final double PAD = 0.3;
     private static final double HEADS = 1.2;
-    private static final int COUNT = 4;
 
     /** Whether there is room for more than the fluid's tank: {@link HungMounts}. */
     private boolean all() {
@@ -136,11 +129,9 @@ public record TruckTanks(TruckFrame frame) {
                         new Neck(middle.minus(end), end.times(-1), 1.3, 1.4, false)));
     }
 
-    /** The batteries' box, and they in it. */
-    public BatteryBox box() {
-        final List<Crossmember> by = bearers();
-        return new BatteryBox(BOX, new Vec3(0, frame.middle() + by.getFirst().high() / 2 + OFF,
-                (by.getFirst().along() + by.getLast().along()) / 2), COUNT, new Battery.Size(), 0.25, 0.15);
+    /** Its batteries. */
+    public TruckBatteries batteries() {
+        return new TruckBatteries(frame);
     }
 
     /** How all of it is joined to the truck {@code made} so far. */
@@ -153,9 +144,7 @@ public record TruckTanks(TruckFrame frame) {
                 joined.addAll(airJoined(in, air().get(k), hung().rings().subList(2 * k, 2 * k + 2)));
             }
         }
-        if (!bearers().isEmpty()) {
-            joined.addAll(boxJoined(in));
-        }
+        joined.addAll(batteries().joined(in));
         return joined;
     }
 
@@ -195,22 +184,6 @@ public record TruckTanks(TruckFrame frame) {
                 .toList();
     }
 
-    private List<Connection> boxJoined(final InFrame in) {
-        final BatteryBox box = box();
-        final Map<String, Vec3> held = new LinkedHashMap<>();
-        bearers().forEach(b -> held.put(b.name(), new Vec3(0, frame.middle() + b.high() / 2, b.along())));
-        final Part part = box.part(held);
-        final List<Connection> joined = new ArrayList<>();
-        bearers().forEach(b -> joined.add(on(in.named(b.name()), DippedBar.REST, part, b.name(), Joining.BOLTED)));
-        for (final Battery battery : box.batteries()) {
-            final Part made = battery.part();
-            joined.add(on(part, battery.name(), made, Battery.FOOT, Joining.SEATED));
-            joined.add(on(made, Battery.PLATES, battery.inside(), Battery.FOOT, Joining.SEATED));
-        }
-        joined.add(on(part, BatteryBox.LID, box.lidPart(), BatteryBox.LID, Joining.SEATED));
-        return joined;
-    }
-
     private Connection on(final Part carrier, final String at, final Part carried, final String to,
                           final Joining how) {
         return new Connection(carried.name() + " on the " + carrier.name(), carrier, at, carried, to, how);
@@ -223,10 +196,6 @@ public record TruckTanks(TruckFrame frame) {
 
     private HungTray tray() {
         return new HungTray(frame, hung().tray());
-    }
-
-    private List<Crossmember> bearers() {
-        return frame.dipped().stream().filter(b -> hung().bearers().contains(b.along())).toList();
     }
 
     private HungMounts hung() {

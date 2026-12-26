@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>melons.innocent.bodyshop</groupId>
+    <artifactId>truck-bodyshop</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <description>
+        The truck bodyshop: a truck's cab, a part at a time, apart from the frame it is stood on: its safety cell first,
+        the posts, rails and beams that keep room for whoever is in it; its floor, its doors, its glass and its bonnet
+        after. Made of the platforms' own parts, points and joints (glm-core). No maker's name or badge.
+    </description>
+
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <engine.version>0.1.0-SNAPSHOT</engine.version>
+    </properties>
+
+    <modules>
+        <!-- What exists in a cab: the kinds of part one is broken down into. No card, no window. -->
+        <module>shop-existences</module>
+        <!-- A cab said as figures alone: where its bars run, how big and how thick they are, and where they meet. -->
+        <module>shop-spec</module>
+        <!-- Its parts, made from what the spec says. No card, no window. -->
+        <module>shop-model</module>
+        <!-- It on a truck's frame, and what it stands there by. No card, no window. -->
+        <module>shop-fitted</module>
+        <!-- How much its bars bear, worked out from the spec alone. No card, no window. -->
+        <module>shop-strength</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.example.fxsuite</groupId>
+                <artifactId>fxsuite-taxonomy-core</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <!-- parts, their points and how they are joined -->
+            <dependency>
+                <groupId>melons.innocent.glm</groupId>
+                <artifactId>glm-core</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <!-- how thick each kind of part is, said as a frame's is -->
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>frame-spec</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <!-- a truck's frame, and the springs and dampers that a cab has smaller -->
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>frame-model</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>frame-axles</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>frame-truck</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-axles</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.extended</groupId>
+                <artifactId>xp-existences</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <!-- the vehicles lab's shapes: plates -->
+            <dependency>
+                <groupId>melons.innocent.vehiclelab</groupId>
+                <artifactId>vl-forms</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.bodyshop</groupId>
+                <artifactId>shop-existences</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.bodyshop</groupId>
+                <artifactId>shop-spec</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.bodyshop</groupId>
+                <artifactId>shop-model</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.bodyshop</groupId>
+                <artifactId>shop-fitted</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.bodyshop</groupId>
+                <artifactId>shop-strength</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>5.11.3</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.5.2</version>
+                </plugin>
+                <plugin>
+                    <!-- its sources in a jar beside its classes, installed with it, for the studio's checks -->
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <version>3.3.1</version>
+                    <executions>
+                        <execution>
+                            <id>sources</id>
+                            <goals>
+                                <goal>jar-no-fork</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

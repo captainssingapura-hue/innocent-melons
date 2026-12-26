@@ -49,7 +49,9 @@ public record Finishes(Map<Group, Coat> coats, Map<Material, Coat> bare, Map<Str
                 Material.LEAD, new Coat(Coat.Kind.GUN_METAL),
                 Material.RUBBER, new Coat(Coat.Kind.RUBBER, "#1b1d20"),
                 Material.PLASTIC, new Coat(Coat.Kind.RUBBER, "#2a2d31"),
-                Material.GLASS, new Coat(Coat.Kind.GLASS)), Map.of());
+                Material.FIBRE, new Coat(Coat.Kind.GLOSS_PAINT, "#c9c6ba"),
+                Material.GLASS, new Coat(Coat.Kind.GLASS),
+                Material.FOAM, new Coat(Coat.Kind.RUBBER, "#26282b")), Map.of());
     }
 
     /** As such parts come. */
@@ -65,6 +67,7 @@ public record Finishes(Map<Group, Coat> coats, Map<Material, Coat> bare, Map<Str
                 Map.entry(Group.DAMPERS, new Coat(Coat.Kind.GUN_METAL)),
                 Map.entry(Group.BRAKES, new Coat(Coat.Kind.STEEL)),
                 Map.entry(Group.CALIPERS, new Coat(Coat.Kind.GLOSS_PAINT, "#b3261e")),
+                Map.entry(Group.SEATS, new Coat(Coat.Kind.GLOSS_PAINT, "#26282b")),
                 Map.entry(Group.STEERING, new Coat(Coat.Kind.GLOSS_PAINT, "#1e2023")),
                 Map.entry(Group.DRIVELINE, new Coat(Coat.Kind.GUN_METAL)),
                 Map.entry(Group.FUEL, new Coat(Coat.Kind.GLOSS_PAINT, "#1b1c1f")),

@@ -4,6 +4,7 @@ import melons.innocent.frame.axles.RollingTruck;
 import melons.innocent.frame.model.MadeChassis;
 import melons.innocent.frame.model.TruckLadder;
 import melons.innocent.frame.spec.TruckFrame;
+import melons.innocent.frame.spec.TruckKind;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Overlapping;
 import melons.innocent.glm.core.PartAt;
@@ -12,7 +13,7 @@ import melons.innocent.glm.core.Platform;
 import java.util.List;
 
 /**
- * A road tractor's chassis: its frame, on its axles and with all that drives it.
+ * A truck's chassis, a road tractor's or a rigid one's: its frame, on its axles and with all that drives it.
  *
  * @param frame its frame
  */
@@ -26,7 +27,12 @@ public record TruckChassis(TruckFrame frame) {
 
     /** The long sleeper tractor's. */
     public TruckChassis() {
-        this(new TruckFrame());
+        this(TruckKind.TRACTOR);
+    }
+
+    /** That of a truck of a {@code kind}. */
+    public TruckChassis(final TruckKind kind) {
+        this(new TruckFrame(kind));
     }
 
     /**
@@ -40,7 +46,7 @@ public record TruckChassis(TruckFrame frame) {
 
         @Override
         public String title() {
-            return "road tractor";
+            return frame().tail().draws() ? TruckKind.TRACTOR.title() : TruckKind.RIGID.title();
         }
 
         @Override

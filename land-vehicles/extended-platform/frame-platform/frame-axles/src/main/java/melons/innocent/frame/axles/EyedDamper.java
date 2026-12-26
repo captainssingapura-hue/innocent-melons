@@ -27,7 +27,7 @@ import java.util.Map;
  * @param high   the way the one through its top does
  * @param shapes what it is shaped with
  */
-record EyedDamper(Vec3 foot, Vec3 top, DamperSize size, Vec3 low, Vec3 high, Shapes shapes) {
+public record EyedDamper(Vec3 foot, Vec3 top, DamperSize size, Vec3 low, Vec3 high, Shapes shapes) {
 
     private static final Making MADE = new Making(new Made(Material.STEEL, false));
     /** How much further round its sleeve is than its body, and how much of its body's its neck is. */
@@ -38,19 +38,19 @@ record EyedDamper(Vec3 foot, Vec3 top, DamperSize size, Vec3 low, Vec3 high, Sha
     private static final double SLEEVE_FROM = 4;
     private static final double SLEEVE_SHORT = 9;
 
-    EyedDamper {
+    public EyedDamper {
         if (top.minus(foot).length() < size.shut()) {
             throw new IllegalArgumentException("pushed in further than it goes: " + top.minus(foot).length());
         }
     }
 
     /** One with its bolts across. */
-    EyedDamper(final Vec3 foot, final Vec3 top, final DamperSize size, final Shapes shapes) {
+    public EyedDamper(final Vec3 foot, final Vec3 top, final DamperSize size, final Shapes shapes) {
         this(foot, top, size, new Vec3(1, 0, 0), new Vec3(1, 0, 0), shapes);
     }
 
     /** It, called {@code name}. */
-    Part part(final String name) {
+    public Part part(final String name) {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("foot", foot);
         named.put("top", top);

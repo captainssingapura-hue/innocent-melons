@@ -29,6 +29,7 @@ public enum Group {
     SIGNALS("Rear indicators"),
     PLATES("Number plates"),
     BADGES("Badges"),
+    SEATS("Seats and bed"),
     STEERING("Steering"),
     WHEELS("Wheels"),
     TYRES("Tyres"),

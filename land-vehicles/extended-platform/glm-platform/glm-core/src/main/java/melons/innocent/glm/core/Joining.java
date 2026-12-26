@@ -7,6 +7,8 @@ package melons.innocent.glm.core;
 public enum Joining {
     /** Welded: one piece with the other. */
     WELDED,
+    /** Glued to the other, as moulded pieces are: one piece with it. */
+    BONDED,
     /** Bolted hard to the other. */
     BOLTED,
     /** Bolted through a rubber bush, so it gives a little every way. */

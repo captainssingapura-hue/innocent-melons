@@ -2,7 +2,6 @@ package melons.innocent.frame.model;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.HungMounts;
 import melons.innocent.frame.spec.TruckFrame;
 import melons.innocent.glm.core.Group;
@@ -18,9 +17,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What the tank of the fluid a truck's exhaust is cleaned with stands on, on its left rail ({@link HungMounts.Tray}): a
- * plate down from the rail's web and a tray out from its foot, ribs under that. Its own frame is over the front axle,
- * down the frame's middle, on the ground. Its points: where it is on the rail, and the middle of its tray, "tank".
+ * What the tank of the fluid a truck's exhaust is cleaned with stands on, or its batteries' box, on its left rail
+ * ({@link HungMounts.Tray}): a plate down from the rail's web and a tray out from its foot, ribs under that. Its own
+ * frame is over the front axle, down the frame's middle, on the ground. Its points: where it is on the rail, and the
+ * middle of its tray, "tank".
  *
  * @param frame the frame it is of
  * @param is    its figures
@@ -45,7 +45,7 @@ public record HungTray(TruckFrame frame, HungMounts.Tray is) {
                 new Point(RAIL + ", left", new Vec3(-rail.x(), rail.y(), rail.z())),
                 new Point(TANK, new Vec3(-(face() + is.out()) / 2, is.up(), is.along()))),
                 new Shapes(ROUND).joined(meshes()), new Made(Material.STEEL, false))
-                .as(new FrameParts.ExhaustFluidTankBracket());
+                .as(is.kind());
     }
 
     /** How far out from the frame's middle its plate's outer face is. */
@@ -77,7 +77,7 @@ public record HungTray(TruckFrame frame, HungMounts.Tray is) {
     }
 
     private double thick() {
-        return frame.thick().of(new FrameParts.ExhaustFluidTankBracket());
+        return frame.thick().of(is.kind());
     }
 
     private double web() {

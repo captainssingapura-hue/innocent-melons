@@ -5,6 +5,9 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.travel.Lifted;
 import melons.innocent.extended.travel.Moved;
 import melons.innocent.extended.travel.Posture;
+import melons.innocent.frame.axles.RollingTruck;
+import melons.innocent.frame.spec.TruckFrame;
+import melons.innocent.frame.spec.TruckKind;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Shared;
@@ -17,22 +20,22 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** All a truck carries, its engine, exhaust, tanks and coupling, clear of its axles however far these go. */
+/** All either truck carries, its engine, exhaust, tanks and coupling, clear of its axles however far these go. */
 class TruckPosedTest {
 
     private static final double FINE = 0.5;
     private static final double TOUCHING = 0.5;
 
-    private final DrivenTruck truck = new DrivenTruck();
-    private final Assembled built = truck.assembled();
-    /** What is joined to what: a rod's end turns in the bracket that holds it, and is where that is. */
-    private final Set<String> joined = truck.platform().connections().stream().map(c -> c.carrier().name() + " and "
-            + c.carried().name()).collect(Collectors.toSet());
-
     @ParameterizedTest
-    @CsvSource({"9,9,7,7", "-9,-9,-8,-8", "-9,9,-7,7", "9,-9,7,-7"})
-    void nothingItCarriesInItsAxlesWay(final double left, final double right, final double leftBack,
-                                       final double rightBack) {
+    @CsvSource({"TRACTOR,9,9,7,7", "TRACTOR,-9,-9,-8,-8", "TRACTOR,-9,9,-7,7", "TRACTOR,9,-9,7,-7",
+            "RIGID,9,9,7,7", "RIGID,-9,-9,-8,-8", "RIGID,-9,9,-7,7", "RIGID,9,-9,7,-7"})
+    void nothingItCarriesInItsAxlesWay(final TruckKind kind, final double left, final double right,
+                                       final double leftBack, final double rightBack) {
+        final DrivenTruck truck = new DrivenTruck(new RollingTruck(new TruckFrame(kind)));
+        final Assembled built = truck.assembled();
+        // a rod's end turns in the bracket that holds it, and is where that is
+        final Set<String> joined = truck.platform().connections().stream().map(c -> c.carrier().name() + " and "
+                + c.carried().name()).collect(Collectors.toSet());
         final Posture posed = truck.posed(List.of(new Lifted(left, right), new Lifted(leftBack, rightBack),
                 new Lifted(leftBack, rightBack)));
         final Posture still = truck.posed(List.of(new Lifted(0, 0), new Lifted(0, 0), new Lifted(0, 0)));
@@ -41,26 +44,26 @@ class TruckPosedTest {
         final List<PartAt> going = built.placed().keySet().stream().filter(p -> posed.parts().containsKey(p.said()))
                 .toList();
         assertEquals(List.of(), going.parallelStream().flatMap(one -> {
-            final Mesh now = form(one, posed);
+            final Mesh now = form(built, one, posed);
             return carried.stream().filter(other -> !joined.contains(other.part().name() + " and "
                             + one.part().name()) && !joined.contains(one.part().name() + " and "
-                            + other.part().name()) && near(now, form(other)))
-                    .filter(other -> new Shared(now, form(other), FINE).volume()
-                            > new Shared(form(one, still), form(other), FINE).volume() + TOUCHING)
+                            + other.part().name()) && near(now, form(built, other)))
+                    .filter(other -> new Shared(now, form(built, other), FINE).volume()
+                            > new Shared(form(built, one, still), form(built, other), FINE).volume() + TOUCHING)
                     .map(other -> one.said() + " in " + other.said());
         }).sorted().toList());
     }
 
-    private Mesh form(final PartAt part) {
+    private Mesh form(final Assembled built, final PartAt part) {
         final Vec3 at = built.at(part);
         final Mesh form = part.shape().form();
         return new Mesh(form.points().stream().map(p -> p.plus(at)).toList(), form.facings(), form.corners());
     }
 
-    private Mesh form(final PartAt part, final Posture posture) {
+    private Mesh form(final Assembled built, final PartAt part, final Posture posture) {
         final Posture.Placed placed = posture.parts().get(part.said());
         final Moved moved = placed.moved();
-        final Mesh form = placed.form().orElseGet(() -> form(part));
+        final Mesh form = placed.form().orElseGet(() -> form(built, part));
         return new Mesh(form.points().stream().map(moved::of).toList(), form.facings().stream().map(moved::turned)
                 .toList(), form.corners());
     }

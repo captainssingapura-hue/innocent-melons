@@ -80,6 +80,27 @@ public final class ServiceParts {
     public record JawSpring() implements Leaf<Couplings> { public Couplings parent() { return new Couplings(); } }
     public record JawLever() implements Leaf<Couplings> { public Couplings parent() { return new Couplings(); } }
     public record JawHandle() implements Leaf<Couplings> { public Couplings parent() { return new Couplings(); } }
+    public record TrailerPin() implements Leaf<Couplings> { public Couplings parent() { return new Couplings(); } }
+
+    // Landing: what a trailer stands on in front when nothing draws it
+    public record Landing() implements L1<VehiclePart> { public VehiclePart parent() { return new VehiclePart(); } }
+    public record LandingLeg() implements Leaf<Landing> { public Landing parent() { return new Landing(); } }
+    public record LegSlide() implements Leaf<Landing> { public Landing parent() { return new Landing(); } }
+    public record LandingFoot() implements Leaf<Landing> { public Landing parent() { return new Landing(); } }
+    public record LegBrace() implements Leaf<Landing> { public Landing parent() { return new Landing(); } }
+    public record LegShaft() implements Leaf<Landing> { public Landing parent() { return new Landing(); } }
+    public record LegCrank() implements Leaf<Landing> { public Landing parent() { return new Landing(); } }
+
+    // Signs: what a vehicle is seen and known by
+    public record Signs() implements L1<VehiclePart> { public VehiclePart parent() { return new VehiclePart(); } }
+    public record RearLamp() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
+    public record MarkerLamp() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
+    public record LampHousing() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
+    public record LampLens() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
+    public record LampBeam() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
+    public record TurnLamp() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
+    public record PlateLamp() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
+    public record NumberPlate() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
 
     // BodyMounting: what a body rests on, where its frame is not its own
     public record BodyMounting() implements L1<VehiclePart> {

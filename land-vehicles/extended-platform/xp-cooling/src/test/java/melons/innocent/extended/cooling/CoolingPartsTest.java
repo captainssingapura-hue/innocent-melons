@@ -34,7 +34,8 @@ class CoolingPartsTest {
         final ChargeCooler air = air();
         for (final Part part : List.of(level.core(), level.tanks(), down.core(), down.tanks(), support.part(),
                 support.rubbers(), support.mount("rubber", new ServiceParts.RadiatorRubbers()), fan.clutch(), fan.fan(),
-                new DeepShroud(down, new Vec3(0, 100, 42), 25, 3).part(), air.core(), air.tanks(),
+                new DeepShroud(down, new Vec3(0, 100, 42), 25, 3).part(),
+                new DeepShroud(down, down.middle().plus(new Vec3(0, 25, -8)), 25, 3).part(), air.core(), air.tanks(),
                 new ChargePipe("pipe", List.of(new Vec3(0, 0, 0), new Vec3(30, 0, 0), new Vec3(30, 40, 0)), 5, 0.2, 8)
                         .part())) {
             assertTrue(part.kind().isPresent(), part.name() + " of no kind");

@@ -12,8 +12,8 @@
     <description>
         The Land Vehicle Department: every vehicle that goes over land, modelled as it is made. The vehicles lab, which
         has the shapes, the wheels and the finishes they are all made with, and the motorcycle; and the extended
-        platform, which every car, pickup and truck is built on; and the test rack they are stood on. Driving them is
-        its own project, and what flies or floats is with the other vehicles.
+        platform, which every car, pickup and truck is built on; the bodyshop that trucks get their cabs from; and the test
+        rack they are stood on. Driving them is its own project, and what flies or floats is with the other vehicles.
     </description>
 
     <modules>
@@ -21,6 +21,8 @@
         <module>vehicles-lab</module>
         <!-- The platforms cars, pickups and trucks are built on, and what those share. -->
         <module>extended-platform</module>
+        <!-- Where trucks get their cabs. -->
+        <module>truck-bodyshop</module>
         <!-- What any of them is stood on to be tried without driving it. -->
         <module>test-rack</module>
     </modules>

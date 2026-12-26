@@ -18,7 +18,7 @@ import java.util.List;
  * @param top    how far round that is at its top
  * @param acts   how far round what its air pushes on is, which is less than the bellows
  */
-record AirBag(double round, double piston, double top, double acts) {
+public record AirBag(double round, double piston, double top, double acts) {
 
     private static final Vec3 UP = new Vec3(0, 1, 0);
     private static final int ROUND = 36;
@@ -39,7 +39,7 @@ record AirBag(double round, double piston, double top, double acts) {
      * The bellows between the piston's top {@code from}, tipped as {@code leaf} has been, and what it pushes up on,
      * {@code to}, which is level: so it lies on each, and bends between them.
      */
-    Mesh bellows(final Vec3 from, final Moved leaf, final Vec3 to) {
+    public Mesh bellows(final Vec3 from, final Moved leaf, final Vec3 to) {
         final double high = to.y() - from.y() - GAP;
         final double low = -Math.max(LEAST, ROLLED - Math.max(0, high - SHUT) * LESS);
         final double in = round - WALL;
@@ -93,14 +93,14 @@ record AirBag(double round, double piston, double top, double acts) {
     }
 
     /** The piston, hollow, standing on {@code base}. */
-    Mesh stood(final Vec3 base) {
+    public Mesh stood(final Vec3 base) {
         return new Lathed(base, new Vec3(0, 1, 0), List.of(new Spot(0, top - 1.5), new Spot(0, top - 0.6),
                 new Spot(piston, top), new Spot(piston, 0.3), new Spot(piston - 0.9, 0.3),
                 new Spot(piston - 0.9, top - 0.9)), ROUND).mesh();
     }
 
     /** Its air, in bar over the air's outside, carrying {@code newtons}. */
-    double pressure(final double newtons) {
+    public double pressure(final double newtons) {
         return newtons / (Math.PI * acts * acts * 1e-4) / 1e5;
     }
 }

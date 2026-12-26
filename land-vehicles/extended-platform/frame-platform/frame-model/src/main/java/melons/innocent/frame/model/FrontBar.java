@@ -20,7 +20,8 @@ import java.util.List;
 /**
  * The crossmember across a truck's very front as it is made: an open channel lying across, its web ahead with slots
  * through it, the horns' ends between its flanges and bolted to them. Its own frame is down the frame's middle, halfway
- * up it, at its web's front. Its points: where each horn's end is.
+ * up it, at its web's front. Its points: where each horn's end is, where a bonnet's hinges are bolted on, and
+ * where a bumper's brackets and stays are.
  *
  * @param frame the frame it is of
  */
@@ -28,6 +29,11 @@ public record FrontBar(TruckFrame frame) {
 
     /** Its point on the right horn. */
     static final String HORN = "front horn, right";
+    /** Its points for a bonnet's hinges, but for which side's. */
+    public static final String BONNET = "bonnet hinge";
+    /** Those for a bumper's brackets and for its stays, likewise. */
+    public static final String BUMPER = "bumper bracket";
+    public static final String STAY = "bumper stay";
     private static final int ROUND = 24;
     /** How far apart the places it is drawn between are, at most; and how far beside a horn's middle its bolts are. */
     private static final double APART = 12;
@@ -36,10 +42,19 @@ public record FrontBar(TruckFrame frame) {
     /** It. */
     public Part part() {
         final Vec3 right = horn();
-        return new Part(BumperBar.NAME, Group.FRAME, false, List.of(new Point(HORN, right),
-                new Point("front horn, left", new Vec3(-right.x(), right.y(), right.z()))),
-                new Shapes(ROUND).joined(meshes()), new Made(Material.STEEL, false))
-                .as(new FrameParts.BumperCrossmember());
+        final List<Point> points = new ArrayList<>(List.of(new Point(HORN, right),
+                new Point("front horn, left", new Vec3(-right.x(), right.y(), right.z()))));
+        points.addAll(both(BONNET, frame.bumper().hinge()));
+        points.addAll(both(BUMPER, frame.bumper().holds()));
+        points.addAll(both(STAY, frame.bumper().stays()));
+        return new Part(BumperBar.NAME, Group.FRAME, false, points, new Shapes(ROUND).joined(meshes()),
+                new Made(Material.STEEL, false)).as(new FrameParts.BumperCrossmember());
+    }
+
+    /** On its web's front, {@code out} to either side. */
+    private List<Point> both(final String name, final double out) {
+        return List.of(new Point(name + ", right", new Vec3(out, 0, 0)), new Point(name + ", left",
+                new Vec3(-out, 0, 0)));
     }
 
     /** It and its bolts' heads, each a closed form. */

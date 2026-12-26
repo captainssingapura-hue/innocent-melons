@@ -1,13 +1,11 @@
 package melons.innocent.frame.axles;
 
 import com.example.fxsuite.taxonomy.Leaf;
-import com.example.fxsuite.vulkan.form.Merged;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.extended.existences.DriveParts;
-import melons.innocent.extended.travel.Moved;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Joining;
@@ -71,25 +69,10 @@ record TwinEnds(TandemPoints points, Shapes shapes) {
                 new Connection(chamber.name(), caliper, "chamber", chamber, "caliper", Joining.BOLTED),
                 new Connection(shaft.name(), hub, "shaft", shaft, "hub", Joining.BOLTED),
                 new Connection(shaft.name() + ", gears", crown, "shaft, right", shaft, "gears", Joining.SPLINED)));
-        all.addAll(shod(hub, INNER, INNER_TYRE, points.inner(), points.face(), 1));
-        all.addAll(shod(hub, OUTER, OUTER_TYRE, points.outer(), points.between(), -1));
+        all.addAll(new TwinWheels(points.called(), new DiscWheel(shapes, 0.9, points.axle().rim(), by.pilot() + 0.1,
+                by.studs(), by.circle(), 1.3), by.face(), Material.ALUMINIUM, points.axle().tyre(),
+                points.axle().ribs()).joined(hub, points.inner()));
         return all;
-    }
-
-    /** One wheel on the {@code hub}, its disc {@code out} of its middle or, turned round, in; and its tyre on it. */
-    private List<Connection> shod(final Part hub, final String name, final String shoe, final Vec3 middle,
-                                  final Vec3 on, final int out) {
-        final TruckHub by = points.axle().hub().by();
-        final Mesh made = new DiscWheel(shapes, 0.9, points.axle().rim(), by.pilot() + 0.1, by.studs(), by.circle(),
-                1.3).mesh(points.axle().tyre(), by.face());
-        final Moved placed = new Moved(p -> middle.plus(new Vec3(out * p.x(), p.y(), out * p.z())));
-        final Part wheel = part(name, Material.ALUMINIUM, Group.WHEELS, new AxleParts.RoadWheel(),
-                new Merged(List.of(new Merged.Placed(made, placed.placing()))).mesh(), Map.entry("hub", on),
-                Map.entry("tyre", middle));
-        final Part tyre = part(shoe, Material.RUBBER, Group.TYRES, new AxleParts.Tyre(),
-                points.axle().ribs().mesh(middle), Map.entry("rim", middle));
-        return List.of(new Connection(wheel.name(), hub, name, wheel, "hub", Joining.BOLTED),
-                new Connection(tyre.name(), wheel, "tyre", tyre, "rim", Joining.SEATED));
     }
 
     /** The shaft from the gears out through the arm, the spindle and the hub, and its flange. */

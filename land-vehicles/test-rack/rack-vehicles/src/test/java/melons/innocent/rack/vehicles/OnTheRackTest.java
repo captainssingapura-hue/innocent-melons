@@ -9,6 +9,7 @@ import melons.innocent.frame.driveline.Chassis;
 import melons.innocent.frame.driveline.PickupEngine;
 import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.frame.spec.PickupFrame;
+import melons.innocent.frame.spec.TruckKind;
 import melons.innocent.frame.truck.TruckChassis;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Group;
@@ -29,8 +30,8 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Each vehicle on the rack for it, the truck on the heavy one, the rest on the light: it takes it, every tyre stands on
- * its pan, and nothing of the rack is where any of the vehicle is, held or let go.
+ * Each vehicle on the rack for it, the trucks on the heavy one, the rest on the light: it takes it, every tyre stands
+ * on its pan, and nothing of the rack is where any of the vehicle is, held or let go.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class OnTheRackTest {
@@ -41,6 +42,7 @@ class OnTheRackTest {
 
     private Stream<OnRack> vehicles() {
         return Stream.concat(Stream.of(new GlmOnRack(), new TruckOnRack(new TruckChassis().made()),
+                new TruckOnRack(new TruckChassis(TruckKind.RIGID).made()),
                 new PickupOnRack(new Chassis(new PickupFrame(FrameSize.HEAVY), PickupEngine.TRUCK_V8, SprungOn.LEAVES)
                         .made())), Arrays.stream(SprungOn.values()).map(s ->
                 new PickupOnRack(new Chassis(new PickupFrame(), PickupEngine.V8, s).made())));

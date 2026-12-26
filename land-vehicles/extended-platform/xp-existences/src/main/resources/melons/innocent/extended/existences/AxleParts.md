@@ -99,6 +99,11 @@ Hold a leaf spring down on its axle.
 
 Holds one end of a leaf spring, and swings as the spring grows longer in bending.
 
+## SpringLever
+
+What shares the load between two axles one behind the other: it rocks on the frame between them, a spring of each under
+each of its ends.
+
 ## CoilSeat
 
 What a coil is held square against, where it pushes on the frame.
@@ -201,7 +206,35 @@ Closes the caliper, and leaves it closed, when the vehicle is left.
 
 ## BrakeChamber
 
-Pushes a truck's caliper closed with air.
+Works a truck's brake with air: pushes its caliper closed, or turns its cam.
+
+## BrakeDrum
+
+Goes round with a wheel, open at one side; shoes are pushed against the inside of it.
+
+## BrakeShoe
+
+Is pushed out against a drum's inside, to slow it.
+
+## BrakeLining
+
+What a shoe rubs on the drum with, and that wears instead of it.
+
+## BrakePlate
+
+On an axle's end, carries the pins a drum brake's shoes are hinged on, and its cam.
+
+## BrakeCamshaft
+
+Turns, and by the cam on its end pushes a drum brake's shoes apart.
+
+## SlackAdjuster
+
+The lever the chamber's rod turns that shaft by; it takes up what the linings wear.
+
+## BrakeSpring
+
+Pulls a drum brake's shoes back off the drum when it is let go.
 
 ## Steering
 

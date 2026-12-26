@@ -11,9 +11,7 @@ import melons.innocent.extended.travel.Turns;
 import melons.innocent.frame.axles.TruckRiding;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * What of a truck is seen to turn as it runs, and with which shaft: what the belts on its engine's front run round, its
@@ -61,10 +59,6 @@ public record TruckTurning(DrivenTruck truck) {
         // each goes backward from what drives it: the same turn is the other way seen along it
         final double turn = -2 * Math.PI * Math.IEEEremainder(turns.of(SHAFT), 1);
         final Flange axle = riding.flange(lifted);
-        final TruckShafts shafts = truck.shafts();
-        final Map<String, Posture.Placed> all = new LinkedHashMap<>();
-        all.put(TruckShafts.FIRST, new Posture.Placed(shafts.first().mesh(turn)));
-        all.put(TruckShafts.SECOND, new Posture.Placed(shafts.second().mesh(axle, turn)));
-        return new Posture(all).with(riding.between(lifted, turn));
+        return truck.shafts().turned(axle, turn).with(riding.between(lifted, turn));
     }
 }

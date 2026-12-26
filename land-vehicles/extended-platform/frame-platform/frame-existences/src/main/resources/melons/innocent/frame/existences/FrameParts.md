@@ -29,6 +29,32 @@ The rail from under the back of the cab to the rear bumper: rising over the axle
 A truck's rail: one open channel from end to end, its flanges turned in, straight and level. What it carries is bolted
 to its web, never to its flanges.
 
+## IBeamRail
+
+A trailer's main beam: rolled in one, an I in section, straight and level but for a notch at the end that a bolster sits
+in.
+
+## NeckRail
+
+The shallow beam a trailer's rail steps up to at its front, over what draws it: an I welded up of three thick plates,
+bent down at its back as deep as the main beam.
+
+## NeckStrap
+
+The plate under that beam's bend, and on under the main beam, that keeps the step from opening.
+
+## NeckJoint
+
+The upright plate the two beams are welded to, one each side of it, with a corner on top.
+
+## RailStiffener
+
+An upright plate between a beam's flanges, outside its web, where it is loaded.
+
+## HoleStrip
+
+A strip that doubles a trailer's beam's web where the holes are that its axles' frame is pinned in.
+
 ## Crossmembers
 
 What joins the two rails across, and keeps the frame square and stiff in twist.
@@ -63,7 +89,8 @@ One of those that only keep a long truck's rails apart, evenly between the gearb
 
 ## RadiatorCrossmember
 
-A truck's just behind its radiator: bolted between the rails' front ends, it dips deep, clear of the engine's front.
+A truck's that its radiator stands on: a bar low between the horns ahead of the rails, a plate up from either end of it bolted to
+the inside of a horn, so that the radiator can be wider than the rails are apart and lower than their tops.
 
 ## BumperCrossmember
 
@@ -76,7 +103,15 @@ A truck's hindmost, which closes its frame.
 ## CrossmemberGusset
 
 A plate that joins a truck's crossmember to a rail, one over it and one under it: broad at the rail, so the two stay
-square.
+square. A trailer's has one, over it or under.
+
+## ChannelCrossmember
+
+A trailer's crossmember: one channel of bent sheet, welded between its beams' webs.
+
+## DiagonalBrace
+
+A channel slanting from one beam to the other, that keeps a long frame square.
 
 ## FrontSuspensionMounts
 
@@ -122,17 +157,51 @@ What a rear damper's top is hinged in.
 
 What the rod that keeps the axle from moving sideways is hinged in: one, on one rail only.
 
+## SlideRail
+
+A channel along the frame that a trailer's axles hang in, and that slides under its beams.
+
+## SlidePlate
+
+What that frame slides under a beam on, with a clip over the beam's flange so that it cannot drop.
+
+## SlidePad
+
+What is between that and the beam, so that steel does not rub on steel.
+
+## SlidePin
+
+What goes through a beam's web and holds the axles where they have been slid to, its spring pushing it home.
+
+## SlidePinHousing
+
+What that pin slides in.
+
 ## Carriers
 
 What carries what the frame is for: its cab, its bed and its engine.
 
 ## CabMount
 
-An arm out from the rail with a rubber mount in it, which the cab stands on.
+An arm out from the rail with a rubber mount in it or on it, which the cab stands on.
+
+## CabSpringBracket
+
+A bracket on a truck's rail behind the cab, that the cab's air spring stands on and its damper's foot is bolted to.
 
 ## BedMount
 
 An arm or a pad on the rail which the bed is bolted to.
+
+## BodyBracket
+
+A bracket on the web of a truck's rail, close behind the cab, that a body is held down to by an upright bolt: it can
+shift a little along the frame there as that bends.
+
+## BodyPlate
+
+A plate on the web of a truck's rail that stands up past its top, for a body's sill to be welded to: it cannot shift
+there.
 
 ## EngineMountBracket
 
@@ -166,6 +235,11 @@ A ring on a plate down from a truck's rail, that an air tank is held in.
 
 A bar across between a truck's rails, that the box its batteries are in stands on.
 
+## BatteryTray
+
+What the box of its batteries stands on where it hangs beside a rail: a plate on the rail's web and a tray out from it,
+ribs under that.
+
 ## CouplingAngle
 
 An angle along a truck's rail outside, flush with its top, that what it draws its trailer by is bolted to.
@@ -177,6 +251,14 @@ A plate across a truck's rails on those angles, that the coupling stands on.
 ## AntiRollBarBracket
 
 What an anti-roll bar turns in, its rubber held round it, on a crossmember.
+
+## CouplerPlate
+
+The plate under a trailer's nose that lies on the fifth wheel, its pin through it.
+
+## CouplerStiffener
+
+What is welded on that plate so that it stays flat: hats across it, channels along it and plates beside the pin.
 
 ## Ends
 
@@ -193,3 +275,51 @@ What the vehicle is pulled out by.
 ## FrontHorn
 
 The casting that carries a truck's rail on ahead of its end, to the bumper's crossmember.
+
+## FrontBolster
+
+The trough across a container trailer's front, that the container's front corners are against.
+
+## RearBolster
+
+The one across its back, that the container's rear corners stand on.
+
+## BolsterPlate
+
+The thicker plate that closes that at the top.
+
+## BolsterGusset
+
+A plate from a beam out to a bolster, that holds its long end.
+
+## LockingPin
+
+What goes into a container's front corner from ahead, and holds it down and on.
+
+## TwistLock
+
+What stands up into a container's rear corner, and is turned a quarter round to lock.
+
+## LegBracket
+
+What a trailer's landing leg is bolted to, down from its beam and out to beside it.
+
+## LegStrut
+
+A slanting strip that keeps that from being pushed ahead or back.
+
+## GuardPost
+
+What the rear guard hangs from, down from the end of a beam.
+
+## GuardBar
+
+Across behind the wheels, low enough that a car running into the back does not go under.
+
+## LampBox
+
+The open box the rear lamps are in, that keeps them from being knocked.
+
+## PlateBoard
+
+What the number plate is on.

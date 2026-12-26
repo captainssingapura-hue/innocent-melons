@@ -10,8 +10,12 @@ import java.util.List;
  * @param out   how far out each end is
  * @param size  how big the channel is
  * @param slots the slots in its web, each so far to the right of the middle
+ * @param hinge how far out a bonnet's hinges are bolted to its web's front, halfway up
+ * @param holds how far out a bumper's brackets are bolted there
+ * @param stays and how far out the stays to its corners
  */
-public record BumperBar(double front, double out, ChannelSize size, List<Hole> slots) {
+public record BumperBar(double front, double out, ChannelSize size, List<Hole> slots, double hinge, double holds,
+                        double stays) {
 
     /** What it is called. */
     public static final String NAME = "bumper crossmember";

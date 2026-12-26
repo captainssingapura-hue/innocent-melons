@@ -46,6 +46,8 @@ public record DieselInTruck(TruckFrame frame, Platform engine, Platform gearbox,
     private static final Making SOFT = new Making(new Made(Material.RUBBER, true));
     private static final Making CAST = new Making(new Made(Material.IRON, true));
     private static final double GAP = 0.02;
+    /** How far past its rubber an arm is before it goes down to the engine. */
+    private static final double CLEAR = 0.1;
     /** The engine's parts that others are bolted to, as each is called after the engine itself. */
     private static final String BLOCK = " block";
     private static final String HOUSING = " flywheel housing";
@@ -112,10 +114,11 @@ public record DieselInTruck(TruckFrame frame, Platform engine, Platform gearbox,
                 SHAPES.drum(foot.plus(new Vec3(0, GAP, 0)), top, seat.rubber())).as(new DriveParts.EngineMount());
         final Vec3 face = pad.plus(out.times(seat.foot().thick()));
         final Vec3 over = top.plus(new Vec3(0, seat.arm(), 0));
+        final Vec3 past = new Vec3(top.x() - seat.rubber() - seat.arm() - CLEAR, over.y(), over.z());
         final Mesh form = SHAPES.joined(List.of(
                 SHAPES.drum(top.plus(new Vec3(0, GAP, 0)), top.plus(new Vec3(0, seat.foot().thick(), 0)),
                         seat.rubber()),
-                SHAPES.pipe(List.of(over, face), seat.arm()),
+                SHAPES.pipe(List.of(over, past, face), seat.arm()),
                 SHAPES.drum(pad.plus(out.times(GAP)), face, seat.foot().round())));
         final Part arm = CAST.part(name + " arm", Group.ENGINE, true, named(TOP, top, HELD, pad), form)
                 .as(new DriveParts.EngineMountArm());

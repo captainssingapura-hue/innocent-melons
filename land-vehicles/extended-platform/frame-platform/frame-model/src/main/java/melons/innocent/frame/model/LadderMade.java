@@ -1,5 +1,6 @@
 package melons.innocent.frame.model;
 
+import melons.innocent.frame.spec.ContainerTrailerFrame;
 import melons.innocent.frame.spec.LadderFrame;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.frame.spec.TruckFrame;
@@ -12,11 +13,12 @@ import melons.innocent.glm.core.Assembled;
  */
 public record LadderMade(LadderFrame frame) {
 
-    /** It put together: the ground at nought, and the front axle's line at nought along. */
+    /** It put together: the ground at nought, and the front axle's line at nought along, or a trailer's pin. */
     public Assembled assembled() {
         return switch (frame) {
             case final PickupFrame pickup -> new FrameSoFar(pickup).assembled();
             case final TruckFrame truck -> new TruckLadder(truck).assembled();
+            case final ContainerTrailerFrame trailer -> new TrailerLadder(trailer).assembled();
         };
     }
 

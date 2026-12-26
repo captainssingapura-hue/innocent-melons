@@ -55,6 +55,7 @@ public final class AxleParts {
     public record LeafSpring() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
     public record SpringClamps() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
     public record SpringShackle() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
+    public record SpringLever() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
     public record CoilSeat() implements Leaf<Springs> { public Springs parent() { return new Springs(); } }
 
     // Damping: what takes the bounce out of the springs, and stops the wheel at the end of its way
@@ -93,6 +94,13 @@ public final class AxleParts {
     public record BrakeCaliper() implements Leaf<Brakes> { public Brakes parent() { return new Brakes(); } }
     public record ParkingBrakeMotor() implements Leaf<Brakes> { public Brakes parent() { return new Brakes(); } }
     public record BrakeChamber() implements Leaf<Brakes> { public Brakes parent() { return new Brakes(); } }
+    public record BrakeDrum() implements Leaf<Brakes> { public Brakes parent() { return new Brakes(); } }
+    public record BrakeShoe() implements Leaf<Brakes> { public Brakes parent() { return new Brakes(); } }
+    public record BrakeLining() implements Leaf<Brakes> { public Brakes parent() { return new Brakes(); } }
+    public record BrakePlate() implements Leaf<Brakes> { public Brakes parent() { return new Brakes(); } }
+    public record BrakeCamshaft() implements Leaf<Brakes> { public Brakes parent() { return new Brakes(); } }
+    public record SlackAdjuster() implements Leaf<Brakes> { public Brakes parent() { return new Brakes(); } }
+    public record BrakeSpring() implements Leaf<Brakes> { public Brakes parent() { return new Brakes(); } }
 
     // Steering: what turns the wheels to where the driver asks
     public record Steering() implements L1<VehiclePart> { public VehiclePart parent() { return new VehiclePart(); } }
