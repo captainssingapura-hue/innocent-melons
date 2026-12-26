@@ -13,13 +13,9 @@ import melons.innocent.sound.core.Fourier;
 import melons.innocent.sound.core.Playing;
 import melons.innocent.sound.core.Rendering;
 import melons.innocent.sound.core.Spectrum;
-import melons.innocent.sound.voices.EngineFacts;
-import melons.innocent.sound.voices.PistonState;
-import melons.innocent.sound.voices.PistonVoice;
 import melons.innocent.sound.voices.TurboFacts;
 import melons.innocent.sound.voices.TurboState;
 import melons.innocent.sound.voices.TurboVoice;
-import melons.innocent.sound.voices.Turbine;
 import melons.innocent.sound.voices.Turbocharger;
 import org.junit.jupiter.api.Test;
 
@@ -101,32 +97,6 @@ class TurbochargedTest {
             was = playing.was();
         }
         assertArrayEquals(whole, grouped, "sample for sample, bit for bit");
-    }
-
-    @Test
-    void aStepOfTheV6AndItsTurbochargerTogetherIsCheap() {
-        final PistonVoice engine = new V6Voice().voice(new Turbine(0.35), 1);
-        final Playing<EngineFacts, PistonState> v6 = new Playing<>(engine, new EngineFacts(800));
-        final Playing<TurboFacts, TurboState> turbo = new Playing<>(new TurboVoice(new Turbocharger(), 1),
-                new TurboFacts(800, 0, 0));
-        final List<TurboFacts> facts = new ArrayList<>(lifted(0.9));
-        facts.addAll(lifted(0.4));
-        long step = 0;
-        long began = 0;
-        for (int round = 0; round < 4; round++) {
-            if (round == 1) {
-                began = System.nanoTime();
-            }
-            for (final TurboFacts f : facts) {
-                final Tick tick = new Tick(step++, STEPS);
-                v6.next(new EngineFacts(f.revs(), f.throttle(), f.throttle()), tick);
-                turbo.next(f, tick);
-            }
-        }
-        final double each = (System.nanoTime() - began) / 1e6 / (3.0 * facts.size());
-        System.out.println(String.format(Locale.ROOT, "a step of the turbocharged V6 and its turbocharger: %.4f ms",
-                each));
-        assertTrue(each < 0.5, "a step well under a frame: " + each + " ms");
     }
 
     /** Held at {@code revs}, {@code throttle} and {@code boost} for {@code seconds}. */

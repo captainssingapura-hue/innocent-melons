@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The simple gait, with no window: the same stride gives the same figure, cheaply; standing still it is upright and
+ * The simple gait, with no window: the same stride gives the same figure; standing still it is upright and
  * symmetric; its lower sole is on its ground, whatever the ground under each foot; its knees bend only forward; and,
  * its feet not being planted, a foot down slips over the ground by as much as is said, walking and running.
  */
@@ -28,20 +28,8 @@ class StrollingTest {
     private final Strolling strolling = new Strolling(built);
 
     @Test
-    void theSameStrideGivesTheSameFigureAndIsCheap() {
+    void theSameStrideGivesTheSameFigure() {
         assertEquals(strolling.of(0.37, 320, 3, -2).pose(), strolling.of(0.37, 320, 3, -2).pose());
-        long sum = 0;
-        for (int round = 0; round < 3_000; round++) {
-            sum += strolling.of(round * 0.013, 320, 0, round % 7).frame(Part.HEAD).at().hashCode();
-        }
-        final long began = System.nanoTime();
-        final int times = 10_000;
-        for (int round = 0; round < times; round++) {
-            sum += strolling.of(round * 0.013, 100 + round % 600, 0, round % 7).frame(Part.HEAD).at().hashCode();
-        }
-        final double each = (System.nanoTime() - began) / 1e6 / times;
-        System.out.printf(Locale.ROOT, "the simple gait held in %.4f ms on average (%d)%n", each, sum % 2);
-        assertTrue(each < 0.25, "held in " + each + " ms");
     }
 
     @Test

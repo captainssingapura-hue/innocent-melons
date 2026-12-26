@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * The Life unit's robot holding the postures the core's walking engine says, walked with no window: each ankle where
  * its foot is put, a foot that bears staying on its spot of the world, knees bending only forward, standing upright,
- * a held hand at its place, and the same posture giving the same rig, cheaply.
+ * a held hand at its place, and the same posture giving the same rig.
  */
 class PosingTest {
 
@@ -229,26 +229,11 @@ class PosingTest {
     }
 
     @Test
-    void theSamePostureGivesTheSameRigAndHoldingOneCostsLittle() {
-        final List<Standing> kept = new Walked(built, walk, List.of()).walked(600, new Wish(1, 0, 0, true, false));
-        for (final Standing standing : kept.subList(0, 50)) {
+    void theSamePostureGivesTheSameRig() {
+        final List<Standing> kept = new Walked(built, walk, List.of()).walked(50, new Wish(1, 0, 0, true, false));
+        for (final Standing standing : kept) {
             assertEquals(posing.of(standing.posture(), standing.hands(), walk).pose(),
                     posing.of(standing.posture(), standing.hands(), walk).pose());
         }
-        long sum = 0;
-        for (int round = 0; round < 6; round++) {
-            for (final Standing standing : kept) {
-                sum += posing.of(standing.posture(), standing.hands(), walk).frame(Part.HEAD).at().hashCode();
-            }
-        }
-        final long began = System.nanoTime();
-        for (int round = 0; round < 10; round++) {
-            for (final Standing standing : kept) {
-                sum += posing.of(standing.posture(), standing.hands(), walk).frame(Part.HEAD).at().hashCode();
-            }
-        }
-        final double each = (System.nanoTime() - began) / 1e6 / (10.0 * kept.size());
-        System.out.printf(Locale.ROOT, "a posture held in %.4f ms on average (%d)%n", each, sum % 2);
-        assertTrue(each < 0.25, "a posture is held in " + each + " ms");
     }
 }

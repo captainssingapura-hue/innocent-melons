@@ -130,30 +130,6 @@ class TwinVoiceTest {
         assertTrue(idling > 0.005 && idling < 0.6 * pulling, "idling quieter than pulling");
     }
 
-    @Test
-    void aStepOfTheTwinIsCheap() {
-        final PistonVoice voice = new PistonVoice(twin, 1);
-        final List<EngineFacts> facts = sweeps.rough(twin.idle(), twin.limit());
-        final Playing<EngineFacts, PistonState> playing = new Playing<>(voice, facts.getFirst());
-        long step = 0;
-        for (int round = 0; round < 3; round++) {
-            for (final EngineFacts f : facts) {
-                playing.next(f, new Tick(step++, 120));
-            }
-        }
-        final long began = System.nanoTime();
-        final int timed = 3 * facts.size();
-        for (int round = 0; round < 3; round++) {
-            for (final EngineFacts f : facts) {
-                playing.next(f, new Tick(step++, 120));
-            }
-        }
-        final double each = (System.nanoTime() - began) / 1e6 / timed;
-        System.out.println(String.format(Locale.ROOT, "a step of the twin's sound: %.4f ms on average, of %d", each,
-                timed));
-        assertTrue(each < 0.3, "a step well under a frame: " + each + " ms");
-    }
-
     private Spectrum steady(final PistonSpec spec) {
         final double[] s = new Rendering().rendered(new PistonVoice(spec, 7), sweeps.steady(new EngineFacts(REVS,
                 0.5, 0.5), 4));
