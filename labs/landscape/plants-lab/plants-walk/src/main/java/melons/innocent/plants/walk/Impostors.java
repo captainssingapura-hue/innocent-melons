@@ -48,7 +48,7 @@ public final class Impostors implements AutoCloseable {
 
     /** The stage of a bare tree that stands for it where shadows are asked for. */
     private static final Stage SHADED = Stage.BOUGHS;
-    private static final Vec3 WHITE = new Vec3(1, 1, 1);
+    private final Vec3 white = new Vec3(1, 1, 1);
     /** A tree's number, in the low bits of what it is sorted by. */
     private static final long NUMBERED = 0xfffffL;
     /** Within so many centimetres every tree is drawn, in view or not. */
@@ -198,7 +198,7 @@ public final class Impostors implements AutoCloseable {
     public void casting(final Pass pass, final Camera camera) {
         for (final Kept one : kept) {
             if (one.casts().count() > 0) {
-                one.plain().forEach(form -> plain.drawn(pass, form, new Mat4(middle), camera, 1, WHITE, one.casts()));
+                one.plain().forEach(form -> plain.drawn(pass, form, new Mat4(middle), camera, 1, white, one.casts()));
             }
         }
     }
@@ -206,14 +206,14 @@ public final class Impostors implements AutoCloseable {
     /** The evergreens, as {@link #readied} last put them. */
     public void drawn(final Pass pass, final Camera camera) {
         if (evergreen.count() > 0) {
-            solid.drawn(pass, card, new Mat4(middle), camera, 1, WHITE, evergreen);
+            solid.drawn(pass, card, new Mat4(middle), camera, 1, white, evergreen);
         }
     }
 
     /** The bare trees, after everything that is not seen through. */
     public void seenThrough(final Pass pass, final Camera camera) {
         if (bare.count() > 0) {
-            through.drawn(pass, card, new Mat4(middle), camera, 1, WHITE, bare);
+            through.drawn(pass, card, new Mat4(middle), camera, 1, white, bare);
         }
     }
 
@@ -231,14 +231,14 @@ public final class Impostors implements AutoCloseable {
     public void seenThrough(final Pass pass, final Copies cards, final Vec3 spot, final Camera camera,
                             final boolean far) {
         if (cards.count() > 0) {
-            (far ? plainly : through).drawn(pass, card, new Mat4(spot), camera, 1, WHITE, cards);
+            (far ? plainly : through).drawn(pass, card, new Mat4(spot), camera, 1, white, cards);
         }
     }
 
     /** What stands for grown tree {@code grown} where shadows are asked for, at each of {@code trees} about a spot. */
     public void casting(final Pass pass, final int grown, final Copies trees, final Vec3 spot, final Camera camera) {
         if (trees.count() > 0) {
-            kept.get(grown).plain().forEach(form -> plain.drawn(pass, form, new Mat4(spot), camera, 1, WHITE, trees));
+            kept.get(grown).plain().forEach(form -> plain.drawn(pass, form, new Mat4(spot), camera, 1, white, trees));
         }
     }
 

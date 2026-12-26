@@ -28,7 +28,7 @@ import java.util.List;
  */
 final class Impostor {
 
-    private static final Vec3 WHITE = new Vec3(1, 1, 1);
+    private final Vec3 white = new Vec3(1, 1, 1);
     /** Counted up whenever the same tree is no longer put together the same. */
     private static final int FORMED = 1;
 
@@ -43,9 +43,9 @@ final class Impostor {
         final List<Bough> boughs = grown.tree().boughs();
         final List<Tuft> tufts = grown.tree().tufts();
         final Surface bark = new Shades().of(new Barks().of(grown.kind()));
-        pieces.add(new Stood(bark, WHITE, new Wooded(boughs).formed(), new Mat4(), true));
+        pieces.add(new Stood(bark, white, new Wooded(boughs).formed(), new Mat4(), true));
         if (!tufts.isEmpty()) {
-            pieces.add(new Stood(new Shades().of(new Materials.PineNeedles()), WHITE, new Needled(tufts, Stage.FINE)
+            pieces.add(new Stood(new Shades().of(new Materials.PineNeedles()), white, new Needled(tufts, Stage.FINE)
                     .formed(), new Mat4(), true));
         }
         final List<Vec3> points = pieces.stream().flatMap(piece -> piece.mesh().points().stream()).toList();

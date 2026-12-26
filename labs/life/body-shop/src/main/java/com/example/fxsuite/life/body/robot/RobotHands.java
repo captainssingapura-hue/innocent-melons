@@ -26,7 +26,8 @@ public final class RobotHands {
     private static final int HAND = 0;
     private static final int PAINT = 1;
     private static final int SEGMENT = 2;
-    private static final Set<Part> HANDS = Set.of(Part.RIGHT_HAND, Part.LEFT_HAND);
+
+    private final Set<Part> both = Set.of(Part.RIGHT_HAND, Part.LEFT_HAND);
 
     /**
      * A piece of a finger: the hand it is on, the segment it moves with, what it is painted, its surface in the body's
@@ -70,7 +71,7 @@ public final class RobotHands {
 
     /** {@code made} without its hands but for the housing at each wrist. */
     public List<RobotParts.Piece> handless(final List<RobotParts.Piece> made) {
-        return made.stream().filter(p -> !HANDS.contains(p.part()) || p.paint() == Paint.HOUSING).toList();
+        return made.stream().filter(p -> !both.contains(p.part()) || p.paint() == Paint.HOUSING).toList();
     }
 
     /** {@code fingers}, each piece as it is kept. */

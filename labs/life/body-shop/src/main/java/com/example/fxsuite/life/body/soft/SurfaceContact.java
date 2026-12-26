@@ -87,10 +87,14 @@ final class SurfaceContact {
         if (apart) {
             inside += reached(at, w, gap, firm, q, n, delta, count);
         }
-        fascia.ifPresent(f -> {
-            f.yielded();
-            f.keptOutOf(walls, clear);
-        });
+        fascia.ifPresent(Fascia::yielded);
+        fascia.ifPresent(f -> f.keptOutOf(walls, clear));
+        shared(x, delta, count);
+        return new int[] {inside, bone, pressed};
+    }
+
+    /** Each node at {@code x} moved by the mean of what was asked of it: {@code delta} in all, {@code count} times. */
+    private void shared(final double[] x, final double[] delta, final int[] count) {
         for (int i = 0; i < count.length; i++) {
             if (count[i] > 0) {
                 x[3 * i] += delta[3 * i] / count[i];
@@ -98,7 +102,6 @@ final class SurfaceContact {
                 x[3 * i + 2] += delta[3 * i + 2] / count[i];
             }
         }
-        return new int[] {inside, bone, pressed};
     }
 
     /**

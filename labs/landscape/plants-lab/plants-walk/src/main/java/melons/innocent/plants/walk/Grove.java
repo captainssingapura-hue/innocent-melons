@@ -46,8 +46,8 @@ final class Grove {
 
     private Grove(final Reckoned wood, final Optional<Grove> whole) {
         this.wood = wood;
-        this.amount = whole.map(all -> wood.from()[Reckoned.UP.length - 1] / all.wood.from()[Reckoned.UP.length - 1])
-                .orElse(1.0);
+        final int above = new Steeps().count() - 1;
+        this.amount = whole.map(all -> wood.from()[above] / all.wood.from()[above]).orElse(1.0);
         final double[] bands = wood.bands();
         this.heights = new double[bands.length + 1];
         for (int height = 0; height < bands.length; height++) {
@@ -142,13 +142,15 @@ final class Grove {
 
     /** What it fills of a view from {@code up}, the sine of how steep, of what it does from straight above. */
     Real fills(final Real up) {
+        final Steeps steeps = new Steeps();
         final double[] from = wood.from();
         final double above = from[from.length - 1];
         Real sum = new Real(from[0] / above);
         double was = 0;
         for (int one = 1; one < from.length; one++) {
-            final double low = Math.sin(Math.toRadians(Reckoned.UP[one - 1]));
-            final double now = (from[one] - from[one - 1]) / above / (Math.sin(Math.toRadians(Reckoned.UP[one])) - low);
+            final double low = Math.sin(Math.toRadians(steeps.degrees(one - 1)));
+            final double now = (from[one] - from[one - 1]) / above / (Math.sin(Math.toRadians(steeps.degrees(one)))
+                    - low);
             sum = sum.plus(up.less(new Real(low)).most(new Real(0)).times(now - was));
             was = now;
         }

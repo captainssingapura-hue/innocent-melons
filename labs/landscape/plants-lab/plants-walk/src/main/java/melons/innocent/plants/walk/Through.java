@@ -79,12 +79,13 @@ final class Through {
 
     /** How much more of a view the wood fills from {@code up}, the sine of how steep, than from level. */
     private Real fuller(final Real up) {
+        final Steeps steeps = new Steeps();
         final double[] from = wood.from();
         Real sum = new Real(1);
         double was = 0;
         for (int one = 1; one < from.length; one++) {
-            final double low = Math.sin(Math.toRadians(Reckoned.UP[one - 1]));
-            final double now = (from[one] - from[one - 1]) / from[0] / (Math.sin(Math.toRadians(Reckoned.UP[one])) -
+            final double low = Math.sin(Math.toRadians(steeps.degrees(one - 1)));
+            final double now = (from[one] - from[one - 1]) / from[0] / (Math.sin(Math.toRadians(steeps.degrees(one))) -
                     low);
             sum = sum.plus(up.less(new Real(low)).most(new Real(0)).times(now - was));
             was = now;

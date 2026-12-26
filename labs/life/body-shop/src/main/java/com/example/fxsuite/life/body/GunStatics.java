@@ -175,7 +175,7 @@ public final class GunStatics {
         final double body = rig.proportions().mass();
         final V3 both = rig.centreOfMass().times(body).plus(gun.centre().times(gun.mass())).times(1 / (body
                 + gun.mass()));
-        return Rig.margin(new double[] {both.x(), both.z()}, rig.support());
+        return rig.footing().margin(new double[] {both.x(), both.z()});
     }
 
     /** A pull {@code way} at {@code at}, as a force and its turn about {@code about}. */

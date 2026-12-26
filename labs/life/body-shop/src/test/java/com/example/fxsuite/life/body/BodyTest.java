@@ -245,11 +245,11 @@ class BodyTest {
 
     @Test
     void itsBalanceMarginIsHowFarInsideItsFeetItsCentreFalls() {
-        final List<double[]> square = Rig.hull(List.of(new double[] {0, 0}, new double[] {10, 0},
+        final Footing square = new Footing(List.of(new double[] {0, 0}, new double[] {10, 0},
                 new double[] {10, 10}, new double[] {0, 10}, new double[] {5, 5}));
-        assertEquals(4, square.size());
-        assertEquals(3, Rig.margin(new double[] {3, 5}, square), E);
-        assertEquals(-2, Rig.margin(new double[] {12, 5}, square), E);
+        assertEquals(4, square.corners().size());
+        assertEquals(3, square.margin(new double[] {3, 5}), E);
+        assertEquals(-2, square.margin(new double[] {12, 5}), E);
     }
 
     @Test

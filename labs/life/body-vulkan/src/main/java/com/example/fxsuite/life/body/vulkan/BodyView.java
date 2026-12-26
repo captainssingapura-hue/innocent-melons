@@ -49,7 +49,7 @@ public final class BodyView implements AutoCloseable {
     /** How high the middle of what is shaded is, in centimetres. */
     private static final double MIDDLE = 90;
     /** The body turned round to face the way the world's third number falls, toward the noon sun. */
-    private static final Mat4 TURNED = new Mat4(new Vec3(-1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, -1));
+    private final Mat4 halfTurn = new Mat4(new Vec3(-1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, -1));
 
     private final Card card;
     private final Laid laid;
@@ -148,7 +148,7 @@ public final class BodyView implements AutoCloseable {
                       final Daylight time, final boolean shadowed, final Shadowing by) {
         final double aspect = (double) target.width() / target.height();
         final Framed framed = new Framed(laid, camera, time.light());
-        final Mat4 stands = new Mat4(new Vec3(0, held.lift(), 0)).times(TURNED);
+        final Mat4 stands = new Mat4(new Vec3(0, held.lift(), 0)).times(halfTurn);
         final Map<Part, Mat4> moved = moves(held.rig(), stands);
         final Consumer<Pass> body = pass -> stood(pass, shown, held, stands, moved, camera);
         final Consumer<Pass> all = pass -> {

@@ -27,18 +27,7 @@ final class TriangleGrid {
 
     /** The triangles of {@code s} of the muscles {@code taking} says, its points at {@code at}, sorted afresh. */
     void sorted(final double[] at, final SurfaceContact.Surfaces s, final boolean[] taking) {
-        final double[] hi = new double[3];
-        Arrays.fill(lo, Double.MAX_VALUE);
-        Arrays.fill(hi, -Double.MAX_VALUE);
-        for (int p = 0; p < s.count(); p++) {
-            for (int c = 0; c < 3; c++) {
-                lo[c] = Math.min(lo[c], at[3 * p + c]);
-                hi[c] = Math.max(hi[c], at[3 * p + c]);
-            }
-        }
-        for (int c = 0; c < 3; c++) {
-            n[c] = Math.max(1, (int) Math.ceil((hi[c] - lo[c]) / cell) + 1);
-        }
+        spanned(at, s.count());
         final int cells = n[0] * n[1] * n[2];
         if (start.length != cells + 1) {
             start = new int[cells + 1];
@@ -78,6 +67,22 @@ final class TriangleGrid {
                     }
                 }
             }
+        }
+    }
+
+    /** Laid over the {@code count} points at {@code at}: where its cells begin, and how many there are each way. */
+    private void spanned(final double[] at, final int count) {
+        final double[] hi = new double[3];
+        Arrays.fill(lo, Double.MAX_VALUE);
+        Arrays.fill(hi, -Double.MAX_VALUE);
+        for (int p = 0; p < count; p++) {
+            for (int c = 0; c < 3; c++) {
+                lo[c] = Math.min(lo[c], at[3 * p + c]);
+                hi[c] = Math.max(hi[c], at[3 * p + c]);
+            }
+        }
+        for (int c = 0; c < 3; c++) {
+            n[c] = Math.max(1, (int) Math.ceil((hi[c] - lo[c]) / cell) + 1);
         }
     }
 

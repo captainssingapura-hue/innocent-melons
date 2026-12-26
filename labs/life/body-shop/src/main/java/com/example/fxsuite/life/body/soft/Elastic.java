@@ -15,6 +15,7 @@ final class Elastic {
     /** How many times at most an element's turn is bettered each time it is asked. */
     private static final int TURNS = 6;
 
+    private final ThreeByThree sums = new ThreeByThree();
     private final int[] tets;
     /** Each element's rest shape, inverted: nine numbers each, by rows. */
     private final double[] inverse;
@@ -50,16 +51,16 @@ final class Elastic {
         turn = new double[4 * count];
         for (int t = 0; t < count; t++) {
             double[] d = edges(rest, t);
-            double det = det(d);
+            double det = sums.det(d);
             if (det < 0) {
                 final int swap = this.tets[4 * t + 2];
                 this.tets[4 * t + 2] = this.tets[4 * t + 3];
                 this.tets[4 * t + 3] = swap;
                 d = edges(rest, t);
-                det = det(d);
+                det = sums.det(d);
             }
             d = tightened(d, fibre, t, tension);
-            det = det(d);
+            det = sums.det(d);
             room[t] = det / 6;
             turn[4 * t] = 1;
             final double[] inv = new double[9];
@@ -96,7 +97,7 @@ final class Elastic {
                 a[3 * r + c] = (r == c ? across : 0) + (along - across) * f[r] * f[c];
             }
         }
-        return times(a, d);
+        return sums.times(a, d);
     }
 
     /** How many elements. */
@@ -136,12 +137,12 @@ final class Elastic {
         for (int i = 0; i < 9; i++) {
             b[i] = inverse[9 * t + i] / scale;
         }
-        final double[] f = times(d, b);
+        final double[] f = sums.times(d, b);
         final double c;
         final double[] p = new double[9];
         if (volume) {
-            c = det(f) - 1;
-            cofactor(f, p);
+            c = sums.det(f) - 1;
+            sums.cofactor(f, p);
         } else {
             final double[] r = turned(t, f);
             double sum = 0;
@@ -157,18 +158,7 @@ final class Elastic {
                 p[i] /= c;
             }
         }
-        // the gradient by each edge: p times b transposed, a column for each of the three far corners
-        final double[] g = new double[12];
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 3; col++) {
-                double s = 0;
-                for (int k = 0; k < 3; k++) {
-                    s += p[3 * row + k] * b[3 * col + k];
-                }
-                g[3 * (col + 1) + row] = s;
-                g[row] -= s;
-            }
-        }
+        final double[] g = gradient(p, b);
         double weighed = alpha;
         for (int k = 0; k < 4; k++) {
             final double wk = w[tets[4 * t + k]];
@@ -187,6 +177,22 @@ final class Elastic {
         return more;
     }
 
+    /** The gradient by each edge: {@code p} times {@code b} transposed, a column for each of the three far corners. */
+    private double[] gradient(final double[] p, final double[] b) {
+        final double[] g = new double[12];
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 3; col++) {
+                double s = 0;
+                for (int k = 0; k < 3; k++) {
+                    s += p[3 * row + k] * b[3 * col + k];
+                }
+                g[3 * (col + 1) + row] = s;
+                g[row] -= s;
+            }
+        }
+        return g;
+    }
+
     /**
      * Element {@code t}'s turn nearest {@code f}, by rows: found from its last by turning it, again and again, about
      * the way that brings its columns nearest {@code f}'s, till it is still; kept for the next time.
@@ -198,7 +204,7 @@ final class Elastic {
         double qz = turn[4 * t + 3];
         final double[] r = new double[9];
         for (int it = 0; it < TURNS; it++) {
-            rotation(qw, qx, qy, qz, r);
+            sums.rotation(qw, qx, qy, qz, r);
             double ox = 0;
             double oy = 0;
             double oz = 0;
@@ -233,28 +239,15 @@ final class Elastic {
         turn[4 * t + 1] = qx;
         turn[4 * t + 2] = qy;
         turn[4 * t + 3] = qz;
-        rotation(qw, qx, qy, qz, r);
+        sums.rotation(qw, qx, qy, qz, r);
         return r;
-    }
-
-    /** Into {@code r}, by rows, the turn of the quaternion {@code w}, {@code x}, {@code y}, {@code z}. */
-    private void rotation(final double w, final double x, final double y, final double z, final double[] r) {
-        r[0] = 1 - 2 * (y * y + z * z);
-        r[1] = 2 * (x * y - w * z);
-        r[2] = 2 * (x * z + w * y);
-        r[3] = 2 * (x * y + w * z);
-        r[4] = 1 - 2 * (x * x + z * z);
-        r[5] = 2 * (y * z - w * x);
-        r[6] = 2 * (x * z - w * y);
-        r[7] = 2 * (y * z + w * x);
-        r[8] = 1 - 2 * (x * x + y * y);
     }
 
     /** How much room the elements of nodes at {@code x} take now, all together, cm3. */
     double room(final double[] x) {
         double sum = 0;
         for (int t = 0; t < room.length; t++) {
-            sum += det(edges(x, t)) / 6;
+            sum += sums.det(edges(x, t)) / 6;
         }
         return sum;
     }
@@ -263,7 +256,7 @@ final class Elastic {
     int inverted(final double[] x) {
         int n = 0;
         for (int t = 0; t < room.length; t++) {
-            n += det(edges(x, t)) <= 0 ? 1 : 0;
+            n += sums.det(edges(x, t)) <= 0 ? 1 : 0;
         }
         return n;
     }
@@ -279,33 +272,5 @@ final class Elastic {
             }
         }
         return d;
-    }
-
-    private double[] times(final double[] a, final double[] b) {
-        final double[] m = new double[9];
-        for (int r = 0; r < 3; r++) {
-            for (int c = 0; c < 3; c++) {
-                m[3 * r + c] = a[3 * r] * b[c] + a[3 * r + 1] * b[3 + c] + a[3 * r + 2] * b[6 + c];
-            }
-        }
-        return m;
-    }
-
-    private double det(final double[] m) {
-        return m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6])
-                + m[2] * (m[3] * m[7] - m[4] * m[6]);
-    }
-
-    /** Into {@code p}, how {@code f}'s determinant changes with each of its numbers: its cofactors, by rows. */
-    private void cofactor(final double[] f, final double[] p) {
-        p[0] = f[4] * f[8] - f[5] * f[7];
-        p[1] = f[5] * f[6] - f[3] * f[8];
-        p[2] = f[3] * f[7] - f[4] * f[6];
-        p[3] = f[2] * f[7] - f[1] * f[8];
-        p[4] = f[0] * f[8] - f[2] * f[6];
-        p[5] = f[1] * f[6] - f[0] * f[7];
-        p[6] = f[1] * f[5] - f[2] * f[4];
-        p[7] = f[2] * f[3] - f[0] * f[5];
-        p[8] = f[0] * f[4] - f[1] * f[3];
     }
 }

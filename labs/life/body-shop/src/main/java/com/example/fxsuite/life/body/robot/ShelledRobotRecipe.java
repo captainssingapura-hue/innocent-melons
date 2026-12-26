@@ -35,9 +35,9 @@ public final class ShelledRobotRecipe implements Recipe {
     /** How finely its bones are made, cm. */
     private static final double BONES = 0.4;
     /** The parts the boots cover in place of the shell. */
-    private static final Set<Part> BOOTED = Set.of(Part.RIGHT_FOOT, Part.LEFT_FOOT, Part.RIGHT_TOES, Part.LEFT_TOES);
+    private final Set<Part> booted = Set.of(Part.RIGHT_FOOT, Part.LEFT_FOOT, Part.RIGHT_TOES, Part.LEFT_TOES);
     /** The parts its mechanical hands are on, in place of the shell's gloves. */
-    private static final Set<Part> HANDS = Set.of(Part.RIGHT_HAND, Part.LEFT_HAND);
+    private final Set<Part> handed = Set.of(Part.RIGHT_HAND, Part.LEFT_HAND);
 
     private final RobotPieces pieces;
 
@@ -78,7 +78,7 @@ public final class ShelledRobotRecipe implements Recipe {
         told.accept("the shelled robot's shell");
         final List<Plate> plates = Shell.INSTANCE.of(pieces.skins().beneath(skin), pieces.skins().beneath(skin,
                 new Rig(Proportions.MODEL, Armour.INSTANCE.held(), false)), bound).stream()
-                .filter(p -> !BOOTED.contains(p.part()) && !HANDS.contains(p.part())).toList();
+                .filter(p -> !booted.contains(p.part()) && !handed.contains(p.part())).toList();
         final RobotHands hands = new RobotHands();
         final RobotHands.Made held = hands.of(bound, Paint.SHELL);
         final List<RobotParts.Piece> shelled = new ArrayList<>(hands.handless(RobotParts.INSTANCE.of(bound,

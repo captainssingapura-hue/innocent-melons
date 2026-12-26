@@ -17,7 +17,7 @@ public final class ElementsDrawn {
     /** How big each is drawn, of its size. */
     private static final double SHRUNK = 0.7;
     /** Each face's corners, of a tetrahedron's four. */
-    private static final int[][] FACES = {{0, 1, 2}, {0, 1, 3}, {0, 2, 3}, {1, 2, 3}};
+    private final int[][] faces = {{0, 1, 2}, {0, 1, 3}, {0, 2, 3}, {1, 2, 3}};
 
     /** {@code l}'s elements that touch a fixed node, if {@code fixed}; else those that do not. */
     public Mesh of(final Lattice l, final boolean fixed) {
@@ -40,7 +40,7 @@ public final class ElementsDrawn {
             for (int k = 0; k < 4; k++) {
                 c[k] = middle.plus(c[k].minus(middle).times(SHRUNK));
             }
-            for (final int[] f : FACES) {
+            for (final int[] f : faces) {
                 face(c[f[0]], c[f[1]], c[f[2]], middle, points, facings, corners);
             }
         }

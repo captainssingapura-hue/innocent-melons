@@ -24,8 +24,6 @@ import java.util.stream.IntStream;
  */
 final class Reckoned {
 
-    /** From how many degrees over level it is reckoned: closer together low, where it changes the most. */
-    static final double[] UP = {0, 10, 25, 45, 90};
     /** How many bands of height it is shared out by, and how high each of a tree's own is, in centimetres. */
     static final int BANDS = 10;
     private static final double FINELY = 50;
@@ -38,9 +36,10 @@ final class Reckoned {
     private record Own(List<Bough> boughs, double[] from, double[] bands, double top, double wide, Vec3 hue) {
     }
 
+    private final Steeps steeps = new Steeps();
     private final double half;
     private final double top;
-    private final double[] from = new double[UP.length];
+    private final double[] from = new double[steeps.count()];
     private final double[] bands = new double[BANDS];
     private final int across;
     private final double[] over;
@@ -67,7 +66,7 @@ final class Reckoned {
         for (final WoodDrawn.Planted tree : planted) {
             final Own of = own.get(tree.grown());
             final double times = tree.times() * tree.times() / ground;
-            for (int up = 0; up < UP.length; up++) {
+            for (int up = 0; up < steeps.count(); up++) {
                 from[up] += of.from()[up] * times;
             }
             for (int band = 0; band < MANY; band++) {
@@ -84,9 +83,9 @@ final class Reckoned {
     private Own own(final WoodDrawn.Grown grown, final Predicate<Bough> counted) {
         final List<Bough> boughs = grown.tree().reckoned().stream().filter(counted).toList();
         final Screen screen = new Screen(boughs);
-        final double[] seen = new double[UP.length];
-        for (int up = 0; up < UP.length; up++) {
-            seen[up] = screen.from(UP[up]);
+        final double[] seen = new double[steeps.count()];
+        for (int up = 0; up < steeps.count(); up++) {
+            seen[up] = screen.from(steeps.degrees(up));
         }
         double aside = 0;
         double all = 0;
@@ -182,7 +181,7 @@ final class Reckoned {
         return top;
     }
 
-    /** What its trees fill of a view from {@link #UP} so many degrees, of each like piece of ground: from each. */
+    /** What its trees fill of a view from each of {@link Steeps}, of each like piece of ground. */
     double[] from() {
         return from.clone();
     }

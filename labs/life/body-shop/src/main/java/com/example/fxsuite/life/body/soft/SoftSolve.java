@@ -51,8 +51,8 @@ public final class SoftSolve {
                            boolean layered) {
 
         /** As the neck is first tried: a layer at a time. */
-        public static Settings first() {
-            return new Settings(10, 0.45, 0.35, 30, 90, 60, 2, 1, 0.02, 0.05, 0.75, 0.08, true, true);
+        public Settings() {
+            this(10, 0.45, 0.35, 30, 90, 60, 2, 1, 0.02, 0.05, 0.75, 0.08, true, true);
         }
     }
 
@@ -137,24 +137,14 @@ public final class SoftSolve {
                 tets.add(first[k] + t);
             }
             for (int t = 0; t < l.tetCount(); t++) {
-                V3 middle = V3.ZERO;
-                for (int c = 0; c < 4; c++) {
-                    middle = middle.plus(l.node(l.tets()[4 * t + c]).times(0.25));
-                }
-                ways.add(fibres.get(k).at(middle));
+                ways.add(fibres.get(k).at(middle(l, t)));
             }
         }
         final double mu = settings.youngs() / (2 * (1 + settings.poisson()));
         final double lambda = settings.youngs() * settings.poisson()
                 / ((1 + settings.poisson()) * (1 - 2 * settings.poisson()));
-        final double[] fibre = new double[3 * ways.size()];
-        for (int t = 0; t < ways.size(); t++) {
-            fibre[3 * t] = ways.get(t).x();
-            fibre[3 * t + 1] = ways.get(t).y();
-            fibre[3 * t + 2] = ways.get(t).z();
-        }
         elastic = new Elastic(tets.stream().mapToInt(Integer::intValue).toArray(), x, mu, lambda,
-                settings.quick(), fibre, settings.tension());
+                settings.quick(), numbers(ways), settings.tension());
         this.region = region;
         surfaceOf = new SurfaceContact.Surfaces(surfaces, lattices, first);
         this.surfaces = List.copyOf(surfaces);
@@ -162,6 +152,26 @@ public final class SoftSolve {
         around.forEach(frozen::add);
         contact = new SurfaceContact(surfaceOf, new EitherWalls(walls, frozen));
         rest = elastic.room(x);
+    }
+
+    /** The middle of element {@code t} of {@code l}. */
+    private V3 middle(final Lattice l, final int t) {
+        V3 middle = V3.ZERO;
+        for (int c = 0; c < 4; c++) {
+            middle = middle.plus(l.node(l.tets()[4 * t + c]).times(0.25));
+        }
+        return middle;
+    }
+
+    /** {@code ways}, three numbers each. */
+    private double[] numbers(final List<V3> ways) {
+        final double[] numbers = new double[3 * ways.size()];
+        for (int t = 0; t < ways.size(); t++) {
+            numbers[3 * t] = ways.get(t).x();
+            numbers[3 * t + 1] = ways.get(t).y();
+            numbers[3 * t + 2] = ways.get(t).z();
+        }
+        return numbers;
     }
 
     private boolean held(final V3 v, final List<V3> holds, final double near) {

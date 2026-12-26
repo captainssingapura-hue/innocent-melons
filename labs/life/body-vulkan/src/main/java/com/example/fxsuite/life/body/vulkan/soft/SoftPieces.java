@@ -38,15 +38,15 @@ public final class SoftPieces {
     /** How far tendon a triangle is, on the average of its corners, to be drawn as tendon. */
     private static final double TENDON = 0.5;
     /** The colours: beyond the region, a cut, a hold, an edge. */
-    private static final Vec3 BEYOND = new Vec3(0.35, 0.12, 0.10);
-    private static final Vec3 CUTS = new Vec3(0.18, 0.5, 0.84);
-    private static final Vec3 HOLDS = new Vec3(0.95, 0.76, 0.19);
-    private static final Vec3 EDGES = new Vec3(0.23, 0.23, 0.23);
+    private final Vec3 beyond = new Vec3(0.35, 0.12, 0.10);
+    private final Vec3 cutColour = new Vec3(0.18, 0.5, 0.84);
+    private final Vec3 holdColour = new Vec3(0.95, 0.76, 0.19);
+    private final Vec3 edgeColour = new Vec3(0.23, 0.23, 0.23);
     /** The colours of each taken muscle's elements, in turn; of those fixed. */
-    private static final List<Vec3> HUES = List.of(new Vec3(0.85, 0.33, 0.25), new Vec3(0.95, 0.6, 0.2),
+    private final List<Vec3> hues = List.of(new Vec3(0.85, 0.33, 0.25), new Vec3(0.95, 0.6, 0.2),
             new Vec3(0.3, 0.65, 0.35), new Vec3(0.62, 0.8, 0.3), new Vec3(0.6, 0.35, 0.75), new Vec3(0.9, 0.8, 0.3),
             new Vec3(0.3, 0.75, 0.75), new Vec3(0.85, 0.45, 0.6));
-    private static final Vec3 FIXED = new Vec3(0.45, 0.45, 0.45);
+    private final Vec3 fixedColour = new Vec3(0.45, 0.45, 0.45);
 
     /** What a thing drawn is: a taken muscle's surface, its elements, or a mark of the region's. */
     public enum Kind { SURFACE, ELEMENTS, MARK, FASCIA, FILLER }
@@ -133,20 +133,20 @@ public final class SoftPieces {
                 in[t] = region.has(mid);
                 isTendon[t] = how >= TENDON;
             }
-            add(drawn, Kind.SURFACE, new Materials.Muscle(), BEYOND, s.mesh(t -> in[t] && !isTendon[t]));
-            add(drawn, Kind.SURFACE, new Materials.Tendon(), BEYOND, s.mesh(t -> in[t] && isTendon[t]));
-            add(drawn, Kind.SURFACE, new Materials.GlossPaint(), BEYOND, s.mesh(t -> !in[t]));
+            add(drawn, Kind.SURFACE, new Materials.Muscle(), beyond, s.mesh(t -> in[t] && !isTendon[t]));
+            add(drawn, Kind.SURFACE, new Materials.Tendon(), beyond, s.mesh(t -> in[t] && isTendon[t]));
+            add(drawn, Kind.SURFACE, new Materials.GlossPaint(), beyond, s.mesh(t -> !in[t]));
         }
         for (int i = 0; i < lattices.size(); i++) {
-            add(drawn, Kind.ELEMENTS, new Materials.GlossPaint(), HUES.get(i % HUES.size()),
+            add(drawn, Kind.ELEMENTS, new Materials.GlossPaint(), hues.get(i % hues.size()),
                     elements.of(lattices.get(i), false));
-            add(drawn, Kind.ELEMENTS, new Materials.GlossPaint(), FIXED, elements.of(lattices.get(i), true));
+            add(drawn, Kind.ELEMENTS, new Materials.GlossPaint(), fixedColour, elements.of(lattices.get(i), true));
         }
         sleeve.ifPresent(f -> add(drawn, Kind.FASCIA, new Materials.Glass(), new Vec3(1, 1, 1), tube(f)));
-        add(drawn, Kind.MARK, new Materials.GlossPaint(), CUTS, marks(taken.cuts(), CUT));
-        add(drawn, Kind.MARK, new Materials.GlossPaint(), HOLDS, marks(taken.attached(), HOLD));
+        add(drawn, Kind.MARK, new Materials.GlossPaint(), cutColour, marks(taken.cuts(), CUT));
+        add(drawn, Kind.MARK, new Materials.GlossPaint(), holdColour, marks(taken.attached(), HOLD));
         for (final Mesh edge : edges(region)) {
-            add(drawn, Kind.MARK, new Materials.GlossPaint(), EDGES, edge);
+            add(drawn, Kind.MARK, new Materials.GlossPaint(), edgeColour, edge);
         }
         return new Found(mine, drawn);
     }
@@ -162,14 +162,14 @@ public final class SoftPieces {
                 .mapToObj(k -> sheet(TissueSurfaces.INSTANCE.of(map, k, SMOOTH)).mesh()).toList();
         for (int k = 0; k < taken.taken().size(); k++) {
             mine.add(numbers.get(taken.taken().get(k)));
-            add(drawn, Kind.SURFACE, new Materials.Muscle(), BEYOND, meshes.get(k));
+            add(drawn, Kind.SURFACE, new Materials.Muscle(), beyond, meshes.get(k));
         }
-        add(drawn, Kind.FILLER, new Materials.Fat(), BEYOND,
+        add(drawn, Kind.FILLER, new Materials.Fat(), beyond,
                 sheet(TissueSurfaces.INSTANCE.of(map, TissueMap.FILLER, SMOOTH)).mesh());
-        add(drawn, Kind.MARK, new Materials.GlossPaint(), CUTS, marks(taken.cuts(), CUT));
-        add(drawn, Kind.MARK, new Materials.GlossPaint(), HOLDS, marks(taken.attached(), HOLD));
+        add(drawn, Kind.MARK, new Materials.GlossPaint(), cutColour, marks(taken.cuts(), CUT));
+        add(drawn, Kind.MARK, new Materials.GlossPaint(), holdColour, marks(taken.attached(), HOLD));
         for (final Mesh edge : edges(region)) {
-            add(drawn, Kind.MARK, new Materials.GlossPaint(), EDGES, edge);
+            add(drawn, Kind.MARK, new Materials.GlossPaint(), edgeColour, edge);
         }
         return new Found(mine, drawn);
     }

@@ -23,7 +23,9 @@ public record LatticeMaker() implements StatelessFunctionalObject {
     public static final LatticeMaker INSTANCE = new LatticeMaker();
 
     /** The orders the three ways can be taken in: one tetrahedron of a cube for each. */
-    private static final int[][] ORDERS = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
+    private int[][] orders() {
+        return new int[][] {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
+    }
 
     /** The elements of the muscle whose surface is {@code surface}, in {@code region}, cubes {@code cell} a side. */
     public Lattice of(final SoftRegion region, final Mesher.Mesh surface, final double cell) {
@@ -86,7 +88,7 @@ public record LatticeMaker() implements StatelessFunctionalObject {
                 });
             }
             firstTet[c] = tets.size() / 4;
-            for (final int[] order : ORDERS) {
+            for (final int[] order : orders()) {
                 final int a = 1 << order[0];
                 final int b = a | 1 << order[1];
                 tets.add(corner[0]);
@@ -111,6 +113,7 @@ public record LatticeMaker() implements StatelessFunctionalObject {
     private Lattice held(final SoftRegion region, final Mesher.Mesh surface, final double cell, final double[] lo,
                          final int[] from, final int[] n, final float[] nodes, final int[] tets,
                          final boolean[] fixed, final int[] firstTet) {
+        final int[][] orders = orders();
         final float[] p = surface.points();
         final int[] holder = new int[p.length / 3];
         final float[] weights = new float[4 * holder.length];
@@ -123,8 +126,8 @@ public record LatticeMaker() implements StatelessFunctionalObject {
             final int[] c = cellOf(v, lo, cell, from, n);
             final double[] u = {(v.x() - lo[0]) / cell - (c[0] + from[0]), (v.y() - lo[1]) / cell - (c[1] + from[1]),
                 (v.z() - lo[2]) / cell - (c[2] + from[2])};
-            for (int o = 0; o < ORDERS.length; o++) {
-                final int[] w = ORDERS[o];
+            for (int o = 0; o < orders.length; o++) {
+                final int[] w = orders[o];
                 if (u[w[0]] >= u[w[1]] && u[w[1]] >= u[w[2]]) {
                     holder[s] = firstTet[index(c, n)] + o;
                     weights[4 * s] = (float) (1 - u[w[0]]);

@@ -45,7 +45,7 @@ public final class LineupView implements AutoCloseable {
     /** How much the sun's picture covers beyond the line's ends, cm. */
     private static final double MARGIN = 160;
     /** The figures turned round to face the way the world's third number falls, toward the noon sun. */
-    private static final Mat4 TURNED = new Mat4(new Vec3(-1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, -1));
+    private final Mat4 halfTurn = new Mat4(new Vec3(-1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, -1));
 
     private final Card card;
     private final Laid laid;
@@ -155,7 +155,7 @@ public final class LineupView implements AutoCloseable {
         final double s = shown.scale(i);
         final Mat4 scaled = new Mat4(new Vec3(s, 0, 0), new Vec3(0, s, 0), new Vec3(0, 0, s));
         return new Mat4(new Vec3(shown.along(i), 0, 0)).times(scaled).times(new Mat4(new Vec3(0, lift, 0)))
-                .times(TURNED);
+                .times(halfTurn);
     }
 
     /** How each part has moved from as {@code then} holds the body to as {@code rig} holds it, then {@code stands}. */

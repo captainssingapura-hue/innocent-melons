@@ -104,13 +104,14 @@ public final class Massed {
 
     /** What it lets by of what is behind it, looked straight down on or level: by the rule, for the whole of it. */
     public double lets(final double up) {
+        final Steeps steeps = new Steeps();
         final double[] from = wood.from();
         int above = 1;
-        while (above < from.length - 1 && Reckoned.UP[above] < up) {
+        while (above < from.length - 1 && steeps.degrees(above) < up) {
             above++;
         }
-        final double low = Math.sin(Math.toRadians(Reckoned.UP[above - 1]));
-        final double share = (Math.sin(Math.toRadians(up)) - low) / (Math.sin(Math.toRadians(Reckoned.UP[above])) -
+        final double low = Math.sin(Math.toRadians(steeps.degrees(above - 1)));
+        final double share = (Math.sin(Math.toRadians(up)) - low) / (Math.sin(Math.toRadians(steeps.degrees(above))) -
                 low);
         return Math.exp(-(from[above - 1] + (from[above] - from[above - 1]) * share) / Math.sin(Math.toRadians(up)));
     }

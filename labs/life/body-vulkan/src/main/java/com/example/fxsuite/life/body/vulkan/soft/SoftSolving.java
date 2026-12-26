@@ -64,35 +64,14 @@ public final class SoftSolving {
         long began = System.nanoTime();
         told.accept(new Told(null, "Finding the bones round the region as walls"));
         final BoneWalls walls = new BoneWalls(region, rig, WALLS);
-        final List<List<V3>> holds = new ArrayList<>();
-        for (final RegionPieces.Piece p : taken.taken()) {
-            final List<V3> mine = new ArrayList<>();
-            final List<Section> s = p.muscle().sections();
-            for (final Section end : List.of(s.getFirst(), s.getLast())) {
-                final V3 v = end.at().in(rig, p.left());
-                if (region.has(v)) {
-                    mine.add(v);
-                }
-            }
-            holds.add(mine);
-        }
+        final List<List<V3>> holds = holds(region, taken, rig);
         final List<Along> fibres = new ArrayList<>();
         for (final RegionPieces.Piece p : taken.taken()) {
             fibres.add(new Fibres(p.muscle(), rig, p.left()));
         }
         final List<Mesher.Mesh> surfaces = taken.taken().stream().map(p -> p.surface().mesh()).toList();
         final List<Integer> depths = taken.taken().stream().map(p -> p.muscle().depth()).toList();
-        final SoftRegion near = new SoftRegion(region.lo().minus(new V3(1, 1, 1)), region.hi().plus(new V3(1, 1, 1)));
-        final List<Mesher.Mesh> around = new ArrayList<>();
-        for (final RegionPieces.Piece p : taken.held()) {
-            final float[] at = p.surface().mesh().points();
-            for (int i = 0; i < at.length; i += 3) {
-                if (near.has(new V3(at[i], at[i + 1], at[i + 2]))) {
-                    around.add(p.surface().mesh());
-                    break;
-                }
-            }
-        }
+        final List<Mesher.Mesh> around = around(region, taken);
         final SoftSolve solve = new SoftSolve(region, lattices, surfaces, holds, fibres, depths, around, walls,
                 settings);
         final String walled = String.format(Locale.ROOT, "walls found in %.1f s", seconds(began));
@@ -118,6 +97,39 @@ public final class SoftSolving {
         final String said = ended(region, taken, solve, m, seconds(began));
         told.accept(new Told(null, said));
         return Optional.of(new Ended(solve.lattices(), said, solve.fascia().map(Fascia::sleeve)));
+    }
+
+    /** Where each muscle taken in is held to its bones, by its ends, as far as they are in the region. */
+    private List<List<V3>> holds(final SoftRegion region, final RegionPieces.Taken taken, final Rig rig) {
+        final List<List<V3>> holds = new ArrayList<>();
+        for (final RegionPieces.Piece p : taken.taken()) {
+            final List<V3> mine = new ArrayList<>();
+            final List<Section> s = p.muscle().sections();
+            for (final Section end : List.of(s.getFirst(), s.getLast())) {
+                final V3 v = end.at().in(rig, p.left());
+                if (region.has(v)) {
+                    mine.add(v);
+                }
+            }
+            holds.add(mine);
+        }
+        return holds;
+    }
+
+    /** The surfaces of the muscles held round the region that come within a centimetre of it. */
+    private List<Mesher.Mesh> around(final SoftRegion region, final RegionPieces.Taken taken) {
+        final SoftRegion near = new SoftRegion(region.lo().minus(new V3(1, 1, 1)), region.hi().plus(new V3(1, 1, 1)));
+        final List<Mesher.Mesh> around = new ArrayList<>();
+        for (final RegionPieces.Piece p : taken.held()) {
+            final float[] at = p.surface().mesh().points();
+            for (int i = 0; i < at.length; i += 3) {
+                if (near.has(new V3(at[i], at[i + 1], at[i + 2]))) {
+                    around.add(p.surface().mesh());
+                    break;
+                }
+            }
+        }
+        return around;
     }
 
     /** How it ended: how long, how many elements turned inside out, how much the muscles share, before and after. */

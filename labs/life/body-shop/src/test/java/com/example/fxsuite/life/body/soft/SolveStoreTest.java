@@ -44,7 +44,7 @@ class SolveStoreTest {
     @Test
     void itsNameChangesWithAnythingThatGoesIntoIt() {
         final SolveStore store = new SolveStore(dir);
-        final SoftSolve.Settings s = SoftSolve.Settings.first();
+        final SoftSolve.Settings s = new SoftSolve.Settings();
         final String name = store.name(REGION, 0.25, s, List.of(lattice(0)));
         assertEquals(name, store.name(REGION, 0.25, s, List.of(lattice(0))));
         assertNotEquals(name, store.name(REGION, 0.3, s, List.of(lattice(0))));

@@ -43,7 +43,7 @@ public final class SoftView implements AutoCloseable {
     private static final int PIXELS = 2048;
     private static final double SHADED = 320;
     private static final double MIDDLE = 90;
-    private static final Mat4 TURNED = new Mat4(new Vec3(-1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, -1));
+    private final Mat4 halfTurn = new Mat4(new Vec3(-1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, -1));
 
     private final Card card;
     private final Laid laid;
@@ -56,7 +56,7 @@ public final class SoftView implements AutoCloseable {
     private final Cast cast;
     private final Shaded shadows;
     private final List<AutoCloseable> closing = new ArrayList<>();
-    private Mat4 stands = TURNED;
+    private Mat4 stands = halfTurn;
     private double lift;
 
     /** Something sent: in {@code material}, of the colour {@code tint}, its mesh {@code shaped}. */
@@ -94,7 +94,7 @@ public final class SoftView implements AutoCloseable {
     /** The body's {@code skeleton} and every muscle {@code whole}, sent once, stood lifted {@code lift} cm. */
     public void made(final List<BodyPieces.Bone> skeleton, final List<Mesh> whole, final double lift) {
         this.lift = lift;
-        stands = new Mat4(new Vec3(0, lift, 0)).times(TURNED);
+        stands = new Mat4(new Vec3(0, lift, 0)).times(halfTurn);
         for (final BodyPieces.Bone b : skeleton) {
             bones.add(sent(SoftPieces.Kind.MARK, b.piece().material(), new Vec3(1, 1, 1), b.piece().mesh()));
         }

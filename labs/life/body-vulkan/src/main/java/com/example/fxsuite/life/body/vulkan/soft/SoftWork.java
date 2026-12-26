@@ -135,7 +135,7 @@ public final class SoftWork implements AutoCloseable {
             final RegionPieces.Taken taken = RegionPieces.INSTANCE.taken(a.region(), m.all(), rig, a.share());
             final RegionPieces.Filled filled = RegionPieces.INSTANCE.filled(a.region(), taken.taken());
             final List<Lattice> lattices = taken.taken().parallelStream().map(p -> lattice(a, p)).toList();
-            final String name = store.name(a.region(), a.share(), SoftSolve.Settings.first(), lattices);
+            final String name = store.name(a.region(), a.share(), new SoftSolve.Settings(), lattices);
             region = new Region(a, taken, lattices, name);
             atRest = m.pieces().found(a.region(), taken, lattices);
             asSolved = store.kept(name).map(k -> {
@@ -217,7 +217,7 @@ public final class SoftWork implements AutoCloseable {
             }
             bus.publish(new Bus.Working(true, "the solve"));
             new SoftSolving().solved(r.asked().region(), r.taken(), r.lattices(), rig, made.get().pieces(),
-                    SoftSolve.Settings.first(), told -> {
+                    new SoftSolve.Settings(), told -> {
                         if (told.found() != null) {
                             found.set(told.found());
                         }

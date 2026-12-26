@@ -22,10 +22,13 @@ public record TissueSurfaces() implements StatelessFunctionalObject {
     private static final double TOWARD = 0.5;
     private static final double BACK = -0.53;
     /** The six ways out of a cell: which way, and its face's four corners, by their bits, going round the way out. */
-    private static final int[][] WAYS = {{0, -1}, {0, 1}, {1, -1}, {1, 1}, {2, -1}, {2, 1}};
+    private int[][] ways() {
+        return new int[][] {{0, -1}, {0, 1}, {1, -1}, {1, 1}, {2, -1}, {2, 1}};
+    }
 
     /** The surface of what {@code map}'s cells label {@code what}, smoothed {@code smooth} times. */
     public Mesher.Mesh of(final TissueMap map, final int what, final int smooth) {
+        final int[][] ways = ways();
         final int[] n = map.counts();
         final Map<Long, Integer> number = new HashMap<>();
         final List<Float> points = new ArrayList<>();
@@ -35,7 +38,7 @@ public record TissueSurfaces() implements StatelessFunctionalObject {
                 continue;
             }
             final int[] at = {c % n[0], c / n[0] % n[1], c / (n[0] * n[1])};
-            for (final int[] way : WAYS) {
+            for (final int[] way : ways) {
                 final int[] next = at.clone();
                 next[way[0]] += way[1];
                 if (inside(next, n) && map.label((next[2] * n[1] + next[1]) * n[0] + next[0]) == what) {
