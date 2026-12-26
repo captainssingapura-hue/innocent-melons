@@ -1,7 +1,11 @@
 package com.example.fxsuite.qingming.structures;
 
 import hue.captains.singapura.tao.ontology.FunctionalObject;
+import com.example.fxsuite.avatar.build.Sites;
+import com.example.fxsuite.avatar.build.Town;
 import com.example.fxsuite.avatar.sim.Course;
+import com.example.fxsuite.avatar.sim.Land;
+import com.example.fxsuite.avatar.sim.Place;
 import com.example.fxsuite.avatar.sim.Vec2;
 import com.example.fxsuite.building.Atlas;
 import com.example.fxsuite.building.chinese.SongCityWall;
@@ -21,6 +25,7 @@ import com.example.fxsuite.historian.Years;
 import com.example.fxsuite.qingming.land.Reach;
 import com.example.fxsuite.qingming.land.Rivers;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -106,9 +111,22 @@ public final class Fixtures implements FunctionalObject {
         return atlas.problems();
     }
 
-    /** Everything on the map as pieces of the world, each standing on the reach's land. */
+    /**
+     * Everything on the map as pieces of the world, each standing on the reach's land where it is put, drawn by keys
+     * from {@link #KEYS} on in the order they were put: told to the drawing here, the implementations knowing nothing
+     * of keys.
+     */
     public List<Course.Piece> pieces() {
-        return atlas.pieces(Reach.INSTANCE.land(), KEYS);
+        final Land land = Reach.INSTANCE.land();
+        final List<Atlas.Fixture> all = fixtures();
+        Sites.register(KEYS, KEYS + all.size(), k -> all.get(k).structure().solids());
+        final List<Course.Piece> pieces = new ArrayList<>();
+        for (int k = 0; k < all.size(); k++) {
+            final Atlas.Fixture f = all.get(k);
+            pieces.add(Town.building(f.structure().solids(), new Place(f.x(), f.z(), land.height(f.x(), f.z()),
+                    f.yaw()), KEYS + k, f.structure().shape(), 1));
+        }
+        return pieces;
     }
 
     /**

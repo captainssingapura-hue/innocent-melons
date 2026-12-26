@@ -12,9 +12,9 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Keeps the layers apart, by what each file imports: the simulation, the viewpoint and the
- * sound are pure; only the device layer touches a sound library, and only one file of it
- * touches OpenAL, so the rest runs without it.
+ * Keeps the game's layers apart, by what each file imports: what flies and what is built on roads are worked out, not
+ * drawn and not heard; what is drawn is not heard; and OpenAL is touched by none of them, only by the sound's own
+ * module. The simulation's and the sound's layers are kept by tests of their own, in their modules.
  */
 class LayersTest {
 
@@ -24,14 +24,6 @@ class LayersTest {
     @Test
     void eachLayerImportsOnlyWhatItMay() throws IOException {
         final List<String> wrong = new ArrayList<>();
-        forbid(wrong, "sim", "javafx.", "javax.sound", "org.lwjgl", BASE + "look", BASE + "view",
-                BASE + "sound", BASE + "audio", BASE + "bench", BASE + "hear");
-        forbid(wrong, "view", "javafx.", "javax.sound", "org.lwjgl", BASE + "look", BASE + "sound",
-                BASE + "audio", BASE + "bench");
-        forbid(wrong, "sound", "javafx.", "javax.sound", "org.lwjgl", BASE + "look", BASE + "view",
-                BASE + "audio", BASE + "bench");
-        forbid(wrong, "audio", "javafx.", BASE + "look", BASE + "view", BASE + "bench");
-        forbid(wrong, "hear", "javafx.", "javax.sound", "org.lwjgl", BASE + "look", BASE + "bench");
         forbid(wrong, "air", "javafx.", "javax.sound", "org.lwjgl", BASE + "look", BASE + "view", BASE + "sound",
                 BASE + "audio", BASE + "bench", BASE + "hear");
         forbid(wrong, "look", "javax.sound", "org.lwjgl", BASE + "sound", BASE + "audio", BASE + "hear",
@@ -43,7 +35,7 @@ class LayersTest {
     }
 
     @Test
-    void onlyTheOpenAlOutputTouchesOpenAl() throws IOException {
+    void nothingOfTheGameTouchesOpenAlItself() throws IOException {
         final List<String> users = new ArrayList<>();
         try (Stream<Path> files = Files.walk(ROOT)) {
             for (final Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
@@ -52,7 +44,7 @@ class LayersTest {
                 }
             }
         }
-        assertEquals(List.of("OpenAlSpeakers.java"), users);
+        assertEquals(List.of(), users);
     }
 
     private static void forbid(final List<String> wrong, final String layer, final String... prefixes)

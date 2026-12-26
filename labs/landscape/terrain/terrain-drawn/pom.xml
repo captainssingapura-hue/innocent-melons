@@ -40,8 +40,12 @@
             <artifactId>tx-materials</artifactId>
             <exclusions>
                 <exclusion>
-                    <groupId>com.example.fxsuite</groupId>
-                    <artifactId>fxsuite-avatar-demo</artifactId>
+                    <groupId>melons.innocent.physics</groupId>
+                    <artifactId>world-sim</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>melons.innocent.sound</groupId>
+                    <artifactId>world-sound</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>

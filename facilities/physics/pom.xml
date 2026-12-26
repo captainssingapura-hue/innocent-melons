@@ -32,6 +32,8 @@
         <module>existences</module>
         <!-- The core engine, which reckons by them: a department's other part, with a pom of its own. -->
         <module>core-engine</module>
+        <!-- The first engine's simulation, taken out of the old game: what still walks and stands by it. -->
+        <module>world-sim</module>
     </modules>
 
     <dependencyManagement>

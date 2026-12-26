@@ -52,8 +52,17 @@
             <artifactId>vk-render</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.example.fxsuite</groupId>
-            <artifactId>fxsuite-avatar-demo</artifactId>
+            <groupId>melons.innocent.physics</groupId>
+            <artifactId>world-sim</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>world-sound</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <classifier>${javafx.classifier}</classifier>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

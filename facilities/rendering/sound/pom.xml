@@ -24,6 +24,8 @@
         <module>sound-voices</module>
         <!-- The machine's sound: the speakers through a cushion, a WAV file, or silence. -->
         <module>sound-device</module>
+        <!-- The first engine's sound, taken out of the old game: what is still heard by it. -->
+        <module>world-sound</module>
     </modules>
 
     <properties>

@@ -15,6 +15,8 @@
     </description>
 
     <modules>
+        <!-- what every bench's JavaFX window is made with -->
+        <module>bench-kit</module>
         <module>places</module>
         <module>test-kit</module>
     </modules>

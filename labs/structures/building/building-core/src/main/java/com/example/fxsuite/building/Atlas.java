@@ -1,11 +1,6 @@
 package com.example.fxsuite.building;
 
 import com.example.fxsuite.existence.Made;
-import com.example.fxsuite.avatar.build.Sites;
-import com.example.fxsuite.avatar.build.Town;
-import com.example.fxsuite.avatar.sim.Course;
-import com.example.fxsuite.avatar.sim.Land;
-import com.example.fxsuite.avatar.sim.Place;
 import com.example.fxsuite.historian.Civilization;
 import com.example.fxsuite.historian.Era;
 import com.example.fxsuite.historian.Years;
@@ -149,25 +144,5 @@ public final class Atlas<C extends Civilization, E extends Era<? super C>> {
             f.structure().problems().forEach(p -> problems.add(f.name() + ": " + p));
         }
         return problems;
-    }
-
-    /**
-     * Everything on it as pieces of a world, each standing on {@code land} where it is put, drawn by keys from
-     * {@code firstKey} on in the order they were put: told to the drawing here, the implementations knowing nothing of
-     * keys.
-     */
-    public List<Course.Piece> pieces(final Land land, final int firstKey) {
-        final List<Fixture> all = fixtures();
-        if (all.isEmpty()) {
-            return List.of();
-        }
-        Sites.register(firstKey, firstKey + all.size(), k -> all.get(k).structure().solids());
-        final List<Course.Piece> pieces = new ArrayList<>();
-        for (int k = 0; k < all.size(); k++) {
-            final Fixture f = all.get(k);
-            pieces.add(Town.building(f.structure().solids(), new Place(f.x(), f.z(), land.height(f.x(), f.z()),
-                    f.yaw()), firstKey + k, f.structure().shape(), 1));
-        }
-        return pieces;
     }
 }

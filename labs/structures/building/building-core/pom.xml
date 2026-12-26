@@ -37,9 +37,10 @@
             <artifactId>core</artifactId>
             <version>0.1.0</version>
         </dependency>
+        <!-- the first engine's simulation: what a building is to whoever walks into it -->
         <dependency>
-            <groupId>com.example.fxsuite</groupId>
-            <artifactId>fxsuite-avatar-demo</artifactId>
+            <groupId>melons.innocent.physics</groupId>
+            <artifactId>world-sim</artifactId>
         </dependency>
         <dependency>
             <groupId>com.example.fxsuite</groupId>

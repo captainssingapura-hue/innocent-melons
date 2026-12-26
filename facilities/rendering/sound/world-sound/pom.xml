@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.sound</groupId>
+        <artifactId>sound</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>world-sound</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The first engine's sound: footsteps, engines, guns and blasts made by code (sound), what of it is heard of a
+        world as it is played (hear), and the machine's speakers, by OpenAL or Java's own (audio). Taken out of the engine
+        (avatar-demo) whole, its packages kept, so all that built from them builds as it did. The sound engine beside it
+        is what replaces it, a sound at a time.
+    </description>
+
+    <properties>
+        <!-- the optional OpenAL output; without it the sound falls back to Java Sound -->
+        <lwjgl.version>3.4.3</lwjgl.version>
+        <lwjgl.natives>natives-windows</lwjgl.natives>
+    </properties>
+
+    <dependencies>
+        <!-- what happens in the world, which is what is heard -->
+        <dependency>
+            <groupId>melons.innocent.physics</groupId>
+            <artifactId>world-sim</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- OpenAL, through LWJGL, with its native libraries (OpenAL Soft included) -->
+        <dependency>
+            <groupId>org.lwjgl</groupId>
+            <artifactId>lwjgl</artifactId>
+            <version>${lwjgl.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.lwjgl</groupId>
+            <artifactId>lwjgl-openal</artifactId>
+            <version>${lwjgl.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.lwjgl</groupId>
+            <artifactId>lwjgl</artifactId>
+            <version>${lwjgl.version}</version>
+            <classifier>${lwjgl.natives}</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.lwjgl</groupId>
+            <artifactId>lwjgl-openal</artifactId>
+            <version>${lwjgl.version}</version>
+            <classifier>${lwjgl.natives}</classifier>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.11.3</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

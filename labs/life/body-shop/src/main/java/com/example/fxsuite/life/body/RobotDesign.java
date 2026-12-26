@@ -5,7 +5,7 @@ import java.util.Locale;
 /**
  * A humanoid robot's own parts, as designed: its spine, its chest and its head, each a few numbers, the frame drawn
  * from them ({@link RobotFrame}); every other part of it the skeleton's bones in metal. Refined on the robot parts
- * bench ({@link RobotPartsBench}), which reads a design out as code to be set here as the default. Nothing stored:
+ * bench ({@code RobotPartsBench}), which reads a design out as code to be set here as the default. Nothing stored:
  * the numbers are the design.
  *
  * @param spine its spine, from the pelvis up to the head

@@ -7,6 +7,7 @@ import com.example.fxsuite.avatar.look.DrawnDemo;
 import com.example.fxsuite.avatar.look.Figure;
 import com.example.fxsuite.avatar.look.Figures;
 import com.example.fxsuite.avatar.look.Gait;
+import com.example.fxsuite.avatar.look.TerrainModel;
 import com.example.fxsuite.avatar.look.Sight;
 import com.example.fxsuite.avatar.look.Guns;
 import com.example.fxsuite.avatar.look.Pose;
@@ -730,7 +731,9 @@ public final class Game {
                 frame(seconds);
                 final long work = System.nanoTime() - began;
                 if (slowFrames.on()) {
-                    slowFrames.done(work, drawingNanos, world.landWork(), seenAt);
+                    final TerrainModel.Work land = world.landWork();
+                    slowFrames.done(work, drawingNanos, land == null ? "" : land.said(), land == null ? 0 : land.speed,
+                            seenAt);
                 }
                 final FrameTimes.Summary summary = frameTimes.frame(now, work);
                 if (summary != null) {

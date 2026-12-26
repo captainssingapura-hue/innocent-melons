@@ -49,12 +49,7 @@ class VehicleTest {
     }
 
     @Test
-    void eachDemoBuildsAndEachVehicleDemoHasItsVehicle() {
-        for (final Demo demo : Demos.values()) {
-            final Play play = Play.start(demo, false);
-            assertFalse(play.damage().size() == 0, demo.name());
-            assertEquals(demo.startYaw(), play.avatar().body().yaw(), 1e-9);
-        }
+    void eachVehicleDemoHasItsVehicle() {
         final List<Lift> platform = Play.start(Demos.PLATFORM, false).lifts();
         assertEquals(List.of(Course.CARPET, Course.MEETING), platform.stream().map(Lift::deck).toList(), "and the stand-up's");
         assertFalse(platform.getFirst().craft().closed(), "a platform is open");

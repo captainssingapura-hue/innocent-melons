@@ -5,10 +5,10 @@ package com.example.fxsuite.avatar.look;
  * box rig's two-part arms, in the torso's own frame (x to the right, y down, z ahead, from
  * between the hips), so a lean or a bank of the whole body changes nothing here. Pure maths.
  *
- * <p>The joints turn as {@link BoxRig} turns them: an arm hangs from its shoulder, swings
+ * <p>The joints turn as {@code BoxRig} turns them: an arm hangs from its shoulder, swings
  * forward about x, spreads out to its side about z, and twists about its own length (y),
  * which turns the way its elbow bends; the forearm bends forward about x at the elbow,
- * {@link #UPPER} down the arm; the hand is {@link Arsenal#HAND} down the forearm. Angles come
+ * {@link #UPPER} down the arm; the hand is {@link Stature#HAND} down the forearm. Angles come
  * as {swing, spread, elbow, twist}.
  */
 final class Reach {
@@ -50,7 +50,7 @@ final class Reach {
     /** Where an arm's hand is, in the torso's frame. */
     static double[] hand(final boolean left, final double swing, final double spread, final double elbow,
                          final double twist) {
-        return point(left, swing, spread, elbow, twist, new double[] {0, Arsenal.HAND, 0});
+        return point(left, swing, spread, elbow, twist, new double[] {0, Stature.HAND, 0});
     }
 
     /** Where an untwisted arm's hand is, in the torso's frame. */
@@ -73,7 +73,7 @@ final class Reach {
      * as what it holds does, and never turns about.
      */
     static double[] solve(final boolean left, final double[] target) {
-        final double lower = Arsenal.HAND;
+        final double lower = Stature.HAND;
         final double[] shoulder = {left ? -SHOULDER_OUT : SHOULDER_OUT, -SHOULDER_UP, 0};
         final double[] toTarget = minus(target, shoulder);
         final double reach = Math.min(UPPER + lower - 1e-6,
