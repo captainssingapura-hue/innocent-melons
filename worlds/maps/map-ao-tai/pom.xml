@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.maps</groupId>
+        <artifactId>maps</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>map-ao-tai</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The base map of the Ao-Tai ridge: the base its walk opens, its land from the same elevation data and the same list
+        of what is built there, with its peaks named as they are written on the spot, and its crest. What is designed
+        for the ridge is laid over it, from modules of their own.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.maps</groupId>
+            <artifactId>map-real</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.demos</groupId>
+            <artifactId>the-ao-tai-ridge</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <!-- mvn -f worlds/maps/pom.xml -pl map-ao-tai exec:java opens the map -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>melons.innocent.maps.aotai.AoTaiMap</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

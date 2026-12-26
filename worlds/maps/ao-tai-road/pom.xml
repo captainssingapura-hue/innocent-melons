@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.maps</groupId>
+        <artifactId>maps</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>ao-tai-road</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The road along the Ao-Tai ridge, designed on the ridge's base map before anything of it is built: so far its
+        heights, planned roughly against the crest's.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.maps</groupId>
+            <artifactId>map-ao-tai</artifactId>
+        </dependency>
+        <!-- what a section's groundwork is specified in -->
+        <dependency>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-roads</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- what a road is specified in, and its checks; and the standards roads are built to -->
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-sections</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-standard</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <!-- mvn -f worlds/maps/pom.xml -pl ao-tai-road exec:java opens the map -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>melons.innocent.maps.aotai.road.AoTaiRoadMap</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
