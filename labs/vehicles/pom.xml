@@ -36,6 +36,8 @@
         <module>vh-drawn</module>
         <!-- The gate: CQ's basic rules over every module here, in the build that breaks them. -->
         <module>vh-qc</module>
+        <!-- The Land Vehicle Department: the vehicles lab, and the platform cars, pickups and trucks are built on. -->
+        <module>land-vehicles</module>
     </modules>
 
     <dependencyManagement>

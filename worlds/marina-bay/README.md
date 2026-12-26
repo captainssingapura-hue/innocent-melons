@@ -38,7 +38,7 @@ java -jar worlds/marina-bay/bay-world/target/marina-bay.jar bay
 
 The avatar starts by the water, facing Marina Bay Sands. The business district lies to the south-west, Marina Centre
 and City Hall to the north. Press J to put on the jet-pack and F to fly; Tab or the menu bar goes back to the
-choice of demos. The full list of controls is in the [avatar demo's README](../avatar-demo/README.md).
+choice of demos. The full list of controls is in the [avatar demo's README](../../old/avatar-demo/README.md).
 
 **The bay's bench**: one tower at a time, where it stands, to look at and look into.
 

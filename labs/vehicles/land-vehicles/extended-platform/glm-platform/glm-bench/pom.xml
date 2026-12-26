@@ -15,7 +15,7 @@
     <description>
         The GLM bench: the platform put together and drawn on the card, looked at from any side in whatever light is
         set; a JavaFX window beside it to show or hide each group of its parts and choose what each is finished in.
-        mvn -pl land-vehicles/extended-platform/glm-platform/glm-bench exec:java
+        mvn -pl labs/vehicles/land-vehicles/extended-platform/glm-platform/glm-bench exec:java
     </description>
 
     <dependencies>
@@ -50,7 +50,7 @@
                 <artifactId>maven-source-plugin</artifactId>
             </plugin>
             <plugin>
-                <!-- mvn -pl land-vehicles/extended-platform/glm-platform/glm-bench exec:java opens the bench; exec:java@walk walks round it -->
+                <!-- mvn -pl labs/vehicles/land-vehicles/extended-platform/glm-platform/glm-bench exec:java opens the bench; exec:java@walk walks round it -->
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>

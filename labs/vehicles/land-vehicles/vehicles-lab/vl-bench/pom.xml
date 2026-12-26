@@ -15,7 +15,7 @@
     <description>
         The vehicles bench: a vehicle on level ground looked at on the card from any side, in whatever light is set;
         a JavaFX window beside it to choose each of its finishes and the colour of its paint, and to turn its bars.
-        mvn -pl land-vehicles/vehicles-lab/vl-bench exec:java
+        mvn -pl labs/vehicles/land-vehicles/vehicles-lab/vl-bench exec:java
     </description>
 
     <dependencies>
@@ -41,7 +41,7 @@
                 <artifactId>maven-source-plugin</artifactId>
             </plugin>
             <plugin>
-                <!-- mvn -pl land-vehicles/vehicles-lab/vl-bench exec:java opens the bench -->
+                <!-- mvn -pl labs/vehicles/land-vehicles/vehicles-lab/vl-bench exec:java opens the bench -->
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>
