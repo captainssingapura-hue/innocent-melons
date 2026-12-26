@@ -6,6 +6,7 @@ import melons.innocent.bodyshop.existences.BumperParts;
 import melons.innocent.bodyshop.spec.Bumper;
 import melons.innocent.bodyshop.spec.BumperHolds;
 import melons.innocent.bodyshop.spec.Traced;
+import melons.innocent.vehiclelab.forms.Blocks;
 import melons.innocent.vehiclelab.forms.Plate;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.forms.Spot;

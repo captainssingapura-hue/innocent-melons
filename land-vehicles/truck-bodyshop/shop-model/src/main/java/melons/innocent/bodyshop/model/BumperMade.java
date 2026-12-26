@@ -11,7 +11,10 @@ import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Joining;
+import melons.innocent.glm.core.Joint;
 import melons.innocent.glm.core.Material;
+import melons.innocent.glm.core.Piece;
+import melons.innocent.glm.core.Pieced;
 import melons.innocent.glm.core.Platform;
 import melons.innocent.vehiclelab.forms.Spot;
 

@@ -10,7 +10,10 @@ import melons.innocent.bodyshop.spec.CargoBed;
 import melons.innocent.bodyshop.spec.CellBar;
 import melons.innocent.bodyshop.spec.Cut;
 import melons.innocent.bodyshop.spec.Place;
+import melons.innocent.glm.core.Joint;
 import melons.innocent.glm.core.Material;
+import melons.innocent.glm.core.Piece;
+import melons.innocent.vehiclelab.forms.Blocks;
 import melons.innocent.vehiclelab.forms.Outlines;
 import melons.innocent.vehiclelab.forms.Spot;
 

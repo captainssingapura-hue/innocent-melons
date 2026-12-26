@@ -17,7 +17,8 @@
         parts that either may use are in xp-axles, and a driveline's in xp-driveline, made to whatever points a
         platform gives; an engine's and a gearbox's, made to their figures, in xp-engine
         and xp-gearbox; what cools it in xp-cooling, what takes its burnt gas in xp-exhaust; tanks and batteries in
-        xp-stores; what draws a trailer in xp-coupling; how any of them runs is in xp-running.
+        xp-stores; what draws a trailer in xp-coupling; what is sat on, in a car or a truck,
+        in xp-seats, and what either is steered by in xp-controls; how any of them runs is in xp-running.
     </description>
 
     <properties>
@@ -45,6 +46,10 @@
         <module>xp-stores</module>
         <!-- What a vehicle draws a trailer by, each part made to its own figures. No card, no window. -->
         <module>xp-coupling</module>
+        <!-- What is sat on in a vehicle, car or truck, each part made to its own figures. No card, no window. -->
+        <module>xp-seats</module>
+        <!-- What a vehicle is steered by, car, pickup or truck, each part made to its own figures. No card, no window. -->
+        <module>xp-controls</module>
         <!-- A vehicle running, as figures alone: its engine, its converter, its gears and the road. No card, no window. -->
         <module>xp-running</module>
         <!-- An engine by itself, whatever it is: its parts turning, how hard it pulls and what it sounds like. -->

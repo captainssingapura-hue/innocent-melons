@@ -2,6 +2,9 @@ package melons.innocent.bodyshop.model;
 
 import melons.innocent.bodyshop.spec.CargoBed;
 import melons.innocent.glm.core.Assembled;
+import melons.innocent.glm.core.Joint;
+import melons.innocent.glm.core.Piece;
+import melons.innocent.glm.core.Pieced;
 import melons.innocent.glm.core.Platform;
 
 import java.util.ArrayList;

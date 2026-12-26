@@ -1,7 +1,14 @@
 package melons.innocent.bodyshop.spec;
 
 import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.bodyshop.existences.CabParts;
+import melons.innocent.extended.controls.SteeringLines;
+import melons.innocent.extended.controls.SteeringSizes;
+import melons.innocent.extended.seats.TruckSeatLines;
+import melons.innocent.extended.seats.TruckSeatRoom;
+
+import java.util.List;
 
 /**
  * What is inside a truck's cab, as far as it is said: two seats alike, and what the driver steers and drives by; from
@@ -13,7 +20,7 @@ import melons.innocent.bodyshop.existences.CabParts;
  * @param steering what they steer by
  * @param pedals   what they have their feet on
  */
-public record CabInside(SafetyCell cell, DriverPlace driver, SeatLines seat, SteeringLines steering,
+public record CabInside(SafetyCell cell, DriverPlace driver, TruckSeatLines seat, SteeringLines steering,
                         PedalLines pedals) {
 
     /** That of the cab {@code cell} is of. */
@@ -22,7 +29,9 @@ public record CabInside(SafetyCell cell, DriverPlace driver, SeatLines seat, Ste
     }
 
     private CabInside(final SafetyCell cell, final DriverPlace driver) {
-        this(cell, driver, new SeatLines(driver.hip()), new SteeringLines(driver.wheel()),
+        this(cell, driver, new TruckSeatLines(new Vec3(driver.hip().across(),
+                driver.hip().up(), driver.hip().along())), new SteeringSizes()
+                .truck(new Vec3(driver.wheel().across(), driver.wheel().up(), driver.wheel().along())),
                 new PedalLines(driver.heel()));
     }
 
@@ -46,6 +55,14 @@ public record CabInside(SafetyCell cell, DriverPlace driver, SeatLines seat, Ste
     /** How high the crossmembers' middles are, that what bears a seat is between. */
     public double under() {
         return cell.under().crossUp();
+    }
+
+    /** What its seats stand in: each is borne between the two crossmembers furthest ahead. */
+    public TruckSeatRoom room() {
+        final List<Double> across = cell.floor().across();
+        final double half = cell.sections().across().wide() / 2;
+        return new TruckSeatRoom(floor(), driver.heel().up(), under(), cell.sections().across().deep(),
+                across.get(across.size() - 2) + half, across.getLast() - half);
     }
 
     /** How thick the walls of {@code part} are. */

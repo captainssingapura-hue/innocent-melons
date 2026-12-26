@@ -1,8 +1,11 @@
 package melons.innocent.bodyshop.model;
 
-import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.bodyshop.spec.CabInside;
-import melons.innocent.glm.core.Mirrored;
+import melons.innocent.bodyshop.spec.SafetyCell;
+import melons.innocent.extended.controls.OnTheLeft;
+import melons.innocent.extended.seats.TruckSeatMade;
+import melons.innocent.glm.core.Joint;
+import melons.innocent.glm.core.Piece;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,9 +20,9 @@ import java.util.stream.Stream;
 record InsideMade(CabInside inside) {
 
     List<Piece> pieces() {
-        final List<Piece> all = new ArrayList<>(new SeatMade(inside).pieces());
-        Stream.concat(new SteeringMade(inside).pieces().stream(), new PedalsMade(inside).pieces().stream())
-                .map(this::left).forEach(all::add);
+        final List<Piece> all = new ArrayList<>(seats().pieces());
+        Stream.concat(new TruckSteering(inside).pieces().stream(), new PedalsMade(inside).pieces().stream())
+                .map(new OnTheLeft()::of).forEach(all::add);
         if (sleeps()) {
             all.addAll(new BunkMade(inside).pieces());
         }
@@ -27,26 +30,21 @@ record InsideMade(CabInside inside) {
     }
 
     List<Joint> joints() {
-        final List<Joint> all = new ArrayList<>(new SeatMade(inside).joints());
-        Stream.concat(new SteeringMade(inside).joints().stream(), new PedalsMade(inside).joints().stream())
-                .map(this::left).forEach(all::add);
+        final List<Joint> all = new ArrayList<>(seats()
+                .joints(SafetyCell.ROOT, SkinMade.FLOOR));
+        Stream.concat(new TruckSteering(inside).joints().stream(), new PedalsMade(inside).joints().stream())
+                .map(new OnTheLeft()::of).forEach(all::add);
         if (sleeps()) {
             all.addAll(new BunkMade(inside).joints());
         }
         return all;
     }
 
+    private TruckSeatMade seats() {
+        return new TruckSeatMade(inside.seat(), inside.room(), inside::thick);
+    }
+
     private boolean sleeps() {
         return inside.cell().sleeper().isPresent();
-    }
-
-    private Piece left(final Piece right) {
-        return new Piece(right.name(), right.group(), right.kind(), false, right.of(), new Mirrored(right.form())
-                .mesh());
-    }
-
-    private Joint left(final Joint right) {
-        final Vec3 at = right.at();
-        return new Joint(right.carrier(), right.carried(), new Vec3(-at.x(), at.y(), at.z()), right.joining());
     }
 }

@@ -31,6 +31,14 @@
             <artifactId>xp-existences</artifactId>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-seats</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-controls</artifactId>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.glm</groupId>
             <artifactId>glm-core</artifactId>
         </dependency>

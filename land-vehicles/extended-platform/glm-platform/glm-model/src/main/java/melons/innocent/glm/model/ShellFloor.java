@@ -25,8 +25,6 @@ record ShellFloor(ShellLines lines, Sheets sheets, List<Vec3> rails) {
     private static final Section CROSS = new Section(7, 5, 8);
     private static final Section RAIL = new Section(8, 12, 8);
     private static final Section LONGITUDINAL = new Section(8, 7, 8);
-    /** Where the seats' cross members run across the floor. */
-    private static final List<Double> SEATS = List.of(-100.0, -165.0);
 
     /** Its panels and members. */
     List<Mesh> meshes() {
@@ -39,7 +37,7 @@ record ShellFloor(ShellLines lines, Sheets sheets, List<Vec3> rails) {
             made.add(sheets.upright(side * t, lines.bulkhead(), floor, lines.heel(), lines.tunnelY()));
             made.add(sheets.member(sheets.sided(List.of(new Vec3(lines.sill(), 31, lines.bulkhead()),
                     new Vec3(lines.sill(), 31, lines.arch(lines.proportions().back()))), side), SILL));
-            for (final double z : SEATS) {
+            for (final double z : lines.crosses()) {
                 made.add(sheets.member(sheets.sided(List.of(new Vec3(t, floor + 2.5, z), new Vec3(in, floor + 2.5,
                         z)), side), CROSS));
             }
@@ -56,7 +54,7 @@ record ShellFloor(ShellLines lines, Sheets sheets, List<Vec3> rails) {
     private Mesh longitudinal(final int side) {
         final Vec3 end = rails.getLast();
         final List<Vec3> through = List.of(end, new Vec3(end.x() + 2, lines.floor() - 4, end.z() - 33),
-                new Vec3(end.x() + 3, lines.floor() - 4.5, SEATS.getLast()));
+                new Vec3(end.x() + 3, lines.floor() - 4.5, lines.crosses().getLast()));
         return sheets.member(sheets.sided(through, side), List.of(RAIL, LONGITUDINAL, LONGITUDINAL));
     }
 

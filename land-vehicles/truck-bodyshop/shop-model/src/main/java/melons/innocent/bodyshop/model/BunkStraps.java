@@ -8,7 +8,10 @@ import melons.innocent.bodyshop.spec.BunkLines;
 import melons.innocent.bodyshop.spec.CabInside;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Joining;
+import melons.innocent.glm.core.Joint;
 import melons.innocent.glm.core.Material;
+import melons.innocent.glm.core.Piece;
+import melons.innocent.vehiclelab.forms.Blocks;
 import melons.innocent.vehiclelab.forms.Plate;
 import melons.innocent.vehiclelab.forms.Spot;
 

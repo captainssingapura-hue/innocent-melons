@@ -7,6 +7,7 @@ import melons.innocent.bodyshop.spec.CowlLines;
 import melons.innocent.bodyshop.spec.Place;
 import melons.innocent.bodyshop.spec.RoofLines;
 import melons.innocent.bodyshop.spec.Traced;
+import melons.innocent.vehiclelab.forms.Blocks;
 import melons.innocent.vehiclelab.forms.Plate;
 import melons.innocent.vehiclelab.forms.Pressing;
 import melons.innocent.vehiclelab.forms.Spot;

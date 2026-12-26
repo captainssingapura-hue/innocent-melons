@@ -32,7 +32,8 @@ record Cars(CarRiding riding, Consumer<Gripped> told, Below below) implements Ro
         return List.of("In the card's window, the car from the keyboard:", "  W: throttle", "  S: brake",
                 "  A, D: steer it left and right", "  Space: the handbrake", "  E, Q: a gear up and down (manual"
                 + " from then on)", "  R: set it on the road's middle, facing along it",
-                "  V: the view from the driver's seat, and back", "  Left, Right: look round it; C: back behind",
+                "  V: the view from the driver's seat, and back", "  Left, Right: look round it,"
+                + " or round from the seat; C: ahead again",
                 "  mouse: look up or down", "  scroll: the camera nearer or further");
     }
 }

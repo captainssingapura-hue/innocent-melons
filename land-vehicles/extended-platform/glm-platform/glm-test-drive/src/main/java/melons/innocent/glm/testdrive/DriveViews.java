@@ -6,13 +6,15 @@ import com.example.fxsuite.vulkan.flight.Chasing;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.extended.seats.DriversEyes;
 
 /**
  * The views the car is driven in, as the avatar engine's own driving has them, as racing games do: C goes to the next,
- * in turn, chase far, chase near, the hood, the cockpit, the bumper; V to the driver's seat, and back to the view it was
- * in; R held looks back, from the hood and the bumper over the car's back. Behind it, the chase camera swings round
- * with Q and E and looks up and down with the mouse; from on it, the view is the car's alone, ahead as it heads and
- * tipped as it is. Told what each step pressed and held, so a run kept and played again is seen the same.
+ * in turn, chase far, chase near, the hood, the cockpit, the bumper; V to the driver's seat, and back to the view it
+ * was in; R held looks back, from the hood and the bumper over the car's back. Behind it, the chase camera swings
+ * round with Q and E and looks up and down with the mouse, and so does the driver turn their head ({@link
+ * DriversEyes}); from its hood and its bumper, the view is the car's alone, ahead as it heads and tipped as it is.
+ * Told what each step pressed and held, so a run kept and played again is seen the same.
  */
 final class DriveViews {
 
@@ -44,28 +46,32 @@ final class DriveViews {
     /** The near chase: so much of the far one's distance, looking down so far. */
     private static final double NEAR = 0.75;
     private static final double NEAR_DOWN = 10;
+    /** How far down the chase camera looks to begin with; how far up or down its driver may look at most. */
+    static final double LEVEL = 10;
+    private static final double STEEPEST = 60;
     /** From on it: looking this far down, as wide a lens, from this near. */
     private static final double DOWN = 3;
     private static final double WIDE = 65;
     private static final double CLOSE = 5;
     /**
      * Where each view on it is, in the car's frame from its front axle's middle on the ground: the hood's, over the
-     * engine's trim, short of the windscreen; the driver's eyes, on the left, behind the front axle; the bumper's, low
-     * at its nose; and, looking back, the hood's over its tail.
+     * engine's trim, short of the windscreen; the bumper's, low at its nose; and, looking back, the hood's over
+     * its tail.
      */
     private static final Vec3 HOOD = new Vec3(0, 125, -45);
-    private static final Vec3 EYES = new Vec3(-40, 130, -115);
     private static final Vec3 BUMPER = new Vec3(0, 45, 105);
     private static final Vec3 TAIL = new Vec3(0, 125, -395);
 
     private final GlmChassis chassis;
+    private final DriversEyes eyes;
     private View view;
     private View beforeCockpit;
     private boolean back;
 
-    /** {@code chassis}'s views, beginning in {@code first}. */
-    DriveViews(final GlmChassis chassis, final View first) {
+    /** {@code chassis}'s views, its driver's eyes at {@code eyes}, beginning in {@code first}. */
+    DriveViews(final GlmChassis chassis, final DriversEyes eyes, final View first) {
         this.chassis = chassis;
+        this.eyes = eyes;
         this.view = first;
         this.beforeCockpit = first == View.COCKPIT ? View.CHASE_FAR : first;
     }
@@ -102,9 +108,10 @@ final class DriveViews {
             case CHASE_FAR -> behind(chasing).camera(head, at.yaw(), (x, z) -> floor);
             case CHASE_NEAR -> behind(new Chasing(chasing.round(), NEAR_DOWN, chasing.distance() * NEAR))
                     .camera(head, at.yaw(), (x, z) -> floor);
-            case HOOD -> onIt(back ? TAIL : HOOD, at, tilt, roll);
-            case COCKPIT -> onIt(EYES, at, tilt, roll);
-            case BUMPER -> onIt(back ? new Vec3(0, BUMPER.y(), TAIL.z() - 20) : BUMPER, at, tilt, roll);
+            case HOOD -> onIt(back ? TAIL : HOOD, back ? 180 : 0, DOWN, chassis.carried(at, tilt, roll));
+            case COCKPIT -> seated(chasing, chassis.carried(at, tilt, roll));
+            case BUMPER -> onIt(back ? new Vec3(0, BUMPER.y(), TAIL.z() - 20) : BUMPER, back ? 180 : 0, DOWN,
+                    chassis.carried(at, tilt, roll));
         };
     }
 
@@ -113,11 +120,15 @@ final class DriveViews {
         return back ? new Chasing(chasing.round() + 180, chasing.down(), chasing.distance()) : chasing;
     }
 
-    /** From {@code eye} on the car, looking ahead as it heads, a little down; or back. */
-    private Camera onIt(final Vec3 eye, final Place at, final double tilt, final double roll) {
-        final Mat4 car = chassis.carried(at, tilt, roll);
-        final double down = Math.toRadians(DOWN);
-        final Vec3 ahead = way(car, new Vec3(0, -Math.sin(down), (back ? -1 : 1) * Math.cos(down))).unit();
+    /** From its driver's seat, their head turned as far as {@code chasing} is swung round and tilted; or back. */
+    private Camera seated(final Chasing chasing, final Mat4 car) {
+        final double round = chasing.round() + (back ? 180 : 0);
+        return onIt(eyes.turned(round), round, Math.clamp(DOWN + chasing.down() - LEVEL, -STEEPEST, STEEPEST), car);
+    }
+
+    /** From {@code eye} on {@code car}, looking so far round to the right from ahead, and so far down. */
+    private Camera onIt(final Vec3 eye, final double round, final double down, final Mat4 car) {
+        final Vec3 ahead = way(car, eyes.looking(round, down)).unit();
         final Vec3 right = way(car, new Vec3(0, 1, 0)).cross(ahead).unit();
         return new Camera(point(car, eye), right, ahead.cross(right), ahead, WIDE, CLOSE);
     }

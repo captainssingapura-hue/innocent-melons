@@ -1,26 +1,35 @@
 package melons.innocent.glm.testdrive;
 
 import com.example.fxsuite.vulkan.space.Mat4;
+import melons.innocent.extended.controls.HandWheel;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Side;
 import melons.innocent.glm.model.Proportions;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * How each part at the car's wheels moves as it is driven, in the car's own frame: a front corner, its wheel carrier,
  * hub, brake disc, shield and caliper and its wheel and tyre, steered about a line upright through its wheel's middle,
  * as far as the front wheels are turned; and at each wheel its hub, brake disc, wheel and tyre turning about its axle
- * as far as the car has rolled, the tyre's round its own radius. Every other part stays where it is.
+ * as far as the car has rolled, the tyre's round its own radius; and its steering wheel, where it has one, turning with
+ * the front wheels. Every other part stays where it is.
  *
  * @param proportions the car's figures
+ * @param wheel       how its steering wheel turns, if it has one
  */
-public record Wheeling(Proportions proportions) {
+public record Wheeling(Proportions proportions, Optional<HandWheel> wheel) {
 
     /** The parts a front corner's steering turns; and those of them that turn with the wheel. */
     private static final List<String> STEERED = List.of("wheel carrier", "hub", "brake disc", "brake shield",
             "brake caliper", "wheel", "tyre");
     private static final List<String> SPINNING = List.of("hub", "brake disc", "wheel", "tyre");
+
+    /** A car's with no steering wheel. */
+    public Wheeling(final Proportions proportions) {
+        this(proportions, Optional.empty());
+    }
 
     /**
      * How far {@code part} has moved, the front wheels turned {@code steer} degrees to the right and the car rolled
@@ -32,7 +41,7 @@ public record Wheeling(Proportions proportions) {
         final boolean front = name.startsWith("front ");
         final String what = front ? name.substring("front ".length()) : name;
         if (!STEERED.contains(what)) {
-            return new Mat4();
+            return wheel.filter(w -> w.turns(part.part())).map(w -> w.turned(steer)).orElseGet(Mat4::new);
         }
         final double x = (part.side() == Side.LEFT ? -1 : 1) * proportions.halfTrack();
         final double y = proportions.tyre();

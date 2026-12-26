@@ -9,13 +9,18 @@ import melons.innocent.bodyshop.spec.CabSkins;
 import melons.innocent.bodyshop.spec.CabStance;
 import melons.innocent.bodyshop.spec.InsideWalls;
 import melons.innocent.bodyshop.spec.SafetyCell;
+import melons.innocent.extended.existences.ControlParts;
+import melons.innocent.extended.existences.SeatParts;
+import melons.innocent.extended.existences.VehicleParts;
 import melons.innocent.frame.spec.CabKind;
+import melons.innocent.glm.core.Piece;
 import melons.innocent.glm.core.Shared;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +43,7 @@ class InsideMadeTest {
     @EnumSource(CabKind.class)
     void everyKindThereAndEveryPartAtWhatItIsJoinedTo(final CabKind kind) {
         final InsideMade made = new InsideMade(new CabInside(new SafetyCell(kind)));
-        assertEquals(new InsideParts().tree().leaves().stream().filter(k -> kind == CabKind.SLEEPER
+        assertEquals(kinds().stream().filter(k -> kind == CabKind.SLEEPER
                 || !(k.parent() instanceof InsideParts.Sleeping)).count(), made.pieces().stream().map(Piece::kind)
                 .distinct().count());
         final Stood stood = new Stood(new CabMade(new SafetyCell(kind), true).assembled());
@@ -57,7 +62,7 @@ class InsideMadeTest {
     @ValueSource(doubles = {0.1, 1.2})
     void howeverThick(final double thick) {
         SafetyCell cell = new SafetyCell(CabKind.SLEEPER);
-        for (final Leaf<?> part : new InsideParts().tree().leaves()) {
+        for (final Leaf<?> part : kinds()) {
             if (new InsideWalls().has(part)) {
                 cell = cell.thickened(part, thick);
             }
@@ -71,6 +76,15 @@ class InsideMadeTest {
     void whereverTheSeatsAre(final double along, final double up) {
         assertEquals(List.of(), met(new CabInside(new SafetyCell(CabKind.SLEEPER)).moved(along, up)));
         assertEquals(List.of(), met(new CabInside(new SafetyCell()).moved(along, up)));
+    }
+
+    /** What is inside a cab of its own, what a truck's seat is made of, and what it is steered by. */
+    private List<Leaf<?>> kinds() {
+        final List<Leaf<?>> all = new ArrayList<>(new InsideParts().tree().leaves());
+        new VehicleParts().tree().under(new SeatParts.Seats()).stream()
+                .filter(k -> !(k.parent() instanceof SeatParts.CarSeat)).forEach(all::add);
+        all.addAll(new VehicleParts().tree().under(new ControlParts.SteeringControl()));
+        return all;
     }
 
     /** Which of what is inside are in one another, or in what is round them. */

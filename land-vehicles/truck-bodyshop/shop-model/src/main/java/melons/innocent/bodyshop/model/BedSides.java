@@ -8,7 +8,10 @@ import melons.innocent.bodyshop.spec.CellBar;
 import melons.innocent.bodyshop.spec.Cut;
 import melons.innocent.bodyshop.spec.Place;
 import melons.innocent.glm.core.Joining;
+import melons.innocent.glm.core.Joint;
 import melons.innocent.glm.core.Material;
+import melons.innocent.glm.core.Piece;
+import melons.innocent.vehiclelab.forms.Blocks;
 
 import java.util.ArrayList;
 import java.util.List;

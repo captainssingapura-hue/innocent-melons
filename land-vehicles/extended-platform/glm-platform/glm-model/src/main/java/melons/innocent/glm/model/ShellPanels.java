@@ -54,6 +54,7 @@ record ShellPanels(ShellLines lines) {
         final Map<String, Vec3> points = new LinkedHashMap<>();
         points.put("underbody", new Vec3(0, floor, z));
         points.put("bonnet", new Bonnet(lines.lines()).hinge());
+        points.put(SantanaSteering.PLACE, new SantanaSteering(lines).place());
         return PRESSED.part("bulkhead", Group.BODYWORK, false, points,
                 new Shapes(16).joined(List.of(SHEETS.across(z, outline, List.of()),
                         SHEETS.level(top, -across, z, across, z + SCUTTLE))));
