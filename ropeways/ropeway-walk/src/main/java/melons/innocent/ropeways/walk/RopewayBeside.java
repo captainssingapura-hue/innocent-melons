@@ -25,14 +25,12 @@ import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
-import melons.innocent.grounds.walk.Meshed;
 import melons.innocent.grounds.walk.Standing;
 import melons.innocent.grounds.works.Besides;
 import melons.innocent.grounds.works.Within;
 import melons.innocent.ropeways.machine.Ropeway;
 import melons.innocent.ropeways.scene.RopewayInScene;
 
-import melons.innocent.towers.walk.Stand;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,7 +40,8 @@ import java.util.TreeMap;
 import java.util.function.Supplier;
 
 /**
- * A ropeway beside whatever is composed on a base. In the scene: its two stations' halls and its towers' shafts, and
+ * A ropeway beside whatever is composed on a base; its two stations are buildings, sited with the base's others
+ * ({@link Halls}), and no part of this. In the scene: its towers' shafts, and
  * of its carriers those near anybody or ridden, set each tick where the timetable has them, so whoever steps into a
  * cabin or onto a chair is carried. On the card: the rope, the towers and the wheels as one mesh, and every carrier
  * a copy of one, wherever it is along the line, near anybody or not.
@@ -54,7 +53,9 @@ import java.util.function.Supplier;
 public record RopewayBeside(RopewayInScene in, Vec3 paint, Clock clock) implements Besides {
 
     /** How near anybody a carrier is a thing of the scene, in centimetres. */
-    private static final double NEAR = 4_000;
+    private static final double NEAR = 2_500;
+    /** Every how many ticks carriers nobody rides are set in the scene. */
+    private static final int SELDOM = 4;
 
     /** The ropeway called {@code named}, its cabins painted {@code paint}, not yet run. */
     public RopewayBeside(final String named, final Ropeway ropeway, final Vec3 paint) {
@@ -68,19 +69,20 @@ public record RopewayBeside(RopewayInScene in, Vec3 paint, Clock clock) implemen
         for (final Bounds shaft : new LineFormed(in.ropeway(), in.station(true)).shafts()) {
             shafts.put("tower " + ++tower, new Umbrella.Fitted(new Frame(), new Plain(shaft)));
         }
-        Changes now = changes.rooted(in.named(), new Made(shafts), new Frame());
-        final Halls halls = new Halls(in);
-        for (final boolean lower : new boolean[] {true, false}) {
-            final Stand stand = halls.stand(lower);
-            now = now.rooted(halls.named(lower), stand.umbrella(stand.matrix().stood().getFirst()), in.station(
-                    lower));
-        }
-        return now;
+        return changes.rooted(in.named(), new Made(shafts), new Frame());
     }
 
     @Override
     public Scene ticked(final Scene scene, final double seconds) {
         clock.on(seconds);
+        // carriers nobody rides are set in the scene every fourth tick only: a scene that is another each tick has
+        // whoever goes about in it forget all it kept of what stands round it, which costs milliseconds
+        final String mine = in.named() + ", carrier ";
+        final boolean ridden = scene.things().values().stream().anyMatch(thing -> thing.attached().parent()
+                .filter(on -> on.thing().startsWith(mine)).isPresent());
+        if (!ridden && clock.ticks() % SELDOM != 0) {
+            return scene;
+        }
         final List<Spot> near = new ArrayList<>();
         scene.things().forEach((name, thing) -> {
             if (thing.umbrella() instanceof Body) {
@@ -104,14 +106,13 @@ public record RopewayBeside(RopewayInScene in, Vec3 paint, Clock clock) implemen
                 group.of())), group.painted() ? paint : formed.plain(), group.mesh(), new Mat4())).toList();
         final Whole carrier = new Whole(card, laid, pieces);
         final Copies copies = card.copies(laid, in.carriers());
-        final Halls halls = new Halls(in);
-        final Meshed meshed = new Meshed(looks, surfaces);
-        final List<Whole> stations = new ArrayList<>();
-        final List<Copies> stood = new ArrayList<>();
-        for (final boolean lower : new boolean[] {true, false}) {
-            final Stand stand = halls.stand(lower);
-            stations.add(new Whole(card, laid, meshed.pieces(stand.faces(stand.matrix().stood().getFirst()))));
-            stood.add(card.copies(laid, 1).filled(List.of(laid.copied(new Standing(in.station(lower)).matrix()))));
+        final Looked painted = looks.of(surfaces.of(new Materials.GlossPaint()));
+        final List<CarrierFormed.Leafed> leaves = formed.doors();
+        final List<Whole> doors = new ArrayList<>();
+        final List<Copies> slid = new ArrayList<>();
+        for (final CarrierFormed.Leafed leaf : leaves) {
+            doors.add(new Whole(card, laid, List.of(new Whole.Piece(painted, paint, leaf.mesh(), new Mat4()))));
+            slid.add(card.copies(laid, in.carriers()));
         }
         final Spot lower = in.ropeway().lower();
         final Mat4 stands = new Mat4(new Vec3(lower.across(), lower.up(), lower.along()));
@@ -121,10 +122,24 @@ public record RopewayBeside(RopewayInScene in, Vec3 paint, Clock clock) implemen
             public void begun(final Camera camera) {
                 super.begun(camera);
                 final List<com.example.fxsuite.vulkan.layout.Filling> all = new ArrayList<>();
-                for (final Frame frame : in.frames(clock.seconds())) {
-                    all.add(laid.copied(new Standing(frame).matrix()));
+                final double seconds = clock.seconds();
+                final Frame[] frames = in.frames(seconds);
+                final List<Mat4> placed = new ArrayList<>();
+                for (final Frame frame : frames) {
+                    placed.add(new Standing(frame).matrix());
+                    all.add(laid.copied(placed.getLast()));
                 }
                 copies.filled(all);
+                for (int leaf = 0; leaf < leaves.size(); leaf++) {
+                    // a leaf slides its own way along the cabin while the doors are open, in a station
+                    final Mat4 open = new Mat4(new Vec3(0, 0, leaves.get(leaf).toward() * formed.slides()));
+                    final List<com.example.fxsuite.vulkan.layout.Filling> each = new ArrayList<>();
+                    for (int number = 0; number < frames.length; number++) {
+                        each.add(laid.copied(in.open(number, seconds) ? placed.get(number).times(open)
+                                : placed.get(number)));
+                    }
+                    slid.get(leaf).filled(each);
+                }
             }
 
             @Override
@@ -133,17 +148,14 @@ public record RopewayBeside(RopewayInScene in, Vec3 paint, Clock clock) implemen
                 steel.drawn(pass, rope, stands, camera, 1);
                 steel.drawn(pass, towers, stands, camera, 1);
                 carrier.drawn(pass, camera, copies);
-                for (int at = 0; at < stations.size(); at++) {
-                    stations.get(at).drawn(pass, camera, stood.get(at));
+                for (int leaf = 0; leaf < doors.size(); leaf++) {
+                    doors.get(leaf).drawn(pass, camera, slid.get(leaf));
                 }
             }
 
             @Override
             public void seenThrough(final Pass pass, final Camera camera) {
                 super.seenThrough(pass, camera);
-                for (int at = 0; at < stations.size(); at++) {
-                    stations.get(at).seenThrough(pass, camera, stood.get(at));
-                }
                 carrier.seenThrough(pass, camera, copies);
             }
 
@@ -158,8 +170,8 @@ public record RopewayBeside(RopewayInScene in, Vec3 paint, Clock clock) implemen
             @Override
             public void close() {
                 copies.close();
-                stations.forEach(Whole::close);
-                stood.forEach(Copies::close);
+                doors.forEach(Whole::close);
+                slid.forEach(Copies::close);
                 carrier.close();
                 rope.close();
                 towers.close();

@@ -99,6 +99,8 @@ public record BaseWalk(Base base, List<Besides> besides) {
         final Opened opened = opened();
         final InScene setting = opened.setting();
         final Engines walking = opened.walking();
+        // a figure that draws itself holds itself at rest too: the engines are told one is worn
+        walking.worn(new Picked(System.getProperty("figure", "bot")).flier().isPresent() ? 1 : 0);
         final Roamer roamer = with.apply(new AtWork(setting, walking, scene -> { }, Map::of, (scene, seconds) -> {
             Scene now = scene;
             for (final Besides one : besides) {

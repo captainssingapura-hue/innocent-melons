@@ -10,6 +10,7 @@ import melons.innocent.core.scene.Made;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
+import melons.innocent.core.scene.State;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.ropeways.machine.Ropeway;
 import melons.innocent.ropeways.machine.Timetable;
@@ -17,6 +18,7 @@ import melons.innocent.ropeways.machine.Timetable;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 
@@ -34,11 +36,12 @@ import java.util.TreeMap;
  * @param named    what the ropeway is called, which its carriers' names begin with
  * @param ropeway  the ropeway
  * @param course   its loop, worked out once
+ * @param timetable its timetable, once
  * @param reckoned its timetable reckoned, once
  * @param along    its loop reckoned for finding a place on it quickly, once
  */
-public record RopewayInScene(String named, Ropeway ropeway, Freedom.Follows course, Timetable.Reckoned reckoned,
-                             Along along) {
+public record RopewayInScene(String named, Ropeway ropeway, Freedom.Follows course, Timetable timetable,
+                             Timetable.Reckoned reckoned, Along along) {
 
     /** The ropeway called {@code named} in a scene. */
     public RopewayInScene(final String named, final Ropeway ropeway) {
@@ -46,7 +49,12 @@ public record RopewayInScene(String named, Ropeway ropeway, Freedom.Follows cour
     }
 
     private RopewayInScene(final String named, final Ropeway ropeway, final Freedom.Follows course) {
-        this(named, ropeway, course, ropeway.timetable().reckoned(), new Along(course));
+        this(named, ropeway, course, ropeway.timetable(), new Along(course));
+    }
+
+    private RopewayInScene(final String named, final Ropeway ropeway, final Freedom.Follows course,
+                           final Timetable timetable, final Along along) {
+        this(named, ropeway, course, timetable, timetable.reckoned(), along);
     }
 
     /** What a carrier is called: "the lift, carrier 7". */
@@ -95,10 +103,29 @@ public record RopewayInScene(String named, Ropeway ropeway, Freedom.Follows cour
         final Map<String, Umbrella.Fitted> solids = new TreeMap<>();
         int piece = 0;
         for (final Vec3[] box : ropeway.lift().carrier().solids()) {
-            solids.put("piece " + ++piece, new Umbrella.Fitted(new Frame(), new Plain(new Bounds(new Spot(box[0].x(),
-                    box[0].y(), box[0].z()), new Spot(box[1].x(), box[1].y(), box[1].z())))));
+            solids.put("piece " + ++piece, fitted(box));
         }
-        return new Made(solids);
+        final List<Vec3[]> doors = ropeway.lift().carrier().doors();
+        if (doors.isEmpty()) {
+            return new Made(solids);
+        }
+        final Map<String, Umbrella.Fitted> shut = new TreeMap<>(solids);
+        int door = 0;
+        for (final Vec3[] box : doors) {
+            shut.put("door " + ++door, fitted(box));
+        }
+        return new Doored(new Made(solids), new Made(shut));
+    }
+
+    private Umbrella.Fitted fitted(final Vec3[] box) {
+        return new Umbrella.Fitted(new Frame(), new Plain(new Bounds(new Spot(box[0].x(), box[0].y(), box[0].z()),
+                new Spot(box[1].x(), box[1].y(), box[1].z()))));
+    }
+
+    /** Whether a carrier's doors are open once the ropeway has run so many {@code seconds}: only in a station. */
+    public boolean open(final int number, final double seconds) {
+        return timetable.boarding(((reckoned.far(number, seconds) % along.whole()) + along.whole())
+                % along.whole());
     }
 
     /** Where every carrier's own frame lies in the world once the ropeway has run so many {@code seconds}. */
@@ -148,6 +175,11 @@ public record RopewayInScene(String named, Ropeway ropeway, Freedom.Follows cour
             final boolean there = scene.things().containsKey(name);
             if (wanted) {
                 now = there ? now.moved(name, frames[number]) : now.rooted(name, carrier, frames[number]);
+                final Optional<State> doors = carrier instanceof Doored && !open(number, seconds) ? Optional.of(
+                        new Doored.Shut()) : Optional.empty();
+                if (!there || !scene.state(new Path(name)).equals(doors)) {
+                    now = now.state(new Path(name), doors);
+                }
             } else if (there) {
                 now = now.gone(name);
             }

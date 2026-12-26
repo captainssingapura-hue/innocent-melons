@@ -45,6 +45,11 @@ public record Timetable(Lift lift, double whole, double[] wheels) {
         return times;
     }
 
+    /** Whether a carrier so far along is going as slowly as it does in a station, where its doors may be open. */
+    public boolean boarding(final double far) {
+        return lift.detaches() && speed(far) <= lift.slow() * 1.5;
+    }
+
     /** How long once round takes, in seconds. */
     public double round() {
         final double[] times = times();

@@ -52,9 +52,7 @@ public final class ResortWalk {
             felled = new ResortBase().cleared(wooded, lanes.with((across, along) -> opened.at(across / 100,
                     along / 100)));
         }
-        // each station's level ground is cut in the land before anything is laid or grown on it
-        final RealLand land = lifted ? felled.cutting(new ResortLifts(open.place(), felled.relief()).pads(lifts))
-                : felled;
+        final RealLand land = felled;
         if (search.isPresent()) {
             besides.addAll(new Winter.Asked(land.relief(), land.heights().base()).besides(search.get().clearings()
                     ::counted));
@@ -72,6 +70,10 @@ public final class ResortWalk {
         if (lifted) {
             besides.addAll(new ResortLifts(open.place(), land.relief()).beside(lifts));
         }
-        new BaseWalk(new ResortBase().base(land), besides).walked();
+        // a lift's stations are buildings: sited on the base, each on its groundwork, which levels its ground and
+        // digs its bay before anything of it is built
+        final ResortLifts stations = new ResortLifts(open.place(), land.relief());
+        new BaseWalk(lifted ? new ResortBase().base(land, stations.kinds(), stations.stations(lifts))
+                : new ResortBase().base(land), besides).walked();
     }
 }

@@ -32,6 +32,11 @@
         <!-- the lifts: ropeways drawn and run beside the base -->
         <dependency>
             <groupId>melons.innocent.ropeways</groupId>
+            <artifactId>ropeway-station</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.ropeways</groupId>
             <artifactId>ropeway-walk</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>

@@ -137,8 +137,12 @@ public final class Sited {
         this.plots = siting.plots(stands);
         this.worked = worked();
         // whatever each groundwork says itself that it cuts out, and what is dug besides
-        this.relief = natural.with(Stream.concat(besides.stream(), works().stream().flatMap(one -> one.cut()
-                .stream())).toList());
+        final List<Dug> dug = new ArrayList<>(besides);
+        works().forEach(one -> one.cut().ifPresent(dug::add));
+        // and under a building that wants room there, its pit: dug after the levelling, so it is the deeper
+        plots.stream().filter(plot -> plot.filled().isPresent()).forEach(plot -> dug.addAll(kinded(plot).pits(
+                plot)));
+        this.relief = natural.with(dug);
         this.land = new Stacked(relief);
     }
 

@@ -31,6 +31,11 @@ public final class Engines implements WalkEngine {
     private boolean taken;
     private BiConsumer<Doing, Vec3> telling = (doing, feet) -> { };
     private Optional<Aloft> sent = Optional.empty();
+    private Optional<Rested> rested = Optional.empty();
+    /** How far round from the way its place faces a figure at rest looks, in degrees. */
+    private double look;
+    /** Which of the figures that draw themselves is worn in place of the engines' own: none, at nothing. */
+    private int worn;
 
     /** {@code engines} for a figure in {@code setting}, the first in charge to begin with. */
     public Engines(final Setting setting, final List<WalkEngine> engines) {
@@ -70,12 +75,56 @@ public final class Engines implements WalkEngine {
         telling = who;
     }
 
+    /** The figure rests as {@code resting} says from now on, stepped by no engine; or, with none, goes about again. */
+    public void resting(final Optional<Rested> resting) {
+        rested = resting;
+        look = 0;
+    }
+
+    /** A figure that draws itself is worn from now on, the {@code which}th of them; none, at nothing. */
+    public void worn(final int which) {
+        worn = which;
+    }
+
+    /** Which figure that draws itself is worn; nothing, where the engines' own figure is drawn. */
+    public int worn() {
+        return worn;
+    }
+
+    @Override
+    public Optional<com.example.fxsuite.vulkan.flight.Reposed> reposed() {
+        return rested.map(is -> new com.example.fxsuite.vulkan.flight.Reposed(is.lying(), is.matrix(), look));
+    }
+
+    @Override
+    public Optional<com.example.fxsuite.vulkan.flight.Gaze> gaze(final double blend) {
+        return rested.flatMap(is -> now().restedGaze(is, look));
+    }
+
+    /** How it rests, if it does. */
+    public Optional<Rested> rested() {
+        return rested;
+    }
+
+    /** The postures of rest the figure now in charge holds. */
+    @Override
+    public java.util.Set<com.example.fxsuite.taxonomy.Leaf<?>> holds() {
+        return now().holds();
+    }
+
     private WalkEngine now() {
         return engines.get(at);
     }
 
     @Override
     public Optional<Aloft> walked(final Aloft before, final Step told, final double seconds) {
+        if (rested.isPresent()) {
+            // at rest it is where its place is, whatever is asked of it
+            // and all it does is look about: its head first, then a little of its body, and no further
+            look = rested.get().held(look + told.turn());
+            return Optional.of(new Aloft(rested.get().feet(setting.scale()), rested.get().yaw() + look,
+                    before.gear()));
+        }
         Aloft from = before;
         if (sent.isPresent()) {
             from = new Aloft(sent.get().feet(), sent.get().yaw(), before.gear());
@@ -98,11 +147,18 @@ public final class Engines implements WalkEngine {
 
     @Override
     public Optional<List<Courier.Placed>> drawn(final double blend, final boolean headless) {
+        if (rested.isPresent()) {
+            // a figure that draws itself holds itself at rest too, and is no boxes
+            return worn > 0 ? Optional.empty() : now().rested(rested.get(), look, headless);
+        }
         return now().drawn(blend, headless);
     }
 
     @Override
     public Optional<Vec3> eyes(final double blend) {
+        if (rested.isPresent()) {
+            return now().restedEyes(rested.get());
+        }
         return now().eyes(blend);
     }
 
@@ -114,7 +170,7 @@ public final class Engines implements WalkEngine {
     /** The figure as the engine now in charge of it has it, for a picture drawn while its steps go on. */
     @Override
     public Optional<Grounding> still() {
-        return now().still();
+        return rested.isPresent() ? Optional.empty() : now().still();
     }
 
     @Override
@@ -127,7 +183,7 @@ public final class Engines implements WalkEngine {
 
     @Override
     public boolean afoot() {
-        return now().afoot();
+        return rested.isPresent() || now().afoot();
     }
 
     @Override

@@ -25,7 +25,8 @@ public final class Things {
     /** The tree, read once from its leaves. */
     public static final Taxonomy TREE = new Taxonomy("things", new Thing(), List.of(new Watermelon(),
             new MelonSlice(), new Apple(), new Pineapple(), new Ball(), new Crate(), new Pillar(), new Beam(),
-            new Chock(), new Ramp(), new Door(), new Wagon()), Meanings.INSTANCE.beside(Things.class));
+            new Chock(), new Ramp(), new Door(), new Wagon(), new Chair(), new Bench(), new Bed()),
+            Meanings.INSTANCE.beside(Things.class));
 
     /** The root. A thing that lies about the world and is handled. */
     public record Thing() implements L0 {
@@ -61,4 +62,10 @@ public final class Things {
     // Carrier: made to carry things from place to place
     public record Carrier() implements L1<Thing> { public Thing parent() { return new Thing(); } }
     public record Wagon() implements Leaf<Carrier> { public Carrier parent() { return new Carrier(); } }
+
+    // Furnishing: made for a body to rest on
+    public record Furnishing() implements L1<Thing> { public Thing parent() { return new Thing(); } }
+    public record Chair() implements Leaf<Furnishing> { public Furnishing parent() { return new Furnishing(); } }
+    public record Bench() implements Leaf<Furnishing> { public Furnishing parent() { return new Furnishing(); } }
+    public record Bed() implements Leaf<Furnishing> { public Furnishing parent() { return new Furnishing(); } }
 }

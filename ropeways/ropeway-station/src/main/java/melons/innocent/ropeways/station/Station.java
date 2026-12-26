@@ -10,30 +10,33 @@ import melons.innocent.core.attributes.Kind;
 import melons.innocent.core.attributes.Slot;
 import melons.innocent.core.attributes.Source;
 import melons.innocent.core.faces.Faces;
-import melons.innocent.core.scene.Blocks;
+import melons.innocent.core.scene.Massed;
 import melons.innocent.core.scene.Boxes;
 import melons.innocent.physics.existences.Aspects;
 import melons.innocent.ropeways.existences.Ropeways;
 import melons.innocent.towers.core.AttachedKind;
 import melons.innocent.towers.core.Attachments;
-import melons.innocent.towers.core.BlocksOfFaces;
-import melons.innocent.towers.core.BoxesOfFaces;
-import melons.innocent.towers.core.Standable;
+import melons.innocent.towers.core.Bearings;
+import melons.innocent.towers.core.Generic;
+import melons.innocent.towers.core.Hollow;
+import melons.innocent.towers.core.Skeleton;
+import melons.innocent.towers.core.Units;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
- * The kind of thing a ropeway's station is: a building that stands, open at the end its line leaves by, hosting the
- * great wheel and the carriers going round it. One leaf says it, its {@link Hall}; its faces follow from that, and
- * its boxes and its solid shape from its faces. It has no frame of its own to bear on the ground by and nothing
- * attached, so it is stood as street furniture is and not sited as a building on groundwork. Offered as the
- * taxonomy's drive station or return station, as it is made.
+ * The kind of building a ropeway's station is, a generic building as a tower or a house is: one leaf says it, its
+ * {@link Hall}, and its lines, where it bears, the room it wants dug under its foot and its faces follow from that,
+ * its boxes and its solid shape from its faces. So it is sited as any building is: its groundwork levels its ground,
+ * digs its bay and carries its posts down to what is solid, before anything of it is built. Nothing is let in it.
+ * Offered as the taxonomy's drive station or return station, as it is made.
  *
  * @param drives whether it is the station that holds the drive
  */
-public record Station(boolean drives) implements Standable {
+public record Station(boolean drives) implements Generic {
 
     @Override
     public Kind kind() {
@@ -43,6 +46,21 @@ public record Station(boolean drives) implements Standable {
     /** Its sizes. */
     public Attribute hall() {
         return its("hall");
+    }
+
+    @Override
+    public Attribute skeleton() {
+        return its("skeleton");
+    }
+
+    @Override
+    public Attribute bears() {
+        return its("bears");
+    }
+
+    @Override
+    public Optional<Attribute> hollow() {
+        return Optional.of(its("hollow"));
     }
 
     @Override
@@ -70,14 +88,22 @@ public record Station(boolean drives) implements Standable {
     }
 
     @Override
-    public Map<Attribute, Slot> all() {
+    public Map<Attribute, Slot> own() {
         final Map<Attribute, Slot> slots = new HashMap<>();
-        slots.put(hall(), new Slot(Hall.class, new Source.Usual(new Hall(600, 2_600, 510, 150, 105, 300, 0,
-                drives))));
+        slots.put(hall(), new Slot(Hall.class, new Source.Usual(new Hall(600, 870, 360, 105, 300, 100, 0, drives))));
+        slots.put(skeleton(), new Slot(Skeleton.class, new Source.Derived(new HallPartOf(hall(),
+                HallPartOf.Which.SKELETON))));
+        slots.put(bears(), new Slot(Bearings.class, new Source.Derived(new HallPartOf(hall(),
+                HallPartOf.Which.BEARS))));
+        slots.put(hollow().orElseThrow(), new Slot(Hollow.class, new Source.Derived(new HallPartOf(hall(),
+                HallPartOf.Which.HOLLOW))));
+        slots.put(units(), new Slot(Units.class, new Source.Usual(new Units(List.of()))));
         slots.put(attached(), new Slot(Attachments.class, new Source.Usual(new Attachments(List.of()))));
-        slots.put(faces(), new Slot(Faces.class, new Source.Derived(new HallFacesOf(hall()))));
-        slots.put(boxes(), new Slot(Boxes.class, new Source.Derived(new BoxesOfFaces(faces()))));
-        slots.put(solid(), new Slot(Blocks.class, new Source.Derived(new BlocksOfFaces(faces()))));
+        slots.put(faces(), new Slot(Faces.class, new Source.Derived(new HallPartOf(hall(), HallPartOf.Which.FACES,
+                List.of(skeleton())))));
+        slots.put(boxes(), new Slot(Boxes.class, new Source.Derived(new HallPartOf(hall(), HallPartOf.Which.BOXES))));
+        slots.put(solid(), new Slot(HallSolid.class, new Source.Derived(new HallPartOf(hall(),
+                HallPartOf.Which.SOLID))));
         return slots;
     }
 
@@ -95,7 +121,7 @@ public record Station(boolean drives) implements Standable {
 
     @Override
     public Contracts contracts() {
-        return new Contracts().and(new Aspects.BoxModel(), Boxes.class).and(new Aspects.SolidShape(), Blocks.class)
+        return new Contracts().and(new Aspects.BoxModel(), Boxes.class).and(new Aspects.SolidShape(), Massed.class)
                 .and(new Aspects.SurfaceLayout(), Faces.class);
     }
 

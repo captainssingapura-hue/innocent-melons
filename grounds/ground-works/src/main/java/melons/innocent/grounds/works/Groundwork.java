@@ -19,6 +19,7 @@ import melons.innocent.physics.existences.Aspects;
 import melons.innocent.towers.core.Generic;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -71,6 +72,11 @@ public record Groundwork(Generic building) {
         return its("cut");
     }
 
+    /** What it digs under its building's foot besides: a pit for each room the building wants empty there. */
+    public Attribute pit() {
+        return its("pit");
+    }
+
     private Attribute its(final String name) {
         return new Attribute(kind(), name);
     }
@@ -84,6 +90,8 @@ public record Groundwork(Generic building) {
         slots.put(anchors(), new Slot(Anchors.class, new Source.Derived(new AnchorsOf(of(), site(), land(), filled(),
                 building.bears(), building.skeleton()))));
         slots.put(cut(), new Slot(Pad.class, new Source.Derived(new CutOf(anchors(), site(), land()))));
+        slots.put(pit(), new Slot(Pits.class, building.hollow().<Source>map(hollow -> new Source.Derived(new PitOf(
+                of(), site(), hollow))).orElse(new Source.Usual(new Pits(List.of())))));
         slots.put(boxes(), new Slot(Boxes.class, new Source.Derived(new WorkAspectOf(anchors(), filled(),
                 WorkAspectOf.Which.BOXES))));
         slots.put(solid(), new Slot(Blocks.class, new Source.Derived(new WorkAspectOf(anchors(), filled(),

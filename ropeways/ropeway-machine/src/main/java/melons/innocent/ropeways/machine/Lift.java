@@ -31,6 +31,16 @@ public record Lift(Leaf<?> kind, Carrier carrier, double gauge, double clear, do
         }
     }
 
+    /** The same lift, its carriers kept so far clear of the land: its towers as much taller or shorter. */
+    public Lift cleared(final double clearance) {
+        return new Lift(kind, carrier, gauge, clearance, fast, slow, every, station, boards, raised);
+    }
+
+    /** The same lift, a carrier passing every so many seconds: fewer carriers, the longer. */
+    public Lift every(final double seconds) {
+        return new Lift(kind, carrier, gauge, clear, fast, slow, seconds, station, boards, raised);
+    }
+
     /** Whether its carriers let go of the rope in a station. */
     public boolean detaches() {
         return slow < fast;

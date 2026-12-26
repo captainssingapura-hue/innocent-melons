@@ -38,7 +38,7 @@ public record Line(Lift lift, Spot lower, Spot upper, DoubleBinaryOperator land)
 
     public Line {
         if (Math.hypot(upper.across() - lower.across(), upper.along() - lower.along()) < 2 * (lift.station()
-                + OUTSIDE) + 1_000) {
+                + Math.max(OUTSIDE, 1.6 * (lift.clear() + lift.hangs()))) + 1_000) {
             throw new IllegalArgumentException("a line is longer than its two stations and their first towers");
         }
     }
@@ -63,8 +63,8 @@ public record Line(Lift lift, Spot lower, Spot upper, DoubleBinaryOperator land)
     public List<Tower> held() {
         final double length = length();
         // the first tower and the last stand just outside the stations, where the rope has climbed clear
-        final double first = lift.station() + OUTSIDE;
-        final double last = length - lift.station() - OUTSIDE;
+        final double first = lift.station() + outside();
+        final double last = length - lift.station() - outside();
         final List<Tower> all = new ArrayList<>(List.of(new Tower(lift.station(), lower.up() + lift.rope()
                 - ground(lift.station()).up())));
         final int spans = Math.max(1, (int) Math.round((last - first) / APART));
@@ -91,6 +91,14 @@ public record Line(Lift lift, Spot lower, Spot upper, DoubleBinaryOperator land)
             all.sort(java.util.Comparator.comparingDouble(Tower::far));
         }
         return all;
+    }
+
+    /**
+     * How far outside a station its first tower stands: far enough that the rope climbs to it no steeper than a
+     * carrier may be drawn up, the taller the tower the further.
+     */
+    private double outside() {
+        return Math.max(OUTSIDE, 1.6 * (lift.clear() + lift.hangs()));
     }
 
     /** How high over its foot a tower holds the rope: clear of the land, and by as much again as a usual span sags. */

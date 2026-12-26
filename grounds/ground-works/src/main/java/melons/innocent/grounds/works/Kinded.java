@@ -64,7 +64,7 @@ final class Kinded {
                 final Existence one = work.existence(plot.work(), Map.of(work.of(), plot.stood().existence().id(),
                         work.site(), plot.site(), work.land(), natural, work.filled(), plot.filled().get()));
                 works.put(one.id(), one);
-                List.of(work.anchors(), work.cut(), work.boxes(), work.solid(), work.faces()).forEach(asked -> asks.add(
+                List.of(work.anchors(), work.cut(), work.pit(), work.boxes(), work.solid(), work.faces()).forEach(asked -> asks.add(
                         new Ask(one.id(), asked)));
             }
         }
@@ -93,6 +93,11 @@ final class Kinded {
     /** What the groundwork of a plot cuts out of the land. */
     Pad cut(final Sited.Plot plot) {
         return resolved.value(new Ask(id(plot), work.cut()), Pad.class).orElseThrow();
+    }
+
+    /** What the groundwork of a plot digs under its building's foot besides. */
+    List<Pad> pits(final Sited.Plot plot) {
+        return resolved.value(new Ask(id(plot), work.pit()), Pits.class).orElseThrow().all();
     }
 
     Bounds block(final Sited.Plot plot) {

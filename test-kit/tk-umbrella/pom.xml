@@ -75,6 +75,13 @@
             <artifactId>vk-flight</artifactId>
             <version>${vulkan.version}</version>
         </dependency>
+        <!-- the robots that draw themselves, which the bench may wear: listed after all else, since the jars it
+             brings carry an older copy of the engine's trees within them, which must not be found first -->
+        <dependency>
+            <groupId>melons.innocent.figures</groupId>
+            <artifactId>figure-walked</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

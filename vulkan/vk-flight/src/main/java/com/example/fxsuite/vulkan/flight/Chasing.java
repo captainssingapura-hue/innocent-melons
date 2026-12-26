@@ -87,4 +87,17 @@ public record Chasing(double round, double down, double distance) {
         return new Orbit(eyes, yaw, Math.clamp(down - FIRST_DOWN, -OWN_STEEPEST, OWN_STEEPEST), BEHIND_EYES)
                 .camera(OWN_FIELD, OWN_NEAR);
     }
+
+    /**
+     * The camera at a figure's own eyes as its head is held: looking the way its face is turned, tilted toward the
+     * crown of its head or away from it as far as the view is tilted from its usual tilt, the crown being up in the
+     * picture.
+     */
+    public Camera own(final Gaze held) {
+        final double tilted = -Math.toRadians(Math.clamp(down - FIRST_DOWN, -OWN_STEEPEST, OWN_STEEPEST));
+        final Vec3 ahead = held.facing().times(Math.cos(tilted)).plus(held.crown().times(Math.sin(tilted))).unit();
+        final Vec3 up = held.crown().times(Math.cos(tilted)).minus(held.facing().times(Math.sin(tilted))).unit();
+        return new Camera(held.eyes().minus(ahead.times(BEHIND_EYES)), up.cross(ahead).unit(), up, ahead, OWN_FIELD,
+                OWN_NEAR);
+    }
 }

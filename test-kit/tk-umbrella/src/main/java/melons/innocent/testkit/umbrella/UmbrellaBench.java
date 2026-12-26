@@ -45,6 +45,7 @@ public record UmbrellaBench(String title, List<Subject> subjects) {
         final BaseMap map = new BaseMap();
         return new TestKit(title, map)
                 .with((card, laid) -> new UmbrellaPlace(card, laid, subjects, stand, setting, engines, map))
-                .walk(work.told(new Flying((x, z) -> 0, from, new KeptOut(setting), engines)));
+                .walk(work.told(new Flying((x, z) -> 0, from, new KeptOut(setting), engines,
+                        java.util.Optional.of(new FigureWorn(engines)))));
     }
 }

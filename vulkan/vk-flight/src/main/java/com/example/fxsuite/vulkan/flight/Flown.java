@@ -181,9 +181,14 @@ public final class Flown implements Roaming {
         return now.between(before, blend);
     }
 
+    /** The figure that draws itself, where there is one and it is drawing. */
+    private Optional<SelfDrawn> self() {
+        return figure.filter(SelfDrawn::draws);
+    }
+
     @Override
     public Vec3 head(final double blend) {
-        return shown(blend).feet().plus(new Vec3(0, grounding.head().orElse(figure.map(drawing -> drawing.head()
+        return shown(blend).feet().plus(new Vec3(0, grounding.head().orElse(self().map(drawing -> drawing.head()
                 * scale).orElse(HEAD)), 0));
     }
 
@@ -199,7 +204,7 @@ public final class Flown implements Roaming {
 
     private Camera camera(final double blend, final Below under) {
         final Chasing looking = chasing.between(chased, blend);
-        return own ? looking.own(eyes(blend), yaw(blend))
+        return own ? grounding.gaze(blend).map(looking::own).orElseGet(() -> looking.own(eyes(blend), yaw(blend)))
                 : unhidden(looking, blend, under).camera(head(blend), yaw(blend), under);
     }
 
@@ -224,7 +229,7 @@ public final class Flown implements Roaming {
     @Override
     public List<Courier.Placed> figures(final double blend) {
         final Optional<List<Courier.Placed>> drawn = grounding.drawn(blend, false);
-        if (drawn.isPresent() || figure.isPresent()) {
+        if (drawn.isPresent() || self().isPresent()) {
             // a figure that draws itself is drawn by itself, and is no boxes
             return drawn.orElse(List.of());
         }
@@ -271,7 +276,7 @@ public final class Flown implements Roaming {
     public Optional<Pictured> pictured(final double blend) {
         final Below once = new BelowOnce(below);
         return grounding.still().map(still -> new FlownPicture(camera(blend, once), foot(blend, once), figures(blend),
-                seen(blend), motion(), readout(blend, once), figure.filter(drawing -> grounding.drawn(blend, false)
+                seen(blend), motion(), readout(blend, once), self().filter(drawing -> grounding.drawn(blend, false)
                 .isEmpty()), new Flier(shown(blend), still, scale, false), own));
     }
 
@@ -338,7 +343,7 @@ public final class Flown implements Roaming {
         if (seeing.isPresent()) {
             return seeing.get();
         }
-        if (figure.isPresent()) {
+        if (self().isPresent() && grounding.reposed().isEmpty()) {
             return figure.get().eyes(flier(blend, true));
         }
         final BotEyes looking = new BotEyes(bot, HEAD);
@@ -363,7 +368,7 @@ public final class Flown implements Roaming {
      */
     @Override
     public void drawn(final Pass pass, final Camera camera, final double blend) {
-        if (figure.isPresent() && grounding.drawn(blend, false).isEmpty()) {
+        if (self().isPresent() && grounding.drawn(blend, false).isEmpty()) {
             figure.get().drawn(pass, camera, flier(blend, own && !pass.gathers()));
         }
     }

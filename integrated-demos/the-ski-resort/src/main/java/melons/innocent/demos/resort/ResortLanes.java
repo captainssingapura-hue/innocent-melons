@@ -18,6 +18,9 @@ import java.util.List;
  */
 public record ResortLanes(Place place, double half) {
 
+    /** How far round a lift's end no tree is left, for its station, in centimetres. */
+    private static final double STATION = 3_500;
+
     /** The lanes of every lift, 9 m to either side. */
     public ResortLanes(final Place place) {
         this(place, 900);
@@ -43,8 +46,10 @@ public record ResortLanes(Place place, double half) {
         final double length = Math.hypot(goesAcross, goesAlong);
         final double far = Math.max(0, Math.min(length, ((across - line[0]) * goesAcross + (along - line[1])
                 * goesAlong) / length));
+        // and round each end, where a station stands and its ground is levelled
         return Math.hypot(across - line[0] - goesAcross * far / length, along - line[1] - goesAlong * far / length)
-                <= half;
+                <= half || Math.hypot(across - line[0], along - line[1]) <= STATION || Math.hypot(across - line[2],
+                        along - line[3]) <= STATION;
     }
 
     private double across(final MappedWaters.At at) {

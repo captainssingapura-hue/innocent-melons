@@ -2,17 +2,19 @@ package melons.innocent.demos.resort;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.grounds.core.Dug;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.real.MappedPistes;
 import melons.innocent.grounds.real.MappedWaters;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.works.Besides;
+import melons.innocent.grounds.works.Sited;
 import melons.innocent.ropeways.machine.Lift;
 import melons.innocent.ropeways.machine.Lifts;
 import melons.innocent.ropeways.machine.Ropeway;
 import melons.innocent.ropeways.walk.Halls;
+import melons.innocent.ropeways.station.Station;
 import melons.innocent.ropeways.walk.RopewayBeside;
+import melons.innocent.towers.core.Generic;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -22,7 +24,8 @@ import java.util.List;
  * The resort's lifts, each a ropeway between the two ends the map has for it, on the land as it lies: its lower end
  * whichever is lower there. A gondola is the gondola lift of cabins for eight; a chairlift one whose chairs let go of
  * the rope in its stations where it is 700 m long or more, and a fixed one where shorter, the map saying neither. Its
- * towers are set by the land, which has the woods' tops in it, so the rope clears the trees.
+ * towers hold its carriers {@code -Dresort.lifts.clear=} metres over the land, 25 unless said, which is over the
+ * trees; and a carrier passes every {@code -Dresort.lifts.every=} seconds, 30 for cabins and 15 for chairs unless said.
  *
  * @param place the resort
  * @param land  its land
@@ -36,13 +39,18 @@ public record ResortLifts(Place place, Relief land) {
         return new ArrayList<>(ropeways(named));
     }
 
-    /** The level ground those lifts' stations want, as pits to be cut in the land before they are laid on it. */
-    public List<Dug> pads(final List<String> named) throws IOException {
-        final List<Dug> all = new ArrayList<>();
+    /** Those lifts' stations as buildings to be sited on the land, two to a lift, the lower first. */
+    public List<Sited.Asked> stations(final List<String> named) throws IOException {
+        final List<Sited.Asked> all = new ArrayList<>();
         for (final RopewayBeside one : ropeways(named)) {
-            all.addAll(new Halls(one.in()).pads());
+            all.addAll(new Halls(one.in()).asked());
         }
         return all;
+    }
+
+    /** The kinds of building a station is. */
+    public List<Generic> kinds() {
+        return List.of(new Station(true), new Station(false));
     }
 
     private List<RopewayBeside> ropeways(final List<String> named) throws IOException {
@@ -62,8 +70,11 @@ public record ResortLifts(Place place, Relief land) {
             final Spot lower = first.up() <= last.up() ? first : last;
             final Spot upper = lower == first ? last : first;
             final double far = upper.minus(lower).length();
-            final Lift kind = cabins ? new Lifts().gondola() : far >= LONG ? new Lifts().detachableChair()
+            final Lift made = cabins ? new Lifts().gondola() : far >= LONG ? new Lifts().detachableChair()
                     : new Lifts().fixedChair();
+            // over the trees, and a carrier only so often: as the options say, else as suits this resort
+            final Lift kind = made.cleared(100 * Double.parseDouble(System.getProperty("resort.lifts.clear", "25")))
+                    .every(Double.parseDouble(System.getProperty("resort.lifts.every", cabins ? "30" : "15")));
             all.add(new RopewayBeside(lift.name().isEmpty() ? "lift " + number : lift.name(), new Ropeway(kind, lower,
                     upper, land::high), paint(number)));
         }

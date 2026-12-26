@@ -27,6 +27,11 @@ public interface Carrier {
      */
     List<Vec3[]> solids();
 
+    /** What closes it when its doors are shut, as boxes in its own frame: nothing, where it has no doors. */
+    default List<Vec3[]> doors() {
+        return List.of();
+    }
+
     /** How far to either side of the rope its solids reach. */
     default double reaches() {
         return solids().stream().mapToDouble(box -> Math.max(Math.abs(box[0].x()), Math.abs(box[1].x()))).max()

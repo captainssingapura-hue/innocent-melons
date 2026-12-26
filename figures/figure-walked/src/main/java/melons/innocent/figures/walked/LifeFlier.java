@@ -10,6 +10,7 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.flight.Aloft;
 import com.example.fxsuite.vulkan.flight.Flier;
+import com.example.fxsuite.vulkan.flight.Reposed;
 import com.example.fxsuite.vulkan.flight.SelfDrawn;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
@@ -87,6 +88,15 @@ public final class LifeFlier implements SelfDrawn {
 
     @Override
     public void drawn(final Pass pass, final Camera camera, final Flier flier) {
+        final Optional<Reposed> reposed = flier.ground().reposed();
+        if (reposed.isPresent()) {
+            // at rest it holds itself as it rests, where its place is
+            final Reposing resting = new Reposing(built.proportions(), reposed.get());
+            final Rig rig = resting.rig();
+            drawn.ifPresent(figure -> figure.drawn(pass, camera, 0, rig, resting.stands(rig, flier.scale()),
+                    flier.headless() ? Set.of(Part.HEAD, Part.NECK) : Set.of()));
+            return;
+        }
         final Aloft shown = flier.shown();
         final Mat4 stands = new Mat4(shown.feet()).times(new Turned(new Vec3(0, 1, 0), shown.yaw()).matrix())
                 .times(new Sized(flier.scale()).matrix());

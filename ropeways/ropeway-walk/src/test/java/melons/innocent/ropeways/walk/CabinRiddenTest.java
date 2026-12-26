@@ -45,7 +45,7 @@ class CabinRiddenTest {
         int cabin = -1;
         for (int number = 0; number < frames.length; number++) {
             final Spot at = frames[number].at();
-            if (at.across() > 0 && at.along() > 600 && at.along() < 2_300 && (cabin < 0 || at.along()
+            if (at.across() > 0 && at.along() > 100 && at.along() < 800 && (cabin < 0 || at.along()
                     > frames[cabin].at().along())) {
                 cabin = number;
             }

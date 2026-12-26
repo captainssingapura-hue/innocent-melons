@@ -83,4 +83,19 @@ class RopewayTest {
             assertEquals(reckoned.far(2, 10) + timetable.whole(), reckoned.far(2, 10 + timetable.round()), 1e-6);
         }
     }
+
+    @Test
+    void toldToClearTheTreesItsTowersAreTallerAndToldToGoLessOftenItHasFewerCarriers() {
+        final Lift usual = new Lifts().gondola();
+        final Lift high = usual.cleared(2_500).every(30);
+        final Line line = on(high).line();
+        final List<Line.Tower> towers = line.towers();
+        for (double far = towers.getFirst().far(); far <= towers.getLast().far(); far += 100) {
+            assertTrue(line.rope(far) - high.hangs() - line.ground(far).up() >= 2_499, "25 m clear, " + far);
+        }
+        assertTrue(towers.stream().mapToDouble(Line.Tower::high).max().orElseThrow() > 2_900);
+        // the first tower stands further out, the rope climbing to it no steeper than one in one or so
+        assertTrue(towers.getFirst().far() - high.station() > 4_000, "the first tower: " + towers.getFirst().far());
+        assertEquals(on(usual).timetable().carriers() * usual.every() / 30.0, on(high).timetable().carriers(), 3);
+    }
 }

@@ -97,4 +97,38 @@ class RopewayRiddenTest {
         System.out.printf("a tick with one cabin ridden: %.3f ms%n", (System.nanoTime() - began) / 1e6 / 600);
         assertTrue(highest - low > 8_000, "carried up the hill, 80 m higher and more: " + (highest - low));
     }
+
+    @Test
+    void aCabinsDoorsAreOpenOnlyInAStationAndShutItIsClosedAllRound() {
+        final Ropeway ropeway = ropeway(new Lifts().gondola());
+        final RopewayInScene in = new RopewayInScene(LIFT, ropeway);
+        final Scene scene = in.at(new Scene(), 40, List.of(new Spot(0, 5_000, 20_000)), 1e9);
+        int open = 0;
+        int shut = 0;
+        for (int number = 0; number < in.carriers(); number++) {
+            final Spot at = scene.frame(in.path(number)).at();
+            final boolean station = at.along() < 2_600 || at.along() > 40_000 - 2_600;
+            final boolean doors = scene.state(in.path(number)).isEmpty();
+            assertEquals(in.open(number, 40), doors, "the scene has them as the timetable does");
+            if (doors) {
+                assertTrue(station, "open only in a station: " + at);
+                open++;
+            } else {
+                shut++;
+                // a spot in its doorway, a metre over its floor, is in a solid: nobody steps out there
+                final double floor = ropeway.lift().carrier().floor().y();
+                final Spot doorway = scene.frame(in.path(number)).outward(new Spot(93, floor + 100, 0));
+                final String name = in.carrier(number);
+                assertTrue(scene.solids(new melons.innocent.core.scene.Place(new melons.innocent.core.index.Bounds(
+                        doorway.minus(new Spot(1, 1, 1)), doorway.plus(new Spot(1, 1, 1)))), 0).stream().anyMatch(
+                                solid -> solid.thing().equals(name) && solid.parts().getLast()
+                                        .startsWith("door")), "its doorway is closed: " + number);
+            }
+        }
+        assertTrue(open >= 2 && shut >= 2, open + " open in the stations, " + shut + " shut on the line");
+        // a chair has no doors: it is never in any state
+        final RopewayInScene chairs = new RopewayInScene(LIFT, ropeway(new Lifts().detachableChair()));
+        final Scene other = chairs.at(new Scene(), 40, List.of(new Spot(0, 5_000, 20_000)), 1e9);
+        assertTrue(other.state(chairs.path(0)).isEmpty() && other.state(chairs.path(30)).isEmpty());
+    }
 }

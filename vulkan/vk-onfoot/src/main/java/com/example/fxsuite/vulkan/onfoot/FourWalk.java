@@ -278,4 +278,21 @@ public final class FourWalk implements WalkEngine {
                 + " %.1f, going %.1f m a second", on.front().high(), on.rear().high(), on.going().length() / 100)
                 + System.lineSeparator() + "Ahead of its front feet: " + ahead;
     }
+
+    /** The robot dog sits on its haunches and lies on its belly. */
+    @Override
+    public java.util.Set<com.example.fxsuite.taxonomy.Leaf<?>> holds() {
+        return java.util.Set.of(new melons.innocent.physics.existences.Postures.GenericSeated(),
+                new melons.innocent.physics.existences.Postures.GenericLying());
+    }
+
+    @Override
+    public Optional<List<Courier.Placed>> rested(final Rested rested, final double look, final boolean headless) {
+        return Optional.of(new HoundRested(rested, size).drawn(headless));
+    }
+
+    @Override
+    public Optional<Vec3> restedEyes(final Rested rested) {
+        return Optional.of(new HoundRested(rested, size).eyes());
+    }
 }

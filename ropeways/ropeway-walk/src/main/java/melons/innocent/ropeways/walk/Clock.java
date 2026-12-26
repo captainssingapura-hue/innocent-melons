@@ -7,10 +7,17 @@ package melons.innocent.ropeways.walk;
 public final class Clock {
 
     private volatile double seconds;
+    private int ticks;
 
     /** So many {@code more} seconds on. */
     void on(final double more) {
         seconds += more;
+        ticks++;
+    }
+
+    /** How many times it has been put on. */
+    int ticks() {
+        return ticks;
     }
 
     /** How many seconds it has run. */

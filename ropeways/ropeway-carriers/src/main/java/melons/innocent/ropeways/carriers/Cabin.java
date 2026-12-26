@@ -74,6 +74,19 @@ public record Cabin(CabinSpec spec) implements Carrier {
                 new Vec3[] {new Vec3(-x, ground(), -z), new Vec3(x, roof(), -z + WALL)});
     }
 
+    /** Its doorway closed, from its floor to its roof along its whole right side. */
+    @Override
+    public List<Vec3[]> doors() {
+        final double x = spec.across() / 2;
+        final double z = spec.along() / 2;
+        return List.<Vec3[]>of(new Vec3[] {new Vec3(x - WALL, ground(), -z), new Vec3(x, roof(), z)});
+    }
+
+    /** How far a door leaf slides to open. */
+    public double slides() {
+        return DOORWAY / 2;
+    }
+
     /** The shell: its roof, a post at each corner and beside the doorway, and the walls below the windows. */
     Part shell() {
         final Shapes shapes = new Shapes(ROUND);

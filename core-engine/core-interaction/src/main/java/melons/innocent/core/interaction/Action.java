@@ -24,7 +24,13 @@ public enum Action {
     /** Eaten, and gone. */
     EAT("eat", "Eat", "Eat"),
     /** Opened, or shut again. */
-    OPEN("open", "Open or shut", "");
+    OPEN("open", "Open or shut", ""),
+
+    /** Sat on: whoever does it is held by the thing, seated, until they stand up. It changes them, not the thing. */
+    SIT("sit", "Sit", "Stand up"),
+
+    /** Lain on at full length: whoever does it is held by the thing, lying, until they get up. */
+    LIE("lie", "Lie down", "Get up");
 
     private final String id;
     private final String near;
