@@ -30,6 +30,8 @@
     <modules>
         <!-- What exists in physics: the shapes of rigid things first. -->
         <module>existences</module>
+        <!-- The core engine, which reckons by them: a department's other part, with a pom of its own. -->
+        <module>core-engine</module>
     </modules>
 
     <dependencyManagement>
