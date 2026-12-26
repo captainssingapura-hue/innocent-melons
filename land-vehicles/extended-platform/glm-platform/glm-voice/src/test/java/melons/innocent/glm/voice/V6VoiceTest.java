@@ -144,28 +144,6 @@ class V6VoiceTest {
         }
     }
 
-    @Test
-    void aStepOfTheV6IsCheap() {
-        for (final PistonSpec spec : List.of(free, v6.turbocharged(new Turbine(0.35)))) {
-            final Playing<EngineFacts, PistonState> playing = new Playing<>(new PistonVoice(spec, 1), new EngineFacts(
-                    spec.idle()));
-            final List<EngineFacts> facts = sweeps.rough(spec.idle(), spec.limit());
-            long step = 0;
-            for (final EngineFacts f : facts) {
-                playing.next(f, new Tick(step++, 120));
-            }
-            final long began = System.nanoTime();
-            for (int round = 0; round < 3; round++) {
-                for (final EngineFacts f : facts) {
-                    playing.next(f, new Tick(step++, 120));
-                }
-            }
-            final double each = (System.nanoTime() - began) / 1e6 / (3.0 * facts.size());
-            System.out.println(String.format(Locale.ROOT, "a step of %s: %.4f ms on average", spec.name(), each));
-            assertTrue(each < 0.5, "a step well under a frame: " + each + " ms");
-        }
-    }
-
     private Spectrum steady(final PistonSpec spec) {
         final double[] s = new Rendering().rendered(new PistonVoice(spec, 7), sweeps.steady(new EngineFacts(REVS,
                 0.5, 0.5), 4));

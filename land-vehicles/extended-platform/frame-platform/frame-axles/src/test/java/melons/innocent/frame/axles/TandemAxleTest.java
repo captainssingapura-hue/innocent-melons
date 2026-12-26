@@ -12,6 +12,7 @@ import melons.innocent.glm.core.Closing;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Side;
 import melons.innocent.glm.core.Weighing;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * they should be; whatever holds them as long as it was, wherever their wheels are; both turning the wheels ahead
  * at one speed; their air springs at a pressure such springs work at; and nothing where something else is, up or down.
  */
+@Tag("slow")
 class TandemAxleTest {
 
     /**

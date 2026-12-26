@@ -13,6 +13,7 @@ import com.example.fxsuite.vulkan.term.Surface;
 import melons.innocent.grounds.core.Relief;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Another thing standing in for far trees than the draped sheet, tried beside it: written as a form and named, nothing
  * else of how woods are drawn is touched; and going from one to the other lets go of all that was made for the first.
  */
+@Tag("slow")
 class WoodFormsOnTheCardTest {
 
     private static final String BAKED_DIR = "baked.dir";

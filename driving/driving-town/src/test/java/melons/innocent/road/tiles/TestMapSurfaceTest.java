@@ -4,6 +4,7 @@ import melons.innocent.driving.town.TestMap;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Pose;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** The made-up map's pavement is drawn whole where roads part and come together: no ground shows through it. */
+@Tag("slow")
 class TestMapSurfaceTest {
 
     /** How far round a fork is looked over, and how finely, in centimetres. */

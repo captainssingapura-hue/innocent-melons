@@ -20,6 +20,7 @@ import melons.innocent.glm.core.Joining;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Side;
 import melons.innocent.vehiclelab.forms.Shapes;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -41,6 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * ground; its wheel keeping its toe as it goes up and down, each link as long as it was; and nothing where something
  * else is but what is fitted into it, standing or with the wheel up or down.
  */
+@Tag("slow")
 class IndependentRearTest {
 
     private static final Set<String> CARRIED = Set.of("rear wheel carrier", "rear hub", "rear brake shield",

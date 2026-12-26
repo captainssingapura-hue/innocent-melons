@@ -11,6 +11,7 @@ import melons.innocent.maps.land.Peaks;
 import melons.innocent.maps.land.Profile;
 import melons.innocent.maps.land.Spot;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * named peak is where it is known to be, and its crest goes by the others. Passed over where the elevation files have
  * not been fetched.
  */
+@Tag("slow")
 class SameLandTest {
 
     private AoTai ridge() throws IOException {

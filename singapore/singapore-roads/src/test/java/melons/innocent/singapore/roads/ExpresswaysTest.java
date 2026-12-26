@@ -6,6 +6,7 @@ import melons.innocent.road.mapping.Likeness;
 import melons.innocent.road.spec.Fork;
 import melons.innocent.road.spec.Network;
 import melons.innocent.road.standard.Standards;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -21,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * lanes agreeing with those it leaves and joins, and near the real one; and the text they are kept as
  * read and written again the same.
  */
+@Tag("slow")
 class ExpresswaysTest {
 
     private static final double KILOMETRE = 100_000;

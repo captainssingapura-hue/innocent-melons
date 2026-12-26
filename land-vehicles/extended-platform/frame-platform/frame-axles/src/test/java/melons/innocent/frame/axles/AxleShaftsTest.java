@@ -9,6 +9,7 @@ import melons.innocent.glm.core.Closing;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.vehiclelab.forms.Shapes;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -24,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * wheels are steered about, so that nothing slides; clear of each other, of the axle and of the wheels' carriers
  * however far they are steered and turned; its gears meeting, geared as the rear axle's, and turning the wheels ahead.
  */
+@Tag("slow")
 class AxleShaftsTest {
 
     private static final double INCH = 2.54;

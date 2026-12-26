@@ -18,6 +18,7 @@ import melons.innocent.grounds.works.Opened;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -40,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * they differ, in {@code target/card}. One piece unless {@code -Dbench.measure=true}, which also times each. Its bakes
  * are kept in a folder of the test's own. Passed over where the data is not in the cache.
  */
+@Tag("slow")
 class TechniquesOnTheCardTest {
 
     private static final String BAKED_DIR = "baked.dir";

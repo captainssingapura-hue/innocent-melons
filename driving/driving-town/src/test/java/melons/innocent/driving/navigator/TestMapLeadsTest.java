@@ -3,6 +3,7 @@ package melons.innocent.driving.navigator;
 import melons.innocent.driving.town.TestMap;
 import melons.innocent.road.design.Layout;
 import melons.innocent.road.tiles.Roads;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
@@ -15,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The line a car is led along over the made-up map's roads: whole, its turns where a driver is told of them. */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Tag("slow")
 class TestMapLeadsTest {
 
     private final TestMap map = new TestMap();

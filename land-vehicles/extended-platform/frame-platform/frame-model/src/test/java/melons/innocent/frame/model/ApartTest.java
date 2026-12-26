@@ -11,6 +11,7 @@ import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Side;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * No part of the frame with its steel where another's is, every part against every other, however thick the steel; and
  * what looks for it finds it where there is some.
  */
+@Tag("slow")
 class ApartTest {
 
     @ParameterizedTest

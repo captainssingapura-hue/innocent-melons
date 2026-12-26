@@ -11,6 +11,7 @@ import melons.innocent.ropeways.machine.Lifts;
 import melons.innocent.ropeways.machine.Ropeway;
 import melons.innocent.ropeways.scene.RopewayInScene;
 import melons.innocent.ropeways.station.HallMade;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -19,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A ropeway's halls, proved by geometry: nothing that goes round on the rope touches anything of either hall. */
+@Tag("slow")
 class HallsTest {
 
     private RopewayInScene on(final Lift lift) {

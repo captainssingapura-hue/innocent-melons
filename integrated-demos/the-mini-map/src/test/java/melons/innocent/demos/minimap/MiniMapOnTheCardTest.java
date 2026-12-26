@@ -7,6 +7,7 @@ import melons.innocent.grounds.real.LandCover;
 import melons.innocent.grounds.real.MappedWaters;
 import melons.innocent.grounds.real.Place;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code target/card}. Its bakes are kept in a folder of the test's own. Passed over where the data is not in the
  * cache.
  */
+@Tag("slow")
 class MiniMapOnTheCardTest {
 
     private static final String BAKED_DIR = "baked.dir";

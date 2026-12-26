@@ -25,6 +25,7 @@ import melons.innocent.core.posture.Upright;
 import melons.innocent.core.walk.Standing;
 import melons.innocent.core.walk.Wish;
 import melons.innocent.physics.existences.Movements;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -44,6 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * from its side and its front. Pictures of each kept in {@code target/card}, for the eye; and how long it takes to
  * draw, said.
  */
+@Tag("slow")
 class LifeFigureOnTheCardTest {
 
     private static final int WIDTH = 960;

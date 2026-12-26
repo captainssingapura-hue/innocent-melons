@@ -23,6 +23,8 @@
         <engine.version>0.1.0-SNAPSHOT</engine.version>
         <!-- the terrain's release its land is drawn on anew: so too -->
         <terrain.version>0.1.0-SNAPSHOT</terrain.version>
+        <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
+        <excludedGroups>slow</excludedGroups>
     </properties>
 
     <modules>

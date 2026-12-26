@@ -16,6 +16,7 @@ import melons.innocent.road.sections.Works;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.standard.common.CommonRoad;
 import melons.innocent.road.standard.common.CommonStandard;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayDeque;
@@ -33,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The made-up map, all of it in sections. */
+@Tag("slow")
 class TownMapTest {
 
     private final RoadMap town = new TownMap().map();

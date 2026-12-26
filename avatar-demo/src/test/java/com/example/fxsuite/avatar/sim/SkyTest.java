@@ -1,5 +1,6 @@
 package com.example.fxsuite.avatar.sim;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What moves of itself: the airships going round, carrying whoever stands on one, and their bombs. */
+@Tag("slow")
 class SkyTest {
 
     private final Course course = new Course();

@@ -12,6 +12,7 @@ import melons.innocent.frame.truck.TruckChassis;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Shared;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Steps, mirrors, handles and hinges on a whole truck, on both sides, for what is beside its rails is not the same on
  * the one as on the other: everything reached, and nothing in any of them, the bonnet shut or tipped as far as it goes.
  */
+@Tag("slow")
 class StepsOnTruckTest {
 
     private static final double FINE = 0.3;

@@ -7,6 +7,7 @@ import melons.innocent.frame.spec.RearKind;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Closing;
 import melons.innocent.glm.core.Weighing;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -16,6 +17,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** That every part of the light pickup and the heavy one is closed, and so weighs the same wherever it stands. */
+@Tag("slow")
 class ClosedPartsTest {
 
     @ParameterizedTest

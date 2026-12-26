@@ -20,6 +20,7 @@ import melons.innocent.grounds.core.Stack;
 import melons.innocent.grounds.core.TileAt;
 import melons.innocent.grounds.walk.Stacked;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -37,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * triangles drawn; and what a step on it costs against a step on the land as it was. Passed over where the cache has
  * not the files.
  */
+@Tag("slow")
 class UpsampledTest {
 
     private Sampled sampled(final Place place) {

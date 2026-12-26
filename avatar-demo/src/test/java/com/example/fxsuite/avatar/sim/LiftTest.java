@@ -1,5 +1,6 @@
 package com.example.fxsuite.avatar.sim;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -11,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The platforms, flown like magic carpets from their consoles: taking the controls, flying, letting go. */
+@Tag("slow")
 class LiftTest {
 
     private static final Controls TAKE = Controls.doing(Action.TAKE);

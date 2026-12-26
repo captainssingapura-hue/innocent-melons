@@ -13,6 +13,7 @@ import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Weighing;
 import melons.innocent.glm.existences.EngineParts;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The gears behind the truck's diesel: each turning as fast as is published, the teeth of each two that work together
  * between each other's however far the crank has turned, and nothing of them in anything else.
  */
+@Tag("slow")
 class GearTrainTest {
 
     /** How much of each other two gears may seem to share, in cubic centimetres, looked at so finely. */

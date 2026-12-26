@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import melons.innocent.core.gauges.Gauges;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
  * drivetrains are; a drive of either filmed writes its track with exactly a step of sound to each step of the film's
  * length; and the slow parts of its sound made before its first step, so that step costs little more than the next.
  */
+@Tag("slow")
 class CarHeardTest {
 
     private static final Below NOTHING = (x, z) -> -1e7;

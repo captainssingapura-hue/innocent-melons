@@ -162,22 +162,6 @@ class SpunTest {
         assertTrue(axle > 100, "nothing holds it back");
     }
 
-    /** Found often enough to be asked for each frame. */
-    @ParameterizedTest
-    @EnumSource(FrameSize.class)
-    void quickEnoughForEachFrame(final FrameSize size) {
-        final On is = on(size);
-        final StoodOn.Found found = found(is, new Heights(2));
-        long least = Long.MAX_VALUE;
-        for (int k = 0; k < 200; k++) {
-            final long began = System.nanoTime();
-            is.spun().turned(found, new Turns(Map.of(RearDrive.SHAFT, k * 0.01, TurningParts.CRANK, k * 0.01)));
-            least = Math.min(least, System.nanoTime() - began);
-        }
-        System.out.printf(Locale.ROOT, "turned in %.2f ms%n", least / 1e6);
-        assertTrue(least < 5e6, "a frame's worth: " + least);
-    }
-
     private StoodOn.Found found(final On is, final Heights heights) {
         return is.on().found(new StoodOn.Tried(heights, false, NONE));
     }

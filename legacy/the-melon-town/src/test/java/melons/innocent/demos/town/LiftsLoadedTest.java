@@ -16,6 +16,7 @@ import melons.innocent.core.scene.Changes;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.testkit.umbrella.AtWork;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Whoever comes near a tower does not wait for its lifts: the slow part, their looks, was done at the start. */
+@Tag("slow")
 class LiftsLoadedTest {
 
     @Test

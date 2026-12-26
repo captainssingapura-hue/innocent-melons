@@ -7,6 +7,7 @@ import melons.innocent.road.tiles.Barrier;
 import melons.innocent.road.tiles.Roads;
 import melons.innocent.road.tiles.Row;
 import melons.innocent.road.tiles.Stretch;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -21,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The expressways' barriers leave no gap: wherever one ends well over the ground or under it, as where a slip road
  * leaves or joins, another goes on from there, its own road's or the other's.
  */
+@Tag("slow")
 class WalledTest {
 
     /** How far over the ground a road is, or under it, whose barriers are looked at: less, and it is driven off. */

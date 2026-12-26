@@ -28,6 +28,7 @@ import com.example.fxsuite.vulkan.worked.Truly;
 import melons.innocent.grounds.core.Relief;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -52,6 +53,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * further and further aside less and less so, which is said and not held. With room for a few cells the nearest have
  * it; and nothing drawn waits for a bake.
  */
+@Tag("slow")
 class WoodsBakedOnTheCardTest {
 
     private static final String BAKED_DIR = "baked.dir";

@@ -27,6 +27,7 @@ import melons.innocent.grounds.real.LandCover;
 import melons.innocent.grounds.real.MappedWaters;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
@@ -48,6 +49,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * over where the valley's data is not in the cache.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Tag("slow")
 class TheVillageRoadIsDrivenTest {
 
     private static final double CM = 100;

@@ -4,6 +4,7 @@ import melons.innocent.road.sections.making.Cornered;
 import melons.innocent.road.sections.making.Trace;
 import melons.innocent.road.standard.common.CommonRoad;
 import melons.innocent.road.standard.common.CommonStandard;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A ring road with rounded corners, and the stacks where two expressways go over it, as one map. */
+@Tag("slow")
 class RingedTest {
 
     private final Ringed ringed = new Ringed();

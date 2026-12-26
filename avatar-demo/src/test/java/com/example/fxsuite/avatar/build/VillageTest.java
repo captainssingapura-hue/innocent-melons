@@ -21,6 +21,7 @@ import com.example.fxsuite.avatar.sim.Vec2;
 import com.example.fxsuite.avatar.sim.Vec3;
 import com.example.fxsuite.avatar.worlds.Meadow;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * highway along the river, a road off it into the village over a bridge, a lane up to the church, all laid as roads are
  * laid now ({@link Meadow}); the bridge walked across; its river waded; the same every time.
  */
+@Tag("slow")
 class VillageTest {
 
     private static final double FRAME = 1.0 / 60;

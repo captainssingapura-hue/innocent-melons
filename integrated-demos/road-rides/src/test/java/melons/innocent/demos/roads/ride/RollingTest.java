@@ -11,9 +11,11 @@ import melons.innocent.core.tick.Tick;
 import melons.innocent.maps.testroads.TestRoads;
 import melons.innocent.road.sections.JunctionWorks;
 import melons.innocent.road.sections.MapWorks;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** The motorcycle taken from the rider and given back: nothing jumps, and the rider finds the way on from anywhere. */
+@Tag("slow")
 class RollingTest {
 
     private static final Keys RIDER = new Keys(0, 0, 0, false, 0, true, false);

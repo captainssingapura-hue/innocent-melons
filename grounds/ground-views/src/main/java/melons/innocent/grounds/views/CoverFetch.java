@@ -15,12 +15,13 @@ public final class CoverFetch {
     }
 
     public static void main(final String[] args) throws IOException, InterruptedException {
-        final String[] box = System.getProperty("cover.box", "").split(",");
-        if (box.length != 4) {
+        final List<String> box = new Commas(System.getProperty("cover.box", "")).parts();
+        if (box.size() != 4) {
             throw new IllegalArgumentException("say the oblong: -Dcover.box=south,west,north,east");
         }
-        final Covering covering = new Covering(Double.parseDouble(box[0].trim()), Double.parseDouble(box[1].trim()),
-                Double.parseDouble(box[2].trim()), Double.parseDouble(box[3].trim()), Integer.getInteger(
+        final Covering covering = new Covering(Double.parseDouble(box.get(0).trim()),
+                Double.parseDouble(box.get(1).trim()), Double.parseDouble(box.get(2).trim()),
+                Double.parseDouble(box.get(3).trim()), Integer.getInteger(
                 "cover.zoom", 18));
         final List<MapView> views = covering.views();
         final Views kept = new Views();

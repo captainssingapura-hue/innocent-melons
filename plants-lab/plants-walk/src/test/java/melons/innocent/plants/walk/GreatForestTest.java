@@ -14,6 +14,7 @@ import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import melons.innocent.plants.tree.Stage;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -35,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * has been baked, with nothing said by the validation layer: the pictures are written to {@code
  * target/card/great-forest-*.png}, and what is on the card and how long a frame takes are told.
  */
+@Tag("slow")
 class GreatForestTest {
 
     private static final long PATIENCE = 240_000;

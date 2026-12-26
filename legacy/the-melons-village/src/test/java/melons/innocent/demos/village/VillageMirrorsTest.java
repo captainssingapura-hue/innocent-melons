@@ -14,6 +14,7 @@ import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import javax.imageio.ImageIO;
 import java.io.IOException;
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * places, with mirrors showing the sky and the ground only and again with them showing what a ray their way meets,
  * turn about. It says figures, writes a picture of each, and holds only that the validation layer is silent.
  */
+@Tag("slow")
 class VillageMirrorsTest {
 
     private Camera looking(final Vec3 eye, final double yaw, final double down) {

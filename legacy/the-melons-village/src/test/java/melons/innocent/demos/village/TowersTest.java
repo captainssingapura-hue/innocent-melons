@@ -21,6 +21,7 @@ import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -42,6 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * parked in the wood, each clear of every trunk and of the other cars. And it is all drawn on the card from above,
  * with its shadows, with nothing said by the validation layer.
  */
+@Tag("slow")
 class TowersTest {
 
     private final Village village = new Village(8);

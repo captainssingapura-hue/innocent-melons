@@ -26,6 +26,8 @@
         <vehicles.version>0.1.0-SNAPSHOT</vehicles.version>
         <core.version>0.1.0-SNAPSHOT</core.version>
         <grounds.version>0.1.0-SNAPSHOT</grounds.version>
+        <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
+        <excludedGroups>slow</excludedGroups>
     </properties>
 
     <modules>

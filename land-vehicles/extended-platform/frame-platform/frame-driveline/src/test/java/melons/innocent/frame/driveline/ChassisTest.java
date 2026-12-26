@@ -14,6 +14,7 @@ import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Weighing;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * at both joints, clear and far from whirling as the axle goes up and down; and its steel made thicker without making
  * the rest again.
  */
+@Tag("slow")
 class ChassisTest {
 
     private final PickupFrame frame = new PickupFrame();

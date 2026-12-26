@@ -6,6 +6,7 @@ import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Assembly;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.existences.EngineParts;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * camshaft, crank, rods and pistons clear of the block and of each other all the way round. What pushes on what is
  * drawn a hair apart, so that is looked at too.
  */
+@Tag("slow")
 class PushrodClearTest {
     private static final double[] OPEN = {0, 0.5, 1};
     private final EngineFigures v8 = new TruckEngines().v8();

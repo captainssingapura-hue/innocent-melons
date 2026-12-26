@@ -9,6 +9,7 @@ import melons.innocent.frame.axles.RollingFrame;
 import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.glm.core.Shared;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * sold for it; clear of all round it wherever the axle goes, with room for the engine to rock; bent little where its
  * joint is single; held in its splines; and far from whirling. The light pickup's transfer case stays the size it was.
  */
+@Tag("slow")
 class HeavyFrontDriveTest {
 
     private static final double FINE = 0.25;

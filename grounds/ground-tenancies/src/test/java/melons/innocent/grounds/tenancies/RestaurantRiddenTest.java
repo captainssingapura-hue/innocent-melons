@@ -18,6 +18,7 @@ import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.walk.OnTheRide;
 import melons.innocent.testkit.umbrella.AtWork;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * and where it is are the scene's alone, it is drawn where the scene has it, and whoever walks in at its front and up
  * its stair is carried with it, moved and turned.
  */
+@Tag("slow")
 class RestaurantRiddenTest {
 
     private static final double TICK = 1.0 / 120;

@@ -7,6 +7,7 @@ import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.engine.EngineRange;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -20,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * covers the only parts between; and every engine of the range clear of the subframe, the steering gear, the links and
  * the wheels.
  */
+@Tag("slow")
 class EngineBayTest {
 
     private final Proportions suv = new Proportions();

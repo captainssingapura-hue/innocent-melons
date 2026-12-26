@@ -19,6 +19,7 @@ import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -38,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * from end to end, and is stopped by a car it runs at. And the whole is drawn on the card, the cars' windows after
  * everything else, with nothing said by the validation layer.
  */
+@Tag("slow")
 class CarParkTest {
 
     private final Village village = new Village(8);

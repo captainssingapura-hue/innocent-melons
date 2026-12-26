@@ -13,6 +13,7 @@ import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Weighing;
 import melons.innocent.glm.existences.EngineParts;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -29,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * holes; its valves open on the strokes they should be and never down on a piston; each rocker's roller on its lobe all
  * the way round; its springs never shut solid; and nothing in anything else, standing still or moving.
  */
+@Tag("slow")
 class TopEndTest {
 
     /**

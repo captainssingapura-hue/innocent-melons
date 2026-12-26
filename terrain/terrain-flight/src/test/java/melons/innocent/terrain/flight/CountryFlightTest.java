@@ -17,6 +17,7 @@ import com.example.fxsuite.vulkan.worked.Picture;
 import melons.innocent.terrain.Extent;
 import melons.innocent.terrain.LandFeatures;
 import melons.innocent.terrain.melon.MelonFeatures;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -35,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * every step. And the country is drawn on the card from such a flight, every tile to be shown put on the card, with
  * nothing said by the validation layer; the picture is written to {@code target/card/melon-from-the-air.png}.
  */
+@Tag("slow")
 class CountryFlightTest {
 
     private final LandFeatures melon = MelonFeatures.INSTANCE.features();

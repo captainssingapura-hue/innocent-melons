@@ -11,6 +11,7 @@ import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Overlapping;
 import melons.innocent.glm.core.Shared;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -29,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * part reached and meeting where it is joined; nothing where something else is, standing, rocked on its rubbers, or its
  * axles gone up and down; and its long shaft held in its splines, bent alike at both its joints and far from whirling.
  */
+@Tag("slow")
 class HeavyDrivenTest {
 
     private static final double FINE = 0.25;

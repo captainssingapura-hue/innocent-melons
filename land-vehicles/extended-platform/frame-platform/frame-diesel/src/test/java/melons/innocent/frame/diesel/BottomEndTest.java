@@ -16,6 +16,7 @@ import melons.innocent.glm.core.Weighing;
 import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.engine.Firing;
 import melons.innocent.vehiclelab.forms.Spot;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * top and down inside their liners; its rods narrow enough to be drawn up them; and nothing in anything else, all the
  * way round.
  */
+@Tag("slow")
 class BottomEndTest {
 
     /** How much two forms that only touch may seem to share, as finely as they are looked at, in cubic centimetres. */

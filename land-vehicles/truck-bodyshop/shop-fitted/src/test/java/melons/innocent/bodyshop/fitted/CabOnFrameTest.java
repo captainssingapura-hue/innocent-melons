@@ -16,6 +16,7 @@ import melons.innocent.glm.core.Platform;
 import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Side;
 import melons.innocent.glm.core.Weighing;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -33,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * than a truck's air is; and of a whole truck nothing in its way, nor in its
  * mounts'.
  */
+@Tag("slow")
 class CabOnFrameTest {
 
     private static final double FINE = 0.3;

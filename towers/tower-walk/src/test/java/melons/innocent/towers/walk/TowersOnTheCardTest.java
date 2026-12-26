@@ -14,6 +14,7 @@ import melons.innocent.core.interaction.Action;
 import melons.innocent.core.interaction.Handled;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.working.Working;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The matrix of towers drawn, and a flight among them kept out of their boxes. */
+@Tag("slow")
 class TowersOnTheCardTest {
 
     private static final int WIDTH = 1_600;

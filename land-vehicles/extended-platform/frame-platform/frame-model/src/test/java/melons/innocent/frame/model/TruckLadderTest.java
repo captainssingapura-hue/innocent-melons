@@ -15,6 +15,7 @@ import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Side;
 import melons.innocent.glm.core.Weighing;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -34,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * another's is, however thick, at any wheelbase; its rails as heavy a metre as is published; and the same on its left
  * as on its right.
  */
+@Tag("slow")
 class TruckLadderTest {
 
     private static final double STEEL = 7.85e-3;

@@ -9,6 +9,7 @@ import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Side;
 import melons.innocent.glm.core.Weighing;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * long, as wide and as high as is published; its beams as heavy a metre as is; and no
  * heavier than leaves room for its axles.
  */
+@Tag("slow")
 class TrailerLadderTest {
 
     /** How far apart two that slide in each other may be; and two that are welded. */

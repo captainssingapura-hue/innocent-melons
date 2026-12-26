@@ -9,6 +9,7 @@ import melons.innocent.frame.spec.TruckKind;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Shared;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -21,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * coupling; nothing over its rails where a body lies; and its three shafts far from whirling and bending little,
  * however its axle goes.
  */
+@Tag("slow")
 class RigidTruckTest {
 
     private static final double FINE = 0.5;

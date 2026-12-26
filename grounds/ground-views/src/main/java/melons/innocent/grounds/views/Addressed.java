@@ -1,5 +1,6 @@
 package melons.innocent.grounds.views;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -17,13 +18,14 @@ public record Addressed(String address) {
             return Optional.empty();
         }
         final int slash = address.indexOf('/', from);
-        final String[] parts = address.substring(from + 1, slash < 0 ? address.length() : slash).split(",");
-        if (parts.length < 3 || !parts[2].endsWith("z")) {
+        final List<String> parts = new Commas(address.substring(from + 1, slash < 0 ? address.length() : slash))
+                .parts();
+        if (parts.size() < 3 || !parts.get(2).endsWith("z")) {
             return Optional.empty();
         }
         try {
-            return Optional.of(new MapView(Double.parseDouble(parts[0]), Double.parseDouble(parts[1]),
-                    (int) Math.round(Double.parseDouble(parts[2].substring(0, parts[2].length() - 1)))));
+            return Optional.of(new MapView(Double.parseDouble(parts.get(0)), Double.parseDouble(parts.get(1)),
+                    (int) Math.round(Double.parseDouble(parts.get(2).substring(0, parts.get(2).length() - 1)))));
         } catch (final IllegalArgumentException unread) {
             return Optional.empty();
         }

@@ -25,6 +25,7 @@ import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Composed;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
@@ -36,6 +37,7 @@ import org.junit.jupiter.api.io.TempDir;
  * and a run kept is played again the same, step by step. Passed over where the elevation files have not been fetched.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Tag("slow")
 class TogetherTest {
 
     private static final int SECOND = Ridable.RATE;

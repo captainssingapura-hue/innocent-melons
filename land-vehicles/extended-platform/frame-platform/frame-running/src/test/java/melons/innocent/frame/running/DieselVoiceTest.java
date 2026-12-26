@@ -15,6 +15,7 @@ import melons.innocent.sound.voices.PistonVoice;
 import melons.innocent.sound.voices.Silencer;
 import melons.innocent.sound.voices.TurboVoice;
 import melons.innocent.sound.voices.Voicing;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A truck's diesel heard: in its order, knocking, blown, braked, and as loud each way as trucks were measured. */
+@Tag("slow")
 class DieselVoiceTest {
 
     private static final int RATE = 48_000;

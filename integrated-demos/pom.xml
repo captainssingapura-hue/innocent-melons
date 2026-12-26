@@ -27,6 +27,8 @@
         <plants.version>0.1.0-SNAPSHOT</plants.version>
         <buildings.version>0.1.0-SNAPSHOT</buildings.version>
         <glm.version>0.1.0-SNAPSHOT</glm.version>
+        <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
+        <excludedGroups>slow</excludedGroups>
     </properties>
 
     <modules>

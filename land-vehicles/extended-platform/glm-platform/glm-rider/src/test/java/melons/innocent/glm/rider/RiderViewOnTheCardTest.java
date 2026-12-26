@@ -20,6 +20,7 @@ import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -37,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * said by the validation layer; the rider covering more of the picture than the bike alone; the bars turned and the
  * bike leaned drawn otherwise. Pictures of each kept in {@code target/card}, for the eye.
  */
+@Tag("slow")
 class RiderViewOnTheCardTest {
 
     private static final int WIDTH = 640;

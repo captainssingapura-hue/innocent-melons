@@ -9,6 +9,7 @@ import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import melons.innocent.plants.tree.Stage;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -28,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * both halves of the picture darker than the sky, and written to {@code target/card/<subject>-<stage>-<angle>.png}
  * for the eye, how dark each half comes out told as it goes. The view planted afresh between them sends nothing.
  */
+@Tag("slow")
 class PlantsViewOnTheCardTest {
 
     private static final int WIDE = 960;

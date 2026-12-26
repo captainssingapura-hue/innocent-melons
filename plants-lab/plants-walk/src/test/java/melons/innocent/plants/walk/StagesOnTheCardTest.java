@@ -13,6 +13,7 @@ import com.example.fxsuite.vulkan.worked.Picture;
 import melons.innocent.plants.tree.Kind;
 import melons.innocent.plants.tree.Stage;
 import melons.innocent.plants.tree.Staging;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -34,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * {@code target/card/<kind>-stages.png}, a row a stage, the fine tree on the left, each enlarged four times; and
  * {@code <kind>-<stage>-close.png}, the stage seen from close by, to see what it is made of.
  */
+@Tag("slow")
 class StagesOnTheCardTest {
 
     private static final int HIGH = 1080;

@@ -22,6 +22,7 @@ import melons.innocent.towers.core.Matrix;
 import melons.innocent.towers.core.Tower;
 import melons.innocent.towers.walk.Stand;
 import melons.innocent.towers.walk.TowersPlace;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -40,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The houses drawn, lit by a morning's sun with shadows as the card has them, brightness true: a picture of each kind
  * for whoever looks, the validation layer saying nothing; and what a frame of all of them takes, said and not held.
  */
+@Tag("slow")
 class HousesOnTheCardTest {
 
     private static final int WIDTH = 1_920;

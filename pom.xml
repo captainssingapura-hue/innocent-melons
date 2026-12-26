@@ -15,25 +15,18 @@
     </description>
 
     <modules>
-        <module>historian</module>
-        <module>taxonomy</module>
-        <module>math</module>
-        <module>physics</module>
-        <module>core-engine</module>
-        <!-- the sound engine: every sound worked out from what happens, counted in samples from the steps -->
-        <module>sound</module>
+        <!-- the facilities, which the labs are built on: foundations first -->
+        <module>facilities/foundations</module>
+        <module>facilities/physics</module>
+        <module>facilities/rendering</module>
+        <module>facilities/tools</module>
         <module>road</module>
-        <module>forms</module>
         <module>avatar-demo</module>
-        <module>vulkan</module>
-        <module>texture-lab</module>
         <!-- the Life quarter: bodies and figures, early enough for a rider on a GLM machine and the demos it rides in -->
         <module>life</module>
         <!-- the Life figures as things the engines move and the card draws: walked by the core, ridden, drawn -->
         <module>figures</module>
         <module>vehicles</module>
-        <module>places</module>
-        <module>test-kit</module>
         <module>doors</module>
         <!-- Lifts that go where they are asked: declared, derived, built and moved, each apart. -->
         <module>lifts</module>

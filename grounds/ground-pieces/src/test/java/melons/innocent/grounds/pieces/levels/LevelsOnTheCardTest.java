@@ -15,6 +15,7 @@ import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.Valley;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -33,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * one to the other as the eye goes changes far less from picture to picture than changing at once. Passed over where
  * the data is not in the cache.
  */
+@Tag("slow")
 class LevelsOnTheCardTest {
 
     @BeforeEach

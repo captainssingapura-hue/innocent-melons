@@ -25,6 +25,8 @@
         <lab.version>0.1.0-SNAPSHOT</lab.version>
         <!-- which bench exec:java opens: BodyBench, or soft.SoftBench -->
         <bench.main>BodyBench</bench.main>
+        <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
+        <excludedGroups>slow</excludedGroups>
     </properties>
 
     <dependencies>

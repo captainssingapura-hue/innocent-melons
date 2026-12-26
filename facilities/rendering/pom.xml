@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>melons.innocent.facilities</groupId>
+    <artifactId>rendering</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <description>
+        Rendering and sound, a facility: how anything is shown and heard, whatever it is. The card and what draws on it,
+        the materials things are made to look of, and the sound engine.
+    </description>
+
+    <modules>
+        <!-- the sound engine: every sound worked out from what happens, counted in samples from the steps -->
+        <module>sound</module>
+        <module>vulkan</module>
+        <module>texture-lab</module>
+    </modules>
+</project>

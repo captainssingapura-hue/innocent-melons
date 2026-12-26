@@ -14,6 +14,7 @@ import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -33,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * from its edge, from the sky, from within and flying low over it, with nothing said by the validation layer; the pictures are written
  * to {@code target/card/village-forest-*.png}, and how long a frame takes from each is told.
  */
+@Tag("slow")
 class VillageForestTest {
 
     private final Village village = new Village(8);

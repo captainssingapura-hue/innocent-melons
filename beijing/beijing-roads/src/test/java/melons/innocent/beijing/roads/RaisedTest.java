@@ -8,6 +8,7 @@ import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Separation;
 import melons.innocent.road.standard.Standards;
 import melons.innocent.road.standard.common.CommonStandard;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The 2nd Ring and the streets that cross it, as high as they are kept: each over the other as the map has them. */
+@Tag("slow")
 class RaisedTest {
 
     /** The least between two roads over each other: headroom, and a deck. */

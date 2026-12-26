@@ -326,6 +326,12 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.demos</groupId>
+            <artifactId>the-ski-resort</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.maps</groupId>
             <artifactId>map-everest</artifactId>
             <version>0.1.0-SNAPSHOT</version>

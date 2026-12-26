@@ -6,6 +6,7 @@ import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Weighing;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -18,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The truck's exhaust: as big as is listed and asked for such a truck; clear of the ground, of the front wheel however
  * it is turned, and of the driven ones; no further out than the wheels; and clear of the engine as that rocks.
  */
+@Tag("slow")
 class TruckExhaustTest {
 
     private static final double INCH = 2.54;

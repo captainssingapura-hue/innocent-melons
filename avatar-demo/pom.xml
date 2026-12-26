@@ -25,6 +25,8 @@
         <!-- the optional OpenAL output; without it the sound falls back to Java Sound -->
         <lwjgl.version>3.4.3</lwjgl.version>
         <lwjgl.natives>natives-windows</lwjgl.natives>
+        <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
+        <excludedGroups>slow</excludedGroups>
     </properties>
 
     <dependencies>

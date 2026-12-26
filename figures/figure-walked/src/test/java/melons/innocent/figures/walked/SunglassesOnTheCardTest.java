@@ -26,6 +26,7 @@ import melons.innocent.figures.drawn.Gilt;
 import melons.innocent.figures.posed.Built;
 import melons.innocent.figures.posed.Footwear;
 import melons.innocent.figures.posed.Strolling;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -42,6 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * layer: in sunglasses and with their lit eye bar, from the front, three-quarter, the side and a little above.
  * Pictures of each kept in {@code target/card}, for the eye.
  */
+@Tag("slow")
 class SunglassesOnTheCardTest {
 
     private static final int SIZE = 640;

@@ -10,6 +10,7 @@ import melons.innocent.frame.truck.TruckChassis;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Shared;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * way open; the front tyres clear of it and of the steps however they are turned and risen; and the engine and the cab
  * free to rock without the engine's cover being touched.
  */
+@Tag("slow")
 class BonnetOnTruckTest {
 
     private static final double FINE = 0.4;

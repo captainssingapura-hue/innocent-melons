@@ -6,6 +6,7 @@ import com.example.fxsuite.vulkan.term.Real;
 import com.example.fxsuite.vulkan.term.Reckoning;
 import com.example.fxsuite.vulkan.term.Sample;
 import melons.innocent.plants.tree.Kind;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.nio.IntBuffer;
@@ -20,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * is by itself, and between, as much of each as stands there; pines drawn by something else are none of what is hidden,
  * and of the shade they are still; and the picture of a land says at each spot how much of what stands there is pine.
  */
+@Tag("slow")
 class StoodTest {
 
     private static final double STRAIGHT = 1;

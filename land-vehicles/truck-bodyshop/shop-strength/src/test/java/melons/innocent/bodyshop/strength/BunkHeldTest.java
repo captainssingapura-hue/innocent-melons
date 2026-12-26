@@ -4,12 +4,14 @@ import melons.innocent.bodyshop.spec.BunkLines;
 import melons.innocent.bodyshop.spec.SafetyCell;
 import melons.innocent.frame.spec.CabKind;
 import melons.innocent.glm.core.Material;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A sleeper thrown ahead as hard as the law asks: its bed's straps hold, and the cab's bars that those end on. */
+@Tag("slow")
 class BunkHeldTest {
 
     /** What webbing for a belt across the lap alone has to bear, in newtons. */

@@ -21,6 +21,7 @@ import melons.innocent.road.sections.dressing.CommonDressing;
 import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.sections.town.TownMap;
 import melons.innocent.road.spec.Pose;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The groundworks proposed for the whole of the made-up map's network, on level land. */
+@Tag("slow")
 class RoadGroundworksTest {
 
     private static final double DATUM = -5_000;

@@ -8,6 +8,7 @@ import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Part;
 import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.core.Shared;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * the tractor however far it is turned, and tipped as far as the standard for such couplings asks: six degrees nose
  * down and seven nose up.
  */
+@Tag("slow")
 class TractorTrailerTest {
 
     /** How finely parts in each other are looked for, and how much is none, in cubic centimetres. */

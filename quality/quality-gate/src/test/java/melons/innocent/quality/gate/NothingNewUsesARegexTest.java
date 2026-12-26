@@ -10,6 +10,7 @@ import com.homing_labs.cq.scan.Scanner;
 import com.homing_labs.cq.scan.StaleExemption;
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
 import melons.innocent.quality.KnownWhenWrittenRules;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
@@ -31,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * is looked for, which would take minutes; and everything is read once for all the tests.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Tag("slow")
 class NothingNewUsesARegexTest {
 
     /** Built by themselves, and not with everything else: their classes are not here to be read. */

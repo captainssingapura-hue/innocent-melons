@@ -5,6 +5,7 @@ import melons.innocent.road.tiles.Roads;
 import melons.innocent.road.tiles.Row;
 import melons.innocent.singapore.roads.RoadText;
 import melons.innocent.singapore.roads.SingaporeDefaults;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -19,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * A car put here and there on the expressways is found where it was put, and said to be there. It is the navigator's
  * own test, kept with roads for it to be tried on.
  */
+@Tag("slow")
 class FinderTest {
 
     private static final double METRE = 100;

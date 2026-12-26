@@ -8,6 +8,7 @@ import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.SurfaceWalk;
 import com.example.fxsuite.vulkan.space.Vec3;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -22,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * small enough to pass over a parapet, flown onto an access balcony and sunk, it lands on that storey's floor and
  * walks along it. And sunk from over the block, it lands on its roof and walks there.
  */
+@Tag("slow")
 class FloorsWalkedTest {
 
     private final Town town = new Town(new Flats());

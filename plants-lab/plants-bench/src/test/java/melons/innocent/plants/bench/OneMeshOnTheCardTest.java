@@ -9,6 +9,7 @@ import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import melons.innocent.plants.tree.Stage;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -28,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code target/card/patch-one-mesh-<angle>.png} for the eye, how dark each half comes out told. Then patches of four
  * and of eight trees a side, as grown, are timed each way, as copies and as one mesh.
  */
+@Tag("slow")
 class OneMeshOnTheCardTest {
 
     private static final int WIDE = 960;

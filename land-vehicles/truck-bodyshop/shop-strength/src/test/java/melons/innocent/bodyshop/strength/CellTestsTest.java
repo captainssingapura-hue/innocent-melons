@@ -4,6 +4,7 @@ import melons.innocent.bodyshop.existences.CabParts;
 import melons.innocent.bodyshop.spec.SafetyCell;
 import melons.innocent.frame.spec.CabKind;
 import melons.innocent.glm.core.Material;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * A day cab's safety cell tested as a heavy truck's cab is, its bars alone, as strong by its joints as aluminium is by
  * a weld.
  */
+@Tag("slow")
 class CellTestsTest {
 
     /** What of its strength heat-treated aluminium keeps beside a weld, about. */
