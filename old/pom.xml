@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>melons.innocent</groupId>
+    <artifactId>old</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <description>
+        What is old: used yet, and to be taken apart or left behind; nothing new is built on it. The avatar demo, the first
+        engine, which much still stands on; the first labs; and maps set aside.
+    </description>
+
+    <modules>
+        <module>avatar-demo</module>
+        <!-- maps set aside: the village, the town and the forest road, on level ground -->
+        <module>legacy</module>
+        <module>lifts-lab</module>
+        <module>buildings-lab</module>
+    </modules>
+</project>

@@ -20,38 +20,24 @@
         <module>facilities/physics</module>
         <module>facilities/rendering</module>
         <module>facilities/tools</module>
-        <module>road</module>
-        <module>avatar-demo</module>
+        <!-- the labs, each what one kind of thing is made by -->
+        <module>labs/landscape</module>
+        <module>labs/networks</module>
+        <module>labs/structures</module>
         <!-- the Life quarter: bodies and figures, early enough for a rider on a GLM machine and the demos it rides in -->
-        <module>life</module>
-        <!-- the Life figures as things the engines move and the card draws: walked by the core, ridden, drawn -->
-        <module>figures</module>
+        <module>labs/life</module>
+        <module>old</module>
         <module>vehicles</module>
         <module>doors</module>
         <!-- Lifts that go where they are asked: declared, derived, built and moved, each apart. -->
         <module>lifts</module>
-        <module>terrain</module>
-        <module>plants-lab</module>
         <!-- the Land Vehicle Department: the vehicles lab, and the platform cars, pickups and trucks are built on -->
         <module>land-vehicles</module>
-        <module>towers</module>
-        <module>grounds</module>
+        <module>sites</module>
         <!-- Ropeways: ski lifts and cable cars, their kinds listed first, a chair and a cabin built part by part. -->
         <module>ropeways</module>
-        <module>integrated-demos</module>
-        <!-- the same bases seen from straight above -->
-        <module>maps</module>
-        <!-- cars on roads; where one is on a map of them, and how it is led: the walk along the Ao-Tai road has that -->
-        <module>driving</module>
-        <!-- maps set aside: the village, the town and the forest road, on level ground -->
-        <module>legacy</module>
-        <module>lifts-lab</module>
-        <module>buildings-lab</module>
-        <module>campus</module>
-        <module>building</module>
-        <module>marina-bay</module>
-        <module>qingming</module>
+        <module>worlds</module>
         <!-- what all of it is held to, and the gate that checks it: after everything else -->
-        <module>quality</module>
+        <module>office</module>
     </modules>
 </project>

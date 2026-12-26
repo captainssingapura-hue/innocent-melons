@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>melons.innocent.labs</groupId>
+    <artifactId>networks</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <description>
+        Networks, a lab: what things travel by, the roads first, and finding the way along them.
+    </description>
+
+    <modules>
+        <module>road</module>
+        <!-- cars on roads; where one is on a map of them, and how it is led: the walk along the Ao-Tai road has that -->
+        <module>driving</module>
+    </modules>
+</project>
