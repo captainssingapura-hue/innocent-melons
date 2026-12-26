@@ -46,6 +46,7 @@ public record Suited(Material material) {
             case Materials.MetallicPaint paint -> Optional.of(List.of(Shape.CAR, Shape.CURVED));
             case Materials.Glass glass -> Optional.of(List.of(Shape.PANE, Shape.BALL));
             case Materials.Ground ground -> Optional.of(List.of(Shape.KNOLL));
+            case Materials.Wood wood -> Optional.of(List.of(Shape.BEAM, Shape.PANELS, Shape.FLOOR));
             case Materials.Bark bark -> Optional.of(List.of(Shape.LIMB, Shape.BLOCK));
             case Materials.Bodily body -> Optional.of(List.of(Shape.LIMB, Shape.BALL));
             case Materials.Inward inward -> Optional.of(List.of(Shape.LIMB, Shape.BLOCK));

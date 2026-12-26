@@ -162,6 +162,7 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
         }
         lines.add("void main() {");
         lines.add("    float " + seen.coversName() + " = length(fwidth(" + seen.atName() + ")) * draw.coarsened;");
+        lines.add("    vec3 " + seen.spreadsName() + " = fwidth(" + seen.atName() + ") * draw.coarsened;");
         facing.lines().forEach(line -> lines.add("    " + line));
         final String faces = lighting().faces(surface);
         said.ifPresent(name -> lines.add("    vec3 " + faces + " = " + name + ";"));

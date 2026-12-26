@@ -98,6 +98,7 @@ public record Taken(Laid laid, Surface surface, What what, int across) {
         lines.addAll(writing.declared());
         lines.add("void main() {");
         lines.add("    float " + seen.coversName() + " = length(fwidth(" + seen.atName() + ")) * draw.coarsened;");
+        lines.add("    vec3 " + seen.spreadsName() + " = fwidth(" + seen.atName() + ") * draw.coarsened;");
         writing.lines().forEach(line -> lines.add("    " + line));
         lines.add("    vec3 way = normalize(" + said.orElse("faces") + ");");
         lines.addAll(switch (what) {

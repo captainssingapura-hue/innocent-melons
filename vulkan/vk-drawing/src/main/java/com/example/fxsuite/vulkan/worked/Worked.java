@@ -125,7 +125,8 @@ public record Worked(Look look, Mesh form, Vec3 placed, Camera camera, Light lig
         final Vec3 below = spread(flat.at(x, y + 1).at().minus(here.at()));
         final double covers = beside.plus(below).length() * coarsened;
         final Lit lighting = look.lighting();
-        final Sample bare = new Stands().given(new Seen().sample(here.at(), covers), camera.from(placed));
+        final Sample bare = new Stands().given(new Seen().sample(here.at(), covers,
+                beside.plus(below).times(coarsened)), camera.from(placed));
         final Sample there = worn.map(layers -> new Worn().given(bare, layers)).orElse(bare);
         final Sample formed = lighting.given(there, here.faces(), here.from(), light, tint);
         // a surface that says for itself which way it faces is asked first, and lit as it says
