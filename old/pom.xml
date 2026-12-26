@@ -10,8 +10,9 @@
     <packaging>pom</packaging>
 
     <description>
-        What is old: used yet, and to be taken apart or left behind; nothing new is built on it. The avatar demo, the first
-        engine, which much still stands on; the first labs; and maps set aside.
+        What is old: used yet, and to be taken apart or left behind; nothing outside it is built on it, which a test keeps.
+        The avatar demo, the first engine's game; the first labs; the worlds played in that game, and what else is shown
+        in it or made with its buildings, each till it is rebuilt without it; and maps set aside.
     </description>
 
     <modules>
@@ -20,5 +21,13 @@
         <module>legacy</module>
         <module>lifts-lab</module>
         <module>buildings-lab</module>
+        <!-- the worlds played in that game: the campus, Marina Bay, Qingming -->
+        <module>campus</module>
+        <module>marina-bay</module>
+        <module>qingming</module>
+        <!-- every building there is, the first engine's, the campus's and the bay's among them, for whoever offers them -->
+        <module>the-buildings</module>
+        <!-- the body's benches, in that game's model view -->
+        <module>body-bench</module>
     </modules>
 </project>

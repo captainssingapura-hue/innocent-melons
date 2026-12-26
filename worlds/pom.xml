@@ -11,15 +11,13 @@
 
     <description>
         Worlds: where what the labs make is brought together, to be walked, ridden, driven and flown about. Beijing and
-        Singapore are built by themselves, each by its own pom, and not with the rest.
+        Singapore are built by themselves, each by its own pom, and not with the rest. The worlds still played in the first
+        engine's game (the campus, Marina Bay, Qingming) are with what is old, until they are rebuilt.
     </description>
 
     <modules>
         <module>integrated-demos</module>
         <!-- the same bases seen from straight above -->
         <module>maps</module>
-        <module>campus</module>
-        <module>marina-bay</module>
-        <module>qingming</module>
     </modules>
 </project>

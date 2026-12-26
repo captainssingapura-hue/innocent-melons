@@ -32,8 +32,6 @@
     </properties>
 
     <modules>
-        <!-- every building there is, for whoever offers or stands them -->
-        <module>the-buildings</module>
         <!-- The maps, each a base to build on: an invented land to try things on, and two real places. -->
         <module>the-base-map</module>
         <module>mount-everest</module>
@@ -50,7 +48,8 @@
         <module>road-rides</module>
         <module>the-ao-tai-ride</module>
         <module>the-test-ride</module>
-        <!-- The village, the town and the forest road are set aside in the legacy aggregator; their parent is this still. -->
+        <!-- The village, the town and the forest road, and every building there is (the-buildings), are with what is old;
+             their parent is this still. -->
     </modules>
 
     <dependencyManagement>
