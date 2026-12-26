@@ -163,6 +163,46 @@ What stands behind a door's skin, within the posts, and stiffens it: sheet round
 
 The door of the locker under a sleeper's bed, from outside.
 
+## Hardware
+
+What a door turns on and is opened by, and what is held on to climbing in.
+
+## DoorHinge
+
+One side of a hinge a door turns on, outside: a leaf on the post or on the door, its knuckles round one pin.
+
+## HandleCup
+
+The hollow in a door's skin that a hand goes into, with the lock in it.
+
+## DoorHandle
+
+The bar in that hollow that is pulled to open the door.
+
+## GrabHandle
+
+A bar beside a doorway to hold on to, a hand's width off what it is on.
+
+## Mirrors
+
+What the driver looks behind in.
+
+## MirrorArm
+
+What a mirror stands on, out from the door.
+
+## MirrorHousing
+
+A shell with a mirror's glasses in it, open behind.
+
+## MirrorGlass
+
+A flat one: what is seen in it is as big as it is.
+
+## ConvexMirror
+
+A bulging one: more is seen in it, and smaller.
+
 ## Glazing
 
 What the cab is looked out of.

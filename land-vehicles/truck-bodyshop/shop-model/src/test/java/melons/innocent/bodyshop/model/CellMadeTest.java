@@ -50,7 +50,8 @@ class CellMadeTest {
         assertEquals(tree.leaves().size() - tree.under(new CabParts.FrontWall()).size()
                         - tree.under(new CabParts.SleeperFrame()).size()
                         - tree.under(new CabParts.Skins()).size() - tree.under(new CabParts.Doors()).size()
-                        - tree.under(new CabParts.Glazing()).size(),
+                        - tree.under(new CabParts.Glazing()).size() - tree.under(new CabParts.Hardware()).size()
+                        - tree.under(new CabParts.Mirrors()).size(),
                 built.placed().keySet().stream()
                 .map(p -> p.part().kind().orElseThrow()).distinct().count(),
                 "of every kind but the front wall's, a sleeper's and its covering's one at least");

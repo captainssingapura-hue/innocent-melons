@@ -95,6 +95,10 @@ public final class ServiceParts {
     public record Signs() implements L1<VehiclePart> { public VehiclePart parent() { return new VehiclePart(); } }
     public record RearLamp() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
     public record MarkerLamp() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
+    public record LampHousing() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
+    public record LampLens() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
+    public record LampBeam() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
+    public record TurnLamp() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
     public record PlateLamp() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
     public record NumberPlate() implements Leaf<Signs> { public Signs parent() { return new Signs(); } }
 

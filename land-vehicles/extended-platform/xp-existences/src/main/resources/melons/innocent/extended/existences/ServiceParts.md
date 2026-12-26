@@ -227,6 +227,22 @@ Red, at the back: lit at night, brighter for braking, and flashing for turning.
 
 A small one that shows how far out, or how far back, the vehicle reaches.
 
+## LampHousing
+
+What a lamp ahead is built in: a bowl let into a panel from behind, its rim against that.
+
+## LampLens
+
+The clear cover over a lamp, flush with the panel round it.
+
+## LampBeam
+
+What throws a lamp's light ahead: one for the road near by, one for far off, or one low down for fog.
+
+## TurnLamp
+
+Amber, ahead or at the side: flashes for turning.
+
 ## PlateLamp
 
 Lights the number plate at night.

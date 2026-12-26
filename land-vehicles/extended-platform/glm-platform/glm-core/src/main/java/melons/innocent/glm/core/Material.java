@@ -6,8 +6,8 @@ package melons.innocent.glm.core;
  * uses it: high-strength steel, hydroformed or pressed; grey cast iron, as a brake's disc is; aluminium, cast or
  * pushed through a die and heat treated; titanium, as its common alloy (Ti-6Al-4V); rubber, as a bush is or a tyre;
  * plastic, glass-filled polyamide moulded, as an engine's covers and its coils' are; fibre, glass mats in resin pressed
- * hot, as a truck's bonnet is; and glass, toughened or
- * laminated, as a car's windows are.
+ * hot, as a truck's bonnet is; glass, toughened or
+ * laminated, as a car's windows are; and foam, as a seat's cushions are, the cloth over it counted in.
  */
 public enum Material {
     STEEL("High-strength steel", true, 7_850, 210, 420),
@@ -18,7 +18,8 @@ public enum Material {
     LEAD("Lead", true, 11_340, 16, 12),
     PLASTIC("Plastic", false, 1_350, 9, 150),
     FIBRE("Moulded fibre", false, 1_850, 10, 80),
-    GLASS("Glass", false, 2_500, 70, 45);
+    GLASS("Glass", false, 2_500, 70, 45),
+    FOAM("Moulded foam", false, 60, 0.0001, 0.1);
 
     private final String title;
     private final boolean metal;

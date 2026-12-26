@@ -29,7 +29,9 @@ public record CabParts() {
                 new CornerPost(), new SidePost(), new WaistRail(), new RoofPost(), new ShoulderRail(),
                 new SideSkin(), new BackSkin(), new RoofCap(), new CowlPanel(), new FloorPanel(),
                 new DoorSkin(), new DoorFrame(), new LockerDoor(),
-                new Windscreen(), new DoorWindow(), new SideWindow(), new BackWindow()),
+                new DoorHinge(), new HandleCup(), new DoorHandle(), new GrabHandle(),
+                new Windscreen(), new DoorWindow(), new SideWindow(), new BackWindow(),
+                new MirrorArm(), new MirrorHousing(), new MirrorGlass(), new ConvexMirror()),
                 Meanings.INSTANCE.beside(CabParts.class));
     }
 
@@ -107,6 +109,20 @@ public record CabParts() {
     public record DoorSkin() implements Leaf<Doors> { public Doors parent() { return new Doors(); } }
     public record DoorFrame() implements Leaf<Doors> { public Doors parent() { return new Doors(); } }
     public record LockerDoor() implements Leaf<Doors> { public Doors parent() { return new Doors(); } }
+
+    // What a door turns on and is opened by, and what is held on to climbing in
+    public record Hardware() implements L1<CabPart> { public CabPart parent() { return new CabPart(); } }
+    public record DoorHinge() implements Leaf<Hardware> { public Hardware parent() { return new Hardware(); } }
+    public record HandleCup() implements Leaf<Hardware> { public Hardware parent() { return new Hardware(); } }
+    public record DoorHandle() implements Leaf<Hardware> { public Hardware parent() { return new Hardware(); } }
+    public record GrabHandle() implements Leaf<Hardware> { public Hardware parent() { return new Hardware(); } }
+
+    // What is looked behind in
+    public record Mirrors() implements L1<CabPart> { public CabPart parent() { return new CabPart(); } }
+    public record MirrorArm() implements Leaf<Mirrors> { public Mirrors parent() { return new Mirrors(); } }
+    public record MirrorHousing() implements Leaf<Mirrors> { public Mirrors parent() { return new Mirrors(); } }
+    public record MirrorGlass() implements Leaf<Mirrors> { public Mirrors parent() { return new Mirrors(); } }
+    public record ConvexMirror() implements Leaf<Mirrors> { public Mirrors parent() { return new Mirrors(); } }
 
     // What is looked out of
     public record Glazing() implements L1<CabPart> { public CabPart parent() { return new CabPart(); } }

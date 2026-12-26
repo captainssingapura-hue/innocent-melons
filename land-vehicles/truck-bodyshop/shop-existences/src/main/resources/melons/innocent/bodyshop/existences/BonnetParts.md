@@ -23,6 +23,18 @@ One each side, bonded along the shell's lower edge: out over the front wheel, an
 Its nose: across the shell's front, the opening for the radiator's air through it. What it is hung on is bolted to its
 lower edge.
 
+## Breathing
+
+What the radiator's air goes in through.
+
+## Grille
+
+A moulded frame over the whole nose with slats across it, bolted to the grille surround.
+
+## GrilleScreen
+
+A net of wire behind the grille, to keep insects and stones off the radiator.
+
 ## Hinging
 
 What it tips forward on.

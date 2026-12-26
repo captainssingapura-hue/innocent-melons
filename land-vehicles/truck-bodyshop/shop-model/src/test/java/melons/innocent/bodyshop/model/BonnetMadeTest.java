@@ -37,7 +37,7 @@ class BonnetMadeTest {
         assertEquals(tipped == 0 ? 0 : 4, made.assembled().problems(1e-9).size(), "its rests, that stay on the cab");
         assertEquals(List.of(), stood.loose(made.platform(), 0.2));
         assertEquals(List.of(), stood.met(LEAST));
-        assertEquals(tipped == 0 ? 12 : 8, made.assembled().placed().size(), "not those once open");
+        assertEquals(tipped == 0 ? 24 : 20, made.assembled().placed().size(), "not those once open");
     }
 
     @ParameterizedTest

@@ -34,7 +34,8 @@ class CabMadeTest {
         final var tree = new CabParts().tree();
         assertEquals(tree.leaves().size() - tree.under(new CabParts.SleeperFrame()).size()
                 - tree.under(new CabParts.Skins()).size() - tree.under(new CabParts.Doors()).size()
-                - tree.under(new CabParts.Glazing()).size(), built.placed().keySet().stream()
+                - tree.under(new CabParts.Glazing()).size() - tree.under(new CabParts.Hardware()).size()
+                - tree.under(new CabParts.Mirrors()).size(), built.placed().keySet().stream()
                 .map(p -> p.part().kind().orElseThrow()).distinct().count(), 
                 "of every kind but a sleeper's and its covering's one at least");
         assertEquals(List.of(), new Stood(built).loose(made.platform(new CabStance().in(new Bonnet().hang().rest())),

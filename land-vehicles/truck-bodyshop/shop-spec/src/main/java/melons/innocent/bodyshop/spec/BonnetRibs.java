@@ -4,13 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A bonnet's shape, shut, from its lines: ribs across it one after another from its back edge to its nose, as many
- * places on each.
+ * The shape of a bonnet's shell, shut, from its lines: ribs across it one after another from its back edge to its nose,
+ * as many places on each.
  *
- * @param shell its shell's lines
- * @param wings its wings'
+ * @param shell its lines
  */
-public record BonnetRibs(BonnetLines shell, WingLines wings) {
+public record BonnetRibs(BonnetLines shell) {
 
     /** How far apart its ribs are, and near its nose, where it goes down. */
     private static final double APART = 5;
@@ -43,23 +42,6 @@ public record BonnetRibs(BonnetLines shell, WingLines wings) {
         final List<Place> half = right(at);
         final List<Place> all = new ArrayList<>(half);
         half.subList(0, half.size() - 1).reversed().forEach(p -> all.add(p.mirrored()));
-        return all;
-    }
-
-    /** The right wing's rib {@code at}, begun {@code off} the shell's lower edge, out and down to its own. */
-    public List<Place> wing(final double at, final double off) {
-        final double base = shell.base().of(at);
-        final double along = at - shell.rake().of(at);
-        final double out = wings.out().of(along);
-        final Place from = new Place(shell.half().of(at) + off, base + off, along);
-        final Place corner = new Place(out, Math.min(wings.shoulder().of(along), base), along);
-        final Place lip = new Place(out, wings.lip(along), along);
-        final double round = Math.min(wings.round().of(along), 0.9 * Math.min(corner.minus(from).length(),
-                corner.minus(lip).length()));
-        final List<Place> all = new ArrayList<>(straight(from, toward(corner, from, round), SIDE));
-        all.addAll(bent(toward(corner, from, round), corner, toward(corner, lip, round)));
-        all.addAll(straight(toward(corner, lip, round), lip, SIDE));
-        all.add(lip);
         return all;
     }
 

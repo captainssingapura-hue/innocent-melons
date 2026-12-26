@@ -11,6 +11,7 @@ import melons.innocent.frame.spec.Hole;
 import melons.innocent.frame.spec.Horn;
 import melons.innocent.frame.spec.HungMounts;
 import melons.innocent.frame.spec.SteerMounts;
+import melons.innocent.frame.spec.StepMounts;
 import melons.innocent.frame.spec.TandemMounts;
 import melons.innocent.frame.spec.TruckFrame;
 import melons.innocent.glm.core.Group;
@@ -28,8 +29,8 @@ import java.util.List;
  * A truck's rail, one each side, said as the right one: an open channel from end to end, its web outside and its
  * flanges in, coming in a little behind the cab. Its own frame is over the front axle, down the frame's middle, halfway
  * up it. Its points: where each crossmember meets its web's inner side, where the front horn is on its outer, and where
- * what carries and steers the front axle, and what carries the rear ones, the exhaust, the tanks and the trailer's
- * coupling, is.
+ * what carries and steers the front axle, and what carries the rear ones, the exhaust, the tanks, the steps and the
+ * trailer's coupling, is.
  *
  * @param frame the frame it is of
  */
@@ -56,6 +57,7 @@ public record TruckRail(TruckFrame frame) {
         frame.exhaust().arms().forEach(by -> points.add(new Point(by.name(), beside(frame.middle(), by.along()))));
         frame.exhaust().pipes().forEach(by -> points.add(new Point(by.name(), beside(frame.middle(), by.along()))));
         points.addAll(hung(frame.hung()));
+        new StepMounts().all().forEach(by -> points.add(new Point(by.name(), beside(frame.middle(), by.along()))));
         List.of(frame.cab().front(), frame.cab().rear().ledge())
                 .forEach(by -> points.add(new Point(by.name(), new Vec3(by.in() ? frame.inside(by.along())
                         : frame.across().at(by.along()).far(), 0, by.along()))));

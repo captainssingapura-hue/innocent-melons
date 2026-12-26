@@ -19,7 +19,8 @@ import java.util.List;
 /**
  * What covers a cab, as pieces and how they are joined: aluminium sheet glued on its sides, across its back, at the
  * windscreen's foot and underfoot; a cap of moulded fibre over its roof; its doors, each a skin with a frame behind;
- * and its glass, glued in from inside.
+ * and its glass, glued in from inside; the lamps on its roof; what its doors turn on and are opened by; and its
+ * mirrors.
  *
  * @param skins its figures
  */
@@ -60,7 +61,8 @@ record SkinMade(CabSkins skins) {
                 sheet(COWL, new CabParts.CowlPanel(), false, forms.cowl(thick(new CabParts.CowlPanel()))),
                 sheet(FLOOR, new CabParts.FloorPanel(), false, forms.floor(under(), thick(new CabParts.FloorPanel()))),
                 sheet(DOOR, new CabParts.DoorSkin(), true, forms.side(skins.door().skin(), List.of(skins.door()
-                        .window()), thick(new CabParts.DoorSkin()), thick(new CabParts.DoorSkin()))),
+                        .window(), hardware().opening()), thick(new CabParts.DoorSkin()),
+                        thick(new CabParts.DoorSkin()))),
                 sheet(FRAME, new CabParts.DoorFrame(), true, frame(forms)),
                 pane(SCREEN, new CabParts.Windscreen(), false, forms.screen(thick(new CabParts.Windscreen()))),
                 pane(DOOR_WINDOW, new CabParts.DoorWindow(), true, forms.side(skins.door().window().grown(LAP),
@@ -68,6 +70,9 @@ record SkinMade(CabSkins skins) {
         all.addAll(sleeps() ? sleeping(forms) : List.of(pane(REAR_WINDOW, new CabParts.BackWindow(), true,
                 forms.back(skins.rear().grown(LAP), List.of(), CabSkins.OFF - GLUE,
                         thick(new CabParts.BackWindow())))));
+        all.addAll(new RoofLamps(skins).pieces());
+        all.addAll(hardware().pieces());
+        all.addAll(new MirrorMade(skins).pieces());
         return all;
     }
 
@@ -125,7 +130,15 @@ record SkinMade(CabSkins skins) {
             all.add(new Joint(BACK, REAR_WINDOW, new Vec3(skins.rear().on().getFirst(), skins.rear().up().getFirst(),
                     skins.end() - CabSkins.OFF), Joining.BONDED));
         }
+        all.addAll(new RoofLamps(skins).joints());
+        all.addAll(hardware().joints());
+        all.addAll(new MirrorMade(skins).joints());
         return all;
+    }
+
+    /** What its doors turn on and are opened by. */
+    private HardwareMade hardware() {
+        return new HardwareMade(skins);
     }
 
     private Vec3 edge(final Traced window) {

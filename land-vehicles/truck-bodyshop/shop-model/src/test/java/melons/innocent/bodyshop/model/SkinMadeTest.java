@@ -31,6 +31,10 @@ class SkinMadeTest {
     private static final double LEAST = 0.2;
     /** How thick its glue is at most, and a hinge's gap. */
     private static final double GLUE = 0.65;
+    /** How many parts are inside: sixteen of either seat, and thirteen the driver steers and drives by. */
+    private static final int INSIDE = 2 * 16 + 13;
+    /** And of a sleeper's bed: seven, and five to either strap. */
+    private static final int BED = 7 + 2 * 5;
 
     @ParameterizedTest
     @EnumSource(CabKind.class)
@@ -38,14 +42,16 @@ class SkinMadeTest {
         final CabMade made = new CabMade(new SafetyCell(kind), true);
         final Assembled built = made.assembled();
         assertEquals(List.of(), built.problems(1e-9));
-        assertEquals(new CabMade(new SafetyCell(kind)).assembled().placed().size() + (kind == CabKind.DAY ? 15 : 21),
-                built.placed().size());
+        assertEquals(new CabMade(new SafetyCell(kind)).assembled().placed().size() + (kind == CabKind.DAY ? 42 : 48)
+                + INSIDE + (kind == CabKind.DAY ? 0 : BED), built.placed().size());
         assertEquals(List.of(), new Stood(built).loose(made.platform(new CabStance().in(new Bonnet()
                 .hang().rest())), GLUE));
         final var tree = new CabParts().tree();
         assertEquals(tree.under(new CabParts.Skins()).size(), kinds(built, new CabParts.Skins()));
         assertEquals(kind == CabKind.DAY ? 2 : 3, kinds(built, new CabParts.Doors()));
         assertEquals(3, kinds(built, new CabParts.Glazing()));
+        assertEquals(4, kinds(built, new CabParts.Hardware()));
+        assertEquals(4, kinds(built, new CabParts.Mirrors()));
     }
 
     @ParameterizedTest
@@ -67,7 +73,8 @@ class SkinMadeTest {
                 .entrySet()) {
             final Stood stood = new Stood(new CabMade(new SafetyCell(high.getKey()), true).assembled());
             assertEquals(high.getValue(), far(stood, Vec3::y), 0.5, "off the maker's side drawing");
-            assertTrue(far(stood, Vec3::x) < 129.5, "half of 102 in");
+            stood.forms().keySet().removeIf(n -> n.contains("mirror"));
+            assertTrue(far(stood, Vec3::x) < 129.5, "half of 102 in, but for its mirrors");
         }
     }
 
@@ -84,7 +91,8 @@ class SkinMadeTest {
         SafetyCell all = new SafetyCell(kind);
         for (final Leaf<?> part : new CabParts().tree().leaves()) {
             if (part.parent() instanceof CabParts.Skins || part.parent() instanceof CabParts.Doors
-                    || part.parent() instanceof CabParts.Glazing) {
+                    || part.parent() instanceof CabParts.Glazing || part.parent() instanceof CabParts.Hardware
+                    || part.parent() instanceof CabParts.Mirrors) {
                 all = all.thickened(part, thick);
             }
         }

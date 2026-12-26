@@ -12,8 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A bonnet's nose: flat, as the shell's last rib is, over that and leaning as it leans, with the grille's opening
- * through it.
+ * A bonnet's nose: flat, as the shell's last rib is, over that and leaning as it leans, and on down below that as
+ * wide as it is there, with an opening through it.
  *
  * @param bonnet the bonnet's figures
  */
@@ -26,9 +26,17 @@ record BonnetNose(Bonnet bonnet) {
 
     Mesh mesh() {
         final Vec3 up = up();
-        final List<Spot> round = new ArrayList<>();
-        rib().forEach(p -> round.add(new Spot(p.across(), at(p).minus(foot()).dot(up))));
+        final List<Spot> round = new ArrayList<>(edge());
+        round.add(new Spot(round.getLast().u(), 0));
+        round.add(new Spot(round.getFirst().u(), 0));
         return new Plate(round, List.of(opening()), middle(0), ACROSS, up, thick()).mesh();
+    }
+
+    /** Its edge where the shell is, across and up it, from the right over to the left. */
+    List<Spot> edge() {
+        final Vec3 up = up();
+        final Vec3 foot = foot();
+        return rib().stream().map(p -> new Spot(p.across(), at(p).minus(foot).dot(up))).toList();
     }
 
     /** Where the shell is bonded to it, in the middle of its top. */
@@ -44,7 +52,7 @@ record BonnetNose(Bonnet bonnet) {
 
     /** The way it goes up, and the way it faces. */
     Vec3 up() {
-        return top().minus(foot()).unit();
+        return top().minus(low()).unit();
     }
 
     Vec3 ahead() {
@@ -61,6 +69,12 @@ record BonnetNose(Bonnet bonnet) {
 
     /** The middle of its lower edge. */
     private Vec3 foot() {
+        final Vec3 up = up();
+        return low().minus(up.times((low().y() - bonnet.shell().foot()) / up.y()));
+    }
+
+    /** The middle between the shell's lower edges. */
+    private Vec3 low() {
         final Place low = rib().getFirst();
         return new Vec3(0, low.up(), low.along());
     }
@@ -70,7 +84,7 @@ record BonnetNose(Bonnet bonnet) {
     }
 
     private List<Spot> opening() {
-        final Bonnet.Opening is = bonnet.grille();
+        final Bonnet.Opening is = bonnet.nose();
         final double slant = up().y();
         final double low = (is.low() - foot().y()) / slant;
         final double high = (is.high() - foot().y()) / slant;

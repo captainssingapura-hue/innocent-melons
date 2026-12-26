@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * Bonnet parts: the kinds of part a truck's tipping bonnet is broken down into, by what each does in it: what is
- * moulded, what it tips on ahead, and what it rests on behind.
+ * moulded, what the air goes in through, what it tips on ahead, and what it rests on behind.
  *
  * <p>Each node is a record, its parent in its type; what each means is beside this class, in {@code BonnetParts.md}.
  */
@@ -20,6 +20,7 @@ public record BonnetParts() {
     public Taxonomy tree() {
         return new Taxonomy("bonnet parts", new BonnetPart(), List.of(
                 new BonnetShell(), new BonnetWing(), new GrilleSurround(),
+                new Grille(), new GrilleScreen(),
                 new BonnetHingeBracket(), new BonnetHingeArm(),
                 new BonnetRest(), new BonnetRestRubber()),
                 Meanings.INSTANCE.beside(BonnetParts.class));
@@ -34,6 +35,11 @@ public record BonnetParts() {
     public record BonnetShell() implements Leaf<Moulded> { public Moulded parent() { return new Moulded(); } }
     public record BonnetWing() implements Leaf<Moulded> { public Moulded parent() { return new Moulded(); } }
     public record GrilleSurround() implements Leaf<Moulded> { public Moulded parent() { return new Moulded(); } }
+
+    // What the air goes in through
+    public record Breathing() implements L1<BonnetPart> { public BonnetPart parent() { return new BonnetPart(); } }
+    public record Grille() implements Leaf<Breathing> { public Breathing parent() { return new Breathing(); } }
+    public record GrilleScreen() implements Leaf<Breathing> { public Breathing parent() { return new Breathing(); } }
 
     // What it tips on
     public record Hinging() implements L1<BonnetPart> { public BonnetPart parent() { return new BonnetPart(); } }

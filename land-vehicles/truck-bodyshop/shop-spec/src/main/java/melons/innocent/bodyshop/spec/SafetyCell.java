@@ -38,7 +38,7 @@ public record SafetyCell(SideLines side, CrossLines across, FloorLines floor, Op
     /** That of a cab of a {@code kind}, its walls as thick as chosen. */
     public SafetyCell(final CabKind kind) {
         this(new SideLines(), new CrossLines(), new FloorLines(), kind == CabKind.DAY ? Optional.empty()
-                : Optional.of(new SleeperLines()), new CellSections(), new Thicknesses(0.6)
+                : Optional.of(new SleeperLines()), new CellSections(), new InsideWalls().added(new Thicknesses(0.6))
                 .with(new CabParts.Sill(), 0.5).with(new CabParts.RoofRail(), 0.5)
                 .with(new CabParts.CowlBeam(), 0.5).with(new CabParts.WindscreenHeader(), 0.5)
                 .with(new CabParts.RoofBow(), 0.5).with(new CabParts.BackBeam(), 0.5)
@@ -53,7 +53,11 @@ public record SafetyCell(SideLines side, CrossLines across, FloorLines floor, Op
                 .with(new CabParts.FloorPanel(), 0.3).with(new CabParts.DoorSkin(), 0.15)
                 .with(new CabParts.DoorFrame(), 0.15).with(new CabParts.LockerDoor(), 0.2)
                 .with(new CabParts.Windscreen(), 0.65).with(new CabParts.DoorWindow(), 0.4)
-                .with(new CabParts.SideWindow(), 0.4).with(new CabParts.BackWindow(), 0.4));
+                .with(new CabParts.SideWindow(), 0.4).with(new CabParts.BackWindow(), 0.4)
+                .with(new CabParts.DoorHinge(), 0.5).with(new CabParts.HandleCup(), 0.2)
+                .with(new CabParts.DoorHandle(), 0.8).with(new CabParts.GrabHandle(), 0.3)
+                .with(new CabParts.MirrorArm(), 0.4).with(new CabParts.MirrorHousing(), 0.25)
+                .with(new CabParts.MirrorGlass(), 0.3).with(new CabParts.ConvexMirror(), 0.3));
     }
 
     /** Every bar of it, one of each pair. */

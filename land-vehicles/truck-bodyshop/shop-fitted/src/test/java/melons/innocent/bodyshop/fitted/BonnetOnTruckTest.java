@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * A bonnet on a whole truck with its cab: everything reached; nothing in it nor in the cab's front wall, shut or on its
- * way open; the front tyres clear of it however they are turned and risen; and the engine and the cab free to rock
- * without the engine's cover being touched.
+ * way open; the front tyres clear of it and of the steps however they are turned and risen; and the engine and the cab
+ * free to rock without the engine's cover being touched.
  */
 class BonnetOnTruckTest {
 
@@ -53,7 +53,7 @@ class BonnetOnTruckTest {
         assertEquals(List.of(), made.problems(1e-6));
         final Predicate<PartAt> its = p -> p.part().kind().map(k -> k.parent() instanceof CabParts.FrontWall
                 || new BonnetParts().tree().leaves().contains(k)).orElse(false);
-        assertEquals(12 + 4, made.placed().keySet().stream().filter(its).count());
+        assertEquals(14 + 4, made.placed().keySet().stream().filter(its).count());
         assertEquals(List.of(), met(forms(made, its, p -> p), forms(made, its.negate(), p -> p)));
     }
 
@@ -61,6 +61,8 @@ class BonnetOnTruckTest {
     void theTyresClearOfItTurnedAndRisen() {
         final Assembled made = made(TruckKind.TRACTOR, 0);
         final Map<String, Mesh> round = forms(made, p -> p.said().equals("right bonnet wing")
+                || p.said().equals("right headlamp housing") || p.said().equals("right front step hanger")
+                || p.said().equals("right lower step") || p.said().equals("right upper step")
                 || p.said().equals("bonnet shell") || p.said().equals("right front wall sheet, side"), p -> p);
         for (int degrees = -45; degrees <= 45; degrees += 15) {
             for (final double up : new double[] {0, RISES + ROOM}) {
@@ -89,7 +91,7 @@ class BonnetOnTruckTest {
     private Assembled made(final TruckKind kind, final double tipped) {
         final TruckChassis.Made truck = new TruckChassis(kind).made();
         return new BonnetOnTruck(truck.frame(), new Bonnet().tipped(tipped))
-                .on(new CabOnFrame(truck.frame()).joined(truck.platform()));
+                .on(new StepsOnTruck(truck.frame()).joined(new CabOnFrame(truck.frame()).joined(truck.platform())));
     }
 
     /** Where {@code place} of the right front wheel is, that turned so many radians on its king pin. */

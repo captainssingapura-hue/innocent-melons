@@ -49,7 +49,7 @@ record BonnetHanging(Bonnet bonnet) {
         final List<Mesh> all = new ArrayList<>(List.of(new Blocks().box(foot.x() - WIDE / 2, foot.x() + WIDE / 2,
                 foot.y() - HALF, foot.y() + HALF, foot.z() + OFF, front)));
         final List<Spot> ear = new ArrayList<>(List.of(new Spot(front, foot.y() - HALF), new Spot(front,
-                foot.y() + HALF)));
+                foot.y() + HALF / 2)));
         ear.addAll(eye(eyed()));
         for (final int side : List.of(1, -1)) {
             all.add(upright(new Hull(ear).outline(), List.of(eye(hang().round() + OFF)),

@@ -42,6 +42,13 @@ record Pieced(String title, String root, List<Piece> pieces, List<Joint> joints,
 
     /** They as parts and how those are joined. */
     Platform platform() {
+        final List<Connection> joined = connections();
+        return new Platform(title, joined.stream().flatMap(c -> Stream.of(c.carrier(), c.carried()))
+                .filter(p -> p.name().equals(root)).findFirst().orElseThrow(), joined);
+    }
+
+    /** How they are joined, as parts, by themselves. */
+    List<Connection> connections() {
         final Map<String, Part> parts = new LinkedHashMap<>();
         pieces.forEach(p -> parts.put(p.name(), part(p)));
         final List<Connection> joined = new ArrayList<>();
@@ -51,7 +58,7 @@ record Pieced(String title, String root, List<Piece> pieces, List<Joint> joints,
             joined.add(new Connection(j.carried() + " on the " + j.carrier(), carrier, met(carrier, carried), carried,
                     met(carried, carrier), j.joining()));
         }
-        return new Platform(title, parts.get(root), joined);
+        return joined;
     }
 
     /** They put together, where their forms were said to stand. */
@@ -80,7 +87,12 @@ record Pieced(String title, String root, List<Piece> pieces, List<Joint> joints,
         final Mesh form = is.form();
         return new Part(is.name(), is.group(), is.paired(), points, new Mesh(form.points().stream()
                 .map(p -> p.minus(from)).toList(), form.facings(), form.corners(), form.ons().stream()
-                .map(p -> p.minus(from)).toList()), new Made(is.of(), is.of() != Material.STEEL)).as(is.kind());
+                .map(p -> p.minus(from)).toList()), new Made(is.of(), !coated(is.of()))).as(is.kind());
+    }
+
+    /** Whether what is made of {@code material} is seen as its group is: steel is painted, plastic dyed. */
+    private boolean coated(final Material material) {
+        return material == Material.STEEL || material == Material.PLASTIC;
     }
 
     /** The point called {@code name} at {@code at}, or, {@code both}, that and its mirror. */

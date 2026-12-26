@@ -14,7 +14,7 @@ class BonnetPartsTest {
     void nothingWrongWithTheTreeEveryNodeWithItsMeaning() {
         final Taxonomy tree = new BonnetParts().tree();
         assertEquals(List.of(), tree.problems());
-        assertEquals(7, tree.leaves().size());
-        assertEquals(11, tree.nodes().size(), "the root, three groups and their kinds");
+        assertEquals(9, tree.leaves().size());
+        assertEquals(14, tree.nodes().size(), "the root, four groups and their kinds");
     }
 }

@@ -15,8 +15,8 @@ class CabPartsTest {
     @Test
     void nothingWrongWithTheTreeEveryNodeWithItsMeaning() {
         assertEquals(List.of(), tree.problems());
-        assertEquals(35, tree.leaves().size());
-        assertEquals(45, tree.nodes().size(), "the root, nine groups and their kinds");
+        assertEquals(43, tree.leaves().size());
+        assertEquals(55, tree.nodes().size(), "the root, eleven groups and their kinds");
     }
 
     @Test

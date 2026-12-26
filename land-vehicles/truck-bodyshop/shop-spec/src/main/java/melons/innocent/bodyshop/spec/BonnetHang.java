@@ -19,7 +19,7 @@ public record BonnetHang(double out, Place pin, Place foot, double round, double
 
     /** The day cab's. */
     BonnetHang() {
-        this(55, new Place(0, 93.5, 123.5), new Place(0, 88.15, 118.5), 0.8, 5, 6.2, new Place(40, 195.2, -37.6),
+        this(55, new Place(0, 86, 123.3), new Place(0, 88.15, 118.5), 0.8, 5, 6.2, new Place(40, 195.2, -37.6),
                 14, 2.2, 3);
     }
 }

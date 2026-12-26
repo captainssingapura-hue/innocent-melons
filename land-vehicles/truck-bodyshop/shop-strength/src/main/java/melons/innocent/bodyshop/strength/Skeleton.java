@@ -7,6 +7,7 @@ import melons.innocent.bodyshop.spec.Place;
 import melons.innocent.bodyshop.spec.SafetyCell;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,6 +32,11 @@ record Skeleton(List<Place> nodes, List<Member> members, Set<Integer> jointed, L
     private static final double NEAR = 1e-6;
 
     Skeleton(final SafetyCell cell) {
+        this(cell, new LinkedHashMap<>());
+    }
+
+    /** One with a node too at each of the places {@code also}, on the bar called what is said there. */
+    Skeleton(final SafetyCell cell, final Map<Place, String> also) {
         this(new ArrayList<>(), new ArrayList<>(), new HashSet<>(), new ArrayList<>());
         final Map<String, CellBar> bars = new LinkedHashMap<>();
         for (final CellBar bar : cell.bars()) {
@@ -57,6 +63,7 @@ record Skeleton(List<Place> nodes, List<Member> members, Set<Integer> jointed, L
                 }
             }
         }
+        also.forEach((place, name) -> stops.get(name).add(nearest(bars.get(name), place)));
         final Map<Place, String> holds = holds(cell, bars);
         holds.forEach((place, name) -> stops.get(name).add(nearest(bars.get(name), place)));
         final Map<String, Map<Double, Integer>> at = new LinkedHashMap<>();
@@ -84,6 +91,12 @@ record Skeleton(List<Place> nodes, List<Member> members, Set<Integer> jointed, L
         if (one != other) {
             members.add(new Member("joint", one, other, new Place(0.3, 0.5, 0.8), Optional.empty()));
         }
+    }
+
+    /** The node of the bar called {@code name} that is nearest {@code to}. */
+    int nearest(final String name, final Place to) {
+        return along(name).stream().min(Comparator.comparingDouble(n -> nodes.get(n).minus(to).length()))
+                .orElseThrow();
     }
 
     /** The nodes of the bar called {@code name}, from end to end. */

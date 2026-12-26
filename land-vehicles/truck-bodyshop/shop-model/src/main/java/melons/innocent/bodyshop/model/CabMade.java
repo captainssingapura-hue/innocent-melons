@@ -3,6 +3,7 @@ package melons.innocent.bodyshop.model;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.bodyshop.existences.CabParts;
+import melons.innocent.bodyshop.spec.CabInside;
 import melons.innocent.bodyshop.spec.CabSkins;
 import melons.innocent.bodyshop.spec.FrontWall;
 import melons.innocent.bodyshop.spec.Place;
@@ -17,15 +18,15 @@ import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
  * A truck's cab as far as it is made: its safety cell, and the front wall on that, its sheets welded on and its engine
- * cover bolted; all of aluminium. And, if it is covered, its skins.
+ * cover bolted; all of aluminium. And, if it is covered, its skins, and what is inside: its seats, and what it is
+ * steered and driven by.
  *
  * @param cell    its safety cell's figures, how thick its sheets are among them
- * @param covered whether what covers it is on: its skins, its doors and its glass
+ * @param covered whether what covers it is on: its skins, its doors and its glass; and what is inside in
  */
 public record CabMade(SafetyCell cell, boolean covered) {
 
@@ -63,13 +64,18 @@ public record CabMade(SafetyCell cell, boolean covered) {
     private Pieced pieced(final List<Pieced.Held> more) {
         final CellMade made = new CellMade(cell);
         final FrontWall wall = new FrontWall(cell);
-        final Optional<SkinMade> skin = covered ? Optional.of(new SkinMade(new CabSkins(cell))) : Optional.empty();
         final List<Piece> pieces = new ArrayList<>(made.pieces());
         pieces.addAll(pieces(wall));
-        skin.ifPresent(s -> pieces.addAll(s.pieces()));
         final List<Joint> joints = new ArrayList<>(made.joints());
         joints.addAll(joints(wall));
-        skin.ifPresent(s -> joints.addAll(s.joints()));
+        if (covered) {
+            final SkinMade skin = new SkinMade(new CabSkins(cell));
+            final InsideMade inside = new InsideMade(new CabInside(cell));
+            pieces.addAll(skin.pieces());
+            pieces.addAll(inside.pieces());
+            joints.addAll(skin.joints());
+            joints.addAll(inside.joints());
+        }
         return new Pieced("The truck's cab", SafetyCell.ROOT, pieces, joints,
                 Stream.concat(made.held().stream(), more.stream()).toList());
     }

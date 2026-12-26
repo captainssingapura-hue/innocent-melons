@@ -90,6 +90,8 @@ public record VehicleParts() {
                 new ServiceParts.TrailerPin(), new ServiceParts.LandingLeg(), new ServiceParts.LegSlide(),
                 new ServiceParts.LandingFoot(), new ServiceParts.LegBrace(), new ServiceParts.LegShaft(),
                 new ServiceParts.LegCrank(), new ServiceParts.RearLamp(), new ServiceParts.MarkerLamp(),
+                new ServiceParts.LampHousing(), new ServiceParts.LampLens(), new ServiceParts.LampBeam(),
+                new ServiceParts.TurnLamp(),
                 new ServiceParts.PlateLamp(), new ServiceParts.NumberPlate(),
                 new ServiceParts.BodyMount());
     }

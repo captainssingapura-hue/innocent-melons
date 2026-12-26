@@ -10,6 +10,7 @@ import melons.innocent.glm.core.Shared;
 import melons.innocent.glm.core.Side;
 import melons.innocent.glm.core.Weighing;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -42,6 +43,12 @@ record Stood(Map<String, Mesh> forms) {
                 form.ons());
     }
 
+    /** Those {@code made} as pieces, where they stand. */
+    Stood(final Pieced made) {
+        this(new LinkedHashMap<>());
+        made.pieces().forEach(p -> forms.put(p.name(), p.form()));
+    }
+
     /** That each is closed and faces out. */
     void closed() {
         forms.forEach((name, form) -> {
@@ -61,12 +68,36 @@ record Stood(Map<String, Mesh> forms) {
 
     /** Which joints of {@code platform}, of parts that stand here, have those further apart than {@code far}. */
     List<String> loose(final Platform platform, final double far) {
-        return platform.connections().parallelStream().filter(c -> forms.containsKey(c.carrier().name())
+        return loose(platform.connections(), far);
+    }
+
+    /** And which of these {@code joints}. */
+    List<String> loose(final List<Connection> joints, final double far) {
+        return joints.parallelStream().filter(c -> forms.containsKey(c.carrier().name())
                         && forms.containsKey(c.carried().name())).filter(c -> apart(c) > far)
                 .map(c -> String.format(Locale.ROOT, "%s: %.2f", c.name(), apart(c))).toList();
     }
 
+    /** How far apart the two are; or, what is carried being on the left alone, that and the left carrier. */
     private double apart(final Connection joint) {
-        return new Apart(forms.get(joint.carrier().name()), forms.get(joint.carried().name())).least();
+        final Mesh carrier = forms.get(joint.carrier().name());
+        final Mesh carried = forms.get(joint.carried().name());
+        final boolean left = !joint.carried().paired() && joint.carrier().paired()
+                && carried.points().stream().allMatch(p -> p.x() < 0);
+        return new Apart(left ? mirrored(carrier) : carrier, carried).least();
+    }
+
+    /** {@code form} on the other side, turned to face out there too. */
+    Mesh mirrored(final Mesh form) {
+        final List<Integer> corners = new ArrayList<>();
+        for (int k = 0; k + 2 < form.corners().size(); k += 3) {
+            corners.addAll(List.of(form.corners().get(k), form.corners().get(k + 2), form.corners().get(k + 1)));
+        }
+        return new Mesh(form.points().stream().map(this::across).toList(), form.facings().stream().map(this::across)
+                .toList(), corners);
+    }
+
+    private Vec3 across(final Vec3 from) {
+        return new Vec3(-from.x(), from.y(), from.z());
     }
 }

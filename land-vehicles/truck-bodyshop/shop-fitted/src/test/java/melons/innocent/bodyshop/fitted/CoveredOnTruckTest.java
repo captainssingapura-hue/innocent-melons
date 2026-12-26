@@ -2,6 +2,7 @@ package melons.innocent.bodyshop.fitted;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import melons.innocent.bodyshop.existences.CabParts;
+import melons.innocent.bodyshop.existences.InsideParts;
 import melons.innocent.bodyshop.spec.Bonnet;
 import melons.innocent.frame.spec.CabKind;
 import melons.innocent.frame.spec.TruckFrame;
@@ -19,7 +20,10 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** A cab with its skins on, on whole trucks under their bonnets: all reached, and nothing of the truck in its skins. */
+/**
+ * A cab with its skins on and its inside in, on whole trucks under their bonnets: all reached, and nothing of the truck
+ * in either.
+ */
 class CoveredOnTruckTest {
 
     private static final double FINE = 0.2;
@@ -55,7 +59,8 @@ class CoveredOnTruckTest {
 
     private boolean covers(final PartAt part) {
         return part.part().kind().filter(k -> k.parent() instanceof CabParts.Skins
-                || k.parent() instanceof CabParts.Doors || k.parent() instanceof CabParts.Glazing).isPresent();
+                || k.parent() instanceof CabParts.Doors || k.parent() instanceof CabParts.Glazing
+                || new InsideParts().tree().leaves().contains(k)).isPresent();
     }
 
     private Mesh at(final Assembled made, final PartAt part) {

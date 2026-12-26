@@ -16,10 +16,12 @@ import melons.innocent.vehiclelab.forms.Sheet;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
- * A truck's bonnet, made from its figures: its shell, its wings and its nose, moulded and bonded together; the arms it
- * tips by, and with those as far as it is tipped; and what those turn in and what it lies on, which stay.
+ * A truck's bonnet, made from its figures: its shell, its wings and its nose, moulded and bonded together; the grille
+ * and the headlamps in that; the arms it tips by, and with those as far as it is tipped; and what those turn in and
+ * what it lies on, which stay.
  *
  * @param bonnet its figures
  */
@@ -55,20 +57,26 @@ public record BonnetMade(Bonnet bonnet) {
         final BonnetHanging hanging = new BonnetHanging(bonnet);
         final BonnetNose nose = new BonnetNose(bonnet);
         final Tipping tipping = new Tipping(bonnet);
+        final HeadlampMade lamp = new HeadlampMade(bonnet);
+        final GrilleMade grille = new GrilleMade(bonnet);
         final List<Piece> pieces = new ArrayList<>(List.of(
                 moulded(SHELL, new BonnetParts.BonnetShell(), false, shell()),
-                moulded(WING, new BonnetParts.BonnetWing(), true, wing()),
+                moulded(WING, new BonnetParts.BonnetWing(), true, lamp.wing()),
                 moulded(NOSE, new BonnetParts.GrilleSurround(), false, nose.mesh()),
                 new Piece(ARM, new BonnetParts.BonnetHingeArm(), true, Material.STEEL, tipping.of(hanging.arm())),
                 new Piece(BRACKET, new BonnetParts.BonnetHingeBracket(), true, Material.STEEL, hanging.bracket()),
                 new Piece(REST, new BonnetParts.BonnetRest(), true, Material.STEEL, hanging.rest()),
                 new Piece(RUBBER, new BonnetParts.BonnetRestRubber(), true, Material.RUBBER, hanging.rubber())));
+        Stream.concat(grille.pieces().stream(), lamp.pieces().stream()).forEach(p -> pieces.add(new Piece(p.name(),
+                p.group(), p.kind(), p.paired(), p.of(), tipping.of(p.form()))));
         final List<Joint> joints = new ArrayList<>(List.of(
                 new Joint(SHELL, WING, tipping.of(at(seam())), Joining.BONDED),
                 new Joint(SHELL, NOSE, tipping.of(nose.top()), Joining.BONDED),
                 new Joint(NOSE, ARM, tipping.of(hanging.bolted()), Joining.BOLTED),
                 new Joint(ARM, BRACKET, hanging.pin(), Joining.HINGE),
                 new Joint(REST, RUBBER, hanging.shelf(), Joining.BOLTED)));
+        Stream.concat(grille.joints().stream(), lamp.joints().stream()).forEach(j -> joints.add(new Joint(j.carrier(),
+                j.carried(), tipping.of(j.at()), j.joining())));
         if (bonnet.tipped() == 0) {
             joints.add(new Joint(RUBBER, SHELL, hanging.under(), Joining.SEATED));
         }
@@ -84,17 +92,6 @@ public record BonnetMade(Bonnet bonnet) {
         final BonnetRibs ribs = bonnet.ribs();
         return new Sheet(ribs.along().stream().map(at -> at(ribs.over(at))).toList(),
                 bonnet.thick().of(new BonnetParts.BonnetShell())).mesh();
-    }
-
-    private Mesh wing() {
-        final BonnetRibs ribs = bonnet.ribs();
-        return new Sheet(ribs.along().stream().map(at -> at(ribs.wing(at, off()))).toList(),
-                bonnet.thick().of(new BonnetParts.BonnetWing())).mesh();
-    }
-
-    /** How far a wing begins off the shell's own middle. */
-    private double off() {
-        return (bonnet.thick().of(new BonnetParts.BonnetWing()) + bonnet.thick().of(new BonnetParts.BonnetShell())) / 2;
     }
 
     /** Halfway along where the right wing is bonded on. */

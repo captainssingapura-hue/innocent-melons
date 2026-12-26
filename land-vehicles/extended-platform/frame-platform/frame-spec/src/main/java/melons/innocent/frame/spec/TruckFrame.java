@@ -182,7 +182,7 @@ public record TruckFrame(double wheelbase, double spread, TruckTail tail, double
     /** What is across its very front. */
     public BumperBar bumper() {
         return new BumperBar(118.5, 66, new ChannelSize(17, 8.5, 1), Stream.concat(Stream.of(new Hole(0, 0, 8, 5)),
-                DoubleStream.of(-40, -19, 19, 40).mapToObj(x -> new Hole(x, 0, 15, 6.5))).toList(), 55);
+                DoubleStream.of(-40, -19, 19, 40).mapToObj(x -> new Hole(x, 0, 15, 6.5))).toList(), 55, 40, 62.6);
     }
 
     /** What its exhaust is carried by. */
