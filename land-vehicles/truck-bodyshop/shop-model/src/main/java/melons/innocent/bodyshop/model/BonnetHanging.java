@@ -6,6 +6,7 @@ import melons.innocent.bodyshop.existences.BonnetParts;
 import melons.innocent.bodyshop.spec.Bonnet;
 import melons.innocent.bodyshop.spec.BonnetHang;
 import melons.innocent.bodyshop.spec.Place;
+import melons.innocent.vehiclelab.forms.Blocks;
 import melons.innocent.vehiclelab.forms.Hull;
 import melons.innocent.vehiclelab.forms.Outlines;
 import melons.innocent.vehiclelab.forms.Plate;

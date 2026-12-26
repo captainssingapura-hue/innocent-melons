@@ -83,8 +83,8 @@ public final class GlmBench {
      */
     private final boolean santana = "santana".equalsIgnoreCase(System.getProperty("glm.car", ""));
     private final boolean bike = "bike".equalsIgnoreCase(System.getProperty("glm.car", ""));
-    private final AtomicReference<OnShow> shown = new AtomicReference<>(new OnShow((santana ? new Santana().finishes()
-            : new Finishes()).coats(), hidden(), new MadeOf()));
+    private final AtomicReference<OnShow> shown = new AtomicReference<>(new OnShow(santana ? new Santana().finishes()
+            : new Finishes(), hidden(), new MadeOf()));
     private final Proportions proportions = santana ? new Santana().proportions() : new Proportions();
     private final Assembled built = bike ? new Riding().assembled() : new Assembly((santana
             ? new Santana().platform(bay()) : new GlmPlatform(proportions, new BodyFigures(), bay())).platform())

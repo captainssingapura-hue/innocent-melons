@@ -1,5 +1,8 @@
 package melons.innocent.bodyshop.spec;
 
+import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.seats.TruckSeatLines;
+import melons.innocent.extended.seats.TruckSeatStand;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,7 +30,7 @@ class DriverPlaceTest {
     void sitsAsInAHeavyTruck() {
         final double high = driver.hip().up() - driver.heel().up();
         assertTrue(high > 40.5 && high < 53, "hips " + high + " up");
-        final double round = 2 * inside.steering().round();
+        final double round = 2 * inside.steering().wheel().round();
         assertTrue(round >= 45 && round <= 56, "a wheel of " + round);
     }
 
@@ -36,23 +39,23 @@ class DriverPlaceTest {
         final double head = driver.eye().up() + 12.5;
         final double roof = inside.cell().across().arch().up() - 4;
         assertTrue(roof - head > 5 + 10, "a head's top " + (roof - head) + " under the roof, the seat 5 up");
-        final Place rim = inside.steering().at(0, 0, -inside.steering().round());
+        final Vec3 rim = inside.steering().at(0, 0, -inside.steering().wheel().round());
         final double thigh = driver.hip().up() + 9;
-        assertTrue(rim.up() - thigh > 8, "the wheel " + (rim.up() - thigh) + " over their thighs");
+        assertTrue(rim.y() - thigh > 8, "the wheel " + (rim.y() - thigh) + " over their thighs");
     }
 
     /** An arm as long from pin to pin however high the seat rides, its upper pin always at one place in the frame. */
     @Test
     void theStandCarriesItLevel() {
-        final SeatStand stand = inside.seat().stand();
-        final SeatStand.Arm arm = stand.arm();
-        final Place foot = new Place(0, driver.heel().up() + arm.low(), driver.hip().along() + arm.front());
-        final Place top = new Place(0, -arm.high(), arm.front() - stand.back(0));
+        final TruckSeatStand stand = inside.seat().stand();
+        final TruckSeatStand.Arm arm = stand.arm();
+        final Vec3 foot = new Vec3(0, driver.heel().up() + arm.low(), driver.hip().along() + arm.front());
+        final Vec3 top = new Vec3(0, -arm.high(), arm.front() - stand.back(0));
         for (double up = -5; up <= 5; up++) {
-            final SeatLines moved = inside.seat().moved(0, up);
-            final Place pin = new Place(0, moved.carried().up(), moved.carried().along()).plus(top);
+            final TruckSeatLines moved = inside.seat().moved(0, up);
+            final Vec3 pin = new Vec3(0, moved.carried().y(), moved.carried().z()).plus(top);
             assertEquals(arm.length(), pin.minus(foot).length(), 0.02, "at " + up);
-            assertTrue(Math.abs(moved.carried().along() - inside.seat().hip().along()) < 4, "at " + up);
+            assertTrue(Math.abs(moved.carried().z() - inside.seat().hip().z()) < 4, "at " + up);
         }
     }
 }

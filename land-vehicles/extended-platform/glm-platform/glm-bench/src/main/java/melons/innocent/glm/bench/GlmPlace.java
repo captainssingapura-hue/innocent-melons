@@ -145,6 +145,6 @@ public final class GlmPlace implements Place {
         if (body.step() == 1) {
             hidden.add(Group.UNDERBODY);
         }
-        return new OnShow(new Finishes().coats(), hidden, new MadeOf());
+        return new OnShow(new Finishes(), hidden, new MadeOf());
     }
 }

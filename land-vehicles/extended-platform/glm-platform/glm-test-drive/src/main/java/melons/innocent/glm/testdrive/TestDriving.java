@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.bench.Roaming;
 import com.example.fxsuite.vulkan.bench.Skies;
 import com.example.fxsuite.vulkan.bench.play.Keeping;
 import com.example.fxsuite.vulkan.bench.play.Source;
+import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.engine.EngineFigures;
@@ -27,10 +28,12 @@ import java.util.Optional;
  * @param engine   the engine in its bay; or none
  * @param quiet    whether it is kept quiet, as a run with nobody listening is
  * @param view     the view it is seen in to begin with
+ * @param eyes     where its driver's eyes are
  * @param start    where it starts
  */
 public record TestDriving(GlmChassis chassis, Assembled built, OnShow shown, Wheeling wheeling,
-                          Optional<EngineFigures> engine, boolean quiet, DriveViews.View view, Place start)
+                          Optional<EngineFigures> engine, boolean quiet, DriveViews.View view, DriversEyes eyes,
+                          Place start)
         implements Roamer {
 
     /** It is none of the place's own pieces. */
@@ -40,7 +43,7 @@ public record TestDriving(GlmChassis chassis, Assembled built, OnShow shown, Whe
     public Roaming roaming(final Source source, final Optional<Keeping> keeping, final Skies skies) {
         final Lift first = new Lift(OWN, chassis.chassis(), start, 0, 0, 0, true, true, 0, 0, 0, 0);
         return new TestDriven(source, keeping, Optional.of(skies), chassis, new CarDrawn(built, shown, wheeling),
-                new EngineHeard(engine, quiet), new DriveViews(chassis, view), first);
+                new EngineHeard(engine, quiet), new DriveViews(chassis, eyes, view), first);
     }
 
     @Override
@@ -49,6 +52,7 @@ public record TestDriving(GlmChassis chassis, Assembled built, OnShow shown, Whe
                 "  S or Down: brake, then reverse", "  A, D or Left, Right: steer", "  Space: handbrake",
                 "  Shift held: carefully", "  C: the next view: chase far, chase near, hood, cockpit, bumper",
                 "  V: the driver's seat, and back", "  R held: look back",
-                "  behind it, Q and E swing the view round, the mouse looks up or down, scroll nearer or further");
+                "  behind it, Q and E swing the view round, the mouse looks up or down, scroll nearer or further",
+                "  in the driver's seat, Q and E turn your head, the mouse looks up or down");
     }
 }

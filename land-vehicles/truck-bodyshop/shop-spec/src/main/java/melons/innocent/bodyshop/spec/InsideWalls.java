@@ -2,6 +2,8 @@ package melons.innocent.bodyshop.spec;
 
 import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.bodyshop.existences.InsideParts;
+import melons.innocent.extended.existences.ControlParts;
+import melons.innocent.extended.existences.SeatParts;
 import melons.innocent.frame.spec.Thicknesses;
 
 import java.util.List;
@@ -36,13 +38,13 @@ public record InsideWalls() {
     }
 
     private List<Wall> all() {
-        return List.of(new Wall(new InsideParts.SeatPan(), 0.15), new Wall(new InsideParts.SeatBackFrame(), 0.15),
-                new Wall(new InsideParts.SeatBearer(), 0.4), new Wall(new InsideParts.SeatBase(), 0.3),
-                new Wall(new InsideParts.SeatArm(), 0.5), new Wall(new InsideParts.SeatFrame(), 0.3),
-                new Wall(new InsideParts.SeatTrack(), 0.25), new Wall(new InsideParts.SeatSpring(), 0.4),
-                new Wall(new InsideParts.SeatSkirt(), 0.15), new Wall(new InsideParts.SteeringWheelSpokes(), 0.4),
-                new Wall(new InsideParts.SteeringColumn(), 0.3), new Wall(new InsideParts.ColumnBracket(), 0.4),
-                new Wall(new InsideParts.ColumnShroud(), 0.3), new Wall(new InsideParts.PedalBracket(), 0.4),
+        return List.of(new Wall(new SeatParts.SeatPan(), 0.15), new Wall(new SeatParts.SeatBackFrame(), 0.15),
+                new Wall(new SeatParts.SeatBearer(), 0.4), new Wall(new SeatParts.SeatBase(), 0.3),
+                new Wall(new SeatParts.SeatArm(), 0.5), new Wall(new SeatParts.SeatFrame(), 0.3),
+                new Wall(new SeatParts.SeatTrack(), 0.25), new Wall(new SeatParts.SeatSpring(), 0.4),
+                new Wall(new SeatParts.SeatSkirt(), 0.15), new Wall(new ControlParts.SteeringWheelSpokes(), 0.4),
+                new Wall(new ControlParts.SteeringColumn(), 0.3), new Wall(new ControlParts.ColumnBracket(), 0.4),
+                new Wall(new ControlParts.ColumnShroud(), 0.3), new Wall(new InsideParts.PedalBracket(), 0.4),
                 new Wall(new InsideParts.Accelerator(), 0.5), new Wall(new InsideParts.BrakePedal(), 0.8),
                 new Wall(new InsideParts.FootRest(), 0.3), new Wall(new InsideParts.BunkBeam(), 0.3),
                 new Wall(new InsideParts.BunkPan(), 0.2), new Wall(new InsideParts.BunkFront(), 0.2),

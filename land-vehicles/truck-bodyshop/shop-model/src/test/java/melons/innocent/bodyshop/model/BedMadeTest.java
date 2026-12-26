@@ -6,6 +6,7 @@ import melons.innocent.bodyshop.existences.BedParts;
 import melons.innocent.bodyshop.spec.CargoBed;
 import melons.innocent.frame.spec.TruckFrame;
 import melons.innocent.frame.spec.TruckKind;
+import melons.innocent.glm.core.Apart;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Overlapping;

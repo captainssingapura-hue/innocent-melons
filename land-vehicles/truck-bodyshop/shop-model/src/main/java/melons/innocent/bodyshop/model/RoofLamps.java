@@ -8,7 +8,9 @@ import melons.innocent.bodyshop.spec.Traced;
 import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Joining;
+import melons.innocent.glm.core.Joint;
 import melons.innocent.glm.core.Material;
+import melons.innocent.glm.core.Piece;
 
 import java.util.List;
 

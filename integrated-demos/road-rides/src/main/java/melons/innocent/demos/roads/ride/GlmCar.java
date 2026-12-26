@@ -3,9 +3,12 @@ package melons.innocent.demos.roads.ride;
 import com.example.fxsuite.avatar.sound.Engine;
 import com.example.fxsuite.avatar.sound.Turbo;
 import com.example.fxsuite.avatar.sound.Vehicle;
+import com.example.fxsuite.vulkan.space.Vec3;
+import java.util.Optional;
 import java.util.Set;
 import melons.innocent.core.driving.four.Car;
 import melons.innocent.core.driving.four.Wheels;
+import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Assembly;
@@ -17,6 +20,7 @@ import melons.innocent.glm.model.GlmPlatform;
 import melons.innocent.glm.model.MadeOf;
 import melons.innocent.glm.model.Proportions;
 import melons.innocent.glm.model.Santana;
+import melons.innocent.glm.testdrive.Wheeling;
 
 /**
  * The GLM large SUV as the road's car has it: put together as its test drive puts it, its V6 in its bay, seen in its
@@ -75,12 +79,17 @@ record GlmCar(Assembled built, Proportions proportions, BodyFigures body, Finish
 
     /** How it is seen: in its own finishes, nothing hidden. */
     OnShow shown() {
-        return new OnShow(finishes.coats(), Set.of(), new MadeOf());
+        return new OnShow(finishes, Set.of(), new MadeOf());
     }
 
-    /** How high its driver's eyes are over the road, in centimetres: lower in the saloon. */
-    double eyes() {
-        return saloon ? 116 : 128;
+    /** Its driver's eyes in its own frame, on its left: over the saloon's seat; in the SUV an estimate. */
+    DriversEyes eyes() {
+        return new DriversEyes(saloon ? new Santana().eyes() : new Vec3(-40, 128, -0.45 * proportions.wheelbase()));
+    }
+
+    /** How its wheels turn, and its steering wheel with them where it has one. */
+    Wheeling wheeling() {
+        return new Wheeling(proportions, saloon ? Optional.of(new Santana().steering()) : Optional.empty());
     }
 
     /** Its drivetrain, as a vehicle the old engine's gearbox steps. */

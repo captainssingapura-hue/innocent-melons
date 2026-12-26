@@ -2,6 +2,8 @@ package melons.innocent.glm.testdrive;
 
 import com.example.fxsuite.avatar.sim.Place;
 import com.example.fxsuite.vulkan.bench.Roamer;
+import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Assembly;
@@ -35,6 +37,8 @@ public record GlmDrive(boolean santana) {
 
     /** How long the retro saloon is, bumper to bumper, made larger as it is. */
     private static final double SANTANA_LENGTH = 482;
+    /** Where the large SUV's driver has their eyes, on the left: an estimate, it has no seats. */
+    private static final Vec3 EYES = new Vec3(-40, 130, -115);
 
     /** The car the run asks for: the retro saloon if it says {@code -Dglm.car=santana}, the large SUV if not. */
     public GlmDrive() {
@@ -55,8 +59,10 @@ public record GlmDrive(boolean santana) {
                 : new GlmPlatform(proportions(), new BodyFigures(), bay)).platform()).assembled();
         final DriveViews.View view = DriveViews.View.valueOf(System.getProperty("glm.view", "CHASE_FAR"));
         final Finishes finishes = santana ? car.finishes() : new Finishes();
-        return new TestDriving(chassis(), built, new OnShow(finishes.coats(), hidden(), new MadeOf()),
-                new Wheeling(proportions()), engine, quiet(), view, start);
+        return new TestDriving(chassis(), built, new OnShow(finishes, hidden(), new MadeOf()),
+                new Wheeling(proportions(), santana ? Optional.of(car.steering()) : Optional.empty()), engine, quiet(),
+                view,
+                new DriversEyes(santana ? car.eyes() : EYES), start);
     }
 
     private Proportions proportions() {

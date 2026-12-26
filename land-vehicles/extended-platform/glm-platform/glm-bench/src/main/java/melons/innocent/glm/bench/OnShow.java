@@ -10,24 +10,18 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * What the bench shows, as its window said it last: each group's coated parts coated as {@code coats} says, those in
+ * What the bench shows, as its window said it last: each part in what {@code finishes} says, those of the groups in
  * {@code hidden} not shown, and every part made of what {@code madeOf} says, its bare parts seen so. To begin with
  * every group shown, each as such parts come, made as designed.
  *
- * @param coats  what each group's coated parts are coated in
- * @param hidden the groups not shown
- * @param madeOf what the parts are made of
+ * @param finishes what each group's coated parts are coated in, and any part that has a coat of its own
+ * @param hidden   the groups not shown
+ * @param madeOf   what the parts are made of
  */
-public record OnShow(Map<Group, Coat> coats, Set<Group> hidden, MadeOf madeOf) {
+public record OnShow(Finishes finishes, Set<Group> hidden, MadeOf madeOf) {
 
     public OnShow {
-        coats = Map.copyOf(coats);
         hidden = Set.copyOf(hidden);
-        for (final Group group : Group.values()) {
-            if (!coats.containsKey(group)) {
-                throw new IllegalArgumentException("a finish for every group, and none for " + group);
-            }
-        }
         if (madeOf == null) {
             throw new IllegalArgumentException("the parts made of something");
         }
@@ -35,11 +29,16 @@ public record OnShow(Map<Group, Coat> coats, Set<Group> hidden, MadeOf madeOf) {
 
     /** Every group shown, each in its finish to begin with ({@link Finishes}), made as designed. */
     public OnShow() {
-        this(new Finishes().coats(), Set.of(), new MadeOf());
+        this(new Finishes(), Set.of(), new MadeOf());
+    }
+
+    /** What each group's coated parts are coated in. */
+    public Map<Group, Coat> coats() {
+        return finishes.coats();
     }
 
     /** What {@code part} is seen in. */
     public Coat coat(final Part part) {
-        return new Finishes(coats).of(part, madeOf);
+        return finishes.of(part, madeOf);
     }
 }

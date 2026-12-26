@@ -12,7 +12,9 @@ import melons.innocent.bodyshop.spec.WingFace;
 import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Joining;
+import melons.innocent.glm.core.Joint;
 import melons.innocent.glm.core.Material;
+import melons.innocent.glm.core.Piece;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;

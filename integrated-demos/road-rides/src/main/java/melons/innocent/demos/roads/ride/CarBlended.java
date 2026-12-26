@@ -9,11 +9,11 @@ import melons.innocent.core.driving.four.Slope;
  *
  * @param before the step before the last
  * @param now    the last
+ * @param keyed  what its driver asked of it at the one
+ * @param keys   and at the other
  */
-record CarBlended(Gripped before, Gripped now) {
+record CarBlended(Gripped before, Gripped now, CarKeys keyed, CarKeys keys) {
 
-    /** Under this speed, in metres a second, its wheels are turned as if it went this fast. */
-    private static final double SLOWEST = 0.3;
     private static final double CM = 100;
 
     /** It {@code blend} of the way on from {@code before}. */
@@ -25,17 +25,11 @@ record CarBlended(Gripped before, Gripped now) {
         final Slope slope = now.slope();
         return new CarShown(one.plus(other.minus(one).times(blend)), heading, slope.climb(), slope.bank(), between(
                 before.own().roll(), now.own().roll(), blend), between(before.own().pitch(), now.own().pitch(), blend),
-                now.travel().heave() * CM, wheels(), between(before.going().rolled(), now.going().rolled(), blend));
+                now.travel().heave() * CM, between(keyed.pointed(before), keys.pointed(now), blend), between(
+                before.going().rolled(), now.going().rolled(), blend));
     }
 
     private double between(final double one, final double other, final double blend) {
         return one + (other - one) * blend;
-    }
-
-    /** How far its front wheels turn for how it turns: as far as a wheelbase turning so would. */
-    private double wheels() {
-        final double most = now.car().lock();
-        return Math.toDegrees(Math.clamp(Math.atan(now.own().yaw() * now.car().wheelbase() / Math.max(now.speed(),
-                SLOWEST)), -most, most));
     }
 }

@@ -56,6 +56,31 @@ public record Outlines(int round) {
                 new Spot(-w, -h + flange));
     }
 
+    /** {@code outline} with each of its corners begun and ended {@code by} from where it is, and round between. */
+    public List<Spot> rounded(final List<Spot> outline, final double by) {
+        final int steps = Math.max(2, round / 4);
+        final List<Spot> spots = new ArrayList<>();
+        for (int k = 0; k < outline.size(); k++) {
+            final Spot corner = outline.get(k);
+            final Spot from = towards(corner, outline.get(Math.floorMod(k - 1, outline.size())), by);
+            final Spot to = towards(corner, outline.get((k + 1) % outline.size()), by);
+            for (int s = 0; s <= steps; s++) {
+                final double t = (double) s / steps;
+                final double a = (1 - t) * (1 - t);
+                final double b = 2 * t * (1 - t);
+                spots.add(new Spot(a * from.u() + b * corner.u() + t * t * to.u(),
+                        a * from.v() + b * corner.v() + t * t * to.v()));
+            }
+        }
+        return spots;
+    }
+
+    /** The spot {@code by} from {@code from} on the way to {@code to}. */
+    private Spot towards(final Spot from, final Spot to, final double by) {
+        final double share = by / from.distance(to);
+        return new Spot(from.u() + share * (to.u() - from.u()), from.v() + share * (to.v() - from.v()));
+    }
+
     /**
      * A tab standing up from its foot along {@code v} = nought, {@code foot} wide there, to its tip, a round
      * {@code tip} about the spot {@code reach} up the middle.

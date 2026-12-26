@@ -1,5 +1,7 @@
 package melons.innocent.glm.model;
 
+import java.util.List;
+
 /**
  * Where the retro saloon's steel shell runs, in the platform's centimetres: its floor, level with the platform's,
  * from the bulkhead at the windscreen pillars' foot back to the rear seat's heel; the rear seat's pan over it, the
@@ -43,6 +45,15 @@ record ShellLines(SantanaLines lines, Proportions proportions) {
     /** How high the scuttle under the windscreen is. */
     double scuttle() {
         return 100;
+    }
+
+    /** Where the two members run across the floor that the front seats are bolted to; how high their tops are. */
+    List<Double> crosses() {
+        return List.of(-100.0, -165.0);
+    }
+
+    double crossTop() {
+        return floor() + 5;
     }
 
     /** Where the rear seat's heel is; how high its pan; where its back's wall stands. */

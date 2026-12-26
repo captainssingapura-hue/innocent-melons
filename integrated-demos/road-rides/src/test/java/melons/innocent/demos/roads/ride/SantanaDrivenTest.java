@@ -36,7 +36,7 @@ class SantanaDrivenTest {
         assertTrue(car.stops() > suv.car().stops() && car.grip() > suv.car().grip(), "it stops harder than the SUV");
         assertEquals(new Santana().proportions().wheelbase() / 100, car.wheelbase(), 1e-9);
         assertTrue(car.length() > car.wheelbase() && car.reach() > car.track() / 2, "its body is round its wheels");
-        assertTrue(saloon.eyes() < suv.eyes(), "its driver sits lower");
+        assertTrue(saloon.eyes().ahead().y() < suv.eyes().ahead().y(), "its driver sits lower");
     }
 
     @Test

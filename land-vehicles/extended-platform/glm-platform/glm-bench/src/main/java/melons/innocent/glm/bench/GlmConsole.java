@@ -18,6 +18,7 @@ import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Material;
+import melons.innocent.glm.model.Finishes;
 import melons.innocent.vehiclelab.forms.Coat;
 
 import java.util.Arrays;
@@ -92,7 +93,8 @@ public final class GlmConsole {
         final Runnable changed = () -> {
             kinds.forEach((group, kind) -> colours.get(group).setDisable(!Coat.Kind.values()[kind
                     .getSelectionModel().getSelectedIndex()].coloured()));
-            bus.publish(new OnShow(coats(kinds, colours), hidden(showing), made.madeOf()));
+            bus.publish(new OnShow(new Finishes(coats(kinds, colours), first.finishes().bare(),
+                    first.finishes().own()), hidden(showing), made.madeOf()));
         };
         showing.values().forEach(box -> box.setOnAction(set -> changed.run()));
         kinds.values().forEach(choice -> choice.setOnAction(set -> changed.run()));

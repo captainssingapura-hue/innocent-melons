@@ -37,7 +37,7 @@ final class TestDriven implements Roaming {
 
     /** How high over the bed the camera looks; where the vehicle starts the camera off, behind and a little above. */
     private static final double LOOK = 90;
-    private static final Chasing FIRST = new Chasing(0, 10, 1_100);
+    private static final Chasing FIRST = new Chasing(0, DriveViews.LEVEL, 1_100);
 
     private final Source source;
     private final Optional<Keeping> keeping;
@@ -100,7 +100,8 @@ final class TestDriven implements Roaming {
         engine.driven(now.ahead(), asked.forward());
         lamps.told(told, asked.forward(), now.ahead(), Clock.STEP);
         views.told(told);
-        chasing = chasing.stepped(told, Clock.STEP);
+        // ahead again whenever its driver sits down or gets up
+        chasing = told.pressed().contains("V") ? FIRST : chasing.stepped(told, Clock.STEP);
         step++;
         skies.ifPresent(sky -> sky.stepped(Clock.STEP));
         final Where stood = new Where(now.place().x(), now.place().height(), now.place().z());

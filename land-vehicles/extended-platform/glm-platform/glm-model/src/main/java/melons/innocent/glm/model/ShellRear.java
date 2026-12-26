@@ -11,11 +11,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The shell's rear, behind the rear seat: each rear rail from under the seat's pan up over the rear subframe's front
- * mount, down over its back mount and on to the tail; each rear tower over the axle, its top holding the damper's,
- * the spring's cup under it; each rear wheelhouse, its inner wall just inside the tyre over the links and its arch
- * over it out to the body side; the floor over the axle, the riser down from it and the boot's floor behind, out to
- * the body sides behind the wheelhouses; a pad over each rear subframe mount.
+ * The shell's rear, behind the rear seat: each rear rail low under the seat's pan, then up over the rear subframe's
+ * front mount, down over its back mount and on to the tail; each rear tower over the axle, its top holding the
+ * damper's, the spring's cup under it; each rear wheelhouse, its inner wall just inside the tyre over the links and
+ * its arch over it out to the body side; the floor over the axle, the riser down from it and the boot's floor behind,
+ * out to the body sides behind the wheelhouses; a pad over each rear subframe mount.
  *
  * @param lines  where the shell runs
  * @param body   the chassis's lines, its rails over the subframes' mounts
@@ -28,6 +28,9 @@ record ShellRear(ShellLines lines, BodyLines body, Sheets sheets) {
     private static final double ARCH_FROM = -15;
     private static final double ARCH_TO = 195;
     private static final int STEPS = 24;
+    /** How much higher a rear rail is where it turns up than where it begins; how far ahead of the wall that is. */
+    private static final double LOW = 0.5;
+    private static final double AHEAD = 9;
     /** How far inside the body sides' faces the arches and the boot's floor stop. */
     private static final double INSIDE = 2;
 
@@ -40,7 +43,7 @@ record ShellRear(ShellLines lines, BodyLines body, Sheets sheets) {
         final double out = lines.half(p.back(), p.tyre() + lines.reach()) - INSIDE;
         final List<Mesh> made = new ArrayList<>();
         for (final int side : List.of(1, -1)) {
-            made.add(sheets.member(sheets.sided(body.rearRail(), side), RAIL));
+            made.add(sheets.member(sheets.sided(rail(), side), RAIL));
             made.addAll(towers.rear(side));
             made.add(sheets.upright(side * wall, wheelhouse()));
             made.add(shapes.band(new Vec3(side * (wall + out) / 2, p.tyre(), p.back()), lines.reach(), sheets.skin(),
@@ -54,6 +57,15 @@ record ShellRear(ShellLines lines, BodyLines body, Sheets sheets) {
         made.add(sheets.across(lines.step(), -wall, lines.boot(), wall, lines.overAxle()));
         made.add(sheets.level(lines.boot(), boot()));
         return made;
+    }
+
+    /** A rear rail: as the cast body's, but low under the rear seat, and up only at the wall behind that. */
+    private List<Vec3> rail() {
+        final List<Vec3> through = new ArrayList<>(body.rearRail());
+        final Vec3 from = through.get(0);
+        final Vec3 to = through.get(1);
+        through.add(1, new Vec3((from.x() + to.x()) / 2, from.y() + LOW, lines.seatWall() + AHEAD));
+        return through;
     }
 
     /**

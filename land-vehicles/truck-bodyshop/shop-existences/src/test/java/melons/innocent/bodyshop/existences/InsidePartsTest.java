@@ -14,7 +14,7 @@ class InsidePartsTest {
     void nothingWrongWithTheTreeEveryNodeWithItsMeaning() {
         final Taxonomy tree = new InsideParts().tree();
         assertEquals(List.of(), tree.problems());
-        assertEquals(33, tree.leaves().size());
-        assertEquals(39, tree.nodes().size(), "the root, five groups and their kinds");
+        assertEquals(12, tree.leaves().size());
+        assertEquals(15, tree.nodes().size(), "the root, two groups and their kinds");
     }
 }

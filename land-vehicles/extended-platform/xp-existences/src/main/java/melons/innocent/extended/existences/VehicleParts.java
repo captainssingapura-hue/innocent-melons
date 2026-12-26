@@ -14,7 +14,8 @@ import java.util.stream.Stream;
  * Vehicle parts: the kinds of part any land vehicle runs on, by what each does in it, but for its frame, its engine's
  * insides and its body, which have trees of their own. What it stands, steers and stops on is in {@link AxleParts};
  * what takes its engine's turning to the wheels in {@link DriveParts} and {@link GearboxParts}; what cools, feeds and
- * quiets that, and what its body rests on, in {@link ServiceParts}.
+ * quiets that, and what its body rests on, in {@link ServiceParts}; what is sat on in it in {@link SeatParts}; what it
+ * is steered by in {@link ControlParts}.
  *
  * <p>A kind is the same in a car, a pickup or a truck, at the front or the back: only its size, its points and what it
  * is made of are each vehicle's own. So whatever is said of a kind, or of a group of them, is said for every vehicle.
@@ -64,9 +65,9 @@ public record VehicleParts() {
                 new DriveParts.IdlerPulley(), new DriveParts.BeltTensioner(), new DriveParts.BeltAlternator(),
                 new DriveParts.ClimateCompressor(), new DriveParts.PowerSteeringPump(), new DriveParts.FanHub(),
                 new DriveParts.AccessoryBracket()),
-                        services()).flatMap(List::stream).toList(),
+                        services(), seats(), controls()).flatMap(List::stream).toList(),
                 Stream.of(VehicleParts.class, AxleParts.class, DriveParts.class, GearboxParts.class,
-                        ServiceParts.class)
+                        ServiceParts.class, SeatParts.class, ControlParts.class)
                         .map(Meanings.INSTANCE::beside)
                         .collect(LinkedHashMap<String, String>::new, Map::putAll, Map::putAll));
     }
@@ -94,6 +95,25 @@ public record VehicleParts() {
                 new ServiceParts.TurnLamp(),
                 new ServiceParts.PlateLamp(), new ServiceParts.NumberPlate(),
                 new ServiceParts.BodyMount());
+    }
+
+    /** What is sat on. */
+    private List<Leaf<?>> seats() {
+        return List.of(
+                new SeatParts.SeatPan(), new SeatParts.SeatBackFrame(), new SeatParts.SeatCushion(),
+                new SeatParts.BackCushion(), new SeatParts.SeatTrack(), new SeatParts.BackRecliner(),
+                new SeatParts.HeadRest(), new SeatParts.HeadRestPosts(), new SeatParts.BenchFrame(),
+                new SeatParts.ArmRest(), new SeatParts.SeatBearer(), new SeatParts.SeatBase(),
+                new SeatParts.SeatArm(), new SeatParts.SeatFrame(), new SeatParts.SeatSpring(),
+                new SeatParts.SeatDamper(), new SeatParts.SeatSkirt());
+    }
+
+    /** What it is steered by. */
+    private List<Leaf<?>> controls() {
+        return List.of(
+                new ControlParts.SteeringWheelRim(), new ControlParts.SteeringWheelSpokes(),
+                new ControlParts.HornPad(), new ControlParts.SteeringShaft(), new ControlParts.SteeringColumn(),
+                new ControlParts.ColumnBracket(), new ControlParts.ColumnShroud(), new ControlParts.ColumnStalk());
     }
 
     /** The root: a part of a land vehicle. */

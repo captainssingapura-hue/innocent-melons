@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.bodyshop.existences.CabParts;
 import melons.innocent.bodyshop.spec.SafetyCell;
+import melons.innocent.glm.core.Apart;
 import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.PartAt;

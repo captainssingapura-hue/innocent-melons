@@ -2,11 +2,12 @@ package melons.innocent.glm.model;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.corner.Making;
+import melons.innocent.extended.seats.CarSeatWalls;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Made;
 import melons.innocent.glm.core.Material;
 import melons.innocent.glm.core.Part;
-import melons.innocent.extended.corner.Making;
 import melons.innocent.vehiclelab.forms.Shapes;
 
 import java.util.ArrayList;
@@ -20,7 +21,7 @@ import java.util.Map;
  * its front ({@link ShellFront}) and its rear ({@link ShellRear}). Its points, both sides: every mount the chassis is
  * fixed to it by, where the platform puts them, so the axles and the engine bolt up to it as they would to the cast
  * body; where the body sides, the bulkhead and the tail panel are welded to it; and where the front wings, the
- * bumpers and the grille's panel bolt on.
+ * bumpers and the grille's panel bolt on; and where the seats are fixed ({@link SantanaSeats}).
  *
  * @param lines where the shell runs
  */
@@ -58,6 +59,7 @@ record SantanaShell(ShellLines lines) {
         named.put("front bumper", bumpers.front().mount());
         named.put("rear bumper", bumpers.rear().mount());
         named.put("front panel", new FrontFace(lines.lines()).mount());
+        named.putAll(new SantanaSeats(lines, new CarSeatWalls()).places());
         final Sheets sheets = new Sheets(SKIN);
         final List<Mesh> made = new ArrayList<>(new ShellFloor(lines, sheets, body.frontRail()).meshes());
         made.addAll(new ShellFront(lines, body, sheets).meshes());

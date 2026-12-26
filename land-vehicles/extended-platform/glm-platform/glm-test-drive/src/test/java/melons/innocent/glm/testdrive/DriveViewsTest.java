@@ -5,7 +5,9 @@ import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.flight.Chasing;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.model.Proportions;
+import melons.innocent.glm.model.Santana;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -22,10 +24,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DriveViewsTest {
 
     private final GlmChassis glm = new GlmChassis(new Proportions());
+    private final DriversEyes eyes = new DriversEyes(new Santana().eyes());
 
     @Test
     void cInTurnAndVToTheSeatAndBack() {
-        final DriveViews views = new DriveViews(glm, DriveViews.View.CHASE_FAR);
+        final DriveViews views = new DriveViews(glm, eyes, DriveViews.View.CHASE_FAR);
         for (final DriveViews.View expected : List.of(DriveViews.View.CHASE_NEAR, DriveViews.View.HOOD,
                 DriveViews.View.COCKPIT, DriveViews.View.BUMPER, DriveViews.View.CHASE_FAR)) {
             views.told(pressed("C"));
@@ -40,7 +43,7 @@ class DriveViewsTest {
 
     @Test
     void fromTheHoodAheadAndRHeldBack() {
-        final DriveViews views = new DriveViews(glm, DriveViews.View.HOOD);
+        final DriveViews views = new DriveViews(glm, eyes, DriveViews.View.HOOD);
         final Place at = new Place(0, 0, glm.ride(), 90);
         final Camera ahead = views.camera(new Chasing(), new Vec3(0, 0, 0), at, 0, 0);
         assertTrue(ahead.ahead().x() > 0.99, "looking as it heads: " + ahead.ahead());
@@ -48,6 +51,20 @@ class DriveViewsTest {
         final Camera back = views.camera(new Chasing(), new Vec3(0, 0, 0), at, 0, 0);
         assertTrue(back.ahead().x() < -0.99, "looking back: " + back.ahead());
         assertTrue(back.eye().x() < ahead.eye().x() - 200, "from over its tail");
+    }
+
+    /** Heading along z: a quarter to the right looks along x, from their seat; R held, back from the car's middle. */
+    @Test
+    void fromTheDriversSeatTheirHeadTurned() {
+        final DriveViews views = new DriveViews(glm, eyes, DriveViews.View.COCKPIT);
+        final Place at = new Place(0, 0, glm.ride(), 0);
+        final Camera right = views.camera(new Chasing(90, DriveViews.LEVEL, 500), new Vec3(0, 0, 0), at, 0, 0);
+        assertTrue(right.ahead().x() > 0.99, "looking right: " + right.ahead());
+        assertEquals(eyes.ahead().x(), right.eye().x(), 1e-6, "in their seat");
+        views.told(new Step(Set.of("R"), List.of(), 0, 0, false, 0, 0, false));
+        final Camera back = views.camera(new Chasing(0, DriveViews.LEVEL, 500), new Vec3(0, 0, 0), at, 0, 0);
+        assertTrue(back.ahead().z() < -0.99, "looking back: " + back.ahead());
+        assertEquals(0, back.eye().x(), 1e-6, "between the seats");
     }
 
     @Test

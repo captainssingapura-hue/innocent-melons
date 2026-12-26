@@ -24,6 +24,9 @@ import melons.innocent.core.driving.four.Gripped;
 record CarKeys(double throttle, double brake, double steer, boolean hand, int gear, boolean recovers,
                double turned) {
 
+    /** Under this speed, in metres a second, its wheels are turned as if it went this fast. */
+    private static final double SLOWEST = 0.3;
+
     CarKeys() {
         this(0, 0, 0, false, 0, false, 0);
     }
@@ -44,6 +47,22 @@ record CarKeys(double throttle, double brake, double steer, boolean hand, int ge
                 / now.pull());
         return new CarKeys(pedals.eased(throttle, step.held().contains("W"), seconds), pedals.eased(brake, step
                 .held().contains("S"), seconds), steer, step.held().contains("SPACE"), gear, recovers, turned);
+    }
+
+    /**
+     * How far the front wheels are turned for it, the car being as {@code now}, in degrees to the right: that share of
+     * their lock at a crawl, and as it goes faster no further than makes the pull across that is asked.
+     */
+    double pointed(final Gripped now) {
+        final double speed = Math.max(now.speed(), SLOWEST);
+        final double asked = Math.abs(turned) * now.car().steering().asks(speed) * now.pull();
+        return Math.toDegrees(Math.copySign(Math.min(Math.abs(steer) * now.car().lock(), Math.atan(asked * now.car()
+                .wheelbase() / (speed * speed))), turned));
+    }
+
+    /** {@code now}, or where it is to be, on the road's middle, if that is asked. */
+    Gripped set(final Gripped now) {
+        return recovers ? now.recovered() : now;
     }
 
     /** What the engine is told. */

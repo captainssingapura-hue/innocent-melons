@@ -36,13 +36,12 @@ import melons.innocent.core.tick.Tick;
 /**
  * The GLM car driven on the road by the car's engine ({@link Grip}), and the camera following it, stepped together in
  * the walks' fixed steps, each as its source tells it, kept and checked as any run is: from the keys ({@link CarKeys}),
- * along the road's line, kept within its edges; its readout drawn over the picture ({@link CarReadout}); and heard, a
- * step of its engine's sound to each step of the drive ({@link RideSound}): its V6, and its turbocharger where it has
- * one, from the speakers, or written for its film.
+ * along the road's line, kept within its edges; its readout over the picture ({@link CarReadout}); its engine heard, a
+ * step of its sound to each of the drive ({@link RideSound}), from the speakers or written for its film.
  *
  * <p>Its camera is the walks' and the ride's own ({@link Chasing}), stepped with the drive and drawn between its last
- * two steps as the car is: behind the car and above it, looking at its roof; swung round by the arrows held, put
- * behind again by C, tilted by the mouse, nearer or further by the wheel. V is the view from the driver's seat.
+ * two steps as the car is: behind it and above, looking at its roof; swung round by the arrows, put behind by C,
+ * tilted by the mouse, nearer or further by the wheel. V is the view from the driver's seat.
  */
 final class CarDriven implements Roaming {
 
@@ -66,7 +65,8 @@ final class CarDriven implements Roaming {
     private Gripped now;
     private Gripped before;
     private Why why = Why.Unsaid.UNSAID;
-    private CarKeys keys = new CarKeys();
+    private CarKeys keyed = new CarKeys();
+    private CarKeys keys = keyed;
     private Chasing chasing = new Chasing(0, DOWN, BEHIND);
     private Chasing chased = chasing;
     private boolean own;
@@ -123,10 +123,10 @@ final class CarDriven implements Roaming {
 
     private void taken(final Step step) {
         before = now;
+        keyed = keys;
         keys = keys.stepped(step, Clock.STEP, now);
-        final Gripped set = keys.recovers() ? now.recovered() : now;
         final Tick tick = new Tick(this.step, Ridable.RATE);
-        final Explained<?, Gripped, Why> next = engine.simulated(set, tick, List.of(keys.told()));
+        final Explained<?, Gripped, Why> next = engine.simulated(keys.set(now), tick, List.of(keys.told()));
         now = next.state();
         sound.stepped(now, tick);
         why = next.why();
@@ -151,15 +151,15 @@ final class CarDriven implements Roaming {
         });
     }
 
-    /** What the camera is told of {@code step}: swung round by the arrows held, Q and E being the gears here. */
+    /** What the camera is told of {@code step}: swung round by the arrows held; ahead again as its driver sits down. */
     private Step looking(final Step step) {
         final int circling = (step.held().contains("RIGHT") ? 1 : 0) - (step.held().contains("LEFT") ? 1 : 0);
         return new Step(step.held(), step.pressed(), step.turn(), step.tilt(), false, circling, step.scrolled(),
-                step.behind() || step.pressed().contains("C"));
+                step.behind() || step.pressed().contains("C") || step.pressed().contains("V"));
     }
 
     private CarShown shown(final double blend) {
-        return new CarBlended(before, now).shown(blend);
+        return new CarBlended(before, now, keyed, keys).shown(blend);
     }
 
     @Override
@@ -191,8 +191,8 @@ final class CarDriven implements Roaming {
     public Camera camera(final double blend) {
         final Chasing looked = chasing.between(chased, blend);
         final CarShown it = shown(blend);
-        return own ? new CarPlacing(riding.car()).seat(it, Math.clamp(looked.down() - DOWN, -STEEPEST, STEEPEST))
-                : looked.camera(it.at().plus(new Vec3(0, LOOK, 0)), it.heading(), below);
+        return own ? new CarPlacing(riding.car()).seat(it, looked.round(), Math.clamp(looked.down() - DOWN, -STEEPEST,
+                STEEPEST)) : looked.camera(head(blend), it.heading(), below);
     }
 
     @Override

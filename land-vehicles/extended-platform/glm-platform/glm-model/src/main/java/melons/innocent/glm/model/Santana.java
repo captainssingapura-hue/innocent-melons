@@ -1,6 +1,8 @@
 package melons.innocent.glm.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.extended.controls.HandWheel;
+import melons.innocent.extended.seats.CarSeatWalls;
 import melons.innocent.glm.core.Connection;
 import melons.innocent.glm.core.Group;
 import melons.innocent.glm.core.Joining;
@@ -19,13 +21,23 @@ import java.util.List;
  * four doors hung in it, its front wings, bumpers, front face and tail lamps bolted on ({@link FrontFace},
  * {@link TailLamps}), its number plates on the front bumper and the tail panel, its bonnet and boot lid hinged,
  * chrome round its wheels' arches and mud flaps behind them ({@link WheelArches}), liners inside them
- * ({@link ArchLiners}); and its glass, the roof dark ({@link SantanaGlazing}).
+ * ({@link ArchLiners}); its glass, the roof dark ({@link SantanaGlazing}); its seats ({@link SantanaSeats});
+ * and what it is steered by ({@link SantanaSteering}).
+ *
+ * @param walls how thick the sheet of its seats is
  */
-public record Santana() implements Bodywork {
+public record Santana(CarSeatWalls walls) implements Bodywork {
 
     private static final SantanaLines LINES = new SantanaLines();
     /** How far round the maker's badge on the tail is. */
     private static final double REAR_BADGE = 4.5;
+    /** What its seats are covered in. */
+    private static final String CLOTH = "#7d6f5c";
+
+    /** It as it comes. */
+    public Santana() {
+        this(new CarSeatWalls());
+    }
 
     /** Its figures. */
     public Proportions proportions() {
@@ -37,9 +49,28 @@ public record Santana() implements Bodywork {
         return LINES.figures();
     }
 
-    /** What it is seen in, as it comes: as the platform's parts come, but its rims bright alloy, silver. */
+    /** What it is seen in, as it comes: as the platform's parts come, but its rims bright alloy, silver, and its seats
+     * in cloth. */
     public Finishes finishes() {
-        return new Finishes().with(Group.WHEELS, new Coat(Coat.Kind.ALUMINIUM));
+        final Coat cloth = new Coat(Coat.Kind.GLOSS_PAINT, CLOTH);
+        Finishes seen = new Finishes().with(Group.WHEELS, new Coat(Coat.Kind.ALUMINIUM))
+                .with("front seat head rest posts", new Coat(Coat.Kind.STEEL));
+        for (final String part : List.of("front seat cushion", "front seat back cushion", "front seat head rest",
+                "rear seat cushion", "rear seat back cushion")) {
+            seen = seen.with(part, cloth);
+        }
+        return new SantanaSteering(new ShellLines(LINES, proportions())).seen(seen);
+    }
+
+    /** Between its driver's eyes, on its left, in its seat halfway along the tracks. */
+    public Vec3 eyes() {
+        final Vec3 right = new SantanaSeats(new ShellLines(LINES, proportions()), walls).front().eyes();
+        return new Vec3(-right.x(), right.y(), right.z());
+    }
+
+    /** How its steering wheel turns with its front wheels. */
+    public HandWheel steering() {
+        return new SantanaSteering(new ShellLines(LINES, proportions())).turning();
     }
 
     /** It on the platform, {@code bay} its engine in its bay, or none, null. */
@@ -94,6 +125,8 @@ public record Santana() implements Bodywork {
                 joined.addAll(new NumberPlate("front number plate", bumper.plate(), 1).joined(bar, "number plate"));
             }
         }
+        joined.addAll(new SantanaSeats(new ShellLines(LINES, proportions()), walls).joined(root));
+        joined.addAll(new SantanaSteering(new ShellLines(LINES, proportions())).joined(bulkhead));
         joined.addAll(new FrontFace(LINES).joined(root));
         joined.addAll(new TailLamps(LINES).joined(tail));
         joined.addAll(new WheelArches(LINES).joined(wing, new FrontWing(LINES).anchor(), side,
