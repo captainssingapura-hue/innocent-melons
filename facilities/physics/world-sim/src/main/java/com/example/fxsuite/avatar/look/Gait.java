@@ -87,7 +87,8 @@ public final class Gait {
             case GATLING -> {
                 // the right hand on the rear grip at the hip, as for the rifles, holding it dead steady
                 final double forearm = 90 + pose.lean() - TUCK + arms.pitch();
-                final double[] lever = Reach.point(false, TUCK, -PRESS, forearm, Arsenal.LEVER);
+                final double[] lever = Reach.point(false, TUCK, -PRESS, forearm, new double[] {Stature.LEVER_ACROSS,
+                        Stature.LEVER_DOWN, Stature.LEVER_OUT});
                 // the left hand reaches across to the lever on top, wherever the gun now points
                 final double[] left = Reach.solve(true, lever);
                 yield pose.withArms(left[0], TUCK, left[1], -PRESS, left[2], forearm, 0, left[3], 0);
@@ -170,7 +171,7 @@ public final class Gait {
     /** How high a seat is, from what it stands on to the top of its cushion. */
     public static final double SEAT = 40;
     /** How much lower its head is sat than stood: its hips come down from where they stand onto the seat. */
-    public static final double SEATED_LOWER = BoxRig.HIP - SEAT;
+    public static final double SEATED_LOWER = Stature.HIP - SEAT;
 
     /**
      * {@code looking}, sat down: at the wheel of a land vehicle, kart-fashion. The hips come down
@@ -184,7 +185,7 @@ public final class Gait {
 
     /** As {@link #seated(Pose)}, rolled {@code roll} degrees to the right with the vehicle, on a cross-slope. */
     public static Pose seated(final Pose looking, final double roll) {
-        return new Pose(-6, roll, SEAT - BoxRig.HIP,
+        return new Pose(-6, roll, SEAT - Stature.HIP,
                 40, 40, 12, 12, 34, 34,
                 84, 84, 6,
                 looking.headYaw(), looking.headPitch(), 0);
@@ -206,7 +207,7 @@ public final class Gait {
             case "boxer", "boxer with sidecar", "boxer with ice cream cart" -> new double[] {-2, 66, 56, 20, 24};
             default -> new double[] {2, 64, 52, 12, 10};
         };
-        return new Pose(style[0], lean, SEAT - BoxRig.HIP,
+        return new Pose(style[0], lean, SEAT - Stature.HIP,
                 style[2], style[2], style[3], style[3], 22, 22,
                 style[1], style[1], style[4],
                 looking.headYaw(), Num.clamp(looking.headPitch() - style[0] * 0.6, -HEAD_TIP, HEAD_TIP), 0);
@@ -219,7 +220,7 @@ public final class Gait {
      * it is moved as far as its middle would swing.
      */
     public static double[] leaning(final double lean, final double ride) {
-        final double up = ride + BoxRig.MIDDLE + SEAT - BoxRig.HIP;
+        final double up = ride + Stature.MIDDLE + SEAT - Stature.HIP;
         final double tip = Math.toRadians(lean);
         return new double[] {up * Math.sin(tip), up * (1 - Math.cos(tip))};
     }

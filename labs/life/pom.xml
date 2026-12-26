@@ -16,6 +16,8 @@
 
     <modules>
         <module>body-shop</module>
+        <!-- its benches, in the old game's model view: apart, so the body has nothing of the old game with it -->
+        <module>body-bench</module>
         <module>body-vulkan</module>
         <!-- the Life figures as things the engines move and the card draws: walked by the core, ridden, drawn -->
         <module>figures</module>

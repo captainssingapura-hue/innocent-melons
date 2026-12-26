@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.physics</groupId>
+        <artifactId>physics</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>world-sim</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The first engine's simulation: what stands in a world and what is in the way, land and water, an avatar and how
+        it moves, vehicles, weapons, and what happens, stepped on a clock of its own (sim); the camera that follows an
+        avatar (view); how an avatar holds itself as it goes (Gait, Pose, Reach); and what a built thing is to it, its
+        stand-ins, and its sheets and their tones. Taken out of the engine (avatar-demo) whole, its packages kept, so all
+        that built from them builds as it did. It draws nothing and sounds nothing. The core engine is what replaces it,
+        a thing at a time; until then what still walks or stands by it does so from here, not from the old game.
+    </description>
+
+    <dependencies>
+        <!-- what a built thing is made of: its solids, points, roles and materials -->
+        <dependency>
+            <groupId>melons.innocent.forms</groupId>
+            <artifactId>forms-data</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.11.3</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

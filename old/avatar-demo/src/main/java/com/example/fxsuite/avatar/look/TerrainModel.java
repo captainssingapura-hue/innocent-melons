@@ -20,6 +20,7 @@ import javafx.scene.shape.VertexFormat;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -283,6 +284,21 @@ public final class TerrainModel {
         public int pieces;
         public int inView;
         public final StringBuilder levels = new StringBuilder();
+
+        /** All of it but the speed, in words, for the log of slow frames. */
+        public String said() {
+            final StringBuilder text = new StringBuilder();
+            if (swaps > 0) {
+                text.append(String.format(Locale.ROOT, "%d swap%s %s (%d new), %,d heights", swaps,
+                        swaps > 1 ? "s" : "", levels, fresh, swapped));
+            }
+            if (hazes > 0) {
+                text.append(text.isEmpty() ? "" : "; ").append(String.format(Locale.ROOT,
+                        "haze %d tile%s, %,d heights", hazes, hazes > 1 ? "s" : "", hazed));
+            }
+            return text.append(text.isEmpty() ? "" : "; ").append(String.format(Locale.ROOT,
+                    "%d pieces, %d in view", pieces, inView)).toString();
+        }
     }
 
     private Work work = new Work();

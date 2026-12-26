@@ -35,10 +35,16 @@
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-drawing</artifactId>
         </dependency>
-        <!-- the card, the renderer, the light's controls; and with them the engine, whose bench kit lays the window out -->
+        <!-- the card, the renderer, the light's controls -->
         <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-bench</artifactId>
+        </dependency>
+        <!-- the bench kit, which lays the window out -->
+        <dependency>
+            <groupId>melons.innocent.tools</groupId>
+            <artifactId>bench-kit</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

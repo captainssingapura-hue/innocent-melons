@@ -31,7 +31,7 @@ import javafx.scene.transform.Translate;
 public final class Arsenal {
 
     /** Where the hand is, down the forearm from the elbow. */
-    public static final double HAND = 32;
+    public static final double HAND = Stature.HAND;
     /**
      * How far in from the middle of its arm each rifle sits: as far as the side of the body, so
      * its stock is held between the upper arm and the body.
@@ -43,7 +43,7 @@ public final class Arsenal {
      * Near enough the body for the short left arm to reach across to it.
      */
     static final double GUN_IN = 22;
-    static final double[] LEVER = {-44, HAND + 2, 14};
+    static final double[] LEVER = {Stature.LEVER_ACROSS, Stature.LEVER_DOWN, Stature.LEVER_OUT};
 
     /** Where the Gatling gun's lever is, in the forearm's frame: for a figure that holds it its own way. */
     public static double[] lever() {

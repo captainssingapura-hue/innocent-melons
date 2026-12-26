@@ -39,11 +39,11 @@ import java.util.List;
 public final class BoxRig implements Figure {
 
     /** The height of the joint the whole body tips about. */
-    static final double MIDDLE = 105;
+    static final double MIDDLE = Stature.MIDDLE;
     /** How far the soles stand clear of the ground. */
     static final double SOLE = 3;
 
-    static final double HIP = 80;
+    static final double HIP = Stature.HIP;
     private static final double SHOULDER = 144;
     private static final double NECK = 156;
     /** From the shoulder down to the elbow. */

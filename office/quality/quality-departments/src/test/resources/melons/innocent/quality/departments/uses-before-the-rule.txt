@@ -3,10 +3,9 @@
 facilities tk-figures -> labs/life figure-walked
 facilities tk-road -> labs/networks road-objects
 facilities tk-umbrella -> labs/life figure-walked
-facilities vk-bench -> old fxsuite-avatar-demo
 labs/landscape plants-walk -> labs/networks road-surface
 labs/landscape terrain-flight -> labs/vehicles vh-drawn
-labs/life fxsuite-life-body-shop -> old fxsuite-avatar-demo
+labs/life fxsuite-life-body-bench -> old fxsuite-avatar-demo
 labs/machines ropeway-carriers -> labs/vehicles glm-core
 labs/machines ropeway-carriers -> labs/vehicles vl-forms
 labs/machines ropeway-station -> labs/structures tower-core
@@ -26,7 +25,6 @@ labs/structures building-scenes -> labs/machines door-swing
 labs/structures building-scenes -> labs/machines lift-linings
 labs/structures building-scenes -> labs/machines lift-scene
 labs/structures fxsuite-building-core -> labs/machines lift-spec
-labs/structures fxsuite-building-core -> old fxsuite-avatar-demo
 labs/structures tower-walk -> labs/life figure-walked
 labs/vehicles glm-rider -> labs/life figure-drawn
 labs/vehicles glm-rider -> labs/life fxsuite-life-body-vulkan

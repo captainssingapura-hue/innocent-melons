@@ -1,6 +1,5 @@
 package com.example.fxsuite.avatar;
 
-import com.example.fxsuite.avatar.look.TerrainModel;
 import com.example.fxsuite.avatar.sim.Vec3;
 
 import javafx.scene.Node;
@@ -158,32 +157,17 @@ public final class SlowFrames {
     }
 
     /**
-     * The frame just done: its own work and the drawing's of it, in nanoseconds; what it did to the land (null for
-     * none); where the camera was.
+     * The frame just done: its own work and the drawing's of it, in nanoseconds; what it did to the land, in words
+     * (nothing, for no land), and how fast it reckoned the camera went; where the camera was.
      */
-    public void done(final long work, final long drawing, final TerrainModel.Work land, final Vec3 at) {
+    public void done(final long work, final long drawing, final String land, final double speed, final Vec3 at) {
         this.measured = true;
         this.landBefore = this.land;
         this.work = work / 1e6;
         this.drawing = drawing / 1e6;
         this.at = at;
-        if (land == null) {
-            this.land = "";
-            this.speed = 0;
-            return;
-        }
-        this.speed = land.speed;
-        final StringBuilder text = new StringBuilder();
-        if (land.swaps > 0) {
-            text.append(String.format(Locale.ROOT, "%d swap%s %s (%d new), %,d heights", land.swaps,
-                    land.swaps > 1 ? "s" : "", land.levels, land.fresh, land.swapped));
-        }
-        if (land.hazes > 0) {
-            text.append(text.isEmpty() ? "" : "; ").append(String.format(Locale.ROOT, "haze %d tile%s, %,d heights",
-                    land.hazes, land.hazes > 1 ? "s" : "", land.hazed));
-        }
-        text.append(text.isEmpty() ? "" : "; ").append(String.format(Locale.ROOT, "%d pieces, %d in view", land.pieces, land.inView));
-        this.land = text.toString();
+        this.land = land;
+        this.speed = speed;
     }
 
     /** Where the camera was last, and how fast it went. */

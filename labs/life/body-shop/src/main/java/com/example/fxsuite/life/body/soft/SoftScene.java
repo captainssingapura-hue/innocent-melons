@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * What the soft bench shows ({@link SoftBench}): the muscles a region takes in, red, their parts beyond it darker; those
+ * What the soft bench shows ({@code SoftBench}): the muscles a region takes in, red, their parts beyond it darker; those
  * held round them as pale lines; the bones; the region, its edges; where the taken are cut, blue; where held to their
  * bones, yellow. And the taken, listed by how deep they lie.
  */

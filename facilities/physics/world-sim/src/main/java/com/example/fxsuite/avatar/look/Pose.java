@@ -2,7 +2,7 @@ package com.example.fxsuite.avatar.look;
 
 /**
  * How the figure holds itself this frame, in degrees and world units. Signs are in the
- * figure's own terms, so {@link BoxRig} turns them into JavaFX rotations in one place:
+ * figure's own terms, so {@code BoxRig} turns them into JavaFX rotations in one place:
  *
  * @param lean       the whole body tipped forward (back when negative)
  * @param bank       rolled to the right (right side down), as into a right turn

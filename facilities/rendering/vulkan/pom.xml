@@ -26,6 +26,8 @@
         <!-- LWJGL, as the engine has it for sound: here for Vulkan, its window and the shader compiler -->
         <lwjgl.version>3.4.3</lwjgl.version>
         <lwjgl.natives>natives-windows</lwjgl.natives>
+        <javafx.version>25</javafx.version>
+        <javafx.classifier>win</javafx.classifier>
         <!-- how tests that open the card are run: LWJGL counting the native memory it is asked for -->
         <card.counted>-Dorg.lwjgl.util.DebugAllocator=true</card.counted>
         <card.tests>${card.counted} --enable-native-access=ALL-UNNAMED</card.tests>
@@ -54,11 +56,23 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- the engine, for what the bench's subjects are: a fruit's sizes, a building's solids -->
+            <!-- the first engine's simulation, for how an avatar walks and what the bench's subjects are; and its sound -->
             <dependency>
-                <groupId>com.example.fxsuite</groupId>
-                <artifactId>fxsuite-avatar-demo</artifactId>
+                <groupId>melons.innocent.physics</groupId>
+                <artifactId>world-sim</artifactId>
                 <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.sound</groupId>
+                <artifactId>world-sound</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <!-- JavaFX, for a bench's controls -->
+            <dependency>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-controls</artifactId>
+                <version>${javafx.version}</version>
+                <classifier>${javafx.classifier}</classifier>
             </dependency>
             <!-- its own modules, at its own version -->
             <dependency>
