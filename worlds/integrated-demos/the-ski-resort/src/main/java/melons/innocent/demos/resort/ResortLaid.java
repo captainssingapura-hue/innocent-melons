@@ -23,6 +23,11 @@ public record ResortLaid(ResortOpen resort, Open open) {
     private static final int OVER = 3;
     private static final int TIMES = 3;
 
+    /** Every one of them, those with no name among them. */
+    public List<Followed> runs() {
+        return new MappedPistes(resort.place()).of(MappedPistes.Sort.RUN).stream().map(this::of).toList();
+    }
+
     /** The runs whose names begin with any of {@code named}. */
     public List<Followed> runs(final List<String> named) {
         final List<Followed> all = new ArrayList<>();

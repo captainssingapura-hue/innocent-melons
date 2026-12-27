@@ -109,6 +109,7 @@ final class Walking {
                 desk.heard();
                 driven.heard(window);
                 arranged.heard(window, desk);
+                asked.pixels().ifPresent(window::pixels);
                 if (!threaded) {
                     handed(roaming, asked);
                 }

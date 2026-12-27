@@ -46,6 +46,9 @@ public final class Window implements Target, AutoCloseable {
     /** A picture got ahead from the screen, for the next frame: its place among the window's; -1, none. */
     private int ahead = -1;
     private Optional<Wide> wide = Optional.empty();
+    /** How many pixels a frame is drawn on, at most, and what it is drawn on where the window has more. */
+    private Pixels most = Pixels.WHOLE;
+    private final Smaller smaller;
     private Optional<Lamps> lamps = Optional.empty();
 
     /** A window on {@code desk}; a frame drawn to it with nothing to look up looks things up in {@code nothing}. */
@@ -72,6 +75,7 @@ public final class Window implements Target, AutoCloseable {
         this.surface = new Surfaced(reach).of(glass);
         this.ready = new Signalled(reach).by("a window's picture being ready");
         this.shown = new Shown(reach, surface);
+        this.smaller = new Smaller(reach);
     }
 
     /**
@@ -155,7 +159,10 @@ public final class Window implements Target, AutoCloseable {
 
     /** The clicks of its first button since this was last asked, each where it was in the picture, the first first. */
     public List<Clicked> clicks() {
-        return pointed.clicks();
+        final double across = (double) width() / Math.max(1, shown.width());
+        final double down = (double) height() / Math.max(1, shown.height());
+        return pointed.clicks().stream().map(click -> new Clicked(click.across() * across, click.down() * down))
+                .toList();
     }
 
     /**
@@ -197,14 +204,20 @@ public final class Window implements Target, AutoCloseable {
         this.wide = wide;
     }
 
+    /** From the next frame on, each drawn on as many pixels as {@code most} says at most, and stretched over it. */
+    public void pixels(final Pixels most) {
+        this.most = most;
+    }
+
+    /** How many pixels wide a frame of it is drawn: as many as it has, or fewer where it is asked so. */
     @Override
     public int width() {
-        return shown.width();
+        return most.width(shown.width(), shown.height());
     }
 
     @Override
     public int height() {
-        return shown.height();
+        return most.height(shown.width(), shown.height());
     }
 
     /** A frame drawn and handed to the screen, which shows it when it next draws itself. */
@@ -253,8 +266,18 @@ public final class Window implements Target, AutoCloseable {
 
     private void drawn(final Vec3 sky, final Filling frame, final Read read, final Consumer<Pass> drawing) {
         handed((strokes, ground) -> {
-            strokes.drawn(ground, sky, frame, read.lit(lamps), drawing, wide);
-            strokes.moved(ground.colours(), Move.TO_BE_SHOWN);
+            if (width() == ground.width() && height() == ground.height()) {
+                smaller.close();
+                strokes.drawn(ground, sky, frame, read.lit(lamps), drawing, wide);
+                strokes.moved(ground.colours(), Move.TO_BE_SHOWN);
+                return;
+            }
+            final Ground fewer = smaller.ground(width(), height());
+            strokes.drawn(fewer, sky, frame, read.lit(lamps), drawing, wide);
+            strokes.moved(fewer.colours(), Move.TO_BE_READ);
+            strokes.moved(ground.colours(), Move.TO_BE_HUNG_ON);
+            strokes.stretched(fewer, ground);
+            strokes.moved(ground.colours(), Move.HUNG_TO_BE_SHOWN);
         });
     }
 
@@ -318,6 +341,7 @@ public final class Window implements Target, AutoCloseable {
 
     @Override
     public void close() {
+        smaller.close();
         shown.close();
         ready.close();
         surface.close();

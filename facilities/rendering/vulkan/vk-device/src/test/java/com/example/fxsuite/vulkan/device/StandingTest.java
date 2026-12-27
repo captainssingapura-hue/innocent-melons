@@ -6,6 +6,7 @@ import com.example.fxsuite.vulkan.form.Panel;
 import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Look;
+import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Colour;
 import com.example.fxsuite.vulkan.term.Surface;
@@ -26,9 +27,10 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * same wall and smaller face as the picture of depths is checked with, the sun shining down and onward at both:
  * the wall is in the face's shadow where the face stands between it and the sun, and in the sun beside it; the
  * face is in the sun all over; with nothing gathered, or gathered afresh with nothing, or a frame that says no
- * ray reaches, the wall is in the sun all over; a face that is seen through stands in the way of no ray; more
- * things than there was room for are kept all the same; and the validation layer says nothing of any of it. A
- * card opened to answer no rays refuses layouts that ask them, and keeps nothing for them.
+ * ray reaches, the wall is in the sun all over; a face that is seen through stands in the way of no ray; of
+ * many copies only those asked for stand; more things than there was room for are kept all the same; and the
+ * validation layer says nothing of any of it. A card opened to answer no rays refuses layouts that ask them, and
+ * keeps nothing for them.
  */
 class StandingTest {
 
@@ -92,6 +94,33 @@ class StandingTest {
                 canvas.drawn(sky, frame(REACHES), standing.stood(pass -> { }),
                         pass -> pass.draw(drawing, sentWall, told(nowhere)));
                 near(new Picture(SIZE, canvas.pixels()), 32, 32, 64, 128, 191, "gathered afresh with nothing");
+            }
+            assertEquals(List.of(), card.heard(), "the validation layer has nothing to say of it");
+        }
+    }
+
+    @Test
+    void ofManyCopiesOnlyThoseAskedForStandInTheWayOfARay() {
+        try (Card card = new Card()) {
+            assumeTrue(card.rays(), "the card answers rays");
+            try (Canvas canvas = card.canvas(SIZE, SIZE);
+                 Standing standing = card.standing();
+                 Drawing drawing = card.drawing(laid, look.vertex(), look.fragment());
+                 Sent sentWall = card.sent(new Packed(laid.point(), wall));
+                 Sent sentFace = card.sent(new Packed(laid.point(), face));
+                 // the second between the wall and the sun, the others far off
+                 Copies copies = card.copies(laid, 3).filled(List.of(laid.copied(new Mat4(new Vec3(500, 0, 0))), laid
+                         .copied(new Mat4(faceStands)), laid.copied(new Mat4(new Vec3(-500, 0, 0)))))) {
+                final List<Answered> answers = List.of(new Answered(drawing, told(nowhere)));
+                for (final List<Integer> which : List.of(List.of(0, 1, 2), List.of(1), List.of(0, 2), List
+                        .<Integer>of())) {
+                    canvas.drawn(sky, frame(REACHES), standing.stood(pass -> pass.stood(sentFace, told(nowhere),
+                            answers, copies, which)), pass -> pass.draw(drawing, sentWall, told(nowhere)));
+                    assertEquals(which.size(), standing.count());
+                    near(new Picture(SIZE, canvas.pixels()), 32, 32, which.contains(1) ? 13 : 64, which.contains(1)
+                            ? 26 : 128, which.contains(1) ? 38 : 191, "the wall behind the second of them, standing "
+                                    + which);
+                }
             }
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say of it");
         }

@@ -77,6 +77,7 @@ public final class LightBoard {
         if (asked.brightness().offered()) {
             all.getChildren().addAll(0, new Brightened(asked).shown());
         }
+        asked.pixels().ifPresent(now -> all.getChildren().addAll(0, new Finely(asked).shown(now)));
         return all;
     }
 

@@ -37,6 +37,10 @@
             <artifactId>ground-core</artifactId>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-visibility</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-drawing</artifactId>
         </dependency>

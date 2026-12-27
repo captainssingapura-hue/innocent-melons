@@ -8,6 +8,7 @@ import org.lwjgl.vulkan.VkAccelerationStructureBuildRangeInfoKHR;
 import org.lwjgl.vulkan.VkBufferCopy;
 import org.lwjgl.vulkan.VkBufferImageCopy;
 import org.lwjgl.vulkan.VkClearColorValue;
+import org.lwjgl.vulkan.VkImageBlit;
 import org.lwjgl.vulkan.VkImageCopy;
 import org.lwjgl.vulkan.VkImageSubresourceRange;
 import org.lwjgl.vulkan.VkCommandBuffer;
@@ -246,6 +247,19 @@ final class Strokes {
                     .extent(size -> size.width(wide).height(tall).depth(1));
             vkCmdCopyImage(commands, one.picture().image().raw(), VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, onto.raw(),
                     VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, whole);
+        }
+    }
+
+    /** The colours of {@code from}, ready to be read, stretched over all of {@code onto}, between pixels blended. */
+    void stretched(final Ground from, final Ground onto) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            final VkImageBlit.Buffer whole = VkImageBlit.calloc(1, stack)
+                    .srcSubresource(part -> part.aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).layerCount(1))
+                    .dstSubresource(part -> part.aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).layerCount(1))
+                    .srcOffsets(1, end -> end.set(from.width(), from.height(), 1))
+                    .dstOffsets(1, end -> end.set(onto.width(), onto.height(), 1));
+            vkCmdBlitImage(commands, from.colours().raw(), VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, onto.colours().raw(),
+                    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, whole, VK_FILTER_LINEAR);
         }
     }
 

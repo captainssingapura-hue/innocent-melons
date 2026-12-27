@@ -133,6 +133,11 @@
                 <version>${core.version}</version>
             </dependency>
             <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-visibility</artifactId>
+                <version>${core.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>com.example.fxsuite</groupId>
                 <artifactId>fxsuite-existence</artifactId>
                 <version>${core.version}</version>

@@ -3,6 +3,8 @@ package melons.innocent.grounds.walk;
 import com.example.fxsuite.vulkan.form.Forming;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
 
 /**
  * A stand-in house as two meshes, its walls and its roof: an oblong of walls under a pitched roof whose ridge lies
@@ -19,6 +21,13 @@ public record HouseFormed(double wide, double deep, double eaves, double ridge) 
     /** How far its walls go under its floor, and how far its roof reaches out past them. */
     private static final double UNDER = 400;
     private static final double OUT = 40;
+
+    /** The box that one at {@code foot}, {@code sized} times this, is within, however it is turned. */
+    public Bounds within(final Spot foot, final double sized) {
+        final double round = Math.hypot(wide / 2 + OUT, deep / 2 + OUT) * sized;
+        return new Bounds(foot.minus(new Spot(round, UNDER * sized, round)), foot.plus(new Spot(round, ridge * sized,
+                round)));
+    }
 
     /** Its four walls and the two gables over them. */
     public Mesh walls() {

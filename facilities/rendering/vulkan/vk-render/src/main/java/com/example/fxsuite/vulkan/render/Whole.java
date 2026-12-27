@@ -5,6 +5,7 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Part;
 import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.device.Sent;
 import com.example.fxsuite.vulkan.form.Merged;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.layout.Filling;
@@ -153,17 +154,35 @@ public final class Whole implements AutoCloseable {
      */
     public void drawn(final Pass pass, final Camera camera, final Copies copies, final Mat4 stands, final int wears) {
         if (pass.gathers()) {
-            if (!standing) {
-                return;
-            }
-            for (int which = 0; which < solid.size(); which++) {
-                final Lying lying = solid.get(which);
-                final Alike first = lying.draws().getFirst().alike();
-                pass.stood(lying.shape().sent(), first.look().told(stands, camera, 1, first.tint()),
-                        answers.get(which), copies);
-            }
+            stood(camera, stands, (mesh, told, groups) -> pass.stood(mesh, told, groups, copies));
         } else {
             drawn(pass, camera, copies, solid, stands, wears);
+        }
+    }
+
+    /**
+     * Gathered for rays, it standing as those of {@code copies} that {@code which} says and no others, each by its
+     * place among them; drawing on a picture, nothing. For copies of which only the near matter to a ray.
+     */
+    public void standing(final Pass pass, final Camera camera, final Copies copies, final List<Integer> which) {
+        if (pass.gathers() && !which.isEmpty()) {
+            stood(camera, new Mat4(), (mesh, told, groups) -> pass.stood(mesh, told, groups, copies, which));
+        }
+    }
+
+    /** One of its meshes put among what stands, told where, and how its groups answer. */
+    private interface Stood {
+        void stood(Sent mesh, Filling told, List<Answered> groups);
+    }
+
+    private void stood(final Camera camera, final Mat4 stands, final Stood each) {
+        if (!standing) {
+            return;
+        }
+        for (int one = 0; one < solid.size(); one++) {
+            final Lying lying = solid.get(one);
+            final Alike first = lying.draws().getFirst().alike();
+            each.stood(lying.shape().sent(), first.look().told(stands, camera, 1, first.tint()), answers.get(one));
         }
     }
 

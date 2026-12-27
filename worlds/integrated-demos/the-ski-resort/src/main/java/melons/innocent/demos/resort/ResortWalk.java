@@ -1,5 +1,6 @@
 package melons.innocent.demos.resort;
 
+import melons.innocent.grounds.pictures.Open;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.real.Surveyed;
 import melons.innocent.grounds.views.Commas;
@@ -9,23 +10,22 @@ import melons.innocent.grounds.works.Outing;
 
 import melons.innocent.grounds.works.Besides;
 import melons.innocent.grounds.works.RunsLaid;
+import melons.innocent.road.runs.Followed;
 import melons.innocent.ropeways.walk.RopewayBeside;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * The ski resort walked and flown over. It is always winter there, under snow, unless
  * {@code -Dland.growth.woods=} or {@code -Dland.snow=false} says otherwise; and since a meter brings a snowfield
  * to grey, it is exposed 1.3 stops lighter unless {@code -Dbench.bright.stops=} says. Its marked areas are picked out
  * on the land, each a fence of light round it with its name over it, unless {@code -Dresort.marked=false}. Where the
- * views it is covered by are kept, its ski runs are searched for as it is walked, and the trees on them go as they
- * are found ({@link ResortSearch}); with {@code -Dresort.runs=cleared} no tree stands on any open ground from the
- * start, and with {@code -Dresort.runs=wooded} the hill is all woods as the land-cover map has it. The runs whose
- * names {@code -Dresort.laid=} begins, 大将军 unless said and none with {@code none}, are laid as they follow the
- * land: groomed snow between red fences.
+ * views it is covered by are kept, no tree stands on its known runs or on any other open ground, from the start
+ * ({@link ResortCleared}); with {@code -Dresort.runs=wooded} the hill is all woods as the land-cover map has it. The
+ * runs whose names {@code -Dresort.laid=} begins, 大将军 unless said and none with {@code none}, are laid as they
+ * follow the land: groomed snow between red fences.
  */
 public final class ResortWalk {
 
@@ -38,36 +38,26 @@ public final class ResortWalk {
         new Season().said();
         final ResortOpen open = new ResortOpen();
         final Surveyed surveyed = new Surveyed(open.place());
-        final String runs = System.getProperty("resort.runs", "searched");
         final RealLand wooded = new ResortBase().land();
         final List<Besides> besides = new ArrayList<>();
         final ResortLanes lanes = new ResortLanes(open.place());
         final List<String> lifts = new Commas(System.getProperty("resort.lifts", "all")).parts();
         final boolean lifted = !lifts.contains("none");
-        final boolean bare = "wooded".equals(runs) || !open.had() || !surveyed.had();
-        final Optional<ResortSearch> search = bare || "cleared".equals(runs) ? Optional.empty() : Optional.of(
-                new ResortSearch(new ResortSought(open, open.open(), new Evened(surveyed.heights(), 30))));
-        final RealLand felled;
-        if (bare) {
-            felled = wooded;
-        } else if (search.isPresent()) {
-            felled = new ResortBase().cleared(wooded, lanes.with(search.get().clearings()));
+        final List<Followed> laid = new ArrayList<>();
+        final RealLand land;
+        if ("wooded".equals(System.getProperty("resort.runs")) || !open.had() || !surveyed.had()) {
+            land = wooded;
         } else {
-            final var opened = open.open();
-            felled = new ResortBase().cleared(wooded, lanes.with((across, along) -> opened.at(across / 100,
+            final Open opened = open.open();
+            final ResortLaid known = new ResortLaid(open, opened);
+            final Open clear = new ResortCleared(opened, known.runs()).ground();
+            land = new ResortBase().cleared(wooded, lanes.with((across, along) -> clear.at(across / 100,
                     along / 100)));
+            laid.addAll(known.runs(new Commas(System.getProperty("resort.laid", "大将军")).parts()));
         }
-        final RealLand land = felled;
-        if (search.isPresent()) {
-            besides.addAll(new Winter.Asked(land.relief(), land.heights().base()).besides(search.get().clearings()
-                    ::counted));
-            besides.add(search.get());
-        } else {
-            besides.addAll(new Winter.Asked(land.relief(), land.heights().base()).besides());
-        }
-        final String laid = System.getProperty("resort.laid", "大将军");
-        if (!bare && !"none".equals(laid)) {
-            besides.add(new RunsLaid(land.relief(), new ResortLaid(open, open.open()).runs(new Commas(laid).parts())));
+        besides.addAll(new Winter.Asked(land.relief(), land.heights().base()).besides());
+        if (!laid.isEmpty()) {
+            besides.add(new RunsLaid(land.relief(), laid));
         }
         if (!"false".equals(System.getProperty("resort.marked"))) {
             besides.add(new ResortHighlights().beside(land.relief()));

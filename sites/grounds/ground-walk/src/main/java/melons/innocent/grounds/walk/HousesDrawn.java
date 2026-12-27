@@ -5,7 +5,6 @@ import com.example.fxsuite.texture.materials.Surfaced;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
-import com.example.fxsuite.vulkan.layout.Filling;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Whole;
@@ -20,16 +19,18 @@ import melons.innocent.grounds.core.Relief;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The stand-in houses of a land on the card: each sort of house once, its walls and roof in the lab's painted render,
  * and every house of that sort a copy of it where it stands, so a land's thousands of houses are a few draws. They are
- * in nobody's way. They stand for rays, so they cast shadows and show in mirrors, unless
- * {@code -Dland.houses.shadows=false}.
+ * in nobody's way. Those near the eye stand for rays ({@link Casting}), so they cast shadows and show in mirrors,
+ * unless {@code -Dland.houses.shadows=false}.
  */
 public final class HousesDrawn implements AutoCloseable {
 
-    private record Drawn(Whole whole, Copies copies) {
+    /** A sort of house, every one of it, and which of them cast a shadow. */
+    private record Drawn(Whole whole, Copies copies, Optional<Casting> casting) {
     }
 
     private final List<Drawn> drawn = new ArrayList<>();
@@ -49,13 +50,15 @@ public final class HousesDrawn implements AutoCloseable {
         final boolean stands = !"false".equals(System.getProperty("land.houses.shadows"));
         for (int sort = 0; sort < Housed.SORTS; sort++) {
             final int one = sort;
-            final List<Filling> copies = all.stream().filter(house -> house.sort() == one).map(house -> laid
-                    .copied(placed(house))).toList();
-            if (!copies.isEmpty()) {
+            final List<Housed> these = all.stream().filter(house -> house.sort() == one).toList();
+            if (!these.isEmpty()) {
                 final HouseFormed formed = formed(sort);
-                drawn.add(new Drawn(new Whole(card, laid, List.of(new Whole.Piece(render, walls(sort), formed.walls(),
-                        new Mat4()), new Whole.Piece(render, roofs(sort), formed.roof(), new Mat4()))), card.copies(
-                                laid, copies.size()).filled(copies).standing(stands)));
+                final Whole whole = new Whole(card, laid, List.of(new Whole.Piece(render, walls(sort), formed.walls(),
+                        new Mat4()), new Whole.Piece(render, roofs(sort), formed.roof(), new Mat4())));
+                final Copies copies = card.copies(laid, these.size()).filled(these.stream().map(house -> laid.copied(
+                        placed(house))).toList());
+                drawn.add(new Drawn(whole, copies, stands ? Optional.of(new Casting(these.stream().map(house -> formed
+                        .within(house.foot(), house.sized())).toList())) : Optional.empty()));
             }
         }
     }
@@ -96,9 +99,16 @@ public final class HousesDrawn implements AutoCloseable {
         return houses;
     }
 
-    /** The houses, drawn. */
+    /** The houses, drawn; or, gathered for rays, those near enough to cast a shadow. */
     public void drawn(final Pass pass, final Camera camera) {
-        drawn.forEach(one -> one.whole().drawn(pass, camera, one.copies()));
+        for (final Drawn one : drawn) {
+            if (pass.gathers()) {
+                one.casting().ifPresent(casting -> one.whole().standing(pass, camera, one.copies(), casting.near(camera
+                        .eye())));
+            } else {
+                one.whole().drawn(pass, camera, one.copies());
+            }
+        }
     }
 
     @Override

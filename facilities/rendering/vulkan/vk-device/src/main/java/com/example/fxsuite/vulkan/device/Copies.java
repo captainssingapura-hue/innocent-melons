@@ -88,6 +88,11 @@ public final class Copies implements AutoCloseable {
         return each;
     }
 
+    /** Those of them that {@code which} says, each by its place among them. */
+    List<Filling> of(final List<Integer> which) {
+        return which.stream().map(each::get).toList();
+    }
+
     Bytes bytes() {
         return bytes;
     }
