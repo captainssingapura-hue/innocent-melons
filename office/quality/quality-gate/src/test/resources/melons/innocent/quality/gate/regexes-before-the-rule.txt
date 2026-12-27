@@ -1,18 +1,5 @@
 # Classes that used a regex when the rule came. Take a line off when its class uses none; add none.
-com.example.fxsuite.avatar.Game
-com.example.fxsuite.avatar.air.Craft
 com.example.fxsuite.avatar.audio.Speakers
-com.example.fxsuite.avatar.bench.AircraftBench
-com.example.fxsuite.avatar.bench.BuildingBench
-com.example.fxsuite.avatar.bench.SizeControls
-com.example.fxsuite.avatar.bench.TerrainBench
-com.example.fxsuite.avatar.bench.TerrainMap
-com.example.fxsuite.avatar.bench.kit.Player
-com.example.fxsuite.avatar.build.Town
-com.example.fxsuite.avatar.build.WallTower
-com.example.fxsuite.avatar.buildings.TowerBench
-com.example.fxsuite.avatar.lifts.LiftBench
-com.example.fxsuite.avatar.roads.Sections
 com.example.fxsuite.avatar.sim.Form
 com.example.fxsuite.avatar.sim.Frame
 com.example.fxsuite.avatar.sim.Recording
@@ -21,11 +8,9 @@ com.example.fxsuite.avatar.sim.Script
 com.example.fxsuite.avatar.sim.Sidecar
 com.example.fxsuite.avatar.sim.Siege
 com.example.fxsuite.avatar.sim.Terrain
-com.example.fxsuite.bay.land.MarinaBay
 com.example.fxsuite.life.body.head.PieceKnobs
 com.example.fxsuite.life.body.head.ReferenceReading
 com.example.fxsuite.life.body.muscle.MuscleBody
-com.example.fxsuite.life.body.soft.SoftBench
 com.example.fxsuite.life.body.vulkan.FirstShown
 com.example.fxsuite.life.body.vulkan.lineup.PaintPanel
 com.example.fxsuite.life.body.vulkan.soft.SoftBench
@@ -48,7 +33,6 @@ com.example.fxsuite.vulkan.form.Lettering
 com.example.fxsuite.vulkan.onfoot.ByTheCore
 com.example.fxsuite.vulkan.onfoot.Held
 com.example.fxsuite.vulkan.term.Colour
-melons.innocent.bay.terrain.BayLines
 melons.innocent.building.bench.Controls
 melons.innocent.building.bench.Offered
 melons.innocent.building.bench.ThingTree

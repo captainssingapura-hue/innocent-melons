@@ -10,8 +10,9 @@
     <packaging>pom</packaging>
 
     <description>
-        The world engine, everything in it worked out, nothing stored: the avatar demo (the simulation, its drawing and
-        its sound, the game and its benches), and the labs built on it, lifts and buildings. Built together, in order.
+        The world engine, everything in it worked out, nothing stored: the facilities, the labs built on them, the sites
+        their work is put on, and the worlds it is brought together in. Built together, in order. The first engine's game
+        and what is tied to it are a repository of their own, jfx-avatar-demo, built on one version of this.
     </description>
 
     <modules>
@@ -29,7 +30,6 @@
         <module>labs/machines</module>
         <!-- what flies and floats, and the Land Vehicle Department: the platform cars, pickups and trucks are built on -->
         <module>labs/vehicles</module>
-        <module>old</module>
         <module>sites</module>
         <module>worlds</module>
         <!-- what all of it is held to, and the gate that checks it: after everything else -->
