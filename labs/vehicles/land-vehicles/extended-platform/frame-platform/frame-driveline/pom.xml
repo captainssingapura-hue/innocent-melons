@@ -18,6 +18,11 @@
     </description>
 
     <dependencies>
+        <!-- what the engine turns by the belt on its front -->
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-parts</artifactId>
+        </dependency>
         <dependency>
             <groupId>melons.innocent.extended</groupId>
             <artifactId>xp-existences</artifactId>

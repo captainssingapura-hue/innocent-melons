@@ -1,8 +1,8 @@
 package melons.innocent.extended.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.rear.Flange;
 import melons.innocent.parts.core.Closing;
+import melons.innocent.parts.core.Flange;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Shared;
 import melons.innocent.parts.forms.Shapes;

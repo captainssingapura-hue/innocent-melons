@@ -1,7 +1,7 @@
 package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.rear.Flange;
+import melons.innocent.parts.core.Flange;
 import melons.innocent.parts.moving.Posture.Placed;
 import melons.innocent.parts.moving.Moved;
 import melons.innocent.parts.moving.Posture;

@@ -33,8 +33,8 @@
         </dependency>
         <!-- its crank, rods, pistons and pins, made to its figures -->
         <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-engine</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-parts</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.parts</groupId>

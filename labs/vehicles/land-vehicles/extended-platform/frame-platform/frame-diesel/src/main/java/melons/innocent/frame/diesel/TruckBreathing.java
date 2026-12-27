@@ -1,21 +1,21 @@
 package melons.innocent.frame.diesel;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.engine.AirBox;
-import melons.innocent.extended.engine.BandJoint;
-import melons.innocent.extended.engine.BladedWheel;
-import melons.innocent.extended.engine.EaredFlange;
-import melons.innocent.extended.engine.FuelInjector;
-import melons.innocent.extended.engine.FuelPiping;
-import melons.innocent.extended.engine.PortRunner;
-import melons.innocent.extended.engine.SplitFlange;
-import melons.innocent.extended.engine.TurboManifold;
-import melons.innocent.extended.engine.Turbocharger;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.forms.Section;
 import melons.innocent.parts.forms.Spot;
 import melons.innocent.parts.forms.Volute;
+import melons.innocent.powertrain.parts.AirBox;
+import melons.innocent.powertrain.parts.BandJoint;
+import melons.innocent.powertrain.parts.BladedWheel;
+import melons.innocent.powertrain.parts.EaredFlange;
+import melons.innocent.powertrain.parts.FuelInjector;
+import melons.innocent.powertrain.parts.FuelPiping;
+import melons.innocent.powertrain.parts.PortRunner;
+import melons.innocent.powertrain.parts.SplitFlange;
+import melons.innocent.powertrain.parts.TurboManifold;
+import melons.innocent.powertrain.parts.Turbocharger;
 
 import java.util.List;
 

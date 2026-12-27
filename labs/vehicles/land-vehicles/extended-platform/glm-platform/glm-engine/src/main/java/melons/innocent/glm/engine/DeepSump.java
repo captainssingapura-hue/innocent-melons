@@ -1,12 +1,12 @@
 package melons.innocent.glm.engine;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.engine.OilTray;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Point;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.parts.OilTray;
 
 import java.util.List;
 import java.util.Optional;

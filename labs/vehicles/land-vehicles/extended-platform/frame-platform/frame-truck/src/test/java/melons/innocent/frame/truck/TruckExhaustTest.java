@@ -6,6 +6,7 @@ import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.core.Weighing;
+import melons.innocent.powertrain.existences.AirAndFuel;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -77,7 +78,7 @@ class TruckExhaustTest {
         final Weighing weighing = new Weighing();
         double all = 0;
         for (final PartAt part : placed.keySet()) {
-            if (part.part().is(new ServiceParts.Exhausts())) {
+            if (part.part().is(new ServiceParts.Exhausts()) || part.part().is(new AirAndFuel.ExhaustManifolds())) {
                 all += weighing.kilograms(part.part());
             }
         }

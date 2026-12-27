@@ -12,7 +12,7 @@ import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Platform;
-import melons.innocent.extended.corner.Making;
+import melons.innocent.parts.core.Making;
 import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.engine.EngineInternals;
 import melons.innocent.glm.engine.EngineRange;

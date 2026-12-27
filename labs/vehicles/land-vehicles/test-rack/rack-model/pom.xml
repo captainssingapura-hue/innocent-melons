@@ -31,10 +31,6 @@
             <artifactId>parts-core</artifactId>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-axles</artifactId>
-        </dependency>
-        <dependency>
             <groupId>melons.innocent.parts</groupId>
             <artifactId>parts-forms</artifactId>
         </dependency>

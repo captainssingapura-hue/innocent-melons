@@ -3,13 +3,13 @@ package melons.innocent.frame.diesel;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.engine.ConnectingRod;
-import melons.innocent.extended.engine.Piston;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Platform;
+import melons.innocent.powertrain.parts.ConnectingRod;
+import melons.innocent.powertrain.parts.Piston;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;

@@ -25,13 +25,8 @@
         </dependency>
         <!-- the band that holds two hot pipes end to end -->
         <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-engine</artifactId>
-        </dependency>
-        <!-- a part made where it stands, and which way an opening faces -->
-        <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-axles</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-parts</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.parts</groupId>

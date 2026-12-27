@@ -1,15 +1,15 @@
 package melons.innocent.frame.diesel;
 
-import melons.innocent.extended.engine.AirCompressor;
-import melons.innocent.extended.engine.Flywheel;
-import melons.innocent.extended.engine.FuelPump;
-import melons.innocent.extended.engine.GearPump;
-import melons.innocent.extended.engine.GearWheel;
-import melons.innocent.extended.engine.StarterMotor;
-import melons.innocent.extended.engine.StarterRing;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.parts.AirCompressor;
+import melons.innocent.powertrain.parts.Flywheel;
+import melons.innocent.powertrain.parts.FuelPump;
+import melons.innocent.powertrain.parts.GearPump;
+import melons.innocent.powertrain.parts.GearWheel;
+import melons.innocent.powertrain.parts.StarterMotor;
+import melons.innocent.powertrain.parts.StarterRing;
 
 import java.util.List;
 

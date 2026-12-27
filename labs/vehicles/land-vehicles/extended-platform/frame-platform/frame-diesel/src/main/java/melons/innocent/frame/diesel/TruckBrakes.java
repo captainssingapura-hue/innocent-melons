@@ -1,15 +1,15 @@
 package melons.innocent.frame.diesel;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.engine.BrakeRocker;
-import melons.innocent.extended.engine.BrakeSolenoid;
-import melons.innocent.extended.engine.RockerSpacer;
-import melons.innocent.extended.engine.SpringBar;
-import melons.innocent.extended.engine.Stepped;
-import melons.innocent.extended.engine.ValveSpring;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.parts.BrakeRocker;
+import melons.innocent.powertrain.parts.BrakeSolenoid;
+import melons.innocent.powertrain.parts.RockerSpacer;
+import melons.innocent.powertrain.parts.SpringBar;
+import melons.innocent.powertrain.parts.Stepped;
+import melons.innocent.powertrain.parts.ValveSpring;
 
 import java.util.List;
 

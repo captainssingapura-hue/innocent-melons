@@ -1,12 +1,12 @@
 package melons.innocent.frame.running;
 
-import melons.innocent.extended.engine.BladedWheel;
-import melons.innocent.extended.engine.TurboManifold;
 import melons.innocent.frame.diesel.DieselBuild;
 import melons.innocent.frame.diesel.DieselFigures;
 import melons.innocent.glm.alone.Pipes;
 import melons.innocent.glm.alone.Plumbing;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.parts.BladedWheel;
+import melons.innocent.powertrain.parts.TurboManifold;
 import melons.innocent.powertrain.running.Motor;
 import melons.innocent.sound.voices.BlownVoice;
 import melons.innocent.sound.voices.Cylinder;

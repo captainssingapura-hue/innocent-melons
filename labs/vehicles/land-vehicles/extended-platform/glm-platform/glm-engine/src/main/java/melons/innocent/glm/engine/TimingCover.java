@@ -13,6 +13,7 @@ import melons.innocent.parts.forms.Plate;
 import melons.innocent.parts.forms.Shapes;
 import melons.innocent.parts.forms.Sleeve;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.belts.Sprocket;
 import melons.innocent.powertrain.existences.EngineParts;
 
 import java.util.ArrayList;

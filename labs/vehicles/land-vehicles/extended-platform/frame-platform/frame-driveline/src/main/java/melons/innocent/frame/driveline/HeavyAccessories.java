@@ -1,12 +1,12 @@
 package melons.innocent.frame.driveline;
 
-import melons.innocent.extended.belts.BeltLayout;
-import melons.innocent.extended.belts.Held;
-import melons.innocent.extended.belts.OnTheFront;
-import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.parts.core.Carrying;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.belts.BeltLayout;
+import melons.innocent.powertrain.belts.Held;
+import melons.innocent.powertrain.belts.OnTheFront;
+import melons.innocent.powertrain.existences.AccessoryParts;
 
 import java.util.List;
 
@@ -65,17 +65,17 @@ record HeavyAccessories(OnTheFront main, OnTheFront climate) {
 
     Part alternator() {
         return left().driven(Accessories.ALTERNATOR, main.layout().alternator().at(), new Held.Body(6.8, 11, NOSE))
-                .as(new DriveParts.BeltAlternator());
+                .as(new AccessoryParts.BeltAlternator());
     }
 
     Part steeringPump() {
         return left().driven(STEERING, steering().at(), new Held.Body(5.4, 9.5, NOSE))
-                .as(new DriveParts.PowerSteeringPump());
+                .as(new AccessoryParts.PowerSteeringPump());
     }
 
     Part compressor() {
         return right().driven(Accessories.COMPRESSOR, climate.layout().compressor().at(),
-                new Held.Body(5.9, 13, CLIMATE_NOSE)).as(new DriveParts.ClimateCompressor());
+                new Held.Body(5.9, 13, CLIMATE_NOSE)).as(new AccessoryParts.ClimateCompressor());
     }
 
     Part idler() {

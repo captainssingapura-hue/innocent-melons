@@ -2,7 +2,6 @@ package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.taxonomy.Taxonomy;
-import melons.innocent.extended.belts.WaterPump;
 import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.extended.existences.VehicleParts;
@@ -11,6 +10,7 @@ import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.PartAt;
+import melons.innocent.powertrain.belts.WaterPump;
 import melons.innocent.powertrain.existences.EngineParts;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

@@ -2,12 +2,12 @@ package melons.innocent.glm.engine;
 
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.engine.PoppetValve;
-import melons.innocent.extended.engine.Squeezed;
-import melons.innocent.extended.engine.ValveSpring;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
+import melons.innocent.powertrain.parts.PoppetValve;
+import melons.innocent.powertrain.parts.Squeezed;
+import melons.innocent.powertrain.parts.ValveSpring;
 
 import java.util.Optional;
 

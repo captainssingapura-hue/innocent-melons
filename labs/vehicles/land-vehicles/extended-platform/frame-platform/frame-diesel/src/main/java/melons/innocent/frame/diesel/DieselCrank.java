@@ -1,13 +1,13 @@
 package melons.innocent.frame.diesel;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.engine.Crankshaft;
-import melons.innocent.extended.engine.CrankshaftFigures;
-import melons.innocent.extended.engine.OnCrank;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Point;
 import melons.innocent.parts.forms.Spot;
 import melons.innocent.powertrain.existences.EngineParts;
+import melons.innocent.powertrain.parts.Crankshaft;
+import melons.innocent.powertrain.parts.CrankshaftFigures;
+import melons.innocent.powertrain.parts.OnCrank;
 
 import java.util.ArrayList;
 import java.util.List;

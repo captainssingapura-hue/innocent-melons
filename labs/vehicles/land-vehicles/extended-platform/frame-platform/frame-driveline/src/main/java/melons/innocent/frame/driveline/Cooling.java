@@ -1,13 +1,13 @@
 package melons.innocent.frame.driveline;
 
-import melons.innocent.extended.belts.WaterPump;
 import melons.innocent.extended.cooling.Hose;
 import melons.innocent.extended.cooling.Radiator;
-import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Flange;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Part;
+import melons.innocent.powertrain.belts.WaterPump;
 
 import java.util.ArrayList;
 import java.util.List;

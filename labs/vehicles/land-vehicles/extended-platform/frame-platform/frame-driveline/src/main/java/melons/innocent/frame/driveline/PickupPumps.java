@@ -1,10 +1,10 @@
 package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.belts.BeltLayout;
-import melons.innocent.extended.belts.Held;
-import melons.innocent.extended.belts.PumpSize;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.belts.BeltLayout;
+import melons.innocent.powertrain.belts.Held;
+import melons.innocent.powertrain.belts.PumpSize;
 
 import java.util.List;
 import java.util.Optional;

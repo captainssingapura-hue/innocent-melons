@@ -11,6 +11,7 @@ import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Point;
 import melons.innocent.parts.forms.Shapes;
+import melons.innocent.powertrain.belts.Belt;
 import melons.innocent.powertrain.existences.EngineParts;
 
 import java.util.ArrayList;

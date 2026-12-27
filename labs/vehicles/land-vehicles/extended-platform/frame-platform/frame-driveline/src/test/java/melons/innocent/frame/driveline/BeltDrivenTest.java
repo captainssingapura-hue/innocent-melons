@@ -1,11 +1,11 @@
 package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.belts.BeltLayout;
 import melons.innocent.extended.cooling.Radiator;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Weighing;
+import melons.innocent.powertrain.belts.BeltLayout;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

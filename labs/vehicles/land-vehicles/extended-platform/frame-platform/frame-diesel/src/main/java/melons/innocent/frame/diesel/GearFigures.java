@@ -1,7 +1,7 @@
 package melons.innocent.frame.diesel;
 
-import melons.innocent.extended.engine.IdlerShaft;
 import melons.innocent.parts.core.Made;
+import melons.innocent.powertrain.parts.IdlerShaft;
 
 /**
  * What a diesel's gears are made to, from its crank up to its camshafts and out to its pumps and its compressor, all

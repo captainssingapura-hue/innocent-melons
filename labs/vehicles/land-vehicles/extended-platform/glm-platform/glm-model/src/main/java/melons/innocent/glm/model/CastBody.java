@@ -2,9 +2,9 @@ package melons.innocent.glm.model;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.corner.Making;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Making;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.forms.Course;

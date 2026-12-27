@@ -1,7 +1,5 @@
 package melons.innocent.frame.gearbox;
 
-import melons.innocent.extended.engine.GearWheel;
-import melons.innocent.extended.engine.OilTray;
 import melons.innocent.extended.gearbox.CastCase;
 import melons.innocent.extended.gearbox.ClutchFigures;
 import melons.innocent.extended.gearbox.Girdle;
@@ -12,6 +10,8 @@ import melons.innocent.extended.gearbox.TurnedPart.Step;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.parts.GearWheel;
+import melons.innocent.powertrain.parts.OilTray;
 
 import java.util.List;
 import java.util.Optional;

@@ -1,10 +1,10 @@
 package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.belts.BeltLayout;
-import melons.innocent.extended.belts.OnTheFront;
 import melons.innocent.parts.moving.Hinge;
 import melons.innocent.parts.moving.Spinning;
+import melons.innocent.powertrain.belts.BeltLayout;
+import melons.innocent.powertrain.belts.OnTheFront;
 
 /**
  * What a belt on an engine's front runs round, as it turns: each as much faster than the crank's pulley as it is

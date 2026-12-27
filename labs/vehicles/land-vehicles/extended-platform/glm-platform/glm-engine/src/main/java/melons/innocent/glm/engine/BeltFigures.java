@@ -1,6 +1,7 @@
 package melons.innocent.glm.engine;
 
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.belts.Belt;
 
 import java.util.List;
 

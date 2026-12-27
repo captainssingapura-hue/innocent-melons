@@ -6,6 +6,7 @@ import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Assembly;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.belts.Belt;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

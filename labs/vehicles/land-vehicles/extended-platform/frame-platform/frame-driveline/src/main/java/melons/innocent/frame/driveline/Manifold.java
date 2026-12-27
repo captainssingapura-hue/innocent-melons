@@ -2,12 +2,11 @@ package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.corner.Making;
-import melons.innocent.extended.existences.ServiceParts;
-import melons.innocent.extended.rear.Flange;
 import melons.innocent.glm.engine.ExhaustPorts;
+import melons.innocent.parts.core.Flange;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Making;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.forms.Bends;
@@ -18,6 +17,7 @@ import melons.innocent.parts.forms.Plate;
 import melons.innocent.parts.forms.Shapes;
 import melons.innocent.parts.forms.Sleeve;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.existences.AirAndFuel;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -77,7 +77,7 @@ record Manifold(EngineInFrame engine, int bank, ManifoldSize size) {
         named.put("head", engine.carrying().at(new ExhaustPorts(engine.engine()).first(bank)));
         named.put("pipe", flange.at());
         return CAST.part(called(), Group.EXHAUST, false, named, shapes.joined(made))
-                .as(new ServiceParts.ExhaustManifold());
+                .as(new AirAndFuel.ExhaustManifold());
     }
 
     /** The flange on the head, holed for each port. */

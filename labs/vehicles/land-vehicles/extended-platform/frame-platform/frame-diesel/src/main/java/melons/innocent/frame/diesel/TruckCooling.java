@@ -1,18 +1,18 @@
 package melons.innocent.frame.diesel;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.engine.BandJoint;
-import melons.innocent.extended.engine.CoolerStrap;
-import melons.innocent.extended.engine.EaredFlange;
-import melons.innocent.extended.engine.GasCooler;
-import melons.innocent.extended.engine.GasPiping;
-import melons.innocent.extended.engine.GasValvePipe;
-import melons.innocent.extended.engine.ThermostatHousing;
-import melons.innocent.extended.engine.WaterGallery;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.forms.Section;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.parts.BandJoint;
+import melons.innocent.powertrain.parts.CoolerStrap;
+import melons.innocent.powertrain.parts.EaredFlange;
+import melons.innocent.powertrain.parts.GasCooler;
+import melons.innocent.powertrain.parts.GasPiping;
+import melons.innocent.powertrain.parts.GasValvePipe;
+import melons.innocent.powertrain.parts.ThermostatHousing;
+import melons.innocent.powertrain.parts.WaterGallery;
 
 import java.util.List;
 

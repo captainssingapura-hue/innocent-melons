@@ -2,7 +2,6 @@ package melons.innocent.frame.diesel;
 
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.belts.BeltLayout;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Assembly;
 import melons.innocent.parts.core.Closing;
@@ -10,6 +9,7 @@ import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.core.Weighing;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.belts.BeltLayout;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

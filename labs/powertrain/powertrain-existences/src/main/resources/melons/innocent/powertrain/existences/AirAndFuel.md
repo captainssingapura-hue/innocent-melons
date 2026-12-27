@@ -1,7 +1,7 @@
 # Air and fuel
 
-What presses more air into an engine than it would draw, what puts its fuel straight into its cylinders, and what cools
-some of its burnt gas to be breathed again.
+What presses more air into an engine than it would draw, what puts its fuel straight into its cylinders, and what
+gathers its burnt gas and cools some of it to be breathed again.
 
 ## Turbocharger
 
@@ -78,6 +78,19 @@ A pipe narrow at its middle, so that how much gas goes through can be told from 
 ## GasMixerPipe
 
 Takes the cooled gas on into the air for the cylinders.
+
+## ExhaustManifolds
+
+What gathers the gas from the cylinders at the head's side.
+
+## ExhaustManifold
+
+Gathers the gas from one bank's cylinders.
+
+## ExhaustManifoldForTurbocharger
+
+Gathers the gas from the cylinders of an engine in line to a turbocharger it carries, one half's apart from the
+other's, in pieces that slide as they grow hot.
 
 ## PipeJoints
 

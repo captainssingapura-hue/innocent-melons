@@ -2,6 +2,7 @@ package melons.innocent.glm.engine;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.belts.Belt;
 
 import java.util.ArrayList;
 import java.util.Comparator;

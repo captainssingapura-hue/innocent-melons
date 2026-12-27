@@ -2,13 +2,13 @@ package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.belts.BeltLayout;
-import melons.innocent.extended.belts.OnTheFront;
-import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.parts.core.Carrying;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.forms.Shapes;
+import melons.innocent.powertrain.belts.BeltLayout;
+import melons.innocent.powertrain.belts.OnTheFront;
+import melons.innocent.powertrain.existences.AccessoryParts;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -43,6 +43,6 @@ record CrankPulley(Carrying ahead, List<BeltLayout> belts) {
             made.add(new OnTheFront(ahead, belt).pulley(belt.crank(), 2.9));
             named.put(k == 0 ? "belt" : "belt " + (k + 1), new Vec3(0, 0, belt.ahead()));
         }
-        return front.part(NAME, Material.STEEL, true, named, shapes.joined(made)).as(new DriveParts.CrankPulley());
+        return front.part(NAME, Material.STEEL, true, named, shapes.joined(made)).as(new AccessoryParts.CrankPulley());
     }
 }

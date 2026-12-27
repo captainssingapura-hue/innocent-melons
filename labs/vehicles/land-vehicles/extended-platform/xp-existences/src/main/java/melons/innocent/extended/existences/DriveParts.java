@@ -7,8 +7,8 @@ import melons.innocent.extended.existences.VehicleParts.VehiclePart;
 
 /**
  * What takes an engine's turning to the wheels, among a vehicle's parts ({@link VehicleParts}): the gearbox and what is
- * after it, the shafts, and the axles' gears; with what holds the engine and what its belt turns. What is in the engine
- * is not here: that is the engine parts' own tree.
+ * after it, the shafts, and the axles' gears; with what holds the engine. What is in the engine is not here, nor what
+ * its belt turns: that is the powertrain lab's own tree.
  *
  * <p>Each node is a record, its parent in its type; what each means is beside this class, in {@code DriveParts.md}.
  * Their tree is the vehicle parts', {@link VehicleParts#tree()}.
@@ -66,41 +66,5 @@ public final class DriveParts {
     }
     public record GearboxMount() implements Leaf<EngineMounting> {
         public EngineMounting parent() { return new EngineMounting(); }
-    }
-
-    // Accessories: what the engine turns by the belt on its front, but for its water pump, which is one of the
-    // engine's own parts
-    public record Accessories() implements L1<VehiclePart> {
-        public VehiclePart parent() { return new VehiclePart(); }
-    }
-    public record AccessoryBelt() implements Leaf<Accessories> {
-        public Accessories parent() { return new Accessories(); }
-    }
-    public record CrankPulley() implements Leaf<Accessories> {
-        public Accessories parent() { return new Accessories(); }
-    }
-    public record AccessoryPulley() implements Leaf<Accessories> {
-        public Accessories parent() { return new Accessories(); }
-    }
-    public record IdlerPulley() implements Leaf<Accessories> {
-        public Accessories parent() { return new Accessories(); }
-    }
-    public record BeltTensioner() implements Leaf<Accessories> {
-        public Accessories parent() { return new Accessories(); }
-    }
-    public record BeltAlternator() implements Leaf<Accessories> {
-        public Accessories parent() { return new Accessories(); }
-    }
-    public record ClimateCompressor() implements Leaf<Accessories> {
-        public Accessories parent() { return new Accessories(); }
-    }
-    public record PowerSteeringPump() implements Leaf<Accessories> {
-        public Accessories parent() { return new Accessories(); }
-    }
-    public record FanHub() implements Leaf<Accessories> {
-        public Accessories parent() { return new Accessories(); }
-    }
-    public record AccessoryBracket() implements Leaf<Accessories> {
-        public Accessories parent() { return new Accessories(); }
     }
 }

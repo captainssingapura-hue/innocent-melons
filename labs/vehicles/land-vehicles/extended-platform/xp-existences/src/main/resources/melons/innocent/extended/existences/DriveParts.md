@@ -1,6 +1,6 @@
 # Drive parts
 
-What takes an engine's turning to the wheels, what holds the engine, and what its belt turns.
+What takes an engine's turning to the wheels, and what holds the engine.
 
 ## Driveline
 
@@ -114,47 +114,3 @@ Reaches from the engine's block to its mount.
 ## GearboxMount
 
 Rests the gearbox on its crossmember, softly.
-
-## Accessories
-
-What the engine turns by the belt on its front, but for its water pump, which is one of the engine's own parts.
-
-## AccessoryBelt
-
-Carries the crank's turning to all of them.
-
-## CrankPulley
-
-Drives the belt from the crank's nose.
-
-## AccessoryPulley
-
-Is turned by the belt, and turns what it is on.
-
-## IdlerPulley
-
-Is turned by the belt and turns nothing: it leads the belt, or is pressed on it.
-
-## BeltTensioner
-
-Keeps the belt tight as it wears.
-
-## BeltAlternator
-
-Makes the vehicle's current.
-
-## ClimateCompressor
-
-Moves what cools the cab's air.
-
-## PowerSteeringPump
-
-Presses the oil that helps the driver turn the steering gear.
-
-## FanHub
-
-What a fan's pulley turns on, where the engine carries its fan apart from its water pump.
-
-## AccessoryBracket
-
-Holds one of them, and a pulley beside it, on the engine's front.

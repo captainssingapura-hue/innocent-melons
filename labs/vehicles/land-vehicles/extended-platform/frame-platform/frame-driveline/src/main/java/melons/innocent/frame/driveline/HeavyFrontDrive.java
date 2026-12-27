@@ -1,10 +1,10 @@
 package melons.innocent.frame.driveline;
 
 import melons.innocent.extended.driveline.DoubleJointShaft;
-import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.axles.RollingFrame;
 import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Flange;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.forms.Shapes;

@@ -1,10 +1,10 @@
 package melons.innocent.frame.diesel;
 
-import melons.innocent.extended.belts.BeltLayout;
-import melons.innocent.extended.belts.Held;
-import melons.innocent.extended.belts.PumpSize;
-import melons.innocent.extended.engine.GearWheel;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.belts.BeltLayout;
+import melons.innocent.powertrain.belts.Held;
+import melons.innocent.powertrain.belts.PumpSize;
+import melons.innocent.powertrain.parts.GearWheel;
 
 import java.util.List;
 

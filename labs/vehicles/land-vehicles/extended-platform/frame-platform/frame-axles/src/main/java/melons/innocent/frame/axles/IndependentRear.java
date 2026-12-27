@@ -1,7 +1,7 @@
 package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.rear.Flange;
+import melons.innocent.parts.core.Flange;
 import melons.innocent.extended.corner.Corner;
 import melons.innocent.extended.corner.Wheel;
 import melons.innocent.extended.rear.FinalDrive;

@@ -1,7 +1,6 @@
 package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.belts.BeltLayout;
 import melons.innocent.extended.driveline.PropellerShaft;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.axles.RearEnd;
@@ -13,6 +12,7 @@ import melons.innocent.parts.core.Platform;
 import melons.innocent.parts.moving.Hinge;
 import melons.innocent.parts.moving.Posture;
 import melons.innocent.parts.moving.Spinning;
+import melons.innocent.powertrain.belts.BeltLayout;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

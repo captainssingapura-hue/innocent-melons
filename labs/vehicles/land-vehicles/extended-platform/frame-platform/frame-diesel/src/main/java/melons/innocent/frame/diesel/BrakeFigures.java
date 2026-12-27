@@ -1,12 +1,12 @@
 package melons.innocent.frame.diesel;
 
-import melons.innocent.extended.engine.BrakeRocker;
-import melons.innocent.extended.engine.BrakeSolenoid;
-import melons.innocent.extended.engine.RockerSpacer;
-import melons.innocent.extended.engine.SpringBar;
-import melons.innocent.extended.engine.Stepped;
-import melons.innocent.extended.engine.ValveSpring;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.parts.BrakeRocker;
+import melons.innocent.powertrain.parts.BrakeSolenoid;
+import melons.innocent.powertrain.parts.RockerSpacer;
+import melons.innocent.powertrain.parts.SpringBar;
+import melons.innocent.powertrain.parts.Stepped;
+import melons.innocent.powertrain.parts.ValveSpring;
 
 /**
  * What a diesel's brake is made to, in centimetres. Beside each exhaust rocker, toward the engine's rear, is one of the

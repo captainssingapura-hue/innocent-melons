@@ -3,12 +3,6 @@ package melons.innocent.frame.diesel;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.belts.BeltLayout;
-import melons.innocent.extended.belts.Held;
-import melons.innocent.extended.belts.OnTheFront;
-import melons.innocent.extended.belts.PumpSize;
-import melons.innocent.extended.belts.WaterPump;
-import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.parts.core.Carrying;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Joining;
@@ -16,6 +10,12 @@ import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Point;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.belts.BeltLayout;
+import melons.innocent.powertrain.belts.Held;
+import melons.innocent.powertrain.belts.OnTheFront;
+import melons.innocent.powertrain.belts.PumpSize;
+import melons.innocent.powertrain.belts.WaterPump;
+import melons.innocent.powertrain.existences.AccessoryParts;
 import melons.innocent.powertrain.existences.EngineParts;
 
 import java.util.ArrayList;
@@ -94,12 +94,12 @@ public final class FrontBelts {
         final Spot middle = new Spot(0, 0);
         final Part pulley = ahead.carried(nose.pulley().part(called("crank pulley"), middle, List.of(
                 on("crank", nose.at().getFirst()), on("damper", nose.at().get(1)), on("belt", figures.inner().ahead())),
-                new DriveParts.CrankPulley()));
+                new AccessoryParts.CrankPulley()));
         final Part damper = ahead.carried(nose.damper().part(called("crank damper"), middle,
                 List.of(on("pulley", nose.at().get(1)), on("fan", nose.at().get(2))), new EngineParts.CrankDamper()));
         final Part fan = ahead.carried(nose.fan().part(called("fan belt's crank pulley"), middle,
                 List.of(on("damper", nose.at().get(2)), on("belt", figures.outer().ahead())),
-                new DriveParts.CrankPulley()));
+                new AccessoryParts.CrankPulley()));
         join(crank, "front", pulley, "crank", Joining.BOLTED);
         join(pulley, "damper", damper, "pulley", Joining.BOLTED);
         join(damper, "fan", fan, "damper", Joining.BOLTED);
@@ -126,11 +126,11 @@ public final class FrontBelts {
                 layout.compressor().at()), List.of(low.at(), high.at()), figures.beside().bolts()));
         join(block, "crank, front", bracket, "cover", Joining.BOLTED);
         final Part alternator = named(held.driven("alternator", layout.alternator().at(), figures.alternator())
-                .as(new DriveParts.BeltAlternator()));
+                .as(new AccessoryParts.BeltAlternator()));
         join(bracket, "held", alternator, "held", Joining.BOLTED);
         driving(inner, alternator, "alternator pulley", BeltLayout.What.ALTERNATOR, figures.alternator().nose());
         final Part compressor = named(held.driven("air conditioning compressor", layout.compressor().at(),
-                figures.compressor()).as(new DriveParts.ClimateCompressor()));
+                figures.compressor()).as(new AccessoryParts.ClimateCompressor()));
         join(bracket, "held 2", compressor, "held", Joining.BOLTED);
         driving(inner, compressor, "compressor pulley", BeltLayout.What.COMPRESSOR, figures.compressor().nose());
         idling(bracket, "small", named(held.rolling("lower idler pulley", low, figures.beside().face())), low);
@@ -144,7 +144,7 @@ public final class FrontBelts {
         final Part bracket = named(held.bracket("fan bracket", List.of(at), List.of(figures.fanned().swung()),
                 figures.over().bolts()));
         join(block, "crank, front", bracket, "cover", Joining.BOLTED);
-        final Part hub = named(held.driven("fan hub", at, figures.hub()).as(new DriveParts.FanHub()));
+        final Part hub = named(held.driven("fan hub", at, figures.hub()).as(new AccessoryParts.FanHub()));
         join(bracket, "held", hub, "held", Joining.BOLTED);
         final Part pulley = driving(outer, hub, "fan pulley", BeltLayout.What.FAN, figures.hub().nose());
         pressed(bracket, "small", outer, held, figures.fanned());
@@ -168,7 +168,7 @@ public final class FrontBelts {
                          final double from) {
         final BeltLayout.Turned turned = front.layout().of(what);
         final Part made = named(front.driving(name, turned, from));
-        final Part pulley = turned.backed() ? made.as(new DriveParts.IdlerPulley()) : made;
+        final Part pulley = turned.backed() ? made.as(new AccessoryParts.IdlerPulley()) : made;
         join(in, "shaft", pulley, "shaft", Joining.HINGE);
         turning.put(pulley, new Going(front.at(turned.at(), 0), front.layout().faster(turned)));
         return pulley;

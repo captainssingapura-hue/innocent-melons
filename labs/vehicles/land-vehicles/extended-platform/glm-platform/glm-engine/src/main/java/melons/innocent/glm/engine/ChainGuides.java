@@ -10,6 +10,7 @@ import melons.innocent.parts.core.Point;
 import melons.innocent.parts.forms.Plate;
 import melons.innocent.parts.forms.Shapes;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.belts.Belt;
 import melons.innocent.powertrain.existences.EngineParts;
 
 import java.util.List;

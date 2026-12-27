@@ -1,11 +1,11 @@
 package melons.innocent.frame.diesel;
 
-import melons.innocent.extended.engine.AirBox;
-import melons.innocent.extended.engine.FuelInjector;
-import melons.innocent.extended.engine.FuelPiping;
-import melons.innocent.extended.engine.TurboManifold;
-import melons.innocent.extended.engine.Turbocharger;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.parts.AirBox;
+import melons.innocent.powertrain.parts.FuelInjector;
+import melons.innocent.powertrain.parts.FuelPiping;
+import melons.innocent.powertrain.parts.TurboManifold;
+import melons.innocent.powertrain.parts.Turbocharger;
 
 import java.util.List;
 

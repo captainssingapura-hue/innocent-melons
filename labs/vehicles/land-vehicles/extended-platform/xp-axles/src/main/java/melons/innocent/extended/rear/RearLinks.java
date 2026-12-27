@@ -8,7 +8,7 @@ import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.extended.corner.LinkForms;
-import melons.innocent.extended.corner.Making;
+import melons.innocent.parts.core.Making;
 import melons.innocent.parts.forms.BallJoint;
 import melons.innocent.parts.forms.Shapes;
 

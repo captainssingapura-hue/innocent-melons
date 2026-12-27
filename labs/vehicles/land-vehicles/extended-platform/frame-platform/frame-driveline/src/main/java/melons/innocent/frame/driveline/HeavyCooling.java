@@ -1,18 +1,18 @@
 package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.belts.OnTheFront;
-import melons.innocent.extended.belts.WaterPump;
 import melons.innocent.extended.cooling.DeepShroud;
 import melons.innocent.extended.cooling.EngineFan;
 import melons.innocent.extended.cooling.Hose;
 import melons.innocent.extended.cooling.Radiator;
-import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Flange;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Part;
+import melons.innocent.powertrain.belts.OnTheFront;
+import melons.innocent.powertrain.belts.WaterPump;
 
 import java.util.ArrayList;
 import java.util.List;

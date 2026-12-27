@@ -3,7 +3,7 @@ package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.corner.Making;
+import melons.innocent.parts.core.Making;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.model.EngineStand;

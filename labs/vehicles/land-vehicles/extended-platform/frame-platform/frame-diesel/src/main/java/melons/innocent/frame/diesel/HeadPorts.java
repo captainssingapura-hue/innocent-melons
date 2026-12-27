@@ -2,12 +2,12 @@ package melons.innocent.frame.diesel;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.engine.ValveSeat;
 import melons.innocent.parts.core.Point;
 import melons.innocent.parts.forms.Duct;
 import melons.innocent.parts.forms.Outlines;
 import melons.innocent.parts.forms.Section;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.parts.ValveSeat;
 
 import java.util.ArrayList;
 import java.util.List;

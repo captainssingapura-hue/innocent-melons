@@ -5,9 +5,8 @@ import melons.innocent.extended.cooling.ChargeCooler;
 import melons.innocent.extended.cooling.ChargePipe;
 import melons.innocent.extended.cooling.ChargeSize;
 import melons.innocent.extended.cooling.RadiatorSupport;
-import melons.innocent.extended.engine.HoseJoint;
-import melons.innocent.extended.rear.Flange;
 import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Flange;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Made;
@@ -15,6 +14,7 @@ import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Platform;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.parts.HoseJoint;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -5,8 +5,8 @@ import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.powertrain.existences.EngineParts.Fluids;
 
 /**
- * What presses more air into an engine than it would draw, what puts its fuel straight into its cylinders, and what
- * cools some of its burnt gas to be breathed again, with what joins their pipes, among its fluids
+ * What presses more air into an engine than it would draw, what puts its fuel straight into its cylinders, what gathers
+ * its burnt gas and cools some of it to be breathed again, with what joins their pipes, among its fluids
  * ({@link EngineParts}).
  *
  * <p>Each node is a record, its parent in its type; what each means is beside this class, in {@code AirAndFuel.md}.
@@ -58,6 +58,15 @@ public final class AirAndFuel {
     public record GasVenturi() implements Leaf<GasCooling> { public GasCooling parent() { return new GasCooling(); } }
     public record GasMixerPipe() implements Leaf<GasCooling> {
         public GasCooling parent() { return new GasCooling(); }
+    }
+
+    // The exhaust manifolds: what gathers the burnt gas at the head, before the pipes that take it away
+    public record ExhaustManifolds() implements L2<Fluids> { public Fluids parent() { return new Fluids(); } }
+    public record ExhaustManifold() implements Leaf<ExhaustManifolds> {
+        public ExhaustManifolds parent() { return new ExhaustManifolds(); }
+    }
+    public record ExhaustManifoldForTurbocharger() implements Leaf<ExhaustManifolds> {
+        public ExhaustManifolds parent() { return new ExhaustManifolds(); }
     }
 
     // What joins one pipe to the next

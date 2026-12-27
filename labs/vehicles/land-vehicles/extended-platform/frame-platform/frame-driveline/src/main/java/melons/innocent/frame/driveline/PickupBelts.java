@@ -1,7 +1,7 @@
 package melons.innocent.frame.driveline;
 
-import melons.innocent.extended.belts.BeltLayout;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.belts.BeltLayout;
 
 import java.util.List;
 

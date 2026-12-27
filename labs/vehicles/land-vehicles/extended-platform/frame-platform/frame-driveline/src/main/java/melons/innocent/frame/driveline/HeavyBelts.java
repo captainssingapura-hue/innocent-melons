@@ -1,13 +1,13 @@
 package melons.innocent.frame.driveline;
 
-import melons.innocent.extended.belts.BeltLayout;
-import melons.innocent.extended.belts.OnTheFront;
-import melons.innocent.extended.belts.WaterPump;
-import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Part;
+import melons.innocent.powertrain.belts.BeltLayout;
+import melons.innocent.powertrain.belts.OnTheFront;
+import melons.innocent.powertrain.belts.WaterPump;
+import melons.innocent.powertrain.existences.AccessoryParts;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -89,7 +89,7 @@ public record HeavyBelts(EngineInFrame engine) {
                 turning(compressor, held.climate().driving(BeltDriven.COMPRESSOR, climate().compressor(),
                         HeavyAccessories.CLIMATE_NOSE)),
                 turning(tensioner, held.main().driving(BeltDriven.TENSIONER, main().of(BeltLayout.What.TENSIONER),
-                        HeavyAccessories.ARM).as(new DriveParts.IdlerPulley())));
+                        HeavyAccessories.ARM).as(new AccessoryParts.IdlerPulley())));
     }
 
     private Connection bolted(final Part to, final String at, final Part part, final String on) {

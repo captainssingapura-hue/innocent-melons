@@ -1,12 +1,12 @@
 package melons.innocent.frame.driveline;
 
-import melons.innocent.extended.belts.BeltLayout;
-import melons.innocent.extended.belts.Held;
-import melons.innocent.extended.belts.OnTheFront;
-import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.parts.core.Carrying;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.belts.BeltLayout;
+import melons.innocent.powertrain.belts.Held;
+import melons.innocent.powertrain.belts.OnTheFront;
+import melons.innocent.powertrain.existences.AccessoryParts;
 
 import java.util.List;
 
@@ -51,13 +51,13 @@ record Accessories(Carrying ahead, BeltLayout layout) {
     /** The alternator, but for its pulley. */
     Part alternator() {
         return held().driven(ALTERNATOR, layout.alternator().at(), new Held.Body(6.2, 11.5, NOSE))
-                .as(new DriveParts.BeltAlternator());
+                .as(new AccessoryParts.BeltAlternator());
     }
 
     /** The compressor, but for its pulley. */
     Part compressor() {
         return held().driven(COMPRESSOR, layout.compressor().at(), new Held.Body(5.7, 13.5, NOSE))
-                .as(new DriveParts.ClimateCompressor());
+                .as(new AccessoryParts.ClimateCompressor());
     }
 
     /** The idler between the crank and the alternator, on its bolt. */

@@ -147,8 +147,8 @@
                 <version>0.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.extended</groupId>
-                <artifactId>xp-engine</artifactId>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>engine-parts</artifactId>
                 <version>0.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>

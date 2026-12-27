@@ -2,7 +2,7 @@ package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.rear.Flange;
+import melons.innocent.parts.core.Flange;
 import melons.innocent.parts.forms.Outlines;
 import melons.innocent.parts.forms.Plate;
 import melons.innocent.parts.forms.Shapes;

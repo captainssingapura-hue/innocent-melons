@@ -1,13 +1,13 @@
 package melons.innocent.frame.axles;
 
 import melons.innocent.extended.rear.CoilSpring;
-import melons.innocent.extended.rear.Flange;
 import melons.innocent.extended.rear.RearSpring;
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.frame.model.FrameSoFar;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Flange;
 import melons.innocent.parts.core.Platform;
 import melons.innocent.parts.moving.Posture;
 import melons.innocent.parts.moving.Spinning;

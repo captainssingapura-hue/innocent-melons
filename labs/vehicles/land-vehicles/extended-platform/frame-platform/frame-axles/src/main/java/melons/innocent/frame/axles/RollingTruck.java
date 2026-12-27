@@ -1,11 +1,11 @@
 package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.model.TruckLadder;
 import melons.innocent.frame.spec.TruckFrame;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Flange;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.PartAt;

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The kinds of part an engine needs: nothing wrong with their tree, every node with its meaning. In seven groups, a
+ * The kinds of part an engine needs: nothing wrong with their tree, every node with its meaning. In eight groups, a
  * branch in one only where a part has a second kind, and none called after a vehicle; the twin's primary drive, clutch
  * and gearbox each a group of its own among its drives.
  */
@@ -24,20 +24,21 @@ class EnginePartsTest {
     void nothingWrongWithTheTreeEveryNodeWithItsMeaning() {
         assertEquals(List.of(), parts.problems());
         assertEquals("engine parts", parts.name());
-        assertEquals(121, parts.leaves().size());
-        assertEquals(148, parts.nodes().size());
+        assertEquals(133, parts.leaves().size());
+        assertEquals(162, parts.nodes().size());
         assertEquals("What turns one head's cams from the crank, up its own cylinder's side.",
                 parts.meaning(new EngineParts.CamChain()));
     }
 
     @Test
-    void sevenGroupsAndInEachABranchOnlyWhereAPartHasASecondKind() {
+    void eightGroupsAndInEachABranchOnlyWhereAPartHasASecondKind() {
         assertEquals(List.of(new EngineParts.Blocks(), new EngineParts.Cranks(), new EngineParts.Heads(),
                 new EngineParts.Covers(), new EngineParts.Electrics(), new EngineParts.Drives(),
-                new EngineParts.Fluids()), groups(parts));
+                new EngineParts.Fluids(), new AccessoryParts.Accessories()), groups(parts));
         assertEquals(List.of("InlineBlocks", "Crankshafts", "CylinderHeads", "Camshafts", "Valves", "RockerArms",
                 "EngineBrake", "HeadCovers", "TimingCovers", "TimingChains", "TimingGears", "PrimaryDrive", "WetClutch",
-                "Gearbox", "InletManifolds", "Turbocharger", "Injection", "GasCooling", "PipeJoints"),
+                "Gearbox", "InletManifolds", "Turbocharger", "Injection", "GasCooling", "PipeJoints",
+                "ExhaustManifolds"),
                 groups(parts).stream().flatMap(group -> split(parts, group).stream()).toList());
         for (final Branch branch : parts.branches()) {
             assertTrue(parts.under(branch).size() > 1, branch.title() + " has one kind, so needs no branch");

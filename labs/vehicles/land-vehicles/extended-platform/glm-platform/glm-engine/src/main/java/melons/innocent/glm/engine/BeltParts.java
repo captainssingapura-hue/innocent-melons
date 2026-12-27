@@ -13,6 +13,8 @@ import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Point;
 import melons.innocent.parts.forms.Shapes;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.belts.Belt;
+import melons.innocent.powertrain.belts.Sprocket;
 import melons.innocent.powertrain.existences.Transmission;
 
 import java.util.ArrayList;

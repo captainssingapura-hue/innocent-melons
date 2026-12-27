@@ -16,8 +16,8 @@ import java.util.stream.Stream;
  * Engine parts: the kinds of part an engine needs, by what each does in it. The blocks the cylinders are bored in and
  * the crank is carried by; the cranks, what turns and what goes up and down; the heads and what works the valves in
  * them; the covers; the electrics; the drives, from the crank to the cams and, in a motorcycle, on through its primary
- * drive, its clutch and its gearbox, each a group of its own ({@link Transmission}); and the fluids, its oil, its
- * water, its air and its fuel ({@link AirAndFuel}).
+ * drive, its clutch and its gearbox, each a group of its own ({@link Transmission}); the fluids, its oil, its water, its
+ * air, its fuel and its burnt gas ({@link AirAndFuel}); and what the belt on its front turns ({@link AccessoryParts}).
  *
  * <p>A part is one kind whatever engine it is in, and is made to that engine's figures: a car's piston and a truck's
  * are both a {@link Piston}. Only where one cannot be made so is there a second kind, called after what is different in
@@ -64,8 +64,15 @@ public record EngineParts() {
                 new AirAndFuel.GasCooler(), new AirAndFuel.WaterManifold(), new AirAndFuel.CoolerStrap(),
                 new AirAndFuel.GasValvePipe(), new AirAndFuel.GasCrossover(), new AirAndFuel.GasVenturi(),
                 new AirAndFuel.GasMixerPipe(), new AirAndFuel.PipeBand(), new AirAndFuel.ConnectingTube(),
-                new AirAndFuel.ConnectingHose(), new AirAndFuel.HoseClamp()),
-                Stream.of(EngineParts.class, Transmission.class, AirAndFuel.class).map(Meanings.INSTANCE::beside)
+                new AirAndFuel.ConnectingHose(), new AirAndFuel.HoseClamp(),
+                new AirAndFuel.ExhaustManifold(), new AirAndFuel.ExhaustManifoldForTurbocharger(),
+                new AccessoryParts.AccessoryBelt(), new AccessoryParts.CrankPulley(),
+                new AccessoryParts.AccessoryPulley(), new AccessoryParts.IdlerPulley(),
+                new AccessoryParts.BeltTensioner(), new AccessoryParts.BeltAlternator(),
+                new AccessoryParts.ClimateCompressor(), new AccessoryParts.PowerSteeringPump(),
+                new AccessoryParts.FanHub(), new AccessoryParts.AccessoryBracket()),
+                Stream.of(EngineParts.class, Transmission.class, AirAndFuel.class, AccessoryParts.class)
+                        .map(Meanings.INSTANCE::beside)
                         .collect(LinkedHashMap<String, String>::new, Map::putAll, Map::putAll));
     }
 

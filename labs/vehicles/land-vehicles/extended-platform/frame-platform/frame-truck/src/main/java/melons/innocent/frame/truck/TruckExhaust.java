@@ -1,25 +1,25 @@
 package melons.innocent.frame.truck;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.engine.BandJoint;
 import melons.innocent.extended.exhaust.CleanerSize;
 import melons.innocent.extended.exhaust.ExhaustBellows;
 import melons.innocent.extended.exhaust.ExhaustPipe;
 import melons.innocent.extended.exhaust.GasCleaner;
 import melons.innocent.extended.existences.ServiceParts;
-import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.model.ExhaustArm;
 import melons.innocent.frame.model.RingHanger;
 import melons.innocent.frame.spec.ExhaustMounts;
 import melons.innocent.frame.spec.HungRing;
 import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Flange;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Platform;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.parts.BandJoint;
 
 import java.util.ArrayList;
 import java.util.Collections;

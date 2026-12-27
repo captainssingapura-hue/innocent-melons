@@ -34,13 +34,6 @@ public final class ServiceParts {
 
     // Exhausts: what takes the engine's burnt gas away, and quiets it
     public record Exhausts() implements L1<VehiclePart> { public VehiclePart parent() { return new VehiclePart(); } }
-    public record ExhaustManifolds() implements L2<Exhausts> { public Exhausts parent() { return new Exhausts(); } }
-    public record ExhaustManifold() implements Leaf<ExhaustManifolds> {
-        public ExhaustManifolds parent() { return new ExhaustManifolds(); }
-    }
-    public record ExhaustManifoldForTurbocharger() implements Leaf<ExhaustManifolds> {
-        public ExhaustManifolds parent() { return new ExhaustManifolds(); }
-    }
     public record Downpipe() implements Leaf<Exhausts> { public Exhausts parent() { return new Exhausts(); } }
     public record ExhaustBellows() implements Leaf<Exhausts> { public Exhausts parent() { return new Exhausts(); } }
     public record GasCleaner() implements Leaf<Exhausts> { public Exhausts parent() { return new Exhausts(); } }

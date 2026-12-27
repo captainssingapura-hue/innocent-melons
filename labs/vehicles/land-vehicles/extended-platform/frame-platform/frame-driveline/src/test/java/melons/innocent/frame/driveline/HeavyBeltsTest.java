@@ -1,15 +1,15 @@
 package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.belts.BeltLayout;
 import melons.innocent.extended.cooling.Radiator;
-import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.frame.axles.RollingFrame;
 import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.parts.core.Weighing;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.belts.BeltLayout;
+import melons.innocent.powertrain.existences.AccessoryParts;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -95,12 +95,12 @@ class HeavyBeltsTest {
     @Test
     void oneOfEachAndNoneOfTheLightOnes() {
         final var kinds = driven.assembled().placed().keySet().stream().flatMap(p -> p.part().kind().stream()).toList();
-        for (final var one : Stream.of(new DriveParts.PowerSteeringPump(), new DriveParts.BeltAlternator(),
-                new DriveParts.ClimateCompressor(), new DriveParts.CrankPulley(), new ServiceParts.FanClutch(),
+        for (final var one : Stream.of(new AccessoryParts.PowerSteeringPump(), new AccessoryParts.BeltAlternator(),
+                new AccessoryParts.ClimateCompressor(), new AccessoryParts.CrankPulley(), new ServiceParts.FanClutch(),
                 new ServiceParts.CoolingFan(), new ServiceParts.RadiatorCore()).toList()) {
             assertEquals(1, kinds.stream().filter(one::equals).count(), one.toString());
         }
-        assertEquals(2, kinds.stream().filter(new DriveParts.AccessoryBelt()::equals).count());
+        assertEquals(2, kinds.stream().filter(new AccessoryParts.AccessoryBelt()::equals).count());
     }
 
     @Test

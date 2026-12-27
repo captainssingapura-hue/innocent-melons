@@ -2,7 +2,7 @@ package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.corner.Making;
+import melons.innocent.parts.core.Making;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.parts.moving.Moved;
 import melons.innocent.parts.moving.Posture;

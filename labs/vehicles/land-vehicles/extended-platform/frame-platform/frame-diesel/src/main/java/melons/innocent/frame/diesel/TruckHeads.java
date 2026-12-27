@@ -1,16 +1,16 @@
 package melons.innocent.frame.diesel;
 
-import melons.innocent.extended.engine.Camshaft;
-import melons.innocent.extended.engine.HeadBolt;
-import melons.innocent.extended.engine.PoppetValve;
-import melons.innocent.extended.engine.RockerShaft;
-import melons.innocent.extended.engine.ValveBridge;
-import melons.innocent.extended.engine.ValveGuide;
-import melons.innocent.extended.engine.ValveSeat;
-import melons.innocent.extended.engine.ValveSpring;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.parts.Camshaft;
+import melons.innocent.powertrain.parts.HeadBolt;
+import melons.innocent.powertrain.parts.PoppetValve;
+import melons.innocent.powertrain.parts.RockerShaft;
+import melons.innocent.powertrain.parts.ValveBridge;
+import melons.innocent.powertrain.parts.ValveGuide;
+import melons.innocent.powertrain.parts.ValveSeat;
+import melons.innocent.powertrain.parts.ValveSpring;
 
 import java.util.List;
 import java.util.Optional;

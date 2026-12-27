@@ -2,11 +2,11 @@ package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.axles.RollingFrame;
 import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Flange;
 import melons.innocent.parts.core.Overlapping;
 import melons.innocent.parts.core.Shared;
 import melons.innocent.parts.moving.Moved;
