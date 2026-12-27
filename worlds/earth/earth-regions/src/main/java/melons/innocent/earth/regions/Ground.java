@@ -4,6 +4,7 @@ import melons.innocent.earth.globe.Relief;
 import melons.innocent.earth.globe.Spot;
 import melons.innocent.earth.studies.Study;
 
+import java.util.BitSet;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -18,8 +19,9 @@ import java.util.stream.IntStream;
  * @param rows    how many rows it has
  * @param columns how many columns
  * @param metres  how high each cell is over the sea
+ * @param sea     which cells are the sea
  */
-record Ground(double north, double west, int rows, int columns, float[] metres) {
+record Ground(double north, double west, int rows, int columns, float[] metres, BitSet sea) {
 
     /** How many cells a degree has. */
     static final int TO_A_DEGREE = 60;
@@ -46,7 +48,7 @@ record Ground(double north, double west, int rows, int columns, float[] metres) 
 
     /** That of so many rows and columns, as high as {@code relief} says. */
     Ground(final double north, final double west, final int rows, final int columns, final Relief relief) {
-        this(north, west, rows, columns, new float[rows * columns]);
+        this(north, west, rows, columns, new float[rows * columns], new BitSet());
         final double cell = 1.0 / TO_A_DEGREE;
         IntStream.range(0, rows).parallel().forEach(row -> {
             for (int column = 0; column < columns; column++) {
@@ -54,6 +56,7 @@ record Ground(double north, double west, int rows, int columns, float[] metres) 
                         + 0.5) * cell, cell);
             }
         });
+        sea.or(new Sea(rows, columns, metres).cells());
     }
 
     /** How many cells there are. */
@@ -85,13 +88,18 @@ record Ground(double north, double west, int rows, int columns, float[] metres) 
         return row < 0 || column < 0 || row >= rows || column >= columns ? -1 : row * columns + column;
     }
 
+    /** Whether a cell is the sea. */
+    boolean sea(final int cell) {
+        return sea.get(cell);
+    }
+
     /** The middle of the cell of the sea nearest to a spot, where there is one within so many kilometres. */
     Optional<Spot> sea(final Spot spot, final double kilometres) {
         final int from = cell(spot);
         final int down = (int) Math.ceil(kilometres / KM);
         final int across = (int) Math.ceil(down / narrow(from));
         return IntStream.rangeClosed(-down, down).flatMap(row -> IntStream.rangeClosed(-across, across).map(column ->
-                beside(from, row, column))).filter(cell -> cell >= 0 && metres[cell] < 0).mapToObj(this::spot).filter(
+                beside(from, row, column))).filter(cell -> cell >= 0 && sea.get(cell)).mapToObj(this::spot).filter(
                 sea -> sea.km(spot) <= kilometres).min(Comparator.comparingDouble(sea -> sea.km(spot)));
     }
 

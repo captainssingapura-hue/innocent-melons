@@ -13,10 +13,6 @@ record SouthChinaBorders() {
 
     private List<Border> first() {
         return List.of(
-                new Border("north", Follows.EDGE, 0, new Line(34.4, 104.3, 34.5, 105.9,
-                34.25, 107.1, 34, 108.9, 34.45, 110.1, 34.4, 110.9, 34.2, 112.3, 33.6, 113.3,
-                32.5, 113.4, 32.4, 114.1, 32.5, 115, 32.55, 116.2, 32.7, 117, 33, 117.5,
-                33.2, 118.4, 33.7, 119.5, 34.1, 120.3, 34.4, 121).spots()),
                 new Border("qinling west", Follows.GRADUAL, 60, new Line(34.4, 104.3,
                 33.4, 104.5, 32.7, 104.9, 32.45, 105.8).spots()),
                 new Border("basin north", Follows.FOOT, 0, new Line(32.45, 105.8, 32.1, 106.9,
@@ -100,8 +96,6 @@ record SouthChinaBorders() {
                 28.5, 101.9, 27.6, 101.2, 27.1, 100.3, 26.5, 99.9, 25.7, 99.95).spots()),
                 new Border("hengduan south", Follows.GRADUAL, 60, new Line(25.7, 99.95,
                 26.1, 99.3, 26, 98.8, 26, 98.5).spots()),
-                new Border("hengduan west", Follows.EDGE, 0, new Line(26, 98.5, 27.6, 98.7,
-                28.2, 98, 29.5, 97.8, 31.5, 98.5, 32.8, 100, 33.8, 102, 34.4, 104.3).spots()),
                 new Border("yunnan west", Follows.EDGE, 0, new Line(26, 98.5, 25.2, 98,
                 24, 97.7, 23.9, 98.8, 23.1, 99.2, 22.3, 99.3).spots()));
     }

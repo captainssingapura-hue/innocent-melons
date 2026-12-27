@@ -61,13 +61,13 @@ final class Joints {
         final int from = ground.cell(drawn);
         final List<Border> there = borders.stream().filter(following::found).filter(border -> border.line().contains(
                 drawn)).toList();
-        if (there.isEmpty() || ground.metres()[from] < 0) {
+        if (there.isEmpty() || ground.sea(from)) {
             return drawn;
         }
         final int down = (int) (FAR / Ground.KM);
         final int across = (int) (down / ground.narrow(from));
         final int[] near = IntStream.rangeClosed(-down, down).flatMap(row -> IntStream.rangeClosed(-across, across).map(
-                column -> ground.beside(from, row, column))).filter(cell -> cell >= 0 && ground.metres()[cell] >= 0
+                column -> ground.beside(from, row, column))).filter(cell -> cell >= 0 && !ground.sea(cell)
                 && ground.spot(cell).km(drawn) < FAR).toArray();
         final double[] good = new double[near.length];
         final double most = IntStream.of(near).mapToDouble(following::drained).max().orElse(1);

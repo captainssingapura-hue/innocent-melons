@@ -1,5 +1,6 @@
 package melons.innocent.earth.regions;
 
+import melons.innocent.earth.globe.Relief;
 import melons.innocent.earth.globe.Spot;
 import melons.innocent.earth.globe.Unmeasured;
 import melons.innocent.earth.studies.Border;
@@ -48,6 +49,32 @@ class OnLandTest {
     void theFootOfMountainsIsFollowed() {
         assertTrue(offFoot(border(drawn, "foot")) > 20);
         assertTrue(offFoot(border(land.study(), "foot")) < 6, "off the foot " + offFoot(border(land.study(), "foot")));
+    }
+
+    /** A hollow below the level of the sea that is shut in is land, and in the region it lies in. */
+    @Test
+    void aLowHollowIsNotTheSea() {
+        final Spot hollow = new Spot(0, 11);
+        final Relief low = new Relief() {
+
+            @Override
+            public double metres(final double north, final double east, final double apart) {
+                return new Spot(north, east).km(hollow) < 20 ? -100 : made.metres(north, east, apart);
+            }
+
+            @Override
+            public boolean known() {
+                return true;
+            }
+
+            @Override
+            public int finest() {
+                return made.finest();
+            }
+        };
+        final OnLand there = new OnLand(drawn, low);
+        assertEquals("south plain", there.at(hollow).orElseThrow().name());
+        assertEquals(List.of(), there.gaps());
     }
 
     /** Where borders were drawn to meet they meet, wherever that is now. */

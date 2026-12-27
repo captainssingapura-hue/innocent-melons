@@ -67,7 +67,7 @@ record Fitted(Ground ground) {
 
     private Optional<Spot> onto(final Spot end, final Spot now, final int one, final List<Border> drawn,
                                 final List<Border> fitted, final Joints joints) {
-        if (joints.shared(end) || ground.metres()[ground.cell(end)] < 0) {
+        if (joints.shared(end) || ground.sea(ground.cell(end))) {
             return Optional.empty();
         }
         return IntStream.range(0, drawn.size()).filter(other -> other != one).filter(other -> new Drawn(drawn.get(other)
