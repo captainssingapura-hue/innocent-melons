@@ -77,6 +77,11 @@ record Ground(double north, double west, int rows, int columns, float[] metres, 
                 (int) Math.floor((spot.east() - west) * TO_A_DEGREE), 0, columns - 1);
     }
 
+    /** The same spot said as it is here, where it is said from the other side of 180 degrees. */
+    Spot said(final Spot spot) {
+        return spot.east() < Math.min(0, west) ? new Spot(spot.north(), spot.east() + 360) : spot;
+    }
+
     /** Whether a spot is in it. */
     boolean covers(final Spot spot) {
         return spot.north() < north && spot.north() > north - (double) rows / TO_A_DEGREE && spot.east() > west && spot

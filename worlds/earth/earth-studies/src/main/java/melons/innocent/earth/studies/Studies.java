@@ -8,6 +8,8 @@ public record Studies() {
     /** All of them. */
     public List<Study> all() {
         return List.of(new China().study(), new Korea().study(), new Japan().study(),
-                new MainlandSoutheastAsia().study(), new SundaIslands().study(), new Philippines().study());
+                new MainlandSoutheastAsia().study(), new SundaIslands().study(), new Philippines().study(),
+                new Australia().study(), new NewZealand().study(), new NewGuinea().study(),
+                new PacificIslands().study());
     }
 }

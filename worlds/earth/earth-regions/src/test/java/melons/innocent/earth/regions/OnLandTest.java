@@ -120,6 +120,38 @@ class OnLandTest {
         assertTrue(there.at(new Spot(1, 17)).isEmpty());
     }
 
+    /** Islands with no border at all are filled, and one past 180 degrees is found from either side of it. */
+    @Test
+    void anIslandPastTheOtherSideIsFound() {
+        final Spot one = new Spot(1, 179);
+        final Spot other = new Spot(1, 181);
+        final Relief islands = new Relief() {
+
+            @Override
+            public double metres(final double north, final double east, final double apart) {
+                final Spot spot = new Spot(north, east);
+                return Math.min(spot.km(one), spot.km(other)) > 30 ? -100 : 10;
+            }
+
+            @Override
+            public boolean known() {
+                return true;
+            }
+
+            @Override
+            public int finest() {
+                return made.finest();
+            }
+        };
+        final OnLand there = new OnLand(new Study("islands", "nothing", new Spot(1, 180), 900, List.of(), List.of(made
+                .region("one", 1, 179), made.region("other", 1, 181)), List.of(), List.of()), islands);
+        assertEquals(List.of(), there.gaps());
+        assertEquals("one", there.at(new Spot(1, 179.1)).orElseThrow().name());
+        assertEquals("other", there.at(new Spot(1, -179.1)).orElseThrow().name());
+        assertEquals("other", there.at(new Spot(1, 180.9)).orElseThrow().name());
+        assertTrue(there.at(new Spot(1, -120)).isEmpty());
+    }
+
     /** Where borders were drawn to meet they meet, wherever that is now. */
     @Test
     void bordersMeetStill() {

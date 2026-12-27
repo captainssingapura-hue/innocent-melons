@@ -57,7 +57,8 @@ record Filled(Ground ground, Study study, byte[] of, List<String> gaps) {
 
     /** The number of the region a spot is in, or -1 where it is in none. */
     int number(final Spot spot) {
-        return ground.covers(spot) ? Math.max(0, of[ground.cell(spot)]) - 1 : -1;
+        final Spot here = ground.said(spot);
+        return ground.covers(here) ? Math.max(0, of[ground.cell(here)]) - 1 : -1;
     }
 
     private void wall(final Border border) {
