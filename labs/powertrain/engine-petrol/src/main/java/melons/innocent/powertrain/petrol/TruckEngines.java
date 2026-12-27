@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The engines heavy pickups and trucks have, which the GLM's range has none like ({@link EngineRange}). So far one: a
+ * The engines heavy pickups and trucks have, which the range has none like ({@link EngineRange}). So far one: a
  * petrol V8 of 7.3 litres after the one a heavy American pickup is sold with, its camshaft in its block, its valves
  * worked by pushrods, two to a cylinder; its block and crank of iron and steel, its heads and pistons of aluminium.
  *

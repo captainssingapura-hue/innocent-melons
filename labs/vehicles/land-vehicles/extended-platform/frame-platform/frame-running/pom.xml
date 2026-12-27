@@ -13,16 +13,17 @@
     <artifactId>frame-running</artifactId>
 
     <description>
-        The pickup, and a truck's diesel, running: how hard each of its engines pulls, its gears and its axles' as figures for xp-running to
-        step; and each engine as the sound engine hears it, its pipes as long as its own exhaust's. No card, no window
-        and no speakers.
+        The pickup running, and what a truck's diesel hauls: which of the petrol engines it has, its gears and its axles'
+        as figures for xp-running to step; and its engine heard through pipes as long as its own exhaust's. No card, no
+        window and no speakers.
     </description>
 
     <dependencies>
-        <!-- a truck's diesel, its valves and its lobes -->
+        <!-- a truck's diesel by itself, how hard it pulls -->
         <dependency>
             <groupId>melons.innocent.powertrain</groupId>
-            <artifactId>engine-diesel</artifactId>
+            <artifactId>diesel-running</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.frame</groupId>
@@ -34,14 +35,14 @@
         </dependency>
         <!-- a petrol engine by itself, its voice from its firing and its pipes -->
         <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-engine-alone</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>petrol-running</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
         <!-- an engine by itself, whatever it is -->
         <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-engine-alone</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-alone</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
         <!-- when each cylinder fires -->

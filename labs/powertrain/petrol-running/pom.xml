@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.labs</groupId>
+        <artifactId>powertrain</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <groupId>melons.innocent.powertrain</groupId>
+    <artifactId>petrol-running</artifactId>
+
+    <description>
+        The petrol engines running and heard: each by itself, its parts as they turn, how hard it pulls and how its maker
+        says so, and its voice from its own firing and the pipes it is given. The range's as cars have them, with pipes
+        estimated, for no car says what its own are; the twin's pipes are the motorcycle's to say, and a pickup's the
+        pickup's. No card, no window and no speakers.
+    </description>
+
+    <dependencies>
+        <!-- its parts, and when each cylinder fires -->
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-petrol</artifactId>
+        </dependency>
+        <!-- an engine by itself, whatever it is -->
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-alone</artifactId>
+        </dependency>
+        <!-- a piston engine's voice, from a plain spec -->
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>sound-voices</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

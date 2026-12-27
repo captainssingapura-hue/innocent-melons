@@ -81,7 +81,7 @@
         <!-- the motorcycle's twin as the sound engine hears it, and the machine's sound: the speakers, or a file -->
         <dependency>
             <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-voice</artifactId>
+            <artifactId>glm-running</artifactId>
             <version>${glm.version}</version>
         </dependency>
         <dependency>

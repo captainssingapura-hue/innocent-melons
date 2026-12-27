@@ -1,5 +1,7 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.running.Stood;
+
 /**
  * An engine hauling through its gearbox at a moment.
  *

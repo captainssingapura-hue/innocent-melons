@@ -4,8 +4,8 @@ import com.example.fxsuite.avatar.sound.Engine;
 import com.example.fxsuite.avatar.sound.Turbo;
 import java.util.Optional;
 import melons.innocent.core.driving.Drive;
-import melons.innocent.glm.voice.TwinVoice;
-import melons.innocent.glm.voice.V6Voice;
+import melons.innocent.glm.running.MotorcycleAlone;
+import melons.innocent.powertrain.petrol.running.V6Voice;
 import melons.innocent.sound.voices.PistonVoice;
 import melons.innocent.sound.voices.Turbine;
 import melons.innocent.sound.voices.Turbocharger;
@@ -14,7 +14,7 @@ import melons.innocent.sound.voices.TurboVoice;
 /**
  * The voices a machine is heard by, made before it is heard: its engine's, and its turbocharger's where it has one.
  *
- * <p>A GLM car's are its V6's, as the platform describes it ({@link V6Voice}); and where its drivetrain's engine is
+ * <p>A GLM car's are its V6's, as the engine's lab has it ({@link V6Voice}); and where its drivetrain's engine is
  * turbocharged, the V6's pipes meet at a turbine taking as much of each pulse as the drivetrain's turbocharger softens
  * its exhaust, and the turbocharger whistles at the drivetrain's own note flat out and lets its boost go as loudly: so
  * the one turbocharger that makes the car pull harder is the one heard, said once, here.
@@ -26,7 +26,7 @@ record Voices(PistonVoice engine, Optional<TurboVoice> turbo) {
 
     /** The motorcycle's: its twin, breathing freely. */
     Voices() {
-        this(new TwinVoice().voice(1), Optional.empty());
+        this(new MotorcycleAlone().voice().voice(1), Optional.empty());
     }
 
     /** {@code car}'s: its V6, turbocharged where its drivetrain's engine is. */

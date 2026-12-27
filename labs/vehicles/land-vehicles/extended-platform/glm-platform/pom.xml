@@ -35,8 +35,6 @@
     <modules>
         <!-- What exists in the platform: the kinds of part a motorcycle is made of round its engine. No card, no window. -->
         <module>glm-existences</module>
-        <!-- Any of them by itself: its parts turning, how it runs, and its voice from its firing and its pipes. No card. -->
-        <module>glm-engine-alone</module>
         <!-- A motorcycle round the V twin: its frames, swingarm, fork, wheels and brakes. No card, no window. -->
         <module>glm-motorcycle</module>
         <!-- The platform's parameters and its parts, the rear axle first, the engine in its bay. No card, no window. -->
@@ -51,8 +49,8 @@
         <module>glm-test-drive</module>
         <!-- A rider on a GLM machine: seated to reach where the machine is met, and drawn on it on the card. -->
         <module>glm-rider</module>
-        <!-- The motorcycle's twin as the sound engine hears it: its firing and its pipes made a piston voice's spec. -->
-        <module>glm-voice</module>
+        <!-- The motorcycle's twin heard through its own exhaust, and what a car's engine has to haul. No card. -->
+        <module>glm-running</module>
     </modules>
 
     <dependencyManagement>

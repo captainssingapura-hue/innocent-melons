@@ -52,8 +52,6 @@
         <module>xp-controls</module>
         <!-- A vehicle running, as figures alone: its converter, its gears and the road, pulled by its engine. No card. -->
         <module>xp-running</module>
-        <!-- An engine by itself, whatever it is: its parts turning, how hard it pulls and what it sounds like. -->
-        <module>xp-engine-alone</module>
         <!-- Cars: the engine lengthwise, the body its own frame. -->
         <module>glm-platform</module>
         <!-- Pickups, and trucks later: a ladder frame with all else carried on it. -->

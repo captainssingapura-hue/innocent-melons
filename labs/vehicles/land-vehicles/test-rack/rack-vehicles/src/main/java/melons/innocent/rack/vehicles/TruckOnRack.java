@@ -1,7 +1,6 @@
 package melons.innocent.rack.vehicles;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.alone.EngineRuns;
 import melons.innocent.extended.running.Axles;
 import melons.innocent.extended.running.MakesGo;
 import melons.innocent.extended.travel.Lifted;
@@ -9,8 +8,6 @@ import melons.innocent.extended.travel.SharedAir;
 import melons.innocent.frame.axles.Stood;
 import melons.innocent.frame.axles.TruckRiding;
 import melons.innocent.frame.gearbox.TruckGearboxes;
-import melons.innocent.frame.running.DieselMotor;
-import melons.innocent.frame.running.DieselRuns;
 import melons.innocent.frame.running.TruckHaul;
 import melons.innocent.frame.spec.Edges;
 import melons.innocent.frame.spec.TruckFrame;
@@ -21,7 +18,10 @@ import melons.innocent.parts.core.Platform;
 import melons.innocent.parts.moving.Posture;
 import melons.innocent.parts.moving.Spinning;
 import melons.innocent.parts.moving.Turns;
+import melons.innocent.powertrain.alone.EngineRuns;
 import melons.innocent.powertrain.diesel.TruckBuilds;
+import melons.innocent.powertrain.diesel.running.DieselMotor;
+import melons.innocent.powertrain.diesel.running.DieselRuns;
 import melons.innocent.rack.loads.Axle;
 import melons.innocent.rack.loads.Resting;
 import melons.innocent.rack.loads.Weighed;

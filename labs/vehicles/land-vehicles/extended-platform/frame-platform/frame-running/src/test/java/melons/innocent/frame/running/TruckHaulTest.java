@@ -7,6 +7,8 @@ import melons.innocent.extended.running.HaulStand;
 import melons.innocent.extended.running.Hauled;
 import melons.innocent.extended.running.Hauler;
 import melons.innocent.powertrain.diesel.TruckBuilds;
+import melons.innocent.powertrain.diesel.running.DieselAlone;
+import melons.innocent.powertrain.diesel.running.DieselMotor;
 import org.junit.jupiter.api.Test;
 
 import java.util.Locale;

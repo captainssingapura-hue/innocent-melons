@@ -60,6 +60,6 @@ public record EngineShow(List<EngineFigures> engines) {
                     blocks.get(k), "crank, front", Joining.BOLTED));
             joined.addAll(new EngineInternals(engines.get(k)).joined(blocks.get(k)));
         }
-        return new Platform("the GLM engines on show", stand, joined);
+        return new Platform("the petrol engines on show", stand, joined);
     }
 }

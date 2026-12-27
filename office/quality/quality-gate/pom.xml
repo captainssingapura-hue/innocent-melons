@@ -158,14 +158,20 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-engine-alone</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-alone</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-engine-alone</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>petrol-running</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>diesel-running</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>

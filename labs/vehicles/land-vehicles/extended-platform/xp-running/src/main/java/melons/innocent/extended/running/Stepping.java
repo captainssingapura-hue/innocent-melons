@@ -1,5 +1,7 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.running.Fuelling;
+
 /**
  * A vehicle's works being taken through a step, a short stretch of it at a time: a copy of how they were, changed as it
  * goes, and given back at the end. Made afresh for each step and never shared.
