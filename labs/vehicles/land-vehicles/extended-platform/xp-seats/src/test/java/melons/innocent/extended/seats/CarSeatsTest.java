@@ -11,7 +11,7 @@ import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Piece;
 import melons.innocent.parts.core.Shared;
 import melons.innocent.parts.core.Weighing;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

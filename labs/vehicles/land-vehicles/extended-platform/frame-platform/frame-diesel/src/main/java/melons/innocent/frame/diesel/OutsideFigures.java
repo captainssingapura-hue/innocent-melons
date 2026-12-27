@@ -6,7 +6,7 @@ import melons.innocent.extended.engine.FuelPump;
 import melons.innocent.extended.engine.GearPump;
 import melons.innocent.extended.engine.StarterMotor;
 import melons.innocent.parts.core.Made;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 

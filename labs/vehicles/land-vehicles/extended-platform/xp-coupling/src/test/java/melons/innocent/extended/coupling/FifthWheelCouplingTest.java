@@ -5,7 +5,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.parts.core.Closing;
 import melons.innocent.parts.core.Shared;
 import melons.innocent.parts.core.Weighing;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

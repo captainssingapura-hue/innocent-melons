@@ -2,6 +2,8 @@ package melons.innocent.extended.travel;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.rear.FiveLinkPoints;
+import melons.innocent.parts.moving.Hinge;
+import melons.innocent.parts.moving.Moved;
 
 import java.util.LinkedHashMap;
 import java.util.List;

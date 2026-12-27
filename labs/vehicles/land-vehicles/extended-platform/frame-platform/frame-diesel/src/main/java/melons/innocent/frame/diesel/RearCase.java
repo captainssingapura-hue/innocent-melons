@@ -6,12 +6,12 @@ import melons.innocent.glm.existences.EngineParts;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Point;
-import melons.innocent.vehiclelab.forms.Hull;
-import melons.innocent.vehiclelab.forms.Outlines;
-import melons.innocent.vehiclelab.forms.Plate;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Spot;
-import melons.innocent.vehiclelab.forms.Trimmed;
+import melons.innocent.parts.forms.Hull;
+import melons.innocent.parts.forms.Outlines;
+import melons.innocent.parts.forms.Plate;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Spot;
+import melons.innocent.parts.forms.Trimmed;
 
 import java.util.ArrayList;
 import java.util.List;

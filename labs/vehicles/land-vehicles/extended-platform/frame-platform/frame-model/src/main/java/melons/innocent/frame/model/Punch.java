@@ -1,8 +1,8 @@
 package melons.innocent.frame.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.EarClipping;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.EarClipping;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 import java.util.function.Function;

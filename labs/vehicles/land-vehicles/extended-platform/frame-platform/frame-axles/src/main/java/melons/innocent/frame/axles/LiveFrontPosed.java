@@ -1,12 +1,12 @@
 package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.travel.Moved;
-import melons.innocent.extended.travel.Posture;
-import melons.innocent.extended.travel.Posture.Placed;
 import melons.innocent.extended.travel.Swung;
 import melons.innocent.frame.spec.LiveMounts;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.moving.Moved;
+import melons.innocent.parts.moving.Posture;
+import melons.innocent.parts.moving.Posture.Placed;
 
 import java.util.LinkedHashMap;
 import java.util.List;

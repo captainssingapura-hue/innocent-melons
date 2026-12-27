@@ -6,7 +6,7 @@ import melons.innocent.frame.spec.SideCorner;
 import melons.innocent.frame.spec.SlideHanger;
 import melons.innocent.frame.spec.SlidingAxleFrame;
 import melons.innocent.parts.core.Material;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 import melons.innocent.vehiclelab.wheels.WheelSize;
 
 /**

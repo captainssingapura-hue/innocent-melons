@@ -3,7 +3,7 @@ package melons.innocent.extended.seats;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.existences.SeatParts;
-import melons.innocent.vehiclelab.forms.Blocks;
+import melons.innocent.parts.forms.Blocks;
 
 /**
  * How high and how far along what a seat stands on is, as the seat is moved; and boxes there, said from its middle.

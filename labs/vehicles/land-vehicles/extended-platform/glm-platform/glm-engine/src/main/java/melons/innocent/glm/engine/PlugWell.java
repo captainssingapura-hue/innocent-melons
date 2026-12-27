@@ -2,7 +2,7 @@ package melons.innocent.glm.engine;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Sleeve;
+import melons.innocent.parts.forms.Sleeve;
 
 /**
  * Where a pushrod engine's spark plug goes: from the deep side of its chamber's roof out and up through its head's

@@ -1,6 +1,6 @@
 package melons.innocent.extended.driveline;
 
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 

@@ -2,12 +2,12 @@ package melons.innocent.frame.truck;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.travel.Hinge;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.core.Shared;
+import melons.innocent.parts.moving.Hinge;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

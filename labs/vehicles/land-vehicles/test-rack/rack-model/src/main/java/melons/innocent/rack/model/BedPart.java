@@ -7,10 +7,10 @@ import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
+import melons.innocent.parts.forms.Plate;
+import melons.innocent.parts.forms.Spot;
 import melons.innocent.rack.existences.RackParts;
 import melons.innocent.rack.spec.Bed;
-import melons.innocent.vehiclelab.forms.Plate;
-import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

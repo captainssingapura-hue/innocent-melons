@@ -1,8 +1,8 @@
 package melons.innocent.frame.diesel;
 
-import melons.innocent.vehiclelab.forms.Meshing;
-import melons.innocent.vehiclelab.forms.Spot;
-import melons.innocent.vehiclelab.forms.Toothed;
+import melons.innocent.parts.forms.Meshing;
+import melons.innocent.parts.forms.Spot;
+import melons.innocent.parts.forms.Toothed;
 
 /**
  * A row of teeth in its place: where its middle line is, how fast it turns, and how far round its teeth are with the

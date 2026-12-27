@@ -3,11 +3,11 @@ package melons.innocent.frame.axles;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.existences.FrameParts;
-import melons.innocent.vehiclelab.forms.Course;
-import melons.innocent.vehiclelab.forms.Profiled;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Sleeve;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Course;
+import melons.innocent.parts.forms.Profiled;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Sleeve;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

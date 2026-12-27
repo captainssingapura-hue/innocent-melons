@@ -4,10 +4,10 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.ValveSeat;
 import melons.innocent.parts.core.Point;
-import melons.innocent.vehiclelab.forms.Duct;
-import melons.innocent.vehiclelab.forms.Outlines;
-import melons.innocent.vehiclelab.forms.Section;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Duct;
+import melons.innocent.parts.forms.Outlines;
+import melons.innocent.parts.forms.Section;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

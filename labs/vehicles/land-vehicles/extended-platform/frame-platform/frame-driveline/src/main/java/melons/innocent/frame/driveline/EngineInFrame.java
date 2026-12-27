@@ -22,7 +22,7 @@ import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.engine.EngineInternals;
 import melons.innocent.glm.engine.EngineRange;
 import melons.innocent.glm.engine.RearSump;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

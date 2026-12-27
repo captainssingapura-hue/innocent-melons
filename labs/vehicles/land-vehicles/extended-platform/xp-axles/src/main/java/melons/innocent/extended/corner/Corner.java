@@ -7,10 +7,10 @@ import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
-import melons.innocent.vehiclelab.forms.Plate;
-import melons.innocent.vehiclelab.forms.Section;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Plate;
+import melons.innocent.parts.forms.Section;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

@@ -3,9 +3,9 @@ package melons.innocent.frame.model;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.spec.Pressed;
-import melons.innocent.vehiclelab.forms.Outlines;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Outlines;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 import java.util.stream.Stream;

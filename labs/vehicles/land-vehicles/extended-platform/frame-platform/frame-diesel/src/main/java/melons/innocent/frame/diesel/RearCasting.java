@@ -2,7 +2,7 @@ package melons.innocent.frame.diesel;
 
 import melons.innocent.extended.engine.GearWheel;
 import melons.innocent.parts.core.Made;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 /**
  * How what closes a diesel's gears in is cast, in centimetres, each length ahead from the block's rear face: behind the

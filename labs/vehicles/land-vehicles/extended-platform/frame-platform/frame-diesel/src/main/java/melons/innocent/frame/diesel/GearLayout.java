@@ -1,7 +1,7 @@
 package melons.innocent.frame.diesel;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 /**
  * Where each of a diesel's gears is and how it turns, one from another: the crank's on the crank's line, the camshafts'

@@ -1,6 +1,6 @@
 package melons.innocent.glm.engine;
 
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

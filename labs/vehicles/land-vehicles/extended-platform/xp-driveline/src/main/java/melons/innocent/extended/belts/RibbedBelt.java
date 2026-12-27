@@ -2,7 +2,7 @@ package melons.innocent.extended.belts;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Plate;
+import melons.innocent.parts.forms.Plate;
 
 import java.util.List;
 

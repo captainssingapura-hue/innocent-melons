@@ -5,10 +5,10 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.GearWheel;
 import melons.innocent.extended.gearbox.TurnedPart;
 import melons.innocent.parts.core.Made;
-import melons.innocent.vehiclelab.forms.Meshing;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Spot;
-import melons.innocent.vehiclelab.forms.Toothed;
+import melons.innocent.parts.forms.Meshing;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Spot;
+import melons.innocent.parts.forms.Toothed;
 
 import java.util.ArrayList;
 import java.util.List;

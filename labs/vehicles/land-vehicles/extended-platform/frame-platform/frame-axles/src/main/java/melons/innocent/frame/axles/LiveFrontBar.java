@@ -2,17 +2,17 @@ package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.travel.Hinge;
-import melons.innocent.extended.travel.Moved;
 import melons.innocent.extended.travel.Swung;
 import melons.innocent.frame.spec.BoltHanger;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Part;
-import melons.innocent.vehiclelab.forms.Course;
-import melons.innocent.vehiclelab.forms.Section;
-import melons.innocent.vehiclelab.forms.Sleeve;
-import melons.innocent.vehiclelab.forms.Swept;
+import melons.innocent.parts.forms.Course;
+import melons.innocent.parts.forms.Section;
+import melons.innocent.parts.forms.Sleeve;
+import melons.innocent.parts.forms.Swept;
+import melons.innocent.parts.moving.Hinge;
+import melons.innocent.parts.moving.Moved;
 
 import java.util.ArrayList;
 import java.util.List;

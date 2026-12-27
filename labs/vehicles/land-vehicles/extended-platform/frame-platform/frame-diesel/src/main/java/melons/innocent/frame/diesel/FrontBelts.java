@@ -16,7 +16,7 @@ import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Point;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;

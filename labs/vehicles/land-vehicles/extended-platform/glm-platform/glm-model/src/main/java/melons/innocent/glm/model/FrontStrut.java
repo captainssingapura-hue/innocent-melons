@@ -9,12 +9,12 @@ import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.extended.corner.LinkForms;
 import melons.innocent.extended.corner.Making;
-import melons.innocent.vehiclelab.forms.Clevis;
-import melons.innocent.vehiclelab.forms.Course;
-import melons.innocent.vehiclelab.forms.Section;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Sleeve;
-import melons.innocent.vehiclelab.forms.Swept;
+import melons.innocent.parts.forms.Clevis;
+import melons.innocent.parts.forms.Course;
+import melons.innocent.parts.forms.Section;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Sleeve;
+import melons.innocent.parts.forms.Swept;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

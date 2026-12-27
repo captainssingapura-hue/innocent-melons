@@ -8,7 +8,7 @@ import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.core.Side;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

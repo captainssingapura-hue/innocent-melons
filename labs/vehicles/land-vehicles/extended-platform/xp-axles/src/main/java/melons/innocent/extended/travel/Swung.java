@@ -1,6 +1,7 @@
 package melons.innocent.extended.travel;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.parts.moving.Moved;
 
 /**
  * Something held at both its ends, each of which has gone somewhere else: turned the least that points it from the one

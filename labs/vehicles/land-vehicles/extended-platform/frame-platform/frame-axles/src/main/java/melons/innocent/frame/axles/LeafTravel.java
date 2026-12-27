@@ -1,10 +1,10 @@
 package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.travel.Hinge;
-import melons.innocent.extended.travel.Moved;
 import melons.innocent.extended.travel.Solved;
 import melons.innocent.extended.travel.Tipped;
+import melons.innocent.parts.moving.Hinge;
+import melons.innocent.parts.moving.Moved;
 
 /**
  * How one side of a live axle on leaf springs moves, up and down: the spring's front eye stays in its hanger and its

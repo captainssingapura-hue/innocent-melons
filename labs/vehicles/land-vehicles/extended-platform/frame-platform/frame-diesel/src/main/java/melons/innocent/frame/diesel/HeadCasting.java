@@ -1,7 +1,7 @@
 package melons.innocent.frame.diesel;
 
 import melons.innocent.parts.core.Made;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 /**
  * How a diesel's head is cast, in centimetres, heights from its face up: a box as long as its block, its floor over the

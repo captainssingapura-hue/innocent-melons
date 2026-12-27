@@ -9,10 +9,10 @@ import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Joint;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Piece;
-import melons.innocent.vehiclelab.forms.Blocks;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Spot;
-import melons.innocent.vehiclelab.forms.Stuffed;
+import melons.innocent.parts.forms.Blocks;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Spot;
+import melons.innocent.parts.forms.Stuffed;
 
 import java.util.ArrayList;
 import java.util.List;

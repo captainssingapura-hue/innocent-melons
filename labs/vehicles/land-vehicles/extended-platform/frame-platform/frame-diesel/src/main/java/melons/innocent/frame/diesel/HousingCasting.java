@@ -1,7 +1,7 @@
 package melons.innocent.frame.diesel;
 
 import melons.innocent.parts.core.Made;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 /**
  * How what carries a diesel's camshafts is cast, in centimetres: a frame on its head, two sides and a wall across at

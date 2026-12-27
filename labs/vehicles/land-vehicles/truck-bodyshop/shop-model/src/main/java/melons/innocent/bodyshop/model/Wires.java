@@ -3,10 +3,10 @@ package melons.innocent.bodyshop.model;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.bodyshop.spec.GrilleLines;
-import melons.innocent.vehiclelab.forms.Blocks;
-import melons.innocent.vehiclelab.forms.Pressing;
-import melons.innocent.vehiclelab.forms.Sheet;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Blocks;
+import melons.innocent.parts.forms.Pressing;
+import melons.innocent.parts.forms.Sheet;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

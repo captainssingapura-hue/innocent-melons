@@ -89,8 +89,8 @@
                 <version>${vehicles.version}</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.vehiclelab</groupId>
-                <artifactId>vl-forms</artifactId>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-forms</artifactId>
                 <version>${vehicles.version}</version>
             </dependency>
             <dependency>

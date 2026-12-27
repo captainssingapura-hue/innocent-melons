@@ -9,7 +9,7 @@ import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.core.Shared;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;

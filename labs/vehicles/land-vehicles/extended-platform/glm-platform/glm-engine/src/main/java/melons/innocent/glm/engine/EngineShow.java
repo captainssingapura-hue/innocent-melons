@@ -10,7 +10,7 @@ import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Platform;
 import melons.innocent.parts.core.Point;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 
 import java.util.ArrayList;
 import java.util.List;

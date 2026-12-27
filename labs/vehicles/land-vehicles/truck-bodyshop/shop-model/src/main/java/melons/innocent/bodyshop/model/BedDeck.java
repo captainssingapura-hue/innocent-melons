@@ -11,8 +11,8 @@ import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Joint;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Piece;
-import melons.innocent.vehiclelab.forms.Blocks;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Blocks;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

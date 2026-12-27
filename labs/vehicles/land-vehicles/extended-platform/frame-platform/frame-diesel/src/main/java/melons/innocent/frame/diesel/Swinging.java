@@ -1,6 +1,6 @@
 package melons.innocent.frame.diesel;
 
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 /**
  * How a rocker and its camshaft lie and how the rocker swings, seen along the engine: out from the cylinders' middle,

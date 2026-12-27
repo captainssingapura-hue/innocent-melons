@@ -3,7 +3,7 @@ package melons.innocent.glm.model;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
-import melons.innocent.vehiclelab.forms.Coat;
+import melons.innocent.parts.forms.Coat;
 
 import java.util.EnumMap;
 import java.util.HashMap;

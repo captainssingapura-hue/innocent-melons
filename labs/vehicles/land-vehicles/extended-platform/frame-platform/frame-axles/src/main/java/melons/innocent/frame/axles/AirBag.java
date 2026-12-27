@@ -3,9 +3,9 @@ package melons.innocent.frame.axles;
 import com.example.fxsuite.vulkan.form.Forming;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.travel.Moved;
-import melons.innocent.vehiclelab.forms.Lathed;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Lathed;
+import melons.innocent.parts.forms.Spot;
+import melons.innocent.parts.moving.Moved;
 
 import java.util.List;
 

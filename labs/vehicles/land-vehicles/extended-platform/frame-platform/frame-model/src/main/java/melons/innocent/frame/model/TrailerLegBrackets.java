@@ -6,8 +6,8 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.ContainerTrailerFrame;
 import melons.innocent.frame.spec.LandingLegs;
-import melons.innocent.vehiclelab.forms.Outlines;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Outlines;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

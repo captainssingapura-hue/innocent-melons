@@ -7,7 +7,7 @@ import melons.innocent.bodyshop.spec.BoxSection;
 import melons.innocent.bodyshop.spec.CellBar;
 import melons.innocent.bodyshop.spec.Cut;
 import melons.innocent.bodyshop.spec.Place;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

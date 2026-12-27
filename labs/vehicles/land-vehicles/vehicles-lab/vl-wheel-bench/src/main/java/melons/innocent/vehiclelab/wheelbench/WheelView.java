@@ -14,9 +14,9 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Beam;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.worked.Daylight;
+import melons.innocent.parts.forms.Coat;
+import melons.innocent.parts.forms.Shapes;
 import melons.innocent.vehiclelab.drawn.Coats;
-import melons.innocent.vehiclelab.forms.Coat;
-import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.wheels.Tyre;
 
 import java.util.List;

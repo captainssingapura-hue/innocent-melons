@@ -6,9 +6,9 @@ import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.ContainerBolster;
 import melons.innocent.frame.spec.ContainerTrailerFrame;
 import melons.innocent.parts.core.Group;
-import melons.innocent.vehiclelab.forms.Outlines;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Outlines;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

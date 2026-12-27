@@ -11,7 +11,7 @@ import melons.innocent.extended.rear.RearSpring;
 import melons.innocent.extended.rear.RearSprings;
 import melons.innocent.extended.rear.RearSubframe;
 import melons.innocent.extended.travel.FiveLinkTravel;
-import melons.innocent.extended.travel.Posture;
+import melons.innocent.parts.moving.Posture;
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.extended.travel.SprungWheel;
 import melons.innocent.extended.travel.Stops;
@@ -22,7 +22,7 @@ import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Platform;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 import melons.innocent.vehiclelab.wheels.Rim;
 import melons.innocent.vehiclelab.wheels.WheelSize;
 

@@ -8,7 +8,7 @@ import melons.innocent.frame.spec.ContainerTrailerPlates;
 import melons.innocent.frame.spec.CrossChannel;
 import melons.innocent.frame.spec.LevelPlate;
 import melons.innocent.frame.spec.SlantBrace;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

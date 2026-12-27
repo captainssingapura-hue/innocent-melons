@@ -5,7 +5,6 @@ facilities tk-road -> labs/networks road-objects
 facilities tk-umbrella -> labs/life figure-walked
 labs/landscape plants-walk -> labs/networks road-surface
 labs/landscape terrain-flight -> labs/vehicles vh-drawn
-labs/machines ropeway-carriers -> labs/vehicles vl-forms
 labs/machines ropeway-station -> labs/structures tower-core
 labs/machines ropeway-walk -> labs/structures tower-walk
 labs/machines ropeway-walk -> sites ground-walk

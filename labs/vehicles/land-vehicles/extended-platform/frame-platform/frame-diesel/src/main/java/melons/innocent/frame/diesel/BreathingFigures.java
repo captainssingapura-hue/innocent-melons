@@ -5,7 +5,7 @@ import melons.innocent.extended.engine.FuelInjector;
 import melons.innocent.extended.engine.FuelPiping;
 import melons.innocent.extended.engine.TurboManifold;
 import melons.innocent.extended.engine.Turbocharger;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 

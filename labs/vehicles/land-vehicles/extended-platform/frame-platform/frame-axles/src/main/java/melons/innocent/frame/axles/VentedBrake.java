@@ -4,10 +4,10 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Brake;
 import melons.innocent.extended.corner.WheelEnd;
-import melons.innocent.vehiclelab.forms.Plate;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Sleeve;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Plate;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Sleeve;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

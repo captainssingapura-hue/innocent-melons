@@ -2,8 +2,6 @@ package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.travel.Moved;
-import melons.innocent.extended.travel.Posture;
 import melons.innocent.frame.axles.SprungOn;
 import melons.innocent.frame.driveline.DrivenPickup.Wheels;
 import melons.innocent.frame.spec.FrameSize;
@@ -11,6 +9,8 @@ import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.moving.Moved;
+import melons.innocent.parts.moving.Posture;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;

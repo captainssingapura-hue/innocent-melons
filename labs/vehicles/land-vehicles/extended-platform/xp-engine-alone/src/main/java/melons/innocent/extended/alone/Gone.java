@@ -2,8 +2,8 @@ package melons.innocent.extended.alone;
 
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.travel.Moved;
-import melons.innocent.extended.travel.Posture;
+import melons.innocent.parts.moving.Moved;
+import melons.innocent.parts.moving.Posture;
 
 /**
  * How far a part has gone in its own frame, that frame standing where the part was put together with the rest.

@@ -6,7 +6,7 @@ import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

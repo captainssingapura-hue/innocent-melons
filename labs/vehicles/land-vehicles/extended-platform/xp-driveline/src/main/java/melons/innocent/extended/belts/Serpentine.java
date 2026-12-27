@@ -1,6 +1,6 @@
 package melons.innocent.extended.belts;
 
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

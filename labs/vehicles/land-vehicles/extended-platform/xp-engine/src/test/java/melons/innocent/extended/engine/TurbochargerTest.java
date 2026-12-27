@@ -11,11 +11,11 @@ import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Platform;
 import melons.innocent.parts.core.Shared;
 import melons.innocent.parts.core.Weighing;
-import melons.innocent.vehiclelab.forms.Section;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Sheet;
-import melons.innocent.vehiclelab.forms.Spot;
-import melons.innocent.vehiclelab.forms.Volute;
+import melons.innocent.parts.forms.Section;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Sheet;
+import melons.innocent.parts.forms.Spot;
+import melons.innocent.parts.forms.Volute;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

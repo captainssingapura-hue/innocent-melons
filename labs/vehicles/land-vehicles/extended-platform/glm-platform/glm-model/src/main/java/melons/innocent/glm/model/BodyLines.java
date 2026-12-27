@@ -1,7 +1,7 @@
 package melons.innocent.glm.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Section;
+import melons.innocent.parts.forms.Section;
 
 import java.util.List;
 

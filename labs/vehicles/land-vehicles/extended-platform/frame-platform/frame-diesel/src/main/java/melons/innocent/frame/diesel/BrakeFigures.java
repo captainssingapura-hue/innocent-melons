@@ -6,7 +6,7 @@ import melons.innocent.extended.engine.RockerSpacer;
 import melons.innocent.extended.engine.SpringBar;
 import melons.innocent.extended.engine.Stepped;
 import melons.innocent.extended.engine.ValveSpring;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 /**
  * What a diesel's brake is made to, in centimetres. Beside each exhaust rocker, toward the engine's rear, is one of the

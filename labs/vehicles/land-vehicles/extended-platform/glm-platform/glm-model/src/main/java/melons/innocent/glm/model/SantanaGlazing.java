@@ -4,7 +4,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Part;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 

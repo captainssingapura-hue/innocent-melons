@@ -6,7 +6,7 @@ import melons.innocent.extended.belts.OnTheFront;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.parts.core.Carrying;
 import melons.innocent.parts.core.Part;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 

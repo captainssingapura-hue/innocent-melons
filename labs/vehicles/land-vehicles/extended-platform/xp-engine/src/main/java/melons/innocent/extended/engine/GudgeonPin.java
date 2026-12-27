@@ -6,7 +6,7 @@ import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Point;
-import melons.innocent.vehiclelab.forms.Sleeve;
+import melons.innocent.parts.forms.Sleeve;
 
 import java.util.List;
 

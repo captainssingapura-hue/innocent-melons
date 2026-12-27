@@ -2,7 +2,7 @@ package melons.innocent.extended.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.rear.Flange;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

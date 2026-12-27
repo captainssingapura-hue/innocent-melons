@@ -1,9 +1,9 @@
 package melons.innocent.frame.axles;
 
 import melons.innocent.extended.existences.AxleParts;
-import melons.innocent.extended.travel.Moved;
-import melons.innocent.extended.travel.Posture;
-import melons.innocent.extended.travel.Spinning;
+import melons.innocent.parts.moving.Moved;
+import melons.innocent.parts.moving.Posture;
+import melons.innocent.parts.moving.Spinning;
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.extended.rear.Flange;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -19,7 +19,7 @@ import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Platform;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 import melons.innocent.vehiclelab.wheels.Rim;
 import melons.innocent.vehiclelab.wheels.WheelSize;
 

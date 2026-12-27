@@ -1,6 +1,6 @@
 package melons.innocent.extended.gearbox;
 
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 /**
  * How big a dry clutch with one disc is, in centimetres; along it, from the face of the flywheel it is bolted to.

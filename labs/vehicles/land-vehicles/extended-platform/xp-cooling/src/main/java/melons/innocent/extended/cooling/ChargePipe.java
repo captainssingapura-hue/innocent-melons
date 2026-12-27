@@ -7,8 +7,8 @@ import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
-import melons.innocent.vehiclelab.forms.BentPipe;
-import melons.innocent.vehiclelab.forms.Bends;
+import melons.innocent.parts.forms.Bends;
+import melons.innocent.parts.forms.BentPipe;
 
 import java.util.LinkedHashMap;
 import java.util.List;

@@ -9,8 +9,8 @@ import melons.innocent.frame.spec.Gooseneck;
 import melons.innocent.frame.spec.IBeamSize;
 import melons.innocent.frame.spec.SideCorner;
 import melons.innocent.frame.spec.SlidingAxleFrame;
-import melons.innocent.vehiclelab.forms.Outlines;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Outlines;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

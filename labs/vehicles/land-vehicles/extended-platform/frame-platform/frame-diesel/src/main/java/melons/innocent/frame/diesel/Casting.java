@@ -1,7 +1,7 @@
 package melons.innocent.frame.diesel;
 
 import melons.innocent.parts.core.Made;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 /**
  * How a diesel's block is cast, in centimetres, each height from its crank's axis and each length from its rear face.

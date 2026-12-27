@@ -12,7 +12,7 @@ import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.core.Side;
 import melons.innocent.parts.core.Weighing;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

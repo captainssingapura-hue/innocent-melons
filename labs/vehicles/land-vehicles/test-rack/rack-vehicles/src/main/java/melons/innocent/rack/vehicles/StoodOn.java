@@ -2,13 +2,13 @@ package melons.innocent.rack.vehicles;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.travel.Hinge;
-import melons.innocent.extended.travel.Moved;
-import melons.innocent.extended.travel.Posture;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.core.Side;
+import melons.innocent.parts.moving.Hinge;
+import melons.innocent.parts.moving.Moved;
+import melons.innocent.parts.moving.Posture;
 import melons.innocent.rack.loads.OnPosts;
 import melons.innocent.rack.loads.Resting;
 import melons.innocent.rack.loads.Weighed;

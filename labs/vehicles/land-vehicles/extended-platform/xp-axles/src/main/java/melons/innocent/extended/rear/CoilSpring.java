@@ -8,7 +8,7 @@ import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 
 /**
  * A steel coil spring, standing in the cup on its link and up against its top, held by the load on it. The rubber it

@@ -11,7 +11,7 @@ import melons.innocent.extended.gearbox.TurnedPart;
 import melons.innocent.extended.gearbox.TurnedPart.Step;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 import java.util.Optional;

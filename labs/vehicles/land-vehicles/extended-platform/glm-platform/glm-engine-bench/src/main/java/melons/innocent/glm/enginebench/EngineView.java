@@ -29,9 +29,9 @@ import melons.innocent.glm.model.MadeOf;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.forms.Coat;
+import melons.innocent.parts.forms.Shapes;
 import melons.innocent.vehiclelab.drawn.Coats;
-import melons.innocent.vehiclelab.forms.Coat;
-import melons.innocent.vehiclelab.forms.Shapes;
 
 import java.util.IdentityHashMap;
 import java.util.List;

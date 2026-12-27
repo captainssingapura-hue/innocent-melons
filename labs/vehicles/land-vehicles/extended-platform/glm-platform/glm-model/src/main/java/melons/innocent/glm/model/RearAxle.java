@@ -10,7 +10,7 @@ import melons.innocent.extended.rear.SubframeRun;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Platform;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 import melons.innocent.vehiclelab.wheels.Rim;
 import melons.innocent.vehiclelab.wheels.RimDesign;
 

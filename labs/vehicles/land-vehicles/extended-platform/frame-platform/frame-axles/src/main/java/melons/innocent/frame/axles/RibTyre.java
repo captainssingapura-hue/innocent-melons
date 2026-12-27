@@ -2,7 +2,7 @@ package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 import melons.innocent.vehiclelab.wheels.WheelSize;
 
 import java.util.ArrayList;

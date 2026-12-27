@@ -1,8 +1,8 @@
 package melons.innocent.rack.vehicles;
 
-import melons.innocent.extended.travel.Posture;
-import melons.innocent.extended.travel.Spinning;
-import melons.innocent.extended.travel.Turns;
+import melons.innocent.parts.moving.Posture;
+import melons.innocent.parts.moving.Spinning;
+import melons.innocent.parts.moving.Turns;
 import melons.innocent.rack.model.Rack;
 import melons.innocent.rack.spec.RackFigures;
 import melons.innocent.rack.spec.RackSet;

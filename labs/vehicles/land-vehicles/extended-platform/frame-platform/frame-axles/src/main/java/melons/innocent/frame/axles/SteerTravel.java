@@ -1,10 +1,10 @@
 package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.travel.Hinge;
-import melons.innocent.extended.travel.Moved;
 import melons.innocent.extended.travel.Solved;
 import melons.innocent.extended.travel.Swung;
+import melons.innocent.parts.moving.Hinge;
+import melons.innocent.parts.moving.Moved;
 
 /**
  * How a truck's front axle moves: up and down and leaning on its leaf springs, which hold it in its place too; and how

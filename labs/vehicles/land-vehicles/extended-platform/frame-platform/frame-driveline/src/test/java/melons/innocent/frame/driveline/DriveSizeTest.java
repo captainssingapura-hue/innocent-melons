@@ -7,7 +7,7 @@ import melons.innocent.extended.driveline.JointSize;
 import melons.innocent.extended.driveline.ShaftSize;
 import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.parts.core.Weighing;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;

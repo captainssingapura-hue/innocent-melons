@@ -1,7 +1,7 @@
 package melons.innocent.extended.belts;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 import java.util.Optional;

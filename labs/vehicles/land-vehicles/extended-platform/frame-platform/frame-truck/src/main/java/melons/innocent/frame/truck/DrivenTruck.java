@@ -1,8 +1,6 @@
 package melons.innocent.frame.truck;
 
 import melons.innocent.extended.travel.Lifted;
-import melons.innocent.extended.travel.Posture;
-import melons.innocent.extended.travel.Turns;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.axles.RollingTruck;
 import melons.innocent.frame.axles.TruckRiding;
@@ -15,6 +13,8 @@ import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Platform;
+import melons.innocent.parts.moving.Posture;
+import melons.innocent.parts.moving.Turns;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -2,10 +2,10 @@ package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.rear.Flange;
-import melons.innocent.extended.travel.Hinge;
-import melons.innocent.extended.travel.Posture;
-import melons.innocent.extended.travel.Spinning;
-import melons.innocent.extended.travel.Turns;
+import melons.innocent.parts.moving.Hinge;
+import melons.innocent.parts.moving.Posture;
+import melons.innocent.parts.moving.Spinning;
+import melons.innocent.parts.moving.Turns;
 import melons.innocent.frame.axles.Stood;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

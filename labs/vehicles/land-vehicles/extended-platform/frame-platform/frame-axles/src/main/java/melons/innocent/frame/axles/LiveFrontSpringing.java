@@ -3,7 +3,7 @@ package melons.innocent.frame.axles;
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.extended.travel.Stops;
 import melons.innocent.extended.travel.Tabled;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 
 /**
  * How hard a live front axle's coils push back, and its anti-roll bar, which is twisted as the axle leans.

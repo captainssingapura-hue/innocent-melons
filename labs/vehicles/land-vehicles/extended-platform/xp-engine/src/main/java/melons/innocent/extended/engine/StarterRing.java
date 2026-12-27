@@ -5,8 +5,8 @@ import melons.innocent.glm.existences.EngineParts;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Point;
-import melons.innocent.vehiclelab.forms.Spot;
-import melons.innocent.vehiclelab.forms.Toothed;
+import melons.innocent.parts.forms.Spot;
+import melons.innocent.parts.forms.Toothed;
 
 import java.util.List;
 

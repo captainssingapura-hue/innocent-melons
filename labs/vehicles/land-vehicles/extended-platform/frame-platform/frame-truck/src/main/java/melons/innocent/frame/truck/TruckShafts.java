@@ -8,7 +8,6 @@ import melons.innocent.extended.driveline.PropellerShaft;
 import melons.innocent.extended.driveline.ShaftSize;
 import melons.innocent.extended.driveline.Tubing;
 import melons.innocent.extended.rear.Flange;
-import melons.innocent.extended.travel.Posture;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.axles.RollingTruck;
 import melons.innocent.frame.model.BeamBar;
@@ -17,7 +16,8 @@ import melons.innocent.frame.spec.TruckFrame;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Part;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.moving.Posture;
 
 import java.util.ArrayList;
 import java.util.Comparator;

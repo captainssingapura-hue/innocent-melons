@@ -1,11 +1,11 @@
 package melons.innocent.frame.diesel;
 
-import melons.innocent.vehiclelab.forms.Hull;
-import melons.innocent.vehiclelab.forms.Inset;
-import melons.innocent.vehiclelab.forms.Outlines;
-import melons.innocent.vehiclelab.forms.Spot;
-import melons.innocent.vehiclelab.forms.Toothed;
-import melons.innocent.vehiclelab.forms.Trimmed;
+import melons.innocent.parts.forms.Hull;
+import melons.innocent.parts.forms.Inset;
+import melons.innocent.parts.forms.Outlines;
+import melons.innocent.parts.forms.Spot;
+import melons.innocent.parts.forms.Toothed;
+import melons.innocent.parts.forms.Trimmed;
 
 import java.util.ArrayList;
 import java.util.Collections;

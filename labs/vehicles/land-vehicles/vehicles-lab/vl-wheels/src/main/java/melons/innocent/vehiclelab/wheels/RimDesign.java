@@ -1,6 +1,6 @@
 package melons.innocent.vehiclelab.wheels;
 
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 
 /** The rims there are to choose from, each by what it is called. */
 public enum RimDesign {

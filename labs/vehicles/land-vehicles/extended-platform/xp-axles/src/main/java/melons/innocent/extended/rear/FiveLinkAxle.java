@@ -6,7 +6,7 @@ import melons.innocent.extended.corner.WheelJoined;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Part;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 
 import java.util.ArrayList;
 import java.util.List;

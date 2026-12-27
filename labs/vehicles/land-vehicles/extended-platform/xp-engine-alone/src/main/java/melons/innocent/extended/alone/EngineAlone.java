@@ -1,8 +1,8 @@
 package melons.innocent.extended.alone;
 
-import melons.innocent.extended.travel.Posture;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Part;
+import melons.innocent.parts.moving.Posture;
 
 /**
  * An engine by itself, whatever it is and whatever it will be put in: its parts, and how it runs ({@link EngineRuns}),

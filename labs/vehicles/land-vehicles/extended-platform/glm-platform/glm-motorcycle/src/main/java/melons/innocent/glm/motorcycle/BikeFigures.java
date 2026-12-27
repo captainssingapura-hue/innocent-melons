@@ -5,7 +5,7 @@ import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.glm.engine.BeltFigures;
 import melons.innocent.glm.engine.EngineFigures;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 import melons.innocent.vehiclelab.wheels.WheelSize;
 
 /**

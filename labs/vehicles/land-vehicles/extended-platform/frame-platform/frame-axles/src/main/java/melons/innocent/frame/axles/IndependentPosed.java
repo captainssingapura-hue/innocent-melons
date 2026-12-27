@@ -5,10 +5,10 @@ import melons.innocent.extended.rear.FinalDrive;
 import melons.innocent.extended.rear.RearSpring;
 import melons.innocent.extended.rear.RearSprings;
 import melons.innocent.extended.travel.FiveLinkTravel;
-import melons.innocent.extended.travel.Moved;
-import melons.innocent.extended.travel.Posture;
-import melons.innocent.extended.travel.Posture.Placed;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.moving.Moved;
+import melons.innocent.parts.moving.Posture;
+import melons.innocent.parts.moving.Posture.Placed;
 
 import java.util.LinkedHashMap;
 import java.util.List;

@@ -7,7 +7,7 @@ import melons.innocent.extended.engine.GasPiping;
 import melons.innocent.extended.engine.GasValvePipe;
 import melons.innocent.extended.engine.ThermostatHousing;
 import melons.innocent.extended.engine.WaterGallery;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 

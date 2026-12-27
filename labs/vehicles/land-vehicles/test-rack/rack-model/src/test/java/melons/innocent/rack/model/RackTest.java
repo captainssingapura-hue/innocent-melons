@@ -1,14 +1,14 @@
 package melons.innocent.rack.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.travel.Posture;
-import melons.innocent.extended.travel.Spinning;
-import melons.innocent.extended.travel.Turns;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Overlapping;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.core.Weighing;
+import melons.innocent.parts.moving.Posture;
+import melons.innocent.parts.moving.Spinning;
+import melons.innocent.parts.moving.Turns;
 import melons.innocent.rack.spec.Foot;
 import melons.innocent.rack.spec.Heights;
 import melons.innocent.rack.spec.Hold;

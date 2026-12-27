@@ -16,7 +16,7 @@ import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Piece;
 import melons.innocent.parts.core.Pieced;
 import melons.innocent.parts.core.Platform;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 

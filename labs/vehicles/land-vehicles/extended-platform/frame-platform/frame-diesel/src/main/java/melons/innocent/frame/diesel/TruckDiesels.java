@@ -12,7 +12,7 @@ import melons.innocent.extended.engine.PistonFigures;
 import melons.innocent.extended.engine.RodFigures;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 import java.util.Map;

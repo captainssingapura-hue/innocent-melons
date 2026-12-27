@@ -9,8 +9,8 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.forms.Coat;
 import melons.innocent.vehiclelab.drawn.Coats;
-import melons.innocent.vehiclelab.forms.Coat;
 
 import java.util.ArrayList;
 import java.util.List;

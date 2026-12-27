@@ -6,13 +6,13 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.existences.AxleParts;
-import melons.innocent.extended.travel.Moved;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
+import melons.innocent.parts.moving.Moved;
 import melons.innocent.vehiclelab.wheels.WheelSize;
 
 import java.util.LinkedHashMap;

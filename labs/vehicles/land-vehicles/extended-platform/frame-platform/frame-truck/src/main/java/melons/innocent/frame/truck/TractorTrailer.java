@@ -3,7 +3,6 @@ package melons.innocent.frame.truck;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.coupling.FifthWheelCoupling;
-import melons.innocent.extended.travel.Hinge;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.axles.RollingTrailer;
 import melons.innocent.frame.model.TrailerLadder;
@@ -16,6 +15,7 @@ import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.core.Platform;
 import melons.innocent.parts.core.Point;
 import melons.innocent.parts.core.Side;
+import melons.innocent.parts.moving.Hinge;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

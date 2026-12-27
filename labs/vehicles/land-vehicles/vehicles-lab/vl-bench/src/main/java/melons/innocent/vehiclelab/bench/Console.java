@@ -4,7 +4,7 @@ import com.example.fxsuite.avatar.bench.kit.Bus;
 import com.example.fxsuite.avatar.bench.kit.Shell;
 import com.example.fxsuite.vulkan.bench.Asked;
 import com.example.fxsuite.vulkan.bench.LightBoard;
-import melons.innocent.vehiclelab.forms.Coat;
+import melons.innocent.parts.forms.Coat;
 import melons.innocent.vehiclelab.motorcycle.Livery;
 import melons.innocent.vehiclelab.motorcycle.Part;
 

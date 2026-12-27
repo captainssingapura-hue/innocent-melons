@@ -1,9 +1,6 @@
 package melons.innocent.rack.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.travel.Moved;
-import melons.innocent.extended.travel.Posture;
-import melons.innocent.extended.travel.Spinning;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Assembly;
 import melons.innocent.parts.core.Connection;
@@ -11,6 +8,9 @@ import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.core.Platform;
 import melons.innocent.parts.core.Side;
+import melons.innocent.parts.moving.Moved;
+import melons.innocent.parts.moving.Posture;
+import melons.innocent.parts.moving.Spinning;
 import melons.innocent.rack.spec.Foot;
 import melons.innocent.rack.spec.Hold;
 import melons.innocent.rack.spec.RackFigures;

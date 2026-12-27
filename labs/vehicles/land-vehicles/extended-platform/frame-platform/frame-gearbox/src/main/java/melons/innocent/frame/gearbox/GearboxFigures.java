@@ -8,7 +8,7 @@ import melons.innocent.extended.gearbox.Girdle;
 import melons.innocent.extended.gearbox.ShaftBearing;
 import melons.innocent.extended.gearbox.ShiftBox;
 import melons.innocent.extended.gearbox.TurnedPart;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 

@@ -12,7 +12,7 @@ import com.example.fxsuite.vulkan.shade.Look;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
-import melons.innocent.vehiclelab.forms.Coat;
+import melons.innocent.parts.forms.Coat;
 
 import java.util.EnumMap;
 import java.util.Map;

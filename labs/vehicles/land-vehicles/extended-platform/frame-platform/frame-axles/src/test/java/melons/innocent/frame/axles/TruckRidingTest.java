@@ -2,11 +2,11 @@ package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.travel.Lifted;
-import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.SharedAir;
-import melons.innocent.extended.travel.Spinning;
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.moving.Posture;
+import melons.innocent.parts.moving.Spinning;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

@@ -3,7 +3,7 @@ package melons.innocent.frame.diesel;
 import melons.innocent.extended.engine.IdlerShaft;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 /**
  * The gears of the diesels a truck may have ({@link TruckDiesels}).

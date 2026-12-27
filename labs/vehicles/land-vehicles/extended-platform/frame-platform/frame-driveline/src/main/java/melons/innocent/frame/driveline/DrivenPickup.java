@@ -1,8 +1,8 @@
 package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.form.Mesh;
-import melons.innocent.extended.travel.Posture;
-import melons.innocent.extended.travel.Spinning;
+import melons.innocent.parts.moving.Posture;
+import melons.innocent.parts.moving.Spinning;
 import melons.innocent.frame.axles.RollingFrame;
 import melons.innocent.frame.model.FrameSoFar;
 import melons.innocent.parts.core.Assembled;

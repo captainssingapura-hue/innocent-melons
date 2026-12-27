@@ -4,7 +4,7 @@ import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Assembly;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.PartAt;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 import melons.innocent.vehiclelab.wheels.ClassicRim;
 import melons.innocent.vehiclelab.wheels.WheelSize;
 import org.junit.jupiter.api.Test;

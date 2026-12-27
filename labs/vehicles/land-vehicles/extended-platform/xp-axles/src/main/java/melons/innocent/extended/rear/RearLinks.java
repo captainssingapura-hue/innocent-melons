@@ -9,8 +9,8 @@ import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.extended.corner.LinkForms;
 import melons.innocent.extended.corner.Making;
-import melons.innocent.vehiclelab.forms.BallJoint;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.BallJoint;
+import melons.innocent.parts.forms.Shapes;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

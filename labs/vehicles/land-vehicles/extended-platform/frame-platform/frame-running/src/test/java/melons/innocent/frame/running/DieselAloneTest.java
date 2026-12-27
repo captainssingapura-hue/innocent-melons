@@ -4,10 +4,10 @@ import melons.innocent.extended.running.EngineStand;
 import melons.innocent.extended.running.StandAsked;
 import melons.innocent.extended.running.StandLoad;
 import melons.innocent.extended.running.Stood;
-import melons.innocent.extended.travel.Moved;
-import melons.innocent.extended.travel.Posture;
 import melons.innocent.frame.diesel.TruckBuilds;
 import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.moving.Moved;
+import melons.innocent.parts.moving.Posture;
 import melons.innocent.sound.voices.EngineFacts;
 import org.junit.jupiter.api.Test;
 

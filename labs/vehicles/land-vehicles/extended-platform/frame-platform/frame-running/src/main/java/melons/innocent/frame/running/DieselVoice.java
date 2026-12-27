@@ -7,6 +7,7 @@ import melons.innocent.frame.diesel.DieselBuild;
 import melons.innocent.frame.diesel.DieselFigures;
 import melons.innocent.glm.alone.Pipes;
 import melons.innocent.glm.alone.Plumbing;
+import melons.innocent.parts.forms.Spot;
 import melons.innocent.sound.voices.BlownVoice;
 import melons.innocent.sound.voices.Cylinder;
 import melons.innocent.sound.voices.Diesel;
@@ -18,7 +19,6 @@ import melons.innocent.sound.voices.Turbine;
 import melons.innocent.sound.voices.TurboVoice;
 import melons.innocent.sound.voices.Turbocharger;
 import melons.innocent.sound.voices.Voicing;
-import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

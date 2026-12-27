@@ -4,7 +4,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.belts.BeltLayout;
 import melons.innocent.extended.belts.Held;
 import melons.innocent.extended.belts.PumpSize;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 import java.util.Optional;

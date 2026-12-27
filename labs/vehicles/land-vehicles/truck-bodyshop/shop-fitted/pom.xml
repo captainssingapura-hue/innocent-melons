@@ -51,8 +51,8 @@
             <artifactId>parts-core</artifactId>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.vehiclelab</groupId>
-            <artifactId>vl-forms</artifactId>
+            <groupId>melons.innocent.parts</groupId>
+            <artifactId>parts-forms</artifactId>
         </dependency>
         <!-- whole trucks, to see that nothing is in its way -->
         <dependency>

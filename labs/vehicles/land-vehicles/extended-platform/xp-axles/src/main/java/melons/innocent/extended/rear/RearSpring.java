@@ -5,7 +5,7 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Made;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 
 /**
  * What a five-link rear axle stands on, each side: a spring from the seat on its link up to its top on the platform.

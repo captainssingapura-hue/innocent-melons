@@ -9,7 +9,6 @@ import melons.innocent.extended.driveline.ShaftSize;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.extended.rear.HalfShaft;
-import melons.innocent.extended.travel.Moved;
 import melons.innocent.frame.axles.FrontPoints;
 import melons.innocent.frame.axles.FrontTravel;
 import melons.innocent.frame.axles.InFrame;
@@ -21,7 +20,8 @@ import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.moving.Moved;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

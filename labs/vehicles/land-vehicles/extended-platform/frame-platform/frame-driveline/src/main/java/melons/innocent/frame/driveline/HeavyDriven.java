@@ -2,15 +2,15 @@ package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import melons.innocent.extended.belts.BeltLayout;
 import melons.innocent.extended.cooling.EngineFan;
-import melons.innocent.extended.travel.Hinge;
-import melons.innocent.extended.travel.Posture;
-import melons.innocent.extended.travel.Spinning;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.axles.RollingFrame;
 import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.engine.TruckEngines;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Platform;
+import melons.innocent.parts.moving.Hinge;
+import melons.innocent.parts.moving.Posture;
+import melons.innocent.parts.moving.Spinning;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

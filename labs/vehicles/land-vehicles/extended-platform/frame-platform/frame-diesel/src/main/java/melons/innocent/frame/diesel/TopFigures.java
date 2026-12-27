@@ -9,7 +9,7 @@ import melons.innocent.extended.engine.ValveGuide;
 import melons.innocent.extended.engine.ValveSeat;
 import melons.innocent.extended.engine.ValveSpring;
 import melons.innocent.parts.core.Made;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 /**
  * What the top of a truck's diesel is made to, in centimetres: its head, with four valves upright over each cylinder,

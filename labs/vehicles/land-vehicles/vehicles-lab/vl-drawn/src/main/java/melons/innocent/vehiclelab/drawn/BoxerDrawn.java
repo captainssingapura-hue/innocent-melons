@@ -8,7 +8,7 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
-import melons.innocent.vehiclelab.forms.Coat;
+import melons.innocent.parts.forms.Coat;
 import melons.innocent.vehiclelab.motorcycle.Boxer;
 import melons.innocent.vehiclelab.motorcycle.Livery;
 import melons.innocent.vehiclelab.motorcycle.Part;

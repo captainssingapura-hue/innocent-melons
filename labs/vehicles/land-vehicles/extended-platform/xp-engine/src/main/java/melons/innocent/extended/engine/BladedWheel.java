@@ -2,10 +2,10 @@ package melons.innocent.extended.engine;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Lathed;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Sheet;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Lathed;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Sheet;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

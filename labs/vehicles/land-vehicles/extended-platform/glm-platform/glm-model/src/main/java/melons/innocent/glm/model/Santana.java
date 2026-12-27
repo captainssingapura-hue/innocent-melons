@@ -7,7 +7,7 @@ import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Part;
-import melons.innocent.vehiclelab.forms.Coat;
+import melons.innocent.parts.forms.Coat;
 import melons.innocent.vehiclelab.wheels.RimDesign;
 
 import java.util.ArrayList;

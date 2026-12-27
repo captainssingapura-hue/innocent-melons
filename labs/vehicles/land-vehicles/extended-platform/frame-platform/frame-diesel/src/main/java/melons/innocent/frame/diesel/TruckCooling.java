@@ -11,8 +11,8 @@ import melons.innocent.extended.engine.ThermostatHousing;
 import melons.innocent.extended.engine.WaterGallery;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
-import melons.innocent.vehiclelab.forms.Section;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Section;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 

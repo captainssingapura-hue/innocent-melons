@@ -1,6 +1,6 @@
 package melons.innocent.rack.vehicles;
 
-import melons.innocent.extended.travel.Posture;
+import melons.innocent.parts.moving.Posture;
 import melons.innocent.rack.loads.Resting;
 
 /** A vehicle on the rack whose wheels go up and down: it says where its parts are then. */

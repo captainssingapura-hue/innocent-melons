@@ -2,7 +2,7 @@ package melons.innocent.frame.model;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 
 /** The heads of the bolts a truck's frame is held together by; their shanks, inside what they hold, are not drawn. */
 record BoltHead() {

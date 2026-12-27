@@ -152,15 +152,15 @@
                 <artifactId>frame-axles</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            <!-- the vehicles lab's shapes: plates with holes, drums; and its wheels -->
+            <!-- the parts' shapes: plates with holes, drums; and the vehicles lab's wheels -->
             <dependency>
                 <groupId>melons.innocent.vehiclelab</groupId>
                 <artifactId>vl-wheels</artifactId>
                 <version>${engine.version}</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.vehiclelab</groupId>
-                <artifactId>vl-forms</artifactId>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-forms</artifactId>
                 <version>${engine.version}</version>
             </dependency>
             <dependency>

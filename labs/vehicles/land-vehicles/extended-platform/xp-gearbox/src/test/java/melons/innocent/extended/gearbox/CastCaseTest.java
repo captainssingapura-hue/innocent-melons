@@ -3,7 +3,7 @@ package melons.innocent.extended.gearbox;
 import com.example.fxsuite.vulkan.form.Mesh;
 import melons.innocent.parts.core.Closing;
 import melons.innocent.parts.core.Weighing;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

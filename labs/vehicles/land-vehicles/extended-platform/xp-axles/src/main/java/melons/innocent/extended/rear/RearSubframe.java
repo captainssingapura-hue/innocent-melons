@@ -10,8 +10,8 @@ import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.extended.corner.Making;
-import melons.innocent.vehiclelab.forms.Clevis;
-import melons.innocent.vehiclelab.forms.Course;
+import melons.innocent.parts.forms.Clevis;
+import melons.innocent.parts.forms.Course;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

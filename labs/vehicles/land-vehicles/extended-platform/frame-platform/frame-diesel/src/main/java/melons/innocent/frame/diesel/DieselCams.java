@@ -8,7 +8,7 @@ import melons.innocent.extended.engine.Rolled;
 import melons.innocent.glm.existences.EngineParts;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Point;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

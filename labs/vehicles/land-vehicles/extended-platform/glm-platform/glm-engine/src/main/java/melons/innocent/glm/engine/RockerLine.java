@@ -1,6 +1,6 @@
 package melons.innocent.glm.engine;
 
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 /**
  * How a pushrod engine's valve is worked, in the plane square to the crank, across and up in its cylinder's frame: a

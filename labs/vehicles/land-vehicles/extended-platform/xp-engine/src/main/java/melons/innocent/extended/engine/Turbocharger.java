@@ -9,11 +9,11 @@ import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Point;
-import melons.innocent.vehiclelab.forms.Lathed;
-import melons.innocent.vehiclelab.forms.Plate;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Spot;
-import melons.innocent.vehiclelab.forms.Volute;
+import melons.innocent.parts.forms.Lathed;
+import melons.innocent.parts.forms.Plate;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Spot;
+import melons.innocent.parts.forms.Volute;
 
 import java.util.ArrayList;
 import java.util.List;
