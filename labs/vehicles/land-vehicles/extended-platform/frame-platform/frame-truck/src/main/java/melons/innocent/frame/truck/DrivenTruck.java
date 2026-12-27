@@ -4,8 +4,6 @@ import melons.innocent.extended.travel.Lifted;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.axles.RollingTruck;
 import melons.innocent.frame.axles.TruckRiding;
-import melons.innocent.frame.diesel.DieselSoFar;
-import melons.innocent.frame.diesel.TruckBuilds;
 import melons.innocent.frame.gearbox.TruckGearboxes;
 import melons.innocent.frame.gearbox.TwelveSpeed;
 import melons.innocent.frame.model.TruckLadder;
@@ -15,6 +13,8 @@ import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Platform;
 import melons.innocent.parts.moving.Posture;
 import melons.innocent.parts.moving.Turns;
+import melons.innocent.powertrain.diesel.DieselSoFar;
+import melons.innocent.powertrain.diesel.TruckBuilds;
 
 import java.util.ArrayList;
 import java.util.List;

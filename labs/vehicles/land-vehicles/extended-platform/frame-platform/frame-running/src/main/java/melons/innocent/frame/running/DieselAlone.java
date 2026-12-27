@@ -2,15 +2,15 @@ package melons.innocent.frame.running;
 
 import melons.innocent.extended.alone.EngineAlone;
 import melons.innocent.extended.alone.Gone;
-import melons.innocent.frame.diesel.Braking;
-import melons.innocent.frame.diesel.DieselBuild;
-import melons.innocent.frame.diesel.DieselSoFar;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Assembly;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.moving.Posture;
+import melons.innocent.powertrain.diesel.Braking;
+import melons.innocent.powertrain.diesel.DieselBuild;
+import melons.innocent.powertrain.diesel.DieselSoFar;
 import melons.innocent.powertrain.existences.AirAndFuel;
 import melons.innocent.powertrain.existences.EngineParts;
 import melons.innocent.powertrain.running.Motor;

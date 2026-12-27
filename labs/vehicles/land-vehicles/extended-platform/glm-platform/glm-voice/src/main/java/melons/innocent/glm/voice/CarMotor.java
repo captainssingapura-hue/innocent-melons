@@ -1,6 +1,6 @@
 package melons.innocent.glm.voice;
 
-import melons.innocent.glm.engine.EngineFigures;
+import melons.innocent.powertrain.petrol.EngineFigures;
 import melons.innocent.powertrain.running.Motor;
 import melons.innocent.powertrain.running.Pulling;
 

@@ -19,12 +19,17 @@
 
     <dependencies>
         <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-engine</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-petrol</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.glm</groupId>
             <artifactId>glm-model</artifactId>
+        </dependency>
+        <!-- the belt a twin drives -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-motorcycle</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.glm</groupId>

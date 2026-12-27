@@ -6,7 +6,7 @@ import melons.innocent.glm.alone.BlownRuns;
 import melons.innocent.glm.alone.PetrolRuns;
 import melons.innocent.glm.alone.PipedVoice;
 import melons.innocent.glm.alone.Pipes;
-import melons.innocent.glm.engine.EngineFigures;
+import melons.innocent.powertrain.petrol.EngineFigures;
 import melons.innocent.powertrain.running.Motor;
 import melons.innocent.sound.voices.Turbine;
 import melons.innocent.sound.voices.Turbocharger;

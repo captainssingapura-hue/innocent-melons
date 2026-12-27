@@ -1,7 +1,7 @@
 package melons.innocent.frame.running;
 
 import melons.innocent.extended.alone.EngineRuns;
-import melons.innocent.frame.diesel.DieselBuild;
+import melons.innocent.powertrain.diesel.DieselBuild;
 import melons.innocent.powertrain.running.Motor;
 import melons.innocent.powertrain.running.Retarder;
 import melons.innocent.sound.voices.BlownVoice;

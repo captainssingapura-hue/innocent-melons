@@ -10,7 +10,6 @@ import melons.innocent.core.driving.four.Car;
 import melons.innocent.core.driving.four.Wheels;
 import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
-import melons.innocent.glm.engine.EngineRange;
 import melons.innocent.glm.model.BodyFigures;
 import melons.innocent.glm.model.EngineBay;
 import melons.innocent.glm.model.Finishes;
@@ -21,6 +20,7 @@ import melons.innocent.glm.model.Santana;
 import melons.innocent.glm.testdrive.Wheeling;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Assembly;
+import melons.innocent.powertrain.petrol.EngineRange;
 
 /**
  * The GLM large SUV as the road's car has it: put together as its test drive puts it, its V6 in its bay, seen in its

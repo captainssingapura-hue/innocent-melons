@@ -1,6 +1,6 @@
 package melons.innocent.frame.running;
 
-import melons.innocent.frame.diesel.DieselBuild;
+import melons.innocent.powertrain.diesel.DieselBuild;
 import melons.innocent.powertrain.running.Pulling;
 import melons.innocent.powertrain.running.Retarder;
 

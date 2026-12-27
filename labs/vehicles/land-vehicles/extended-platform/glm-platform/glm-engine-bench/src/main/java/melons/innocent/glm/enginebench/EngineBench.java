@@ -20,20 +20,22 @@ import javafx.application.Platform;
 import melons.innocent.glm.drive.Driven;
 import melons.innocent.glm.drive.Driver;
 import melons.innocent.glm.drive.DriverKeys;
-import melons.innocent.glm.engine.EngineFigures;
-import melons.innocent.glm.engine.EngineInternals;
-import melons.innocent.glm.engine.EngineRange;
-import melons.innocent.glm.engine.Firing;
-import melons.innocent.glm.engine.TruckEngines;
 import melons.innocent.glm.model.MadeOf;
+import melons.innocent.glm.motorcycle.BeltDrive;
 import melons.innocent.parts.core.Assembly;
 import melons.innocent.parts.core.Material;
+import melons.innocent.powertrain.petrol.EngineFigures;
+import melons.innocent.powertrain.petrol.EngineInternals;
+import melons.innocent.powertrain.petrol.EngineRange;
+import melons.innocent.powertrain.petrol.Firing;
+import melons.innocent.powertrain.petrol.TruckEngines;
 
 import javax.imageio.ImageIO;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
@@ -178,8 +180,10 @@ public final class EngineBench {
             engine = range.get(now.engine());
             firing = new Firing(engine);
             final EngineInternals inside = new EngineInternals(engine);
-            final var whole = inside.platform(now.covered());
-            view.showing(inside, firing, new Assembly(whole).assembled(), whole.root());
+            final var its = inside.platform(now.covered());
+            final Optional<BeltDrive> belt = engine.twin() ? Optional.of(new BeltDrive(engine, its)) : Optional.empty();
+            final var whole = belt.map(BeltDrive::platform).orElse(its);
+            view.showing(inside, belt, firing, new Assembly(whole).assembled(), whole.root());
             if (other) {
                 // a boxer's middle level with its crank, its banks lying either side of it
                 final double high = engine.boxer() ? 0 : engine.deck() / 2;

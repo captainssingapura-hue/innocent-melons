@@ -3,9 +3,8 @@ package melons.innocent.glm.motorcycle;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.engine.BeltFigures;
-import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.petrol.EngineFigures;
 import melons.innocent.vehiclelab.wheels.WheelSize;
 
 /**

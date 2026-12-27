@@ -5,8 +5,6 @@ import com.example.fxsuite.vulkan.bench.Roamer;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
-import melons.innocent.glm.engine.EngineFigures;
-import melons.innocent.glm.engine.EngineRange;
 import melons.innocent.glm.model.BodyFigures;
 import melons.innocent.glm.model.EngineBay;
 import melons.innocent.glm.model.Finishes;
@@ -17,6 +15,8 @@ import melons.innocent.glm.model.Santana;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Assembly;
 import melons.innocent.parts.core.Group;
+import melons.innocent.powertrain.petrol.EngineFigures;
+import melons.innocent.powertrain.petrol.EngineRange;
 
 import java.util.Arrays;
 import java.util.Optional;

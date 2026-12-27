@@ -1,24 +1,24 @@
 package melons.innocent.glm.motorcycle;
 
-import melons.innocent.glm.engine.EngineFigures;
-import melons.innocent.glm.engine.EngineInternals;
-import melons.innocent.glm.engine.EngineRange;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Platform;
+import melons.innocent.powertrain.petrol.EngineFigures;
+import melons.innocent.powertrain.petrol.EngineInternals;
+import melons.innocent.powertrain.petrol.EngineRange;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * A motorcycle round its V twin, put together from the crankcase out as the engine carries its loads: the engine,
- * covered, and its belt drive; the trellis frame bolted to the front head and the steering head welded in it; the
- * yokes turning in the steering head and the fork's legs clamped in them, the front axle, wheel, tyre, brake disc and
- * caliper on them; the mid-structure bolted to the crankcase behind the gearbox, the subframe on it and the swingarm
- * pivoting in it; the back axle, wheel, tyre, brake disc and caliper on the swingarm, and a shock either side from it
- * up to the subframe ({@link BikeFigures}); its bodywork; and its controls, its exhaust and its footrests, where its
- * rider meets it ({@link Fittings}, {@link Riding}).
+ * covered, and the belt it drives ({@link BeltDrive}); the trellis frame bolted to the front head and the steering
+ * head welded in it; the yokes turning in the steering head and the fork's legs clamped in them, the front axle,
+ * wheel, tyre, brake disc and caliper on them; the mid-structure bolted to the crankcase behind the gearbox, the
+ * subframe on it and the swingarm pivoting in it; the back axle, wheel, tyre, brake disc and caliper on the swingarm,
+ * and a shock either side from it up to the subframe ({@link BikeFigures}); its bodywork; and its controls, its
+ * exhaust and its footrests, where its rider meets it ({@link Fittings}, {@link Riding}).
  *
  * @param twin the engine's figures
  */
@@ -36,7 +36,8 @@ public record Motorcycle(EngineFigures twin) {
 
     /** It, its crankcase its root. */
     public Platform platform() {
-        final Platform engine = new EngineInternals(twin).platform(true);
+        final BeltDrive belt = new BeltDrive(twin, new EngineInternals(twin).platform(true));
+        final Platform engine = belt.platform();
         final Part crankcase = engine.root();
         final List<Connection> joined = new ArrayList<>(engine.connections());
         final Mounts mounts = new Mounts(figures(), carried(joined, "head, bank 2"), carried(joined, "head, bank 1"),
@@ -46,7 +47,7 @@ public record Motorcycle(EngineFigures twin) {
         final List<Connection> back = back(crankcase, frames);
         joined.addAll(front);
         joined.addAll(back);
-        joined.addAll(again(mounts, front, back, carried(joined, "rear pulley")));
+        joined.addAll(again(mounts, front, back, belt.rear()));
         joined.addAll(bodywork(frames, front, back));
         final Fittings fittings = new Fittings(figures());
         joined.addAll(fittings.controls(carried(front, "top yoke")));

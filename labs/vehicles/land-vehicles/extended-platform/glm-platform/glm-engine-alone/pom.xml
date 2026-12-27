@@ -21,8 +21,8 @@
     <dependencies>
         <!-- its parts, and when each cylinder fires -->
         <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-engine</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-petrol</artifactId>
         </dependency>
         <!-- an engine by itself, whatever it is -->
         <dependency>

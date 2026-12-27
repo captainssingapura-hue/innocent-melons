@@ -1,9 +1,9 @@
 package melons.innocent.frame.driveline;
 import melons.innocent.frame.spec.FrameSize;
 
-import melons.innocent.glm.engine.EngineFigures;
-import melons.innocent.glm.engine.EngineRange;
-import melons.innocent.glm.engine.TruckEngines;
+import melons.innocent.powertrain.petrol.EngineFigures;
+import melons.innocent.powertrain.petrol.EngineRange;
+import melons.innocent.powertrain.petrol.TruckEngines;
 
 /** The engines a pickup is offered with, each for one size of it: the light one's are all of the one range. */
 public enum PickupEngine {

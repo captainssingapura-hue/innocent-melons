@@ -176,8 +176,8 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-diesel</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-diesel</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>

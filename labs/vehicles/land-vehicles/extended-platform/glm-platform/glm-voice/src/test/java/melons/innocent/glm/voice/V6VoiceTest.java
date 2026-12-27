@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import melons.innocent.core.tick.Tick;
-import melons.innocent.glm.engine.Firing;
+import melons.innocent.powertrain.petrol.Firing;
 import melons.innocent.sound.core.Fourier;
 import melons.innocent.sound.core.Playing;
 import melons.innocent.sound.core.Rendering;

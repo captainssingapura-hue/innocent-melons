@@ -2,10 +2,10 @@ package melons.innocent.glm.alone;
 
 import melons.innocent.extended.alone.EngineAlone;
 import melons.innocent.extended.alone.EngineRuns;
-import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.moving.Posture;
+import melons.innocent.powertrain.petrol.EngineFigures;
 import melons.innocent.powertrain.running.Motor;
 import melons.innocent.powertrain.running.Retarder;
 import melons.innocent.sound.core.Voice;

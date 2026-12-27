@@ -21,8 +21,8 @@
     <dependencies>
         <!-- a truck's diesel, its valves and its lobes -->
         <dependency>
-            <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-diesel</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-diesel</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.frame</groupId>
@@ -46,8 +46,8 @@
         </dependency>
         <!-- when each cylinder fires -->
         <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-engine</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-petrol</artifactId>
         </dependency>
         <!-- a piston engine's voice, from a plain spec -->
         <dependency>

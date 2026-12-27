@@ -5,7 +5,6 @@ import melons.innocent.extended.driveline.PropellerShaft;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.axles.RearEnd;
 import melons.innocent.frame.axles.RollingFrame;
-import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Mirrored;
 import melons.innocent.parts.core.Platform;
@@ -13,6 +12,7 @@ import melons.innocent.parts.moving.Hinge;
 import melons.innocent.parts.moving.Posture;
 import melons.innocent.parts.moving.Spinning;
 import melons.innocent.powertrain.belts.BeltLayout;
+import melons.innocent.powertrain.petrol.EngineFigures;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

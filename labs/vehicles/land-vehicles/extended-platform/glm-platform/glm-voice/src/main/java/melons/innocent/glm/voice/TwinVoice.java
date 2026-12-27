@@ -2,11 +2,11 @@ package melons.innocent.glm.voice;
 
 import java.util.ArrayList;
 import java.util.List;
-import melons.innocent.glm.engine.EngineFigures;
-import melons.innocent.glm.engine.EngineRange;
-import melons.innocent.glm.engine.Firing;
 import melons.innocent.glm.motorcycle.Motorcycle;
 import melons.innocent.glm.motorcycle.Piping;
+import melons.innocent.powertrain.petrol.EngineFigures;
+import melons.innocent.powertrain.petrol.EngineRange;
+import melons.innocent.powertrain.petrol.Firing;
 import melons.innocent.sound.voices.Cylinder;
 import melons.innocent.sound.voices.PistonSpec;
 import melons.innocent.sound.voices.PistonVoice;

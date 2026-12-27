@@ -22,20 +22,22 @@ import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import melons.innocent.glm.drive.Driven;
 import melons.innocent.glm.drive.Instruments;
-import melons.innocent.glm.engine.EngineInternals;
-import melons.innocent.glm.engine.Firing;
 import melons.innocent.glm.model.Finishes;
 import melons.innocent.glm.model.MadeOf;
+import melons.innocent.glm.motorcycle.BeltDrive;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.forms.Coat;
 import melons.innocent.parts.forms.Shapes;
+import melons.innocent.powertrain.petrol.EngineInternals;
+import melons.innocent.powertrain.petrol.Firing;
 import melons.innocent.vehiclelab.drawn.Coats;
 
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -66,10 +68,11 @@ final class EngineView implements AutoCloseable {
     private final Shaped charge;
     private final Finishes finishes = new Finishes();
     private final Map<PartAt, Shaped> parts = new IdentityHashMap<>();
-    /** One link of each timing chain, drawn where each of its links has run to. */
+    /** One link of each timing chain and one tooth of a belt, drawn where each of its links has run to. */
     private final Map<PartAt, Shaped> links = new IdentityHashMap<>();
     private Assembled built;
     private EngineInternals inside;
+    private Optional<BeltDrive> belt = Optional.empty();
     private Part root;
     private Firing firing;
     private Vec3 block;
@@ -95,10 +98,11 @@ final class EngineView implements AutoCloseable {
     }
 
     /**
-     * {@code engine}, firing as {@code fires}, put together as {@code assembled} on its block {@code on}, sent
-     * afresh, the last gone.
+     * {@code engine}, driving {@code driven}, firing as {@code fires}, put together as {@code assembled} on its block
+     * {@code on}, sent afresh, the last gone.
      */
-    void showing(final EngineInternals engine, final Firing fires, final Assembled assembled, final Part on) {
+    void showing(final EngineInternals engine, final Optional<BeltDrive> driven, final Firing fires,
+                 final Assembled assembled, final Part on) {
         this.root = on;
         this.firing = fires;
         this.block = assembled.placed().keySet().stream().filter(p -> p.part().equals(on)).findFirst()
@@ -112,10 +116,13 @@ final class EngineView implements AutoCloseable {
         }
         this.flame = new Shaped(card, laid, engine.flame());
         this.inside = engine;
+        this.belt = driven;
         this.built = assembled;
         assembled.placed().keySet().forEach(p -> parts.put(p, new Shaped(card, laid, p.shape().form())));
         assembled.placed().keySet().stream().filter(p -> engine.drives().wrapped(p.part()))
                 .forEach(p -> links.put(p, new Shaped(card, laid, engine.drives().link(p.part()))));
+        driven.ifPresent(drive -> assembled.placed().keySet().stream().filter(p -> drive.belt(p.part()))
+                .forEach(p -> links.put(p, new Shaped(card, laid, drive.tooth()))));
     }
 
     /**
@@ -158,14 +165,21 @@ final class EngineView implements AutoCloseable {
             if (coats.seenThrough(coat) == seenThrough) {
                 if (links.containsKey(p)) {
                     final Mat4 from = new Mat4(lift.plus(built.at(p)));
-                    inside.drives().links(p.part(), turned, rolled)
+                    belt.filter(drive -> drive.belt(p.part())).map(drive -> drive.teeth(rolled))
+                            .orElseGet(() -> inside.drives().links(p.part(), turned))
                             .forEach(m -> coats.drawn(pass, links.get(p), from.times(m), camera, coat));
                     continue;
                 }
-                final Mat4 at = new Mat4(lift.plus(built.at(p))).times(inside.moved(p.part(), turned, rolled));
+                final Mat4 at = new Mat4(lift.plus(built.at(p))).times(moved(p.part(), turned, rolled));
                 coats.drawn(pass, parts.get(p), at, camera, coat);
             }
         }
+    }
+
+    /** How far {@code part} has moved: with what the bike's rolling turns, or with the crank. */
+    private Mat4 moved(final Part part, final double turned, final double rolled) {
+        return belt.filter(drive -> drive.has(part)).map(drive -> drive.moved(part, rolled))
+                .orElseGet(() -> inside.moved(part, turned));
     }
 
     /**

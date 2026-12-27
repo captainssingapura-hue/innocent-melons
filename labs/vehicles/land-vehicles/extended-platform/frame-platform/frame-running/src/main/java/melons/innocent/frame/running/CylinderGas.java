@@ -1,7 +1,7 @@
 package melons.innocent.frame.running;
 
-import melons.innocent.frame.diesel.DieselFigures;
-import melons.innocent.frame.diesel.TopFigures;
+import melons.innocent.powertrain.diesel.DieselFigures;
+import melons.innocent.powertrain.diesel.TopFigures;
 
 /**
  * How the gas in one of a diesel's cylinders goes out through its exhaust valves, and back in, as its piston, its lobes

@@ -3,14 +3,13 @@ package melons.innocent.glm.alone;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.alone.Gone;
-import melons.innocent.glm.engine.EngineFigures;
-import melons.innocent.glm.engine.EngineInternals;
-import melons.innocent.glm.existences.MotorcycleParts;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Assembly;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.moving.Posture;
+import melons.innocent.powertrain.petrol.EngineFigures;
+import melons.innocent.powertrain.petrol.EngineInternals;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,8 +18,7 @@ import java.util.stream.DoubleStream;
 
 /**
  * An engine's parts by themselves, closed in by its covers, and where each has got to as its crank turns. Its timing
- * chains are drawn where they were made, only their sprockets turning; a twin's gearbox is in neutral, and its final
- * drive's belt and rear pulley, which are the motorcycle's, are left off.
+ * chains are drawn where they were made, only their sprockets turning; a twin's gearbox is in neutral.
  */
 final class Inside {
 
@@ -43,8 +41,6 @@ final class Inside {
         final var platform = inside.platform(true);
         this.block = platform.root();
         final Map<PartAt, Vec3> own = new LinkedHashMap<>(new Assembly(platform).assembled().placed());
-        own.keySet().removeIf(p -> p.part().is(new MotorcycleParts.RearPulley())
-                || p.part().is(new MotorcycleParts.DriveBelt()));
         this.built = new Assembled(own, List.of(), List.of());
         this.moving = own.keySet().stream().filter(p -> DoubleStream.of(TRIED)
                 .anyMatch(t -> !same(inside.moved(p.part(), t), inside.moved(p.part(), 0)))).toList();

@@ -64,8 +64,8 @@
             <artifactId>frame-axles</artifactId>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-engine</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-petrol</artifactId>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

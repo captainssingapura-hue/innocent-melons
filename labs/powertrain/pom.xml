@@ -13,7 +13,8 @@
         The powertrain, a lab: what makes the power and hands it on, engines and their gearboxes, as far as the
         gearbox's output shaft. For whatever is driven by one, a vehicle or a machine, and it knows none of them. What
         kinds of part they are made of is listed first (powertrain-existences); an engine's parts are made one by one
-        (engine-parts); how they run is figures alone (powertrain-running).
+        (engine-parts), and put together to two designs that share none but those: the petrol engines (engine-petrol)
+        and the truck's diesel (engine-diesel). How they run is figures alone (powertrain-running).
     </description>
 
     <properties>
@@ -28,6 +29,10 @@
         <module>powertrain-existences</module>
         <!-- An engine's parts one by one, each made to its own figures, whatever engine it is in. No card, no window. -->
         <module>engine-parts</module>
+        <!-- The petrol engines, a twin to a twelve, from one modular design. No card, no window. -->
+        <module>engine-petrol</module>
+        <!-- The truck's diesel, six in line. No card, no window. -->
+        <module>engine-diesel</module>
         <!-- An engine as what it drives knows it: how hard it pulls, drags and brakes, and its starter. Figures alone. -->
         <module>powertrain-running</module>
     </modules>
@@ -42,6 +47,16 @@
             <dependency>
                 <groupId>melons.innocent.powertrain</groupId>
                 <artifactId>powertrain-existences</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>engine-parts</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>engine-petrol</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

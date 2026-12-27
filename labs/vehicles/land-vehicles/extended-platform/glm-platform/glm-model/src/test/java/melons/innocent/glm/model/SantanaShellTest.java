@@ -1,7 +1,6 @@
 package melons.innocent.glm.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.engine.EngineRange;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Assembly;
 import melons.innocent.parts.core.Group;
@@ -10,6 +9,7 @@ import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.core.Point;
 import melons.innocent.parts.core.Side;
+import melons.innocent.powertrain.petrol.EngineRange;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 

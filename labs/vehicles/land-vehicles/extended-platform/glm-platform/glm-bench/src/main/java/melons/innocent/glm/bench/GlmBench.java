@@ -18,7 +18,6 @@ import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import javafx.application.Platform;
-import melons.innocent.glm.engine.EngineRange;
 import melons.innocent.glm.model.BodyFigures;
 import melons.innocent.glm.model.EngineBay;
 import melons.innocent.glm.model.Finishes;
@@ -29,6 +28,7 @@ import melons.innocent.glm.model.Santana;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Assembly;
 import melons.innocent.parts.core.Group;
+import melons.innocent.powertrain.petrol.EngineRange;
 
 import javax.imageio.ImageIO;
 import java.io.File;

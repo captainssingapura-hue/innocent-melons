@@ -71,8 +71,8 @@
             <artifactId>frame-axles</artifactId>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-diesel</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-diesel</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.frame</groupId>

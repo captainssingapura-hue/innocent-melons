@@ -5,7 +5,6 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.engine.BeltFigures;
 import melons.innocent.glm.existences.MotorcycleParts;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Made;

@@ -1,8 +1,8 @@
 package melons.innocent.frame.running;
 
 import melons.innocent.core.tick.Tick;
-import melons.innocent.frame.diesel.DieselBuild;
-import melons.innocent.frame.diesel.TruckBuilds;
+import melons.innocent.powertrain.diesel.DieselBuild;
+import melons.innocent.powertrain.diesel.TruckBuilds;
 import melons.innocent.sound.core.Fourier;
 import melons.innocent.sound.core.Playing;
 import melons.innocent.sound.core.Spectrum;

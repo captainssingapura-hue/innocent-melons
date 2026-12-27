@@ -4,7 +4,7 @@ import com.example.fxsuite.avatar.sound.Vehicle;
 import melons.innocent.glm.drive.Driven;
 import melons.innocent.glm.drive.Driver;
 import melons.innocent.glm.drive.Drivetrain;
-import melons.innocent.glm.engine.EngineFigures;
+import melons.innocent.powertrain.petrol.EngineFigures;
 
 import java.util.Locale;
 import java.util.Map;
