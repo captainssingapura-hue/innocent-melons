@@ -29,7 +29,7 @@ record Filled(Ground ground, Study study, byte[] of, List<String> gaps) {
     Filled(final Ground ground, final Study study) {
         this(ground, study, new byte[ground.cells()], new ArrayList<>());
         for (int cell = 0; cell < of.length; cell++) {
-            of[cell] = ground.metres()[cell] < 0 ? SEA : 0;
+            of[cell] = ground.sea(cell) ? SEA : 0;
         }
         study.borders().forEach(this::wall);
         for (int number = 0; number < study.regions().size(); number++) {

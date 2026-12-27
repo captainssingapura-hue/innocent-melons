@@ -15,7 +15,7 @@ record Waters(Ground ground) {
         final boolean[] met = new boolean[cells];
         final Lowest next = new Lowest();
         for (int cell = 0; cell < cells; cell++) {
-            if (ground.edge(cell) || ground.metres()[cell] < 0) {
+            if (ground.edge(cell) || ground.sea(cell)) {
                 to[cell] = -1;
                 met[cell] = true;
                 next.add(ground.metres()[cell], cell);
@@ -44,7 +44,7 @@ record Waters(Ground ground) {
         for (int one = order.length - 1; one >= 0; one--) {
             final int cell = order[one];
             drained[cell] += (float) (Ground.KM * Ground.KM * ground.narrow(cell));
-            if (to[cell] >= 0 && ground.metres()[to[cell]] >= 0) {
+            if (to[cell] >= 0 && !ground.sea(to[cell])) {
                 drained[to[cell]] += drained[cell];
             }
         }

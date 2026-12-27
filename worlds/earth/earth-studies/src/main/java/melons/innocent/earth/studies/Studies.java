@@ -7,6 +7,6 @@ public record Studies() {
 
     /** All of them. */
     public List<Study> all() {
-        return List.of(new NortheastChina().study(), new SouthChina().study());
+        return List.of(new China().study());
     }
 }
