@@ -1,0 +1,145 @@
+package melons.innocent.earth.studies;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+/** The regions of Korea. Ground, warmth, rain and ice are from general knowledge, and rough. */
+record KoreaRegions() {
+
+    /** All of them. */
+    List<Region> all() {
+        return Stream.of(first(), second(), third()).flatMap(List::stream).toList();
+    }
+
+    private List<Region> first() {
+        return List.of(
+                new Region("Gaema plateau", "Park",
+                        new Line(40.7, 127.6).spots(),
+                        "very old gneiss and granite, worn level and lifted, cut by the rivers",
+                        new Climate(-17, -14, 20, 650),
+                        "glaciers on the highest tops of its edge",
+                        List.of("high plateau", "deep valleys", "valley basins"),
+                        List.of(), 0x8fa08c),
+                new Region("Paektu lavas", "Park",
+                        new Line(41.7, 128.4).spots(),
+                        "basalt sheets round a volcano of paler rock",
+                        new Climate(-18, -17, 16.5, 900),
+                        "glaciers round the summit",
+                        List.of("lava plateau", "volcanic cone"),
+                        List.of(), 0xc4786e),
+                new Region("Hamgyong mountains", "Park",
+                        new Line(41.3, 129.1).spots(),
+                        "very old gneiss and granite",
+                        new Climate(-14, -9, 17, 750),
+                        "glaciers on the highest tops",
+                        List.of("sharp ridges and deep valleys"),
+                        List.of("ice-carved peaks"), 0x7a8c9c),
+                new Region("Northeastern coast and Tumen hills", "Park, who has it in four",
+                        new Line(41, 129.35, 42.6, 130.2).spots(),
+                        "granite, coal beds and slate, younger lavas in a sunken belt",
+                        new Climate(-8, -5, 20, 650),
+                        "none",
+                        List.of("low rounded hills", "rocky coast", "valley basins"),
+                        List.of("lava plateau"), 0xb4b890),
+                new Region("Hamhung coast", "Park",
+                        new Line(39.85, 127.5).spots(),
+                        "gneiss and granite, river gravel and sand on the plains",
+                        new Climate(-6, -3.5, 23, 900),
+                        "none",
+                        List.of("small coastal plains", "ridges and valleys"),
+                        List.of("lagoons and sand bars"), 0xc8c89c),
+                new Region("Northern Pyongan mountains", "Park",
+                        new Line(40.5, 125.8).spots(),
+                        "gneiss and granite, in ranges running west-southwest",
+                        new Climate(-13, -8, 23, 1100),
+                        "none",
+                        List.of("ridges and valleys", "valley basins"),
+                        List.of(), 0x88a880));
+    }
+
+    private List<Region> second() {
+        return List.of(
+                new Region("Eastern Pyongan and Hwanghae mountains", "Park, who has it in two",
+                        new Line(39.3, 126.6).spots(),
+                        "limestone, slate and quartzite, gneiss",
+                        new Climate(-10, -6, 23, 1100),
+                        "none",
+                        List.of("ridges and valleys", "valley basins"),
+                        List.of("caves and sinkholes", "lava plateau"), 0xa0a47c),
+                new Region("Western plains of Pyongan and Hwanghae", "Park, who has it in seven",
+                        new Line(39.05, 125.7).spots(),
+                        "worn-down gneiss, slate and limestone, silt by the rivers and tidal mud",
+                        new Climate(-8, -4, 24.5, 900),
+                        "none",
+                        List.of("low rounded hills", "flat plain", "tidal flats"),
+                        List.of("caves and sinkholes"), 0xd8d49c),
+                new Region("Chugaryeong rift", "Park",
+                        new Line(38.3, 127.25).spots(),
+                        "granite worn into a trough, basalt poured along it",
+                        new Climate(-7, -4, 24.5, 1350),
+                        "none",
+                        List.of("long narrow valley", "lava plateau"),
+                        List.of("canyons"), 0xc88c78),
+                new Region("Taebaek mountains", "Park",
+                        new Line(37.6, 128.4).spots(),
+                        "granite and gneiss; limestone in the south",
+                        new Climate(-7, 0, 22.5, 1350),
+                        "none",
+                        List.of("ridges and valleys", "valley basins"),
+                        List.of("high flat remnants", "caves and sinkholes", "rocky coast"), 0x7c9c94),
+                new Region("Gyeonggi hills and plains", "Park, who has it in four",
+                        new Line(37.3, 127.2, 37.7, 126.45).spots(),
+                        "gneiss and granite worn low, silt by the rivers and tidal mud",
+                        new Climate(-4, -1.5, 25.3, 1350),
+                        "none",
+                        List.of("low rounded hills", "flat plain", "tidal flats"),
+                        List.of("bare granite domes"), 0xd4c890),
+                new Region("Charyeong hills and Geum basin", "Park, who has it in five",
+                        new Line(36.6, 127.2).spots(),
+                        "gneiss and granite, slate",
+                        new Climate(-2.5, -0.5, 25.5, 1300),
+                        "none",
+                        List.of("low rounded hills", "valley basins"),
+                        List.of("tidal flats", "drowned valleys"), 0xb8bc84));
+    }
+
+    private List<Region> third() {
+        return List.of(
+                new Region("Honam plains", "Park, who has it in three",
+                        new Line(35.6, 126.85).spots(),
+                        "granite worn low, silt by the rivers and tidal mud",
+                        new Climate(-0.5, 1.5, 26.3, 1320),
+                        "none",
+                        List.of("flat plain", "low rounded hills", "tidal flats"),
+                        List.of(), 0xe0dca4),
+                new Region("Sobaek mountains and Jinan plateau", "Park, who has it in three",
+                        new Line(35.7, 127.55).spots(),
+                        "gneiss and granite; a basin of lava, ash and conglomerate at Jinan",
+                        new Climate(-4, 0, 24, 1400),
+                        "none",
+                        List.of("ridges and valleys", "valley basins", "high plateau"),
+                        List.of("pillars of conglomerate"), 0x90a888),
+                new Region("Yeongnam basin", "Park",
+                        new Line(36, 128.6).spots(),
+                        "sandstone and mudstone laid down in lakes, lavas and granite through it",
+                        new Climate(-2.5, 2.5, 26, 1100),
+                        "none",
+                        List.of("valley basins", "low rounded hills", "ridges and valleys"),
+                        List.of("flat plain"), 0xd0b088),
+                new Region("Southern coast and islands", "Park, who has it in two",
+                        new Line(34.95, 128.3, 34.88, 128.62, 35.11, 129.02, 34.82, 127.92, 34.47, 126.25,
+                                34.35, 126.7, 34.6, 126.6).spots(),
+                        "lavas and tuff, granite, lake sandstone",
+                        new Climate(1, 4, 25.5, 1600),
+                        "none",
+                        List.of("drowned valleys", "islands", "ridges and valleys"),
+                        List.of("tidal flats"), 0x94b4a4),
+                new Region("Jeju", "Park",
+                        new Line(33.4, 126.55).spots(),
+                        "basalt round a volcano of paler rock",
+                        new Climate(5, 7, 26, 1800),
+                        "none",
+                        List.of("shield volcano", "cinder cones"),
+                        List.of("lava tubes"), 0xbc7c80));
+    }
+}

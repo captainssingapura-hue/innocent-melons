@@ -24,6 +24,8 @@ record Filled(Ground ground, Study study, byte[] of, List<String> gaps) {
     private static final byte OUTSIDE = -1;
     private static final byte WALL = -2;
     private static final byte SEA = -3;
+    /** So many cells shut in by borders are what was left over between two; more are land the study is not about. */
+    private static final int LITTLE = 1_000;
 
     /** That of {@code study}. */
     Filled(final Ground ground, final Study study) {
@@ -40,6 +42,14 @@ record Filled(Ground ground, Study study, byte[] of, List<String> gaps) {
         for (int cell = 0; cell < of.length; cell++) {
             if (ground.edge(cell) && of[cell] == 0) {
                 spread(cell, OUTSIDE);
+            }
+        }
+        for (int cell = 0; cell < of.length; cell++) {
+            if (of[cell] == 0) {
+                final List<Integer> shutIn = spread(cell, OUTSIDE);
+                if (shutIn.size() <= LITTLE) {
+                    shutIn.forEach(one -> of[one] = WALL);
+                }
             }
         }
         closed();
@@ -62,28 +72,26 @@ record Filled(Ground ground, Study study, byte[] of, List<String> gaps) {
             }
         } else if (of[seed] != 0) {
             gaps.add(region.name() + " has a seed " + (of[seed] == SEA ? "in the sea" : "on a border"));
-        } else if (spread(seed, (byte) (number + 1))) {
+        } else if (spread(seed, (byte) (number + 1)).stream().anyMatch(ground::edge)) {
             gaps.add(region.name() + " runs out of the study");
         }
     }
 
-    /** All that is joined to a cell taken, and whether that goes to the edge of the ground. */
-    private boolean spread(final int from, final byte taken) {
-        final Deque<Integer> next = new ArrayDeque<>(List.of(from));
+    /** All that is joined to a cell taken, and which cells those are. */
+    private List<Integer> spread(final int from, final byte taken) {
+        final List<Integer> all = new ArrayList<>(List.of(from));
         of[from] = taken;
-        boolean edge = false;
-        while (!next.isEmpty()) {
-            final int cell = next.remove();
-            edge |= ground.edge(cell);
+        for (int next = 0; next < all.size(); next++) {
+            final int cell = all.get(next);
             for (final int[] way : FOUR) {
                 final int beside = ground.beside(cell, way[0], way[1]);
                 if (beside >= 0 && of[beside] == 0) {
                     of[beside] = taken;
-                    next.add(beside);
+                    all.add(beside);
                 }
             }
         }
-        return edge;
+        return all;
     }
 
     /** The cells under the borders, and what little is shut in between two of them, given to the nearest region. */
@@ -98,7 +106,7 @@ record Filled(Ground ground, Study study, byte[] of, List<String> gaps) {
             final int cell = next.remove();
             for (final int[] way : FOUR) {
                 final int beside = ground.beside(cell, way[0], way[1]);
-                if (beside >= 0 && (of[beside] == 0 || of[beside] == WALL)) {
+                if (beside >= 0 && of[beside] == WALL) {
                     of[beside] = of[cell];
                     next.add(beside);
                 }

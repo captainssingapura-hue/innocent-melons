@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * The land round a study, in cells a minute of latitude and longitude each way, by rows from the north-west: whatever
@@ -30,9 +31,10 @@ record Ground(double north, double west, int rows, int columns, float[] metres, 
 
     private static final double ROUND = 1.5;
 
-    /** That round {@code study}, as high as {@code relief} says. */
+    /** That round {@code study}, its borders and the islands they do not go round, as high as {@code relief} says. */
     Ground(final Study study, final Relief relief) {
-        this(relief, study.borders().stream().flatMap(border -> border.line().stream()).toList());
+        this(relief, Stream.concat(study.borders().stream().flatMap(border -> border.line().stream()), study.regions()
+                .stream().flatMap(region -> region.seeds().stream())).toList());
     }
 
     private Ground(final Relief relief, final List<Spot> spots) {

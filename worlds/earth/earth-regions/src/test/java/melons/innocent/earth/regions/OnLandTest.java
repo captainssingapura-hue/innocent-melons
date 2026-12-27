@@ -10,6 +10,7 @@ import melons.innocent.earth.studies.Study;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -75,6 +76,48 @@ class OnLandTest {
         final OnLand there = new OnLand(drawn, low);
         assertEquals("south plain", there.at(hollow).orElseThrow().name());
         assertEquals(List.of(), there.gaps());
+    }
+
+    /** Land shut in by borders that is no region's, as Korea is by China's rivers and the sea, stays no region's. */
+    @Test
+    void landTheStudyIsNotAboutIsLeftOut() {
+        final List<Region> two = drawn.regions().stream().filter(region -> !region.name().equals("south plain"))
+                .toList();
+        final OnLand there = new OnLand(new Study("less", "nothing", drawn.middle(), drawn.wide(), drawn.borders(), two,
+                List.of(), List.of()), made);
+        assertTrue(there.at(new Spot(0, 11)).isEmpty());
+        assertEquals("north plain", there.at(new Spot(2, 11)).orElseThrow().name());
+    }
+
+    /** An island far outside every border is looked at too, and is its region's as far as the sea. */
+    @Test
+    void anIslandBeyondTheBordersIsFound() {
+        final Spot island = new Spot(1, 20);
+        final Relief wide = new Relief() {
+
+            @Override
+            public double metres(final double north, final double east, final double apart) {
+                final boolean sea = east > 14 && new Spot(north, east).km(island) > 30;
+                return sea ? -100 : Math.max(10, made.metres(north, east, apart));
+            }
+
+            @Override
+            public boolean known() {
+                return true;
+            }
+
+            @Override
+            public int finest() {
+                return made.finest();
+            }
+        };
+        final Region far = made.region("far", 1, 20);
+        final OnLand there = new OnLand(new Study("with an island", "nothing", drawn.middle(), drawn.wide(), drawn
+                .borders(), Stream.concat(drawn.regions().stream(), Stream.of(far)).toList(), List.of(), List.of()),
+                wide);
+        assertEquals("far", there.at(island).orElseThrow().name());
+        assertEquals(List.of(), there.gaps());
+        assertTrue(there.at(new Spot(1, 17)).isEmpty());
     }
 
     /** Where borders were drawn to meet they meet, wherever that is now. */
