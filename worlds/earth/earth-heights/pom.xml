@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.earth</groupId>
+        <artifactId>earth</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>earth-heights</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        How high the whole Earth is, land and the bed of the sea: the published file read once and kept as plain metres,
+        fine and ever coarser, so that any part of the globe is had at once however far off it is seen from. The files are
+        kept in the user's home, never here; without them the Earth is told as not measured.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.earth</groupId>
+            <artifactId>earth-globe</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <!-- mvn -pl worlds/earth/earth-heights exec:java makes the heights out of the published file -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>melons.innocent.earth.heights.MakeHeights</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
