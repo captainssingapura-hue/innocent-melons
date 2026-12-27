@@ -31,6 +31,9 @@ record Fitted(Ground ground) {
 
     /** {@code study} so. */
     Study of(final Study study) {
+        if (study.borders().isEmpty()) {
+            return study;
+        }
         final Following following = new Following(ground);
         final Joints joints = new Joints(ground, following, study.borders());
         final List<Border> rivers = brought(study.borders().stream().filter(border -> border.follows() == Follows.RIVER)
