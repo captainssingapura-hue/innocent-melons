@@ -24,7 +24,7 @@ public final class OnLand implements Tint {
         }
         final Ground ground = new Ground(drawn, relief);
         this.study = new Fitted(ground).of(drawn);
-        this.filled = new Filled(ground, study);
+        this.filled = new Filled(ground, study).bare();
     }
 
     /** The study with its borders brought to the land. */

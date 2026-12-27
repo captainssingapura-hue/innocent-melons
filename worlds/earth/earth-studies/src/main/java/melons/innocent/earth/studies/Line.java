@@ -10,16 +10,16 @@ import java.util.stream.IntStream;
  *
  * @param northEast them
  */
-record Line(double... northEast) {
+public record Line(double... northEast) {
 
-    Line {
+    public Line {
         if (northEast.length % 2 != 0) {
             throw new IllegalArgumentException("a spot is so far north and so far east: one number is alone");
         }
     }
 
     /** The spots. */
-    List<Spot> spots() {
+    public List<Spot> spots() {
         return IntStream.range(0, northEast.length / 2).mapToObj(spot -> new Spot(northEast[2 * spot],
                 northEast[2 * spot + 1])).toList();
     }

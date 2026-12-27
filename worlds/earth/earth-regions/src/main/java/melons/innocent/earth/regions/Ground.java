@@ -30,23 +30,14 @@ record Ground(double north, double west, int rows, int columns, float[] metres, 
     /** How many kilometres a cell is from north to south. */
     static final double KM = Math.toRadians(1.0 / TO_A_DEGREE) * Spot.RADIUS_KM;
 
-    private static final double ROUND = 1.5;
-
     /** That round {@code study}, its borders and the islands they do not go round, as high as {@code relief} says. */
     Ground(final Study study, final Relief relief) {
-        this(relief, Stream.concat(study.borders().stream().flatMap(border -> border.line().stream()), study.regions()
-                .stream().flatMap(region -> region.seeds().stream())).toList());
+        this(relief, new Extent(Stream.concat(study.borders().stream().flatMap(border -> border.line().stream()), study
+                .regions().stream().flatMap(region -> region.seeds().stream())).toList()));
     }
 
-    private Ground(final Relief relief, final List<Spot> spots) {
-        this(relief, Math.ceil(spots.stream().mapToDouble(Spot::north).max().orElseThrow() + ROUND), Math.floor(spots
-                .stream().mapToDouble(Spot::east).min().orElseThrow() - ROUND), spots);
-    }
-
-    private Ground(final Relief relief, final double north, final double west, final List<Spot> spots) {
-        this(north, west, (int) Math.ceil(north - spots.stream().mapToDouble(Spot::north).min().orElseThrow() + ROUND)
-                * TO_A_DEGREE, (int) Math.ceil(spots.stream().mapToDouble(Spot::east).max().orElseThrow() + ROUND
-                - west) * TO_A_DEGREE, relief);
+    private Ground(final Relief relief, final Extent extent) {
+        this(extent.north(), extent.west(), extent.down() * TO_A_DEGREE, extent.across() * TO_A_DEGREE, relief);
     }
 
     /** That of so many rows and columns, as high as {@code relief} says. */
@@ -67,6 +58,11 @@ record Ground(double north, double west, int rows, int columns, float[] metres, 
             sea.set(one, hollows.water(spot.north(), spot.east(), metres[one]));
         }
         sea.or(new Sea(rows, columns, over).cells());
+    }
+
+    /** The same cells, but not how high they are or whether they are the sea: to be kept, not worked on. */
+    Ground bare() {
+        return new Ground(north, west, rows, columns, new float[0], new BitSet());
     }
 
     /** How many cells there are. */

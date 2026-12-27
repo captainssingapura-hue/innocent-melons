@@ -27,6 +27,13 @@ class HollowsTest {
     }
 
     @Test
+    void aSeaBehindNarrowStraitsIsASea() {
+        assertTrue(hollows.water(43, 34, -2_100));
+        assertEquals(-2_100, hollows.over(43, 34, -2_100));
+        assertFalse(hollows.water(43, 34, 12));
+    }
+
+    @Test
     void theOceanAndTheHighLandAreAsTheyWere() {
         assertEquals(-20, hollows.over(54, 5, -20));
         assertFalse(hollows.water(54, 5, -20));

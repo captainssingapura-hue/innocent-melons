@@ -1,8 +1,6 @@
 package melons.innocent.earth.regions;
 
-import java.util.ArrayDeque;
 import java.util.BitSet;
-import java.util.Deque;
 import java.util.stream.IntStream;
 
 /**
@@ -18,12 +16,12 @@ record Sea(int rows, int columns, float[] metres) {
     /** Them. */
     BitSet cells() {
         final BitSet sea = new BitSet(metres.length);
-        final Deque<Integer> next = new ArrayDeque<>();
+        final Reached next = new Reached();
         IntStream.concat(IntStream.range(0, columns).flatMap(column -> IntStream.of(column, (rows - 1) * columns
                 + column)), IntStream.range(0, rows).flatMap(row -> IntStream.of(row * columns, row * columns + columns
                 - 1))).forEach(cell -> met(cell, sea, next));
-        while (!next.isEmpty()) {
-            final int cell = next.remove();
+        for (int one = 0; one < next.size(); one++) {
+            final int cell = next.get(one);
             final int column = cell % columns;
             met(cell - columns, sea, next);
             met(cell + columns, sea, next);
@@ -33,7 +31,7 @@ record Sea(int rows, int columns, float[] metres) {
         return sea;
     }
 
-    private void met(final int cell, final BitSet sea, final Deque<Integer> next) {
+    private void met(final int cell, final BitSet sea, final Reached next) {
         if (cell >= 0 && cell < metres.length && metres[cell] < 0 && !sea.get(cell)) {
             sea.set(cell);
             next.add(cell);

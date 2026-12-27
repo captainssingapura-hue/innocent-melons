@@ -13,7 +13,7 @@ import java.util.stream.IntStream;
  */
 record Drawn(List<Spot> line) {
 
-    /** Nearer together than cells are, so that the line has no hole. */
+    /** Nearer together than cells are, so that the line has no hole; far north they are narrower than high. */
     private static final double STEP = 0.3;
 
     /** Its straight pieces, in turn. */
@@ -24,7 +24,9 @@ record Drawn(List<Spot> line) {
     /** The cells of the ground it goes over, with none left out between two. */
     IntStream over(final Ground ground) {
         return legs().stream().flatMapToInt(leg -> {
-            final int steps = (int) Math.ceil(leg.km() / Ground.KM / STEP) + 1;
+            final double narrow = Math.min(ground.narrow(ground.cell(leg.at(0))), ground.narrow(ground.cell(leg
+                    .at(1))));
+            final int steps = (int) Math.ceil(leg.km() / Ground.KM / narrow / STEP) + 1;
             return IntStream.rangeClosed(0, steps).map(step -> ground.cell(leg.at((double) step / steps)));
         });
     }
