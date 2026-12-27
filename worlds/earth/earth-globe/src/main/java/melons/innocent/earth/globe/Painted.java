@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 /**
  * A tile's picture: each spot in the colour of its height, land and bed of the sea, with the light from the north-west.
- * Where nothing is known of the heights it is one colour.
+ * Land in a hollow lower than the sea is land. Where nothing is known of the heights it is one colour.
  *
  * @param relief how high the Earth is
  * @param tint   what colour is laid over it
@@ -15,6 +15,7 @@ public record Painted(Relief relief, Tint tint) {
     private static final int[][] RAMP = {{-9_000, 0x2f5f8a}, {-5_000, 0x4f82ac}, {-3_000, 0x6b9cc2}, {-1_000, 0x8db7d4},
             {-200, 0xb2d2e4}, {-1, 0xc9e2ee}, {0, 0x9dbf8e}, {200, 0xb5cd98}, {500, 0xd5d8a2}, {1_000, 0xdcc78e},
             {2_000, 0xc6a273}, {3_500, 0xa98468}, {5_000, 0xcfc4bd}, {6_500, 0xffffff}};
+    private static final Hollows HOLLOWS = new Hollows();
     private static final int UNKNOWN = 0xffc6d6e0;
     private static final int OPAQUE = 0xff000000;
     /** How much of a colour laid over the land there is in what is seen. */
@@ -56,8 +57,10 @@ public record Painted(Relief relief, Tint tint) {
             for (int column = 0; column < size; column++) {
                 final int at = (row + 1) * wide + column + 1;
                 final double slope = (metres[at + 1] - metres[at - 1] + metres[at + wide] - metres[at - wide]) / dot;
-                picture[row * size + column] = lit(over(colour(metres[at]), tint.colour(tile.north()
-                        - row * apart, tile.west() + column * apart)), slope / steep);
+                final double north = tile.north() - row * apart;
+                final double east = tile.west() + column * apart;
+                picture[row * size + column] = lit(over(colour(HOLLOWS.over(north, east, metres[at])), tint.colour(
+                        north, east)), slope / steep);
             }
         }
         return picture;

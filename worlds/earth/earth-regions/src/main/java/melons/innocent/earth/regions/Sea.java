@@ -11,7 +11,7 @@ import java.util.stream.IntStream;
  *
  * @param rows    how many rows the ground has
  * @param columns how many columns
- * @param metres  how high each cell is
+ * @param metres  how high each cell is over the water nearest to it
  */
 record Sea(int rows, int columns, float[] metres) {
 

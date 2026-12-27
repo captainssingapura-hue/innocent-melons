@@ -1,5 +1,6 @@
 package melons.innocent.earth.regions;
 
+import melons.innocent.earth.globe.Hollows;
 import melons.innocent.earth.globe.Relief;
 import melons.innocent.earth.globe.Spot;
 import melons.innocent.earth.studies.Study;
@@ -20,7 +21,7 @@ import java.util.stream.Stream;
  * @param rows    how many rows it has
  * @param columns how many columns
  * @param metres  how high each cell is over the sea
- * @param sea     which cells are the sea
+ * @param sea     which cells are the sea, or the water of a hollow lower than it
  */
 record Ground(double north, double west, int rows, int columns, float[] metres, BitSet sea) {
 
@@ -58,7 +59,14 @@ record Ground(double north, double west, int rows, int columns, float[] metres, 
                         + 0.5) * cell, cell);
             }
         });
-        sea.or(new Sea(rows, columns, metres).cells());
+        final Hollows hollows = new Hollows();
+        final float[] over = new float[metres.length];
+        for (int one = 0; one < over.length; one++) {
+            final Spot spot = spot(one);
+            over[one] = (float) hollows.over(spot.north(), spot.east(), metres[one]);
+            sea.set(one, hollows.water(spot.north(), spot.east(), metres[one]));
+        }
+        sea.or(new Sea(rows, columns, over).cells());
     }
 
     /** How many cells there are. */
