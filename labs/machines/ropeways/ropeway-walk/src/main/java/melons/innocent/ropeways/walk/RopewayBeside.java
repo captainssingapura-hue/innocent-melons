@@ -6,9 +6,9 @@ import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
+import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Looks;
-import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.bake.Gallery;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -97,8 +97,10 @@ public record RopewayBeside(RopewayInScene in, Vec3 paint, Clock clock) implemen
         final Surfaced surfaces = new Surfaced();
         final LineFormed line = new LineFormed(in.ropeway(), in.station(true));
         final Looked steel = looks.of(surfaces.of(new Materials.Gunmetal()));
-        final Shaped rope = new Shaped(card, laid, in.ropeway().rope(), false);
-        final Shaped towers = new Shaped(card, laid, line.steel(), true);
+        // the rope casts no shadow, and the towers and wheels do
+        final Whole rope = new Whole(card, laid, new Whole.Prepared(List.of(steel(steel, in.ropeway().rope()))), false);
+        final Whole towers = new Whole(card, laid, List.of(steel(steel, line.steel())));
+        final Copies once = card.copies(laid, 1).filled(List.of(laid.copied(new Mat4())));
         final CarrierFormed formed = new CarrierFormed(in.ropeway().lift().carrier());
         final List<Whole.Piece> pieces = formed.groups().stream().map(group -> new Whole.Piece(looks.of(surfaces.of(
                 group.of())), group.painted() ? paint : formed.plain(), group.mesh(), new Mat4())).toList();
@@ -143,8 +145,8 @@ public record RopewayBeside(RopewayInScene in, Vec3 paint, Clock clock) implemen
             @Override
             public void drawn(final Pass pass, final Camera camera) {
                 super.drawn(pass, camera);
-                steel.drawn(pass, rope, stands, camera, 1);
-                steel.drawn(pass, towers, stands, camera, 1);
+                rope.drawn(pass, camera, once, stands, 0);
+                towers.drawn(pass, camera, once, stands, 0);
                 carrier.drawn(pass, camera, copies);
                 for (int leaf = 0; leaf < doors.size(); leaf++) {
                     doors.get(leaf).drawn(pass, camera, slid.get(leaf));
@@ -172,9 +174,14 @@ public record RopewayBeside(RopewayInScene in, Vec3 paint, Clock clock) implemen
                 carrier.close();
                 rope.close();
                 towers.close();
+                once.close();
                 looks.close();
                 super.close();
             }
         };
+    }
+
+    private Whole.Piece steel(final Looked look, final Mesh form) {
+        return new Whole.Piece(look, new Vec3(1, 1, 1), form, new Mat4());
     }
 }

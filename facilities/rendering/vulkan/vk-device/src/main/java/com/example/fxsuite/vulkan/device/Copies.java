@@ -83,8 +83,8 @@ public final class Copies implements AutoCloseable {
         return each.size();
     }
 
-    /** Each copy as it was filled: for what keeps the things of a frame for rays. */
-    List<Filling> each() {
+    /** Each copy as it was filled: the very same list until they are filled again. */
+    public List<Filling> each() {
         return each;
     }
 

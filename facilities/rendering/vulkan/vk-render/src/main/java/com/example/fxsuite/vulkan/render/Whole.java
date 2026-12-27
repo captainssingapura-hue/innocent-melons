@@ -13,6 +13,7 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.index.Bounds;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -24,7 +25,7 @@ import java.util.Map;
  * colour, and wears one picture if any, lies together in it and is a draw. So it stands in the way of a ray as one
  * thing with its own bounds, and a ray that passes it by looks at none of it; what lies together is a group of it to a
  * ray as well, so a ray that meets it is answered in the colour and glow of the very part it met. What of it is seen
- * through is a mesh of its own, which casts no shadow.
+ * through is a mesh of its own, which casts no shadow. Where a picture shows none of it, it is not drawn on it.
  */
 public final class Whole implements AutoCloseable {
 
@@ -71,11 +72,11 @@ public final class Whole implements AutoCloseable {
      * A whole worked out and not yet on the card: its pieces lain together into the meshes it will be. Making one
      * touches no card, so it may be made on any thread, and only putting it on the card is left for the card's own.
      */
-    public record Prepared(int triangles, List<Lain> solid, List<Lain> clear) {
+    public record Prepared(int triangles, List<Lain> solid, List<Lain> clear, Bounds box) {
 
         public Prepared(final List<Piece> pieces) {
             this(pieces.stream().mapToInt(piece -> piece.mesh().triangles()).sum(), new Laying(pieces, false).lain(),
-                    new Laying(pieces, true).lain());
+                    new Laying(pieces, true).lain(), new Boxed(pieces).box());
         }
     }
 
@@ -107,6 +108,7 @@ public final class Whole implements AutoCloseable {
     private final List<List<Answered>> answers = new ArrayList<>();
     private final int triangles;
     private final boolean standing;
+    private final Reaches reaches;
 
     public Whole(final Card card, final Laid laid, final List<Piece> pieces) {
         this(card, laid, new Prepared(pieces), true);
@@ -119,6 +121,7 @@ public final class Whole implements AutoCloseable {
     public Whole(final Card card, final Laid laid, final Prepared prepared, final boolean standing) {
         this.triangles = prepared.triangles();
         this.standing = standing;
+        this.reaches = new Reaches(laid, prepared.box());
         try {
             prepared.solid().forEach(lain -> solid.add(new Lying(standing ? new Shaped(card, laid, lain.mesh(),
                     lain.draws().stream().map(Drawn::part).toList()) : new Shaped(card, laid, lain.mesh(), false),
@@ -141,6 +144,11 @@ public final class Whole implements AutoCloseable {
     public int draws() {
         return solid.stream().mapToInt(lying -> lying.draws().size()).sum()
                 + clear.stream().mapToInt(lying -> lying.draws().size()).sum();
+    }
+
+    /** The box round every one of {@code copies} of it, one at least, in the frame they are placed in. */
+    public Bounds within(final Copies copies) {
+        return reaches.of(copies);
     }
 
     /** It drawn as every one of {@code copies}, but what of it is seen through; or, gathered for rays, standing so. */
@@ -195,6 +203,9 @@ public final class Whole implements AutoCloseable {
 
     private void drawn(final Pass pass, final Camera camera, final Copies copies, final List<Lying> all,
                        final Mat4 stands, final int wears) {
+        if (all.isEmpty() || !reaches.seen(pass, camera, copies, stands)) {
+            return;
+        }
         for (final Lying lying : all) {
             for (final Drawn one : lying.draws()) {
                 final Filling told = one.alike().look().told(stands, camera, 1, one.alike().tint(), one

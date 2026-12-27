@@ -28,5 +28,15 @@
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-device</artifactId>
         </dependency>
+        <!-- the core engine: what is in view, and which of many things are -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-visibility</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
     </dependencies>
 </project>

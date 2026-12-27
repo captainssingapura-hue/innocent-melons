@@ -138,7 +138,8 @@ final class Strokes {
         moved(on.depths().image(), Move.TO_BE_DRAWN_AGAINST);
         begun(on.view(), on.depths().view(), on.width(), on.height(), sky, wide.isPresent());
         final Pass pass = new Pass(commands, frame, Optional.of(read), Optional.empty(),
-                wide.<Runnable>map(picture -> () -> picture.brought(commands, ground)), counting());
+                wide.<Runnable>map(picture -> () -> picture.brought(commands, ground)),
+                Optional.of((double) on.width() / on.height()), counting());
         drawn(pass, drawing);
     }
 
@@ -191,7 +192,7 @@ final class Strokes {
     void traced(final Sheet depths, final int size, final Filling frame, final Drawing with,
                 final Consumer<Pass> drawing) {
         against(depths, size);
-        final Pass pass = new Pass(commands, frame, Optional.empty(), Optional.of(with), counting());
+        final Pass pass = new Pass(commands, frame, with, counting());
         drawn(pass, drawing);
         moved(depths.image(), Move.TO_BE_LOOKED_UP);
     }
