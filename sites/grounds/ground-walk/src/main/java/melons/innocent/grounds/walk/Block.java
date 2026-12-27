@@ -18,7 +18,7 @@ import java.util.function.DoubleBinaryOperator;
  * each way is the land as it is; where the land is made finer than its points it opens on into tiles halved each way,
  * found only when the eye comes near and let go when it has gone far. All a block's layers are one thing on the card,
  * a mesh to each kind of ground, so a block is a few draws however high it is stacked. What is put on the card is
- * kept, as long as the block is.
+ * kept, as long as the block is, or until the land is covered otherwise and it is made again.
  */
 final class Block {
 
@@ -33,6 +33,8 @@ final class Block {
     private final List<Block> children = new ArrayList<>();
     private Optional<Future<BlockMaker.Worked>> working = Optional.empty();
     private boolean ready;
+    /** Of which covering of the land it was last made. */
+    private long covering;
     private double away;
     /** How many times nearer than it is it is taken to be ({@link Reach#nearer}). */
     private final double nearer;
@@ -148,11 +150,20 @@ final class Block {
         this.working = Optional.of(begun);
     }
 
-    void made(final Optional<Whole> now, final Copies placed) {
+    /** It on the card, of the {@code of}th covering of the land; what it was before is let go. */
+    void made(final Optional<Whole> now, final Copies placed, final long of) {
+        whole.ifPresent(Whole::close);
+        copies.ifPresent(Copies::close);
         this.working = Optional.empty();
         this.whole = now;
         this.copies = Optional.of(placed);
         this.ready = true;
+        this.covering = of;
+    }
+
+    /** Of which covering of the land it was last made. */
+    long covering() {
+        return covering;
     }
 
     double away() {

@@ -59,6 +59,7 @@ public final class LandPlace implements Place {
     private final double nearer;
     private Optional<Motion> moving = Optional.empty();
     private boolean settled;
+    private int toMake;
 
     public LandPlace(final Card card, final Laid laid, final Stacked land, final Optional<Engines> walking) {
         this(card, laid, land, walking, String.format("a basin, a plateau %.0f m up, a valley between",
@@ -144,6 +145,21 @@ public final class LandPlace implements Place {
         return (long) column << 32 | row;
     }
 
+    /**
+     * Has the land drawn as {@code other} from now on, which is the same shape covered otherwise ({@link
+     * Stacked#having}). Each block drawn is made again, the nearest first, and is as it was until then, so nothing is
+     * missing meanwhile; one not drawn is made again when it next is. On the card's thread.
+     */
+    public void covered(final Stacked other) {
+        maker.covered(other);
+        settled = false;
+    }
+
+    /** How many blocks the last view wanted made, or made again. */
+    public int toMake() {
+        return toMake;
+    }
+
     /** Has only the tiles drawn whose names pass; every tile, unless said. Blocks larger than a tile always are. */
     public void only(final Predicate<String> passes) {
         this.only = passes;
@@ -213,6 +229,7 @@ public final class LandPlace implements Place {
         final List<Block> wanted = new ArrayList<>();
         roots.forEach(root -> looked(root, camera.eye(), soon, wanted));
         settled = wanted.isEmpty() && maker.busy() == 0;
+        toMake = wanted.size();
         maker.wanted(wanted);
     }
 
@@ -226,6 +243,9 @@ public final class LandPlace implements Place {
             block.children().forEach(child -> looked(child, eye, soon, wanted));
         } else {
             shown.add(block);
+            if (!maker.current(block)) {
+                wanted.add(block);
+            }
             if (open) {
                 for (final Block child : block.children()) {
                     if (!child.ready()) {

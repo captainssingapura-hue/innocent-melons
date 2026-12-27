@@ -113,12 +113,21 @@ public final class Sampled implements Heights {
      */
     @Override
     public List<Still.Lying> waters(final DoubleBinaryOperator high) {
-        final List<Still.Lying> waters = new java.util.ArrayList<>(mapped ? new SeenWaters(place, seen).waters(high)
-                : List.of());
+        final List<Still.Lying> waters = new java.util.ArrayList<>(standing(high));
         if (!"false".equals(System.getProperty("land.streams"))) {
-            waters.addAll(new Streams(place, new MappedWaters(place).all()).waters(high));
+            waters.addAll(running(high));
         }
         return waters;
+    }
+
+    /** The water the land-cover map marks, alone. */
+    public List<Still.Lying> standing(final DoubleBinaryOperator high) {
+        return mapped ? new SeenWaters(place, seen).waters(high) : List.of();
+    }
+
+    /** The rivers and streams the map of the world has, alone. */
+    public List<Still.Lying> running(final DoubleBinaryOperator high) {
+        return new Streams(place, new MappedWaters(place).all()).waters(high);
     }
 
     /** A stand-in house for every few squares the cover map has as built on ({@code -Dland.houses=false}, none). */

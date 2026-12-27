@@ -28,6 +28,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * What makes a land's blocks for the picture, in two steps kept apart. A block is worked out on another thread: its
@@ -44,12 +45,16 @@ final class BlockMaker implements AutoCloseable {
     private static final double A_PICTURE = 2;
 
     /** A block worked out and not yet on the card: what it is drawn as, where its frame stands, and its layers. */
-    record Worked(Whole.Prepared prepared, Spot base, List<TileAt> layers) {
+    record Worked(Whole.Prepared prepared, Spot base, List<TileAt> layers, long covering) {
+    }
+
+    /** The land as it is covered now, and how many times it has been covered otherwise. */
+    private record Covered(Stacked land, long times) {
     }
 
     private final Card card;
     private final Laid laid;
-    private final Stacked land;
+    private final AtomicReference<Covered> covered;
     private final Meshed meshed;
     private final Map<Cover, Looked> looked = new HashMap<>();
     private final AtomicLong worked = new AtomicLong();
@@ -63,7 +68,7 @@ final class BlockMaker implements AutoCloseable {
     BlockMaker(final Card card, final Laid laid, final Stacked land, final Meshed meshed) {
         this.card = card;
         this.laid = laid;
-        this.land = land;
+        this.covered = new AtomicReference<>(new Covered(land, 0));
         this.meshed = meshed;
         // every look a land may want, asked of the card now, so nothing is asked of it from another thread
         for (final Ground ground : Ground.values()) {
@@ -104,6 +109,16 @@ final class BlockMaker implements AutoCloseable {
         }
     }
 
+    /** Has the land {@code other} from now on, the same shape covered otherwise: every block is to be made again. */
+    void covered(final Stacked other) {
+        covered.updateAndGet(was -> new Covered(other, was.times() + 1));
+    }
+
+    /** Whether a block on the card is of the land as it is covered now. */
+    boolean current(final Block block) {
+        return block.covering() == covered.get().times();
+    }
+
     /** How many blocks are being worked out, or wait to be put on the card. */
     int busy() {
         return working.size();
@@ -120,6 +135,8 @@ final class BlockMaker implements AutoCloseable {
      */
     Worked worked(final Block block) {
         final long began = System.nanoTime();
+        final Covered now = covered.get();
+        final Stacked land = now.land();
         final Relief finer = land.relief().finer(block.finer());
         final Stack stack = block.finer() > 0 ? new Stack(finer) : land.blocks(block.times());
         // a block finer than a tile is found only now: those of its layers the surface, or its skirts, are in
@@ -127,24 +144,24 @@ final class BlockMaker implements AutoCloseable {
                 + finer.side() / 2) / block.size()), (int) Math.round((block.along() + finer.deep() / 2)
                 / block.size()), finer.tile()) : block.layers();
         final Spot base = stack.corner(layers.getFirst());
-        final Map<Cover, List<Patch>> covered = new LinkedHashMap<>();
+        final Map<Cover, List<Patch>> grounds = new LinkedHashMap<>();
         for (final TileAt at : layers) {
             final Spot raised = new Spot(0, stack.corner(at).up() - base.up(), 0);
             for (final Sheet sheet : (block.finer() > 0 ? land.faces(at, finer) : land.faces(at, block.times()))
                     .sheets()) {
-                final List<Patch> all = covered.computeIfAbsent(sheet.cover(), cover -> new ArrayList<>());
+                final List<Patch> all = grounds.computeIfAbsent(sheet.cover(), cover -> new ArrayList<>());
                 sheet.patches().forEach(patch -> all.add(new Patch(patch.corners().stream().map(corner ->
                         corner.plus(raised)).toList(), patch.facings())));
             }
         }
         final List<Whole.Piece> pieces = new ArrayList<>();
-        covered.forEach((cover, patches) -> {
+        grounds.forEach((cover, patches) -> {
             if (!patches.isEmpty()) {
                 pieces.add(new Whole.Piece(looked.get(cover), new Vec3(cover.red(), cover.green(), cover.blue()),
                         meshed.formed(new Sheet(patches, cover)), new Mat4()));
             }
         });
-        final Worked done = new Worked(new Whole.Prepared(pieces), base, List.copyOf(layers));
+        final Worked done = new Worked(new Whole.Prepared(pieces), base, List.copyOf(layers), now.times());
         worked.addAndGet(System.nanoTime() - began);
         return done;
     }
@@ -159,7 +176,7 @@ final class BlockMaker implements AutoCloseable {
         block.laid(done.layers());
         block.made(done.prepared().triangles() == 0 ? Optional.empty() : Optional.of(new Whole(card, laid,
                 done.prepared(), true)), card.copies(laid, 1).filled(List.of(laid.copied(new Mat4(
-                new Vec3(base.across(), base.up(), base.along()))))));
+                new Vec3(base.across(), base.up(), base.along()))))), done.covering());
         made++;
         final long took = System.nanoTime() - began;
         sent += took;

@@ -36,9 +36,14 @@ public final class HousesDrawn implements AutoCloseable {
     private final Looks looks;
     private final int houses;
 
+    /** All the houses {@code land} knows of. */
     public HousesDrawn(final Card card, final Laid laid, final Relief land) {
+        this(card, laid, land.heights().map(heights -> heights.houses(land::high)).orElse(List.of()));
+    }
+
+    /** {@code all} the houses there are to be. */
+    public HousesDrawn(final Card card, final Laid laid, final List<Housed> all) {
         this.looks = new Looks(card, laid);
-        final List<Housed> all = land.heights().map(heights -> heights.houses(land::high)).orElse(List.of());
         this.houses = all.size();
         final Looked render = looks.of(new Surfaced().of(new Materials.Render()));
         final boolean stands = !"false".equals(System.getProperty("land.houses.shadows"));

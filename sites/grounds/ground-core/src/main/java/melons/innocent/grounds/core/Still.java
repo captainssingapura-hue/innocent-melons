@@ -25,8 +25,21 @@ public record Still(Relief land) {
     public record Lying(Spot middle, List<Wet> pieces) {
     }
 
-    /** The water of each pool of the land that has any. */
+    /** All of it: the water of each pool, and what the heights know of with no bed dug. */
     public List<Lying> waters() {
+        final List<Lying> all = new ArrayList<>(pools());
+        land.heights().ifPresent(heights -> all.addAll(outside(heights.waters(land::high))));
+        return all;
+    }
+
+    /** As many of {@code waters} as are not where a pool already has its own water. */
+    public List<Lying> outside(final List<Lying> waters) {
+        return waters.stream().filter(water -> land.pads().stream().noneMatch(pad -> pad.stands().isPresent() && pad
+                .holds(water.middle().across(), water.middle().along()))).toList();
+    }
+
+    /** The water of each pool of the land that has any. */
+    public List<Lying> pools() {
         final List<Lying> all = new ArrayList<>();
         for (final Dug pad : land.pads()) {
             if (pad.stands().isPresent()) {
@@ -39,10 +52,6 @@ public record Still(Relief land) {
                 }
             }
         }
-        // and what the heights know of with no bed dug, but where a pool already has its own water
-        land.heights().ifPresent(heights -> heights.waters(land::high).stream().filter(water -> land.pads().stream()
-                .noneMatch(pad -> pad.stands().isPresent() && pad.holds(water.middle().across(), water.middle()
-                        .along()))).forEach(all::add));
         return all;
     }
 

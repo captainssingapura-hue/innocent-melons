@@ -5,8 +5,7 @@ import com.example.fxsuite.texture.materials.Surfaced;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.device.Pass;
-import com.example.fxsuite.vulkan.form.Forming;
-import com.example.fxsuite.vulkan.form.Mesh;
+
 import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -37,7 +36,7 @@ public final class PoolsDrawn implements AutoCloseable {
         this.looks = new Looks(card, laid);
         for (final Still.Lying water : new Still(land).waters()) {
             final Whole.Piece piece = new Whole.Piece(looks.of(new Surfaced().of(new Materials.LakeWater())), new Vec3(
-                    1, 1, 1), formed(water), new Mat4());
+                    1, 1, 1), new WaterFormed(water).mesh(), new Mat4());
             final Spot middle = water.middle();
             drawn.add(new Drawn(new Whole(card, laid, List.of(piece)), card.copies(laid, 1).filled(List.of(laid
                     .copied(new Mat4(new Vec3(middle.across(), middle.up(), middle.along())))))));
@@ -49,24 +48,6 @@ public final class PoolsDrawn implements AutoCloseable {
         return drawn.size();
     }
 
-    /** A pool's water as a mesh round its middle: no card is asked. */
-    public Mesh formed(final Still.Lying water) {
-        final Forming forming = new Forming(new Vec3(0, 0, 0));
-        final Vec3 up = new Vec3(0, 1, 0);
-        for (final Still.Wet wet : water.pieces()) {
-            int first = -1;
-            for (int corner = 0; corner < wet.corners().size(); corner++) {
-                final Spot at = wet.corners().get(corner).minus(water.middle());
-                final int point = forming.point(new Vec3(at.across(), at.up(), at.along()), up, new Vec3(at.across(), at
-                        .along(), wet.deep().get(corner)));
-                first = corner == 0 ? point : first;
-            }
-            for (int corner = 1; corner + 1 < wet.corners().size(); corner++) {
-                forming.faced(first, first + corner, first + corner + 1);
-            }
-        }
-        return forming.formed();
-    }
 
     /** The water, after everything that is not seen through. */
     public void seenThrough(final Pass pass, final Camera camera) {
