@@ -35,7 +35,8 @@ public record Relief(double side, double deep, double tile, double apart, double
                      List<Dug> pads, Optional<Heights> heights, int grown) implements Scalar {
 
     public Relief {
-        pads = List.copyOf(pads);
+        // found by where they are; kept as they are by a land that is this one in other tiles
+        pads = pads instanceof Cuts cuts ? cuts : new Cuts(pads);
     }
 
     /**
@@ -177,7 +178,7 @@ public record Relief(double side, double deep, double tile, double apart, double
     /** How high the land is at the spot so far across and along, with whatever is cut into it. */
     public double high(final double across, final double along) {
         double high = natural(across, along);
-        for (final Dug pad : pads) {
+        for (final Dug pad : ((Cuts) pads).by(across, along)) {
             high = Math.min(high, pad.high(across, along));
         }
         return high;
