@@ -7,7 +7,7 @@
     <parent>
         <groupId>melons.innocent.road</groupId>
         <artifactId>road</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </parent>
 
     <artifactId>road-sections</artifactId>
@@ -28,7 +28,7 @@
         <dependency>
             <groupId>melons.innocent.math</groupId>
             <artifactId>math-exactness</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>

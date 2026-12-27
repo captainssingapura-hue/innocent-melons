@@ -7,7 +7,7 @@
     <parent>
         <groupId>melons.innocent.plants</groupId>
         <artifactId>plants-lab</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </parent>
 
     <artifactId>plants-walk</artifactId>
@@ -44,19 +44,19 @@
         <dependency>
             <groupId>melons.innocent.road</groupId>
             <artifactId>road-surface</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <!-- the core engine: how sharply a thing is seen as its observer moves -->
         <dependency>
             <groupId>melons.innocent.core</groupId>
             <artifactId>core-visibility</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <!-- the curves a road is smoothed by -->
         <dependency>
             <groupId>melons.innocent.math</groupId>
             <artifactId>math-curves</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

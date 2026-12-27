@@ -6,7 +6,7 @@
 
     <groupId>com.example.fxsuite</groupId>
     <artifactId>fxsuite-life-body-vulkan</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>jar</packaging>
 
     <description>
@@ -21,8 +21,8 @@
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <vulkan.version>0.1.0-SNAPSHOT</vulkan.version>
-        <lab.version>0.1.0-SNAPSHOT</lab.version>
+        <vulkan.version>0.1.0</vulkan.version>
+        <lab.version>0.1.0</lab.version>
         <!-- which bench exec:java opens: BodyBench, or soft.SoftBench -->
         <bench.main>BodyBench</bench.main>
         <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
@@ -34,7 +34,7 @@
         <dependency>
             <groupId>com.example.fxsuite</groupId>
             <artifactId>fxsuite-life-body-shop</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <!-- what it is drawn in: the material lab's tissues -->
         <dependency>
@@ -57,7 +57,7 @@
         <dependency>
             <groupId>melons.innocent.tools</groupId>
             <artifactId>bench-kit</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

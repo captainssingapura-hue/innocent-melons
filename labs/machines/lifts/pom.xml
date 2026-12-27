@@ -6,7 +6,7 @@
 
     <groupId>melons.innocent.lifts</groupId>
     <artifactId>lifts</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
 
     <description>
@@ -18,9 +18,9 @@
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <core.version>0.1.0-SNAPSHOT</core.version>
-        <vulkan.version>0.1.0-SNAPSHOT</vulkan.version>
-        <lab.version>0.1.0-SNAPSHOT</lab.version>
+        <core.version>0.1.0</core.version>
+        <vulkan.version>0.1.0</vulkan.version>
+        <lab.version>0.1.0</lab.version>
         <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
         <excludedGroups>slow</excludedGroups>
     </properties>

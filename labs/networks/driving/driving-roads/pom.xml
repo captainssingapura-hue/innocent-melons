@@ -7,7 +7,7 @@
     <parent>
         <groupId>melons.innocent.driving</groupId>
         <artifactId>driving</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </parent>
 
     <artifactId>driving-roads</artifactId>
@@ -32,22 +32,22 @@
         <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-bench</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>com.example.fxsuite.texture</groupId>
             <artifactId>tx-materials</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.glm</groupId>
             <artifactId>glm-test-drive</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.plants</groupId>
             <artifactId>plants-walk</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
     </dependencies>
 

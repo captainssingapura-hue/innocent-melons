@@ -6,7 +6,7 @@
 
     <groupId>melons.innocent.beijing</groupId>
     <artifactId>beijing</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
 
     <description>
@@ -18,7 +18,7 @@
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <road.version>0.1.0-SNAPSHOT</road.version>
+        <road.version>0.1.0</road.version>
         <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
         <excludedGroups>slow</excludedGroups>
     </properties>

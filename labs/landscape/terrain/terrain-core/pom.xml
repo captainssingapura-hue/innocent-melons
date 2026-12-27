@@ -7,7 +7,7 @@
     <parent>
         <groupId>melons.innocent.terrain</groupId>
         <artifactId>terrain</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </parent>
 
     <artifactId>terrain-core</artifactId>
@@ -41,12 +41,12 @@
         <dependency>
             <groupId>melons.innocent.math</groupId>
             <artifactId>math-fingerprint</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.math</groupId>
             <artifactId>math-exactness</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>

@@ -6,7 +6,7 @@
 
     <groupId>com.example.fxsuite</groupId>
     <artifactId>fxsuite-life-body-shop</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>jar</packaging>
 
     <description>
@@ -37,24 +37,24 @@
         <dependency>
             <groupId>com.example.fxsuite</groupId>
             <artifactId>fxsuite-math-form</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.math</groupId>
             <artifactId>math-curves</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <!-- what exists: the kinds of thing worn, each piece of the wardrobe tagged with its kind -->
         <dependency>
             <groupId>com.example.fxsuite</groupId>
             <artifactId>fxsuite-existence</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <!-- what is made ahead and kept, filed as the trees are: the shelled robot, dear to make -->
         <dependency>
             <groupId>com.example.fxsuite</groupId>
             <artifactId>fxsuite-baked</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <!-- what kind of object each thing is: the stateless bones, the immutable values -->
         <dependency>

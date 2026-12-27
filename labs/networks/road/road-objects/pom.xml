@@ -7,7 +7,7 @@
     <parent>
         <groupId>melons.innocent.road</groupId>
         <artifactId>road</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </parent>
 
     <artifactId>road-objects</artifactId>
@@ -21,7 +21,7 @@
     </description>
 
     <properties>
-        <core.version>0.1.0-SNAPSHOT</core.version>
+        <core.version>0.1.0</core.version>
         <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
         <excludedGroups>slow</excludedGroups>
     </properties>

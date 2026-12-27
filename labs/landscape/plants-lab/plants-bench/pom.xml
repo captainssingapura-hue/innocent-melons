@@ -7,7 +7,7 @@
     <parent>
         <groupId>melons.innocent.plants</groupId>
         <artifactId>plants-lab</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </parent>
 
     <artifactId>plants-bench</artifactId>
@@ -40,7 +40,7 @@
         <dependency>
             <groupId>melons.innocent.tools</groupId>
             <artifactId>bench-kit</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

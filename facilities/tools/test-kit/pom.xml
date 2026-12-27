@@ -6,7 +6,7 @@
 
     <groupId>melons.innocent.testkit</groupId>
     <artifactId>test-kit</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
 
     <description>
@@ -20,10 +20,10 @@
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- the renderer and its bench, the material lab and the places: the one place each one's version is said -->
-        <vulkan.version>0.1.0-SNAPSHOT</vulkan.version>
-        <lab.version>0.1.0-SNAPSHOT</lab.version>
-        <places.version>0.1.0-SNAPSHOT</places.version>
-        <core.version>0.1.0-SNAPSHOT</core.version>
+        <vulkan.version>0.1.0</vulkan.version>
+        <lab.version>0.1.0</lab.version>
+        <places.version>0.1.0</places.version>
+        <core.version>0.1.0</core.version>
         <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
         <excludedGroups>slow</excludedGroups>
     </properties>

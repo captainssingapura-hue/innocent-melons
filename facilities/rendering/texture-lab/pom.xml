@@ -6,7 +6,7 @@
 
     <groupId>com.example.fxsuite.texture</groupId>
     <artifactId>texture-lab</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
 
     <description>
@@ -21,7 +21,7 @@
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- the terms it is built on, and Java's working of a picture: the one place their version is said -->
-        <drawing.version>0.1.0-SNAPSHOT</drawing.version>
+        <drawing.version>0.1.0</drawing.version>
         <!-- CQ, whose basic rules its code keeps: a dependency of its tests only -->
         <cq.version>0.1.0</cq.version>
         <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
@@ -60,7 +60,7 @@
             <dependency>
                 <groupId>com.example.fxsuite</groupId>
                 <artifactId>fxsuite-taxonomy-core</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <!-- its own modules, at its own version -->
             <dependency>

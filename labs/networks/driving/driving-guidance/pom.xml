@@ -7,7 +7,7 @@
     <parent>
         <groupId>melons.innocent.driving</groupId>
         <artifactId>driving</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </parent>
 
     <artifactId>driving-guidance</artifactId>
@@ -28,7 +28,7 @@
         <dependency>
             <groupId>melons.innocent.maps</groupId>
             <artifactId>ao-tai-road</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>

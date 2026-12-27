@@ -6,7 +6,7 @@
 
     <groupId>melons.innocent.core</groupId>
     <artifactId>core-engine</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
 
     <description>
@@ -75,9 +75,9 @@
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- the physics aggregator, whose concepts the engine's code is typed to: the one place its version is said -->
-        <physics.version>0.1.0-SNAPSHOT</physics.version>
+        <physics.version>0.1.0</physics.version>
         <!-- the taxonomies, of whose trees a kind of thing is a node -->
-        <taxonomy.version>0.1.0-SNAPSHOT</taxonomy.version>
+        <taxonomy.version>0.1.0</taxonomy.version>
         <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
         <excludedGroups>slow</excludedGroups>
     </properties>

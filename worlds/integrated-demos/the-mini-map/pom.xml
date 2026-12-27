@@ -7,7 +7,7 @@
     <parent>
         <groupId>melons.innocent.demos</groupId>
         <artifactId>integrated-demos</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </parent>
 
     <artifactId>the-mini-map</artifactId>
@@ -23,44 +23,44 @@
         <dependency>
             <groupId>melons.innocent.grounds</groupId>
             <artifactId>ground-real</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.grounds</groupId>
             <artifactId>ground-villages</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <!-- its centre: a row of shops let throughout, and street lamps -->
         <dependency>
             <groupId>melons.innocent.towers</groupId>
             <artifactId>shophouse-core</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.towers</groupId>
             <artifactId>tenancy-lettings</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.towers</groupId>
             <artifactId>tenancy-brands</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.towers</groupId>
             <artifactId>street-furniture</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <!-- its towers' roofs and what is installed on them, its road, and the machines that go along that -->
         <dependency>
             <groupId>melons.innocent.grounds</groupId>
             <artifactId>ground-roofs</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.grounds</groupId>
             <artifactId>ground-roads</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.demos</groupId>
@@ -71,7 +71,7 @@
         <dependency>
             <groupId>melons.innocent.demos</groupId>
             <artifactId>the-ao-tai-ridge</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

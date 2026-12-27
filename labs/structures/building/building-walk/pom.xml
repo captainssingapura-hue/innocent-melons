@@ -7,7 +7,7 @@
     <parent>
         <groupId>com.example.fxsuite</groupId>
         <artifactId>fxsuite-building</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </parent>
 
     <artifactId>building-walk</artifactId>
@@ -28,13 +28,13 @@
         <dependency>
             <groupId>melons.innocent.testkit</groupId>
             <artifactId>tk-ground</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <!-- solids as the faces a renderer draws -->
         <dependency>
             <groupId>melons.innocent.forms</groupId>
             <artifactId>forms-data</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>com.example.fxsuite</groupId>

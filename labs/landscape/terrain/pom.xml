@@ -6,7 +6,7 @@
 
     <groupId>melons.innocent.terrain</groupId>
     <artifactId>terrain</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
 
     <description>
@@ -23,7 +23,7 @@
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- the renderer, and JavaFX for the bench's controls: the one place each one's version is said -->
-        <vulkan.version>0.1.0-SNAPSHOT</vulkan.version>
+        <vulkan.version>0.1.0</vulkan.version>
         <javafx.version>25</javafx.version>
         <javafx.classifier>win</javafx.classifier>
         <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
@@ -70,22 +70,22 @@
             <dependency>
                 <groupId>com.example.fxsuite.texture</groupId>
                 <artifactId>tx-materials</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <dependency>
                 <groupId>com.example.fxsuite</groupId>
                 <artifactId>fxsuite-existence</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.math</groupId>
                 <artifactId>math-curves</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <dependency>
                 <groupId>com.example.fxsuite</groupId>
                 <artifactId>fxsuite-math-graph</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <dependency>
                 <groupId>io.github.captainssingapura-hue.lang.ontology</groupId>

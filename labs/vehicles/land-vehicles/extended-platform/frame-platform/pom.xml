@@ -6,7 +6,7 @@
 
     <groupId>melons.innocent.frame</groupId>
     <artifactId>frame-platform</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
 
     <description>
@@ -19,8 +19,8 @@
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <engine.version>0.1.0-SNAPSHOT</engine.version>
-        <sound.version>0.1.0-SNAPSHOT</sound.version>
+        <engine.version>0.1.0</engine.version>
+        <sound.version>0.1.0</sound.version>
         <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
         <excludedGroups>slow</excludedGroups>
     </properties>
@@ -63,54 +63,54 @@
             <dependency>
                 <groupId>melons.innocent.extended</groupId>
                 <artifactId>xp-existences</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <!-- a wheel's end, shaped to any platform's points -->
             <dependency>
                 <groupId>melons.innocent.extended</groupId>
                 <artifactId>xp-axles</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.extended</groupId>
                 <artifactId>xp-engine</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.extended</groupId>
                 <artifactId>xp-gearbox</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.extended</groupId>
                 <artifactId>xp-cooling</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.extended</groupId>
                 <artifactId>xp-exhaust</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.extended</groupId>
                 <artifactId>xp-stores</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.extended</groupId>
                 <artifactId>xp-coupling</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <!-- a gearbox, a transfer case and shafts, for any platform; and the GLM's engines -->
             <dependency>
                 <groupId>melons.innocent.extended</groupId>
                 <artifactId>xp-driveline</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.extended</groupId>
                 <artifactId>xp-running</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.sound</groupId>

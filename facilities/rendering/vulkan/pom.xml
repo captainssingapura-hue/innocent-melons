@@ -6,7 +6,7 @@
 
     <groupId>com.example.fxsuite.vulkan</groupId>
     <artifactId>vulkan</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
 
     <description>
@@ -20,7 +20,7 @@
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- the engine's release it is built on: the one place it is said -->
-        <engine.version>0.1.0-SNAPSHOT</engine.version>
+        <engine.version>0.1.0</engine.version>
         <!-- CQ, whose basic rules its code keeps: a dependency of its tests only -->
         <cq.version>0.1.0</cq.version>
         <!-- LWJGL, as the engine has it for sound: here for Vulkan, its window and the shader compiler -->

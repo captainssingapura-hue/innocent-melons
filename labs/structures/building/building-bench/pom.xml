@@ -7,7 +7,7 @@
     <parent>
         <groupId>com.example.fxsuite</groupId>
         <artifactId>fxsuite-building</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </parent>
 
     <artifactId>building-bench</artifactId>
@@ -22,7 +22,7 @@
     </description>
 
     <properties>
-        <vulkan.version>0.1.0-SNAPSHOT</vulkan.version>
+        <vulkan.version>0.1.0</vulkan.version>
         <javafx.version>25</javafx.version>
         <javafx.classifier>win</javafx.classifier>
     </properties>
@@ -42,18 +42,18 @@
         <dependency>
             <groupId>com.example.fxsuite</groupId>
             <artifactId>building-walk</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <!-- the lab's materials: what a building is drawn in when looked into closely -->
         <dependency>
             <groupId>com.example.fxsuite.texture</groupId>
             <artifactId>tx-materials</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.forms</groupId>
             <artifactId>forms-fx</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>

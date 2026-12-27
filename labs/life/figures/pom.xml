@@ -6,7 +6,7 @@
 
     <groupId>melons.innocent.figures</groupId>
     <artifactId>figures</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
 
     <description>
@@ -21,12 +21,12 @@
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- the one place each version this aggregator builds on is said -->
-        <core.version>0.1.0-SNAPSHOT</core.version>
-        <physics.version>0.1.0-SNAPSHOT</physics.version>
-        <taxonomy.version>0.1.0-SNAPSHOT</taxonomy.version>
-        <life.version>0.1.0-SNAPSHOT</life.version>
-        <vulkan.version>0.1.0-SNAPSHOT</vulkan.version>
-        <lab.version>0.1.0-SNAPSHOT</lab.version>
+        <core.version>0.1.0</core.version>
+        <physics.version>0.1.0</physics.version>
+        <taxonomy.version>0.1.0</taxonomy.version>
+        <life.version>0.1.0</life.version>
+        <vulkan.version>0.1.0</vulkan.version>
+        <lab.version>0.1.0</lab.version>
         <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
         <excludedGroups>slow</excludedGroups>
     </properties>

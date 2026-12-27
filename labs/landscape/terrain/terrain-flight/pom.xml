@@ -7,7 +7,7 @@
     <parent>
         <groupId>melons.innocent.terrain</groupId>
         <artifactId>terrain</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </parent>
 
     <artifactId>terrain-flight</artifactId>
@@ -49,7 +49,7 @@
         <dependency>
             <groupId>melons.innocent.vehicles</groupId>
             <artifactId>vh-drawn</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>

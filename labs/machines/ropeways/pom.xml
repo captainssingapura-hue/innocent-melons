@@ -6,7 +6,7 @@
 
     <groupId>melons.innocent.ropeways</groupId>
     <artifactId>ropeways</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
 
     <description>
@@ -19,13 +19,13 @@
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <vulkan.version>0.1.0-SNAPSHOT</vulkan.version>
-        <lab.version>0.1.0-SNAPSHOT</lab.version>
-        <taxonomy.version>0.1.0-SNAPSHOT</taxonomy.version>
-        <glm.version>0.1.0-SNAPSHOT</glm.version>
-        <vehicles.version>0.1.0-SNAPSHOT</vehicles.version>
-        <core.version>0.1.0-SNAPSHOT</core.version>
-        <grounds.version>0.1.0-SNAPSHOT</grounds.version>
+        <vulkan.version>0.1.0</vulkan.version>
+        <lab.version>0.1.0</lab.version>
+        <taxonomy.version>0.1.0</taxonomy.version>
+        <glm.version>0.1.0</glm.version>
+        <vehicles.version>0.1.0</vehicles.version>
+        <core.version>0.1.0</core.version>
+        <grounds.version>0.1.0</grounds.version>
         <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
         <excludedGroups>slow</excludedGroups>
     </properties>
