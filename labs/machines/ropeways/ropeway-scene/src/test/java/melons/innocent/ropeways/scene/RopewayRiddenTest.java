@@ -7,6 +7,7 @@ import melons.innocent.core.moving.Riders;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
+import melons.innocent.ropeways.machine.Hillside;
 import melons.innocent.ropeways.machine.Lift;
 import melons.innocent.ropeways.machine.Lifts;
 import melons.innocent.ropeways.machine.Ropeway;
@@ -15,7 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.DoubleBinaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RopewayRiddenTest {
 
     private static final String LIFT = "the lift";
-    private final DoubleBinaryOperator hill = (across, along) -> along * 0.25;
+    private final Hillside hill = (across, along) -> along * 0.25;
 
     private Ropeway ropeway(final Lift lift) {
         return new Ropeway(lift, new Spot(0, 0, 0), new Spot(0, 0, 40_000), hill);

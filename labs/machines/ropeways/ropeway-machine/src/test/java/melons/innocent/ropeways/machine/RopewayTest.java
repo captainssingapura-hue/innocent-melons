@@ -5,7 +5,6 @@ import melons.innocent.core.moving.Freedom;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.function.DoubleBinaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RopewayTest {
 
     /** A hillside climbing one in four to the north, with a knoll 18 m high half way up it. */
-    private final DoubleBinaryOperator hill = (across, along) -> along * 0.25 + 1_800 * Math.exp(-Math.pow((along
+    private final Hillside hill = (across, along) -> along * 0.25 + 1_800 * Math.exp(-Math.pow((along
             - 30_000) / 6_000, 2));
 
     private Ropeway on(final Lift lift) {
@@ -25,11 +24,11 @@ class RopewayTest {
     void towersKeepEveryCarrierClearOfTheLandAllAlongTheLine() {
         for (final Lift lift : List.of(new Lifts().fixedChair(), new Lifts().detachableChair(), new Lifts()
                 .gondola())) {
-            final Line line = on(lift).line();
-            final List<Line.Tower> towers = line.towers();
+            final Held held = on(lift).held();
+            final List<Tower> towers = held.towers();
             assertTrue(towers.size() >= 4 && towers.size() < 40, "towers: " + towers.size());
             for (double far = towers.getFirst().far(); far <= towers.getLast().far(); far += 100) {
-                assertTrue(line.rope(far) - lift.hangs() - line.ground(far).up() >= lift.clear() - 1, lift.kind()
+                assertTrue(held.rope(far) - lift.hangs() - hill.high(0, far) >= lift.clear() - 1, lift.kind()
                         + " clears the land " + far + " along");
             }
             // over the knoll a tower was added where the usual ones were not enough
@@ -41,7 +40,7 @@ class RopewayTest {
     void theLoopGoesUpOneSideRoundTheWheelAndDownTheOther() {
         final Lift lift = new Lifts().fixedChair();
         final Freedom.Follows course = on(lift).course();
-        final double side = new Loop(on(lift).line()).sideLength();
+        final double side = on(lift).loop().side();
         assertEquals(2 * side + Math.PI * lift.gauge(), course.length(), 0.01 * lift.gauge());
         // a quarter of the way up it is on the right of the line, three quarters round it is on the left
         assertEquals(lift.gauge() / 2, course.at(side / 2)[0].across(), 1);
@@ -88,12 +87,12 @@ class RopewayTest {
     void toldToClearTheTreesItsTowersAreTallerAndToldToGoLessOftenItHasFewerCarriers() {
         final Lift usual = new Lifts().gondola();
         final Lift high = usual.cleared(2_500).every(30);
-        final Line line = on(high).line();
-        final List<Line.Tower> towers = line.towers();
+        final Held held = on(high).held();
+        final List<Tower> towers = held.towers();
         for (double far = towers.getFirst().far(); far <= towers.getLast().far(); far += 100) {
-            assertTrue(line.rope(far) - high.hangs() - line.ground(far).up() >= 2_499, "25 m clear, " + far);
+            assertTrue(held.rope(far) - high.hangs() - hill.high(0, far) >= 2_499, "25 m clear, " + far);
         }
-        assertTrue(towers.stream().mapToDouble(Line.Tower::high).max().orElseThrow() > 2_900);
+        assertTrue(towers.stream().mapToDouble(Tower::high).max().orElseThrow() > 2_900);
         // the first tower stands further out, the rope climbing to it no steeper than one in one or so
         assertTrue(towers.getFirst().far() - high.station() > 4_000, "the first tower: " + towers.getFirst().far());
         assertEquals(on(usual).timetable().carriers() * usual.every() / 30.0, on(high).timetable().carriers(), 3);

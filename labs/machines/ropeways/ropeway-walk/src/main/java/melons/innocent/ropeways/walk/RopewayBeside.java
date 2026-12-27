@@ -15,14 +15,12 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
-import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.moving.Body;
 import melons.innocent.core.scene.Changes;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Made;
 import melons.innocent.core.scene.Path;
-import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.walk.Standing;
@@ -65,9 +63,9 @@ public record RopewayBeside(RopewayInScene in, Vec3 paint, Clock clock) implemen
     @Override
     public Changes into(final Changes changes) {
         final Map<String, Umbrella.Fitted> shafts = new TreeMap<>();
-        int tower = 0;
-        for (final Bounds shaft : new LineFormed(in.ropeway(), in.station(true)).shafts()) {
-            shafts.put("tower " + ++tower, new Umbrella.Fitted(new Frame(), new Plain(shaft)));
+        for (int tower = 0; tower < in.ropeway().towers(); tower++) {
+            shafts.put("tower " + (tower + 1), new Umbrella.Fitted(new Frame(in.ropeway().tower(tower).foot()),
+                    in.ropeway().solid(tower).solids().getFirst()));
         }
         return changes.rooted(in.named(), new Made(shafts), new Frame());
     }
@@ -99,7 +97,7 @@ public record RopewayBeside(RopewayInScene in, Vec3 paint, Clock clock) implemen
         final Surfaced surfaces = new Surfaced();
         final LineFormed line = new LineFormed(in.ropeway(), in.station(true));
         final Looked steel = looks.of(surfaces.of(new Materials.Gunmetal()));
-        final Shaped rope = new Shaped(card, laid, line.rope(), false);
+        final Shaped rope = new Shaped(card, laid, in.ropeway().rope(), false);
         final Shaped towers = new Shaped(card, laid, line.steel(), true);
         final CarrierFormed formed = new CarrierFormed(in.ropeway().lift().carrier());
         final List<Whole.Piece> pieces = formed.groups().stream().map(group -> new Whole.Piece(looks.of(surfaces.of(
@@ -162,9 +160,8 @@ public record RopewayBeside(RopewayInScene in, Vec3 paint, Clock clock) implemen
             @Override
             public String said() {
                 return super.said() + String.format(Locale.ROOT, "%n%s: %s, %.0f m, %d towers, %d carriers; run %.0f s",
-                        in.named(), in.ropeway().lift().kind().getClass().getSimpleName(), in.ropeway().line()
-                                .length() / 100, in.ropeway().line().towers().size(), in.carriers(), clock
-                                .seconds());
+                        in.named(), in.ropeway().lift().kind().getClass().getSimpleName(), in.ropeway().length()
+                                / 100, in.ropeway().towers(), in.carriers(), clock.seconds());
             }
 
             @Override

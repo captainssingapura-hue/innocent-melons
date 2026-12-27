@@ -15,7 +15,8 @@
     <description>
         The ropeway as a machine: a lift's sizes, the line between its two stations with towers wherever the rope
         would come too near the land, the rope's loop, and where each carrier is on it at any moment, by one rule of
-        speed that tells a fixed grip from one that lets go in a station. No rope's pull is reckoned. No card.
+        speed that tells a fixed grip from one that lets go in a station. A line and each of its towers are existences,
+        and all of that their attributes, each worked out once. No rope's pull is reckoned. No card.
     </description>
 
     <dependencies>
@@ -34,6 +35,37 @@
         <dependency>
             <groupId>melons.innocent.core</groupId>
             <artifactId>core-motion</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-attributes</artifactId>
+            <version>${core.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-aspects</artifactId>
+            <version>${core.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-scene</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-index</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-drawing</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.captainssingapura-hue.lang.ontology</groupId>
+            <artifactId>core</artifactId>
+            <version>0.1.0</version>
         </dependency>
         <dependency>
             <groupId>com.example.fxsuite</groupId>

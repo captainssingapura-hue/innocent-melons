@@ -1,5 +1,7 @@
 package melons.innocent.ropeways.machine;
 
+import hue.captains.singapura.tao.ontology.Scalar;
+
 /**
  * Where each carrier of a lift is on its loop at any moment: the one rule of speed that makes it a fixed grip or one
  * that lets go. Every carrier goes round the same loop the same way, as fast at any place of it as the rule says for
@@ -12,11 +14,16 @@ package melons.innocent.ropeways.machine;
  * @param whole  how long the loop is
  * @param wheels how far round the loop each great wheel's middle is
  */
-public record Timetable(Lift lift, double whole, double[] wheels) {
+public record Timetable(Lift lift, double whole, double[] wheels) implements Scalar {
 
     /** How fine the loop is reckoned, and over how long a run a carrier changes speed. */
     private static final double FINE = 25;
     private static final double RUN = 1_500;
+
+    /** The timetable of {@code lift}, its rope going round {@code loop}. */
+    public Timetable(final Lift lift, final Loop loop) {
+        this(lift, loop.course().length(), loop.wheels());
+    }
 
     /** How fast a carrier goes so far round the loop. */
     public double speed(final double far) {
