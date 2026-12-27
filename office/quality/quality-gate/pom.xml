@@ -296,6 +296,12 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-stated</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.demos</groupId>
             <artifactId>the-base-map</artifactId>
             <version>0.1.0-SNAPSHOT</version>
