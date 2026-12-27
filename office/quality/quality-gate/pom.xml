@@ -297,12 +297,6 @@
         </dependency>
         <dependency>
             <groupId>melons.innocent.demos</groupId>
-            <artifactId>the-buildings</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.demos</groupId>
             <artifactId>the-base-map</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
@@ -345,18 +339,6 @@
         </dependency>
         <dependency>
             <groupId>com.example.fxsuite</groupId>
-            <artifactId>fxsuite-campus-emblem</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.example.fxsuite</groupId>
-            <artifactId>fxsuite-life-body-bench</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.example.fxsuite</groupId>
             <artifactId>building-container-bench</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
@@ -364,42 +346,6 @@
         <dependency>
             <groupId>com.example.fxsuite</groupId>
             <artifactId>building-scenes</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.example.fxsuite.bay</groupId>
-            <artifactId>bay-terrain</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.example.fxsuite.bay</groupId>
-            <artifactId>bay-world</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.example.fxsuite.qingming</groupId>
-            <artifactId>qm-world</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.demos</groupId>
-            <artifactId>the-forest-road</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.demos</groupId>
-            <artifactId>the-melon-town</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.demos</groupId>
-            <artifactId>the-melons-village</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>

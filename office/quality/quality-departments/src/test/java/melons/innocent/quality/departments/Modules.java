@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -29,6 +30,20 @@ record Modules(List<Module> all) {
                 Function.identity()));
         return all.stream().flatMap(one -> one.uses().stream().map(named::get).filter(Objects::nonNull).filter(used ->
                 !one.department().mayUse(used.department())).map(one::using)).distinct().sorted().toList();
+    }
+
+    /**
+     * What is of ours, by its group's name, that one of these needs and none of these is, said in a line, in order: it
+     * would be had from whatever was once put in the machine's Maven folder, if anything was.
+     */
+    List<String> builtElsewhere() {
+        final Set<String> here = all.stream().map(Module::fullName).collect(Collectors.toSet());
+        return all.stream().flatMap(one -> one.needs().filter(used -> ours(used) && !here.contains(used)).map(
+                used -> one.name() + " -> " + used)).distinct().sorted().toList();
+    }
+
+    private boolean ours(final String fullName) {
+        return fullName.startsWith("melons.innocent") || fullName.startsWith("com.example.fxsuite");
     }
 
     /** Where the poms are. */
@@ -67,7 +82,8 @@ record Modules(List<Module> all) {
 
         private Module module(final Path at) {
             final Pom pom = new Pom(at.resolve("pom.xml"));
-            return new Module(pom.name(), pom.fullName(), new Department(top.relativize(at)), pom.uses());
+            return new Module(pom.name(), pom.fullName(), new Department(top.relativize(at)), pom.uses(),
+                    pom.parent());
         }
     }
 }

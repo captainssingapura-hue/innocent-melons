@@ -30,6 +30,12 @@ class DepartmentsKeptApartTest {
                 "take these off the list");
     }
 
+    /** Nothing here is built on what is made in another repository of ours, nor on what is made in none any more. */
+    @Test
+    void whatIsUsedOfOursIsBuiltHere() {
+        assertEquals(List.of(), modules.builtElsewhere());
+    }
+
     @Test
     void everyFolderIsLookedIn() {
         assertEquals(Set.of(Folder.values()), modules.all().stream().map(one -> one.department().folder()).collect(

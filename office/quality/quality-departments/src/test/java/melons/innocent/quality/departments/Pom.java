@@ -47,6 +47,12 @@ final class Pom {
                 known(text(one, "groupId").orElse("")) + ":" + known(text(one, "artifactId").orElse(""))).toList();
     }
 
+    /** Whose child it is, by its full name, if it is one's. */
+    Optional<String> parent() {
+        return children(project, "parent").findFirst().map(one -> text(one, "groupId").orElse("") + ":"
+                + text(one, "artifactId").orElse(""));
+    }
+
     private String group() {
         return text(project, "groupId").or(() -> children(project, "parent").findFirst().flatMap(parent ->
                 text(parent, "groupId"))).orElseThrow(() -> new IllegalStateException("it has no group: " + file));

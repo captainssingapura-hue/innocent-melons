@@ -11,8 +11,8 @@
 
     <description>
         Worlds: where what the labs make is brought together, to be walked, ridden, driven and flown about. Beijing and
-        Singapore are built by themselves, each by its own pom, and not with the rest. The worlds still played in the first
-        engine's game (the campus, Marina Bay, Qingming) are with what is old, until they are rebuilt.
+        Singapore are built by themselves, each by its own pom, and not with the rest. The worlds played in the first
+        engine's game (the campus, Marina Bay, Qingming) are with it, in jfx-avatar-demo.
     </description>
 
     <modules>

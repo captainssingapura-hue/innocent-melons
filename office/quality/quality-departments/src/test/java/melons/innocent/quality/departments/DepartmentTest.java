@@ -15,9 +15,8 @@ class DepartmentTest {
     private final Department vehicles = new Department(Path.of("labs", "vehicles", "vh-boat"));
     private final Department life = new Department(Path.of("labs", "life", "body-shop"));
     private final Department site = new Department(Path.of("sites", "grounds"));
-    private final Department world = new Department(Path.of("worlds", "campus", "hq"));
+    private final Department world = new Department(Path.of("worlds", "maps", "map-land"));
     private final Department office = new Department(Path.of("office", "quality"));
-    private final Department old = new Department(Path.of("old", "avatar-demo"));
 
     @Test
     void eachMayUseItsOwnAndWhatIsUnderIt() {
@@ -43,12 +42,10 @@ class DepartmentTest {
     }
 
     @Test
-    void onlyTheOfficeAndTheOldMayUseWhatIsOld() {
-        assertFalse(facility.mayUse(old));
-        assertFalse(world.mayUse(old));
-        assertTrue(office.mayUse(old));
-        assertTrue(old.mayUse(new Department(Path.of("old", "legacy"))));
-        assertTrue(old.mayUse(world));
+    void theOfficeMayUseAnything() {
+        assertTrue(office.mayUse(facility));
+        assertTrue(office.mayUse(life));
+        assertTrue(office.mayUse(world));
     }
 
     @Test

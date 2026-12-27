@@ -38,7 +38,7 @@
         </dependency>
         <!-- the road's structures as objects, and the solid laid along a line that most of them are -->
         <dependency>
-            <groupId>com.example.fxsuite</groupId>
+            <groupId>melons.innocent.road</groupId>
             <artifactId>road-objects</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
