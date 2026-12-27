@@ -13,10 +13,13 @@ import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.shade.Laid;
+import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.index.Bounds;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
+import melons.innocent.grounds.walk.Casting;
 import melons.innocent.grounds.walk.Edge;
 import melons.innocent.grounds.walk.LandPlace;
 import melons.innocent.grounds.walk.GrowthDrawn;
@@ -40,10 +43,12 @@ import java.util.function.Supplier;
  */
 public final class WorksPlace implements Place {
 
-    private record Drawn(Whole whole, Copies copies) {
+    /** A groundwork, or what lies on one, and the box it is within. */
+    private record Drawn(Whole whole, Copies copies, Bounds box) {
     }
 
     private final List<Drawn> works = new ArrayList<>();
+    private final Casting casting;
     private final String said;
     private final Composed composed;
     private final Sited sited;
@@ -99,6 +104,7 @@ public final class WorksPlace implements Place {
             looks = new Looks(card, laid);
             final Meshed meshed = new Meshed(looks, new Surfaced());
             said = made(card, laid, meshed, setting.scene());
+            casting = new Casting(works.stream().map(Drawn::box).toList());
         } catch (final RuntimeException refused) {
             close();
             throw refused;
@@ -130,8 +136,9 @@ public final class WorksPlace implements Place {
     }
 
     private Drawn drawn(final Card card, final Laid laid, final List<Whole.Piece> pieces, final Frame at) {
-        return new Drawn(new Whole(card, laid, pieces), card.copies(laid, 1).filled(List.of(laid.copied(new Standing(
-                at).matrix()))));
+        final Mat4 stands = new Standing(at).matrix();
+        return new Drawn(new Whole(card, laid, pieces), card.copies(laid, 1).filled(List.of(laid.copied(stands))),
+                new Boxed(pieces, stands).box());
     }
 
     @Override
@@ -237,7 +244,10 @@ public final class WorksPlace implements Place {
             towers.drawn(pass, camera);
         }
         if (!composed.stretches().isEmpty() || plots.stream().anyMatch(plot -> seen(plot.work()))) {
-            works.forEach(one -> one.whole().drawn(pass, camera, one.copies()));
+            // gathered for rays, only what is near enough to cast a shadow
+            final List<Drawn> these = pass.gathers() ? casting.near(camera.eye()).stream().map(works::get).toList()
+                    : works;
+            these.forEach(one -> one.whole().drawn(pass, camera, one.copies()));
         }
     }
 

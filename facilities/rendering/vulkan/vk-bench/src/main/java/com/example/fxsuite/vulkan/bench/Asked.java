@@ -1,5 +1,6 @@
 package com.example.fxsuite.vulkan.bench;
 
+import com.example.fxsuite.vulkan.device.Pixels;
 import com.example.fxsuite.vulkan.render.Lighting;
 import com.example.fxsuite.vulkan.render.Shadowing;
 import com.example.fxsuite.vulkan.sky.Site;
@@ -7,8 +8,10 @@ import com.example.fxsuite.vulkan.sky.Site;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -33,6 +36,8 @@ public final class Asked {
     /** The ways of finding shadows there are to choose from: every way, until the card's thread says which. */
     private final AtomicReference<List<Shadowing>> offered = new AtomicReference<>(List.of(Shadowing.values()));
     private final AtomicReference<Brightness> brightness = new AtomicReference<>(new Brightness());
+    /** On how many pixels its window is drawn, at most; nothing, where whoever draws does not offer the choice. */
+    private final AtomicReference<Optional<Pixels>> pixels = new AtomicReference<>(Optional.empty());
     private final AtomicBoolean night = new AtomicBoolean();
     private final AtomicBoolean clocked = new AtomicBoolean();
     private final AtomicReference<Double> quickened = new AtomicReference<>(60.0);
@@ -278,6 +283,25 @@ public final class Asked {
     /** How bright frames were last asked to be drawn: as they always were, until asked otherwise. */
     public Brightness brightness() {
         return brightness.get();
+    }
+
+    /** Asks for the window to be drawn on so many pixels at most, from the next frame on. */
+    public void pixels(final Pixels most) {
+        pixels.set(Optional.of(most));
+    }
+
+    /**
+     * The same, said in a word as a run is told it ({@code 1080p}, {@code 1440p}, {@code whole}); any other is
+     * refused.
+     */
+    public void pixels(final String said) {
+        pixels(Arrays.stream(Pixels.values()).filter(one -> one.word().equals(said.trim())).findFirst().orElseThrow(
+                () -> new IllegalArgumentException("a window is drawn at 1080p, at 1440p or whole, not " + said)));
+    }
+
+    /** On how many pixels the window was last asked to be drawn; nothing, where there is no choice of it. */
+    public Optional<Pixels> pixels() {
+        return pixels.get();
     }
 
     /** Asks for the bench to stop. */

@@ -199,14 +199,28 @@ public final class Pass {
      * of {@code copies}, or a mesh not kept for rays, stands for none.
      */
     public void stood(final Sent mesh, final Filling placed, final List<Answered> groups, final Copies copies) {
+        kept(mesh, placed, groups, copies, copies.each());
+    }
+
+    /**
+     * The same, of {@code copies} only those {@code which} says, each by its place among them: for whoever knows which
+     * of many are near enough to matter to a ray, and spares the rest the work done for each that stands.
+     */
+    public void stood(final Sent mesh, final Filling placed, final List<Answered> groups, final Copies copies,
+                      final List<Integer> which) {
+        kept(mesh, placed, groups, copies, copies.of(which));
+    }
+
+    private void kept(final Sent mesh, final Filling placed, final List<Answered> groups, final Copies copies,
+                      final List<Filling> each) {
         if (ended) {
             throw new IllegalStateException("drawing on this picture has ended, and nothing more is drawn on it");
         }
-        if (gathered.isEmpty() || groups.isEmpty() || groups.getFirst().drawing().mixes() || copies.count() == 0
+        if (gathered.isEmpty() || groups.isEmpty() || groups.getFirst().drawing().mixes() || each.isEmpty()
                 || !copies.stands() || mesh.solid().isEmpty()) {
             return;
         }
-        gathered.get().stood(groups.getFirst().drawing().laid(), mesh, placed, copies.each(), groups);
+        gathered.get().stood(groups.getFirst().drawing().laid(), mesh, placed, each, groups);
     }
 
     /**

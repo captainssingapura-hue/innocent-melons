@@ -85,6 +85,10 @@ import java.util.function.BiFunction;
  * {@code -Dbench.bright.glow=} says, a share ({@link Developing}); following what is in view unless
  * {@code -Dbench.bright.follows=false} says not. Its box and sliders are in the JavaFX window.
  *
+ * <p>Its window is drawn on as many pixels as a screen of 1920 by 1080 has at most, and stretched where it has more:
+ * {@code -Dbench.pixels=1440p} on as many as one of 2560 by 1440 has, {@code whole} on every one of its own. The choice
+ * is in the JavaFX window. A film is as large as it is asked to be, whichever is said.
+ *
  * <p>With brightness true, the lights the place says light what is near them ({@link Lamplighter}): by the nearest,
  * worked out whole, unless {@code -Dbench.lights=} says {@code glow} (what glows only glows, as it always did) or
  * {@code rays} (by rays to spots picked by chance); a film is lit by rays unless it says, each of its frames made
@@ -183,6 +187,7 @@ public final class Walk {
     /** The walk, until a window is closed, the run or the time is up, or the validation layer speaks. */
     public void run() throws IOException {
         asked.night(Boolean.getBoolean("bench.night"));
+        asked.pixels(System.getProperty("bench.pixels", "1080p"));
         asked.logged(!System.getProperty("bench.log", "").isBlank());
         asked.steadied(!"false".equals(System.getProperty("bench.steady", "true")));
         asked.clocked(Boolean.getBoolean("bench.sky"));

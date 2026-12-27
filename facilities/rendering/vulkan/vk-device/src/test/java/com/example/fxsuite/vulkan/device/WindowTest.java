@@ -79,6 +79,29 @@ class WindowTest {
     }
 
     @Test
+    void aLargerWindowIsDrawnOnAsFewPixelsAsAreAskedForAndOnAllOfItsOwnAgain() {
+        try (Desk desk = new Desk(); Card card = new Card(desk)) {
+            try (Window window = card.window("a window never shown", 2400, 1200);
+                 Drawing drawing = card.drawing(laid, look.vertex(), look.fragment());
+                 Sent mesh = card.sent(new Packed(laid.point(), square))) {
+                final int wide = window.width();
+                final int tall = window.height();
+                assertTrue(wide > 1920, "more than are asked for");
+                for (final Pixels most : List.of(Pixels.P1080, Pixels.WHOLE, Pixels.P1080)) {
+                    window.pixels(most);
+                    for (int frame = 0; frame < 4; frame++) {
+                        desk.heard();
+                        window.drawn(sky, frame(2), pass -> pass.draw(drawing, mesh, told()));
+                    }
+                    assertEquals(most.width(wide, tall), window.width());
+                    assertEquals(most.height(wide, tall), window.height());
+                }
+            }
+            assertEquals(List.of(), card.heard(), "the validation layer has nothing to say of it");
+        }
+    }
+
+    @Test
     void aCardThatIsNotCheckedDrawsToAWindowAllTheSame() {
         try (Desk desk = new Desk(); Card card = new Card(desk, false);
              Window window = card.window("a window never shown", 64, 64);
