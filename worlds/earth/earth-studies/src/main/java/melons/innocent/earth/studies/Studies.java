@@ -10,6 +10,6 @@ public record Studies() {
         return List.of(new China().study(), new Korea().study(), new Japan().study(),
                 new MainlandSoutheastAsia().study(), new SundaIslands().study(), new Philippines().study(),
                 new Australia().study(), new NewZealand().study(), new NewGuinea().study(),
-                new PacificIslands().study());
+                new PacificIslands().study(), new Mongolia().study(), new CentralAsia().study());
     }
 }
