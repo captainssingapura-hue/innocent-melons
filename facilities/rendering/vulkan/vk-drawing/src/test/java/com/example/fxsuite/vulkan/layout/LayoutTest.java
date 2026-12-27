@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.nio.ByteBuffer;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -45,6 +46,14 @@ class LayoutTest {
         assertEquals(2f, filled.getFloat(4));
         assertEquals(0.5f, filled.getFloat(16));
         assertEquals(0.125f, filled.getFloat(24));
+    }
+
+    @Test
+    void whatAFieldWasSetToIsReadBackAndAFieldNeverSetIsNot() {
+        final Filling light = new Filling(new Layout("Light", List.of(new Field("sun", Kind.TRIPLE),
+                new Field("ambient", Kind.TRIPLE)))).with("ambient", 0.5, 0.25, 0.125);
+        assertArrayEquals(new double[] {0.5, 0.25, 0.125}, light.numbers("ambient"));
+        assertThrows(IllegalStateException.class, () -> light.numbers("sun"));
     }
 
     @Test

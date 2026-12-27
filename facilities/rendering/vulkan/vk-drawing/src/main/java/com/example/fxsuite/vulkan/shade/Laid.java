@@ -209,6 +209,13 @@ public final class Laid {
         return new Filling(copy).with(COPIED, placed.columns()).with(WEARS, wears);
     }
 
+    /** Where a copy, filled by {@link #copied} or by hand, takes the mesh from its own frame. */
+    public Mat4 placed(final Filling copied) {
+        final double[] by = copied.numbers(COPIED);
+        return new Mat4(new double[] {by[0], by[4], by[8], by[12], by[1], by[5], by[9], by[13], by[2], by[6], by[10],
+                by[14], by[3], by[7], by[11], by[15]});
+    }
+
     /** Where a vertex shader takes a copy in: straight after a point's fields. */
     public int copyPlace() {
         return point().fields().size();

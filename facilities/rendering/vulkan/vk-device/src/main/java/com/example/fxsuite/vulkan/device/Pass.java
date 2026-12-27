@@ -49,23 +49,28 @@ public final class Pass {
     private Copies copied;
     private boolean ended;
     private final Counting counting;
+    /** How many times as wide as it is tall the picture is, where it draws what the frame's camera sees. */
+    private final Optional<Double> aspect;
 
     /**
-     * What draws, each look told {@code frame}: on colours, each look reading what {@code read} has; or, on
-     * depths alone, everything drawn with {@code instead}. Each draw is told {@code counting}.
+     * What draws on depths alone, as the sun or whatever else sees them, everything drawn with {@code instead}, told
+     * {@code frame}. Each draw is told {@code counting}.
      */
-    Pass(final VkCommandBuffer commands, final Filling frame, final Optional<Read> read,
-         final Optional<Drawing> instead, final Counting counting) {
-        this(commands, frame, read, instead, Optional.empty(), counting);
+    Pass(final VkCommandBuffer commands, final Filling frame, final Drawing instead, final Counting counting) {
+        this(commands, frame, Optional.empty(), Optional.of(instead), Optional.empty(), Optional.empty(), counting);
     }
 
     /**
-     * The same, drawing on a wide picture where {@code bringing} is said, which brings it onto what is shown and
-     * begins drawing there once whatever draws is laid over, or is done.
+     * What draws, each look told {@code frame}: on colours, each look reading what {@code read} has, in a picture
+     * {@code aspect} times as wide as it is tall; or on depths alone. It draws on a wide picture where
+     * {@code bringing} is said, which brings it onto what is shown and begins drawing there once whatever draws is
+     * laid over, or is done.
      */
     Pass(final VkCommandBuffer commands, final Filling frame, final Optional<Read> read,
-         final Optional<Drawing> instead, final Optional<Runnable> bringing, final Counting counting) {
+         final Optional<Drawing> instead, final Optional<Runnable> bringing, final Optional<Double> aspect,
+         final Counting counting) {
         this.counting = counting;
+        this.aspect = aspect;
         this.bringing = bringing;
         this.paper = bringing.isPresent() ? Paper.WIDE : Paper.COLOUR;
         this.commands = commands;
@@ -78,6 +83,7 @@ public final class Pass {
     /** What draws on no picture: each thing drawn is added to {@code gathered}, where it stands, and no more. */
     Pass(final Gathered gathered) {
         this.counting = new Counting();
+        this.aspect = Optional.empty();
         this.bringing = Optional.empty();
         this.paper = Paper.COLOUR;
         this.commands = null;
@@ -229,6 +235,15 @@ public final class Pass {
      */
     public boolean gathers() {
         return gathered.isPresent();
+    }
+
+    /**
+     * How many times as wide as it is tall the picture is that this draws, seen by the frame's own camera: whoever
+     * draws may then leave out what is out of that camera's view. Nothing where it draws what the sun sees, or gathers
+     * for rays: what is out of the camera's view casts its shadow into it all the same.
+     */
+    public Optional<Double> aspect() {
+        return aspect;
     }
 
     /**

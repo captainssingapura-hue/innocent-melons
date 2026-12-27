@@ -41,6 +41,20 @@ public final class Filling {
         return this;
     }
 
+    /** What the field called {@code name} was set to, as the block keeps it, single. */
+    public double[] numbers(final String name) {
+        final int place = layout.place(name);
+        if ((set & 1L << place) == 0) {
+            throw new IllegalStateException(layout.name() + "." + name + " was never set");
+        }
+        final double[] numbers = new double[layout.fields().get(place).kind().numbers()];
+        final int at = layout.blockAt(name);
+        for (int k = 0; k < numbers.length; k++) {
+            numbers[k] = bytes.getFloat(at + Float.BYTES * k);
+        }
+        return numbers;
+    }
+
     /** The block, whole: its bytes, from the first, not to be written to. */
     public ByteBuffer filled() {
         for (int place = 0; place < layout.fields().size(); place++) {
