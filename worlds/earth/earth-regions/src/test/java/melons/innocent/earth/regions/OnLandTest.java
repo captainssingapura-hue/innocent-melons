@@ -1,0 +1,101 @@
+package melons.innocent.earth.regions;
+
+import melons.innocent.earth.globe.Spot;
+import melons.innocent.earth.globe.Unmeasured;
+import melons.innocent.earth.studies.Border;
+import melons.innocent.earth.studies.Follows;
+import melons.innocent.earth.studies.Region;
+import melons.innocent.earth.studies.Study;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Borders drawn roughly go where the land has what they follow, still meet there, and shut their regions in. */
+class OnLandTest {
+
+    private static final double DEGREE = Math.toRadians(1) * Spot.RADIUS_KM;
+
+    private final Made made = new Made();
+    private final Study drawn = made.study();
+    private final OnLand land = new OnLand(drawn, made);
+
+    private Border border(final Study study, final String name) {
+        return study.borders().stream().filter(border -> border.name().equals(name)).findFirst().orElseThrow();
+    }
+
+    /** How far off the river a line is on the average, in kilometres. */
+    private double offRiver(final Border border) {
+        return new Drawn(border.line()).legs().stream().map(leg -> leg.at(0.5)).mapToDouble(spot -> Math.abs(spot
+                .north() - made.river(spot.east())) * DEGREE).average().orElseThrow();
+    }
+
+    private double offFoot(final Border border) {
+        return new Drawn(border.line()).legs().stream().map(leg -> leg.at(0.5)).mapToDouble(spot -> Math.abs(spot.east()
+                - made.foot(spot.north())) * DEGREE).average().orElseThrow();
+    }
+
+    @Test
+    void aRiverIsFollowed() {
+        assertTrue(offRiver(border(land.study(), "river")) < 2.5, "off the river " + offRiver(border(land.study(),
+                "river")));
+    }
+
+    @Test
+    void theFootOfMountainsIsFollowed() {
+        assertTrue(offFoot(border(drawn, "foot")) > 20);
+        assertTrue(offFoot(border(land.study(), "foot")) < 6, "off the foot " + offFoot(border(land.study(), "foot")));
+    }
+
+    /** Where borders were drawn to meet they meet, wherever that is now. */
+    @Test
+    void bordersMeetStill() {
+        final List<Spot> foot = border(land.study(), "foot").line();
+        final List<Spot> edge = border(land.study(), "edge").line();
+        assertTrue(foot.contains(border(land.study(), "river").line().getFirst()));
+        assertTrue(edge.contains(foot.getFirst()));
+        assertTrue(edge.contains(foot.getLast()));
+        assertTrue(edge.contains(border(land.study(), "river").line().getLast()));
+    }
+
+    @Test
+    void theRegionsAreShutIn() {
+        assertEquals(List.of(), land.gaps());
+        assertEquals("mountains", land.at(new Spot(1.5, 9.6)).map(Region::name).orElseThrow());
+        assertEquals("north plain", land.at(new Spot(1.4, 11.5)).map(Region::name).orElseThrow());
+        assertEquals("south plain", land.at(new Spot(0.5, 11.5)).map(Region::name).orElseThrow());
+        assertTrue(land.at(new Spot(3, 10)).isEmpty());
+        assertTrue(land.at(new Spot(40, 100)).isEmpty());
+        assertEquals(0xff806040, land.colour(1.5, 9.6));
+        assertEquals(0, land.colour(3, 10));
+    }
+
+    /** Without the river's border the two plains are one, and that is said. */
+    @Test
+    void aGapIsSaid() {
+        final Study open = new Study("open", "", drawn.middle(), drawn.wide(), drawn.borders().subList(0, 2), drawn
+                .regions(), List.of(), List.of());
+        assertEquals(List.of("south plain and north plain run together"), new OnLand(open, made).gaps());
+    }
+
+    /** One that follows nothing that can be found is as it was drawn; an end all but at another border is on it. */
+    @Test
+    void whatFollowsNothingStaysButReaches() {
+        final Border over = made.border("over", Follows.GRADUAL, 2, 11, 1.5, 11.2, 0.95, 11.3);
+        final Study study = new Study("reaching", "", drawn.middle(), drawn.wide(), List.of(drawn.borders().get(0),
+                drawn.borders().get(1), drawn.borders().get(2), over), drawn.regions(), List.of(), List.of());
+        final Study fitted = new OnLand(study, made).study();
+        final List<Spot> line = border(fitted, "over").line();
+        assertEquals(over.line(), line.subList(0, 3));
+        assertEquals(4, line.size());
+        assertTrue(new Drawn(border(fitted, "river").line()).off(line.getLast()) < 0.01);
+    }
+
+    @Test
+    void anEarthNotMeasuredIsNotFittedTo() {
+        assertThrows(IllegalArgumentException.class, () -> new OnLand(drawn, new Unmeasured()));
+    }
+}

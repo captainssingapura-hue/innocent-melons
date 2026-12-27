@@ -19,5 +19,7 @@
         <module>integrated-demos</module>
         <!-- the same bases seen from straight above -->
         <module>maps</module>
+        <!-- the whole Earth, and what is studied of it -->
+        <module>earth</module>
     </modules>
 </project>
