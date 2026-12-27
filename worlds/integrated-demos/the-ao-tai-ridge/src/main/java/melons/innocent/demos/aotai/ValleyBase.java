@@ -23,6 +23,11 @@ public record ValleyBase() {
         return new Valley().place();
     }
 
+    /** Where a walk of it begins. */
+    public String start() {
+        return "2086,488,251,70";
+    }
+
     /** Its land. */
     public RealLand land() {
         return new RealLand(place(), List.of(), FINE);
@@ -35,6 +40,6 @@ public record ValleyBase() {
     /** The base on {@code real}, which is its land. */
     Base base(final RealLand real) {
         return new Mapped(real).base("A valley north of the Ao-Tai ridge, with what grows there", List.of(
-                new Tower()), List.of(), "2086,488,251,70");
+                new Tower()), List.of(), start());
     }
 }

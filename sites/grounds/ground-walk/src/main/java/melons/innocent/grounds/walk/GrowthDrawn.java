@@ -55,9 +55,15 @@ public final class GrowthDrawn implements AutoCloseable {
     /** The same, drawn as it is out to {@code reach}. */
     public GrowthDrawn(final Card card, final Laid laid, final Relief land, final Gallery gallery,
                        final Reach reach) {
+        this(card, laid, land, land.heights().map(heights -> heights.grown(land::high)).orElse(List.of()), gallery,
+                reach);
+    }
+
+    /** {@code all} that is to grow on {@code land}. */
+    public GrowthDrawn(final Card card, final Laid laid, final Relief land, final List<Grown> all,
+                       final Gallery gallery, final Reach reach) {
         this.low = reach.low() * 100;
         this.looks = new Looks(card, laid);
-        final List<Grown> all = land.heights().map(heights -> heights.grown(land::high)).orElse(List.of());
         this.grown = all.size();
         final Looked render = looks.of(new Surfaced().of(new Materials.Render()));
         final Map<String, List<Grown>> gathered = new TreeMap<>();

@@ -109,6 +109,12 @@ public record Relief(double side, double deep, double tile, double apart, double
         return dug(all);
     }
 
+    /** The same land, its heights {@code other}: whoever has them the same shape has it covered otherwise. */
+    public Relief having(final Heights other) {
+        return new Relief(side, deep, tile, apart, high, reach, scarp, basinOut, basinDeep, valleyWide, valleyHead,
+                soft, pads, Optional.of(other), grown);
+    }
+
     /** This land for whoever asks only about what is over or under a box: with nothing dug in it elsewhere. */
     public Relief near(final Bounds box) {
         return dug(pads.stream().filter(pad -> pad.over(box)).toList());

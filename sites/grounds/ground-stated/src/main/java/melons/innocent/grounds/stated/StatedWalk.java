@@ -1,0 +1,67 @@
+package melons.innocent.grounds.stated;
+
+import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.real.LandCover;
+import melons.innocent.grounds.real.Mapped;
+import melons.innocent.grounds.real.MappedWaters;
+import melons.innocent.grounds.real.Place;
+import melons.innocent.grounds.real.RealLand;
+import melons.innocent.grounds.works.BaseWalk;
+import melons.innocent.grounds.works.Outing;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * A walk over a real place's land by itself, with nothing built on it, stated otherwise while it goes.
+ *
+ * @param title   what it is called
+ * @param real    the land
+ * @param start   where the walk begins
+ * @param stating what states it, and is told what comes of it
+ */
+public record StatedWalk(String title, RealLand real, String start, Stating stating) {
+
+    /** It made ready to go. */
+    public Outing outing() {
+        final BaseWalk walk = new BaseWalk(new Mapped(real).base(title, List.of(), List.of(), start));
+        return walk.outing(opened -> (card, laid) -> new StatedPlace(card, laid, real, opened, natural(), stating));
+    }
+
+    /** The land as it is of itself. */
+    Natural natural() {
+        final Relief land = real.relief();
+        double lowest = Double.MAX_VALUE;
+        double highest = -Double.MAX_VALUE;
+        for (double across = -land.side() / 2; across <= land.side() / 2; across += land.apart()) {
+            for (double along = -land.deep() / 2; along <= land.deep() / 2; along += land.apart()) {
+                final double high = land.natural(across, along);
+                lowest = Math.min(lowest, high);
+                highest = Math.max(highest, high);
+            }
+        }
+        final double base = real.heights().base();
+        return new Natural(real.place().name(), base + lowest / 100, base + highest / 100, real.place().covering(),
+                offered());
+    }
+
+    private Set<Part> offered() {
+        final Place place = real.place();
+        final Set<Part> offered = EnumSet.noneOf(Part.class);
+        final boolean seen = new LandCover().had(place.north(), place.east());
+        if (seen || !real.lakes().isEmpty()) {
+            offered.add(Part.LAKES);
+        }
+        if (seen) {
+            offered.add(Part.HOUSES);
+        }
+        if (!new MappedWaters(place).all().isEmpty()) {
+            offered.add(Part.RIVERS);
+        }
+        if (real.shape().grows()) {
+            offered.add(Part.GROWTH);
+        }
+        return offered;
+    }
+}

@@ -1,14 +1,17 @@
 package melons.innocent.grounds.works;
 
+import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.bench.Roamer;
 import com.example.fxsuite.vulkan.bench.Roaming;
 import com.example.fxsuite.vulkan.bench.Walk;
 import com.example.fxsuite.vulkan.bench.play.Step;
+import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.flight.Flying;
 import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
+import com.example.fxsuite.vulkan.shade.Laid;
 import melons.innocent.figures.walked.Picked;
 import melons.innocent.testkit.Stepping;
 import melons.innocent.core.scene.Scene;
@@ -18,6 +21,8 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 /**
@@ -47,6 +52,11 @@ public record BaseWalk(Base base, List<Besides> besides) {
     /** The walk made ready to go, with nothing beside it. */
     public Outing outing() {
         return new Outing(walk());
+    }
+
+    /** The walk made ready to go, what it opens put on the card by {@code placing} and not by the usual place. */
+    public Outing outing(final Function<Opened, BiFunction<Card, Laid, Place>> placing) {
+        return new Outing(walk(roamer -> roamer, placing));
     }
 
     /** The walk, not yet begun: for whoever opens it beside something else, or is to stop it. */
@@ -88,6 +98,11 @@ public record BaseWalk(Base base, List<Besides> besides) {
     }
 
     private Walk walk(final UnaryOperator<Roamer> with) {
+        return walk(with, opened -> opened::place);
+    }
+
+    private Walk walk(final UnaryOperator<Roamer> with,
+                      final Function<Opened, BiFunction<Card, Laid, Place>> placing) {
         final Opened opened = opened();
         final InScene setting = opened.setting();
         final Engines walking = opened.walking();
@@ -102,6 +117,6 @@ public record BaseWalk(Base base, List<Besides> besides) {
         }).told(new Flying(base.over().apply(
                 new Underneath(setting, -30_000)), base.start(), new KeptOut(setting), walking,
                 new Picked(System.getProperty("figure", "bot")).flier())));
-        return new Walk(base.title(), opened::place, roamer);
+        return new Walk(base.title(), placing.apply(opened), roamer);
     }
 }

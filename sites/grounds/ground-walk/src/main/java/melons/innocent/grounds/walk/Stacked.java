@@ -67,6 +67,27 @@ public final class Stacked {
         this.tiles = List.copyOf(stack.tiles());
     }
 
+    private Stacked(final Relief relief, final List<TileAt> tiles) {
+        this.relief = relief;
+        this.stack = new Stack(relief);
+        this.plan = new Plan(tile.all());
+        this.tiles = tiles;
+    }
+
+    /**
+     * The same land, its heights {@code other}, which have it the same shape and may cover it otherwise: its tiles are
+     * where they were, so nothing is looked for again.
+     */
+    public Stacked having(final Heights other) {
+        return new Stacked(relief.having(other), tiles);
+    }
+
+    /** Its trees as one thing of a scene, their trunks made as they are met; none, where it knows none to grow. */
+    public Optional<Umbrella> trees() {
+        return relief.heights().filter(Heights::grows).map(heights -> new TreesInScene(relief, heights, umbrella()
+                .bounds()));
+    }
+
     public Relief relief() {
         return relief;
     }
@@ -175,7 +196,6 @@ public final class Stacked {
         }
         final Changes land = new Scene().changes().rooted(LAND, umbrella(), new Frame(new Spot(0, 0, 0)));
         // and its trees beside it, where the land knows any to grow: one thing, its trunks made as they are met
-        return relief().heights().filter(Heights::grows).map(heights -> land.rooted(TREES, new TreesInScene(relief(),
-                heights, umbrella().bounds()), new Frame(new Spot(0, 0, 0)))).orElse(land).scene();
+        return trees().map(trees -> land.rooted(TREES, trees, new Frame(new Spot(0, 0, 0)))).orElse(land).scene();
     }
 }

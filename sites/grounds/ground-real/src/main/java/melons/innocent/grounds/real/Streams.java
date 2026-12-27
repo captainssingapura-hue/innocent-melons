@@ -5,6 +5,7 @@ import melons.innocent.grounds.core.Still;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CancellationException;
 import java.util.function.DoubleBinaryOperator;
 
 /**
@@ -33,12 +34,18 @@ record Streams(Place place, List<MappedWaters.Water> all) {
     /** How many steps of a line are one sheet. */
     private static final int RUN = 1_000;
 
-    /** The streams, each where {@code high} says the land is, in centimetres from the land's middle and its base. */
+    /**
+     * The streams, each where {@code high} says the land is, in centimetres from the land's middle and its base. They
+     * take long on a large place, and are given up where the thread that works them out is told to stop.
+     */
     List<Still.Lying> waters(final DoubleBinaryOperator high) {
         final List<Still.Lying> waters = new ArrayList<>();
         for (final MappedWaters.Water water : all) {
             if (water.lies() == MappedWaters.Lies.RUNNING) {
                 for (final List<Spot> run : runs(water)) {
+                    if (Thread.currentThread().isInterrupted()) {
+                        throw new CancellationException("the streams of " + place.name() + " are not wanted any more");
+                    }
                     waters.addAll(laid(settled(run, high), water.sort()));
                 }
             }
