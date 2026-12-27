@@ -9,7 +9,6 @@ import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
-import javafx.application.Platform;
 import melons.innocent.figures.walked.Picked;
 import melons.innocent.testkit.Stepping;
 import melons.innocent.core.scene.Scene;
@@ -18,6 +17,7 @@ import melons.innocent.testkit.umbrella.AtWork;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.UnaryOperator;
 
 /**
@@ -41,7 +41,12 @@ public record BaseWalk(Base base, List<Besides> besides) {
     }
 
     public void walked() throws IOException {
-        walk().run();
+        outing().run();
+    }
+
+    /** The walk made ready to go, with nothing beside it. */
+    public Outing outing() {
+        return new Outing(walk());
     }
 
     /** The walk, not yet begun: for whoever opens it beside something else, or is to stop it. */
@@ -49,23 +54,10 @@ public record BaseWalk(Base base, List<Besides> besides) {
         return walk(roamer -> roamer);
     }
 
-    /** With {@code window} open beside it, told where the figure is; unless it is filmed, which has no windows. */
-    public void walked(final Window window) throws IOException {
-        if (!System.getProperty("bench.film", "").isBlank()) {
-            walked();
-            return;
-        }
-        final Walk walk = walk(roamer -> new Stepping(roamer, new Telling(window)::stepped));
-        Platform.setImplicitExit(false);
-        Platform.startup(window::shown);
-        try {
-            walk.beside().run();
-        } finally {
-            Platform.runLater(() -> {
-                window.hidden();
-                Platform.exit();
-            });
-        }
+    /** The same with {@code window} beside it, told where the figure is; unless it is filmed, which has no windows. */
+    public Outing outing(final Window window) {
+        return System.getProperty("bench.film", "").isBlank() ? new Outing(walk(roamer -> new Stepping(roamer,
+                new Telling(window)::stepped)), Optional.of(window)) : outing();
     }
 
     /** Tells a window where the figure is: each step, but how high what is under it is only every few. */

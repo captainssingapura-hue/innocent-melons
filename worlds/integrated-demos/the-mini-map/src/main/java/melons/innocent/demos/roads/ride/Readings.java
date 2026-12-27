@@ -36,14 +36,15 @@ final class Readings implements AutoCloseable {
     }
 
     private final Together all;
-    private final Glm bike;
+    private final Optional<Glm> bike;
     private final List<GlmCar> cars;
     private final Known[] known;
     private final List<Joined> joined = new ArrayList<>();
     private final List<Left> left = new ArrayList<>();
     private int asked;
 
-    Readings(final Together all, final Glm bike, final List<GlmCar> cars) {
+    /** Those of {@code all}, the first of them on {@code bike} where that is there, the rest in {@code cars}. */
+    Readings(final Together all, final Optional<Glm> bike, final List<GlmCar> cars) {
         this.all = all;
         this.bike = bike;
         this.cars = cars;
@@ -52,14 +53,7 @@ final class Readings implements AutoCloseable {
 
     /** The machines put on {@code card} as they are drawn with nobody on them. */
     void carded(final Card card, final Laid laid) {
-        final Placing placing = new Placing(bike);
-        final Joined whole = new Joined(card, laid, bike.built(), new melons.innocent.glm.bench.OnShow(), new Poses()
-                .bike(placing));
-        joined.add(whole);
-        left.add((pass, camera, reading) -> {
-            final Shown it = ((RiddenPicture) reading).it();
-            whole.drawn(pass, camera, placing.carried(it), part -> placing.moved(part, it));
-        });
+        bike.ifPresent(there -> carded(there, card, laid));
         for (final GlmCar car : cars) {
             final CarPlacing seat = new CarPlacing(car);
             final Joined body = new Joined(card, laid, car.built(), car.shown(), new Poses().car(seat));
@@ -69,6 +63,17 @@ final class Readings implements AutoCloseable {
                 body.drawn(pass, camera, seat.carried(it), part -> seat.moved(part, it));
             });
         }
+    }
+
+    private void carded(final Glm there, final Card card, final Laid laid) {
+        final Placing placing = new Placing(there);
+        final Joined whole = new Joined(card, laid, there.built(), new melons.innocent.glm.bench.OnShow(), new Poses()
+                .bike(placing));
+        joined.add(whole);
+        left.add((pass, camera, reading) -> {
+            final Shown it = ((RiddenPicture) reading).it();
+            whole.drawn(pass, camera, placing.carried(it), part -> placing.moved(part, it));
+        });
     }
 
     /**
@@ -91,8 +96,8 @@ final class Readings implements AutoCloseable {
             hand = held ? read : hand;
             final Pictured reading = read.get();
             // drawn with somebody on it as the rides draw it, and a car as it is with nobody: none is seen in it
-            final Left whole = left.isEmpty() || held && each == 0 ? (pass, camera, it) -> it.drawn(pass, camera)
-                    : left.get(each);
+            final boolean ridden = held && each == 0 && bike.isPresent();
+            final Left whole = left.isEmpty() || ridden ? (pass, camera, it) -> it.drawn(pass, camera) : left.get(each);
             drawn.add((pass, camera) -> whole.drawn(pass, camera, reading));
         }
         if (hand.isEmpty()) {

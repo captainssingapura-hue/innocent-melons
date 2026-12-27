@@ -1,8 +1,11 @@
 package melons.innocent.demos.minimap;
 
 import melons.innocent.demos.roads.ride.InTheVillage;
+import melons.innocent.demos.roads.ride.Machine;
+import melons.innocent.grounds.works.Outing;
 
 import java.io.IOException;
+import java.util.Set;
 
 /**
  * The mini map gone about: a figure on foot in the village street, a motorcycle and two cars on the road beside it,
@@ -22,18 +25,17 @@ public final class MiniMapWalk {
     private static final double SUV = 690;
     private static final double SALOON = 3_172;
 
-    private MiniMapWalk() {
+    public static void main(final String[] args) throws IOException {
+        final boolean none = "none".equals(System.getProperty("ride.machine")) || System.getProperty("bench.at")
+                != null;
+        new MiniMapWalk().outing(none ? Set.of() : Set.of(Machine.values())).run();
     }
 
-    public static void main(final String[] args) throws IOException {
+    /** It made ready to go, with these {@code machines}: with none of them, as any map is walked. */
+    public Outing outing(final Set<Machine> machines) {
         final MiniMap.Whole map = new MiniMap().whole();
-        if ("none".equals(System.getProperty("ride.machine")) || System.getProperty("bench.at") != null) {
-            map.walk().walked();
-            return;
-        }
-        final MiniMapWalk asked = new MiniMapWalk();
-        new InTheVillage(map.walk().opened(), map.road(), asked.said("ride.at", MOTORCYCLE), SUV, asked.said(
-                "ride.saloon", SALOON)).run();
+        return machines.isEmpty() ? map.walk().outing() : new InTheVillage(map.walk().opened(), map.road(), said(
+                "ride.at", MOTORCYCLE), SUV, said("ride.saloon", SALOON), machines).outing();
     }
 
     private double said(final String name, final double otherwise) {

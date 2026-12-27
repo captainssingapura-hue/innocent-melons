@@ -93,8 +93,14 @@ public final class Arranged {
         final Rectangle2D on = screens.get(seat.on() == Seat.Which.OTHER && screens.size() > 1 ? 1 : 0)
                 .getVisualBounds();
         if (seat.width() > 0 && seat.height() > 0) {
-            stage.setWidth(seat.width());
-            stage.setHeight(seat.height());
+            sized(stage, seat);
+            // and again on its own screen: its frame is measured before for the first one's scale, and it came out
+            // larger than it was kept on another, a little more each time
+            stage.addEventHandler(WindowEvent.WINDOW_SHOWN, shown -> Platform.runLater(() -> {
+                if (!seat.maximized()) {
+                    sized(stage, seat);
+                }
+            }));
         }
         // JavaFX lays its screens out in one measure of its own, each at its own size, so this holds across them
         stage.setX(on.getMinX() + seat.x());
@@ -103,6 +109,32 @@ public final class Arranged {
             // made large only once it is shown, so that it is the screen it stands on that it fills
             stage.addEventHandler(WindowEvent.WINDOW_SHOWN, shown -> Platform.runLater(() -> stage.setMaximized(true)));
         }
+    }
+
+    private void sized(final Stage stage, final Seat seat) {
+        stage.setWidth(seat.width());
+        stage.setHeight(seat.height());
+    }
+
+    /**
+     * The arrangement as it now stands asked to be kept, {@code stage} being the console: kept when the card next
+     * hears. To be called on JavaFX's thread.
+     */
+    public void asked(final Stage stage) {
+        asked(seat(stage));
+    }
+
+    /**
+     * Where {@code stage}, the console, stands kept by itself, with no picture open: the picture's place is left as it
+     * was kept, or as it usually is. Whether it could be. To be called on JavaFX's thread.
+     */
+    public boolean console(final Stage stage) {
+        return spreads.keep(new Spread(spread(screens().size() > 1).picture(), seat(stage)));
+    }
+
+    /** What is kept forgotten: the usual way next time. */
+    public void forgotten() {
+        spreads.forget();
     }
 
     /** The arrangement asked to be kept, the console standing at {@code console}: kept when the card next hears. */
@@ -117,6 +149,18 @@ public final class Arranged {
         return screens;
     }
 
+    /** Where {@code stage} stands, on the screen its middle is on. */
+    private Seat seat(final Stage stage) {
+        final List<Screen> screens = screens();
+        final Screen holds = screens.stream().filter(screen -> screen.getVisualBounds().contains(
+                stage.getX() + stage.getWidth() / 2, stage.getY() + stage.getHeight() / 2)).findFirst()
+                .orElse(screens.getFirst());
+        final Rectangle2D on = holds.getVisualBounds();
+        return new Seat(screens.indexOf(holds) == 0 ? Seat.Which.FIRST : Seat.Which.OTHER, stage.isMaximized(),
+                (int) Math.round(stage.getX() - on.getMinX()), (int) Math.round(stage.getY() - on.getMinY()),
+                (int) Math.round(stage.getWidth()), (int) Math.round(stage.getHeight()));
+    }
+
     /**
      * Two buttons for a console: one keeps the arrangement as both windows now stand, for every bench from now on;
      * the other forgets what is kept. The console is whichever window they are put in. To be made on JavaFX's thread.
@@ -125,16 +169,7 @@ public final class Arranged {
         final Label said = new Label(spreads.kept().isPresent() ? "Windows as kept" : "Windows the usual way");
         final Button keep = new Button("Keep this layout");
         keep.setOnAction(pressed -> {
-            final Stage stage = (Stage) keep.getScene().getWindow();
-            final List<Screen> screens = screens();
-            final Screen holds = screens.stream().filter(screen -> screen.getVisualBounds().contains(
-                    stage.getX() + stage.getWidth() / 2, stage.getY() + stage.getHeight() / 2)).findFirst()
-                    .orElse(screens.getFirst());
-            final Rectangle2D on = holds.getVisualBounds();
-            asked(new Seat(screens.indexOf(holds) == 0 ? Seat.Which.FIRST : Seat.Which.OTHER,
-                    stage.isMaximized(), (int) Math.round(stage.getX() - on.getMinX()),
-                    (int) Math.round(stage.getY() - on.getMinY()), (int) Math.round(stage.getWidth()),
-                    (int) Math.round(stage.getHeight())));
+            asked((Stage) keep.getScene().getWindow());
             said.setText("Kept: every bench opens so");
         });
         final Button forget = new Button("Forget it");

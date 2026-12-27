@@ -4,6 +4,7 @@ import java.io.IOException;
 import melons.innocent.demos.aotai.road.AoTaiRoadBase;
 import melons.innocent.demos.roads.ride.AllInOne;
 import melons.innocent.demos.roads.ride.CarRide;
+import melons.innocent.demos.roads.ride.OverRoad;
 import melons.innocent.demos.roads.ride.Ridable;
 import melons.innocent.demos.roads.ride.RoadRide;
 import melons.innocent.demos.roads.ride.Works;
@@ -27,16 +28,13 @@ public final class AoTaiRide {
     private static final double FASTEST = 100;
     private static final String TITLE = "The Ao-Tai road";
 
-    private AoTaiRide() {
-    }
 
     public static void main(final String[] args) throws IOException {
         // before anything opens the card, which reads it
         System.setProperty("bench.checks", System.getProperty("bench.checks", "false"));
-        final Base base = new AoTaiRoadBase().base();
-        final MapWorks map = new MapWorks(new RidgeRoads().map());
-        final Ridable road = new Ridable(map, map.courses(RidgeRoads.NAME).getFirst(), new Works(new RidgeGroundworks()
-                .all()), base.called().datum(), FASTEST);
+        final OverRoad over = new AoTaiRide().over();
+        final Base base = over.base();
+        final Ridable road = over.road();
         final String machine = System.getProperty("ride.machine", "motorcycle");
         if ("all".equals(machine)) {
             new AllInOne(base, road).run();
@@ -45,5 +43,13 @@ public final class AoTaiRide {
         } else {
             new RoadRide(base, road, TITLE).ridden();
         }
+    }
+
+    /** The ridge with its road, and the way along it. */
+    public OverRoad over() {
+        final Base base = new AoTaiRoadBase().base();
+        final MapWorks map = new MapWorks(new RidgeRoads().map());
+        return new OverRoad(base, new Ridable(map, map.courses(RidgeRoads.NAME).getFirst(), new Works(
+                new RidgeGroundworks().all()), base.called().datum(), FASTEST), TITLE);
     }
 }

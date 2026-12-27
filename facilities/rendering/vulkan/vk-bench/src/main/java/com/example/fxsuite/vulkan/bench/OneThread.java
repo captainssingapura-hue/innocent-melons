@@ -22,8 +22,8 @@ final class OneThread implements Simulating {
     /** {@code roaming}, gauged among {@code gauges}. */
     OneThread(final Roaming roaming, final Gauges gauges) {
         this.roaming = roaming;
-        this.ticks = gauges.task(TASK).gauge("%5$s ticks a second, on the pictures' own thread");
-        this.steps = gauges.task(TASK).gauge("a picture's steps %1$s ms (%2$s at most)");
+        this.ticks = gauges.task(TASK).gauge("ticks", "%5$s ticks a second, on the pictures' own thread");
+        this.steps = gauges.task(TASK).gauge("a picture's steps", "a picture's steps %1$s ms (%2$s at most)");
     }
 
     @Override

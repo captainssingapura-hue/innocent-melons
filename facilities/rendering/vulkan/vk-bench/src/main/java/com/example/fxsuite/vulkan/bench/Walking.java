@@ -50,7 +50,7 @@ final class Walking {
     private final Card card;
     private final Window window;
     private final Picturing picturing;
-    private final Guide guide;
+    private final Console console;
     private final Arranged arranged;
     private final Played played;
     private final long settle;
@@ -70,25 +70,25 @@ final class Walking {
     private long told;
     private int frames;
 
-    /** The walk on {@code card} in {@code window}, drawn by {@code picturing}, told in {@code guide}. */
-    Walking(final Desk desk, final Card card, final Window window, final Picturing picturing, final Guide guide,
+    /** The walk on {@code card} in {@code window}, drawn by {@code picturing}, told in {@code console}. */
+    Walking(final Desk desk, final Card card, final Window window, final Picturing picturing, final Console console,
             final Arranged arranged, final Played played, final long settle) {
         this.desk = desk;
         this.card = card;
         this.window = window;
         this.picturing = picturing;
-        this.guide = guide;
+        this.console = console;
         this.arranged = arranged;
         this.played = played;
         this.settle = settle;
         // the tasks in the order they are said: the simulation, a picture, then whatever the run has of its own
         gauges.task(Simulating.TASK);
-        gauges.task(Timed.TASK).gauge(Timed.EVERY);
-        this.reading = gauges.task(Timed.TASK).gauge("read %1$s ms (%2$s at most)");
-        this.holding = gauges.task(Timed.TASK).gauge("held the run %1$s ms (%2$s at most)");
-        this.written = gauges.task(Timed.TASK).gauge("wrote its commands %1$s ms");
-        this.carded = gauges.task(Timed.TASK).gauge("the card %1$s ms (%2$s at most)");
-        this.screened = gauges.task(Timed.TASK).gauge("the screen %1$s ms (%2$s at most)");
+        gauges.task(Timed.TASK).gauge(Timed.BETWEEN, Timed.EVERY);
+        this.reading = gauges.task(Timed.TASK).gauge("read", "read %1$s ms (%2$s at most)");
+        this.holding = gauges.task(Timed.TASK).gauge("held the run", "held the run %1$s ms (%2$s at most)");
+        this.written = gauges.task(Timed.TASK).gauge("wrote its commands", "wrote its commands %1$s ms");
+        this.carded = gauges.task(Timed.TASK).gauge("the card", "the card %1$s ms (%2$s at most)");
+        this.screened = gauges.task(Timed.TASK).gauge("the screen", "the screen %1$s ms (%2$s at most)");
         this.timed = new Timed(gauges);
     }
 
@@ -185,11 +185,9 @@ final class Walking {
 
     /** The walk's window told how long a frame has taken since it was last told, and every gauge's line. */
     private void told(final long now, final String place) {
-        final List<String> lines = new ArrayList<>(List.of(card.memory().said(), picturing.staged().lamps().said()));
-        lines.addAll(gauges.said());
-        lines.add(place);
-        guide.told((now - told) / MILLION / EVERY, lines);
-        guide.sky(picturing.skies().said());
+        console.told(new Told((now - told) / MILLION / EVERY, card.memory().said(), picturing.staged().lamps().said(),
+                gauges.read(), place));
+        console.sky(picturing.skies().said());
         told = now;
     }
 

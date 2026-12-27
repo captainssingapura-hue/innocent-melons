@@ -16,12 +16,12 @@ public final class Gauges {
 
     private final LongSupplier clock;
     private final List<Task> tasks = new ArrayList<>();
-    private long read;
+    private long before;
 
     /** Gauges going by {@code clock}, a count of thousand-millionths of a second. */
     public Gauges(final LongSupplier clock) {
         this.clock = clock;
-        this.read = clock.getAsLong();
+        this.before = clock.getAsLong();
     }
 
     /** Gauges going by the machine's own clock. */
@@ -41,13 +41,16 @@ public final class Gauges {
         return made;
     }
 
-    /** Every task fed since this was last asked, a line each, in their order; and every gauge emptied. */
-    public synchronized List<String> said() {
+    /** Every task fed since the gauges were last read, a line each, in their order; and every gauge emptied. */
+    public List<String> said() {
+        return read().said();
+    }
+
+    /** Every gauge fed since they were last read, task by task in their order; and every one emptied. */
+    public synchronized Measures read() {
         final long now = clock.getAsLong();
-        final double seconds = (now - read) / BILLION;
-        read = now;
-        final List<String> lines = new ArrayList<>();
-        tasks.forEach(task -> task.said(seconds).ifPresent(lines::add));
-        return lines;
+        final double seconds = (now - before) / BILLION;
+        before = now;
+        return new Measures(tasks.stream().flatMap(task -> task.read(seconds).stream()).toList());
     }
 }

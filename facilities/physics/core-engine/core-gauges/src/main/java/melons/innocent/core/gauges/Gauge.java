@@ -12,6 +12,7 @@ package melons.innocent.core.gauges;
  */
 public final class Gauge {
 
+    private final String name;
     private final String words;
     private long count;
     private double total;
@@ -19,7 +20,18 @@ public final class Gauge {
 
     /** A gauge said by {@code words}. */
     public Gauge(final String words) {
+        this(words, words);
+    }
+
+    /** A gauge of what is called {@code name}, said by {@code words}. */
+    public Gauge(final String name, final String words) {
+        this.name = name;
         this.words = words;
+    }
+
+    /** What it measures, in a word or two; what it is said by, where it was given no name. */
+    public String name() {
+        return name;
     }
 
     /** What it is said by. */

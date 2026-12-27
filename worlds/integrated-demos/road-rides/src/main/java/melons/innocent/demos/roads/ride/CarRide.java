@@ -5,13 +5,11 @@ import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
 import java.io.IOException;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicReference;
-import javafx.application.Platform;
 import melons.innocent.core.driving.four.Gripped;
 import melons.innocent.driving.guidance.Fix;
-import melons.innocent.driving.map.MapWindow;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Composed;
+import melons.innocent.grounds.works.Outing;
 import melons.innocent.grounds.works.WorksPlace;
 
 /**
@@ -27,28 +25,23 @@ import melons.innocent.grounds.works.WorksPlace;
 public record CarRide(Base base, Ridable road, String title) {
 
     public void driven() throws IOException {
-        final AtomicReference<Optional<Fix>> last = new AtomicReference<>(Optional.empty());
+        outing(new CarRiding(road)).run();
+    }
+
+    /** It made ready to go: in the retro saloon where {@code saloon}, else in the large SUV. */
+    public Outing outing(final boolean saloon) {
+        return outing(new CarRiding(road, road.read(), new GlmCar(saloon)));
+    }
+
+    private Outing outing(final CarRiding riding) {
+        final MapBeside map = new MapBeside(road, title);
         final Composed composed = new Composed(base);
         final InScene setting = new InScene(composed.scene(), false);
-        final Cars cars = new Cars(new CarRiding(road), now -> last.set(Optional.of(fix(now))), base.over().apply(
-                new Underneath(setting, -30_000)));
+        final Cars cars = new Cars(riding, now -> map.at(fix(now)), base.over().apply(new Underneath(setting,
+                -30_000)));
         final Walk walk = new Walk(base.title() + ", driven", (card, look) -> new WorksPlace(card, look, composed,
                 setting, Optional.empty(), Optional.of(base.said()), base.called()), cars);
-        if (!System.getProperty("bench.film", "").isBlank() || "false".equals(System.getProperty("map"))) {
-            walk.run();
-            return;
-        }
-        final MapWindow map = new MapWindow(road.map(), title, last::get);
-        Platform.setImplicitExit(false);
-        Platform.startup(map::shown);
-        try {
-            walk.beside().run();
-        } finally {
-            Platform.runLater(() -> {
-                map.hidden();
-                Platform.exit();
-            });
-        }
+        return new Outing(walk, map.beside());
     }
 
     private Fix fix(final Gripped now) {

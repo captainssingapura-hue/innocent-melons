@@ -4,22 +4,12 @@ import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
-import javafx.scene.control.Slider;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.time.LocalTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -93,8 +83,8 @@ public final class Guide {
         steady.setSelected(asked.steady());
         steady.setOnAction(set -> asked.steadied(steady.isSelected()));
         time.setWrapText(true);
-        final VBox all = new VBox(GAP, new Label("Drawn on: " + card), time, logged, steady, dialled(), light.shown(),
-                new Separator(), new Label(String.join("\n", lines)));
+        final VBox all = new VBox(GAP, new Label("Drawn on: " + card), time, logged, steady, new DialBoard(dials)
+                .shown(), light.shown(), new Separator(), new Label(String.join("\n", lines)));
         all.setPadding(new Insets(GAP));
         arranged.ifPresent(spread -> all.getChildren().add(1, spread.bar()));
         stage.setTitle("The renderer's bench");
@@ -107,59 +97,6 @@ public final class Guide {
         stage.setOnCloseRequest(closing -> asked.stop());
         stage.show();
         window.set(stage);
-    }
-
-    /**
-     * A slider for each dial, under its name and what it now is, setting the dial as it is moved; or, for a dial
-     * with named steps, a list of them to choose from.
-     */
-    private VBox dialled() {
-        final VBox sliders = new VBox(GAP / 2);
-        for (final Dial dial : dials) {
-            if (!dial.steps().isEmpty()) {
-                sliders.getChildren().addAll(new Label(dial.name()), stepped(dial));
-                continue;
-            }
-            final Label said = new Label(String.format(Locale.ENGLISH, "%s: %.0f", dial.name(), dial.value()));
-            final Slider slider = new Slider(dial.least(), dial.most(), dial.value());
-            slider.valueProperty().addListener((moved, was, now) -> {
-                dial.set(now.doubleValue());
-                said.setText(String.format(Locale.ENGLISH, "%s: %.0f", dial.name(), dial.value()));
-            });
-            sliders.getChildren().addAll(said, slider);
-        }
-        return sliders;
-    }
-
-    /**
-     * A list of a dial's named steps to choose one from, setting the dial to the one chosen. Where the dial asks,
-     * each choosing is told to it as an asking and the list then goes back to saying nothing, so the same one can be
-     * chosen again.
-     */
-    private ComboBox<String> stepped(final Dial dial) {
-        final ComboBox<String> chosen = new ComboBox<>();
-        chosen.getItems().addAll(dial.steps());
-        chosen.setMaxWidth(Double.MAX_VALUE);
-        if (!dial.asking()) {
-            chosen.getSelectionModel().select(dial.step());
-            chosen.setOnAction(set -> dial.set(chosen.getSelectionModel().getSelectedIndex()));
-            return chosen;
-        }
-        chosen.setButtonCell(new ListCell<>() {
-            @Override
-            protected void updateItem(final String item, final boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? "choose one" : item);
-            }
-        });
-        chosen.setOnAction(set -> {
-            final int step = chosen.getSelectionModel().getSelectedIndex();
-            if (step >= 0) {
-                dial.chosen(step);
-                Platform.runLater(() -> chosen.getSelectionModel().clearSelection());
-            }
-        });
-        return chosen;
     }
 
     /** Taken away again, if it was shown. To be called on JavaFX's thread. */
@@ -182,22 +119,8 @@ public final class Guide {
         more.stream().filter(line -> !line.isBlank()).forEach(lines::add);
         final String said = String.join(System.lineSeparator(), lines);
         if (asked.logged()) {
-            logged(LocalTime.now().truncatedTo(ChronoUnit.SECONDS) + "  " + String.join("; ", lines));
+            new Log().logged(lines);
         }
         Platform.runLater(() -> Optional.ofNullable(taken.get()).ifPresent(time -> time.setText(said)));
-    }
-
-    /** {@code line} logged: to the run's own output, and to the end of the file the run names, if it names one. */
-    private void logged(final String line) {
-        System.out.println(line);
-        final String file = System.getProperty("bench.log", "");
-        if (!file.isBlank() && !file.equals("true")) {
-            try {
-                Files.writeString(Path.of(file), line + System.lineSeparator(), StandardCharsets.UTF_8,
-                        StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-            } catch (final IOException unwritten) {
-                throw new IllegalStateException("the log could not be written to " + file, unwritten);
-            }
-        }
     }
 }

@@ -18,6 +18,7 @@ final class Timed {
     static final String TASK = "A picture";
     /** How often a picture begins, as its gauge says it. */
     static final String EVERY = "%4$s a second, every %1$s ms (%2$s at most)";
+    static final String BETWEEN = "from one to the next";
 
     private static final double MILLION = 1e6;
     private static final double BILLION = 1e9;
@@ -32,8 +33,8 @@ final class Timed {
 
     /** Pacing gauged among {@code gauges}. */
     Timed(final Gauges gauges) {
-        this.every = gauges.task(TASK).gauge(EVERY);
-        this.waiting = gauges.task(TASK).gauge("waited %1$s ms to keep its rate");
+        this.every = gauges.task(TASK).gauge(BETWEEN, EVERY);
+        this.waiting = gauges.task(TASK).gauge("waited to keep its rate", "waited %1$s ms to keep its rate");
     }
 
     /** How long a picture's turn is, in nanoseconds; nothing, where no rate is told. */

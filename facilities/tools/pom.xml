@@ -17,6 +17,8 @@
     <modules>
         <!-- what every bench's JavaFX window is made with -->
         <module>bench-kit</module>
+        <!-- a console as windows of panes, each pane tabs of a widget each -->
+        <module>workspace</module>
         <module>places</module>
         <module>test-kit</module>
     </modules>

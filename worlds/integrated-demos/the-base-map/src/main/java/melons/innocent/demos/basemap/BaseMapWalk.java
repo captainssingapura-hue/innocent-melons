@@ -3,6 +3,7 @@ package melons.innocent.demos.basemap;
 import melons.innocent.grounds.walk.Called;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.BaseWalk;
+import melons.innocent.grounds.works.Outing;
 import melons.innocent.towers.core.Tower;
 
 import java.io.IOException;
@@ -14,13 +15,15 @@ import java.io.IOException;
  */
 public final class BaseMapWalk {
 
-    private BaseMapWalk() {
+    public static void main(final String[] args) throws IOException {
+        new BaseMapWalk().outing().run();
     }
 
-    public static void main(final String[] args) throws IOException {
+    /** It made ready to go. */
+    public Outing outing() {
         final OnTheBaseMap built = new OnTheBaseMap(new Tower());
-        new BaseWalk(new Base("The base map: a basin, a plateau and a river's valley, and what is built on it",
+        return new BaseWalk(new Base("The base map: a basin, a plateau and a river's valley, and what is built on it",
                 "a basin, a plateau and a valley between", built.rim().natural(), built.kinds(), built.composed(),
-                built.lettings(), built.furniture(), new Called(), below -> below, "60,-640,235,110")).walked();
+                built.lettings(), built.furniture(), new Called(), below -> below, "60,-640,235,110")).outing();
     }
 }
