@@ -18,6 +18,9 @@ import melons.innocent.road.sections.MapWorks;
  * the car's engine, along the same way. With {@code -Dride.machine=all} a figure, the motorcycle and both cars are on
  * the road at once, in one run, the figure taking and leaving each with T ({@link AllInOne}). The walk and the
  * flight of the map are its own main's, left as they are.
+ *
+ * <p>It is for playing, so what the card is told is not looked over as it is told: looked over, it has a third of its
+ * pictures a second. {@code -Dbench.checks=true} has it looked over, for finding what is drawn wrong.
  */
 public final class AoTaiRide {
 
@@ -28,6 +31,8 @@ public final class AoTaiRide {
     }
 
     public static void main(final String[] args) throws IOException {
+        // before anything opens the card, which reads it
+        System.setProperty("bench.checks", System.getProperty("bench.checks", "false"));
         final Base base = new AoTaiRoadBase().base();
         final MapWorks map = new MapWorks(new RidgeRoads().map());
         final Ridable road = new Ridable(map, map.courses(RidgeRoads.NAME).getFirst(), new Works(new RidgeGroundworks()
