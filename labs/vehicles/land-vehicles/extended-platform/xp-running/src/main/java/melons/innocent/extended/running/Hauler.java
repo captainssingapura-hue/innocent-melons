@@ -1,5 +1,7 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.running.Motor;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.OptionalDouble;

@@ -1,9 +1,9 @@
 package melons.innocent.glm.voice;
 
-import melons.innocent.extended.running.Motor;
-import melons.innocent.extended.running.Pulling;
 import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.engine.EngineRange;
+import melons.innocent.powertrain.running.Motor;
+import melons.innocent.powertrain.running.Pulling;
 
 import java.util.List;
 

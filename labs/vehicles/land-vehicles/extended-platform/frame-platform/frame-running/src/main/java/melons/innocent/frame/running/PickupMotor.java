@@ -1,8 +1,8 @@
 package melons.innocent.frame.running;
 
-import melons.innocent.extended.running.Motor;
-import melons.innocent.extended.running.Pulling;
 import melons.innocent.frame.driveline.PickupEngine;
+import melons.innocent.powertrain.running.Motor;
+import melons.innocent.powertrain.running.Pulling;
 
 import java.util.List;
 

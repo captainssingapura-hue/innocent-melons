@@ -1,8 +1,8 @@
 package melons.innocent.frame.running;
 
-import melons.innocent.extended.running.Pulling;
-import melons.innocent.extended.running.Retarder;
 import melons.innocent.frame.diesel.DieselBuild;
+import melons.innocent.powertrain.running.Pulling;
+import melons.innocent.powertrain.running.Retarder;
 
 import java.util.ArrayList;
 import java.util.List;

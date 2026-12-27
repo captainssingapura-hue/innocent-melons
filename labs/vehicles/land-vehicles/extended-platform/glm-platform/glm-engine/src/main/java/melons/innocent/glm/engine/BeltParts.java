@@ -6,7 +6,6 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.glm.existences.MotorcycleParts;
-import melons.innocent.glm.existences.Transmission;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
@@ -14,6 +13,7 @@ import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Point;
 import melons.innocent.parts.forms.Shapes;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.existences.Transmission;
 
 import java.util.ArrayList;
 import java.util.List;

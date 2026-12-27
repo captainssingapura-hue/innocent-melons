@@ -1,8 +1,8 @@
 package melons.innocent.glm.voice;
 
-import melons.innocent.extended.running.Motor;
-import melons.innocent.extended.running.Pulling;
 import melons.innocent.glm.engine.EngineFigures;
+import melons.innocent.powertrain.running.Motor;
+import melons.innocent.powertrain.running.Pulling;
 
 /**
  * How hard one of the cars' engines pulls, and what it takes to turn it.

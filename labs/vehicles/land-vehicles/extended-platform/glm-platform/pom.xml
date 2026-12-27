@@ -33,7 +33,7 @@
     </properties>
 
     <modules>
-        <!-- What exists in the platform: the kinds of engine part, the GLM's own and the V2's. No card, no window. -->
+        <!-- What exists in the platform: the kinds of part a motorcycle is made of round its engine. No card, no window. -->
         <module>glm-existences</module>
         <!-- The GLM engines: blocks cast from one modular design, inline fours and fives, V6, V8 and V12. No card. -->
         <module>glm-engine</module>
@@ -119,6 +119,11 @@
             <dependency>
                 <groupId>melons.innocent.glm</groupId>
                 <artifactId>glm-existences</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>powertrain-existences</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

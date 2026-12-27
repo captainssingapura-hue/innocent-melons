@@ -27,6 +27,10 @@
             <groupId>melons.innocent.glm</groupId>
             <artifactId>glm-existences</artifactId>
         </dependency>
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-existences</artifactId>
+        </dependency>
         <!-- its crank, rods, pistons and pins, made to its figures -->
         <dependency>
             <groupId>melons.innocent.extended</groupId>

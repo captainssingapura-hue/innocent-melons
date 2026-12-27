@@ -1,5 +1,9 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.running.Motor;
+import melons.innocent.powertrain.running.Pulling;
+import melons.innocent.powertrain.running.Starter;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;

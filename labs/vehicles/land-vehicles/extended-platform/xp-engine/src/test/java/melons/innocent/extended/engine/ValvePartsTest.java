@@ -2,7 +2,6 @@ package melons.innocent.extended.engine;
 
 import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.existences.EngineParts;
 import melons.innocent.parts.core.Closing;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Material;
@@ -10,6 +9,7 @@ import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Point;
 import melons.innocent.parts.core.Weighing;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.existences.EngineParts;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

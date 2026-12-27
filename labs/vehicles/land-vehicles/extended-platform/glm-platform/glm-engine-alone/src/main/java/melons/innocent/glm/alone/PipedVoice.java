@@ -1,8 +1,8 @@
 package melons.innocent.glm.alone;
 
-import melons.innocent.extended.running.Motor;
 import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.engine.Firing;
+import melons.innocent.powertrain.running.Motor;
 import melons.innocent.sound.voices.Cylinder;
 import melons.innocent.sound.voices.PistonSpec;
 import melons.innocent.sound.voices.Turbine;

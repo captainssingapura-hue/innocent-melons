@@ -1,4 +1,4 @@
-package melons.innocent.extended.running;
+package melons.innocent.powertrain.running;
 
 /**
  * An engine as what it drives knows it.
@@ -42,12 +42,12 @@ public record Motor(String name, Pulling pulling, double idle, double limit, dou
     }
 
     /** How hard it is held back at {@code revs}, given {@code fuel} of all it could have: less the more it has. */
-    double held(final double fuel, final double revs) {
+    public double held(final double fuel, final double revs) {
         return Math.pow(1 - fuel, FREED) * drag(revs);
     }
 
     /** How hard it pulls at {@code revs}, so much given; less than nought where it is turned rather than turns. */
-    double made(final double fuel, final double revs) {
+    public double made(final double fuel, final double revs) {
         return fuel * pulling.pull(revs) - held(fuel, revs);
     }
 }

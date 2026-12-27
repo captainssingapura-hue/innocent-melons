@@ -3,7 +3,6 @@ package melons.innocent.frame.diesel;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.existences.EngineParts;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Joining;
@@ -13,6 +12,7 @@ import melons.innocent.parts.core.Point;
 import melons.innocent.parts.forms.Outlines;
 import melons.innocent.parts.forms.Plate;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.existences.EngineParts;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;

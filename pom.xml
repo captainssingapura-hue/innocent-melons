@@ -24,6 +24,8 @@
         <!-- the labs, each what one kind of thing is made by: first the parts, which every other may use. Which may use
              which is said by the departments' test, in office -->
         <module>labs/parts</module>
+        <!-- engines and gearboxes, for whatever is driven by one -->
+        <module>labs/powertrain</module>
         <module>labs/landscape</module>
         <module>labs/networks</module>
         <module>labs/structures</module>

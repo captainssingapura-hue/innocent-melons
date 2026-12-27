@@ -1,13 +1,13 @@
 package melons.innocent.frame.diesel;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.existences.AirAndFuel;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Assembly;
 import melons.innocent.parts.core.Closing;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.core.Weighing;
+import melons.innocent.powertrain.existences.AirAndFuel;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

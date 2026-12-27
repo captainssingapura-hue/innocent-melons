@@ -1,7 +1,7 @@
 package melons.innocent.extended.alone;
 
-import melons.innocent.extended.running.Motor;
-import melons.innocent.extended.running.Retarder;
+import melons.innocent.powertrain.running.Motor;
+import melons.innocent.powertrain.running.Retarder;
 import melons.innocent.sound.core.Voice;
 import melons.innocent.sound.voices.EngineFacts;
 import melons.innocent.sound.voices.PistonSpec;

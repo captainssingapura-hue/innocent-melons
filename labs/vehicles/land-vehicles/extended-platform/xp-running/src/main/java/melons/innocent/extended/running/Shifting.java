@@ -1,5 +1,7 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.running.Motor;
+
 /**
  * When a gearbox changes, as it is set for the engine it is behind; all in turns a minute.
  *

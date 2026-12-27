@@ -19,6 +19,11 @@
     </description>
 
     <dependencies>
+        <!-- how hard its engine pulls, drags and brakes -->
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-running</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

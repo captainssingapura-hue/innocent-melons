@@ -9,7 +9,7 @@ import java.util.Locale;
  * parts.
  */
 enum Lab {
-    PARTS(0), LANDSCAPE(1), LIFE(1), MACHINES(2), STRUCTURES(3), VEHICLES(4), NETWORKS(5);
+    PARTS(0), POWERTRAIN(1), LANDSCAPE(2), LIFE(2), MACHINES(3), STRUCTURES(4), VEHICLES(5), NETWORKS(6);
 
     private final int step;
 

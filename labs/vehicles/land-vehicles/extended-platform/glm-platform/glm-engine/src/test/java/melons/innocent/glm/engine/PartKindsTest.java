@@ -2,12 +2,12 @@ package melons.innocent.glm.engine;
 
 import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.taxonomy.Taxonomy;
-import melons.innocent.glm.existences.EngineParts;
 import melons.innocent.glm.existences.MotorcycleParts;
-import melons.innocent.glm.existences.Transmission;
 import melons.innocent.parts.core.Assembly;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.PartAt;
+import melons.innocent.powertrain.existences.EngineParts;
+import melons.innocent.powertrain.existences.Transmission;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

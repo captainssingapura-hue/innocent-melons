@@ -5,7 +5,6 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.BandJoint;
 import melons.innocent.extended.engine.GasPiping;
 import melons.innocent.extended.engine.ThermostatHousing;
-import melons.innocent.glm.existences.AirAndFuel;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Joining;
@@ -14,6 +13,7 @@ import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Point;
 import melons.innocent.parts.forms.Sleeve;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.existences.AirAndFuel;
 
 import java.util.ArrayList;
 import java.util.List;

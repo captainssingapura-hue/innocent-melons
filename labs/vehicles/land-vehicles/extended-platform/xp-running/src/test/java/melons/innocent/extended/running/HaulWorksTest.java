@@ -1,5 +1,10 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.running.Motor;
+import melons.innocent.powertrain.running.Pulling;
+import melons.innocent.powertrain.running.Retarder;
+import melons.innocent.powertrain.running.Starter;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

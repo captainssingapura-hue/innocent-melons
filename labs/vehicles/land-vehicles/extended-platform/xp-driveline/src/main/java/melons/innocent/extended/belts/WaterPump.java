@@ -3,7 +3,6 @@ package melons.innocent.extended.belts;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.rear.Flange;
-import melons.innocent.glm.existences.EngineParts;
 import melons.innocent.parts.core.Carrying;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
@@ -14,6 +13,7 @@ import melons.innocent.parts.forms.Outlines;
 import melons.innocent.parts.forms.Plate;
 import melons.innocent.parts.forms.Shapes;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.existences.EngineParts;
 
 import java.util.ArrayList;
 import java.util.List;

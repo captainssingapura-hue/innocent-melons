@@ -25,8 +25,8 @@
             <artifactId>xp-existences</artifactId>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-existences</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-existences</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.parts</groupId>

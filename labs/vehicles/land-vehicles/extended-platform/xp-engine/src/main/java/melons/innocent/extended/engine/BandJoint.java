@@ -2,7 +2,6 @@ package melons.innocent.extended.engine;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.existences.AirAndFuel;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Part;
@@ -10,6 +9,7 @@ import melons.innocent.parts.core.Point;
 import melons.innocent.parts.forms.Shapes;
 import melons.innocent.parts.forms.Sleeve;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.existences.AirAndFuel;
 
 import java.util.List;
 

@@ -1,5 +1,7 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.running.Motor;
+
 /**
  * All of a vehicle that makes it go, as figures.
  *

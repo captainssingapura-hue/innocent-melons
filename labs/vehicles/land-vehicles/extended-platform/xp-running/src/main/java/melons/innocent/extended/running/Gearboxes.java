@@ -1,5 +1,7 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.running.Motor;
+
 /**
  * The gearboxes there are to put behind an engine, each as one that is made: its gears, how hard and how fast it may be
  * turned, and the axle's gear it goes with in a car or a truck.

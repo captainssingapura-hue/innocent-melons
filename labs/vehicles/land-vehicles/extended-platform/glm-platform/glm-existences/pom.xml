@@ -13,9 +13,8 @@
     <artifactId>glm-existences</artifactId>
 
     <description>
-        What exists in the GLM platform, as far as it needs it so far: the kinds of part an engine needs, its blocks,
-        cranks, heads, covers, electrics, drives and fluids, each split into the GLM's own, generic to its one modular
-        design, and the V2 motorcycle twin's. No card, no window.
+        What exists in the GLM platform, as far as it needs it so far: the kinds of part a motorcycle is made of
+        round its engine. Those of the engine are the powertrain lab's. No card, no window.
     </description>
 
     <dependencies>

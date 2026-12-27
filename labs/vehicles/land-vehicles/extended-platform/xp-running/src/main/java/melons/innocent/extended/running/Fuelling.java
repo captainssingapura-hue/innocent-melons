@@ -1,5 +1,7 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.running.Motor;
+
 /**
  * An engine keeping itself going through a step, whatever it turns: started by its starter, held at its idle, its fuel
  * following the pedal, and cut off at its limit. Changed as the step goes on; made afresh for each and never shared.

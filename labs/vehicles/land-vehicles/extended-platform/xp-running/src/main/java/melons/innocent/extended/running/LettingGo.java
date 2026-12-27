@@ -1,5 +1,7 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.running.Motor;
+
 /**
  * An engine hauling through a gearbox that lets go of it to change, being taken through a step: a copy of how it was,
  * changed as the step goes on and given back at the end. Made afresh for each step and never shared.

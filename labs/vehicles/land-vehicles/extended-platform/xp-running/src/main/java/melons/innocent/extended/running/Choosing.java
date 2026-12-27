@@ -1,5 +1,7 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.running.Motor;
+
 /**
  * Which gear a gearbox takes, by itself or as whoever drives changes it. It changes up once the engine turns so fast,
  * and down once so slowly, as it is set to ({@link Shifting}). Several gears are passed over at once where the engine

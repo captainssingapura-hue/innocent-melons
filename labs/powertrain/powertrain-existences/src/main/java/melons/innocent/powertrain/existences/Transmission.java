@@ -1,8 +1,8 @@
-package melons.innocent.glm.existences;
+package melons.innocent.powertrain.existences;
 
 import com.example.fxsuite.taxonomy.L2;
 import com.example.fxsuite.taxonomy.Leaf;
-import melons.innocent.glm.existences.EngineParts.Drives;
+import melons.innocent.powertrain.existences.EngineParts.Drives;
 
 /**
  * The motorcycle twin's transmission, in its crankcase with it, among its drives ({@link EngineParts}): from the crank

@@ -52,7 +52,7 @@
         <module>xp-seats</module>
         <!-- What a vehicle is steered by, car, pickup or truck, each part made to its own figures. No card, no window. -->
         <module>xp-controls</module>
-        <!-- A vehicle running, as figures alone: its engine, its converter, its gears and the road. No card, no window. -->
+        <!-- A vehicle running, as figures alone: its converter, its gears and the road, pulled by its engine. No card. -->
         <module>xp-running</module>
         <!-- An engine by itself, whatever it is: its parts turning, how hard it pulls and what it sounds like. -->
         <module>xp-engine-alone</module>
@@ -80,8 +80,13 @@
                 <version>${engine.version}</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.glm</groupId>
-                <artifactId>glm-existences</artifactId>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>powertrain-existences</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>powertrain-running</artifactId>
                 <version>${engine.version}</version>
             </dependency>
             <dependency>

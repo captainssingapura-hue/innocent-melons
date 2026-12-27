@@ -1,5 +1,8 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.running.Motor;
+import melons.innocent.powertrain.running.Retarder;
+
 import java.util.Optional;
 
 /**

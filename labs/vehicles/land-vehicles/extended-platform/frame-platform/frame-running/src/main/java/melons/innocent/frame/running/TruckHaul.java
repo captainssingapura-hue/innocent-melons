@@ -4,10 +4,10 @@ import melons.innocent.extended.alone.EngineRuns;
 import melons.innocent.extended.running.Gearboxes;
 import melons.innocent.extended.running.HaulWorks;
 import melons.innocent.extended.running.Hauler;
-import melons.innocent.extended.running.Motor;
-import melons.innocent.extended.running.Pulling;
 import melons.innocent.extended.running.Road;
 import melons.innocent.extended.running.Shifting;
+import melons.innocent.powertrain.running.Motor;
+import melons.innocent.powertrain.running.Pulling;
 
 import java.util.OptionalDouble;
 

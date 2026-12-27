@@ -1,5 +1,7 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.running.Motor;
+
 /**
  * When an automatic gearbox changes and into what. The further the pedal is down, the faster it lets the engine turn
  * before it changes up; it changes down where the engine turns under some half as fast as that, past a gear or more if
