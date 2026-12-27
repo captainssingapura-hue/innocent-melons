@@ -10,7 +10,7 @@ import melons.innocent.frame.spec.CrossChannel;
 import melons.innocent.frame.spec.Gooseneck;
 import melons.innocent.frame.spec.LevelPlate;
 import melons.innocent.frame.spec.SlantBrace;
-import melons.innocent.glm.core.Joining;
+import melons.innocent.parts.core.Joining;
 
 import java.util.ArrayList;
 import java.util.List;

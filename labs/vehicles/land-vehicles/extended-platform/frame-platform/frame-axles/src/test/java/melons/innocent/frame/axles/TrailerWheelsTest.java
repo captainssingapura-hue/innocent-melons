@@ -4,9 +4,9 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.model.TrailerLadder;
 import melons.innocent.frame.spec.ContainerTrailerFrame;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Weighing;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

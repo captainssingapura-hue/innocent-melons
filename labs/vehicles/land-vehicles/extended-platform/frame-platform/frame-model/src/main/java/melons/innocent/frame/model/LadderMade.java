@@ -4,7 +4,7 @@ import melons.innocent.frame.spec.ContainerTrailerFrame;
 import melons.innocent.frame.spec.LadderFrame;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.frame.spec.TruckFrame;
-import melons.innocent.glm.core.Assembled;
+import melons.innocent.parts.core.Assembled;
 
 /**
  * A ladder frame of any kind, made from its figures.

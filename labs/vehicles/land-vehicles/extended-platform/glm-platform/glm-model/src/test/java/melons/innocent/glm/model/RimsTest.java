@@ -1,9 +1,9 @@
 package melons.innocent.glm.model;
 
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.PartAt;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.PartAt;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.wheels.ClassicRim;
 import melons.innocent.vehiclelab.wheels.WheelSize;

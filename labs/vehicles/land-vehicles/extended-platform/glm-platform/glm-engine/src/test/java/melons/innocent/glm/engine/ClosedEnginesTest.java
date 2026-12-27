@@ -1,10 +1,10 @@
 package melons.innocent.glm.engine;
 
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Closing;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Weighing;
 import melons.innocent.glm.existences.EngineParts;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Closing;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Weighing;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

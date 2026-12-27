@@ -7,9 +7,9 @@ import melons.innocent.extended.travel.Moved;
 import melons.innocent.extended.travel.Tipped;
 import melons.innocent.frame.model.Slung;
 import melons.innocent.frame.spec.BarBracket;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Part;
 
 import java.util.List;
 

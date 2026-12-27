@@ -1,7 +1,7 @@
 package melons.innocent.bodyshop.strength;
 
 import melons.innocent.bodyshop.spec.Place;
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Material;
 
 import java.util.ArrayList;
 import java.util.List;

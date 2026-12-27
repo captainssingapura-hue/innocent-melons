@@ -4,9 +4,9 @@ import melons.innocent.extended.driveline.DoubleJointShaft;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.axles.RollingFrame;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Part;
 import melons.innocent.vehiclelab.forms.Shapes;
 
 import java.util.List;

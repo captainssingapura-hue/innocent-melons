@@ -8,7 +8,7 @@ import melons.innocent.extended.travel.Moved;
 import melons.innocent.frame.axles.RollingFrame;
 import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.frame.spec.PickupFrame;
-import melons.innocent.glm.core.Shared;
+import melons.innocent.parts.core.Shared;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

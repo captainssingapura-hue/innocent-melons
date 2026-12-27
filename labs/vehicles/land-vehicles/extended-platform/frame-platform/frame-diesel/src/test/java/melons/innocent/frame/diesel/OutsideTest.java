@@ -3,12 +3,12 @@ package melons.innocent.frame.diesel;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.StarterMotor;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Closing;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Closing;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Weighing;
 import melons.innocent.vehiclelab.forms.Spot;
 import org.junit.jupiter.api.Test;
 

@@ -3,9 +3,9 @@ package melons.innocent.glm.enginebench;
 import com.example.fxsuite.avatar.sound.Engine;
 import com.example.fxsuite.avatar.sound.Exhaust;
 import com.example.fxsuite.avatar.sound.Turbo;
-import melons.innocent.glm.core.Material;
 import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.engine.Firing;
+import melons.innocent.parts.core.Material;
 
 import java.util.List;
 import java.util.Map;

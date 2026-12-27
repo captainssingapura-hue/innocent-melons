@@ -8,7 +8,7 @@ import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.frame.axles.RollingFrame;
 import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.frame.spec.PickupFrame;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Weighing;
 import melons.innocent.vehiclelab.forms.Spot;
 import org.junit.jupiter.api.Test;
 

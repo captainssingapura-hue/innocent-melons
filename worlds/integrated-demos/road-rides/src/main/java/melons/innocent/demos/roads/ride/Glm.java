@@ -6,13 +6,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import melons.innocent.core.driving.balance.Bike;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Platform;
 import melons.innocent.glm.motorcycle.BikeFigures;
 import melons.innocent.glm.motorcycle.Motorcycle;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Platform;
 
 /**
  * The GLM motorcycle round its V twin, as the ride has it: put together and stood on its wheels as its bench stands it,

@@ -5,11 +5,11 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.cooling.ChargePipe;
 import melons.innocent.extended.cooling.Radiator;
 import melons.innocent.extended.existences.ServiceParts;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Weighing;
 import melons.innocent.glm.existences.AirAndFuel;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Weighing;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

@@ -2,9 +2,9 @@ package melons.innocent.extended.controls;
 
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Pieced;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Pieced;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

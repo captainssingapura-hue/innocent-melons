@@ -7,8 +7,8 @@ import melons.innocent.extended.engine.RockerSpacer;
 import melons.innocent.extended.engine.SpringBar;
 import melons.innocent.extended.engine.Stepped;
 import melons.innocent.extended.engine.ValveSpring;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.List;

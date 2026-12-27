@@ -2,7 +2,7 @@ package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.spec.PickupFrame;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Weighing;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -1,7 +1,7 @@
 package melons.innocent.glm.motorcycle;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Part;
 
 /**
  * Where a motorcycle's frames are bolted to its twin, which carries their loads between them: each cylinder head on

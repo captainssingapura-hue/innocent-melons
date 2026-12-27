@@ -6,7 +6,7 @@ import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.SharedAir;
 import melons.innocent.extended.travel.Spinning;
 import melons.innocent.extended.travel.Springing;
-import melons.innocent.glm.core.PartAt;
+import melons.innocent.parts.core.PartAt;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

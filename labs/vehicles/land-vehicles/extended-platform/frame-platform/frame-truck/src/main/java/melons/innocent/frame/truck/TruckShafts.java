@@ -14,9 +14,9 @@ import melons.innocent.frame.axles.RollingTruck;
 import melons.innocent.frame.model.BeamBar;
 import melons.innocent.frame.spec.GussetedCrossmember;
 import melons.innocent.frame.spec.TruckFrame;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Part;
 import melons.innocent.vehiclelab.forms.Shapes;
 
 import java.util.ArrayList;

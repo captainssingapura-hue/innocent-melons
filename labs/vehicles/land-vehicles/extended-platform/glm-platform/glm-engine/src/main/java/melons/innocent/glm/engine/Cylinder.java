@@ -3,7 +3,7 @@ package melons.innocent.glm.engine;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.ConnectingRod;
 import melons.innocent.extended.engine.Piston;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Part;
 
 /**
  * What moves in one cylinder, made to the engine's {@link CylinderFigures}, where the crank at rest puts it: the

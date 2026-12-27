@@ -2,11 +2,11 @@ package melons.innocent.frame.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.spec.ContainerTrailerFrame;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Platform;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

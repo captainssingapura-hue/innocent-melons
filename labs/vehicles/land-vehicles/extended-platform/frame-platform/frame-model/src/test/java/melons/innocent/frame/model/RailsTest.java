@@ -6,10 +6,10 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.frame.spec.Thicknesses;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Side;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Side;
+import melons.innocent.parts.core.Weighing;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;

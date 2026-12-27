@@ -7,10 +7,10 @@ import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.extended.rear.CoilSpring;
 import melons.innocent.frame.existences.FrameParts;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
 import melons.innocent.vehiclelab.forms.Shapes;
 
 import java.util.LinkedHashMap;

@@ -2,9 +2,9 @@ package melons.innocent.extended.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.rear.Flange;
-import melons.innocent.glm.core.Closing;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Shared;
+import melons.innocent.parts.core.Closing;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Shared;
 import melons.innocent.vehiclelab.forms.Shapes;
 import org.junit.jupiter.api.Test;
 

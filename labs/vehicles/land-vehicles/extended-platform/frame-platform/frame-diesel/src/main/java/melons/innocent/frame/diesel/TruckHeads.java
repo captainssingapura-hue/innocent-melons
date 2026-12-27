@@ -8,8 +8,8 @@ import melons.innocent.extended.engine.ValveBridge;
 import melons.innocent.extended.engine.ValveGuide;
 import melons.innocent.extended.engine.ValveSeat;
 import melons.innocent.extended.engine.ValveSpring;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.List;

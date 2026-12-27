@@ -1,7 +1,7 @@
 package melons.innocent.frame.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Joining;
+import melons.innocent.parts.core.Joining;
 
 /**
  * Where two pieces of a trailer's frame touch and are joined.

@@ -5,9 +5,9 @@ import melons.innocent.extended.cooling.Hose;
 import melons.innocent.extended.cooling.Radiator;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.axles.InFrame;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Part;
 
 import java.util.ArrayList;
 import java.util.List;

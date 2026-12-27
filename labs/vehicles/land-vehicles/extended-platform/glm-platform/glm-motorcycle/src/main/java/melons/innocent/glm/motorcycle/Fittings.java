@@ -1,8 +1,8 @@
 package melons.innocent.glm.motorcycle;
 
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Part;
 
 import java.util.ArrayList;
 import java.util.List;

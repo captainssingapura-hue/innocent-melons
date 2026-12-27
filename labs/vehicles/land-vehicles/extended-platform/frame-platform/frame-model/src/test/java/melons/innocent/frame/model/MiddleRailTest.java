@@ -5,9 +5,9 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.frame.spec.Thicknesses;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Point;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Point;
+import melons.innocent.parts.core.Weighing;
 import org.junit.jupiter.api.Test;
 
 import java.util.function.ToDoubleFunction;

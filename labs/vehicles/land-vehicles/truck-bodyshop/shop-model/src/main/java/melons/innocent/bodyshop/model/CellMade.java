@@ -7,12 +7,12 @@ import melons.innocent.bodyshop.spec.CellBar;
 import melons.innocent.bodyshop.spec.CellGusset;
 import melons.innocent.bodyshop.spec.Place;
 import melons.innocent.bodyshop.spec.SafetyCell;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Joint;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Piece;
-import melons.innocent.glm.core.Pieced;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Joint;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Piece;
+import melons.innocent.parts.core.Pieced;
+import melons.innocent.parts.core.Platform;
 import melons.innocent.vehiclelab.forms.Plate;
 import melons.innocent.vehiclelab.forms.Spot;
 

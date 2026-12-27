@@ -1,8 +1,8 @@
 package melons.innocent.glm.model;
 
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
 import melons.innocent.vehiclelab.forms.Coat;
 
 import java.util.EnumMap;

@@ -5,8 +5,8 @@ import melons.innocent.extended.belts.BeltLayout;
 import melons.innocent.extended.belts.Held;
 import melons.innocent.extended.belts.PumpSize;
 import melons.innocent.extended.engine.GearWheel;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;

@@ -4,11 +4,11 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.Camshaft;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Point;
 import melons.innocent.glm.existences.EngineParts;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Point;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;

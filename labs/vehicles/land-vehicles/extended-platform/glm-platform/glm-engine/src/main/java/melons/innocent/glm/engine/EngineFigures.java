@@ -1,6 +1,6 @@
 package melons.innocent.glm.engine;
 
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Material;
 
 import java.util.Optional;
 

@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
-import melons.innocent.glm.core.PartAt;
+import melons.innocent.parts.core.PartAt;
 import org.junit.jupiter.api.Test;
 
 /**

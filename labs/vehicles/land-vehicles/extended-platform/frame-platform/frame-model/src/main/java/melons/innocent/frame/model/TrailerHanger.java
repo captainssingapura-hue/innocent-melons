@@ -5,9 +5,9 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.ContainerTrailerFrame;
 import melons.innocent.frame.spec.SlideHanger;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.forms.Spot;
 

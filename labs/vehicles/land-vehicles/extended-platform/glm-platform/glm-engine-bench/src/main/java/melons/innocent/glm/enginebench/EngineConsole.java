@@ -13,8 +13,8 @@ import javafx.scene.control.Slider;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import melons.innocent.glm.core.Material;
 import melons.innocent.glm.engine.EngineFigures;
+import melons.innocent.parts.core.Material;
 
 import java.util.Arrays;
 import java.util.List;

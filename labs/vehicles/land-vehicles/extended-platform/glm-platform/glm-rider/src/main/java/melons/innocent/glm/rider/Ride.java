@@ -2,7 +2,7 @@ package melons.innocent.glm.rider;
 
 import com.example.fxsuite.life.body.Rig;
 import com.example.fxsuite.vulkan.space.Mat4;
-import melons.innocent.glm.core.PartAt;
+import melons.innocent.parts.core.PartAt;
 
 import java.util.function.Function;
 

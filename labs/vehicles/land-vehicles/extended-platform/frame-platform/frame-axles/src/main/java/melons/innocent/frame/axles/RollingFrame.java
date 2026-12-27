@@ -8,9 +8,9 @@ import melons.innocent.extended.travel.Spinning;
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.frame.model.FrameSoFar;
 import melons.innocent.frame.spec.PickupFrame;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Platform;
 
 import java.util.ArrayList;
 import java.util.List;

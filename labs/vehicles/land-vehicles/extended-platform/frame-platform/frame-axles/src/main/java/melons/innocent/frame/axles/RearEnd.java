@@ -5,8 +5,8 @@ import melons.innocent.extended.rear.Flange;
 import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.Spinning;
 import melons.innocent.extended.travel.Springing;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Platform;
 import melons.innocent.vehiclelab.wheels.WheelSize;
 
 import java.util.List;

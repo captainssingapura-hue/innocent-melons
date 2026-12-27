@@ -4,12 +4,12 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.model.TruckLadder;
 import melons.innocent.frame.spec.TruckFrame;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Platform;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

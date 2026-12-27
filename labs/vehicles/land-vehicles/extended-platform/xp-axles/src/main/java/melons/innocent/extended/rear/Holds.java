@@ -1,6 +1,6 @@
 package melons.innocent.extended.rear;
 
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Part;
 
 /**
  * What a platform holds an independent rear axle by, on the right: a body's floor by points of its own, a ladder frame

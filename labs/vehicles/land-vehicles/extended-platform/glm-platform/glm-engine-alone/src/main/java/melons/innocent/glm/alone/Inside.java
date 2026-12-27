@@ -4,13 +4,13 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.alone.Gone;
 import melons.innocent.extended.travel.Posture;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.engine.EngineInternals;
 import melons.innocent.glm.existences.MotorcycleParts;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.PartAt;
 
 import java.util.LinkedHashMap;
 import java.util.List;

@@ -4,9 +4,9 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.coupling.FifthWheelCoupling;
 import melons.innocent.frame.spec.TruckFrame;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Shared;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Shared;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

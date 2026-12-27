@@ -1,9 +1,9 @@
 package melons.innocent.extended.controls;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Joint;
-import melons.innocent.glm.core.Mirrored;
-import melons.innocent.glm.core.Piece;
+import melons.innocent.parts.core.Joint;
+import melons.innocent.parts.core.Mirrored;
+import melons.innocent.parts.core.Piece;
 
 /** What is said as if the driver sat on the right, where they sit on the left. */
 public record OnTheLeft() {

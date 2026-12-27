@@ -1,6 +1,6 @@
 package melons.innocent.frame.diesel;
 
-import melons.innocent.glm.core.Made;
+import melons.innocent.parts.core.Made;
 import melons.innocent.vehiclelab.forms.Spot;
 
 /**

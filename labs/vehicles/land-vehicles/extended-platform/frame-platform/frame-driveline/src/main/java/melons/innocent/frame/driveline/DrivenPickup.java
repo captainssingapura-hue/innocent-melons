@@ -5,8 +5,8 @@ import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.Spinning;
 import melons.innocent.frame.axles.RollingFrame;
 import melons.innocent.frame.model.FrameSoFar;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Platform;
 import java.util.List;
 
 /** A pickup's frame on its axles with what drives them in it, whichever size it is. */

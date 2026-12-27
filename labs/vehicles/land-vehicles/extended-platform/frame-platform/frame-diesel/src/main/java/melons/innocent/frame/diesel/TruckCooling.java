@@ -9,8 +9,8 @@ import melons.innocent.extended.engine.GasPiping;
 import melons.innocent.extended.engine.GasValvePipe;
 import melons.innocent.extended.engine.ThermostatHousing;
 import melons.innocent.extended.engine.WaterGallery;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
 import melons.innocent.vehiclelab.forms.Section;
 import melons.innocent.vehiclelab.forms.Spot;
 

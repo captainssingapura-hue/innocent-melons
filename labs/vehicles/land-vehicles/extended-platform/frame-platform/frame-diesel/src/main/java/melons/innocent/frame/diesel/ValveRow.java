@@ -5,11 +5,11 @@ import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.RockerArm;
 import melons.innocent.extended.engine.Squeezed;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Point;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Point;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;

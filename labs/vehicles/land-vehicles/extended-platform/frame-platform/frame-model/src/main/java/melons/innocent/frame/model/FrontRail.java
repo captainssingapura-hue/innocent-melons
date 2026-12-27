@@ -3,7 +3,7 @@ package melons.innocent.frame.model;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.PickupFrame;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Part;
 
 /**
  * The front rail, from the front bumper to under the front of the cab: narrow between the wheels and up over

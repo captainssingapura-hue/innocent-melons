@@ -7,8 +7,8 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.PartAt;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.PartAt;
 import melons.innocent.vehiclelab.drawn.Coats;
 import melons.innocent.vehiclelab.forms.Coat;
 

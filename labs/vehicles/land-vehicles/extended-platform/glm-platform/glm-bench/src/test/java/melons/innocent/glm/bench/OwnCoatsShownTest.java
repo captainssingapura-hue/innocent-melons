@@ -1,9 +1,9 @@
 package melons.innocent.glm.bench;
 
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Part;
 import melons.innocent.glm.model.MadeOf;
 import melons.innocent.glm.model.Santana;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Part;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

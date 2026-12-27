@@ -1,11 +1,11 @@
 package melons.innocent.extended.engine;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Point;
 import melons.innocent.glm.existences.AirAndFuel;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Point;
 import melons.innocent.vehiclelab.forms.Plate;
 import melons.innocent.vehiclelab.forms.Section;
 import melons.innocent.vehiclelab.forms.Spot;

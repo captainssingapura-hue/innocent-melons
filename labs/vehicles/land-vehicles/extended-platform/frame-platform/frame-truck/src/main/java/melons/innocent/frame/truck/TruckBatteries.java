@@ -8,9 +8,9 @@ import melons.innocent.frame.model.DippedBar;
 import melons.innocent.frame.model.HungTray;
 import melons.innocent.frame.spec.Crossmember;
 import melons.innocent.frame.spec.TruckFrame;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Part;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

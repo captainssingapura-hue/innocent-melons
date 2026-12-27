@@ -4,7 +4,7 @@ import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.bodyshop.existences.BumperParts;
 import melons.innocent.bodyshop.spec.Bumper;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Weighing;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

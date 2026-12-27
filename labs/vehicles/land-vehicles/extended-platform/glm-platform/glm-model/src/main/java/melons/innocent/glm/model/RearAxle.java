@@ -1,8 +1,5 @@
 package melons.innocent.glm.model;
 
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
 import melons.innocent.extended.corner.Corner;
 import melons.innocent.extended.corner.Wheel;
 import melons.innocent.extended.rear.AirSpring;
@@ -10,6 +7,9 @@ import melons.innocent.extended.rear.FiveLinkAxle;
 import melons.innocent.extended.rear.Holds;
 import melons.innocent.extended.rear.RearSubframe;
 import melons.innocent.extended.rear.SubframeRun;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Platform;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.wheels.Rim;
 import melons.innocent.vehiclelab.wheels.RimDesign;

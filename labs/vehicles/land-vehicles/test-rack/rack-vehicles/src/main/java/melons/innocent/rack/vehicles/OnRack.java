@@ -1,7 +1,7 @@
 package melons.innocent.rack.vehicles;
 
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Platform;
 import melons.innocent.rack.loads.Weighed;
 import melons.innocent.rack.spec.Stance;
 

@@ -2,8 +2,8 @@ package melons.innocent.glm.engine;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Shared;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Shared;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

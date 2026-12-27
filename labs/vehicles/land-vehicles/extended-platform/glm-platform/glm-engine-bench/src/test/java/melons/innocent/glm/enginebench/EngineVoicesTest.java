@@ -1,10 +1,10 @@
 package melons.innocent.glm.enginebench;
 
 import com.example.fxsuite.avatar.sound.Engine;
-import melons.innocent.glm.core.Material;
 import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.engine.EngineRange;
 import melons.innocent.glm.engine.Firing;
+import melons.innocent.parts.core.Material;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;

@@ -9,10 +9,10 @@ import melons.innocent.extended.travel.Spinning;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.axles.RearEnd;
 import melons.innocent.frame.axles.RollingFrame;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Mirrored;
-import melons.innocent.glm.core.Platform;
 import melons.innocent.glm.engine.EngineFigures;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Mirrored;
+import melons.innocent.parts.core.Platform;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

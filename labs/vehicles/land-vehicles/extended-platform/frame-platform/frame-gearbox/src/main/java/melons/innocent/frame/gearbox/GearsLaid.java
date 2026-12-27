@@ -4,7 +4,7 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.GearWheel;
 import melons.innocent.extended.gearbox.TurnedPart;
-import melons.innocent.glm.core.Made;
+import melons.innocent.parts.core.Made;
 import melons.innocent.vehiclelab.forms.Meshing;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.forms.Spot;

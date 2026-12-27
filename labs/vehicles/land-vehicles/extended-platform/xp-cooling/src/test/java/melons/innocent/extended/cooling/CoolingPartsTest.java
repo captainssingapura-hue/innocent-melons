@@ -3,10 +3,10 @@ package melons.innocent.extended.cooling;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.existences.ServiceParts;
-import melons.innocent.glm.core.Carrying;
-import melons.innocent.glm.core.Closing;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Carrying;
+import melons.innocent.parts.core.Closing;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Weighing;
 import melons.innocent.vehiclelab.forms.Spot;
 import org.junit.jupiter.api.Test;
 

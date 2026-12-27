@@ -13,10 +13,10 @@ import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.model.SlungBar;
 import melons.innocent.frame.spec.RadiatorSling;
 import melons.innocent.frame.spec.TruckFrame;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Platform;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;

@@ -8,7 +8,7 @@ import melons.innocent.extended.engine.MainBearingCap;
 import melons.innocent.extended.engine.OnCrank;
 import melons.innocent.extended.engine.PistonFigures;
 import melons.innocent.extended.engine.RodFigures;
-import melons.innocent.glm.core.Made;
+import melons.innocent.parts.core.Made;
 
 import java.util.List;
 import java.util.Map;

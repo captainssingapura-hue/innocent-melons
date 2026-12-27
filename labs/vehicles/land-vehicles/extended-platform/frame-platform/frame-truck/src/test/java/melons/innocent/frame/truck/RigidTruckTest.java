@@ -6,9 +6,9 @@ import melons.innocent.extended.driveline.MidshipShaft;
 import melons.innocent.extended.driveline.PropellerShaft;
 import melons.innocent.extended.rear.Flange;
 import melons.innocent.frame.spec.TruckKind;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Shared;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Shared;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 

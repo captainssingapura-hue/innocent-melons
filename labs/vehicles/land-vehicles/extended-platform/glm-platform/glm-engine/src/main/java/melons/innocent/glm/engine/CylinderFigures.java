@@ -6,8 +6,8 @@ import melons.innocent.extended.engine.GudgeonPin;
 import melons.innocent.extended.engine.Piston;
 import melons.innocent.extended.engine.PistonFigures;
 import melons.innocent.extended.engine.RodFigures;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
 
 import java.util.List;
 

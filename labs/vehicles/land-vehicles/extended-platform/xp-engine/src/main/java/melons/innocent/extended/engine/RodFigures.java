@@ -1,6 +1,6 @@
 package melons.innocent.extended.engine;
 
-import melons.innocent.glm.core.Made;
+import melons.innocent.parts.core.Made;
 
 /**
  * What a connecting rod is made to, in centimetres, but how long it is, which where its ends are says.

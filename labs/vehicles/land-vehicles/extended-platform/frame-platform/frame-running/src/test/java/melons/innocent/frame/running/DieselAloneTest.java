@@ -7,7 +7,7 @@ import melons.innocent.extended.running.Stood;
 import melons.innocent.extended.travel.Moved;
 import melons.innocent.extended.travel.Posture;
 import melons.innocent.frame.diesel.TruckBuilds;
-import melons.innocent.glm.core.PartAt;
+import melons.innocent.parts.core.PartAt;
 import melons.innocent.sound.voices.EngineFacts;
 import org.junit.jupiter.api.Test;
 

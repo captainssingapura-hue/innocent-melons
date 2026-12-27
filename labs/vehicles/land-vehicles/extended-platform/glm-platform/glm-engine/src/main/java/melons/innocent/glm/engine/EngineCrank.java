@@ -4,10 +4,10 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.Crankshaft;
 import melons.innocent.extended.engine.CrankshaftFigures;
 import melons.innocent.extended.engine.OnCrank;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Point;
 import melons.innocent.glm.existences.EngineParts;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Point;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;

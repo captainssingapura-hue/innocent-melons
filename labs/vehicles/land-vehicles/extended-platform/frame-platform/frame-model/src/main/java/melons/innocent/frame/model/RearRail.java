@@ -3,7 +3,7 @@ package melons.innocent.frame.model;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.PickupFrame;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Part;
 
 /**
  * The rear rail, from under the back of the cab to the rear bumper: up over the rear axle and in between the

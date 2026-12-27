@@ -3,7 +3,7 @@ package melons.innocent.frame.diesel;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.ValveSeat;
-import melons.innocent.glm.core.Point;
+import melons.innocent.parts.core.Point;
 import melons.innocent.vehiclelab.forms.Duct;
 import melons.innocent.vehiclelab.forms.Outlines;
 import melons.innocent.vehiclelab.forms.Section;

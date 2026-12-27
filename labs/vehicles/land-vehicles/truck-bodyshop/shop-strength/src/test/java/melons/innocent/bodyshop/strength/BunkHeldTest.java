@@ -3,7 +3,7 @@ package melons.innocent.bodyshop.strength;
 import melons.innocent.bodyshop.spec.BunkLines;
 import melons.innocent.bodyshop.spec.SafetyCell;
 import melons.innocent.frame.spec.CabKind;
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Material;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 

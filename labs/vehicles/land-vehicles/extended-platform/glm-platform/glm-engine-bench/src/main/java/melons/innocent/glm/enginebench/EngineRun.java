@@ -1,6 +1,6 @@
 package melons.innocent.glm.enginebench;
 
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Material;
 
 /**
  * How the engine on the bench is set up, as its window said it last: which of the range it is; how much slower than

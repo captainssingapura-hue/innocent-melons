@@ -4,13 +4,13 @@ import com.example.fxsuite.avatar.sound.Engine;
 import com.example.fxsuite.avatar.sound.Vehicle;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Side;
 import melons.innocent.glm.model.BodyFigures;
 import melons.innocent.glm.model.GlmPlatform;
 import melons.innocent.glm.model.Proportions;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Side;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

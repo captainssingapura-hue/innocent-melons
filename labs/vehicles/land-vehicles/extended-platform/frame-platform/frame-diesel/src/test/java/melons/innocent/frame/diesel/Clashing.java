@@ -3,8 +3,8 @@ package melons.innocent.frame.diesel;
 import com.example.fxsuite.vulkan.form.Merged;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Shared;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Shared;
 
 import java.util.ArrayList;
 import java.util.List;

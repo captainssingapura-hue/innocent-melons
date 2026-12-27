@@ -10,7 +10,7 @@ import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.Turns;
 import melons.innocent.frame.truck.TruckChassis;
 import melons.innocent.frame.truck.TruckTurning;
-import melons.innocent.glm.core.Group;
+import melons.innocent.parts.core.Group;
 import melons.innocent.rack.loads.OnPosts;
 import melons.innocent.rack.loads.Resting;
 import melons.innocent.rack.loads.Stationary;

@@ -9,11 +9,11 @@ import melons.innocent.bodyshop.spec.FrontWall;
 import melons.innocent.bodyshop.spec.Place;
 import melons.innocent.bodyshop.spec.SafetyCell;
 import melons.innocent.bodyshop.spec.Traced;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Joint;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Piece;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Joint;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Piece;
 import melons.innocent.vehiclelab.forms.Blocks;
 
 import java.util.ArrayList;

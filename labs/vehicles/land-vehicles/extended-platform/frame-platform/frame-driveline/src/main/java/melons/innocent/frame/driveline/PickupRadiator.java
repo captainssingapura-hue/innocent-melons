@@ -9,7 +9,7 @@ import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.model.CabArm;
 import melons.innocent.frame.spec.BodyMount;
 import melons.innocent.frame.spec.PickupFrame;
-import melons.innocent.glm.core.Connection;
+import melons.innocent.parts.core.Connection;
 
 import java.util.List;
 

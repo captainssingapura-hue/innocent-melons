@@ -8,12 +8,12 @@ import melons.innocent.frame.model.TruckLadder;
 import melons.innocent.frame.spec.TruckFrame;
 import melons.innocent.frame.spec.TruckKind;
 import melons.innocent.frame.truck.TruckChassis;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Platform;
-import melons.innocent.glm.core.Shared;
-import melons.innocent.glm.core.Side;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Platform;
+import melons.innocent.parts.core.Shared;
+import melons.innocent.parts.core.Side;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

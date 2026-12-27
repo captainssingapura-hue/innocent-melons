@@ -5,10 +5,10 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.existences.AxleParts;
 import melons.innocent.extended.rear.RearSprings;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

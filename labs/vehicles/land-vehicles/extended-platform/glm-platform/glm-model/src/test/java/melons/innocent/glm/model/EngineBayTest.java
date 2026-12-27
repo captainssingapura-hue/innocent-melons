@@ -1,12 +1,12 @@
 package melons.innocent.glm.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.engine.EngineRange;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.PartAt;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 

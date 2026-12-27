@@ -2,7 +2,7 @@ package melons.innocent.extended.travel;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Mirrored;
+import melons.innocent.parts.core.Mirrored;
 
 import java.util.Collection;
 import java.util.Collections;

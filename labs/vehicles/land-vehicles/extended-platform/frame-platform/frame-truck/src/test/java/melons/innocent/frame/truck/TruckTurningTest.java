@@ -5,8 +5,8 @@ import melons.innocent.extended.travel.Lifted;
 import melons.innocent.extended.travel.Posture;
 import melons.innocent.extended.travel.Spinning;
 import melons.innocent.extended.travel.Turns;
-import melons.innocent.glm.core.Overlapping;
-import melons.innocent.glm.core.PartAt;
+import melons.innocent.parts.core.Overlapping;
+import melons.innocent.parts.core.PartAt;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 

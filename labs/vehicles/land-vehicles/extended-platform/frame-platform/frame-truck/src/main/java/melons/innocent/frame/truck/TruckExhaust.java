@@ -13,12 +13,12 @@ import melons.innocent.frame.model.ExhaustArm;
 import melons.innocent.frame.model.RingHanger;
 import melons.innocent.frame.spec.ExhaustMounts;
 import melons.innocent.frame.spec.HungRing;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Platform;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;

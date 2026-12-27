@@ -2,9 +2,9 @@ package melons.innocent.glm.testdrive;
 
 import com.example.fxsuite.vulkan.space.Mat4;
 import melons.innocent.extended.controls.HandWheel;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Side;
 import melons.innocent.glm.model.Proportions;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Side;
 
 import java.util.List;
 import java.util.Optional;

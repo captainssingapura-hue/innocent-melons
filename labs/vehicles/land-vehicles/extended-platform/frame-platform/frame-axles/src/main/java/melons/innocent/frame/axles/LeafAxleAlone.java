@@ -4,11 +4,11 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.frame.spec.RearKind;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Platform;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

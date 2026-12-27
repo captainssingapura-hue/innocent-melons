@@ -5,9 +5,9 @@ import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.Camshaft;
 import melons.innocent.extended.engine.Rolled;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Point;
 import melons.innocent.glm.existences.EngineParts;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Point;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.ArrayList;

@@ -1,9 +1,9 @@
 package melons.innocent.glm.engine;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Material;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

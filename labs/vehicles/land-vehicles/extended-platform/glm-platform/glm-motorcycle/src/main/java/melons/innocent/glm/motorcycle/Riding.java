@@ -1,9 +1,9 @@
 package melons.innocent.glm.motorcycle;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Platform;
 
 /**
  * Where a motorcycle's rider meets it, as it stands, its bars straight, in the engine's frame, in centimetres: where

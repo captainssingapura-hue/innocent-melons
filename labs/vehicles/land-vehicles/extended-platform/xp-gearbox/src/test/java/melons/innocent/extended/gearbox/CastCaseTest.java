@@ -1,8 +1,8 @@
 package melons.innocent.extended.gearbox;
 
 import com.example.fxsuite.vulkan.form.Mesh;
-import melons.innocent.glm.core.Closing;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Closing;
+import melons.innocent.parts.core.Weighing;
 import melons.innocent.vehiclelab.forms.Spot;
 import org.junit.jupiter.api.Test;
 

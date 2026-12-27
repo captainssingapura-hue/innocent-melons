@@ -1,6 +1,6 @@
 package melons.innocent.extended.engine;
 
-import melons.innocent.glm.core.Made;
+import melons.innocent.parts.core.Made;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.List;

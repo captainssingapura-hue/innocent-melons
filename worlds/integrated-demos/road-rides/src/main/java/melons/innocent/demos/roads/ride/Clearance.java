@@ -4,9 +4,9 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
 import java.util.Map;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.motorcycle.BikeFigures;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.PartAt;
 
 /**
  * How far the GLM motorcycle leans before anything but its tyres touches the ground, found as its bench finds it:

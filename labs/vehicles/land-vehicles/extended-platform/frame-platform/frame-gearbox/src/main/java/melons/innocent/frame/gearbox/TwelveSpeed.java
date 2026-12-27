@@ -8,10 +8,10 @@ import melons.innocent.extended.gearbox.DryClutch;
 import melons.innocent.extended.gearbox.ShaftBearing;
 import melons.innocent.extended.gearbox.ToothedRing;
 import melons.innocent.extended.gearbox.TurnedPart;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Platform;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.forms.Spot;
 

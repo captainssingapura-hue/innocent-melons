@@ -5,9 +5,9 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.PoppetValve;
 import melons.innocent.extended.engine.Squeezed;
 import melons.innocent.extended.engine.ValveSpring;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
 
 import java.util.Optional;
 

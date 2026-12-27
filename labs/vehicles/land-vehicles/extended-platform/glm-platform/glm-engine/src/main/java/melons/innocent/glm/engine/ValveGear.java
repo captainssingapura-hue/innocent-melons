@@ -1,8 +1,8 @@
 package melons.innocent.glm.engine;
 
 import com.example.fxsuite.vulkan.space.Mat4;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Part;
 
 import java.util.List;
 

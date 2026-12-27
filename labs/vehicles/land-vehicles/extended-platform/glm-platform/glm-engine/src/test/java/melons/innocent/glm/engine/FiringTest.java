@@ -2,7 +2,7 @@ package melons.innocent.glm.engine;
 
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Part;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

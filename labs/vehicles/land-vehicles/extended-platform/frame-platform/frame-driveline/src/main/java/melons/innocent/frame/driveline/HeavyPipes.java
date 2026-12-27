@@ -2,7 +2,7 @@ package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.rear.Flange;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Weighing;
 import melons.innocent.vehiclelab.forms.Bends;
 import melons.innocent.vehiclelab.forms.Course;
 import melons.innocent.vehiclelab.forms.Section;

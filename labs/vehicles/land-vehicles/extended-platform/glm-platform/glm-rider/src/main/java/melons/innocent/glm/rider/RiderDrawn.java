@@ -15,7 +15,7 @@ import melons.innocent.figures.drawn.Suit;
 import melons.innocent.figures.drawn.Worn;
 import melons.innocent.glm.bench.OnShow;
 import melons.innocent.glm.bench.PlatformDrawn;
-import melons.innocent.glm.core.Assembled;
+import melons.innocent.parts.core.Assembled;
 
 import java.util.Set;
 

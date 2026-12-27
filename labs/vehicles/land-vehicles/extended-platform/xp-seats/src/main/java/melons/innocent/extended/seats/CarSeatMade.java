@@ -4,12 +4,12 @@ import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.existences.SeatParts;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Joint;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Piece;
-import melons.innocent.glm.core.Pieced;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Joint;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Piece;
+import melons.innocent.parts.core.Pieced;
 
 import java.util.List;
 

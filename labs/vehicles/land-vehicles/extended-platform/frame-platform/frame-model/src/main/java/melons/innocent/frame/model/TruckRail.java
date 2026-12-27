@@ -14,11 +14,11 @@ import melons.innocent.frame.spec.SteerMounts;
 import melons.innocent.frame.spec.StepMounts;
 import melons.innocent.frame.spec.TandemMounts;
 import melons.innocent.frame.spec.TruckFrame;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Point;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Point;
 import melons.innocent.vehiclelab.forms.Outlines;
 import melons.innocent.vehiclelab.forms.Spot;
 

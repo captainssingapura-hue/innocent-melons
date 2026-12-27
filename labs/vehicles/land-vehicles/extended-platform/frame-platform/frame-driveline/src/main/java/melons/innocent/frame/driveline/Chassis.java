@@ -5,10 +5,10 @@ import melons.innocent.frame.axles.SprungOn;
 import melons.innocent.frame.model.FrameSoFar;
 import melons.innocent.frame.model.MadeChassis;
 import melons.innocent.frame.spec.PickupFrame;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Overlapping;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Overlapping;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Platform;
 
 import java.util.List;
 import java.util.Locale;

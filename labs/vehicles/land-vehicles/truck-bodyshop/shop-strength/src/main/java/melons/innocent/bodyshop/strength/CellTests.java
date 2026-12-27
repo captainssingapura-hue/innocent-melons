@@ -2,7 +2,7 @@ package melons.innocent.bodyshop.strength;
 
 import melons.innocent.bodyshop.spec.Place;
 import melons.innocent.bodyshop.spec.SafetyCell;
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Material;
 
 import java.util.LinkedHashMap;
 import java.util.List;

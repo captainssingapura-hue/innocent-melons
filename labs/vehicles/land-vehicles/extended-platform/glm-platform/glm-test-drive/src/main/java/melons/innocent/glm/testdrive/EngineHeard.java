@@ -2,10 +2,10 @@ package melons.innocent.glm.testdrive;
 
 import com.example.fxsuite.avatar.sound.Engine;
 import com.example.fxsuite.avatar.sound.Vehicle;
-import melons.innocent.glm.core.Material;
 import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.enginebench.EngineSound;
 import melons.innocent.glm.enginebench.EngineVoices;
+import melons.innocent.parts.core.Material;
 
 import java.util.Optional;
 

@@ -6,9 +6,9 @@ import melons.innocent.frame.existences.FrameParts;
 import melons.innocent.frame.spec.Crossmember;
 import melons.innocent.frame.spec.Hole;
 import melons.innocent.frame.spec.PickupFrame;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Weighing;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

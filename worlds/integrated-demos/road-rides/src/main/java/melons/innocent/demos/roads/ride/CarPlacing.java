@@ -4,8 +4,8 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import java.util.List;
-import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.testdrive.Wheeling;
+import melons.innocent.parts.core.PartAt;
 
 /**
  * Where the GLM car is drawn as the road's car has it, in centimetres: the whole of it where its middle meets the

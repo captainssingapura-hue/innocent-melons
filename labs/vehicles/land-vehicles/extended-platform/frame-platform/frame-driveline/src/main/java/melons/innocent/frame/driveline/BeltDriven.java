@@ -5,9 +5,9 @@ import melons.innocent.extended.belts.OnTheFront;
 import melons.innocent.extended.belts.WaterPump;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.frame.axles.InFrame;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Part;
 
 import java.util.List;
 

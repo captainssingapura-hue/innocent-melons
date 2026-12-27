@@ -2,10 +2,10 @@ package melons.innocent.glm.engine;
 
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
 import melons.innocent.vehiclelab.forms.Spot;
 import org.junit.jupiter.api.Test;
 

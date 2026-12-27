@@ -9,7 +9,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.glm.bench.OnShow;
 import melons.innocent.glm.bench.PlatformDrawn;
-import melons.innocent.glm.core.Assembled;
+import melons.innocent.parts.core.Assembled;
 
 import java.util.Locale;
 

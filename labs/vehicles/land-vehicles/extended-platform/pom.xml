@@ -13,7 +13,7 @@
         The extended platform: the two kinds of platform land vehicles are built on, and what those share. The GLM, its
         engine lengthwise and its body its own frame, for cars; and body on frame, a ladder frame with the axles, the
         engine and the body carried on it, for pickups and the trucks after them. Both are put together of the same
-        parts, points and joints (glm-core), and what kind each part is is said by one tree (xp-existences). An axle's
+        parts, points and joints (parts-core), and what kind each part is is said by one tree (xp-existences). An axle's
         parts that either may use are in xp-axles, and a driveline's in xp-driveline, made to whatever points a
         platform gives; an engine's and a gearbox's, made to their figures, in xp-engine
         and xp-gearbox; what cools it in xp-cooling, what takes its burnt gas in xp-exhaust; tanks and batteries in
@@ -75,8 +75,8 @@
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.glm</groupId>
-                <artifactId>glm-core</artifactId>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-core</artifactId>
                 <version>${engine.version}</version>
             </dependency>
             <dependency>

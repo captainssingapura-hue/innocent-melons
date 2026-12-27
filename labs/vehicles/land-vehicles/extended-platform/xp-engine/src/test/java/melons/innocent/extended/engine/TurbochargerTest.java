@@ -1,16 +1,16 @@
 package melons.innocent.extended.engine;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Closing;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
-import melons.innocent.glm.core.Shared;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Closing;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Platform;
+import melons.innocent.parts.core.Shared;
+import melons.innocent.parts.core.Weighing;
 import melons.innocent.vehiclelab.forms.Section;
 import melons.innocent.vehiclelab.forms.Shapes;
 import melons.innocent.vehiclelab.forms.Sheet;

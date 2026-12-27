@@ -17,8 +17,6 @@ import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import javafx.application.Platform;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Material;
 import melons.innocent.glm.drive.Driven;
 import melons.innocent.glm.drive.Driver;
 import melons.innocent.glm.drive.DriverKeys;
@@ -28,6 +26,8 @@ import melons.innocent.glm.engine.EngineRange;
 import melons.innocent.glm.engine.Firing;
 import melons.innocent.glm.engine.TruckEngines;
 import melons.innocent.glm.model.MadeOf;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Material;
 
 import javax.imageio.ImageIO;
 import java.io.File;

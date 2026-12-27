@@ -8,8 +8,8 @@ import melons.innocent.frame.spec.LeafMounts;
 import melons.innocent.frame.spec.PickupFrame;
 import melons.innocent.frame.spec.RearKind;
 import melons.innocent.frame.spec.Thicknesses;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Weighing;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

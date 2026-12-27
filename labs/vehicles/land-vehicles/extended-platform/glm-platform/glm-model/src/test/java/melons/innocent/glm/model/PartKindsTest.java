@@ -2,11 +2,11 @@ package melons.innocent.glm.model;
 
 import com.example.fxsuite.taxonomy.Taxonomy;
 import melons.innocent.extended.existences.VehicleParts;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
 import melons.innocent.glm.engine.EngineRange;
 import melons.innocent.glm.existences.EngineParts;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Platform;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumSet;

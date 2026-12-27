@@ -7,8 +7,8 @@ import melons.innocent.extended.engine.GearPump;
 import melons.innocent.extended.engine.GearWheel;
 import melons.innocent.extended.engine.StarterMotor;
 import melons.innocent.extended.engine.StarterRing;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
 import melons.innocent.vehiclelab.forms.Spot;
 
 import java.util.List;

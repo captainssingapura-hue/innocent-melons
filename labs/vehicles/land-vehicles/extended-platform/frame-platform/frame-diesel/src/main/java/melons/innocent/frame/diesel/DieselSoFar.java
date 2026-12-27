@@ -1,10 +1,10 @@
 package melons.innocent.frame.diesel;
 
 import com.example.fxsuite.vulkan.space.Mat4;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Platform;
 
 import java.util.ArrayList;
 import java.util.List;

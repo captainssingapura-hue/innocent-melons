@@ -5,10 +5,10 @@ import melons.innocent.frame.model.MadeChassis;
 import melons.innocent.frame.model.TruckLadder;
 import melons.innocent.frame.spec.TruckFrame;
 import melons.innocent.frame.spec.TruckKind;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Overlapping;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Overlapping;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Platform;
 
 import java.util.List;
 

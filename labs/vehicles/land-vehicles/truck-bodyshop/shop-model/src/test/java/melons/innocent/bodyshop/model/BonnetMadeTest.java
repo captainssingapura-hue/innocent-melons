@@ -7,7 +7,7 @@ import melons.innocent.bodyshop.existences.BonnetParts;
 import melons.innocent.bodyshop.spec.Bonnet;
 import melons.innocent.bodyshop.spec.BonnetRibs;
 import melons.innocent.bodyshop.spec.Place;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Weighing;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

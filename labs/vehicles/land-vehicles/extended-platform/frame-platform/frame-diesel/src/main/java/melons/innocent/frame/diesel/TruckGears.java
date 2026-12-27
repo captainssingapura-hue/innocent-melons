@@ -1,8 +1,8 @@
 package melons.innocent.frame.diesel;
 
 import melons.innocent.extended.engine.IdlerShaft;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
 import melons.innocent.vehiclelab.forms.Spot;
 
 /**

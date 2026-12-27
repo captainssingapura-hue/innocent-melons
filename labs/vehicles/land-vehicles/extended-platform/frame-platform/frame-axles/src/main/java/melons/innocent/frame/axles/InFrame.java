@@ -1,7 +1,7 @@
 package melons.innocent.frame.axles;
 
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Platform;
 
 import java.util.stream.Stream;
 

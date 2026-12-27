@@ -3,9 +3,9 @@ package melons.innocent.extended.rear;
 import melons.innocent.extended.corner.Corner;
 import melons.innocent.extended.corner.Wheel;
 import melons.innocent.extended.corner.WheelJoined;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Part;
 import melons.innocent.vehiclelab.forms.Shapes;
 
 import java.util.ArrayList;

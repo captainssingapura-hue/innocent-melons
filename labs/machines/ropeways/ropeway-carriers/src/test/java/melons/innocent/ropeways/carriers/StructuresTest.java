@@ -1,12 +1,12 @@
 package melons.innocent.ropeways.carriers;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Platform;
-import melons.innocent.glm.core.Side;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Platform;
+import melons.innocent.parts.core.Side;
 import melons.innocent.ropeways.existences.RopewayParts;
 import org.junit.jupiter.api.Test;
 

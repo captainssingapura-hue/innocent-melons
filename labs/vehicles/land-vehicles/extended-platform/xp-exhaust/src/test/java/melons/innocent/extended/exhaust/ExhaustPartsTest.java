@@ -4,11 +4,11 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.engine.BandJoint;
 import melons.innocent.extended.existences.ServiceParts;
 import melons.innocent.extended.rear.Flange;
-import melons.innocent.glm.core.Closing;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Closing;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Weighing;
 import melons.innocent.vehiclelab.forms.Spot;
 import org.junit.jupiter.api.Test;
 

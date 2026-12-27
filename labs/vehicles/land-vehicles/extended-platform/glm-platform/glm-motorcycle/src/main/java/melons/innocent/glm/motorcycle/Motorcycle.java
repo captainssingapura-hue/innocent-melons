@@ -1,12 +1,12 @@
 package melons.innocent.glm.motorcycle;
 
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
 import melons.innocent.glm.engine.EngineFigures;
 import melons.innocent.glm.engine.EngineInternals;
 import melons.innocent.glm.engine.EngineRange;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Platform;
 
 import java.util.ArrayList;
 import java.util.List;
