@@ -21,9 +21,9 @@ final class Heard {
 
     /** Gauged among {@code gauges}. */
     Heard(final Gauges gauges) {
-        this.step = gauges.task("Sound").gauge("a step %1$s ms (%2$s at most)");
-        this.inHand = gauges.task("Sound").gauge("%1$s ms in hand (%2$s at most)");
-        this.dry = gauges.task("Sound").gauge("ran dry %3$s times");
+        this.step = gauges.task("Sound").gauge("a step", "a step %1$s ms (%2$s at most)");
+        this.inHand = gauges.task("Sound").gauge("in hand", "%1$s ms in hand (%2$s at most)");
+        this.dry = gauges.task("Sound").gauge("ran dry", "ran dry %3$s times");
     }
 
     /** A step of {@code sounding}'s, {@code block}, made in {@code nanos} thousand-millionths of a second. */

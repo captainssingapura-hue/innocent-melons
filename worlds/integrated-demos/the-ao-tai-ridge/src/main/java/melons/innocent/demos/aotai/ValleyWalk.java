@@ -3,6 +3,7 @@ package melons.innocent.demos.aotai;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.winter.Winter;
 import melons.innocent.grounds.works.BaseWalk;
+import melons.innocent.grounds.works.Outing;
 
 import java.io.IOException;
 
@@ -12,12 +13,14 @@ import java.io.IOException;
  */
 public final class ValleyWalk {
 
-    private ValleyWalk() {
+    public static void main(final String[] args) throws IOException {
+        new ValleyWalk().outing().run();
     }
 
-    public static void main(final String[] args) throws IOException {
+    /** It made ready to go. */
+    public Outing outing() {
         final RealLand land = new ValleyBase().land();
-        new BaseWalk(new ValleyBase().base(land), new Winter.Asked(land.relief(), land.heights().base()).besides())
-                .walked();
+        return new BaseWalk(new ValleyBase().base(land), new Winter.Asked(land.relief(), land.heights().base())
+                .besides()).outing();
     }
 }

@@ -19,11 +19,12 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.driving.Lie;
 import melons.innocent.figures.walked.Picked;
 import melons.innocent.grounds.works.Opened;
+import melons.innocent.grounds.works.Outing;
 import melons.innocent.grounds.works.Within;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -38,9 +39,10 @@ import java.util.stream.Stream;
  * @param suv        and where the large car is parked, by the lane's right edge
  * @param saloon     and the saloon
  * @param cover      how the rider is covered, chosen in the window
+ * @param there      which of the machines are there
  */
 public record InTheVillage(Opened opened, Ridable road, double motorcycle, double suv, double saloon,
-                           Cover cover) implements Roamer {
+                           Cover cover, Set<Machine> there) implements Roamer {
 
     /** How far in from the edge a car is parked; how far beside each one who gets out is set down, in centimetres. */
     private static final double IN = 0.3;
@@ -50,16 +52,22 @@ public record InTheVillage(Opened opened, Ridable road, double motorcycle, doubl
     /** How high what is below is said to be where there is nothing. */
     private static final double NOTHING = -30_000;
 
-    /** With the rider covered as the rides have it to begin with. */
+    /** With all three machines, the rider covered as the rides have it to begin with. */
     public InTheVillage(final Opened opened, final Ridable road, final double motorcycle, final double suv,
                         final double saloon) {
-        this(opened, road, motorcycle, suv, saloon, new Cover());
+        this(opened, road, motorcycle, suv, saloon, Set.of(Machine.values()));
     }
 
-    /** It in a window, until that is closed or the run ends of itself. */
-    public void run() throws IOException {
-        new Walk(opened.base().title(), (card, look) -> new Covered(opened.place(card, look), cover.dials()), this)
-                .run();
+    /** With the machines that are {@code there}, the rider covered as the rides have it to begin with. */
+    public InTheVillage(final Opened opened, final Ridable road, final double motorcycle, final double suv,
+                        final double saloon, final Set<Machine> there) {
+        this(opened, road, motorcycle, suv, saloon, new Cover(), there);
+    }
+
+    /** It made ready to go. */
+    public Outing outing() {
+        return new Outing(new Walk(opened.base().title(), (card, look) -> new Covered(opened.place(card, look), cover
+                .dials()), this));
     }
 
     /** The map as it is, with the rider's own lists after its lists in the window. */
@@ -94,9 +102,11 @@ public record InTheVillage(Opened opened, Ridable road, double motorcycle, doubl
                 .first(motorcycle), now -> { }, below);
         final Mount ridden = new Mount("THE MOTORCYCLE", bike, bike::now, BESIDE, bike::held);
         final List<GlmCar> cars = List.of(new GlmCar(false), new GlmCar(true));
-        final List<Mount> mounts = List.of(ridden, parked("THE SUV", new CarRiding(road, riding.read(), cars.get(0)),
-                suv, relay, below), parked("THE SALOON", new CarRiding(road, riding.read(), cars.get(1)), saloon, relay,
-                        below));
+        final List<Mount> mounts = Stream.of(Machine.values()).filter(there::contains).map(one -> switch (one) {
+            case MOTORCYCLE -> ridden;
+            case SUV -> parked("THE SUV", new CarRiding(road, riding.read(), cars.get(0)), suv, relay, below);
+            case SALOON -> parked("THE SALOON", new CarRiding(road, riding.read(), cars.get(1)), saloon, relay, below);
+        }).toList();
         final Vec3 feet = ridden.beside(0);
         final int gear = new Aloft(feet, 0, 0).gearFor(Double.parseDouble(System.getProperty("bench.flight.speed",
                 "12.5")));
@@ -105,7 +115,9 @@ public record InTheVillage(Opened opened, Ridable road, double motorcycle, doubl
                 gear), new KeptOut(opened.setting()), opened.walking(), new Picked(System.getProperty("figure", "bot"))
                         .flier()), opened.walking());
         figure.setDown(feet.plus(new Vec3(0, OUT, 0)), ridden.heading());
-        return new Going(new Together(source, keeping, skies, relay, figure, mounts), riding.bike(), cars);
+        return new Going(new Together(source, keeping, skies, relay, figure, mounts), Optional.of(riding.bike()).filter(
+                machine -> there.contains(Machine.MOTORCYCLE)), Stream.of(Machine.SUV, Machine.SALOON).filter(
+                        there::contains).map(one -> cars.get(one == Machine.SUV ? 0 : 1)).toList());
     }
 
     private Mount parked(final String name, final CarRiding riding, final double along, final Relay relay,
@@ -119,7 +131,7 @@ public record InTheVillage(Opened opened, Ridable road, double motorcycle, doubl
 
     @Override
     public List<String> keys() {
-        return List.of("In the card's window, a figure and three machines in one run:",
+        return List.of("In the card's window, a figure and the machines it may take:",
                 "  T: on foot beside a machine, take it; in it, at a stand, get out",
                 "  on foot: as on any map (W S A D, Space, F its jets, mouse to turn)",
                 "  on the motorcycle or in a car: W throttle, S brake, A D steer, Space the back brake or the"

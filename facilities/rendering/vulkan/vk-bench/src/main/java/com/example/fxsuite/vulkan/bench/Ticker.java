@@ -49,10 +49,11 @@ final class Ticker implements Simulating {
     Ticker(final Roaming roaming, final Gauges gauges, final Wall wall) {
         this.roaming = roaming;
         this.wall = wall;
-        this.ticking = gauges.task(TASK).gauge("%4$s ticks a second; a tick %1$s ms (%2$s at most)");
-        this.late = gauges.task(TASK).gauge("begun %1$s ms late (%2$s at most)");
-        this.waited = gauges.task(TASK).gauge("waited %1$s ms for the picture (%2$s at most)");
-        this.gone = gauges.task(TASK).gauge("let %3$s ticks go");
+        this.ticking = gauges.task(TASK).gauge("a tick", "%4$s ticks a second; a tick %1$s ms (%2$s at most)");
+        this.late = gauges.task(TASK).gauge("late", "begun %1$s ms late (%2$s at most)");
+        this.waited = gauges.task(TASK).gauge("waited for the picture",
+                "waited %1$s ms for the picture (%2$s at most)");
+        this.gone = gauges.task(TASK).gauge("ticks let go", "let %3$s ticks go");
         this.began = wall.now();
         this.last = began;
     }

@@ -17,6 +17,8 @@ import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.space.Vec3;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
 import melons.innocent.core.driving.Lie;
 import melons.innocent.core.driving.balance.Balanced;
 import melons.innocent.core.driving.four.Gripped;
@@ -34,9 +36,10 @@ import melons.innocent.core.driving.four.Gripped;
  * @param setting what the figure goes about in
  * @param engines what walks it
  * @param drawn   a figure that draws itself, drawn in place of the bot: none, unless said
+ * @param there   which of the machines are there, each where it would be with all of them
  */
 record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engines engines,
-                Optional<SelfDrawn> drawn) implements Roamer {
+                Optional<SelfDrawn> drawn, Set<Machine> there) implements Roamer {
 
     /** How far along the motorcycle the two cars are parked, in metres. */
     private static final double SUV = 20;
@@ -46,6 +49,12 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
     private static final double BESIDE = 0.9;
     private static final double OUT = 0.7;
     private static final double CM = 100;
+
+    /** With all three machines. */
+    Everyone(final Riding riding, final Aboard aboard, final Below below, final InScene setting, final Engines engines,
+             final Optional<SelfDrawn> drawn) {
+        this(riding, aboard, below, setting, engines, drawn, Set.of(Machine.values()));
+    }
 
     @Override
     public Roaming roaming(final Source source, final Optional<Keeping> keeping, final Skies skies) {
@@ -60,10 +69,14 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
         final Ridden bike = new Ridden(relay, Optional.empty(), Optional.empty(), riding, aboard, first, now -> { },
                 below);
         final Mount motorcycle = new Mount("THE MOTORCYCLE", bike, bike::now, BESIDE * CM, bike::held);
-        final Mount suv = car("THE SUV", new CarRiding(riding.road(), riding.read(), new GlmCar(false)), along + SUV,
-                relay);
-        final Mount saloon = car("THE SALOON", new CarRiding(riding.road(), riding.read(), new GlmCar(true)), along
-                + SALOON, relay);
+        final List<Mount> mounts = Stream.of(Machine.values()).filter(there::contains).map(one -> switch (one) {
+            case MOTORCYCLE -> motorcycle;
+            case SUV -> car("THE SUV", new CarRiding(riding.road(), riding.read(), new GlmCar(false)), along + SUV,
+                    relay);
+            // the last, for the glass it has: see how they are drawn
+            case SALOON -> car("THE SALOON", new CarRiding(riding.road(), riding.read(), new GlmCar(true)), along
+                    + SALOON, relay);
+        }).toList();
         final Vec3 feet = motorcycle.beside(0);
         // its jets as fast as any walk's flight: slower than that it flew slower than it runs
         final int gear = new Aloft(feet, 0, 0).gearFor(Double.parseDouble(System.getProperty("bench.flight.speed",
@@ -73,7 +86,7 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
                 new KeptOut(setting), engines, drawn);
         final Pedestrian figure = new Pedestrian(flown, engines);
         figure.setDown(feet.plus(new Vec3(0, OUT * CM, 0)), motorcycle.heading());
-        return new Together(source, keeping, skies, relay, figure, List.of(motorcycle, suv, saloon));
+        return new Together(source, keeping, skies, relay, figure, mounts);
     }
 
     /** {@code riding}'s car parked {@code along} metres along the road, on the right of its line. */
@@ -88,7 +101,7 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
 
     @Override
     public List<String> keys() {
-        return List.of("In the card's window, a figure and three machines in one run:",
+        return List.of("In the card's window, a figure and the machines it may take:",
                 "  T: on foot beside a machine, take it; in it, at a stand, get out",
                 "  on foot: as the map's walk (W S A D, Space, F its jets, mouse to turn)",
                 "  on the motorcycle or in a car: W throttle, S brake, A D steer, Space the back brake or the"

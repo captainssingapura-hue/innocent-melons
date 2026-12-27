@@ -2,6 +2,7 @@ package melons.innocent.demos.roads;
 
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.BaseWalk;
+import melons.innocent.grounds.works.Outing;
 import melons.innocent.road.sections.RoadMap;
 
 import java.io.IOException;
@@ -16,10 +17,12 @@ import java.io.IOException;
 public record RoadWalk(Base base, RoadMap roads, String title) {
 
     public void walked() throws IOException {
-        if ("false".equals(System.getProperty("map"))) {
-            new BaseWalk(base).walked();
-        } else {
-            new BaseWalk(base).walked(new RoadWindow(roads, title, base.called().datum()));
-        }
+        outing().run();
+    }
+
+    /** It made ready to go. */
+    public Outing outing() {
+        return "false".equals(System.getProperty("map")) ? new BaseWalk(base).outing() : new BaseWalk(base).outing(
+                new RoadWindow(roads, title, base.called().datum()));
     }
 }

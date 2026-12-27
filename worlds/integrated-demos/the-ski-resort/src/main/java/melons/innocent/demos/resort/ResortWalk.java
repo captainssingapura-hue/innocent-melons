@@ -5,6 +5,7 @@ import melons.innocent.grounds.real.Surveyed;
 import melons.innocent.grounds.views.Commas;
 import melons.innocent.grounds.winter.Winter;
 import melons.innocent.grounds.works.BaseWalk;
+import melons.innocent.grounds.works.Outing;
 
 import melons.innocent.grounds.works.Besides;
 import melons.innocent.grounds.works.RunsLaid;
@@ -27,10 +28,12 @@ import java.util.Optional;
  */
 public final class ResortWalk {
 
-    private ResortWalk() {
+    public static void main(final String[] args) throws IOException {
+        new ResortWalk().outing().run();
     }
 
-    public static void main(final String[] args) throws IOException {
+    /** It made ready to go. */
+    public Outing outing() throws IOException {
         new Season().said();
         final ResortOpen open = new ResortOpen();
         final Surveyed surveyed = new Surveyed(open.place());
@@ -74,7 +77,7 @@ public final class ResortWalk {
         // a lift's stations are buildings: sited on the base, each on its groundwork, which levels its ground and
         // digs its bay before anything of it is built
         final ResortLifts stations = new ResortLifts(open.place(), land.relief());
-        new BaseWalk(lifted ? new ResortBase().base(land, stations.kinds(), stations.stations(lifts))
-                : new ResortBase().base(land), besides).walked();
+        return new BaseWalk(lifted ? new ResortBase().base(land, stations.kinds(), stations.stations(lifts))
+                : new ResortBase().base(land), besides).outing();
     }
 }

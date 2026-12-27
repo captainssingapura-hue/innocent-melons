@@ -27,7 +27,8 @@ final class Going implements Roaming {
     private final Together all;
     private final Readings readings;
 
-    Going(final Together all, final Glm bike, final List<GlmCar> cars) {
+    /** {@code all}, the first of them on {@code bike} where that is there, the rest in {@code cars} in turn. */
+    Going(final Together all, final Optional<Glm> bike, final List<GlmCar> cars) {
         this.all = all;
         this.readings = new Readings(all, bike, cars);
     }

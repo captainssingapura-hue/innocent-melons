@@ -5,13 +5,11 @@ import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
 import java.io.IOException;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicReference;
-import javafx.application.Platform;
 import melons.innocent.core.driving.balance.Balanced;
 import melons.innocent.driving.guidance.Fix;
-import melons.innocent.driving.map.MapWindow;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Composed;
+import melons.innocent.grounds.works.Outing;
 import melons.innocent.grounds.works.WorksPlace;
 
 /**
@@ -31,29 +29,20 @@ import melons.innocent.grounds.works.WorksPlace;
 public record RoadRide(Base base, Ridable road, String title) {
 
     public void ridden() throws IOException {
-        final AtomicReference<Optional<Fix>> last = new AtomicReference<>(Optional.empty());
+        outing().run();
+    }
+
+    /** It made ready to go. */
+    public Outing outing() {
+        final MapBeside map = new MapBeside(road, title);
         final Composed composed = new Composed(base);
         final InScene setting = new InScene(composed.scene(), false);
         final Cover cover = new Cover();
-        final Rides rides = new Rides(new Riding(road), new Aboard(cover), now -> last.set(Optional.of(fix(now))),
+        final Rides rides = new Rides(new Riding(road), new Aboard(cover), now -> map.at(fix(now)),
                 base.over().apply(new Underneath(setting, -30_000)));
         final Walk walk = new Walk(base.title() + ", ridden", (card, look) -> new Dialled(new WorksPlace(card, look,
                 composed, setting, Optional.empty(), Optional.of(base.said()), base.called()), cover.dials()), rides);
-        if (!System.getProperty("bench.film", "").isBlank() || "false".equals(System.getProperty("map"))) {
-            walk.run();
-            return;
-        }
-        final MapWindow map = new MapWindow(road.map(), title, last::get);
-        Platform.setImplicitExit(false);
-        Platform.startup(map::shown);
-        try {
-            walk.beside().run();
-        } finally {
-            Platform.runLater(() -> {
-                map.hidden();
-                Platform.exit();
-            });
-        }
+        return new Outing(walk, map.beside());
     }
 
     private Fix fix(final Balanced now) {

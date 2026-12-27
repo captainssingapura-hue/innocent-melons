@@ -119,6 +119,8 @@ public final class Walk {
     private final Roamer roamer;
     /** Whether it is opened beside a bench whose JavaFX is already running. */
     private boolean beside;
+    /** What opens the console it is told in: a window of its own, unless it is told elsewhere. */
+    private Console.Opening opening = this::window;
     /** The layouts of every look: asking rays, once the card is open, where the card answers them. */
     private Laid laid = new Laid();
     /** How the run's two windows are arranged over the screens: as they always were, until a run opens them. */
@@ -159,6 +161,18 @@ public final class Walk {
     public Walk beside() {
         beside = true;
         return this;
+    }
+
+    /** The same walk, told in what {@code opening} opens and not in a window of its own. */
+    public Walk told(final Console.Opening opening) {
+        this.opening = opening;
+        return this;
+    }
+
+    /** Its own window. */
+    private Console window(final Console.Subject subject) {
+        return new Shown(new Guide(subject.asked(), subject.card(), subject.keys(), subject.dials()), beside, subject
+                .arranged());
     }
 
     /** Asked to end, as closing a window of its asks. From any thread. */
@@ -216,15 +230,15 @@ public final class Walk {
              Lamplighter lamps = new Lamplighter(card, false);
              Carded carded = new Carded(roaming, card, laid);
              Hearing hearing = Hearing.open(roaming.ends() || settle >= 0)) {
-            final Guide guide = new Guide(asked, card.name(), roamer.keys(), place.dials());
             asked.offered(shadows.offered());
             // a run nobody attends keeps the windows where they have always been, and as big
             arranged = new Arranged(!roaming.ends() && settle < 0, LEFT, TOP, BESIDE);
-            try (Shown shown = new Shown(guide, beside, arranged)) {
+            try (Console console = opening.opened(new Console.Subject(asked, card.name(), roamer.keys(), place.dials(),
+                    arranged))) {
                 arranged.shown(window, desk);
                 final Picturing picturing = picturing(new Staged(place, cast, shadows, overlay, heavens, developing,
                         lamps));
-                new Walking(desk, card, window, picturing, guide, arranged, played, settle).walked(roaming, hearing);
+                new Walking(desk, card, window, picturing, console, arranged, played, settle).walked(roaming, hearing);
                 final String snapshot = System.getProperty("bench.snapshot", "");
                 if (!snapshot.isEmpty()) {
                     try (Canvas canvas = card.canvas(window.width(), window.height())) {
