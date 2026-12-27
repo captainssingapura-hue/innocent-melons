@@ -49,7 +49,7 @@ public record Halls(RopewayInScene in) {
         for (double across = -plain.half(); across <= plain.half(); across += LOOKED) {
             for (double along = -plain.length() / 2; along <= plain.length() / 2; along += LOOKED) {
                 final Spot there = frame.outward(new Spot(across, 0, along));
-                lowest = Math.min(lowest, in.ropeway().land().applyAsDouble(there.across(), there.along()));
+                lowest = Math.min(lowest, in.ropeway().land().high(there.across(), there.along()));
             }
         }
         return plain.under(level - lowest);

@@ -9,6 +9,7 @@ import melons.innocent.grounds.works.Outing;
 
 import melons.innocent.grounds.works.Besides;
 import melons.innocent.grounds.works.RunsLaid;
+import melons.innocent.ropeways.walk.RopewayBeside;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -71,13 +72,12 @@ public final class ResortWalk {
         if (!"false".equals(System.getProperty("resort.marked"))) {
             besides.add(new ResortHighlights().beside(land.relief()));
         }
-        if (lifted) {
-            besides.addAll(new ResortLifts(open.place(), land.relief()).beside(lifts));
-        }
+        final ResortLifts resort = new ResortLifts(open.place(), land.relief());
+        final List<RopewayBeside> ropeways = lifted ? resort.ropeways(lifts) : List.of();
+        besides.addAll(ropeways);
         // a lift's stations are buildings: sited on the base, each on its groundwork, which levels its ground and
         // digs its bay before anything of it is built
-        final ResortLifts stations = new ResortLifts(open.place(), land.relief());
-        return new BaseWalk(lifted ? new ResortBase().base(land, stations.kinds(), stations.stations(lifts))
+        return new BaseWalk(lifted ? new ResortBase().base(land, resort.kinds(), resort.stations(ropeways))
                 : new ResortBase().base(land), besides).outing();
     }
 }

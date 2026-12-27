@@ -24,7 +24,7 @@ class StationsSitedTest {
         assumeTrue(new Surveyed(open.place()).had(), "the resort's elevation is in the cache");
         final RealLand land = new ResortBase().land();
         final ResortLifts lifts = new ResortLifts(open.place(), land.relief());
-        final List<Sited.Asked> asked = lifts.stations(List.of("帅索"));
+        final List<Sited.Asked> asked = lifts.stations(lifts.ropeways(List.of("帅索")));
         assertEquals(2, asked.size());
         final Sited sited = new Composed(new ResortBase().base(land, lifts.kinds(), asked)).sited();
         assertEquals(2, sited.plots().size());

@@ -6,12 +6,12 @@ import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.real.MappedPistes;
 import melons.innocent.grounds.real.MappedWaters;
 import melons.innocent.grounds.real.Place;
-import melons.innocent.grounds.works.Besides;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.ropeways.machine.Lift;
 import melons.innocent.ropeways.machine.Lifts;
 import melons.innocent.ropeways.machine.Ropeway;
 import melons.innocent.ropeways.walk.Halls;
+import melons.innocent.ropeways.walk.OnRelief;
 import melons.innocent.ropeways.station.Station;
 import melons.innocent.ropeways.walk.RopewayBeside;
 import melons.innocent.towers.core.Generic;
@@ -34,18 +34,9 @@ public record ResortLifts(Place place, Relief land) {
 
     private static final double LONG = 70_000;
 
-    /** The lifts whose names begin with any of {@code named}; all of them, where "all" is among those. */
-    public List<Besides> beside(final List<String> named) throws IOException {
-        return new ArrayList<>(ropeways(named));
-    }
-
-    /** Those lifts' stations as buildings to be sited on the land, two to a lift, the lower first. */
-    public List<Sited.Asked> stations(final List<String> named) throws IOException {
-        final List<Sited.Asked> all = new ArrayList<>();
-        for (final RopewayBeside one : ropeways(named)) {
-            all.addAll(new Halls(one.in()).asked());
-        }
-        return all;
+    /** The stations of {@code lifts} as buildings to be sited on the land, two to a lift, the lower first. */
+    public List<Sited.Asked> stations(final List<RopewayBeside> lifts) {
+        return lifts.stream().flatMap(lift -> new Halls(lift.in()).asked().stream()).toList();
     }
 
     /** The kinds of building a station is. */
@@ -53,7 +44,8 @@ public record ResortLifts(Place place, Relief land) {
         return List.of(new Station(true), new Station(false));
     }
 
-    private List<RopewayBeside> ropeways(final List<String> named) throws IOException {
+    /** The lifts whose names begin with any of {@code named}; all of them, where "all" is among those. */
+    public List<RopewayBeside> ropeways(final List<String> named) throws IOException {
         final List<RopewayBeside> all = new ArrayList<>();
         int number = 0;
         for (final MappedPistes.Mapped lift : new MappedPistes(place).of(MappedPistes.Sort.LIFT)) {
@@ -76,7 +68,7 @@ public record ResortLifts(Place place, Relief land) {
             final Lift kind = made.cleared(100 * Double.parseDouble(System.getProperty("resort.lifts.clear", "25")))
                     .every(Double.parseDouble(System.getProperty("resort.lifts.every", cabins ? "30" : "15")));
             all.add(new RopewayBeside(lift.name().isEmpty() ? "lift " + number : lift.name(), new Ropeway(kind, lower,
-                    upper, land::high), paint(number)));
+                    upper, new OnRelief(land)), paint(number)));
         }
         return all;
     }

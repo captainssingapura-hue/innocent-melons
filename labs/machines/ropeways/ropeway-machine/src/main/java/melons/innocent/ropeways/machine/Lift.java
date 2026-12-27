@@ -1,6 +1,7 @@
 package melons.innocent.ropeways.machine;
 
 import com.example.fxsuite.taxonomy.Leaf;
+import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.ropeways.carriers.Carrier;
 
 /**
@@ -21,7 +22,7 @@ import melons.innocent.ropeways.carriers.Carrier;
  * @param raised   how high a station's platform stands over its ground, so no carrier comes near the snow
  */
 public record Lift(Leaf<?> kind, Carrier carrier, double gauge, double clear, double fast, double slow, double every,
-                   double station, double boards, double raised) {
+                   double station, double boards, double raised) implements Scalar {
 
     public Lift {
         if (!(gauge >= 250) || !(clear >= 100) || !(fast > 0) || !(slow > 0) || slow > fast || !(every > 0)
