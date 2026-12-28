@@ -3,6 +3,7 @@ package melons.innocent.grounds.works;
 import com.example.fxsuite.avatar.sim.Obstacles;
 import com.example.fxsuite.texture.materials.Surfaced;
 import com.example.fxsuite.vulkan.bake.Gallery;
+import com.example.fxsuite.texture.touch.Touches;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
@@ -15,9 +16,11 @@ import com.example.fxsuite.vulkan.render.Scattered;
 import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
+import melons.innocent.core.touch.Touching;
 import melons.innocent.grounds.walk.Casting;
 import melons.innocent.grounds.walk.Edge;
 import melons.innocent.grounds.walk.LandPlace;
@@ -59,6 +62,10 @@ public final class WorksPlace implements Place {
     private final Gallery gallery;
     /** Whether the land's own ground is drawn here: not, where something else draws it. */
     private final boolean ground;
+    private final InScene setting;
+    private final Touching touching = new Touches().table();
+    /** Where the lead was last, once it has been anywhere. */
+    private Optional<Spot> lead = Optional.empty();
     private LandPlace land;
     private PoolsDrawn pools;
     private HousesDrawn houses;
@@ -88,6 +95,7 @@ public final class WorksPlace implements Place {
                       final Optional<Engines> walking, final Optional<String> what, final Called called,
                       final Reach reach) {
         this.composed = composed;
+        this.setting = setting;
         this.ground = reach.ground();
         this.gallery = new Gallery(card);
         this.sited = composed.sited();
@@ -162,8 +170,13 @@ public final class WorksPlace implements Place {
 
     @Override
     public String said() {
-        return land.said() + growth.said() + "\n" + gallery.said() + said + (rays() ? "\n" + sighted.said()
+        return on() + land.said() + growth.said() + "\n" + gallery.said() + said + (rays() ? "\n" + sighted.said()
                 + "; tiles drawn: " + land.drawing() : "");
+    }
+
+    /** What the lead stands or drives on, and how that holds: lines of their own, once there is a lead. */
+    private String on() {
+        return lead.map(at -> new Stood(setting.scene(), touching).at(at) + "\n").orElse("");
     }
 
     @Override
@@ -219,6 +232,7 @@ public final class WorksPlace implements Place {
 
     @Override
     public void moving(final melons.innocent.core.motion.Motion observer) {
+        lead = Optional.of(observer.at());
         land.moving(observer);
     }
 

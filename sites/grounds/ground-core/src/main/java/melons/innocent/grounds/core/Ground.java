@@ -24,6 +24,14 @@ public enum Ground {
         };
     }
 
+    /**
+     * What is under the feet of whoever stands on it: what it is drawn as, but for a wood, which is drawn as its trees'
+     * tops and is stood on under them.
+     */
+    public Node trodden() {
+        return this == FOREST ? new Materials.ForestFloor() : material();
+    }
+
     /** What a face of it is covered with: its material. */
     public Cover cover() {
         return new Cover(material());

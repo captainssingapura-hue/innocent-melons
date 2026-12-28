@@ -1,5 +1,6 @@
 package melons.innocent.core.scene;
 
+import com.example.fxsuite.taxonomy.Node;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 
@@ -119,6 +120,15 @@ public final class Scene {
      */
     public Form.Off off(final Path path, final Spot spot) {
         return standing(path).off(spot);
+    }
+
+    /**
+     * What the solid at {@code path} is made of at a {@code spot} of the world, on its surface: as it says itself; else
+     * as what it is a part of says, and so on out to the whole thing. Nothing, where none of them does.
+     */
+    public Optional<Node> madeOf(final Path path, final Spot spot) {
+        final Optional<Node> own = umbrella(path).madeOf(frame(path).inward(spot));
+        return own.isPresent() ? own : path.up().flatMap(whole -> madeOf(whole, spot));
     }
 
     /** The solid at {@code path} where it stands in the world, for whoever is to ask it many things. */

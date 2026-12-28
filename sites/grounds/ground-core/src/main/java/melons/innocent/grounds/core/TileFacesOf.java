@@ -48,21 +48,19 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
         final Map<Ground, List<Patch>> covered = new EnumMap<>(Ground.class);
         final double level = new Stack(land).corner(at).up();
         final Leaning faced = new Leaning(land, new Stack(land).corner(at), top);
+        final Covering covering = new Covering(faced, level);
         final Seams seams = new Seams(top);
         final Map<Integer, List<Cell.Part>> cut = seams.cells();
         for (int row = 0; row + 1 < rows.rows(); row++) {
             for (int column = 0; column + 1 < rows.columns(); column++) {
-                final List<Spot> corners = List.of(top.point(column, row), top.point(column + 1, row),
-                        top.point(column + 1, row + 1), top.point(column, row + 1));
+                final List<Spot> corners = covering.corners(column, row);
                 final double mean = corners.stream().mapToDouble(Spot::up).average().orElseThrow();
                 if (mean > 0 && mean <= size) {
-                    final List<Spot> facings = corners.stream().map(corner -> faced.leaning(corner.across(),
-                            corner.along())).toList();
-                    final double upward = faced.upward(corners, facings);
-                    final Ground cover = faced.covered(corners, level + mean, upward);
+                    final List<Spot> facings = covering.facings(corners);
+                    final Ground cover = covering.cell(corners, facings);
                     final int key = seams.key(column, row);
                     if (cut.containsKey(key)) {
-                        dug(covered, land, level, faced, cut.get(key), cover);
+                        dug(covered, covering, cut.get(key), cover);
                     } else {
                         covered.computeIfAbsent(cover, ground -> new ArrayList<>()).add(new Patch(corners, facings));
                     }
@@ -91,16 +89,13 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
      * The surface where something is dug in it, each flat piece as patches of four corners: the ground that is left
      * covered as it is all over the cell, and what is dug as it lies.
      */
-    private void dug(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
-                     final Leaning faced, final List<Cell.Part> pieces, final Ground ground) {
+    private void dug(final Map<Ground, List<Patch>> covered, final Covering covering, final List<Cell.Part> pieces,
+                     final Ground ground) {
         for (final Cell.Part piece : pieces) {
             final List<Spot> corners = piece.corners();
-            final List<Spot> facings = corners.stream().map(corner -> piece.dug().map(Plane::facing).orElseGet(
-                    () -> faced.leaning(corner.across(), corner.along()))).toList();
-            final double mean = corners.stream().mapToDouble(Spot::up).average().orElseThrow();
-            final Ground cover = piece.dug().isEmpty() ? ground : faced.covered(corners, level + mean, facings
-                    .stream().mapToDouble(Spot::up).min().orElseThrow());
-            final List<Patch> patches = covered.computeIfAbsent(cover, none -> new ArrayList<>());
+            final List<Spot> facings = covering.facings(piece);
+            final List<Patch> patches = covered.computeIfAbsent(covering.piece(piece, facings, ground), none ->
+                    new ArrayList<>());
             // from its middle, so that a corner on a straight edge of it is a corner of what is drawn as well
             final Spot middle = corners.stream().reduce(Spot::plus).orElseThrow().times(1.0 / corners.size());
             final Spot facing = facings.stream().reduce(Spot::plus).orElseThrow().unit();

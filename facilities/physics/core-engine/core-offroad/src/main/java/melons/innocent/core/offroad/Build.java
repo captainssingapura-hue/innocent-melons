@@ -1,0 +1,51 @@
+package melons.innocent.core.offroad;
+
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.vehicles.Power;
+
+import java.util.List;
+
+/**
+ * All the engine goes by of a vehicle, worked out once from its sheet ({@link FromSheet}): in metres, kilograms,
+ * newtons and seconds.
+ *
+ * @param mass    how heavy it is
+ * @param middle  where its middle of mass is from its own nought, which is on the ground under its front axle
+ * @param turning how heavy it is to turn about its middle: about the way across, the way up and the way along
+ * @param corners its wheels, the front ones first
+ * @param balls   what its bodywork is filled with
+ * @param grip    how much its tyres hold on dry asphalt, as a share of what each carries
+ * @param power   what drives it
+ * @param low     whether it has a low range, and its driven wheels made to turn as one in it
+ * @param reach   how far from its middle anything of it reaches
+ */
+public record Build(double mass, Spot middle, Spot turning, List<Corner> corners, Balls balls, double grip,
+                    Power power, boolean low, double reach) {
+
+    /** The density of the air, in kilograms a cubic metre. */
+    static final double AIR = 1.2;
+
+    public Build {
+        corners = List.copyOf(corners);
+    }
+
+    /** How many of its wheels are driven. */
+    int driven() {
+        return (int) corners.stream().filter(Corner::driven).count();
+    }
+
+    /** How fast it goes on the level at the most, all its power spent on the air, in metres a second. */
+    double top() {
+        return Math.cbrt(2 * power.watts() / (AIR * power.drag()));
+    }
+
+    /** How far its steered wheels turn at most, in radians. */
+    public double lock() {
+        return corners.stream().mapToDouble(Corner::lock).max().orElse(0);
+    }
+
+    /** How far its front axle is before its back one. */
+    public double wheelbase() {
+        return corners.getFirst().at().along() - corners.getLast().at().along();
+    }
+}

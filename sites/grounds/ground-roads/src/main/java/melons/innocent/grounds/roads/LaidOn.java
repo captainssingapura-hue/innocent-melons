@@ -16,6 +16,7 @@ import melons.innocent.grounds.core.Begun;
 import melons.innocent.grounds.core.Digs;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Tops;
 import melons.innocent.grounds.works.Stretch;
 import melons.innocent.grounds.works.under.Datum;
 import melons.innocent.grounds.works.under.Supported;
@@ -60,15 +61,19 @@ record LaidOn(Paved kind, List<Existence> parts, double datum) {
         final List<Ask> asks = new ArrayList<>();
         List.of(earth.bed(), earth.dug(), earth.solid(), earth.faces()).forEach(one -> asks.add(new Ask(under.id(),
                 one)));
+        earth.earth().ifPresent(one -> asks.add(new Ask(under.id(), one)));
         parts.forEach(part -> List.of(kind.top(), kind.solid(), kind.faces()).forEach(one -> asks.add(new Ask(part.id(),
                 one))));
         final Resolved worked = worked(slots, all, asks);
         final Spot at = begins(worked, under, earth.bed());
-        return new Stretch(work.name(), had(worked, under, earth.dug(), Digs.class).from(new Spot(0, 0, 0).minus(at))
+        final Spot back = new Spot(0, 0, 0).minus(at);
+        return new Stretch(work.name(), had(worked, under, earth.dug(), Digs.class).from(back)
                 .lengths(), new Stretch.Body(at, had(worked, under, earth.solid(), Mass.class), had(worked, under, earth
                         .faces(), Faces.class)), parts.stream().map(part -> new Stretch.Laid(part.id().address(),
                                 new Stretch.Body(begins(worked, part, kind.top()), had(worked, part, kind.solid(),
-                                        Mass.class), had(worked, part, kind.faces(), Faces.class)))).toList());
+                                        Mass.class), had(worked, part, kind.faces(), Faces.class)))).toList(), earth
+                .earth().map(one -> had(worked, under, one, Tops.class).flats().stream().map(flat -> flat.from(back))
+                        .toList()).orElse(List.of()));
     }
 
     /** Where the frame of something begins that has {@code surface}, in the land's. */

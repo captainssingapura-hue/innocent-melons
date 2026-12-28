@@ -21,6 +21,10 @@ import melons.innocent.road.sections.MapWorks;
  * cars are on the road at once, in one run, the figure taking and leaving each with T ({@link AllInOne}). The walk
  * and the flight of the map are its own main's, left as they are.
  *
+ * <p>With {@code -Dride.machine=car} and {@code -Dride.engine=offroad} the car is moved by the off-road engine, on the
+ * road or off it, over whatever land its wheels take it; {@code -Dride.beside=} so many metres sets it down that far to
+ * the right of the road to begin with, and {@code -Dride.mock=true} makes it the plain one that engines are made with.
+ *
  * <p>It is for playing, so what the card is told is not looked over as it is told: looked over, it has a third of its
  * pictures a second. {@code -Dbench.checks=true} has it looked over, for finding what is drawn wrong.
  */

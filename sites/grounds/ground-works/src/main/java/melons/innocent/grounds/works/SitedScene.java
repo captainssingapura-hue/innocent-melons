@@ -1,8 +1,11 @@
 package melons.innocent.grounds.works;
 
 import melons.innocent.core.attributes.Kind;
+import melons.innocent.core.faces.Cover;
+import melons.innocent.core.faces.Covers;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.scene.Changes;
+import melons.innocent.core.scene.Clad;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Made;
 import melons.innocent.core.scene.Path;
@@ -55,6 +58,7 @@ record SitedScene(Sited sited, Map<Kind, Stand> stands, Furniture furniture, Opt
         for (int solid = 0; solid < solids.size(); solid++) {
             parts.put("anchor " + (solid + 1), new Umbrella.Fitted(new Frame(), new Plain(solids.get(solid))));
         }
-        return new Made(parts);
+        final Covers covers = new Covers(sited.faces(plot));
+        return new Clad(new Made(parts), spot -> covers.at(spot).map(Cover::material));
     }
 }

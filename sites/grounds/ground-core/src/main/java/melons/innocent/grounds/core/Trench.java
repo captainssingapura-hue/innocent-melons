@@ -5,6 +5,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Form;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 /** Something dug of any shape, said by the flat pieces that are left: a cutting that bends, climbs and leans. */
 public final class Trench implements Dug {
@@ -30,6 +31,28 @@ public final class Trench implements Dug {
         this.round = rounds.stream().reduce(Bounds::and).orElseThrow();
         this.left = new Several(flats, round.least().up() - UNDER);
         this.hash = this.flats.hashCode();
+    }
+
+    /** Of {@code whole}, the pieces {@code kept}, in order, and no fewer than one. */
+    private Trench(final Trench whole, final List<Integer> kept) {
+        this.flats = kept.stream().map(whole.flats::get).toList();
+        this.planes = kept.stream().map(whole.planes::get).toList();
+        this.rounds = kept.stream().map(whole.rounds::get).toList();
+        this.round = rounds.stream().reduce(Bounds::and).orElseThrow();
+        this.left = new Several(kept.stream().map(whole.left.all()::get).toList());
+        this.hash = flats.hashCode();
+    }
+
+    @Override
+    public Trench within(final Bounds box) {
+        final List<Integer> kept = IntStream.range(0, flats.size()).filter(k -> over(rounds.get(k), box)).boxed()
+                .toList();
+        return kept.isEmpty() ? this : new Trench(this, kept);
+    }
+
+    private boolean over(final Bounds one, final Bounds box) {
+        return one.least().across() <= box.most().across() && box.least().across() <= one.most().across() && one
+                .least().along() <= box.most().along() && box.least().along() <= one.most().along();
     }
 
     /** Which of its pieces a spot is over or under; less than nothing, where none is. */

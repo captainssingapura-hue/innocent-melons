@@ -108,6 +108,11 @@
                 <version>${lab.version}</version>
             </dependency>
             <dependency>
+                <groupId>com.example.fxsuite.texture</groupId>
+                <artifactId>tx-touch</artifactId>
+                <version>${lab.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>melons.innocent.core</groupId>
                 <artifactId>core-attributes</artifactId>
                 <version>${core.version}</version>

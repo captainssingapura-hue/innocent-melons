@@ -37,6 +37,8 @@
         <module>tx-bench</module>
         <!-- The lab's materials: the tree of what things are made of, which it owns, and each leaf's surface. -->
         <module>tx-materials</module>
+        <!-- How each material holds what goes over it: tyres, feet, tracks, dry, wet or icy. -->
+        <module>tx-touch</module>
         <!-- The material bench: a material on a wall, a ball and a block, drawn by the card, beside a JavaFX window. -->
         <module>tx-lab</module>
         <!-- The gates: CQ's basic rules and the layers, over every module here. -->
@@ -67,6 +69,22 @@
                 <groupId>com.example.fxsuite.texture</groupId>
                 <artifactId>tx-materials</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.texture</groupId>
+                <artifactId>tx-touch</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- the core's table of touches, which the materials' lines are for, and what touches -->
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-touch</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.physics</groupId>
+                <artifactId>physics-existences</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
                 <groupId>com.example.fxsuite.texture</groupId>

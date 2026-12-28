@@ -1,0 +1,62 @@
+package melons.innocent.core.offroad;
+
+import melons.innocent.core.motion.Spot;
+
+/**
+ * A wheel of a vehicle and how it is held, worked out once from the vehicle's sheet: in metres, kilograms, newtons and
+ * seconds, in a frame whose middle is the vehicle's middle of mass, right across, up, and ahead along.
+ *
+ * @param at      where its middle is, the vehicle standing on level ground
+ * @param radius  how far it reaches from there to the ground
+ * @param width   how wide its tyre is
+ * @param heavy   how heavy it is, with what goes up and down with it
+ * @param usual   what it carries standing
+ * @param rate    how stiff its spring is
+ * @param tilting how much less stiff that is to one wheel going up as the other goes down, as a share: one, held apart
+ * @param bar     how hard the anti-roll bar pushes for each metre it is higher than the wheel opposite
+ * @param damped  how hard it is damped, for each metre a second
+ * @param up      how far it can rise
+ * @param down    how far it can fall
+ * @param lock    how far it is steered at most
+ * @param driven  whether what drives the vehicle turns it
+ * @param braked  how hard its brake holds, full on, in newton metres
+ * @param held    and the handbrake
+ * @param other   which wheel is opposite; its own number, where none is
+ */
+public record Corner(Spot at, double radius, double width, double heavy, double usual, double rate, double tilting,
+                     double bar, double damped, double up, double down, double lock, boolean driven, double braked,
+                     double held, int other) {
+
+    /** How far a tyre is pressed in standing, as a share of its radius; how well it is damped of itself. */
+    private static final double PRESSED = 0.04;
+    private static final double TYRE_DAMPED = 0.15;
+    /** How much of a wheel's weight is out at its rim. */
+    private static final double RIM = 0.7;
+    /** How long the part of a tyre on the ground is, as a share of its radius. */
+    private static final double FLAT = 0.6;
+
+    /** How stiff its tyre is. */
+    double stiff() {
+        return usual / (PRESSED * radius);
+    }
+
+    /** How hard its tyre is damped, for each metre a second. */
+    double tyreDamped() {
+        return 2 * TYRE_DAMPED * Math.sqrt(stiff() * heavy);
+    }
+
+    /** How far it reaches with nothing on it. */
+    double round() {
+        return radius * (1 + PRESSED);
+    }
+
+    /** How heavy it is to turn about its axle. */
+    double turning() {
+        return RIM * heavy * radius * radius;
+    }
+
+    /** How much of it is on the ground, in square metres. */
+    double flat() {
+        return width * FLAT * radius;
+    }
+}

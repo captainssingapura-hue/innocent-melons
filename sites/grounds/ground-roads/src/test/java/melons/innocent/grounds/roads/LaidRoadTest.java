@@ -2,15 +2,25 @@ package melons.innocent.grounds.roads;
 
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
+import melons.innocent.core.faces.Faces;
 import melons.innocent.core.faces.Patch;
+import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Blocks;
+import melons.innocent.grounds.walk.Called;
+import melons.innocent.tenancies.lettings.Lettings;
+import melons.innocent.grounds.works.Furniture;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
+import melons.innocent.grounds.core.Pad;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.Earthly;
 import melons.innocent.grounds.works.Sited;
+import melons.innocent.grounds.works.Laying;
 import melons.innocent.grounds.works.Stretch;
+import melons.innocent.grounds.works.Undrawn;
 import melons.innocent.grounds.works.under.Earthwork;
 import melons.innocent.grounds.works.under.Fitted;
 import melons.innocent.grounds.works.under.Part;
@@ -131,5 +141,21 @@ class LaidRoadTest {
                 assertTrue(spot.up() >= land.made(spot.across(), spot.along()) - 1e-3);
             }
         }
+    }
+
+    @Test
+    void whereAnotherDigsTheLandAwayFromItsEarthThatIsSeenAsWell() {
+        final Stretch alone = road(work).on(land);
+        // a pit beside the road and partly under it, as deep as a man, that knows of no road and that no road knows of
+        final Spot middle = alone.earth().get(alone.earth().size() / 2).corners().getFirst();
+        final Pad pit = new Pad(middle.across(), middle.along(), 400, 400, middle.up() - 180, 2, 200);
+        final Laying another = natural -> new Stretch("a pit", List.of(pit), new Stretch.Body(middle, new Blocks(
+                List.of(new Bounds(new Spot(-10, -200, -10), new Spot(10, -180, 10)))), new Faces(List.of(), List
+                        .of())), List.of());
+        final Composed both = new Composed(new Base("a hillside", "a hillside", land, List.of(), List.of(),
+                new Lettings(), new Furniture(), new Called(), below -> below, "", List.of(road(work), another)));
+        assertEquals(List.of(), new Undrawn(both).all());
+        // without what the pit bares, there is earth there that nobody sees
+        assertFalse(new Undrawn(new Composed(both.sited(), List.of(alone))).all().isEmpty());
     }
 }

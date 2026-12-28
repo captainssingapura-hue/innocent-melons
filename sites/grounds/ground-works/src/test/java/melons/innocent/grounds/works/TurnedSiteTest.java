@@ -77,6 +77,11 @@ class TurnedSiteTest {
     }
 
     @Test
+    void everyFloorAndStepOfItAndOfItsGroundworkSaysWhatItIsMadeOf() {
+        assertEquals(List.of(), new Saying(new Composed(sited(some))).nothing());
+    }
+
+    @Test
     void itsPitIsDugTurnedWithItAndWhatItPutsIsWhereItIsTurnedTo() {
         final Sited sited = sited(some);
         final Sited.Plot plot = sited.plots().getFirst();

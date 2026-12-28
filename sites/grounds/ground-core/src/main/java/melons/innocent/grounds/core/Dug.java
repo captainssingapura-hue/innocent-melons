@@ -40,6 +40,11 @@ public interface Dug extends Scalar {
     /** How far off what is left a spot is that is over or under it; less than nothing, under. */
     Form.Off off(Spot spot);
 
+    /** It as far as what is over or under {@code box} goes, for whoever asks it much of one place. */
+    default Dug within(final Bounds box) {
+        return this;
+    }
+
     /** The same from {@code corner}. */
     Dug from(Spot corner);
 

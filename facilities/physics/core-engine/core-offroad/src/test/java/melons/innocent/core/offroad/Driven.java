@@ -1,0 +1,130 @@
+package melons.innocent.core.offroad;
+
+import melons.innocent.core.driving.Machine;
+import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.motion.Turn;
+import melons.innocent.core.scene.Changes;
+import melons.innocent.core.scene.Frame;
+import melons.innocent.core.scene.Plain;
+import melons.innocent.core.scene.Scene;
+import melons.innocent.core.step.Explained;
+import melons.innocent.core.step.Explaining;
+import melons.innocent.core.tick.Tick;
+import melons.innocent.core.touch.Hold;
+import melons.innocent.core.vehicles.Axle;
+import melons.innocent.core.vehicles.Block;
+import melons.innocent.core.vehicles.Carried;
+import melons.innocent.core.vehicles.Handling;
+import melons.innocent.core.vehicles.Power;
+import melons.innocent.core.vehicles.Sheet;
+import melons.innocent.core.vehicles.Springs;
+import melons.innocent.core.vehicles.Tyre;
+import melons.innocent.core.vehicles.Weight;
+
+import java.util.List;
+import java.util.Optional;
+
+/** A plain vehicle for bad roads, on ground made of boxes, driven for a while as it is told: in metres. */
+final class Driven {
+
+    static final double G = 9.81;
+    static final int RATE = 120;
+
+    private Scene scene;
+    private final Hold hold;
+    private final OffRoad engine;
+    private Rough now;
+    private long ticks;
+    private Why.Worked why;
+
+    /** Set down with its nought at {@code at}, turned so, on {@code scene}, which holds as {@code grip} says. */
+    Driven(final Scene scene, final double grip, final Spot at, final Turn turned) {
+        this(scene, grip, at, turned, new Helped());
+    }
+
+    Driven(final Scene scene, final double grip, final Spot at, final Turn turned, final Helped helped) {
+        this.scene = scene;
+        this.hold = new Hold(grip, 0.1, 0.72, 0.1, 0.015, 0);
+        this.engine = new OffRoad(new Explaining(true), helped);
+        this.now = new Rough(new FromSheet(sheet()).build(), at, turned, G, round(at));
+    }
+
+    /** Level ground, its top where height is nothing. */
+    static Scene level() {
+        return slope(0);
+    }
+
+    /** Ground that rises {@code steep} for a metre along the world, through nothing. */
+    static Scene slope(final double steep) {
+        return box(new Scene(), "ground", new Spot(100, 10, 300), new Spot(0, 0, 0), climbing(steep), true);
+    }
+
+    /** Turned so that it points up a slope that rises {@code steep}. */
+    static Turn climbing(final double steep) {
+        return new Turn(new Spot(1, 0, 0), -Math.atan(steep));
+    }
+
+    /** {@code scene} with a box in it reaching {@code half} each way from {@code at}, or under it. */
+    static Scene box(final Scene scene, final String name, final Spot half, final Spot at, final Turn turned,
+                     final boolean under) {
+        final Changes changes = scene.changes();
+        final Spot least = new Spot(-half.across(), under ? -2 * half.up() : -half.up(), -half.along());
+        final Spot most = new Spot(half.across(), under ? 0 : half.up(), half.along());
+        return changes.rooted(name, new Plain(new Bounds(least.times(100), most.times(100))), new Frame(at.times(100),
+                turned)).scene();
+    }
+
+    /** What a vehicle for bad roads usually is. */
+    static Sheet sheet() {
+        final Tyre tyre = new Tyre(0.39, 0.265);
+        return new Sheet(new Weight(2_200, 0.75, 2_900, 0.82), new Carried.OnWheels(List.of(
+                new Axle(0, 1.62, tyre, new Springs(Springs.Hung.APART, 30_000, 20_000, 0.13, 0.13)).driven(true)
+                        .steered(Math.toRadians(35)),
+                new Axle(2.85, 1.62, tyre, new Springs(Springs.Hung.TOGETHER, 34_000, 10_000, 0.15, 0.17))
+                        .driven(true)), 0.5, new Handling(0.9, 9), true),
+                Optional.of(new Power(150_000, 4.5, 1.1, 0.014)), List.of(
+                        new Block(Block.Sort.UNDER, "underneath", 1.1, 0.27, 0.48, -3.2, 0.35),
+                        new Block(Block.Sort.BODY, "body", 1.9, 0.48, 1.12, -3.65, 0.72),
+                        new Block(Block.Sort.CABIN, "cabin", 1.62, 1.12, 1.86, -3.6, -0.8)));
+    }
+
+    private Round round(final Spot at) {
+        return new Solids(scene, at, 8, of -> hold);
+    }
+
+    /** Told {@code asked} for so many {@code seconds}. */
+    Driven told(final Asked asked, final double seconds) {
+        for (int k = 0; k < Math.round(seconds * RATE); k++) {
+            final Explained<Machine, Rough, Why> next = engine.simulated(now.in(round(now.moves().at())), new Tick(
+                    ticks++, RATE), List.of(asked));
+            now = next.state();
+            why = (Why.Worked) next.why();
+        }
+        return this;
+    }
+
+    /** On that from now on. */
+    Driven on(final Scene other) {
+        scene = other;
+        return this;
+    }
+
+    Rough now() {
+        return now;
+    }
+
+    Why.Worked why() {
+        return why;
+    }
+
+    /** It going so from now on, each way as it is turned. */
+    Driven going(final Spot own) {
+        final Moves moves = now.moves();
+        now = new Rough(now.build(), new Moves(moves.at(), moves.turned(), moves.turned().turned(own), moves.spins()),
+                now.wheels().stream().map(wheel -> new Wheel(wheel.up(), wheel.rising(), own.along() / 0.39, wheel
+                        .round(), wheel.along(), wheel.aside(), wheel.load(), wheel.slides(), wheel.hold())).toList(),
+                now.steered(), now.asked(), 0, now.gravity(), now.round());
+        return this;
+    }
+}

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.core</groupId>
+        <artifactId>core-engine</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>core-offroad</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The off-road driving engine: a vehicle on wheels as one body free to go and turn any way, held up by its springs
+        and tyres on whatever is under each wheel, and scraping along whatever its bodywork meets. It knows no road and
+        no height map: each wheel asks how far off the nearest surface is, which way that is, and how well it holds. So
+        driving, leaving the ground, landing and rolling over are one and the same thing to it.
+    </description>
+
+    <dependencies>
+        <!-- what an engine is, and the state every machine shares -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-driving</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- the figures it goes by -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-vehicles</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- the solids round it, each asked the one question -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-scene</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- how well a tyre holds -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-touch</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

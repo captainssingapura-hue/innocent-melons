@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.example.fxsuite.texture</groupId>
+        <artifactId>texture-lab</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>tx-touch</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        How the lab's materials hold what goes over them: a line for each kind of tyre, foot, track and slider on each
+        material or branch of such, dry, wet, icy, strewn or flooded, for the core's table of touches. Friction is a
+        fact of a material as its look is, and is kept beside it; no engine is typed to a material, and each is handed
+        the table.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.example.fxsuite.texture</groupId>
+            <artifactId>tx-materials</artifactId>
+        </dependency>
+        <!-- the table, and what a line of it says -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-touch</artifactId>
+        </dependency>
+        <!-- what touches, and the states a surface may be in -->
+        <dependency>
+            <groupId>melons.innocent.physics</groupId>
+            <artifactId>physics-existences</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

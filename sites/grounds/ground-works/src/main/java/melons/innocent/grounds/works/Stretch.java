@@ -4,6 +4,7 @@ import melons.innocent.core.faces.Faces;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Massed;
 import melons.innocent.grounds.core.Dug;
+import melons.innocent.grounds.core.Flat;
 
 import java.util.List;
 
@@ -16,8 +17,10 @@ import java.util.List;
  *               stands on that
  * @param banked its own earth, in as many lengths
  * @param laid   what lies on it, each by its name
+ * @param earth  the top of its own earth, all of it, in the land's frame: of its faces only what is over the land as
+ *               nature left it is among those it has; nothing, where all of it is
  */
-public record Stretch(String name, List<Dug> dug, Body banked, List<Laid> laid) {
+public record Stretch(String name, List<Dug> dug, Body banked, List<Laid> laid, List<Flat> earth) {
 
     /**
      * Something of it, as it is met and as it is seen.
@@ -36,5 +39,11 @@ public record Stretch(String name, List<Dug> dug, Body banked, List<Laid> laid) 
     public Stretch {
         dug = List.copyOf(dug);
         laid = List.copyOf(laid);
+        earth = List.copyOf(earth);
+    }
+
+    /** One all of whose faces are among those it has. */
+    public Stretch(final String name, final List<Dug> dug, final Body banked, final List<Laid> laid) {
+        this(name, dug, banked, laid, List.of());
     }
 }

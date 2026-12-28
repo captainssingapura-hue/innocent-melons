@@ -1,11 +1,15 @@
 package melons.innocent.grounds.walk;
 
 import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Node;
 import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Form;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Umbrella;
+import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.TileAt;
+import melons.innocent.grounds.core.Trodden;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,9 +29,11 @@ final class Land implements Umbrella {
     private final Map<String, TileAt> named = new HashMap<>();
     private final Map<TileAt, Bounds> boxes = new HashMap<>();
     private final Bounds bounds;
+    private final Trodden trodden;
 
     Land(final Stacked land) {
         this.land = land;
+        this.trodden = new Trodden(land.relief());
         Bounds all = null;
         for (final TileAt at : land.tiles()) {
             final Bounds box = land.box(at);
@@ -78,6 +84,12 @@ final class Land implements Umbrella {
         }
         parts.sort(null);
         return parts;
+    }
+
+    /** What it is covered with there as it is drawn; under a wood's trees, what is trodden. */
+    @Override
+    public Optional<Node> madeOf(final Spot spot) {
+        return trodden.at(spot.across(), spot.along()).map(Ground::trodden);
     }
 
     private int cell(final double far, final double tile) {

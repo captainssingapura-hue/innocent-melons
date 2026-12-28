@@ -3,6 +3,7 @@ package melons.innocent.core.scene;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -52,6 +53,16 @@ public record Standing(Path path, Form form, Frame frame, Bounds round) {
     public Form.Off off(final Spot spot) {
         final Form.Off off = form.off(frame.inward(spot));
         return new Form.Off(off.far(), frame.turned().turned(off.out()));
+    }
+
+    /** It as far as {@code box} of the world goes, quicker to ask of one place ({@link Form#within}). */
+    public Standing within(final Bounds box) {
+        return new Standing(path, form.within(frame.within(new Frame()).outward(box)), frame, round);
+    }
+
+    /** Each of the pieces it is made of ({@link Form#pieces}), standing as it does. */
+    public List<Standing> pieces() {
+        return form.pieces().stream().map(piece -> new Standing(path, piece, frame, round)).toList();
     }
 
     /** Whether it and the body that fills {@code box} run into each other at all. */

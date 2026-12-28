@@ -1,7 +1,9 @@
 package melons.innocent.core.scene;
 
 import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Node;
 import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
 
 import java.util.List;
 import java.util.Optional;
@@ -42,6 +44,14 @@ public interface Umbrella {
 
     /** Its own part called {@code name}, and how that lies in it. */
     Fitted part(String name);
+
+    /**
+     * What it is made of at {@code spot} of its surface, in its own frame: a leaf of the tree of materials, and the one
+     * it is drawn with there. Nothing, where it does not say, and then what it is a part of may.
+     */
+    default Optional<Node> madeOf(final Spot spot) {
+        return Optional.empty();
+    }
 
     /**
      * A part of an umbrella object, which is one itself.

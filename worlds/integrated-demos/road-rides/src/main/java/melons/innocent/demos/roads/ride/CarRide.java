@@ -17,7 +17,9 @@ import melons.innocent.grounds.works.WorksPlace;
  * A way over a base's roads driven in the car the run asks for ({@link CarAsked}), moved by the car's engine (the
  * core's balance of forces), over the base as its walk has it; the roads' map in a window beside it, unless it is
  * filmed or {@code -Dmap=false}. It is heard, its engine and its turbocharger where it has one ({@link CarDriven}).
- * The car keeps to the road's line from end to end, within its edges: it takes no fork of its own.
+ * The car keeps to the road's line from end to end, within its edges: it takes no fork of its own. With
+ * {@code -Dride.engine=offroad} it is moved by the off-road engine instead, and goes wherever it is driven
+ * ({@link RoughRide}).
  *
  * @param base  the base
  * @param road  the way over its roads
@@ -26,7 +28,11 @@ import melons.innocent.grounds.works.WorksPlace;
 public record CarRide(Base base, Ridable road, String title) {
 
     public void driven() throws IOException {
-        outing(new CarRiding(road)).run();
+        if ("offroad".equals(System.getProperty("ride.engine"))) {
+            new RoughRide(base, road, title).driven();
+        } else {
+            outing(new CarRiding(road)).run();
+        }
     }
 
     /** It made ready to go: in the retro saloon where {@code saloon}, else in the large SUV. */

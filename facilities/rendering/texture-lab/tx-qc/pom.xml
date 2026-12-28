@@ -42,6 +42,11 @@
         </dependency>
         <dependency>
             <groupId>com.example.fxsuite.texture</groupId>
+            <artifactId>tx-touch</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.texture</groupId>
             <artifactId>tx-lab</artifactId>
             <scope>test</scope>
         </dependency>
