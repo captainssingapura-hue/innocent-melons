@@ -21,7 +21,7 @@ record Filled(Ground ground, Study study, byte[] of, List<String> gaps) {
     private static final int[][] FOUR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
     private static final byte OUTSIDE = -1;
     private static final byte WALL = -2;
-    private static final byte SEA = -3;
+    private static final byte SEA = Cells.SEA;
     /** So many cells shut in by borders are what was left over between two; more are land the study is not about. */
     private static final int LITTLE = 1_000;
 
@@ -53,15 +53,10 @@ record Filled(Ground ground, Study study, byte[] of, List<String> gaps) {
         closed();
     }
 
-    /** The same with no more kept of the ground than where it is. */
-    Filled bare() {
-        return new Filled(ground.bare(), study, of, gaps);
-    }
-
-    /** The number of the region a spot is in, or -1 where it is in none. */
-    int number(final Spot spot) {
-        final Spot here = ground.said(spot);
-        return ground.covers(here) ? Math.max(0, of[ground.cell(here)]) - 1 : -1;
+    /** Whose each cell is, with no more of the ground than where it is. */
+    Cells cells() {
+        return new Cells((int) Math.round(ground.north() * Cells.TO_A_DEGREE), (int) Math.round(ground.west()
+                * Cells.TO_A_DEGREE), ground.rows(), ground.columns(), of);
     }
 
     private void wall(final Border border) {

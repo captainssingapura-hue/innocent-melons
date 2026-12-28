@@ -16,7 +16,8 @@
     <description>
         A study's regions as the land has them: its borders, drawn roughly and each saying what it follows, brought to the
         river or the foot of the mountains they follow by how high the Earth is there, and the regions filled in between.
-        Both are worked out from the study and the heights whenever they are wanted, and kept nowhere.
+        Both are worked out from the study and the heights alone. They can be written as text and read back, and are kept
+        so on this computer, to be found again only when the study, the heights or the rules are others.
     </description>
 
     <dependencies>

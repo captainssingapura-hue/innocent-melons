@@ -1,8 +1,10 @@
 package melons.innocent.earth.regions;
 
 import melons.innocent.earth.globe.Spot;
+import melons.innocent.earth.studies.Study;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * How far the ground round some spots goes, in whole degrees. East and west it goes further near a pole, where a
@@ -16,6 +18,12 @@ record Extent(List<Spot> spots) {
     private static final double ROUND = 1.5;
     /** No degree of longitude is taken for less of one of latitude than this. */
     private static final double LEAST = 0.2;
+
+    /** That of a study: its borders and the islands they do not go round. */
+    Extent(final Study study) {
+        this(Stream.concat(study.borders().stream().flatMap(border -> border.line().stream()), study.regions().stream()
+                .flatMap(region -> region.seeds().stream())).toList());
+    }
 
     /** Its northern edge. */
     double north() {
