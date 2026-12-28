@@ -25,6 +25,10 @@
             <artifactId>earth-globe</artifactId>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.earth</groupId>
+            <artifactId>earth-shapefiles</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>

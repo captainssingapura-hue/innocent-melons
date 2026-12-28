@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.earth</groupId>
+        <artifactId>earth</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>earth-cities</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The cities of the Earth: where each is, what it is called, how many live there and whether it is a capital, from a
+        published map kept on this computer, fetched by hand; where it is not, there are none.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.earth</groupId>
+            <artifactId>earth-globe</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.earth</groupId>
+            <artifactId>earth-shapefiles</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+</project>

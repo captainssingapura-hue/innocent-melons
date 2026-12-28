@@ -1,4 +1,4 @@
-package melons.innocent.earth.lakes;
+package melons.innocent.earth.shapefiles;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -8,7 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /** A table in a dBASE file, as shapefiles have beside them: what is said of each shape, by the names of the columns. */
-final class Table {
+public final class Table {
 
     private static final int COLUMN = 32;
     private static final int NAME = 11;
@@ -40,12 +40,13 @@ final class Table {
         }
     }
 
-    int rows() {
+    /** How many shapes it says something of. */
+    public int rows() {
         return rows;
     }
 
     /** What a row has in a column. */
-    String said(final int of, final String column) {
+    public String said(final int of, final String column) {
         final Column one = columns.get(column);
         if (one == null) {
             throw new IllegalStateException("the table has no " + column);

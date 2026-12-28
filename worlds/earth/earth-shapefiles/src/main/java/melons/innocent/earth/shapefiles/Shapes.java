@@ -1,4 +1,4 @@
-package melons.innocent.earth.lakes;
+package melons.innocent.earth.shapefiles;
 
 import melons.innocent.earth.globe.Spot;
 

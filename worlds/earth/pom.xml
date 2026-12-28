@@ -24,6 +24,10 @@
         <module>earth-globe</module>
         <!-- how high it is: a published file read once, kept as plain metres, fine and ever coarser -->
         <module>earth-heights</module>
+        <!-- published maps, read as they are published -->
+        <module>earth-shapefiles</module>
+        <!-- the cities: from a published map, with how many live there -->
+        <module>earth-cities</module>
         <!-- the large lakes: from a published map, their shores and levels found from the heights -->
         <module>earth-lakes</module>
         <!-- what is studied of it: regions, the borders between them, and the places they are checked by -->
@@ -42,6 +46,11 @@
             <dependency>
                 <groupId>melons.innocent.earth</groupId>
                 <artifactId>earth-studies</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.earth</groupId>
+                <artifactId>earth-shapefiles</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

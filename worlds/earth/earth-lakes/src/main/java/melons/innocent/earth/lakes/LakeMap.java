@@ -1,14 +1,13 @@
 package melons.innocent.earth.lakes;
 
 import melons.innocent.earth.globe.Spot;
+import melons.innocent.earth.shapefiles.Shapefile;
+import melons.innocent.earth.shapefiles.Table;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 
 /**
  * The large lakes as they are on a published map, Natural Earth's at one to ten million, which is in the public domain:
@@ -34,38 +33,26 @@ public record LakeMap(Path folder) {
         for (final String name : FILES) {
             final Path file = folder.resolve(name + ".zip");
             if (Files.isRegularFile(file)) {
-                all.addAll(read(file, name));
+                all.addAll(read(new Shapefile(file)));
             }
         }
         return all;
     }
 
-    private List<Outline> read(final Path file, final String name) {
-        try (ZipFile zip = new ZipFile(file.toFile())) {
-            final List<List<List<Spot>>> shapes = new Shapes(bytes(zip, name + ".shp")).all();
-            final Table table = new Table(bytes(zip, name + ".dbf"));
-            if (shapes.size() != table.rows()) {
-                throw new IllegalStateException(shapes.size() + " shapes and " + table.rows() + " rows in " + file);
-            }
-            final List<Outline> all = new ArrayList<>();
-            for (int one = 0; one < shapes.size(); one++) {
-                if (!shapes.get(one).isEmpty()) {
-                    all.add(new Outline(table.said(one, "name"), kind(table.said(one, "featurecla"), shapes.get(one)
-                            .getFirst().getFirst()), shapes.get(one)));
-                }
-            }
-            return all;
-        } catch (final IOException unread) {
-            throw new IllegalStateException("the map of lakes could not be read: " + file, unread);
+    private List<Outline> read(final Shapefile file) {
+        final List<List<List<Spot>>> shapes = file.shapes();
+        final Table table = file.table();
+        if (shapes.size() != table.rows()) {
+            throw new IllegalStateException(shapes.size() + " shapes and " + table.rows() + " rows in " + file);
         }
-    }
-
-    private byte[] bytes(final ZipFile zip, final String name) throws IOException {
-        final ZipEntry entry = zip.getEntry(name);
-        if (entry == null) {
-            throw new IllegalStateException("there is no " + name + " in " + zip.getName());
+        final List<Outline> all = new ArrayList<>();
+        for (int one = 0; one < shapes.size(); one++) {
+            if (!shapes.get(one).isEmpty()) {
+                all.add(new Outline(table.said(one, "name"), kind(table.said(one, "featurecla"), shapes.get(one)
+                        .getFirst().getFirst()), shapes.get(one)));
+            }
         }
-        return zip.getInputStream(entry).readAllBytes();
+        return all;
     }
 
     private Outline.Kind kind(final String said, final Spot at) {
