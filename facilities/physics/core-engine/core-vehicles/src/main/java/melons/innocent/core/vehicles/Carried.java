@@ -1,0 +1,81 @@
+package melons.innocent.core.vehicles;
+
+import java.util.List;
+import java.util.Optional;
+
+/** What holds a vehicle up and moves it, each sort by its own figures: in metres and radians. */
+public sealed interface Carried {
+
+    /**
+     * Wheels on axles.
+     *
+     * @param axles   its axles, the front one first
+     * @param front   how much of its weight standing the front one carries, as a share; or, of one that has none and
+     *                is drawn, the hitch
+     * @param handling how it takes to the road
+     * @param joined  whether its driven axles can be made to turn as one
+     * @param leaning how it leans, if it is on wheels in one line
+     * @param hitches where it is joined to others
+     */
+    record OnWheels(List<Axle> axles, double front, Handling handling, boolean joined, Optional<Leaning> leaning,
+                    List<Hitch> hitches) implements Carried {
+
+        public OnWheels {
+            axles = List.copyOf(axles);
+            hitches = List.copyOf(hitches);
+            if (axles.isEmpty() || !(front >= 0 && front < 1)) {
+                throw new IllegalArgumentException("wheels are on axles, and share the weight: " + axles.size() + ", "
+                        + front);
+            }
+        }
+
+        /** Neither leaning nor joined to anything. */
+        public OnWheels(final List<Axle> axles, final double front, final Handling handling, final boolean joined) {
+            this(axles, front, handling, joined, Optional.empty(), List.of());
+        }
+
+        /** The same with those axles. */
+        public OnWheels with(final List<Axle> others) {
+            return new OnWheels(others, front, handling, joined, leaning, hitches);
+        }
+    }
+
+    /**
+     * Two tracks, turned by driving them unlike.
+     *
+     * @param track  how far apart they are, middle to middle
+     * @param middle how far behind the vehicle's own nought the middle of what lies on the ground is
+     * @param along  how much of each lies on the ground
+     * @param wide   how wide each is
+     * @param high   how high each stands
+     * @param up     how far a road wheel can rise
+     * @param down   and fall
+     * @param grip   how much they hold, as a share of the weight on them
+     */
+    record OnTracks(double track, double middle, double along, double wide, double high, double up, double down,
+                    double grip) implements Carried {
+    }
+
+    /**
+     * A hull in water, driven and turned from under it.
+     *
+     * @param length  how long it is at the water
+     * @param beam    how wide
+     * @param draught how deep it lies
+     * @param rudder  how far its rudder turns at most
+     */
+    record Afloat(double length, double beam, double draught, double rudder) implements Carried {
+    }
+
+    /**
+     * Rotors that lift it standing up and pull it leaning forward.
+     *
+     * @param reach  how far a blade reaches from its hub
+     * @param apart  how far apart the two hubs are
+     * @param behind how far behind the vehicle's own nought
+     * @param up     how high, standing up
+     * @param tilts  how far they turn, from ahead
+     */
+    record ByRotors(double reach, double apart, double behind, double up, double tilts) implements Carried {
+    }
+}

@@ -188,6 +188,12 @@ public record Bot(Build build, double tall, Finish finish) implements Avatar<Bod
                 0));
     }
 
+    /** It sitting astride as {@code how} says, what it sits on at the origin, facing ahead; its jets not lit. */
+    public List<Courier.Placed> astride(final Astride how) {
+        final Framed framed = how.framed(build, tall / OWN);
+        return parts(framed.stood(), framed.joints(), 0, 0);
+    }
+
     @Override
     public List<Courier.Placed> held(final Upright posture, final Hands hands) {
         final Framed framed = framed(posture, hands);

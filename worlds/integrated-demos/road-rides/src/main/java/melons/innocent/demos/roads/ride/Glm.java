@@ -1,11 +1,15 @@
 package melons.innocent.demos.roads.ride;
 
+import com.example.fxsuite.existence.Vehicles;
 import com.example.fxsuite.vulkan.space.Vec3;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import melons.innocent.core.driving.balance.Bike;
+import melons.innocent.core.vehicles.Sheet;
+import melons.innocent.core.vehicles.Tyre;
 import melons.innocent.glm.motorcycle.BikeFigures;
 import melons.innocent.glm.motorcycle.Motorcycle;
 import melons.innocent.parts.core.Assembled;
@@ -13,6 +17,8 @@ import melons.innocent.parts.core.Assembly;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.core.Platform;
+import melons.innocent.vehiclelab.wheels.WheelSize;
+import melons.innocent.vehicles.mocks.Sheets;
 
 /**
  * The GLM motorcycle round its V twin, as the ride has it: put together and stood on its wheels as its bench stands it,
@@ -38,6 +44,16 @@ record Glm(Assembled built, BikeFigures figures, Set<String> steered) {
     Bike bike() {
         return new Bike().framed(BikeFigures.WHEELBASE / CM, Math.toRadians(BikeFigures.LOCK)).tuned(0.65, 6, 14,
                 new Clearance(built, figures).leans());
+    }
+
+    /** Its sheet of figures: what it is ridden by, its own tyres, and what else is usual of a motorcycle. */
+    Sheet sheet() {
+        return new Sheets().of(new Vehicles.Motorcycle()).taking(bike()).on(List.of(tyre(BikeFigures.FRONT),
+                tyre(BikeFigures.REAR)));
+    }
+
+    private Tyre tyre(final WheelSize size) {
+        return new Tyre(size.radius() / CM, size.wide() / CM);
     }
 
     /**

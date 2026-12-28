@@ -1,5 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
+import com.example.fxsuite.existence.Vehicles;
+import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.space.Vec3;
 import java.util.List;
 import java.util.Set;
@@ -12,6 +14,8 @@ import melons.innocent.bodyshop.spec.Place;
 import melons.innocent.bodyshop.spec.SafetyCell;
 import melons.innocent.core.driving.four.Car;
 import melons.innocent.core.driving.four.Wheels;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.extended.controls.HandWheel;
 import melons.innocent.extended.running.Vehicle;
 import melons.innocent.extended.running.Works;
@@ -27,6 +31,7 @@ import melons.innocent.glm.bench.OnShow;
 import melons.innocent.glm.model.MadeOf;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.powertrain.alone.PowerUnit;
+import melons.innocent.vehicles.mocks.Sheets;
 
 /**
  * The road tractor by itself, its sleeper cab on and no trailer behind it, as the road's car has it: two pairs of
@@ -58,6 +63,14 @@ record Tractor(TruckFrame frame, SafetyCell cell, Assembled built, Vec3 cab, Tru
     /** How far its cab reaches either side, in metres, its mirrors not counted. */
     private static final double REACH = 1.25;
 
+    /**
+     * How low what hangs under its frame is, how high its cab's roof, and how far its bumper reaches ahead of its
+     * frame, in metres: as it is made, measured.
+     */
+    private static final double LOW = 0.3;
+    private static final double ROOF = 4;
+    private static final double BUMPER = 0.48;
+
     /** The long one, with what it comes with to drive it. */
     Tractor() {
         this(new TruckFrame(TruckKind.TRACTOR).carrying(CabKind.SLEEPER));
@@ -84,13 +97,23 @@ record Tractor(TruckFrame frame, SafetyCell cell, Assembled built, Vec3 cab, Tru
     }
 
     @Override
-    public Car car() {
+    public Leaf<?> kind() {
+        return new Vehicles.Truck();
+    }
+
+    @Override
+    public Sheet sheet() {
+        return new Sheets().of(kind()).taking(figures()).within(new Spot(-REACH, LOW,
+                frame.back() / CM), new Spot(REACH, ROOF, frame.front() / CM + BUMPER));
+    }
+
+    private Car figures() {
         final List<Double> driven = frame.axles();
         final double wheelbase = -(driven.getFirst() + driven.getLast()) / 2;
         final double track = 2 * riding.middles().getLast().x();
         return new Car(vehicle.road().mass(), 1.15, wheelbase / CM, track / CM, 0.55, Wheels.REAR, 0.7, 0.1, 0.65,
                 vehicle.brakes() / vehicle.road().mass(), 204_000, 133_000, 0, 1_140_000, 0.5,
-                (frame.front() - frame.back()) / CM, Math.toRadians(LOCK), 2, 6, 0.25, REACH);
+                (frame.front() - frame.back()) / CM + BUMPER, Math.toRadians(LOCK), 2, 6, 0.25, REACH);
     }
 
     @Override

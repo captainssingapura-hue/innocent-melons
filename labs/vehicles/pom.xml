@@ -28,6 +28,8 @@
     </properties>
 
     <modules>
+        <!-- What is usual of every kind of vehicle: its sheet of figures, and a mock made to it. No card. -->
+        <module>vh-mocks</module>
         <!-- The Osprey as it is made: its parts, sized to its published figures, where they turn. No card. -->
         <module>vh-osprey</module>
         <!-- A fun boat for the waterways, a Singapore river boat in its livery, its hull on the typed graph. No card. -->
@@ -49,6 +51,11 @@
             </dependency>
             <dependency>
                 <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-bench</artifactId>
+                <version>${vulkan.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
                 <artifactId>vk-render</artifactId>
                 <version>${vulkan.version}</version>
             </dependency>
@@ -61,6 +68,11 @@
                 <groupId>com.example.fxsuite.texture</groupId>
                 <artifactId>tx-materials</artifactId>
                 <version>${lab.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.vehicles</groupId>
+                <artifactId>vh-mocks</artifactId>
+                <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.vehicles</groupId>

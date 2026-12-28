@@ -7,6 +7,8 @@ public enum Gives {
     SHEET("its sheet of figures"),
     /** What it is put together of, and how. */
     PARTS("its parts"),
+    /** Its sheet made something to be looked at: boxes and cylinders where that has them. */
+    MOCK("its mock"),
     /** It made as finely as asked, for near and for further off. */
     LEVELS("its levels"),
     /** Pictures of it from all sides, for far off. */

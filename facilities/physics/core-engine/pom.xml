@@ -69,6 +69,8 @@
         <module>core-whole</module>
         <!-- Driving engines: what any is told and shares, and a motorcycle by the balance of its lean on a road. -->
         <module>core-driving</module>
+        <!-- A vehicle's sheet of figures, whatever holds it up: what a driving engine goes by, and no model. -->
+        <module>core-vehicles</module>
     </modules>
 
     <properties>

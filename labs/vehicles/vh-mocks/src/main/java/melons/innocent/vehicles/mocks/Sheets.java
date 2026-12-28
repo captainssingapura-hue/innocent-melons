@@ -1,0 +1,31 @@
+package melons.innocent.vehicles.mocks;
+
+import com.example.fxsuite.existence.Vehicles;
+import com.example.fxsuite.taxonomy.Leaf;
+import melons.innocent.core.vehicles.Sheet;
+
+/**
+ * The usual sheet of every kind of vehicle there is: figures of no one make, about the middle of what such vehicles are
+ * made as, and estimates all of them. A design says its own where it has them, and only those.
+ */
+public record Sheets() {
+
+    /** The usual sheet of {@code kind}; refused, of what is no kind of vehicle. */
+    public Sheet of(final Leaf<?> kind) {
+        return switch (kind) {
+            case Vehicles.RoadCar road -> new OnRoads().car();
+            case Vehicles.OffRoadCar off -> new OnRoads().offRoadCar();
+            case Vehicles.Truck truck -> new Heavy().truck();
+            case Vehicles.Bus bus -> new Heavy().bus();
+            case Vehicles.Trailer trailer -> new Heavy().trailer();
+            case Vehicles.FarmTractor tractor -> new OffRoads().farmTractor();
+            case Vehicles.Quad quad -> new OffRoads().quad();
+            case Vehicles.Tracked tracked -> new OffRoads().tracked();
+            case Vehicles.Motorcycle motorcycle -> new OnRoads().motorcycle();
+            case Vehicles.SidecarOutfit outfit -> new OnRoads().sidecarOutfit();
+            case Vehicles.Boat boat -> new Elsewhere().boat();
+            case Vehicles.TiltRotor rotors -> new Elsewhere().tiltRotor();
+            default -> throw new IllegalArgumentException(kind.title() + " is no kind of vehicle");
+        };
+    }
+}
