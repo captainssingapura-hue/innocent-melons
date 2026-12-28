@@ -14,11 +14,13 @@ import java.util.Optional;
 /**
  * Lakes brought from a rough map to the land. The water of most is level in the heights, so it is the level ground
  * where the map has the lake, up to where that ends. Of a few the heights are those of the bed: their level is that of
- * the land along the shore the map has, and the water is what is lower.
+ * the land along the shore the map has, where it is not known, and the water is what is lowest. Either is as large as it
+ * is known to be, or else as the map has it.
  *
  * @param relief how high the Earth is
+ * @param known  what else is known of the lakes
  */
-record Fitting(Relief relief) {
+record Fitting(Relief relief, Matching known) {
 
     /** The map is no more than so many cells off. */
     private static final int OFF = 6;
@@ -26,8 +28,8 @@ record Fitting(Relief relief) {
     private static final int BEYOND = 2;
     /** So much of the lake on the map is level, or its level is not that of the water. */
     private static final double LEVEL = 0.35;
-    /** Less than so much of it found, the map's own shore is better. */
-    private static final double FOUND = 0.3;
+    /** So much of the shore is no higher than the water, the rest higher, for a cell of it is partly land. */
+    private static final double LOW = 0.1;
 
     /** One lake brought to the land; nothing, for one too small to have a cell. */
     Optional<Lake> of(final Outline outline) {
@@ -35,20 +37,32 @@ record Fitting(Relief relief) {
         if (drawn.cells().isEmpty()) {
             return Optional.empty();
         }
+        // how large a dry one is, and how high, is as good on the map
+        final Optional<Known> its = outline.kind() == Outline.Kind.DRY ? Optional.empty() : known.of(drawn);
+        final double km = its.map(Known::km).orElseGet(drawn::km);
         final double[] metres = metres(drawn);
         final Patch near = drawn.grown(OFF);
         final BitSet still = still(near, metres);
         final double level = level(drawn.grown(BEYOND), still, metres);
         final BitSet water = level(drawn, near, still, metres, level);
-        if (water.cardinality() >= LEVEL * drawn.cells().cardinality()) {
+        if (drawn.with(water).km() >= LEVEL * Math.min(km, drawn.km())) {
             // where part of the bed is known, it is under the water
             water.or(lower(drawn.grown(1), metres, level));
-            return Optional.of(lake(outline, level, false, drawn.with(water)));
+            return Optional.of(lake(outline, level, false, outline.kind() == Outline.Kind.LAKE || outline.kind()
+                    == Outline.Kind.RESERVOIR ? shored(drawn, water, km, metres, level) : drawn.with(water)));
         }
-        final double shore = shore(drawn, metres);
-        final BitSet under = lower(drawn.grown(BEYOND), metres, shore);
-        return Optional.of(lake(outline, shore, true, under.cardinality() < FOUND * drawn.cells().cardinality() ? drawn
-                : drawn.with(under)));
+        // where the bed is what is known, the water is what is lowest there
+        return Optional.of(lake(outline, its.filter(Known::measured).map(Known::level).orElseGet(() -> shore(drawn,
+                metres)), true, new Filling(km).of(new BitSet(), drawn.grown(BEYOND), cell -> metres[cell])));
+    }
+
+    /** With the cells that are partly shore and so not level, those nearest to its level first. */
+    private Patch shored(final Patch drawn, final BitSet water, final double km, final double[] metres,
+                         final double level) {
+        final Patch round = drawn.with(water).grown(1);
+        round.cells().and(drawn.grown(BEYOND).cells());
+        round.cells().or(water);
+        return new Filling(km).of(water, round, cell -> Math.abs(metres[cell] - level));
     }
 
     private double[] metres(final Patch patch) {
@@ -108,11 +122,11 @@ record Fitting(Relief relief) {
         return lower;
     }
 
-    /** How high the land is along the map's shore: half of it is higher. */
+    /** How high the water is, by how high the land is along the map's shore. */
     private double shore(final Patch drawn, final double[] metres) {
         final double[] along = drawn.cells().stream().filter(cell -> Arrays.stream(beside(drawn, cell)).anyMatch(one ->
                 !drawn.cells().get(one))).mapToDouble(cell -> metres[cell]).sorted().toArray();
-        return along[along.length / 2];
+        return along[(int) (LOW * along.length)];
     }
 
     private Lake lake(final Outline outline, final double level, final boolean bed, final Patch water) {

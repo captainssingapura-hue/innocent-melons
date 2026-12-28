@@ -55,9 +55,13 @@ class FittingTest {
         return Math.PI * side * side * Math.cos(Math.toRadians(MIDDLE.north()));
     }
 
+    private Fitting fitted(final boolean bed, final Known... known) {
+        return new Fitting(new Hollow(300, bed), new Matching(List.of(known)));
+    }
+
     @Test
     void levelWaterIsFollowedToItsShore() {
-        final Lake lake = new Fitting(new Hollow(300, false)).of(square(0.45, 0.02, Outline.Kind.LAKE)).orElseThrow();
+        final Lake lake = fitted(false).of(square(0.44, 0.02, Outline.Kind.LAKE)).orElseThrow();
         assertFalse(lake.bed());
         assertEquals(300.5, lake.level());
         assertEquals(round(), lake.km(), 0.02 * round());
@@ -67,32 +71,60 @@ class FittingTest {
     /** Where the bed is what is known, the water is as high as the land along the shore on the map. */
     @Test
     void aLakeKnownByItsBedIsFilledToItsShore() {
-        final Lake lake = new Fitting(new Hollow(300, true)).of(square(0.46, 0, Outline.Kind.LAKE)).orElseThrow();
+        final Lake lake = fitted(true).of(square(0.46, 0, Outline.Kind.LAKE)).orElseThrow();
         assertTrue(lake.bed());
         assertEquals(300, lake.level(), 60);
         assertEquals(round(), lake.km(), 0.15 * round());
     }
 
+    /** Its shore on the map says otherwise of both. */
+    @Test
+    void whereItsLevelAndItsSizeAreKnownItHasThem() {
+        final Lake lake = fitted(true, new Known(new Spot(10, 20.25), 0.8 * round(), 270)).of(square(0.46, 0, Outline
+                .Kind.LAKE)).orElseThrow();
+        assertEquals(270, lake.level());
+        assertEquals(0.8 * round(), lake.km(), 0.01 * round());
+        assertTrue(lake.covers(10, 20.2) && !lake.covers(10, 20.24));
+    }
+
+    /** The heights at a shore are those of water and land together, and so not level. */
+    @Test
+    void levelWaterIsFilledUpToItsKnownSize() {
+        final Lake lake = fitted(false, new Known(new Spot(10, 20.25), 1.05 * round(), 290)).of(square(0.5, 0, Outline
+                .Kind.LAKE)).orElseThrow();
+        assertEquals(300.5, lake.level());
+        assertEquals(1.05 * round(), lake.km(), 0.01 * round());
+    }
+
     @Test
     void theWaterIsAsDeepAsItsBedIsLow() {
         final Relief relief = new Hollow(300, true);
-        final Lakes lakes = new Lakes(List.of(square(0.46, 0, Outline.Kind.LAKE)), relief);
+        final Lakes lakes = new Lakes(List.of(square(0.46, 0, Outline.Kind.LAKE)), List.of(), relief);
         final double bed = relief.metres(10, 20, 0);
         assertEquals(lakes.all().getFirst().level() - bed, lakes.depth(10, 20, bed, 0));
         assertEquals(0, lakes.depth(10, 20.4, 500, 0));
         assertEquals("Round Lake", lakes.at(MIDDLE).orElseThrow().name());
     }
 
+    /** A bay the map has by itself too, with open water on three sides of it. */
+    @Test
+    void aPartOfALakeIsAsHighAsTheWhole() {
+        final Lakes lakes = new Lakes(List.of(square(0.1, 0.05, Outline.Kind.LAKE), square(0.46, 0, Outline.Kind.LAKE)),
+                List.of(), new Hollow(300, true));
+        assertEquals(2, lakes.all().size());
+        assertEquals(lakes.all().getFirst().level(), lakes.all().getLast().level());
+    }
+
     @Test
     void aDryLakeHasNoWater() {
-        final Lakes lakes = new Lakes(List.of(square(0.45, 0, Outline.Kind.DRY)), new Hollow(300, false));
+        final Lakes lakes = new Lakes(List.of(square(0.45, 0, Outline.Kind.DRY)), List.of(), new Hollow(300, false));
         assertEquals(Water.DRY, lakes.depth(10, 20, 300.5, 0));
     }
 
     /** One of some two thousand square kilometres is not seen where dots are a degree apart. */
     @Test
     void aLakeTooSmallToBeSeenIsLeftOut() {
-        final Lakes lakes = new Lakes(List.of(square(0.45, 0, Outline.Kind.LAKE)), new Hollow(300, false));
+        final Lakes lakes = new Lakes(List.of(square(0.45, 0, Outline.Kind.LAKE)), List.of(), new Hollow(300, false));
         assertTrue(lakes.depth(10, 20, 300.5, 0.1) > 0);
         assertEquals(0, lakes.depth(10, 20, 300.5, 1));
     }

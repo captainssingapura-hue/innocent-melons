@@ -35,7 +35,7 @@ public final class Table {
         int at = 1;
         for (int one = COLUMN; bytes.get(one) != END; one += COLUMN) {
             final int wide = Byte.toUnsignedInt(bytes.get(one + 16));
-            columns.put(words(one, NAME).toLowerCase(Locale.ROOT), new Column(at, wide));
+            columns.put(words(bytes, one, NAME).toLowerCase(Locale.ROOT), new Column(at, wide));
             at += wide;
         }
     }
@@ -47,16 +47,27 @@ public final class Table {
 
     /** What a row has in a column. */
     public String said(final int of, final String column) {
-        final Column one = columns.get(column);
-        if (one == null) {
-            throw new IllegalStateException("the table has no " + column);
-        }
-        return words(first + of * row + one.at(), one.wide());
+        final Column one = column(column);
+        return words(bytes, first + of * row + one.at(), one.wide());
     }
 
-    private String words(final int at, final int most) {
+    /** What a row that is not among them has in a column. */
+    String said(final byte[] other, final String column) {
+        final Column one = column(column);
+        return words(ByteBuffer.wrap(other), one.at(), one.wide());
+    }
+
+    private Column column(final String called) {
+        final Column one = columns.get(called);
+        if (one == null) {
+            throw new IllegalStateException("the table has no " + called);
+        }
+        return one;
+    }
+
+    private String words(final ByteBuffer in, final int at, final int most) {
         final byte[] words = new byte[most];
-        bytes.get(at, words);
+        in.get(at, words);
         int wide = 0;
         while (wide < most && words[wide] != 0) {
             wide++;
