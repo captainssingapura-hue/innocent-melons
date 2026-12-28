@@ -4,12 +4,14 @@ import java.util.Arrays;
 
 /**
  * A tile's picture: each spot in the colour of its height, land and bed of the sea, with the light from the north-west.
- * Land in a hollow lower than the sea is land. Where nothing is known of the heights it is one colour.
+ * Land in a hollow lower than the sea is land, and a lake is water, the darker the deeper its bed is known to be. Where
+ * nothing is known of the heights it is one colour.
  *
  * @param relief how high the Earth is
- * @param tint   what colour is laid over it
+ * @param tint   what colour is laid over it, but for its water
+ * @param water  the lakes on it
  */
-public record Painted(Relief relief, Tint tint) {
+public record Painted(Relief relief, Tint tint, Water water) {
 
     /** Colours from the deepest up, each from its height in metres. */
     private static final int[][] RAMP = {{-9_000, 0x2f5f8a}, {-5_000, 0x4f82ac}, {-3_000, 0x6b9cc2}, {-1_000, 0x8db7d4},
@@ -18,6 +20,9 @@ public record Painted(Relief relief, Tint tint) {
     private static final Hollows HOLLOWS = new Hollows();
     private static final int UNKNOWN = 0xffc6d6e0;
     private static final int OPAQUE = 0xff000000;
+    /** A lake whose bed is not known is coloured as if it were so many metres deep. */
+    private static final double DEEP = 400;
+    private static final int SALT = 0xffe9e4d8;
     /** How much of a colour laid over the land there is in what is seen. */
     private static final double LAID = 0.42;
     /** How much a slope is lightened or darkened at the most. */
@@ -30,9 +35,9 @@ public record Painted(Relief relief, Tint tint) {
     private static final double APART = 20_000;
     private static final double STEEPER = 0.45;
 
-    /** One with no colour laid over it. */
+    /** One with no colour laid over it, and no lakes. */
     public Painted(final Relief relief) {
-        this(relief, (north, east) -> 0);
+        this(relief, (north, east) -> 0, (north, east, metres, apart) -> 0);
     }
 
     /** It {@code size} dots each way, by rows from the north-west, its outer dots on its edges, each as 0xAARRGGBB. */
@@ -59,11 +64,20 @@ public record Painted(Relief relief, Tint tint) {
                 final double slope = (metres[at + 1] - metres[at - 1] + metres[at + wide] - metres[at - wide]) / dot;
                 final double north = tile.north() - row * apart;
                 final double east = tile.west() + column * apart;
-                picture[row * size + column] = lit(over(colour(HOLLOWS.over(north, east, metres[at])), tint.colour(
-                        north, east)), slope / steep);
+                picture[row * size + column] = lit(colour(north, east, metres[at], apart), slope / steep);
             }
         }
         return picture;
+    }
+
+    /** The colour of a spot so high, before there is light on it. */
+    private int colour(final double north, final double east, final double metres, final double apart) {
+        final double depth = water.depth(north, east, metres, apart);
+        if (depth == Water.DRY) {
+            return SALT;
+        }
+        return depth > 0 ? colour(-Math.max(DEEP, depth)) : over(colour(HOLLOWS.over(north, east, metres)), tint.colour(
+                north, east));
     }
 
     /** The colour of a height. */

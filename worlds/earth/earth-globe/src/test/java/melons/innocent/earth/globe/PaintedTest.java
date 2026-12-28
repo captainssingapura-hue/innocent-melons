@@ -46,6 +46,23 @@ class PaintedTest {
         assertTrue(red(north[(size - 10) * size + 30]) > red(south[9 * size + 30]));
     }
 
+    /** A lake high on the land is water, with no colour of the land over it, and a dry one is neither. */
+    @Test
+    void aLakeIsWaterHoweverHighItIs() {
+        final Tile tile = new Tile(3, 15, 40);
+        final int red = 0xffff0000;
+        final int middle = 9 * 4 + 4;
+        final int land = new Painted(new Ridge(), (north, east) -> red, (north, east, metres, apart) -> 0).picture(tile,
+                9)[middle];
+        final int lake = new Painted(new Ridge(), (north, east) -> red, (north, east, metres, apart) -> 20).picture(
+                tile, 9)[middle];
+        final int dry = new Painted(new Ridge(), (north, east) -> red, (north, east, metres, apart) -> Water.DRY)
+                .picture(tile, 9)[middle];
+        assertTrue(red(land) > blue(land) && blue(lake) > red(lake));
+        // in full light both are white
+        assertTrue(red(dry) >= blue(dry) && blue(dry) > blue(land));
+    }
+
     @Test
     void anUnmeasuredEarthIsOneColour() {
         final int[] plain = new Painted(new Unmeasured()).picture(new Tile(0, 1, 3), 9);
