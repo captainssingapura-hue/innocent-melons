@@ -56,6 +56,7 @@ public final class LandPlace implements Place {
     private Looks looks;
     private BlockMaker maker;
     private final Finer finer;
+    private final LandHides hides = new LandHides();
     private final double nearer;
     private Optional<Motion> moving = Optional.empty();
     private boolean settled;
@@ -271,6 +272,9 @@ public final class LandPlace implements Place {
 
     @Override
     public void drawn(final Pass pass, final Camera camera) {
+        if (shown.stream().allMatch(this::passes)) {
+            hides.told(pass, camera, shown);
+        }
         for (final Block block : shown) {
             if (passes(block)) {
                 block.whole().ifPresent(whole -> whole.drawn(pass, camera, block.copies().orElseThrow()));
@@ -292,6 +296,7 @@ public final class LandPlace implements Place {
 
     @Override
     public void close() {
+        hides.close();
         if (peaks != null) {
             peaks.close();
             peaks = null;

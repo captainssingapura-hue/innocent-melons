@@ -11,6 +11,7 @@ import melons.innocent.core.faces.Cover;
 import melons.innocent.core.faces.Patch;
 import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.visibility.Columns;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Stack;
@@ -44,8 +45,11 @@ final class BlockMaker implements AutoCloseable {
     /** How long blocks are put on the card for in one picture, at most, milliseconds; one is always put. */
     private static final double A_PICTURE = 2;
 
-    /** A block worked out and not yet on the card: what it is drawn as, where its frame stands, and its layers. */
-    record Worked(Whole.Prepared prepared, Spot base, List<TileAt> layers, long covering) {
+    /**
+     * A block worked out and not yet on the card: what it is drawn as, where its frame stands, its layers, and how high
+     * it is surely solid.
+     */
+    record Worked(Whole.Prepared prepared, Spot base, List<TileAt> layers, Columns solid, long covering) {
     }
 
     /** The land as it is covered now, and how many times it has been covered otherwise. */
@@ -161,9 +165,25 @@ final class BlockMaker implements AutoCloseable {
                         meshed.formed(new Sheet(patches, cover)), new Mat4()));
             }
         });
-        final Worked done = new Worked(new Whole.Prepared(pieces), base, List.copyOf(layers), now.times());
+        final Worked done = new Worked(new Whole.Prepared(pieces), base, List.copyOf(layers), solid(block, base,
+                grounds), now.times());
         worked.addAndGet(System.nanoTime() - began);
         return done;
+    }
+
+    /** How high a block is surely solid: as its surface lies seen from above, but for what of it is seen through. */
+    private Columns solid(final Block block, final Spot base, final Map<Cover, List<Patch>> grounds) {
+        final Columns solid = new Columns(block.across(), block.along(), block.size());
+        grounds.forEach((cover, patches) -> {
+            if (!looked.get(cover).seenThrough()) {
+                for (final Patch patch : patches) {
+                    if (patch.facings().stream().anyMatch(way -> way.up() > 0)) {
+                        solid.covered(base, patch.corners());
+                    }
+                }
+            }
+        });
+        return solid;
     }
 
     /**
@@ -176,7 +196,7 @@ final class BlockMaker implements AutoCloseable {
         block.laid(done.layers());
         block.made(done.prepared().triangles() == 0 ? Optional.empty() : Optional.of(new Whole(card, laid,
                 done.prepared(), true)), card.copies(laid, 1).filled(List.of(laid.copied(new Mat4(
-                new Vec3(base.across(), base.up(), base.along()))))), done.covering());
+                new Vec3(base.across(), base.up(), base.along()))))), done.solid(), done.covering());
         made++;
         final long took = System.nanoTime() - began;
         sent += took;

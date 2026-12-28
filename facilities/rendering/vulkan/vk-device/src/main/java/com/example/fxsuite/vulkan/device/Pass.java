@@ -1,6 +1,7 @@
 package com.example.fxsuite.vulkan.device;
 
 import com.example.fxsuite.vulkan.layout.Filling;
+import com.example.fxsuite.vulkan.space.Vec3;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkCommandBuffer;
 
@@ -51,6 +52,7 @@ public final class Pass {
     private final Counting counting;
     /** How many times as wide as it is tall the picture is, where it draws what the frame's camera sees. */
     private final Optional<Double> aspect;
+    private Behind behind = (least, most) -> false;
 
     /**
      * What draws on depths alone, as the sun or whatever else sees them, everything drawn with {@code instead}, told
@@ -244,6 +246,19 @@ public final class Pass {
      */
     public Optional<Double> aspect() {
         return aspect;
+    }
+
+    /**
+     * Has it that what {@code now} hides is hidden in this picture, which it draws as the frame's own camera sees
+     * it ({@link #aspect}): said by whoever draws what hides it, before anything else is drawn.
+     */
+    public void hiding(final Behind now) {
+        this.behind = now;
+    }
+
+    /** Whether nothing in that box can be seen in this picture: it need not be drawn. No, for all it was not told of. */
+    public boolean hides(final Vec3 least, final Vec3 most) {
+        return behind.hides(least, most);
     }
 
     /**
