@@ -26,8 +26,12 @@
         </dependency>
         <dependency>
             <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-engine-bench</artifactId>
-            <version>${project.version}</version>
+            <artifactId>glm-model</artifactId>
+        </dependency>
+        <!-- the engines' figures, which their voices here are made from -->
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-petrol</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.testkit</groupId>

@@ -3,6 +3,7 @@ package melons.innocent.powertrain.petrol.running;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.moving.Posture;
+import melons.innocent.powertrain.alone.Burning;
 import melons.innocent.powertrain.alone.EngineAlone;
 import melons.innocent.powertrain.alone.EngineRuns;
 import melons.innocent.powertrain.petrol.EngineFigures;
@@ -12,6 +13,7 @@ import melons.innocent.sound.core.Voice;
 import melons.innocent.sound.voices.EngineFacts;
 import melons.innocent.sound.voices.PistonSpec;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
@@ -24,10 +26,12 @@ public final class PetrolAlone<S> implements EngineAlone<S> {
 
     private final Inside inside;
     private final EngineRuns<S> runs;
+    private final Charges charges;
 
     /** The engine {@code figures} make, running as {@code runs} does. */
     public PetrolAlone(final EngineFigures figures, final EngineRuns<S> runs) {
         this.inside = new Inside(figures);
+        this.charges = new Charges(figures, inside.standing());
         this.runs = runs;
     }
 
@@ -50,6 +54,11 @@ public final class PetrolAlone<S> implements EngineAlone<S> {
     @Override
     public Posture turned(final double degrees, final double braking) {
         return inside.turned(degrees);
+    }
+
+    @Override
+    public List<Burning> burning(final double degrees) {
+        return charges.burning(degrees);
     }
 
     @Override

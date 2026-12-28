@@ -16,6 +16,7 @@ import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.forms.Shapes;
 import melons.innocent.parts.forms.Vessel;
+import melons.innocent.powertrain.petrol.ExhaustManifold;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -46,7 +47,7 @@ public record HeavyExhaust(EngineInFrame engine) {
     /** The pipe down from {@code bank}. */
     Part downpipe(final int bank) {
         final HeavyPipes at = pipes();
-        final Flange from = manifold(bank).flange();
+        final Flange from = manifolds().flange(bank);
         final Vessel converter = at.converter(bank, ROUND);
         final Flange to = at.inlet(bank);
         final List<Mesh> made = List.of(piping().ring(from.at(), from.way(), HeavyPipes.BRANCH),
@@ -100,7 +101,7 @@ public record HeavyExhaust(EngineInFrame engine) {
         final Part tail = tailpipe();
         final List<Connection> joined = new ArrayList<>();
         for (int bank = 0; bank < 2; bank++) {
-            final Manifold manifold = manifold(bank);
+            final ExhaustManifold manifold = manifolds().of(bank);
             final Part cast = manifold.part();
             final Part down = downpipe(bank);
             joined.add(new Connection(manifold.called() + ", head", made.named(engine.engine().name()
@@ -127,8 +128,8 @@ public record HeavyExhaust(EngineInFrame engine) {
         return new HeavyPipes(engine.frame().ground(), engine.frame().wheelbase());
     }
 
-    private Manifold manifold(final int bank) {
-        return new Manifold(engine, bank, HeavyPipes.MANIFOLDS);
+    private Manifolds manifolds() {
+        return new Manifolds(engine, HeavyPipes.MANIFOLDS, HeavyPipes.ENDS);
     }
 
     /** A rod from the pipe at {@code held} up through a rubber at {@code pin}. */

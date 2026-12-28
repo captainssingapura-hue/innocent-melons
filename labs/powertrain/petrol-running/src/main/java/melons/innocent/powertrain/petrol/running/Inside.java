@@ -54,6 +54,12 @@ final class Inside {
         return built;
     }
 
+    /** Where its block stands. */
+    Vec3 standing() {
+        return built.placed().entrySet().stream().filter(e -> e.getKey().part() == block).findFirst().orElseThrow()
+                .getValue();
+    }
+
     /** How high its crank is for all of it to be over the floor. */
     double raised() {
         return raised;

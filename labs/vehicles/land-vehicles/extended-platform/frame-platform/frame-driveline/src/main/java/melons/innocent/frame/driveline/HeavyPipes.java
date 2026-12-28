@@ -7,6 +7,7 @@ import melons.innocent.parts.forms.Bends;
 import melons.innocent.parts.forms.Course;
 import melons.innocent.parts.forms.Section;
 import melons.innocent.parts.forms.Vessel;
+import melons.innocent.powertrain.petrol.ManifoldSize;
 
 import java.util.List;
 
@@ -28,8 +29,8 @@ public record HeavyPipes(double ground, double wheelbase) {
     static final double BENT = 7;
     static final double SWEPT = 14;
     /** Its manifolds, cast of iron. */
-    static final ManifoldSize MANIFOLDS = new ManifoldSize(1, 5.5, 5, 1.35, 6, 2.9, 0.4, 6,
-            new ManifoldSize.Back(29.5, 44, -40, new Vec3(0, -0.8, -0.6), 5));
+    static final ManifoldSize MANIFOLDS = new ManifoldSize(1, 5.5, 5, 1.35, 6, 2.9, 0.4, 6, 5);
+    static final ManifoldEnd ENDS = new ManifoldEnd(29.5, 44, -40, new Vec3(0, -0.8, -0.6));
     /** How wide and how high the silencer is; how square its section is. */
     private static final double WIDE = 36;
     private static final double HIGH = 20;
@@ -62,8 +63,8 @@ public record HeavyPipes(double ground, double wheelbase) {
     }
 
     private double branch(final int bank) {
-        final Flange from = new Flange(place(side(bank) * MANIFOLDS.back().out(), MANIFOLDS.back().up(),
-                MANIFOLDS.back().along()), MANIFOLDS.back().way());
+        final Flange from = new Flange(place(side(bank) * ENDS.out(), ENDS.up(),
+                ENDS.along()), ENDS.way());
         return along(toConverter(bank, from), BENT) + end(bank).minus(start(bank)).length()
                 + along(toSilencer(bank), BENT) + entered(inlet(bank)).minus(inlet(bank).at()).length() - IN;
     }

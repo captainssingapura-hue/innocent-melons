@@ -3,7 +3,6 @@ package melons.innocent.frame.driveline;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.parts.core.Making;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.frame.axles.InFrame;
 import melons.innocent.frame.model.EngineStand;
@@ -13,16 +12,19 @@ import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Making;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.Platform;
-import melons.innocent.powertrain.petrol.DeepSump;
+import melons.innocent.parts.forms.Shapes;
 import melons.innocent.powertrain.petrol.CastBlock;
+import melons.innocent.powertrain.petrol.DeepSump;
 import melons.innocent.powertrain.petrol.EngineFigures;
 import melons.innocent.powertrain.petrol.EngineInternals;
 import melons.innocent.powertrain.petrol.EngineRange;
 import melons.innocent.powertrain.petrol.RearSump;
-import melons.innocent.parts.forms.Shapes;
+import melons.innocent.powertrain.petrol.front.OneBelt;
+import melons.innocent.powertrain.petrol.front.TwoBelts;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -117,6 +119,16 @@ public record EngineInFrame(PickupFrame frame, EngineFigures engine, EngineSeat 
     /** What tips the gearbox and all behind it as far, about where the engine ends. */
     Carrying behind() {
         return tipped(rear());
+    }
+
+    /** What is on its front and turned from its crank, by one belt. */
+    OneBelt oneBelt() {
+        return new OneBelt(ahead(), engine.name());
+    }
+
+    /** The same by two. */
+    TwoBelts twoBelts() {
+        return new TwoBelts(ahead(), engine.name());
     }
 
     /** Tipped as the engine is about {@code at}, ahead still ahead. */

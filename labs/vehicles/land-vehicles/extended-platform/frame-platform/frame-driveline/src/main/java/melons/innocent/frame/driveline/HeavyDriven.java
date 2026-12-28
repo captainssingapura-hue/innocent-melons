@@ -1,4 +1,5 @@
 package melons.innocent.frame.driveline;
+
 import com.example.fxsuite.vulkan.form.Mesh;
 import melons.innocent.extended.cooling.EngineFan;
 import melons.innocent.frame.axles.InFrame;
@@ -8,9 +9,9 @@ import melons.innocent.parts.core.Platform;
 import melons.innocent.parts.moving.Hinge;
 import melons.innocent.parts.moving.Posture;
 import melons.innocent.parts.moving.Spinning;
-import melons.innocent.powertrain.belts.BeltLayout;
 import melons.innocent.powertrain.petrol.EngineFigures;
 import melons.innocent.powertrain.petrol.TruckEngines;
+import melons.innocent.powertrain.petrol.front.TwoBelts;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -43,9 +44,8 @@ public record HeavyDriven(RollingFrame rolling, EngineFigures figures) implement
         joined.addAll(drive().joined(made, mounted.get(2).carried()));
         joined.addAll(front().joined(new InFrame(new Platform("so far", bare.root(), joined))));
         joined.addAll(new HeavyTank(rolling.frame()).joined(made));
-        final HeavyBelts belts = belts();
-        joined.addAll(belts.joined(new InFrame(new Platform("so far", bare.root(), joined))));
-        joined.addAll(new HeavyCooling(belts).joined(new InFrame(new Platform("so far", bare.root(), joined))));
+        joined.addAll(belts().joined(new InFrame(new Platform("so far", bare.root(), joined))::named));
+        joined.addAll(new HeavyCooling(engine()).joined(new InFrame(new Platform("so far", bare.root(), joined))));
         joined.addAll(new HeavyExhaust(engine()).joined(new InFrame(new Platform("so far", bare.root(), joined))));
         return new Platform("The heavy pickup's frame, driven", bare.root(), joined);
     }
@@ -61,8 +61,8 @@ public record HeavyDriven(RollingFrame rolling, EngineFigures figures) implement
     }
 
     /** What its engine turns by the belts on its front. */
-    public HeavyBelts belts() {
-        return new HeavyBelts(engine());
+    public TwoBelts belts() {
+        return engine().twoBelts();
     }
 
     @Override
@@ -78,18 +78,11 @@ public record HeavyDriven(RollingFrame rolling, EngineFigures figures) implement
     /** Its two belts' pulleys, and the fan with its clutch, which turn about the water pump's line. */
     @Override
     public List<Spinning> ahead() {
-        final BeltTurning main = new BeltTurning(engine(), belts().main());
-        final Hinge pump = main.about(BeltLayout.What.PUMP);
-        return List.of(main.of(BeltDriven.CRANK, BeltLayout.What.CRANK),
-                main.of(BeltDriven.TENSIONER, BeltLayout.What.TENSIONER),
-                main.of(BeltDriven.PUMP, BeltLayout.What.PUMP),
-                main.of(Accessories.UPPER_IDLER, BeltLayout.What.UPPER_IDLER),
-                main.of(BeltDriven.ALTERNATOR, BeltLayout.What.ALTERNATOR),
-                main.of(Accessories.IDLER, BeltLayout.What.IDLER),
-                main.of(HeavyBelts.STEERING, BeltLayout.What.STEERING),
-                new BeltTurning(engine(), belts().climate()).of(BeltDriven.COMPRESSOR, BeltLayout.What.COMPRESSOR),
-                new Spinning(EngineFan.CLUTCH, pump, TurningParts.FAN, 1),
-                new Spinning(Fans.FAN, pump, TurningParts.FAN, 1));
+        final Hinge pump = belts().pumping();
+        final List<Spinning> turned = new ArrayList<>(belts().turning(TurningParts.CRANK));
+        turned.addAll(List.of(new Spinning(EngineFan.CLUTCH, pump, TurningParts.FAN, 1),
+                new Spinning(Fans.FAN, pump, TurningParts.FAN, 1)));
+        return turned;
     }
 
     @Override

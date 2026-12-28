@@ -43,8 +43,6 @@
         <module>glm-drive</module>
         <!-- The GLM bench: the platform on the card, its groups shown and finished as chosen. -->
         <module>glm-bench</module>
-        <!-- The GLM engine bench: an engine running on the card, its crank, rods and pistons turning, heard as it runs. -->
-        <module>glm-engine-bench</module>
         <!-- The GLM car test driven on a test track, up a ramp and along a viaduct, by the avatar engine's own. -->
         <module>glm-test-drive</module>
         <!-- A rider on a GLM machine: seated to reach where the machine is met, and drawn on it on the card. -->
@@ -55,12 +53,6 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- the heavy pickup running, for the engine bench to try its engine in -->
-            <dependency>
-                <groupId>melons.innocent.frame</groupId>
-                <artifactId>frame-running</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
-            </dependency>
             <dependency>
                 <groupId>com.example.fxsuite.vulkan</groupId>
                 <artifactId>vk-drawing</artifactId>

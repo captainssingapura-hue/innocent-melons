@@ -4,15 +4,13 @@ import com.example.fxsuite.avatar.sound.Engine;
 import com.example.fxsuite.avatar.sound.Vehicle;
 import melons.innocent.parts.core.Material;
 import melons.innocent.powertrain.petrol.EngineFigures;
-import melons.innocent.glm.enginebench.EngineSound;
-import melons.innocent.glm.enginebench.EngineVoices;
 
 import java.util.Optional;
 
 /**
  * The engine in the car heard as it is test driven: the engine in its bay in its own voice, turbocharged, its turning
  * parts titanium ({@link EngineVoices}), at the revs the car's speed and its gearbox make ({@link AutoBox}), as open
- * as the throttle and working as hard; on the speakers as the engine bench plays it, or kept quiet. No engine in its
+ * as the throttle and working as hard; on the speakers as it runs, or kept quiet. No engine in its
  * bay, nothing is heard.
  */
 final class EngineHeard implements AutoCloseable {

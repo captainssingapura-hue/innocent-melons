@@ -4,6 +4,8 @@ import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.moving.Posture;
 
+import java.util.List;
+
 /**
  * An engine by itself, whatever it is and whatever it will be put in: its parts, and how it runs ({@link EngineRuns}),
  * all of the one engine. Whatever has an engine takes it as this, a bench or a vehicle, and has none of it over
@@ -27,4 +29,12 @@ public interface EngineAlone<S> extends EngineRuns<S> {
      * {@code braking} of its cylinders.
      */
     Posture turned(double degrees, double braking);
+
+    /**
+     * The charges burning in it with its crank turned {@code degrees} on from rest, were each given all the fuel it can
+     * be; none where that is not said of it.
+     */
+    default List<Burning> burning(final double degrees) {
+        return List.of();
+    }
 }

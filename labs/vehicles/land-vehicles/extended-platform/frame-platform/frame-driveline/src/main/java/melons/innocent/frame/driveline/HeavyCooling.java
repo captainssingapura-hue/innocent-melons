@@ -13,6 +13,8 @@ import melons.innocent.parts.core.Joining;
 import melons.innocent.parts.core.Part;
 import melons.innocent.powertrain.belts.OnTheFront;
 import melons.innocent.powertrain.belts.WaterPump;
+import melons.innocent.powertrain.petrol.front.OneBelt;
+import melons.innocent.powertrain.petrol.front.TwoBelts;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,9 +25,9 @@ import java.util.List;
  * that takes the water to it high on the left, the other low on the right. What is not made is as said of the light
  * one's, {@link Cooling}.
  *
- * @param belts what is on the engine's front, the water pump in it
+ * @param engine the engine, where it is, the water pump on its front
  */
-public record HeavyCooling(HeavyBelts belts) {
+public record HeavyCooling(EngineInFrame engine) {
 
     private static final double BORE = 2.28;
     private static final double BENT = 8;
@@ -37,12 +39,16 @@ public record HeavyCooling(HeavyBelts belts) {
         return held().support().radiator();
     }
 
+    private TwoBelts belts() {
+        return engine.twoBelts();
+    }
+
     private PickupRadiator held() {
-        return new PickupRadiator(belts.engine().frame());
+        return new PickupRadiator(engine.frame());
     }
 
     EngineFan fan() {
-        final OnTheFront front = belts.held().main();
+        final OnTheFront front = belts().held().main();
         return new EngineFan(front.ahead(), front.layout().pump().at(),
                 new CoolingSize(FrameSize.HEAVY).fan(front.layout().ahead()));
     }
@@ -53,7 +59,7 @@ public record HeavyCooling(HeavyBelts belts) {
 
     /** From the pump out to the left, over the alternator, and up beside the fan's shroud. */
     Hose upper() {
-        final Flange from = belts.pump().outlet();
+        final Flange from = belts().pump().outlet();
         final Flange to = radiator().inlet();
         final Vec3 out = from.at().plus(from.way().times(13));
         return new Hose(Cooling.UPPER, from, to, List.of(out, new Vec3(to.at().x(), to.at().y(), to.at().z() - 12)),
@@ -62,7 +68,7 @@ public record HeavyCooling(HeavyBelts belts) {
 
     /** From the pump out to the right, over the compressor and ahead of its pulley, and down beside the shroud. */
     Hose lower() {
-        final Flange from = belts.pump().inlet();
+        final Flange from = belts().pump().inlet();
         final Flange to = radiator().outlet();
         final Vec3 out = from.at().plus(from.way().times(13));
         final double ahead = to.at().z() - 11;
@@ -76,7 +82,7 @@ public record HeavyCooling(HeavyBelts belts) {
         final Part tanks = joined.getLast().carrier();
         final Part pump = made.named(WaterPump.NAME);
         final Part clutch = fan().clutch();
-        joined.add(new Connection(EngineFan.CLUTCH + " on the water pump's pulley", made.named(BeltDriven.PUMP), "belt",
+        joined.add(new Connection(EngineFan.CLUTCH + " on the water pump's pulley", made.named(OneBelt.PUMP), "belt",
                 clutch, "pulley", Joining.BOLTED));
         joined.add(new Connection(Fans.FAN + " on its clutch", clutch, "fan", fan().fan(), "clutch", Joining.BOLTED));
         joined.add(new Connection(Fans.SHROUD + " on the radiator", tanks, "middle", shroud().part(), "radiator",

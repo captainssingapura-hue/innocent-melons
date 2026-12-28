@@ -18,6 +18,8 @@ import melons.innocent.parts.forms.Course;
 import melons.innocent.parts.forms.Section;
 import melons.innocent.parts.forms.Shapes;
 import melons.innocent.parts.forms.Vessel;
+import melons.innocent.powertrain.petrol.ExhaustManifold;
+import melons.innocent.powertrain.petrol.ManifoldSize;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -39,8 +41,8 @@ public record Exhaust(EngineInFrame engine) {
     public static final String DOWN = "exhaust downpipe";
     public static final String SILENCER = "exhaust silencer";
     public static final String TAIL = "exhaust tailpipe";
-    private static final ManifoldSize MANIFOLDS = new ManifoldSize(0.8, 2, 3.4, 0, 5, 2.3, 0.25, 5,
-            new ManifoldSize.Back(6.8, 57.5, -35, new Vec3(0, -0.35, -1), 3.7));
+    private static final ManifoldSize MANIFOLDS = new ManifoldSize(0.8, 2, 3.4, 0, 5, 2.3, 0.25, 5, 3.7);
+    private static final ManifoldEnd ENDS = new ManifoldEnd(6.8, 57.5, -35, new Vec3(0, -0.35, -1));
     private static final Making PIPES = new Making(new Made(Material.STEEL, true));
     private static final int ROUND = 24;
     /** How far round its pipes are: from each bank, from there on, and at its end; its walls. */
@@ -50,11 +52,15 @@ public record Exhaust(EngineInFrame engine) {
     private static final double WALL = 0.15;
     private static final double BENT = 9;
 
+    private Manifolds manifolds() {
+        return new Manifolds(engine, MANIFOLDS, ENDS);
+    }
+
     /** The pipe from both manifolds, down through the converter and back under the gearbox. */
     Part downpipe() {
         final Shapes shapes = new Shapes(ROUND);
-        final Flange right = new Manifold(engine, 0, MANIFOLDS).flange();
-        final Flange left = new Manifold(engine, 1, MANIFOLDS).flange();
+        final Flange right = manifolds().flange(0);
+        final Flange left = manifolds().flange(1);
         final Vec3 meet = at(6, 55.3, -42);
         final Vec3 in = at(28, 35, -57);
         final Vec3 out = at(29, 22, -84);
@@ -124,7 +130,7 @@ public record Exhaust(EngineInFrame engine) {
         final Part silencer = silencer();
         final List<Connection> joined = new ArrayList<>();
         for (int bank = 0; bank < 2; bank++) {
-            final Manifold manifold = new Manifold(engine, bank, MANIFOLDS);
+            final ExhaustManifold manifold = manifolds().of(bank);
             final Part cast = manifold.part();
             joined.add(new Connection(manifold.called() + ", head", made.named(engine.engine().name()
                     + " cylinder head, bank " + (bank + 1)), "exhaust port " + (bank + 1) + ".1", cast, "head",

@@ -1,4 +1,4 @@
-package melons.innocent.frame.driveline;
+package melons.innocent.powertrain.petrol.front;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;

@@ -1,4 +1,4 @@
-package melons.innocent.frame.driveline;
+package melons.innocent.powertrain.petrol.front;
 
 import melons.innocent.parts.core.Carrying;
 import melons.innocent.parts.core.Part;
@@ -11,14 +11,14 @@ import melons.innocent.powertrain.existences.AccessoryParts;
 import java.util.List;
 
 /**
- * What the light pickup's belt turns beside the block, and what holds it there: a bracket each side, bolted to the
+ * What the one belt turns beside the block, and what holds it there: a bracket each side, bolted to the
  * timing cover; on the right one the alternator, behind it, and an idler; on the left the air conditioning's compressor
  * and the tensioner. The pulleys on them are their own ({@link OnTheFront#driving}).
  *
  * @param ahead  what carries them to the engine's front
  * @param layout where the belt runs
  */
-record Accessories(Carrying ahead, BeltLayout layout) {
+public record OneBeltAccessories(Carrying ahead, BeltLayout layout) {
 
     static final String ALTERNATOR = "alternator";
     static final String COMPRESSOR = "air conditioning compressor";
@@ -49,13 +49,13 @@ record Accessories(Carrying ahead, BeltLayout layout) {
     }
 
     /** The alternator, but for its pulley. */
-    Part alternator() {
+    public Part alternator() {
         return held().driven(ALTERNATOR, layout.alternator().at(), new Held.Body(6.2, 11.5, NOSE))
                 .as(new AccessoryParts.BeltAlternator());
     }
 
     /** The compressor, but for its pulley. */
-    Part compressor() {
+    public Part compressor() {
         return held().driven(COMPRESSOR, layout.compressor().at(), new Held.Body(5.7, 13.5, NOSE))
                 .as(new AccessoryParts.ClimateCompressor());
     }

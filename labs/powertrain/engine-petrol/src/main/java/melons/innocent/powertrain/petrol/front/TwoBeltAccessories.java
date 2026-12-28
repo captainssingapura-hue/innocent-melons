@@ -1,4 +1,4 @@
-package melons.innocent.frame.driveline;
+package melons.innocent.powertrain.petrol.front;
 
 import melons.innocent.parts.core.Carrying;
 import melons.innocent.parts.core.Part;
@@ -11,7 +11,7 @@ import melons.innocent.powertrain.existences.AccessoryParts;
 import java.util.List;
 
 /**
- * What the heavy pickup's two belts turn beside its engine, and what holds it there: on the left a bracket for the
+ * What two belts turn beside their engine, and what holds it there: on the left a bracket for the
  * alternator, high, and the steering pump under it, with an idler between them; on the right one for the air
  * conditioning's compressor and the tensioner, that reaches through the compressor's own belt. Each is bolted to the
  * block and to the head behind it. All of it chosen.
@@ -19,7 +19,7 @@ import java.util.List;
  * @param main    where the belt furthest ahead runs, in what frame
  * @param climate and the compressor's own
  */
-record HeavyAccessories(OnTheFront main, OnTheFront climate) {
+public record TwoBeltAccessories(OnTheFront main, OnTheFront climate) {
 
     static final String STEERING = "power steering pump";
     /** How far ahead what turns goes into the alternator and the steering pump; the compressor; the tensioner's arm. */
@@ -36,7 +36,7 @@ record HeavyAccessories(OnTheFront main, OnTheFront climate) {
     /** How far ahead the heads end: the left one is further back. */
     private static final double LEFT_HEAD = -2.4;
 
-    HeavyAccessories(final Carrying ahead, final BeltLayout main, final BeltLayout climate) {
+    TwoBeltAccessories(final Carrying ahead, final BeltLayout main, final BeltLayout climate) {
         this(new OnTheFront(ahead, main), new OnTheFront(ahead, climate));
     }
 
@@ -63,9 +63,9 @@ record HeavyAccessories(OnTheFront main, OnTheFront climate) {
                 List.of(new Held.Bolt(new Spot(16.2, 13), 0), new Held.Bolt(new Spot(21.5, 21.5), 0)));
     }
 
-    Part alternator() {
-        return left().driven(Accessories.ALTERNATOR, main.layout().alternator().at(), new Held.Body(6.8, 11, NOSE))
-                .as(new AccessoryParts.BeltAlternator());
+    public Part alternator() {
+        return left().driven(OneBeltAccessories.ALTERNATOR, main.layout().alternator().at(),
+                new Held.Body(6.8, 11, NOSE)).as(new AccessoryParts.BeltAlternator());
     }
 
     Part steeringPump() {
@@ -73,22 +73,22 @@ record HeavyAccessories(OnTheFront main, OnTheFront climate) {
                 .as(new AccessoryParts.PowerSteeringPump());
     }
 
-    Part compressor() {
-        return right().driven(Accessories.COMPRESSOR, climate.layout().compressor().at(),
+    public Part compressor() {
+        return right().driven(OneBeltAccessories.COMPRESSOR, climate.layout().compressor().at(),
                 new Held.Body(5.9, 13, CLIMATE_NOSE)).as(new AccessoryParts.ClimateCompressor());
     }
 
     Part idler() {
-        return left().rolling(Accessories.IDLER, main.layout().of(BeltLayout.What.IDLER), LEFT_FACE);
+        return left().rolling(OneBeltAccessories.IDLER, main.layout().of(BeltLayout.What.IDLER), LEFT_FACE);
     }
 
     /** The idler beside the water pump, on the pump's own foot, {@code foot} ahead. */
     Part upperIdler(final double foot) {
-        return left().rolling(Accessories.UPPER_IDLER, main.layout().of(BeltLayout.What.UPPER_IDLER), foot);
+        return left().rolling(OneBeltAccessories.UPPER_IDLER, main.layout().of(BeltLayout.What.UPPER_IDLER), foot);
     }
 
     Part tensioner() {
-        return new Held(main, RIGHT, RIGHT_FACE).tensioner(Accessories.TENSIONER,
+        return new Held(main, RIGHT, RIGHT_FACE).tensioner(OneBeltAccessories.TENSIONER,
                 main.layout().of(BeltLayout.What.TENSIONER), SWUNG, SWUNG, ARM - 1 - RIGHT_FACE);
     }
 }

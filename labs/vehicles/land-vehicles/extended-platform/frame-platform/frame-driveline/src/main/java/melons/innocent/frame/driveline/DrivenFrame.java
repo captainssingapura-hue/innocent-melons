@@ -1,4 +1,5 @@
 package melons.innocent.frame.driveline;
+
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.driveline.PropellerShaft;
@@ -11,7 +12,6 @@ import melons.innocent.parts.core.Platform;
 import melons.innocent.parts.moving.Hinge;
 import melons.innocent.parts.moving.Posture;
 import melons.innocent.parts.moving.Spinning;
-import melons.innocent.powertrain.belts.BeltLayout;
 import melons.innocent.powertrain.petrol.EngineFigures;
 
 import java.util.ArrayList;
@@ -49,9 +49,8 @@ public record DrivenFrame(RollingFrame rolling, EngineFigures figures) implement
         joined.addAll(drive().joined(made, mounted.get(2).carried()));
         joined.addAll(front().joined(new InFrame(new Platform("so far", bare.root(), joined))));
         joined.addAll(new FuelTank(rolling.frame()).joined(made));
-        final BeltDriven driven = new BeltDriven(engine);
-        joined.addAll(driven.joined(new InFrame(new Platform("so far", bare.root(), joined))));
-        joined.addAll(new Cooling(driven).joined(new InFrame(new Platform("so far", bare.root(), joined))));
+        joined.addAll(engine.oneBelt().joined(new InFrame(new Platform("so far", bare.root(), joined))::named));
+        joined.addAll(new Cooling(engine).joined(new InFrame(new Platform("so far", bare.root(), joined))));
         joined.addAll(new Exhaust(engine).joined(new InFrame(new Platform("so far", bare.root(), joined))));
         return new Platform("The pickup's frame, driven", bare.root(), joined);
     }
@@ -79,18 +78,12 @@ public record DrivenFrame(RollingFrame rolling, EngineFigures figures) implement
 
     @Override
     public List<Spinning> ahead() {
-        final BeltTurning belt = new BeltTurning(engine(), new BeltDriven(engine()).layout());
-        final Vec3 fan = new Fans(new Cooling(new BeltDriven(engine())).radiator()).motor();
-        return List.of(belt.of(BeltDriven.CRANK, BeltLayout.What.CRANK),
-                belt.of(Accessories.IDLER, BeltLayout.What.IDLER),
-                belt.of(BeltDriven.ALTERNATOR, BeltLayout.What.ALTERNATOR),
-                belt.of(Accessories.UPPER_IDLER, BeltLayout.What.UPPER_IDLER),
-                belt.of(BeltDriven.PUMP, BeltLayout.What.PUMP),
-                belt.of(BeltDriven.COMPRESSOR, BeltLayout.What.COMPRESSOR),
-                belt.of(BeltDriven.TENSIONER, BeltLayout.What.TENSIONER),
-                new Spinning("right " + Fans.FAN, new Hinge(fan, AHEAD), TurningParts.FAN, 1),
+        final Vec3 fan = new Fans(new Cooling(engine()).radiator()).motor();
+        final List<Spinning> turned = new ArrayList<>(engine().oneBelt().turning(TurningParts.CRANK));
+        turned.addAll(List.of(new Spinning("right " + Fans.FAN, new Hinge(fan, AHEAD), TurningParts.FAN, 1),
                 new Spinning("left " + Fans.FAN, new Hinge(new Vec3(-fan.x(), fan.y(), fan.z()), AHEAD),
-                        TurningParts.FAN, -1));
+                        TurningParts.FAN, -1)));
+        return turned;
     }
 
     @Override

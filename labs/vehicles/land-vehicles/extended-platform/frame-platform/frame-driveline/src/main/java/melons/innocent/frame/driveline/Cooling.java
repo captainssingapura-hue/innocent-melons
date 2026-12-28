@@ -17,9 +17,9 @@ import java.util.List;
  * fans behind it, and a hose each way between it and the water pump, the upper one taking the water to it. The bottle
  * the water swells into, the gearbox's own cooler and the turbochargers', and the air conditioning's, are not made.
  *
- * @param driven what is on the engine's front, the water pump in it
+ * @param engine the engine, where it is, the water pump on its front
  */
-public record Cooling(BeltDriven driven) {
+public record Cooling(EngineInFrame engine) {
 
     /** What the hoses are called. */
     public static final String UPPER = "upper radiator hose";
@@ -32,13 +32,17 @@ public record Cooling(BeltDriven driven) {
         return held().support().radiator();
     }
 
+    private WaterPump pump() {
+        return engine.oneBelt().pump();
+    }
+
     private PickupRadiator held() {
-        return new PickupRadiator(driven.engine().frame());
+        return new PickupRadiator(engine.frame());
     }
 
     /** From the pump up over the belt, across to the right and ahead. */
     Hose upper() {
-        final Flange from = driven.pump().outlet();
+        final Flange from = pump().outlet();
         final Flange to = radiator().inlet();
         return new Hose(UPPER, from, to, List.of(from.at().plus(from.way().times(13)),
                 to.at().plus(to.way().times(5))), BORE, BENT);
@@ -46,7 +50,7 @@ public record Cooling(BeltDriven driven) {
 
     /** From the pump ahead over the belt and down to the left. */
     Hose lower() {
-        final Flange from = driven.pump().inlet();
+        final Flange from = pump().inlet();
         final Flange to = radiator().outlet();
         return new Hose(LOWER, from, to, List.of(from.at().plus(from.way().times(9)),
                 to.at().plus(to.way().times(5.5))), BORE, BENT);
