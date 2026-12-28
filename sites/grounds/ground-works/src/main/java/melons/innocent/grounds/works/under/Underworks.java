@@ -6,6 +6,7 @@ import melons.innocent.core.attributes.Existence;
 import melons.innocent.core.attributes.Slot;
 
 import java.util.Map;
+import java.util.Optional;
 
 /** A kind of groundwork as a kind of existence: whichever it is, it has a surface, digs, and is a solid itself. */
 public interface Underworks {
@@ -32,6 +33,11 @@ public interface Underworks {
     Attribute solid();
 
     Attribute faces();
+
+    /** The top of its own earth, all of it; nothing, where it is built and not banked up. */
+    default Optional<Attribute> earth() {
+        return Optional.empty();
+    }
 
     Existence existence(String address, Map<Attribute, ValueObject> given);
 }

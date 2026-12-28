@@ -15,11 +15,13 @@ import melons.innocent.core.scene.Boxes;
 import melons.innocent.grounds.core.Digs;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Tops;
 import melons.innocent.physics.existences.Aspects;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * An earthwork as a kind of existence: given what is stated of it, what it supports, and the land as it lies, of which
@@ -86,6 +88,11 @@ public record Earthworks(List<Attribute> undersides) implements Underworks {
         return its("faces");
     }
 
+    @Override
+    public Optional<Attribute> earth() {
+        return Optional.of(its("earth"));
+    }
+
     private Attribute its(final String name) {
         return new Attribute(kind(), name);
     }
@@ -102,6 +109,7 @@ public record Earthworks(List<Attribute> undersides) implements Underworks {
         slots.put(boxes(), new Slot(Boxes.class, shape(EarthShapeOf.Which.BOXES)));
         slots.put(solid(), new Slot(Mass.class, shape(EarthShapeOf.Which.SOLID)));
         slots.put(faces(), new Slot(Faces.class, shape(EarthShapeOf.Which.FACES)));
+        slots.put(its("earth"), new Slot(Tops.class, shape(EarthShapeOf.Which.EARTH)));
         return slots;
     }
 

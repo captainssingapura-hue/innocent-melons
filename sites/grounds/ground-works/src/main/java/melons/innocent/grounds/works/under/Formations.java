@@ -16,11 +16,13 @@ import melons.innocent.grounds.core.Area;
 import melons.innocent.grounds.core.Digs;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Tops;
 import melons.innocent.physics.existences.Aspects;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * A formation as a kind of existence: as an earthwork is, but that its surface is an area, and so is the underside of
@@ -87,6 +89,11 @@ public record Formations(List<Attribute> undersides) implements Underworks {
         return its("faces");
     }
 
+    @Override
+    public Optional<Attribute> earth() {
+        return Optional.of(its("earth"));
+    }
+
     private Attribute its(final String name) {
         return new Attribute(kind(), name);
     }
@@ -103,6 +110,7 @@ public record Formations(List<Attribute> undersides) implements Underworks {
         slots.put(boxes(), new Slot(Boxes.class, shape(EarthShapeOf.Which.BOXES)));
         slots.put(solid(), new Slot(Mass.class, shape(EarthShapeOf.Which.SOLID)));
         slots.put(faces(), new Slot(Faces.class, shape(EarthShapeOf.Which.FACES)));
+        slots.put(its("earth"), new Slot(Tops.class, shape(EarthShapeOf.Which.EARTH)));
         return slots;
     }
 

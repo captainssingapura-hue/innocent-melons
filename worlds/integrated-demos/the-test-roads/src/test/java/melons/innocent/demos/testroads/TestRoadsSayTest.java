@@ -2,6 +2,7 @@ package melons.innocent.demos.testroads;
 
 import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.Saying;
+import melons.innocent.grounds.works.Undrawn;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -13,11 +14,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @Tag("slow")
 class TestRoadsSayTest {
 
-    private final Saying saying = new Saying(new Composed(new TestRoadsBase().base()));
+    private final Composed composed = new Composed(new TestRoadsBase().base());
+    private final Saying saying = new Saying(composed);
 
     @Test
     void nothingThatIsStoodOnSaysNothingAndWhatIsSaidIsWhatIsSeen() {
         assertEquals(List.of(), saying.nothing());
         assertEquals(List.of(), saying.otherwise(1_000));
+    }
+
+    @Test
+    void nothingOfItsBanksIsInTheOpenAndNotDrawn() {
+        assertEquals(List.of(), new Undrawn(composed).all());
     }
 }

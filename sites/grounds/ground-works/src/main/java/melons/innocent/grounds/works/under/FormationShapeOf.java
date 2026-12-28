@@ -14,6 +14,7 @@ import melons.innocent.grounds.core.Digs;
 import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Tops;
 
 import java.util.List;
 
@@ -49,6 +50,7 @@ record FormationShapeOf(Attribute bed, Attribute stated, Attribute land, Attribu
             case DUG -> new Digs(List.of()).of(surface.sided(sides.dug()));
             case BOXES -> new Boxes(solid(earth, work).boxes());
             case SOLID -> solid(earth, work);
+            case EARTH -> new Tops(earth.stream().flatMap(List::stream).toList());
             case FACES -> new Seen((Relief) own.get(2)).of(earth, new Spot(0, ((Datum) own.get(3)).up(), 0).minus(there
                     .begins()));
         };

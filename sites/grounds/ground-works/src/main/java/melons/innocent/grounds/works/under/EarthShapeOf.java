@@ -13,6 +13,7 @@ import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.core.Tops;
 
 import java.util.List;
 
@@ -27,7 +28,7 @@ record EarthShapeOf(Attribute bed, Attribute stated, Attribute land, Attribute d
     private static final double METRE = 100;
 
     /** Which aspect. */
-    enum Which { DUG, BOXES, SOLID, FACES }
+    enum Which { DUG, BOXES, SOLID, FACES, EARTH }
 
     @Override
     public String name() {
@@ -51,6 +52,7 @@ record EarthShapeOf(Attribute bed, Attribute stated, Attribute land, Attribute d
             case DUG -> new Digs(new Sided(work).dug(bed));
             case BOXES -> new Boxes(new Mass(bed, earth, work.deep() * METRE).boxes());
             case SOLID -> new Mass(bed, earth, work.deep() * METRE);
+            case EARTH -> new Tops(earth.stream().flatMap(List::stream).toList());
             case FACES -> new Seen((Relief) own.get(2)).of(earth, new Spot(0, ((Datum) own.get(3)).up(), 0).minus(
                     begins));
         };
