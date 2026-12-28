@@ -1,10 +1,13 @@
 package melons.innocent.grounds.roads;
 
+import com.example.fxsuite.taxonomy.Node;
+import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
 import melons.innocent.core.faces.Patch;
 import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Underfoot;
 import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
@@ -12,6 +15,7 @@ import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.grounds.core.Trench;
 import melons.innocent.grounds.works.Composed;
+import melons.innocent.grounds.works.Saying;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.grounds.works.Stretch;
 import melons.innocent.grounds.works.under.Bridge;
@@ -131,6 +135,26 @@ class DressedTest {
             final Spot line = top.leftward(-in, -in + 1).left().get(7);
             assertTrue(scene.barring(scene.figure(line.plus(new Spot(0, 12, 0)))).isEmpty(), "on a line");
         }
+    }
+
+    @Test
+    void itSaysItIsOfWhatIsSeenOnItAndBesideItEverywhere() {
+        final Composed composed = new Composed(new Sited(land, List.of(), List.of()), List.of(laid(DRESSED, 0, 60)));
+        final Underfoot on = new Underfoot(composed.scene());
+        final Strip top = top();
+        for (int k = 1; k + 1 < top.left().size(); k++) {
+            assertEquals(Optional.of(new Materials.RoadPaint()), of(on, top.leftward(-107, -106).left().get(k)));
+            assertEquals(Optional.of(new Materials.Asphalt()), of(on, top.leftward(-250, -249).left().get(k)));
+            assertEquals(Optional.of(new Materials.Concrete()), of(on, top.leftward(7, 8).left().get(k)), "a kerb");
+            assertEquals(Optional.of(new Materials.Gravel()), of(on, top.rightward(30, 31).right().get(k)), "its bank");
+        }
+        final Saying saying = new Saying(composed);
+        assertEquals(List.of(), saying.nothing());
+        assertEquals(List.of(), saying.otherwise(200));
+    }
+
+    private Optional<Node> of(final Underfoot on, final Spot spot) {
+        return on.at(spot).orElseThrow().of();
     }
 
     /** The lines of a part, each flat piece in the land's frame. */

@@ -2,6 +2,7 @@ package melons.innocent.grounds.villages;
 
 import melons.innocent.core.attributes.Attribute;
 import hue.captains.singapura.tao.ontology.ValueObject;
+import melons.innocent.core.scene.Clad;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Made;
 import melons.innocent.core.scene.Plain;
@@ -131,10 +132,11 @@ public final class HouseKinds {
         final Map<String, Umbrella.Fitted> parts = new TreeMap<>();
         parts.put("house", new Umbrella.Fitted(new Frame(), stand.umbrella(one)));
         final Skeleton lines = stand.skeleton(one);
-        final List<Bounds> blocks = new Plinth(lines.wide(), lines.deep()).blocks();
+        final Plinth plinth = new Plinth(lines.wide(), lines.deep());
+        final List<Bounds> blocks = plinth.blocks();
         for (int block = 0; block < blocks.size(); block++) {
-            parts.put(block == 0 ? "plinth" : "step " + block, new Umbrella.Fitted(new Frame(), new Plain(blocks.get(
-                    block))));
+            parts.put(block == 0 ? "plinth" : "step " + block, new Umbrella.Fitted(new Frame(), new Clad(new Plain(
+                    blocks.get(block)), spot -> Optional.of(plinth.cover().material()))));
         }
         return new Made(parts);
     }

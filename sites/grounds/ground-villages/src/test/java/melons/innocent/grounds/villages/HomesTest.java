@@ -1,9 +1,11 @@
 package melons.innocent.grounds.villages;
 
+import com.example.fxsuite.texture.materials.Materials;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Laws;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
+import melons.innocent.core.scene.Underfoot;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Growing;
 import melons.innocent.grounds.core.Grown;
@@ -16,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.DoubleBinaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -125,6 +128,11 @@ class HomesTest {
         assertEquals(home.stands().at(), scene.frame(new Path(Village.NAME, home.name())).at());
         assertEquals(new Path(Village.NAME, home.name(), "house", "room 1 of storey 1"), scene.space(home.stands()
                 .outward(new Spot(0, 100, 0))).orElseThrow());
+        final Underfoot on = new Underfoot(scene);
+        final double walk = village.homes().kinds().plinth(home.kind()).deep() + Plinth.WALK / 2;
+        assertEquals(Optional.of(new Materials.Rubble()), on.at(home.stands().outward(new Spot(0, -Plinth.UNDER, walk)))
+                .orElseThrow().of(), "the walk round it");
+        assertTrue(on.at(home.stands().outward(new Spot(0, 0, 0))).orElseThrow().of().isPresent(), "its floor");
         assertEquals(new Stacked(land).umbrella().bounds().most().up() + 2_000, scene.thing(Village.NAME).umbrella()
                 .bounds().most().up(), 1e-6);
     }

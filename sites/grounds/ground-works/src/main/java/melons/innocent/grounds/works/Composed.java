@@ -1,11 +1,14 @@
 package melons.innocent.grounds.works;
 
+import com.example.fxsuite.taxonomy.Node;
+import melons.innocent.core.faces.Cover;
+import melons.innocent.core.faces.Covers;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Changes;
+import melons.innocent.core.scene.Clad;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Made;
-import melons.innocent.core.scene.Massed;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
@@ -32,6 +35,9 @@ import java.util.TreeMap;
  * @param houses    the stand-in houses on it, where its heights say there are any: none where a road is laid
  */
 public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses) {
+
+    /** How near the land's top a spot is to be on it, in centimetres. */
+    private static final double ON = 5;
 
     public Composed {
         stretches = List.copyOf(stretches);
@@ -63,12 +69,14 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
      * world, as a building and its groundwork are.
      */
     public Scene scene() {
-        Changes changes = sited.scene().changes();
+        final Scene ground = sited.scene();
+        final Umbrella land = ground.umbrella(new Path(Stacked.LAND));
+        Changes changes = ground.changes();
         for (final Stretch one : stretches) {
             final Spot at = one.banked().at();
-            changes = changes.rooted(one.name(), umbrella(one.banked().solid()), new Frame(at));
+            changes = changes.rooted(one.name(), umbrella(one.banked(), land), new Frame(at));
             for (final Stretch.Laid laid : one.laid()) {
-                changes = changes.rooted(laid.name(), umbrella(laid.body().solid()), new Frame(laid.body().at()));
+                changes = changes.rooted(laid.name(), umbrella(laid.body(), land), new Frame(laid.body().at()));
             }
         }
         if (!houses.isEmpty()) {
@@ -90,13 +98,25 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
         return Set.copyOf(names);
     }
 
-    private Umbrella umbrella(final Massed solid) {
+    /**
+     * Its solid, length by length, saying of itself at any spot what it is drawn with there. Of a groundwork only what
+     * is over the land is drawn: where its top is the land's, as in a cutting, what is seen is the land, and it says so.
+     * Where neither is, it is of what all of it is covered with, if that is one thing.
+     */
+    private Umbrella umbrella(final Stretch.Body body, final Umbrella land) {
         final Map<String, Umbrella.Fitted> parts = new TreeMap<>();
-        final List<Umbrella.Fitted> lengths = solid.lengths();
+        final List<Umbrella.Fitted> lengths = body.solid().lengths();
         for (int part = 0; part < lengths.size(); part++) {
             parts.put("length " + (part + 1), lengths.get(part));
         }
-        return new Made(parts);
+        final Covers covers = new Covers(body.faces());
+        final Set<Node> all = new HashSet<>();
+        body.faces().sheets().forEach(sheet -> all.add(sheet.cover().material()));
+        body.faces().panels().forEach(panel -> all.add(panel.cover().material()));
+        final Optional<Node> only = all.size() == 1 ? all.stream().findFirst() : Optional.empty();
+        return new Clad(new Made(parts), spot -> covers.at(spot).map(Cover::material).or(() -> Optional.of(spot.plus(
+                body.at())).filter(at -> Math.abs(sited.relief().high(at.across(), at.along()) - at.up()) < ON)
+                .flatMap(land::madeOf)).or(() -> only));
     }
 
     /** What there is at any spot, of the land and of the groundworks in it, those asked first. */

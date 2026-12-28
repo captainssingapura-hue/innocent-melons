@@ -7,8 +7,11 @@ import java.util.Optional;
 import java.util.TreeMap;
 
 import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Node;
+import com.example.fxsuite.texture.materials.Materials;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.index.Index;
+import melons.innocent.core.motion.Spot;
 import melons.innocent.core.index.While;
 import melons.innocent.core.scene.Form;
 import melons.innocent.core.scene.Frame;
@@ -64,6 +67,12 @@ public final class HousesInScene implements Umbrella {
     @Override
     public Optional<Form> form() {
         return Optional.empty();
+    }
+
+    /** Rendered all over, roofs and all, as they are drawn. */
+    @Override
+    public Optional<Node> madeOf(final Spot spot) {
+        return Optional.of(new Materials.Render());
     }
 
     @Override

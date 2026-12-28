@@ -38,19 +38,40 @@ record Seams(Surface top) {
         final Map<Integer, List<Cell.Part>> closed = new HashMap<>();
         for (int row = 0; row + 1 < rows.rows(); row++) {
             for (int column = 0; column + 1 < rows.columns(); column++) {
-                final Set<Spot> corners = round(cut, column, row);
-                if (!corners.isEmpty()) {
-                    final List<Cell.Part> bare = new Cell(top, column, row).bare();
-                    final Sorted sorted = new Sorted(corners);
-                    final List<Cell.Part> whole = cut.getOrDefault(key(column, row), bare).stream().map(part ->
-                            closed(part, sorted)).toList();
-                    if (!whole.equals(bare)) {
-                        closed.put(key(column, row), whole);
-                    }
+                final List<Cell.Part> whole = closed(cut, column, row);
+                if (!whole.isEmpty()) {
+                    closed.put(key(column, row), whole);
                 }
             }
         }
         return closed;
+    }
+
+    /** The pieces of one cell, the very ones {@link #cells} has for it; none, where it has none. */
+    List<Cell.Part> cell(final int column, final int row) {
+        final Map<Integer, List<Cell.Part>> cut = new HashMap<>();
+        for (int z = Math.max(0, row - 1); z <= Math.min(top.lattice().rows() - 2, row + 1); z++) {
+            for (int x = Math.max(0, column - 1); x <= Math.min(top.lattice().columns() - 2, column + 1); x++) {
+                final List<Cell.Part> pieces = new Cell(top, x, z).pieces();
+                if (!pieces.isEmpty()) {
+                    cut.put(key(x, z), pieces);
+                }
+            }
+        }
+        return closed(cut, column, row);
+    }
+
+    /** A cell's pieces with the corners of what is {@code cut} round it; none, where that leaves it as it was. */
+    private List<Cell.Part> closed(final Map<Integer, List<Cell.Part>> cut, final int column, final int row) {
+        final Set<Spot> corners = round(cut, column, row);
+        if (corners.isEmpty()) {
+            return List.of();
+        }
+        final List<Cell.Part> bare = new Cell(top, column, row).bare();
+        final Sorted sorted = new Sorted(corners);
+        final List<Cell.Part> whole = cut.getOrDefault(key(column, row), bare).stream().map(part -> closed(part,
+                sorted)).toList();
+        return whole.equals(bare) ? List.of() : whole;
     }
 
     int key(final int column, final int row) {

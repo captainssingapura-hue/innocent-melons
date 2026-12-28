@@ -1,6 +1,7 @@
 package melons.innocent.grounds.walk;
 
 import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Node;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Form;
@@ -8,9 +9,13 @@ import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Made;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.core.Column;
+import melons.innocent.grounds.core.Ground;
+import melons.innocent.grounds.core.Heaped;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Stack;
+import melons.innocent.grounds.core.Surface;
 import melons.innocent.grounds.core.TileAt;
+import melons.innocent.grounds.core.Trodden;
 import melons.innocent.grounds.core.Words;
 
 import java.util.ArrayList;
@@ -35,8 +40,10 @@ final class FineLand implements Umbrella {
     private static final int SHAPES = 512;
     private static final int SPANS = 16_384;
     private static final String COLUMN = "column ";
+    private static final String SOLID = "solid ";
 
     private final Stack stack;
+    private final Trodden trodden;
     private final Relief finer;
     private final double size;
     private final double bottom;
@@ -64,6 +71,7 @@ final class FineLand implements Umbrella {
     FineLand(final Stacked land) {
         this.finer = land.relief().finer(land.relief().fine());
         this.stack = new Stack(finer);
+        this.trodden = new Trodden(finer, one -> top(column(one.column(), one.row())));
         this.size = finer.tile();
         this.bottom = stack.corner(new TileAt(0, 0, stack.lowest())).up();
         // as high as the land's own tiles reach, and a tile of them more: the finer land may be a little higher
@@ -89,6 +97,12 @@ final class FineLand implements Umbrella {
     @Override
     public Optional<Form> form() {
         return Optional.empty();
+    }
+
+    /** What it is covered with there as it is drawn; under a wood's trees, what is trodden. */
+    @Override
+    public Optional<Node> madeOf(final Spot spot) {
+        return trodden.at(spot.across(), spot.along()).map(Ground::trodden);
     }
 
     private long key(final int column, final int row) {
@@ -150,6 +164,12 @@ final class FineLand implements Umbrella {
         }
     }
 
+    /** The surface of a column as it is stood on: what is under it is one solid, and that is its form. */
+    private Surface top(final Fitted column) {
+        return column.umbrella().part(SOLID + 1).umbrella().form().filter(Heaped.class::isInstance).map(
+                Heaped.class::cast).orElseThrow().top();
+    }
+
     private Fitted column(final int column, final int row) {
         final Column one = new Column(finer, column, row);
         Umbrella shape = shapes.get(key(column, row));
@@ -157,7 +177,7 @@ final class FineLand implements Umbrella {
             final List<Umbrella> solids = one.shape().solids();
             final Map<String, Fitted> parts = new LinkedHashMap<>();
             for (int solid = 0; solid < solids.size(); solid++) {
-                parts.put("solid " + (solid + 1), new Fitted(new Frame(), solids.get(solid)));
+                parts.put(SOLID + (solid + 1), new Fitted(new Frame(), solids.get(solid)));
             }
             shape = new Made(parts);
             shapes.put(key(column, row), shape);

@@ -51,6 +51,8 @@ public enum Grounds {
      * where the light is caught, and whole stands of another green; it shines nowhere.
      */
     CANOPY("#40572f", "#2b3d22", 520, true, 0.7, "#5d7740", 140, 0.16, "#4c5e31", 9000, 0),
+    /** What lies under a wood's trees: fallen leaves and needles over dark earth, moss here and there, twigs in it. */
+    FOREST_FLOOR("#5a4a33", "#43361f", 30, false, 0.6, "#8a6f45", 1.6, 0.18, "#56592f", 500, 0),
     /**
      * Snow as it has fallen and lain: white, a little blue where the wind has packed it in slabs some metres
      * across, drifting toward a greyer white over tens of metres, with a few crystals that catch the light; it

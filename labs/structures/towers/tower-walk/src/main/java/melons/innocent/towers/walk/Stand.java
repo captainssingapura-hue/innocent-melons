@@ -9,6 +9,8 @@ import melons.innocent.core.attributes.Id;
 import melons.innocent.core.attributes.Plan;
 import melons.innocent.core.attributes.Resolved;
 import melons.innocent.core.attributes.Resolver;
+import melons.innocent.core.faces.Cover;
+import melons.innocent.core.faces.Covers;
 import melons.innocent.core.faces.Faces;
 import melons.innocent.core.faces.Panel;
 import melons.innocent.core.faces.Sheet;
@@ -16,6 +18,7 @@ import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Boxes;
 import melons.innocent.core.scene.Changes;
+import melons.innocent.core.scene.Clad;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Massed;
 import melons.innocent.core.scene.Path;
@@ -153,7 +156,8 @@ public record Stand(Standable tower, Matrix matrix, Resolved resolved) {
 
     /**
      * {@code one} as an umbrella object of the scene, each thing attached to it as it is set beforehand; and each of
-     * its rooms, where its kind says it has any, a space to be in.
+     * its rooms, where its kind says it has any, a space to be in. At any spot it is made of what it is drawn with
+     * there.
      */
     public Umbrella umbrella(final Matrix.Stood one) {
         final Id id = one.existence().id();
@@ -167,7 +171,9 @@ public record Stand(Standable tower, Matrix matrix, Resolved resolved) {
         tower.rooms().ifPresent(rooms -> had(new Ask(id, rooms), Units.class).all().forEach(room -> parts.put(
                 "room " + (room.division() + 1) + " of storey " + (room.storey() + 1), new Plain(room.room(),
                         new SubWorlds.GenericBuilding()))));
-        return new TowerInScene(had(new Ask(id, tower.solid()), Massed.class).solids(), parts).umbrella();
+        final Covers covers = new Covers(() -> faces(one));
+        return new Clad(new TowerInScene(had(new Ask(id, tower.solid()), Massed.class).solids(), parts).umbrella(),
+                spot -> covers.at(spot).map(Cover::material));
     }
 
     /** What {@code one} is called in the scene. */
