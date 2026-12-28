@@ -3,6 +3,7 @@ package melons.innocent.earth.studies;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -42,6 +43,14 @@ class StudiesTest {
             assertTrue(region.inPlaces().stream().noneMatch(region.typical()::contains), region.name());
             assertTrue(!region.typical().isEmpty(), region.name());
         });
+    }
+
+    /** Landforms are said in plain words, and not by the short signs a study may be written down with first. */
+    @Test
+    void aLandformIsSaidInWords() {
+        all.stream().flatMap(study -> study.regions().stream()).forEach(region -> Stream.concat(region.typical()
+                .stream(), region.inPlaces().stream()).forEach(form -> assertTrue(form.length() > 3 && !form.equals(
+                form.toUpperCase(Locale.ROOT)), region.name() + ": " + form)));
     }
 
     /** A border that is not sharp says over how far, and one that is says nothing. */

@@ -10,7 +10,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 /**
  * The land round a study, in cells a minute of latitude and longitude each way, by rows from the north-west: whatever
@@ -26,27 +25,17 @@ import java.util.stream.Stream;
 record Ground(double north, double west, int rows, int columns, float[] metres, BitSet sea) {
 
     /** How many cells a degree has. */
-    static final int TO_A_DEGREE = 60;
+    static final int TO_A_DEGREE = Cells.TO_A_DEGREE;
     /** How many kilometres a cell is from north to south. */
     static final double KM = Math.toRadians(1.0 / TO_A_DEGREE) * Spot.RADIUS_KM;
 
-    private static final double ROUND = 1.5;
-
     /** That round {@code study}, its borders and the islands they do not go round, as high as {@code relief} says. */
     Ground(final Study study, final Relief relief) {
-        this(relief, Stream.concat(study.borders().stream().flatMap(border -> border.line().stream()), study.regions()
-                .stream().flatMap(region -> region.seeds().stream())).toList());
+        this(relief, new Extent(study));
     }
 
-    private Ground(final Relief relief, final List<Spot> spots) {
-        this(relief, Math.ceil(spots.stream().mapToDouble(Spot::north).max().orElseThrow() + ROUND), Math.floor(spots
-                .stream().mapToDouble(Spot::east).min().orElseThrow() - ROUND), spots);
-    }
-
-    private Ground(final Relief relief, final double north, final double west, final List<Spot> spots) {
-        this(north, west, (int) Math.ceil(north - spots.stream().mapToDouble(Spot::north).min().orElseThrow() + ROUND)
-                * TO_A_DEGREE, (int) Math.ceil(spots.stream().mapToDouble(Spot::east).max().orElseThrow() + ROUND
-                - west) * TO_A_DEGREE, relief);
+    private Ground(final Relief relief, final Extent extent) {
+        this(extent.north(), extent.west(), extent.down() * TO_A_DEGREE, extent.across() * TO_A_DEGREE, relief);
     }
 
     /** That of so many rows and columns, as high as {@code relief} says. */
@@ -83,17 +72,6 @@ record Ground(double north, double west, int rows, int columns, float[] metres, 
     int cell(final Spot spot) {
         return Math.clamp((int) Math.floor((north - spot.north()) * TO_A_DEGREE), 0, rows - 1) * columns + Math.clamp(
                 (int) Math.floor((spot.east() - west) * TO_A_DEGREE), 0, columns - 1);
-    }
-
-    /** The same spot said as it is here, where it is said from the other side of 180 degrees. */
-    Spot said(final Spot spot) {
-        return spot.east() < Math.min(0, west) ? new Spot(spot.north(), spot.east() + 360) : spot;
-    }
-
-    /** Whether a spot is in it. */
-    boolean covers(final Spot spot) {
-        return spot.north() < north && spot.north() > north - (double) rows / TO_A_DEGREE && spot.east() > west && spot
-                .east() < west + (double) columns / TO_A_DEGREE;
     }
 
     /** The cell so many rows down and columns across from one, or -1 where that is outside. */

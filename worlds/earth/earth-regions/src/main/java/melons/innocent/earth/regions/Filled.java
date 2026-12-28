@@ -5,9 +5,7 @@ import melons.innocent.earth.studies.Border;
 import melons.innocent.earth.studies.Region;
 import melons.innocent.earth.studies.Study;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.List;
 
 /**
@@ -23,7 +21,7 @@ record Filled(Ground ground, Study study, byte[] of, List<String> gaps) {
     private static final int[][] FOUR = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
     private static final byte OUTSIDE = -1;
     private static final byte WALL = -2;
-    private static final byte SEA = -3;
+    private static final byte SEA = Cells.SEA;
     /** So many cells shut in by borders are what was left over between two; more are land the study is not about. */
     private static final int LITTLE = 1_000;
 
@@ -46,19 +44,19 @@ record Filled(Ground ground, Study study, byte[] of, List<String> gaps) {
         }
         for (int cell = 0; cell < of.length; cell++) {
             if (of[cell] == 0) {
-                final List<Integer> shutIn = spread(cell, OUTSIDE);
+                final Reached shutIn = spread(cell, OUTSIDE);
                 if (shutIn.size() <= LITTLE) {
-                    shutIn.forEach(one -> of[one] = WALL);
+                    shutIn.all().forEach(one -> of[one] = WALL);
                 }
             }
         }
         closed();
     }
 
-    /** The number of the region a spot is in, or -1 where it is in none. */
-    int number(final Spot spot) {
-        final Spot here = ground.said(spot);
-        return ground.covers(here) ? Math.max(0, of[ground.cell(here)]) - 1 : -1;
+    /** Whose each cell is, with no more of the ground than where it is. */
+    Cells cells() {
+        return new Cells((int) Math.round(ground.north() * Cells.TO_A_DEGREE), (int) Math.round(ground.west()
+                * Cells.TO_A_DEGREE), ground.rows(), ground.columns(), of);
     }
 
     private void wall(final Border border) {
@@ -73,14 +71,15 @@ record Filled(Ground ground, Study study, byte[] of, List<String> gaps) {
             }
         } else if (of[seed] != 0) {
             gaps.add(region.name() + " has a seed " + (of[seed] == SEA ? "in the sea" : "on a border"));
-        } else if (spread(seed, (byte) (number + 1)).stream().anyMatch(ground::edge)) {
+        } else if (spread(seed, (byte) (number + 1)).all().anyMatch(ground::edge)) {
             gaps.add(region.name() + " runs out of the study");
         }
     }
 
     /** All that is joined to a cell taken, and which cells those are. */
-    private List<Integer> spread(final int from, final byte taken) {
-        final List<Integer> all = new ArrayList<>(List.of(from));
+    private Reached spread(final int from, final byte taken) {
+        final Reached all = new Reached();
+        all.add(from);
         of[from] = taken;
         for (int next = 0; next < all.size(); next++) {
             final int cell = all.get(next);
@@ -97,14 +96,14 @@ record Filled(Ground ground, Study study, byte[] of, List<String> gaps) {
 
     /** The cells under the borders, and what little is shut in between two of them, given to the nearest region. */
     private void closed() {
-        final Deque<Integer> next = new ArrayDeque<>();
+        final Reached next = new Reached();
         for (int cell = 0; cell < of.length; cell++) {
-            if (of[cell] > 0) {
+            if (of[cell] > 0 && byWall(cell)) {
                 next.add(cell);
             }
         }
-        while (!next.isEmpty()) {
-            final int cell = next.remove();
+        for (int one = 0; one < next.size(); one++) {
+            final int cell = next.get(one);
             for (final int[] way : FOUR) {
                 final int beside = ground.beside(cell, way[0], way[1]);
                 if (beside >= 0 && of[beside] == WALL) {
@@ -113,5 +112,15 @@ record Filled(Ground ground, Study study, byte[] of, List<String> gaps) {
                 }
             }
         }
+    }
+
+    private boolean byWall(final int cell) {
+        for (final int[] way : FOUR) {
+            final int beside = ground.beside(cell, way[0], way[1]);
+            if (beside >= 0 && of[beside] == WALL) {
+                return true;
+            }
+        }
+        return false;
     }
 }

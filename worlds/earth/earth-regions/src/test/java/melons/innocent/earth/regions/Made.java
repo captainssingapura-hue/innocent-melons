@@ -16,7 +16,7 @@ import java.util.stream.IntStream;
  * about 10 degrees east, as high as they get within some 9 km, a plain that falls to the east of it, and a river that
  * winds down the plain about 1 degree north.
  */
-record Made() implements Relief {
+public record Made() implements Relief {
 
     /** How far east the foot of the mountains is, so far north. */
     double foot(final double north) {
@@ -46,13 +46,13 @@ record Made() implements Relief {
     }
 
     /** A region of that name with its seed there. */
-    Region region(final String name, final double north, final double east) {
+    public Region region(final String name, final double north, final double east) {
         return new Region(name, "own", List.of(new Spot(north, east)), "none", new Climate(0, 0, 0, 0), "none", List.of(
                 "hills"), List.of(), 0x806040);
     }
 
     /** A border through spots, each its degrees north and then its degrees east. */
-    Border border(final String name, final Follows follows, final double... northEast) {
+    public Border border(final String name, final Follows follows, final double... northEast) {
         return new Border(name, follows, follows == Follows.GRADUAL ? 50 : 0, IntStream.range(0, northEast.length / 2)
                 .mapToObj(one -> new Spot(northEast[2 * one], northEast[2 * one + 1])).toList());
     }
@@ -61,7 +61,7 @@ record Made() implements Relief {
      * Mountains, and the plain in two by the river, all shut in by an edge: the foot and the river drawn straight and
      * some way off.
      */
-    Study study() {
+    public Study study() {
         return new Study("made up", "nothing", new Spot(1, 10), 500, List.of(border("edge", Follows.EDGE, 2.5, 10.2,
                 2.5, 8, -0.5, 8, -0.5, 10.2, -0.5, 12, 0.8, 12, 2.5, 12, 2.5, 10.2), border("foot", Follows.FOOT, 2.5,
                 10.2, 1.2, 10.2, -0.5, 10.2), border("river", Follows.RIVER, 1.2, 10.2, 0.8, 12)), List.of(

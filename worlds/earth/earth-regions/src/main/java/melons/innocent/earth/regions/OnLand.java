@@ -15,7 +15,8 @@ public final class OnLand implements Tint {
     private static final int OPAQUE = 0xff000000;
 
     private final Study study;
-    private final Filled filled;
+    private final Cells cells;
+    private final List<String> gaps;
 
     /** {@code drawn} on an Earth as high as {@code relief}, which is to be known. This takes a second or so. */
     public OnLand(final Study drawn, final Relief relief) {
@@ -24,7 +25,16 @@ public final class OnLand implements Tint {
         }
         final Ground ground = new Ground(drawn, relief);
         this.study = new Fitted(ground).of(drawn);
-        this.filled = new Filled(ground, study);
+        final Filled filled = new Filled(ground, study);
+        this.cells = filled.cells();
+        this.gaps = List.copyOf(filled.gaps());
+    }
+
+    /** One found before, with nothing wrong with it: {@code study} brought to the land, and whose each cell is. */
+    public OnLand(final Study study, final Cells cells) {
+        this.study = study;
+        this.cells = cells;
+        this.gaps = List.of();
     }
 
     /** The study with its borders brought to the land. */
@@ -34,13 +44,18 @@ public final class OnLand implements Tint {
 
     /** The region a spot is in, where it is in one. */
     public Optional<Region> at(final Spot spot) {
-        final int number = filled.number(spot);
+        final int number = cells.number(spot);
         return number < 0 ? Optional.empty() : Optional.of(study.regions().get(number));
     }
 
     /** What is wrong with its borders, in words: regions that run together, or out of the study. */
     public List<String> gaps() {
-        return List.copyOf(filled.gaps());
+        return gaps;
+    }
+
+    /** Whose each cell of the land round it is. */
+    public Cells cells() {
+        return cells;
     }
 
     /** The colour of the region there. */
