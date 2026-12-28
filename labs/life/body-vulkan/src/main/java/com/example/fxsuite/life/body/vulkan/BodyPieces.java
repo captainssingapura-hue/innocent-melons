@@ -16,7 +16,7 @@ import com.example.fxsuite.life.body.muscle.MuscleBody;
 import com.example.fxsuite.life.body.wear.Boots;
 import com.example.fxsuite.life.body.wear.Garment;
 import com.example.fxsuite.life.body.wear.Plate;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import com.example.fxsuite.texture.materials.Material;
 import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.vulkan.form.Mesh;
@@ -59,12 +59,12 @@ public final class BodyPieces {
     public enum Coat { ARMOUR, GLASS, LEATHER, SOLE }
 
     /** A thing worn as the body is bound, of {@code kind}, a hard piece moving with its part, {@code bone}, in coat. */
-    public record Worn(Leaf<?> kind, Coat coat, Bone bone) {
+    public record Worn(Concrete kind, Coat coat, Bone bone) {
     }
 
     /** {@code helmet}, made in the head's frame, on the body {@code bound} holds: its shell, and its visor in glass. */
     public List<Worn> worn(final Rig bound, final Helmet.Made helmet) {
-        final Leaf<?> kind = new Wearables.Helmet();
+        final Concrete kind = new Wearables.Helmet();
         return List.of(new Worn(kind, Coat.ARMOUR, worn(Part.HEAD, placed(bound.frame(Part.HEAD), helmet.shell()))),
                 new Worn(kind, Coat.GLASS, worn(Part.HEAD, placed(bound.frame(Part.HEAD), helmet.visor()))));
     }
@@ -101,7 +101,7 @@ public final class BodyPieces {
     }
 
     /** A thing worn of cloth, of {@code kind}, posed as the body is: {@code piece}. */
-    public record Cloth(Leaf<?> kind, Piece piece) {
+    public record Cloth(Concrete kind, Piece piece) {
     }
 
     /** {@code garment}, its points at {@code at}, three numbers each, shown however deep the body is drawn. */

@@ -7,7 +7,7 @@ import com.example.fxsuite.life.body.Detail;
 import com.example.fxsuite.life.body.Paint;
 import com.example.fxsuite.life.body.RobotDesign;
 import com.example.fxsuite.life.body.RobotParts;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The robots' recipes: one for every robot of the figures' tree, each dear at every resolution it is made at, its
+ * The robots' recipes: one for every robot there is, each dear at every resolution it is made at, its
  * boots wanting the model's skin made first. A robot's pieces kept, read back as they were made, each its part, its
  * paint and its surface.
  */
@@ -27,8 +27,8 @@ class RobotRecipesTest {
 
     @Test
     void everyRobotHasARecipeDearAtEveryResolution() {
-        for (final Leaf<?> robot : Figures.TREE.under(new Figures.Robot())) {
-            assertEquals(robot, recipes.of(robot).leaf());
+        for (final Concrete robot : List.of(new Figures.FramedRobot(), new Figures.ShelledRobot())) {
+            assertEquals(robot, recipes.of(robot).thing());
             for (final Resolution r : recipes.of(robot).offered()) {
                 assertTrue(recipes.of(robot).dear(r), robot.title() + ", " + r.named());
             }

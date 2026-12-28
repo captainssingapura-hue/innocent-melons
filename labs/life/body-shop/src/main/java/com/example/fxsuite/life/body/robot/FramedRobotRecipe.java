@@ -9,7 +9,7 @@ import com.example.fxsuite.life.body.Paint;
 import com.example.fxsuite.life.body.Proportions;
 import com.example.fxsuite.life.body.RobotDesign;
 import com.example.fxsuite.life.body.RobotParts;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import com.example.fxsuite.taxonomy.Taxonomy;
 
 import java.util.ArrayList;
@@ -41,7 +41,7 @@ public final class FramedRobotRecipe implements Recipe {
     }
 
     @Override
-    public Leaf<?> leaf() {
+    public Concrete thing() {
         return new Figures.FramedRobot();
     }
 
@@ -57,7 +57,7 @@ public final class FramedRobotRecipe implements Recipe {
 
     @Override
     public String madeBy() {
-        return pieces.madeBy(leaf().title());
+        return pieces.madeBy(thing().title());
     }
 
     @Override

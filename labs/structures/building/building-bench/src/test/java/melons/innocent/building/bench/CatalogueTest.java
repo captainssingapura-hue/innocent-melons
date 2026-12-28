@@ -26,10 +26,10 @@ class CatalogueTest {
     private final Catalogue catalogue = new Catalogue();
 
     @Test
-    void eachALeafOfWhatIsMadeBuiltWithNothingWrongDrawn() {
+    void eachOfAKindOfWhatIsMadeBuiltWithNothingWrongDrawn() {
         assertEquals(14, catalogue.offered().size());
         for (final Offered offered : catalogue.offered()) {
-            assertTrue(Made.TREE.has(offered.thing()), offered.title() + " in the taxonomy of what is made");
+            assertTrue(Made.TREE.has(offered.thing().kind()), offered.title() + " in the taxonomy of what is made");
             final Structure built = offered.built(offered.sample());
             assertEquals(List.of(), built.problems(), offered.title());
             assertTrue(new Facets(built.solids(), 10).triangles() > 0, offered.title() + " drawn");

@@ -15,7 +15,7 @@ import com.example.fxsuite.life.body.RobotParts;
 import com.example.fxsuite.life.body.robot.RobotHands;
 import com.example.fxsuite.life.body.robot.RobotRecipes;
 import com.example.fxsuite.life.body.vulkan.Sheet;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,8 +45,8 @@ public final class AvatarMaker {
     }
 
     /** The kinds of figure it makes, in the order it makes them. */
-    public List<Leaf<?>> batch() {
-        return recipes.all().stream().<Leaf<?>>map(Recipe::leaf).toList();
+    public List<Concrete> batch() {
+        return recipes.all().stream().map(Recipe::thing).toList();
     }
 
     /** Each of the batch made or taken as baked, in turn, and given to {@code made} as it is, each step told. */
@@ -55,7 +55,7 @@ public final class AvatarMaker {
         final RobotHands hands = new RobotHands();
         for (final Recipe r : recipes.all()) {
             final List<Piece> kept = baker.pieces(r, Resolution.FINE, told);
-            made.accept(new Avatar(r.leaf(), bound, pieces(recipes.pieces().made(kept)),
+            made.accept(new Avatar(r.thing(), bound, pieces(recipes.pieces().made(kept)),
                     fingers(hands.fingers(kept))));
         }
     }
@@ -89,7 +89,7 @@ public final class AvatarMaker {
      * What {@code kind}'s pieces are of, each drawn in a coat of its own ({@link Paintwork}), in the order they are
      * offered: a shelled robot's shell first; every robot's panels, visor, frame, housings and rods.
      */
-    public List<Paint> roles(final Leaf<?> kind) {
+    public List<Paint> roles(final Concrete kind) {
         final List<Paint> robot = List.of(Paint.PANEL, Paint.VISOR, Paint.FRAME, Paint.HOUSING, Paint.ROD,
                 Paint.BOOT, Paint.SOLE);
         if (kind instanceof Figures.ShelledRobot) {

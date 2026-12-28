@@ -3,7 +3,7 @@ package com.example.fxsuite.building.spec;
 import com.example.fxsuite.building.Spec;
 import com.example.fxsuite.historian.Civilization;
 import com.example.fxsuite.historian.Era;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 
 /**
  * What anything built as a frame of bays under a roof is built from: so many bays along its front, each so wide, so
@@ -14,7 +14,7 @@ import com.example.fxsuite.taxonomy.Leaf;
  * @param <C> whose
  * @param <E> when
  */
-public interface Framed<T extends Leaf<?>, C extends Civilization, E extends Era<? super C>> extends Spec<T, C, E> {
+public interface Framed<T extends Concrete, C extends Civilization, E extends Era<? super C>> extends Spec<T, C, E> {
 
     /** How many bays wide it is along its front. */
     int bays();

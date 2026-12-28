@@ -4,7 +4,7 @@ import com.example.fxsuite.existence.Made;
 import com.example.fxsuite.historian.Civilization;
 import com.example.fxsuite.historian.Era;
 import com.example.fxsuite.historian.Years;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 
 import java.time.Year;
 import java.util.ArrayList;
@@ -31,7 +31,7 @@ public final class Atlas<C extends Civilization, E extends Era<? super C>> {
     private final List<Fixture> fixtures = new ArrayList<>();
 
     /** One thing on the map: what it is called, where it stands and which way it faces, what it is, and it built. */
-    public record Fixture(String name, double x, double z, double yaw, Leaf<?> thing, Civilization civilization,
+    public record Fixture(String name, double x, double z, double yaw, Concrete thing, Civilization civilization,
                           Era<?> era, Structure structure) {
     }
 
@@ -65,7 +65,7 @@ public final class Atlas<C extends Civilization, E extends Era<? super C>> {
     }
 
     /** {@code impl} bound: of the map's own civilization and era, so what it makes is of the map's time. */
-    public <T extends Leaf<?>, S extends Spec<T, C, E>> Maker<S> with(final ThingImpl<T, C, E, S> impl) {
+    public <T extends Concrete, S extends Spec<T, C, E>> Maker<S> with(final ThingImpl<T, C, E, S> impl) {
         return maker(impl);
     }
 
@@ -73,12 +73,12 @@ public final class Atlas<C extends Civilization, E extends Era<? super C>> {
      * {@code impl} bound, of any civilization and era: what was built before the map's year and stands in it still,
      * or was built by others. That its era had begun by the map's year is checked ({@link #problems}).
      */
-    public <T extends Leaf<?>, D extends Civilization, F extends Era<? super D>, S extends Spec<T, D, F>>
+    public <T extends Concrete, D extends Civilization, F extends Era<? super D>, S extends Spec<T, D, F>>
             Maker<S> standing(final ThingImpl<T, D, F, S> impl) {
         return maker(impl);
     }
 
-    private <T extends Leaf<?>, D extends Civilization, F extends Era<? super D>, S extends Spec<T, D, F>>
+    private <T extends Concrete, D extends Civilization, F extends Era<? super D>, S extends Spec<T, D, F>>
             Maker<S> maker(final ThingImpl<T, D, F, S> impl) {
         return new Maker<>() {
             @Override
@@ -131,7 +131,7 @@ public final class Atlas<C extends Civilization, E extends Era<? super C>> {
             if (!names.add(f.name())) {
                 problems.add("two things called " + f.name());
             }
-            if (!Made.TREE.leaves().contains(f.thing())) {
+            if (!Made.TREE.has(f.thing().kind())) {
                 problems.add(f.name() + ": " + f.thing().title() + " is nothing made");
             }
             if (f.era().from().isAfter(year)) {

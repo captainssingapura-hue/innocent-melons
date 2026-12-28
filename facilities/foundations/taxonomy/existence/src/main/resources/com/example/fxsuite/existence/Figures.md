@@ -1,20 +1,16 @@
 # Figures
 
-Bodies that move themselves, stand and walk, each seen as one: an avatar, one of a crowd. A figure says what it
-is, never how it is made nor what it is made of.
+Bodies that move themselves, stand and walk, each seen as one: an avatar, one of a crowd. The kinds are by how each goes,
+never by what it is made of or whether it is alive.
 
 ## Figure
 
 A body that moves itself.
 
-## Robot
+## TwoLegged
 
-A machine built as a person is, and moving as one does.
+A body on two legs, upright, balanced over one foot or the other as it goes.
 
-## FramedRobot
+## FourLegged
 
-A robot its frame bare: its bones of metal, its joints in housings, its spine, its chest's cage and its head machined.
-
-## ShelledRobot
-
-A robot its frame covered: a shell of plates over it, one to each part, parted at the joints so that it bends.
+A long body on four legs, level, held up by two of them or more as it goes.

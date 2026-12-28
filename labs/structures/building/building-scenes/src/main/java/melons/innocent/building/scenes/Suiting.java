@@ -1,19 +1,20 @@
 package melons.innocent.building.scenes;
 
 import com.example.fxsuite.existence.Buildings;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.existence.Earthworks;
+import com.example.fxsuite.taxonomy.Concrete;
 import com.example.fxsuite.taxonomy.Node;
 import melons.innocent.testkit.Site;
 
 import java.util.Optional;
 
 /**
- * What ground suits a building, by what kind of building it is: said of the kind itself or of any branch it is under,
- * and the nearest that says one has it. So a kind of building more needs nothing said here.
+ * What ground suits a building: said of its kind, and of the few designs that want another than the rest of their kind,
+ * the nearer having it. So a design more needs nothing said here.
  *
- * @param thing what kind it is
+ * @param thing the design it is
  */
-public record Suiting(Leaf<?> thing) {
+public record Suiting(Concrete thing) {
 
     /** The site it is stood in unless another is chosen. */
     public Site site() {
@@ -22,19 +23,16 @@ public record Suiting(Leaf<?> thing) {
 
     private Optional<Site> said(final Node node) {
         return Optional.ofNullable(switch (node) {
-            case Buildings.House house -> Site.VILLAGE;
-            case Buildings.Farmhouse farmhouse -> Site.VILLAGE;
-            case Buildings.CourtyardHouse house -> Site.VILLAGE;
-            case Buildings.OfficeTower tower -> Site.CITY;
-            case Buildings.HotelTower tower -> Site.CITY;
-            case Buildings.MixedTower tower -> Site.CITY;
-            case Buildings.IconicTower tower -> Site.CITY;
-            case Buildings.Commerce commerce -> Site.VILLAGE;
             case Buildings.Temple temple -> Site.COURT;
             case Buildings.Church church -> Site.PARK;
+            case Buildings.Courthouse courthouse -> Site.CITY;
+            case Buildings.LowBuilding low -> Site.VILLAGE;
+            case Buildings.TallBuilding tall -> Site.CITY;
             case Buildings.Pavilion pavilion -> Site.PARK;
-            case Buildings.Fortification fortification -> Site.EARTH;
-            case Buildings.Infrastructure infrastructure -> Site.EARTH;
+            case Buildings.Shelter shelter -> Site.VILLAGE;
+            case Buildings.GateTower tower -> Site.EARTH;
+            case Buildings.Gateway gateway -> Site.VILLAGE;
+            case Earthworks.Quay quay -> Site.EARTH;
             default -> null;
         });
     }

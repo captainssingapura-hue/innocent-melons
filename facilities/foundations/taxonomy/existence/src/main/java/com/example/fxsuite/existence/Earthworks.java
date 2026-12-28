@@ -43,6 +43,7 @@ public final class Earthworks {
     public record Faced() implements L2<Earthwork> { public Earthwork parent() { return new Earthwork(); } }
     public record Revetment() implements Leaf<Faced> { public Faced parent() { return new Faced(); } }
     public record Seawall() implements Leaf<Faced> { public Faced parent() { return new Faced(); } }
+    public record Quay() implements Leaf<Faced> { public Faced parent() { return new Faced(); } }
 
     // Cultivated: the ground worked to grow crops
     public record Cultivated() implements L2<Earthwork> { public Earthwork parent() { return new Earthwork(); } }

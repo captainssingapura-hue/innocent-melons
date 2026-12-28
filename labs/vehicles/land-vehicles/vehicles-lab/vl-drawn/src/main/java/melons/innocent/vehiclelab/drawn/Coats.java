@@ -1,7 +1,5 @@
 package melons.innocent.vehiclelab.drawn;
 
-import com.example.fxsuite.texture.materials.Material;
-import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.texture.materials.Shades;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
@@ -32,7 +30,7 @@ public final class Coats implements AutoCloseable {
         try {
             final Shades shades = new Shades();
             for (final Coat.Kind kind : Coat.Kind.values()) {
-                looks.put(kind, new Looked(card, new Look(laid, shades.of(material(kind)))));
+                looks.put(kind, new Looked(card, new Look(laid, shades.of(new CoatMaterials().of(kind)))));
             }
         } catch (final RuntimeException refused) {
             close();
@@ -49,24 +47,6 @@ public final class Coats implements AutoCloseable {
     public void drawn(final Pass pass, final Shaped form, final Mat4 at, final Camera camera, final Coat coat) {
         final double[] rgb = coat.rgb();
         looks.get(coat.kind()).drawn(pass, form, at, camera, 1, new Vec3(rgb[0], rgb[1], rgb[2]));
-    }
-
-    /** What the lab has for a finish of {@code kind}. */
-    private Material material(final Coat.Kind kind) {
-        return switch (kind) {
-            case GLOSS_PAINT -> new Materials.GlossPaint();
-            case METALLIC_PAINT -> new Materials.MetallicPaint();
-            case ENAMEL -> new Materials.Enamel();
-            case TITANIUM -> new Materials.Titanium();
-            case GUN_METAL -> new Materials.Gunmetal();
-            case STEEL -> new Materials.Steel();
-            case ALUMINIUM -> new Materials.Aluminium();
-            case BRONZE -> new Materials.Bronze();
-            case GOLD -> new Materials.Gold();
-            case RUBBER -> new Materials.Rubber();
-            case GLASS -> new Materials.Glass();
-            case LAMP -> new Materials.LitPaper();
-        };
     }
 
     @Override

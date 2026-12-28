@@ -28,7 +28,7 @@ final class TrunksInTheWay {
     private long across;
     private long along;
 
-    /** {@code endless}, its samples' trees {@code planted}, its trees {@code grown}, but those that are {@code gone}. */
+    /** {@code endless}, its samples' trees {@code planted}, its trees {@code grown}, but those {@code gone}. */
     TrunksInTheWay(final Endless endless, final List<List<WoodDrawn.Planted>> planted,
                    final List<WoodDrawn.Grown> grown, final BiPredicate<Double, Double> gone) {
         this.endless = endless;
@@ -46,10 +46,9 @@ final class TrunksInTheWay {
         for (long b = along - POSTED; b <= along + POSTED; b++) {
             for (long a = across - POSTED; a <= across + POSTED; a++) {
                 for (final WoodDrawn.Planted tree : endless.placed(a, b, planted.get(endless.sample(a, b)))) {
-                    final double thick = trunks.get(tree.grown()).thick().getFirst() * tree.times();
                     if (!gone.test(tree.placed().at(0, 3), tree.placed().at(2, 3))) {
-                        blocks.add(new Block(tree.placed().at(0, 3), tree.placed().at(2, 3), thick, thick, 0, 0,
-                                trunks.get(tree.grown()).ends().y() * tree.times()));
+                        blocks.add(new Trunk(trunks.get(tree.grown())).at(tree.placed().at(0, 3),
+                                tree.placed().at(2, 3), tree.times()));
                     }
                 }
             }
