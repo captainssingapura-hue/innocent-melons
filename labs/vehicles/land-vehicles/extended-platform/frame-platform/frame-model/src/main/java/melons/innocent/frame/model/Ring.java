@@ -12,7 +12,7 @@ import java.util.List;
  * @param high  how high it is
  * @param round how round its corners are
  */
-record Ring(double wide, double high, double round) {
+public record Ring(double wide, double high, double round) {
 
     /** How many flats a corner is drawn in, and how many pieces its top is, and its bottom. */
     private static final int CORNER = 6;

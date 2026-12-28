@@ -9,17 +9,17 @@ import java.util.function.DoubleFunction;
  * @param first its front end
  * @param last  its back end
  */
-record Run(DoubleFunction<Section> sides, double first, double last) {
+public record Run(DoubleFunction<Section> sides, double first, double last) {
 
     /** How far each side of a place its steepness is taken over. */
     private static final double STEP = 0.01;
 
-    Section at(final double along) {
+    public Section at(final double along) {
         return sides.apply(along);
     }
 
     /** How steeply each side runs at {@code along}. */
-    Section steep(final double along) {
+    public Section steep(final double along) {
         final double ahead = Math.min(first, along + STEP);
         final double behind = Math.max(last, along - STEP);
         return at(ahead).less(at(behind), ahead - behind);
@@ -31,7 +31,7 @@ record Run(DoubleFunction<Section> sides, double first, double last) {
     }
 
     /** What is just inside sheet {@code thick} thick on its top and its bottom: as wide, and lower by both. */
-    Run within(final double thick) {
+    public Run within(final double thick) {
         return new Run(along -> {
             final Section here = at(along);
             final Section steep = steep(along);

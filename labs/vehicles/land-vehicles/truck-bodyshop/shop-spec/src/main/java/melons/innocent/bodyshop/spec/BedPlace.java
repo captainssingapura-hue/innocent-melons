@@ -1,7 +1,7 @@
 package melons.innocent.bodyshop.spec;
 
-import melons.innocent.frame.spec.BodyMounts;
-import melons.innocent.frame.spec.TruckFrame;
+import melons.innocent.frame.truck.spec.BodyMounts;
+import melons.innocent.frame.truck.spec.TruckFrame;
 
 import java.util.List;
 

@@ -6,7 +6,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
  * An axle on leaf springs seen from its right side: how each spring lies between its hanger and its shackle, and where
  * on it the axle is. Whatever its springs are made of and whatever the axle carries, it goes up and down the same way.
  */
-interface LeafLine {
+public interface LeafLine {
 
     /** How far along the spring it is from its middle to its front eye. */
     double ahead();

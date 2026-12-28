@@ -3,7 +3,7 @@ package melons.innocent.frame.running;
 import melons.innocent.extended.running.Hauler;
 import melons.innocent.extended.running.Road;
 import melons.innocent.extended.running.Vehicle;
-import melons.innocent.frame.spec.FrameSize;
+import melons.innocent.frame.pickup.spec.FrameSize;
 
 import java.util.OptionalDouble;
 

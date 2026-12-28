@@ -11,7 +11,7 @@ import melons.innocent.extended.corner.Hub;
  * @param shaft its shafts
  * @param lock  what locks its hubs to them
  */
-record AxleDrive(Gears gears, Joint joint, Shaft shaft, Lock lock) {
+public record AxleDrive(Gears gears, Joint joint, Shaft shaft, Lock lock) {
 
     /**
      * The pinion and the crown wheel it turns. Their teeth are not drawn.
@@ -24,10 +24,10 @@ record AxleDrive(Gears gears, Joint joint, Shaft shaft, Lock lock) {
      * @param small  how far round at its small one
      * @param bar    how far round its shaft is
      */
-    record Gears(double crown, double face, int teeth, int driven, double big, double small, double bar) {
+    public record Gears(double crown, double face, int teeth, int driven, double big, double small, double bar) {
 
         /** How many times the propeller shaft goes round to the wheels' once. */
-        double ratio() {
+        public double ratio() {
             return (double) teeth / driven;
         }
     }
@@ -42,7 +42,7 @@ record AxleDrive(Gears gears, Joint joint, Shaft shaft, Lock lock) {
      * @param wide  how wide the forks are
      * @param reach how far from the joint's middle they reach
      */
-    record Joint(double apart, double ear, double tip, double cap, double wide, double reach) {
+    public record Joint(double apart, double ear, double tip, double cap, double wide, double reach) {
 
         /** How far from the middle anything of it is, however it turns. */
         double sweep() {
@@ -59,7 +59,7 @@ record AxleDrive(Gears gears, Joint joint, Shaft shaft, Lock lock) {
      * @param sealed how far round the hole at the tube's end is
      * @param hole   how far round the hole through the wheel's carrier is, the fork turning in it
      */
-    record Shaft(double round, double inner, double stub, double sealed, double hole) {
+    public record Shaft(double round, double inner, double stub, double sealed, double hole) {
     }
 
     /**
@@ -71,7 +71,7 @@ record AxleDrive(Gears gears, Joint joint, Shaft shaft, Lock lock) {
      * @param out    how far out of the hub's face it stands
      * @param wheel  how far round the hole in the wheel's centre it stands in is
      */
-    record Lock(Hub.Bore bore, double flange, double cap, double out, double wheel) {
+    public record Lock(Hub.Bore bore, double flange, double cap, double out, double wheel) {
     }
 
     /**
@@ -80,7 +80,7 @@ record AxleDrive(Gears gears, Joint joint, Shaft shaft, Lock lock) {
      * stubs, 8 inches long by one listing, though two say 7.03. The teeth are as many as give the rear axle's 3.73. The
      * rest is chosen.
      */
-    AxleDrive() {
+    public AxleDrive() {
         this(new Gears(12.38, 8.4, 41, 11, 3.95, 2.6, 2.06), new Joint(7.62, 1.35, 2.4, 1.746, 4.6, 5.5),
                 new Shaft(1.905, 1.7, 20.32, 2.5, 6.2), new Lock(new Hub.Bore(2.1, 3.7, 3.6), 5.6, 4.3, 5.4, 6.2));
     }

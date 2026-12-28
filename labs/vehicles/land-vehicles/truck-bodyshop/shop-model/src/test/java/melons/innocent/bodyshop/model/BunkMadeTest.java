@@ -3,7 +3,7 @@ package melons.innocent.bodyshop.model;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.bodyshop.spec.SafetyCell;
-import melons.innocent.frame.spec.CabKind;
+import melons.innocent.frame.truck.spec.CabKind;
 import melons.innocent.parts.core.Shared;
 import melons.innocent.parts.forms.Blocks;
 import org.junit.jupiter.api.Test;

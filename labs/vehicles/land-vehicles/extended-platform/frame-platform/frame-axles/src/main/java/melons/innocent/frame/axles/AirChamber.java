@@ -13,14 +13,14 @@ import java.util.List;
  * @param round how far round it is
  * @param deep  how deep
  */
-record AirChamber(double round, double deep) {
+public record AirChamber(double round, double deep) {
 
     private static final int ROUND = 48;
     /** How thick its sheet is. */
     private static final double SHEET = 0.35;
 
     /** It, from {@code at} in: two dished halves and the ring that clamps them, and where the air comes in. */
-    Mesh mesh(final Vec3 at, final Shapes shapes) {
+    public Mesh mesh(final Vec3 at, final Shapes shapes) {
         final double full = round - 0.6;
         final double half = -deep / 2;
         final double in = full - SHEET;

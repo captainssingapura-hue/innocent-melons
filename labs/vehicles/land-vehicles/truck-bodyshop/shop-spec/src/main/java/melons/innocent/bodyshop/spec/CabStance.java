@@ -1,6 +1,6 @@
 package melons.innocent.bodyshop.spec;
 
-import melons.innocent.frame.spec.CabKind;
+import melons.innocent.frame.truck.spec.CabKind;
 
 /**
  * How a cab stands on a truck's frame, and what of its mounts is its own, said as the right one, in centimetres in the

@@ -15,14 +15,14 @@ import java.util.List;
  * @param out    how far round it is where it stands
  * @param bore   how far round its bore is
  */
-record BumpStop(double length, double out, double bore) {
+public record BumpStop(double length, double out, double bore) {
 
     private static final int ROUND = 24;
     private static final double STOUT = 0.45;
     private static final double SLIM = 0.82;
 
     /** It, standing at {@code from} and reaching {@code way}, {@code room} left for it. */
-    Mesh mesh(final Vec3 from, final Vec3 way, final double room) {
+    public Mesh mesh(final Vec3 from, final Vec3 way, final double room) {
         final double now = Math.min(length, room);
         final double stout = now * STOUT;
         return new Shapes(ROUND).joined(List.of(
@@ -31,7 +31,7 @@ record BumpStop(double length, double out, double bore) {
     }
 
     /** How much of its length is squeezed out of it with {@code room} left: nought where nothing touches it. */
-    double squeezed(final double room) {
+    public double squeezed(final double room) {
         return Math.max(0, 1 - room / length);
     }
 }

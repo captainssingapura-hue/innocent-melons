@@ -9,15 +9,15 @@ package melons.innocent.frame.model;
  * @param bottom its bottom, up
  * @param top    its top
  */
-record Section(double inner, double outer, double bottom, double top) {
+public record Section(double inner, double outer, double bottom, double top) {
 
     /** How wide it is. */
-    double wide() {
+    public double wide() {
         return outer - inner;
     }
 
     /** Halfway up it. */
-    double middle() {
+    public double middle() {
         return (bottom + top) / 2;
     }
 

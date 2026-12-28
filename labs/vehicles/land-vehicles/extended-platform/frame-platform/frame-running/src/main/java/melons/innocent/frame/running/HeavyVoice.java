@@ -2,7 +2,7 @@ package melons.innocent.frame.running;
 
 import melons.innocent.frame.driveline.HeavyPipes;
 import melons.innocent.frame.driveline.PickupEngine;
-import melons.innocent.frame.spec.FrameSize;
+import melons.innocent.frame.pickup.spec.FrameSize;
 import melons.innocent.powertrain.alone.Pipes;
 import melons.innocent.powertrain.petrol.TruckEngines;
 import melons.innocent.powertrain.petrol.running.PipedVoice;

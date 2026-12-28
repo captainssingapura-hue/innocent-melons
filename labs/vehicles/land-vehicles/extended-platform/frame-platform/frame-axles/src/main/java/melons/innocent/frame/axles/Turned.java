@@ -16,9 +16,9 @@ import java.util.List;
  * @param middle  where on the axis its section's nought is
  * @param round   how many flat sides it is round in
  */
-record Turned(List<Spot> section, Vec3 middle, int round) {
+public record Turned(List<Spot> section, Vec3 middle, int round) {
 
-    Turned {
+    public Turned {
         section = List.copyOf(section);
         if (section.size() < 3 || section.stream().anyMatch(s -> s.v() < 0)) {
             throw new IllegalArgumentException("a section, all of it on one side of its axis");
@@ -26,7 +26,7 @@ record Turned(List<Spot> section, Vec3 middle, int round) {
     }
 
     /** It. */
-    Mesh mesh() {
+    public Mesh mesh() {
         final Forming forming = new Forming(middle);
         for (int k = 0; k < section.size(); k++) {
             final Spot a = section.get(k);

@@ -13,38 +13,14 @@
     <artifactId>frame-axles</artifactId>
 
     <description>
-        The axles under a ladder frame, joined to it part to part: the light pickup's front one, its wishbones, its
-        coils round their dampers, its steering, and wheel ends shaped as the GLM's are. No card, no window.
+        What the axles under any ladder frame are made with: housings, gears and floating shafts, how leaves bend and
+        lean, dampers with eyes, and a truck's or a trailer's wheels and hubs. No card, no window.
     </description>
 
     <dependencies>
         <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-existences</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-existences</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-spec</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-model</artifactId>
-        </dependency>
-        <dependency>
             <groupId>melons.innocent.parts</groupId>
             <artifactId>parts-core</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-axles</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-driveline</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.parts</groupId>
@@ -53,6 +29,14 @@
         <dependency>
             <groupId>melons.innocent.vehiclelab</groupId>
             <artifactId>vl-wheels</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-axles</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-existences</artifactId>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

@@ -1,7 +1,7 @@
 package melons.innocent.frame.running;
 
 import melons.innocent.frame.driveline.PickupEngine;
-import melons.innocent.frame.spec.FrameSize;
+import melons.innocent.frame.pickup.spec.FrameSize;
 import melons.innocent.powertrain.alone.EngineAlone;
 import melons.innocent.powertrain.alone.EngineRuns;
 import melons.innocent.powertrain.alone.PowerUnit;

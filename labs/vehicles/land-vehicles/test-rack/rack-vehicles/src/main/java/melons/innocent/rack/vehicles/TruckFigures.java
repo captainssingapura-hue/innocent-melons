@@ -1,6 +1,6 @@
 package melons.innocent.rack.vehicles;
 
-import melons.innocent.frame.spec.TruckFrame;
+import melons.innocent.frame.truck.spec.TruckFrame;
 
 /**
  * What a truck is on the rack, as figures: what each of its wheels carries, the whole of it without a trailer or a

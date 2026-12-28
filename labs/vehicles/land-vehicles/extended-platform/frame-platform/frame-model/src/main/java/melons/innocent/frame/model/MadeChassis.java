@@ -16,6 +16,9 @@ public interface MadeChassis {
     /** Its frame, said as figures. */
     LadderFrame frame();
 
+    /** That, made by itself. */
+    MadeLadder ladder();
+
     /** How its parts are joined. */
     Platform platform();
 

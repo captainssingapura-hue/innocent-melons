@@ -18,7 +18,7 @@ import java.util.function.DoubleUnaryOperator;
  * @param face  how far out the rail's side is, at each place ahead of the crossmember's middle
  * @param side  on the right (1) or the left (-1)
  */
-record EndPlate(double wide, double high, double thick, DoubleUnaryOperator face, int side) {
+public record EndPlate(double wide, double high, double thick, DoubleUnaryOperator face, int side) {
 
     private static final int PIECES = 12;
     /** A bolt's head: from its middle to its corners, how deep it is, and how far its middle is from the edges. */
@@ -27,7 +27,7 @@ record EndPlate(double wide, double high, double thick, DoubleUnaryOperator face
     private static final double FROM_EDGE = 1.4;
 
     /** It and its bolts' heads. */
-    List<Mesh> meshes() {
+    public List<Mesh> meshes() {
         final List<Mesh> all = new ArrayList<>();
         all.add(plate());
         for (final int ahead : List.of(1, -1)) {

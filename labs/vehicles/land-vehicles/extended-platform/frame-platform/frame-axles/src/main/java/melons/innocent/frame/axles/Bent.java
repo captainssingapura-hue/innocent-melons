@@ -12,12 +12,12 @@ import com.example.fxsuite.vulkan.space.Vec3;
  * @param curve   how much it is bent: one over how round; more than nought, its ends up
  * @param clamped how far from its middle it is clamped flat
  */
-record Bent(Vec3 middle, double pitch, double curve, double clamped) {
+public record Bent(Vec3 middle, double pitch, double curve, double clamped) {
 
     private static final double FLAT = 1e-9;
 
     /** Where the place {@code along} it and {@code under} it is. */
-    Vec3 place(final double along, final double under) {
+    public Vec3 place(final double along, final double under) {
         final double side = Math.signum(along);
         final double bent = Math.max(0, Math.abs(along) - clamped);
         final double turn = curve * bent;
@@ -28,13 +28,13 @@ record Bent(Vec3 middle, double pitch, double curve, double clamped) {
     }
 
     /** The way square to it there, upward. */
-    Vec3 up(final double along) {
+    public Vec3 up(final double along) {
         final double turn = curve * Math.max(0, Math.abs(along) - clamped);
         return tipped(-Math.signum(along) * Math.sin(turn), Math.cos(turn));
     }
 
     /** The same, bent {@code other} instead. */
-    Bent curved(final double other) {
+    public Bent curved(final double other) {
         return new Bent(middle, pitch, other, clamped);
     }
 

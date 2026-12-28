@@ -8,6 +8,7 @@ import melons.innocent.parts.forms.Plate;
 import melons.innocent.parts.forms.Shapes;
 import melons.innocent.parts.forms.Sleeve;
 import melons.innocent.parts.forms.Spot;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,10 +22,10 @@ import java.util.List;
  * @param in     where its gears are
  * @param shapes what it is shaped with
  */
-record GearCase(Geared in, Shapes shapes) {
+public record GearCase(Geared in, Shapes shapes) {
 
     /** How thick its walls are. */
-    static final double WALL = 1.2;
+    public static final double WALL = 1.2;
     /** How far out its cover's face is, inside, and how far up and down that reaches. */
     private static final double FLAT = 12.7;
     private static final double TALL = 9.9;
@@ -44,12 +45,12 @@ record GearCase(Geared in, Shapes shapes) {
     private static final double OFF = 0.1;
 
     /** How far off the wall the pinion comes in by is. */
-    double back() {
+    public double back() {
         return BACK * in.big();
     }
 
     /** How far round its nose is inside, where the pinion's bearings are. */
-    double seat() {
+    public double seat() {
         return SEAT * in.big();
     }
 
@@ -59,18 +60,18 @@ record GearCase(Geared in, Shapes shapes) {
     }
 
     /** Where in it its pinion is held. */
-    Vec3 held() {
+    public Vec3 held() {
         return in.nose(back());
     }
 
     /** What the propeller shaft is bolted to, the axle standing. */
-    Flange flange() {
+    public Flange flange() {
         final Vec3 end = in.nose(housing().nose());
         return new Flange(end, end.minus(in.nose(0)).unit());
     }
 
     /** Its forms. */
-    List<Mesh> forms() {
+    public List<Mesh> forms() {
         final List<Mesh> made = new ArrayList<>(List.of(band()));
         made.addAll(open());
         made.addAll(cover());
@@ -78,7 +79,7 @@ record GearCase(Geared in, Shapes shapes) {
     }
 
     /** All but what goes round the crown wheel: the wall the pinion comes in by, its sides and its nose. */
-    List<Mesh> open() {
+    public List<Mesh> open() {
         return List.of(rear(), side(1), side(-1), sleeve(back() + 1, neck(), nose(), seat()),
                 sleeve(neck() - 0.1, housing().nose() - FLANGE - OFF, NECK_ROUND * in.big(), NECK_IN * in.big()));
     }
@@ -87,7 +88,7 @@ record GearCase(Geared in, Shapes shapes) {
         return in.housing();
     }
 
-    double nose() {
+    public double nose() {
         return NOSE * in.big();
     }
 
@@ -97,19 +98,19 @@ record GearCase(Geared in, Shapes shapes) {
     }
 
     /** That, drawn round its outside and back round its inside. */
-    List<Spot> outline() {
+    public List<Spot> outline() {
         final List<Spot> outline = new ArrayList<>(round(0));
         outline.addAll(round(WALL).reversed());
         return outline;
     }
 
     /** How far on from the middle its cover is bolted: behind it, less than nought. */
-    double face() {
+    public double face() {
         return -FLAT * in.big() - WALL;
     }
 
     /** Its outline, {@code within} from its outside, drawn round to the left. */
-    List<Spot> round(final double within) {
+    public List<Spot> round(final double within) {
         final double reach = housing().round() - within;
         final double over = housing().pinion() + nose() - within;
         final double under = housing().pinion() - nose() + within;
@@ -169,7 +170,7 @@ record GearCase(Geared in, Shapes shapes) {
     }
 
     /** Drawn toward the propeller shaft and to the pinion's side, {@code right} of the middle. */
-    Mesh drawn(final List<Spot> outline, final List<List<Spot>> holes, final double right,
+    public Mesh drawn(final List<Spot> outline, final List<List<Spot>> holes, final double right,
                        final double thick) {
         final Vec3 origin = in.at(0, 0, right);
         return new Plate(outline, holes, origin, in.at(1, 0, right).minus(origin),

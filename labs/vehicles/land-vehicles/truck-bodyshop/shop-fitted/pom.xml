@@ -32,11 +32,15 @@
         </dependency>
         <dependency>
             <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-model</artifactId>
+            <artifactId>truck-model</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.frame</groupId>
             <artifactId>frame-axles</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>truck-axles</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.extended</groupId>

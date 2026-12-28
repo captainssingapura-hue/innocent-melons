@@ -1,6 +1,6 @@
 package melons.innocent.bodyshop.spec;
 
-import melons.innocent.frame.spec.CabKind;
+import melons.innocent.frame.truck.spec.CabKind;
 
 import java.util.List;
 

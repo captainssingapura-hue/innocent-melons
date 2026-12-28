@@ -2,10 +2,10 @@ package melons.innocent.rack.vehicles;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.frame.axles.SprungOn;
 import melons.innocent.frame.driveline.Chassis;
 import melons.innocent.frame.driveline.PickupEngine;
-import melons.innocent.frame.spec.PickupFrame;
+import melons.innocent.frame.pickup.axles.SprungOn;
+import melons.innocent.frame.pickup.spec.PickupFrame;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.core.Shared;

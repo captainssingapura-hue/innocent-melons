@@ -68,6 +68,21 @@
             </dependency>
             <dependency>
                 <groupId>melons.innocent.frame</groupId>
+                <artifactId>truck-spec</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>truck-model</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>truck-axles</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
                 <artifactId>frame-truck</artifactId>
                 <version>0.1.0-SNAPSHOT</version>
             </dependency>

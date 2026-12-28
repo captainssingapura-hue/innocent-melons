@@ -3,7 +3,7 @@ package melons.innocent.bodyshop.spec;
 import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.bodyshop.existences.BedParts;
 import melons.innocent.frame.spec.Thicknesses;
-import melons.innocent.frame.spec.TruckFrame;
+import melons.innocent.frame.truck.spec.TruckFrame;
 
 import java.util.Optional;
 

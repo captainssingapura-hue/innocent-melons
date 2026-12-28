@@ -27,6 +27,8 @@
         <!-- Parts, their points, how they are joined, what is put together from them, and where each has got to as it
              moves. No card, no window. -->
         <module>parts-core</module>
+        <!-- What a test looks a part's form over with. For tests alone. -->
+        <module>parts-checks</module>
     </modules>
 
     <dependencyManagement>

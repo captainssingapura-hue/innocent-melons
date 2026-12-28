@@ -20,14 +20,14 @@ import java.util.List;
  * @param held   its figures
  * @param shapes what it is shaped with
  */
-record Shackled(Vec3 pivot, Vec3 eye, double half, Held held, Shapes shapes) {
+public record Shackled(Vec3 pivot, Vec3 eye, double half, Held held, Shapes shapes) {
 
     private static final Vec3 ACROSS = new Vec3(1, 0, 0);
     private static final double GAP = 0.05;
     private static final double PAST = 0.7;
 
     /** It. */
-    Mesh mesh() {
+    public Mesh mesh() {
         final double cheek = half + GAP + held.cheek() / 2;
         final List<Mesh> made = new ArrayList<>();
         for (final int side : List.of(1, -1)) {

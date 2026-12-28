@@ -12,7 +12,7 @@ import melons.innocent.bodyshop.spec.SafetyCell;
 import melons.innocent.extended.existences.ControlParts;
 import melons.innocent.extended.existences.SeatParts;
 import melons.innocent.extended.existences.VehicleParts;
-import melons.innocent.frame.spec.CabKind;
+import melons.innocent.frame.truck.spec.CabKind;
 import melons.innocent.parts.core.Piece;
 import melons.innocent.parts.core.Shared;
 import org.junit.jupiter.params.ParameterizedTest;

@@ -5,7 +5,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.bodyshop.existences.StepParts;
 import melons.innocent.bodyshop.spec.CabStance;
 import melons.innocent.bodyshop.spec.Steps;
-import melons.innocent.frame.spec.TruckFrame;
+import melons.innocent.frame.truck.spec.TruckFrame;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

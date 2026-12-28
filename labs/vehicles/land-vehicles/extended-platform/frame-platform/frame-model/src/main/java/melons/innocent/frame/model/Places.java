@@ -12,13 +12,13 @@ import java.util.TreeSet;
  * @param apart how far apart they are, at most, but for a hole
  * @param holes where the holes are
  */
-record Places(double from, double to, double apart, List<Span> holes) {
+public record Places(double from, double to, double apart, List<Span> holes) {
 
     /** How much sheet is left whole each side of a hole. */
     private static final double BESIDE = 0.4;
 
     /** A hole: where its middle is, and how long it is. */
-    record Span(double middle, double length) {
+    public record Span(double middle, double length) {
 
         private double reach() {
             return length / 2 + BESIDE;
@@ -26,7 +26,7 @@ record Places(double from, double to, double apart, List<Span> holes) {
     }
 
     /** They, in order. */
-    List<Double> all() {
+    public List<Double> all() {
         final TreeSet<Double> all = new TreeSet<>(List.of(from, to));
         final int steps = Math.max(1, (int) Math.ceil((to - from) / apart - 1e-9));
         for (int k = 1; k < steps; k++) {

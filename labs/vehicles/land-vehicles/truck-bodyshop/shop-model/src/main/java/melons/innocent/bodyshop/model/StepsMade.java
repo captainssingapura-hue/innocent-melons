@@ -4,7 +4,7 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.bodyshop.existences.StepParts;
 import melons.innocent.bodyshop.spec.Steps;
-import melons.innocent.frame.spec.StepMounts;
+import melons.innocent.frame.truck.spec.StepMounts;
 import melons.innocent.parts.core.Connection;
 import melons.innocent.parts.core.Group;
 import melons.innocent.parts.core.Joining;

@@ -4,7 +4,7 @@ import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.bodyshop.existences.CabParts;
 import melons.innocent.bodyshop.spec.SafetyCell;
-import melons.innocent.frame.spec.CabKind;
+import melons.innocent.frame.truck.spec.CabKind;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Weighing;
 import org.junit.jupiter.api.Test;

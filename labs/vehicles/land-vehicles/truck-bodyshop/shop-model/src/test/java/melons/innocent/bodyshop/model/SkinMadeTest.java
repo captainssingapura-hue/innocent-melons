@@ -7,7 +7,7 @@ import melons.innocent.bodyshop.spec.Bonnet;
 import melons.innocent.bodyshop.spec.CabSkins;
 import melons.innocent.bodyshop.spec.CabStance;
 import melons.innocent.bodyshop.spec.SafetyCell;
-import melons.innocent.frame.spec.CabKind;
+import melons.innocent.frame.truck.spec.CabKind;
 import melons.innocent.parts.core.Assembled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
