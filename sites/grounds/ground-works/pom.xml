@@ -84,6 +84,11 @@
             <groupId>com.example.fxsuite.texture</groupId>
             <artifactId>tx-materials</artifactId>
         </dependency>
+        <!-- how what is stood on holds -->
+        <dependency>
+            <groupId>com.example.fxsuite.texture</groupId>
+            <artifactId>tx-touch</artifactId>
+        </dependency>
         <dependency>
             <groupId>melons.innocent.core</groupId>
             <artifactId>core-aspects</artifactId>

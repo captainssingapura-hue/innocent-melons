@@ -31,6 +31,7 @@ class LayersTest {
             "tx-stone", List.of("stone"),
             "tx-bench", List.of("bench"),
             "tx-materials", List.of("materials"),
+            "tx-touch", List.of("touch"),
             "tx-lab", List.of("lab"));
 
     @Test
@@ -59,6 +60,14 @@ class LayersTest {
         final List<String> wrong = new ArrayList<>();
         forbid(wrong, "tx-materials", "materials", "org.lwjgl", "javafx.", "com.example.fxsuite.avatar",
                 "com.example.fxsuite.vulkan.device", "com.example.fxsuite.existence");
+        assertEquals(List.of(), wrong);
+    }
+
+    @Test
+    void howTheMaterialsHoldIsToldOfNoCardNoLookAndNoEngineButTheTableItIsFor() throws IOException {
+        final List<String> wrong = new ArrayList<>();
+        forbid(wrong, "tx-touch", "touch", "org.lwjgl", "javafx.", "com.example.fxsuite.avatar",
+                "com.example.fxsuite.vulkan", "melons.innocent.core.driving", "melons.innocent.core.walk");
         assertEquals(List.of(), wrong);
     }
 

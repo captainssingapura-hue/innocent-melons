@@ -3,6 +3,7 @@ package melons.innocent.grounds.works;
 import com.example.fxsuite.avatar.sim.Obstacles;
 import com.example.fxsuite.texture.materials.Surfaced;
 import com.example.fxsuite.vulkan.bake.Gallery;
+import com.example.fxsuite.texture.touch.Touches;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
@@ -19,7 +20,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
-import melons.innocent.core.scene.Underfoot;
+import melons.innocent.core.touch.Touching;
 import melons.innocent.grounds.walk.Casting;
 import melons.innocent.grounds.walk.Edge;
 import melons.innocent.grounds.walk.LandPlace;
@@ -62,6 +63,7 @@ public final class WorksPlace implements Place {
     /** Whether the land's own ground is drawn here: not, where something else draws it. */
     private final boolean ground;
     private final InScene setting;
+    private final Touching touching = new Touches().table();
     /** Where the lead was last, once it has been anywhere. */
     private Optional<Spot> lead = Optional.empty();
     private LandPlace land;
@@ -172,11 +174,9 @@ public final class WorksPlace implements Place {
                 + "; tiles drawn: " + land.drawing() : "");
     }
 
-    /** What the lead stands or drives on, and which thing that is: a line of its own, once there is a lead. */
+    /** What the lead stands or drives on, and how that holds: lines of their own, once there is a lead. */
     private String on() {
-        return lead.map(at -> new Underfoot(setting.scene()).at(at).map(on -> "On " + on.of().map(one -> one.name()
-                .replace('-', ' ')).orElse("nothing known") + ": " + on.path().thing()).orElse("On nothing") + "\n")
-                .orElse("");
+        return lead.map(at -> new Stood(setting.scene(), touching).at(at) + "\n").orElse("");
     }
 
     @Override

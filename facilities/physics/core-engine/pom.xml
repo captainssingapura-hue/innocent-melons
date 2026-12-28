@@ -63,6 +63,8 @@
         <module>core-working</module>
         <!-- What a mover is on: the question it asks of a surface, and the answer its provider gives. -->
         <module>core-surface</module>
+        <!-- What comes of two things touching: how well they hold, asked of lines the core is handed. -->
+        <module>core-touch</module>
         <!-- What a body on legs is doing, and how big it is: sizes and postures typed to a body plan. -->
         <module>core-posture</module>
         <!-- The walking engine: a walker on whatever surface is under it, as an engine in the one shape. -->
