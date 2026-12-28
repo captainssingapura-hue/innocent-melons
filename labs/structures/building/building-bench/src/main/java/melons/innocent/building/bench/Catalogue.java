@@ -27,7 +27,7 @@ import com.example.fxsuite.building.spec.Walling;
 import com.example.fxsuite.building.spec.ShopHouseSpec;
 import com.example.fxsuite.building.spec.StallSpec;
 import com.example.fxsuite.building.spec.WineHouseSpec;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import melons.innocent.building.generic.GenericHouse;
 import melons.innocent.building.generic.GenericPointBlock;
 import melons.innocent.building.generic.GenericSlabBlock;
@@ -81,12 +81,12 @@ public record Catalogue(List<Offered> offered) {
     }
 
     /** Each way {@code thing} is offered built, the first what it is picked as. */
-    public List<Offered> ways(final Leaf<?> thing) {
+    public List<Offered> ways(final Concrete thing) {
         return offered.stream().filter(one -> one.thing().equals(thing)).toList();
     }
 
     /** What is offered to build {@code thing}, if anything is. */
-    public Optional<Offered> of(final Leaf<?> thing) {
+    public Optional<Offered> of(final Concrete thing) {
         return offered.stream().filter(one -> one.thing().equals(thing)).findFirst();
     }
 }

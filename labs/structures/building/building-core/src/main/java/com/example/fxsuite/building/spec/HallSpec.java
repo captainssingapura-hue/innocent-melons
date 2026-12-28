@@ -2,7 +2,7 @@ package com.example.fxsuite.building.spec;
 
 import com.example.fxsuite.historian.Civilization;
 import com.example.fxsuite.historian.Era;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 
 /**
  * A hall of one storey, for whatever it is for: a tea house, a warehouse. The thing, whose and when are all left open:
@@ -16,7 +16,7 @@ import com.example.fxsuite.taxonomy.Leaf;
  * @param <C>     whose
  * @param <E>     when
  */
-public record HallSpec<T extends Leaf<?>, C extends Civilization, E extends Era<? super C>>(int bays, double bay,
+public record HallSpec<T extends Concrete, C extends Civilization, E extends Era<? super C>>(int bays, double bay,
                                                                                          double depth, Roofing roofing)
         implements Framed<T, C, E> {
 

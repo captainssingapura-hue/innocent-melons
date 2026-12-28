@@ -43,6 +43,22 @@ class TaxonomyTest {
         assertTrue(new Failures.Failure().answer(Failures.Retry.class).isEmpty(), "the root says nothing");
     }
 
+    /** A design of a kind of that tree's, written outside it. */
+    private record SlowServer() implements Design<Failures.Timeout> {
+        @Override
+        public Failures.Timeout kind() {
+            return new Failures.Timeout();
+        }
+    }
+
+    @Test
+    void aDesignAnswersAsItsKindDoesAndIsNoNodeOfTheTree() {
+        assertEquals(List.of(new SlowServer(), new Failures.Timeout(), new Failures.Transient(),
+                new Failures.Failure()), new SlowServer().lineage());
+        assertEquals(3, new SlowServer().answer(Failures.Retry.class).orElseThrow().times());
+        assertTrue(!TREE.has(new SlowServer()) && TREE.has(new SlowServer().kind()));
+    }
+
     @Test
     void everythingWrongWithATreeFoundAtOnce() {
         final Map<String, String> meanings = new HashMap<>(MEANINGS);

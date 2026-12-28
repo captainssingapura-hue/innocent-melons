@@ -24,19 +24,19 @@ public final class Baker {
      */
     public List<Piece> pieces(final Recipe recipe, final Resolution resolution, final Consumer<String> told) {
         if (!recipe.offered().contains(resolution)) {
-            throw new IllegalArgumentException(recipe.leaf().title() + " is not made " + resolution.named());
+            throw new IllegalArgumentException(recipe.thing().title() + " is not made " + resolution.named());
         }
         if (!recipe.dear(resolution)) {
             return recipe.made(resolution, told);
         }
-        final Asked asked = new Asked(recipe.tree(), recipe.leaf(), resolution, recipe.madeBy());
+        final Asked asked = new Asked(recipe.tree(), recipe.thing(), resolution, recipe.madeBy());
         final Optional<List<Piece>> kept = shelf.taken(asked);
         if (kept.isPresent()) {
-            told.accept(recipe.leaf().title() + ", " + resolution.named() + ", as baked");
+            told.accept(recipe.thing().title() + ", " + resolution.named() + ", as baked");
             return kept.get();
         }
         final List<Piece> made = recipe.made(resolution, told);
-        told.accept(recipe.leaf().title() + ", " + resolution.named() + (shelf.put(asked, made) ? ", baked"
+        told.accept(recipe.thing().title() + ", " + resolution.named() + (shelf.put(asked, made) ? ", baked"
                 : ", made but not kept"));
         return made;
     }
@@ -48,7 +48,7 @@ public final class Baker {
     public int baked(final Recipe recipe, final Consumer<String> told) {
         int made = 0;
         for (final Resolution r : recipe.offered()) {
-            if (recipe.dear(r) && shelf.taken(new Asked(recipe.tree(), recipe.leaf(), r, recipe.madeBy())).isEmpty()) {
+            if (recipe.dear(r) && shelf.taken(new Asked(recipe.tree(), recipe.thing(), r, recipe.madeBy())).isEmpty()) {
                 pieces(recipe, r, told);
                 made++;
             }

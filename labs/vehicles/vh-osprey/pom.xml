@@ -21,6 +21,23 @@
     </description>
 
     <dependencies>
+        <!-- what is usual of a kind of vehicle, for a design to say where its own figures differ -->
+        <dependency>
+            <groupId>melons.innocent.vehicles</groupId>
+            <artifactId>vh-mocks</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- what there is, said as entries of the catalogue, and the kinds they are of -->
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>fxsuite-catalogue</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>fxsuite-existence</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-drawing</artifactId>

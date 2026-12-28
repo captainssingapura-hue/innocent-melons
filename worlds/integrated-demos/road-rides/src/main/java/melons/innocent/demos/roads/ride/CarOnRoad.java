@@ -1,11 +1,13 @@
 package melons.innocent.demos.roads.ride;
 
+import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.driving.four.Car;
+import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.powertrain.alone.PowerUnit;
-import com.example.fxsuite.vulkan.space.Vec3;
 
 /**
  * Whatever is driven on the road by the car's engine: what it looks like, put together, its front axle's middle on the
@@ -19,8 +21,16 @@ interface CarOnRoad {
     /** What it is seen in. */
     OnShow shown();
 
+    /** Which kind of vehicle it is. */
+    Leaf<?> kind();
+
+    /** Its sheet of figures, which is all any engine goes by. */
+    Sheet sheet();
+
     /** How the car's engine knows it. */
-    Car car();
+    default Car car() {
+        return sheet().car().orElseThrow();
+    }
 
     /** Its engine, and the gearbox behind it. */
     PowerUnit<?> unit();

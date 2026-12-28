@@ -1,22 +1,22 @@
 package com.example.fxsuite.baked;
 
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import com.example.fxsuite.taxonomy.Taxonomy;
 
 import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * How a leaf of a tree is made, at each resolution it may be made at; which of those are dear to make, so kept once
- * made and taken again ({@link Baker}), and which cheap enough to make each time.
+ * How a thing is made, a kind of a tree or a design of one, at each resolution it may be made at; which of those
+ * are dear to make, so kept once made and taken again ({@link Baker}), and which cheap enough to make each time.
  */
 public interface Recipe {
 
-    /** The tree the leaf is of. */
+    /** The tree its kind is of. */
     Taxonomy tree();
 
     /** What it makes. */
-    Leaf<?> leaf();
+    Concrete thing();
 
     /** The resolutions it may be made at. */
     List<Resolution> offered();

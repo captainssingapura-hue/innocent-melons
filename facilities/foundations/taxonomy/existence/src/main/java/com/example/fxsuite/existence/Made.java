@@ -34,16 +34,10 @@ public record Made() implements L0 {
             new Earthworks.Pad(), new Earthworks.Terrace(), new Earthworks.Reclaimed(), new Earthworks.Embankment(),
             new Earthworks.Dike(), new Earthworks.Mound(), new Earthworks.CityWall(), new Earthworks.Cutting(),
             new Earthworks.Ditch(), new Earthworks.Moat(), new Earthworks.Revetment(), new Earthworks.Seawall(),
-            new Earthworks.Field(), new Earthworks.Paddy(),
+            new Earthworks.Quay(), new Earthworks.Field(), new Earthworks.Paddy(),
             // the buildings: what stands on the ground
-            new Buildings.House(), new Buildings.Farmhouse(), new Buildings.CourtyardHouse(),
-            new Buildings.HomesTower(), new Buildings.SlabBlock(), new Buildings.PointBlock(),
-            new Buildings.ShopHouse(), new Buildings.WineHouse(), new Buildings.TeaHouse(),
-            new Buildings.Stall(), new Buildings.Warehouse(), new Buildings.FestiveGateway(),
-            new Buildings.OfficeTower(), new Buildings.HotelTower(), new Buildings.MixedTower(),
-            new Buildings.RepublicPlaza(), new Buildings.Temple(),
-            new Buildings.Church(), new Buildings.Pavilion(), new Buildings.Courthouse(), new Buildings.Quay(),
-            new Buildings.GateTower()),
+            new Buildings.LowBuilding(), new Buildings.TallBuilding(), new Buildings.Shelter(),
+            new Buildings.Gateway()),
             Stream.of(Made.class, Highways.class, Bridges.class, Tunnels.class, Earthworks.class, Buildings.class)
                     .map(Meanings.INSTANCE::beside)
                     .collect(LinkedHashMap<String, String>::new, Map::putAll, Map::putAll));

@@ -1,7 +1,7 @@
 package com.example.fxsuite.existence;
 
+import com.example.fxsuite.taxonomy.Design;
 import com.example.fxsuite.taxonomy.L0;
-import com.example.fxsuite.taxonomy.L1;
 import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.taxonomy.Meanings;
 import com.example.fxsuite.taxonomy.Taxonomy;
@@ -9,10 +9,13 @@ import com.example.fxsuite.taxonomy.Taxonomy;
 import java.util.List;
 
 /**
- * Figures: bodies that move themselves, stand and walk, each seen as one: an avatar, one of a crowd. A figure says what
- * it is, never how it is made nor what it is made of. Only the kinds something has so far been made as are here.
+ * Figures: bodies that move themselves, stand and walk, each seen as one: an avatar, one of a crowd. Its kinds are by
+ * how each goes: on two legs or on four. A figure of either kind may be a person, a robot or a beast; which is its
+ * design's to say, as is how it is made.
  *
- * <p>Each node is a record, its parent in its type; what each means is beside this class, in {@code Figures.md}.
+ * <p>Each node is a record, its parent in its type; what each means is beside this class, in {@code Figures.md}. After
+ * the kinds, the designs of them that more than one module names; they are in no tree, and whoever makes one says in
+ * the catalogue what it is.
  */
 public final class Figures {
 
@@ -20,15 +23,18 @@ public final class Figures {
     }
 
     /** The tree, read once from its leaves. */
-    public static final Taxonomy TREE = new Taxonomy("figures", new Figure(), List.of(new FramedRobot(),
-            new ShelledRobot()), Meanings.INSTANCE.beside(Figures.class));
+    public static final Taxonomy TREE = new Taxonomy("figures", new Figure(), List.of(new TwoLegged(),
+            new FourLegged()), Meanings.INSTANCE.beside(Figures.class));
 
     /** The root. A body that moves itself. */
     public record Figure() implements L0 {
     }
 
-    // Robot: a machine built as a person is, and moving as one does
-    public record Robot() implements L1<Figure> { public Figure parent() { return new Figure(); } }
-    public record FramedRobot() implements Leaf<Robot> { public Robot parent() { return new Robot(); } }
-    public record ShelledRobot() implements Leaf<Robot> { public Robot parent() { return new Robot(); } }
+    // the kinds
+    public record TwoLegged() implements Leaf<Figure> { public Figure parent() { return new Figure(); } }
+    public record FourLegged() implements Leaf<Figure> { public Figure parent() { return new Figure(); } }
+
+    // designs of the two-legged one: robots, each a machine built as a person is
+    public record FramedRobot() implements Design<TwoLegged> { public TwoLegged kind() { return new TwoLegged(); } }
+    public record ShelledRobot() implements Design<TwoLegged> { public TwoLegged kind() { return new TwoLegged(); } }
 }

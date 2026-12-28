@@ -1,6 +1,6 @@
 package com.example.fxsuite.life.body.vulkan;
 
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import com.example.fxsuite.texture.materials.Material;
 import com.example.fxsuite.vulkan.space.Vec3;
 import javafx.scene.Node;
@@ -28,7 +28,7 @@ final class WardrobePanel {
 
     private static final double GAP = 8;
 
-    private final Map<Leaf<?>, CheckBox> wears = new LinkedHashMap<>();
+    private final Map<Concrete, CheckBox> wears = new LinkedHashMap<>();
     private final ChoiceBox<Material> made = new ChoiceBox<>();
     private final ColorPicker colour;
     private final ColorPicker visor;
@@ -36,7 +36,7 @@ final class WardrobePanel {
 
     /** The wardrobe, showing {@code first} to begin with. */
     WardrobePanel(final WornShown first) {
-        for (final Leaf<?> k : first.kinds()) {
+        for (final Concrete k : first.kinds()) {
             final CheckBox box = new CheckBox(k.title());
             box.setSelected(first.wears(k));
             wears.put(k, box);
@@ -70,7 +70,7 @@ final class WardrobePanel {
 
     /** What it shows now. */
     WornShown shown() {
-        final List<Leaf<?>> on = new ArrayList<>();
+        final List<Concrete> on = new ArrayList<>();
         wears.forEach((k, box) -> {
             if (box.isSelected()) {
                 on.add(k);

@@ -72,6 +72,10 @@ A river's or a canal's bank faced in stone.
 
 A wall of stone or concrete holding the land against the sea.
 
+## Quay
+
+A bank made to moor at and to load from.
+
 ## Cultivated
 
 Ground worked to grow crops.

@@ -1,10 +1,16 @@
 package melons.innocent.demos.roads.ride;
 
+import com.example.fxsuite.existence.Vehicles;
+import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.space.Vec3;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import melons.innocent.core.driving.four.Car;
 import melons.innocent.core.driving.four.Wheels;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.vehicles.Sheet;
+import melons.innocent.core.vehicles.Tyre;
 import melons.innocent.extended.running.Works;
 import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
@@ -21,6 +27,7 @@ import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Assembly;
 import melons.innocent.powertrain.alone.PowerUnit;
 import melons.innocent.powertrain.petrol.EngineRange;
+import melons.innocent.vehicles.mocks.Sheets;
 
 /**
  * The GLM large SUV as the road's car has it: put together as its test drive puts it, its V6 in its bay, seen in its
@@ -39,9 +46,11 @@ import melons.innocent.powertrain.petrol.EngineRange;
  * @param finishes    what it is seen in
  * @param saloon      whether it is the retro saloon, and not the large SUV
  * @param unit        its engine, and the gearbox behind it
+ * @param sheet       its figures: its own wheelbase, track, tyres, length, width and height, its springs, brakes and
+ *                    weight as estimated here, and what else is usual of its kind
  */
 record GlmCar(Assembled built, Proportions proportions, BodyFigures body, Finishes finishes, boolean saloon,
-              PowerUnit<?> unit) implements CarOnRoad {
+              PowerUnit<?> unit, Sheet sheet) implements CarOnRoad {
 
     private static final double CM = 100;
 
@@ -63,16 +72,36 @@ record GlmCar(Assembled built, Proportions proportions, BodyFigures body, Finish
         final BodyFigures body = saloon ? new Santana().figures() : new BodyFigures();
         final GlmPlatform platform = saloon ? new Santana().platform(bay) : new GlmPlatform(proportions, body, bay);
         this(new Assembly(platform.platform()).assembled(), proportions, body, saloon ? new Santana().finishes()
-                : new Finishes(), saloon, unit);
+                : new Finishes(), saloon, unit, new Figured(proportions, body, saloon).sheet());
     }
 
-    /** How the car's engine knows it: its own wheelbase, track, length and width, the rest the engine's estimates. */
+    /**
+     * Its figures put together.
+     *
+     * @param proportions its axles, wheels and tyres
+     * @param body        its body's figures
+     * @param saloon      whether it is the retro saloon
+     */
+    private record Figured(Proportions proportions, BodyFigures body, boolean saloon) {
+
+        /** How low its body is over the road: the platform's own floor, estimated. */
+        private static final double LOW = 0.2;
+
+        Sheet sheet() {
+            final Car of = saloon ? new Car(1_650, 0.52, 2.9, 1.6, 0.58, Wheels.ALL, 1.05, 0.12, 0.64, 11.5, 36_000,
+                    34_000, 48_000, 30_000, 0.65, 4.9, Math.toRadians(36), 2, 6, 0.13, 0.9) : new Car();
+            final Sheet usual = new Sheets().of(saloon ? new Vehicles.RoadCar() : new Vehicles.OffRoadCar());
+            final double half = body.wide() / 2 / CM;
+            return usual.taking(of.framed(proportions.wheelbase() / CM, proportions.track() / CM))
+                    .on(List.of(new Tyre(proportions.tyre() / CM, proportions.width() / 1_000)))
+                    .within(new Spot(-half, LOW, -(proportions.wheelbase() + body.tail()) / CM),
+                            new Spot(half, body.roof() / CM, body.nose() / CM));
+        }
+    }
+
     @Override
-    public Car car() {
-        final Car of = saloon ? new Car(1_650, 0.52, 2.9, 1.6, 0.58, Wheels.ALL, 1.05, 0.12, 0.64, 11.5, 36_000,
-                34_000, 48_000, 30_000, 0.65, 4.9, Math.toRadians(36), 2, 6, 0.13, 0.9) : new Car();
-        return of.framed(proportions.wheelbase() / CM, proportions.track() / CM).sized((body.nose()
-                + proportions.wheelbase() + body.tail()) / CM, body.wide() / 2 / CM);
+    public Leaf<?> kind() {
+        return saloon ? new Vehicles.RoadCar() : new Vehicles.OffRoadCar();
     }
 
     /** How it is seen: in its own finishes, nothing hidden. */

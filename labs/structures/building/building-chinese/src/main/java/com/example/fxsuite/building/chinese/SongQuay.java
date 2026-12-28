@@ -8,7 +8,7 @@ import com.example.fxsuite.building.Structure;
 import com.example.fxsuite.building.Structure.Part;
 import com.example.fxsuite.building.Timbers;
 import com.example.fxsuite.building.spec.QuaySpec;
-import com.example.fxsuite.existence.Buildings;
+import com.example.fxsuite.existence.Earthworks;
 import com.example.fxsuite.existence.Elements;
 import com.example.fxsuite.existence.Spaces;
 import com.example.fxsuite.existence.Uses;
@@ -28,7 +28,7 @@ import java.util.stream.IntStream;
  * <p>Estimates: its face 60 cm thick, its deck reaching 70 cm back behind its line, its posts 60 cm high and 4 m apart,
  * its steps 1.5 m wide, each no higher than 18 cm and 30 cm deep, its landings 1.5 m long.
  */
-public final class SongQuay implements NorthernSongImpl<Buildings.Quay, QuaySpec<Chinese, ChineseEras.NorthernSong>> {
+public final class SongQuay implements NorthernSongImpl<Earthworks.Quay, QuaySpec<Chinese, ChineseEras.NorthernSong>> {
 
     private static final Timbers TIMBERS = Timbers.INSTANCE;
 
@@ -47,8 +47,8 @@ public final class SongQuay implements NorthernSongImpl<Buildings.Quay, QuaySpec
     static final double LANDING = 150;
 
     @Override
-    public Buildings.Quay thing() {
-        return new Buildings.Quay();
+    public Earthworks.Quay thing() {
+        return new Earthworks.Quay();
     }
 
     /** How many steps down to {@code s}'s landings. */

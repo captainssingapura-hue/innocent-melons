@@ -3,7 +3,7 @@ package com.example.fxsuite.life.body.vulkan;
 import com.example.fxsuite.life.body.BodyGroup;
 import com.example.fxsuite.life.body.Layer;
 import com.example.fxsuite.life.body.skin.Skins;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import com.example.fxsuite.texture.materials.Material;
 import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -48,7 +48,7 @@ public record FirstShown() {
                 + "pauldron,couter,vambrace,gauntlet,fauld,cuisse,poleyn,greave,sabaton,tights,briefs")
                 .toLowerCase(Locale.ROOT).split(","))
                 .map(String::trim).toList();
-        final List<Leaf<?>> on = plain.kinds().stream().filter(k -> named.contains(k.name())).toList();
+        final List<Concrete> on = plain.kinds().stream().filter(k -> named.contains(k.name())).toList();
         final String made = System.getProperty("body.armour.material", "").toLowerCase(Locale.ROOT);
         Material m = plain.material();
         for (final Material offered : plain.offered()) {

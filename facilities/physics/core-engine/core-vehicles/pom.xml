@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.core</groupId>
+        <artifactId>core-engine</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>core-vehicles</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        A vehicle as any engine goes by it: its sheet of figures, and nothing of any model. How heavy it is, empty and
+        laden, and how high its middle; what holds it up, wheels on their axles, tracks, a hull or rotors, each where
+        it is; what drives it; and the boxes it is run into as. A car's engine and a motorcycle's are each given
+        what they go by from it. No sheet of any one kind of vehicle is here: whoever knows the kinds has those.
+    </description>
+
+    <dependencies>
+        <!-- what the driving engines go by, which is worked out from a sheet -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-driving</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- the box round a thing -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-index</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

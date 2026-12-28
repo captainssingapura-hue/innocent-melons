@@ -85,6 +85,11 @@ public final class Faceted implements Form {
         return square;
     }
 
+    /** Its faces, each its corners in order round it, to the left seen from outside, as it is asked by them. */
+    public List<List<Spot>> faces() {
+        return faces.stream().map(Face::corners).toList();
+    }
+
     /** The box round it. */
     public Bounds bounds() {
         return bounds;

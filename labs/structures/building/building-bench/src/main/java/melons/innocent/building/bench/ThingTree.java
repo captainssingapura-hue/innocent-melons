@@ -1,6 +1,7 @@
 package melons.innocent.building.bench;
 
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.catalogue.Entry;
+import com.example.fxsuite.taxonomy.Concrete;
 import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.taxonomy.Taxonomy;
 import javafx.scene.control.TextField;
@@ -18,10 +19,10 @@ import java.util.function.Consumer;
 
 /**
  * What can be built, as a tree of the taxonomy of what is made: only the branches that lead to a thing the catalogue
- * offers, each thing a leaf under its own lineage; and above it a field to search it by, a thing kept if its name or
- * what it means has what is typed in it, or what any way it is offered built is called, and the branches it is under
- * kept with it. Picking a thing offered tells whoever asked: the first way it is built that the search finds by name,
- * or the first of all. Made and used on JavaFX's thread.
+ * offers, each thing under its own lineage, a design under its kind; and above it a field to search it by, a thing kept
+ * if its name or what its kind means has what is typed in it, or what any way it is offered built is called, and the
+ * branches it is under kept with it. Picking a thing offered tells whoever asked: the first way it is built that the
+ * search finds by name, or the first of all. Made and used on JavaFX's thread.
  */
 public final class ThingTree {
 
@@ -29,6 +30,7 @@ public final class ThingTree {
     private final Catalogue catalogue;
     private final TreeView<Node> view = new TreeView<>();
     private final TextField search = new TextField();
+    private final List<Entry> said = new BuildingsCatalogued().entries();
 
     /** The tree of {@code taxonomy}'s things {@code catalogue} offers, each picked told to {@code picked}. */
     public ThingTree(final Taxonomy taxonomy, final Catalogue catalogue, final Consumer<Offered> picked) {
@@ -45,9 +47,9 @@ public final class ThingTree {
             }
         });
         view.getSelectionModel().selectedItemProperty().addListener((property, was, now) -> {
-            if (now != null && now.getValue() instanceof Leaf<?> leaf) {
-                catalogue.ways(leaf).stream().filter(way -> called(way, search.getText())).findFirst()
-                        .or(() -> catalogue.of(leaf)).ifPresent(picked);
+            if (now != null && now.getValue() instanceof Concrete thing) {
+                catalogue.ways(thing).stream().filter(way -> called(way, search.getText())).findFirst()
+                        .or(() -> catalogue.of(thing)).ifPresent(picked);
             }
         });
         filled("");
@@ -57,6 +59,11 @@ public final class ThingTree {
     public VBox node() {
         VBox.setVgrow(view, Priority.ALWAYS);
         return new VBox(6, search, view);
+    }
+
+    /** Whether {@code node} is itself offered, and not only over what is. */
+    private boolean offered(final Node node) {
+        return node instanceof Concrete thing && catalogue.of(thing).isPresent();
     }
 
     /** Whether {@code way} is called something with {@code text} in it. */
@@ -72,7 +79,7 @@ public final class ThingTree {
         final String wanted = name.strip().toLowerCase(Locale.ROOT);
         for (int row = 0; row < view.getExpandedItemCount() && !wanted.isEmpty(); row++) {
             final Node node = view.getTreeItem(row).getValue();
-            if (node instanceof Leaf<?> && spoken(node).toLowerCase(Locale.ROOT).startsWith(wanted)) {
+            if (offered(node) && spoken(node).toLowerCase(Locale.ROOT).startsWith(wanted)) {
                 view.getSelectionModel().select(row);
                 return;
             }
@@ -86,7 +93,7 @@ public final class ThingTree {
     /** The first thing offered, picked. */
     public void first() {
         for (int row = 0; row < view.getExpandedItemCount(); row++) {
-            if (view.getTreeItem(row).getValue() instanceof Leaf<?>) {
+            if (offered(view.getTreeItem(row).getValue())) {
                 view.getSelectionModel().select(row);
                 return;
             }
@@ -99,7 +106,7 @@ public final class ThingTree {
         final TreeItem<Node> root = new TreeItem<>(taxonomy.root());
         final Map<Node, TreeItem<Node>> items = new HashMap<>(Map.of(taxonomy.root(), root));
         for (final Offered offered : catalogue.offered()) {
-            final Leaf<?> thing = offered.thing();
+            final Concrete thing = offered.thing();
             if (wanted.isEmpty() || found(thing, wanted)) {
                 final List<Node> lineage = thing.lineage().reversed();
                 TreeItem<Node> under = root;
@@ -118,11 +125,13 @@ public final class ThingTree {
     }
 
     /**
-     * Whether {@code thing}'s name, or what it means, or any of the branches it is under, or a way it is built, has
-     * {@code wanted}.
+     * Whether {@code thing}'s name, or what is said of it, or any of the branches it is under, or a way it is built,
+     * has {@code wanted}.
      */
-    private boolean found(final Leaf<?> thing, final String wanted) {
-        if (catalogue.ways(thing).stream().anyMatch(way -> called(way, wanted))) {
+    private boolean found(final Concrete thing, final String wanted) {
+        if (catalogue.ways(thing).stream().anyMatch(way -> called(way, wanted))
+                || said.stream().anyMatch(entry -> entry.design().equals(thing)
+                        && entry.said().toLowerCase(Locale.ROOT).contains(wanted))) {
             return true;
         }
         for (final Node node : thing.lineage()) {

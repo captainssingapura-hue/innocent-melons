@@ -3,7 +3,7 @@ package melons.innocent.building.scenes;
 import com.example.fxsuite.avatar.build.Solid;
 import com.example.fxsuite.building.Structure;
 import com.example.fxsuite.existence.Buildings;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import melons.innocent.building.scene.PartShape;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
@@ -24,11 +24,11 @@ import java.util.function.Function;
  * @param design how its doors are designed
  * @param middle the middle of it
  */
-public record Doorways(Leaf<?> thing, Design design, Spot middle)
+public record Doorways(Concrete thing, Design design, Spot middle)
         implements Function<Solid, Optional<Umbrella.Fitted>> {
 
     /** The doorways of {@code built}. */
-    public Doorways(final Leaf<?> thing, final Design design, final Structure built) {
+    public Doorways(final Concrete thing, final Design design, final Structure built) {
         this(thing, design, built.solids().stream().flatMap(solid -> solid.corners().stream())
                 .map(corner -> new Spot(corner.across(), corner.up(), corner.along()))
                 .map(corner -> new Bounds(corner, corner)).reduce(Bounds::and).orElseThrow().middle());

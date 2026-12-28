@@ -11,33 +11,36 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * What exists: nothing wrong with its nine trees, every node with its meaning. The land in its layers: the base
+ * What exists: nothing wrong with its eleven trees, every node with its meaning. The land in its layers: the base
  * terrain, its features, the canal a river people dug among them, and the made in its departments, highways, bridges,
  * tunnels, earthworks and buildings, the city wall an earthwork. Ground level where it says, water wet, boats where it
  * is navigable; what can carry traffic, whatever layer it lies in, so that a network may join them. A use occupied or
  * not by its branch, louvred where it says; the kinds the worlds have built so far each in their tree. What is worn
- * a garment, of cloth, or armour, hard. A figure a robot, its frame bare or shelled.
+ * a garment, of cloth, or armour, hard. Buildings, vehicles, plants and figures by how each is handled, a house and a
+ * temple two designs of one kind, a robot a design of what goes on two legs.
  */
 class ExistenceTest {
 
     @Test
-    void nothingWrongWithItsNineTreesEveryNodeWithItsMeaning() {
+    void nothingWrongWithItsElevenTreesEveryNodeWithItsMeaning() {
         assertEquals(List.of(), Existence.INSTANCE.problems());
         assertEquals(List.of("terrains", "features", "made", "uses", "spaces", "elements", "things", "wearables",
-                "figures"),
+                "figures", "vehicles", "plants"),
                 Existence.INSTANCE.trees().stream().map(Taxonomy::name).toList());
         assertEquals(20, Terrains.TREE.leaves().size());
         assertEquals(11, Features.TREE.leaves().size());
-        assertEquals(54, Made.TREE.leaves().size());
+        assertEquals(37, Made.TREE.leaves().size());
         assertEquals(32, Uses.TREE.leaves().size());
         assertEquals(20, Spaces.TREE.leaves().size());
         assertEquals(38, Elements.TREE.leaves().size());
         assertEquals(15, Things.TREE.leaves().size());
         assertEquals(15, Wearables.TREE.leaves().size());
         assertEquals(2, Figures.TREE.leaves().size());
+        assertEquals(12, Vehicles.TREE.leaves().size());
+        assertEquals(3, Plants.TREE.leaves().size());
         assertEquals(List.of(new Things.Watermelon(), new Things.Melon(), new Things.Fruit(), new Things.Thing()),
                 new Things.Watermelon().lineage());
-        assertEquals(283, Existence.INSTANCE.trees().stream().mapToInt(tree -> tree.nodes().size()).sum());
+        assertEquals(281, Existence.INSTANCE.trees().stream().mapToInt(tree -> tree.nodes().size()).sum());
         assertEquals("Rooms let by the night, served from a lobby.", Uses.TREE.meaning(new Uses.HotelRooms()));
         assertEquals("A wide ditch round a town or a castle, often holding water, to keep out.",
                 Made.TREE.meaning(new Earthworks.Moat()));
@@ -45,15 +48,16 @@ class ExistenceTest {
 
     @Test
     void theMadeInItsDepartmentsTheCanalARiverPeopleDug() {
-        assertEquals(List.of(new Buildings.OfficeTower(), new Buildings.Commerce(), new Buildings.Building(),
-                new Made()), new Buildings.OfficeTower().lineage());
+        assertEquals(List.of(new Buildings.TallBuilding(), new Buildings.Building(), new Made()),
+                new Buildings.TallBuilding().lineage());
         assertEquals(List.of(new Bridges.Bridge(), new Bridges.Span(), new Made()), new Bridges.Bridge().lineage());
         assertEquals(List.of(new Tunnels.Tunnel(), new Tunnels.Bore(), new Made()), new Tunnels.Tunnel().lineage());
         assertEquals(List.of(new Earthworks.CityWall(), new Earthworks.Raised(), new Earthworks.Earthwork(),
                 new Made()), new Earthworks.CityWall().lineage());
         assertEquals(List.of(new Highways.Road(), new Highways.Expressway(), new Highways.Street(), new Highways.Lane(),
                 new Highways.Path(), new Highways.Towpath(), new Highways.Ford()), Made.TREE.under(new Highways.Way()));
-        assertEquals(List.of(new Buildings.GateTower()), Made.TREE.under(new Buildings.Fortification()));
+        assertEquals(List.of(new Buildings.LowBuilding(), new Buildings.TallBuilding(), new Buildings.Shelter(),
+                new Buildings.Gateway()), Made.TREE.under(new Buildings.Building()));
         assertEquals(List.of(new Features.Canal(), new Features.Flowing(), new Features.Water(),
                 new Features.Feature()), new Features.Canal().lineage());
         // each layer's things in its own tree, and no other
@@ -93,7 +97,7 @@ class ExistenceTest {
                 new Features.Canal(), new Features.River())) {
             assertTrue(member.answer(Transit.class).isPresent(), member.title() + " carries traffic");
         }
-        for (final Node not : List.<Node>of(new Highways.Paving(), new Buildings.Quay(), new Earthworks.Pad(),
+        for (final Node not : List.<Node>of(new Highways.Paving(), new Earthworks.Quay(), new Earthworks.Pad(),
                 new Features.Pond(), new Features.Bank(), new Terrains.Plain())) {
             assertFalse(not.answer(Transit.class).isPresent(), not.title() + " carries none");
         }
@@ -118,8 +122,8 @@ class ExistenceTest {
     @Test
     void theKindsTheWorldsHaveBuiltSoFarEachInTheirTree() {
         // the bay's towers; the reach's bridge, street, wall, quay and country
-        for (final String name : List.of("homes-tower", "hotel-tower", "mixed-tower", "bridge", "shop-house",
-                "wine-house", "festive-gateway", "gate-tower", "city-wall", "quay", "farmhouse", "towpath")) {
+        for (final String name : List.of("low-building", "tall-building", "shelter", "gateway", "bridge", "city-wall",
+                "quay", "towpath")) {
             assertTrue(Made.TREE.named(name).isPresent(), name);
         }
         assertTrue(Features.TREE.named("canal").isPresent());
@@ -144,11 +148,14 @@ class ExistenceTest {
     }
 
     @Test
-    void aFigureMovesItselfARobotItsFrameBareOrShelled() {
-        assertEquals(List.of(new Figures.ShelledRobot(), new Figures.Robot(), new Figures.Figure()),
+    void aHouseAndATempleTwoDesignsOfOneKindAndNeitherInTheTree() {
+        assertEquals(new Buildings.House().kind(), new Buildings.Temple().kind());
+        assertTrue(Made.TREE.has(new Buildings.House().kind()) && !Made.TREE.has(new Buildings.House()));
+    }
+
+    @Test
+    void aRobotADesignOfWhatGoesOnTwoLegs() {
+        assertEquals(List.of(new Figures.ShelledRobot(), new Figures.TwoLegged(), new Figures.Figure()),
                 new Figures.ShelledRobot().lineage());
-        assertEquals(List.of(new Figures.FramedRobot(), new Figures.ShelledRobot()),
-                Figures.TREE.under(new Figures.Robot()));
-        assertTrue(Figures.TREE.has(new Figures.FramedRobot()) && !Things.TREE.has(new Figures.FramedRobot()));
     }
 }

@@ -4,9 +4,7 @@ import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Form;
 import melons.innocent.core.scene.Frame;
-import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Umbrella;
-import melons.innocent.grounds.core.Growing;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
@@ -30,8 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class TreesInScene implements Umbrella {
 
-    /** How far under its foot a trunk goes, so none hangs over falling ground, and the tallest a tree may be. */
-    private static final double UNDER = 150;
+    /** The tallest a tree may be, and how far out the widest trunk reaches. */
     private static final double TALLEST = 2_000;
     private static final double WIDEST = 40;
     private static final double SQUARE = 1_500;
@@ -50,7 +47,7 @@ final class TreesInScene implements Umbrella {
     TreesInScene(final Relief land, final Heights heights, final Bounds over) {
         this.land = land;
         this.heights = heights;
-        this.bounds = new Bounds(new Spot(over.least().across(), over.least().up() - UNDER, over.least().along()),
+        this.bounds = new Bounds(new Spot(over.least().across(), over.least().up() - Stem.UNDER, over.least().along()),
                 new Spot(over.most().across(), over.most().up() + TALLEST, over.most().along()));
     }
 
@@ -129,9 +126,6 @@ final class TreesInScene implements Umbrella {
 
     /** A tree's trunk as it stands: its frame at its foot, its box from under that to the middle of its crown. */
     Fitted fitted(final Grown tree) {
-        final double out = (tree.sort() == Growing.CONIFER ? 22 : 28) * tree.sized();
-        final double high = (tree.sort() == Growing.CONIFER ? 1_000 : 800) * tree.sized();
-        return new Fitted(new Frame(tree.foot()), new Plain(new Bounds(new Spot(-out, -UNDER, -out), new Spot(out, high,
-                out))));
+        return new Fitted(new Frame(tree.foot()), new Stem(tree.sort(), tree.sized()).solid());
     }
 }

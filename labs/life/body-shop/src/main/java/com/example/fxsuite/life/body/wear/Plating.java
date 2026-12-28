@@ -8,7 +8,7 @@ import com.example.fxsuite.life.body.Reshaped;
 import com.example.fxsuite.life.body.Rot;
 import com.example.fxsuite.life.body.V3;
 import com.example.fxsuite.life.body.fat.Nearness;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
 
 import java.util.ArrayList;
@@ -55,7 +55,7 @@ public record Plating() implements StatelessFunctionalObject {
      * @param edges  what cuts it
      * @param core   the limb's line, if it is round one
      */
-    public record Cut(Leaf<?> kind, Part part, double off, double thick, double sample, double cell, double[] box,
+    public record Cut(Concrete kind, Part part, double off, double thick, double sample, double cell, double[] box,
                       List<Field.Element> edges, Optional<Core> core) {
     }
 

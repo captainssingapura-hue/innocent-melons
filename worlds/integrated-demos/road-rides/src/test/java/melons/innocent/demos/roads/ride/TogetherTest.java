@@ -57,6 +57,7 @@ class TogetherTest {
         composed = new Composed(base);
         road = new Ridge().road(base.called().datum());
         System.setProperty("ride.sound", "false");
+        System.setProperty("ride.rider", "false");
     }
 
     /** A run from {@code along} metres along the road, told by {@code source}, kept by {@code keeping}. */

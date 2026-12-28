@@ -1,0 +1,81 @@
+# Vehicles
+
+What carries people or goods about. The kinds are by what holds each up and moves it, and by whether an engine set right
+for one would be wrong for another; never by its make, by what it is for, or by what turns its wheels.
+
+## Vehicle
+
+What carries people or goods about, and is driven, sailed, flown or drawn.
+
+## OnLand
+
+Held up by the ground it goes over.
+
+## OnWheels
+
+On wheels enough to stand by itself.
+
+## RoadCar
+
+Four wheels on springs, low, and made for made roads.
+
+## OffRoadCar
+
+Four wheels on springs, high over the ground, each wheel free to rise and fall a long way.
+
+## Truck
+
+Two axles or more, heavy, and far heavier laden than empty.
+
+## Bus
+
+As long and as heavy as a truck, its own weight low and its load standing, and never much of its weight.
+
+## FarmTractor
+
+Large wheels at the back, with no springs, and a front axle that rocks.
+
+## Quad
+
+Four fat wheels under a rider who sits astride it, and leans to keep it down.
+
+## SidecarOutfit
+
+A motorcycle made fast to a car at its side: three wheels, none of them opposite another. It cannot lean, and lifts one
+of them when it is turned too hard.
+
+## Trailer
+
+Wheels, and a hitch it is drawn by; nothing of its own to drive it.
+
+## Balanced
+
+On wheels in one line, kept up by being steered.
+
+## Motorcycle
+
+Two wheels and an engine, its rider astride it, leaning to turn.
+
+## OnTracks
+
+On bands of its own that it lays before it and takes up behind.
+
+## Tracked
+
+A track down either side, turned by driving one faster than the other.
+
+## OnWater
+
+Held up by the water it lies in.
+
+## Boat
+
+A hull, driven from under the water, and turned by a rudder.
+
+## InAir
+
+Held up by the air it moves.
+
+## TiltRotor
+
+Rotors at its wings' ends that stand up to lift it and turn forward to pull it.

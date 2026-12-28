@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.bench.play.Source;
 import com.example.fxsuite.vulkan.flight.Below;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.maps.aotai.AoTai;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -30,6 +31,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RideCameraTest {
 
     private static final Below NOTHING = (x, z) -> -1e7;
+
+    /** Whether the rider rides is each test's own to say, and nobody's after it. */
+    @AfterEach
+    void theRiderIsLeftToTheNext() {
+        System.clearProperty("ride.rider");
+    }
 
     /** A ride told by {@code source} from {@code along} metres along the road, the rider riding it where said. */
     private Ridden ridden(final Source source, final Riding riding, final Aboard aboard, final double along,

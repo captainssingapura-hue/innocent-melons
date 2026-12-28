@@ -1,7 +1,7 @@
 package com.example.fxsuite.life.body.vulkan;
 
 import com.example.fxsuite.life.body.Part;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import com.example.fxsuite.texture.materials.Material;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.render.Looked;
@@ -28,7 +28,7 @@ final class WornDrawn {
     }
 
     /** A piece of cloth sent to the card, posed. */
-    private record Soft(Leaf<?> kind, Shaped shaped) {
+    private record Soft(Concrete kind, Shaped shaped) {
     }
 
     private final List<Hard> hard = new ArrayList<>();

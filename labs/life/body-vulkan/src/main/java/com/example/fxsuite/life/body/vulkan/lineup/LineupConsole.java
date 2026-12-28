@@ -2,10 +2,11 @@ package com.example.fxsuite.life.body.vulkan.lineup;
 
 import com.example.fxsuite.avatar.bench.kit.Bus;
 import com.example.fxsuite.avatar.bench.kit.Shell;
-import com.example.fxsuite.existence.Figures;
+import com.example.fxsuite.catalogue.Catalogue;
 import com.example.fxsuite.life.body.Move;
+import com.example.fxsuite.life.body.catalogued.BodiesCatalogued;
 import com.example.fxsuite.life.body.vulkan.Motion;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import com.example.fxsuite.vulkan.bench.Asked;
 import com.example.fxsuite.vulkan.bench.LightBoard;
 import javafx.geometry.Insets;
@@ -43,8 +44,9 @@ public final class LineupConsole {
 
     private final Bus bus;
     private final Asked asked;
-    private final List<Leaf<?>> kinds;
+    private final List<Concrete> kinds;
     private final AvatarMaker maker;
+    private final Catalogue said = new Catalogue(new BodiesCatalogued().entries());
     private final LightBoard light;
     private LineupShown shown;
     private final Motion firstMotion;
@@ -113,7 +115,7 @@ public final class LineupConsole {
             bus.publish(shown);
         });
         cm.setText(String.format(Locale.ROOT, "%.0f cm", tall.getValue()));
-        meaning = new Label(Figures.TREE.meaning(kinds.get(shown.picked())));
+        meaning = new Label(said.said(kinds.get(shown.picked())));
         meaning.setWrapText(true);
         final GridPane grid = new GridPane();
         grid.setHgap(GAP);
@@ -130,7 +132,7 @@ public final class LineupConsole {
     /** Figure {@code i} picked: its meaning shown, the slider set to how tall it stands, its paintwork shown. */
     private void picked(final int i) {
         shown = shown.picking(i);
-        meaning.setText(Figures.TREE.meaning(kinds.get(i)));
+        meaning.setText(said.said(kinds.get(i)));
         painting.shown(maker.roles(kinds.get(i)), shown.paint().get(i));
         tall.setValue(shown.tall().get(i));
         bus.publish(shown);
@@ -166,7 +168,7 @@ public final class LineupConsole {
     }
 
     /** What {@code kind} is called, in words: {@code FramedRobot} is "Framed robot". */
-    private String said(final Leaf<?> kind) {
+    private String said(final Concrete kind) {
         final String words = kind.name().replace('-', ' ');
         return Character.toUpperCase(words.charAt(0)) + words.substring(1);
     }
