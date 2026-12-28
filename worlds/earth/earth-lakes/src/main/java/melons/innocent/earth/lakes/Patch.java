@@ -64,13 +64,17 @@ public record Patch(int north, int west, int rows, int columns, BitSet cells) {
 
     /** How large they are together, in square kilometres. */
     public double km() {
-        final double side = Math.toRadians(1.0 / TO_A_DEGREE) * Spot.RADIUS_KM;
         double km = 0;
         for (int row = 0; row < rows; row++) {
-            km += cells.get(row * columns, (row + 1) * columns).cardinality() * side * side * Math.cos(Math.toRadians(
-                    middle(row, 0).north()));
+            km += cells.get(row * columns, (row + 1) * columns).cardinality() * cell(row);
         }
         return km;
+    }
+
+    /** How large each cell of a row is, in square kilometres. */
+    double cell(final int row) {
+        final double side = Math.toRadians(1.0 / TO_A_DEGREE) * Spot.RADIUS_KM;
+        return side * side * Math.cos(Math.toRadians(middle(row, 0).north()));
     }
 
     /** How much of what is round a spot is theirs, from none to all, going over evenly from cell to cell. */

@@ -28,10 +28,10 @@ public final class Lakes implements Water {
         all.forEach(this::placed);
     }
 
-    /** Those on a map, brought to an Earth as high as {@code relief}; none, where that is not known. */
-    public Lakes(final List<Outline> outlines, final Relief relief) {
-        this(relief.known() ? outlines.parallelStream().map(new Fitting(relief)::of).flatMap(Optional::stream).toList()
-                : List.of());
+    /** Those on a map, with what else is known of any, brought to the land; none, where how high it is is not known. */
+    public Lakes(final List<Outline> outlines, final List<Known> known, final Relief relief) {
+        this(relief.known() ? new Parts(outlines.parallelStream().map(new Fitting(relief, new Matching(known))::of)
+                .flatMap(Optional::stream).toList()).level() : List.of());
     }
 
     /** All of them, the largest first. */

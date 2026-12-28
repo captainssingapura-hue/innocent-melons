@@ -15,6 +15,11 @@ import melons.innocent.earth.globe.Spot;
  */
 public record Lake(String name, Outline.Kind kind, double level, boolean bed, double km, Spot at, Patch water) {
 
+    /** The same with its water so high. */
+    Lake at(final double other) {
+        return new Lake(name, kind, other, bed, km, at, water);
+    }
+
     /** Whether a spot is in it. */
     public boolean covers(final double north, final double east) {
         return water.share(north, east) >= 0.5;
