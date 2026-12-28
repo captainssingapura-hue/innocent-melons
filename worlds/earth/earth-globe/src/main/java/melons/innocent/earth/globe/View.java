@@ -19,9 +19,6 @@ public record View(Eye eye, double wide, double high) {
     /** How many pixels of the picture a tile may cover from north to south before it is parted. */
     private static final double COVERS = 340;
 
-    /** The highest there is on the globe, in radii: what stands beyond the edge of the sea may still be seen. */
-    private static final double HIGHEST = 0.02;
-
     /**
      * A point of the picture.
      *
@@ -41,23 +38,14 @@ public record View(Eye eye, double wide, double high) {
         return eye.far() / scale();
     }
 
-    /** Where a point is in the picture, or beside it; nothing, for one behind the eye or behind the globe. */
-    public Optional<Pixel> pixel(final Point point) {
-        final Point from = point.minus(eye.point());
-        final double ahead = from.dot(eye.forward());
-        if (ahead <= 0 || hidden(point)) {
-            return Optional.empty();
-        }
-        return Optional.of(new Pixel(wide / 2 + scale() * from.dot(eye.right()) / ahead, high / 2 - scale() * from.dot(
-                eye.up()) / ahead));
+    /** It worked out as far as it goes for every point alike. */
+    public Sight sight() {
+        return new Sight(eye.point(), eye.right(), eye.up(), eye.forward(), scale(), wide, high);
     }
 
-    /** Whether the globe itself is between a point on it or over it and the eye. */
-    private boolean hidden(final Point point) {
-        final Point way = point.minus(eye.point());
-        final double nearest = -way.dot(eye.point()) / way.dot(way);
-        // past the nearest the way comes to the middle of the globe, and nearer to it there than the ground is
-        return nearest < 1 - 1e-9 && eye.point().plus(way.times(nearest)).length() < 1 - 1e-9;
+    /** Where a point is in the picture, or beside it; nothing, for one behind the eye or behind the globe. */
+    public Optional<Pixel> pixel(final Point point) {
+        return sight().pixel(point);
     }
 
     /** The spot under a point of the picture; nothing, where the sky is. */
@@ -73,38 +61,25 @@ public record View(Eye eye, double wide, double high) {
     /** The tiles in the picture, each as fine as it is seen, and none finer than {@code finest}. */
     public List<Tile> tiles(final int finest) {
         final List<Tile> all = new ArrayList<>();
-        new Tile(0, 0, 0).coarsest().forEach(tile -> seen(tile, finest, all));
+        final Sight sight = sight();
+        new Tile(0, 0, 0).coarsest().forEach(tile -> seen(tile, sight, finest, all));
         return all;
     }
 
-    private void seen(final Tile tile, final int finest, final List<Tile> all) {
+    private void seen(final Tile tile, final Sight sight, final int finest, final List<Tile> all) {
         final Point middle = tile.at(0.5, 0.5).point();
         double round = 0;
         for (int corner = 0; corner < 4; corner++) {
             round = Math.max(round, tile.at(corner / 2, corner % 2).point().minus(middle).length());
         }
-        if (!within(middle, round + HIGHEST)) {
+        if (!sight.within(middle, round + Sight.HIGHEST)) {
             return;
         }
-        final double near = Math.max(eye.point().minus(middle).length() - round, eye.far() / 2);
-        if (tile.level() < finest && Math.toRadians(tile.degrees()) / near * scale() > COVERS) {
-            tile.parts().forEach(part -> seen(part, finest, all));
+        final double near = Math.max(sight.eye().minus(middle).length() - round, eye.far() / 2);
+        if (tile.level() < finest && Math.toRadians(tile.degrees()) / near * sight.scale() > COVERS) {
+            tile.parts().forEach(part -> seen(part, sight, finest, all));
         } else {
             all.add(tile);
         }
-    }
-
-    /** Whether any of a ball round a point of the globe may be in the picture, and this side of the globe. */
-    private boolean within(final Point middle, final double round) {
-        final double off = eye.point().length();
-        final double reach = Math.acos(1 / off) + Math.acos(1 / (1 + HIGHEST)) + 2 * Math.asin(Math.min(1, round / 2));
-        if (Math.acos(Math.clamp(middle.dot(eye.point()) / off, -1, 1)) > reach) {
-            return false;
-        }
-        final Point from = middle.minus(eye.point());
-        final double corner = Math.atan(Math.hypot(wide, high) / 2 / scale());
-        final double away = from.length();
-        return away <= round || Math.acos(Math.clamp(from.dot(eye.forward()) / away, -1, 1)) <= corner + Math.asin(
-                round / away);
     }
 }
