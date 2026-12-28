@@ -21,6 +21,11 @@ public record Moment(Hauled hauled, Lever lever, boolean behind, int told, Axles
         this(new Hauled(), Lever.P, false, 1, Axles.REAR);
     }
 
+    /** The same going at {@code speed}, the way it goes: where something else says how fast that is. */
+    public Moment at(final double speed) {
+        return new Moment(new Hauled(hauled.stood(), hauled.box(), speed, hauled.pushes()), lever, behind, told, axles);
+    }
+
     /** How it goes, as anything that looks at it is told. */
     public Going going() {
         final Hauled.Box box = hauled.box();

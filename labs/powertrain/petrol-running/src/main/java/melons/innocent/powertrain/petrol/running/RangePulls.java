@@ -19,9 +19,10 @@ import java.util.List;
  *   <li>the flat six, 450 from 1,950 to 5,000, and 283 kilowatts at 6,500.</li>
  * </ul>
  *
- * <p>Claude's estimates, all the rest: all of the V12's, which is after none, breathing freely, some 100 newton
- * metres to the litre at its best; how hard the others pull under and over those; how fast they idle; but for the
- * flat four, where they are limited; and how heavy what turns in them is.
+ * <p>Claude's estimates, all the rest: the V6's breathing freely, 330 newton metres at its best; all of
+ * the V12's, which is after none, breathing freely, some 100 newton metres to the litre at its best; how hard the
+ * others pull under and over those; how fast they idle; but for the flat four, where they are limited; and how heavy
+ * what turns in them is.
  */
 record RangePulls() {
 
@@ -44,6 +45,12 @@ record RangePulls() {
     Motor six() {
         return motor(new EngineRange().v6(), 800, 6_500, 0.22, new double[][] {{700, 220}, {1_000, 350}, {1_370, 500},
             {4_500, 500}, {5_000, 477}, {6_400, 373}, {6_500, 350}});
+    }
+
+    /** The same breathing freely. */
+    Motor freeSix() {
+        return motor(new EngineRange().v6(), 800, 6_500, 0.2, new double[][] {{700, 210}, {1_500, 254}, {2_500, 295},
+            {3_500, 321}, {4_500, 330}, {5_500, 312}, {6_500, 280}});
     }
 
     Motor flatSix() {

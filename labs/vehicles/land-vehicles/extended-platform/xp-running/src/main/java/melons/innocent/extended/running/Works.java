@@ -33,17 +33,26 @@ public record Works(Vehicle vehicle, Powertrain through) {
 
     /** {@code seconds} on from {@code was}, driven as {@code driver} does, with {@code road} to move. */
     public Moment stepped(final Moment was, final Driver driver, final Road road, final double seconds) {
-        final Vehicle all = vehicle.on(road);
+        return stepped(was, driver, vehicle.on(road), 0, seconds);
+    }
+
+    /** The same with its own road to move, which rises {@code slope} metres in each metre it goes. */
+    public Moment stepped(final Moment was, final Driver driver, final double slope, final double seconds) {
+        return stepped(was, driver, vehicle, slope, seconds);
+    }
+
+    private Moment stepped(final Moment was, final Driver driver, final Vehicle all, final double slope,
+                           final double seconds) {
         final Moment at = heeded(was, driver, all);
-        final Hauled now = at.lever().out() ? rolling(at, driver, all, seconds)
-                : stand(at, driver, all).stepped(at.hauled(), new HaulAsked(driver.on()
+        final Hauled now = at.lever().out() ? rolling(at, driver, all, slope, seconds)
+                : stand(at, driver, all, slope).stepped(at.hauled(), new HaulAsked(driver.on()
                 && at.hauled().stood().engine().fires(), driver.throttle(),
                 driver.braking(), at.lever() == Lever.M ? at.told() : 0), seconds);
         return new Moment(now, at.lever(), at.behind(), at.told(), at.axles());
     }
 
-    private HaulStand stand(final Moment at, final Driver driver, final Vehicle all) {
-        final Haul load = all.behind(through.box(), at.axles(), driver.brake(), 0);
+    private HaulStand stand(final Moment at, final Driver driver, final Vehicle all, final double slope) {
+        final Haul load = all.behind(through.box(), at.axles(), driver.brake(), slope);
         return at.lever() == Lever.R ? through.back(load) : through.ahead(load);
     }
 
@@ -88,10 +97,11 @@ public record Works(Vehicle vehicle, Powertrain through) {
     }
 
     /** The engine by itself, and the vehicle rolling on; or, parked, held. */
-    private Hauled rolling(final Moment at, final Driver driver, final Vehicle all, final double seconds) {
+    private Hauled rolling(final Moment at, final Driver driver, final Vehicle all, final double slope,
+                           final double seconds) {
         final Stood engine = through.alone(at.hauled().stood(), new HaulAsked(driver.on(), driver.throttle(),
                 driver.braking()), seconds);
-        final Haul load = all.behind(through.box(), at.axles(), at.lever() == Lever.P ? 1 : driver.brake(), 0);
+        final Haul load = all.behind(through.box(), at.axles(), at.lever() == Lever.P ? 1 : driver.brake(), slope);
         return new Hauled(engine, new Hauled.Box(), load.moved(at.hauled().speed(), 0, load.heavy(), seconds), 0);
     }
 

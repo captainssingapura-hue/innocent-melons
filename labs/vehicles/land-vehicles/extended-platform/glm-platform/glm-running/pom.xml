@@ -15,7 +15,8 @@
     <description>
         The GLM motorcycle and cars running: the motorcycle's twin by itself, heard through the motorcycle's own exhaust,
         its pipes as long as it is drawn with, which the rides and the engine bench both hear; and what a car's engine has
-        to haul. The engines themselves, and how each runs and sounds, are the powertrain lab's.
+        to haul, a middling one's and those of the platform's own. The engines themselves, and how each runs and
+        sounds, are the powertrain lab's.
     </description>
 
     <dependencies>
@@ -23,6 +24,11 @@
         <dependency>
             <groupId>melons.innocent.glm</groupId>
             <artifactId>glm-motorcycle</artifactId>
+        </dependency>
+        <!-- the platform's cars, how big their wheels are -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-model</artifactId>
         </dependency>
         <!-- what a car and its gearbox weigh and hold back, stepped -->
         <dependency>

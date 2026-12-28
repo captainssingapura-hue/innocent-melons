@@ -7,10 +7,11 @@ import com.example.fxsuite.vulkan.bench.Roaming;
 import com.example.fxsuite.vulkan.bench.Skies;
 import com.example.fxsuite.vulkan.bench.play.Keeping;
 import com.example.fxsuite.vulkan.bench.play.Source;
+import melons.innocent.extended.running.Vehicle;
 import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
 import melons.innocent.parts.core.Assembled;
-import melons.innocent.powertrain.petrol.EngineFigures;
+import melons.innocent.powertrain.alone.PowerUnit;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,15 +26,16 @@ import java.util.Optional;
  * @param built    the car as it is made, put together
  * @param shown    which of its groups are shown, and in what
  * @param wheeling how its wheels steer and turn
- * @param engine   the engine in its bay; or none
+ * @param vehicle  it as what its engine moves
+ * @param engine   that and the gearbox behind it; or none
  * @param quiet    whether it is kept quiet, as a run with nobody listening is
  * @param view     the view it is seen in to begin with
  * @param eyes     where its driver's eyes are
  * @param start    where it starts
  */
 public record TestDriving(GlmChassis chassis, Assembled built, OnShow shown, Wheeling wheeling,
-                          Optional<EngineFigures> engine, boolean quiet, DriveViews.View view, DriversEyes eyes,
-                          Place start)
+                          Vehicle vehicle, Optional<PowerUnit<?>> engine, boolean quiet, DriveViews.View view,
+                          DriversEyes eyes, Place start)
         implements Roamer {
 
     /** It is none of the place's own pieces. */
@@ -43,7 +45,7 @@ public record TestDriving(GlmChassis chassis, Assembled built, OnShow shown, Whe
     public Roaming roaming(final Source source, final Optional<Keeping> keeping, final Skies skies) {
         final Lift first = new Lift(OWN, chassis.chassis(), start, 0, 0, 0, true, true, 0, 0, 0, 0);
         return new TestDriven(source, keeping, Optional.of(skies), chassis, new CarDrawn(built, shown, wheeling),
-                new EngineHeard(engine, quiet), new DriveViews(chassis, eyes, view), first);
+                new EngineHeard(vehicle, engine, quiet), new DriveViews(chassis, eyes, view), first);
     }
 
     @Override

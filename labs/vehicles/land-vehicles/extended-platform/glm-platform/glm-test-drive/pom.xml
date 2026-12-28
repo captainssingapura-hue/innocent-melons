@@ -28,10 +28,16 @@
             <groupId>melons.innocent.glm</groupId>
             <artifactId>glm-model</artifactId>
         </dependency>
-        <!-- the engines' figures, which their voices here are made from -->
+        <!-- the cars as what drives them moves them, and that, running and heard -->
         <dependency>
-            <groupId>melons.innocent.powertrain</groupId>
-            <artifactId>engine-petrol</artifactId>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-running</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>sound-device</artifactId>
+            <version>${sound.version}</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.testkit</groupId>

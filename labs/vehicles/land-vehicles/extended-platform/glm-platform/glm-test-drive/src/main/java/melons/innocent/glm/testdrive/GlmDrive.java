@@ -12,11 +12,15 @@ import melons.innocent.glm.model.GlmPlatform;
 import melons.innocent.glm.model.MadeOf;
 import melons.innocent.glm.model.Proportions;
 import melons.innocent.glm.model.Santana;
+import melons.innocent.glm.running.CarUnit;
+import melons.innocent.glm.running.PlatformCar;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Assembly;
 import melons.innocent.parts.core.Group;
+import melons.innocent.powertrain.alone.PowerUnit;
 import melons.innocent.powertrain.petrol.EngineFigures;
 import melons.innocent.powertrain.petrol.EngineRange;
+import melons.innocent.powertrain.petrol.running.RangeAlone;
 
 import java.util.Arrays;
 import java.util.Optional;
@@ -60,9 +64,20 @@ public record GlmDrive(boolean santana) {
         final DriveViews.View view = DriveViews.View.valueOf(System.getProperty("glm.view", "CHASE_FAR"));
         final Finishes finishes = santana ? car.finishes() : new Finishes();
         return new TestDriving(chassis(), built, new OnShow(finishes, hidden(), new MadeOf()),
-                new Wheeling(proportions(), santana ? Optional.of(car.steering()) : Optional.empty()), engine, quiet(),
-                view,
-                new DriversEyes(santana ? car.eyes() : EYES), start);
+                new Wheeling(proportions(), santana ? Optional.of(car.steering()) : Optional.empty()),
+                kind().vehicle(), engine.flatMap(this::unit), quiet(), view, new DriversEyes(santana ? car.eyes()
+                : EYES), start);
+    }
+
+    private PlatformCar kind() {
+        return santana ? PlatformCar.RETRO_SALOON : PlatformCar.LARGE_SUV;
+    }
+
+    /** What drives it with {@code engine} in its bay: what it comes with, where that is its own; none for a twin. */
+    private Optional<PowerUnit<?>> unit(final EngineFigures engine) {
+        return engine.name().equals(new EngineRange().v6().name()) ? Optional.of(kind().unit())
+                : Arrays.stream(RangeAlone.values()).filter(e -> e.figures().name().equals(engine.name())).findFirst()
+                .map(e -> new CarUnit<>(e.runs()).unit());
     }
 
     private Proportions proportions() {

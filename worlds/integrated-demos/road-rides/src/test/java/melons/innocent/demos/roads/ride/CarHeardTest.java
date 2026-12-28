@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import melons.innocent.core.gauges.Gauges;
+import melons.innocent.powertrain.alone.EngineRuns;
+import melons.innocent.sound.voices.EngineFacts;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -44,15 +46,13 @@ class CarHeardTest {
 
     @Test
     void theSuvIsHeardBreathingFreelyAndTheSaloonTurbocharged() {
-        final Voices suv = new Voices(new GlmCar(false));
-        final Voices saloon = new Voices(new GlmCar(true));
-        System.out.println("the SUV heard by " + suv.engine().spec().name() + (suv.turbo().isPresent()
-                ? " and a turbocharger" : "") + "; the saloon by " + saloon.engine().spec().name() + ", its turbine"
-                + " taking " + saloon.engine().spec().turbine().takes()
-                + " of each pulse, its turbocharger whistling at"
-                + " " + saloon.turbo().map(t -> t.spec().whistle()).orElse(0.0) + " Hz flat out");
-        assertTrue(suv.turbo().isEmpty() && !suv.engine().spec().turbine().fitted(), "the SUV breathes freely");
-        assertTrue(saloon.turbo().isPresent() && saloon.engine().spec().turbine().fitted(), "the saloon is blown");
+        final EngineRuns<?> suv = new GlmCar(false).unit().engine();
+        final EngineRuns<?> saloon = new GlmCar(true).unit().engine();
+        final EngineFacts flatOut = new EngineFacts(4_000, 1, 1);
+        System.out.println("the SUV heard by " + suv.spec().name() + "; the saloon by " + saloon.spec().name()
+                + ", its turbine taking " + saloon.spec().turbine().takes() + " of each pulse");
+        assertTrue(suv.boost(flatOut).isEmpty() && !suv.spec().turbine().fitted(), "the SUV breathes freely");
+        assertTrue(saloon.boost(flatOut).orElse(0) > 0.9 && saloon.spec().turbine().fitted(), "the saloon is blown");
     }
 
     @Test
