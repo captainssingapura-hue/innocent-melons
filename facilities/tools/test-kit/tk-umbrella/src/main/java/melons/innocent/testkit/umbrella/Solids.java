@@ -24,12 +24,13 @@ import java.util.Set;
  *
  * @param umbrella the object
  */
-record Solids(Umbrella umbrella) {
+public record Solids(Umbrella umbrella) {
 
     /** How many cells the longest way of a shape that is no box is cut into to be drawn. */
     private static final int CELLS = 128;
 
-    Optional<Mesh> mesh() {
+    /** All of it; nothing, where it is all space. */
+    public Optional<Mesh> mesh() {
         return mesh(Set.of());
     }
 
