@@ -37,9 +37,10 @@ import melons.innocent.core.driving.four.Gripped;
  * @param engines what walks it
  * @param drawn   a figure that draws itself, drawn in place of the bot: none, unless said
  * @param there   which of the machines are there, each where it would be with all of them
+ * @param bears   the names of what of the scene bears a machine, and is in no machine's way
  */
 record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engines engines,
-                Optional<SelfDrawn> drawn, Set<Machine> there) implements Roamer {
+                Optional<SelfDrawn> drawn, Set<Machine> there, Set<String> bears) implements Roamer {
 
     /** How far along the motorcycle the two cars are parked, in metres. */
     private static final double SUV = 20;
@@ -52,8 +53,8 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
 
     /** With all three machines. */
     Everyone(final Riding riding, final Aboard aboard, final Below below, final InScene setting, final Engines engines,
-             final Optional<SelfDrawn> drawn) {
-        this(riding, aboard, below, setting, engines, drawn, Set.of(Machine.values()));
+             final Optional<SelfDrawn> drawn, final Set<String> bears) {
+        this(riding, aboard, below, setting, engines, drawn, Set.of(Machine.values()), bears);
     }
 
     @Override
@@ -67,8 +68,9 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
         final Relay relay = new Relay();
         final Balanced first = riding.first(along);
         final Ridden bike = new Ridden(relay, Optional.empty(), Optional.empty(), riding, aboard, first, now -> { },
-                below);
-        final Mount motorcycle = new Mount("THE MOTORCYCLE", bike, bike::now, BESIDE * CM, bike::held);
+                below, inItsWay());
+        final Mount motorcycle = new Mount("THE MOTORCYCLE", bike, bike::now, BESIDE * CM, bike::held, bike
+                .filled());
         final List<Mount> mounts = Stream.of(Machine.values()).filter(there::contains).map(one -> switch (one) {
             case MOTORCYCLE -> motorcycle;
             case SUV -> car("THE SUV", new CarRiding(riding.road(), riding.read(), new GlmCar(false)), along + SUV,
@@ -86,7 +88,7 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
                 new KeptOut(setting), engines, drawn);
         final Pedestrian figure = new Pedestrian(flown, engines);
         figure.setDown(feet.plus(new Vec3(0, OUT * CM, 0)), motorcycle.heading());
-        return new Together(source, keeping, skies, relay, figure, mounts);
+        return new Together(source, keeping, skies, relay, figure, mounts, new Parked(setting));
     }
 
     /** {@code riding}'s car parked {@code along} metres along the road, on the right of its line. */
@@ -95,8 +97,13 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
         final double reach = riding.car().car().reach();
         final Gripped first = riding.first(along, Math.max(0, lie.rightmost(reach) - IN));
         final CarDriven driven = new CarDriven(relay, Optional.empty(), Optional.empty(), riding, first, now -> { },
-                below);
-        return new Mount(name, driven, driven::now, (reach + OUT) * CM, driven::held);
+                below, inItsWay());
+        return new Mount(name, driven, driven::now, (reach + OUT) * CM, driven::held, driven.filled());
+    }
+
+    /** What is in one machine's way: all of the scene but what bears it. */
+    private InItsWay inItsWay() {
+        return new InItsWay(setting::scene, name -> !bears.contains(name));
     }
 
     @Override

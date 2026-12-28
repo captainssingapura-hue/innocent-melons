@@ -34,7 +34,7 @@ public record Gripped(Car car, Course course, Going going, Drive drive, Facts fa
         return going.speed() / CM;
     }
 
-    /** The road where it is. */
+    @Override
     public Lie lie() {
         return course.at(own.along());
     }
@@ -69,7 +69,12 @@ public record Gripped(Car car, Course course, Going going, Drive drive, Facts fa
 
     /** It set on the road's middle where it is, facing along it, level and still. */
     public Gripped recovered() {
-        final Held set = new Held(own.along(), 0);
+        return recovered(own.along());
+    }
+
+    /** It set on the road's middle so far {@code along}, facing along it, level and still. */
+    public Gripped recovered(final double along) {
+        final Held set = new Held(along, 0);
         return new Gripped(car, course, set.going(course, 0, going.rolled()), drive, facts, set);
     }
 

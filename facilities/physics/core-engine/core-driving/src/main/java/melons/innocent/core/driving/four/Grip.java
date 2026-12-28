@@ -1,11 +1,13 @@
 package melons.innocent.core.driving.four;
 
 import java.util.List;
+import melons.innocent.core.driving.Brought;
 import melons.innocent.core.driving.Lie;
 import melons.innocent.core.driving.Machine;
 import melons.innocent.core.driving.Pulled;
 import melons.innocent.core.driving.Told;
 import melons.innocent.core.driving.balance.Kept;
+import melons.innocent.core.step.Correcting;
 import melons.innocent.core.step.Engine;
 import melons.innocent.core.step.Event;
 import melons.innocent.core.step.Explained;
@@ -33,7 +35,8 @@ import melons.innocent.core.tick.Tick;
  *
  * @param explaining whether it explains what it works out
  */
-public record Grip(Explaining explaining) implements Engine<Machine, Gripped, Why> {
+public record Grip(Explaining explaining) implements Engine<Machine, Gripped, Why>, Correcting<Machine, Gripped, Why,
+        Brought> {
 
     /** Under this speed it is taken as going this fast, in metres a second, so a balance is never over nothing. */
     private static final double SLOWEST = 0.5;
@@ -78,6 +81,28 @@ public record Grip(Explaining explaining) implements Engine<Machine, Gripped, Wh
                 across / car.mass(), pushed, body.roll(), body.pitch(), moved.met()) : Why.Unsaid.UNSAID;
         final List<Said> said = moved.met().<Said>map(met -> met).stream().toList();
         return new Explained<>(after, why, said);
+    }
+
+    /**
+     * Where the core found something in its way: the car where it was brought to on its road, going on as that left it.
+     * Its springs and its drivetrain are as the step had them.
+     */
+    @Override
+    public Explained<Machine, Gripped, Why> correctionS1(final Gripped before, final Tick tick,
+                                                         final Explained<Machine, Gripped, Why> stepped,
+                                                         final List<Brought> found) {
+        if (found.isEmpty()) {
+            return stepped;
+        }
+        final Brought brought = found.getLast();
+        final Gripped after = stepped.state();
+        final Held own = after.own();
+        final Brought.On on = brought.on(after.course(), own.along(), after.car().reach());
+        final Held held = new Held(on.along(), on.aside(), on.off(), brought.yaw(), own.pushed(), own.roll(), own
+                .rolling(), own.pitch(), own.pitching());
+        return new Explained<>(new Gripped(after.car(), after.course(), held.going(after.course(), after.speed()
+                * brought.kept(), after.going().rolled()), after.drive(), after.facts(), held), stepped.why(), stepped
+                        .said());
     }
 
     /**

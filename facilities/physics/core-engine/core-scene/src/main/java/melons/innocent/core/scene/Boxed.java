@@ -11,6 +11,11 @@ import melons.innocent.core.motion.Spot;
 public record Boxed(Bounds box) implements Form {
 
     @Override
+    public boolean bulges() {
+        return true;
+    }
+
+    @Override
     public Off off(final Spot spot) {
         final Spot from = spot.minus(box.middle());
         final Spot half = box.most().minus(box.least()).times(0.5);

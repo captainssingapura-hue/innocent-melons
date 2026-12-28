@@ -60,17 +60,21 @@ final class Together implements Roaming {
     private final Relay relay;
     private final Pedestrian figure;
     private final List<Mount> mounts;
+    private final Parked parked;
     /** What each machine not in hand is told: its brakes held, and nothing else. */
-    private final Step parked = new Step(Set.of("S", "SPACE"), List.of(), 0, 0, false, 0, 0, false);
+    private final Step braked = new Step(Set.of("S", "SPACE"), List.of(), 0, 0, false, 0, 0, false);
     private Clock clock = Clock.START;
     private long step;
     private int held = AFOOT;
     /** Whether the run is filmed: a film of it is silent, so nothing of it is heard, from the speakers either. */
     private boolean filmed;
 
-    /** {@code figure} and {@code mounts}, each told its steps by {@code relay}, the whole told by {@code source}. */
+    /**
+     * {@code figure} and {@code mounts}, each told its steps by {@code relay}, the whole told by {@code source}; a
+     * machine that stands is in the figure's way and the others', by {@code parked}.
+     */
     Together(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies, final Relay relay,
-             final Pedestrian figure, final List<Mount> mounts) {
+             final Pedestrian figure, final List<Mount> mounts, final Parked parked) {
         this.source = source;
         this.keeping = keeping;
         this.skies = skies;
@@ -78,6 +82,8 @@ final class Together implements Roaming {
         this.figure = figure;
         this.mounts = List.copyOf(mounts);
         this.mounts.forEach(mount -> mount.held().accept(false, false));
+        this.parked = parked;
+        parked();
     }
 
     @Override
@@ -99,10 +105,11 @@ final class Together implements Roaming {
         for (int each = 0; each < mounts.size(); each++) {
             // one at a stand that nobody is in is held where it is: stepped, the motorcycle creeps on at rest
             if (each == held || mounts.get(each).speed() > STILL) {
-                relay.next(each == held ? handed : parked);
+                relay.next(each == held ? handed : braked);
                 mounts.get(each).roaming().stepped(Clock.STEP);
             }
         }
+        parked();
         if (held == AFOOT) {
             relay.next(handed);
             figure.flown().stepped(Clock.STEP);
@@ -118,6 +125,13 @@ final class Together implements Roaming {
                         + " was at " + stood + ", and the kept run has it at " + kept + "; a rule has changed since");
             }
         });
+    }
+
+    /** Each machine in the scene where it stands, but for the one in hand and any that still goes. */
+    private void parked() {
+        for (int each = 0; each < mounts.size(); each++) {
+            parked.told(mounts.get(each), each != held && mounts.get(each).speed() <= STILL);
+        }
     }
 
     /** T: the nearest machine within reach taken, or the one in hand left, where it goes slowly enough. */

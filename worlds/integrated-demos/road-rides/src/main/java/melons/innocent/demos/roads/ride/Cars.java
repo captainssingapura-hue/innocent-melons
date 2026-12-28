@@ -18,13 +18,15 @@ import melons.innocent.core.driving.four.Gripped;
  * @param riding what a drive is made with
  * @param told   what is told of the car each step
  * @param below  what lies below, which the camera's eye is kept over
+ * @param way    what stands in its way
  */
-record Cars(CarRiding riding, Consumer<Gripped> told, Below below) implements Roamer {
+record Cars(CarRiding riding, Consumer<Gripped> told, Below below, InItsWay way) implements Roamer {
 
     @Override
     public Roaming roaming(final Source source, final Optional<Keeping> keeping, final Skies skies) {
         final double along = Double.parseDouble(System.getProperty("ride.at", "200"));
-        return new CarDriven(source, keeping, Optional.of(skies), riding, riding.first(along), told, below);
+        return new CarDriven(source, keeping, Optional.of(skies), riding, riding.first(along), told, below,
+                way);
     }
 
     @Override

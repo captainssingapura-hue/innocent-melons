@@ -24,8 +24,8 @@ import java.util.Optional;
 
 /**
  * The stand-in houses of a land on the card: each sort of house once, its walls and roof in the lab's painted render,
- * and every house of that sort a copy of it where it stands, so a land's thousands of houses are a few draws. They are
- * in nobody's way. Those near the eye stand for rays ({@link Scattered}), so they cast shadows and show in mirrors,
+ * and every house of that sort a copy of it where it stands, so a land's thousands of houses are a few draws. What
+ * they are to whoever comes to one is the scene's ({@link HousesInScene}). Those near the eye stand for rays ({@link Scattered}), so they cast shadows and show in mirrors,
  * unless {@code -Dland.houses.shadows=false}.
  */
 public final class HousesDrawn implements AutoCloseable {
@@ -73,12 +73,7 @@ public final class HousesDrawn implements AutoCloseable {
 
     /** A sort of house's shape: a cottage, a house of two storeys, a hut, a long house. */
     public HouseFormed formed(final int sort) {
-        return switch (sort) {
-            case 0 -> new HouseFormed(700, 1_000, 300, 480);
-            case 1 -> new HouseFormed(800, 1_200, 580, 780);
-            case 2 -> new HouseFormed(600, 900, 280, 430);
-            default -> new HouseFormed(900, 1_400, 320, 520);
-        };
+        return new HouseFormed(sort);
     }
 
     /** The colour a sort's walls are painted. */

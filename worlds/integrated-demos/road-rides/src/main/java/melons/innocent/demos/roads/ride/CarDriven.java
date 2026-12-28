@@ -29,7 +29,6 @@ import melons.innocent.core.driving.four.Why;
 import melons.innocent.core.motion.Motion;
 import melons.innocent.core.motion.Moving;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.core.step.Explained;
 import melons.innocent.core.step.Explaining;
 import melons.innocent.core.tick.Tick;
 
@@ -60,6 +59,8 @@ final class CarDriven implements Roaming {
     private final Consumer<Gripped> told;
     private final Below below;
     private final RideSound sound;
+    private final InItsWay way;
+    private final Filled filled;
     private Gripped now;
     private Gripped before;
     private Why why = Why.Unsaid.UNSAID;
@@ -73,9 +74,21 @@ final class CarDriven implements Roaming {
     private String where;
     private long step;
 
-    /** {@code riding} from {@code first}, told by {@code source}, over {@code below}; each step told {@code told}. */
+    /** With nothing in its way but the road's edges. */
     CarDriven(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies,
               final CarRiding riding, final Gripped first, final Consumer<Gripped> told, final Below below) {
+        this(source, keeping, skies, riding, first, told, below, new InItsWay());
+    }
+
+    /**
+     * {@code riding} from {@code first}, told by {@code source}, over {@code below}, with what {@code way} says in its
+     * way; each step told {@code told}.
+     */
+    CarDriven(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies,
+              final CarRiding riding, final Gripped first, final Consumer<Gripped> told, final Below below,
+              final InItsWay way) {
+        this.way = way;
+        this.filled = riding.car().filled();
         this.source = source;
         this.keeping = keeping;
         this.skies = skies;
@@ -93,7 +106,7 @@ final class CarDriven implements Roaming {
 
     @Override
     public void inTheWay(final Obstacles blocks) {
-        // nothing is in its way but the road's edges, which it is kept within
+        // what stands in its way is the scene's, and found by the core as it is stepped
     }
 
     @Override
@@ -126,7 +139,11 @@ final class CarDriven implements Roaming {
         keyed = keys;
         keys = keys.stepped(step, Clock.STEP, now);
         final Tick tick = new Tick(this.step, Ridable.RATE);
-        final Explained<?, Gripped, Why> next = engine.simulated(keys.set(now), tick, List.of(keys.told()));
+        final Gripped set = keys.recovers() ? now.recovered(way.room(filled.body(), now.course(), now.own().along()))
+                : now;
+        // its engine's step as if nothing were in its way; what is, the core finds; and its engine puts its step right
+        final var alone = engine.simulated(set, tick, List.of(keys.told()));
+        final var next = engine.correctionS1(set, tick, alone, way.found(filled.body(), set, alone.state(), Clock.STEP));
         now = next.state();
         sound.stepped(now, tick);
         why = next.why();
@@ -223,6 +240,11 @@ final class CarDriven implements Roaming {
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
         readout.drawn(pass, over, now, why, where);
+    }
+
+    /** The room it fills. */
+    Filled filled() {
+        return filled;
     }
 
     /** The car at its last step. */

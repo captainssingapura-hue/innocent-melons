@@ -53,7 +53,7 @@ public record AllInOne(Base base, Ridable road, Set<Machine> machines) {
         final Cover cover = new Cover();
         final Everyone everyone = new Everyone(new Riding(road), new Aboard(cover), base.over().apply(new Underneath(
                 setting, -30_000)), setting, engines, new Picked(System.getProperty("figure", "bot")).flier(),
-                machines);
+                machines, composed.bears());
         return new Outing(new Walk(base.title() + ", a figure and " + what(), (card, look) -> new Dialled(
                 new WorksPlace(card, look, composed, setting, Optional.of(engines), Optional.of(base.said()), base
                         .called()), cover.dials()), everyone));

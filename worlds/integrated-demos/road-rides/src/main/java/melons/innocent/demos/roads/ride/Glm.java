@@ -40,6 +40,11 @@ record Glm(Assembled built, BikeFigures figures, Set<String> steered) {
                 new Clearance(built, figures).leans());
     }
 
+    /** The room it fills, as whatever is run into finds it: upright, and nobody on it. */
+    Filled filled() {
+        return new Filled(built, new Placing(this).carried(new Shown(new Vec3(0, 0, 0), 0, 0, 0, 0, 0)), bike().reach());
+    }
+
     /**
      * The platform put together.
      *

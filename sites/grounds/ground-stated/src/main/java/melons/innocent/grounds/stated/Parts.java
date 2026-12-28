@@ -66,7 +66,7 @@ final class Parts implements AutoCloseable {
                 wet, STILL));
         layers.put(Part.HOUSES, new Layer<List<Housed>, Stated, List<Housed>>(workers, () -> real.shape().houses(
                 land::high), (all, stated) -> by.apply(stated).standing(all), all -> new Houses(new HousesDrawn(card,
-                laid, all)), STILL));
+                laid, all), all), STILL));
         layers.put(Part.GROWTH, new Layer<List<Grown>, Stated, List<Grown>>(workers, () -> real.shape().grown(
                 land::high), (all, stated) -> by.apply(stated).growing(all), all -> new Growth(new GrowthDrawn(card,
                 laid, land, all, gallery, new Reach())), STILL));
@@ -92,6 +92,12 @@ final class Parts implements AutoCloseable {
     /** What was stated when what grows was last put there; nothing, where none is there. */
     Optional<Stated> grown() {
         return layers.get(Part.GROWTH).of();
+    }
+
+    /** The stand-in houses that are there now. */
+    List<Housed> housed() {
+        return layers.get(Part.HOUSES).shown().filter(Houses.class::isInstance).map(one -> ((Houses) one).all()).orElse(
+                List.of());
     }
 
     boolean settled() {

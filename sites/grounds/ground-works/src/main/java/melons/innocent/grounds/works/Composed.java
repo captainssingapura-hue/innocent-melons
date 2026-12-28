@@ -10,12 +10,17 @@ import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
+import melons.innocent.grounds.core.Housed;
+import melons.innocent.grounds.walk.Stacked;
+import melons.innocent.grounds.walk.HousesInScene;
 import melons.innocent.grounds.walk.Stacked;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -24,11 +29,18 @@ import java.util.TreeMap;
  *
  * @param sited     the buildings on the land
  * @param stretches what is laid along it
+ * @param houses    the stand-in houses on it, where its heights say there are any: none where a road is laid
  */
-public record Composed(Sited sited, List<Stretch> stretches) {
+public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses) {
 
     public Composed {
         stretches = List.copyOf(stretches);
+        houses = List.copyOf(houses);
+    }
+
+    /** With the stand-in houses its land knows of, but for those a road is laid through. */
+    public Composed(final Sited sited, final List<Stretch> stretches) {
+        this(sited, stretches, new OffTheRoads(stretches).of(sited.relief()));
     }
 
     /** Buildings alone. */
@@ -59,7 +71,23 @@ public record Composed(Sited sited, List<Stretch> stretches) {
                 changes = changes.rooted(laid.name(), umbrella(laid.body().solid()), new Frame(laid.body().at()));
             }
         }
+        if (!houses.isEmpty()) {
+            changes = changes.rooted(HousesInScene.NAME, new HousesInScene(houses), new Frame(new Spot(0, 0, 0)));
+        }
         return changes.scene();
+    }
+
+    /**
+     * The names of what a machine on its roads is borne by, and so never runs into: the land, and all that is laid along
+     * it, within whose edges its own engine keeps it.
+     */
+    public Set<String> bears() {
+        final Set<String> names = new HashSet<>(Set.of(Stacked.LAND));
+        stretches.forEach(one -> {
+            names.add(one.name());
+            one.laid().forEach(on -> names.add(on.name()));
+        });
+        return Set.copyOf(names);
     }
 
     private Umbrella umbrella(final Massed solid) {

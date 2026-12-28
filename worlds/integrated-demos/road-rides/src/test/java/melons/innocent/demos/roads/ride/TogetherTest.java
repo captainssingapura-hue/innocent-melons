@@ -66,7 +66,7 @@ class TogetherTest {
             final InScene setting = new InScene(composed.scene(), false);
             final Engines engines = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
             return new Everyone(new Riding(road), new Aboard(new Cover()), base.over().apply(new Underneath(setting,
-                    -30_000)), setting, engines, Optional.empty()).together(source, keeping, Optional.empty());
+                    -30_000)), setting, engines, Optional.empty(), composed.bears()).together(source, keeping, Optional.empty());
         } finally {
             System.clearProperty("ride.at");
         }

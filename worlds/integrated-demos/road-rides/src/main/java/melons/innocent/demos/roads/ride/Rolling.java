@@ -3,7 +3,9 @@ package melons.innocent.demos.roads.ride;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import melons.innocent.core.driving.Brought;
 import melons.innocent.core.driving.Lie;
+import melons.innocent.core.driving.Told;
 import melons.innocent.core.driving.balance.Balance;
 import melons.innocent.core.driving.balance.Balanced;
 import melons.innocent.core.driving.balance.Leant;
@@ -38,9 +40,18 @@ final class Rolling {
     private String section;
     private boolean self;
     private int gone;
+    private final InItsWay way;
+    private final Filled filled;
 
-    /** {@code riding} from {@code first}, on its way. */
+    /** {@code riding} from {@code first}, on its way, with nothing in it. */
     Rolling(final Riding riding, final Balanced first) {
+        this(riding, first, new InItsWay());
+    }
+
+    /** {@code riding} from {@code first}, on its way, with what {@code way} says in it. */
+    Rolling(final Riding riding, final Balanced first, final InItsWay way) {
+        this.way = way;
+        this.filled = riding.bike().filled();
         this.riding = riding;
         this.now = first;
         this.self = true;
@@ -64,8 +75,7 @@ final class Rolling {
     Balanced stepped(final Keys keys, final boolean taken, final Tick tick) {
         if (line) {
             self = keys.self();
-            final Balanced set = keys.recovers() ? now.recovered() : now;
-            now = engine.simulated(set, tick, List.of(self ? riding.rider().told(set) : keys.told())).state();
+            now = keptTo(keys.recovers() ? cleared() : now, self ? Optional.empty() : Optional.of(keys.told()), tick);
             return now;
         }
         if (keys.self() && !self && taken) {
@@ -77,13 +87,35 @@ final class Rolling {
             recovered();
         }
         if (self) {
-            now = engine.simulated(now, tick, List.of(riding.rider().told(now))).state();
+            now = keptTo(now, Optional.empty(), tick);
         } else {
-            final Loose.Stood stood = loose.stepped(new Loose.Stood(now, section), keys.told(), tick);
+            final Loose.Stood alone = loose.stepped(new Loose.Stood(now, section), keys.told(), tick);
+            final List<Brought> found = way.found(filled.body(), now, alone.now(), tick.seconds());
+            final Loose.Stood stood = found.isEmpty() ? alone : loose.brought(alone, found.getLast());
             now = stood.now();
             section = stood.section();
         }
         return now;
+    }
+
+    /**
+     * A step on from {@code from} along the line of its way, told by the rider unless something is {@code told}: its
+     * engine's step as if nothing were in its way, put right by that for what the core finds is.
+     */
+    private Balanced keptTo(final Balanced from, final Optional<Told> told, final Tick tick) {
+        final var alone = engine.simulated(from, tick, List.of(told.orElseGet(() -> riding.rider().told(from))));
+        return engine.correctionS1(from, tick, alone, way.found(filled.body(), from, alone.state(), tick.seconds()))
+                .state();
+    }
+
+    /** It on the middle of its line, where it is or as near back along it as there is room. */
+    private Balanced cleared() {
+        return now.recovered(way.room(filled.body(), now.course(), now.own().along()));
+    }
+
+    /** The room it fills. */
+    Filled filled() {
+        return filled;
     }
 
     /** Let go of the way, where it is. */
@@ -140,15 +172,15 @@ final class Rolling {
     /** Set in the middle of a lane where it is, facing along it, upright and still. */
     private void recovered() {
         if (self) {
-            now = now.recovered();
+            now = cleared();
             return;
         }
         spot().ifPresent(spot -> {
             final Riding there = riding.along(new MapWorks.Course(List.of(new MapWorks.Course.Step(spot.section(), spot
                     .way().comes(), spot.way().goes()))));
             final double along = spot.along() / spot.length() * there.read().sampled().length();
-            final Loose.Stood stood = loose.loosed(new Balanced(now.bike(), there.read().sampled(), along, 0, now
-                    .drive(), now.facts()), spot.section());
+            final Loose.Stood stood = loose.loosed(new Balanced(now.bike(), there.read().sampled(), way.room(filled
+                    .body(), there.read().sampled(), along), 0, now.drive(), now.facts()), spot.section());
             now = stood.now();
             section = stood.section();
         });

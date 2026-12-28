@@ -1,9 +1,11 @@
 package melons.innocent.core.driving.balance;
 
 import java.util.List;
+import melons.innocent.core.driving.Brought;
 import melons.innocent.core.driving.Lie;
 import melons.innocent.core.driving.Machine;
 import melons.innocent.core.driving.Told;
+import melons.innocent.core.step.Correcting;
 import melons.innocent.core.step.Engine;
 import melons.innocent.core.step.Event;
 import melons.innocent.core.step.Explained;
@@ -25,7 +27,8 @@ import melons.innocent.core.tick.Tick;
  *
  * @param explaining whether it explains what it works out
  */
-public record Balance(Explaining explaining) implements Engine<Machine, Balanced, Why> {
+public record Balance(Explaining explaining) implements Engine<Machine, Balanced, Why>, Correcting<Machine, Balanced, Why,
+        Brought> {
 
     private static final double CM = 100;
 
@@ -58,6 +61,28 @@ public record Balance(Explaining explaining) implements Engine<Machine, Balanced
         final Why why = explaining.on() ? new Why.Worked(lean, turn, sped, moved.met()) : Why.Unsaid.UNSAID;
         final List<Said> said = moved.met().<Said>map(met -> met).stream().toList();
         return new Explained<>(after, why, said);
+    }
+
+    /**
+     * Where the core found something in its way: the motorcycle where it was brought to on its road, going on as that
+     * left it, leaning as the step had it.
+     */
+    @Override
+    public Explained<Machine, Balanced, Why> correctionS1(final Balanced before, final Tick tick,
+                                                          final Explained<Machine, Balanced, Why> stepped,
+                                                          final List<Brought> found) {
+        if (found.isEmpty()) {
+            return stepped;
+        }
+        final Brought brought = found.getLast();
+        final Balanced after = stepped.state();
+        final Leant own = after.own();
+        final Brought.On on = brought.on(after.course(), own.along(), after.bike().reach());
+        final Leant leant = new Leant(on.along(), on.aside(), on.off(), own.lean(), own.leaning(), own.aimed(), brought
+                .yaw());
+        return new Explained<>(new Balanced(after.bike(), after.course(), leant.going(after.course(), after.speed()
+                * brought.kept(), after.going().rolled()), after.drive(), after.facts(), leant), stepped.why(), stepped
+                        .said());
     }
 
     /** The last thing told among {@code events}; nothing done, if none is. */

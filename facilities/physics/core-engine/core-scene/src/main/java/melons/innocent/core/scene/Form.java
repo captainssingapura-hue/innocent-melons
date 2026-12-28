@@ -16,6 +16,14 @@ public interface Form {
     Off off(Spot spot);
 
     /**
+     * Whether it bulges everywhere and is hollow nowhere, so that all of it is behind the plane it is nearest to any
+     * spot by: whoever asks how near a whole body is to it then need ask far less often.
+     */
+    default boolean bulges() {
+        return false;
+    }
+
+    /**
      * How a spot lies to a solid.
      *
      * @param far how far the surface is, straight, in centimetres: less than nothing, within the solid. It is never

@@ -43,6 +43,12 @@
             <artifactId>core-driving</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
+        <!-- collisions: what stands in a machine's way, found by the core -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-collision</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <!-- gauges: how long a step of the ride's sound takes, and how much of it waits to be heard -->
         <dependency>
             <groupId>melons.innocent.core</groupId>

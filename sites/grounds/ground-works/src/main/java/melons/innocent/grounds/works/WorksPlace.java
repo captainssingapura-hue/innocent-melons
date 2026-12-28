@@ -99,7 +99,7 @@ public final class WorksPlace implements Place {
                     + " a valley between"), Optional.empty(), called, reach.nearer());
             towers = new TowersPlace(card, laid, sited.stands(), scene, walking, false);
             pools = new PoolsDrawn(card, laid, sited.relief());
-            houses = new HousesDrawn(card, laid, sited.relief());
+            houses = new HousesDrawn(card, laid, composed.houses());
             growth = new GrowthDrawn(card, laid, sited.relief(), gallery, reach);
             looks = new Looks(card, laid);
             final Meshed meshed = new Meshed(looks, new Surfaced());
