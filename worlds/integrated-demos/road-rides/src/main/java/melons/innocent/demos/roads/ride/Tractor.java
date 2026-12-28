@@ -88,7 +88,7 @@ record Tractor(TruckFrame frame, SafetyCell cell, Assembled built, Vec3 cab, Tru
         final List<Double> driven = frame.axles();
         final double wheelbase = -(driven.getFirst() + driven.getLast()) / 2;
         final double track = 2 * riding.middles().getLast().x();
-        return new Car(vehicle.road().mass(), 1.15, wheelbase / CM, track / CM, 0.55, Wheels.REAR, 0.7, 0.1, 0.6,
+        return new Car(vehicle.road().mass(), 1.15, wheelbase / CM, track / CM, 0.55, Wheels.REAR, 0.7, 0.1, 0.65,
                 vehicle.brakes() / vehicle.road().mass(), 204_000, 133_000, 0, 1_140_000, 0.5,
                 (frame.front() - frame.back()) / CM, Math.toRadians(LOCK), 2, 6, 0.25, REACH);
     }
