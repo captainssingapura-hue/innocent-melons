@@ -34,7 +34,7 @@ public record Balanced(Bike bike, Course course, Going going, Drive drive, Facts
         return going.speed() / CM;
     }
 
-    /** The road where it is. */
+    @Override
     public Lie lie() {
         return course.at(own.along());
     }
@@ -46,7 +46,12 @@ public record Balanced(Bike bike, Course course, Going going, Drive drive, Facts
 
     /** It set on the road's middle where it is, facing along it, upright and still. */
     public Balanced recovered() {
-        final Leant set = new Leant(own.along(), 0);
+        return recovered(own.along());
+    }
+
+    /** It set on the road's middle so far {@code along}, facing along it, upright and still. */
+    public Balanced recovered(final double along) {
+        final Leant set = new Leant(along, 0);
         return new Balanced(bike, course, set.going(course, 0, going.rolled()), drive, facts, set);
     }
 

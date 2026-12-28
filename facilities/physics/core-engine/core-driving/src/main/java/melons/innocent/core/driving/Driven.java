@@ -12,6 +12,9 @@ public interface Driven extends Situated<Machine> {
     /** Where it is, which way it heads, how fast it goes and how far it has rolled. */
     Going going();
 
+    /** How the road it is on lies where it is. */
+    Lie lie();
+
     /** Its drivetrain, as it is. */
     Drive drive();
 

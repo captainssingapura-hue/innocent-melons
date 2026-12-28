@@ -5,6 +5,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import melons.innocent.core.driving.Driven;
+import melons.innocent.core.scene.Frame;
 
 /**
  * A machine in a run of several, which the figure may take and leave: what it is called, as the hints over the
@@ -16,9 +17,15 @@ import melons.innocent.core.driving.Driven;
  * @param now     the machine at its last step
  * @param clear   how far to its left one who gets out is set down
  * @param held    told whether anyone is in it from now on, and whether it is heard
+ * @param filled  the room it fills
  */
 record Mount(String name, Roaming roaming, Supplier<Driven> now, double clear,
-            BiConsumer<Boolean, Boolean> held) {
+            BiConsumer<Boolean, Boolean> held, Filled filled) {
+
+    /** How it lies where it is. */
+    Frame lies() {
+        return new Lying().frame(now.get());
+    }
 
     /** Where it meets the ground, in centimetres, in the walks' frame. */
     Vec3 at() {

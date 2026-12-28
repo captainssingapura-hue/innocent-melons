@@ -78,6 +78,12 @@ record MockCar(CarOnRoad of, Parted parts) implements CarOnRoad {
         return new MockAtWheels(parts.shapes());
     }
 
+    /** The room its car fills, and not what is drawn for it: whatever runs into it can tell no more than an engine. */
+    @Override
+    public Filled filled() {
+        return of.filled();
+    }
+
     @Override
     public double looked() {
         return of.looked();

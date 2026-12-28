@@ -82,6 +82,11 @@ class TheMockIsDrivenTest {
         });
     }
 
+    @Test
+    void theMockIsRunIntoWhereTheSuvIs() {
+        assertEquals(suv.filled(), mock.filled());
+    }
+
     private Vec3 at(final Mat4 by, final Vec3 point) {
         final Mat4 there = by.times(new Mat4(point));
         return new Vec3(there.at(0, 3), there.at(1, 3), there.at(2, 3));

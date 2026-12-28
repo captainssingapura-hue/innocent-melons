@@ -96,6 +96,11 @@ public final class Faceted implements Form {
     }
 
     @Override
+    public boolean bulges() {
+        return true;
+    }
+
+    @Override
     public Off off(final Spot spot) {
         Face most = faces.getFirst();
         double over = Double.NEGATIVE_INFINITY;

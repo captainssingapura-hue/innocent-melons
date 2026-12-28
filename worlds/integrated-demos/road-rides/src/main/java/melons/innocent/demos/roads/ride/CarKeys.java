@@ -63,11 +63,6 @@ record CarKeys(double throttle, double brake, double braked, double steer, boole
                 .wheelbase() / (speed * speed))), turned));
     }
 
-    /** {@code now}, or where it is to be, on the road's middle, if that is asked. */
-    Gripped set(final Gripped now) {
-        return recovers ? now.recovered() : now;
-    }
-
     /** What the engine is told. */
     Told told() {
         return new Told(throttle, braked, steer, hand ? 1 : 0, gear);

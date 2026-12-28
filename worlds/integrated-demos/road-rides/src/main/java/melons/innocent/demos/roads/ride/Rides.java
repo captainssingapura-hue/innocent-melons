@@ -20,13 +20,16 @@ import melons.innocent.core.driving.balance.Balanced;
  * @param aboard the rider on board
  * @param told   what is told of the machine each step
  * @param below  what lies below, which the camera's eye is kept over
+ * @param way    what stands in its way
  */
-record Rides(Riding riding, Aboard aboard, Consumer<Balanced> told, Below below) implements Roamer {
+record Rides(Riding riding, Aboard aboard, Consumer<Balanced> told, Below below,
+             InItsWay way) implements Roamer {
 
     @Override
     public Roaming roaming(final Source source, final Optional<Keeping> keeping, final Skies skies) {
         final double along = Double.parseDouble(System.getProperty("ride.at", "200"));
-        return new Ridden(source, keeping, Optional.of(skies), riding, aboard, riding.first(along), told, below);
+        return new Ridden(source, keeping, Optional.of(skies), riding, aboard, riding.first(along), told, below,
+                way);
     }
 
     @Override

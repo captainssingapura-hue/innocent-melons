@@ -17,6 +17,11 @@ public record Ball(Spot middle, double reach) implements Form {
     }
 
     @Override
+    public boolean bulges() {
+        return true;
+    }
+
+    @Override
     public Off off(final Spot spot) {
         final Spot from = spot.minus(middle);
         final double far = from.length();

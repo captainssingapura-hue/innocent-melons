@@ -2,6 +2,7 @@ package melons.innocent.demos.roads.ride;
 
 import java.util.List;
 import java.util.Optional;
+import melons.innocent.core.driving.Brought;
 import melons.innocent.core.driving.Going;
 import melons.innocent.core.driving.Told;
 import melons.innocent.core.driving.balance.Balance;
@@ -72,6 +73,17 @@ record Loose(Surface surface, Balance engine) {
             }
         }
         return stood(next, from, 0, stood.section());
+    }
+
+    /** {@code stood} where the core brought it to, something having been in its way, and going on as that left it. */
+    Stood brought(final Stood stood, final Brought by) {
+        final Balanced as = stood.now();
+        final Leant own = as.own();
+        final Leant turning = new Leant(own.along(), own.aside(), own.off(), own.lean(), own.leaning(), own.aimed(), by
+                .yaw());
+        return stood(new Balanced(as.bike(), as.course(), as.going(), as.drive(), as.facts(), turning), new Place(by.at()
+                .across() / CM, by.at().along() / CM, by.at().up() / CM, Math.toRadians(by.heading())), as.speed() * by
+                        .kept(), stood.section());
     }
 
     /** Whether there is road under all of it there. */

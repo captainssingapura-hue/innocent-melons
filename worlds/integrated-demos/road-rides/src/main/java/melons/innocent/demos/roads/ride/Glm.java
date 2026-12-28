@@ -46,6 +46,11 @@ record Glm(Assembled built, BikeFigures figures, Set<String> steered) {
                 new Clearance(built, figures).leans());
     }
 
+    /** The room it fills, as whatever is run into finds it: upright, and nobody on it. */
+    Filled filled() {
+        return new Filled(built, new Placing(this).carried(new Shown(new Vec3(0, 0, 0), 0, 0, 0, 0, 0)), bike().reach());
+    }
+
     /** Its sheet of figures: what it is ridden by, its own tyres, and what else is usual of a motorcycle. */
     Sheet sheet() {
         return new Sheets().of(new Vehicles.Motorcycle()).taking(bike()).on(List.of(tyre(BikeFigures.FRONT),

@@ -12,9 +12,12 @@ import melons.innocent.core.motion.Motion;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Changes;
 import melons.innocent.core.scene.Frame;
+import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
+import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.walk.Edge;
+import melons.innocent.grounds.walk.HousesInScene;
 import melons.innocent.grounds.walk.LandPlace;
 import melons.innocent.grounds.walk.Stacked;
 import melons.innocent.grounds.works.Opened;
@@ -62,6 +65,8 @@ final class StatedPlace implements Place {
     private Optional<Shares> come = Optional.empty();
     /** What was stated when the trees in the scene were put there; nothing, where none are. */
     private Optional<Stated> planted = Optional.empty();
+    /** The stand-in houses that are in the scene. */
+    private List<Housed> housed = List.of();
     private long pictures;
 
     /** That of {@code real}, opened as {@code opened}: of itself {@code natural}, and stated by {@code stating}. */
@@ -130,11 +135,19 @@ final class StatedPlace implements Place {
         loaded(camera);
     }
 
-    /** What the run's steps go by: the trees that are to be seen stand in the scene, and no others. */
+    /** What the run's steps go by: the trees and the houses that are to be seen stand in the scene, and no others. */
     @Override
     public void begun(final Camera camera) {
         if (!planted.equals(parts.grown())) {
             planted(parts.grown());
+        }
+        if (!housed.equals(parts.housed())) {
+            housed = parts.housed();
+            final Scene scene = setting.scene();
+            final Changes cleared = scene.things().containsKey(HousesInScene.NAME) ? scene.changes().gone(
+                    HousesInScene.NAME) : scene.changes();
+            setting.become((housed.isEmpty() ? cleared : cleared.rooted(HousesInScene.NAME, new HousesInScene(housed),
+                    new Frame(new Spot(0, 0, 0)))).scene());
         }
         ground.begun(camera);
     }

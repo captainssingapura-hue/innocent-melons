@@ -99,8 +99,8 @@ public record InTheVillage(Opened opened, Ridable road, double motorcycle, doubl
         final Relay relay = new Relay();
         final Riding riding = new Riding(road);
         final Ridden bike = new Ridden(relay, Optional.empty(), Optional.empty(), riding, new Aboard(cover), riding
-                .first(motorcycle), now -> { }, below);
-        final Mount ridden = new Mount("THE MOTORCYCLE", bike, bike::now, BESIDE, bike::held);
+                .first(motorcycle), now -> { }, below, inItsWay());
+        final Mount ridden = new Mount("THE MOTORCYCLE", bike, bike::now, BESIDE, bike::held, bike.filled());
         final List<GlmCar> cars = List.of(new GlmCar(false), new GlmCar(true));
         final List<Mount> mounts = Stream.of(Machine.values()).filter(there::contains).map(one -> switch (one) {
             case MOTORCYCLE -> ridden;
@@ -115,7 +115,8 @@ public record InTheVillage(Opened opened, Ridable road, double motorcycle, doubl
                 gear), new KeptOut(opened.setting()), opened.walking(), new Picked(System.getProperty("figure", "bot"))
                         .flier()), opened.walking());
         figure.setDown(feet.plus(new Vec3(0, OUT, 0)), ridden.heading());
-        return new Going(new Together(source, keeping, skies, relay, figure, mounts), Optional.of(riding.bike()).filter(
+        return new Going(new Together(source, keeping, skies, relay, figure, mounts, new Parked(opened
+                .setting())), Optional.of(riding.bike()).filter(
                 machine -> there.contains(Machine.MOTORCYCLE)), Stream.of(Machine.SUV, Machine.SALOON).filter(
                         there::contains).map(one -> cars.get(one == Machine.SUV ? 0 : 1)).toList());
     }
@@ -125,8 +126,14 @@ public record InTheVillage(Opened opened, Ridable road, double motorcycle, doubl
         final Lie lie = riding.read().sampled().at(along);
         final double reach = riding.car().car().reach();
         final CarDriven driven = new CarDriven(relay, Optional.empty(), Optional.empty(), riding, riding.first(along,
-                Math.max(0, lie.rightmost(reach) - IN)), now -> { }, below);
-        return new Mount(name, driven, driven::now, reach * METRE + OUT, driven::held);
+                Math.max(0, lie.rightmost(reach) - IN)), now -> { }, below, inItsWay());
+        return new Mount(name, driven, driven::now, reach * METRE + OUT, driven::held, driven.filled());
+    }
+
+    /** What is in one machine's way: all that stands on the map but what bears it. */
+    private InItsWay inItsWay() {
+        final Set<String> bears = opened.composed().bears();
+        return new InItsWay(opened.setting()::scene, name -> !bears.contains(name));
     }
 
     @Override

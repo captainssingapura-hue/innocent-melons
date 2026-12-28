@@ -75,6 +75,13 @@ final class Ridden implements Roaming {
      */
     Ridden(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies, final Riding riding,
            final Aboard aboard, final Balanced first, final Consumer<Balanced> told, final Below below) {
+        this(source, keeping, skies, riding, aboard, first, told, below, new InItsWay());
+    }
+
+    /** The same, with what {@code way} says in its way. */
+    Ridden(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies, final Riding riding,
+           final Aboard aboard, final Balanced first, final Consumer<Balanced> told, final Below below,
+           final InItsWay way) {
         this.below = below;
         this.saddle = new Saddle(new Placing(riding.bike()), aboard);
         this.aboard = aboard;
@@ -87,12 +94,12 @@ final class Ridden implements Roaming {
         this.told = told;
         this.moving = new Moving(first.going().at(), first.going().heading());
         this.where = riding.at(first);
-        this.rolling = new Rolling(riding, first);
+        this.rolling = new Rolling(riding, first, way);
     }
 
     @Override
     public void inTheWay(final Obstacles blocks) {
-        // nothing is in its way but the road's edges, which it is kept within
+        // what stands in its way is the scene's, and found by the core as it is stepped
     }
 
     @Override
@@ -163,6 +170,11 @@ final class Ridden implements Roaming {
         final int circling = (step.held().contains("RIGHT") ? 1 : 0) - (step.held().contains("LEFT") ? 1 : 0);
         return new Step(step.held(), step.pressed(), step.turn(), step.tilt(), false, circling, step.scrolled(),
                 step.behind() || step.pressed().contains("C"));
+    }
+
+    /** The room it fills. */
+    Filled filled() {
+        return rolling.filled();
     }
 
     private Shown shown(final double blend) {

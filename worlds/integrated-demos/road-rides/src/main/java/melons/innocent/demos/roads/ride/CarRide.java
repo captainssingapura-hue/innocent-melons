@@ -5,6 +5,7 @@ import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
 import java.io.IOException;
 import java.util.Optional;
+import java.util.Set;
 import melons.innocent.core.driving.four.Gripped;
 import melons.innocent.driving.guidance.Fix;
 import melons.innocent.grounds.works.Base;
@@ -37,8 +38,9 @@ public record CarRide(Base base, Ridable road, String title) {
         final MapBeside map = new MapBeside(road, title);
         final Composed composed = new Composed(base);
         final InScene setting = new InScene(composed.scene(), false);
+        final Set<String> bears = composed.bears();
         final Cars cars = new Cars(riding, now -> map.at(fix(now)), base.over().apply(new Underneath(setting,
-                -30_000)));
+                -30_000)), new InItsWay(setting::scene, name -> !bears.contains(name)));
         final Walk walk = new Walk(base.title() + ", driven", (card, look) -> new WorksPlace(card, look, composed,
                 setting, Optional.empty(), Optional.of(base.said()), base.called()), cars);
         return new Outing(walk, map.beside());

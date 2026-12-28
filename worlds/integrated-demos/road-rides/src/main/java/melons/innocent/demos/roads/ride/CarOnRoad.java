@@ -1,12 +1,13 @@
 package melons.innocent.demos.roads.ride;
 
+import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.driving.four.Car;
 import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.powertrain.alone.PowerUnit;
-import com.example.fxsuite.taxonomy.Leaf;
 
 /**
  * Whatever is driven on the road by the car's engine: what it looks like, put together, its front axle's middle on the
@@ -50,6 +51,12 @@ interface CarOnRoad {
 
     default double followed() {
         return 1_100;
+    }
+
+    /** The room it fills, as whatever is run into finds it. */
+    default Filled filled() {
+        return new Filled(built(), new CarPlacing(this).carried(new CarShown(new Vec3(0, 0, 0), 0, 0, 0, 0, 0, 0, 0, 0)),
+                car().reach());
     }
 
     /** How far its middle of mass is behind its front axle, in centimetres. */
