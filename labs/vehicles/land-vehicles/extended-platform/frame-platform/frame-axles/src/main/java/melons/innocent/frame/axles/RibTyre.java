@@ -2,7 +2,7 @@ package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 import melons.innocent.vehiclelab.wheels.WheelSize;
 
 import java.util.ArrayList;
@@ -20,7 +20,7 @@ import java.util.List;
  * @param wide    how wide each is
  * @param deep    how deep
  */
-record RibTyre(WheelSize size, double rim, double tread, int grooves, double wide, double deep) {
+public record RibTyre(WheelSize size, double rim, double tread, int grooves, double wide, double deep) {
 
     private static final int ROUND = 96;
     private static final int STEPS = 8;
@@ -33,7 +33,7 @@ record RibTyre(WheelSize size, double rim, double tread, int grooves, double wid
     private static final double SHOULDER = 1;
 
     /** It, its middle {@code at}. */
-    Mesh mesh(final Vec3 at) {
+    public Mesh mesh(final Vec3 at) {
         final double seat = size.rimRadius() + GAP;
         final double top = size.radius();
         final double half = size.wide() / 2;

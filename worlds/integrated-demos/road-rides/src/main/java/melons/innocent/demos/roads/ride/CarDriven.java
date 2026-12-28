@@ -45,9 +45,7 @@ import melons.innocent.core.tick.Tick;
  */
 final class CarDriven implements Roaming {
 
-    /** How high over the road the camera looks; how far behind it begins. */
-    private static final double LOOK = 165;
-    private static final double BEHIND = 1_100;
+    /** How far down the camera looks to begin with. */
     private static final double DOWN = 10;
     /** How far up or down its driver may look from the way the car points, in degrees. */
     private static final double STEEPEST = 60;
@@ -67,8 +65,8 @@ final class CarDriven implements Roaming {
     private Why why = Why.Unsaid.UNSAID;
     private CarKeys keyed = new CarKeys();
     private CarKeys keys = keyed;
-    private Chasing chasing = new Chasing(0, DOWN, BEHIND);
-    private Chasing chased = chasing;
+    private Chasing chasing;
+    private Chasing chased;
     private boolean own;
     private Clock clock = Clock.START;
     private Optional<CarSeen> seen = Optional.empty();
@@ -89,6 +87,8 @@ final class CarDriven implements Roaming {
         this.moving = new Moving(first.going().at(), first.going().heading());
         this.where = riding.at(first);
         this.sound = new RideSound(new Voices(riding.car()));
+        this.chasing = new Chasing(0, DOWN, riding.car().followed());
+        this.chased = chasing;
     }
 
     @Override
@@ -179,7 +179,7 @@ final class CarDriven implements Roaming {
 
     @Override
     public Vec3 head(final double blend) {
-        return shown(blend).at().plus(new Vec3(0, LOOK, 0));
+        return shown(blend).at().plus(new Vec3(0, riding.car().looked(), 0));
     }
 
     @Override

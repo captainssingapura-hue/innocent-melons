@@ -8,11 +8,11 @@ import melons.innocent.extended.seats.CarSeatLines;
 import melons.innocent.extended.seats.CarSeatMade;
 import melons.innocent.extended.seats.CarSeatRoom;
 import melons.innocent.extended.seats.CarSeatWalls;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Pieced;
-import melons.innocent.glm.core.Side;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Pieced;
+import melons.innocent.parts.core.Side;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

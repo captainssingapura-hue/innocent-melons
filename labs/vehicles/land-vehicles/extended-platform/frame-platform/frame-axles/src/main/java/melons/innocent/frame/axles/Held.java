@@ -13,10 +13,11 @@ package melons.innocent.frame.axles;
  * @param bush  how far round the bush it hangs by is
  * @param bolt  how far round its bolts are
  */
-record Held(double wire, double apart, double plate, double nut, double cheek, double end, double bush, double bolt) {
+public record Held(double wire, double apart, double plate, double nut, double cheek, double end, double bush,
+                   double bolt) {
 
     /** The light pickup's, chosen. */
-    Held() {
+    public Held() {
         this(0.7, 5.1, 1, 1.25, 0.6, 2.2, 2, 0.75);
     }
 }

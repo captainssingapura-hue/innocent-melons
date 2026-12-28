@@ -5,8 +5,8 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.bodyshop.existences.BonnetParts;
 import melons.innocent.bodyshop.spec.Bonnet;
 import melons.innocent.bodyshop.spec.Place;
-import melons.innocent.vehiclelab.forms.Plate;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Plate;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

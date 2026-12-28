@@ -1,16 +1,16 @@
 package melons.innocent.ropeways.carriers;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
-import melons.innocent.glm.core.Point;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Platform;
+import melons.innocent.parts.core.Point;
+import melons.innocent.parts.forms.Shapes;
 import melons.innocent.ropeways.existences.RopewayParts;
-import melons.innocent.vehiclelab.forms.Shapes;
 
 import java.util.List;
 

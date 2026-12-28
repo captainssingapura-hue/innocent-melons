@@ -3,8 +3,8 @@ package melons.innocent.extended.controls;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.existences.ControlParts;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Part;
 
 /**
  * How a steering wheel turns with the road wheels, in the frame of whatever it is in: it, its pad and its shaft about

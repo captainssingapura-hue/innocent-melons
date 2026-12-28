@@ -1,6 +1,6 @@
 package melons.innocent.glm.model;
 
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 /**
  * A wheel's arch as the side view draws it, in the drawing's millimetres: its middle, along from the front axle and

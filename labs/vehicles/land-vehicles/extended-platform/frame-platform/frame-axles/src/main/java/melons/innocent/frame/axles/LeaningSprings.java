@@ -11,7 +11,7 @@ import java.util.function.DoubleUnaryOperator;
  * @param inward how far out they stand, as a share of how far out the wheels are
  * @param push   how hard one pushes, in newtons, by how far up the axle is there
  */
-record LeaningSprings(double inward, DoubleUnaryOperator push) implements Springing {
+public record LeaningSprings(double inward, DoubleUnaryOperator push) implements Springing {
 
     @Override
     public Pushed at(final double left, final double right) {

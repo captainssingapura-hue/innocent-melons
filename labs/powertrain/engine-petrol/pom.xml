@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.labs</groupId>
+        <artifactId>powertrain</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <groupId>melons.innocent.powertrain</groupId>
+    <artifactId>engine-petrol</artifactId>
+
+    <description>
+        The petrol engines, from one modular design: a motorcycle's twin, a car's four, five, six, eight or twelve, in
+        line, in a V or flat, and a pickup's, one of them with pushrods, each made to its figures and put together with
+        what turns, slides and closes it in. No card, no window.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.parts</groupId>
+            <artifactId>parts-core</artifactId>
+        </dependency>
+        <!-- the kinds of engine part each of its parts is -->
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-existences</artifactId>
+        </dependency>
+        <!-- its crank, rods, pistons and pins, made to its figures -->
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-parts</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.parts</groupId>
+            <artifactId>parts-forms</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

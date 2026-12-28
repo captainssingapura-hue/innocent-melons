@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.glm</groupId>
+        <artifactId>glm-platform</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>glm-running</artifactId>
+
+    <description>
+        The GLM motorcycle and cars running: the motorcycle's twin by itself, heard through the motorcycle's own exhaust,
+        its pipes as long as it is drawn with, which the rides and the engine bench both hear; and what a car's engine has
+        to haul, a middling one's and those of the platform's own. The engines themselves, and how each runs and
+        sounds, are the powertrain lab's.
+    </description>
+
+    <dependencies>
+        <!-- the motorcycle, its exhaust's pipes, and through it the engine's figures and firing -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-motorcycle</artifactId>
+        </dependency>
+        <!-- the platform's cars, how big their wheels are -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-model</artifactId>
+        </dependency>
+        <!-- what a car and its gearbox weigh and hold back, stepped -->
+        <dependency>
+            <groupId>melons.innocent.extended</groupId>
+            <artifactId>xp-running</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- a petrol engine by itself, its voice from its firing and its pipes -->
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>petrol-running</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- an engine by itself, whatever it is -->
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-alone</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- the sound engine's voices: a piston engine's, from a plain spec -->
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>sound-voices</artifactId>
+            <version>${sound.version}</version>
+        </dependency>
+        <!-- a WAV written by a test, where asked, to judge the twin by ear -->
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>sound-device</artifactId>
+            <version>${sound.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

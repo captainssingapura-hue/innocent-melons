@@ -128,14 +128,98 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>frame-spec</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>frame-axles</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>pickup-spec</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>pickup-model</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>pickup-axles</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>truck-spec</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>truck-model</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>truck-axles</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>trailer-spec</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>trailer-model</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>trailer-axles</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.parts</groupId>
+            <artifactId>parts-checks</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.extended</groupId>
             <artifactId>xp-axles</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-engine</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-parts</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-existences</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-running</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
@@ -146,14 +230,20 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-engine-alone</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-alone</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-engine-alone</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>petrol-running</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>diesel-running</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
@@ -164,14 +254,14 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-diesel</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-diesel</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-gearbox</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>gearbox-twelve-speed</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
@@ -182,8 +272,14 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-gearbox</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>gearbox-parts</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-gearing</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>

@@ -2,8 +2,8 @@ package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +23,7 @@ import java.util.List;
  * @param deep   how far in it begins
  * @param wheel  how thick what is bolted on its studs is
  */
-record TruckHub(double face, double flange, int studs, double circle, double pilot, double seat, double hat,
+public record TruckHub(double face, double flange, int studs, double circle, double pilot, double seat, double hat,
                 double deep, double wheel) {
 
     private static final int ROUND = 48;
@@ -37,7 +37,7 @@ record TruckHub(double face, double flange, int studs, double circle, double pil
     private static final double OUTER = 3.2;
 
     /** It, on a wheel whose middle is {@code at}. */
-    Mesh mesh(final Vec3 at, final Shapes shapes) {
+    public Mesh mesh(final Vec3 at, final Shapes shapes) {
         final double end = face + 2.1;
         final List<Mesh> made = new ArrayList<>(List.of(
                 turned(at, new Spot(-deep, BORE), new Spot(1, BORE), new Spot(1.6, CORED), new Spot(9, CORED),
@@ -57,7 +57,7 @@ record TruckHub(double face, double flange, int studs, double circle, double pil
     }
 
     /** Its studs, and the nuts on what is bolted on them. */
-    List<Mesh> studded(final Vec3 at, final Shapes shapes) {
+    public List<Mesh> studded(final Vec3 at, final Shapes shapes) {
         final List<Mesh> made = new ArrayList<>();
         for (int k = 0; k < studs; k++) {
             final double turn = 2 * Math.PI * k / studs;
@@ -69,7 +69,7 @@ record TruckHub(double face, double flange, int studs, double circle, double pil
     }
 
     /** The spindle it turns on, from {@code in} inboard of a wheel whose middle is {@code at}, one closed form. */
-    Mesh spindle(final Vec3 at, final double in) {
+    public Mesh spindle(final Vec3 at, final double in) {
         return turned(at, new Spot(-in, 0), new Spot(18, 0), new Spot(18, 2.5), new Spot(14.5, 2.5),
                 new Spot(14.5, OUTER), new Spot(9.5, OUTER), new Spot(1.5, INNER), new Spot(-deep - 0.6, INNER),
                 new Spot(-deep - 1.2, 7), new Spot(-in, 7));

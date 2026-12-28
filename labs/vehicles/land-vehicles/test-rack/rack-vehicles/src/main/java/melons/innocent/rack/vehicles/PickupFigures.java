@@ -1,6 +1,6 @@
 package melons.innocent.rack.vehicles;
 
-import melons.innocent.frame.spec.FrameSize;
+import melons.innocent.frame.pickup.spec.FrameSize;
 
 /**
  * What a pickup of one size is on the rack, as figures: what each of its wheels carries, the whole truck empty, in

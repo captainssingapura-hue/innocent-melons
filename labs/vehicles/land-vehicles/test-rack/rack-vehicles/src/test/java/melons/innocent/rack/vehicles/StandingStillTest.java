@@ -1,10 +1,10 @@
 package melons.innocent.rack.vehicles;
 
-import melons.innocent.frame.axles.SprungOn;
 import melons.innocent.frame.driveline.Chassis;
 import melons.innocent.frame.driveline.PickupEngine;
-import melons.innocent.frame.spec.FrameSize;
-import melons.innocent.frame.spec.PickupFrame;
+import melons.innocent.frame.pickup.axles.SprungOn;
+import melons.innocent.frame.pickup.spec.FrameSize;
+import melons.innocent.frame.pickup.spec.PickupFrame;
 import melons.innocent.rack.loads.OnPosts;
 import melons.innocent.rack.loads.Resting;
 import melons.innocent.rack.loads.Stationary;

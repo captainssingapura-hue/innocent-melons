@@ -2,11 +2,11 @@ package melons.innocent.rack.vehicles;
 
 import melons.innocent.extended.travel.Springing;
 import melons.innocent.extended.travel.Stops;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Platform;
 import melons.innocent.glm.model.GlmPlatform;
 import melons.innocent.glm.model.Proportions;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Platform;
 import melons.innocent.rack.loads.Axle;
 import melons.innocent.rack.loads.Weighed;
 import melons.innocent.rack.spec.Foot;

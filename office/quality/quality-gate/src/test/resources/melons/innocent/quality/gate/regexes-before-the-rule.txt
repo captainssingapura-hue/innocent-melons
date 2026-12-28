@@ -49,6 +49,7 @@ melons.innocent.maps.aotai.road.Written
 melons.innocent.maps.aotai.road.finding.Finding
 melons.innocent.maps.land.LandMap
 melons.innocent.maps.real.Written
+melons.innocent.parts.forms.Coat
 melons.innocent.road.map.RoadMap
 melons.innocent.road.mapping.Reading
 melons.innocent.road.mapping.Way
@@ -63,4 +64,3 @@ melons.innocent.terrain.bench.RouteBench
 melons.innocent.testkit.loose.Trial
 melons.innocent.towers.core.TrimAt
 melons.innocent.towers.core.WallPanel
-melons.innocent.vehiclelab.forms.Coat

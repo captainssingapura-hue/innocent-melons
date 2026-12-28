@@ -8,10 +8,10 @@ import melons.innocent.extended.controls.SteeringLines;
 import melons.innocent.extended.existences.ControlParts;
 import melons.innocent.extended.seats.CarSeatLines;
 import melons.innocent.extended.seats.CarSeatWalls;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Side;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Side;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 

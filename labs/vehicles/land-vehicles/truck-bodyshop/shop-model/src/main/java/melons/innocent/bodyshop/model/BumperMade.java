@@ -8,15 +8,15 @@ import melons.innocent.bodyshop.spec.LampLines;
 import melons.innocent.bodyshop.spec.Place;
 import melons.innocent.bodyshop.spec.Traced;
 import melons.innocent.extended.existences.ServiceParts;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Joint;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Piece;
-import melons.innocent.glm.core.Pieced;
-import melons.innocent.glm.core.Platform;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Joint;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Piece;
+import melons.innocent.parts.core.Pieced;
+import melons.innocent.parts.core.Platform;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 

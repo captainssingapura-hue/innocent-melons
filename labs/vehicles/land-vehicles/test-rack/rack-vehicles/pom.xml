@@ -31,8 +31,8 @@
             <artifactId>rack-loads</artifactId>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-core</artifactId>
+            <groupId>melons.innocent.parts</groupId>
+            <artifactId>parts-core</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.glm</groupId>

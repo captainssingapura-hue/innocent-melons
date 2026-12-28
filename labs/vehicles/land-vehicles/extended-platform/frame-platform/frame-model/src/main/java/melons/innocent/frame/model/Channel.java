@@ -2,7 +2,7 @@ package melons.innocent.frame.model;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,10 +21,10 @@ import java.util.function.DoubleUnaryOperator;
  * @param bend   how round its corners are inside
  * @param holes  the holes in its web, each drawn along (ahead) and up
  */
-record Channel(Run run, List<Double> cuts, boolean outer, DoubleUnaryOperator flange, double thick, double bend,
+public record Channel(Run run, List<Double> cuts, boolean outer, DoubleUnaryOperator flange, double thick, double bend,
                List<List<Spot>> holes) {
 
-    Channel {
+    public Channel {
         cuts = List.copyOf(cuts);
         holes = holes.stream().map(List::copyOf).toList();
         for (final double along : cuts) {
@@ -37,7 +37,7 @@ record Channel(Run run, List<Double> cuts, boolean outer, DoubleUnaryOperator fl
     }
 
     /** It, in one. */
-    Mesh mesh() {
+    public Mesh mesh() {
         final Skin skin = new Skin();
         final Cutting cutting = new Cutting(this);
         final List<ChannelCut> at = cuts.stream().map(cutting::at).toList();

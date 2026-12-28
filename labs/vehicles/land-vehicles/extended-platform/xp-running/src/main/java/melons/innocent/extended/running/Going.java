@@ -1,5 +1,7 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.running.EngineNow;
+
 /**
  * A vehicle's works at a moment.
  *
@@ -8,25 +10,7 @@ package melons.innocent.extended.running;
  * @param speed  how fast its wheels' treads go, in metres a second; less than nought backward
  * @param pushes how hard they push, in newtons; less than nought where the engine holds back
  */
-public record Going(Engine engine, Box box, double speed, double pushes) implements Moment {
-
-    /**
-     * Its engine.
-     *
-     * @param revs  how fast it turns, in turns a minute
-     * @param fires whether it runs by itself
-     * @param open  how far its throttle is, a little behind the pedal
-     * @param cut   how much longer the limiter keeps the fuel off, in seconds
-     * @param fuel  the throttle as its cylinders get it: less while a gear is changed, none at the limiter
-     * @param works how hard it works against the gearbox, a share of the most it could at those revs
-     */
-    public record Engine(double revs, boolean fires, double open, double cut, double fuel, double works) {
-
-        /** Stopped. */
-        public Engine() {
-            this(0, false, 0, 0, 0, 0);
-        }
-    }
+public record Going(EngineNow engine, Box box, double speed, double pushes) {
 
     /**
      * Its gearbox, and the transfer case behind it.
@@ -61,12 +45,7 @@ public record Going(Engine engine, Box box, double speed, double pushes) impleme
 
     /** Parked, its engine off. */
     public Going() {
-        this(new Engine(), new Box(), 0, 0);
-    }
-
-    @Override
-    public Going going() {
-        return this;
+        this(new EngineNow(), new Box(), 0, 0);
     }
 
     /** How fast it goes, in kilometres an hour. */

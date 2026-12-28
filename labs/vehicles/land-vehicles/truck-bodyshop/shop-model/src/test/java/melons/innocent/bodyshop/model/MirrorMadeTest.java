@@ -7,7 +7,7 @@ import melons.innocent.bodyshop.spec.DoorHardware;
 import melons.innocent.bodyshop.spec.MirrorLines;
 import melons.innocent.bodyshop.spec.Place;
 import melons.innocent.bodyshop.spec.SafetyCell;
-import melons.innocent.glm.core.Shared;
+import melons.innocent.parts.core.Shared;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

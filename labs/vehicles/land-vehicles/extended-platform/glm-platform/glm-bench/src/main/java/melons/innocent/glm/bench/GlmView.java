@@ -13,8 +13,8 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Beam;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.worked.Daylight;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.PartAt;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.PartAt;
 
 import java.util.ArrayList;
 import java.util.List;

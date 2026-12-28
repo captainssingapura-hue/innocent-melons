@@ -18,10 +18,6 @@ import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 import javafx.application.Platform;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.engine.EngineRange;
 import melons.innocent.glm.model.BodyFigures;
 import melons.innocent.glm.model.EngineBay;
 import melons.innocent.glm.model.Finishes;
@@ -29,6 +25,10 @@ import melons.innocent.glm.model.GlmPlatform;
 import melons.innocent.glm.model.MadeOf;
 import melons.innocent.glm.model.Proportions;
 import melons.innocent.glm.model.Santana;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Group;
+import melons.innocent.powertrain.petrol.EngineRange;
 
 import javax.imageio.ImageIO;
 import java.io.File;
@@ -48,6 +48,9 @@ import java.util.stream.Collectors;
  * come nearer); and a JavaFX window beside it ({@link GlmConsole}) to show or hide each group, choose what it is
  * finished in and what its parts are made of, titanium wherever aluminium is, say. What
  * the assembly found, every part reached and every gap where parts meet again, is told beside it.
+ *
+ * <p>Legacy: kept as it is and working, with nothing more to be made of it here. How a car is drawn, which the road
+ * rides use too, is no part of that.
  *
  * <p>For a run with nobody at it: {@code -Dglm.engine=} the engine in its bay, L4, L5, V6, V8 or V12, or none;
  * {@code -Dbench.hidden=} the groups hidden to begin with, COVERS for the engine without its covers, say;

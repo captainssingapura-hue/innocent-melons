@@ -1,8 +1,8 @@
 package melons.innocent.frame.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.PartAt;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.PartAt;
 
 import java.util.HashMap;
 import java.util.Map;

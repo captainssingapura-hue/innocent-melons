@@ -1,10 +1,10 @@
 package melons.innocent.glm.bench;
 
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Part;
 import melons.innocent.glm.model.Finishes;
 import melons.innocent.glm.model.MadeOf;
-import melons.innocent.vehiclelab.forms.Coat;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.forms.Coat;
 
 import java.util.Map;
 import java.util.Set;

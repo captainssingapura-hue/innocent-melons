@@ -4,8 +4,8 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.frame.spec.Crossmember;
 import melons.innocent.frame.spec.Hole;
-import melons.innocent.vehiclelab.forms.Outlines;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Outlines;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +21,7 @@ import java.util.function.DoubleUnaryOperator;
  * @param end      how far out it ends, at each place ahead of its own middle
  * @param straight how much of it is level at each end
  */
-record Tube(Crossmember of, double thick, DoubleUnaryOperator end, double straight) {
+public record Tube(Crossmember of, double thick, DoubleUnaryOperator end, double straight) {
 
     private static final int ROUND = 24;
     private static final double APART = 2;
@@ -33,7 +33,7 @@ record Tube(Crossmember of, double thick, DoubleUnaryOperator end, double straig
     private record Cut(List<Skin.Corner> outside, List<Skin.Corner> inside) {
     }
 
-    Mesh mesh() {
+    public Mesh mesh() {
         final double reach = nearest() - 0.5;
         final List<Places.Span> spans = of.holes().stream().map(h -> new Places.Span(h.along(), h.length())).toList();
         final List<Cut> cuts = new ArrayList<>();
@@ -50,7 +50,7 @@ record Tube(Crossmember of, double thick, DoubleUnaryOperator end, double straig
     }
 
     /** How high its middle is at {@code x}: nought by the rails. */
-    double level(final double x) {
+    public double level(final double x) {
         if (of.dip() == 0) {
             return 0;
         }

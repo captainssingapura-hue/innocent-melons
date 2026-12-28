@@ -1,25 +1,25 @@
 package melons.innocent.rack.vehicles;
 
-import melons.innocent.extended.alone.EngineRuns;
 import melons.innocent.extended.running.Axles;
-import melons.innocent.extended.running.Works;
-import melons.innocent.extended.travel.Posture;
-import melons.innocent.extended.travel.Spinning;
-import melons.innocent.extended.travel.Turns;
-import melons.innocent.frame.axles.RollingFrame;
-import melons.innocent.frame.axles.SprungOn;
+import melons.innocent.extended.running.Vehicle;
 import melons.innocent.frame.axles.Stood;
 import melons.innocent.frame.driveline.Chassis;
 import melons.innocent.frame.driveline.DrivenPickup;
 import melons.innocent.frame.driveline.FrontDrive;
 import melons.innocent.frame.driveline.RearDrive;
 import melons.innocent.frame.driveline.TurningParts;
+import melons.innocent.frame.pickup.axles.RollingFrame;
+import melons.innocent.frame.pickup.axles.SprungOn;
+import melons.innocent.frame.pickup.spec.PickupFrame;
 import melons.innocent.frame.running.PickupAlone;
-import melons.innocent.frame.running.PickupWorks;
-import melons.innocent.frame.spec.PickupFrame;
+import melons.innocent.frame.running.PickupHaul;
 import melons.innocent.frame.spec.Station;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Platform;
+import melons.innocent.parts.moving.Posture;
+import melons.innocent.parts.moving.Spinning;
+import melons.innocent.parts.moving.Turns;
+import melons.innocent.powertrain.alone.PowerUnit;
 import melons.innocent.rack.loads.Axle;
 import melons.innocent.rack.loads.Resting;
 import melons.innocent.rack.loads.Weighed;
@@ -38,12 +38,18 @@ import java.util.Map;
  * the cab and behind the rear axle.
  *
  * @param made the chassis, made
+ * @param unit what drives it, as figures and as it is heard
  */
-public record PickupOnRack(Chassis.Made made) implements Running {
+public record PickupOnRack(Chassis.Made made, PowerUnit<?> unit) implements Running {
 
     /** Where the middle of what is in its bed is: ahead of the rear axle, and over the ground. */
     private static final double AHEAD = 19.4;
     private static final double HIGH = 110;
+
+    /** One driven by what it comes with: the engine in the chassis, and the gearbox made for that. */
+    public PickupOnRack(final Chassis.Made made) {
+        this(made, new PickupAlone(made.chassis().engine()).unit());
+    }
 
     private PickupFigures figures() {
         return new PickupFigures().of(made.chassis().frame().size());
@@ -78,13 +84,13 @@ public record PickupOnRack(Chassis.Made made) implements Running {
     }
 
     @Override
-    public Works works() {
-        return new PickupWorks(made.chassis().engine(), stance().feet().getLast().radius() / 100).works();
+    public Vehicle vehicle() {
+        return new PickupHaul(made.chassis().frame().size(), stance().feet().getLast().radius() / 100).hauler().empty();
     }
 
     @Override
-    public EngineRuns<?> engine() {
-        return new PickupAlone(made.chassis().engine()).runs();
+    public PickupOnRack with(final PowerUnit<?> other) {
+        return new PickupOnRack(made, other);
     }
 
     @Override

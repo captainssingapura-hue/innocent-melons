@@ -2,10 +2,10 @@ package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Outlines;
-import melons.innocent.vehiclelab.forms.Plate;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Outlines;
+import melons.innocent.parts.forms.Plate;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Spot;
 import melons.innocent.vehiclelab.wheels.Rim;
 import melons.innocent.vehiclelab.wheels.WheelSize;
 
@@ -26,7 +26,7 @@ import java.util.List;
  * @param hole   how far round each one's hole is
  * @param cast   its holes for the hand, and what is between its disc and its barrel
  */
-record DiscWheel(Shapes shapes, double thick, double disc, double bore, int studs, double circle, double hole,
+public record DiscWheel(Shapes shapes, double thick, double disc, double bore, int studs, double circle, double hole,
                  Cast cast)
         implements Rim {
 
@@ -43,11 +43,11 @@ record DiscWheel(Shapes shapes, double thick, double disc, double bore, int stud
      * How many holes for the hand there are, how far round each is, and how thick the sheet from the disc back to the
      * barrel is: nought for a forged one, thick there.
      */
-    record Cast(int hands, double round, double sheet) {
+    public record Cast(int hands, double round, double sheet) {
     }
 
     /** One with ten small ones, as forged wheels have. */
-    DiscWheel(final Shapes shapes, final double thick, final double disc, final double bore, final int studs,
+    public DiscWheel(final Shapes shapes, final double thick, final double disc, final double bore, final int studs,
               final double circle, final double hole) {
         this(shapes, thick, disc, bore, studs, circle, hole, new Cast(10, 2, 0));
     }

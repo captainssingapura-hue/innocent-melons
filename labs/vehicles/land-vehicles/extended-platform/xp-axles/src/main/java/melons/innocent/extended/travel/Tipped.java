@@ -1,6 +1,8 @@
 package melons.innocent.extended.travel;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.parts.moving.Hinge;
+import melons.innocent.parts.moving.Moved;
 
 /**
  * Something held at one place of it and pointing another way than it did: turned the least that does that.

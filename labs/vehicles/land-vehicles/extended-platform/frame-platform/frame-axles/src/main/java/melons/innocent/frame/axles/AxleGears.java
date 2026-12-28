@@ -2,20 +2,21 @@ package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.existences.DriveParts;
-import melons.innocent.extended.travel.Hinge;
-import melons.innocent.extended.travel.Spinning;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
-import melons.innocent.vehiclelab.forms.Lathed;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Sleeve;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Making;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.forms.Lathed;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Sleeve;
+import melons.innocent.parts.forms.Spot;
+import melons.innocent.parts.moving.Hinge;
+import melons.innocent.parts.moving.Spinning;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,16 +32,16 @@ import java.util.Map;
  * @param in     where they are
  * @param shapes what they are shaped with
  */
-record AxleGears(Geared in, Shapes shapes) {
+public record AxleGears(Geared in, Shapes shapes) {
 
     /** Where the one that a propeller shaft turns is bolted to it. */
-    static final String DRIVEN = "propeller shaft";
+    public static final String DRIVEN = "propeller shaft";
     /** What they are called, after which axle's they are. */
-    static final String PINION = "pinion";
-    static final String CROWN = "crown wheel";
+    public static final String PINION = "pinion";
+    public static final String CROWN = "crown wheel";
     /** Where the axle holds them, as it calls it. */
-    static final String HELD = "pinion";
-    static final String MIDDLE = "gears";
+    public static final String HELD = "pinion";
+    public static final String MIDDLE = "gears";
     private static final Making STEEL = new Making(new Made(Material.STEEL, true));
     private static final Vec3 ACROSS = new Vec3(1, 0, 0);
     private static final Vec3 UP = new Vec3(0, 1, 0);
@@ -74,7 +75,7 @@ record AxleGears(Geared in, Shapes shapes) {
     }
 
     /** The pinion. */
-    Part pinion() {
+    public Part pinion() {
         final GearCase around = around();
         final double small = along(size().face());
         final double big = along(size().crown()) - 0.1;
@@ -100,7 +101,7 @@ record AxleGears(Geared in, Shapes shapes) {
     }
 
     /** The crown wheel with all that turns with it. */
-    Part crown() {
+    public Part crown() {
         final Map<String, Vec3> named = new LinkedHashMap<>();
         named.put("middle", in.middle());
         for (final int side : List.of(1, -1)) {
@@ -141,20 +142,20 @@ record AxleGears(Geared in, Shapes shapes) {
     }
 
     /** How the {@code pinion} and the {@code crown} wheel are held in their {@code axle}. */
-    List<Connection> joined(final Part axle, final Part pinion, final Part crown) {
+    public List<Connection> joined(final Part axle, final Part pinion, final Part crown) {
         return List.of(new Connection(pinion.name(), axle, HELD, pinion, "case", Joining.HINGE),
                 new Connection(crown.name(), axle, MIDDLE, crown, "middle", Joining.HINGE));
     }
 
     /** Both as they turn with the propeller {@code shaft}, the axle standing. */
-    List<Spinning> turning(final String shaft) {
+    public List<Spinning> turning(final String shaft) {
         return List.of(new Spinning(in.called() + PINION, new Hinge(in.nose(0), around().flange().way()), shaft,
                 -in.hand()), new Spinning(in.called() + CROWN, new Hinge(in.middle(), ACROSS), shaft,
                 1 / size().ratio()));
     }
 
     /** What the crown wheel calls where a shaft goes into it, on the right or the left. */
-    String shaft(final int side) {
+    public String shaft(final int side) {
         return side > 0 ? "shaft, right" : "shaft, left";
     }
 

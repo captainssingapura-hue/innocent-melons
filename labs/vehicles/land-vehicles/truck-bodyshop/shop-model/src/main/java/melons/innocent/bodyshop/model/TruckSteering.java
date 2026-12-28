@@ -6,9 +6,9 @@ import melons.innocent.extended.controls.BracketLines;
 import melons.innocent.extended.controls.BracketMade;
 import melons.innocent.extended.controls.SteeringMade;
 import melons.innocent.extended.existences.ControlParts;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Joint;
-import melons.innocent.glm.core.Piece;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Joint;
+import melons.innocent.parts.core.Piece;
 
 import java.util.ArrayList;
 import java.util.List;

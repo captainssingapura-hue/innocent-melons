@@ -2,7 +2,7 @@ package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.PartAt;
+import melons.innocent.parts.core.PartAt;
 
 import java.util.List;
 import java.util.function.Function;

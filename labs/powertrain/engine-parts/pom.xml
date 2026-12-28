@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.labs</groupId>
+        <artifactId>powertrain</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <groupId>melons.innocent.powertrain</groupId>
+    <artifactId>engine-parts</artifactId>
+
+    <description>
+        An engine's parts one by one, each made to its own figures, whatever engine it is in: what turns and slides, a
+        crankshaft, a piston, a valve; what is bolted round it, a turbocharger, a pump, a starter; and what runs round
+        wheels on its front, chains and belts with their pulleys. No card, no window.
+    </description>
+
+    <dependencies>
+        <!-- the kinds of engine part each of its parts is -->
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-existences</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.parts</groupId>
+            <artifactId>parts-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.parts</groupId>
+            <artifactId>parts-forms</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

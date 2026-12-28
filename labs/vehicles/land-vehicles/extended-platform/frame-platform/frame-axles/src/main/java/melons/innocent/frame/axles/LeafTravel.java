@@ -1,10 +1,10 @@
 package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.travel.Hinge;
-import melons.innocent.extended.travel.Moved;
 import melons.innocent.extended.travel.Solved;
 import melons.innocent.extended.travel.Tipped;
+import melons.innocent.parts.moving.Hinge;
+import melons.innocent.parts.moving.Moved;
 
 /**
  * How one side of a live axle on leaf springs moves, up and down: the spring's front eye stays in its hanger and its
@@ -14,7 +14,7 @@ import melons.innocent.extended.travel.Tipped;
  *
  * @param points the axle on its springs
  */
-record LeafTravel(LeafLine points) {
+public record LeafTravel(LeafLine points) {
 
     /** One of the figures looked for is how far the spring turns over this much of it. */
     private static final double OVER = 100;
@@ -28,16 +28,16 @@ record LeafTravel(LeafLine points) {
      * @param shackle the shackle
      * @param damper  how long the damper is
      */
-    record Pose(Moved axle, Bent spring, Moved shackle, double damper) {
+    public record Pose(Moved axle, Bent spring, Moved shackle, double damper) {
 
         /** How far the axle is tipped, its nose up, in degrees. */
-        double tipped() {
+        public double tipped() {
             return Math.toDegrees(spring.pitch());
         }
     }
 
     /** With the axle's middle {@code up} over where it stands. */
-    Pose at(final double up) {
+    public Pose at(final double up) {
         final double ahead = points.ahead();
         final double behind = points.behind();
         final double[] found = followed(ahead, behind, up);

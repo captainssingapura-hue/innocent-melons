@@ -2,9 +2,9 @@ package melons.innocent.glm.bench;
 
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Assembled;
 import melons.innocent.glm.motorcycle.BikeFigures;
 import melons.innocent.glm.motorcycle.Motorcycle;
+import melons.innocent.parts.core.Assembled;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

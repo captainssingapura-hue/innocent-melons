@@ -29,8 +29,6 @@
     <modules>
         <!-- A frame of tubes, as a graph: where its tubes meet and how thick each is. No card, no window. -->
         <module>vl-frame</module>
-        <!-- What a vehicle's parts are made of and finished in: its shapes, and its finishes. No card, no window. -->
-        <module>vl-forms</module>
         <!-- A wheel and its tyre at any size: its rim, of one design or another, its barrel and its face. -->
         <module>vl-wheels</module>
         <!-- A motorcycle as it is made: the boxer, its parts, what each is finished in and what it turns with. -->
@@ -69,8 +67,8 @@
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.vehiclelab</groupId>
-                <artifactId>vl-forms</artifactId>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-forms</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

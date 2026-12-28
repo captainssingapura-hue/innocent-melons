@@ -1,62 +1,81 @@
 package melons.innocent.extended.running;
 
+import melons.innocent.powertrain.gearing.Load;
+
 /**
- * What a gearbox on the test stand turns, in place of a vehicle: its axles, its wheels, and all there is of it to move.
+ * A vehicle as what a gearbox turns, for as long as its brakes, its transfer case and the road under it are as they
+ * are.
  *
- * @param last   how many times its propeller shaft turns to its wheels' once
- * @param wheel  how far round its wheels roll, in metres
- * @param road   what its wheels have to move, on the level
- * @param brakes how hard its wheels' brakes hold it, all the way on, in newtons
- * @param passes how much of what goes into the gearbox comes out at the wheels, a share of one
+ * @param vehicle the vehicle
+ * @param last    how many times the gearbox's last shaft turns to its wheels' once
+ * @param brake   how far its wheels' brakes are on, nought to one
+ * @param slope   how many metres the road rises in each metre along; less than nought falling
  */
-public record Haul(double last, double wheel, Road road, double brakes, double passes) {
+public record Haul(Vehicle vehicle, double last, double brake, double slope) implements Load {
 
     private static final double FALLS = 9.81;
     private static final double MINUTE = 60 / (2 * Math.PI);
 
     public Haul {
-        if (!(last > 0 && wheel > 0 && brakes > 0 && passes > 0 && passes <= 1)) {
-            throw new IllegalArgumentException("wheels that are turned: " + last + ", " + wheel + ", " + passes);
+        if (!(last > 0 && brake >= 0 && brake <= 1 && Math.abs(slope) < 1)) {
+            throw new IllegalArgumentException("a gear, and shares of one: " + last + ", " + brake + ", " + slope);
         }
     }
 
-    /** How hard a road rising {@code slope} metres in each metre along pulls it back, in newtons. */
-    public double climbs(final double slope) {
-        return road.mass() * FALLS * slope / Math.sqrt(1 + slope * slope);
+    /** How hard the road pulls it back for rising, in newtons. */
+    private double climbs() {
+        return heavy() * FALLS * slope / Math.sqrt(1 + slope * slope);
     }
 
-    /** How hard its wheels push for each newton metre at the gearbox's first shaft, {@code ratio} in, nothing lost. */
+    @Override
+    public double heavy() {
+        return vehicle.road().mass();
+    }
+
+    @Override
     public double by(final double ratio) {
-        return ratio * last / wheel;
+        return ratio * last / vehicle.wheel();
     }
 
-    /** How fast that shaft turns at {@code speed}, in turns a minute. */
+    @Override
     public double turned(final double speed, final double ratio) {
         return speed * by(ratio) * MINUTE;
     }
 
-    /** As hard as {@code pushes}, or as its tyres let it. */
-    double gripped(final double pushes) {
-        return Math.clamp(pushes, -road.holds(), road.holds());
+    @Override
+    public double pushes(final double pull, final double ratio) {
+        return pull * by(ratio) * (pull > 0 ? vehicle.passes() : 1 / vehicle.passes());
+    }
+
+    /** As its tyres let it. */
+    @Override
+    public double gripped(final double pushes) {
+        return Math.clamp(pushes, -vehicle.road().holds(), vehicle.road().holds());
+    }
+
+    @Override
+    public double against(final double speed) {
+        return vehicle.road().against(speed) + climbs();
     }
 
     /**
-     * How fast it goes {@code seconds} on from {@code speed}: moved by what {@code pushes} it, against the air and the
-     * hill, slowed by what only ever slows it, and kept from rolling back; {@code moves} heavy, with what turns in it.
-     * Its tyres push it no harder than they hold, however hard they are turned.
+     * Moved by what pushes it, against the air and the hill, slowed by what only ever slows it, and kept from rolling
+     * back. Its tyres push it no harder than they hold, however hard they are turned.
      */
-    double moved(final HaulAsked asked, final double speed, final double pushes, final double moves,
-                 final double seconds) {
-        final double back = road.air(speed) + climbs(asked.slope());
-        final double slows = road.rolls() + asked.brake() * brakes;
+    @Override
+    public double moved(final double speed, final double pushes, final double moves, final double seconds) {
+        final Road road = vehicle.road();
+        final double back = road.air(speed) + climbs();
+        final double slows = road.rolls() + brake * vehicle.brakes();
         final double most = speed + (road.holds() - back) / road.mass() * seconds;
         final double least = speed - (road.holds() + back) / road.mass() * seconds;
         final double freely = Math.clamp(speed + (pushes - back) / moves * seconds, least, most);
         return Math.max(0, freely - slows / moves * seconds);
     }
 
-    /** What reaches the wheels, as hard as {@code pull} turns that shaft: less pulling, and held back more. */
-    double pushes(final double pull, final double ratio) {
-        return pull * by(ratio) * (pull > 0 ? passes : 1 / passes);
+    /** All, but near as fast as the vehicle is let go. */
+    @Override
+    public double lets(final double speed) {
+        return Math.clamp(vehicle.fastest() - speed, 0, 1);
     }
 }

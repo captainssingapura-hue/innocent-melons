@@ -1,13 +1,13 @@
 package melons.innocent.glm.motorcycle;
 
 import com.example.fxsuite.vulkan.space.Mat4;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Platform;
 import melons.innocent.glm.existences.MotorcycleParts;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Platform;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 

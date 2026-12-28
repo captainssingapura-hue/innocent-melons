@@ -9,7 +9,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.glm.bench.OnShow;
 import melons.innocent.glm.bench.PlatformDrawn;
-import melons.innocent.glm.core.Assembled;
+import melons.innocent.parts.core.Assembled;
 
 import java.util.Locale;
 
@@ -62,10 +62,11 @@ final class CarDrawn implements AutoCloseable {
      * Over the picture {@code over}: its speed, {@code ahead} centimetres a second; its engine's revs, {@code rpm}, in
      * gear {@code gear}; and its keys.
      */
-    void overlaid(final Pass pass, final Overlay.Over over, final double ahead, final double rpm, final int gear) {
+    void overlaid(final Pass pass, final Overlay.Over over, final double ahead, final double rpm,
+                  final String gear) {
         final String speed = String.format(Locale.ROOT, "%3.0f KM/H", Math.abs(ahead) * KMH);
         over.text(pass, speed, over.aspect() - 0.08 - over.wide(speed, LARGE), -0.9, LARGE, WHITE);
-        final String revs = String.format(Locale.ROOT, "%5.0f RPM  %s", rpm, ahead < -1 ? "R" : String.valueOf(gear));
+        final String revs = String.format(Locale.ROOT, "%5.0f RPM  %s", rpm, gear);
         over.text(pass, revs, -over.aspect() + 0.08, -0.9, LARGE, WHITE);
         over.text(pass, KEYS, -over.wide(KEYS, SMALL) / 2, 0.92, SMALL, DIM);
     }

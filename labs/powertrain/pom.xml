@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>melons.innocent.labs</groupId>
+    <artifactId>powertrain</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <description>
+        The powertrain, a lab: what makes the power and hands it on, engines and their gearboxes, as far as the
+        gearbox's output shaft. For whatever is driven by one, a vehicle or a machine, and it knows none of them. What
+        kinds of part they are made of is listed first (powertrain-existences); an engine's parts are made one by one
+        (engine-parts), and put together to two designs that share none but those: the petrol engines (engine-petrol)
+        and the truck's diesel (engine-diesel); a gearbox's parts are made so too (gearbox-parts), and the one of
+        twelve gears put together (gearbox-twelve-speed). How engines run is figures alone (powertrain-running), and
+        so is how gearboxes do and what the two drive together (powertrain-gearing), which may be anything that can be
+        turned. An engine by itself is its parts, how it runs and what it sounds like (engine-alone), the petrol ones
+        (petrol-running) and the diesel (diesel-running). What is heard through a vehicle's own pipes is told how long
+        they are.
+    </description>
+
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
+        <excludedGroups>slow</excludedGroups>
+    </properties>
+
+    <modules>
+        <!-- What exists in it: the kinds of part an engine needs, each with its meaning. No card, no window. -->
+        <module>powertrain-existences</module>
+        <!-- An engine's parts one by one, each made to its own figures, whatever engine it is in. No card, no window. -->
+        <module>engine-parts</module>
+        <!-- The petrol engines, a twin to a twelve, from one modular design. No card, no window. -->
+        <module>engine-petrol</module>
+        <!-- The truck's diesel, six in line. No card, no window. -->
+        <module>engine-diesel</module>
+        <!-- An engine as what it drives knows it: how hard it pulls, drags and brakes, its starter, and a stand to test it
+             on. Figures alone. -->
+        <module>powertrain-running</module>
+        <!-- The gearboxes so: their gears, their clutches, when they change, and one behind an engine with any load.
+             Figures alone. -->
+        <module>powertrain-gearing</module>
+        <!-- A gearbox's parts, each made to its own figures: castings, clutch, shafts and gears. No card, no window. -->
+        <module>gearbox-parts</module>
+        <!-- The gearbox of twelve gears that goes behind the diesel. No card, no window. -->
+        <module>gearbox-twelve-speed</module>
+        <!-- An engine by itself, whatever it is: its parts turning, how it runs and what it sounds like. No card. -->
+        <module>engine-alone</module>
+        <!-- The petrol engines so, each heard through the pipes it is given. No card, no window. -->
+        <module>petrol-running</module>
+        <!-- The truck's diesel so. No card, no window. -->
+        <module>diesel-running</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.example.fxsuite</groupId>
+                <artifactId>fxsuite-taxonomy-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>powertrain-existences</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>engine-parts</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>engine-petrol</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>engine-diesel</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>powertrain-running</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>powertrain-gearing</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>gearbox-parts</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>gearbox-twelve-speed</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>engine-alone</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-forms</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.sound</groupId>
+                <artifactId>sound-voices</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>5.11.3</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.5.2</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <!-- a sources jar beside each jar: the studio's code checks read the code from it -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>3.3.1</version>
+                <executions>
+                    <execution>
+                        <id>attach-sources</id>
+                        <goals><goal>jar-no-fork</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

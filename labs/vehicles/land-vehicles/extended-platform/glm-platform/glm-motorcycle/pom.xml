@@ -19,13 +19,18 @@
     </description>
 
     <dependencies>
+        <!-- the kinds of part a motorcycle is made of -->
         <dependency>
             <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-engine</artifactId>
+            <artifactId>glm-existences</artifactId>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.vehiclelab</groupId>
-            <artifactId>vl-forms</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>engine-petrol</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.parts</groupId>
+            <artifactId>parts-forms</artifactId>
         </dependency>
         <dependency>
             <groupId>melons.innocent.vehiclelab</groupId>

@@ -1,10 +1,13 @@
 package melons.innocent.frame.running;
 
-import melons.innocent.extended.alone.EngineAlone;
-import melons.innocent.extended.alone.EngineRuns;
 import melons.innocent.frame.driveline.PickupEngine;
-import melons.innocent.glm.alone.PetrolAlone;
-import melons.innocent.glm.alone.PetrolRuns;
+import melons.innocent.frame.pickup.spec.FrameSize;
+import melons.innocent.powertrain.alone.EngineAlone;
+import melons.innocent.powertrain.alone.EngineRuns;
+import melons.innocent.powertrain.alone.PowerUnit;
+import melons.innocent.powertrain.gearing.Gearboxes;
+import melons.innocent.powertrain.petrol.running.PetrolAlone;
+import melons.innocent.powertrain.petrol.running.PetrolRuns;
 import melons.innocent.sound.voices.PistonState;
 
 /**
@@ -19,6 +22,12 @@ public record PickupAlone(PickupEngine engine) {
     public EngineRuns<PistonState> runs() {
         return new PetrolRuns("The pickup's " + engine.title(), new PickupMotor(engine).motor(),
                 new PickupVoice(engine).spec());
+    }
+
+    /** What the pickup comes with to drive it: this engine, and the gearbox of ten gears that is made for it. */
+    public PowerUnit<PistonState> unit() {
+        return new PowerUnit<>(runs(), engine.size() == FrameSize.HEAVY ? Gearboxes.HEAVY_TEN_SPEED
+                : Gearboxes.TEN_SPEED);
     }
 
     /** With its parts. */

@@ -2,7 +2,7 @@ package melons.innocent.vehiclelab.wheels;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 
 /**
  * A tyre at any size, in the wheel's own frame, its axle across, its middle at nought: seated on the rim where the rim

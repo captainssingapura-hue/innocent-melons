@@ -26,8 +26,18 @@
         </dependency>
         <dependency>
             <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-engine-bench</artifactId>
+            <artifactId>glm-model</artifactId>
+        </dependency>
+        <!-- the cars as what drives them moves them, and that, running and heard -->
+        <dependency>
+            <groupId>melons.innocent.glm</groupId>
+            <artifactId>glm-running</artifactId>
             <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.sound</groupId>
+            <artifactId>sound-device</artifactId>
+            <version>${sound.version}</version>
         </dependency>
         <dependency>
             <groupId>melons.innocent.testkit</groupId>

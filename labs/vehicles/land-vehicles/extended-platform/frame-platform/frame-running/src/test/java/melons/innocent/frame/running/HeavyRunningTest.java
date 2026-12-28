@@ -3,11 +3,12 @@ package melons.innocent.frame.running;
 import melons.innocent.core.tick.Tick;
 import melons.innocent.extended.running.Axles;
 import melons.innocent.extended.running.Driver;
-import melons.innocent.extended.running.Going;
 import melons.innocent.extended.running.Lever;
+import melons.innocent.extended.running.Moment;
 import melons.innocent.extended.running.Road;
 import melons.innocent.extended.running.Works;
 import melons.innocent.frame.driveline.PickupEngine;
+import melons.innocent.powertrain.gearing.Gearboxes;
 import melons.innocent.sound.core.Playing;
 import melons.innocent.sound.voices.EngineFacts;
 import melons.innocent.sound.voices.PistonSpec;
@@ -29,14 +30,20 @@ class HeavyRunningTest {
     private static final double WHEEL = 0.39;
     private static final Road ROAD = new Road(3_040, 1.7, 360, 13_000);
 
+    /** One with {@code axles}, its wheels rolling {@code wheel} round, driven by what it comes with. */
+    private Works works(final HeavyAxles axles, final double wheel) {
+        return new Works(new HeavyHaul(axles, wheel).hauler().empty(), new PickupAlone(PickupEngine.TRUCK_V8).unit()
+                .powertrain());
+    }
+
     @Test
     void asStrongAsItsMakerSays() {
-        final Works works = new HeavyWorks(HeavyAxles.STANDARD, WHEEL).works();
-        final double horses = works.motor().pulling().pull(5_500) * 5_500 * 2 * Math.PI / 60 / 745.7;
+        final Works works = works(HeavyAxles.STANDARD, WHEEL);
+        final double horses = works.through().motor().pulling().pull(5_500) * 5_500 * 2 * Math.PI / 60 / 745.7;
         assertEquals(430, horses, 1);
-        assertEquals(485 * 1.3558, works.motor().pulling().most(), 1);
-        assertEquals(53.5, new HeavyWorks(HeavyAxles.PULLING, WHEEL).works().gearing().ratio(1)
-                * new HeavyWorks(HeavyAxles.PULLING, WHEEL).works().gearing().behind(Axles.LOW), 0.5, "all told");
+        assertEquals(485 * 1.3558, works.through().motor().pulling().most(), 1);
+        assertEquals(53.5, new HeavyHaul(HeavyAxles.PULLING, WHEEL).hauler().empty().behind(Gearboxes.HEAVY_TEN_SPEED,
+                Axles.LOW, 0, 0).last() * Gearboxes.HEAVY_TEN_SPEED.gears().ladder().ratio(1), 0.5, "all told");
     }
 
     /**
@@ -45,7 +52,7 @@ class HeavyRunningTest {
      */
     @Test
     void asQuickAsOneWasTimed() {
-        final double took = flatOut(new HeavyWorks(HeavyAxles.PULLING, 0.43).works(), new Road(3_200, 1.9, 380,
+        final double took = flatOut(works(HeavyAxles.PULLING, 0.43), new Road(3_200, 1.9, 380,
                 25_000), 96.6);
         assertEquals(7.6, took, 0.7);
     }
@@ -53,7 +60,7 @@ class HeavyRunningTest {
     @Test
     void upThroughItsGears() {
         for (final HeavyAxles axles : HeavyAxles.values()) {
-            final double took = flatOut(new HeavyWorks(axles, WHEEL).works(), ROAD, 100);
+            final double took = flatOut(works(axles, WHEEL), ROAD, 100);
             assertTrue(took > 6 && took < 10, axles + " to 100 km/h in " + took);
         }
     }
@@ -61,15 +68,15 @@ class HeavyRunningTest {
     /** Along the flat at 100 km/h with the pedal hardly down it is in top, or nearly, its engine turning slowly. */
     @Test
     void easyOnTheMotorway() {
-        final Works works = new HeavyWorks(HeavyAxles.STANDARD, WHEEL).works();
-        Going going = started(works, ROAD);
+        final Works works = works(HeavyAxles.STANDARD, WHEEL);
+        Moment now = started(works, ROAD);
         for (int k = 0; k < 120 / STEP; k++) {
-            going = works.stepped(going, driver(Math.clamp(0.15 + 0.08 * (100 - going.kmh()), 0, 0.6)), ROAD, STEP);
+            now = works.stepped(now, driver(Math.clamp(0.15 + 0.08 * (100 - now.going().kmh()), 0, 0.6)), ROAD, STEP);
         }
-        assertEquals(100, going.kmh(), 2);
-        assertTrue(going.box().gear() >= 9 && going.engine().revs() < 2_000, going.toString());
-        System.out.printf(Locale.ROOT, "at %.0f km/h in %d, %.0f a minute%n", going.kmh(), going.box().gear(),
-                going.engine().revs());
+        assertEquals(100, now.going().kmh(), 2);
+        assertTrue(now.going().box().gear() >= 9 && now.going().engine().revs() < 2_000, now.going().toString());
+        System.out.printf(Locale.ROOT, "at %.0f km/h in %d, %.0f a minute%n", now.going().kmh(),
+                now.going().box().gear(), now.going().engine().revs());
     }
 
     @Test
@@ -96,33 +103,33 @@ class HeavyRunningTest {
 
     /** Flat out from a stand, each gear in its turn, never past its limit: how long to {@code kmh}. */
     private double flatOut(final Works works, final Road road, final double kmh) {
-        Going going = started(works, road);
-        final StringBuilder said = new StringBuilder("last " + works.gearing().last());
+        Moment now = started(works, road);
+        final StringBuilder said = new StringBuilder("last " + works.vehicle().last(works.through().box()));
         double took = 0;
         int gear = 1;
         for (int k = 0; k < 40 / STEP; k++) {
-            going = works.stepped(going, driver(1), road, STEP);
-            if (going.box().next() != gear) {
-                assertEquals(gear + 1, going.box().next(), "one gear at a time");
-                gear = going.box().next();
-                said.append(String.format(Locale.ROOT, "; %d at %.0f km/h, %.0f", gear, going.kmh(),
-                        going.engine().revs()));
+            now = works.stepped(now, driver(1), road, STEP);
+            if (now.going().box().next() != gear) {
+                assertEquals(gear + 1, now.going().box().next(), "one gear at a time");
+                gear = now.going().box().next();
+                said.append(String.format(Locale.ROOT, "; %d at %.0f km/h, %.0f", gear, now.going().kmh(),
+                        now.going().engine().revs()));
             }
-            took = going.kmh() < kmh ? k * STEP : took;
-            assertTrue(going.engine().revs() < works.motor().limit() + 100, "held at its limit");
+            took = now.going().kmh() < kmh ? k * STEP : took;
+            assertTrue(now.going().engine().revs() < works.through().motor().limit() + 100, "held at its limit");
         }
         System.out.printf(Locale.ROOT, "%s; to %.0f km/h in %.1f s%n", said, kmh, took);
         return took;
     }
 
-    private Going started(final Works works, final Road road) {
-        Going going = new Going();
+    private Moment started(final Works works, final Road road) {
+        Moment now = new Moment();
         for (int k = 0; k < 3 / STEP; k++) {
-            going = works.stepped(going, new Driver(true, 0, 1, k * STEP < 2 ? Lever.P : Lever.D, 0, Axles.REAR), road,
+            now = works.stepped(now, new Driver(true, 0, 1, k * STEP < 2 ? Lever.P : Lever.D, 0, Axles.REAR), road,
                     STEP);
         }
-        assertEquals(works.motor().idle(), going.engine().revs(), 40, "idling in gear");
-        return going;
+        assertEquals(works.through().motor().idle(), now.going().engine().revs(), 40, "idling in gear");
+        return now;
     }
 
     private Driver driver(final double throttle) {

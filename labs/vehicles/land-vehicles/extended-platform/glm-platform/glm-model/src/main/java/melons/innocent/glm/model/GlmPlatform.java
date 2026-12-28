@@ -1,8 +1,8 @@
 package melons.innocent.glm.model;
 
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Platform;
 import melons.innocent.vehiclelab.wheels.RimDesign;
 
 import java.util.ArrayList;

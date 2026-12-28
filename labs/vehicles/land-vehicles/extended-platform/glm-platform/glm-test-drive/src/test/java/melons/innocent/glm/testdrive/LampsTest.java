@@ -1,12 +1,12 @@
 package melons.innocent.glm.testdrive;
 
 import com.example.fxsuite.vulkan.bench.play.Step;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Side;
 import melons.innocent.glm.model.Santana;
-import melons.innocent.vehiclelab.forms.Coat;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Side;
+import melons.innocent.parts.forms.Coat;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

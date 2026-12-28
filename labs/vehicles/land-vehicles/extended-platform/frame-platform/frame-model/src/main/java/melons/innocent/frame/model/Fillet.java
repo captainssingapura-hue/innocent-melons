@@ -17,12 +17,12 @@ import java.util.function.DoubleUnaryOperator;
  * @param leg    how far it reaches along each
  * @param side   on the right (1) or the left (-1)
  */
-record Fillet(Ring round, DoubleUnaryOperator face, int toward, double leg, int side) {
+public record Fillet(Ring round, DoubleUnaryOperator face, int toward, double leg, int side) {
 
     private static final int STEPS = 4;
 
     /** It. */
-    Mesh mesh() {
+    public Mesh mesh() {
         final Skin skin = new Skin();
         final List<Ring.On> spots = round.spots();
         for (int k = 0; k < spots.size(); k++) {

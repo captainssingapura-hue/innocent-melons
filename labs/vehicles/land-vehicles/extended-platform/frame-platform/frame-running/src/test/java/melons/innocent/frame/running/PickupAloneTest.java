@@ -1,11 +1,11 @@
 package melons.innocent.frame.running;
 
-import melons.innocent.extended.alone.EngineAlone;
-import melons.innocent.extended.running.EngineStand;
-import melons.innocent.extended.running.StandAsked;
-import melons.innocent.extended.running.StandLoad;
-import melons.innocent.extended.running.Stood;
 import melons.innocent.frame.driveline.PickupEngine;
+import melons.innocent.powertrain.alone.EngineAlone;
+import melons.innocent.powertrain.running.EngineStand;
+import melons.innocent.powertrain.running.StandAsked;
+import melons.innocent.powertrain.running.StandLoad;
+import melons.innocent.powertrain.running.Stood;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
@@ -21,7 +21,7 @@ class PickupAloneTest {
     @EnumSource(PickupEngine.class)
     void itIsTheOneThePickupGoesBy(final PickupEngine which) {
         final EngineAlone<?> engine = new PickupAlone(which).alone();
-        assertEquals(new PickupWorks(which, 0.4).works().motor(), engine.motor());
+        assertEquals(new PickupAlone(which).unit().powertrain().motor(), engine.motor());
         assertEquals(new PickupVoice(which).spec(), engine.spec());
         assertTrue(engine.turned(100, 0).parts().size() > 3 * which.figures().cylinders());
     }

@@ -2,15 +2,15 @@ package melons.innocent.bodyshop.model;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Apart;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Pieced;
-import melons.innocent.glm.core.Platform;
-import melons.innocent.glm.core.Shared;
-import melons.innocent.glm.core.Side;
-import melons.innocent.glm.core.Weighing;
+import melons.innocent.parts.core.Apart;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Pieced;
+import melons.innocent.parts.core.Platform;
+import melons.innocent.parts.core.Shared;
+import melons.innocent.parts.core.Side;
+import melons.innocent.parts.core.Weighing;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

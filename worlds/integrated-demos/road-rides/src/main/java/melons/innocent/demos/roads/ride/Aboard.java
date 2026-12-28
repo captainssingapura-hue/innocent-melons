@@ -16,7 +16,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
-import melons.innocent.glm.core.PartAt;
+import melons.innocent.parts.core.PartAt;
 import melons.innocent.glm.rider.BikeRidden;
 import melons.innocent.glm.rider.Ride;
 import melons.innocent.glm.rider.RiderDrawn;

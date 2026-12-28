@@ -14,8 +14,8 @@ import java.util.List;
  * holding it together; its suspension; its controls; its wheels and its brakes; its final drive to the back wheel;
  * its bodywork; its intake, its exhaust and its cooling; and its lamps. Each group's kinds are any motorcycle's, and
  * where the V2's bike, the twin's, is made otherwise, a second group beside them of its own: its frames, which bolt to
- * its engine, and its bodywork, a cover over its airbox where a tank would be and its tank under its seat. Its engine
- * and gearbox are the engine parts' ({@link EngineParts}).
+ * its engine, and its bodywork, a cover over its airbox where a tank would be and its tank under its seat. The kinds
+ * its engine and gearbox are made of are the powertrain lab's.
  *
  * <p>Only the kinds the bike needs are here. Each node is a record, its parent in its type; what each means is beside
  * this class, in {@code MotorcycleParts.md}.

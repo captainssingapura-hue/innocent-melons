@@ -1,7 +1,7 @@
 package melons.innocent.bodyshop.spec;
 
 import melons.innocent.bodyshop.existences.CabParts;
-import melons.innocent.frame.spec.CabKind;
+import melons.innocent.frame.truck.spec.CabKind;
 
 import java.util.ArrayList;
 import java.util.Comparator;

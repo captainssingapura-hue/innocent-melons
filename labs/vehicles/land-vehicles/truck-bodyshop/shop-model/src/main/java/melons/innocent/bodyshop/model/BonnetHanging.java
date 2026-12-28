@@ -6,12 +6,12 @@ import melons.innocent.bodyshop.existences.BonnetParts;
 import melons.innocent.bodyshop.spec.Bonnet;
 import melons.innocent.bodyshop.spec.BonnetHang;
 import melons.innocent.bodyshop.spec.Place;
-import melons.innocent.vehiclelab.forms.Blocks;
-import melons.innocent.vehiclelab.forms.Hull;
-import melons.innocent.vehiclelab.forms.Outlines;
-import melons.innocent.vehiclelab.forms.Plate;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Blocks;
+import melons.innocent.parts.forms.Hull;
+import melons.innocent.parts.forms.Outlines;
+import melons.innocent.parts.forms.Plate;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.ArrayList;
 import java.util.List;

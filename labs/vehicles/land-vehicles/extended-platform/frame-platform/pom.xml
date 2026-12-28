@@ -13,7 +13,7 @@
         The body-on-frame platform: vehicles whose root is a ladder frame, two rails joined by crossmembers, with the
         axles, the engine and the body carried on it; a pickup first, others of its line-up and the trucks after it. Made
         a part at a time, each looked at alone on the parts bench (melons-benches) before the next, of the GLM's own
-        parts, points and joints (glm-core). No maker's name or badge.
+        parts, points and joints (parts-core). No maker's name or badge.
     </description>
 
     <properties>
@@ -28,22 +28,28 @@
     <modules>
         <!-- What exists in a frame: the kinds of part one is broken down into. No card, no window. -->
         <module>frame-existences</module>
-        <!-- A frame said as figures alone: its rails' lines, where they are cut and joined, their sheet and holes. -->
+        <!-- What the figures of any frame are said with, its parts and its axles made with: those of no one vehicle. -->
         <module>frame-spec</module>
-        <!-- The frame's parts, made from what the spec says. No card, no window. -->
         <module>frame-model</module>
-        <!-- The axles under it, the front one first, their wheel ends the GLM's own at other sizes. No card, no window. -->
         <module>frame-axles</module>
-        <!-- What drives them: an engine on its mounts, a gearbox, a transfer case and shafts. No card, no window. -->
-        <module>frame-driveline</module>
-        <!-- It running, as figures: how hard its engines pull, its gears, and how it sounds. No card, no window. -->
+        <!-- A pickup's frame as figures, made, and its axles under it. No card, no window. -->
+        <module>pickup/pickup-spec</module>
+        <module>pickup/pickup-model</module>
+        <module>pickup/pickup-axles</module>
+        <!-- A truck's, the same. -->
+        <module>truck/truck-spec</module>
+        <module>truck/truck-model</module>
+        <module>truck/truck-axles</module>
+        <!-- A container trailer's, the same. -->
+        <module>trailer/trailer-spec</module>
+        <module>trailer/trailer-model</module>
+        <module>trailer/trailer-axles</module>
+        <!-- What drives a pickup: an engine on its mounts, a gearbox, a transfer case and shafts. No card, no window. -->
+        <module>pickup/frame-driveline</module>
+        <!-- It going, as figures, whatever drives it; and what each comes with, and how that sounds. No card. -->
         <module>frame-running</module>
-        <!-- A truck's diesel, each of its parts apart, made to its own figures. No card, no window. -->
-        <module>frame-diesel</module>
-        <!-- Its gearbox, the same: its castings, its clutch, its shafts and its gears. No card, no window. -->
-        <module>frame-gearbox</module>
-        <!-- Both in its frame, and the shafts from there to its driven axles. No card, no window. -->
-        <module>frame-truck</module>
+        <!-- A truck's engine and gearbox in its frame, and the shafts to its driven axles. No card, no window. -->
+        <module>truck/frame-truck</module>
     </modules>
 
     <dependencyManagement>
@@ -55,8 +61,8 @@
             </dependency>
             <!-- parts, their points and how they are joined -->
             <dependency>
-                <groupId>melons.innocent.glm</groupId>
-                <artifactId>glm-core</artifactId>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-core</artifactId>
                 <version>${engine.version}</version>
             </dependency>
             <!-- the kinds of part any land vehicle runs on -->
@@ -72,13 +78,13 @@
                 <version>0.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.extended</groupId>
-                <artifactId>xp-engine</artifactId>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>engine-parts</artifactId>
                 <version>0.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.extended</groupId>
-                <artifactId>xp-gearbox</artifactId>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>gearbox-parts</artifactId>
                 <version>0.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
@@ -118,14 +124,14 @@
                 <version>${sound.version}</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.frame</groupId>
-                <artifactId>frame-diesel</artifactId>
-                <version>${project.version}</version>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>engine-diesel</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.frame</groupId>
-                <artifactId>frame-gearbox</artifactId>
-                <version>${project.version}</version>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>gearbox-twelve-speed</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.frame</groupId>
@@ -138,13 +144,13 @@
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.glm</groupId>
-                <artifactId>glm-existences</artifactId>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>powertrain-existences</artifactId>
                 <version>${engine.version}</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.glm</groupId>
-                <artifactId>glm-engine</artifactId>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>engine-petrol</artifactId>
                 <version>${engine.version}</version>
             </dependency>
             <dependency>
@@ -152,15 +158,15 @@
                 <artifactId>frame-axles</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            <!-- the vehicles lab's shapes: plates with holes, drums; and its wheels -->
+            <!-- the parts' shapes: plates with holes, drums; and the vehicles lab's wheels -->
             <dependency>
                 <groupId>melons.innocent.vehiclelab</groupId>
                 <artifactId>vl-wheels</artifactId>
                 <version>${engine.version}</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.vehiclelab</groupId>
-                <artifactId>vl-forms</artifactId>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-forms</artifactId>
                 <version>${engine.version}</version>
             </dependency>
             <dependency>
@@ -176,6 +182,58 @@
             <dependency>
                 <groupId>melons.innocent.frame</groupId>
                 <artifactId>frame-model</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- each kind of vehicle's own -->
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>pickup-spec</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>pickup-model</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>pickup-axles</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>truck-spec</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>truck-model</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>truck-axles</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>trailer-spec</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>trailer-model</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>trailer-axles</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- what a test looks a part's form over with -->
+            <dependency>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-checks</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

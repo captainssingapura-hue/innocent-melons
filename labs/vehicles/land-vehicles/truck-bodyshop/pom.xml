@@ -12,7 +12,7 @@
     <description>
         The truck bodyshop: a truck's cab, a part at a time, apart from the frame it is stood on: its safety cell first,
         the posts, rails and beams that keep room for whoever is in it; its floor, its doors, its glass and its bonnet
-        after. Made of the platforms' own parts, points and joints (glm-core). No maker's name or badge.
+        after. Made of the platforms' own parts, points and joints (parts-core). No maker's name or badge.
     </description>
 
     <properties>
@@ -45,8 +45,8 @@
             </dependency>
             <!-- parts, their points and how they are joined -->
             <dependency>
-                <groupId>melons.innocent.glm</groupId>
-                <artifactId>glm-core</artifactId>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-core</artifactId>
                 <version>${engine.version}</version>
             </dependency>
             <!-- how thick each kind of part is, said as a frame's is -->
@@ -64,6 +64,21 @@
             <dependency>
                 <groupId>melons.innocent.frame</groupId>
                 <artifactId>frame-axles</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>truck-spec</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>truck-model</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.frame</groupId>
+                <artifactId>truck-axles</artifactId>
                 <version>0.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
@@ -92,10 +107,10 @@
                 <artifactId>xp-controls</artifactId>
                 <version>0.1.0-SNAPSHOT</version>
             </dependency>
-            <!-- the vehicles lab's shapes: plates -->
+            <!-- the parts' shapes: plates -->
             <dependency>
-                <groupId>melons.innocent.vehiclelab</groupId>
-                <artifactId>vl-forms</artifactId>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-forms</artifactId>
                 <version>${engine.version}</version>
             </dependency>
             <dependency>

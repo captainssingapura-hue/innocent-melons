@@ -16,10 +16,10 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Material;
 import melons.innocent.glm.model.Finishes;
-import melons.innocent.vehiclelab.forms.Coat;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.forms.Coat;
 
 import java.util.Arrays;
 import java.util.Collection;

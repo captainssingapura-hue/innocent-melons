@@ -3,8 +3,8 @@ package melons.innocent.demos.roads.ride;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.PartAt;
 import melons.innocent.glm.motorcycle.BikeFigures;
+import melons.innocent.parts.core.PartAt;
 
 /**
  * Where the GLM motorcycle is drawn, as the ride has it at a moment: what carries the whole of it from its bench's

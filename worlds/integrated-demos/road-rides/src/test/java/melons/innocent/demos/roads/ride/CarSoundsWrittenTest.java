@@ -2,7 +2,6 @@ package melons.innocent.demos.roads.ride;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.example.fxsuite.avatar.sound.Driving;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -73,11 +72,12 @@ class CarSoundsWrittenTest {
                     now = engine.simulated(now, tick, List.of(new Told(part[1], part[3], steer(now, sampled), 0,
                             s == 0 ? (int) part[2] : 0))).state();
                     sounding.stepped(now, tick);
-                    final Driving driving = ((Geared) now.drive()).driving();
-                    said.add(new double[] {driving.rpm(), driving.boost()});
-                    gears.add(driving.shown());
+                    final double boost = riding.car().unit().engine().boost(new Spoken(now.drive()).engine())
+                            .orElse(0);
+                    said.add(new double[] {now.drive().rpm(), boost});
+                    gears.add(now.drive().gear());
                     fastest = Math.max(fastest, now.speed());
-                    boosted = Math.max(boosted, driving.boost());
+                    boosted = Math.max(boosted, boost);
                 }
             }
         }

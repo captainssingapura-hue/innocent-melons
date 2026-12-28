@@ -1,8 +1,8 @@
 package melons.innocent.bodyshop.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Pressing;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.Pressing;
+import melons.innocent.parts.forms.Spot;
 
 /**
  * A face so far under another, square to that all over; or over it, if less than nought.

@@ -2,10 +2,10 @@ package melons.innocent.extended.driveline;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.rear.Flange;
-import melons.innocent.vehiclelab.forms.Clevis;
-import melons.innocent.vehiclelab.forms.Shapes;
-import melons.innocent.vehiclelab.forms.Sleeve;
+import melons.innocent.parts.core.Flange;
+import melons.innocent.parts.forms.Clevis;
+import melons.innocent.parts.forms.Shapes;
+import melons.innocent.parts.forms.Sleeve;
 
 /**
  * What a propeller shaft's universal joints are made up of, each on its own.

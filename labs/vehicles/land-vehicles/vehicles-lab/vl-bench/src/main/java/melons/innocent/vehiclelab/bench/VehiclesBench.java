@@ -31,6 +31,8 @@ import java.util.concurrent.atomic.AtomicReference;
  * right-drag or Shift-drag to move across, scroll to come nearer); and a JavaFX window beside it ({@link Console}) to
  * choose each of its finishes and its colour, turn its bars and set its wheels turning.
  *
+ * <p>Legacy: kept as it is and working, with nothing more to be made of it here.
+ *
  * <p>For a run with nobody at it: {@code -Dbench.steer=} degrees its bars are turned, {@code -Dbench.rolling=true}
  * its wheels turning; {@code -Dbench.yaw=}, {@code -Dbench.pitch=} and {@code -Dbench.distance=} (metres) where it is
  * seen from; the light's options as on every bench; {@code -Dbench.settle=} so many thousandths of a second ends it;

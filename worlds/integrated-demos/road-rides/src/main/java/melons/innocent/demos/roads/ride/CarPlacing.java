@@ -3,12 +3,11 @@ package melons.innocent.demos.roads.ride;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
-import java.util.List;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.testdrive.Wheeling;
+import java.util.function.Function;
+import melons.innocent.parts.core.PartAt;
 
 /**
- * Where the GLM car is drawn as the road's car has it, in centimetres: the whole of it where its middle meets the
+ * Where the car is drawn as the road's car has it, in centimetres: the whole of it where its middle meets the
  * road, headed as it heads and laid on the road as that climbs and falls across; its body, every part but those at its
  * wheels, rolled and pitched on its springs about the road under its middle of mass and pressed down as they are; and
  * at each wheel its parts steered and turning as the GLM's own test drive turns them, and its steering wheel, which is
@@ -18,14 +17,14 @@ import melons.innocent.glm.testdrive.Wheeling;
  * @param car      the car
  * @param wheeling how its wheels turn
  */
-record CarPlacing(GlmCar car, Wheeling wheeling) {
+record CarPlacing(CarOnRoad car, AtWheels wheels) {
 
     /** How wide the view from its seat is, top to bottom, in degrees; and from how near it sees, in centimetres. */
     private static final double FIELD = 62;
     private static final double NEAR = 4;
 
-    CarPlacing(final GlmCar car) {
-        this(car, car.wheeling());
+    CarPlacing(final CarOnRoad car) {
+        this(car, car.wheels());
     }
 
     /** What carries the car as it is made to where {@code it} is. */
@@ -34,17 +33,16 @@ record CarPlacing(GlmCar car, Wheeling wheeling) {
                 it.bank())).times(moved(new Vec3(0, 0, car.ahead())));
     }
 
-    /** How {@code part} is moved in the car's own frame, it as {@code it} has it. */
-    Mat4 moved(final PartAt part, final CarShown it) {
-        final String name = part.part().name();
-        final String what = name.startsWith("front ") ? name.substring("front ".length()) : name;
-        final Mat4 moved = wheeling.moved(part, it.steer(), it.rolled());
-        return wheel().contains(what) ? moved : body(it).times(moved);
+    /** How each part is moved in the car's own frame, it as {@code it} has it: worked out once for all of them. */
+    Function<PartAt, Mat4> parts(final CarShown it) {
+        final Function<PartAt, Mat4> moved = wheels.moved(it.steer(), it.rolled());
+        final Mat4 body = body(it);
+        return part -> wheels.stays(part) ? moved.apply(part) : body.times(moved.apply(part));
     }
 
-    /** What turns with a wheel, at the front called after its corner: the GLM test drive's own list. */
-    private List<String> wheel() {
-        return List.of("wheel carrier", "hub", "brake disc", "brake shield", "brake caliper", "wheel", "tyre");
+    /** How {@code part} is. */
+    Mat4 moved(final PartAt part, final CarShown it) {
+        return parts(it).apply(part);
     }
 
     /** Where its driver's eyes are, it as {@code it} has it, they turned {@code round} degrees to the right. */

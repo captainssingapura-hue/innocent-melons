@@ -2,10 +2,10 @@ package melons.innocent.extended.coupling;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Closing;
-import melons.innocent.glm.core.Shared;
-import melons.innocent.glm.core.Weighing;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.core.Closing;
+import melons.innocent.parts.core.Shared;
+import melons.innocent.parts.core.Weighing;
+import melons.innocent.parts.forms.Shapes;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

@@ -5,10 +5,10 @@ import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.corner.Coil;
 import melons.innocent.extended.existences.AxleParts;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.forms.Shapes;
 
 /**
  * A steel coil spring, standing in the cup on its link and up against its top, held by the load on it. The rubber it

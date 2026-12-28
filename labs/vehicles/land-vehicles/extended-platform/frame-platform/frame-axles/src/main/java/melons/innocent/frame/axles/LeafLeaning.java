@@ -1,8 +1,8 @@
 package melons.innocent.frame.axles;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.travel.Hinge;
-import melons.innocent.extended.travel.Moved;
+import melons.innocent.parts.moving.Hinge;
+import melons.innocent.parts.moving.Moved;
 
 /**
  * Where an axle on leaf springs has got to, leaning from its one wheel to its other. Each spring goes as its own seat
@@ -11,14 +11,14 @@ import melons.innocent.extended.travel.Moved;
  *
  * @param line the axle on its springs
  */
-record LeafLeaning(LeafLine line) {
+public record LeafLeaning(LeafLine line) {
 
     /** The axle, and how each side's spring lies. */
-    record Leaning(Moved axle, LeafTravel.Pose left, LeafTravel.Pose right) {
+    public record Leaning(Moved axle, LeafTravel.Pose left, LeafTravel.Pose right) {
     }
 
     /** Its left wheel {@code left} up from where it stands, and its right one {@code right}. */
-    Leaning at(final double left, final double right) {
+    public Leaning at(final double left, final double right) {
         final double mean = (left + right) / 2;
         final double lean = Math.asin((right - left) / 2 / line.wheel().x());
         final double lower = line.seat().x() * Math.sin(lean);

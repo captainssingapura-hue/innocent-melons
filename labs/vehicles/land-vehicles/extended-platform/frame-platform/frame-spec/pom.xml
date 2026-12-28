@@ -13,16 +13,15 @@
     <artifactId>frame-spec</artifactId>
 
     <description>
-        A ladder frame said as figures alone: how its rails run from above and from the side, where they are cut and
-        lapped, how they are pressed, the holes in them, and how thick each kind of part is; the pickup's the first.
-        No card, no window.
+        What the figures of any ladder frame are said with, a pickup's, a truck's or a trailer's: how thick each kind of
+        part is, where its edges run, its holes, its crossmembers. Each kind of vehicle's own frame is beside this, in
+        pickup, truck and trailer. No card, no window.
     </description>
 
     <dependencies>
-        <!-- the kinds of part, each of which has its thickness -->
         <dependency>
-            <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-existences</artifactId>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>fxsuite-taxonomy-core</artifactId>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

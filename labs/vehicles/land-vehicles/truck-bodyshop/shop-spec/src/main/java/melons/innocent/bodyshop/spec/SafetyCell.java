@@ -3,8 +3,8 @@ package melons.innocent.bodyshop.spec;
 import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.bodyshop.existences.CabParts;
 import melons.innocent.bodyshop.existences.MountParts;
-import melons.innocent.frame.spec.CabKind;
 import melons.innocent.frame.spec.Thicknesses;
+import melons.innocent.frame.truck.spec.CabKind;
 
 import java.util.ArrayList;
 import java.util.List;

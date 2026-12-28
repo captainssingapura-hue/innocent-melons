@@ -1,8 +1,8 @@
 package melons.innocent.frame.model;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.EarClipping;
-import melons.innocent.vehiclelab.forms.Spot;
+import melons.innocent.parts.forms.EarClipping;
+import melons.innocent.parts.forms.Spot;
 
 import java.util.List;
 import java.util.function.Function;
@@ -19,11 +19,11 @@ import java.util.function.Function;
  * @param outside where a spot of the drawing is on the sheet's outside
  * @param inside  where it is on its inside
  */
-record Punch(List<Spot> outer, List<Spot> inner, List<List<Spot>> holes, Vec3 u, Vec3 v,
+public record Punch(List<Spot> outer, List<Spot> inner, List<List<Spot>> holes, Vec3 u, Vec3 v,
              Function<Spot, Skin.Corner> outside, Function<Spot, Skin.Corner> inside) {
 
     /** It put into {@code skin}. */
-    void into(final Skin skin) {
+    public void into(final Skin skin) {
         final List<Spot> spots = face(skin, outer, outside);
         face(skin, inner, inside);
         int from = outer.size();

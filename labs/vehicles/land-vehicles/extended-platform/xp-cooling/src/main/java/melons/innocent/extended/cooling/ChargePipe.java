@@ -1,14 +1,14 @@
 package melons.innocent.extended.cooling;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.existences.ServiceParts;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
-import melons.innocent.vehiclelab.forms.BentPipe;
-import melons.innocent.vehiclelab.forms.Bends;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Making;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.forms.Bends;
+import melons.innocent.parts.forms.BentPipe;
 
 import java.util.LinkedHashMap;
 import java.util.List;

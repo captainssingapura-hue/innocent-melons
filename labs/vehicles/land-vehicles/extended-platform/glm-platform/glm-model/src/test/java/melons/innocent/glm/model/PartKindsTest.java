@@ -2,11 +2,12 @@ package melons.innocent.glm.model;
 
 import com.example.fxsuite.taxonomy.Taxonomy;
 import melons.innocent.extended.existences.VehicleParts;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Part;
-import melons.innocent.glm.core.Platform;
-import melons.innocent.glm.engine.EngineRange;
-import melons.innocent.glm.existences.EngineParts;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.core.Platform;
+import melons.innocent.powertrain.existences.EngineParts;
+import melons.innocent.powertrain.existences.GearboxParts;
+import melons.innocent.powertrain.petrol.EngineRange;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumSet;
@@ -25,7 +26,8 @@ class PartKindsTest {
     private static final Set<Group> BODY = EnumSet.of(Group.UNDERBODY, Group.BODYWORK, Group.GLASS, Group.ROOF,
             Group.TRIM, Group.LAMPS, Group.TAIL_LAMPS, Group.SIGNALS, Group.PLATES, Group.BADGES);
 
-    private final List<Taxonomy> trees = List.of(new VehicleParts().tree(), new EngineParts().tree());
+    private final List<Taxonomy> trees = List.of(new VehicleParts().tree(), new EngineParts().tree(),
+            new GearboxParts().tree());
 
     @Test
     void allItRunsOnOfAKindInOneOfTheTrees() {

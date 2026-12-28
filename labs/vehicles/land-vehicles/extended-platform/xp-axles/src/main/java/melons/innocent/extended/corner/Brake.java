@@ -2,7 +2,7 @@ package melons.innocent.extended.corner;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.forms.Shapes;
 
 /** A corner's brake: its disc and its caliper, as big as they are and shaped as they are. */
 public interface Brake {

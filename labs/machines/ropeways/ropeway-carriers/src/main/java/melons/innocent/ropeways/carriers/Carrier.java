@@ -2,7 +2,7 @@ package melons.innocent.ropeways.carriers;
 
 import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Platform;
 
 import java.util.List;
 

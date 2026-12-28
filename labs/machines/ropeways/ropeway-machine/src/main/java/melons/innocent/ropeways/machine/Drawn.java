@@ -6,8 +6,8 @@ import com.example.fxsuite.vulkan.form.Tube;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.glm.core.Assembly;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Assembly;
+import melons.innocent.parts.core.Platform;
 import melons.innocent.ropeways.carriers.GreatWheel;
 import melons.innocent.ropeways.carriers.LineTower;
 

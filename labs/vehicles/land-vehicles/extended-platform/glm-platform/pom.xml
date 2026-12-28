@@ -33,14 +33,8 @@
     </properties>
 
     <modules>
-        <!-- What exists in the platform: the kinds of engine part, the GLM's own and the V2's. No card, no window. -->
+        <!-- What exists in the platform: the kinds of part a motorcycle is made of round its engine. No card, no window. -->
         <module>glm-existences</module>
-        <!-- Parts, their points, how they are joined, and the platform put together from them. No card, no window. -->
-        <module>glm-core</module>
-        <!-- The GLM engines: blocks cast from one modular design, inline fours and fives, V6, V8 and V12. No card. -->
-        <module>glm-engine</module>
-        <!-- Any of them by itself: its parts turning, how it runs, and its voice from its firing and its pipes. No card. -->
-        <module>glm-engine-alone</module>
         <!-- A motorcycle round the V twin: its frames, swingarm, fork, wheels and brakes. No card, no window. -->
         <module>glm-motorcycle</module>
         <!-- The platform's parameters and its parts, the rear axle first, the engine in its bay. No card, no window. -->
@@ -49,24 +43,16 @@
         <module>glm-drive</module>
         <!-- The GLM bench: the platform on the card, its groups shown and finished as chosen. -->
         <module>glm-bench</module>
-        <!-- The GLM engine bench: an engine running on the card, its crank, rods and pistons turning, heard as it runs. -->
-        <module>glm-engine-bench</module>
         <!-- The GLM car test driven on a test track, up a ramp and along a viaduct, by the avatar engine's own. -->
         <module>glm-test-drive</module>
         <!-- A rider on a GLM machine: seated to reach where the machine is met, and drawn on it on the card. -->
         <module>glm-rider</module>
-        <!-- The motorcycle's twin as the sound engine hears it: its firing and its pipes made a piston voice's spec. -->
-        <module>glm-voice</module>
+        <!-- The motorcycle's twin heard through its own exhaust, and what a car's engine has to haul. No card. -->
+        <module>glm-running</module>
     </modules>
 
     <dependencyManagement>
         <dependencies>
-            <!-- the heavy pickup running, for the engine bench to try its engine in -->
-            <dependency>
-                <groupId>melons.innocent.frame</groupId>
-                <artifactId>frame-running</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
-            </dependency>
             <dependency>
                 <groupId>com.example.fxsuite.vulkan</groupId>
                 <artifactId>vk-drawing</artifactId>
@@ -91,8 +77,8 @@
                 <version>${vehicles.version}</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.vehiclelab</groupId>
-                <artifactId>vl-forms</artifactId>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-forms</artifactId>
                 <version>${vehicles.version}</version>
             </dependency>
             <dependency>
@@ -124,8 +110,13 @@
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.glm</groupId>
-                <artifactId>glm-core</artifactId>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>powertrain-existences</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -144,8 +135,8 @@
                 <version>0.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.extended</groupId>
-                <artifactId>xp-engine</artifactId>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>engine-parts</artifactId>
                 <version>0.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
@@ -154,9 +145,9 @@
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>melons.innocent.glm</groupId>
-                <artifactId>glm-engine</artifactId>
-                <version>${project.version}</version>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>engine-petrol</artifactId>
+                <version>0.1.0-SNAPSHOT</version>
             </dependency>
             <dependency>
                 <groupId>melons.innocent.glm</groupId>

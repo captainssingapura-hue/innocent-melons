@@ -3,8 +3,8 @@ package melons.innocent.glm.bench;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
-import melons.innocent.glm.core.Material;
 import melons.innocent.glm.model.MadeOf;
+import melons.innocent.parts.core.Material;
 
 import java.util.Arrays;
 import java.util.Collection;

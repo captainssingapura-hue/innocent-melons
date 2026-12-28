@@ -4,8 +4,8 @@ import melons.innocent.bodyshop.spec.CabInside;
 import melons.innocent.bodyshop.spec.SafetyCell;
 import melons.innocent.extended.controls.OnTheLeft;
 import melons.innocent.extended.seats.TruckSeatMade;
-import melons.innocent.glm.core.Joint;
-import melons.innocent.glm.core.Piece;
+import melons.innocent.parts.core.Joint;
+import melons.innocent.parts.core.Piece;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -13,7 +13,7 @@ package melons.innocent.frame.axles;
 public record DamperSize(double body, double rod, double eye, double wide, double bolt, double shut) {
 
     /** The light pickup's, chosen. */
-    DamperSize() {
+    public DamperSize() {
         this(2.4, 0.9, 1.9, 4.2, 0.7, 32);
     }
 }

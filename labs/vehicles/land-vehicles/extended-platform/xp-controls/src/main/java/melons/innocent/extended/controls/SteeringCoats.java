@@ -2,7 +2,7 @@ package melons.innocent.extended.controls;
 
 import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.extended.existences.ControlParts;
-import melons.innocent.vehiclelab.forms.Coat;
+import melons.innocent.parts.forms.Coat;
 
 import java.util.Optional;
 

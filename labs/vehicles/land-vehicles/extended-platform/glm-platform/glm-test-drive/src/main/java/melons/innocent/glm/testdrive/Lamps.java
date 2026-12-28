@@ -1,9 +1,9 @@
 package melons.innocent.glm.testdrive;
 
 import com.example.fxsuite.vulkan.bench.play.Step;
-import melons.innocent.glm.core.PartAt;
-import melons.innocent.glm.core.Side;
-import melons.innocent.vehiclelab.forms.Coat;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.parts.core.Side;
+import melons.innocent.parts.forms.Coat;
 
 import java.util.Optional;
 

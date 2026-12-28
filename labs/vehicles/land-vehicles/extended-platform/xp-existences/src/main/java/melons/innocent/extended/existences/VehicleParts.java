@@ -11,11 +11,11 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * Vehicle parts: the kinds of part any land vehicle runs on, by what each does in it, but for its frame, its engine's
- * insides and its body, which have trees of their own. What it stands, steers and stops on is in {@link AxleParts};
- * what takes its engine's turning to the wheels in {@link DriveParts} and {@link GearboxParts}; what cools, feeds and
- * quiets that, and what its body rests on, in {@link ServiceParts}; what is sat on in it in {@link SeatParts}; what it
- * is steered by in {@link ControlParts}.
+ * Vehicle parts: the kinds of part any land vehicle runs on, by what each does in it, but for its frame, its engine and
+ * gearbox and its body, which have trees of their own. What it stands, steers and stops on is in {@link AxleParts};
+ * what takes the turning from its gearbox to the wheels in {@link DriveParts}; what cools, feeds and quiets its engine,
+ * and what its body rests on, in {@link ServiceParts}; what is sat on in it in {@link SeatParts}; what it is steered by
+ * in {@link ControlParts}.
  *
  * <p>A kind is the same in a car, a pickup or a truck, at the front or the back: only its size, its points and what it
  * is made of are each vehicle's own. So whatever is said of a kind, or of a group of them, is said for every vehicle.
@@ -45,29 +45,16 @@ public record VehicleParts() {
                 new AxleParts.SlackAdjuster(), new AxleParts.BrakeSpring(), new AxleParts.SteeringGear(),
                 new AxleParts.TieRod(), new AxleParts.DragLink(), new AxleParts.PitmanArm(),
                 new AxleParts.SteeringArm(),
-                new DriveParts.AutomaticGearbox(), new DriveParts.TorqueConverter(), new DriveParts.TransferCase(),
-                new DriveParts.PowerDivider(), new DriveParts.DropGear(),
-                new GearboxParts.ClutchHousing(), new GearboxParts.GearboxCase(), new GearboxParts.RangeCase(),
-                new GearboxParts.GearboxOilPan(), new GearboxParts.PowerTakeOffCover(), new GearboxParts.ClutchDisc(),
-                new GearboxParts.ClutchPressurePlate(), new GearboxParts.ClutchRelease(),
-                new GearboxParts.InputShaft(), new GearboxParts.LayShaft(), new GearboxParts.MainShaft(),
-                new GearboxParts.OutputShaft(), new GearboxParts.OutputFlange(), new GearboxParts.ShaftBearing(),
-                new GearboxParts.ShaftGear(), new GearboxParts.ReverseIdlerGear(), new GearboxParts.ShiftSleeve(),
-                new GearboxParts.SunGear(), new GearboxParts.PlanetGear(), new GearboxParts.RingGear(),
-                new GearboxParts.ShiftControl(),
+                new DriveParts.TransferCase(), new DriveParts.PowerDivider(), new DriveParts.DropGear(),
                 new DriveParts.Differential(), new DriveParts.LiveAxle(), new DriveParts.Pinion(),
                 new DriveParts.CrownWheel(), new DriveParts.PropellerShaft(), new DriveParts.HalfShaft(),
                 new DriveParts.AxleShaft(), new DriveParts.UniversalJoint(), new DriveParts.StubShaft(),
                 new DriveParts.HubLock(), new DriveParts.ThroughShaft(), new DriveParts.MidshipShaft(),
                 new DriveParts.MidshipBearing(), new DriveParts.BearingCushion(), new DriveParts.BearingHanger(),
-                new DriveParts.EngineMount(), new DriveParts.EngineMountArm(), new DriveParts.GearboxMount(),
-                new DriveParts.AccessoryBelt(), new DriveParts.CrankPulley(), new DriveParts.AccessoryPulley(),
-                new DriveParts.IdlerPulley(), new DriveParts.BeltTensioner(), new DriveParts.BeltAlternator(),
-                new DriveParts.ClimateCompressor(), new DriveParts.PowerSteeringPump(), new DriveParts.FanHub(),
-                new DriveParts.AccessoryBracket()),
+                new DriveParts.EngineMount(), new DriveParts.EngineMountArm(), new DriveParts.GearboxMount()),
                         services(), seats(), controls()).flatMap(List::stream).toList(),
-                Stream.of(VehicleParts.class, AxleParts.class, DriveParts.class, GearboxParts.class,
-                        ServiceParts.class, SeatParts.class, ControlParts.class)
+                Stream.of(VehicleParts.class, AxleParts.class, DriveParts.class, ServiceParts.class,
+                        SeatParts.class, ControlParts.class)
                         .map(Meanings.INSTANCE::beside)
                         .collect(LinkedHashMap<String, String>::new, Map::putAll, Map::putAll));
     }
@@ -78,8 +65,7 @@ public record VehicleParts() {
                 new ServiceParts.RadiatorCore(), new ServiceParts.RadiatorTanks(), new ServiceParts.RadiatorSupport(),
                 new ServiceParts.RadiatorRubbers(), new ServiceParts.RadiatorHose(), new ServiceParts.CoolingFan(),
                 new ServiceParts.FanClutch(), new ServiceParts.FanShroud(), new ServiceParts.ChargeCoolerCore(),
-                new ServiceParts.ChargeCoolerTanks(), new ServiceParts.ChargePipe(), new ServiceParts.ExhaustManifold(),
-                new ServiceParts.ExhaustManifoldForTurbocharger(), new ServiceParts.Downpipe(),
+                new ServiceParts.ChargeCoolerTanks(), new ServiceParts.ChargePipe(), new ServiceParts.Downpipe(),
                 new ServiceParts.ExhaustBellows(), new ServiceParts.GasCleaner(), new ServiceParts.Silencer(),
                 new ServiceParts.Tailpipe(), new ServiceParts.ExhaustRubber(),
                 new ServiceParts.ExhaustFluidTank(), new ServiceParts.ExhaustFluidTankStraps(),

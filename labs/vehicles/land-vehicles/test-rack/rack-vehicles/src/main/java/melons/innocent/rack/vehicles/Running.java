@@ -1,25 +1,35 @@
 package melons.innocent.rack.vehicles;
 
-import melons.innocent.extended.alone.EngineRuns;
 import melons.innocent.extended.running.Axles;
-import melons.innocent.extended.running.MakesGo;
-import melons.innocent.extended.travel.Posture;
-import melons.innocent.extended.travel.Spinning;
-import melons.innocent.extended.travel.Turns;
+import melons.innocent.extended.running.Vehicle;
+import melons.innocent.extended.running.Works;
+import melons.innocent.parts.moving.Posture;
+import melons.innocent.parts.moving.Spinning;
+import melons.innocent.parts.moving.Turns;
+import melons.innocent.powertrain.alone.PowerUnit;
 import melons.innocent.rack.loads.Resting;
 import melons.innocent.rack.loads.Weighed;
 
 import java.util.List;
 import java.util.Map;
 
-/** A vehicle on the rack that runs there: it says what makes it go, what of it turns, and how it sounds. */
+/** A vehicle on the rack that runs there: it says how it goes, what drives it, and what of it
+ * turns. */
 public interface Running extends Moving {
 
-    /** What makes it go. */
-    MakesGo works();
+    /** It but for what drives it, as figures. */
+    Vehicle vehicle();
 
-    /** Its engine: what makes it go pulls as this does, and this is what is heard of it. */
-    EngineRuns<?> engine();
+    /** What drives it: its engine and gearbox, and what is heard of them. */
+    PowerUnit<?> unit();
+
+    /** The same with {@code other} to drive it, which changes nothing else of it. */
+    Running with(PowerUnit<?> other);
+
+    /** The two put together: what makes it go. */
+    default Works works() {
+        return new Works(vehicle(), unit().powertrain());
+    }
 
     /** How much air it pushes, in square metres: its drag's share of its front. */
     double air();

@@ -13,38 +13,22 @@
     <artifactId>frame-model</artifactId>
 
     <description>
-        A ladder frame's parts, made from what its spec says, one kind at a time: the middle rail the first, a closed
-        box of two pressed channels, one lapped in the other and welded along. No card, no window.
+        What the parts of any ladder frame are made with: channels and tubes, how sheet is cut, punched and bent; and
+        what a frame made is asked for, whichever vehicle's it is. No card, no window.
     </description>
 
     <dependencies>
         <dependency>
             <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-existences</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.frame</groupId>
             <artifactId>frame-spec</artifactId>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.glm</groupId>
-            <artifactId>glm-core</artifactId>
+            <groupId>melons.innocent.parts</groupId>
+            <artifactId>parts-core</artifactId>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.vehiclelab</groupId>
-            <artifactId>vl-forms</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-existences</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-axles</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-coupling</artifactId>
+            <groupId>melons.innocent.parts</groupId>
+            <artifactId>parts-forms</artifactId>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

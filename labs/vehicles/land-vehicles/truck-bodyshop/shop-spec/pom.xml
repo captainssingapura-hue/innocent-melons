@@ -27,6 +27,10 @@
             <artifactId>frame-spec</artifactId>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>truck-spec</artifactId>
+        </dependency>
+        <dependency>
             <groupId>melons.innocent.extended</groupId>
             <artifactId>xp-existences</artifactId>
         </dependency>

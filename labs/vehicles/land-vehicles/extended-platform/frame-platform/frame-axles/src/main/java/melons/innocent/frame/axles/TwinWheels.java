@@ -4,15 +4,15 @@ import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.form.Merged;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.existences.AxleParts;
-import melons.innocent.extended.travel.Moved;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Making;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.moving.Moved;
 import melons.innocent.vehiclelab.wheels.WheelSize;
 
 import java.util.LinkedHashMap;
@@ -30,7 +30,13 @@ import java.util.stream.Stream;
  * @param size   their tyres' size
  * @param ribs   those
  */
-record TwinWheels(String called, DiscWheel wheel, double mount, Material of, WheelSize size, RibTyre ribs) {
+public record TwinWheels(String called, DiscWheel wheel, double mount, Material of, WheelSize size, RibTyre ribs) {
+
+    /** What they are called, after which axle's they are. */
+    public static final String INNER = "inner wheel";
+    public static final String OUTER = "outer wheel";
+    public static final String INNER_TYRE = "inner tyre";
+    public static final String OUTER_TYRE = "outer tyre";
 
     /** How far apart their middles are. */
     double apart() {
@@ -38,15 +44,15 @@ record TwinWheels(String called, DiscWheel wheel, double mount, Material of, Whe
     }
 
     /** How they are joined to the {@code hub}, the inner one's middle {@code at}. */
-    List<Connection> joined(final Part hub, final Vec3 at) {
+    public List<Connection> joined(final Part hub, final Vec3 at) {
         final Vec3 face = at.plus(out(mount));
-        return Stream.concat(shod(hub, TwinEnds.INNER, TwinEnds.INNER_TYRE, at, face, 1).stream(),
-                shod(hub, TwinEnds.OUTER, TwinEnds.OUTER_TYRE, at.plus(out(apart())), between(at), -1).stream())
+        return Stream.concat(shod(hub, INNER, INNER_TYRE, at, face, 1).stream(),
+                shod(hub, OUTER, OUTER_TYRE, at.plus(out(apart())), between(at), -1).stream())
                 .toList();
     }
 
     /** Where their discs lie on each other, the inner one's middle {@code at}. */
-    Vec3 between(final Vec3 at) {
+    public Vec3 between(final Vec3 at) {
         return at.plus(out(mount + wheel.disc()));
     }
 

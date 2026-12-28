@@ -22,8 +22,7 @@
         <vulkan.version>0.1.0-SNAPSHOT</vulkan.version>
         <lab.version>0.1.0-SNAPSHOT</lab.version>
         <taxonomy.version>0.1.0-SNAPSHOT</taxonomy.version>
-        <glm.version>0.1.0-SNAPSHOT</glm.version>
-        <vehicles.version>0.1.0-SNAPSHOT</vehicles.version>
+        <parts.version>0.1.0-SNAPSHOT</parts.version>
         <core.version>0.1.0-SNAPSHOT</core.version>
         <grounds.version>0.1.0-SNAPSHOT</grounds.version>
         <!-- left out of the everyday build; -DexcludedGroups=none runs them too -->
@@ -57,17 +56,17 @@
                 <artifactId>vk-drawing</artifactId>
                 <version>${vulkan.version}</version>
             </dependency>
-            <!-- parts, their points, how they are joined, and a platform put together from them: a car's own way -->
+            <!-- parts, their points, how they are joined, and a platform put together from them, as a car is -->
             <dependency>
-                <groupId>melons.innocent.glm</groupId>
-                <artifactId>glm-core</artifactId>
-                <version>${glm.version}</version>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-core</artifactId>
+                <version>${parts.version}</version>
             </dependency>
-            <!-- the vehicles lab's shapes, which parts are formed with -->
+            <!-- the shapes parts are formed with -->
             <dependency>
-                <groupId>melons.innocent.vehiclelab</groupId>
-                <artifactId>vl-forms</artifactId>
-                <version>${vehicles.version}</version>
+                <groupId>melons.innocent.parts</groupId>
+                <artifactId>parts-forms</artifactId>
+                <version>${parts.version}</version>
             </dependency>
             <!-- the core: spots, and parts that move by a freedom of their own -->
             <dependency>

@@ -2,7 +2,7 @@ package melons.innocent.bodyshop.strength;
 
 import melons.innocent.bodyshop.spec.BoxSection;
 import melons.innocent.bodyshop.spec.Place;
-import melons.innocent.glm.core.Material;
+import melons.innocent.parts.core.Material;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

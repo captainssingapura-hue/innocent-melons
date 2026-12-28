@@ -14,21 +14,22 @@ import melons.innocent.core.driving.four.Gripped;
  * down, once a press; R setting it on the road's middle, facing along it. What it has come to a step on.
  *
  * @param throttle how far the throttle is open
- * @param brake    how far the brake is on
+ * @param brake    how far down the brake pedal is
+ * @param braked   how far on that has the brakes, no harder than leaves its tyres its turn ({@link BrakesInTurn})
  * @param steer    how far it is told to turn, of all it may, to the right as it is more
  * @param hand     whether the handbrake is held
  * @param gear     a gear asked this step
  * @param recovers whether it is to be set on the road's middle this step
  * @param turned   how far the keys have it turned, to the right as it is more
  */
-record CarKeys(double throttle, double brake, double steer, boolean hand, int gear, boolean recovers,
-               double turned) {
+record CarKeys(double throttle, double brake, double braked, double steer, boolean hand, int gear,
+               boolean recovers, double turned) {
 
     /** Under this speed, in metres a second, its wheels are turned as if it went this fast. */
     private static final double SLOWEST = 0.3;
 
     CarKeys() {
-        this(0, 0, 0, false, 0, false, 0);
+        this(0, 0, 0, 0, false, 0, false, 0);
     }
 
     /** What they come to a step of {@code seconds} on, as {@code step} has them, the car being as {@code now}. */
@@ -45,8 +46,10 @@ record CarKeys(double throttle, double brake, double steer, boolean hand, int ge
                 now.speed(), seconds);
         final double steer = steering.across(turned, now.speed(), now.most(true) / now.pull(), now.most(false)
                 / now.pull());
-        return new CarKeys(pedals.eased(throttle, step.held().contains("W"), seconds), pedals.eased(brake, step
-                .held().contains("S"), seconds), steer, step.held().contains("SPACE"), gear, recovers, turned);
+        final double pedal = pedals.eased(brake, step.held().contains("S"), seconds);
+        final double braked = new BrakesInTurn(now.car(), now.pull()).on(pedal, Math.abs(steer) * now.most(steer > 0));
+        return new CarKeys(pedals.eased(throttle, step.held().contains("W"), seconds), pedal, braked, steer,
+                step.held().contains("SPACE"), gear, recovers, turned);
     }
 
     /**
@@ -67,6 +70,6 @@ record CarKeys(double throttle, double brake, double steer, boolean hand, int ge
 
     /** What the engine is told. */
     Told told() {
-        return new Told(throttle, brake, steer, hand ? 1 : 0, gear);
+        return new Told(throttle, braked, steer, hand ? 1 : 0, gear);
     }
 }

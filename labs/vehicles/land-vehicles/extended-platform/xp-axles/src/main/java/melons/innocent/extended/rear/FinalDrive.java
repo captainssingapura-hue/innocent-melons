@@ -1,15 +1,16 @@
 package melons.innocent.extended.rear;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.corner.Making;
 import melons.innocent.extended.existences.DriveParts;
-import melons.innocent.glm.core.Connection;
-import melons.innocent.glm.core.Group;
-import melons.innocent.glm.core.Joining;
-import melons.innocent.glm.core.Made;
-import melons.innocent.glm.core.Material;
-import melons.innocent.glm.core.Part;
-import melons.innocent.vehiclelab.forms.Shapes;
+import melons.innocent.parts.core.Connection;
+import melons.innocent.parts.core.Flange;
+import melons.innocent.parts.core.Group;
+import melons.innocent.parts.core.Joining;
+import melons.innocent.parts.core.Made;
+import melons.innocent.parts.core.Making;
+import melons.innocent.parts.core.Material;
+import melons.innocent.parts.core.Part;
+import melons.innocent.parts.forms.Shapes;
 
 import java.util.LinkedHashMap;
 import java.util.List;

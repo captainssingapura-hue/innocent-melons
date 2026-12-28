@@ -16,9 +16,10 @@ import melons.innocent.road.sections.MapWorks;
 /**
  * The Ao-Tai road ridden on the GLM motorcycle, there and back: from where it comes on at its west end to the top of
  * 拔仙台, where it turns back, and back again. With {@code -Dride.machine=car} it is driven in the GLM car instead, by
- * the car's engine, along the same way. With {@code -Dride.machine=all} a figure, the motorcycle and both cars are on
- * the road at once, in one run, the figure taking and leaving each with T ({@link AllInOne}). The walk and the
- * flight of the map are its own main's, left as they are.
+ * the car's engine, along the same way; {@code -Dride.car=santana} makes that the retro saloon, and {@code
+ * -Dride.car=tractor} the road tractor by itself. With {@code -Dride.machine=all} a figure, the motorcycle and both
+ * cars are on the road at once, in one run, the figure taking and leaving each with T ({@link AllInOne}). The walk
+ * and the flight of the map are its own main's, left as they are.
  *
  * <p>It is for playing, so what the card is told is not looked over as it is told: looked over, it has a third of its
  * pictures a second. {@code -Dbench.checks=true} has it looked over, for finding what is drawn wrong.

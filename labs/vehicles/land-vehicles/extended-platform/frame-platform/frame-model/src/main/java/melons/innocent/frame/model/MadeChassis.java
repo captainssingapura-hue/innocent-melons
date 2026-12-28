@@ -1,9 +1,9 @@
 package melons.innocent.frame.model;
 
 import melons.innocent.frame.spec.LadderFrame;
-import melons.innocent.glm.core.Assembled;
-import melons.innocent.glm.core.Overlapping;
-import melons.innocent.glm.core.Platform;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Overlapping;
+import melons.innocent.parts.core.Platform;
 
 import java.util.List;
 
@@ -15,6 +15,9 @@ public interface MadeChassis {
 
     /** Its frame, said as figures. */
     LadderFrame frame();
+
+    /** That, made by itself. */
+    MadeLadder ladder();
 
     /** How its parts are joined. */
     Platform platform();

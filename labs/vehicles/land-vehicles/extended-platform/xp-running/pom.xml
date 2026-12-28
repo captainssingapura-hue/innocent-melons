@@ -13,12 +13,18 @@
     <artifactId>xp-running</artifactId>
 
     <description>
-        A vehicle running, as figures alone: how hard its engine pulls, its torque converter, its gearbox changing by
-        itself or at the driver's word, and the road that holds it back, stepped a moment at a time; and from that how fast
-        its shafts and its wheels turn. For any vehicle with such a gearbox. No parts, no sound, no card, no window.
+        A vehicle going, as figures alone: all of it from behind its gearbox to the road, which names no engine and no
+        gearbox; any of the powertrain lab's put to it, and over them the driver's lever, stepped a moment at a time;
+        and from that how fast its shafts and its wheels turn. For any vehicle. No parts, no sound, no card, no
+        window.
     </description>
 
     <dependencies>
+        <!-- whatever drives it, an engine with its gearbox -->
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-gearing</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
