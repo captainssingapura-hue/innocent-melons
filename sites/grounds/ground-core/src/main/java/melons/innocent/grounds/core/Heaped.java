@@ -35,4 +35,15 @@ public record Heaped(Bounds box, Surface top) implements Form, Scalar {
         final double under = box.least().up() - spot.up();
         return under > 0 ? new Off(under, new Spot(0, -1, 0)) : new Off(over, faces);
     }
+
+    /** With only what is dug there: beside its footprint, what is dug at the nearest of that. */
+    @Override
+    public Heaped within(final Bounds place) {
+        return new Heaped(box, top.within(new Bounds(on(place.least()), on(place.most()))));
+    }
+
+    private Spot on(final Spot spot) {
+        return new Spot(Math.clamp(spot.across(), box.least().across(), box.most().across()), spot.up(), Math.clamp(spot
+                .along(), box.least().along(), box.most().along()));
+    }
 }

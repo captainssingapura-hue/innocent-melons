@@ -1,0 +1,133 @@
+package melons.innocent.demos.roads.ride;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.example.fxsuite.texture.touch.Touches;
+import com.example.fxsuite.vulkan.bench.play.Step;
+import com.example.fxsuite.vulkan.space.Mat4;
+import com.example.fxsuite.vulkan.space.Vec3;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.offroad.Rough;
+import melons.innocent.core.offroad.Wheel;
+import melons.innocent.core.scene.Frame;
+import melons.innocent.core.scene.Plain;
+import melons.innocent.core.scene.Scene;
+import melons.innocent.parts.core.PartAt;
+import melons.innocent.physics.existences.Contacts;
+import melons.innocent.vehicles.mocks.Shape;
+import org.junit.jupiter.api.Test;
+
+/** The SUV's mock driven by the off-road engine from the keys, on level ground made for it far from any road. */
+class OffTheRoadTest {
+
+    private static final double CM = 100;
+
+    private final MockCar mock = new MockCar(new GlmCar(false));
+    private final Ridable road = new Ridge().road();
+    private final CarRiding riding = new CarRiding(road, road.read(), mock);
+    private final Scene ground = level();
+
+    /** Level ground under where the road begins, and nothing else: no road and no edge. */
+    private Scene level() {
+        final Spot under = new SetDown(riding, around(new Scene()), (x, z) -> 0, 100, 0).first().nought().times(CM);
+        final Bounds box = new Bounds(new Spot(-50_000, -500, -50_000), new Spot(50_000, 0, 50_000));
+        return new Scene().changes().rooted("ground", new Plain(box), new Frame(under)).scene();
+    }
+
+    private Around around(final Scene scene) {
+        return new Around(() -> scene, new Touches().table(), new Contacts.OffRoadTyre());
+    }
+
+    /** All it was at each step, told {@code keys} one after another, each for its seconds. */
+    private List<Rough> driven(final Held... keys) {
+        double all = 0;
+        for (final Held held : keys) {
+            all += held.seconds();
+        }
+        final Steered hands = new Steered((long) (all * Ridable.RATE));
+        hands.by(step -> told((double) step / Ridable.RATE, keys));
+        final List<Rough> stood = new ArrayList<>();
+        final RoughDriven driven = new RoughDriven(hands, Optional.empty(), Optional.empty(), new SetDown(riding,
+                around(ground), (x, z) -> -1e7, 100, 0), stood::add);
+        while (!driven.over()) {
+            driven.stepped(1.0 / 60);
+        }
+        return stood;
+    }
+
+    private Step told(final double at, final Held... keys) {
+        double till = 0;
+        for (final Held held : keys) {
+            till += held.seconds();
+            if (at <= till) {
+                return new Step(held.keys(), List.of(), 0, 0, false, 0, 0, false);
+            }
+        }
+        return new Step();
+    }
+
+    /** Keys held for so many seconds. */
+    private record Held(double seconds, Set<String> keys) {
+
+        private Held(final double seconds, final String... keys) {
+            this(seconds, Set.of(keys));
+        }
+    }
+
+    @Test
+    void itGoesWhereNoRoadIs() {
+        final List<Rough> all = driven(new Held(3, "W"), new Held(2, "W", "D"));
+        final Rough last = all.getLast();
+        assertTrue(last.speed() > 10, "it goes " + last.speed());
+        assertEquals(4, last.standing());
+        final Spot turned = all.getFirst().ahead().cross(last.ahead());
+        assertTrue(turned.up() > 0.2, "D turns it to the right: " + turned.up());
+    }
+
+    @Test
+    void sBrakesItAndHeldOnStillOnlyBrakes() {
+        final Rough last = driven(new Held(2, "W"), new Held(6, "S")).getLast();
+        assertEquals(0, last.speed(), 0.05);
+    }
+
+    @Test
+    void sPressedAgainAsItStandsDrivesItBack() {
+        final Rough last = driven(new Held(2, "W"), new Held(4, "S"), new Held(1), new Held(2, "S")).getLast();
+        assertTrue(last.speed() < -1, "it goes " + last.speed());
+    }
+
+    @Test
+    void whatIsDrawnOfAWheelGoesUpWithIt() {
+        final Rough now = driven(new Held(1, "W")).getLast();
+        final List<Wheel> wheels = new ArrayList<>(now.wheels());
+        final Wheel first = wheels.getFirst();
+        wheels.set(0, new Wheel(first.up() + 0.1, first.rising(), first.spins(), first.round(), first.along(), first
+                .aside(), first.load(), first.slides(), first.hold()));
+        final Rough bumped = new Rough(now.build(), now.moves(), wheels, now.steered(), now.asked(), now.still(), now
+                .gravity(), now.round());
+        final RoughPlacing placing = new RoughPlacing(mock, mock.wheels());
+        final Function<PartAt, Mat4> flat = placing.parts(new RoughShown.Between(now, now, 1).shown());
+        final Function<PartAt, Mat4> up = placing.parts(new RoughShown.Between(bumped, bumped, 1).shown());
+        int wheel = 0;
+        for (final var each : mock.parts().shapes().entrySet()) {
+            final Shape shape = each.getValue();
+            final Vec3 rose = at(up.apply(each.getKey()), shape.at()).minus(at(flat.apply(each.getKey()), shape.at()));
+            final boolean its = shape.turns().isPresent() && shape.at().x() < 0 && shape.at().z() > -100;
+            assertEquals(its ? 10 : 0, rose.y(), 1e-6, shape.name());
+            wheel += its ? 1 : 0;
+        }
+        assertTrue(wheel > 0, "it has such a wheel");
+    }
+
+    private Vec3 at(final Mat4 by, final Vec3 point) {
+        final Mat4 there = by.times(new Mat4(point));
+        return new Vec3(there.at(0, 3), there.at(1, 3), there.at(2, 3));
+    }
+}

@@ -1,5 +1,6 @@
 package melons.innocent.core.scene;
 
+import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 
 /**
@@ -25,5 +26,10 @@ public record Scaled(Form of, double times) implements Form {
     @Override
     public boolean bulges() {
         return of.bulges();
+    }
+
+    @Override
+    public Form within(final Bounds box) {
+        return new Scaled(of.within(new Bounds(box.least().times(1 / times), box.most().times(1 / times))), times);
     }
 }

@@ -2,6 +2,7 @@ package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.space.Mat4;
+import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
@@ -104,6 +105,11 @@ record MockCar(CarOnRoad of, Parted parts) implements CarOnRoad {
         @Override
         public boolean stays(final PartAt part) {
             return turns(part).isPresent();
+        }
+
+        @Override
+        public Optional<Vec3> middle(final PartAt part) {
+            return turns(part).map(turns -> shapes.get(part).at());
         }
 
         private Optional<Shape.Turns> turns(final PartAt part) {

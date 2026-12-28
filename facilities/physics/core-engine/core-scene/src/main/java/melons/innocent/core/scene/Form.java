@@ -1,6 +1,9 @@
 package melons.innocent.core.scene;
 
+import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
+
+import java.util.List;
 
 /**
  * The shape of a solid, as it truly is: a box, a ball, a spiral ramp, each by its own mathematics. It is asked one
@@ -21,6 +24,20 @@ public interface Form {
      */
     default boolean bulges() {
         return false;
+    }
+
+    /**
+     * It as far as {@code box} of its frame goes, for whoever asks it much of one place: the same to any spot in there
+     * of all that is in there, and quicker to ask where much of it is elsewhere. Of what is out of there it may say
+     * that it is further off than it is, or that there is none.
+     */
+    default Form within(final Bounds box) {
+        return this;
+    }
+
+    /** What it is made of, each a form by itself in the same frame: all that bulge, where it is made of such. */
+    default List<Form> pieces() {
+        return List.of(this);
     }
 
     /**

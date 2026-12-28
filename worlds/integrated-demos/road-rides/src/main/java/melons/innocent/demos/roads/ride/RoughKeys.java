@@ -1,0 +1,61 @@
+package melons.innocent.demos.roads.ride;
+
+import com.example.fxsuite.vulkan.bench.play.Step;
+import melons.innocent.core.driving.Easing;
+import melons.innocent.core.driving.Steering;
+import melons.innocent.core.offroad.Asked;
+import melons.innocent.core.offroad.Rough;
+
+/**
+ * The keys made into what the off-road engine is told, the layer before it: W the throttle; S the brake, and pressed
+ * again as it stands, back; A and D its steering, a key held asking a bend that pulls so much across at the speed it
+ * goes; Space the handbrake. Left alone as it stands, it is held by its brakes. What they have come to a step on.
+ *
+ * @param throttle how far the throttle is open
+ * @param pedal    how far down the brake is
+ * @param turned   how far the keys have it turned, to the right as it is more
+ * @param steer    how far it is steered of its lock
+ * @param hand     whether the handbrake is held
+ * @param backing  whether S drives it back, and does not brake
+ * @param holds    whether it is held as it stands
+ */
+record RoughKeys(double throttle, double pedal, double turned, double steer, boolean hand, boolean backing,
+                 boolean holds) {
+
+    /** Slower than this it stands, in metres a second. */
+    private static final double STANDS = 0.8;
+    private static final double HOLDS = 0.4;
+    /** How far a tyre is turned past the way it goes to hold its most, about, in radians; and the world's pull. */
+    private static final double PAST = 0.07;
+    private static final double G = 9.81;
+
+    RoughKeys() {
+        this(0, 0, 0, 0, false, false, true);
+    }
+
+    /** What they come to a step of {@code seconds} on, the car being as {@code now}, steered as {@code steering}. */
+    RoughKeys stepped(final Step step, final double seconds, final Rough now, final Steering steering) {
+        final Easing pedals = new Easing(3, 5);
+        final double speed = now.speed();
+        final boolean on = step.held().contains("W");
+        final boolean down = step.held().contains("S");
+        final boolean back = down && !on && (backing || pedal == 0 && speed < STANDS);
+        final double fast = Math.abs(speed);
+        final double to = steering.turned(turned, step.held().contains("A"), step.held().contains("D"), fast, seconds);
+        final double bend = Math.abs(to) * steering.asks(fast) * G;
+        final double wheels = Math.min(Math.abs(to) * now.build().lock(), Math.atan(bend * now.build().wheelbase()
+                / Math.max(fast * fast, 0.01)) + PAST * Math.abs(to));
+        return new RoughKeys(pedals.eased(throttle, on, seconds), pedals.eased(pedal, down, seconds), to, Math.copySign(
+                wheels / now.build().lock(), to), step.held().contains("SPACE"), back, !on && !down && now.moves()
+                        .goes().length() < HOLDS);
+    }
+
+    /** What the engine is told, the car being as {@code now}. */
+    Asked asked(final Rough now) {
+        final double drive = backing ? -pedal : throttle;
+        // going the other way it is stopped first
+        final boolean against = now.speed() * drive < 0 && Math.abs(now.speed()) > STANDS;
+        final double brake = holds ? 1 : against ? Math.abs(drive) : backing ? 0 : pedal;
+        return new Asked(against || holds || brake > 0 ? 0 : drive, brake, steer, hand ? 1 : 0);
+    }
+}

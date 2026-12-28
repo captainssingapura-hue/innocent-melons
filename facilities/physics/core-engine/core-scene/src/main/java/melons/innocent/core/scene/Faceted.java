@@ -29,6 +29,18 @@ public final class Faceted implements Form {
             return spot.minus(corners.getFirst()).dot(out);
         }
 
+        /** Whether the spot of its plane that is straight under {@code spot} is on it. */
+        boolean under(final Spot spot) {
+            for (int corner = 0; corner < corners.size(); corner++) {
+                final Spot from = corners.get(corner);
+                final Spot along = corners.get((corner + 1) % corners.size()).minus(from);
+                if (along.cross(spot.minus(from)).dot(out) < 0) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         /** The nearest of the face to {@code spot}. */
         Spot nearest(final Spot spot) {
             final Spot flat = spot.minus(out.times(over(spot)));
@@ -95,6 +107,15 @@ public final class Faceted implements Form {
         return bounds;
     }
 
+    /** How far it is before {@code spot} at the least: how far that is in front of the face it is furthest before. */
+    public double least(final Spot spot) {
+        double most = Double.NEGATIVE_INFINITY;
+        for (final Face face : faces) {
+            most = Math.max(most, face.over(spot));
+        }
+        return most;
+    }
+
     @Override
     public boolean bulges() {
         return true;
@@ -112,6 +133,10 @@ public final class Faceted implements Form {
             }
         }
         if (over <= NONE) {
+            return new Off(over, most.out());
+        }
+        if (most.under(spot)) {
+            // all of it is behind that face, so nothing of it is nearer than straight down to it
             return new Off(over, most.out());
         }
         Spot near = spot;

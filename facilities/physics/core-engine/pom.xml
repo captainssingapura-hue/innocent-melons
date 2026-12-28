@@ -75,6 +75,8 @@
         <module>core-driving</module>
         <!-- A vehicle's sheet of figures, whatever holds it up: what a driving engine goes by, and no model. -->
         <module>core-vehicles</module>
+        <!-- a vehicle off the road, on whatever is under it -->
+        <module>core-offroad</module>
     </modules>
 
     <properties>

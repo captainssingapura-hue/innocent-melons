@@ -30,6 +30,12 @@ public record Surface(Graph<Corner, Straight> graph, Lattice lattice, List<Dug> 
         return new Surface(graph, lattice, dug);
     }
 
+    /** The same with only what is dug over or under {@code box}, as far as that goes. */
+    Surface within(final Bounds box) {
+        return new Surface(graph, lattice, pits.stream().filter(pit -> pit.over(box)).map(pit -> pit.within(box))
+                .toList());
+    }
+
     /**
      * How high it is over the spot so far across and along. Whatever is dug there is asked first; the ground itself
      * has only what that leaves.

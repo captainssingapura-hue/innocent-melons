@@ -31,12 +31,22 @@ public record Several(List<Faceted> all) implements Form {
     public Off off(final Spot spot) {
         Off nearest = new Off(Double.POSITIVE_INFINITY, new Spot(0, 1, 0));
         for (final Faceted one : all) {
-            if (beyond(one.bounds(), spot) < nearest.far()) {
+            if (beyond(one.bounds(), spot) < nearest.far() && one.least(spot) < nearest.far()) {
                 final Off off = one.off(spot);
                 nearest = off.far() < nearest.far() ? off : nearest;
             }
         }
         return nearest;
+    }
+
+    @Override
+    public List<Form> pieces() {
+        return List.copyOf(all);
+    }
+
+    @Override
+    public Several within(final Bounds box) {
+        return new Several(all.stream().filter(one -> one.bounds().overlaps(box)).toList());
     }
 
     /** How far off a box is; less than nothing, within it, by no more than its nearest side is. */

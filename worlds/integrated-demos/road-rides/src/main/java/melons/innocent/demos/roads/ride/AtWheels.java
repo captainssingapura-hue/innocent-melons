@@ -1,6 +1,8 @@
 package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.space.Mat4;
+import com.example.fxsuite.vulkan.space.Vec3;
+import java.util.Optional;
 import java.util.function.Function;
 import melons.innocent.parts.core.PartAt;
 
@@ -15,4 +17,12 @@ interface AtWheels {
      * {@code rolled} centimetres ahead.
      */
     Function<PartAt, Mat4> moved(double steer, double rolled);
+
+    /**
+     * Where the middle of the wheel is that {@code part} goes up and down with, the car standing, in its own frame;
+     * nothing, where it goes with the body, or where that is not said.
+     */
+    default Optional<Vec3> middle(final PartAt part) {
+        return Optional.empty();
+    }
 }
