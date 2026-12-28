@@ -49,6 +49,9 @@ import java.util.stream.Collectors;
  * finished in and what its parts are made of, titanium wherever aluminium is, say. What
  * the assembly found, every part reached and every gap where parts meet again, is told beside it.
  *
+ * <p>Legacy: kept as it is and working, with nothing more to be made of it here. How a car is drawn, which the road
+ * rides use too, is no part of that.
+ *
  * <p>For a run with nobody at it: {@code -Dglm.engine=} the engine in its bay, L4, L5, V6, V8 or V12, or none;
  * {@code -Dbench.hidden=} the groups hidden to begin with, COVERS for the engine without its covers, say;
  * {@code -Dbench.yaw=}, {@code -Dbench.pitch=} and {@code -Dbench.distance=} (metres) where it is seen from;

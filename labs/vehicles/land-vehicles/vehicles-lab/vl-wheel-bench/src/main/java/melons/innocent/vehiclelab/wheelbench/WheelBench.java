@@ -33,6 +33,8 @@ import java.util.concurrent.atomic.AtomicReference;
  * the mouse moves the view (drag to turn, right-drag or Shift-drag to move across, scroll to come nearer); and a JavaFX
  * window beside it ({@link WheelConsole}) to choose its rim's design and set its size.
  *
+ * <p>Legacy: kept as it is and working, with nothing more to be made of it here.
+ *
  * <p>For a run with nobody at it: {@code -Dwheel.design=} CLASSIC or SPOKED; {@code -Dwheel.width=} in millimetres,
  * {@code -Dwheel.aspect=} in hundredths, {@code -Dwheel.rim=} in inches; {@code -Dwheel.turning=true};
  * {@code -Dbench.yaw=}, {@code -Dbench.pitch=} and {@code -Dbench.distance=} (metres) where it is seen from;
