@@ -73,7 +73,7 @@ record MaghrebRegions() {
                 new Region("Low steppe and coast of eastern Tunisia", "in common use",
                         new Line(35.2, 10.3, 34.7, 11.2).spots(),
                         "clay, sand and gypsum",
-                        new Climate(11.5, 13.5, 28, 280),
+                        new Climate(11, 12.5, 28, 280),
                         "none",
                         List.of("flat plain", "low rounded hills"),
                         List.of("lagoons behind sandbars", "salt flats and lakes", "beaches and sandbars"), 0xcfb58a));

@@ -41,7 +41,7 @@ record CanadianMountainRegions() {
                 new Region("Interior plateau of British Columbia", "after Bostock",
                         new Line(52.5, -122.8, 54.3, -125).spots(),
                         "flat young lavas and older rock under stones left by ice",
-                        new Climate(-8, -2, 17, 480),
+                        new Climate(-8, -3, 17, 480),
                         "ice sheet",
                         List.of("high plateau", "low rounded hills"),
                         List.of("long hills shaped by ice", "long lakes in deep valleys", "volcanic cone"), 0xccc183),
@@ -62,7 +62,7 @@ record CanadianMountainRegions() {
                 new Region("Rocky Mountains of Canada", "after Bostock",
                         new Line(52, -117.3).spots(),
                         "folded limestone and quartzite",
-                        new Climate(-10, -6, 14, 750),
+                        new Climate(-17, -7, 14, 750),
                         "ice sheet; glaciers still",
                         List.of("long parallel ridges", "sharp ridges and deep valleys"),
                         List.of("ice-carved peaks", "glaciers", "caves and sinkholes"), 0xa1b779));
