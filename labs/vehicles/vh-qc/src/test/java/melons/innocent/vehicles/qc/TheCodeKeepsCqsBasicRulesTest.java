@@ -10,6 +10,7 @@ import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
 import melons.innocent.vehicles.drawn.OspreyDrawn;
 import melons.innocent.vehicles.osprey.Osprey;
 import melons.innocent.vehicles.boat.RiverBoat;
+import melons.innocent.vehicles.mocks.Mock;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
@@ -34,14 +35,15 @@ class TheCodeKeepsCqsBasicRulesTest {
 
         @Override
         public List<Path> sources() {
-            return List.of(Path.of("..", "vh-osprey", "src", "main", "java").toAbsolutePath().normalize(),
+            return List.of(Path.of("..", "vh-mocks", "src", "main", "java").toAbsolutePath().normalize(),
+                    Path.of("..", "vh-osprey", "src", "main", "java").toAbsolutePath().normalize(),
                     Path.of("..", "vh-boat", "src", "main", "java").toAbsolutePath().normalize(),
                     Path.of("..", "vh-drawn", "src", "main", "java").toAbsolutePath().normalize());
         }
     }
 
     /** One class of each module the scan must read. */
-    private final List<Class<?>> modules = List.of(Osprey.class, RiverBoat.class, OspreyDrawn.class);
+    private final List<Class<?>> modules = List.of(Mock.class, Osprey.class, RiverBoat.class, OspreyDrawn.class);
 
     private final ScanResult result = Scanner.INSTANCE.scan(new Checked().and(BasicRules.INSTANCE),
             getClass().getClassLoader());

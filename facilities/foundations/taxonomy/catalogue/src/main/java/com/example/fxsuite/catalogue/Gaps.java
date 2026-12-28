@@ -7,6 +7,7 @@ import com.example.fxsuite.taxonomy.Taxonomy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 
 /**
  * What the things of a catalogue give and what they do not, laid out to be read: under each kind, each thing of it on a
@@ -40,7 +41,8 @@ public record Gaps(Catalogue catalogue, List<From> from) {
 
     /** The whole of it, line by line. */
     public List<String> lines() {
-        final int names = catalogue.entries().stream().mapToInt(entry -> entry.name().length()).max().orElse(0) + 4;
+        final int names = Stream.concat(catalogue.entries().stream(), catalogue.usual().stream())
+                .mapToInt(entry -> entry.name().length()).max().orElse(0) + 4;
         final StringBuilder heading = new StringBuilder(" ".repeat(names));
         for (final Gives gives : Gives.values()) {
             heading.append(padded(gives.name().toLowerCase(Locale.ROOT), WIDE));
@@ -48,7 +50,8 @@ public record Gaps(Catalogue catalogue, List<From> from) {
         final List<String> lines = new ArrayList<>(List.of(heading.toString().stripTrailing()));
         for (final From one : from) {
             for (final Leaf<?> kind : one.kinds()) {
-                final List<Entry> things = catalogue.under(kind);
+                final List<Entry> things = Stream.concat(catalogue.usual(kind).stream(), catalogue.under(kind).stream())
+                        .toList();
                 if (!things.isEmpty()) {
                     lines.add(kind.name());
                     things.forEach(entry -> lines.add(line(entry, names)));

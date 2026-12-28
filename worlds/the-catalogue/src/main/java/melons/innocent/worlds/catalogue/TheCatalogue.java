@@ -10,6 +10,7 @@ import com.example.fxsuite.existence.Plants;
 import com.example.fxsuite.existence.Vehicles;
 import com.example.fxsuite.vulkan.bench.subject.BotsCatalogued;
 import com.example.fxsuite.vulkan.onfoot.HoundCatalogued;
+import com.example.fxsuite.vulkan.onfoot.UsualFigures;
 import melons.innocent.building.scenes.BuildingsGoneAbout;
 import melons.innocent.demos.roads.ride.RidesCatalogued;
 import melons.innocent.figures.posed.FiguresCatalogued;
@@ -22,6 +23,7 @@ import melons.innocent.shophouses.walk.ShopHousesCatalogued;
 import melons.innocent.towers.walk.TowersCatalogued;
 import melons.innocent.vehiclelab.motorcycle.BoxerCatalogued;
 import melons.innocent.vehicles.boat.BoatCatalogued;
+import melons.innocent.vehicles.mocks.UsualVehicles;
 import melons.innocent.vehicles.osprey.OspreyCatalogued;
 
 import java.util.List;
@@ -43,7 +45,8 @@ public record TheCatalogue() {
                 new BoxerCatalogued().entries(), new BoatCatalogued().entries(), new OspreyCatalogued().entries(),
                 new TreesCatalogued().entries(), new GrowthCatalogued().entries(),
                 new FiguresCatalogued().entries(), new BotsCatalogued().entries(), new HoundCatalogued().entries())
-                .<Entry>flatMap(List::stream).toList());
+                .<Entry>flatMap(List::stream).toList(), Stream.of(new UsualVehicles().entries(),
+                        new UsualFigures().entries()).flatMap(List::stream).toList());
     }
 
     /** What is given and what is missing, of every kind of building, vehicle, plant and figure. */

@@ -1,0 +1,73 @@
+package melons.innocent.vehicles.mocks;
+
+import com.example.fxsuite.vulkan.form.Mesh;
+import com.example.fxsuite.vulkan.space.Vec3;
+
+import java.util.Optional;
+
+/**
+ * One piece of a mock, in centimetres.
+ *
+ * @param sort  what sort of part it is, which has a colour
+ * @param name  what it is called, as no other of the mock's is
+ * @param mesh  its form, its middle at its own frame's
+ * @param at    where that is in the vehicle's
+ * @param turns how it turns as the vehicle goes, if it does
+ */
+public record Shape(Sort sort, String name, Mesh mesh, Vec3 at, Optional<Turns> turns) {
+
+    /** A sort of part, and the one plain colour of all of it. */
+    public enum Sort {
+        BODY("Body", "#7f97ad"),
+        CABIN("Cabin", "#3f5870"),
+        UNDER("Underneath", "#5b5f64"),
+        LOAD("Load", "#b99a63"),
+        RIDER("Rider", "#d9a32b"),
+        LIMB("Rider's limbs", "#9b9da1"),
+        WING("Wing", "#97a7a1"),
+        GLASS("Windows", "#26333d"),
+        LAMP("Lamps", "#f3ecd2"),
+        TAIL("Tail lamps", "#b3261e"),
+        SEAT("Seats", "#4a3a31"),
+        METAL("Bare metal", "#d8d8d2"),
+        SPRING("Springs", "#b3261e"),
+        DECK("Deck and cabin", "#b99a63"),
+        TYRE("Tyres", "#232528"),
+        WHEEL("Wheels", "#d8d8d2"),
+        TRACK("Tracks", "#36332f"),
+        ROTOR("Rotors", "#d2a33c"),
+        HITCH("Hitch", "#b8432f");
+
+        private final String title;
+        private final String colour;
+
+        Sort(final String title, final String colour) {
+            this.title = title;
+            this.colour = colour;
+        }
+
+        /** What such parts are called together. */
+        public String title() {
+            return title;
+        }
+
+        /** Its colour, as a page says one. */
+        public String colour() {
+            return colour;
+        }
+    }
+
+    /**
+     * How a wheel turns.
+     *
+     * @param radius how far it is round, in centimetres
+     * @param steers whether it is steered
+     */
+    public record Turns(double radius, boolean steers) {
+    }
+
+    /** One that does not turn. */
+    Shape(final Sort sort, final String name, final Mesh mesh, final Vec3 at) {
+        this(sort, name, mesh, at, Optional.empty());
+    }
+}

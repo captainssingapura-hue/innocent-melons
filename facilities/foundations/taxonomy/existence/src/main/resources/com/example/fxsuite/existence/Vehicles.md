@@ -39,6 +39,11 @@ Large wheels at the back, with no springs, and a front axle that rocks.
 
 Four fat wheels under a rider who sits astride it, and leans to keep it down.
 
+## SidecarOutfit
+
+A motorcycle made fast to a car at its side: three wheels, none of them opposite another. It cannot lean, and lifts one
+of them when it is turned too hard.
+
 ## Trailer
 
 Wheels, and a hitch it is drawn by; nothing of its own to drive it.

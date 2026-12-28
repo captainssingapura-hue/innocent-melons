@@ -1,6 +1,7 @@
 package melons.innocent.testkit.umbrella;
 
 import com.example.fxsuite.vulkan.form.Cuboid;
+import com.example.fxsuite.vulkan.form.Forming;
 import com.example.fxsuite.vulkan.form.Merged;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Mat4;
@@ -8,6 +9,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Boxed;
+import melons.innocent.core.scene.Faceted;
 import melons.innocent.core.scene.Form;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Umbrella;
@@ -19,7 +21,7 @@ import java.util.Set;
 
 /**
  * What the engine is told of an umbrella object, as one mesh in the object's own frame: each solid of it by its own
- * shape. A box is drawn as one; any other shape by asking it, as an engine does. A space is not solid, and an object
+ * shape. A box and a solid of flat faces are drawn as they are; any other shape by asking it, as an engine does. A space is not solid, and an object
  * that is all space has no mesh.
  *
  * @param umbrella the object
@@ -64,7 +66,25 @@ public record Solids(Umbrella umbrella) {
             return new Merged.Placed(new Cuboid(size.across(), size.up(), size.along()).formed(),
                     matrix(frame.with(new Frame(box.middle()))));
         }
+        if (form instanceof Faceted faceted) {
+            return new Merged.Placed(flat(faceted), matrix(frame));
+        }
         return new Merged.Placed(new Contoured(form, bounds, CELLS).mesh(), matrix(frame));
+    }
+
+    /** A solid of flat faces: it bulges everywhere, so each of them is a fan from its first corner. */
+    private Mesh flat(final Faceted solid) {
+        final Spot middle = solid.bounds().middle();
+        final Forming forming = new Forming(new Vec3(middle.across(), middle.up(), middle.along()));
+        for (final List<Spot> corners : solid.faces()) {
+            final Spot out = corners.get(1).minus(corners.get(0)).cross(corners.get(2).minus(corners.get(0)));
+            final int first = corners.stream().mapToInt(at -> forming.point(new Vec3(at.across(), at.up(), at.along()),
+                    new Vec3(out.across(), out.up(), out.along()))).toArray()[0];
+            for (int corner = 1; corner + 1 < corners.size(); corner++) {
+                forming.faced(first, first + corner, first + corner + 1);
+            }
+        }
+        return forming.formed();
     }
 
     /** What takes a spot of {@code frame} to where it is in the outer one. */

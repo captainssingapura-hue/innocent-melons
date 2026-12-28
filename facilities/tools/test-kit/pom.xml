@@ -37,6 +37,8 @@
         <module>tk-curved</module>
         <!-- the road works' elevated road as objects of the core's world, drawn and walked -->
         <module>tk-road</module>
+        <!-- the ground vehicles are tried on: a slope, a side slope, bumps, a step and a ditch, by a thing's size -->
+        <module>tk-trial</module>
         <!-- the playground: stations to be walked over, by whichever walk engine is chosen -->
         <module>tk-playground</module>
         <!-- the bench for any umbrella object: its laws put to it, and what the engine sees of it -->
