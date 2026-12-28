@@ -14,15 +14,16 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
- * Which of many things that stay where they are have to be drawn. For a picture, those in its view ({@link Seeing}).
- * For rays, those round the eye, as far as whoever has them says: they cast a shadow and show in mirrors, and none
- * further off, whose shadows would be too small to tell. A few things may each be asked whether they are in view, as a
- * {@link Whole} does of itself; asking each of thousands is dear, and here what is far out of view is passed over
- * together.
+ * Which of many things that stay where they are have to be drawn. For a picture, those in its view and not known to
+ * be hidden there ({@link Seeing}). For rays, those round the eye, as far as whoever has them says: they cast a
+ * shadow and show in mirrors, and none further off, whose shadows would be too small to tell. A few things may each be
+ * asked whether they are in view, as a {@link Whole} does of itself; asking each of thousands is dear, and here what is
+ * far out of view is passed over together.
  */
 public final class Scattered {
 
     private final Squares<Integer> things = new Squares<>();
+    private final List<Bounds> boxes;
     private final double within;
 
     /**
@@ -30,6 +31,7 @@ public final class Scattered {
      * way of the eye cast a shadow.
      */
     public Scattered(final List<Bounds> boxes, final double within) {
+        this.boxes = List.copyOf(boxes);
         this.within = within;
         for (int one = 0; one < boxes.size(); one++) {
             things.entered(one, boxes.get(one));
@@ -48,7 +50,8 @@ public final class Scattered {
 
     /** Those {@code seeing} has to be drawn. */
     List<Integer> seen(final Seeing seeing) {
-        return seeing.view().map(this::in).orElseGet(() -> IntStream.range(0, things.count()).boxed().toList());
+        return seeing.view().map(view -> in(view).stream().filter(one -> !seeing.hidden(boxes.get(one))).toList())
+                .orElseGet(() -> IntStream.range(0, things.count()).boxed().toList());
     }
 
     /** In the order they were given: things drawn in another order may come out otherwise where they touch. */

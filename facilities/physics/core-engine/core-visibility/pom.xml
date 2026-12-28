@@ -17,9 +17,10 @@
         How well an observer could see a thing, as a number that changes smoothly: its sharpness first, the share
         of the thing's detail the observer could make out as it and the thing now move, from all of it standing still
         to next to none of it streaking past. The engine says the number and knows nothing of pictures; whatever draws
-        takes it, with how much one of its own pixels covers, to how finely the thing need be drawn. Whether
-        anything stands between the two is not this: that is asked of what is drawn. And which things are where it
-        looks, or near it: a tree of squares over a wide world, asked for all that is in a large part of it.
+        takes it, with how much one of its own pixels covers, to how finely the thing need be drawn. Which
+        things are where it looks, or near it: a tree of squares over a wide world, asked for all that is in a large
+        part of it. And what the land hides from it: rays fired all round, each stopped by the first solid land far
+        enough off.
     </description>
 
     <dependencies>

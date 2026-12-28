@@ -3,6 +3,7 @@ package melons.innocent.grounds.walk;
 import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.render.Whole;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.visibility.Columns;
 import melons.innocent.grounds.core.TileAt;
 
 import java.util.ArrayList;
@@ -30,6 +31,7 @@ final class Block {
     private final List<TileAt> layers = new ArrayList<>();
     private Optional<Whole> whole = Optional.empty();
     private Optional<Copies> copies = Optional.empty();
+    private Optional<Columns> solid = Optional.empty();
     private final List<Block> children = new ArrayList<>();
     private Optional<Future<BlockMaker.Worked>> working = Optional.empty();
     private boolean ready;
@@ -133,6 +135,11 @@ final class Block {
         return copies;
     }
 
+    /** How high it is surely solid as it is drawn now, once made. */
+    Optional<Columns> solid() {
+        return solid;
+    }
+
     List<Block> children() {
         return children;
     }
@@ -150,13 +157,14 @@ final class Block {
         this.working = Optional.of(begun);
     }
 
-    /** It on the card, of the {@code of}th covering of the land; what it was before is let go. */
-    void made(final Optional<Whole> now, final Copies placed, final long of) {
+    /** It on the card, solid as said, of the {@code of}th covering of the land; what it was before is let go. */
+    void made(final Optional<Whole> now, final Copies placed, final Columns filled, final long of) {
         whole.ifPresent(Whole::close);
         copies.ifPresent(Copies::close);
         this.working = Optional.empty();
         this.whole = now;
         this.copies = Optional.of(placed);
+        this.solid = Optional.of(filled);
         this.ready = true;
         this.covering = of;
     }
