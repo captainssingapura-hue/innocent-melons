@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.labs</groupId>
+        <artifactId>powertrain</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <groupId>melons.innocent.powertrain</groupId>
+    <artifactId>powertrain-gearing</artifactId>
+
+    <description>
+        How the gearboxes run, as figures: the gears of each there is, its clutches or its converter, when it changes
+        and what it does as it changes; and one behind an engine, stepped a moment at a time with whatever load is on
+        its last shaft. It knows of that no more than how heavy it is, how fast it has the shaft turn and what holds
+        it back. No parts, no sound, no card and no window.
+    </description>
+
+    <dependencies>
+        <!-- how the engine before it pulls, drags and brakes -->
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-running</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

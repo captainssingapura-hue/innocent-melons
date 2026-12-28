@@ -3,16 +3,16 @@ package melons.innocent.frame.running;
 import melons.innocent.core.tick.Tick;
 import melons.innocent.extended.running.Axles;
 import melons.innocent.extended.running.Driver;
-import melons.innocent.extended.running.Going;
 import melons.innocent.extended.running.Lever;
+import melons.innocent.extended.running.Moment;
 import melons.innocent.extended.running.Road;
 import melons.innocent.extended.running.Works;
 import melons.innocent.frame.driveline.PickupEngine;
+import melons.innocent.sound.core.Playing;
 import melons.innocent.sound.voices.EngineFacts;
 import melons.innocent.sound.voices.PistonSpec;
-import melons.innocent.sound.voices.PistonVoice;
-import melons.innocent.sound.core.Playing;
 import melons.innocent.sound.voices.PistonState;
+import melons.innocent.sound.voices.PistonVoice;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
@@ -32,32 +32,34 @@ class PickupRunningTest {
     @ParameterizedTest
     @EnumSource(value = PickupEngine.class, names = {"V6", "V8"})
     void asStrongAsItsMakerSays(final PickupEngine engine) {
-        final Works works = new PickupWorks(engine, 0.436).works();
+        final Works works = new Works(new PickupHaul(engine.size(), 0.436).hauler().empty(),
+                new PickupAlone(engine).unit().powertrain());
         final double revs = engine == PickupEngine.V6 ? 5_000 : 6_000;
-        final double horses = works.motor().pulling().pull(revs) * revs * 2 * Math.PI / 60 / 745.7;
+        final double horses = works.through().motor().pulling().pull(revs) * revs * 2 * Math.PI / 60 / 745.7;
         assertEquals(engine == PickupEngine.V6 ? 325 : 400, horses, 2);
-        assertEquals(engine == PickupEngine.V6 ? 542 : 556, works.motor().pulling().most(), 0.5);
+        assertEquals(engine == PickupEngine.V6 ? 542 : 556, works.through().motor().pulling().most(), 0.5);
     }
 
     /** Flat out from a stand: quick for a pickup and no quicker, each gear in its turn, and never past its limit. */
     @ParameterizedTest
     @EnumSource(value = PickupEngine.class, names = {"V6", "V8"})
     void upThroughItsGears(final PickupEngine engine) {
-        final Works works = new PickupWorks(engine, 0.436).works();
-        Going going = started(works);
+        final Works works = new Works(new PickupHaul(engine.size(), 0.436).hauler().empty(),
+                new PickupAlone(engine).unit().powertrain());
+        Moment now = started(works);
         final StringBuilder said = new StringBuilder(engine.title());
         double hundred = 0;
         int gear = 1;
         for (int k = 0; k < 40 / STEP; k++) {
-            going = works.stepped(going, driver(1), ROAD, STEP);
-            if (going.box().next() != gear) {
-                assertEquals(gear + 1, going.box().next(), "one gear at a time");
-                gear = going.box().next();
-                said.append(String.format(Locale.ROOT, "; %d at %.0f km/h, %.0f", gear, going.kmh(),
-                        going.engine().revs()));
+            now = works.stepped(now, driver(1), ROAD, STEP);
+            if (now.going().box().next() != gear) {
+                assertEquals(gear + 1, now.going().box().next(), "one gear at a time");
+                gear = now.going().box().next();
+                said.append(String.format(Locale.ROOT, "; %d at %.0f km/h, %.0f", gear, now.going().kmh(),
+                        now.going().engine().revs()));
             }
-            hundred = going.kmh() < 100 ? k * STEP : hundred;
-            assertTrue(going.engine().revs() < works.motor().limit() + 100, "held at its limit");
+            hundred = now.going().kmh() < 100 ? k * STEP : hundred;
+            assertTrue(now.going().engine().revs() < works.through().motor().limit() + 100, "held at its limit");
         }
         System.out.printf(Locale.ROOT, "%s; to 100 km/h in %.1f s%n", said, hundred);
         assertTrue(hundred > 5 && hundred < 10, "to 100 km/h in " + hundred);
@@ -83,13 +85,13 @@ class PickupRunningTest {
                 spec.cylinders().stream().map(c -> c.fires()).toList());
     }
 
-    private Going started(final Works works) {
-        Going going = new Going();
+    private Moment started(final Works works) {
+        Moment now = new Moment();
         for (int k = 0; k < 3 / STEP; k++) {
-            going = works.stepped(going, new Driver(true, 0, 1, k * STEP < 2 ? Lever.P : Lever.D, 0, Axles.REAR), ROAD,
+            now = works.stepped(now, new Driver(true, 0, 1, k * STEP < 2 ? Lever.P : Lever.D, 0, Axles.REAR), ROAD,
                     STEP);
         }
-        return going;
+        return now;
     }
 
     private Driver driver(final double throttle) {

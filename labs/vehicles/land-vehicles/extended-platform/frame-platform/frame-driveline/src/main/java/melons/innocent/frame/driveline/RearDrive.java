@@ -2,7 +2,6 @@ package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.driveline.Gearbox;
 import melons.innocent.extended.driveline.PropellerShaft;
 import melons.innocent.extended.driveline.TransferCase;
 import melons.innocent.extended.existences.DriveParts;
@@ -22,6 +21,7 @@ import melons.innocent.parts.core.Making;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
 import melons.innocent.parts.forms.Shapes;
+import melons.innocent.powertrain.gearbox.Gearbox;
 
 import java.util.LinkedHashMap;
 import java.util.List;

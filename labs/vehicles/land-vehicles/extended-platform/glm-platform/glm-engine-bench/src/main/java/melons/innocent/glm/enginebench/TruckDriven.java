@@ -3,6 +3,7 @@ package melons.innocent.glm.enginebench;
 import melons.innocent.extended.running.Axles;
 import melons.innocent.extended.running.Going;
 import melons.innocent.extended.running.Lever;
+import melons.innocent.extended.running.Moment;
 import melons.innocent.extended.running.Road;
 import melons.innocent.extended.running.Works;
 import melons.innocent.glm.drive.Cruise;
@@ -25,6 +26,7 @@ final class TruckDriven implements Driven {
     private final Works works;
     private final Road road;
     private final Cruise cruise = new Cruise();
+    private Moment moment = new Moment();
     private Going going = new Going();
     private boolean auto = true;
     private boolean neutral;
@@ -34,8 +36,9 @@ final class TruckDriven implements Driven {
         this.works = works;
         this.road = road;
         for (int k = 0; k < STARTS / STEP; k++) {
-            going = works.stepped(going, told(0, 1, Lever.P, 0), road, STEP);
+            moment = works.stepped(moment, told(0, 1, Lever.P, 0), road, STEP);
         }
+        going = moment.going();
     }
 
     /** {@code seconds} on, driven as {@code driver} drives. */
@@ -51,8 +54,9 @@ final class TruckDriven implements Driven {
         } else if (asked < 0 && going.box().gear() <= 1 && !going.box().changing()) {
             neutral = true;
         }
-        going = works.stepped(going, told(throttle, driver.brake(), neutral ? Lever.N : auto ? Lever.D : Lever.M,
+        moment = works.stepped(moment, told(throttle, driver.brake(), neutral ? Lever.N : auto ? Lever.D : Lever.M,
                 asked), road, Math.min(seconds, LONGEST));
+        going = moment.going();
     }
 
     private melons.innocent.extended.running.Driver told(final double throttle, final double brake, final Lever lever,
@@ -67,12 +71,12 @@ final class TruckDriven implements Driven {
 
     @Override
     public double idle() {
-        return works.motor().idle();
+        return works.through().motor().idle();
     }
 
     @Override
     public double redline() {
-        return works.motor().limit();
+        return works.through().motor().limit();
     }
 
     @Override

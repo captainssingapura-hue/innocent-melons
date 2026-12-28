@@ -10,15 +10,15 @@
     <packaging>pom</packaging>
 
     <description>
-        The extended platform: the two kinds of platform land vehicles are built on, and what those share. The GLM, its
-        engine lengthwise and its body its own frame, for cars; and body on frame, a ladder frame with the axles, the
-        engine and the body carried on it, for pickups and the trucks after them. Both are put together of the same
-        parts, points and joints (parts-core), and what kind each part is is said by one tree (xp-existences). An axle's
-        parts that either may use are in xp-axles, and a driveline's in xp-driveline, made to whatever points a
-        platform gives; a gearbox's, made to its figures, in xp-gearbox, and an engine's in the
-        powertrain lab; what cools it in xp-cooling, what takes its burnt gas in xp-exhaust; tanks and batteries in
-        xp-stores; what draws a trailer in xp-coupling; what is sat on, in a car or a truck,
-        in xp-seats, and what either is steered by in xp-controls; how any of them runs is in xp-running.
+        The extended platform: the two kinds of platform land vehicles are built on, and what those share. The GLM,
+        its engine lengthwise and its body its own frame, for cars; and body on frame, a ladder frame with the axles,
+        the engine and the body carried on it, for pickups and the trucks after them. Both are put together of the
+        same parts, points and joints (parts-core), and what kind each part is is said by one tree (xp-existences). An
+        axle's parts that either may use are in xp-axles, and a driveline's in xp-driveline, made to whatever points a
+        platform gives; an engine's and its gearbox's in the powertrain lab; what cools it in xp-cooling, what takes
+        its burnt gas in xp-exhaust; tanks and batteries in xp-stores; what draws a trailer in xp-coupling; what is
+        sat on, in a car or a truck, in xp-seats, and what either is steered by in xp-controls; how any of them goes,
+        whatever drives it, is in xp-running.
     </description>
 
     <properties>
@@ -34,10 +34,8 @@
         <module>xp-existences</module>
         <!-- An axle's parts, shaped to any platform's points: wheel ends, steering, five links and their subframe. -->
         <module>xp-axles</module>
-        <!-- What carries an engine's turning to an axle: a gearbox, a transfer case, a propeller shaft. -->
+        <!-- What carries a gearbox's turning to an axle: a transfer case, a propeller shaft. -->
         <module>xp-driveline</module>
-        <!-- A gearbox's parts, each made to its own figures: castings, clutch, shafts and gears. No card, no window. -->
-        <module>xp-gearbox</module>
         <!-- What keeps an engine cool, each part made to its own figures: radiator, air cooler, fan, hoses. -->
         <module>xp-cooling</module>
         <!-- What takes an engine's burnt gas away and cleans it, each part made to its own figures. -->
@@ -50,7 +48,7 @@
         <module>xp-seats</module>
         <!-- What a vehicle is steered by, car, pickup or truck, each part made to its own figures. No card, no window. -->
         <module>xp-controls</module>
-        <!-- A vehicle running, as figures alone: its converter, its gears and the road, pulled by its engine. No card. -->
+        <!-- A vehicle going, as figures alone: all but what drives it, which may be any powertrain. No card. -->
         <module>xp-running</module>
         <!-- Cars: the engine lengthwise, the body its own frame. -->
         <module>glm-platform</module>
@@ -82,7 +80,7 @@
             </dependency>
             <dependency>
                 <groupId>melons.innocent.powertrain</groupId>
-                <artifactId>powertrain-running</artifactId>
+                <artifactId>powertrain-gearing</artifactId>
                 <version>${engine.version}</version>
             </dependency>
             <dependency>

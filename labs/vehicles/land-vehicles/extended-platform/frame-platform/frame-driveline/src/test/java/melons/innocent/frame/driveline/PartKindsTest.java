@@ -12,6 +12,7 @@ import melons.innocent.parts.core.Part;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.powertrain.belts.WaterPump;
 import melons.innocent.powertrain.existences.EngineParts;
+import melons.innocent.powertrain.existences.GearboxParts;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -28,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class PartKindsTest {
 
     private final List<Taxonomy> trees = List.of(new FrameParts().tree(), new EngineParts().tree(),
-            new VehicleParts().tree());
+            new GearboxParts().tree(), new VehicleParts().tree());
 
     @ParameterizedTest
     @CsvSource({"V6,COILS", "V6,AIR", "V6,LEAVES", "V8,COILS", "V8,AIR", "V8,LEAVES"})

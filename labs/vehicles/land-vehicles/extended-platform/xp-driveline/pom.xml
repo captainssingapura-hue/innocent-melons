@@ -13,9 +13,9 @@
     <artifactId>xp-driveline</artifactId>
 
     <description>
-        What carries an engine's turning to an axle, made to whatever points a platform gives: an automatic gearbox, a
-        transfer case for four driven wheels, and a propeller shaft with its joints. For the GLM platform and the
-        body-on-frame one. No card, no window.
+        What carries a gearbox's turning to an axle, made to whatever points a platform gives: a transfer case for
+        four driven wheels, and a propeller shaft with its joints. For the GLM platform and the body-on-frame one. No
+        card, no window.
     </description>
 
     <dependencies>

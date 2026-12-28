@@ -9,6 +9,7 @@ import melons.innocent.parts.core.Made;
 import melons.innocent.parts.core.Making;
 import melons.innocent.parts.core.Material;
 import melons.innocent.parts.core.Part;
+import melons.innocent.parts.forms.Casing;
 import melons.innocent.parts.forms.Outlines;
 import melons.innocent.parts.forms.Plate;
 import melons.innocent.parts.forms.Shapes;

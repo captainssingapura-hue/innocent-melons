@@ -1,9 +1,12 @@
 package melons.innocent.glm.enginebench;
 
 import melons.innocent.extended.running.Road;
-import melons.innocent.frame.running.HeavyAxles;
+import melons.innocent.extended.running.Works;
+import melons.innocent.frame.driveline.PickupEngine;
 import melons.innocent.frame.running.HeavyVoice;
-import melons.innocent.frame.running.HeavyWorks;
+import melons.innocent.frame.running.PickupAlone;
+import melons.innocent.frame.running.PickupHaul;
+import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.glm.drive.Driven;
 import melons.innocent.glm.drive.Driver;
 import melons.innocent.sound.core.Rate;
@@ -25,11 +28,10 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 final class TruckRuns implements Runs {
 
-    /** How high its axles are over the road, in metres. */
-    private static final double WHEEL = 0.39;
     private static final int LOOKED = 4_800;
 
-    private final TruckDriven driven = new TruckDriven(new HeavyWorks(HeavyAxles.STANDARD, WHEEL).works(),
+    private final TruckDriven driven = new TruckDriven(new Works(new PickupHaul(FrameSize.HEAVY).hauler().empty(),
+            new PickupAlone(PickupEngine.TRUCK_V8).unit().powertrain()),
             new Road(3_040, 1.7, 360, 13_000));
     private final AtomicReference<Double> volume;
     private final Destination to;

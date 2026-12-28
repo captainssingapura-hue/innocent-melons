@@ -2,13 +2,13 @@ package melons.innocent.rack.vehicles;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.running.Axles;
-import melons.innocent.extended.running.MakesGo;
+import melons.innocent.extended.running.Vehicle;
 import melons.innocent.extended.travel.Lifted;
 import melons.innocent.extended.travel.SharedAir;
 import melons.innocent.frame.axles.Stood;
 import melons.innocent.frame.axles.TruckRiding;
-import melons.innocent.frame.gearbox.TruckGearboxes;
 import melons.innocent.frame.running.TruckHaul;
+import melons.innocent.frame.running.TruckUnit;
 import melons.innocent.frame.spec.Edges;
 import melons.innocent.frame.spec.TruckFrame;
 import melons.innocent.frame.truck.TruckChassis;
@@ -18,10 +18,7 @@ import melons.innocent.parts.core.Platform;
 import melons.innocent.parts.moving.Posture;
 import melons.innocent.parts.moving.Spinning;
 import melons.innocent.parts.moving.Turns;
-import melons.innocent.powertrain.alone.EngineRuns;
-import melons.innocent.powertrain.diesel.TruckBuilds;
-import melons.innocent.powertrain.diesel.running.DieselMotor;
-import melons.innocent.powertrain.diesel.running.DieselRuns;
+import melons.innocent.powertrain.alone.PowerUnit;
 import melons.innocent.rack.loads.Axle;
 import melons.innocent.rack.loads.Resting;
 import melons.innocent.rack.loads.Weighed;
@@ -42,7 +39,7 @@ import java.util.stream.IntStream;
  * and to keep rolling as if it were. A rigid one carries a body and what is in it, all of it.
  *
  * <p>Its driven axles turn together, as they do with the lock between them in; that they can turn unevenly is not
- * worked out. What its parts and its works are is found once and kept.
+ * worked out. What its parts are is found once and kept.
  */
 public final class TruckOnRack implements Running {
 
@@ -61,11 +58,15 @@ public final class TruckOnRack implements Running {
     private final TruckRiding riding;
     private final Stance stance;
     private final Weighed weighed;
-    private final EngineRuns<?> engine;
-    private final MakesGo works;
+    private final PowerUnit<?> unit;
 
-    /** {@code made} on the rack. */
+    /** {@code made} on the rack, driven by what it comes with. */
     public TruckOnRack(final TruckChassis.Made made) {
+        this(made, new TruckUnit().unit());
+    }
+
+    /** {@code made} on the rack, driven by {@code unit}. */
+    public TruckOnRack(final TruckChassis.Made made, final PowerUnit<?> unit) {
         this.made = made;
         this.figures = new TruckFigures().of(made.frame());
         this.turning = made.truck().turning();
@@ -73,8 +74,7 @@ public final class TruckOnRack implements Running {
         this.stance = new Stance("The " + made.title(), feet(), List.of(hold("front", figures.frontHold(),
                 true), hold("rear", figures.rearHold(), false)));
         this.weighed = weighing();
-        this.engine = new DieselRuns(new TruckBuilds().six(), new DieselMotor().motor());
-        this.works = new TruckHaul().works(engine, new TruckGearboxes().twelve().teeth().back(1));
+        this.unit = unit;
     }
 
     /** Each axle's wheels: both of a pair one foot, as wide as from the one's outer side to the other's inner. */
@@ -152,13 +152,18 @@ public final class TruckOnRack implements Running {
     }
 
     @Override
-    public MakesGo works() {
-        return works;
+    public Vehicle vehicle() {
+        return new TruckHaul().hauler().empty();
     }
 
     @Override
-    public EngineRuns<?> engine() {
-        return engine;
+    public PowerUnit<?> unit() {
+        return unit;
+    }
+
+    @Override
+    public TruckOnRack with(final PowerUnit<?> other) {
+        return new TruckOnRack(made, other);
     }
 
     @Override

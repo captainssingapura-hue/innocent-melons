@@ -13,13 +13,13 @@
     <artifactId>frame-running</artifactId>
 
     <description>
-        The pickup running, and what a truck's diesel hauls: which of the petrol engines it has, its gears and its axles'
-        as figures for xp-running to step; and its engine heard through pipes as long as its own exhaust's. No card, no
-        window and no speakers.
+        The pickups and the truck going, as figures for xp-running to step, whatever drives them; and, apart from
+        that, what each comes with: its engine, heard through pipes as long as its own exhaust's, and the gearbox
+        behind it. No card, no window and no speakers.
     </description>
 
     <dependencies>
-        <!-- a truck's diesel by itself, how hard it pulls -->
+        <!-- a truck's diesel by itself, how hard it pulls and how it sounds -->
         <dependency>
             <groupId>melons.innocent.powertrain</groupId>
             <artifactId>diesel-running</artifactId>

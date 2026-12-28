@@ -1,13 +1,13 @@
 package melons.innocent.frame.driveline;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.extended.driveline.Gearbox;
-import melons.innocent.extended.driveline.GearboxSize;
 import melons.innocent.extended.driveline.JointSize;
 import melons.innocent.extended.driveline.ShaftSize;
 import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.parts.core.Weighing;
 import melons.innocent.parts.forms.Shapes;
+import melons.innocent.powertrain.gearbox.Gearbox;
+import melons.innocent.powertrain.gearbox.GearboxSize;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;

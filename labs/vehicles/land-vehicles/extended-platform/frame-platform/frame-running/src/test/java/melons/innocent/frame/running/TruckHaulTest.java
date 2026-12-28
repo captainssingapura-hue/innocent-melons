@@ -1,14 +1,12 @@
 package melons.innocent.frame.running;
 
-import melons.innocent.extended.running.Gears;
-import melons.innocent.extended.running.Haul;
-import melons.innocent.extended.running.HaulAsked;
-import melons.innocent.extended.running.HaulStand;
-import melons.innocent.extended.running.Hauled;
-import melons.innocent.extended.running.Hauler;
-import melons.innocent.powertrain.diesel.TruckBuilds;
-import melons.innocent.powertrain.diesel.running.DieselAlone;
-import melons.innocent.powertrain.diesel.running.DieselMotor;
+import melons.innocent.extended.running.Axles;
+import melons.innocent.extended.running.Vehicle;
+import melons.innocent.powertrain.gearing.Gears;
+import melons.innocent.powertrain.gearing.HaulAsked;
+import melons.innocent.powertrain.gearing.HaulStand;
+import melons.innocent.powertrain.gearing.Hauled;
+import melons.innocent.powertrain.gearing.Powertrain;
 import org.junit.jupiter.api.Test;
 
 import java.util.Locale;
@@ -20,27 +18,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TruckHaulTest {
 
     private static final double STEP = 1.0 / 120;
-    private final DieselAlone six = new DieselAlone(new TruckBuilds().six(), new DieselMotor().motor());
-    private final Hauler truck = new TruckHaul().hauler();
-    private final Gears box = truck.own().gears();
-    private final Haul laden = truck.haul(truck.own(), true);
-    private final Haul empty = truck.haul(truck.own(), false);
+    private final Powertrain six = new TruckUnit().unit().powertrain();
+    private final Gears box = six.box().gears();
+    private final Vehicle laden = new TruckHaul().hauler().laden();
+    private final Vehicle empty = new TruckHaul().hauler().empty();
 
-    private Hauled run(final Haul haul, final Hauled from, final double throttle, final double slope,
+    private Hauled run(final Vehicle truck, final Hauled from, final double throttle, final double slope,
                        final double seconds) {
-        final HaulStand stand = new HaulStand(six.motor(), six.brake(), box, truck.shifting(), haul);
+        final HaulStand stand = six.ahead(truck.behind(six.box(), Axles.REAR, 0, slope));
         Hauled now = from;
         for (int k = 0; k < seconds / STEP; k++) {
-            now = stand.stepped(now, new HaulAsked(true, throttle, 0, 0, slope), STEP);
+            now = stand.stepped(now, new HaulAsked(true, throttle, 0), STEP);
         }
         return now;
     }
 
-    private double seconds(final Haul haul, final double kmh) {
-        Hauled now = run(haul, new Hauled(), 0, 0, 4);
+    private double seconds(final Vehicle truck, final double kmh) {
+        Hauled now = run(truck, new Hauled(), 0, 0, 4);
         double took = 0;
         while (now.kmh() < kmh && took < 200) {
-            now = run(haul, now, 1, 0, STEP);
+            now = run(truck, now, 1, 0, STEP);
             took += STEP;
         }
         return took;
@@ -59,7 +56,7 @@ class TruckHaulTest {
     @Test
     void itsTopGearIsForTheRoad() {
         assertEquals(12, box.ladder().top());
-        assertEquals(1_290, laden.turned(100 / 3.6, box.ladder().ratio(12)), 5);
+        assertEquals(1_290, laden.behind(six.box(), Axles.REAR, 0, 0).turned(100 / 3.6, box.ladder().ratio(12)), 5);
         final Hauled now = run(laden, run(laden, new Hauled(), 0, 0, 4), 1, 0, 90);
         assertEquals(12, now.box().gear());
     }

@@ -188,8 +188,8 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-gearbox</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>gearbox-twelve-speed</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
@@ -200,8 +200,14 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.extended</groupId>
-            <artifactId>xp-gearbox</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>gearbox-parts</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-gearing</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>

@@ -14,10 +14,11 @@
     <artifactId>engine-alone</artifactId>
 
     <description>
-        An engine by itself, whatever it is and whatever it will be put in: its parts and where each has got to when its
-        crank has turned, how hard it pulls and is held back by its own brake, and what it sounds like, all said once and
-        from the one engine; and its pipes as what is heard of them depends on, which whatever has it says. What a bench
-        shows, a test stand measures and a vehicle is given. No card, no window and no speakers.
+        An engine by itself, whatever it is and whatever it will be put in: its parts and where each has got to when
+        its crank has turned, how hard it pulls and is held back by its own brake, and what it sounds like, all said
+        once and from the one engine; and its pipes as what is heard of them depends on, which whatever has it says.
+        What a bench shows and a test stand measures; and, with a gearbox behind it, what a vehicle is given to drive
+        it. No card, no window and no speakers.
     </description>
 
     <dependencies>
@@ -30,6 +31,11 @@
         <dependency>
             <groupId>melons.innocent.powertrain</groupId>
             <artifactId>powertrain-running</artifactId>
+        </dependency>
+        <!-- the gearbox behind it, as figures -->
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-gearing</artifactId>
         </dependency>
         <!-- what an engine is heard by -->
         <dependency>

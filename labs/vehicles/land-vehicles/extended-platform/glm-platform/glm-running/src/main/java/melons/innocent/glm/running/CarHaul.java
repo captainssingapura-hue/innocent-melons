@@ -1,20 +1,16 @@
 package melons.innocent.glm.running;
 
-import melons.innocent.extended.running.Gearboxes;
 import melons.innocent.extended.running.Hauler;
 import melons.innocent.extended.running.Road;
-import melons.innocent.extended.running.Shifting;
-import melons.innocent.powertrain.running.Motor;
+import melons.innocent.extended.running.Vehicle;
 
 import java.util.OptionalDouble;
 
 /**
- * What a car's engine turns on the test stand: a middling car, whichever engine it has, with whoever drives it, or
- * full. It takes the axles that go with its gearbox. All its figures are Claude's estimates.
- *
- * @param motor the engine it has
+ * A middling car but for what drives it, as figures, with whoever drives it, or full. It takes the axles that go with
+ * its gearbox. All its figures are Claude's estimates.
  */
-public record CarHaul(Motor motor) {
+public record CarHaul() {
 
     private static final double EMPTY = 1_600;
     private static final double FULL = 2_050;
@@ -27,15 +23,10 @@ public record CarHaul(Motor motor) {
 
     /** It. */
     public Hauler hauler() {
-        return new Hauler(motor, new Shifting(motor), own(), behind(EMPTY), behind(FULL), OptionalDouble.empty());
+        return new Hauler(vehicle(EMPTY), vehicle(FULL));
     }
 
-    /** The lightest dual clutch that can take it; or the automatic, behind an engine too strong for the light one. */
-    private Gearboxes own() {
-        return Gearboxes.DUAL_CLUTCH.fits(motor) ? Gearboxes.DUAL_CLUTCH : Gearboxes.STRONG_EIGHT_SPEED;
-    }
-
-    private Hauler.Behind behind(final double mass) {
-        return new Hauler.Behind(WHEEL, new Road(mass, AIR, ROLLS * mass, HOLDS), BRAKES, PASSES);
+    private Vehicle vehicle(final double mass) {
+        return new Vehicle(OptionalDouble.empty(), WHEEL, new Road(mass, AIR, ROLLS * mass, HOLDS), BRAKES, PASSES);
     }
 }

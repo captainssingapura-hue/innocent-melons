@@ -1,9 +1,13 @@
 package melons.innocent.glm.enginebench;
 
 import melons.innocent.extended.running.Road;
-import melons.innocent.frame.running.HeavyAxles;
-import melons.innocent.frame.running.HeavyWorks;
+import melons.innocent.extended.running.Works;
+import melons.innocent.frame.driveline.PickupEngine;
+import melons.innocent.frame.running.PickupAlone;
+import melons.innocent.frame.running.PickupHaul;
+import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.glm.drive.Driver;
+import melons.innocent.powertrain.gearing.Gearboxes;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,7 +19,8 @@ class TruckDrivenTest {
     private static final double FRAME = 1.0 / 60;
     private static final double WHEEL = 0.39;
 
-    private final TruckDriven truck = new TruckDriven(new HeavyWorks(HeavyAxles.STANDARD, WHEEL).works(),
+    private final TruckDriven truck = new TruckDriven(new Works(new PickupHaul(FrameSize.HEAVY).hauler().empty(),
+            new PickupAlone(PickupEngine.TRUCK_V8).unit().powertrain()),
             new Road(3_040, 1.7, 360, 13_000));
 
     @Test
@@ -38,7 +43,7 @@ class TruckDrivenTest {
         assertEquals(set, truck.kmh(), 3);
         final int gear = Integer.parseInt(truck.gear());
         assertTrue(gear >= 8, "in a high gear: " + gear);
-        final double all = new HeavyWorks(HeavyAxles.STANDARD, WHEEL).works().gearing().ratio(gear) * 3.73;
+        final double all = Gearboxes.HEAVY_TEN_SPEED.gears().ladder().ratio(gear) * 3.73;
         assertEquals(truck.kmh() / 3.6 / WHEEL * all * 60 / (2 * Math.PI), truck.rpm(), 5);
         truck.step(new Driver(0, 0.5, false, false, false, false, false, false), FRAME);
         assertTrue(truck.cruise() < 0, "let go at the brake");

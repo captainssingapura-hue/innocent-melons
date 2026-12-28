@@ -75,8 +75,8 @@
             <artifactId>engine-diesel</artifactId>
         </dependency>
         <dependency>
-            <groupId>melons.innocent.frame</groupId>
-            <artifactId>frame-gearbox</artifactId>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>gearbox-twelve-speed</artifactId>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

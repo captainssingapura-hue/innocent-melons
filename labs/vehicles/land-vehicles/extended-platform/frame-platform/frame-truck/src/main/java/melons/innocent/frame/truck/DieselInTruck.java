@@ -5,7 +5,6 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.extended.existences.DriveParts;
 import melons.innocent.frame.axles.InFrame;
-import melons.innocent.frame.gearbox.TwelveSpeed;
 import melons.innocent.frame.model.MountStand;
 import melons.innocent.frame.spec.MountShelf;
 import melons.innocent.frame.spec.TruckFrame;
@@ -22,6 +21,7 @@ import melons.innocent.parts.core.Platform;
 import melons.innocent.parts.forms.Shapes;
 import melons.innocent.powertrain.diesel.DieselSoFar;
 import melons.innocent.powertrain.diesel.FrontBelts;
+import melons.innocent.powertrain.twelvespeed.TwelveSpeed;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

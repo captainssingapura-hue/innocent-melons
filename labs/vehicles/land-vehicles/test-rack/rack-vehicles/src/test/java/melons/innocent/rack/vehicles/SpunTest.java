@@ -6,6 +6,7 @@ import melons.innocent.extended.running.Axles;
 import melons.innocent.extended.running.Driver;
 import melons.innocent.extended.running.Going;
 import melons.innocent.extended.running.Lever;
+import melons.innocent.extended.running.Moment;
 import melons.innocent.extended.running.Works;
 import melons.innocent.frame.driveline.Chassis;
 import melons.innocent.frame.driveline.Offered;
@@ -18,6 +19,7 @@ import melons.innocent.parts.core.PartAt;
 import melons.innocent.parts.moving.Posture;
 import melons.innocent.parts.moving.Spinning;
 import melons.innocent.parts.moving.Turns;
+import melons.innocent.powertrain.gearing.Gearboxes;
 import melons.innocent.rack.loads.Weighed;
 import melons.innocent.rack.spec.Heights;
 import melons.innocent.rack.spec.RackFigures;
@@ -129,8 +131,10 @@ class SpunTest {
             final Map<String, Double> speeds = is.belts().speeds(going, found.resting());
             assertTrue(going.box().locked() && !going.box().changing() && going.kmh() > 20, going.toString());
             final double wheel = speeds.get("right rear wheel");
-            assertEquals(works.gearing().ratio(going.box().next()) * works.gearing().behind(axles),
-                    speeds.get("crank") / wheel, 0.02, "through the gear it is in, and " + axles);
+            final Gearboxes box = works.through().box();
+            final double gear = box.gears().ladder().ratio(going.box().next());
+            assertEquals(works.vehicle().behind(box, axles, 0, 0).last() * gear, speeds.get("crank") / wheel, 0.02,
+                    "through the gear it is in, and " + axles);
             final double rear = size == FrameSize.LIGHT ? 4.10 : 41.0 / 11;
             assertEquals(rear, speeds.get(RearDrive.SHAFT) / wheel, 1e-9);
             assertEquals(axles == Axles.REAR ? 0 : wheel, speeds.get("left front" + TurningParts.INNER), 1e-9);
@@ -168,13 +172,13 @@ class SpunTest {
 
     private Going driven(final On is, final StoodOn.Found found, final Axles axles, final double seconds) {
         final Works works = is.pickup().works();
-        Going going = new Going();
-        for (int k = 0; k < (seconds + 3) / STEP || going.box().changing(); k++) {
-            final double now = k * STEP;
-            going = works.stepped(going, new Driver(true, now < 3 ? 0 : 0.4, now < 3 ? 1 : 0, now < 1.5 ? Lever.P
-                    : Lever.D, 0, axles), is.belts().road(found.resting(), NONE, going.box().axles()), STEP);
+        Moment now = new Moment();
+        for (int k = 0; k < (seconds + 3) / STEP || now.going().box().changing(); k++) {
+            final double at = k * STEP;
+            now = works.stepped(now, new Driver(true, at < 3 ? 0 : 0.4, at < 3 ? 1 : 0, at < 1.5 ? Lever.P
+                    : Lever.D, 0, axles), is.belts().road(found.resting(), NONE, now.going().box().axles()), STEP);
         }
-        return going;
+        return now.going();
     }
 
     /** Where the points of part {@code name} are, {@code placed} so. */

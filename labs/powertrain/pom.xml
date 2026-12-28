@@ -14,9 +14,12 @@
         gearbox's output shaft. For whatever is driven by one, a vehicle or a machine, and it knows none of them. What
         kinds of part they are made of is listed first (powertrain-existences); an engine's parts are made one by one
         (engine-parts), and put together to two designs that share none but those: the petrol engines (engine-petrol)
-        and the truck's diesel (engine-diesel). How they run is figures alone (powertrain-running); an engine
-        by itself is its parts, how it runs and what it sounds like (engine-alone), the petrol ones (petrol-running) and
-        the diesel (diesel-running). What is heard through a vehicle's own pipes is told how long they are.
+        and the truck's diesel (engine-diesel); a gearbox's parts are made so too (gearbox-parts), and the one of
+        twelve gears put together (gearbox-twelve-speed). How engines run is figures alone (powertrain-running), and
+        so is how gearboxes do and what the two drive together (powertrain-gearing), which may be anything that can be
+        turned. An engine by itself is its parts, how it runs and what it sounds like (engine-alone), the petrol ones
+        (petrol-running) and the diesel (diesel-running). What is heard through a vehicle's own pipes is told how long
+        they are.
     </description>
 
     <properties>
@@ -38,6 +41,13 @@
         <!-- An engine as what it drives knows it: how hard it pulls, drags and brakes, its starter, and a stand to test it
              on. Figures alone. -->
         <module>powertrain-running</module>
+        <!-- The gearboxes so: their gears, their clutches, when they change, and one behind an engine with any load.
+             Figures alone. -->
+        <module>powertrain-gearing</module>
+        <!-- A gearbox's parts, each made to its own figures: castings, clutch, shafts and gears. No card, no window. -->
+        <module>gearbox-parts</module>
+        <!-- The gearbox of twelve gears that goes behind the diesel. No card, no window. -->
+        <module>gearbox-twelve-speed</module>
         <!-- An engine by itself, whatever it is: its parts turning, how it runs and what it sounds like. No card. -->
         <module>engine-alone</module>
         <!-- The petrol engines so, each heard through the pipes it is given. No card, no window. -->
@@ -76,6 +86,21 @@
             <dependency>
                 <groupId>melons.innocent.powertrain</groupId>
                 <artifactId>powertrain-running</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>powertrain-gearing</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>gearbox-parts</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.powertrain</groupId>
+                <artifactId>gearbox-twelve-speed</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

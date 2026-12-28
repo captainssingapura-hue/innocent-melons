@@ -10,14 +10,6 @@ What takes an engine's turning to the wheels.
 
 What changes how fast the turning is, or shares it between the axles, behind the engine.
 
-## AutomaticGearbox
-
-Changes how many turns of the engine make one of the propeller shaft, by itself.
-
-## TorqueConverter
-
-Joins the engine to the gearbox through oil, so that the one may turn while the other stands.
-
 ## TransferCase
 
 Shares the gearbox's turning between the rear axle and the front, and has the low range.

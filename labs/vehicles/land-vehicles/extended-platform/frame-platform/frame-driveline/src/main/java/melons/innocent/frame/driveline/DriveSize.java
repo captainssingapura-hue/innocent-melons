@@ -1,12 +1,12 @@
 package melons.innocent.frame.driveline;
 
 import melons.innocent.extended.driveline.CaseSize;
-import melons.innocent.extended.driveline.GearboxSize;
 import melons.innocent.extended.driveline.JointSize;
 import melons.innocent.extended.driveline.ShaftSize;
 import melons.innocent.extended.driveline.Tubing;
 import melons.innocent.frame.spec.FrameSize;
 import melons.innocent.parts.forms.Spot;
+import melons.innocent.powertrain.gearbox.GearboxSize;
 
 import java.util.List;
 

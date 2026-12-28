@@ -10,7 +10,7 @@ import melons.innocent.powertrain.running.EngineNow;
  * @param speed  how fast its wheels' treads go, in metres a second; less than nought backward
  * @param pushes how hard they push, in newtons; less than nought where the engine holds back
  */
-public record Going(EngineNow engine, Box box, double speed, double pushes) implements Moment {
+public record Going(EngineNow engine, Box box, double speed, double pushes) {
 
     /**
      * Its gearbox, and the transfer case behind it.
@@ -46,11 +46,6 @@ public record Going(EngineNow engine, Box box, double speed, double pushes) impl
     /** Parked, its engine off. */
     public Going() {
         this(new EngineNow(), new Box(), 0, 0);
-    }
-
-    @Override
-    public Going going() {
-        return this;
     }
 
     /** How fast it goes, in kilometres an hour. */
