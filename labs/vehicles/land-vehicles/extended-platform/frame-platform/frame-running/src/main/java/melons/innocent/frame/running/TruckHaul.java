@@ -20,6 +20,9 @@ public record TruckHaul() {
     private static final double WHEEL = 0.4955;
     private static final double LADEN = 36_287;
     private static final double EMPTY = 15_000;
+    /** The truck alone, and how hard its driven wheels then push before they slip, so little being on them. */
+    private static final double ALONE = 9_000;
+    private static final double HELD = 28_000;
     private static final double AIR = 5.5;
     /** What holds its wheels back rolling, for each kilogram; and how hard its brakes do, all on. */
     private static final double ROLLS = 0.06;
@@ -37,8 +40,17 @@ public record TruckHaul() {
         return new Hauler(vehicle(EMPTY), vehicle(LADEN));
     }
 
+    /** The truck by itself, drawing nothing: a sleeper's, whoever drives it aboard. */
+    public Vehicle alone() {
+        return vehicle(ALONE, HELD);
+    }
+
     private Vehicle vehicle(final double mass) {
-        return new Vehicle(OptionalDouble.of(AXLES), WHEEL, new Road(mass, AIR, ROLLS * mass, HOLDS), STOPS * mass,
+        return vehicle(mass, HOLDS);
+    }
+
+    private Vehicle vehicle(final double mass, final double holds) {
+        return new Vehicle(OptionalDouble.of(AXLES), WHEEL, new Road(mass, AIR, ROLLS * mass, holds), STOPS * mass,
                 PASSES);
     }
 }

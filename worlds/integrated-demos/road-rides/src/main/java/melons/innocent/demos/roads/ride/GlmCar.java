@@ -41,7 +41,7 @@ import melons.innocent.powertrain.petrol.EngineRange;
  * @param unit        its engine, and the gearbox behind it
  */
 record GlmCar(Assembled built, Proportions proportions, BodyFigures body, Finishes finishes, boolean saloon,
-              PowerUnit<?> unit) {
+              PowerUnit<?> unit) implements CarOnRoad {
 
     private static final double CM = 100;
 
@@ -67,35 +67,36 @@ record GlmCar(Assembled built, Proportions proportions, BodyFigures body, Finish
     }
 
     /** How the car's engine knows it: its own wheelbase, track, length and width, the rest the engine's estimates. */
-    Car car() {
+    @Override
+    public Car car() {
         final Car of = saloon ? new Car(1_650, 0.52, 2.9, 1.6, 0.58, Wheels.ALL, 1.05, 0.12, 0.64, 11.5, 36_000,
                 34_000, 48_000, 30_000, 0.65, 4.9, Math.toRadians(36), 2, 6, 0.13, 0.9) : new Car();
         return of.framed(proportions.wheelbase() / CM, proportions.track() / CM).sized((body.nose()
                 + proportions.wheelbase() + body.tail()) / CM, body.wide() / 2 / CM);
     }
 
-    /** How far its middle of mass is behind its front axle, in centimetres. */
-    double ahead() {
-        return car().ahead() * CM;
-    }
-
     /** How it is seen: in its own finishes, nothing hidden. */
-    OnShow shown() {
+    @Override
+    public OnShow shown() {
         return new OnShow(finishes, Set.of(), new MadeOf());
     }
 
     /** Its driver's eyes in its own frame, on its left: over the saloon's seat; in the SUV an estimate. */
-    DriversEyes eyes() {
+    @Override
+    public DriversEyes eyes() {
         return new DriversEyes(saloon ? new Santana().eyes() : new Vec3(-40, 128, -0.45 * proportions.wheelbase()));
     }
 
     /** How its wheels turn, and its steering wheel with them where it has one. */
-    Wheeling wheeling() {
-        return new Wheeling(proportions, saloon ? Optional.of(new Santana().steering()) : Optional.empty());
+    @Override
+    public AtWheels wheels() {
+        return new GlmAtWheels(new Wheeling(proportions, saloon ? Optional.of(new Santana().steering())
+                : Optional.empty()));
     }
 
     /** Its drivetrain, the car standing and its engine idling. */
-    Powered drive() {
+    @Override
+    public Powered drive() {
         return new Powered(new Works((saloon ? PlatformCar.RETRO_SALOON : PlatformCar.LARGE_SUV).vehicle(),
                 unit.powertrain()));
     }

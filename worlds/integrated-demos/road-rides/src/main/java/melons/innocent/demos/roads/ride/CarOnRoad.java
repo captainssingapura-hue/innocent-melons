@@ -1,0 +1,49 @@
+package melons.innocent.demos.roads.ride;
+
+import melons.innocent.core.driving.four.Car;
+import melons.innocent.extended.seats.DriversEyes;
+import melons.innocent.glm.bench.OnShow;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.powertrain.alone.PowerUnit;
+
+/**
+ * Whatever is driven on the road by the car's engine: what it looks like, put together, its front axle's middle on the
+ * ground at nought, ahead along and its right across; how that engine knows it; and what drives it.
+ */
+interface CarOnRoad {
+
+    /** It put together, as it is drawn. */
+    Assembled built();
+
+    /** What it is seen in. */
+    OnShow shown();
+
+    /** How the car's engine knows it. */
+    Car car();
+
+    /** Its engine, and the gearbox behind it. */
+    PowerUnit<?> unit();
+
+    /** Its drivetrain, it standing and its engine idling. */
+    Powered drive();
+
+    /** Its driver's eyes in its own frame. */
+    DriversEyes eyes();
+
+    /** What its parts do as its wheels turn. */
+    AtWheels wheels();
+
+    /** How high over the road whoever follows it looks, and from how far behind it to begin with, in centimetres. */
+    default double looked() {
+        return 165;
+    }
+
+    default double followed() {
+        return 1_100;
+    }
+
+    /** How far its middle of mass is behind its front axle, in centimetres. */
+    default double ahead() {
+        return car().ahead() * 100;
+    }
+}

@@ -13,10 +13,10 @@ import melons.innocent.grounds.works.Outing;
 import melons.innocent.grounds.works.WorksPlace;
 
 /**
- * A way over a base's roads driven in the GLM car, moved by the car's engine (the core's balance of forces), over the
- * base as its walk has it; the roads' map in a window beside it, unless it is filmed or {@code -Dmap=false}. It is
- * heard, its engine and its turbocharger where it has one ({@link CarDriven}). The car keeps to the road's line from
- * end to end, within its edges: it takes no fork of its own.
+ * A way over a base's roads driven in the car the run asks for ({@link CarAsked}), moved by the car's engine (the
+ * core's balance of forces), over the base as its walk has it; the roads' map in a window beside it, unless it is
+ * filmed or {@code -Dmap=false}. It is heard, its engine and its turbocharger where it has one ({@link CarDriven}).
+ * The car keeps to the road's line from end to end, within its edges: it takes no fork of its own.
  *
  * @param base  the base
  * @param road  the way over its roads

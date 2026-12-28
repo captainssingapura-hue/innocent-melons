@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.glm.model.Santana;
 import melons.innocent.parts.core.PartAt;
 import org.junit.jupiter.api.Test;
 
@@ -62,7 +63,7 @@ class CarPlacingTest {
         final CarPlacing its = new CarPlacing(saloon);
         final PartAt rim = part(saloon, "steering wheel rim");
         final PartAt column = part(saloon, "steering column");
-        final Vec3 middle = its.wheeling().wheel().orElseThrow().middle();
+        final Vec3 middle = new Santana().steering().middle();
         final Vec3 top = middle.plus(new Vec3(0, 17, 0));
         final CarShown right = new CarShown(new Vec3(0, 0, 0), 0, 0, 0, 0.05, 0.03, 1, 3, 0);
         final Mat4 body = its.moved(column, right);

@@ -22,7 +22,7 @@ record Voices(Voice<EngineFacts, ?> engine) {
     }
 
     /** {@code car}'s: its engine's. */
-    Voices(final GlmCar car) {
+    Voices(final CarOnRoad car) {
         this(car.unit().engine().voice(SEED));
     }
 

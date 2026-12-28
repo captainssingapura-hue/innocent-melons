@@ -67,6 +67,22 @@
             <artifactId>glm-test-drive</artifactId>
             <version>${glm.version}</version>
         </dependency>
+        <!-- the road tractor: its chassis, what makes it go and its voice, and its cab, its bonnet and its bumper on it -->
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>frame-truck</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.frame</groupId>
+            <artifactId>frame-running</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.bodyshop</groupId>
+            <artifactId>shop-fitted</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <!-- a posed figure on the card, and the suits it is drawn in -->
         <dependency>
             <groupId>melons.innocent.figures</groupId>

@@ -55,6 +55,11 @@ public record TruckRiding(RollingTruck truck) {
         return all;
     }
 
+    /** Its front wheels turned, as it stands. */
+    public TruckSteered steered() {
+        return new TruckSteered(front());
+    }
+
     /** What the propeller shaft from the gearbox is bolted to, the axles {@code lifted} so. */
     public Flange flange(final List<Lifted> lifted) {
         final Moved here = moved(driven().getFirst(), lifted.get(1));

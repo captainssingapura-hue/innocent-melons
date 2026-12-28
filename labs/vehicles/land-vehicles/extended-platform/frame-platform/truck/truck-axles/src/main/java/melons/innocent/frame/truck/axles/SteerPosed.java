@@ -34,6 +34,13 @@ record SteerPosed(SteerPoints points) {
     Posture at(final double left, final double right, final double steered) {
         final SteerTravel.Pose pose = new SteerTravel(points).at(left, right, steered);
         final Moved axle = pose.springs().axle();
+        return turned(pose).with(side(pose.springs().right(), axle))
+                .with(side(pose.springs().left(), axle.mirrored()).mirrored());
+    }
+
+    /** Where all but what is between the axle and the frame is, the axle being so. */
+    Posture turned(final SteerTravel.Pose pose) {
+        final Moved axle = pose.springs().axle();
         final Map<String, Placed> all = new LinkedHashMap<>();
         all.put(SteerBeam.NAME, new Placed(axle));
         for (final String side : List.of(RIGHT, LEFT)) {
@@ -46,8 +53,7 @@ record SteerPosed(SteerPoints points) {
         all.put(SteerGear.TIE, new Placed(pose.tie()));
         all.put(SteerGear.DRAG, new Placed(pose.drag()));
         all.put(SteerGear.PITMAN, new Placed(pose.pitman()));
-        return new Posture(all).with(side(pose.springs().right(), axle))
-                .with(side(pose.springs().left(), axle.mirrored()).mirrored());
+        return new Posture(all);
     }
 
     /** What is between the axle and the frame, on the right. */

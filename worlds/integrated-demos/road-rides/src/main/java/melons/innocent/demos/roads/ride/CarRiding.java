@@ -10,11 +10,11 @@ import melons.innocent.core.driving.four.Gripped;
  * @param read it, read
  * @param car  the car
  */
-record CarRiding(Ridable road, Stated.Read read, GlmCar car) {
+record CarRiding(Ridable road, Stated.Read read, CarOnRoad car) {
 
     /** Of {@code road}, read now. */
     CarRiding(final Ridable road) {
-        this(road, road.read(), new GlmCar());
+        this(road, road.read(), new CarAsked().car());
     }
 
     /** The car set down at rest on the road's line {@code along} metres along it, its engine idling. */
