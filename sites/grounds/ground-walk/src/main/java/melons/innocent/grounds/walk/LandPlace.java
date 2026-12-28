@@ -10,6 +10,7 @@ import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.render.Looks;
 import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.shade.Laid;
+import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.motion.Motion;
@@ -198,6 +199,7 @@ public final class LandPlace implements Place {
         final List<Dial> dials = new ArrayList<>(walking.isPresent() ? List.of(figure) : List.of());
         edge.ifPresent(one -> dials.add(one.dial()));
         dials.add(peaks.dial());
+        dials.add(maker.far().dial());
         finer.dial().ifPresent(dials::add);
         return dials;
     }
@@ -224,12 +226,13 @@ public final class LandPlace implements Place {
     @Override
     public void loaded(final Camera camera) {
         peaks.from(camera.eye());
+        maker.tended();
         shown.clear();
         final Spot soon = moving.map(observer -> observer.ahead(AHEAD)).orElse(new Spot(camera.eye().x(),
                 camera.eye().y(), camera.eye().z()));
         final List<Block> wanted = new ArrayList<>();
         roots.forEach(root -> looked(root, camera.eye(), soon, wanted));
-        settled = wanted.isEmpty() && maker.busy() == 0;
+        settled = wanted.isEmpty() && maker.busy() == 0 && !maker.far().busy();
         toMake = wanted.size();
         maker.wanted(wanted);
     }
@@ -277,7 +280,8 @@ public final class LandPlace implements Place {
         }
         for (final Block block : shown) {
             if (passes(block)) {
-                block.whole().ifPresent(whole -> whole.drawn(pass, camera, block.copies().orElseThrow()));
+                block.whole().ifPresent(whole -> whole.drawn(pass, camera, block.copies().orElseThrow(), new Mat4(),
+                        maker.far().worn()));
             }
         }
     }

@@ -19,6 +19,7 @@ import melons.innocent.core.motion.Spot;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * What makes a thing's mesh from how its faces are laid out and from nothing else of it: a box to each flat piece, its
@@ -50,14 +51,19 @@ public record Meshed(Looks looks, Surfaced surfaces) {
 
     /** A sheet as a mesh: no card is asked, so it may be made on any thread. */
     public Mesh formed(final Sheet sheet) {
+        return formed(sheet.patches(), at -> new Vec3(at.across(), at.along(), at.up()));
+    }
+
+    /** Patches as a mesh, {@code on} saying where on its surface each corner is. */
+    Mesh formed(final List<Patch> patches, final Function<Spot, Vec3> on) {
         final Forming forming = new Forming(new Vec3(0, 0, 0));
-        for (final Patch patch : sheet.patches()) {
+        for (final Patch patch : patches) {
             int first = -1;
             for (int corner = 0; corner < 4; corner++) {
                 final Spot at = patch.corners().get(corner);
                 final Spot faces = patch.facings().get(corner);
                 final int point = forming.point(new Vec3(at.across(), at.up(), at.along()), new Vec3(faces.across(),
-                        faces.up(), faces.along()), new Vec3(at.across(), at.along(), at.up()));
+                        faces.up(), faces.along()), on.apply(at));
                 first = corner == 0 ? point : first;
             }
             forming.faced(first, first + 1, first + 2);

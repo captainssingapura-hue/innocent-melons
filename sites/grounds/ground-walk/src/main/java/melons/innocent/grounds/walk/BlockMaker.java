@@ -1,8 +1,6 @@
 package melons.innocent.grounds.walk;
 
 import com.example.fxsuite.vulkan.device.Card;
-import com.example.fxsuite.vulkan.form.Forming;
-import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Whole;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
@@ -12,14 +10,12 @@ import melons.innocent.core.faces.Patch;
 import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.visibility.Columns;
-import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Stack;
 import melons.innocent.grounds.core.TileAt;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,15 +48,15 @@ final class BlockMaker implements AutoCloseable {
     record Worked(Whole.Prepared prepared, Spot base, List<TileAt> layers, Columns solid, long covering) {
     }
 
-    /** The land as it is covered now, and how many times it has been covered otherwise. */
-    private record Covered(Stacked land, long times) {
+    /** The land as it is covered now, how many times that has changed, and whether far off it wears its picture. */
+    private record Covered(Stacked land, long times, boolean far) {
     }
 
     private final Card card;
     private final Laid laid;
     private final AtomicReference<Covered> covered;
-    private final Meshed meshed;
-    private final Map<Cover, Looked> looked = new HashMap<>();
+    private final FarGround far;
+    private final Dressed dressed;
     private final AtomicLong worked = new AtomicLong();
     private final List<Block> working = new ArrayList<>();
     private final ExecutorService workers;
@@ -72,15 +68,10 @@ final class BlockMaker implements AutoCloseable {
     BlockMaker(final Card card, final Laid laid, final Stacked land, final Meshed meshed) {
         this.card = card;
         this.laid = laid;
-        this.covered = new AtomicReference<>(new Covered(land, 0));
-        this.meshed = meshed;
-        // every look a land may want, asked of the card now, so nothing is asked of it from another thread
-        for (final Ground ground : Ground.values()) {
-            if (ground != Ground.NOTHING) {
-                looked.put(ground.cover(), meshed.piece(ground.cover(), new Forming(new Vec3(0, 0, 0)).formed())
-                        .look());
-            }
-        }
+        this.covered = new AtomicReference<>(new Covered(land, 0, false));
+        this.far = new FarGround(card, laid, land);
+        // every look a land may want is asked of the card now, so nothing is asked of it from another thread
+        this.dressed = new Dressed(meshed, far);
         this.workers = Executors.newFixedThreadPool(THREADS, task -> {
             final Thread thread = new Thread(task, "land blocks");
             thread.setDaemon(true);
@@ -115,7 +106,20 @@ final class BlockMaker implements AutoCloseable {
 
     /** Has the land {@code other} from now on, the same shape covered otherwise: every block is to be made again. */
     void covered(final Stacked other) {
-        covered.updateAndGet(was -> new Covered(other, was.times() + 1));
+        covered.updateAndGet(was -> new Covered(other, was.times() + 1, was.far()));
+    }
+
+    /** How the land's ground is coloured far off. */
+    FarGround far() {
+        return far;
+    }
+
+    /** Has the ground far off looked to: where it is to be drawn otherwise from now on, every block is made again. */
+    void tended() {
+        final boolean worn = far.tended(covered.get().land());
+        if (worn != covered.get().far()) {
+            covered.updateAndGet(was -> new Covered(was.land(), was.times() + 1, worn));
+        }
     }
 
     /** Whether a block on the card is of the land as it is covered now. */
@@ -158,13 +162,8 @@ final class BlockMaker implements AutoCloseable {
                         corner.plus(raised)).toList(), patch.facings())));
             }
         }
-        final List<Whole.Piece> pieces = new ArrayList<>();
-        grounds.forEach((cover, patches) -> {
-            if (!patches.isEmpty()) {
-                pieces.add(new Whole.Piece(looked.get(cover), new Vec3(cover.red(), cover.green(), cover.blue()),
-                        meshed.formed(new Sheet(patches, cover)), new Mat4()));
-            }
-        });
+        final List<Whole.Piece> pieces = now.far() && far.wears(land, land.relief().apart() * block.times()
+                / (1 << block.finer())) ? dressed.far(grounds, land, base) : dressed.near(grounds);
         final Worked done = new Worked(new Whole.Prepared(pieces), base, List.copyOf(layers), solid(block, base,
                 grounds), now.times());
         worked.addAndGet(System.nanoTime() - began);
@@ -175,7 +174,7 @@ final class BlockMaker implements AutoCloseable {
     private Columns solid(final Block block, final Spot base, final Map<Cover, List<Patch>> grounds) {
         final Columns solid = new Columns(block.across(), block.along(), block.size());
         grounds.forEach((cover, patches) -> {
-            if (!looked.get(cover).seenThrough()) {
+            if (!dressed.seenThrough(cover)) {
                 for (final Patch patch : patches) {
                     if (patch.facings().stream().anyMatch(way -> way.up() > 0)) {
                         solid.covered(base, patch.corners());
@@ -223,11 +222,12 @@ final class BlockMaker implements AutoCloseable {
     String said() {
         return String.format("%d blocks made so far, each worked out in %.1f ms on other threads and put on the card in"
                 + " %.1f ms (the slowest %s)", made, worked.get() / 1e6 / Math.max(1, made), sent / 1e6
-                / Math.max(1, made), slowest);
+                / Math.max(1, made), slowest) + far.said();
     }
 
     @Override
     public void close() {
         workers.shutdownNow();
+        far.close();
     }
 }
