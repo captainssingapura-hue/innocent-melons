@@ -24,6 +24,8 @@
         <module>earth-globe</module>
         <!-- how high it is: a published file read once, kept as plain metres, fine and ever coarser -->
         <module>earth-heights</module>
+        <!-- the large lakes: from a published map, their shores and levels found from the heights -->
+        <module>earth-lakes</module>
         <!-- what is studied of it: regions, the borders between them, and the places they are checked by -->
         <module>earth-studies</module>
         <!-- a study's borders brought to the rivers and mountains they follow, and its regions filled in between -->
