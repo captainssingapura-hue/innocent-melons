@@ -1,6 +1,6 @@
 package com.example.fxsuite.baked;
 
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import com.example.fxsuite.taxonomy.Taxonomy;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -68,7 +68,7 @@ class BakerTest {
         }
 
         @Override
-        public Leaf<?> leaf() {
+        public Concrete thing() {
             return new Things.Robot();
         }
 

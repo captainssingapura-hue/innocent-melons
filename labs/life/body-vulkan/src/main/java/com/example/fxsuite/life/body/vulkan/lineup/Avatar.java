@@ -5,7 +5,7 @@ import com.example.fxsuite.life.body.Part;
 import com.example.fxsuite.life.body.Rig;
 import com.example.fxsuite.life.body.hand.Segment;
 import com.example.fxsuite.life.body.wear.Boots;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import com.example.fxsuite.vulkan.form.Mesh;
 
 import java.util.List;
@@ -22,7 +22,7 @@ import java.util.List;
  * @param pieces  its pieces
  * @param fingers its fingers' pieces
  */
-public record Avatar(Leaf<?> kind, Rig bound, List<Piece> pieces, List<Finger> fingers) {
+public record Avatar(Concrete kind, Rig bound, List<Piece> pieces, List<Finger> fingers) {
 
     public Avatar {
         pieces = List.copyOf(pieces);
@@ -30,7 +30,7 @@ public record Avatar(Leaf<?> kind, Rig bound, List<Piece> pieces, List<Finger> f
     }
 
     /** A figure with no fingers of their own: its hands whole, each as one piece with its hand. */
-    public Avatar(final Leaf<?> kind, final Rig bound, final List<Piece> pieces) {
+    public Avatar(final Concrete kind, final Rig bound, final List<Piece> pieces) {
         this(kind, bound, pieces, List.of());
     }
 

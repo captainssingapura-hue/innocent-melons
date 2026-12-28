@@ -1,7 +1,7 @@
 package melons.innocent.building.scenes;
 
 import com.example.fxsuite.building.Structure;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import com.example.fxsuite.vulkan.bench.Walk;
 import melons.innocent.building.bench.Explorer;
 import melons.innocent.building.bench.Offered;
@@ -34,7 +34,8 @@ public record Explored() implements Explorer {
     }
 
     /** {@code built}, a {@code thing}, as a subject for that bench, called {@code name}, with {@code put} in it. */
-    public Subject subject(final String name, final Leaf<?> thing, final Structure built, final List<Subject.Put> put) {
+    public Subject subject(final String name, final Concrete thing, final Structure built,
+                           final List<Subject.Put> put) {
         final Doorways doors = new Doorways(thing, new Design.Solid(new Wood.Varnished(), Fittings.STEEL, 2, 3), built);
         final Umbrella umbrella = new BuildingInScene(built, doors).umbrella();
         final Installed lifts = new Installed(built.wells());

@@ -7,7 +7,7 @@ import com.example.fxsuite.building.spec.HouseSpec;
 import com.example.fxsuite.building.spec.PointBlockSpec;
 import com.example.fxsuite.building.spec.Roofing;
 import com.example.fxsuite.existence.Buildings;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import melons.innocent.building.container.ContainerHouse;
 import melons.innocent.building.container.ContainerHouseSpec;
 import melons.innocent.building.container.Finish;
@@ -40,16 +40,20 @@ public final class BuildingScenes {
 
     /** What there is to work on. */
     List<Subject> subjects() {
-        return List.of(house(), thing("the container house", new Buildings.House(),
-                        new ContainerHouse().build(new ContainerHouseSpec<>(Size.FORTY, 250, 500,
-                                Finish.CREAM, Finish.GUN_METAL, Finish.TITANIUM))),
+        return List.of(house(), thing("the container house", new Buildings.House(), containers()),
                 thing("the farmhouse", new Buildings.Farmhouse(), new SongFarmhouse().build(
                         new FarmhouseSpec<>(3, 330, 600, Roofing.THATCH, 800))),
                 thing("the point block", new Buildings.PointBlock(), new GenericPointBlock().build(
                         new PointBlockSpec<>(20, 900))));
     }
 
-    private Subject thing(final String name, final Leaf<?> kind, final Structure built) {
+    /** The house of containers, raised over the ground. */
+    Structure containers() {
+        return new ContainerHouse().build(new ContainerHouseSpec<>(Size.FORTY, 250, 500, Finish.CREAM,
+                Finish.GUN_METAL, Finish.TITANIUM));
+    }
+
+    private Subject thing(final String name, final Concrete kind, final Structure built) {
         return new Explored().subject(name, kind, built, List.of());
     }
 

@@ -14,9 +14,10 @@ import java.util.Optional;
 
 /**
  * Things kept on disk in folders laid out as the trees are: under its root, a folder to each tree, and within it a
- * folder to each node from the tree's root down to the leaf, by their names; in a leaf's folder, a file to each
+ * folder to each node from the tree's root down to the kind, and in that one to a design of it, by their names; in
+ * the last, a file to each
  * resolution it is kept at. So each thing kept has one place, and each place one thing:
- * {@code figures/figure/robot/shelled-robot/fine.baked}. Each file written whole, then put in place, so that no
+ * {@code figures/figure/two-legged/shelled-robot/fine.baked}. Each file written whole, then put in place, so that no
  * half-written file is ever taken; one that cannot be read whole, or was made by other code, taken for none.
  */
 public final class TreeShelf implements Shelf {
@@ -40,7 +41,7 @@ public final class TreeShelf implements Shelf {
     /** Where what is kept as {@code asked} is kept. */
     public Path where(final Asked asked) {
         Path at = root.resolve(asked.tree().name());
-        for (final Node n : asked.leaf().lineage().reversed()) {
+        for (final Node n : asked.thing().lineage().reversed()) {
             at = at.resolve(n.name());
         }
         return at.resolve(asked.resolution().named() + KEPT);

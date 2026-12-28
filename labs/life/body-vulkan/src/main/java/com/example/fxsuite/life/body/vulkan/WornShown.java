@@ -2,7 +2,7 @@ package com.example.fxsuite.life.body.vulkan;
 
 import com.example.fxsuite.existence.Wearables;
 import com.example.fxsuite.life.body.Paint;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 import com.example.fxsuite.texture.materials.Material;
 import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -23,14 +23,14 @@ import java.util.List;
  * @param visor    its visor's colour
  * @param cloth    its cloth's colour
  */
-public record WornShown(List<Leaf<?>> on, Material material, Vec3 colour, Vec3 visor, Vec3 cloth) {
+public record WornShown(List<Concrete> on, Material material, Vec3 colour, Vec3 visor, Vec3 cloth) {
 
     public WornShown {
         on = List.copyOf(on);
     }
 
     /** The kinds it may wear, in the order they are offered. */
-    public List<Leaf<?>> kinds() {
+    public List<Concrete> kinds() {
         return List.of(new Wearables.Helmet(), new Wearables.Gorget(), new Wearables.Cuirass(),
                 new Wearables.Pauldron(), new Wearables.Couter(), new Wearables.Vambrace(), new Wearables.Gauntlet(),
                 new Wearables.Fauld(), new Wearables.Cuisse(), new Wearables.Poleyn(), new Wearables.Greave(),
@@ -38,7 +38,7 @@ public record WornShown(List<Leaf<?>> on, Material material, Vec3 colour, Vec3 v
     }
 
     /** Whether it wears {@code kind}. */
-    public boolean wears(final Leaf<?> kind) {
+    public boolean wears(final Concrete kind) {
         return on.contains(kind);
     }
 

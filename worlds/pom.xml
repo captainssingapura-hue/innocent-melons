@@ -21,5 +21,7 @@
         <module>maps</module>
         <!-- the whole Earth, and what is studied of it -->
         <module>earth</module>
+        <!-- every building, vehicle, plant and figure there is, and what is missing of each -->
+        <module>the-catalogue</module>
     </modules>
 </project>

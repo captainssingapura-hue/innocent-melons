@@ -2,7 +2,7 @@ package com.example.fxsuite.life.body.wear;
 
 import com.example.fxsuite.life.body.Mesher;
 import com.example.fxsuite.life.body.Part;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 
 /**
  * A hard piece worn, keeping its shape: what kind of thing worn it is
@@ -13,5 +13,5 @@ import com.example.fxsuite.taxonomy.Leaf;
  * @param part what it moves with
  * @param mesh its surface, as the body is bound
  */
-public record Plate(Leaf<?> kind, Part part, Mesher.Mesh mesh) {
+public record Plate(Concrete kind, Part part, Mesher.Mesh mesh) {
 }

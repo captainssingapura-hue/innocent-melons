@@ -88,7 +88,7 @@ final class PieceFile {
 
     /** What a file kept as {@code asked} says first: what made it, its tree, its leaf, how finely. */
     private List<String> heading(final Asked asked) {
-        return List.of(asked.madeBy(), asked.tree().name(), asked.leaf().title(), asked.resolution().named());
+        return List.of(asked.madeBy(), asked.tree().name(), asked.thing().title(), asked.resolution().named());
     }
 
     /** The next word of {@code b}: how long it is, then it. */

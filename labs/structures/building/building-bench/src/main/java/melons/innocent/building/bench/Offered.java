@@ -3,7 +3,7 @@ package melons.innocent.building.bench;
 import com.example.fxsuite.building.Spec;
 import com.example.fxsuite.building.Structure;
 import com.example.fxsuite.building.ThingImpl;
-import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.taxonomy.Concrete;
 
 /**
  * A thing the bench offers to build: how it is built, and a specification to build it from at first.
@@ -19,8 +19,8 @@ public record Offered(ThingImpl<?, ?, ?, ?> impl, Spec<?, ?, ?> sample, String n
         this(impl, sample, impl.getClass().getSimpleName().replaceAll("([a-z])([A-Z])", "$1 $2"));
     }
 
-    /** The thing it builds, a leaf of the taxonomy of what is made. */
-    public Leaf<?> thing() {
+    /** The thing it builds, a kind of the taxonomy of what is made or a design of one. */
+    public Concrete thing() {
         return impl.thing();
     }
 
