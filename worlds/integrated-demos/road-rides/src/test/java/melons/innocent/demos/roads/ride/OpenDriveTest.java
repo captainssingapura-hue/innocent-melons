@@ -39,6 +39,33 @@ class OpenDriveTest {
         assertEquals(stood("0,0,0", 50).nought().up() + 7, stood("0,0,0", 57).nought().up(), 1e-6);
     }
 
+    /** How far, in degrees, what is over {@code car} is from what faces out of ground that leans so to the west. */
+    private double off(final Rough car, final double leans) {
+        final Spot faces = new Spot(-Math.sin(leans), Math.cos(leans), 0);
+        final Spot over = car.moves().turned().turned(new Spot(0, 1, 0));
+        return Math.toDegrees(Math.acos(Math.min(1, over.dot(faces))));
+    }
+
+    @Test
+    void onASlopeItIsStoodAsTheSlopeLeansAndSoItIsWhenSetUpright() {
+        final double leans = Math.toRadians(30);
+        final Around nothing = new Around(Scene::new, new Touches().table(), new Controls(), new GroundIs("dry"));
+        for (final String heading : List.of("0,0,0", "0,0,90", "0,0,180", "0,0,215")) {
+            final SetDown down = new SetDown(new MockCar(new GlmCar(false)), drive.from(heading), false, nothing,
+                    (x, z) -> x * Math.tan(leans));
+            assertEquals(0, off(down.first(), leans), 1e-3, heading);
+            assertEquals(0, off(down.upright(down.first()), leans), 1e-3, heading);
+        }
+    }
+
+    @Test
+    void besideAWallItIsStoodLevel() {
+        final Around nothing = new Around(Scene::new, new Touches().table(), new Controls(), new GroundIs("dry"));
+        final Rough car = new SetDown(new MockCar(new GlmCar(false)), drive.from("0,0,0"), false, nothing, (x, z) -> x
+                > 50 ? 400 : 0).first();
+        assertEquals(0, off(car, 0), 1e-3);
+    }
+
     @Test
     void aStartThatDoesNotSayWhichWayItHeadsIsRefused() {
         assertThrows(IllegalArgumentException.class, () -> drive.from("120,-40"));

@@ -18,7 +18,8 @@ import melons.innocent.core.touch.Hold;
  *
  * @param car    the car
  * @param from   where it begins and how it is turned there, in the world's centimetres
- * @param lies   whether it lies just so, as on a road; else it is stood upright on whatever is under or over that spot
+ * @param lies   whether it lies just so, as on a road; else it is stood on whatever is under or over that spot,
+ *               leaning as that does
  * @param around what is round it
  * @param below  what lies below any spot
  */
@@ -30,6 +31,10 @@ record SetDown(CarOnRoad car, Frame from, boolean lies, Around around, Below bel
     private static final double FROM = 1.5;
     /** How far under it that may be, in metres, and it still be set down there. */
     private static final double DEEPEST = 100;
+    /** How far to either side of its middle what it leans as is looked for, in metres. */
+    private static final double BESIDE = 0.8;
+    /** What leans further than this, as its cosine, is no ground to be stood on as it leans: the car is stood level. */
+    private static final double STEEPEST = Math.cos(Math.toRadians(50));
 
     /** The car standing where it begins. */
     Rough first() {
@@ -40,22 +45,40 @@ record SetDown(CarOnRoad car, Frame from, boolean lies, Around around, Below bel
         }
         // the land may be far over or under where it is said to begin
         final Spot ahead = from.turned().turned(new Spot(0, 0, 1));
-        return set(build, new Spot(at.across(), below.under(at.across() * CM, at.along() * CM, (at.up() + DEEPEST)
-                * CM) / CM + OVER, at.along()), upright(ahead));
+        return stood(build, at, ahead, at.up() + DEEPEST);
     }
 
-    private Turn upright(final Spot ahead) {
-        return new Turn(new Spot(0, 1, 0), Math.atan2(ahead.across(), ahead.along()));
+    /** The car stood at a spot, heading {@code ahead}, on what is under there and not over {@code from}. */
+    private Rough stood(final Build build, final Spot at, final Spot ahead, final double from) {
+        final Turn heading = new Turn(new Spot(0, 1, 0), Math.atan2(ahead.across(), ahead.along()));
+        final Spot on = new Spot(at.across(), under(at, from) + OVER, at.along());
+        final Spot before = heading.turned(new Spot(0, 0, build.wheelbase() / 2));
+        final Spot right = heading.turned(new Spot(BESIDE, 0, 0));
+        final Spot faces = over(at, before, from).cross(over(at, right, from)).unit();
+        if (faces.up() < STEEPEST || faces.up() > 1 - 1e-12) {
+            return set(build, on, heading);
+        }
+        // tipped from upright the shortest way to how the ground faces, which leaves it heading as it did
+        return set(build, on, heading.then(new Turn(new Spot(0, 1, 0).cross(faces).unit(), Math.acos(faces.up()))));
     }
 
-    /** It as it is, set down upright where it is, heading as it heads; nowhere to stand there, where it began. */
+    /** From what is under a spot so far behind {@code at} as {@code way} goes to what is under one so far ahead. */
+    private Spot over(final Spot at, final Spot way, final double from) {
+        return new Spot(2 * way.across(), under(at.plus(way), from) - under(at.minus(way), from), 2 * way.along());
+    }
+
+    private double under(final Spot at, final double from) {
+        return below.under(at.across() * CM, at.along() * CM, from * CM) / CM;
+    }
+
+    /** It as it is, set down on its wheels where it is, heading as it heads; nowhere to stand there, where it began. */
     Rough upright(final Rough now) {
         final Spot at = now.nought();
-        final double under = below.under(at.across() * CM, at.along() * CM, (now.moves().at().up() + FROM) * CM) / CM;
-        if (now.moves().at().up() - under > DEEPEST) {
+        final double from = now.moves().at().up() + FROM;
+        if (from - FROM - under(at, from) > DEEPEST) {
             return first();
         }
-        return set(now.build(), new Spot(at.across(), under + OVER, at.along()), upright(now.ahead()));
+        return stood(now.build(), at, now.ahead(), from);
     }
 
     private Rough set(final Build build, final Spot at, final Turn turned) {

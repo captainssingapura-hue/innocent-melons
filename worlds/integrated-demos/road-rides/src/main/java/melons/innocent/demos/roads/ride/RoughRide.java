@@ -1,6 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
 import java.io.IOException;
+import java.util.List;
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.driving.guidance.Fix;
 import melons.innocent.grounds.works.Base;
@@ -31,8 +32,8 @@ public record RoughRide(Base base, Ridable road, String title) {
         final CarRiding riding = new CarRiding(road);
         final double along = Double.parseDouble(System.getProperty("ride.at", "200"));
         final double beside = Double.parseDouble(System.getProperty("ride.beside", "0"));
-        return new Outing(new OverBase(base, riding.car(), now -> map.at(fix(now))).walk(riding.lying(along, beside),
-                beside == 0), map.beside());
+        return new Outing(new OverBase(base, List.of(), riding.car(), now -> map.at(fix(now))).walk(riding.lying(
+                along, beside), beside == 0), map.beside());
     }
 
     private Fix fix(final Rough now) {

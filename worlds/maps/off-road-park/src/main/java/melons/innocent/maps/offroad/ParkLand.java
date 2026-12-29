@@ -9,9 +9,12 @@ import melons.innocent.grounds.core.Relief;
 /**
  * The off-road park's land, 2.56 km square: a level field in its middle, half a kilometre across; round that hills, the
  * long ones with shorter ones over them, all of them waves; and along its four sides a bank that grows steeper the
- * further out it is, until no car climbs it, so that nobody drives off the map.
+ * further out it is, until no car climbs it, so that nobody drives off the map. On the field stand the pieces made to
+ * try one thing on, all of them grass however steep, so that nothing but their shape tells one from the next.
+ *
+ * @param pieces what stands on its field
  */
-public record ParkLand() implements Heights {
+public record ParkLand(Pieces pieces) implements Heights {
 
     /** How far it reaches from edge to edge, how large its tiles are and how far apart their points, in centimetres. */
     private static final double SIDE = 256_000;
@@ -35,10 +38,18 @@ public record ParkLand() implements Heights {
     private static final double GRASSED = 0.9;
     private static final double EARTHED = 0.78;
 
+    /** The park with all its pieces. */
+    public ParkLand() {
+        this(new Pieces());
+    }
+
     @Override
     public double high(final double across, final double along) {
         final double x = across / CM;
         final double z = along / CM;
+        if (Math.hypot(x, z) <= LEVEL) {
+            return (FIELD + pieces.high(x, z)) * CM;
+        }
         final double hills = share((Math.hypot(x, z) - LEVEL) / (WHOLE - LEVEL)) * (1 - share(bank(x))) * (1 - share(
                 bank(z)));
         return (FIELD + hills * waves(x, z) + TALL * (squared(bank(x)) + squared(bank(z)))) * CM;
@@ -69,6 +80,11 @@ public record ParkLand() implements Heights {
     @Override
     public Ground cover(final double high, final double upward) {
         return upward >= GRASSED ? Ground.GRASS : upward >= EARTHED ? Ground.SOIL : Ground.ROCK;
+    }
+
+    @Override
+    public Ground cover(final double across, final double along, final double high, final double upward) {
+        return Math.hypot(across, along) <= LEVEL * CM ? Ground.GRASS : cover(high, upward);
     }
 
     @Override

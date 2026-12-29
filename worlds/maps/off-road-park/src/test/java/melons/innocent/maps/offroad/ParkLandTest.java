@@ -26,11 +26,14 @@ class ParkLandTest {
     }
 
     @Test
-    void theFieldIsLevelAllOverIt() {
+    void theFieldIsLevelWhereNoPieceStands() {
         for (int round = 0; round < 360; round += 15) {
             for (int out = 0; out <= 250; out += 50) {
-                assertEquals(0, over(out * Math.sin(Math.toRadians(round)), out * Math.cos(Math.toRadians(round))),
-                        1e-9);
+                final double x = out * Math.sin(Math.toRadians(round));
+                final double z = out * Math.cos(Math.toRadians(round));
+                if (Math.abs(x) > 110 || Math.abs(z) < 60 || Math.abs(z) > 170) {
+                    assertEquals(0, over(x, z), 1e-9);
+                }
             }
         }
     }
