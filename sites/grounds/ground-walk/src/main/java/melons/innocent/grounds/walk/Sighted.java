@@ -103,13 +103,22 @@ record Sighted(Stacked land, Optional<Stacked> tops, double step) {
         for (final TileAt at : layers) {
             final Spot raised = new Spot(0, stack.corner(at).up() - base.up(), 0);
             for (final Sheet sheet : of(block).faces(at, shape).sheets()) {
-                final List<Patch> all = grounds.computeIfAbsent(standing && sheet.cover().equals(Ground.FOREST.cover())
-                        ? Ground.FOREST.floor() : sheet.cover(), cover -> new ArrayList<>());
-                sheet.patches().forEach(patch -> all.add(new Patch(patch.corners().stream().map(corner -> corner.plus(
-                        raised)).toList(), patch.facings())));
+                final boolean floor = standing && sheet.cover().equals(Ground.FOREST.cover());
+                sheet.patches().stream().map(patch -> new Patch(patch.corners().stream().map(corner -> corner.plus(
+                        raised)).toList(), patch.facings())).forEach(patch -> grounds.computeIfAbsent(floor ? floor(
+                        patch, base) : sheet.cover(), cover -> new ArrayList<>()).add(patch));
             }
         }
         return grounds;
+    }
+
+    /** What is seen of a patch of a wood's floor, from {@code base}: snow, where it lies under the trees. */
+    private Cover floor(final Patch patch, final Spot base) {
+        final Spot middle = patch.corners().stream().reduce(Spot::plus).orElseThrow().times(1.0 / patch.corners()
+                .size()).plus(base);
+        final double upward = patch.facings().stream().mapToDouble(Spot::up).average().orElseThrow();
+        return land.relief().underSnow(middle.across(), middle.along(), middle.up(), upward) ? Ground.SNOW.cover()
+                : Ground.FOREST.floor();
     }
 
     /** The woods whose trees a block carries: the largest blocks that are not far off do, and none smaller. */

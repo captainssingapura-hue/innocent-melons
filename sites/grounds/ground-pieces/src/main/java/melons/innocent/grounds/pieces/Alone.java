@@ -69,6 +69,16 @@ record Alone(Heights land, Set<Has> has, double at) implements Heights {
     }
 
     @Override
+    public boolean underSnow(final double across, final double along, final double high, final double upward) {
+        return land.underSnow(across, along, high, upward);
+    }
+
+    @Override
+    public boolean wet(final double across, final double along, final double high, final double upward) {
+        return land.wet(across, along, high, upward);
+    }
+
+    @Override
     public double apart(final double usual) {
         return land.apart(usual);
     }

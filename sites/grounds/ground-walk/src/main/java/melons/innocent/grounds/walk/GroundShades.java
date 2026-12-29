@@ -33,6 +33,8 @@ final class GroundShades {
     /** How much of a mix a point is each way, itself and one on each side. */
     private static final int[] WEIGHS = {1, 2, 1};
     private static final double WEIGHT = 16;
+    /** A wood whose floor is under snow, which is none of the grounds: it is seen as its trees with snow between. */
+    private static final int SNOWED_WOOD = Ground.values().length;
 
     /** A ground's colour, and how much its brightness is off its mean on the whole, of that mean. */
     private record Shade(Vec3 colour, double uneven) {
@@ -51,6 +53,20 @@ final class GroundShades {
         this.floor = shade(Ground.FOREST.floor()).colour();
     }
 
+    /** What a point of a picture is of that is {@code ground}, {@code snowed} where snow lies under a wood's trees. */
+    byte code(final Ground ground, final boolean snowed) {
+        return (byte) (snowed ? SNOWED_WOOD : ground.ordinal());
+    }
+
+    /** Whether a point so coded is a wood with snow under its trees. */
+    boolean snowed(final byte code) {
+        return code == SNOWED_WOOD;
+    }
+
+    private boolean wood(final int code) {
+        return code == SNOWED_WOOD || code == Ground.FOREST.ordinal();
+    }
+
     /** One ground's colour far off, as a point of a picture has it. */
     int plain(final Ground ground) {
         return packed(shades.get(ground.ordinal()).colour(), 1);
@@ -67,8 +83,8 @@ final class GroundShades {
     }
 
     /**
-     * The colour of the {@code point}th of a picture so many points {@code wide}, whose {@code grounds} are known, where
-     * it is {@code at} on the land, the trees there being as {@code woods} have them.
+     * The colour of the {@code point}th of a picture so many points {@code wide}, whose {@code grounds} are known by
+     * their {@link #code}s, where it is {@code at} on the land, the trees there being as {@code woods} have them.
      */
     int mixed(final byte[] grounds, final int wide, final int point, final WoodShades woods, final Spot at) {
         final Spot asked = woods.asked(at, chance(~(2L * point)), chance(~(2L * point + 1)));
@@ -84,18 +100,18 @@ final class GroundShades {
             final int down = beside / WEIGHS.length;
             final int ground = grounds[Math.clamp(row + down - 1, 0, last) * wide + Math.clamp(column + right - 1, 0,
                     wide - 1)];
-            final Vec3 colour = ground == Ground.FOREST.ordinal() ? wood : shades.get(ground).colour();
+            final Vec3 colour = wood(ground) ? wood : shades.get(ground).colour();
             final double weighs = WEIGHS[right] * WEIGHS[down] / WEIGHT;
             red += weighs * colour.x();
             green += weighs * colour.y();
             blue += weighs * colour.z();
         }
-        if (grounds[point] == Ground.FOREST.ordinal() && woods.mean(asked).isPresent()) {
+        if (wood(grounds[point]) && woods.mean(asked).isPresent()) {
             return packed(new Vec3(red, green, blue).plus(woods.off(asked, chance(point), chance(point + (1L << 40)))),
                     1);
         }
-        return packed(new Vec3(red, green, blue), 1 + shades.get(grounds[point]).uneven() * EVENLY * (2 * chance(point)
-                - 1));
+        final int own = wood(grounds[point]) ? Ground.FOREST.ordinal() : grounds[point];
+        return packed(new Vec3(red, green, blue), 1 + shades.get(own).uneven() * EVENLY * (2 * chance(point) - 1));
     }
 
     /** A share of one, by a whole number. */

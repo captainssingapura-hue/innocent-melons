@@ -16,6 +16,7 @@ import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.real.RealLand;
+import melons.innocent.grounds.real.Settled;
 import melons.innocent.grounds.walk.Edge;
 import melons.innocent.grounds.walk.HousesInScene;
 import melons.innocent.grounds.walk.LandPlace;
@@ -47,6 +48,7 @@ final class StatedPlace implements Place {
     private final Stacked land;
     private final InScene setting;
     private final Natural natural;
+    private final Climes climes;
     private final Stating stating;
     private final Edge edge;
     private final Once<Sea> sea;
@@ -69,13 +71,17 @@ final class StatedPlace implements Place {
     private List<Housed> housed = List.of();
     private long pictures;
 
-    /** That of {@code real}, opened as {@code opened}: of itself {@code natural}, and stated by {@code stating}. */
+    /**
+     * That of {@code real}, opened as {@code opened}: of itself {@code natural}, its climate as {@code climes} has it,
+     * and stated by {@code stating}.
+     */
     StatedPlace(final Card card, final Laid laid, final RealLand real, final Opened opened, final Natural natural,
-                final Stating stating) {
+                final Climes climes, final Stating stating) {
         this.real = real;
         this.land = opened.composed().sited().land();
         this.setting = opened.setting();
         this.natural = natural;
+        this.climes = climes;
         this.stating = stating;
         this.edge = new Edge(land, setting);
         this.sea = new Once<>(() -> new Sea(land.relief()::high, land.relief().side(), land.relief().deep(), land
@@ -100,7 +106,8 @@ final class StatedPlace implements Place {
 
     /** The land's heights as they are {@code stated}. */
     private Restated by(final Stated stated) {
-        return new Restated(real.shape(), real.heights().base(), natural.lines(), stated, sea);
+        return new Restated(real.shape(), real.heights().base(), natural.lines(), stated, sea, new Snowed(new Once<>(
+                () -> climes.snow(stated)), real.heights().base(), stated.raised(), new Settled(real.place().north())));
     }
 
     @Override

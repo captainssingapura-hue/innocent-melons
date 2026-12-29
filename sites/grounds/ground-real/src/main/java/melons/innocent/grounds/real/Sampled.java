@@ -216,6 +216,12 @@ public final class Sampled implements Heights {
         return covers.at(across, along, over, upward, this::high);
     }
 
+    /** Whether the land-cover map has water at the spot, where there can be any. */
+    @Override
+    public boolean wet(final double across, final double along, final double over, final double upward) {
+        return covers.wet(across, along, over, upward);
+    }
+
     /** Its rock, and what falls from it, as the kind of rock it is said to be of. */
     @Override
     public Ground ofItsRock(final Ground what) {

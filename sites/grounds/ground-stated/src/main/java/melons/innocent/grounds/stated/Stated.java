@@ -1,5 +1,6 @@
 package melons.innocent.grounds.stated;
 
+import melons.innocent.grounds.climate.Month;
 import melons.innocent.grounds.real.Covering;
 
 import java.util.EnumSet;
@@ -15,10 +16,11 @@ import java.util.Set;
  * @param warmer  by how many degrees it is warmer, or colder where it is less than nothing
  * @param snow    from where up snow lies all year; nothing, by the climate
  * @param trees   up to where trees grow; nothing, by the climate
+ * @param month   the month it is; nothing, none in particular: it is as green, and snow lies where it lies all year
  * @param shown   which parts of it are there
  */
 public record Stated(Optional<Double> sea, boolean follows, double warmer, Optional<Double> snow,
-                     Optional<Double> trees, Set<Part> shown) {
+                     Optional<Double> trees, Optional<Month> month, Set<Part> shown) {
 
     /** How many metres further up it is as warm, for each degree it is warmer: air cools some 6.5 degrees in 1 km. */
     private static final double A_DEGREE = 154;
@@ -29,28 +31,32 @@ public record Stated(Optional<Double> sea, boolean follows, double warmer, Optio
 
     /** Nothing stated: all of it there but its rivers, which take long to work out. */
     public Stated() {
-        this(Optional.empty(), true, 0, Optional.empty(), Optional.empty(), EnumSet.complementOf(EnumSet.of(
-                Part.RIVERS)));
+        this(Optional.empty(), true, 0, Optional.empty(), Optional.empty(), Optional.empty(), EnumSet
+                .complementOf(EnumSet.of(Part.RIVERS)));
     }
 
     public Stated sea(final Optional<Double> stands) {
-        return new Stated(stands, follows, warmer, snow, trees, shown);
+        return new Stated(stands, follows, warmer, snow, trees, month, shown);
     }
 
     public Stated follows(final boolean climate) {
-        return new Stated(sea, climate, warmer, snow, trees, shown);
+        return new Stated(sea, climate, warmer, snow, trees, month, shown);
     }
 
     public Stated warmer(final double degrees) {
-        return new Stated(sea, follows, degrees, snow, trees, shown);
+        return new Stated(sea, follows, degrees, snow, trees, month, shown);
     }
 
     public Stated snow(final Optional<Double> from) {
-        return new Stated(sea, follows, warmer, from, trees, shown);
+        return new Stated(sea, follows, warmer, from, trees, month, shown);
     }
 
     public Stated trees(final Optional<Double> upTo) {
-        return new Stated(sea, follows, warmer, snow, upTo, shown);
+        return new Stated(sea, follows, warmer, snow, upTo, month, shown);
+    }
+
+    public Stated month(final Optional<Month> it) {
+        return new Stated(sea, follows, warmer, snow, trees, it, shown);
     }
 
     /** The same, {@code part} there or not. */
@@ -62,18 +68,23 @@ public record Stated(Optional<Double> sea, boolean follows, double warmer, Optio
         } else {
             now.remove(part);
         }
-        return new Stated(sea, follows, warmer, snow, trees, now);
+        return new Stated(sea, follows, warmer, snow, trees, month, now);
     }
 
     /** As much of it as bears on what the land is covered by: the same whichever parts of it are there. */
     public Stated bearing() {
-        return new Stated(sea, follows, warmer, snow, trees, Set.of());
+        return new Stated(sea, follows, warmer, snow, trees, month, Set.of());
     }
 
     /** The land as it is of itself, with the parts of it there that are there now. */
     public Stated natural() {
         final Stated none = new Stated();
-        return new Stated(none.sea, none.follows, none.warmer, none.snow, none.trees, shown);
+        return new Stated(none.sea, none.follows, none.warmer, none.snow, none.trees, month, shown);
+    }
+
+    /** How far a climate that is moved with the sea is moved up, in metres. */
+    double raised() {
+        return follows ? sea.orElse(0.0) : 0;
     }
 
     /**
@@ -81,8 +92,8 @@ public record Stated(Optional<Double> sea, boolean follows, double warmer, Optio
      * stated; else where the climate has them, moved with the sea and by how much warmer it is.
      */
     public Covering lines(final Covering natural) {
-        final double up = warmer * A_DEGREE + (follows ? sea.orElse(0.0) : 0);
+        final double up = warmer * A_DEGREE + raised();
         return new Covering(snow.orElse(natural.snow() + up), natural.bare() + up, trees.orElse(natural.trees() + up),
-                natural.stone());
+                natural.stone(), natural.woods());
     }
 }

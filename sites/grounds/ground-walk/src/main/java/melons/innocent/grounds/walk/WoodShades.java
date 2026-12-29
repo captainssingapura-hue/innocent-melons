@@ -31,6 +31,12 @@ final class WoodShades {
      */
     private static final double CROWNS = 0.5;
     /**
+     * The same where snow lies on the floor. A floor of needles is nearly as dark as the crowns, so that how much of it
+     * is seen hardly matters; snow is not, and a hillside is looked at aslant, from where crowns hide most of it. So a
+     * snowed wood is as light drawn far off as drawn tree by tree.
+     */
+    private static final double SNOWED = 0.8;
+    /**
      * How light a wood is, of the colours in it, for the shade its crowns give each other and the floor. It is so under
      * a high sun; under a low one, which lights the crowns' sides, a wood is lighter by about a tenth.
      */
@@ -47,12 +53,25 @@ final class WoodShades {
     private final Relief land;
     private final Optional<Woods> woods;
     private final Vec3 floor;
+    private final double step;
+    private final double covered;
     private final double grain;
     private final Map<Growing, Vec3> crowns = new EnumMap<>(Growing.class);
     private final Map<List<Long>, Optional<Mix>> mixes = new ConcurrentHashMap<>();
 
     /** Those of {@code land}, whose woods' floor is so coloured, for a picture so many centimetres to a point. */
     WoodShades(final Relief land, final Vec3 floor, final double step) {
+        this(land, floor, CROWNS, step);
+    }
+
+    /** The same woods with {@code snow} on their floor, so coloured. */
+    WoodShades snowed(final Vec3 snow) {
+        return new WoodShades(land, snow, SNOWED, step);
+    }
+
+    private WoodShades(final Relief land, final Vec3 floor, final double covered, final double step) {
+        this.covered = covered;
+        this.step = step;
         this.land = land;
         this.woods = land.heights().flatMap(heights -> heights.woods());
         this.floor = floor.times(SHADED);
@@ -88,7 +107,7 @@ final class WoodShades {
     }
 
     private Vec3 one(final Mix mix, final double which) {
-        double left = which / CROWNS;
+        double left = which / covered;
         if (left < 1) {
             for (final Map.Entry<Growing, Double> sort : mix.shares().entrySet()) {
                 left -= sort.getValue();
@@ -115,10 +134,10 @@ final class WoodShades {
             return Optional.empty();
         }
         final Map<Growing, Double> shares = new EnumMap<>(Growing.class);
-        Vec3 mean = floor.times(1 - CROWNS);
+        Vec3 mean = floor.times(1 - covered);
         for (final Grown tree : trees) {
             shares.merge(tree.sort(), 1.0 / trees.size(), Double::sum);
-            mean = mean.plus(crowns.get(tree.sort()).times(CROWNS / trees.size()));
+            mean = mean.plus(crowns.get(tree.sort()).times(covered / trees.size()));
         }
         return Optional.of(new Mix(shares, mean));
     }

@@ -34,6 +34,8 @@
         <module>earth-studies</module>
         <!-- a study's borders brought to the rivers and mountains they follow, and its regions filled in between -->
         <module>earth-regions</module>
+        <!-- the climate a land has by the region it is in -->
+        <module>earth-climates</module>
     </modules>
 
     <dependencyManagement>

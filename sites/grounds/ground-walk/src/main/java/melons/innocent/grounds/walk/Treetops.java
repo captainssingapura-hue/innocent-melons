@@ -41,8 +41,22 @@ record Treetops(Heights land, Woods stands) implements Heights {
     /** What covers the ground there, by how the ground itself lies: the side of a wood is no cliff. */
     @Override
     public Ground cover(final double across, final double along, final double high, final double upward) {
-        return land.cover(across, along, land.high(across, along), land.faces(across, along).map(Spot::up).orElse(
-                upward));
+        return land.cover(across, along, land.high(across, along), upward(across, along, upward));
+    }
+
+    @Override
+    public boolean underSnow(final double across, final double along, final double high, final double upward) {
+        return land.underSnow(across, along, land.high(across, along), upward(across, along, upward));
+    }
+
+    @Override
+    public boolean wet(final double across, final double along, final double high, final double upward) {
+        return land.wet(across, along, land.high(across, along), upward(across, along, upward));
+    }
+
+    /** How much upward the ground itself faces there; {@code unsaid}, where it does not say. */
+    private double upward(final double across, final double along, final double unsaid) {
+        return land.faces(across, along).map(Spot::up).orElse(unsaid);
     }
 
     @Override

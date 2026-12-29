@@ -1,5 +1,7 @@
 package melons.innocent.grounds.stated;
 
+import melons.innocent.grounds.climate.Location;
+import melons.innocent.grounds.climate.Working;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.real.LandCover;
 import melons.innocent.grounds.real.Mapped;
@@ -19,14 +21,20 @@ import java.util.Set;
  * @param title   what it is called
  * @param real    the land
  * @param start   where the walk begins
+ * @param working what is worked out of the climate there, which knows where climates are had from
  * @param stating what states it, and is told what comes of it
  */
-public record StatedWalk(String title, RealLand real, String start, Stating stating) {
+public record StatedWalk(String title, RealLand real, String start, Working working, Stating stating) {
 
     /** It made ready to go. */
     public Outing outing() {
         final BaseWalk walk = new BaseWalk(new Mapped(real).base(title, List.of(), List.of(), start));
-        return walk.outing(opened -> (card, laid) -> new StatedPlace(card, laid, real, opened, natural(), stating));
+        return walk.outing(opened -> (card, laid) -> new StatedPlace(card, laid, real, opened, natural(), climes(),
+                stating));
+    }
+
+    private Climes climes() {
+        return new Climes(working, new Location(real.place().north(), real.place().east()));
     }
 
     /** The land as it is of itself. */

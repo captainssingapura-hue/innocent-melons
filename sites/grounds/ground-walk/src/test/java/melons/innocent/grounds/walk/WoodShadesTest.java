@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WoodShadesTest {
 
     /** Level and all a wood: conifers west of its middle line and pale broadleaves east of it, or none it knows of. */
-    private record Halves(boolean known) implements Heights, Woods {
+    private record Halves(boolean known, boolean snowed) implements Heights, Woods {
 
         private static final double APART = 1_000;
 
@@ -37,6 +37,11 @@ class WoodShadesTest {
         @Override
         public Ground cover(final double high, final double upward) {
             return Ground.FOREST;
+        }
+
+        @Override
+        public boolean underSnow(final double across, final double along, final double high, final double upward) {
+            return snowed;
         }
 
         @Override
@@ -64,7 +69,7 @@ class WoodShadesTest {
     }
 
     private GroundPainted painted(final boolean known) {
-        return new GroundPainted(new Relief(new Halves(known), 400_000, 200_000, 100_000, 3_125));
+        return new GroundPainted(new Relief(new Halves(known, false), 400_000, 200_000, 100_000, 3_125));
     }
 
     private Layers picture(final boolean known) {
@@ -99,6 +104,18 @@ class WoodShadesTest {
         same(dark, mean(picture, -125_000));
         same(pale, mean(picture, 125_000));
         assertTrue(pale.y() > dark.y() + 0.05 && pale.x() > dark.x() + 0.05, pale + " beside " + dark);
+    }
+
+    @Test
+    void withSnowOnItsFloorItIsAsMuchLighterAsItsFloorIsSeen() {
+        final GroundPainted under = new GroundPainted(new Relief(new Halves(true, true), 400_000, 200_000, 100_000,
+                3_125));
+        final Vec3 snow = new GroundShades(under.step()).colour(Ground.SNOW);
+        try (ExecutorService workers = Executors.newFixedThreadPool(4)) {
+            final WoodShades woods = new WoodShades(under.land(), new Vec3(0, 0, 0), under.step()).snowed(snow);
+            same(woods.mean(new Spot(-125_000, 0, 0)).orElseThrow(), mean(under.painted(workers).join(), -125_000));
+        }
+        assertTrue(snow.y() > 0.5, "snow is light: " + snow);
     }
 
     @Test
