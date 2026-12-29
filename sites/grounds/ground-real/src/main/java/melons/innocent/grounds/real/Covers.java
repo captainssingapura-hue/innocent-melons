@@ -59,6 +59,11 @@ final class Covers {
                 upward, covers, high) ? Ground.ROCK : covers;
     }
 
+    /** Whether the map has water at the very spot, and there can be. */
+    boolean wet(final double across, final double along, final double over, final double upward) {
+        return mapped && upward >= HOLDS && believed(edged.at(across, along), over, upward) == Cover.WATER;
+    }
+
     /** What the map has at a spot, but for what cannot be so there. */
     private Cover believed(final Cover said, final double over, final double upward) {
         final boolean glare = said == Cover.SNOW && covering.stone().pale() && base + over / 100 < covering.snow();

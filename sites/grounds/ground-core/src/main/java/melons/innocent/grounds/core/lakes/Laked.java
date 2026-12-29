@@ -82,6 +82,11 @@ public final class Laked implements Overlaid, Lakes {
     }
 
     @Override
+    public boolean wet(final double across, final double along, final double high, final double upward) {
+        return holds(across, along, 0) || land.wet(across, along, high, upward);
+    }
+
+    @Override
     public List<Still.Lying> waters(final DoubleBinaryOperator high) {
         return Stream.concat(waters().stream(), others(land.waters(high)).stream()).toList();
     }

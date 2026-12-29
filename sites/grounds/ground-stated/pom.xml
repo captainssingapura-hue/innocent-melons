@@ -25,6 +25,11 @@
         </dependency>
         <dependency>
             <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-climate</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.grounds</groupId>
             <artifactId>ground-walk</artifactId>
             <version>${project.version}</version>
         </dependency>

@@ -77,13 +77,13 @@ record GroundPainted(Relief land, double step) {
     CompletableFuture<Layers> painted(final Executor workers) {
         final byte[] grounds = new byte[across() * down()];
         final int[] points = new int[grounds.length];
-        return strips(workers, point -> grounds[point] = (byte) ground(at(point).across(), at(point).along()).ordinal())
-                .thenCompose(told -> {
-                    final GroundShades shades = new GroundShades(step);
-                    final WoodShades woods = new WoodShades(land, shades.floor(), step);
-                    return strips(workers, point -> points[point] = shades.mixed(grounds, across(), point, woods, at(
-                            point)));
-                }).thenApply(done -> new Layers(across(), down(), List.of(points)));
+        return CompletableFuture.supplyAsync(() -> new GroundShades(step), workers).thenCompose(shades -> {
+            final WoodShades woods = new WoodShades(land, shades.floor(), step);
+            final WoodShades snowed = woods.snowed(shades.colour(Ground.SNOW));
+            return strips(workers, point -> grounds[point] = code(shades, at(point).across(), at(point).along()))
+                    .thenCompose(told -> strips(workers, point -> points[point] = shades.mixed(grounds, across(), point,
+                            shades.snowed(grounds[point]) ? snowed : woods, at(point))));
+        }).thenApply(done -> new Layers(across(), down(), List.of(points)));
     }
 
     /** Where a point of the picture is on the land. */
@@ -104,12 +104,14 @@ record GroundPainted(Relief land, double step) {
     }
 
     /** What covers a spot of the land, asked as a patch of it is drawn: by how high it is and how it leans there. */
-    private Ground ground(final double across, final double along) {
+    private byte code(final GroundShades shades, final double across, final double along) {
         final double upward = land.faces(across, along).map(Spot::up).orElseGet(() -> {
             final double by = land.apart() / 2;
             return new Vec3((land.natural(across - by, along) - land.natural(across + by, along)) / (2 * by), 1, (land
                     .natural(across, along - by) - land.natural(across, along + by)) / (2 * by)).unit().y();
         });
-        return land.cover(across, along, land.high(across, along), upward);
+        final double high = land.high(across, along);
+        final Ground ground = land.cover(across, along, high, upward);
+        return shades.code(ground, ground == Ground.FOREST && land.underSnow(across, along, high, upward));
     }
 }

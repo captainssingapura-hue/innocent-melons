@@ -37,6 +37,19 @@ public interface Heights extends Scalar {
     }
 
     /**
+     * Whether snow lies on the ground of a wood at a spot, under its trees: the wood is a wood still, seen from over
+     * it, and this is what is under the feet in it. Not, unless the heights say so.
+     */
+    default boolean underSnow(final double across, final double along, final double high, final double upward) {
+        return false;
+    }
+
+    /** Whether water covers the land at a spot, so that nothing lies on the ground there: not, unless they say so. */
+    default boolean wet(final double across, final double along, final double high, final double upward) {
+        return false;
+    }
+
+    /**
      * Still water the heights know of that no bed is dug for, as sheets lying where {@code high} says the land is:
      * none, unless the heights say so.
      */

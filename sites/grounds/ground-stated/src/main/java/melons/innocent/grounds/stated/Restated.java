@@ -26,9 +26,10 @@ import java.util.function.Supplier;
  * @param natural where snow, bare ground and trees begin and end of themselves
  * @param stated  what is stated
  * @param sea     where a sea would reach; asked only where one is stated
+ * @param snowed  the snow of the month that is stated; asked only where one is
  */
 public record Restated(Heights heights, double base, Covering natural, Stated stated,
-                       Supplier<Sea> sea) implements Heights {
+                       Supplier<Sea> sea, Snowed snowed) implements Heights {
 
     /** How much upward ground must face for snow to lie on it, for trees to stand, and for anything finer than rock. */
     private static final double SNOW_LIES = 0.62;
@@ -45,7 +46,29 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
         if (under(across, along, high)) {
             return upward >= GENTLE ? Ground.SCREE : Ground.ROCK;
         }
-        return covered(heights.cover(across, along, high, upward), base + high / 100, upward);
+        final Ground covers = covered(heights.cover(across, along, high, upward), base + high / 100, upward);
+        return covers != Ground.FOREST && snowed(across, along, high, upward) ? Ground.SNOW : covers;
+    }
+
+    /** Whether the snow of the month lies on the ground, under trees or not. */
+    private boolean snowed(final double across, final double along, final double high, final double upward) {
+        return stated.month().isPresent() && snowed.covers(heights, across, along, high, upward);
+    }
+
+    /** Only where its trees are drawn standing: a wood drawn as its tops alone has no floor to be seen. */
+    @Override
+    public boolean underSnow(final double across, final double along, final double high, final double upward) {
+        return heights.woods().isPresent() && !under(across, along, high) && snowed(across, along, high, upward);
+    }
+
+    @Override
+    public boolean wet(final double across, final double along, final double high, final double upward) {
+        return under(across, along, high) || heights.wet(across, along, high, upward);
+    }
+
+    /** How much upward the land faces at a spot. */
+    double upward(final double across, final double along) {
+        return Snowed.facing(heights, across, along).up();
     }
 
     @Override
@@ -92,7 +115,8 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
 
     private boolean stays(final Grown one) {
         // what stands under trees goes with them
-        return stays(one.foot(), one.sort().tree() || one.sort() == Growing.UNDERGROWTH);
+        return stays(one.foot(), one.sort().tree() || one.sort() == Growing.UNDERGROWTH) && (one.sort().tree()
+                || !buried(one.foot()));
     }
 
     /** Whether what grows at a spot, a tree or something low, grows there still. */
@@ -104,6 +128,12 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
         final Covering now = stated.lines(natural);
         return tree ? now.trees() >= natural.trees() || metres < now.trees() : now.snow() == natural.snow()
                 || metres < now.snow();
+    }
+
+    /** Whether what grows low at a spot is under the snow of the month. */
+    private boolean buried(final Spot foot) {
+        return stated.month().isPresent() && snowed(foot.across(), foot.along(), foot.up(), upward(foot.across(), foot
+                .along()));
     }
 
     /** Its woods as many of whose trees stand still, and nothing where none does now. */

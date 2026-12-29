@@ -1,6 +1,5 @@
 package melons.innocent.grounds.stated;
 
-import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Relief;
 
@@ -11,14 +10,13 @@ import java.util.Map;
  * How much of a land is what, seen from straight above, as shares of one.
  *
  * @param sea     under the sea
+ * @param snowed  under snow, whatever else it is: under the trees of a wood as well
  * @param grounds each kind of ground there is over it
  */
-public record Shares(double sea, Map<Ground, Double> grounds) {
+public record Shares(double sea, double snowed, Map<Ground, Double> grounds) {
 
     /** How many spots of the longer side are looked at. */
     private static final int LOOKED = 256;
-    /** How far to either side the land's lie is measured, where it does not know it, centimetres. */
-    private static final double ASIDE = 1_500;
 
     public Shares {
         grounds = Map.copyOf(grounds);
@@ -30,7 +28,7 @@ public record Shares(double sea, Map<Ground, Double> grounds) {
     }
 
     private Shares(final Counted counted) {
-        this(counted.sea(), counted.grounds());
+        this(counted.of(counted.under), counted.of(counted.snowed), counted.grounds());
     }
 
     /** The share of it that is of {@code ground}. */
@@ -42,6 +40,7 @@ public record Shares(double sea, Map<Ground, Double> grounds) {
 
         private final Map<Ground, Integer> met = new EnumMap<>(Ground.class);
         private int under;
+        private int snowed;
         private int all;
 
         private Counted(final Relief land, final Restated by) {
@@ -53,25 +52,28 @@ public record Shares(double sea, Map<Ground, Double> grounds) {
                     if (by.under(across, along, high)) {
                         under++;
                     } else {
-                        met.merge(by.cover(across, along, high, upward(by, across, along)), 1, Integer::sum);
+                        covered(by, across, along, high);
                     }
                 }
             }
         }
 
-        private double upward(final Restated by, final double across, final double along) {
-            return by.faces(across, along).orElseGet(() -> new Spot(by.high(across - ASIDE, along) - by.high(across
-                    + ASIDE, along), 2 * ASIDE, by.high(across, along - ASIDE) - by.high(across, along + ASIDE)).unit())
-                    .up();
+        private void covered(final Restated by, final double across, final double along, final double high) {
+            final double upward = by.upward(across, along);
+            final Ground ground = by.cover(across, along, high, upward);
+            met.merge(ground, 1, Integer::sum);
+            if (ground == Ground.SNOW || ground == Ground.FOREST && by.underSnow(across, along, high, upward)) {
+                snowed++;
+            }
         }
 
-        private double sea() {
-            return (double) under / all;
+        private double of(final int many) {
+            return (double) many / all;
         }
 
         private Map<Ground, Double> grounds() {
             final Map<Ground, Double> shares = new EnumMap<>(Ground.class);
-            met.forEach((ground, many) -> shares.put(ground, (double) many / all));
+            met.forEach((ground, many) -> shares.put(ground, of(many)));
             return shares;
         }
     }

@@ -1,7 +1,15 @@
 package melons.innocent.grounds.stated;
 
 import melons.innocent.building.mocks.Housing;
+import melons.innocent.core.attributes.Source;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.grounds.climate.Climate;
+import melons.innocent.grounds.climate.Here;
+import melons.innocent.grounds.climate.Location;
+import melons.innocent.grounds.climate.Month;
+import melons.innocent.grounds.climate.Months;
+import melons.innocent.grounds.climate.Perhaps;
+import melons.innocent.grounds.climate.Working;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
@@ -9,6 +17,7 @@ import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.core.Woods;
 import melons.innocent.grounds.real.Covering;
+import melons.innocent.grounds.real.Settled;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -16,6 +25,9 @@ import java.util.Optional;
 import java.util.function.DoubleBinaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /** A slope from 1,000 m over the sea in the west up to 5,000 m in the east, stated otherwise. */
 class RestatedTest {
@@ -23,8 +35,11 @@ class RestatedTest {
     private static final double BASE = 1_000;
 
     private final Covering natural = new Covering(4_500, 3_500, 3_000);
+    /** 20 degrees in July and 0 in January at 1,000 m, and 80 mm falling in every month. */
+    private final Climes climes = new Climes(new Working(new Here(new Source.Usual(new Perhaps(new Climate(
+            new Months(0, 20), 1_000, new Months(80, 80)))))), new Location(46, 12));
 
-    /** By its lines, but for a meadow measured in its woods between 2,000 and 2,100 m. */
+    /** By its lines, but for a meadow measured in its woods between 2,000 and 2,100 m, wet from 2,080 m up. */
     private final Heights slope = new Heights() {
 
         @Override
@@ -36,6 +51,12 @@ class RestatedTest {
         public Ground cover(final double high, final double upward) {
             final double metres = BASE + high / 100;
             return metres > 2_000 && metres < 2_100 ? Ground.GRASS : natural.cover(metres, upward);
+        }
+
+        @Override
+        public boolean wet(final double across, final double along, final double high, final double upward) {
+            final double metres = BASE + high / 100;
+            return metres > 2_080 && metres < 2_100;
         }
 
         @Override
@@ -68,7 +89,66 @@ class RestatedTest {
     };
 
     private Restated by(final Stated stated) {
-        return new Restated(slope, BASE, natural, stated, () -> new Sea(slope::high, 400_000, 400_000, 5_000));
+        return new Restated(slope, BASE, natural, stated, () -> new Sea(slope::high, 400_000, 400_000, 5_000),
+                new Snowed(() -> climes.snow(stated), BASE, stated.raised(), new Settled(46)));
+    }
+
+    private Stated in(final int month) {
+        return new Stated().month(Optional.of(new Month(month)));
+    }
+
+    /** Whether snow lies under the trees of level ground so many metres over the sea. */
+    private boolean floored(final Stated stated, final double metres) {
+        final double high = (metres - BASE) * 100;
+        return by(stated).underSnow(high - 200_000, 0, high, 1);
+    }
+
+    @Test
+    void inJanuaryAMeadowIsUnderSnowAndAWoodIsStillAWoodWithSnowOnItsFloor() {
+        assertEquals(Ground.SNOW, at(in(1), 2_050), "a meadow");
+        assertEquals(Ground.FOREST, at(in(1), 2_500), "a wood, seen from over it");
+        assertTrue(floored(in(1), 2_500));
+        assertFalse(floored(new Stated(), 2_500), "no month is said");
+    }
+
+    @Test
+    void inJulyItIsAsItIsOfItself() {
+        for (double metres = 1_000; metres <= 3_400; metres += 50) {
+            assertEquals(at(new Stated(), metres), at(in(7), metres), metres + " m");
+            assertFalse(floored(in(7), metres), metres + " m");
+        }
+    }
+
+    @Test
+    void theWarmerItIsTheHigherUpItsSnowBegins() {
+        final double cold = begins(in(1).warmer(6));
+
+        assertTrue(cold > 1_000 && cold < begins(in(1).warmer(9)), cold + " m");
+    }
+
+    private double begins(final Stated stated) {
+        double metres = 1_000;
+        while (at(stated, metres) != Ground.SNOW && !floored(stated, metres)) {
+            metres += 25;
+        }
+        return metres;
+    }
+
+    @Test
+    void noSnowLiesOnAFaceNorOnWaterNorUnderTheSea() {
+        assertEquals(Ground.ROCK, by(in(1)).cover(0, 0, 200_000, 0.1));
+        assertEquals(Ground.GRASS, at(in(1), 2_090), "it is wet there");
+        assertNotEquals(Ground.SNOW, at(in(1).sea(Optional.of(1_500.0)), 1_400));
+        assertFalse(floored(in(1).sea(Optional.of(1_500.0)), 1_400));
+    }
+
+    @Test
+    void whatGrowsLowIsUnderTheSnowAndTheTreesAreNot() {
+        final Woods woods = by(in(1)).woods().orElseThrow();
+
+        assertEquals(List.of("GRASS " + foot(1_200)), woods.low(0, 0, 400_000, slope::high).stream().map(one -> one
+                .sort() + " " + one.foot()).toList(), "low down is so little that so steep a slope keeps none");
+        assertEquals(3, woods.standing(0, 0, 400_000, slope::high).size());
     }
 
     /** What covers level ground so many metres over the sea. */

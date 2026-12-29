@@ -44,6 +44,16 @@ public record Felled(Heights heights, Clear clear) implements Heights {
     }
 
     @Override
+    public boolean underSnow(final double across, final double along, final double high, final double upward) {
+        return heights.underSnow(across, along, high, upward);
+    }
+
+    @Override
+    public boolean wet(final double across, final double along, final double high, final double upward) {
+        return heights.wet(across, along, high, upward);
+    }
+
+    @Override
     public List<Still.Lying> waters(final DoubleBinaryOperator high) {
         return heights.waters(high);
     }
