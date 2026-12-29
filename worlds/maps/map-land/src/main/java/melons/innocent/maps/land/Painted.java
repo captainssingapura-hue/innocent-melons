@@ -55,8 +55,8 @@ record Painted(boolean covered, boolean lit, boolean lined) {
         return switch (ground) {
             case FOREST -> 0xffb7cda0;
             case GRASS -> 0xffe2e3ad;
-            case SCREE -> 0xffddd2bf;
-            case ROCK -> 0xffc9beb4;
+            case SCREE, DOLOMITE_SCREE -> 0xffddd2bf;
+            case ROCK, DOLOMITE -> 0xffc9beb4;
             case SNOW -> 0xfff7fafd;
             default -> PLAIN;
         };

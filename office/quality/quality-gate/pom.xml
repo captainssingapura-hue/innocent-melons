@@ -429,6 +429,12 @@
         </dependency>
         <dependency>
             <groupId>melons.innocent.demos</groupId>
+            <artifactId>pragser-wildsee</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.demos</groupId>
             <artifactId>the-mini-map</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>

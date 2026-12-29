@@ -10,10 +10,10 @@ import java.util.Optional;
 import java.util.function.DoubleBinaryOperator;
 
 /**
- * What grows in a real place, as stand-ins put by the land-cover map: to each 10 m square it has as trees, one tree,
- * a little off its middle; and to every square what grows low there ({@link LowPlants}). More of the trees are conifers
- * the higher the land. All by chance worked out from where a square is, so the same grows every time. Nothing is put
- * where the land is too steep for it.
+ * What grows in a real place, as stand-ins put by the land-cover map: to each 10 m square it has as trees, as many
+ * and of such sorts as the place's woods are of ({@link Woodland}), each a little off the middle of its own part of the
+ * square; and to every square what grows low there ({@link LowPlants}). All by chance worked out from where a square
+ * is, so the same grows every time. Nothing is put where the land is too steep for it.
  *
  * @param place the place
  * @param cover the land-cover map
@@ -33,9 +33,8 @@ record Fields(Place place, LandCover cover, double base, Optional<Canopy> canopy
     /** How far to either side the land's lie is measured, and how much upward it must face for a tree. */
     private static final double ASIDE = 500;
     private static final double CLIFF = 0.5;
-    /** Between which heights over the sea conifers go from a few of the trees to most. */
-    private static final double LOW = 1_200;
-    private static final double HIGH = 2_800;
+    /** How far off the middle of its part of a square a tree may stand, of how wide the part is. */
+    private static final double OFF = 0.3;
 
     /** What of all that grows is wanted. */
     private enum Wanted {
@@ -103,25 +102,31 @@ record Fields(Place place, LandCover cover, double base, Optional<Canopy> canopy
         return grown;
     }
 
-    /** The tree of one square, where it has trees. */
+    /** The trees of one square, where it has trees. */
     private void wooded(final List<Grown> grown, final DoubleBinaryOperator high, final int column, final int row) {
-        final double east = (column + 0.5) * APART - place.wide() / 2;
-        final double north = (row + 0.5) * APART - place.deep() / 2;
-        final Cover here = cover.at(place.north(north), place.east(east));
-        if (here == Cover.TREES || here == Cover.MANGROVE) {
-            final Chance chance = new Chance(column, row);
-            tree(grown, high, (east + chance.share(8) * 6 - 3) * 100, (north + chance.share(16) * 6 - 3) * 100, chance);
+        final Cover here = cover.at(place.north((row + 0.5) * APART - place.deep() / 2), place.east((column + 0.5)
+                * APART - place.wide() / 2));
+        final Woodland woods = place.covering().woods();
+        final int aside = woods.aside();
+        final double part = APART / aside;
+        for (int one = 0; (here == Cover.TREES || here == Cover.MANGROVE) && one < aside * aside; one++) {
+            final Chance chance = new Chance(column * aside + one % aside, row * aside + one / aside);
+            if (chance.share(56) <= woods.stands()) {
+                final double east = column * APART + (one % aside + 0.5) * part - place.wide() / 2;
+                final double north = row * APART + (one / aside + 0.5) * part - place.deep() / 2;
+                final double off = OFF * part;
+                tree(grown, high, (east + chance.share(8) * 2 * off - off) * 100, (north + chance.share(16) * 2 * off
+                        - off) * 100, chance);
+            }
         }
     }
 
-    /** A tree at a spot, where the land is not too steep for one: a conifer the likelier the higher. */
+    /** A tree at a spot, where the land is not too steep for one, of a sort its woods have so high up. */
     private void tree(final List<Grown> grown, final DoubleBinaryOperator high, final double across,
                       final double along, final Chance chance) {
         if (facing(high, across, along).up() >= CLIFF) {
             final double up = high.applyAsDouble(across, along);
-            final double conifers = Math.clamp(0.12 + 0.75 * (base + up / 100 - LOW) / (HIGH - LOW), 0.12, 0.87);
-            final Growing sort = chance.share(40) < conifers ? Growing.CONIFER : chance.share(48) < 0.4
-                    ? Growing.PALE_BROADLEAF : Growing.BROADLEAF;
+            final Growing sort = place.covering().woods().sort(base + up / 100, chance);
             final double sized = canopy.map(trees -> Math.max(LEAST, trees.tree(across, along)) * (SHORTEST + TALLER
                     * chance.share(32)) / sort.high()).orElse(0.75 + chance.share(
                             32) * 0.55);

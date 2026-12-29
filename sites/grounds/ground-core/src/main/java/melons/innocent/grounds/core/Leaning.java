@@ -15,10 +15,35 @@ import java.util.List;
  */
 record Leaning(Relief land, Spot origin, Surface top) {
 
+    /** How near its edge a spot of the surface is on it, in centimetres. */
+    private static final double NEAR = 0.01;
+
     /** Which way the surface faces there with nothing dug in it. */
     Spot leaning(final double across, final double along) {
-        return land.faces(origin.across() + across, origin.along() + along).orElseGet(() -> top.leaning(across,
-                along));
+        return land.faces(origin.across() + across, origin.along() + along).orElseGet(() -> onTheEdge(across, along)
+                ? beyond(across, along) : top.leaning(across, along));
+    }
+
+    /** Whether it is where the surface ends, on land whose heights are had from elsewhere and go on beyond it. */
+    private boolean onTheEdge(final double across, final double along) {
+        final Lattice points = top.lattice();
+        final double x = across - points.across();
+        final double z = along - points.along();
+        return land.heights().isPresent() && (Math.min(x, z) < NEAR || x > (points.columns() - 1) * points.wide() - NEAR
+                || z > (points.rows() - 1) * points.deep() - NEAR);
+    }
+
+    /**
+     * Which way it faces there by how high the land is a point further to every side, as the surface has it of its own
+     * points anywhere within it: so the next tile, whose edge it is too, has it facing the same.
+     */
+    private Spot beyond(final double across, final double along) {
+        final double x = origin.across() + across;
+        final double z = origin.along() + along;
+        final double wide = top.lattice().wide();
+        final double deep = top.lattice().deep();
+        return new Spot((land.natural(x - wide, z) - land.natural(x + wide, z)) / (2 * wide), 1, (land.natural(x, z
+                - deep) - land.natural(x, z + deep)) / (2 * deep)).unit();
     }
 
     /**

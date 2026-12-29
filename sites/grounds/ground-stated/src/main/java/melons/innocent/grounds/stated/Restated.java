@@ -6,6 +6,7 @@ import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Housed;
+import melons.innocent.grounds.core.Lakes;
 import melons.innocent.grounds.core.Still;
 import melons.innocent.grounds.core.Woods;
 import melons.innocent.grounds.real.Covering;
@@ -45,6 +46,11 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
             return upward >= GENTLE ? Ground.SCREE : Ground.ROCK;
         }
         return covered(heights.cover(across, along, high, upward), base + high / 100, upward);
+    }
+
+    @Override
+    public Ground ofItsRock(final Ground covers) {
+        return heights.ofItsRock(covers);
     }
 
     @Override
@@ -171,6 +177,11 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
     @Override
     public List<Still.Lying> waters(final DoubleBinaryOperator high) {
         return lying(heights.waters(high));
+    }
+
+    @Override
+    public Optional<Lakes> lakes() {
+        return heights.lakes();
     }
 
     @Override

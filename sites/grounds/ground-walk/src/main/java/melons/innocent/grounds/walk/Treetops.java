@@ -29,6 +29,11 @@ record Treetops(Heights land, Woods stands) implements Heights {
     }
 
     @Override
+    public Ground ofItsRock(final Ground covers) {
+        return land.ofItsRock(covers);
+    }
+
+    @Override
     public Ground cover(final double high, final double upward) {
         return land.cover(high, upward);
     }

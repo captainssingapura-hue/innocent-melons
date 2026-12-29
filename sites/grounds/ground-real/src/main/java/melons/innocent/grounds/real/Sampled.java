@@ -5,7 +5,6 @@ import java.util.function.DoubleBinaryOperator;
 import java.util.List;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
-import melons.innocent.grounds.core.Snowfall;
 import melons.innocent.grounds.core.Woods;
 
 import java.util.Optional;
@@ -23,33 +22,23 @@ public final class Sampled implements Heights {
     private final int rows;
     private final double apart;
     private final double wide;
-    /** How much upward a slope must face to keep trees on it, and to keep grass, earth or scree. */
-    private static final double CLIFF = 0.5;
-    private static final double STEEP = 0.62;
-
     private final double deep;
     private final double base;
     private final float[] high;
     private final double most;
     private final Covering covering;
-    private final BareRock rock;
     private final Place place;
     private final LandCover seen = new LandCover();
-    private final Edged edged;
     private final Optional<Canopy> canopy;
     /** Whether the woods are bare: what lies under them is what fell from them, and no canopy. */
     private final boolean bare = "winter".equals(System.getProperty("land.growth.woods"));
-    private final boolean mapped = !"rule".equals(System.getProperty("land.cover"));
-    /** Whether snow lies: then all that is not too steep for it is under snow, but where there is water. */
-    private final boolean snowed = new Snowfall().lies();
+    private final Covers covers;
 
     /** The heights of {@code place}, a point every {@code apart} centimetres, read from {@code elevation} now. */
     public Sampled(final Place place, final double apart, final Elevation elevation) {
         this.apart = apart;
         this.covering = place.covering();
-        this.rock = new BareRock(covering.stone());
         this.place = place;
-        this.edged = new Edged(place, seen);
         this.wide = place.wide() * 100;
         this.deep = place.deep() * 100;
         this.columns = (int) Math.round(wide / apart) + 1;
@@ -71,6 +60,7 @@ public final class Sampled implements Heights {
         }
         this.base = 1_000 * Math.floor(least / 1_000);
         this.most = top;
+        this.covers = new Covers(place, seen, base, bare);
         this.high = new float[metres.length];
         for (int point = 0; point < metres.length; point++) {
             high[point] = (float) ((metres[point] - base) * 100);
@@ -84,13 +74,17 @@ public final class Sampled implements Heights {
      */
     private Optional<Tallness> tallness(final float[] metres) {
         final TreeHeights trees = new TreeHeights();
-        if (mapped && trees.had(place)) {
+        if (mapped() && trees.had(place)) {
             return Optional.of(new MappedTallness(place, trees));
         }
-        final boolean ruled = mapped && !bare && "rule".equals(System.getProperty("land.woods", grows() ? "rule"
+        final boolean ruled = mapped() && !bare && "rule".equals(System.getProperty("land.woods", grows() ? "rule"
                 : "none"));
         return ruled && seen.had(place.north(), place.east()) ? Optional.of(new RuledTallness(covering.trees(), (east,
                 north) -> between(metres, east * 100, north * 100))) : Optional.empty();
+    }
+
+    private boolean mapped() {
+        return !"rule".equals(System.getProperty("land.cover"));
     }
 
     /** Whether it is the heights of {@code other}, all of it and no more. */
@@ -137,7 +131,7 @@ public final class Sampled implements Heights {
 
     @Override
     public Ground cover(final double over, final double upward) {
-        return covering.cover(base + over / 100, upward);
+        return covers.at(over, upward);
     }
 
     /**
@@ -155,7 +149,7 @@ public final class Sampled implements Heights {
 
     /** The water the land-cover map marks, alone. */
     public List<Still.Lying> standing(final DoubleBinaryOperator high) {
-        return mapped ? new SeenWaters(place, seen).waters(high) : List.of();
+        return mapped() ? new SeenWaters(place, seen).waters(high) : List.of();
     }
 
     /** The rivers and streams the map of the world has, alone. */
@@ -176,7 +170,7 @@ public final class Sampled implements Heights {
     }
 
     private boolean housed() {
-        return mapped && !"false".equals(System.getProperty("land.houses"));
+        return mapped() && !"false".equals(System.getProperty("land.houses"));
     }
 
     /**
@@ -190,7 +184,7 @@ public final class Sampled implements Heights {
 
     @Override
     public boolean grows() {
-        return mapped && Boolean.parseBoolean(System.getProperty("land.growth", Boolean.toString(place.wide() * place
+        return mapped() && Boolean.parseBoolean(System.getProperty("land.growth", Boolean.toString(place.wide() * place
                 .deep() <= 64e6)));
     }
 
@@ -206,8 +200,8 @@ public final class Sampled implements Heights {
 
     /** Whether anything low grows on what covers a spot: not on bare rock, nor under snow. */
     private boolean bears(final double across, final double along, final double over, final double upward) {
-        final Ground covers = cover(across, along, over, upward);
-        return covers != Ground.ROCK && covers != Ground.SNOW;
+        final Ground there = cover(across, along, over, upward);
+        return there != Ground.ROCK && there != Ground.SNOW;
     }
 
     /** Its woods, where it is known how tall they are; none in winter, whose bare woods are drawn otherwise. */
@@ -216,35 +210,15 @@ public final class Sampled implements Heights {
         return bare ? Optional.empty() : canopy.map(known -> new MappedWoods(known, fields()));
     }
 
-    /**
-     * What covers the very spot, as the land-cover map has it where its file is in the cache, its edges made to wander
-     * as they do on the ground: forest where it has
-     * trees, grass where grass or shrub, earth where crops, scree where it is bare, built on or water, snow where
-     * snow; and bare rock wherever the land is too steep for any of it, or where its kind of rock stands bare. Where
-     * the map says nothing, or {@code -Dland.cover=rule}, by height and steepness, and by its rock again.
-     */
+    /** What covers the very spot: as the land-cover map has it, and its rock ({@link Covers}). */
     @Override
     public Ground cover(final double across, final double along, final double over, final double upward) {
-        final Cover said = mapped ? edged.at(across, along) : Cover.NONE;
-        if (snowed && said != Cover.NONE && said != Cover.WATER) {
-            return upward >= (said == Cover.TREES || said == Cover.MANGROVE ? CLIFF : STEEP) ? Ground.SNOW
-                    : Ground.ROCK;
-        }
-        final Ground covers = covered(said, over, upward);
-        final boolean slope = covers == Ground.FOREST || covers == Ground.GRASS || covers == Ground.SCREE;
-        return slope && said != Cover.BUILT && said != Cover.WATER && said != Cover.WETLAND && rock.at(across, along,
-                upward, covers == Ground.FOREST, this::high) ? Ground.ROCK : covers;
+        return covers.at(across, along, over, upward, this::high);
     }
 
-    /** What covers a spot the map has as {@code said}, but for where its rock stands bare. */
-    private Ground covered(final Cover said, final double over, final double upward) {
-        return switch (said) {
-            case NONE -> cover(over, upward);
-            case TREES, MANGROVE -> upward >= CLIFF ? bare ? Ground.SOIL : Ground.FOREST : Ground.ROCK;
-            case GRASS, SHRUB, WETLAND -> upward >= STEEP ? Ground.GRASS : Ground.ROCK;
-            case CROPS -> upward >= STEEP ? Ground.SOIL : Ground.ROCK;
-            case SNOW -> Ground.SNOW;
-            case BARE, BUILT, WATER, MOSS -> upward >= STEEP ? Ground.SCREE : Ground.ROCK;
-        };
+    /** Its rock, and what falls from it, as the kind of rock it is said to be of. */
+    @Override
+    public Ground ofItsRock(final Ground what) {
+        return covering.stone().of(what);
     }
 }

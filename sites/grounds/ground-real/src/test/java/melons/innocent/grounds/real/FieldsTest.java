@@ -65,6 +65,29 @@ class FieldsTest {
                 == Growing.FLOWERS), "nothing under bare trees, and nothing flowers");
     }
 
+    /** The same valley, were its woods those of the inner Alps: what trees it has if all of it lay so high. */
+    private Map<Growing, Integer> alpine(final double sea) {
+        final Place alps = new Place("valley", place.north(), place.east(), 4_000, 4_000, new Covering(9_999, 3_500,
+                3_300, Stone.UNSAID, Woodland.ALPINE));
+        final Map<Growing, Integer> counted = new EnumMap<>(Growing.class);
+        new Fields(alps, cover, sea).trees(0, 0, 200_000, (across, along) -> 0).forEach(one -> counted.merge(one.sort(),
+                1, Integer::sum));
+        return counted;
+    }
+
+    @Test
+    void alpineWoodsAreSpruceWithMoreLarchTheHigherAndStandCloser() {
+        Assumptions.assumeTrue(cover.had(place.north(), place.east()), "the land-cover file is not in the cache");
+        final Map<Growing, Integer> low = alpine(1_300);
+        final Map<Growing, Integer> high = alpine(2_300);
+        assertEquals(Set.of(Growing.SPRUCE, Growing.LARCH), low.keySet());
+        final double all = low.get(Growing.SPRUCE) + low.get(Growing.LARCH);
+        assertEquals(0.10, low.get(Growing.LARCH) / all, 0.02);
+        assertEquals(0.55, high.get(Growing.LARCH) / all, 0.02);
+        final long others = new Fields(place, cover, 1_300).trees(0, 0, 200_000, (across, along) -> 0).size();
+        assertEquals(3, all / others, 0.1, "three where another wood has one");
+    }
+
     @Test
     void aFieldsCropGoesByItsShare() {
         final LowPlants fields = new Fields(place, cover, 0).low();

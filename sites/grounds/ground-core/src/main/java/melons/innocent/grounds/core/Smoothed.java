@@ -1,7 +1,5 @@
 package melons.innocent.grounds.core;
 
-import java.util.function.DoubleBinaryOperator;
-import java.util.List;
 import melons.innocent.core.motion.Spot;
 
 import java.util.Optional;
@@ -28,7 +26,7 @@ import java.util.Optional;
  * <p>Between points it is a bicubic Hermite patch: so it passes exactly through every point, and its height and
  * slope are continuous everywhere. It is worked out once, when it is made; asking it is then a few reads and sums.
  */
-public final class Smoothed implements Heights {
+public final class Smoothed implements Overlaid {
 
     private final Heights data;
     /** Flanks gentler than this, a climb for a way along, meet in a round top; steeper than the other, in an edge. */
@@ -216,50 +214,8 @@ public final class Smoothed implements Heights {
     }
 
     @Override
-    public Ground cover(final double over, final double upward) {
-        return data.cover(over, upward);
-    }
-
-    @Override
-    public Ground cover(final double across, final double along, final double over, final double upward) {
-        return data.cover(across, along, over, upward);
-    }
-
-    @Override
-    public List<Still.Lying> waters(final DoubleBinaryOperator high) {
-        return data.waters(high);
-    }
-
-    @Override
-    public List<Housed> houses(final DoubleBinaryOperator high) {
-        return data.houses(high);
-    }
-
-    @Override
-    public List<Housed> houses(final double across, final double along, final double reach,
-                               final DoubleBinaryOperator high) {
-        return data.houses(across, along, reach, high);
-    }
-
-    @Override
-    public List<Grown> grown(final DoubleBinaryOperator high) {
-        return data.grown(high);
-    }
-
-    @Override
-    public Optional<Woods> woods() {
-        return data.woods();
-    }
-
-    @Override
-    public boolean grows() {
-        return data.grows();
-    }
-
-    @Override
-    public List<Grown> grown(final double across, final double along, final double reach,
-                             final DoubleBinaryOperator high) {
-        return data.grown(across, along, reach, high);
+    public Heights land() {
+        return data;
     }
 
     /** The square of four points a spot is over, and how far across it the spot is each way, of one. */

@@ -1,5 +1,7 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.core.Ground;
+
 import java.util.function.DoubleBinaryOperator;
 
 /**
@@ -25,13 +27,13 @@ record BareRock(Stone stone) {
     private static final double BROADLY = 0.6;
 
     /**
-     * Whether it is bare at a spot that faces so much upward, of one, of a land as high as {@code high} says; under
-     * {@code woods}, or on open ground.
+     * Whether it is bare at a spot that faces so much upward, of one, of a land as high as {@code high} says, where
+     * else there would be {@code covers}: woods, grass, or its own scree.
      */
-    boolean at(final double across, final double along, final double upward, final boolean woods,
+    boolean at(final double across, final double along, final double upward, final Ground covers,
                final DoubleBinaryOperator high) {
         final double steep = Math.toDegrees(Math.acos(Math.clamp(upward, 0, 1)));
-        final double bares = stone.bares(woods);
+        final double bares = stone.bares(covers);
         if (steep <= bares - SHAPED - CHANCED) {
             return false;
         }
