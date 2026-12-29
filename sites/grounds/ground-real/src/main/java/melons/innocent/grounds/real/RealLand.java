@@ -5,6 +5,8 @@ import melons.innocent.grounds.core.Dug;
 import melons.innocent.grounds.core.Pool;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Smoothed;
+import melons.innocent.grounds.core.lakes.Basin;
+import melons.innocent.grounds.core.lakes.Laked;
 import melons.innocent.grounds.walk.Stacked;
 
 import java.util.List;
@@ -27,6 +29,8 @@ public record RealLand(Place place, Sampled heights, Heights shape, List<Lake> l
 
     private static final double TILE = 100_000;
     private static final double APART = 3_125;
+    /** How many times nearer the points of a country's own survey are kept than those: 1.95 m apart. */
+    private static final double SURVEYED = 16;
 
     public RealLand {
         lakes = List.copyOf(lakes);
@@ -43,6 +47,21 @@ public record RealLand(Place place, Sampled heights, Heights shape, List<Lake> l
         final List<Dug> all = new java.util.ArrayList<>(cut);
         all.addAll(more);
         return new RealLand(place, heights, shape, lakes, all);
+    }
+
+    /** The same land as finely as its country has surveyed it, wherever the cache has a file of that. */
+    public RealLand refined() {
+        return new RealLand(place, heights, new FineSurveys().in(shape, place, heights.base(), APART / SURVEYED), lakes,
+                cut);
+    }
+
+    /**
+     * The same land with the {@code sounded} lakes in its shape, as many as the map of its waters has: each with its
+     * own shore, its water level, and a bed.
+     */
+    public RealLand laked(final List<Sounded> sounded) {
+        final List<Basin> basins = sounded.stream().flatMap(lake -> lake.in(place, shape).stream()).toList();
+        return basins.isEmpty() ? this : new RealLand(place, heights, new Laked(shape, basins), lakes, cut);
     }
 
     public RealLand() {

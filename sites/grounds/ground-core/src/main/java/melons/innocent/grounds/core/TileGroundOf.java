@@ -45,6 +45,7 @@ public record TileGroundOf(Attribute relief, Attribute at, boolean piecewise) im
         }
         final Bounds box = new Bounds(new Spot(0, 0, 0), new Spot(size, size, size));
         final boolean full = surface.reach(over).least().up() >= size;
-        return new Pieces(box, List.of(full ? new Piece(box, Ground.ROCK) : new Piece(box, Ground.ROCK, surface)));
+        final Ground rock = land.ofItsRock(Ground.ROCK);
+        return new Pieces(box, List.of(full ? new Piece(box, rock) : new Piece(box, rock, surface)));
     }
 }

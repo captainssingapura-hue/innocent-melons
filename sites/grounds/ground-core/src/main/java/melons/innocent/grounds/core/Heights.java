@@ -29,11 +29,24 @@ public interface Heights extends Scalar {
     }
 
     /**
+     * {@code covers}, of the rock the land is of: whoever says where rock and its scree lie need not know what rock it
+     * is, and says ROCK and SCREE; here they are of that rock. As it is, unless the heights know their rock.
+     */
+    default Ground ofItsRock(final Ground covers) {
+        return covers;
+    }
+
+    /**
      * Still water the heights know of that no bed is dug for, as sheets lying where {@code high} says the land is:
      * none, unless the heights say so.
      */
     default List<Still.Lying> waters(final DoubleBinaryOperator high) {
         return List.of();
+    }
+
+    /** The lakes whose beds are in the heights themselves, where there are any: none, unless the heights say so. */
+    default Optional<Lakes> lakes() {
+        return Optional.empty();
     }
 
     /**

@@ -47,6 +47,18 @@ class PlantMockTest {
         }
     }
 
+    @Test
+    void aSpruceIsSlimmerThanALarchAndEitherThanABroadleafAsHigh() {
+        final double spruce = wide(Growing.SPRUCE);
+        final double larch = wide(Growing.LARCH);
+        assertTrue(spruce < larch && larch < 0.6 * wide(Growing.BROADLEAF), spruce + " " + larch);
+    }
+
+    /** How far out one reaches, of how high it is. */
+    private double wide(final Growing tree) {
+        return most(new PlantMock(tree.sheet()).near(), point -> Math.hypot(point.x(), point.z())) / tree.high();
+    }
+
     /** Laid side by side, or end for end, two patches of a field are one: their rows meet and none is left out. */
     @Test
     void aFieldHasNoSeams() {

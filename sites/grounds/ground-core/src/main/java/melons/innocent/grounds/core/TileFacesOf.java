@@ -163,7 +163,7 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
             final Spot faces = faced.facing(one.across(), one.along());
             final Spot facing = faced.facing(other.across(), other.along());
             final Ground cover = skirt ? faced.covered(List.of(one, other), level + (one.up() + other.up()) / 2,
-                    Math.min(faces.up(), facing.up())) : Ground.ROCK;
+                    Math.min(faces.up(), facing.up())) : land.ofItsRock(Ground.ROCK);
             covered.computeIfAbsent(cover, ground -> new ArrayList<>()).add(new Patch(List.of(new Spot(one.across(),
                     under, one.along()), new Spot(other.across(), beneath, other.along()), new Spot(other.across(),
                     second, other.along()), new Spot(one.across(), first, one.along())), skirt ? List.of(outward(faces,

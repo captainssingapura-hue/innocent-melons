@@ -57,12 +57,19 @@ public record Relief(double side, double deep, double tile, double apart, double
 
     /** What covers the land where it is so high and faces so much upward: grass where gentle, rock where steep. */
     public Ground cover(final double high, final double upward) {
-        return heights.map(had -> had.cover(high, upward)).orElse(upward >= GENTLE ? Ground.GRASS : Ground.ROCK);
+        return ofItsRock(heights.map(had -> had.cover(high, upward)).orElse(upward >= GENTLE ? Ground.GRASS
+                : Ground.ROCK));
     }
 
     /** What covers the land at a spot of it, so far across and along: as its heights say of the very spot. */
     public Ground cover(final double across, final double along, final double high, final double upward) {
-        return heights.map(had -> had.cover(across, along, high, upward)).orElseGet(() -> cover(high, upward));
+        return heights.map(had -> ofItsRock(had.cover(across, along, high, upward))).orElseGet(() -> cover(high,
+                upward));
+    }
+
+    /** {@code covers} as it is of the rock the land is of. */
+    public Ground ofItsRock(final Ground covers) {
+        return heights.map(had -> had.ofItsRock(covers)).orElse(covers);
     }
 
     /** How much upward the land faces at least, to be gentle enough for grass. */

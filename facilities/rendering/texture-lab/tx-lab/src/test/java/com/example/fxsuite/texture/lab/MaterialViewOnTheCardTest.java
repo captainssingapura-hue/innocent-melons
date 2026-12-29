@@ -236,7 +236,7 @@ class MaterialViewOnTheCardTest {
         final List<Shape> knoll = List.of(Shape.KNOLL);
         final List<Material> grounds = List.of(new Materials.Turf(), new Materials.Topsoil(), new Materials.Sand(),
                 new Materials.Gravel(), new Materials.Bedrock(), new Materials.Mud(),
-                new Materials.ForestFloor());
+                new Materials.Dolomite(), new Materials.DolomiteScree(), new Materials.ForestFloor());
         try (Card card = new Card();
              Canvas canvas = card.canvas(1200, 750);
              MaterialView view = new MaterialView(card, laid)) {
@@ -254,7 +254,7 @@ class MaterialViewOnTheCardTest {
                 seen.put(ground.title(), far.at(600, 420));
             }
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say of any of it");
-            assertEquals(7, seen.values().stream().distinct().count(), "no two kinds of ground alike: " + seen);
+            assertEquals(9, seen.values().stream().distinct().count(), "no two kinds of ground alike: " + seen);
         }
     }
 

@@ -256,6 +256,14 @@ Small stones, loose, as a river leaves them or a track is laid with them.
 
 Rock as it lies in the ground, where the soil has gone from it.
 
+## Dolomite
+
+The pale rock the Dolomites are of, as it stands in their walls: light grey, in beds one on another some metres thick, stained darker where water runs down it and yellowish where it has broken off.
+
+## DolomiteScree
+
+What falls from such a wall and lies at its foot: sharp stones of all sizes up to a hand or two, paler than the wall, as they are newly broken.
+
 ## Mud
 
 Earth and water together, soft, at a water's edge or in a hollow.

@@ -50,7 +50,7 @@ public record StatedWalk(String title, RealLand real, String start, Stating stat
         final Place place = real.place();
         final Set<Part> offered = EnumSet.noneOf(Part.class);
         final boolean seen = new LandCover().had(place.north(), place.east());
-        if (seen || !real.lakes().isEmpty()) {
+        if (seen || !real.lakes().isEmpty() || real.shape().lakes().isPresent()) {
             offered.add(Part.LAKES);
         }
         if (seen) {

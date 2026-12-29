@@ -27,7 +27,7 @@ class ShadesTest {
 
     @Test
     void everyLeafOfTheTreeHasASurfaceAndALookIsWrittenFromIt() {
-        assertEquals(64, new Materials().tree().leaves().size());
+        assertEquals(66, new Materials().tree().leaves().size());
         for (final Leaf<?> leaf : new Materials().tree().leaves()) {
             final Surface surface = shades.of((Material) leaf);
             final Look look = new Look(new Laid(), surface);
@@ -48,9 +48,13 @@ class ShadesTest {
     }
 
     private double[] floor(final double covers) {
+        return mean(new Materials.ForestFloor(), covers);
+    }
+
+    private double[] mean(final Material material, final double covers) {
         final double[] mean = new double[3];
         for (int place = 0; place < 200; place++) {
-            final double[] there = new Reckoning(shades.of(new Materials.ForestFloor()).colour().node()).at(new Seen()
+            final double[] there = new Reckoning(shades.of(material).colour().node()).at(new Seen()
                     .sample(new Vec3(3_700.0 * place, 700.0 * place, 5_300.0 * place), covers));
             for (int part = 0; part < 3; part++) {
                 mean[part] += there[part] / 200;
@@ -65,6 +69,16 @@ class ShadesTest {
         final double[] far = floor(400);
         assertTrue(near[0] > near[1] + 0.05 && near[1] > near[2], "brown: " + Arrays.toString(near));
         assertTrue(far[1] > far[0] + 0.05 && far[1] > far[2], "green: " + Arrays.toString(far));
+    }
+
+    @Test
+    void dolomiteIsPalerThanOtherRockAndNoSnowAndItsScreeIsNoDarker() {
+        final double[] rock = mean(new Materials.Dolomite(), 400);
+        final double[] scree = mean(new Materials.DolomiteScree(), 400);
+        assertTrue(rock[1] > 1.2 * mean(new Materials.Bedrock(), 400)[1], "pale: " + Arrays.toString(rock));
+        assertTrue(rock[1] < 0.75 * mean(new Materials.Snow(), 400)[1], "and no snow: " + Arrays.toString(rock));
+        assertTrue(scree[1] > 0.95 * rock[1], "its scree: " + Arrays.toString(scree));
+        assertTrue(rock[0] > rock[2], "a warm grey");
     }
 
     /** Whether a colour is nothing at all: no red, green or blue. */

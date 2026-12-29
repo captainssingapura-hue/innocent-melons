@@ -118,9 +118,9 @@ public final class MappedWaters {
     }
 
     /**
-     * The waters in what the map answered: one to each way or relation that says it is water, read by its own words
-     * and not as a whole. A relation's outline is its first outer way's, a draft's reading: an island in a lake is
-     * not taken out.
+     * The waters in what the map answered: one to each outline or line of a way or relation that says it is water,
+     * read by its own words and not as a whole. A relation's lines are joined into the shores they make; an island in
+     * a lake is not taken out.
      */
     List<Water> read(final String answered) {
         final List<Water> all = new ArrayList<>();
@@ -128,10 +128,12 @@ public final class MappedWaters {
         for (final String thing : map.things()) {
             final Optional<String> running = map.said(thing, "waterway");
             final boolean standing = map.said(thing, "natural").filter("water"::equals).isPresent();
-            final List<At> points = map.points(thing);
-            if ((standing || running.isPresent()) && points.size() >= 2) {
-                all.add(new Water(standing ? Lies.STANDING : Lies.RUNNING, standing ? map.said(thing, "water").orElse("")
-                        : running.get(), map.said(thing, "name").map(map::unescaped).orElse(""), points));
+            final String name = map.said(thing, "name").map(map::unescaped).orElse("");
+            if (standing) {
+                final String sort = map.said(thing, "water").orElse("");
+                map.outlines(thing).forEach(shore -> all.add(new Water(Lies.STANDING, sort, name, shore)));
+            } else if (running.isPresent() && map.points(thing).size() >= 2) {
+                all.add(new Water(Lies.RUNNING, running.get(), name, map.points(thing)));
             }
         }
         return all;

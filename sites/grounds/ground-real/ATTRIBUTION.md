@@ -27,3 +27,17 @@ OpenStreetMap's data is © OpenStreetMap contributors, available under the Open 
 ## Land cover
 
 What covers the ground of a real place may be read from ESA WorldCover 10 m 2021 v200, kept in a cache outside this repository and never in it. It is © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium, and is offered under the Creative Commons Attribution 4.0 International licence. This notice is written from memory of its terms and its download page, and is to be checked against them before anything made from the data is given to anyone.
+
+## The heights of trees
+
+How high the trees of a real place are may be read from the ETH Global Canopy Height map for 2020, by Lang, Jetz, Schindler and Wegner of ETH Zurich, kept in a cache outside this repository and never in it. It is offered under the Creative Commons Attribution 4.0 International licence. This too is written from memory and is to be checked before anything made from the data is given to anyone.
+
+## Waters and shores
+
+The outlines of a place's lakes and rivers come from **OpenStreetMap**, as its peaks' names do and on the same terms, and are kept in a cache outside this repository.
+
+## Heights a country has surveyed itself
+
+Where the cache has them, a place's heights are taken from its country's own survey (`~/.innocent-melons/elevation/<whose>-dtm-<how fine>`, or wherever `-Dsurveys.cache=` says). None of that data is in this repository. So far there is one:
+
+- **South Tyrol**, `bolzano-dtm-2.5m`: the digital terrain model at 2.5 m of the Autonomous Province of Bolzano, from its open geodata catalogue (`https://geonetwork1.civis.bz.it/geonetwork/srv/api/records/p_bz:Elevation:DigitalTerrainModel-2.5m`), which offers it under CC0.

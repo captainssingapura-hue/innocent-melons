@@ -32,6 +32,14 @@ public enum Growing {
     CONIFER(new Plants.Tree(), "Conifer", "A fir or a spruce, of no species in particular: a trunk under two cones.",
             new Standing(new Trunk(220, 22, 1_000, new Vec3(0.34, 0.26, 0.18)), new Crown.Cones(List.of(new Crown.Cone(
                     180, 320, 820), new Crown.Cone(620, 230, 1_450)), new Vec3(0.12, 0.30, 0.18)))),
+    SPRUCE(new Plants.Tree(), "Spruce", "Slim and dark, branched nearly to the ground, as one stands in a high wood.",
+            new Standing(new Trunk(600, 21, 1_100, new Vec3(0.36, 0.30, 0.25)), new Crown.Cones(List.of(new Crown.Cone(
+                    220, 290, 1_150), new Crown.Cone(780, 235, 1_680), new Crown.Cone(1_320, 160, 2_200)),
+                    new Vec3(0.17, 0.34, 0.20)))),
+    LARCH(new Plants.Tree(), "Larch", "Light green and open, its trunk seen between its branches, as in summer.",
+            new Standing(new Trunk(1_700, 22, 1_100, new Vec3(0.42, 0.31, 0.24)), new Crown.Cones(List.of(
+                    new Crown.Cone(480, 320, 900), new Crown.Cone(880, 285, 1_270), new Crown.Cone(1_250, 215, 1_620),
+                    new Crown.Cone(1_560, 130, 2_000)), new Vec3(0.38, 0.52, 0.24)))),
 
     SHRUBS(new Plants.Shrub(), "Shrubs", "A patch of low bushes with grass between them.",
             new Wild(250, List.of(new Strewn(Form.BUSHES, 1, 0, 3, 55, 110, new Vec3(0.30, 0.42, 0.20)),
