@@ -14,6 +14,14 @@ public interface Massed extends Scalar {
     /** Its solids, each a part with no parts of its own. */
     List<Umbrella> solids();
 
+    /**
+     * What stands up on it and bars whoever goes along it, a barrier beside a road: none of {@link #solids}, for it is
+     * run into and not gone on, and is a thing of its own in a scene.
+     */
+    default List<Umbrella.Fitted> barring() {
+        return List.of();
+    }
+
     /** The same, each as it lies in the thing's own frame: turned, where its box then fits it more closely. */
     default List<Umbrella.Fitted> lengths() {
         return solids().stream().map(one -> new Umbrella.Fitted(new Frame(), one)).toList();

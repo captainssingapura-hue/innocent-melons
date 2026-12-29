@@ -5,6 +5,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 
@@ -18,6 +19,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * another; and they agree, since there is room on every top and none just under it.
  */
 class StandingTest {
+
+    @Test
+    void whoStandsOnTheJoinOfTwoAndByRoundingInNeithersBoxIsStillOnThem() {
+        final double hair = 1e-11;
+        final Bounds box = new Bounds(new Spot(-100, -20, -100), new Spot(100, 0, 100));
+        final Standing one = new Standing(new Path("one"), new Boxed(box), new Frame(), box);
+        for (final Spot over : List.of(new Spot(100 + hair, 0, 7), new Spot(-100 - hair, 0, 7), new Spot(7, 0, 100
+                + hair), new Spot(7, 0, -100 - hair))) {
+            assertEquals(0, one.top(over.across(), over.along(), 50, 100).orElseThrow().high(), 0.01);
+        }
+    }
 
     private final Random chance = new Random(17);
     private final Spiral ramp = new Spiral(540, 860, 25, 350, 2.25);

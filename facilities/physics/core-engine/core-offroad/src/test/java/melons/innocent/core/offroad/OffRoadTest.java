@@ -6,6 +6,7 @@ import melons.innocent.core.scene.Scene;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** That a vehicle off the road does what one does: stands, falls, climbs, stops, tips over and is stopped. */
@@ -136,6 +137,69 @@ class OffRoadTest {
             // its nose is 0.72 before its front axle
             assertEquals(29.95 - 0.72, furthest, 0.06, "at " + fast);
         }
+    }
+
+    @Test
+    void aPostNoCornerOfItComesToStopsIt() {
+        final Scene scene = Driven.box(Driven.level(), "post", new Spot(0.03, 2, 0.03), new Spot(0.3, 2, 30),
+                new Turn(), false);
+        final Driven it = new Driven(scene, 1, NOUGHT, new Turn()).told(new Asked(), 0.1).going(new Spot(0, 0, 25));
+        for (int k = 0; k < 240; k++) {
+            it.told(new Asked(), 1.0 / Driven.RATE);
+            final Spot own = it.now().moves().turned().back().turned(new Spot(0.3, 0.8, 30).minus(it.now().nought()));
+            assertFalse(Math.abs(own.across()) < 0.9 && own.along() < 0.65 && own.along() > -3.6,
+                    () -> "in it at " + own);
+        }
+        assertTrue(it.now().speed() < 5, () -> "at " + it.now().speed());
+    }
+
+    @Test
+    void spunBesideAWallItsTailStrikesThatAndIsNotInIt() {
+        final Scene scene = Driven.box(Driven.level(), "wall", new Spot(0.2, 2, 50), new Spot(-1.4, 2, 0), new Turn(),
+                false);
+        final Driven it = new Driven(scene, 0.2, NOUGHT, new Turn()).told(new Asked(), 0.1).going(NOUGHT, new Spot(0,
+                3, 0));
+        double hardest = 0;
+        double furthest = 0;
+        for (int k = 0; k < 240; k++) {
+            it.told(new Asked(), 1.0 / Driven.RATE);
+            hardest = Math.max(hardest, it.why().struck());
+            for (final double along : new double[] {0.72, -3.65}) {
+                furthest = Math.min(furthest, it.now().nought().plus(it.now().moves().turned().turned(new Spot(-0.95,
+                        0.8, along))).across());
+            }
+        }
+        assertTrue(hardest > 1_000 && furthest > -1.22, "struck at " + hardest + ", as far as " + furthest);
+    }
+
+    @Test
+    void comeAtAWallAslantItGlancesOffAndGoesOnAlongItPastAllItsJoins() {
+        Scene scene = Driven.level();
+        for (int length = 0; length < 60; length++) {
+            scene = Driven.box(scene, "wall " + length, new Spot(0.2, 0.6, 0.9), new Spot(3, 0.6, length * 1.8),
+                    new Turn(), false);
+        }
+        final Turn aslant = new Turn(new Spot(0, 1, 0), Math.toRadians(8));
+        final Driven it = new Driven(scene, 1, NOUGHT, aslant).told(new Asked(), 0.1).going(new Spot(0, 0, 22));
+        double slowest = 22;
+        for (int k = 0; k < 300; k++) {
+            it.told(new Asked(0.2, 0, 0, 0), 1.0 / Driven.RATE);
+            slowest = Math.min(slowest, it.now().moves().goes().along());
+        }
+        final double went = slowest;
+        // what it had into the wall is gone, and what the two rub on that: a tenth and half as much again
+        assertTrue(went > 14, () -> "slowed to " + went);
+        assertTrue(it.now().nought().across() < 2);
+    }
+
+    @Test
+    void rolledOverOnLandItComesToLieOnThatAndNotInIt() {
+        final Driven it = new Driven(Driven.waved(0.3, 14), 1, new Spot(0, 1, 0), new Turn()).going(new Spot(6, 0, 0),
+                new Spot(0, 0, -6)).told(BRAKED, 8);
+        assertTrue(it.now().moves().goes().length() < 0.1, () -> it.now().moves().toString());
+        final Spot at = it.now().moves().at();
+        final double land = 0.3 * Math.sin(2 * Math.PI * at.along() / 14);
+        assertTrue(at.up() - land > 0.5 && at.up() - land < 1.3, () -> at + " over " + land);
     }
 
     @Test

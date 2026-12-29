@@ -75,18 +75,22 @@ record Dressed(Breadth top, Dressing dressing, CarrierType on, double thick, dou
                 .right()).raised(-thick);
     }
 
+    /** All of it as it is met: what is gone on, and, along that, its barriers, which are run into. */
     Mass solid() {
         final List<List<Cast>> casts = new ArrayList<>();
         pavement().getFirst().casts().forEach(some -> casts.add(new ArrayList<>(some)));
         final List<List<List<Cast>>> more = new ArrayList<>(pavement().stream().skip(1).map(Slab::casts).toList());
         more.addAll(kerbs().stream().map(Slab::casts).toList());
-        guards().forEach(guard -> more.add(guard.casts()));
         for (final List<List<Cast>> one : more) {
             for (int k = 0; k < casts.size(); k++) {
                 casts.get(k).addAll(one.get(k));
             }
         }
-        return new Mass(top.beside(false), casts);
+        Mass mass = new Mass(top.beside(false), casts);
+        for (final Guarding guard : guards()) {
+            mass = mass.barred(new Mass(top.beside(false), guard.casts()));
+        }
+        return mass;
     }
 
     List<Sheet> faces(final List<Ruling.Line> lines) {

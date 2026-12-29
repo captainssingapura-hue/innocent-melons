@@ -1,7 +1,9 @@
 package melons.innocent.core.offroad;
 
+import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Axle;
+import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Power;
 import melons.innocent.core.vehicles.Sheet;
@@ -29,6 +31,7 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power) {
     private static final double ROUND_ITS_LENGTH = 0.85;
     /** How hard a handbrake holds, as a share of the weight. */
     private static final double HANDBRAKE = 0.6;
+    private static final double CM = 100;
 
     /** Refused, of what is not on wheels, leans on them, or has nothing to drive it. */
     public FromSheet(final Sheet sheet) {
@@ -44,8 +47,14 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power) {
         final Spot least = sheet.least().minus(middle);
         final Spot most = sheet.most().minus(middle);
         return new Build(sheet.weight().mass(), middle, turning(most.minus(least)), corners(middle),
-                new Filling(sheet.blocks(), middle).balls(), on.handling().grip(), power, on.joined(),
+                fills(middle), new Feelers(sheet.blocks(), middle).spots(), on.handling().grip(), power, on.joined(),
                 Math.max(least.length(), most.length()));
+    }
+
+    private melons.innocent.core.collision.Body fills(final Spot middle) {
+        final Spot from = middle.times(CM);
+        return new melons.innocent.core.collision.Body(sheet.blocks().stream().map(Block::bounds).map(box -> new Bounds(
+                box.least().minus(from), box.most().minus(from))).toList());
     }
 
     /** How far behind its nought its middle of mass is, for its axles to share its weight as they do. */

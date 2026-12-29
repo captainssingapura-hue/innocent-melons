@@ -38,6 +38,9 @@ record OffTheRoads(List<Stretch> stretches) {
                 for (final Umbrella.Fitted length : laid.body().solid().lengths()) {
                     roads.entered(laid.name() + " " + piece++, at.outward(length.round()));
                 }
+                for (final Umbrella.Fitted barrier : laid.body().solid().barring()) {
+                    roads.entered(laid.name() + " " + piece++, at.outward(barrier.round()));
+                }
             }
         }
         return all.stream().filter(house -> roads.within(box(house), new While()).isEmpty()).toList();

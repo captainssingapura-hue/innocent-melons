@@ -1,19 +1,15 @@
 package melons.innocent.core.offroad;
 
-import melons.innocent.core.motion.Spot;
-
-import java.util.ArrayList;
 import java.util.List;
 
+import melons.innocent.core.motion.Spot;
+
 /**
- * A vehicle's bodywork against whatever it meets in a tick. What it may meet is looked for once, as the tick begins, as
- * far off as it can come in it; and from then on it is never let through that, step by step, however hard it comes: it
- * is struck back, and rubs. For one tick only, and by one thread.
+ * A vehicle's bodywork kept out of all it has met in a tick: step by step, however hard it comes, it is struck back
+ * from each, and rubs. What it meets is not found here, but told. For one tick only, and by one thread.
  */
 final class Scraping {
 
-    /** How much further than it can come is looked, in metres. */
-    private static final double MORE = 0.05;
     /** How hard bodywork rubs, as a share of how hard it is pushed. */
     private static final double RUBS = 0.5;
     /** How often all of them are gone over in a step, each putting right what the others did. */
@@ -21,30 +17,27 @@ final class Scraping {
     /** How much of what it is in too deep it is let out in a step, how fast at most, and how deep it may be. */
     private static final double OUT = 0.1;
     private static final double FASTEST = 1;
-    private static final double DEEP = 0.005;
+    private static final double DEEP = 0.002;
 
-    /** A ball that may touch: where it is on the vehicle, and the plane it may touch. */
+    /** A spot that may touch, while a step is worked out. */
     private static final class Touch {
 
-        private final Balls ball;
+        private final Met met;
         private final Spot out;
-        private final double plane;
         private Spot at;
         private double room;
         private double pushed;
         private Spot rubbed;
 
-        private Touch(final Balls ball, final Spot out, final double plane) {
-            this.ball = ball;
-            this.out = out;
-            this.plane = plane;
+        private Touch(final Met met) {
+            this.met = met;
+            this.out = met.out();
         }
 
         /** Where it is as the step begins, nothing pushed yet. */
         private void begun(final Body body) {
-            final Spot middle = body.out(ball.at());
-            at = middle.minus(out.times(ball.reach()));
-            room = at.dot(out) - plane;
+            at = body.out(met.own());
+            room = at.dot(out) - met.plane();
             pushed = 0;
             rubbed = new Spot(0, 0, 0);
         }
@@ -77,36 +70,15 @@ final class Scraping {
         }
     }
 
-    private final List<Touch> touches = new ArrayList<>();
+    private final List<Touch> touches;
     private double hardest;
     private int met;
 
-    /** What {@code body}, built so, may meet in {@code seconds} of what is {@code round} it. */
-    Scraping(final Build build, final Body body, final Round round, final double seconds) {
-        final Moves moves = body.moves();
-        final double reach = (moves.goes().length() + moves.spins().length() * build.reach()) * seconds + MORE;
-        looked(build.balls(), body, round, round.pieces(), reach);
+    Scraping(final List<Met> met) {
+        this.touches = met.stream().map(Touch::new).toList();
     }
 
-    /** All of {@code balls} that may touch any of {@code pieces} of what is round it, coming so far as {@code more}. */
-    private void looked(final Balls balls, final Body body, final Round round, final Pieces pieces,
-                        final double more) {
-        final Pieces left = pieces.near(balls.lot(body), more);
-        if (left.none()) {
-            return;
-        }
-        for (final Balls some : balls.within()) {
-            looked(some, body, round, left, more);
-        }
-        if (balls.within().isEmpty()) {
-            final Spot at = body.out(balls.at());
-            for (final Near near : round.near(at, balls.reach() + more)) {
-                touches.add(new Touch(balls, near.out(), at.dot(near.out()) - near.far()));
-            }
-        }
-    }
-
-    /** A step of {@code seconds}: {@code body} kept out of all it may meet. */
+    /** A step of {@code seconds}: {@code body} kept out of all it met. */
     void kept(final Body body, final double seconds) {
         touches.forEach(touch -> touch.begun(body));
         for (int time = 0; time < OVER; time++) {

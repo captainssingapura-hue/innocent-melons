@@ -1,6 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.flight.Below;
+import java.util.List;
 import melons.innocent.core.rest.Gravity;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
@@ -60,7 +61,7 @@ record SetDown(CarRiding riding, Around around, Below below, double along, doubl
 
     private Rough set(final Build build, final Spot at, final Turn turned) {
         // what is round it is gathered before each tick, so nothing is yet
-        return new Rough(build, at, turned, new Gravity().pull() / CM, new Solids(new Scene(), at, 0, any -> new Hold(
-                1, 1, 1, 0, 0, 0)));
+        return new Rough(build, at, turned, new Gravity().pull() / CM, new Solids(new Scene(), List.of(), List
+                .of(), any -> new Hold(1, 1, 1, 0, 0, 0)));
     }
 }

@@ -7,15 +7,19 @@ import melons.innocent.core.step.Event;
 import melons.innocent.core.step.Explained;
 import melons.innocent.core.step.Explaining;
 import melons.innocent.core.tick.Tick;
+import melons.innocent.core.touch.Hold;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * The off-road driving engine. A tick is worked out in small steps, and each of them the same way: each wheel asks what
- * is under it, is pushed up by it and holds on it; springs push the vehicle up; its bodywork is kept out of whatever it
- * meets; what drives and brakes it turns its wheels; and it goes on as all that has it. Nothing in it says whether the
- * vehicle drives, flies, lands or rolls over.
+ * is under it, is pushed up by it and holds on it; springs push the vehicle up; what drives and brakes it turns its
+ * wheels; and it goes on as all that has it. Nothing in it says whether the vehicle drives, flies, lands or rolls over.
+ *
+ * <p>What its bodywork meets is not for it to find. It works its tick out as if nothing were in the way, and the core
+ * looks along the way that would be gone and at how the vehicle turns on it; where that comes to anything, the tick is
+ * worked out again kept out of that, and looked at again, till nothing more is met.
  *
  * @param explaining whether it says what it worked out
  * @param helped     what helps whoever drives
@@ -29,6 +33,10 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
     /** Slower than so many metres and radians a second it stands still; after so long it is let rest. */
     private static final double STILL = 0.003;
     private static final double RESTS = 0.5;
+    /** How often a tick is worked out again at the most, having met more. */
+    private static final int AGAIN = 4;
+    /** How much further than a wheel can come what is round it is gathered, in metres. */
+    private static final double MORE = 0.1;
 
     /** With all that helps, explaining nothing. */
     public OffRoad() {
@@ -45,12 +53,49 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
             return new Explained<>(before, explaining.on() ? new Why.Worked(before.standing(), 0, 0, true)
                     : Why.Unsaid.UNSAID);
         }
-        final int steps = (int) Math.ceil(tick.seconds() / SMALL - 1e-9);
-        final Working working = new Working(before, asked, tick.seconds(), steps);
-        for (int step = 0; step < steps; step++) {
-            working.step(tick.seconds() / steps);
+        final List<Under> under = under(before, tick.seconds());
+        final List<Met> met = new ArrayList<>();
+        Working working = worked(before, asked, tick.seconds(), under, met);
+        for (int again = 0; again < AGAIN; again++) {
+            final List<Met> more = before.round().met(before.build(), before.moves(), working.body.moves()).stream()
+                    .filter(one -> met.stream().noneMatch(one::same)).toList();
+            if (more.isEmpty()) {
+                break;
+            }
+            met.addAll(more);
+            working = worked(before, asked, tick.seconds(), under, met);
         }
         return working.done();
+    }
+
+    /** What is round one wheel for a tick, and how what it stands on holds. */
+    private record Under(Round about, Hold hold) {
+    }
+
+    /** What each wheel may come to, and how it holds: asked once a tick, for it is dear, and changes little. */
+    private List<Under> under(final Rough before, final double seconds) {
+        final Body body = new Body(before.build(), before.moves());
+        final Moves moves = before.moves();
+        final double goes = (moves.goes().length() + moves.spins().length() * before.build().reach()) * seconds + MORE;
+        final List<Under> under = new ArrayList<>();
+        for (int k = 0; k < before.wheels().size(); k++) {
+            final Corner corner = before.build().corners().get(k);
+            final Spot at = corner.at().plus(new Spot(0, before.wheels().get(k).up(), 0));
+            final Round about = before.round().about(body.out(at), corner.round() + goes);
+            under.add(new Under(about, about.tyre(body.out(at.minus(new Spot(0, corner.radius(), 0))))));
+        }
+        return under;
+    }
+
+    /** The whole tick, the bodywork kept out of all it has {@code met}. */
+    private Working worked(final Rough before, final Asked asked, final double seconds, final List<Under> under,
+                           final List<Met> met) {
+        final int steps = (int) Math.ceil(seconds / SMALL - 1e-9);
+        final Working working = new Working(before, asked, seconds, steps, under, met);
+        for (int step = 0; step < steps; step++) {
+            working.step(seconds / steps);
+        }
+        return working;
     }
 
     /** One tick being worked out. */
@@ -60,12 +105,14 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
         private final Asked asked;
         private final Body body;
         private final List<Rolling> wheels = new ArrayList<>();
+        private final List<Under> under;
         private final Scraping scraping;
         private final double steered;
         private final double steering;
         private double by;
 
-        private Working(final Rough before, final Asked asked, final double seconds, final int steps) {
+        private Working(final Rough before, final Asked asked, final double seconds, final int steps,
+                        final List<Under> under, final List<Met> met) {
             this.before = before;
             this.asked = asked;
             this.body = new Body(before.build(), before.moves());
@@ -73,13 +120,11 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
             this.steered = by + Math.clamp(asked.steer() - by, -STEERS * seconds, STEERS * seconds);
             this.steering = (steered - by) / steps;
             for (int k = 0; k < before.wheels().size(); k++) {
-                final Corner corner = before.build().corners().get(k);
-                final Wheel wheel = before.wheels().get(k);
-                // what it stands on is asked once a tick: it is the dearest question, and changes least
-                final Spot foot = body.out(corner.at().plus(new Spot(0, wheel.up() - corner.radius(), 0)));
-                wheels.add(new Rolling(corner, wheel, before.round().tyre(foot), before.build().grip()));
+                wheels.add(new Rolling(before.build().corners().get(k), before.wheels().get(k), under.get(k)
+                        .hold(), before.build().grip()));
             }
-            this.scraping = new Scraping(before.build(), body, before.round(), seconds);
+            this.under = under;
+            this.scraping = new Scraping(met);
         }
 
         private void step(final double seconds) {
@@ -89,8 +134,9 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
             body.pushed(new Spot(0, -before.gravity() * build.mass(), 0));
             body.pushed(went.times(-0.5 * Build.AIR * build.power().drag() * went.length()));
             boolean stands = false;
-            for (final Rolling wheel : wheels) {
-                wheel.stood(body, before.round(), turned(wheel.corner()), seconds);
+            for (int k = 0; k < wheels.size(); k++) {
+                final Rolling wheel = wheels.get(k);
+                wheel.stood(body, under.get(k).about(), turned(wheel.corner()), seconds);
                 stands |= wheel.wheel().stands();
             }
             sprung(seconds);
