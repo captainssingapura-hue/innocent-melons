@@ -51,14 +51,29 @@ public enum Grounds {
      * where the light is caught, and whole stands of another green; it shines nowhere.
      */
     CANOPY("#40572f", "#2b3d22", 520, true, 0.7, "#5d7740", 140, 0.16, "#4c5e31", 9000, 0),
-    /** What lies under a wood's trees: fallen leaves and needles over dark earth, moss here and there, twigs in it. */
-    FOREST_FLOOR("#5a4a33", "#43361f", 30, false, 0.6, "#8a6f45", 1.6, 0.18, "#56592f", 500, 0),
     /**
      * Snow as it has fallen and lain: white, a little blue where the wind has packed it in slabs some metres
      * across, drifting toward a greyer white over tens of metres, with a few crystals that catch the light; it
      * shines hardly at all.
      */
-    SNOW("#f3f5f9", "#dbe3ee", 320, false, 0.45, "#ffffff", 0.4, 0.05, "#e6ebf2", 2600, 0.06);
+    SNOW("#f3f5f9", "#dbe3ee", 320, false, 0.45, "#ffffff", 0.4, 0.05, "#e6ebf2", 2600, 0.06),
+    /**
+     * The floor of a wood: brown earth under dead leaves and needles, darker where they lie thick and damp, a dry one
+     * pale here and there, and going over some metres on toward the grit of the rock it lies on. Far enough off that
+     * what grows low on it is not told apart, it goes over into the green of that, which is the green of a wood seen
+     * from over it: so a wood's gaps are green from a mountainside, and brown to whoever walks in it.
+     */
+    FOREST_FLOOR("#6b5236", "#4a3927", 60, false, 0.6, "#94754a", 2.5, 0.2, "#85755c", 800, 0) {
+        @Override
+        public Surface surface() {
+            return super.surface().marked(new Term("undergrowth", new Colour("#41562e"), new Seen().covers().less(new
+                    Real(BROWN)).over(GREEN - BROWN).held(0, 1), GREEN));
+        }
+    };
+
+    /** How much of a wood's floor a pixel covers, in centimetres, up to where it is brown, and from where green. */
+    private static final double BROWN = 30;
+    private static final double GREEN = 130;
 
     /** How far a drift goes toward its colour. */
     private static final double DRIFTED = 0.6;
