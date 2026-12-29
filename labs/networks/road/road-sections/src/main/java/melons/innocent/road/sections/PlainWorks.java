@@ -5,6 +5,7 @@ import melons.innocent.road.spec.Side;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -63,6 +64,14 @@ public final class PlainWorks implements Lengthwise {
     @Override
     public List<Double> heights(final double x, final double z) {
         return top.heights(x, z);
+    }
+
+    /**
+     * How its top lies at a place on the map, about so far along it: exactly, and as if it went on beyond its edges
+     * and its ends as it does at them. Nothing, too far off for any of it to be abreast.
+     */
+    public Optional<Lies> lies(final double x, final double z, final double about) {
+        return top.lies(x, z, about);
     }
 
     /**

@@ -32,7 +32,7 @@ public record Undrawn(Composed composed) {
 
     /** How high the land is there as it is drawn, with all that is dug in it. */
     private double ground(final Relief land, final Spot spot) {
-        return Math.min(land.made(spot.across(), spot.along()), land.high(spot.across(), spot.along()));
+        return land.drawn(spot.across(), spot.along());
     }
 
     /** The middle of a piece, and a spot toward each of its corners. */

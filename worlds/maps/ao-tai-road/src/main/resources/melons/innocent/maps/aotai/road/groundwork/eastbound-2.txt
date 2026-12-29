@@ -175,7 +175,7 @@ pier 255.9  3.00 1.50  23.0  0.0000
 pier 285.1  3.00 1.50  27.0  0.0000
 pier 314.3  3.00 1.50  27.0  0.0000
 pier 343.5  3.00 1.50  24.0  0.0000
-pier 372.7  3.00 1.50  22.5  0.0000
+pier 372.8  3.00 1.50  22.5  0.0000
 pier 402.0  3.00 1.50  19.5  0.0000
 pier 431.2  3.00 1.50  15.5  0.0000
 pier 460.4  3.00 1.50  10.0  0.0000
@@ -275,7 +275,7 @@ pier 413.8  3.00 1.50  19.0  0.0000
 pier 443.4  3.00 1.50  17.0  0.0000
 pier 473.0  3.00 1.50  13.5  0.0000
 pier 502.5  3.00 1.50  9.5  0.0000
-clears 1.000 17.0
+clears 1.000 17.5
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
 earthwork Eastbound 2, 3182 to 3244 m: earthwork
@@ -386,7 +386,7 @@ pier 511.1  4.50 1.50  42.5  0.0125
 pier 539.7  4.50 1.50  33.5  0.0000
 pier 568.2  4.50 1.50  24.0  0.0000
 pier 596.8  4.50 1.50  14.5  0.0000
-clears 1.000 8.5
+clears 1.000 9.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
 earthwork Eastbound 2, 4400 to 4431 m: earthwork
@@ -396,7 +396,7 @@ left 16.3  1.000 18.5  0.667 0.5
 left 32.6  1.000 18.5  0.667 0.5
 right 0.0  1.000 1.0  4.000 1.5
 right 16.3  1.000 4.5  4.000 1.5
-right 32.6  1.000 18.0  0.667 5.5
+right 32.6  1.000 18.0  0.667 1.0
 deep 5.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.
@@ -406,8 +406,8 @@ high 5.70
 concrete 0.50 0.60 0.50 0.60
 cover 1.00 forest
 beside left 7.30
-slope 0.0  1.000 4.5
-slope 4.9  1.000 6.0
+slope 0.0  1.000 4.0
+slope 4.9  1.000 5.5
 slope 9.8  1.000 7.0
 slope 14.7  1.000 7.0
 slope 19.6  1.000 7.5

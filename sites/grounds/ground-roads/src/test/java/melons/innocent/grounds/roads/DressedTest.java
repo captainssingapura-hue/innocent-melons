@@ -185,12 +185,15 @@ class DressedTest {
     /** The lines of a part, each flat piece in the land's frame. */
     private List<Flat> lines(final Stretch road) {
         final Stretch.Body body = road.laid().getFirst().body();
-        final Sheet painted = body.faces().sheets().getLast();
-        final List<Flat> lines = new ArrayList<>();
-        for (final Patch patch : painted.patches()) {
-            lines.add(new Flat(patch.corners().stream().map(corner -> corner.plus(body.at())).distinct().toList()));
+        return pieces(body, body.faces().sheets().getLast());
+    }
+
+    private List<Flat> pieces(final Stretch.Body body, final Sheet sheet) {
+        final List<Flat> pieces = new ArrayList<>();
+        for (final Patch patch : sheet.patches()) {
+            pieces.add(new Flat(patch.corners().stream().map(corner -> corner.plus(body.at())).distinct().toList()));
         }
-        return lines;
+        return pieces;
     }
 
     private double area(final List<Flat> flats) {
@@ -208,7 +211,8 @@ class DressedTest {
 
     @Test
     void itsLinesLieOnThePavementAllAlongAndBetweenItsLanesInStrokes() {
-        final Trench pavement = new Trench(top().flats());
+        final Stretch.Body body = laid(DRESSED, 0, 60).laid().getFirst().body();
+        final Trench pavement = new Trench(pieces(body, body.faces().sheets().getFirst()));
         final List<Flat> lines = lines(laid(DRESSED, 0, 60));
         for (final Flat line : lines) {
             for (final Spot corner : line.corners()) {

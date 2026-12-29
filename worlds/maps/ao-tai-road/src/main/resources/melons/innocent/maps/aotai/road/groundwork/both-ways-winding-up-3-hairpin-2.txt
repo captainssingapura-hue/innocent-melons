@@ -22,10 +22,10 @@ earthwork Both ways winding up 3 hairpin 2, 118 to 162 m: earthwork
 supports 118.000 161.903 Both ways winding up 3 hairpin 2
 left 0.0  1.000 1.0  1.000 10.5
 left 13.8  1.000 5.0  1.000 10.5
-left 27.6  1.000 7.5  0.667 2.0
+left 27.6  1.000 7.5  0.667 0.5
 left 41.4  1.000 7.5  0.667 0.5
 right 0.0  1.000 1.0  1.000 10.5
 right 13.8  1.000 3.5  0.667 9.5
-right 27.6  1.000 7.5  0.667 1.0
+right 27.6  1.000 7.5  0.667 0.5
 right 41.4  1.000 7.5  0.667 0.5
 deep 5.0

@@ -199,7 +199,7 @@ high 5.70
 concrete 0.50 0.60 0.50 0.60
 cover 1.00 grass
 beside left 7.30
-slope 0.0  1.000 7.0
+slope 0.0  1.000 5.5
 slope 4.7  1.000 9.5
 slope 9.4  1.000 10.0
 slope 14.1  1.000 11.0
