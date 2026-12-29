@@ -2,6 +2,7 @@ package melons.innocent.grounds.stated;
 
 import melons.innocent.grounds.climate.Fresh;
 import melons.innocent.grounds.climate.Here;
+import melons.innocent.grounds.climate.Ice;
 import melons.innocent.grounds.climate.Leaves;
 import melons.innocent.grounds.climate.Location;
 import melons.innocent.grounds.climate.Season;
@@ -43,8 +44,9 @@ record Climes(Working working, Location at, Map<Stated, Optional<Clime>> had) {
         final Resolved all = working.of(new Leaves(at).with(new Season().month(), stated.month().orElseThrow()).with(
                 new Shift().warmer(), new Warmer(stated.warmer())).with(new Weather().fresh(), new Fresh(stated
                         .fresh())));
-        return all.value(working.ask(here.snow()), Snow.class).flatMap(snow -> all.value(working.ask(here.fallen()),
-                Snow.class).flatMap(fallen -> all.value(working.ask(here.soFar()), YearSoFar.class).map(
-                        soFar -> new Clime(snow, fallen, soFar))));
+        // all of them come of the climate: where that is known all are, and else none
+        return all.value(working.ask(here.snow()), Snow.class).map(snow -> new Clime(snow, all.value(working.ask(here
+                .fallen()), Snow.class).orElseThrow(), all.value(working.ask(here.soFar()), YearSoFar.class)
+                .orElseThrow(), all.value(working.ask(here.ice()), Ice.class).orElseThrow()));
     }
 }

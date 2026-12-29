@@ -10,7 +10,12 @@ public record Months(double january, double july) implements Scalar {
 
     /** It in a month. */
     public double in(final Month month) {
-        final double round = 2 * Math.PI * (month.number() - 1) / Month.ALL;
+        return since(month.number() - 1);
+    }
+
+    /** It so many months, and parts of one, after the middle of January. */
+    double since(final double months) {
+        final double round = 2 * Math.PI * months / Month.ALL;
         return (january + july) / 2 + (january - july) / 2 * Math.cos(round);
     }
 

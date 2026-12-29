@@ -81,6 +81,7 @@ public record Shades() {
             case Materials.Canopy canopy -> Grounds.CANOPY.surface();
             case Materials.ForestFloor floor -> Grounds.FOREST_FLOOR.surface();
             case Materials.Snow snow -> Grounds.SNOW.surface();
+            case Materials.Ice ice -> Grounds.ICE.surface();
             default -> glowing(material);
         };
     }

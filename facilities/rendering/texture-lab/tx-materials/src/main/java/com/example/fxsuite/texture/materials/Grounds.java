@@ -76,6 +76,11 @@ public enum Grounds {
      */
     SNOW("#f3f5f9", "#dbe3ee", 320, false, 0.45, "#ffffff", 0.4, 0.05, "#e6ebf2", 2600, 0.06),
     /**
+     * Ice on a lake with no snow on it: a pale grey blue, darker where it is clear and the deep water shows, whiter
+     * where air is frozen into it or frost lies, with a dull shine.
+     */
+    ICE("#b4c9d1", "#7f9dab", 700, false, 0.6, "#e4edf0", 6, 0.08, "#cddadf", 3400, 0.35),
+    /**
      * The floor of a wood: brown earth under dead leaves and needles, darker where they lie thick and damp, a dry one
      * pale here and there, and going over some metres on toward the grit of the rock it lies on. Far enough off that
      * what grows low on it is not told apart, it goes over into the green of that, which is the green of a wood seen

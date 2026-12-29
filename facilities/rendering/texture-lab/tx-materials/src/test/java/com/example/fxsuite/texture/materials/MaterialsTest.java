@@ -25,8 +25,8 @@ class MaterialsTest {
     void fortyTwoLeavesUnderEightBranchesEveryNodeWithItsMeaning() {
         assertEquals(List.of(), tree.problems());
         assertEquals("materials", tree.name());
-        assertEquals(66, tree.leaves().size());
-        assertEquals(79, tree.nodes().size(), "the leaves, their eight branches, the four parts of two, and the root");
+        assertEquals(67, tree.leaves().size());
+        assertEquals(80, tree.nodes().size(), "the leaves, their eight branches, the four parts of two, and the root");
         for (final Node node : tree.nodes()) {
             assertFalse(tree.meaning(node).isBlank(), node.title() + " has its meaning");
         }

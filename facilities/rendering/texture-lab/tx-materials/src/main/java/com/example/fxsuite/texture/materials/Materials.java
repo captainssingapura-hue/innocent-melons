@@ -43,7 +43,7 @@ public record Materials() {
                 new WillowBark(), new PlaneBark(), new RainTreeBark(), new PineBark(),
                 new PineNeedles(), new Water(), new LakeWater(),
                 new Turf(), new Topsoil(), new Sand(), new Gravel(), new Bedrock(), new Dolomite(), new DolomiteScree(),
-                new Mud(), new Canopy(), new ForestFloor(), new Snow(),
+                new Mud(), new Canopy(), new ForestFloor(), new Snow(), new Ice(),
                 new Skin(), new Lip(), new Nail(), new Hair(), new Sclera(), new Iris(), new Cornea(),
                 new ToothEnamel(), new Bone(), new Cartilage(), new Muscle(), new Tendon(), new Fat()),
                 Meanings.INSTANCE.beside(Materials.class));
@@ -166,6 +166,7 @@ public record Materials() {
     public record Canopy() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
     public record ForestFloor() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
     public record Snow() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
+    public record Ice() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
 
     // Bodily: what a human body is made of; what is seen of a person, and what is under the skin
     public record Bodily() implements L1<Matter> { public Matter parent() { return new Matter(); } }
