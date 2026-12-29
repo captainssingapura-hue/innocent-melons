@@ -26,6 +26,11 @@ public interface Overlaid extends Heights {
     }
 
     @Override
+    default Ground ofItsRock(final Ground covers) {
+        return land().ofItsRock(covers);
+    }
+
+    @Override
     default List<Still.Lying> waters(final DoubleBinaryOperator high) {
         return land().waters(high);
     }

@@ -1,8 +1,11 @@
 package melons.innocent.demos.pragser;
 
+import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Refined;
+import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Still;
+import melons.innocent.grounds.real.LandCover;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.real.Sampled;
@@ -11,9 +14,12 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The lake's land against what is published of it. Passed over where its elevation file has not been fetched. */
@@ -95,6 +101,32 @@ class PragserWildseeTest {
         assertEquals(0.002, walls(before), 0.002, "thirty metres apart, points know next to no wall");
         // of the survey itself, by its points 2.5 m apart, 3.1 in a hundred
         assertEquals(0.027, walls(shape), 0.006);
+    }
+
+    @Test
+    void itsWallsAreDolomiteOverTheirScreeWithNeitherSnowNorWaterOnThem() {
+        Assumptions.assumeTrue(land.shape().lakes().isPresent() && new LandCover().had(NORTH, EAST),
+                "the maps have not been fetched");
+        final Relief relief = land.relief();
+        final double across = (EAST - place.east()) * place.eastward() * 100;
+        final double along = (NORTH - place.north()) * place.northward() * 100;
+        final Map<Ground, Integer> met = new EnumMap<>(Ground.class);
+        int steep = 0;
+        for (double x = across - AROUND; x <= across + AROUND; x += 3_000) {
+            for (double z = along - AROUND; z <= along + AROUND; z += 3_000) {
+                final double upward = relief.faces(x, z).orElseThrow().up();
+                final Ground covers = relief.cover(x, z, relief.natural(x, z), upward);
+                met.merge(covers, 1, Integer::sum);
+                steep += covers == Ground.DOLOMITE_SCREE && upward < Math.cos(Math.toRadians(51)) ? 1 : 0;
+            }
+        }
+        assertFalse(met.containsKey(Ground.SNOW), "no snow lasts there: " + met);
+        assertFalse(met.containsKey(Ground.ROCK) || met.containsKey(Ground.SCREE), "all is of its rock: " + met);
+        assertTrue(met.get(Ground.DOLOMITE) > 5_000 && met.get(Ground.DOLOMITE_SCREE) > 4_000, met.toString());
+        assertEquals(0, steep, "no scree beyond where the rule, spread twelve degrees about 38, leaves any");
+        assertEquals(0, heights.standing(land.shape()::high).stream().map(Still.Lying::middle).filter(water -> Math.max(
+                Math.abs(water.across() - across), Math.abs(water.along() - along)) < AROUND && water.up() / 100
+                        + heights.base() > 1_700).count(), "waters on its walls");
     }
 
     /** How much of the ground within some four kilometres of the lake is steeper than 65 degrees, of one. */

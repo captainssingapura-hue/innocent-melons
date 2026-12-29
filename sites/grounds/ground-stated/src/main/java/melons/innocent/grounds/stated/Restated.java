@@ -49,6 +49,11 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
     }
 
     @Override
+    public Ground ofItsRock(final Ground covers) {
+        return heights.ofItsRock(covers);
+    }
+
+    @Override
     public Ground cover(final double high, final double upward) {
         return covered(heights.cover(high, upward), base + high / 100, upward);
     }

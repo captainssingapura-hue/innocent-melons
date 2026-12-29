@@ -4,6 +4,7 @@ import melons.innocent.grounds.real.Covering;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.real.Sounded;
+import melons.innocent.grounds.real.Stone;
 
 import java.util.List;
 
@@ -21,7 +22,8 @@ public record PragserWildsee() {
     private static final double REACH = 16_000;
     /**
      * What covers it where the land cover map says nothing, as it is in summer: woods up to some 2,000 m, meadow over
-     * them, scree from 2,400 m, and lasting snow nowhere. Rough figures, not measured.
+     * them, scree from 2,400 m, and lasting snow nowhere. Rough figures, not measured. Its mountains are of the Main
+     * Dolomite, as all the eastern Dolomites are.
      */
     private static final double WOODS = 2_000;
     private static final double SCREE = 2_400;
@@ -33,7 +35,8 @@ public record PragserWildsee() {
 
     /** Where it is. */
     public Place place() {
-        return new Place("Pragser Wildsee", NORTH, EAST, REACH, REACH, new Covering(NOWHERE, SCREE, WOODS));
+        return new Place("Pragser Wildsee", NORTH, EAST, REACH, REACH, new Covering(NOWHERE, SCREE, WOODS,
+                Stone.DOLOMITE));
     }
 
     /**

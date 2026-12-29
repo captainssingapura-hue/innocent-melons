@@ -27,6 +27,7 @@ record OnFeet() {
                 .on(new Materials.Liquid(), 0.05, 1.00, 100)
                 .on(new Materials.Ground(), 0.90, 0.85, 0.10)
                 .on(new Materials.Gravel(), 0.75, 0.90, 0.20)
+                .on(new Materials.DolomiteScree(), 0.75, 0.90, 0.20)
                 .on(new Materials.Sand(), 0.70, 0.95, 0.80)
                 .on(new Materials.Mud(), 0.40, 0.80, 2.00)
                 .on(new Materials.Snow(), 0.45, 0.85, 2.00)

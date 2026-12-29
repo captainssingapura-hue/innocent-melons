@@ -28,6 +28,11 @@ record SeenWaters(Place place, LandCover cover) {
     private static final double LIFT = 35;
     private static final double DEEPER = 70;
     private static final double DEEPEST = 400;
+    /** How much what the map has as one water may climb on the whole, of how far it goes: some 30 degrees. */
+    private static final double STEEPEST = 0.58;
+    /** So few squares are no river but a pool, which lies nearly level: some 17 degrees, by heights 30 m apart. */
+    private static final int POOL = 12;
+    private static final double LEVEL = 0.3;
 
     private int columns() {
         return (int) (place.wide() / APART);
@@ -62,10 +67,26 @@ record SeenWaters(Place place, LandCover cover) {
                         }
                     }
                 }
-                waters.add(new Still.Lying(pieces.getFirst().corners().getFirst(), pieces));
+                if (lies(pieces)) {
+                    waters.add(new Still.Lying(pieces.getFirst().corners().getFirst(), pieces));
+                }
             }
         }
         return waters;
+    }
+
+    /**
+     * Whether so many squares can be a water at all: what the map has as one on a slope is a wall's shadow. Heights
+     * have a river's gorge steeper than its water, so only what is steep on the whole is taken for none.
+     */
+    private boolean lies(final List<Still.Wet> pieces) {
+        double steep = 0;
+        for (final Still.Wet piece : pieces) {
+            final List<Spot> corners = piece.corners();
+            steep += Math.hypot(corners.get(2).up() - corners.get(0).up(), corners.get(3).up() - corners.get(1).up())
+                    / (APART * 100 * Math.sqrt(2));
+        }
+        return steep / pieces.size() < (pieces.size() > POOL ? STEEPEST : LEVEL);
     }
 
     /** The square beside one, so many across and along; none, off the place. */

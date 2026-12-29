@@ -44,6 +44,24 @@ public enum Grounds {
     GRAVEL("#9b968c", "#77736b", 4, true, 0.75, "#c9c4b8", 0.6, 0.2, "#8b877f", 600, 0),
     /** Rock as it lies in the ground: great blocks, each its own grey, speckled with lichen. */
     BEDROCK("#8a8780", "#6e6b66", 140, true, 0.7, "#a09e8c", 0.9, 0.07, "#7b7977", 800, 0),
+    /**
+     * Dolomite as it stands in a wall: a light grey, streaked darker down it, with a yellowish grain where it broke
+     * lately; and in beds, one on another some five metres thick with thinner ones among them, no two of one shade,
+     * each petering out some tens of metres along. Beds of the same age near Salzburg are five or six metres thick.
+     */
+    DOLOMITE("#c0bbaf", "#9f9b91", 170, true, 0.6, "#cbb48c", 1.1, 0.06, "#b0aca2", 1100, 0) {
+        @Override
+        public Surface surface() {
+            final Seen seen = new Seen();
+            final Real thick = new Mottle(BED, BEDDED).soft(seen.at().scaled(1 / LONG, 1, 1 / LONG), seen.covers());
+            final Real thin = new Mottle(BED / 3, BEDDED + 1).soft(seen.at().scaled(1 / LONG, 1, 1 / LONG), seen
+                    .covers());
+            return super.surface().marked(new Term("beds", new Colour("#8f8b82"), thick.mixed(thin, new Real(THINLY))
+                    .less(new Real(SHOWS)).over(1 - SHOWS).held(0, 1), BED / 4));
+        }
+    },
+    /** What falls from it and lies at its foot: sharp stones up to a hand or two across, paler, as newly broken. */
+    DOLOMITE_SCREE("#b9b5aa", "#9a968c", 14, true, 0.7, "#d6d2c7", 1.2, 0.2, "#aaa598", 900, 0),
     /** Mud: wet earth, cracked into plates, with a dull shine where the sun is mirrored. */
     MUD("#4f4336", "#3d342a", 30, true, 0.6, "#6a5c4b", 1.2, 0.1, "#5b4d3e", 500, 0.22),
     /**
@@ -74,6 +92,14 @@ public enum Grounds {
     /** How much of a wood's floor a pixel covers, in centimetres, up to where it is brown, and from where green. */
     private static final double BROWN = 30;
     private static final double GREEN = 130;
+
+    /** How thick a bed of dolomite is, how many times longer, how much the thin ones count, and when one shows. */
+    private static final double BED = 550;
+    private static final double LONG = 12;
+    private static final double THINLY = 0.4;
+    private static final double SHOWS = 0.35;
+    /** What tells its beds from any other scatter. */
+    private static final int BEDDED = 35;
 
     /** How far a drift goes toward its colour. */
     private static final double DRIFTED = 0.6;

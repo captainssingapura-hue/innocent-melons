@@ -30,6 +30,11 @@ record Cleared(Heights heights, Homes homes) implements Heights {
     }
 
     @Override
+    public Ground ofItsRock(final Ground covers) {
+        return heights.ofItsRock(covers);
+    }
+
+    @Override
     public Ground cover(final double high, final double upward) {
         return heights.cover(high, upward);
     }

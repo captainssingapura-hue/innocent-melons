@@ -27,6 +27,11 @@ public record CutOut(Heights whole, double across, double along, double wide, do
     }
 
     @Override
+    public Ground ofItsRock(final Ground covers) {
+        return whole.ofItsRock(covers);
+    }
+
+    @Override
     public Ground cover(final double high, final double upward) {
         return whole.cover(high, upward);
     }

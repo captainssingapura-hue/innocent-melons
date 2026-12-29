@@ -29,6 +29,11 @@ public record Felled(Heights heights, Clear clear) implements Heights {
     }
 
     @Override
+    public Ground ofItsRock(final Ground covers) {
+        return heights.ofItsRock(covers);
+    }
+
+    @Override
     public Ground cover(final double high, final double upward) {
         return heights.cover(high, upward);
     }

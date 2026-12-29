@@ -75,6 +75,8 @@ public record Shades() {
             case Materials.Sand sand -> Grounds.SAND.surface();
             case Materials.Gravel gravel -> Grounds.GRAVEL.surface();
             case Materials.Bedrock rock -> Grounds.BEDROCK.surface();
+            case Materials.Dolomite rock -> Grounds.DOLOMITE.surface();
+            case Materials.DolomiteScree scree -> Grounds.DOLOMITE_SCREE.surface();
             case Materials.Mud mud -> Grounds.MUD.surface();
             case Materials.Canopy canopy -> Grounds.CANOPY.surface();
             case Materials.ForestFloor floor -> Grounds.FOREST_FLOOR.surface();
