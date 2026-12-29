@@ -7,7 +7,7 @@ import java.util.List;
 import melons.innocent.grounds.core.Ground;
 import org.junit.jupiter.api.Test;
 
-/** The slopes on the park's field: as steep as they are marked, driven onto from level ground, and all of grass. */
+/** The pieces on the park's field: slopes as steep as they are marked, all of grass, and strips each of its ground. */
 class PiecesTest {
 
     private final ParkLand land = new ParkLand();
@@ -75,13 +75,38 @@ class PiecesTest {
         }
     }
 
+    private Ground cover(final double across, final double along) {
+        return land.cover(across * 100, along * 100, land.high(across * 100, along * 100), 0.7);
+    }
+
     @Test
-    void allOfThemAreGrassHoweverSteep() {
+    void everySlopeIsGrassHoweverSteep() {
         for (final Piece piece : all) {
             final Piece.Plot plot = piece.plot();
-            assertEquals(Ground.GRASS, land.cover(middle(plot.west(), plot.east()) * 100, plot.south() * 100 + 200,
-                    land.high(0, 0), 0.7), piece.called());
+            if (!(piece instanceof Strip)) {
+                assertEquals(Ground.GRASS, cover(middle(plot.west(), plot.east()), plot.south() + 2), piece.called());
+            }
         }
+    }
+
+    @Test
+    void aStripIsOfItsGroundToItsEdgesAndAllOfItOnTheLevelField() {
+        int strips = 0;
+        for (final Piece piece : all) {
+            if (piece instanceof Strip strip) {
+                strips++;
+                final Piece.Plot plot = strip.plot();
+                for (final double x : new double[] {plot.west() + 0.1, plot.east() - 0.1}) {
+                    for (double z = plot.south() + 0.1; z < plot.north(); z += 19.9) {
+                        assertEquals(strip.ground(), cover(x, z), strip.called());
+                        assertEquals(0, over(x, z), 1e-9, strip.called());
+                    }
+                    assertEquals(Ground.GRASS, cover(x, plot.south() - 0.1), strip.called());
+                    assertEquals(Ground.GRASS, cover(x, plot.north() + 0.1), strip.called());
+                }
+            }
+        }
+        assertEquals(7, strips);
     }
 
     @Test

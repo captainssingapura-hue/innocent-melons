@@ -31,9 +31,10 @@ final class Controls {
     private final Dial tyre = new Dial("Its tyres", List.of("off-road", "road", "winter"), 0);
     private final AtomicReference<Optional<Reads>> now = new AtomicReference<>(Optional.empty());
     private long done;
+    private Stops stops = new Stops();
 
-    /** How the car stands, and what its engine does. */
-    private record Reads(Rough car, Drive drive) {
+    /** How the car stands, what its engine does, and how it last stopped. */
+    private record Reads(Rough car, Drive drive, Stops stops) {
     }
 
     /** It as a console shows it. */
@@ -61,7 +62,8 @@ final class Controls {
 
     /** Told how the car stands after a step. */
     void told(final Rough car, final Drive drive) {
-        now.set(Optional.of(new Reads(car, drive)));
+        stops = stops.stepped(car);
+        now.set(Optional.of(new Reads(car, drive, stops)));
     }
 
     private List<String> reads() {
@@ -77,6 +79,7 @@ final class Controls {
                 String.format(Locale.ROOT, "%d of %d wheels down, %d sliding", down.size(), car.wheels().size(), down
                         .stream().filter(wheel -> wheel.slides() > 1).count()),
                 String.format(Locale.ROOT, "Tyres hold %.0f%% of what they do on dry asphalt", 100 * down.stream()
-                        .mapToDouble(wheel -> wheel.hold().grip()).average().orElse(0)));
+                        .mapToDouble(wheel -> wheel.hold().grip()).average().orElse(0)),
+                reads.stops().said());
     }
 }

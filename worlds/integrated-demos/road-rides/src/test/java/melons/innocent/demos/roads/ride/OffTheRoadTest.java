@@ -167,6 +167,18 @@ class OffTheRoadTest {
     }
 
     @Test
+    void howFarItTookToStopIsReadOnceItStands() {
+        final List<Rough> all = driven(new Held(4, "W"), new Held(2, "S"), new Held(3, "W"), new Held(12, "S"));
+        final Rough begun = all.get(9 * Ridable.RATE);
+        final double within = all.getLast().nought().minus(begun.nought()).length();
+        final Optional<Stops.Stop> last = all.stream().reduce(new Stops(), Stops::stepped, (one, other) -> other)
+                .last();
+        assertEquals(begun.moves().goes().length(), last.orElseThrow().speed(), 0.2, "from when it was last put on");
+        assertEquals(within, last.orElseThrow().within(), 0.5);
+        assertTrue(controls.panel().reads().get().getLast().startsWith("Last stop: from "), "and the panel says so");
+    }
+
+    @Test
     void groundInNoStateThereIsIsRefused() {
         assertThrows(IllegalArgumentException.class, () -> new GroundIs("purple"));
     }

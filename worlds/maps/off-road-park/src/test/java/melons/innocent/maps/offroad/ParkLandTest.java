@@ -28,7 +28,7 @@ class ParkLandTest {
     @Test
     void theFieldIsLevelWhereNoPieceStands() {
         for (int round = 0; round < 360; round += 15) {
-            for (int out = 0; out <= 250; out += 50) {
+            for (int out = 0; out <= 300; out += 50) {
                 final double x = out * Math.sin(Math.toRadians(round));
                 final double z = out * Math.cos(Math.toRadians(round));
                 if (Math.abs(x) > 110 || Math.abs(z) < 60 || Math.abs(z) > 170) {
@@ -66,7 +66,7 @@ class ParkLandTest {
         int hard = 0;
         for (double across = -950; across <= 950; across += 10) {
             for (double along = -950; along <= 950; along += 10) {
-                if (Math.hypot(across, along) > 550) {
+                if (Math.hypot(across, along) > 600) {
                     final double steep = steep(across, along);
                     all++;
                     easy += steep < 0.45 ? 1 : 0;

@@ -7,10 +7,11 @@ import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 
 /**
- * The off-road park's land, 2.56 km square: a level field in its middle, half a kilometre across; round that hills, the
+ * The off-road park's land, 2.56 km square: a level field in its middle, 600 m across; round that hills, the
  * long ones with shorter ones over them, all of them waves; and along its four sides a bank that grows steeper the
- * further out it is, until no car climbs it, so that nobody drives off the map. On the field stand the pieces made to
- * try one thing on, all of them grass however steep, so that nothing but their shape tells one from the next.
+ * further out it is, until no car climbs it, so that nobody drives off the map. On the field are the pieces made to
+ * try one thing on: slopes, all of them grass however steep, so that nothing but their shape tells one from the next;
+ * and level strips, each of a ground of its own.
  *
  * @param pieces what stands on its field
  */
@@ -28,8 +29,8 @@ public record ParkLand(Pieces pieces) implements Heights {
     /** How high the field is over where the land begins, so that there is land to dig in and to fall away. */
     private static final double FIELD = 80;
     /** How far from its middle the field is level, and from where on the hills are whole. */
-    private static final double LEVEL = 250;
-    private static final double WHOLE = 550;
+    private static final double LEVEL = 300;
+    private static final double WHOLE = 600;
     /** How far out the bank begins on every side, how far it goes, and how high it is there. */
     private static final double BANK = 1_000;
     private static final double BROAD = 280;
@@ -84,7 +85,7 @@ public record ParkLand(Pieces pieces) implements Heights {
 
     @Override
     public Ground cover(final double across, final double along, final double high, final double upward) {
-        return Math.hypot(across, along) <= LEVEL * CM ? Ground.GRASS : cover(high, upward);
+        return Math.hypot(across, along) <= LEVEL * CM ? pieces.ground(across / CM, along / CM) : cover(high, upward);
     }
 
     @Override
