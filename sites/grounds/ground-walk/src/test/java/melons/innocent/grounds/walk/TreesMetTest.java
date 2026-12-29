@@ -16,10 +16,11 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.core.Ground;
-import melons.innocent.grounds.core.Growing;
+import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Woods;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -68,6 +69,37 @@ class TreesMetTest {
         }
     }
 
+    /** The same land with its trees thrice as large, and known only as its woods are: about a spot, with no list. */
+    private record Wood(Planted planted) implements Heights, Woods {
+
+        @Override
+        public double high(final double across, final double along) {
+            return planted.high(across, along);
+        }
+
+        @Override
+        public Ground cover(final double high, final double upward) {
+            return Ground.FOREST;
+        }
+
+        @Override
+        public Optional<Woods> woods() {
+            return Optional.of(this);
+        }
+
+        @Override
+        public double over(final double across, final double along) {
+            return 3_900;
+        }
+
+        @Override
+        public List<Grown> standing(final double across, final double along, final double reach,
+                                    final DoubleBinaryOperator high) {
+            return planted.grown(across, along, reach, high).stream().map(one -> new Grown(one.foot(), one.up(), one
+                    .turned(), 3, one.sort())).toList();
+        }
+    }
+
     private record Ahead(int steps) implements Source {
 
         @Override
@@ -91,11 +123,20 @@ class TreesMetTest {
         }
     }
 
-    private final Scene scene = new Stacked(new Relief(new Planted(), 200_000, 200_000, 100_000, 2_500)).scene();
+    private final Scene scene = scene(new Planted());
+
+    private Scene scene(final Heights heights) {
+        return new Stacked(new Relief(heights, 200_000, 200_000, 100_000, 2_500)).scene();
+    }
 
     /** Where a figure set on the land at a spot ends, having run the way it faces for {@code seconds}. */
     private Vec3 run(final double across, final double along, final double yaw, final double seconds) {
-        final InScene setting = new InScene(scene, false);
+        return run(scene, across, along, yaw, seconds);
+    }
+
+    private Vec3 run(final Scene on, final double across, final double along, final double yaw,
+                     final double seconds) {
+        final InScene setting = new InScene(on, false);
         final Engines engines = new Engines(setting, List.of(new SurfaceWalk(setting)));
         final Vec3 start = new Vec3(across, 5_002, along);
         engines.sent(start, yaw);
@@ -124,6 +165,20 @@ class TreesMetTest {
         assertEquals(500, trunk.middle().across(), 1e-6);
         assertEquals(5_800, trunk.most().up(), 1e-6, "its trunk is solid to the middle of its crown, 8 m up");
         assertEquals(56, trunk.most().along() - trunk.least().along(), 1e-6, "and 56 cm through");
+    }
+
+    @Test
+    void theTreesOfAWoodThatHasNoListAreMetAsTheyStandAndAsLargeAsTheyAre() {
+        final Scene wood = scene(new Wood(new Planted()));
+        final Umbrella trees = wood.thing(Stacked.TREES).umbrella();
+        final Bounds trunk = trees.part("tree 500 500").round();
+        assertEquals(168, trunk.most().across() - trunk.least().across(), 1e-6, "thrice as far through");
+        assertEquals(5_000 + 2_400, trunk.most().up(), 1e-6, "and thrice as high");
+        // the feet of trees 15 m squares apart are looked up by those squares: one at a square's edge reaches past it
+        assertEquals(List.of("tree 1500 500"), trees.parts(new Bounds(new Spot(1_420, 5_000, 480), new Spot(1_440,
+                5_100, 520))));
+        final Vec3 stopped = run(wood, 500, -300, 0, 6);
+        assertTrue(stopped.z() < 500 - 84 && stopped.z() > 250, "stopped by the larger trunk: " + stopped);
     }
 
     @Test

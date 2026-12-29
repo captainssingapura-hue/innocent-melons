@@ -2,10 +2,12 @@ package melons.innocent.grounds.stated;
 
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Ground;
+import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.core.Still;
+import melons.innocent.grounds.core.Woods;
 import melons.innocent.grounds.real.Covering;
 
 import java.util.List;
@@ -83,14 +85,46 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
     }
 
     private boolean stays(final Grown one) {
-        final Spot foot = one.foot();
+        // what stands under trees goes with them
+        return stays(one.foot(), one.sort().tree() || one.sort() == Growing.UNDERGROWTH);
+    }
+
+    /** Whether what grows at a spot, a tree or something low, grows there still. */
+    private boolean stays(final Spot foot, final boolean tree) {
         if (under(foot.across(), foot.along(), foot.up())) {
             return false;
         }
         final double metres = base + foot.up() / 100;
         final Covering now = stated.lines(natural);
-        return one.sort().tree() ? now.trees() >= natural.trees() || metres < now.trees() : now.snow() == natural.snow()
+        return tree ? now.trees() >= natural.trees() || metres < now.trees() : now.snow() == natural.snow()
                 || metres < now.snow();
+    }
+
+    /** Its woods as many of whose trees stand still, and nothing where none does now. */
+    private record Standing(Restated said, Woods woods) implements Woods {
+
+        @Override
+        public double over(final double across, final double along) {
+            return said.stays(new Spot(across, said.high(across, along), along), true) ? woods.over(across, along) : 0;
+        }
+
+        @Override
+        public List<Grown> standing(final double across, final double along, final double reach,
+                                    final DoubleBinaryOperator high) {
+            return said.growing(woods.standing(across, along, reach, high));
+        }
+
+        @Override
+        public List<Grown> low(final double across, final double along, final double reach,
+                               final DoubleBinaryOperator high) {
+            return said.growing(woods.low(across, along, reach, high));
+        }
+    }
+
+    @Override
+    public Optional<Woods> woods() {
+        return stated.shown().contains(Part.GROWTH) ? heights.woods().map(woods -> new Standing(this, woods)) : Optional
+                .empty();
     }
 
     private boolean dry(final Spot foot) {
@@ -152,7 +186,7 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
 
     @Override
     public boolean grows() {
-        return heights.grows();
+        return stated.shown().contains(Part.GROWTH) && heights.grows();
     }
 
     @Override

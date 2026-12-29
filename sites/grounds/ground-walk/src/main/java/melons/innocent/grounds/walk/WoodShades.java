@@ -1,0 +1,129 @@
+package melons.innocent.grounds.walk;
+
+import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.plants.mocks.Growing;
+import melons.innocent.grounds.core.Grown;
+import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Woods;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * What a wood is coloured from so far off that its trees are not told apart: the crowns of the very sorts of trees that
+ * stand there, as many of each as there are, and between them the wood's floor. So a wood far off is of the colours it
+ * has near by, whatever trees grow in it. The trees are asked about here and there, a few at a time, and not one by
+ * one: a land may have millions.
+ */
+final class WoodShades {
+
+    /** How far apart the woods are asked what trees they have, and how far about each such spot, in centimetres. */
+    private static final double APART = 50_000;
+    private static final double ABOUT = 6_000;
+    /**
+     * How much of what is seen of a wood is crowns, the rest being the floor between them: about what crowns of eight
+     * metres, one to each ten metres each way, cover of the ground; and by it a hillside is as green drawn far off as
+     * drawn tree by tree.
+     */
+    private static final double CROWNS = 0.5;
+    /**
+     * How light a wood is, of the colours in it, for the shade its crowns give each other and the floor. It is so under
+     * a high sun; under a low one, which lights the crowns' sides, a wood is lighter by about a tenth.
+     */
+    private static final double SHADED = 0.88;
+    /** How much lighter or darker than its colour a crown is at the most, or the floor, for the light it has. */
+    private static final double UNEVEN = 0.25;
+    /** How wide a point of a picture may be and have one crown in it or none, in centimetres; a wider one evens out. */
+    private static final double ALONE = 500;
+
+    /** What share of the trees about a spot each sort is, and the colour of them all together with the floor. */
+    private record Mix(Map<Growing, Double> shares, Vec3 mean) {
+    }
+
+    private final Relief land;
+    private final Optional<Woods> woods;
+    private final Vec3 floor;
+    private final double grain;
+    private final Map<Growing, Vec3> crowns = new EnumMap<>(Growing.class);
+    private final Map<List<Long>, Optional<Mix>> mixes = new ConcurrentHashMap<>();
+
+    /** Those of {@code land}, whose woods' floor is so coloured, for a picture so many centimetres to a point. */
+    WoodShades(final Relief land, final Vec3 floor, final double step) {
+        this.land = land;
+        this.woods = land.heights().flatMap(heights -> heights.woods());
+        this.floor = floor.times(SHADED);
+        this.grain = Math.min(1, ALONE / step);
+        final TreesFormed formed = new TreesFormed();
+        for (final Growing sort : Growing.values()) {
+            if (sort.tree()) {
+                crowns.put(sort, formed.parts(sort).getLast().tint().times(SHADED));
+            }
+        }
+    }
+
+    /**
+     * Where the trees of a point are asked about, by two chances: near enough by, so that where one answer ends and
+     * the next begins the two are mixed, and no line is seen.
+     */
+    Spot asked(final Spot at, final double one, final double other) {
+        return new Spot(at.across() + (one - 0.5) * APART, 0, at.along() + (other - 0.5) * APART);
+    }
+
+    /** The colour of the wood about a spot, on the whole; nothing, where it is not known what trees stand there. */
+    Optional<Vec3> mean(final Spot at) {
+        return mix(at).map(Mix::mean);
+    }
+
+    /**
+     * How far from that the wood is at one point of the picture, by two chances: a crown of one sort or another, light
+     * or dark, or the floor.
+     */
+    Vec3 off(final Spot at, final double which, final double light) {
+        return mix(at).map(mix -> one(mix, which).times(1 + UNEVEN * (2 * light - 1)).minus(mix.mean()).times(
+                grain)).orElse(new Vec3(0, 0, 0));
+    }
+
+    private Vec3 one(final Mix mix, final double which) {
+        double left = which / CROWNS;
+        if (left < 1) {
+            for (final Map.Entry<Growing, Double> sort : mix.shares().entrySet()) {
+                left -= sort.getValue();
+                if (left < 0) {
+                    return crowns.get(sort.getKey());
+                }
+            }
+        }
+        return floor;
+    }
+
+    private Optional<Mix> mix(final Spot at) {
+        return woods.isEmpty() ? Optional.empty() : mixes.computeIfAbsent(List.of((long) Math.floor(at.across() / APART),
+                (long) Math.floor(at.along() / APART)), this::mixed);
+    }
+
+    /** The trees about the middle of a square of the land, or, where none stand there, those of the whole square. */
+    private Optional<Mix> mixed(final List<Long> square) {
+        final double across = (square.getFirst() + 0.5) * APART;
+        final double along = (square.getLast() + 0.5) * APART;
+        final List<Grown> few = standing(across, along, ABOUT);
+        final List<Grown> trees = few.isEmpty() ? standing(across, along, APART / 2) : few;
+        if (trees.isEmpty()) {
+            return Optional.empty();
+        }
+        final Map<Growing, Double> shares = new EnumMap<>(Growing.class);
+        Vec3 mean = floor.times(1 - CROWNS);
+        for (final Grown tree : trees) {
+            shares.merge(tree.sort(), 1.0 / trees.size(), Double::sum);
+            mean = mean.plus(crowns.get(tree.sort()).times(CROWNS / trees.size()));
+        }
+        return Optional.of(new Mix(shares, mean));
+    }
+
+    private List<Grown> standing(final double across, final double along, final double reach) {
+        return woods.orElseThrow().standing(across, along, reach, land::high);
+    }
+}

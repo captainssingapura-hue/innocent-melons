@@ -22,6 +22,8 @@ import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.touch.Touching;
+import melons.innocent.grounds.core.Grown;
+import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.walk.Casting;
 import melons.innocent.grounds.walk.Edge;
 import melons.innocent.grounds.walk.LandPlace;
@@ -112,7 +114,7 @@ public final class WorksPlace implements Place {
             towers = new TowersPlace(card, laid, sited.stands(), scene, walking, false);
             pools = new PoolsDrawn(card, laid, sited.relief());
             houses = new HousesDrawn(card, laid, composed.houses());
-            growth = new GrowthDrawn(card, laid, sited.relief(), gallery, reach);
+            growth = new GrowthDrawn(card, laid, sited.relief(), grown(ground && land.wooded()), gallery, reach);
             looks = new Looks(card, laid);
             final Meshed meshed = new Meshed(looks, new Surfaced());
             said = made(card, laid, meshed, setting.scene());
@@ -122,6 +124,12 @@ public final class WorksPlace implements Place {
             close();
             throw refused;
         }
+    }
+
+    /** What grows on the land; nothing, where its woods are drawn with it and all that grows about them. */
+    private List<Grown> grown(final boolean wooded) {
+        final Relief on = sited.relief();
+        return wooded ? List.of() : on.heights().map(heights -> heights.grown(on::high)).orElse(List.of());
     }
 
     /** The groundworks put on the card, each where {@code scene} has it, and what is said of them. */

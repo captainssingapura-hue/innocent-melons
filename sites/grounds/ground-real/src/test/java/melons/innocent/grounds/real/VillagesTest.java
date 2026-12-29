@@ -31,8 +31,7 @@ class VillagesTest {
                         .across() / 100 + (by % 3 - 1) * 2.2)) == Cover.BUILT;
             }
             assertTrue(near, "a house with no built ground within three metres");
-            assertTrue(house.sort() >= 0 && house.sort() < Housed.SORTS && house.sized() >= 0.85 && house.sized()
-                    <= 1.15, "of a sort and a size there is");
+            assertTrue(house.sized() >= 0.85 && house.sized() <= 1.15, "of a size there is");
         }
         assertEquals(0, new Villages(place, cover).houses((across, along) -> across * 0.6).size(),
                 "none on a slope of six in ten");

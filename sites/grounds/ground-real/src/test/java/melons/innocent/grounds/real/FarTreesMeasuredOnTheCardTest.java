@@ -41,7 +41,7 @@ class FarTreesMeasuredOnTheCardTest {
     void whatTreesCostOneByOneFarOut() throws IOException {
         Assumptions.assumeTrue(Boolean.getBoolean("bench.measure") && System.getProperty("far.reaches") != null,
                 "run with -Dbench.measure=true and -Dfar.reaches=");
-        try (ValleySeen valley = new ValleySeen(); Canvas canvas = valley.card().canvas(3_840, 2_080)) {
+        try (ValleySeen valley = new ValleySeen(true); Canvas canvas = valley.card().canvas(3_840, 2_080)) {
             final Map<List<Long>, Cell> cells = cells(valley);
             valley.sun(Double.parseDouble(System.getProperty("far.sun", "60")), 232);
             System.out.printf("FAR %d trees in %d cells%n", cells.values().stream().mapToInt(Cell::many).sum(), cells

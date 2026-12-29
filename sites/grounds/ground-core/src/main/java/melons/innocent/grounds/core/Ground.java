@@ -39,4 +39,12 @@ public enum Ground {
     public Cover cover() {
         return new Cover(material());
     }
+
+    /**
+     * What a face of it is covered with where all that grows on it is drawn standing there: what is trodden, so that a
+     * wood is what lies under its trees, and not the tops of them.
+     */
+    public Cover floor() {
+        return new Cover(trodden());
+    }
 }

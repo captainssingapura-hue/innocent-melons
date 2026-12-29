@@ -33,10 +33,11 @@
     </properties>
 
     <modules>
-        <!-- The maps, each a base to build on: an invented land to try things on, and two real places. -->
+        <!-- The maps, each a base to build on: an invented land to try things on, and three real places. -->
         <module>the-base-map</module>
         <module>mount-everest</module>
         <module>the-ao-tai-ridge</module>
+        <module>mount-tai</module>
         <module>the-ski-resort</module>
         <!-- A piece of the valley north of that ridge with everything on it: woods, fields, waters, a village. -->
         <module>the-mini-map</module>

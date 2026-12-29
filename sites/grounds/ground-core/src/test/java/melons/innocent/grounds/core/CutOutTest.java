@@ -1,5 +1,7 @@
 package melons.innocent.grounds.core;
 
+import melons.innocent.building.mocks.Housing;
+import melons.innocent.plants.mocks.Growing;
 import melons.innocent.core.motion.Spot;
 import org.junit.jupiter.api.Test;
 
@@ -36,7 +38,7 @@ class CutOutTest {
 
         @Override
         public List<Housed> houses(final DoubleBinaryOperator high) {
-            return spots(high).stream().map(spot -> new Housed(spot, 10, 1, 0)).toList();
+            return spots(high).stream().map(spot -> new Housed(spot, 10, 1, Housing.COTTAGE)).toList();
         }
 
         @Override

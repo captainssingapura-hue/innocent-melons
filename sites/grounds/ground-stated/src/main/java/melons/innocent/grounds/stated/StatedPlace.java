@@ -59,7 +59,7 @@ final class StatedPlace implements Place {
     private LandPlace ground;
     private Parts parts;
     /** What the ground is covered by now, and since when that is not all to be seen. */
-    private Stated covered = new Stated().bearing();
+    private Stated covered = bearing(new Stated());
     private Optional<Double> began = Optional.empty();
     private Optional<Double> took = Optional.empty();
     private Optional<Shares> come = Optional.empty();
@@ -84,13 +84,18 @@ final class StatedPlace implements Place {
         try {
             ground = new LandPlace(card, laid, land, Optional.of(opened.walking()), opened.base().said(), Optional.of(
                     edge), opened.base().called());
-            parts = new Parts(card, laid, real, land.relief(), workers, this::by, sea);
+            parts = new Parts(card, laid, real, land.relief(), workers, this::by, sea, ground.wooded());
         } catch (final RuntimeException refused) {
             close();
             throw refused;
         }
-        planted(Optional.empty());
+        planted(standing());
         stating.began(natural);
+    }
+
+    /** As much of what is {@code stated} as bears on the ground: what covers it, and whether its woods stand on it. */
+    private Stated bearing(final Stated stated) {
+        return stated.bearing().with(Part.GROWTH, stated.shown().contains(Part.GROWTH));
     }
 
     /** The land's heights as they are {@code stated}. */
@@ -138,8 +143,8 @@ final class StatedPlace implements Place {
     /** What the run's steps go by: the trees and the houses that are to be seen stand in the scene, and no others. */
     @Override
     public void begun(final Camera camera) {
-        if (!planted.equals(parts.grown())) {
-            planted(parts.grown());
+        if (!planted.equals(standing())) {
+            planted(standing());
         }
         if (!housed.equals(parts.housed())) {
             housed = parts.housed();
@@ -150,6 +155,15 @@ final class StatedPlace implements Place {
                     new Frame(new Spot(0, 0, 0)))).scene());
         }
         ground.begun(camera);
+    }
+
+    /**
+     * What was stated of the trees that are to be seen: those of the land's woods come with its ground, as that is
+     * covered; else they are what grows on it, a part of it that may be there or not.
+     */
+    private Optional<Stated> standing() {
+        return real.shape().woods().isPresent() ? Optional.of(covered) : parts.grown().map(
+                stated -> stated.with(Part.GROWTH, true));
     }
 
     private void planted(final Optional<Stated> as) {
@@ -167,8 +181,8 @@ final class StatedPlace implements Place {
     public void loaded(final Camera camera) {
         final double now = System.nanoTime() / SECOND;
         final Stated stated = stating.stated();
-        if (!stated.bearing().equals(covered)) {
-            covered = stated.bearing();
+        if (!bearing(stated).equals(covered)) {
+            covered = bearing(stated);
             began = Optional.of(began.filter(since -> !ground.settled()).orElse(now));
             ground.covered(land.having(by(covered)));
         }

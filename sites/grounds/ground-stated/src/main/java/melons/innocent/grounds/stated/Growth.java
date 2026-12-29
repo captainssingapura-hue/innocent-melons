@@ -9,7 +9,7 @@ record Growth(GrowthDrawn growth) implements Drawn {
 
     @Override
     public String said() {
-        return growth.grown() + " trees and patches";
+        return growth.grown() == 0 ? "drawn with the land" : growth.grown() + " trees and patches";
     }
 
     @Override

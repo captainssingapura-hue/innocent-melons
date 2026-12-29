@@ -2,6 +2,7 @@ package melons.innocent.grounds.works;
 
 import java.util.List;
 
+import melons.innocent.building.mocks.HouseSheet;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.index.Index;
 import melons.innocent.core.index.While;
@@ -11,7 +12,6 @@ import melons.innocent.core.scene.Place;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.core.Relief;
-import melons.innocent.grounds.walk.HouseFormed;
 
 /**
  * The stand-in houses of a land that no road is laid through. A land's own map knows only that houses are thereabouts,
@@ -48,9 +48,9 @@ record OffTheRoads(List<Stretch> stretches) {
 
     /** The upright box round the walls of {@code house} over the ground. */
     private Bounds box(final Housed house) {
-        final HouseFormed formed = new HouseFormed(house.sort());
-        final Spot half = new Spot(formed.wide() / 2, 0, formed.deep() / 2).times(house.sized());
-        return new Place(new Bounds(new Spot(-half.across(), -UNDER, -half.along()), new Spot(half.across(), formed
+        final HouseSheet sheet = house.house().sheet();
+        final Spot half = new Spot(sheet.wide() / 2, 0, sheet.deep() / 2).times(house.sized());
+        return new Place(new Bounds(new Spot(-half.across(), -UNDER, -half.along()), new Spot(half.across(), sheet
                 .ridge() * house.sized(), half.along())), new Frame(house.foot(), house.turned())).round();
     }
 }

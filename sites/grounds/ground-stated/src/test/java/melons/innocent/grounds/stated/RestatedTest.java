@@ -1,16 +1,19 @@
 package melons.innocent.grounds.stated;
 
+import melons.innocent.building.mocks.Housing;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Ground;
-import melons.innocent.grounds.core.Growing;
+import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Housed;
+import melons.innocent.grounds.core.Woods;
 import melons.innocent.grounds.real.Covering;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.DoubleBinaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -33,6 +36,34 @@ class RestatedTest {
         public Ground cover(final double high, final double upward) {
             final double metres = BASE + high / 100;
             return metres > 2_000 && metres < 2_100 ? Ground.GRASS : natural.cover(metres, upward);
+        }
+
+        @Override
+        public Optional<Woods> woods() {
+            return Optional.of(new Woods() {
+
+                @Override
+                public double over(final double across, final double along) {
+                    return 1_500;
+                }
+
+                @Override
+                public List<Grown> standing(final double across, final double along, final double reach,
+                                            final DoubleBinaryOperator high) {
+                    return List.of(tree(1_200), tree(2_000), tree(2_800));
+                }
+
+                @Override
+                public List<Grown> low(final double across, final double along, final double reach,
+                                       final DoubleBinaryOperator high) {
+                    return List.of(low(2_000, Growing.UNDERGROWTH), low(2_800, Growing.UNDERGROWTH), low(1_200,
+                            Growing.GRASS), low(2_800, Growing.GRASS));
+                }
+
+                private Grown low(final double metres, final Growing sort) {
+                    return new Grown(RestatedTest.this.foot(metres), new Spot(0, 1, 0), 0, 1, sort);
+                }
+            });
         }
     };
 
@@ -104,13 +135,27 @@ class RestatedTest {
         assertEquals(List.of(tree(2_000)), flooded.growing(List.of(tree(1_200), tree(2_000), tree(2_800))));
     }
 
+    @Test
+    void itsWoodsReachUpOnlyWhereTheyStandStill() {
+        final Woods woods = by(new Stated().follows(false).sea(Optional.of(1_500.0)).trees(Optional.of(2_500.0)))
+                .woods().orElseThrow();
+
+        assertEquals(0, woods.over(foot(1_200).across(), 0), "under the sea");
+        assertEquals(1_500, woods.over(foot(2_000).across(), 0));
+        assertEquals(0, woods.over(foot(2_800).across(), 0), "over the line of trees");
+        assertEquals(List.of(tree(2_000)), woods.standing(0, 0, 400_000, slope::high));
+        assertEquals(List.of("UNDERGROWTH " + foot(2_000), "GRASS " + foot(2_800)), woods.low(0, 0, 400_000,
+                slope::high).stream().map(one -> one.sort() + " " + one.foot()).toList(),
+                "what is under trees goes with them, and grass stays");
+    }
+
     private Spot foot(final double metres) {
         final double high = (metres - BASE) * 100;
         return new Spot(high - 200_000, high, 0);
     }
 
     private Housed house(final double metres) {
-        return new Housed(foot(metres), 0, 1, 0);
+        return new Housed(foot(metres), 0, 1, Housing.COTTAGE);
     }
 
     private Grown tree(final double metres) {

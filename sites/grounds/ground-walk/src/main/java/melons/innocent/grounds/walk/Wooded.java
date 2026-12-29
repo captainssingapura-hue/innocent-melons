@@ -5,7 +5,7 @@ import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.grounds.core.Growing;
+import melons.innocent.plants.mocks.Growing;
 
 import java.util.Map;
 import java.util.Optional;

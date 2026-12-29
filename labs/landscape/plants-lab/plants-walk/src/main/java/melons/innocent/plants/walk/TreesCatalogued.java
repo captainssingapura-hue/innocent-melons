@@ -5,6 +5,8 @@ import com.example.fxsuite.catalogue.Entry;
 import com.example.fxsuite.catalogue.Gives;
 import com.example.fxsuite.catalogue.Named;
 import com.example.fxsuite.existence.Plants;
+import melons.innocent.plants.mocks.PlantMock;
+import melons.innocent.plants.mocks.PlantSheet;
 import melons.innocent.plants.tree.Kind;
 import melons.innocent.plants.tree.Tree;
 
@@ -14,7 +16,8 @@ import java.util.Locale;
 
 /**
  * The trees that are grown bough by bough, for the catalogue: one of each sort. Its levels are its stages, each cut
- * from the tree as grown; its impostor is made of it on the card ({@link Impostors}).
+ * from the tree as grown; its impostor is made of it on the card ({@link Impostors}); its sheet is measured from
+ * it, and the mock made to that is in leaf, for where it is one of many.
  */
 public record TreesCatalogued() {
 
@@ -26,6 +29,8 @@ public record TreesCatalogued() {
     private Entry tree(final Kind kind) {
         return new Entry(called(kind), new Named<>(new Plants.Tree(), kind.said()),
                 said(kind)).giving(Gives.PARTS, Tree.class, () -> kind.tree(1))
+                .giving(Gives.SHEET, PlantSheet.class, () -> new Measured(kind).sheet())
+                .giving(Gives.MOCK, PlantMock.class, () -> new PlantMock(new Measured(kind).sheet()))
                 .giving(Gives.LEVELS, Tree.class, () -> kind.tree(1))
                 .giving(Gives.IMPOSTOR, WoodDrawn.Grown.class, () -> new WoodDrawn.Grown(kind, kind.tree(1)))
                 .giving(Gives.SOLID, Block.class, () -> new Trunk(kind.tree(1).boughs().getFirst()).at(0, 0, 1));

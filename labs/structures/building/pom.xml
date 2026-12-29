@@ -25,6 +25,8 @@
 
     <modules>
         <module>building-core</module>
+        <!-- the houses that stand where only houses are known of: each its sheet, and a mock made to it. No card. -->
+        <module>building-mocks</module>
         <module>building-chinese</module>
         <module>building-generic</module>
         <module>building-container</module>
