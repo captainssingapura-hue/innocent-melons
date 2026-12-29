@@ -21,15 +21,16 @@ import melons.innocent.grounds.works.under.Sheets;
  *
  * @param tops the flat pieces of its top, in centimetres from its middle on the ground
  * @param of   what it is made of
+ * @param tall how high the highest of it is over the ground, in centimetres
  */
-record Built(List<Flat> tops, Node of) {
+record Built(List<Flat> tops, Node of, double tall) {
 
-    /** How far under its top it goes, in centimetres. */
-    private static final double THICK = 60;
+    /** How much further under its top it goes than that is high, in centimetres: all of it is founded in the ground. */
+    private static final double FOUNDED = 40;
 
     /** It called so, its middle {@code at} on the land, where {@code dug} is dug out for it. */
     Stretch at(final String called, final Spot at, final List<Dug> dug) {
-        final List<Cast> casts = tops.stream().map(top -> new Cast(top, THICK)).toList();
+        final List<Cast> casts = tops.stream().map(top -> new Cast(top, tall + FOUNDED)).toList();
         final List<Patch> patches = new ArrayList<>();
         casts.forEach(cast -> patches.addAll(new Sheets().round(cast)));
         return new Stretch(called, dug, new Stretch.Body(at, new Mass(List.of()).of(casts.stream().map(List::of)

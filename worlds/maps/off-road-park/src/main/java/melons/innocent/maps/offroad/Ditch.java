@@ -56,7 +56,7 @@ record Ditch(int decimetres, double deep, double middle, double along) implement
                 + GRAVEL) / RISE + OUT);
         final Flat gravel = new Flat(List.of(new Spot(-wide, 0, -half), new Spot(wide, 0, -half), new Spot(wide, 0,
                 half), new Spot(-wide, 0, half)));
-        return new Built(List.of(gravel), new Materials.Gravel()).at(called(), new Spot(middle * CM, land - deep, along
-                * CM), List.of(pit));
+        return new Built(List.of(gravel), new Materials.Gravel(), 0).at(called(), new Spot(middle * CM,
+                land - deep, along * CM), List.of(pit));
     }
 }

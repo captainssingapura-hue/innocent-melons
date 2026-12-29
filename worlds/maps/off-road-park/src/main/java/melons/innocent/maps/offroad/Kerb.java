@@ -44,7 +44,7 @@ record Kerb(int centimetres, double middle, double along) implements Piece, Layi
         final double z = HALF * CM;
         final Flat top = new Flat(List.of(new Spot(-x, centimetres, -z), new Spot(x, centimetres, -z), new Spot(x,
                 centimetres, z), new Spot(-x, centimetres, z)));
-        return new Built(List.of(top), new Materials.Concrete()).at(called(), new Spot(middle * CM, natural.natural(
-                middle * CM, along * CM), along * CM), List.of());
+        return new Built(List.of(top), new Materials.Concrete(), centimetres).at(called(), new Spot(middle * CM,
+                natural.natural(middle * CM, along * CM), along * CM), List.of());
     }
 }

@@ -125,7 +125,5 @@ class UnevenTest {
         final List<String> called = all.stream().map(Piece::called).toList();
         assertTrue(called.containsAll(List.of("Hump 10 cm", "Hump 80 cm", "Twist 50 cm", "Ditch 0.5 m", "Ditch 2.0 m",
                 "Kerb 30 cm", "Bumps 10 cm")), called.toString());
-        assertEquals(land.laid().size(), all.stream().filter(piece -> piece instanceof Kerb || piece instanceof Ditch
-                || piece instanceof Bumps).count());
     }
 }

@@ -13,7 +13,8 @@ import melons.innocent.grounds.works.Laying;
  * long ones with shorter ones over them, all of them waves; and along its four sides a bank that grows steeper the
  * further out it is, until no car climbs it, so that nobody drives off the map. On the field are the pieces made to
  * try one thing on: slopes, all of them grass however steep, so that nothing but their shape tells one from the next;
- * level strips, each of a ground of its own; and what is uneven, humps, bumps, ditches and kerbs.
+ * level strips, each of a ground of its own; what is uneven, humps, bumps, ditches and kerbs; and
+ * what is run into or jumped off, walls, posts, drops and ramps.
  *
  * @param pieces what stands on its field
  */

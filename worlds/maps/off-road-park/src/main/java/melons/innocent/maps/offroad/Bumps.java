@@ -51,8 +51,8 @@ record Bumps(double middle) implements Piece, Laying {
             tops.add(top(at - LEVEL, TALL, at + LEVEL, TALL));
             tops.add(top(at + LEVEL, TALL, at + REACHES, 0));
         }
-        return new Built(tops, new Materials.Topsoil()).at(called(), new Spot(middle * CM, natural.natural(middle * CM,
-                0), 0), List.of());
+        return new Built(tops, new Materials.Topsoil(), TALL).at(called(), new Spot(middle * CM,
+                natural.natural(middle * CM, 0), 0), List.of());
     }
 
     /** A flat piece all across the way, from so far along and so high to so far along and so high. */
