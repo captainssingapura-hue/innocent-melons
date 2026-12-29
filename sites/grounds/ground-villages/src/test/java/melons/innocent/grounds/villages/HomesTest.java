@@ -12,6 +12,7 @@ import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Woods;
 import melons.innocent.grounds.walk.Stacked;
 import org.junit.jupiter.api.Test;
 
@@ -74,6 +75,34 @@ class HomesTest {
                         Growing.BROADLEAF));
             }
             return all;
+        }
+
+        @Override
+        public Optional<Woods> woods() {
+            return Optional.of(new Row(this));
+        }
+    }
+
+    /** A hillside's trees as a wood fifteen metres high wherever they are asked about. */
+    private record Row(Hillside side) implements Woods {
+
+        @Override
+        public double over(final double across, final double along) {
+            return 1_500;
+        }
+
+        @Override
+        public List<Grown> standing(final double across, final double along, final double reach,
+                                    final DoubleBinaryOperator high) {
+            return side.grown(high).stream().filter(one -> Math.abs(one.foot().across() - across) <= reach && Math.abs(
+                    one.foot().along() - along) <= reach).toList();
+        }
+
+        @Override
+        public List<Grown> low(final double across, final double along, final double reach,
+                               final DoubleBinaryOperator high) {
+            return standing(across, along, reach, high).stream().map(one -> new Grown(one.foot(), one.up(), 0, 1,
+                    Growing.GRASS)).toList();
         }
     }
 
@@ -150,5 +179,21 @@ class HomesTest {
                 < 250)));
         assertEquals(List.of(), after.houses(land::high), "no stand-in is left");
         assertEquals(before.high(300, 700), after.high(300, 700));
+    }
+
+    @Test
+    void norDoesItsWoodReachOverAHouse() {
+        final Relief land = land(0, 4_000);
+        final Village village = new Village(land, List.of());
+        final Heights after = village.cleared(land.heights().orElseThrow());
+        final Woods woods = after.woods().orElseThrow();
+        assertEquals(new HashSet<>(after.grown(land::high)), new HashSet<>(woods.standing(0, 0, 10_000, land::high)));
+        final Spot home = village.homes().all().getFirst().stands().at();
+        assertEquals(0, woods.over(home.across(), home.along()), "nothing over a house");
+        assertEquals(1_500, woods.over(home.across() + 2_000, home.along() + 2_000), "between them it is as it was");
+        final List<Grown> low = woods.low(0, 0, 10_000, land::high);
+        assertTrue(!low.isEmpty() && low.stream().allMatch(one -> village.homes().all().stream().noneMatch(house -> house
+                .ground().off(one.foot()) < 1e-6)), "nor does grass lie in a house");
+        assertTrue(low.size() < land.heights().orElseThrow().woods().orElseThrow().low(0, 0, 10_000, land::high).size());
     }
 }

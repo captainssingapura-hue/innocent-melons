@@ -38,6 +38,9 @@ public record GrowthCatalogued() {
             case CONIFER -> said(new Plants.Tree(), "Conifer", "A stand-in for a fir: a trunk under two cones.");
             case SHRUBS -> said(new Plants.Shrub(), "Shrubs", "A patch of low bushes.");
             case GRASS -> said(new Plants.GroundCover(), "Grass", "A patch of tufts.");
+            case FLOWERS -> said(new Plants.GroundCover(), "Wild flowers", "A patch of tufts with flowers among them.");
+            case UNDERGROWTH -> said(new Plants.GroundCover(), "Undergrowth", "A patch of ferns and small bushes, as"
+                    + " under trees.");
             case CABBAGE -> said(new Plants.GroundCover(), "Cabbage", "A patch of cabbages in rows.");
             case LETTUCE -> said(new Plants.GroundCover(), "Lettuce", "A patch of lettuces in rows.");
             case CAULIFLOWER -> said(new Plants.GroundCover(), "Cauliflower", "A patch of cauliflowers in rows.");

@@ -7,16 +7,15 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.faces.Cover;
 import melons.innocent.core.faces.Patch;
-import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.visibility.Columns;
-import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Ground;
+import melons.innocent.grounds.core.Growing;
 import melons.innocent.grounds.core.Stack;
 import melons.innocent.grounds.core.TileAt;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -43,13 +42,18 @@ final class BlockMaker implements AutoCloseable {
 
     /**
      * A block worked out and not yet on the card: what it is drawn as, where its frame stands, its layers, and how high
-     * it is surely solid.
+     * it is surely solid; and where the trees it carries stand.
      */
-    record Worked(Whole.Prepared prepared, Spot base, List<TileAt> layers, Columns solid, long covering) {
+    record Worked(Whole.Prepared prepared, Spot base, List<TileAt> layers, Columns solid,
+                  Map<Growing, List<Mat4>> trees, long covering) {
     }
 
-    /** The land as it is covered now, how many times that has changed, and whether far off it wears its picture. */
-    private record Covered(Stacked land, long times, boolean far) {
+    /** The land as it is seen now, how many times that has changed, and whether far off it wears its picture. */
+    private record Covered(Sighted seen, long times, boolean far) {
+
+        private Stacked land() {
+            return seen.land();
+        }
     }
 
     private final Card card;
@@ -57,6 +61,9 @@ final class BlockMaker implements AutoCloseable {
     private final AtomicReference<Covered> covered;
     private final FarGround far;
     private final Dressed dressed;
+    private final Stands stands;
+    private final double least;
+    private int halvings;
     private final AtomicLong worked = new AtomicLong();
     private final List<Block> working = new ArrayList<>();
     private final ExecutorService workers;
@@ -65,11 +72,16 @@ final class BlockMaker implements AutoCloseable {
     private double longest;
     private String slowest = "none";
 
-    BlockMaker(final Card card, final Laid laid, final Stacked land, final Meshed meshed) {
+    /** For {@code land} drawn so many halvings finer than its points near the eye. */
+    BlockMaker(final Card card, final Laid laid, final Stacked land, final Meshed meshed, final int halvings) {
         this.card = card;
         this.laid = laid;
-        this.covered = new AtomicReference<>(new Covered(land, 0, false));
         this.far = new FarGround(card, laid, land);
+        this.least = far.least(land);
+        this.halvings = halvings;
+        this.covered = new AtomicReference<>(new Covered(new Sighted(land, least, halvings), 0, false));
+        this.stands = new Stands(card, laid);
+        covered.get().seen().tops().ifPresent(tops -> stands.readied());
         // every look a land may want is asked of the card now, so nothing is asked of it from another thread
         this.dressed = new Dressed(meshed, far);
         this.workers = Executors.newFixedThreadPool(THREADS, task -> {
@@ -106,7 +118,8 @@ final class BlockMaker implements AutoCloseable {
 
     /** Has the land {@code other} from now on, the same shape covered otherwise: every block is to be made again. */
     void covered(final Stacked other) {
-        covered.updateAndGet(was -> new Covered(other, was.times() + 1, was.far()));
+        covered.updateAndGet(was -> new Covered(new Sighted(other, least, halvings), was.times() + 1, was
+                .far()));
     }
 
     /** How the land's ground is coloured far off. */
@@ -114,17 +127,38 @@ final class BlockMaker implements AutoCloseable {
         return far;
     }
 
-    /** Has the ground far off looked to: where it is to be drawn otherwise from now on, every block is made again. */
-    void tended() {
-        final boolean worn = far.tended(covered.get().land());
-        if (worn != covered.get().far()) {
-            covered.updateAndGet(was -> new Covered(was.land(), was.times() + 1, worn));
+    /** The land as it is seen now. */
+    Sighted seen() {
+        return covered.get().seen();
+    }
+
+    /** What draws the trees its blocks carry. */
+    Stands stands() {
+        return stands;
+    }
+
+    /**
+     * Has the ground far off looked to, the land being drawn {@code now} halvings finer than its points near the eye:
+     * where any of it is to be drawn otherwise from now on, every block is made again.
+     */
+    void tended(final int now) {
+        final Covered was = covered.get();
+        final boolean worn = far.tended(was.land());
+        final Sighted seen = now == halvings ? was.seen() : new Sighted(was.land(), least, now);
+        halvings = now;
+        if (worn != was.far() || seen.tops().isPresent() != was.seen().tops().isPresent()) {
+            covered.set(new Covered(seen, was.times() + 1, worn));
         }
     }
 
     /** Whether a block on the card is of the land as it is covered now. */
     boolean current(final Block block) {
         return block.covering() == covered.get().times();
+    }
+
+    /** Whether the trees a block carries, drawn itself or not, are not those of the land as it is seen now. */
+    boolean bearsOthers(final Block block) {
+        return !current(block) && (block.stand().isPresent() || covered.get().seen().planted(block).isPresent());
     }
 
     /** How many blocks are being worked out, or wait to be put on the card. */
@@ -144,45 +178,23 @@ final class BlockMaker implements AutoCloseable {
     Worked worked(final Block block) {
         final long began = System.nanoTime();
         final Covered now = covered.get();
-        final Stacked land = now.land();
-        final Relief finer = land.relief().finer(block.finer());
-        final Stack stack = block.finer() > 0 ? new Stack(finer) : land.blocks(block.times());
-        // a block finer than a tile is found only now: those of its layers the surface, or its skirts, are in
-        final List<TileAt> layers = block.finer() > 0 ? stack.near((int) Math.round((block.across()
-                + finer.side() / 2) / block.size()), (int) Math.round((block.along() + finer.deep() / 2)
-                / block.size()), finer.tile()) : block.layers();
-        final Spot base = stack.corner(layers.getFirst());
-        final Map<Cover, List<Patch>> grounds = new LinkedHashMap<>();
-        for (final TileAt at : layers) {
-            final Spot raised = new Spot(0, stack.corner(at).up() - base.up(), 0);
-            for (final Sheet sheet : (block.finer() > 0 ? land.faces(at, finer) : land.faces(at, block.times()))
-                    .sheets()) {
-                final List<Patch> all = grounds.computeIfAbsent(sheet.cover(), cover -> new ArrayList<>());
-                sheet.patches().forEach(patch -> all.add(new Patch(patch.corners().stream().map(corner ->
-                        corner.plus(raised)).toList(), patch.facings())));
-            }
+        final Stacked land = now.seen().of(block);
+        final List<TileAt> layers = now.seen().layers(block);
+        final Spot base = new Stack(now.seen().shape(block)).corner(layers.getFirst());
+        final Map<Cover, List<Patch>> grounds = now.seen().grounds(block, layers, base);
+        final Columns solid = dressed.solid(block, base, grounds);
+        final List<Patch> verge = now.seen().verge(block, base);
+        if (!verge.isEmpty()) {
+            grounds.computeIfAbsent(Ground.FOREST.cover(), cover -> new ArrayList<>()).addAll(verge);
         }
-        final List<Whole.Piece> pieces = now.far() && far.wears(land, land.relief().apart() * block.times()
-                / (1 << block.finer())) ? dressed.far(grounds, land, base) : dressed.near(grounds);
-        final Worked done = new Worked(new Whole.Prepared(pieces), base, List.copyOf(layers), solid(block, base,
-                grounds), now.times());
+        final List<Whole.Piece> pieces = now.far() && now.seen().far(block) ? dressed.far(grounds, land, base) : dressed
+                .near(grounds);
+        final Map<Growing, List<Mat4>> trees = now.seen().planted(block).map(woods -> stands.standing(land.relief(),
+                woods, block)).orElse(Map.of());
+        final Worked done = new Worked(new Whole.Prepared(pieces), base, List.copyOf(layers), solid, trees,
+                now.times());
         worked.addAndGet(System.nanoTime() - began);
         return done;
-    }
-
-    /** How high a block is surely solid: as its surface lies seen from above, but for what of it is seen through. */
-    private Columns solid(final Block block, final Spot base, final Map<Cover, List<Patch>> grounds) {
-        final Columns solid = new Columns(block.across(), block.along(), block.size());
-        grounds.forEach((cover, patches) -> {
-            if (!dressed.seenThrough(cover)) {
-                for (final Patch patch : patches) {
-                    if (patch.facings().stream().anyMatch(way -> way.up() > 0)) {
-                        solid.covered(base, patch.corners());
-                    }
-                }
-            }
-        });
-        return solid;
     }
 
     /**
@@ -195,7 +207,8 @@ final class BlockMaker implements AutoCloseable {
         block.laid(done.layers());
         block.made(done.prepared().triangles() == 0 ? Optional.empty() : Optional.of(new Whole(card, laid,
                 done.prepared(), true)), card.copies(laid, 1).filled(List.of(laid.copied(new Mat4(
-                new Vec3(base.across(), base.up(), base.along()))))), done.solid(), done.covering());
+                new Vec3(base.across(), base.up(), base.along()))))), done.solid(), stands.put(done.trees(), block), done
+                        .covering());
         made++;
         final long took = System.nanoTime() - began;
         sent += took;
@@ -228,6 +241,7 @@ final class BlockMaker implements AutoCloseable {
     @Override
     public void close() {
         workers.shutdownNow();
+        stands.close();
         far.close();
     }
 }

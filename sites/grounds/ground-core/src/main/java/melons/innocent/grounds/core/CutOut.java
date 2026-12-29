@@ -91,6 +91,31 @@ public record CutOut(Heights whole, double across, double along, double wide, do
         return grown(whole.grown(x + across, z + along, reach, outward(high)));
     }
 
+    @Override
+    public Optional<Woods> woods() {
+        return whole.woods().map(woods -> new Within(this, woods));
+    }
+
+    /** The whole's woods, as the piece has them. */
+    private record Within(CutOut piece, Woods woods) implements Woods {
+
+        @Override
+        public double over(final double x, final double z) {
+            return woods.over(x + piece.across, z + piece.along);
+        }
+
+        @Override
+        public List<Grown> standing(final double x, final double z, final double reach,
+                                    final DoubleBinaryOperator high) {
+            return piece.grown(woods.standing(x + piece.across, z + piece.along, reach, piece.outward(high)));
+        }
+
+        @Override
+        public List<Grown> low(final double x, final double z, final double reach, final DoubleBinaryOperator high) {
+            return piece.grown(woods.low(x + piece.across, z + piece.along, reach, piece.outward(high)));
+        }
+    }
+
     private List<Grown> grown(final List<Grown> all) {
         return all.stream().map(one -> new Grown(own(one.foot()), one.up(), one.turned(), one.sized(), one.sort()))
                 .filter(one -> within(one.foot())).toList();

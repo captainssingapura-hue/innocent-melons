@@ -10,6 +10,7 @@ import melons.innocent.core.faces.Cover;
 import melons.innocent.core.faces.Patch;
 import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.visibility.Columns;
 import melons.innocent.grounds.core.Ground;
 
 import java.util.ArrayList;
@@ -32,15 +33,29 @@ final class Dressed {
         this.far = far;
         for (final Ground ground : Ground.values()) {
             if (ground != Ground.NOTHING) {
-                looked.put(ground.cover(), meshed.piece(ground.cover(), new Forming(new Vec3(0, 0, 0)).formed())
-                        .look());
+                looks(ground.cover());
+                looks(ground.floor());
             }
         }
     }
 
-    /** Whether what is covered so is seen through. */
-    boolean seenThrough(final Cover cover) {
+    private void looks(final Cover cover) {
+        looked.computeIfAbsent(cover, one -> meshed.piece(one, new Forming(new Vec3(0, 0, 0)).formed()).look());
+    }
+
+    private boolean seenThrough(final Cover cover) {
         return looked.get(cover).seenThrough();
+    }
+
+    /** How high a block is surely solid: as its surface lies seen from above, but for what of it is seen through. */
+    Columns solid(final Block block, final Spot base, final Map<Cover, List<Patch>> grounds) {
+        final Columns solid = new Columns(block.across(), block.along(), block.size());
+        grounds.forEach((cover, patches) -> {
+            if (!seenThrough(cover)) {
+                patches.stream().filter(this::top).forEach(patch -> solid.covered(base, patch.corners()));
+            }
+        });
+        return solid;
     }
 
     /** Patches as pieces to be drawn, each kind of ground in its own surface. */

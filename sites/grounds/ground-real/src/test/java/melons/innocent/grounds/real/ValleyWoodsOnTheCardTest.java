@@ -69,7 +69,7 @@ class ValleyWoodsOnTheCardTest {
     void theValleyBakedBesideTheValleyWithEveryTree() throws IOException {
         // as far as there are any: sheets have no furthest
         System.setProperty(TREES, "9000");
-        try (ValleySeen valley = new ValleySeen(); Canvas canvas = valley.card().canvas(1_920, 1_080)) {
+        try (ValleySeen valley = new ValleySeen(true); Canvas canvas = valley.card().canvas(1_920, 1_080)) {
             for (final int sun : List.of(60, 20)) {
                 valley.sun(sun, 232);
                 for (final Map.Entry<String, Camera> view : views(valley).entrySet()) {
@@ -96,7 +96,7 @@ class ValleyWoodsOnTheCardTest {
      */
     @Test
     void whereCellsChangeFromTheirSheetsToTheirTrees() throws IOException {
-        try (ValleySeen valley = new ValleySeen(); Canvas canvas = valley.card().canvas(3_840, 2_080)) {
+        try (ValleySeen valley = new ValleySeen(true); Canvas canvas = valley.card().canvas(3_840, 2_080)) {
             valley.woods(ValleySeen.Woods.NEAR);
             for (final Map.Entry<String, Camera> view : views(valley).entrySet()) {
                 valley.near(1_700);
@@ -121,7 +121,7 @@ class ValleyWoodsOnTheCardTest {
         for (final ValleySeen.Woods how : ValleySeen.Woods.values()) {
             // made apart, so that what each has on the card is its own alone
             final long began = System.nanoTime();
-            try (ValleySeen valley = new ValleySeen(); Canvas small = valley.card().canvas(1_920, 1_080);
+            try (ValleySeen valley = new ValleySeen(true); Canvas small = valley.card().canvas(1_920, 1_080);
                  Canvas large = valley.card().canvas(3_840, 2_080)) {
                 final double made = (System.nanoTime() - began) / 1e9;
                 valley.woods(how);
@@ -158,7 +158,7 @@ class ValleyWoodsOnTheCardTest {
     @Test
     void whatIsBakedWhileFramesGoOnTakesALittleOfEach() {
         for (final String from : List.of("nothing kept", "all of it kept")) {
-            try (ValleySeen valley = new ValleySeen(); Canvas canvas = valley.card().canvas(1_920, 1_080)) {
+            try (ValleySeen valley = new ValleySeen(true); Canvas canvas = valley.card().canvas(1_920, 1_080)) {
                 final Camera seen = views(valley).get("from 150 m up");
                 valley.woods(ValleySeen.Woods.NEAR);
                 final long began = System.nanoTime();

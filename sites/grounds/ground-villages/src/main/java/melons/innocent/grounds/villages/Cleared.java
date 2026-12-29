@@ -5,6 +5,7 @@ import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Still;
+import melons.innocent.grounds.core.Woods;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,7 +19,7 @@ import java.util.stream.Stream;
  */
 record Cleared(Heights heights, Homes homes) implements Heights {
 
-    /** How far from a house a tree's foot is at the least, and how far a patch of what grows low reaches each way. */
+    /** How far from a house a tree's foot is at the least, and how far the largest patch reaches each way. */
     private static final double TREE = 250;
     private static final double PATCH = 500;
 
@@ -69,8 +70,43 @@ record Cleared(Heights heights, Homes homes) implements Heights {
         return all.isEmpty() ? all : clear(all, homes.near(across, along, reach + Homes.REACH + PATCH * 2));
     }
 
+    @Override
+    public Optional<Woods> woods() {
+        return heights.woods().map(woods -> new Left(this, woods));
+    }
+
+    /** What is left of its woods: all but the trees a house or what else is there has no room for. */
+    private record Left(Cleared land, Woods woods) implements Woods {
+
+        @Override
+        public double over(final double across, final double along) {
+            final double over = woods.over(across, along);
+            return over > 0 && land.taken(land.homes.near(across, along, Homes.REACH)).stream().anyMatch(ground -> ground
+                    .off(new Spot(across, 0, along)) < TREE) ? 0 : over;
+        }
+
+        @Override
+        public List<Grown> standing(final double across, final double along, final double reach,
+                                    final DoubleBinaryOperator high) {
+            final List<Grown> all = woods.standing(across, along, reach, high);
+            return all.isEmpty() ? all : land.clear(all, land.homes.near(across, along, reach + Homes.REACH + TREE));
+        }
+
+        @Override
+        public List<Grown> low(final double across, final double along, final double reach,
+                               final DoubleBinaryOperator high) {
+            final List<Grown> all = woods.low(across, along, reach, high);
+            return all.isEmpty() ? all : land.clear(all, land.homes.near(across, along, reach + Homes.REACH + PATCH
+                    * 2));
+        }
+    }
+
+    private List<Oblong> taken(final List<Home> near) {
+        return Stream.concat(near.stream().map(Home::ground), homes.kept().stream()).toList();
+    }
+
     private List<Grown> clear(final List<Grown> all, final List<Home> near) {
-        final List<Oblong> taken = Stream.concat(near.stream().map(Home::ground), homes.kept().stream()).toList();
+        final List<Oblong> taken = taken(near);
         return taken.isEmpty() ? all : all.stream().filter(one -> taken.stream().noneMatch(ground -> on(one, ground)))
                 .toList();
     }
@@ -85,6 +121,6 @@ record Cleared(Heights heights, Homes homes) implements Heights {
         }
         // a patch is turned a quarter round or not at all, and is square
         return one.sort().tree() ? ground.off(one.foot()) < TREE : new Oblong(one.foot().across(), one.foot().along(),
-                PATCH, PATCH).meets(ground, 0);
+                one.sort().aside(), one.sort().aside()).meets(ground, 0);
     }
 }

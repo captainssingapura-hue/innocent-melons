@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.term.Reckoning;
 import com.example.fxsuite.vulkan.term.Seen;
 import com.example.fxsuite.vulkan.term.Tint;
 import melons.innocent.core.faces.Cover;
+import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Ground;
 
 import java.util.ArrayList;
@@ -16,7 +17,8 @@ import java.util.List;
  * What colour each ground has far off, as its own surface has it: the mean of it, and how unevenly light and dark it
  * is from place to place, as a wood is by its crowns and a meadow hardly. A point of a picture of the land is a mix of
  * the grounds of it and the eight about it, so one goes over into the next; and is as much lighter or darker, by
- * chance of its own, as its ground is uneven, so that a wood keeps its grain and is the same on the whole.
+ * chance of its own, as its ground is uneven, so that a wood keeps its grain and is the same on the whole. A wood whose
+ * trees are known has their colours in place of its ground's ({@link WoodShades}).
  */
 final class GroundShades {
 
@@ -38,6 +40,7 @@ final class GroundShades {
 
     private final double step;
     private final List<Shade> shades = new ArrayList<>();
+    private final Vec3 floor;
 
     /** Each ground's, for a picture whose points are {@code step} centimetres apart. */
     GroundShades(final double step) {
@@ -45,6 +48,7 @@ final class GroundShades {
         for (final Ground ground : Ground.values()) {
             shades.add(ground == Ground.NOTHING ? new Shade(new Vec3(0, 0, 0), 0) : shade(ground.cover()));
         }
+        this.floor = shade(Ground.FOREST.floor()).colour();
     }
 
     /** One ground's colour far off, as a point of a picture has it. */
@@ -52,8 +56,23 @@ final class GroundShades {
         return packed(shades.get(ground.ordinal()).colour(), 1);
     }
 
-    /** The colour of the {@code point}th of a picture so many points {@code wide}, whose {@code grounds} are known. */
-    int mixed(final byte[] grounds, final int wide, final int point) {
+    /** The colour on the whole of what lies under a wood's trees. */
+    Vec3 floor() {
+        return floor;
+    }
+
+    /** The colour of a ground on the whole. */
+    Vec3 colour(final Ground ground) {
+        return shades.get(ground.ordinal()).colour();
+    }
+
+    /**
+     * The colour of the {@code point}th of a picture so many points {@code wide}, whose {@code grounds} are known, where
+     * it is {@code at} on the land, the trees there being as {@code woods} have them.
+     */
+    int mixed(final byte[] grounds, final int wide, final int point, final WoodShades woods, final Spot at) {
+        final Spot asked = woods.asked(at, chance(~(2L * point)), chance(~(2L * point + 1)));
+        final Vec3 wood = woods.mean(asked).orElse(colour(Ground.FOREST));
         final int column = point % wide;
         final int row = point / wide;
         final int last = grounds.length / wide - 1;
@@ -63,12 +82,17 @@ final class GroundShades {
         for (int beside = 0; beside < WEIGHS.length * WEIGHS.length; beside++) {
             final int right = beside % WEIGHS.length;
             final int down = beside / WEIGHS.length;
-            final Vec3 colour = shades.get(grounds[Math.clamp(row + down - 1, 0, last) * wide + Math.clamp(column
-                    + right - 1, 0, wide - 1)]).colour();
+            final int ground = grounds[Math.clamp(row + down - 1, 0, last) * wide + Math.clamp(column + right - 1, 0,
+                    wide - 1)];
+            final Vec3 colour = ground == Ground.FOREST.ordinal() ? wood : shades.get(ground).colour();
             final double weighs = WEIGHS[right] * WEIGHS[down] / WEIGHT;
             red += weighs * colour.x();
             green += weighs * colour.y();
             blue += weighs * colour.z();
+        }
+        if (grounds[point] == Ground.FOREST.ordinal() && woods.mean(asked).isPresent()) {
+            return packed(new Vec3(red, green, blue).plus(woods.off(asked, chance(point), chance(point + (1L << 40)))),
+                    1);
         }
         return packed(new Vec3(red, green, blue), 1 + shades.get(grounds[point]).uneven() * EVENLY * (2 * chance(point)
                 - 1));

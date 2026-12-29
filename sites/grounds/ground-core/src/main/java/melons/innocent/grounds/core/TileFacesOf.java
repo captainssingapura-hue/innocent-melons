@@ -25,7 +25,8 @@ import java.util.Map;
  */
 public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) implements Derivation {
 
-    /** How far a surface may lean and still be grass: the least its facing is upward. */
+    /** How much a skirt faces outward at least. */
+    private static final double OUTWARD = 0.01;
 
     @Override
     public String name() {
@@ -116,7 +117,8 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
      * A face straight down from the surface's edge between two points, so far down and no further than the tile's
      * foot. At the map's edge it is the land's cut face, of rock and facing out. At an edge shared with another tile
      * it is a skirt, seen only where the two tiles are looked at differently and their edges part: it is covered
-     * and faces as the surface it hangs from, so it is told from that surface as little as may be.
+     * and faces as the surface it hangs from, so it is told from that surface as little as may be, but never in
+     * under it: whoever draws a face only from the side it faces would not have it where the ground rises to its edge.
      */
     private void cut(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
                      final Leaning faced, final Spot one, final Spot other, final Spot out, final double size,
@@ -164,8 +166,15 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
                     Math.min(faces.up(), facing.up())) : Ground.ROCK;
             covered.computeIfAbsent(cover, ground -> new ArrayList<>()).add(new Patch(List.of(new Spot(one.across(),
                     under, one.along()), new Spot(other.across(), beneath, other.along()), new Spot(other.across(),
-                    second, other.along()), new Spot(one.across(), first, one.along())), skirt ? List.of(faces,
-                    facing, facing, faces) : List.of(out, out, out, out)));
+                    second, other.along()), new Spot(one.across(), first, one.along())), skirt ? List.of(outward(faces,
+                            out), outward(facing, out), outward(facing, out), outward(faces, out)) : List.of(out, out,
+                                    out, out)));
         }
+    }
+
+    /** A facing with as much of it as is against {@code out} left away, and the least bit of that way in its place. */
+    private Spot outward(final Spot facing, final Spot out) {
+        final double along = facing.dot(out);
+        return along >= OUTWARD ? facing : facing.plus(out.times(OUTWARD - along)).unit();
     }
 }

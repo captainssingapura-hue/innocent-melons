@@ -84,8 +84,8 @@ public final class Stacked {
 
     /** Its trees as one thing of a scene, their trunks made as they are met; none, where it knows none to grow. */
     public Optional<Umbrella> trees() {
-        return relief.heights().filter(Heights::grows).map(heights -> new TreesInScene(relief, heights, umbrella()
-                .bounds()));
+        return relief.heights().filter(heights -> heights.grows() || heights.woods().isPresent()).map(
+                heights -> new TreesInScene(relief, heights, umbrella().bounds()));
     }
 
     public Relief relief() {

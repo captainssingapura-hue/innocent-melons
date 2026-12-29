@@ -6,12 +6,16 @@ import java.util.List;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Snowfall;
+import melons.innocent.grounds.core.Woods;
+
+import java.util.Optional;
 
 /**
  * A square of the Earth's heights taken once from the elevation files, as a land's shape: a point every so far each
  * way, in centimetres over a base level a whole number of kilometres over the sea, so the land's lowest is a little
  * over nothing. Between points it is the four round a spot weighed by how near each is. What covers it is its
- * place's to say, by how high over the sea and how steep.
+ * place's to say, by how high over the sea and how steep. Where the heights of its trees are known, what of them is in
+ * the measured heights is taken off, so it is the ground and not something among the crowns ({@link Canopy}).
  */
 public final class Sampled implements Heights {
 
@@ -32,6 +36,7 @@ public final class Sampled implements Heights {
     private final Place place;
     private final LandCover seen = new LandCover();
     private final Edged edged;
+    private final Optional<Canopy> canopy;
     /** Whether the woods are bare: what lies under them is what fell from them, and no canopy. */
     private final boolean bare = "winter".equals(System.getProperty("land.growth.woods"));
     private final boolean mapped = !"rule".equals(System.getProperty("land.cover"));
@@ -49,17 +54,20 @@ public final class Sampled implements Heights {
         this.deep = place.deep() * 100;
         this.columns = (int) Math.round(wide / apart) + 1;
         this.rows = (int) Math.round(deep / apart) + 1;
-        final float[] metres = new float[columns * rows];
-        double least = Double.MAX_VALUE;
-        double top = -Double.MAX_VALUE;
+        final float[] measured = new float[columns * rows];
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
-                final double one = elevation.metres(place.north((row * apart - deep / 2) / 100), place.east(
-                        (column * apart - wide / 2) / 100));
-                metres[row * columns + column] = (float) one;
-                least = Math.min(least, one);
-                top = Math.max(top, one);
+                measured[row * columns + column] = (float) elevation.metres(place.north((row * apart - deep / 2)
+                        / 100), place.east((column * apart - wide / 2) / 100));
             }
+        }
+        this.canopy = tallness(measured).map(tall -> new Canopy(place, seen, tall));
+        final float[] metres = canopy.map(known -> known.ground(measured, columns, apart)).orElse(measured);
+        double least = Double.MAX_VALUE;
+        double top = -Double.MAX_VALUE;
+        for (final float one : metres) {
+            least = Math.min(least, one);
+            top = Math.max(top, one);
         }
         this.base = 1_000 * Math.floor(least / 1_000);
         this.most = top;
@@ -67,6 +75,22 @@ public final class Sampled implements Heights {
         for (int point = 0; point < metres.length; point++) {
             high[point] = (float) ((metres[point] - base) * 100);
         }
+    }
+
+    /**
+     * How tall its trees are: as a map in the cache has it; or by a rule, over {@code metres}, its heights as they were
+     * measured, where the cache has none. The rule is for a small place ({@link #grows}), or for any with {@code
+     * -Dland.woods=rule}, or for none with {@code -Dland.woods=none}.
+     */
+    private Optional<Tallness> tallness(final float[] metres) {
+        final TreeHeights trees = new TreeHeights();
+        if (mapped && trees.had(place)) {
+            return Optional.of(new MappedTallness(place, trees));
+        }
+        final boolean ruled = mapped && !bare && "rule".equals(System.getProperty("land.woods", grows() ? "rule"
+                : "none"));
+        return ruled && seen.had(place.north(), place.east()) ? Optional.of(new RuledTallness(covering.trees(), (east,
+                north) -> between(metres, east * 100, north * 100))) : Optional.empty();
     }
 
     /** Whether it is the heights of {@code other}, all of it and no more. */
@@ -95,6 +119,11 @@ public final class Sampled implements Heights {
 
     @Override
     public double high(final double across, final double along) {
+        return between(high, across, along);
+    }
+
+    /** What {@code points}, one for each of its own, are between them at a spot. */
+    private double between(final float[] points, final double across, final double along) {
         final double x = Math.clamp((across + wide / 2) / apart, 0, columns - 1);
         final double z = Math.clamp((along + deep / 2) / apart, 0, rows - 1);
         final int column = Math.min((int) x, columns - 2);
@@ -102,8 +131,8 @@ public final class Sampled implements Heights {
         final double fx = x - column;
         final double fz = z - row;
         final int at = row * columns + column;
-        return (1 - fz) * ((1 - fx) * high[at] + fx * high[at + 1])
-                + fz * ((1 - fx) * high[at + columns] + fx * high[at + columns + 1]);
+        return (1 - fz) * ((1 - fx) * points[at] + fx * points[at + 1])
+                + fz * ((1 - fx) * points[at + columns] + fx * points[at + columns + 1]);
     }
 
     @Override
@@ -156,7 +185,7 @@ public final class Sampled implements Heights {
      */
     @Override
     public List<melons.innocent.grounds.core.Grown> grown(final DoubleBinaryOperator high) {
-        return grows() ? new Fields(place, seen, base).grown(high) : List.of();
+        return grows() ? fields().grown(high) : List.of();
     }
 
     @Override
@@ -168,7 +197,23 @@ public final class Sampled implements Heights {
     @Override
     public List<melons.innocent.grounds.core.Grown> grown(final double across, final double along, final double reach,
                                                           final DoubleBinaryOperator high) {
-        return grows() ? new Fields(place, seen, base).grown(across, along, reach, high) : List.of();
+        return grows() ? fields().grown(across, along, reach, high) : List.of();
+    }
+
+    private Fields fields() {
+        return new Fields(place, seen, base, canopy, new LowPlants(place, seen, this::bears, bare));
+    }
+
+    /** Whether anything low grows on what covers a spot: not on bare rock, nor under snow. */
+    private boolean bears(final double across, final double along, final double over, final double upward) {
+        final Ground covers = cover(across, along, over, upward);
+        return covers != Ground.ROCK && covers != Ground.SNOW;
+    }
+
+    /** Its woods, where it is known how tall they are; none in winter, whose bare woods are drawn otherwise. */
+    @Override
+    public Optional<Woods> woods() {
+        return bare ? Optional.empty() : canopy.map(known -> new MappedWoods(known, fields()));
     }
 
     /**

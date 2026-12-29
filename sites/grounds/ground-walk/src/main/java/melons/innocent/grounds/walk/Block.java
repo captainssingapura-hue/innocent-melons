@@ -32,6 +32,7 @@ final class Block {
     private Optional<Whole> whole = Optional.empty();
     private Optional<Copies> copies = Optional.empty();
     private Optional<Columns> solid = Optional.empty();
+    private Optional<Stands.Stand> stand = Optional.empty();
     private final List<Block> children = new ArrayList<>();
     private Optional<Future<BlockMaker.Worked>> working = Optional.empty();
     private boolean ready;
@@ -158,15 +159,28 @@ final class Block {
     }
 
     /** It on the card, solid as said, of the {@code of}th covering of the land; what it was before is let go. */
-    void made(final Optional<Whole> now, final Copies placed, final Columns filled, final long of) {
-        whole.ifPresent(Whole::close);
-        copies.ifPresent(Copies::close);
+    void made(final Optional<Whole> now, final Copies placed, final Columns filled, final Optional<Stands.Stand> trees,
+              final long of) {
+        closed();
+        this.stand = trees;
         this.working = Optional.empty();
         this.whole = now;
         this.copies = Optional.of(placed);
         this.solid = Optional.of(filled);
         this.ready = true;
         this.covering = of;
+    }
+
+    /** Its trees, where it is a block that carries them and any stand there. */
+    Optional<Stands.Stand> stand() {
+        return stand;
+    }
+
+    /** Lets go of what is on the card for it. */
+    void closed() {
+        whole.ifPresent(Whole::close);
+        copies.ifPresent(Copies::close);
+        stand.ifPresent(Stands.Stand::close);
     }
 
     /** Of which covering of the land it was last made. */

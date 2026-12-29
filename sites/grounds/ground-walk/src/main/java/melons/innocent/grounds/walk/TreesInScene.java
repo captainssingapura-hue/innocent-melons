@@ -29,8 +29,8 @@ import java.util.concurrent.ConcurrentHashMap;
 final class TreesInScene implements Umbrella {
 
     /** The tallest a tree may be, and how far out the widest trunk reaches. */
-    private static final double TALLEST = 2_000;
-    private static final double WIDEST = 40;
+    private static final double TALLEST = 6_000;
+    private static final double WIDEST = 150;
     private static final double SQUARE = 1_500;
 
     /** A square of ground, by its column and row from the land's middle. */
@@ -90,11 +90,16 @@ final class TreesInScene implements Umbrella {
         return (long) Math.floor(at / SQUARE);
     }
 
+    /** What grows about a spot: the trees of the land's woods, where it knows those, the very ones that are drawn. */
+    private List<Grown> about(final double across, final double along, final double reach) {
+        return heights.woods().map(woods -> woods.standing(across, along, reach, land::high)).orElseGet(() -> heights
+                .grown(across, along, reach, land::high));
+    }
+
     /** The trees whose feet are on one square of ground, by their names, each on one alone. */
     private Map<String, Fitted> standing(final Square on) {
         final Map<String, Fitted> trees = new TreeMap<>();
-        for (final Grown one : heights.grown((on.column() + 0.5) * SQUARE, (on.row() + 0.5) * SQUARE, SQUARE / 2,
-                land::high)) {
+        for (final Grown one : about((on.column() + 0.5) * SQUARE, (on.row() + 0.5) * SQUARE, SQUARE / 2)) {
             if (one.sort().tree() && square(one.foot().across()) == on.column() && square(one.foot().along()) == on
                     .row()) {
                 trees.put(name(one.foot()), fitted(one));
@@ -113,7 +118,7 @@ final class TreesInScene implements Umbrella {
             }
             final double across = Double.parseDouble(said.get(1));
             final double along = Double.parseDouble(said.get(2));
-            return heights.grown(across, along, 2, land::high).stream().filter(one -> one.sort().tree() && name(one
+            return about(across, along, 2).stream().filter(one -> one.sort().tree() && name(one
                     .foot()).equals(asked)).findFirst().map(this::fitted).orElseThrow(
                             () -> new NoSuchElementException("no tree is called " + asked));
         });

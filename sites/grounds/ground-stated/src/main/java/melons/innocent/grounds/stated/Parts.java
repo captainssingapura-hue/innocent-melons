@@ -43,10 +43,11 @@ final class Parts implements AutoCloseable {
 
     /**
      * Those of {@code real}, whose land is {@code land}, worked out on {@code workers}; {@code by} says how it is
-     * covered as anything is stated, and {@code reached} where a sea would come.
+     * covered as anything is stated, and {@code reached} where a sea would come. Where the land is {@code wooded}, all
+     * that grows is drawn with its ground and is none of these.
      */
     Parts(final Card card, final Laid laid, final RealLand real, final Relief land, final Executor workers,
-          final Function<Stated, Restated> by, final Supplier<Sea> reached) {
+          final Function<Stated, Restated> by, final Supplier<Sea> reached, final boolean wooded) {
         this.looks = new Looks(card, laid);
         this.gallery = new Gallery(card);
         final Looked water = looks.of(new Surfaced().of(new Materials.LakeWater()));
@@ -67,9 +68,9 @@ final class Parts implements AutoCloseable {
         layers.put(Part.HOUSES, new Layer<List<Housed>, Stated, List<Housed>>(workers, () -> real.shape().houses(
                 land::high), (all, stated) -> by.apply(stated).standing(all), all -> new Houses(new HousesDrawn(card,
                 laid, all), all), STILL));
-        layers.put(Part.GROWTH, new Layer<List<Grown>, Stated, List<Grown>>(workers, () -> real.shape().grown(
-                land::high), (all, stated) -> by.apply(stated).growing(all), all -> new Growth(new GrowthDrawn(card,
-                laid, land, all, gallery, new Reach())), STILL));
+        layers.put(Part.GROWTH, new Layer<List<Grown>, Stated, List<Grown>>(workers, () -> wooded ? List
+                .of() : real.shape().grown(land::high), (all, stated) -> by.apply(stated).growing(all),
+                all -> new Growth(new GrowthDrawn(card, laid, land, all, gallery, new Reach())), STILL));
     }
 
     /** Looked after for a picture, as is {@code stated} now, those there are {@code of} the land, at so many seconds. */

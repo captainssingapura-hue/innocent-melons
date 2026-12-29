@@ -22,7 +22,8 @@ import java.util.Optional;
 
 /**
  * The farmed valley north of the Ao-Tai ridge, as its walk has it, on a card with no window: pictures of it from
- * wherever is said, its woods every tree or baked as is said, brightness true and shadows by rays.
+ * wherever is said, brightness true and shadows by rays. Its woods are drawn with its ground, as any land's are; or, to
+ * study that way of drawing them, every tree or baked as is said.
  */
 final class ValleySeen implements AutoCloseable {
 
@@ -32,10 +33,13 @@ final class ValleySeen implements AutoCloseable {
     private final Card card = new Card();
     private final Asked asked = new Asked(1, true, new Asked.Sun(60, 232));
     private final Viewing viewing;
-    private final RealLand real = new RealLand(new Valley().place(), List.of(), 5);
+    private static final String WOODS = "land.woods";
+    private final RealLand real;
     private final WorksPlace place;
 
-    ValleySeen() {
+    /** Its woods drawn with its ground, or, where they are {@code baked}, by themselves. */
+    ValleySeen(final boolean baked) {
+        real = land(baked);
         final Laid laid = new Laid().asking(card.rays());
         asked.brightness(new Asked.Brightness(true, true, 0, 0.02));
         viewing = new Viewing(card, laid, asked);
@@ -43,6 +47,20 @@ final class ValleySeen implements AutoCloseable {
         final Composed composed = new Composed(base);
         place = new WorksPlace(card, laid, composed, new InScene(composed.scene(), false), Optional.empty(), Optional
                 .of(base.said()), new Called());
+    }
+
+    private RealLand land(final boolean baked) {
+        final String before = System.getProperty(WOODS);
+        System.setProperty(WOODS, baked ? "none" : "rule");
+        try {
+            return new RealLand(new Valley().place(), List.of(), 5);
+        } finally {
+            if (before == null) {
+                System.clearProperty(WOODS);
+            } else {
+                System.setProperty(WOODS, before);
+            }
+        }
     }
 
     Card card() {

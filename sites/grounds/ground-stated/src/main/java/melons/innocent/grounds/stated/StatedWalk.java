@@ -59,7 +59,7 @@ public record StatedWalk(String title, RealLand real, String start, Stating stat
         if (!new MappedWaters(place).all().isEmpty()) {
             offered.add(Part.RIVERS);
         }
-        if (real.shape().grows()) {
+        if (real.shape().grows() || real.shape().woods().isPresent()) {
             offered.add(Part.GROWTH);
         }
         return offered;

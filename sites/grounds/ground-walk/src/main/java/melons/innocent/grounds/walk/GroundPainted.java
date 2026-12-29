@@ -26,19 +26,31 @@ record GroundPainted(Relief land, double step) {
 
     /** How many points a picture has at the most, and how near they are at the least, in centimetres. */
     private static final double MOST = 1 << 24;
-    private static final double NEAREST = 400;
-    /** How many times finer than the land's own points its points are, where that is not too many of them. */
-    private static final double FINER = 4;
+    private static final double NEAREST = 300;
+    /**
+     * How many times finer than the land's own points its points are, where that is not too many of them: a crown of a
+     * tree has two of them across it, where the land's are thirty metres apart.
+     */
+    private static final double FINER = 8;
+    /** The same two for how large the patches are that wear it: a patch does that sooner than it has all of it. */
+    private static final double PATCHES_NEAREST = 400;
+    private static final double PATCHES_FINER = 4;
     /** In how many strips it is worked out. */
     private static final int STRIPS = 64;
 
-    /** Four points to each of the land's own, or fewer where the land is large. */
+    /** So many points to each of the land's own each way, or fewer where the land is large. */
     GroundPainted(final Relief land) {
-        this(land, stepped(land, land.apart() / FINER));
+        this(land, stepped(land, land.apart() / FINER, NEAREST));
     }
 
-    private static double stepped(final Relief land, final double step) {
-        return step < NEAREST || land.side() / step * (land.deep() / step) > MOST ? stepped(land, 2 * step) : step;
+    private static double stepped(final Relief land, final double step, final double nearest) {
+        return step < nearest || land.side() / step * (land.deep() / step) > MOST ? stepped(land, 2 * step, nearest)
+                : step;
+    }
+
+    /** What the patches that wear it are measured by: not how fine it is, but how fine it is at the least. */
+    double patches() {
+        return stepped(land, land.apart() / PATCHES_FINER, PATCHES_NEAREST);
     }
 
     int across() {
@@ -58,11 +70,19 @@ record GroundPainted(Relief land, double step) {
     CompletableFuture<Layers> painted(final Executor workers) {
         final byte[] grounds = new byte[across() * down()];
         final int[] points = new int[grounds.length];
-        return strips(workers, point -> grounds[point] = (byte) ground((point % across() + 0.5) * step - land.side()
-                / 2, (point / across() + 0.5) * step - land.deep() / 2).ordinal()).thenCompose(told -> {
+        return strips(workers, point -> grounds[point] = (byte) ground(at(point).across(), at(point).along()).ordinal())
+                .thenCompose(told -> {
                     final GroundShades shades = new GroundShades(step);
-                    return strips(workers, point -> points[point] = shades.mixed(grounds, across(), point));
+                    final WoodShades woods = new WoodShades(land, shades.floor(), step);
+                    return strips(workers, point -> points[point] = shades.mixed(grounds, across(), point, woods, at(
+                            point)));
                 }).thenApply(done -> new Layers(across(), down(), List.of(points)));
+    }
+
+    /** Where a point of the picture is on the land. */
+    private Spot at(final int point) {
+        return new Spot((point % across() + 0.5) * step - land.side() / 2, 0, (point / across() + 0.5) * step - land
+                .deep() / 2);
     }
 
     private CompletableFuture<Void> strips(final Executor workers, final IntConsumer each) {
