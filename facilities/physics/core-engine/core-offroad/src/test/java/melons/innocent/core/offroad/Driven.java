@@ -17,6 +17,7 @@ import melons.innocent.core.vehicles.Axle;
 import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Handling;
+import melons.innocent.core.vehicles.Leaning;
 import melons.innocent.core.vehicles.Power;
 import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.core.vehicles.Springs;
@@ -53,7 +54,12 @@ final class Driven {
 
     /** One of {@code sheet} set down there, upright. */
     Driven(final Scene scene, final Sheet sheet, final Spot at) {
-        this(scene, 1, at, new Turn());
+        this(scene, sheet, at, 1);
+    }
+
+    /** The same where that holds as {@code grip} says. */
+    Driven(final Scene scene, final Sheet sheet, final Spot at, final double grip) {
+        this(scene, grip, at, new Turn());
         this.now = new Rough(new FromSheet(sheet).build(), at, new Turn(), G, round(at));
     }
 
@@ -65,6 +71,25 @@ final class Driven {
                 new Axle(2.7, 1.8, new Tyre(0.9, 0.58), new Springs(Springs.Hung.FIXED, 0, 0, 0, 0)).driven(true)),
                 0.4, new Handling(0.8, 5), true), Optional.of(new Power(110_000, 2, 4, 0.03).upTo(fastest)),
                 List.of(new Block(Block.Sort.BODY, "body", 0.9, 0.95, 1.75, -3, 0.8)));
+    }
+
+    /** A motorcycle, whoever rides it on it; or with a car made fast to its right side, and its wheel. */
+    static Sheet motorcycle(final boolean sidecar) {
+        final Axle front = new Axle(0, List.of(0.0), new Tyre(0.33, 0.11), false, false, Math.toRadians(35),
+                new Springs(Springs.Hung.APART, 18_000, 0, 0.09, 0.05));
+        final Axle side = new Axle(1.25, List.of(1.15), new Tyre(0.3, 0.1), false, false, 0,
+                new Springs(Springs.Hung.APART, 9_000, 0, 0.06, 0.05));
+        final Axle back = new Axle(1.5, List.of(0.0), new Tyre(0.32, 0.16), true, false, 0,
+                new Springs(Springs.Hung.APART, 26_000, 0, 0.08, 0.05));
+        final Block ridden = new Block(Block.Sort.BODY, "body", 0.42, 0.17, 1.6, -1.95, -0.1);
+        final Handling handling = new Handling(1.1, 0.12, 0.7, 9, 0.5, 1.5, 4, 0.15);
+        return sidecar ? new Sheet(new Weight(400, 0.62, 590, 0.66), new Carried.OnWheels(List.of(front, side, back),
+                0.36, handling, false), Optional.of(new Power(50_000, 5, 0.9, 0.022)), List.of(ridden, new Block(
+                        Block.Sort.LOAD, "sidecar", new Spot(0.45, 0.3, -1.75), new Spot(1.03, 0.9, 0.1))))
+                : new Sheet(new Weight(300, 0.65, 470, 0.72), new Carried.OnWheels(List.of(front, back), 0.48, handling,
+                        false, Optional.of(new Leaning(6, 14, 1, Math.toRadians(120), Math.toRadians(150), Math
+                                .toRadians(42), 0.5, 1.07)), List.of()), Optional.of(new Power(70_000, 8, 0.5, 0.02)),
+                        List.of(ridden));
     }
 
     /** Level ground, its top where height is nothing. */

@@ -22,6 +22,11 @@ record Curve(double bends, double rises, double along, double aside) {
         this(bends, Math.tan(Math.PI / (2 * bends)), hold.slip(), hold.slip() * SIDEWAYS);
     }
 
+    /** How much of what it slips at the most it slips to hold {@code share} of that, on its way up to it. */
+    double slips(final double share) {
+        return Math.tan(Math.asin(share) / bends) / rises;
+    }
+
     /** What share of the most it holds, slipping {@code much} of what it slips there. */
     double holds(final double much) {
         return Math.sin(bends * Math.atan(rises * much));

@@ -30,7 +30,8 @@ class UsualVehicleTest {
     private static final double CM = 100;
     /** Each kind, and about how fast it goes at the most, in metres a second. */
     private final Map<Leaf<?>, Double> kinds = Map.of(new Vehicles.Truck(), 25.0, new Vehicles.Bus(), 22.0,
-            new Vehicles.FarmTractor(), 14.0, new Vehicles.Quad(), 30.0);
+            new Vehicles.FarmTractor(), 14.0, new Vehicles.Quad(), 30.0, new Vehicles.Motorcycle(), 61.0,
+            new Vehicles.SidecarOutfit(), 45.0);
 
     /** Whoever holds those keys for so many seconds each, one after the other. */
     private record Holding(List<Set<String>> keys, double each) implements Source {
@@ -94,7 +95,7 @@ class UsualVehicleTest {
 
     @Test
     void eachTurnedHardAtSpeedStaysOnItsWheels() {
-        kinds.keySet().forEach(kind -> {
+        kinds.keySet().stream().filter(kind -> !kind.equals(new Vehicles.Motorcycle())).forEach(kind -> {
             // for long enough that a tail sliding out slowly would have come round
             final Rough it = driven(kind, 12, List.of(Set.of("W"), Set.of("W", "D")));
             assertTrue(it.over().up() > 0.95, () -> kind.title() + " leans " + it.over());
@@ -102,6 +103,22 @@ class UsualVehicleTest {
             assertTrue(it.speed() > 0.9 * it.moves().goes().length() && it.speed() > 10, () -> kind.title()
                     + " goes where it points: " + it.speed() + " of " + it.moves().goes().length());
         });
+    }
+
+    @Test
+    void aMotorcycleLeansIntoItsTurnAndComesUpOutOfIt() {
+        final List<Set<String>> into = List.of(Set.of("W"), Set.of("W", "D"));
+        final Rough bent = driven(new Vehicles.Motorcycle(), 5, into);
+        final double right = bent.over().dot(new Spot(0, 1, 0).cross(bent.ahead()).unit());
+        assertTrue(right > 0.15 && right < 0.55, () -> "leant to the side it turns to: " + right);
+        assertEquals(1, driven(new Vehicles.Motorcycle(), 5, List.of(Set.of("W"), Set.of("W", "D"), Set.of("W"))).over()
+                .up(), 0.02);
+    }
+
+    @Test
+    void aSidecarIsHeldAgainstWhatPullsItAside() {
+        final Rough it = driven(new Vehicles.SidecarOutfit(), 3, List.of(Set.of("W")));
+        assertTrue(Math.abs(it.nought().across()) < 0.12 * it.nought().along(), () -> "went to " + it.nought());
     }
 
     @Test

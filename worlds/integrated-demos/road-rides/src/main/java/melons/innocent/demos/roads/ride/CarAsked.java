@@ -5,8 +5,9 @@ import com.example.fxsuite.existence.Vehicles;
 
 /**
  * What the run asks to drive: the large SUV, or where it says {@code -Dride.car=santana} the retro saloon, or
- * {@code -Dride.car=tractor} the road tractor; off the road, {@code truck}, {@code bus}, {@code farm-tractor} and
- * {@code quad} too; and where it says {@code -Dride.mock=true}, that one's mock.
+ * {@code -Dride.car=tractor} the road tractor; off the road, {@code truck}, {@code bus}, {@code farm-tractor},
+ * {@code quad}, {@code motorcycle} and {@code sidecar} too; and where it says {@code -Dride.mock=true}, that one's
+ * mock.
  */
 record CarAsked() {
 
@@ -22,6 +23,8 @@ record CarAsked() {
             case "bus" -> new UsualVehicle(new Vehicles.Bus());
             case "farm-tractor" -> new UsualVehicle(new Vehicles.FarmTractor());
             case "quad" -> new UsualVehicle(new Vehicles.Quad());
+            case "motorcycle" -> new UsualVehicle(new Vehicles.Motorcycle());
+            case "sidecar" -> new UsualVehicle(new Vehicles.SidecarOutfit());
             default -> car(asked);
         };
     }

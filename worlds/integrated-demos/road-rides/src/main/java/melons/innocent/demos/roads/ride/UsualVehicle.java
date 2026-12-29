@@ -7,6 +7,7 @@ import java.util.OptionalDouble;
 import java.util.Set;
 import melons.innocent.core.driving.Drive;
 import melons.innocent.core.driving.Steering;
+import melons.innocent.core.offroad.FromSheet;
 import melons.innocent.core.vehicles.Axle;
 import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Carried;
@@ -60,6 +61,10 @@ record UsualVehicle(Leaf<?> kind, Sheet sheet, Parted parts) implements Driveabl
     private static final double BEHIND = 0.75;
     private static final double LEFT = 0.6;
     private static final double WIDE = 2;
+    /** With its middle of mass so far to one side, in metres, it has a sidecar. */
+    private static final double ASIDE = 0.05;
+    /** And is ridden so much nearer to tipping than others are driven, the sidecar's wheel let come up a little. */
+    private static final double NEARER = 1.25;
 
     /** What is usual of {@code kind}. */
     UsualVehicle(final Leaf<?> kind) {
@@ -132,9 +137,17 @@ record UsualVehicle(Leaf<?> kind, Sheet sheet, Parted parts) implements Driveabl
 
     /**
      * How hard it is pushed across before it tips over, as a share of its weight, were it stiff as a box: about its
-     * wheels on one side; where its front axle rocks, about the middle of that and a back wheel.
+     * wheels on one side; where its front axle rocks, about the middle of that and a back wheel; with a sidecar, about
+     * the two wheels the sidecar is not beside. What leans does not.
      */
     private double tips() {
+        if (on().leaning().isPresent()) {
+            return Double.POSITIVE_INFINITY;
+        }
+        final double aside = Math.abs(new FromSheet(sheet).build().middle().across());
+        if (aside > ASIDE) {
+            return NEARER * aside / sheet.weight().high();
+        }
         final Axle front = on().axles().getFirst();
         final double before = front.springs().hung() == Springs.Hung.ROCKING ? 0 : front.track();
         return (on().front() * before + (1 - on().front()) * on().axles().getLast().track()) / 2 / sheet.weight()

@@ -91,7 +91,9 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
         final Spot on = new Spot(at.across(), under(at, from) + OVER, at.along());
         final Spot before = heading.turned(new Spot(0, 0, build.wheelbase() / 2));
         final Spot right = heading.turned(new Spot(BESIDE, 0, 0));
-        final Spot faces = over(at, before, from).cross(over(at, right, from)).unit();
+        // what leans stands upright, whatever falls away beside it
+        final Spot beside = build.leaning().isPresent() ? right : over(at, right, from);
+        final Spot faces = over(at, before, from).cross(beside).unit();
         if (faces.up() < STEEPEST || faces.up() > 1 - 1e-12) {
             return set(build, on, heading);
         }

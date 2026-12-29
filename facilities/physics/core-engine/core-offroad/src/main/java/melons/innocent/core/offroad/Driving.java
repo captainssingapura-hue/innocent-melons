@@ -55,9 +55,15 @@ record Driving(Build build, Helped helped) {
                     : 0;
             final double brake = Math.max(asked.brake() * corner.braked() * eased(wheel, speed), asked.handbrake()
                     * corner.held());
-            wheel.turned(drive, brake + (corner.driven() ? back * corner.radius() : 0), seconds);
+            wheel.turned(drive, brake + (corner.driven() ? back * clutched(wheel) * corner.radius() : 0),
+                    seconds);
         }
         joined(wheels, low, Math.abs(asked.drive()) * pulls / driven, seconds);
+    }
+
+    /** How much of what its engine holds it back by comes to a wheel: of what is ridden, less as that holds less. */
+    private double clutched(final Rolling wheel) {
+        return build.leaning().isPresent() ? Math.min(1, wheel.wheel().hold().grip()) : 1;
     }
 
     /** How much of its brake a wheel keeps, slipping as it does: less, the nearer it is to locking. */

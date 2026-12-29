@@ -23,10 +23,11 @@ import melons.innocent.core.motion.Spot;
  * @param held    and the handbrake
  * @param other   which wheel is opposite; its own number, where none is
  * @param rocks   whether the two are on a beam that rocks about its middle, so that one falls as the other rises
+ * @param rounded whether its tyre is round across, to roll on as it leans, and not flat
  */
 public record Corner(Spot at, double radius, double width, double heavy, double usual, double rate, double tilting,
                      double bar, double damped, double up, double down, double lock, boolean driven, double braked,
-                     double held, int other, boolean rocks) {
+                     double held, int other, boolean rocks, boolean rounded) {
 
     /** How far a tyre is pressed in standing, as a share of its radius; how well it is damped of itself. */
     private static final double PRESSED = 0.04;

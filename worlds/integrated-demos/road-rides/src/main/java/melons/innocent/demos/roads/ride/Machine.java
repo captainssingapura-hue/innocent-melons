@@ -5,8 +5,8 @@ import java.util.Optional;
 /** A machine that may be in a run, over a road or off it. */
 public enum Machine {
 
-    /** The GLM motorcycle. */
-    MOTORCYCLE("The motorcycle", true, null),
+    /** The GLM motorcycle; off the road, what is usual of one, its mock. */
+    MOTORCYCLE("The motorcycle", true, "motorcycle"),
     /** The large SUV. */
     SUV("The large SUV", true, ""),
     /** The retro saloon. */
@@ -18,7 +18,9 @@ public enum Machine {
     /** What is usual of a farm's tractor, its mock. */
     FARM_TRACTOR("A farm tractor", false, "farm-tractor"),
     /** What is usual of a quad, its mock. */
-    QUAD("A quad", false, "quad");
+    QUAD("A quad", false, "quad"),
+    /** What is usual of a motorcycle with a car made fast to its side, its mock. */
+    SIDECAR("A motorcycle and sidecar", false, "sidecar");
 
     private final String called;
     private final boolean roads;

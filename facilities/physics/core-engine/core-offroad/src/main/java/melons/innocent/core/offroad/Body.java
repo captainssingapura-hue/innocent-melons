@@ -35,6 +35,10 @@ final class Body {
         return goes;
     }
 
+    Spot spins() {
+        return spins;
+    }
+
     /** A spot of the vehicle, from its middle, as it is in the world. */
     Spot out(final Spot own) {
         return at.plus(turned.turned(own));
@@ -54,6 +58,11 @@ final class Body {
     void pushed(final Spot force, final Spot where) {
         push = push.plus(force);
         twist = twist.plus(where.minus(at).cross(force));
+    }
+
+    /** Turned with {@code by}, in newton metres about the line that lies along, till the step ends. */
+    void wrung(final Spot by) {
+        twist = twist.plus(by);
     }
 
     /** Pushed at its middle. */

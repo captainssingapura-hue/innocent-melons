@@ -66,7 +66,9 @@ record RoughReadout() {
             final double share = Math.min(MOST, wheel.load() / corners.get(k).usual());
             final List<Double> beside = corners.stream().map(Corner::at).filter(one -> one.along() == at.along()).map(
                     Spot::across).sorted().toList();
-            final double across = x + 0.12 * beside.indexOf(at.across()) / Math.max(1, beside.size() - 1);
+            // one by itself where it is: in line with others like it, or out to one side
+            final double across = x + 0.12 * (beside.size() > 1 ? beside.indexOf(at.across()) / (beside.size() - 1.0)
+                    : at.across() > 0.5 ? 1 : 0);
             final double up = y + 4 * LINE / rows.size() * rows.indexOf(at.along());
             over.line(pass, across, up, across, up + 2 * BAR / rows.size() * share, 0.03, wheel.slides() > 1 ? amber
                     : light);

@@ -106,7 +106,8 @@ public record InTheVillage(Opened opened, Ridable road, double motorcycle, doubl
             case MOTORCYCLE -> ridden;
             case SUV -> parked("THE SUV", new CarRiding(road, riding.read(), cars.get(0)), suv, relay, below);
             case SALOON -> parked("THE SALOON", new CarRiding(road, riding.read(), cars.get(1)), saloon, relay, below);
-            case TRUCK, BUS, FARM_TRACTOR, QUAD -> throw new IllegalArgumentException(one.called() + " is on no road");
+            case TRUCK, BUS, FARM_TRACTOR, QUAD, SIDECAR -> throw new IllegalArgumentException(one.called()
+                    + " is on no road");
         }).toList();
         final Vec3 feet = ridden.beside(0);
         final int gear = new Aloft(feet, 0, 0).gearFor(Double.parseDouble(System.getProperty("bench.flight.speed",

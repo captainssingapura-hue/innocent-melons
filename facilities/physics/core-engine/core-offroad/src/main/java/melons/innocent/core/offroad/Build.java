@@ -1,9 +1,11 @@
 package melons.innocent.core.offroad;
 
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.vehicles.Leaning;
 import melons.innocent.core.vehicles.Power;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * All the engine goes by of a vehicle, worked out once from its sheet ({@link FromSheet}): in metres, kilograms,
@@ -19,10 +21,11 @@ import java.util.List;
  * @param power   what drives it
  * @param low     whether it has a low range, and its driven wheels made to turn as one in it
  * @param reach   how far from its middle anything of it reaches
+ * @param leaning how whoever rides it leans it, if its wheels are in one line
  */
 public record Build(double mass, Spot middle, Spot turning, List<Corner> corners,
                     melons.innocent.core.collision.Body fills, List<Spot> feelers, double grip, Power power,
-                    boolean low, double reach) {
+                    boolean low, double reach, Optional<Leaning> leaning) {
 
     /** The density of the air, in kilograms a cubic metre. */
     static final double AIR = 1.2;

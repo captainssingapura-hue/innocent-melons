@@ -30,6 +30,12 @@ record RoughKeys(double throttle, double pedal, double turned, double steer, boo
     private static final double G = 9.81;
     /** From how near to what is dared it is given way to, as a share of that. */
     private static final double NEAR = 0.4;
+    /** With its middle of mass so far to one side, in metres, it does not go straight on by itself. */
+    private static final double ASIDE = 0.05;
+    /** How hard it is held to its way, how far its wheels are turned for that at the most, and from what speed less. */
+    private static final double HOLDS_TO = 4;
+    private static final double MOST = 0.15;
+    private static final double SLOW = 3;
 
     RoughKeys() {
         this(0, 0, 0, 0, false, false, true);
@@ -50,10 +56,30 @@ record RoughKeys(double throttle, double pedal, double turned, double steer, boo
         final double to = steering.turned(turned, step.held().contains("A"), step.held().contains("D"), fast, seconds);
         final double bend = Math.abs(to) * steering.asks(fast) * G;
         final double wheels = Math.min(Math.abs(to) * now.build().lock(), Math.atan(bend * now.build().wheelbase()
-                / Math.max(fast * fast, 0.01)) + PAST * Math.abs(to) * room(now, dares));
-        return new RoughKeys(pedals.eased(throttle, on, seconds), pedals.eased(pedal, down, seconds), to, Math
-                .signum(to) * wheels / now.build().lock(), step.held().contains("SPACE"), back, !on && !down
+                / Math.max(fast * fast, 0.01)) + past(now) * Math.abs(to) * room(now, dares));
+        final double over = Math.signum(to) * wheels + against(now, Math.signum(to) * bend);
+        return new RoughKeys(pedals.eased(throttle, on, seconds), pedals.eased(pedal, down, seconds), to, Math.clamp(
+                over / now.build().lock(), -1, 1), step.held().contains("SPACE"), back, !on && !down
                         && now.moves().goes().length() < HOLDS);
+    }
+
+    /**
+     * How much further it is steered to go round as a {@code bend} asks, or straight on where none is: what is heavier
+     * on one side, as a sidecar makes it, goes to that as it is driven and from it as it is braked, and whoever drives
+     * it holds against that without being told.
+     */
+    private double against(final Rough now, final double bend) {
+        if (Math.abs(now.build().middle().across()) < ASIDE || now.speed() < STANDS) {
+            return 0;
+        }
+        final double fast = Math.max(SLOW, now.speed());
+        final double off = bend / fast - now.moves().spins().dot(now.over());
+        return Math.clamp(HOLDS_TO * off * now.build().wheelbase() / fast, -MOST, MOST);
+    }
+
+    /** How far past the way it goes a tyre is turned: not at all, of what leans, whose rider sees to that. */
+    private double past(final Rough now) {
+        return now.build().leaning().isPresent() ? 0 : PAST;
     }
 
     /**

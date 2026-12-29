@@ -24,6 +24,8 @@ final class Rolling {
     private static final double STIFFER = 8;
     /** How much harder it rolls for each metre it has sunk, as a share of its radius. */
     private static final double SUNK = 0.7;
+    /** How near to all it holds a tyre is steered to. */
+    private static final double NEARLY = 0.97;
 
     private final Corner corner;
     private final Curve curve;
@@ -40,6 +42,7 @@ final class Rolling {
     private double lifted;
     private double pulls;
     private double slip;
+    private Spot faces = new Spot(0, 1, 0);
 
     /** As {@code wheel} left it, on what holds so, its tyre holding {@code grip} on dry asphalt. */
     Rolling(final Corner corner, final Wheel wheel, final Hold hold, final double grip) {
@@ -86,6 +89,20 @@ final class Rolling {
         return slip;
     }
 
+    /** Which way what it is on faces, as it was last found; up, till it is on anything. */
+    Spot faces() {
+        return faces;
+    }
+
+    /**
+     * How far askew to the way it goes it has to point for its tyre to push {@code push} to its right, as the sine of
+     * that; as far as is any use, where it cannot; not at all, on nothing.
+     */
+    double askew(final double push) {
+        final double most = grip * hold.grip() * load;
+        return most > 0 ? curve.aside() * curve.slips(Math.clamp(push / most, -NEARLY, NEARLY)) : 0;
+    }
+
     /** Where its middle is, from the vehicle's. */
     Spot at() {
         return corner.at().plus(new Spot(0, up, 0));
@@ -95,8 +112,8 @@ final class Rolling {
     void stood(final Body body, final Round about, final double by, final double seconds) {
         final Spot middle = body.out(at());
         final Spot axle = body.way(new Spot(Math.cos(by), 0, -Math.sin(by)));
-        final Optional<Ground> under = new Ground.Under(middle, axle, corner.round(), corner.width(), about.near(middle,
-                corner.round())).ground();
+        final Optional<Ground> under = new Ground.Under(middle, axle, corner.round(), corner.width(), corner
+                .rounded(), about.near(middle, corner.round())).ground();
         load = 0;
         lifted = 0;
         pulls = 0;
@@ -108,6 +125,7 @@ final class Rolling {
             return;
         }
         final Ground on = under.get();
+        faces = on.out();
         final Spot over = body.way(new Spot(0, 1, 0));
         final Spot goes = body.goes(on.at()).plus(over.times(rising));
         final double sinks = hold.sinks() / 1_000_000 / corner.flat();

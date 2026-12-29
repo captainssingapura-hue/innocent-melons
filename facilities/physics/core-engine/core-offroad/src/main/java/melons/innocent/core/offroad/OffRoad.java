@@ -11,6 +11,7 @@ import melons.innocent.core.touch.Hold;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The off-road driving engine. A tick is worked out in small steps, and each of them the same way: each wheel asks what
@@ -33,6 +34,8 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
     /** Slower than so many metres and radians a second it stands still; after so long it is let rest. */
     private static final double STILL = 0.003;
     private static final double RESTS = 0.5;
+    /** Its steering gone over less than this in a tick, of its lock, it is not steered. */
+    private static final double STEERED = 1e-6;
     /** How often a tick is worked out again at the most, having met more. */
     private static final int AGAIN = 4;
     /** How much further than a wheel can come what is round it is gathered, in metres. */
@@ -107,7 +110,7 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
         private final List<Rolling> wheels = new ArrayList<>();
         private final List<Under> under;
         private final Scraping scraping;
-        private final double steered;
+        private final Optional<Riding> rider;
         private final double steering;
         private double by;
 
@@ -117,19 +120,20 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
             this.asked = asked;
             this.body = new Body(before.build(), before.moves());
             this.by = before.steered();
-            this.steered = by + Math.clamp(asked.steer() - by, -STEERS * seconds, STEERS * seconds);
-            this.steering = (steered - by) / steps;
+            this.steering = Math.clamp(asked.steer() - by, -STEERS * seconds, STEERS * seconds) / steps;
             for (int k = 0; k < before.wheels().size(); k++) {
                 wheels.add(new Rolling(before.build().corners().get(k), before.wheels().get(k), under.get(k)
                         .hold(), before.build().grip()));
             }
             this.under = under;
             this.scraping = new Scraping(met);
+            this.rider = before.build().leaning().map(leaning -> new Riding(before.build(), leaning, before.gravity()));
         }
 
         private void step(final double seconds) {
             final Build build = before.build();
-            by += steering;
+            final Asked told = rider.map(on -> on.eased(asked, body, wheels)).orElse(asked);
+            by = rider.map(on -> on.steered(body, wheels, by, told, seconds)).orElse(by + steering);
             final Spot went = body.goes();
             body.pushed(new Spot(0, -before.gravity() * build.mass(), 0));
             body.pushed(went.times(-0.5 * Build.AIR * build.power().drag() * went.length()));
@@ -139,8 +143,9 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
                 wheel.stood(body, under.get(k).about(), turned(wheel.corner()), seconds);
                 stands |= wheel.wheel().stands();
             }
+            rider.ifPresent(on -> on.propped(body, wheels, told));
             sprung(seconds);
-            new Driving(build, helped).turned(wheels, asked, went.dot(body.way(new Spot(0, 0, 1))), seconds);
+            new Driving(build, helped).turned(wheels, told, went.dot(body.way(new Spot(0, 0, 1))), seconds);
             body.hastened(seconds);
             scraping.kept(body, seconds);
             // on something, as fast as it now goes, which keeps springs from winding themselves up; in the air, as fast
@@ -169,15 +174,16 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
                 return 0;
             }
             final double base = before.build().wheelbase();
-            return Math.atan(base / (base / Math.tan(middle) - corner.at().across()));
+            return Math.atan(base / (base / Math.tan(middle) - (corner.at().across() + before.build().middle()
+                    .across())));
         }
 
         private Explained<Machine, Rough, Why> done() {
             final Moves moves = body.moves();
             final boolean still = moves.goes().length() < STILL && moves.spins().length() < STILL && wheels.stream()
                     .allMatch(wheel -> Math.abs(wheel.spins()) < STILL && Math.abs(wheel.rising()) < STILL)
-                    && asked.equals(before.asked()) && steered == before.steered();
-            final Rough now = new Rough(before.build(), moves, wheels.stream().map(Rolling::wheel).toList(), steered,
+                    && asked.equals(before.asked()) && Math.abs(by - before.steered()) < STEERED;
+            final Rough now = new Rough(before.build(), moves, wheels.stream().map(Rolling::wheel).toList(), by,
                     asked, still ? before.still() + 1 : 0, before.gravity(), before.round());
             return new Explained<>(now, explaining.on() ? new Why.Worked(now.standing(), scraping.met(), scraping
                     .hardest(), false) : Why.Unsaid.UNSAID);
