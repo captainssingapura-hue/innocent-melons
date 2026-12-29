@@ -6,13 +6,18 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Underfoot;
 import melons.innocent.core.touch.Touching;
-import melons.innocent.physics.existences.Conditions;
 import melons.innocent.physics.existences.Contacts;
 
 import java.util.Optional;
 
-/** What is said of the ground that somebody is on: what it is made of, which thing that is, and how well it holds. */
-record Stood(Scene scene, Touching touching) {
+/**
+ * What is said of the ground that somebody is on: what it is made of, which thing that is, and how well it holds.
+ *
+ * @param scene    where it is
+ * @param touching how each thing holds on each
+ * @param state    the state the ground is in: dry, or wet, or icy
+ */
+record Stood(Scene scene, Touching touching, Node state) {
 
     /** In a line for what it is and a line for how it holds; what does not say what it is made of holds as concrete. */
     String at(final Spot feet) {
@@ -26,12 +31,13 @@ record Stood(Scene scene, Touching touching) {
 
     private String holds(final Optional<Node> of) {
         final Node on = of.orElse(new Materials.Concrete());
-        return "\nHolds, dry, of what dry asphalt does: a road tyre " + share(new Contacts.RoadTyre(), on)
+        return "\nHolds, " + state.name() + ", of what dry asphalt does: a road tyre " + share(
+                new Contacts.RoadTyre(), on)
                 + ", an off-road tyre " + share(new Contacts.OffRoadTyre(), on) + ", a shoe " + share(
                         new Contacts.Shoe(), on);
     }
 
     private String share(final Node touches, final Node on) {
-        return Math.round(100 * touching.hold(touches, on, new Conditions.Dry()).grip()) + "%";
+        return Math.round(100 * touching.hold(touches, on, state).grip()) + "%";
     }
 }

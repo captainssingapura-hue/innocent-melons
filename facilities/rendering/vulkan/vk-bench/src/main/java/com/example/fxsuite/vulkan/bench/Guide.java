@@ -42,7 +42,10 @@ public final class Guide {
     private final String card;
     private final List<String> lines;
     private final List<Dial> dials;
+    private final Panel panel;
     private final LightBoard light;
+    /** What whoever moves reads, once the window is shown and where there is any. */
+    private final AtomicReference<PanelBoard> board = new AtomicReference<>();
     /** Where a frame's time is shown, once the window is: nothing of JavaFX's is made before JavaFX has begun. */
     private final AtomicReference<Label> taken = new AtomicReference<>();
     /** Its window, while it is shown. */
@@ -55,7 +58,18 @@ public final class Guide {
 
     /** The same, with a slider for each of {@code dials}, the place's figures that may be set while walking. */
     public Guide(final Asked asked, final String card, final List<String> lines, final List<Dial> dials) {
+        this(asked, card, lines, dials, new Panel());
+    }
+
+    /** One for a walk, with all there is to tell and to set of it. */
+    Guide(final Console.Subject subject) {
+        this(subject.asked(), subject.card(), subject.keys(), subject.dials(), subject.panel());
+    }
+
+    private Guide(final Asked asked, final String card, final List<String> lines, final List<Dial> dials,
+                  final Panel panel) {
         this.dials = List.copyOf(dials);
+        this.panel = panel;
         this.asked = asked;
         this.card = card;
         this.lines = List.copyOf(lines);
@@ -86,6 +100,10 @@ public final class Guide {
         final VBox all = new VBox(GAP, new Label("Drawn on: " + card), time, logged, steady, new DialBoard(dials)
                 .shown(), light.shown(), new Separator(), new Label(String.join("\n", lines)));
         all.setPadding(new Insets(GAP));
+        if (!panel.empty()) {
+            board.set(new PanelBoard(panel));
+            all.getChildren().add(1, board.get().node());
+        }
         arranged.ifPresent(spread -> all.getChildren().add(1, spread.bar()));
         stage.setTitle("The renderer's bench");
         // scrolled where it is taller than a screen has room for, as it is with several dials
@@ -121,6 +139,9 @@ public final class Guide {
         if (asked.logged()) {
             new Log().logged(lines);
         }
-        Platform.runLater(() -> Optional.ofNullable(taken.get()).ifPresent(time -> time.setText(said)));
+        Platform.runLater(() -> {
+            Optional.ofNullable(taken.get()).ifPresent(time -> time.setText(said));
+            Optional.ofNullable(board.get()).ifPresent(PanelBoard::told);
+        });
     }
 }

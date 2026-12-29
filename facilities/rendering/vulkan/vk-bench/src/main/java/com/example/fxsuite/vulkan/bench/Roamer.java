@@ -17,4 +17,9 @@ public interface Roamer {
 
     /** The keys and the mouse, line by line, as the window beside the card's says them. */
     List<String> keys();
+
+    /** What it offers of itself to be read and set in the walk's console: nothing, of most. */
+    default Panel panel() {
+        return new Panel();
+    }
 }

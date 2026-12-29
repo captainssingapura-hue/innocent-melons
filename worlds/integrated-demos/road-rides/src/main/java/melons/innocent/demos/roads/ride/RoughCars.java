@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import com.example.fxsuite.vulkan.bench.Panel;
 import com.example.fxsuite.vulkan.bench.Roamer;
 import com.example.fxsuite.vulkan.bench.Roaming;
 import com.example.fxsuite.vulkan.bench.Skies;
@@ -13,14 +14,20 @@ import melons.innocent.core.offroad.Rough;
 /**
  * Drives off the road, for a walk to move: each run the car set down at rest where it begins.
  *
- * @param begins where that is, and the car
- * @param told   what is told of the car each step
+ * @param begins   where that is, and the car
+ * @param controls what can be set of the car in the console, and read there
+ * @param told     what is told of the car each step
  */
-record RoughCars(SetDown begins, Consumer<Rough> told) implements Roamer {
+record RoughCars(SetDown begins, Controls controls, Consumer<Rough> told) implements Roamer {
 
     @Override
     public Roaming roaming(final Source source, final Optional<Keeping> keeping, final Skies skies) {
-        return new RoughDriven(source, keeping, Optional.of(skies), begins, told);
+        return new RoughDriven(source, keeping, Optional.of(skies), begins, controls, told);
+    }
+
+    @Override
+    public Panel panel() {
+        return controls.panel();
     }
 
     @Override

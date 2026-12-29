@@ -11,7 +11,6 @@ import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.walk.Called;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.maps.testroads.LevelLand;
-import melons.innocent.physics.existences.Contacts;
 import org.junit.jupiter.api.Test;
 
 /** A base with no road on it, driven over from where the run says. */
@@ -22,7 +21,7 @@ class OpenDriveTest {
 
     /** It stood on land that is {@code high} metres up, where {@code start} says. */
     private Rough stood(final String start, final double high) {
-        final Around nothing = new Around(Scene::new, new Touches().table(), new Contacts.OffRoadTyre());
+        final Around nothing = new Around(Scene::new, new Touches().table(), new Controls(), new GroundIs("dry"));
         return new SetDown(new MockCar(new GlmCar(false)), drive.from(start), false, nothing, (x, z) -> high * 100)
                 .first();
     }

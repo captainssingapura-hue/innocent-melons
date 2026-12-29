@@ -52,6 +52,7 @@ final class RoughDriven implements Roaming {
     private final Optional<Keeping> keeping;
     private final Optional<Skies> skies;
     private final SetDown begins;
+    private final Controls controls;
     private final CarOnRoad car;
     private final Steering steering;
     private final RoughPlacing placing;
@@ -72,13 +73,14 @@ final class RoughDriven implements Roaming {
     private Optional<RoughSeen> seen = Optional.empty();
     private long step;
 
-    /** From where it {@code begins}, told by {@code source}; each step told {@code told}. */
+    /** From where it {@code begins}, told by {@code source} and its {@code controls}; each step told {@code told}. */
     RoughDriven(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies,
-                final SetDown begins, final Consumer<Rough> told) {
+                final SetDown begins, final Controls controls, final Consumer<Rough> told) {
         this.source = source;
         this.keeping = keeping;
         this.skies = skies;
         this.begins = begins;
+        this.controls = controls;
         this.car = begins.car();
         this.steering = car.car().steering();
         this.placing = new RoughPlacing(car, car.wheels());
@@ -102,7 +104,7 @@ final class RoughDriven implements Roaming {
         final Clock.Ticked ticked = clock.advance(seconds);
         clock = ticked.clock();
         for (int done = 0; done < ticked.steps() && !over(); done++) {
-            taken(source.step(step + 1, ticked.steps() - done));
+            taken(controls.with(source.step(step + 1, ticked.steps() - done)));
         }
         return ticked.blend();
     }
@@ -126,6 +128,7 @@ final class RoughDriven implements Roaming {
         moving.stepped(running.going().at(), running.going().heading(), Clock.STEP);
         skies.ifPresent(sky -> sky.stepped(Clock.STEP));
         told.accept(now);
+        controls.told(now, running.drive());
         if (says && this.step % SAYS == 0) {
             System.out.println(said());
         }
