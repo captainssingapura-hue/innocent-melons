@@ -79,6 +79,32 @@ public record Felled(Heights heights, Clear clear) implements Heights {
         return standing(heights.grown(across, along, reach, high));
     }
 
+    @Override
+    public Optional<Woods> woods() {
+        return heights.woods().map(woods -> new Rest(this, woods));
+    }
+
+    /** What is left of its woods: nothing over clear ground. */
+    private record Rest(Felled land, Woods woods) implements Woods {
+
+        @Override
+        public double over(final double across, final double along) {
+            return land.clear.at(across, along) ? 0 : woods.over(across, along);
+        }
+
+        @Override
+        public List<Grown> standing(final double across, final double along, final double reach,
+                                    final DoubleBinaryOperator high) {
+            return land.standing(woods.standing(across, along, reach, high));
+        }
+
+        @Override
+        public List<Grown> low(final double across, final double along, final double reach,
+                               final DoubleBinaryOperator high) {
+            return land.standing(woods.low(across, along, reach, high));
+        }
+    }
+
     private List<Grown> standing(final List<Grown> all) {
         return all.stream().filter(one -> !clear.at(one.foot().across(), one.foot().along())).toList();
     }

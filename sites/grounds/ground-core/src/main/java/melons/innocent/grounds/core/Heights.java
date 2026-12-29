@@ -76,6 +76,15 @@ public interface Heights extends Scalar {
     }
 
     /**
+     * The land's woods, where the heights know how high their trees are: whoever draws the land draws those with it,
+     * and the trees among what {@link #grown} tells are the very same. Else nothing, and a wood is what covers the
+     * ground, with its trees only where they are told one by one.
+     */
+    default Optional<Woods> woods() {
+        return Optional.empty();
+    }
+
+    /**
      * How far apart the points of the land as it is drawn and walked are at the finest, where the points of its shape
      * are {@code usual} apart: as far apart, unless the heights say they are made finer.
      */

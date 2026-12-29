@@ -9,6 +9,8 @@ import java.util.TreeMap;
 import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.texture.materials.Materials;
+import melons.innocent.building.mocks.HouseMock;
+import melons.innocent.building.mocks.Housing;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.index.Index;
 import melons.innocent.core.motion.Spot;
@@ -31,22 +33,22 @@ public final class HousesInScene implements Umbrella {
     public static final String NAME = "the stand-in houses";
 
     private final Map<String, Housed> houses = new TreeMap<>();
-    private final Map<Integer, HouseFormed> sorts = new TreeMap<>();
-    private final Map<Integer, Form> solids = new TreeMap<>();
+    private final Map<Housing, HouseMock> mocks = new TreeMap<>();
+    private final Map<Housing, Form> solids = new TreeMap<>();
     private final Index index = new Index();
     private final Bounds bounds;
 
     /** Of {@code all}, one at least. */
     public HousesInScene(final List<Housed> all) {
-        for (int sort = 0; sort < Housed.SORTS; sort++) {
-            final HouseFormed formed = new HouseFormed(sort);
-            sorts.put(sort, formed);
-            solids.put(sort, formed.solid());
+        for (final Housing one : Housing.values()) {
+            final HouseMock mock = new HouseMock(one.sheet());
+            mocks.put(one, mock);
+            solids.put(one, mock.form());
         }
         Bounds round = null;
         for (final Housed house : all) {
             final String name = "house " + (houses.size() + 1);
-            final Bounds box = sorts.get(house.sort()).within(house.foot(), house.sized());
+            final Bounds box = mocks.get(house.house()).within(house.foot(), house.sized());
             houses.put(name, house);
             index.entered(name, box);
             round = round == null ? box : round.and(box);
@@ -84,8 +86,8 @@ public final class HousesInScene implements Umbrella {
     public Fitted part(final String name) {
         final Housed house = Optional.ofNullable(houses.get(name)).orElseThrow(() -> new NoSuchElementException(
                 "no house is called " + name));
-        final Form solid = new Scaled(solids.get(house.sort()), house.sized());
-        return new Fitted(new Frame(house.foot(), house.turned()), new Plain(sorts.get(house.sort()).box(house.sized()),
-                solid));
+        final Form solid = new Scaled(solids.get(house.house()), house.sized());
+        return new Fitted(new Frame(house.foot(), house.turned()), new Plain(mocks.get(house.house()).box(house
+                .sized()), solid));
     }
 }

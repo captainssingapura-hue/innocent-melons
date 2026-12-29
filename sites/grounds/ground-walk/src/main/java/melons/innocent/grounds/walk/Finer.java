@@ -22,9 +22,12 @@ final class Finer {
     private static final double WIDTHS = 1.5;
     /** What a block opened into is let go where the eye is so many times further than it opens at. */
     private static final double GONE = 2;
+    /** The same for one that opens further off than that, for its trees: there are many of those. */
+    private static final double LEFT = 1.25;
 
     private final Relief relief;
     private final Optional<Dial> dial;
+    private final TreesOut trees = new TreesOut();
 
     /** For {@code relief}, its list in the window saying how many of its halvings are drawn, unless it has none. */
     Finer(final Relief relief) {
@@ -40,9 +43,13 @@ final class Finer {
                 first)) : Optional.empty();
     }
 
-    /** Its list in the window, where the land is made finer at all. */
-    Optional<Dial> dial() {
-        return dial;
+    /** Its lists and sliders in the window: how finely it is drawn, and how far off its woods are trees. */
+    List<Dial> dials() {
+        final List<Dial> dials = new ArrayList<>(dial.stream().toList());
+        if (relief.heights().flatMap(heights -> heights.woods()).isPresent()) {
+            dials.add(trees.dial());
+        }
+        return dials;
     }
 
     /** How many halvings finer than a tile are drawn now. */
@@ -54,12 +61,12 @@ final class Finer {
      * Whether a block of a tile or finer opens, the eye at {@code eye} and soon at {@code soon}: reckoning how far
      * it is, and making the four it opens into where it has none yet. They are drawn only once all four are ready.
      */
-    boolean opens(final Block block, final Spot eye, final Spot soon) {
+    boolean opens(final Block block, final Spot eye, final Spot soon, final Sighted seen) {
         if (block.times() > 1) {
             return false;
         }
         block.seenAbove(eye, soon, relief::natural);
-        if (block.finer() >= deep() || block.away() >= WIDTHS * block.size()) {
+        if (block.finer() >= deep() || block.away() >= within(block, seen)) {
             return false;
         }
         if (block.children().isEmpty()) {
@@ -72,6 +79,11 @@ final class Finer {
         return true;
     }
 
+    /** How near the eye is where a block of a tile or finer opens. */
+    private double within(final Block block, final Sighted seen) {
+        return trees.opens(seen, block, WIDTHS * block.size());
+    }
+
     /** Reckons how far a block finer than a tile is, before it is wanted on the card. */
     void seen(final Block block, final Spot eye, final Spot soon) {
         block.seenAbove(eye, soon, relief::natural);
@@ -81,9 +93,9 @@ final class Finer {
      * Lets go of what a block drawn itself opened into, once the eye is far enough that it will not soon open again
      * and none of it is being worked out: {@code closed} is told of each block let go.
      */
-    void released(final Block block, final Consumer<Block> closed) {
-        if (block.times() == 1 && !block.children().isEmpty() && block.away() > GONE * WIDTHS * block.size()
-                && !block.busy()) {
+    void released(final Block block, final Sighted seen, final Consumer<Block> closed) {
+        if (block.times() == 1 && !block.children().isEmpty() && block.away() > Math.max(GONE * WIDTHS * block
+                .size(), LEFT * within(block, seen)) && !block.busy()) {
             block.unopened(closed);
         }
     }

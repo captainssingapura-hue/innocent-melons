@@ -1,5 +1,6 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.building.mocks.Housing;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Housed;
 
@@ -78,13 +79,14 @@ record Villages(Place place, LandCover cover) {
         if (built.size() < ENOUGH) {
             return Optional.empty();
         }
+        final Housing[] houses = Housing.values();
         final long chance = chance(column, row);
         final double[] on = built.get((int) (chance % built.size()));
         final double across = (on[0] + share(chance, 8) * 3 - 1.5) * 100;
         final double along = (on[1] + share(chance, 16) * 3 - 1.5) * 100;
         return level(high, across, along) ? Optional.of(new Housed(new Spot(across, high.applyAsDouble(across, along),
                 along), (share(chance, 24) < 0.5 ? 0 : 90) + share(chance, 32) * 30 - 15, 0.85 + share(chance, 40)
-                        * 0.3, (int) ((chance >>> 48) % Housed.SORTS))) : Optional.empty();
+                        * 0.3, houses[(int) ((chance >>> 48) % houses.length)])) : Optional.empty();
     }
 
     /** Whether the land round a spot falls little enough to build on. */

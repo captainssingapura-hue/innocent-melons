@@ -30,6 +30,8 @@
     <modules>
         <!-- A tree as it is grown: its boughs from the trunk to the twigs, and its form. No card, no window. -->
         <module>plants-tree</module>
+        <!-- Every plant a land may be planted with: its sheet, and a mock made to it in few faces. No card. -->
+        <module>plants-mocks</module>
         <!-- A place to walk round a tree, drawn by the card. -->
         <module>plants-walk</module>
         <!-- The plants bench: a tree or a patch at any stage, from any side, beside the same as grown. -->

@@ -1,4 +1,4 @@
-package melons.innocent.grounds.walk;
+package melons.innocent.building.mocks;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Clip;
@@ -12,14 +12,15 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** A stand-in house's two meshes, with no card. */
-class HouseFormedTest {
+/** A house's two meshes and its solid, with no card. */
+class HouseMockTest {
 
     @Test
     void aHouseIsWallsWithGablesUnderARoofOfTwoSlopes() {
-        final HouseFormed house = new HouseFormed(700, 1_000, 300, 480);
+        final HouseMock house = new HouseMock(Housing.COTTAGE.sheet());
         final Mesh walls = house.walls();
         final Mesh roof = house.roof();
         assertTrue(walls.triangles() == 4 * 2 + 2, "four walls and two gables: " + walls.triangles());
@@ -28,7 +29,7 @@ class HouseFormedTest {
 
     @Test
     void howeverAHouseIsTurnedAllOfItIsWithinItsBox() {
-        final HouseFormed house = new HouseFormed(700, 1_000, 300, 480);
+        final HouseMock house = new HouseMock(Housing.COTTAGE.sheet());
         final Spot foot = new Spot(5_000, 200, -3_000);
         final Bounds box = house.within(foot, 1.3);
         for (int turned = 0; turned < 360; turned += 15) {
@@ -41,6 +42,16 @@ class HouseFormedTest {
                             + " degrees round, " + point + " is out of " + box);
                 }
             }
+        }
+    }
+
+    @Test
+    void whatIsRunIntoIsAsBigAsItsWallsAndItsRidge() {
+        for (final Housing one : Housing.values()) {
+            final Bounds box = new HouseMock(one.sheet()).solid().bounds();
+            assertEquals(one.sheet().wide(), box.most().across() - box.least().across(), 1e-9, one.title());
+            assertEquals(one.sheet().deep(), box.most().along() - box.least().along(), 1e-9, one.title());
+            assertEquals(one.sheet().ridge(), box.most().up(), 1e-9, one.title());
         }
     }
 }

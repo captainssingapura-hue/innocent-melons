@@ -247,6 +247,11 @@ public final class Smoothed implements Heights {
     }
 
     @Override
+    public Optional<Woods> woods() {
+        return data.woods();
+    }
+
+    @Override
     public boolean grows() {
         return data.grows();
     }

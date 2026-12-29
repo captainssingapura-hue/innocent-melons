@@ -15,6 +15,8 @@ import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.building.mocks.HouseMock;
+import melons.innocent.building.mocks.Housing;
 import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.core.Relief;
 
@@ -23,14 +25,14 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The stand-in houses of a land on the card: each sort of house once, its walls and roof in the lab's painted render,
- * and every house of that sort a copy of it where it stands, so a land's thousands of houses are a few draws. What
- * they are to whoever comes to one is the scene's ({@link HousesInScene}). Those near the eye stand for rays ({@link Scattered}), so they cast shadows and show in mirrors,
- * unless {@code -Dland.houses.shadows=false}.
+ * The stand-in houses of a land on the card: each {@link Housing} once, its mock in the lab's painted render, and every
+ * house that is one a copy of it where it stands, so a land's thousands of houses are a few draws. What
+ * they are to whoever comes to one is the scene's ({@link HousesInScene}). Those near the eye stand for rays
+ * ({@link Scattered}), so they cast shadows and show in mirrors, unless {@code -Dland.houses.shadows=false}.
  */
 public final class HousesDrawn implements AutoCloseable {
 
-    /** A sort of house, every one of it, and which of them cast a shadow. */
+    /** A house, every one of it, and which of them cast a shadow. */
     private record Drawn(Whole whole, Copies copies, Optional<Scattered> casting) {
     }
 
@@ -49,17 +51,16 @@ public final class HousesDrawn implements AutoCloseable {
         this.houses = all.size();
         final Looked render = looks.of(new Surfaced().of(new Materials.Render()));
         final boolean stands = !"false".equals(System.getProperty("land.houses.shadows"));
-        for (int sort = 0; sort < Housed.SORTS; sort++) {
-            final int one = sort;
-            final List<Housed> these = all.stream().filter(house -> house.sort() == one).toList();
+        for (final Housing one : Housing.values()) {
+            final List<Housed> these = all.stream().filter(house -> house.house() == one).toList();
             if (!these.isEmpty()) {
-                final HouseFormed formed = formed(sort);
-                final Whole whole = new Whole(card, laid, List.of(new Whole.Piece(render, walls(sort), formed.walls(),
-                        new Mat4()), new Whole.Piece(render, roofs(sort), formed.roof(), new Mat4())));
+                final HouseMock mock = new HouseMock(one.sheet());
+                final Whole whole = new Whole(card, laid, mock.parts().stream().map(part -> new Whole.Piece(render,
+                        part.tint(), part.mesh(), new Mat4())).toList());
                 final Copies copies = card.copies(laid, these.size()).filled(these.stream().map(house -> laid.copied(
                         placed(house))).toList());
                 drawn.add(new Drawn(whole, copies, stands ? Optional.of(new Scattered(these.stream().map(house ->
-                        formed.within(house.foot(), house.sized())).toList(), new Casting().within()))
+                        mock.within(house.foot(), house.sized())).toList(), new Casting().within()))
                         : Optional.empty()));
             }
         }
@@ -69,26 +70,6 @@ public final class HousesDrawn implements AutoCloseable {
     public Mat4 placed(final Housed house) {
         return new Mat4(new Vec3(house.foot().across(), house.foot().up(), house.foot().along())).times(new Turned(
                 new Vec3(0, 1, 0), house.turned()).matrix()).times(new Sized(house.sized()).matrix());
-    }
-
-    /** A sort of house's shape: a cottage, a house of two storeys, a hut, a long house. */
-    public HouseFormed formed(final int sort) {
-        return new HouseFormed(sort);
-    }
-
-    /** The colour a sort's walls are painted. */
-    private Vec3 walls(final int sort) {
-        return switch (sort) {
-            case 0 -> new Vec3(0.86, 0.82, 0.70);
-            case 1 -> new Vec3(0.90, 0.90, 0.87);
-            case 2 -> new Vec3(0.62, 0.62, 0.60);
-            default -> new Vec3(0.80, 0.68, 0.50);
-        };
-    }
-
-    /** The colour its roof is: grey tile, or red on the long house. */
-    private Vec3 roofs(final int sort) {
-        return sort == 3 ? new Vec3(0.50, 0.27, 0.20) : new Vec3(0.26, 0.27, 0.29);
     }
 
     /** How many houses stand. */
