@@ -128,6 +128,10 @@ public sealed interface PlantSheet {
         /** Tied up to a stake that shows over it, its fruit hanging among its leaves. */
         STAKED,
         /** A low bush, meeting the next along its row. */
-        BUSHY
+        BUSHY,
+        /** Drilled close, so that a field is one stand of it: blades, and an ear upright on each stalk. */
+        EARED,
+        /** Drilled close too, its heads flat and broad over its leaves: in flower. */
+        FLOWERED
     }
 }

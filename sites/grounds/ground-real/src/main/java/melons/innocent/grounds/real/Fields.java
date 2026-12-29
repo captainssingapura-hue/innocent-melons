@@ -13,15 +13,19 @@ import java.util.function.DoubleBinaryOperator;
  * What grows in a real place, as stand-ins put by the land-cover map: to each 10 m square it has as trees, as many
  * and of such sorts as the place's woods are of ({@link Woodland}), each a little off the middle of its own part of the
  * square; and to every square what grows low there ({@link LowPlants}). All by chance worked out from where a square
- * is, so the same grows every time. Nothing is put where the land is too steep for it.
+ * is, so the same grows every time. Nothing is put where the land is too steep for it. Where palms are planted
+ * ({@link Plantations}) a square has one of those, in rows, each row half a step on from the next: a hundred to a
+ * hectare, where planters have 143, nine metres apart.
  *
  * @param place the place
  * @param cover the land-cover map
  * @param base  how high over the sea the land's base level is, in metres
  * @param canopy how high the trees are, where that is known; else each is about as high as its sort is
  * @param low   what grows low
+ * @param palms where palms are planted, if that is known
  */
-record Fields(Place place, LandCover cover, double base, Optional<Canopy> canopy, LowPlants low) {
+record Fields(Place place, LandCover cover, double base, Optional<Canopy> canopy, LowPlants low,
+              Optional<Plantations> palms) {
 
     /** How high a tree is at least, where a wood is so thin that the map has it lower, in centimetres. */
     private static final double LEAST = 300;
@@ -44,7 +48,7 @@ record Fields(Place place, LandCover cover, double base, Optional<Canopy> canopy
     /** Where nobody knows how high the trees are, and every bed bears what grows low. */
     Fields(final Place place, final LandCover cover, final double base) {
         this(place, cover, base, Optional.empty(), new LowPlants(place, cover, (across, along, high, upward) -> true,
-                false));
+                false), Optional.empty());
     }
 
     /** What grows, each where {@code high} says the land is. */
@@ -106,6 +110,11 @@ record Fields(Place place, LandCover cover, double base, Optional<Canopy> canopy
     private void wooded(final List<Grown> grown, final DoubleBinaryOperator high, final int column, final int row) {
         final Cover here = cover.at(place.north((row + 0.5) * APART - place.deep() / 2), place.east((column + 0.5)
                 * APART - place.wide() / 2));
+        if (here == Cover.TREES && palms.filter(known -> known.at(place.north((row + 0.5) * APART - place.deep() / 2),
+                place.east((column + 0.5) * APART - place.wide() / 2))).isPresent()) {
+            planted(grown, high, column, row);
+            return;
+        }
         final Woodland woods = place.covering().woods();
         final int aside = woods.aside();
         final double part = APART / aside;
@@ -116,17 +125,24 @@ record Fields(Place place, LandCover cover, double base, Optional<Canopy> canopy
                 final double north = row * APART + (one / aside + 0.5) * part - place.deep() / 2;
                 final double off = OFF * part;
                 tree(grown, high, (east + chance.share(8) * 2 * off - off) * 100, (north + chance.share(16) * 2 * off
-                        - off) * 100, chance);
+                        - off) * 100, chance, Optional.empty());
             }
         }
     }
 
-    /** A tree at a spot, where the land is not too steep for one, of a sort its woods have so high up. */
+    /** The palm of one square: in line with those of its row. */
+    private void planted(final List<Grown> grown, final DoubleBinaryOperator high, final int column, final int row) {
+        final double on = row % 2 == 0 ? 0.25 : 0.75;
+        tree(grown, high, ((column + on) * APART - place.wide() / 2) * 100, ((row + 0.5) * APART - place.deep() / 2)
+                * 100, new Chance(column, row), Optional.of(Growing.OIL_PALM));
+    }
+
+    /** A tree at a spot, where the land is not too steep for one: what is planted, or a sort its woods have so high. */
     private void tree(final List<Grown> grown, final DoubleBinaryOperator high, final double across,
-                      final double along, final Chance chance) {
+                      final double along, final Chance chance, final Optional<Growing> planted) {
         if (facing(high, across, along).up() >= CLIFF) {
             final double up = high.applyAsDouble(across, along);
-            final Growing sort = place.covering().woods().sort(base + up / 100, chance);
+            final Growing sort = planted.orElseGet(() -> place.covering().woods().sort(base + up / 100, chance));
             final double sized = canopy.map(trees -> Math.max(LEAST, trees.tree(across, along)) * (SHORTEST + TALLER
                     * chance.share(32)) / sort.high()).orElse(0.75 + chance.share(
                             32) * 0.55);

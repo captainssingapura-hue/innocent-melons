@@ -37,6 +37,7 @@ record Stood(PlantSheet.Standing tree) {
             case Crown.Round round -> shaping.blob(new Vec3(0, round.middle(), 0), round.out(), round.tall());
             case Crown.Cones cones -> cones.cones().forEach(cone -> cone(shaping, cone));
             case Crown.Ringed ringed -> ringed(shaping, ringed);
+            case Crown.Fronds fronds -> new Spread(fronds).faces(shaping, 0);
             case Crown.Boughs boughs -> new Limbs(boughs).all().forEach(limb -> limb.sides(shaping));
         }
         return new PlantMock.Part(shaping.formed(), tree.crown().tint());

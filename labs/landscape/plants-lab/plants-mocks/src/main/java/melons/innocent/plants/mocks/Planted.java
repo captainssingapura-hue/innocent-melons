@@ -37,6 +37,8 @@ record Planted(Crop crop) {
                 case STALKED -> stalked(making, plant);
                 case STAKED -> staked(making, plant);
                 case BUSHY -> bush(making.leaves(), plant, 0, 0.62);
+                case EARED -> drilled(making, plant, 5, 0.72);
+                case FLOWERED -> drilled(making, plant, 15, 0.86);
             }
         }
         final boolean ridged = crop.rows().ridge() > 0;
@@ -117,6 +119,27 @@ record Planted(Crop crop) {
             final Vec3 aside = making.bears().round(spike + 0.75 + way, 3, 1.1, 0);
             making.bears().lit(UP, foot.minus(aside), foot.plus(aside), plant.foot().plus(making.bears().round(spike
                     + way, 3, 13, high)));
+        }
+    }
+
+    /**
+     * A tuft of what is drilled too close for one plant to be told from the next: three blades leaning out, and two
+     * heads over them, so wide to either side and from so far up of its height.
+     */
+    private void drilled(final Making making, final Plant plant, final double wide, final double from) {
+        final double high = crop.high() * plant.sized();
+        for (int blade = 0; blade < 3; blade++) {
+            final double way = blade + plant.turned();
+            final Vec3 aside = making.leaves().round(way + 0.75, 3, crop.wide() / 3, 0);
+            making.leaves().lit(making.leaves().round(way, 3, 0.5, 1).unit(), plant.foot().minus(aside), plant.foot()
+                    .plus(aside), plant.foot().plus(making.leaves().round(way, 3, crop.wide() / 2, high * 0.88)));
+        }
+        for (int head = 0; head < 2; head++) {
+            final double way = head + plant.turned();
+            final Vec3 aside = making.bears().round(way + 0.5, 2, wide, 0);
+            final Vec3 foot = plant.foot().plus(making.bears().round(way, 2, crop.wide() * 0.2, high * from));
+            making.bears().lit(UP, foot.minus(aside), foot.plus(aside), plant.foot().plus(making.bears().round(way, 2,
+                    crop.wide() * 0.35, high)));
         }
     }
 

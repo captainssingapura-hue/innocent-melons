@@ -41,3 +41,7 @@ The outlines of a place's lakes and rivers come from **OpenStreetMap**, as its p
 Where the cache has them, a place's heights are taken from its country's own survey (`~/.innocent-melons/elevation/<whose>-dtm-<how fine>`, or wherever `-Dsurveys.cache=` says). None of that data is in this repository. So far there is one:
 
 - **South Tyrol**, `bolzano-dtm-2.5m`: the digital terrain model at 2.5 m of the Autonomous Province of Bolzano, from its open geodata catalogue (`https://geonetwork1.civis.bz.it/geonetwork/srv/api/records/p_bz:Elevation:DigitalTerrainModel-2.5m`), which offers it under CC0.
+
+## Roads, airfields, circuits and plantations
+
+Where a place's roads, railways, airfields, racing circuits and oil palms are comes from **OpenStreetMap** too, on the same terms, fetched by `WaysFetch` and kept in a cache outside this repository (`~/.innocent-melons/ways/osm-ways`, or wherever `-Dways.cache=` says).

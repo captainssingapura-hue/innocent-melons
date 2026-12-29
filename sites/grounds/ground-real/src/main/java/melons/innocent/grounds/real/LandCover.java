@@ -21,6 +21,17 @@ public final class LandCover {
     private final Path cache = Path.of(System.getProperty("cover.cache", Path.of(System.getProperty("user.home"),
             ".innocent-melons", "cover", "esa-worldcover").toString()));
     private final Map<Long, Optional<CoverFile>> files = new ConcurrentHashMap<>();
+    private final Optional<Unbuilt> unbuilt;
+
+    /** As it was made. */
+    public LandCover() {
+        this(Optional.empty());
+    }
+
+    /** As it was made, but for what it has as built on and {@code unbuilt} knows better. */
+    LandCover(final Optional<Unbuilt> unbuilt) {
+        this.unbuilt = unbuilt;
+    }
 
     /** The file that holds a latitude and longitude. */
     public Path file(final double north, final double east) {
@@ -40,8 +51,9 @@ public final class LandCover {
         final long south = (long) Math.floor(north / DEGREES);
         final long west = (long) Math.floor(east / DEGREES);
         // asked of once for each file: whether it is there is not looked up again for every spot
-        return files.computeIfAbsent(south * 1_000 + west, key -> had(north, east) ? Optional.of(new CoverFile(file(
-                north, east))) : Optional.empty()).map(file -> Cover.NONE.of(file.written(north, east))).orElse(
-                        Cover.NONE);
+        final Cover said = files.computeIfAbsent(south * 1_000 + west, key -> had(north, east) ? Optional.of(
+                new CoverFile(file(north, east))) : Optional.empty()).map(file -> Cover.NONE.of(file
+                        .written(north, east))).orElse(Cover.NONE);
+        return said == Cover.BUILT ? unbuilt.map(known -> known.at(north, east)).orElse(said) : said;
     }
 }

@@ -107,6 +107,6 @@ public record Stated(Optional<Double> sea, boolean follows, double warmer, Optio
     public Covering lines(final Covering natural) {
         final double up = warmer * A_DEGREE + raised();
         return new Covering(snow.orElse(natural.snow() + up), natural.bare() + up, trees.orElse(natural.trees() + up),
-                natural.stone(), natural.woods());
+                natural.stone(), natural.woods(), natural.farms());
     }
 }

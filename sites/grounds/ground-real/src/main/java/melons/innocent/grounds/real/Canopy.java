@@ -10,9 +10,9 @@ import java.util.stream.IntStream;
  *
  * <p>And it says what of the trees is in the heights the satellite measured. Those are of whatever stood highest to its
  * eye, and in a wood that is somewhere among the crowns: so the ground there is lower than they say. How much lower
- * was had from the heights of Mount Tai themselves, by the step they take at the edges of woods, which no slope takes:
- * next to nothing on the plain, where the woods are thin and in rows, and more than a third of the trees' height on
- * steep ground. It is a rough figure.
+ * the place's own heights tell, by the step they take at the edges of its woods ({@link WoodsEdges}): next to nothing
+ * on Mount Tai's plain, where the woods are thin and in rows, and near half of the trees' height in the close woods of
+ * England. On steep ground it is more than a third everywhere, which was had from Mount Tai. They are rough figures.
  */
 final class Canopy {
 
@@ -20,10 +20,14 @@ final class Canopy {
     private static final double APART = 1_562.5;
     /** How far to each side of a point the map is looked at, in metres. */
     private static final double ASIDE = 3.9;
-    /** What share of the trees' height is in the measured heights: on level ground, for each degree, and at most. */
+    /**
+     * What share of the trees' height is in the measured heights: on level ground at least, and at most by what is had
+     * there; on steep ground; and from how many degrees on it is that.
+     */
     private static final double LEVEL = 0.04;
-    private static final double A_DEGREE = 0.0115;
-    private static final double MOST = 0.38;
+    private static final double HALF = 0.5;
+    private static final double STEEP = 0.38;
+    private static final double DEGREES = 29.565;
 
     private final Place place;
     private final LandCover cover;
@@ -90,6 +94,11 @@ final class Canopy {
             return measured;
         }
         final int deep = measured.length / wide;
+        final float[] trees = new float[measured.length];
+        IntStream.range(0, trees.length).parallel().forEach(point -> trees[point] = (float) (about(point % wide * apart
+                - place.wide() * 50, point / wide * apart - place.deep() * 50) / 100));
+        final double level = Math.clamp(new WoodsEdges(measured, trees, wide, apart / 100).share().orElse(LEVEL), LEVEL,
+                HALF);
         final float[] ground = new float[measured.length];
         for (int point = 0; point < measured.length; point++) {
             final int column = point % wide;
@@ -99,8 +108,8 @@ final class Canopy {
             final double northward = measured[Math.min(row + 1, deep - 1) * wide + column] - measured[Math.max(row - 1,
                     0) * wide + column];
             final double steep = Math.toDegrees(Math.atan(Math.hypot(eastward, northward) * 100 / (2 * apart)));
-            ground[point] = (float) (measured[point] - Math.min(MOST, LEVEL + A_DEGREE * steep) * about(column * apart
-                    - place.wide() * 50, row * apart - place.deep() * 50) / 100);
+            ground[point] = (float) (measured[point] - (level + Math.max(0, STEEP - level) * Math.min(1, steep
+                    / DEGREES)) * trees[point]);
         }
         return ground;
     }

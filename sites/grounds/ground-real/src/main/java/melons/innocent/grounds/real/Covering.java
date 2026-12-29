@@ -7,15 +7,17 @@ import melons.innocent.grounds.core.Ground;
  * snow lies from the snow line up wherever it can; under it bare scree down to where meadow begins; meadow down to
  * the tree line, and forest under that; and bare rock wherever it is too steep for whatever would be there. The lines
  * are rough figures for a place, not measured. And of what rock it is, which says how steep it is where it stands bare;
- * and what trees its woods are of.
+ * and what trees its woods are of, and what its fields grow.
  *
  * @param snow  where snow begins to lie
  * @param bare  where scree begins
  * @param trees where forest ends
  * @param stone the kind of rock it is of
  * @param woods the kind of woods it has
+ * @param farms what its fields are planted with
  */
-public record Covering(double snow, double bare, double trees, Stone stone, Woodland woods) {
+public record Covering(double snow, double bare, double trees, Stone stone, Woodland woods,
+                       Farming farms) {
 
     /** How much upward a slope must face for snow to lie on it, for scree or meadow, and for forest to stand. */
     private static final double SNOW_LIES = 0.62;
@@ -30,6 +32,12 @@ public record Covering(double snow, double bare, double trees, Stone stone, Wood
     /** With nothing said of its woods. */
     public Covering(final double snow, final double bare, final double trees, final Stone stone) {
         this(snow, bare, trees, stone, Woodland.UNSAID);
+    }
+
+    /** With nothing said of its fields. */
+    public Covering(final double snow, final double bare, final double trees, final Stone stone,
+                    final Woodland woods) {
+        this(snow, bare, trees, stone, woods, Farming.UNSAID);
     }
 
     /** What covers a spot so high over the sea, in metres, that faces so much upward. */

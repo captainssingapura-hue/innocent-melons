@@ -52,6 +52,10 @@ public enum Growing {
                     new Crown.Whorl(6, 1_220, 230, 1_180, 15, 0), new Crown.Whorl(5, 1_390, 190, 1_360, 14, 0),
                     new Crown.Whorl(5, 1_560, 145, 1_540, 13, 0), new Crown.Whorl(4, 1_730, 95, 1_730, 11, 0)),
                     new Vec3(0.43, 0.37, 0.29)))),
+    OIL_PALM(new Plants.Tree(), "Oil palm", "A plantation's: a stout trunk under fronds of seven metres, up and over.",
+            new Standing(new Trunk(900, 32, 950, new Vec3(0.33, 0.28, 0.22)), new Crown.Fronds(900, List.of(
+                    new Crown.Fan(9, 520, 985, 700), new Crown.Fan(9, 550, 1_130, 960), new Crown.Fan(8, 400, 1_205,
+                            1_250)), new Vec3(0.24, 0.40, 0.15)))),
 
     SHRUBS(new Plants.Shrub(), "Shrubs", "A patch of low bushes with grass between them.",
             new Wild(250, List.of(new Strewn(Form.BUSHES, 1, 0, 3, 55, 110, new Vec3(0.30, 0.42, 0.20)),
@@ -91,7 +95,16 @@ public enum Growing {
                     new Vec3(0.66, 0.58, 0.34)), new Sown(new Leafing(200, 300, 20, 40))),
     POTATO(new Plants.GroundCover(), "Potato", "Low bushes along ridges of drawn-up soil, 77 cm from row to row.",
             new Crop(new Rows(13, 30, 20), Habit.BUSHY, 42, 56, new Vec3(0.24, 0.42, 0.18),
-                    new Vec3(0.42, 0.30, 0.20)), new Sown(new Leafing(200, 300, 20, 40)));
+                    new Vec3(0.42, 0.30, 0.20)), new Sown(new Leafing(200, 300, 20, 40))),
+    WHEAT(new Plants.GroundCover(), "Wheat", "Drilled close and in ear, as in June; each row is two drilled ones.",
+            new Crop(new Rows(40, 40, 0), Habit.EARED, 80, 30, new Vec3(0.34, 0.50, 0.26),
+                    new Vec3(0.60, 0.66, 0.36)), new Sown(new Leafing(60, 150, 20, 40))),
+    BARLEY(new Plants.GroundCover(), "Barley", "Drilled close and in ear, paler than wheat and sooner ripe.",
+            new Crop(new Rows(40, 40, 0), Habit.EARED, 75, 30, new Vec3(0.50, 0.60, 0.30),
+                    new Vec3(0.76, 0.72, 0.44)), new Sown(new Leafing(60, 150, 20, 40))),
+    OILSEED_RAPE(new Plants.GroundCover(), "Oilseed rape", "Drilled close and in flower, as in May: yellow all over.",
+            new Crop(new Rows(40, 40, 0), Habit.FLOWERED, 130, 34, new Vec3(0.34, 0.50, 0.26),
+                    new Vec3(0.90, 0.80, 0.14)), new Sown(new Leafing(60, 150, 20, 40)));
 
     private final Leaf<?> kind;
     private final String title;

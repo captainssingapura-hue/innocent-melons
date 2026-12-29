@@ -30,6 +30,14 @@ public enum Woodland {
         Growing sort(final double sea, final Chance chance) {
             return chance.share(40) < between(sea, 1_500, 2_300, 0.10, 0.55) ? Growing.LARCH : Growing.SPRUCE;
         }
+    },
+
+    /** The low country of the wet tropics: broadleaves, green all year, few of them pale; and no conifers. */
+    TROPICAL(1, 1) {
+        @Override
+        Growing sort(final double sea, final Chance chance) {
+            return chance.share(48) < 0.2 ? Growing.PALE_BROADLEAF : Growing.BROADLEAF;
+        }
     };
 
     private final int aside;

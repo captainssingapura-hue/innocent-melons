@@ -25,6 +25,7 @@ record Snowcap(Crown crown) {
             case Crown.Cones cones -> cones.cones().forEach(cone -> coned(shaping, cone));
             case Crown.Ringed ringed -> coned(shaping, new Crown.Cone(ringed.rings().getLast().up(), ringed.rings()
                     .getLast().out(), ringed.top()));
+            case Crown.Fronds fronds -> new Spread(fronds).faces(shaping, DEEP);
             case Crown.Boughs boughs -> new Limbs(boughs).all().stream().skip(1).forEach(limb -> limb.covered(shaping,
                     DEEP / 2));
         }

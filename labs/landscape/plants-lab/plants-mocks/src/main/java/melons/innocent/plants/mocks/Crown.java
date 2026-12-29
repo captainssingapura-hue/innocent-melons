@@ -17,6 +17,41 @@ public sealed interface Crown {
     Crown tinted(Vec3 leaves);
 
     /**
+     * Fronds from the head of the trunk, each up and over: a palm's.
+     *
+     * @param foot from how high they spring
+     * @param fans the fronds, the lowest first
+     * @param tint their leaflets
+     */
+    record Fronds(double foot, List<Fan> fans, Vec3 tint) implements Crown {
+
+        public Fronds {
+            fans = List.copyOf(fans);
+        }
+
+        @Override
+        public double top() {
+            return fans.stream().mapToDouble(fan -> Math.max(fan.up(), fan.end())).max().orElse(foot);
+        }
+
+        @Override
+        public Crown tinted(final Vec3 leaves) {
+            return new Fronds(foot, fans, leaves);
+        }
+    }
+
+    /**
+     * Fronds alike, going round.
+     *
+     * @param many how many
+     * @param out  how far out their tips are
+     * @param up   how high they are where they bend over, half way out
+     * @param end  how high their tips are
+     */
+    record Fan(int many, double out, double up, double end) {
+    }
+
+    /**
      * One rounded lump.
      *
      * @param middle how high its middle is
