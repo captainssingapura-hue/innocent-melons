@@ -5,6 +5,7 @@ import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
 import melons.innocent.core.scene.Changes;
+import melons.innocent.core.scene.Form;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
@@ -60,6 +61,17 @@ final class Driven {
         return box(new Scene(), "ground", new Spot(100, 10, 300), new Spot(0, 0, 0), climbing(steep), true);
     }
 
+    /** Land that rises and falls so much either way each so far along: a surface, and no solid of any plain shape. */
+    static Scene waved(final double high, final double far) {
+        final Form form = spot -> {
+            final double turn = 2 * Math.PI * spot.along() / (far * 100);
+            final Spot out = new Spot(0, 1, -high * 100 * Math.cos(turn) * 2 * Math.PI / (far * 100)).unit();
+            return new Form.Off((spot.up() - high * 100 * Math.sin(turn)) * out.up(), out);
+        };
+        return new Scene().changes().rooted("land", new Plain(new Bounds(new Spot(-1e4, -1e4, -1e5), new Spot(1e4,
+                1e3, 1e5)), form), new Frame()).scene();
+    }
+
     /** Turned so that it points up a slope that rises {@code steep}. */
     static Turn climbing(final double steep) {
         return new Turn(new Spot(1, 0, 0), -Math.atan(steep));
@@ -90,7 +102,7 @@ final class Driven {
     }
 
     private Round round(final Spot at) {
-        return new Solids(scene, at, 8, of -> hold);
+        return new Solids(scene, at, 8, "land"::equals, of -> hold);
     }
 
     /** Told {@code asked} for so many {@code seconds}. */
@@ -120,8 +132,13 @@ final class Driven {
 
     /** It going so from now on, each way as it is turned. */
     Driven going(final Spot own) {
+        return going(own, now.moves().spins());
+    }
+
+    /** It going so and turning so from now on. */
+    Driven going(final Spot own, final Spot spins) {
         final Moves moves = now.moves();
-        now = new Rough(now.build(), new Moves(moves.at(), moves.turned(), moves.turned().turned(own), moves.spins()),
+        now = new Rough(now.build(), new Moves(moves.at(), moves.turned(), moves.turned().turned(own), spins),
                 now.wheels().stream().map(wheel -> new Wheel(wheel.up(), wheel.rising(), own.along() / 0.39, wheel
                         .round(), wheel.along(), wheel.aside(), wheel.load(), wheel.slides(), wheel.hold())).toList(),
                 now.steered(), now.asked(), 0, now.gravity(), now.round());

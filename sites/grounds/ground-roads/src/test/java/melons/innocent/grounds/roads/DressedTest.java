@@ -6,7 +6,11 @@ import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
 import melons.innocent.core.faces.Patch;
 import melons.innocent.core.faces.Sheet;
+import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Path;
+import melons.innocent.core.scene.Place;
+import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Underfoot;
 import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Ground;
@@ -50,6 +54,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -250,6 +255,38 @@ class DressedTest {
         }
         final Spot barrier = top.rightward(30, 31).left().get(7);
         assertFalse(scene.barring(scene.figure(barrier.plus(new Spot(0, 12, 0)))).isEmpty());
+    }
+
+    @Test
+    void aBarrierSaysItIsConcreteWhereverItIsMet() {
+        final Bridge bridge = new Bridge("a bridge", List.of(new Part("a road", 0, 60)), 0.3, new Bridge.Girder(3, 1),
+                List.of(new Bridge.Pier(30, 3, 1.5, 6)), new Sides.Side(1, 4));
+        final Stretch road = new LaidRoad(bridge, List.of(new LaidRoad.Of(section, COMMON)), 0).on(land);
+        final Scene scene = new Composed(new Sited(land, List.of(), List.of()), List.of(road)).scene();
+        final Underneath below = new Underneath(new InScene(scene, false), -1e6);
+        final Underfoot on = new Underfoot(scene);
+        for (int out = 17; out < 50; out++) {
+            final Spot at = top().rightward(out, out + 1).left().get(7);
+            final Spot met = new Spot(at.across(), below.under(at.across(), at.along()), at.along());
+            assertEquals(Optional.of(new Materials.Concrete()), of(on, met), out + " cm out");
+        }
+    }
+
+    /** The solids of {@code scene} that a box a metre wide about {@code spot} is in, but for those of {@code but}. */
+    private List<Path> within(final Scene scene, final Spot spot, final Set<String> but) {
+        final Bounds box = new Bounds(spot.plus(new Spot(-50, 10, -50)), spot.plus(new Spot(50, 60, 50)));
+        return scene.solids(new Place(box), 0).stream().filter(path -> !but.contains(path.thing())).filter(
+                path -> scene.standing(path).meets(box)).toList();
+    }
+
+    @Test
+    void whatIsBorneByARoadStillRunsIntoItsRail() {
+        final Composed composed = new Composed(new Sited(land, List.of(), List.of()), List.of(laid(DRESSED, 0, 60)));
+        final Strip top = top();
+        final Spot rail = top.leftward(20, 21).right().get(7);
+        final Spot lane = top.leftward(-450, -449).left().get(7);
+        assertFalse(within(composed.scene(), rail, composed.bears()).isEmpty());
+        assertEquals(List.of(), within(composed.scene(), lane, composed.bears()));
     }
 
     @Test

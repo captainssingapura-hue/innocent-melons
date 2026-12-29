@@ -39,6 +39,12 @@
             <artifactId>core-scene</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- what its bodywork comes to on its way, found by the core -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-collision</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <!-- how well a tyre holds -->
         <dependency>
             <groupId>melons.innocent.core</groupId>

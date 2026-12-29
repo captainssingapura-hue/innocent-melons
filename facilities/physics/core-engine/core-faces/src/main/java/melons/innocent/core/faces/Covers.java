@@ -79,12 +79,18 @@ public final class Covers {
 
     /** What it is covered with at {@code spot} of its own frame; nothing, where none of its faces is near. */
     public Optional<Cover> at(final Spot spot) {
+        return at(spot, NEAR);
+    }
+
+    /** The same, of what is met in a simpler shape than it is drawn: a face may be {@code reach} centimetres off. */
+    public Optional<Cover> at(final Spot spot, final double reach) {
         final Known all = known();
         final List<Seen> near = new ArrayList<>();
         synchronized (all.index()) {
-            for (final String name : all.index().within(new Bounds(spot, NEAR), new While())) {
+            for (final String name : all.index().within(new Bounds(spot, reach), new While())) {
                 final Piece piece = all.pieces().get(Integer.parseInt(name));
-                piece.sides().forEach(side -> side.off(spot).filter(off -> off.far() <= NEAR).ifPresent(off -> near.add(
+                piece.sides().forEach(side -> side.off(spot).filter(off -> off.far() <= reach).ifPresent(
+                        off -> near.add(
                         new Seen(off, piece.cover()))));
             }
         }

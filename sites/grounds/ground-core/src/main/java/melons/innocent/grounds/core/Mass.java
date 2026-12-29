@@ -12,19 +12,34 @@ import melons.innocent.core.scene.Umbrella;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * The shape of something long, in short lengths one after another: each a solid with a box of its own, turned as that
  * length goes, so that what is far along it is never looked at. Where one length goes on into the next is nobody's to
  * know.
+ *
+ * @param lengths its lengths
+ * @param barring those of what stands up along it and bars the way, which is a thing of its own
  */
-public record Mass(List<Umbrella.Fitted> lengths) implements Massed, Scalar {
+public record Mass(List<Umbrella.Fitted> lengths, List<Umbrella.Fitted> barring) implements Massed, Scalar {
 
     /** How many pieces of its strip make a length. */
     private static final int MANY = 4;
 
     public Mass {
         lengths = List.copyOf(lengths);
+        barring = List.copyOf(barring);
+    }
+
+    /** With nothing standing up along it. */
+    public Mass(final List<Umbrella.Fitted> lengths) {
+        this(lengths, List.of());
+    }
+
+    /** It, and {@code barriers} along it. */
+    public Mass barred(final Mass barriers) {
+        return new Mass(lengths, Stream.concat(barring.stream(), barriers.lengths.stream()).toList());
     }
 
     /** All that is under the pieces of {@code tops} for so far straight down, {@code along} being the way it goes. */
@@ -63,9 +78,9 @@ public record Mass(List<Umbrella.Fitted> lengths) implements Massed, Scalar {
         return made;
     }
 
-    /** The boxes round its lengths, upright in its own frame. */
+    /** The boxes round its lengths and what stands along it, upright in its own frame. */
     public List<Bounds> boxes() {
-        return lengths.stream().map(Umbrella.Fitted::round).toList();
+        return Stream.concat(lengths.stream(), barring.stream()).map(Umbrella.Fitted::round).toList();
     }
 
     @Override

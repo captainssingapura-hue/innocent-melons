@@ -13,20 +13,23 @@ import java.util.List;
  * @param middle  where its middle of mass is from its own nought, which is on the ground under its front axle
  * @param turning how heavy it is to turn about its middle: about the way across, the way up and the way along
  * @param corners its wheels, the front ones first
- * @param balls   what its bodywork is filled with
+ * @param fills   its bodywork as the core's collision engine has it: boxes about its middle of mass, in centimetres
+ * @param feelers the spots of its bodywork that feel the land, from its middle of mass
  * @param grip    how much its tyres hold on dry asphalt, as a share of what each carries
  * @param power   what drives it
  * @param low     whether it has a low range, and its driven wheels made to turn as one in it
  * @param reach   how far from its middle anything of it reaches
  */
-public record Build(double mass, Spot middle, Spot turning, List<Corner> corners, Balls balls, double grip,
-                    Power power, boolean low, double reach) {
+public record Build(double mass, Spot middle, Spot turning, List<Corner> corners,
+                    melons.innocent.core.collision.Body fills, List<Spot> feelers, double grip, Power power,
+                    boolean low, double reach) {
 
     /** The density of the air, in kilograms a cubic metre. */
     static final double AIR = 1.2;
 
     public Build {
         corners = List.copyOf(corners);
+        feelers = List.copyOf(feelers);
     }
 
     /** How many of its wheels are driven. */

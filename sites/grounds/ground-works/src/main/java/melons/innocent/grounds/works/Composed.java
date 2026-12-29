@@ -38,6 +38,11 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
 
     /** How near the land's top a spot is to be on it, in centimetres. */
     private static final double ON = 5;
+    /** What the barriers along a thing are called, after its own name. */
+    private static final String BARRIERS = ", its barriers";
+    /** How far from its faces anything is met at the most; and a barrier, whose slopes are drawn and met as steps. */
+    private static final double DRAWN = 5;
+    private static final double STEPPED = 15;
 
     public Composed {
         stretches = List.copyOf(stretches);
@@ -71,7 +76,8 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
 
     /**
      * All of it as one scene: each groundwork, and each thing laid on one, at the top level where it stands in the
-     * world, as a building and its groundwork are.
+     * world, as a building and its groundwork are; and the barriers along a thing beside it, a thing of their own,
+     * which bars where the other bears.
      */
     public Scene scene() {
         final Scene ground = sited.scene();
@@ -79,9 +85,16 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
         Changes changes = ground.changes();
         for (final Stretch one : stretches) {
             final Spot at = one.banked().at();
-            changes = changes.rooted(one.name(), umbrella(one.banked(), land), new Frame(at));
+            changes = changes.rooted(one.name(), umbrella(one.banked(), one.banked().solid().lengths(), land, DRAWN),
+                    new Frame(at));
             for (final Stretch.Laid laid : one.laid()) {
-                changes = changes.rooted(laid.name(), umbrella(laid.body(), land), new Frame(laid.body().at()));
+                final Stretch.Body body = laid.body();
+                changes = changes.rooted(laid.name(), umbrella(body, body.solid().lengths(), land, DRAWN),
+                        new Frame(body.at()));
+                if (!body.solid().barring().isEmpty()) {
+                    changes = changes.rooted(laid.name() + BARRIERS, umbrella(body, body.solid().barring(), land,
+                            STEPPED), new Frame(body.at()));
+                }
             }
         }
         if (!houses.isEmpty()) {
@@ -91,8 +104,8 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
     }
 
     /**
-     * The names of what a machine on its roads is borne by, and so never runs into: the land, and all that is laid along
-     * it, within whose edges its own engine keeps it.
+     * The names of what a machine on its roads is borne by, and so never runs into: the land, and all that is laid
+     * along it, within whose edges its own engine keeps it.
      */
     public Set<String> bears() {
         final Set<String> names = new HashSet<>(Set.of(Stacked.LAND));
@@ -104,13 +117,14 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
     }
 
     /**
-     * Its solid, length by length, saying of itself at any spot what it is drawn with there. Of a groundwork only what
-     * is over the land is drawn: where its top is the land's, as in a cutting, what is seen is the land, and it says so.
-     * Where neither is, it is of what all of it is covered with, if that is one thing.
+     * What of its solid is in {@code lengths}, length by length, saying of itself at any spot what it is drawn with
+     * there. Of a groundwork only what is over the land is drawn: where its top is the land's, as in a cutting, what is
+     * seen is the land, and it says so. Where neither is, it is of what all of it is covered with, if that is one
+     * thing.
      */
-    private Umbrella umbrella(final Stretch.Body body, final Umbrella land) {
+    private Umbrella umbrella(final Stretch.Body body, final List<Umbrella.Fitted> lengths, final Umbrella land,
+                              final double near) {
         final Map<String, Umbrella.Fitted> parts = new TreeMap<>();
-        final List<Umbrella.Fitted> lengths = body.solid().lengths();
         for (int part = 0; part < lengths.size(); part++) {
             parts.put("length " + (part + 1), lengths.get(part));
         }
@@ -119,8 +133,8 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
         body.faces().sheets().forEach(sheet -> all.add(sheet.cover().material()));
         body.faces().panels().forEach(panel -> all.add(panel.cover().material()));
         final Optional<Node> only = all.size() == 1 ? all.stream().findFirst() : Optional.empty();
-        return new Clad(new Made(parts), spot -> covers.at(spot).map(Cover::material).or(() -> Optional.of(spot.plus(
-                body.at())).filter(at -> Math.abs(sited.relief().high(at.across(), at.along()) - at.up()) < ON)
+        return new Clad(new Made(parts), spot -> covers.at(spot, near).map(Cover::material).or(() -> Optional.of(
+                spot.plus(body.at())).filter(at -> Math.abs(sited.relief().high(at.across(), at.along()) - at.up()) < ON)
                 .flatMap(land::madeOf)).or(() -> only));
     }
 

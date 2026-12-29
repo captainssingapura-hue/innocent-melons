@@ -30,6 +30,9 @@ public record Standing(Path path, Form form, Frame frame, Bounds round) {
     private static final int STEPS = 400;
     /** How often the nearest of two solids is looked for, from the one to the other and back. */
     private static final int NEARER = 60;
+    /** How often the nearest of an edge is gone nearer to, and how near is on it. */
+    private static final int BESIDE = 8;
+    private static final double ONTO = 0.05;
     /** How much a top faces upward at the least: less, and it is a side. */
     private static final double UPWARD = 0.05;
     /** How deep it is under a top at the least, come on beside an edge: less, and it is the tip of a corner. */
@@ -53,6 +56,31 @@ public record Standing(Path path, Form form, Frame frame, Bounds round) {
     public Form.Off off(final Spot spot) {
         final Form.Off off = form.off(frame.inward(spot));
         return new Form.Off(off.far(), frame.turned().turned(off.out()));
+    }
+
+    /**
+     * The same, and of a {@code spot} out of it truly the nearest of it. A shape never says it is further off than it
+     * is, so beside an edge it may say it is nearer: then what it calls its nearest is not on it, and is gone nearer
+     * to.
+     */
+    public Form.Off nearest(final Spot spot) {
+        final Form.Off off = off(spot);
+        if (off.far() <= 0) {
+            return off;
+        }
+        Spot on = spot.minus(off.out().times(off.far()));
+        boolean moved = false;
+        for (int step = 0; step < BESIDE; step++) {
+            final Form.Off again = off(on);
+            if (again.far() < ONTO) {
+                break;
+            }
+            on = on.minus(again.out().times(again.far()));
+            moved = true;
+        }
+        final Spot way = spot.minus(on);
+        final double far = way.length();
+        return !moved || far < ONTO ? off : new Form.Off(far, way.times(1 / far));
     }
 
     /** It as far as {@code box} of the world goes, quicker to ask of one place ({@link Form#within}). */
@@ -185,8 +213,8 @@ public record Standing(Path path, Form form, Frame frame, Bounds round) {
      * surface is come to from outside.
      */
     public Optional<Top> top(final double across, final double along, final double from, final double reach) {
-        if (across < round.least().across() || across > round.most().across() || along < round.least().along()
-                || along > round.most().along() || from < round.least().up()
+        if (across < round.least().across() - AT || across > round.most().across() + AT || along < round.least().along()
+                - AT || along > round.most().along() + AT || from < round.least().up()
                 // all of it lower than is looked: nothing of it is come to, so it is not gone down to at all
                 || from - reach > round.most().up() + ON) {
             return Optional.empty();
