@@ -76,7 +76,7 @@ final class Covers {
             case NONE -> at(over, upward);
             case TREES, MANGROVE -> upward >= CLIFF ? bare ? Ground.SOIL : Ground.FOREST : Ground.ROCK;
             case GRASS, SHRUB, WETLAND -> upward >= STEEP ? Ground.GRASS : Ground.ROCK;
-            case CROPS -> upward >= STEEP ? Ground.SOIL : Ground.ROCK;
+            case CROPS -> upward >= STEEP ? covering.farms().ground() : Ground.ROCK;
             case SNOW -> Ground.SNOW;
             case BARE, BUILT, WATER, MOSS -> upward >= STEEP ? Ground.SCREE : Ground.ROCK;
         };

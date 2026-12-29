@@ -58,7 +58,7 @@ class FieldsTest {
             assertTrue(one.sort() != Growing.UNDERGROWTH || there == Cover.TREES, one + " on " + there);
         }
         final Fields bare = new Fields(place, cover, 1_000, Optional.empty(), new LowPlants(place, cover, (across, along,
-                high, upward) -> across < 40_000, true));
+                high, upward) -> across < 40_000, true), Optional.empty());
         final List<Grown> left = bare.low(40_000, 0, 60_000, (across, along) -> 0);
         assertTrue(!left.isEmpty() && left.stream().allMatch(one -> one.foot().across() < 40_000), "by its bed");
         assertTrue(left.stream().map(Grown::sort).noneMatch(sort -> sort == Growing.UNDERGROWTH || sort
@@ -90,9 +90,31 @@ class FieldsTest {
 
     @Test
     void aFieldsCropGoesByItsShare() {
-        final LowPlants fields = new Fields(place, cover, 0).low();
-        assertEquals(Growing.CABBAGE, fields.crop(0.1));
-        assertEquals(Growing.MAIZE, fields.crop(0.7));
-        assertEquals(Growing.POTATO, fields.crop(0.95));
+        assertEquals(Growing.CABBAGE, place.covering().farms().crop(0.1));
+        assertEquals(Growing.MAIZE, Farming.UNSAID.crop(0.7));
+        assertEquals(Growing.POTATO, Farming.UNSAID.crop(0.95));
+        assertEquals(Growing.WHEAT, Farming.ENGLISH.crop(0.5));
+        assertEquals(Growing.BARLEY, Farming.ENGLISH.crop(0.6));
+        assertEquals(Growing.OILSEED_RAPE, Farming.ENGLISH.crop(0.95));
     }
+
+    @Test
+    void wherePalmsArePlantedATreeIsOneAndStandsInLineWithItsRow() {
+        Assumptions.assumeTrue(cover.had(place.north(), place.east()), "the land-cover file is not in the cache");
+        final MappedWays.Way all = new MappedWays.Way(MappedWays.Sort.PALMS, 0, List.of(at(0, -2_000), at(4_000,
+                -2_000), at(4_000, 2_000), at(0, 2_000)));
+        final Fields fields = new Fields(place, cover, 1_000, Optional.empty(), new LowPlants(place, cover, (across,
+                along, high, upward) -> true, false), Optional.of(new Plantations(place, List.of(all))));
+        final List<Grown> trees = fields.trees(0, 0, 200_000, (across, along) -> 0);
+        final List<Grown> palms = trees.stream().filter(tree -> tree.sort() == Growing.OIL_PALM).toList();
+        assertTrue(palms.size() > 100 && palms.size() < trees.size(), palms.size() + " of " + trees.size());
+        assertTrue(palms.stream().allMatch(palm -> palm.foot().across() > 0), "only where they are planted");
+        assertTrue(trees.stream().filter(tree -> tree.foot().across() > 1_000).allMatch(palms::contains), "and there"
+                + " no other tree");
+        assertTrue(palms.stream().allMatch(palm -> Math.abs(Math.floorMod(Math.round(palm.foot().along()), 1_000L)
+                - 500) <= 1), "in rows ten metres apart");
+    }
+
+    private MappedWaters.At at(final double east, final double north) {
+        return new MappedWaters.At(place.north(north), place.east(east));    }
 }

@@ -28,7 +28,8 @@ public final class Sampled implements Heights {
     private final double most;
     private final Covering covering;
     private final Place place;
-    private final LandCover seen = new LandCover();
+    private final LandCover seen;
+    private final Optional<Plantations> palms;
     private final Optional<Canopy> canopy;
     /** Whether the woods are bare: what lies under them is what fell from them, and no canopy. */
     private final boolean bare = "winter".equals(System.getProperty("land.growth.woods"));
@@ -39,6 +40,9 @@ public final class Sampled implements Heights {
         this.apart = apart;
         this.covering = place.covering();
         this.place = place;
+        final List<MappedWays.Way> ways = new MappedWays(place).all();
+        this.seen = new LandCover(ways.isEmpty() ? Optional.empty() : Optional.of(new Unbuilt(place, ways)));
+        this.palms = ways.isEmpty() ? Optional.empty() : Optional.of(new Plantations(place, ways));
         this.wide = place.wide() * 100;
         this.deep = place.deep() * 100;
         this.columns = (int) Math.round(wide / apart) + 1;
@@ -195,7 +199,7 @@ public final class Sampled implements Heights {
     }
 
     private Fields fields() {
-        return new Fields(place, seen, base, canopy, new LowPlants(place, seen, this::bears, bare));
+        return new Fields(place, seen, base, canopy, new LowPlants(place, seen, this::bears, bare), palms);
     }
 
     /** Whether anything low grows on what covers a spot: not on bare rock, nor under snow. */

@@ -7,8 +7,9 @@ import java.util.Map;
 
 /**
  * The Earth's height anywhere the cache has a file for, in metres over the sea, from the Copernicus GLO-30 files: one
- * to each degree of latitude and longitude, 3,600 points each way, the first of them on its north and west edges.
- * A height between points is the four round it weighed by how near each is.
+ * to each degree of latitude and longitude, 3,600 points from north to south, the first of them on its north and west
+ * edges. From west to east there are as many as the file says: 3,600 up to 50 degrees from the equator and fewer
+ * beyond, where a degree is narrower. A height between points is the four round it weighed by how near each is.
  */
 final class Elevation {
 
@@ -42,11 +43,9 @@ final class Elevation {
         return Files.isRegularFile(cache.resolve(named(north, east) + ".tif"));
     }
 
-    private float point(final long down, final long across) {
-        final int north = (int) (89 - Math.floorDiv(down, POINTS));
-        final int east = (int) (Math.floorDiv(across, POINTS) - 180);
-        final String name = named(north, east);
-        final Tiff file = files.computeIfAbsent(name, one -> {
+    /** The file with the points so many rows down from the pole, in the degree so far east. */
+    private Tiff file(final long down, final int east) {
+        return files.computeIfAbsent(named((int) (89 - Math.floorDiv(down, POINTS)), east), one -> {
             final Path path = cache.resolve(one + ".tif");
             if (!Files.isRegularFile(path)) {
                 throw new IllegalStateException("the elevation cache has no " + path + ": fetch it first, with"
@@ -54,18 +53,28 @@ final class Elevation {
             }
             return new Tiff(path);
         });
-        return file.at((int) Math.floorMod(across, POINTS), (int) Math.floorMod(down, POINTS));
+    }
+
+    /** The point of a row so many points east of the date line, there being {@code each} of them to a degree. */
+    private float point(final long down, final long across, final int each) {
+        return file(down, (int) (Math.floorDiv(across, each) - 180)).at((int) Math.floorMod(across, each), (int) Math
+                .floorMod(down, POINTS));
+    }
+
+    /** How high the Earth is on a row, between the two of its points a longitude lies between. */
+    private double on(final long down, final double east) {
+        final int each = file(down, (int) Math.floor(east)).width();
+        final double across = (east + 180) * each;
+        final long column = (long) Math.floor(across);
+        final double x = across - column;
+        return (1 - x) * point(down, column, each) + x * point(down, column + 1, each);
     }
 
     /** How high the Earth is at a latitude and longitude, degrees north and east. */
     double metres(final double north, final double east) {
         final double down = (90 - north) * POINTS;
-        final double across = (east + 180) * POINTS;
         final long row = (long) Math.floor(down);
-        final long column = (long) Math.floor(across);
         final double y = down - row;
-        final double x = across - column;
-        return (1 - y) * ((1 - x) * point(row, column) + x * point(row, column + 1))
-                + y * ((1 - x) * point(row + 1, column) + x * point(row + 1, column + 1));
+        return (1 - y) * on(row, east) + y * on(row + 1, east);
     }
 }

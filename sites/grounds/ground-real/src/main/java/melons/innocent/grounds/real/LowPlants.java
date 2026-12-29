@@ -9,10 +9,9 @@ import java.util.function.DoubleBinaryOperator;
 
 /**
  * What grows low in a real place, by the land-cover map, one 10 m square of it at a time. Crops have a patch to a
- * square, a field being all the squares of a block some 80 m each way, of one crop and its rows one way, a patch
- * here and there end for end, so that no two side by side need be alike; the crops are
- * those the valleys north of the Ao-Tai ridge are said to grow, cabbage, lettuce, cauliflower and tomato, with maize
- * and potato besides, in shares that are chosen. What grows wild has four patches to a square, less one here and there:
+ * square, a field being all the squares of a block, of one crop and its rows one way, a patch here and there end for
+ * end, so that no two side by side need be alike; how large the blocks are and what they grow is the place's to say
+ * ({@link Farming}). What grows wild has four patches to a square, less one here and there:
  * grass where there is grass, with flowers in some meadows; bushes and grass where there is shrub; what stands under
  * trees where there are trees; and bushes on both sides of a wood's edge. Nothing lies where the land is too steep for
  * it or its bed bears nothing.
@@ -31,7 +30,6 @@ record LowPlants(Place place, LandCover cover, Bed bed, boolean bare) {
     }
 
     private static final double APART = 10;
-    private static final double FIELD = 80;
     /** How many squares a meadow is, each way: flowers are in some and not in others. */
     private static final int MEADOW = 4;
     private static final double STEEP = 0.62;
@@ -50,8 +48,10 @@ record LowPlants(Place place, LandCover cover, Bed bed, boolean bare) {
         final double east = (column + 0.5) * APART - place.wide() / 2;
         final double north = (row + 0.5) * APART - place.deep() / 2;
         if (at(east, north) == Cover.CROPS) {
-            final Chance field = new Chance((int) Math.floor(east / FIELD) + 7_919, (int) Math.floor(north / FIELD));
-            patch(grown, high, east * 100, north * 100, crop(field.share(8)), (field.share(24) < 0.5
+            final Farming farms = place.covering().farms();
+            final Chance field = new Chance((int) Math.floor(east / farms.field()) + 7_919, (int) Math.floor(north
+                    / farms.field()));
+            patch(grown, high, east * 100, north * 100, farms.crop(field.share(8)), (field.share(24) < 0.5
                     ? 0 : 90) + (new Chance(column, row + 32_452_843).share(8) < 0.5 ? 0 : 180));
             return;
         }
@@ -107,11 +107,5 @@ record LowPlants(Place place, LandCover cover, Bed bed, boolean bare) {
         if (facing.up() >= STEEP && bed.bears(across, along, up, facing.up())) {
             grown.add(new Grown(new Spot(across, up, along), facing, turned, 1, sort));
         }
-    }
-
-    /** Which crop a field has, by a share of one: the shares are chosen. */
-    Growing crop(final double share) {
-        return share < 0.30 ? Growing.CABBAGE : share < 0.45 ? Growing.LETTUCE : share < 0.55 ? Growing.CAULIFLOWER
-                : share < 0.65 ? Growing.TOMATO : share < 0.85 ? Growing.MAIZE : Growing.POTATO;
     }
 }
