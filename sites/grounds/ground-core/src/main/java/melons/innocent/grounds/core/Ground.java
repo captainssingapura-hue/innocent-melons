@@ -4,11 +4,14 @@ import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.texture.materials.Materials;
 import melons.innocent.core.faces.Cover;
 
-/** What a spot of a made piece of ground may hold: nothing, or one of the kinds of ground it is laid with. */
+/**
+ * What a spot of a made piece of ground may hold: nothing, or one of the kinds of ground it is laid with. Grass is half
+ * dry or dry by the time of the year, and litter is the floor of a wood with nothing green on it.
+ */
 public enum Ground {
 
     NOTHING, GRASS, ROOTZONE, DRAINAGE, SUBSOIL, SOIL, ROCK, SCREE, SNOW, FOREST, DOLOMITE, DOLOMITE_SCREE, ASPHALT,
-    SAND, MUD;
+    SAND, MUD, FADED_GRASS, DRY_GRASS, LITTER;
 
     /** What it is drawn as: a material of the lab's. */
     public Node material() {
@@ -26,6 +29,9 @@ public enum Ground {
             case ASPHALT -> new Materials.Asphalt();
             case SAND -> new Materials.Sand();
             case MUD -> new Materials.Mud();
+            case FADED_GRASS -> new Materials.FadedTurf();
+            case DRY_GRASS -> new Materials.DryTurf();
+            case LITTER -> new Materials.LeafLitter();
             case NOTHING -> throw new IllegalStateException("nothing is of no material");
         };
     }

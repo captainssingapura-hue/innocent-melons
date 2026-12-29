@@ -45,8 +45,8 @@ record Treetops(Heights land, Woods stands) implements Heights {
     }
 
     @Override
-    public boolean underSnow(final double across, final double along, final double high, final double upward) {
-        return land.underSnow(across, along, land.high(across, along), upward(across, along, upward));
+    public Ground beneath(final double across, final double along, final double high, final double upward) {
+        return land.beneath(across, along, land.high(across, along), upward(across, along, upward));
     }
 
     @Override

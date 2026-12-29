@@ -33,8 +33,12 @@ final class GroundShades {
     /** How much of a mix a point is each way, itself and one on each side. */
     private static final int[] WEIGHS = {1, 2, 1};
     private static final double WEIGHT = 16;
-    /** A wood whose floor is under snow, which is none of the grounds: it is seen as its trees with snow between. */
+    /**
+     * A wood whose floor is under snow, and one with litter on it, which are none of the grounds: each is seen as its
+     * trees with that between them.
+     */
     private static final int SNOWED_WOOD = Ground.values().length;
+    private static final int LITTERED_WOOD = SNOWED_WOOD + 1;
 
     /** A ground's colour, and how much its brightness is off its mean on the whole, of that mean. */
     private record Shade(Vec3 colour, double uneven) {
@@ -53,18 +57,19 @@ final class GroundShades {
         this.floor = shade(Ground.FOREST.floor()).colour();
     }
 
-    /** What a point of a picture is of that is {@code ground}, {@code snowed} where snow lies under a wood's trees. */
-    byte code(final Ground ground, final boolean snowed) {
-        return (byte) (snowed ? SNOWED_WOOD : ground.ordinal());
+    /** What a point of a picture is of that is {@code ground}, {@code beneath} lying under the trees of a wood. */
+    byte code(final Ground ground, final Ground beneath) {
+        return (byte) (ground != Ground.FOREST || beneath == Ground.FOREST ? ground.ordinal() : beneath == Ground.SNOW
+                ? SNOWED_WOOD : LITTERED_WOOD);
     }
 
-    /** Whether a point so coded is a wood with snow under its trees. */
-    boolean snowed(final byte code) {
-        return code == SNOWED_WOOD;
+    /** What lies under the trees of a point so coded: a wood's own floor, unless it is a wood with snow or litter. */
+    Ground beneath(final byte code) {
+        return code == SNOWED_WOOD ? Ground.SNOW : code == LITTERED_WOOD ? Ground.LITTER : Ground.FOREST;
     }
 
     private boolean wood(final int code) {
-        return code == SNOWED_WOOD || code == Ground.FOREST.ordinal();
+        return code >= SNOWED_WOOD || code == Ground.FOREST.ordinal();
     }
 
     /** One ground's colour far off, as a point of a picture has it. */

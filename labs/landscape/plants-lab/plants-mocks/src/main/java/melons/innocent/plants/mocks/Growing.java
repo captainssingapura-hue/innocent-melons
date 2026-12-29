@@ -55,60 +55,67 @@ public enum Growing {
 
     SHRUBS(new Plants.Shrub(), "Shrubs", "A patch of low bushes with grass between them.",
             new Wild(250, List.of(new Strewn(Form.BUSHES, 1, 0, 3, 55, 110, new Vec3(0.30, 0.42, 0.20)),
-                    new Strewn(Form.TUFTS, 2, 0, 12, 25, 55, new Vec3(0.38, 0.54, 0.20))))),
+                    new Strewn(Form.TUFTS, 2, 0, 12, 25, 55, new Vec3(0.38, 0.54, 0.20)))),
+            new Fading(new Leafing(60, 150, 40, 160), List.of(new Vec3(0.38, 0.32, 0.26),
+                    new Vec3(0.68, 0.60, 0.38)))),
     GRASS(new Plants.GroundCover(), "Grass", "A patch of tufts, some of them dry.",
             new Wild(250, List.of(new Strewn(Form.TUFTS, 1, 0, 44, 16, 44, new Vec3(0.38, 0.54, 0.20)),
-                    new Strewn(Form.TUFTS, 2, 0, 26, 12, 34, new Vec3(0.58, 0.66, 0.32))))),
+                    new Strewn(Form.TUFTS, 2, 0, 26, 12, 34, new Vec3(0.58, 0.66, 0.32)))),
+            new Fading(new Leafing(40, 90, 40, 160), List.of(new Vec3(0.68, 0.60, 0.38),
+                    new Vec3(0.76, 0.69, 0.47)))),
     FLOWERS(new Plants.GroundCover(), "Wild flowers", "A patch of tufts with yellow and white flowers among them.",
             new Wild(250, List.of(new Strewn(Form.TUFTS, 1, 0, 56, 16, 46, new Vec3(0.38, 0.54, 0.20)),
                     new Strewn(Form.HEADS, 1, 0, 14, 16, 46, new Vec3(0.92, 0.78, 0.20)),
-                    new Strewn(Form.HEADS, 1, 14, 10, 16, 46, new Vec3(0.88, 0.86, 0.90))))),
+                    new Strewn(Form.HEADS, 1, 14, 10, 16, 46, new Vec3(0.88, 0.86, 0.90)))),
+            new Fading(new Leafing(40, 90, 40, 160), List.of(new Vec3(0.68, 0.60, 0.38)))),
     UNDERGROWTH(new Plants.GroundCover(), "Undergrowth", "A patch of ferns and small bushes, as under trees.",
             new Wild(250, List.of(new Strewn(Form.FERNS, 1, 0, 9, 30, 60, new Vec3(0.24, 0.42, 0.16)),
-                    new Strewn(Form.BUSHES, 2, 0, 2, 30, 60, new Vec3(0.20, 0.34, 0.15))))),
+                    new Strewn(Form.BUSHES, 2, 0, 2, 30, 60, new Vec3(0.20, 0.34, 0.15)))),
+            new Fading(new Leafing(50, 120, 30, 120), List.of(new Vec3(0.48, 0.33, 0.19),
+                    new Vec3(0.34, 0.28, 0.22)))),
 
     CABBAGE(new Plants.GroundCover(), "Cabbage", "Blue-green heads in their outer leaves, 59 cm from row to row.",
             new Crop(new Rows(17, 22, 0), Habit.HEADED, 30, 50, new Vec3(0.34, 0.52, 0.42),
-                    new Vec3(0.52, 0.70, 0.50))),
+                    new Vec3(0.52, 0.70, 0.50)), new Sown(new Leafing(200, 300, 20, 40))),
     LETTUCE(new Plants.GroundCover(), "Lettuce", "Loose bright leaves with no head, 40 cm from row to row.",
             new Crop(new Rows(25, 30, 0), Habit.ROSETTE, 22, 34, new Vec3(0.46, 0.68, 0.22),
-                    new Vec3(0.62, 0.80, 0.34))),
+                    new Vec3(0.62, 0.80, 0.34)), new Sown(new Leafing(200, 300, 20, 40))),
     CAULIFLOWER(new Plants.GroundCover(), "Cauliflower", "White curds in long upright leaves, 71 cm from row to row.",
             new Crop(new Rows(14, 18, 0), Habit.HEADED, 48, 68, new Vec3(0.34, 0.50, 0.32),
-                    new Vec3(0.88, 0.85, 0.72))),
+                    new Vec3(0.88, 0.85, 0.72)), new Sown(new Leafing(200, 300, 20, 40))),
     TOMATO(new Plants.Shrub(), "Tomato", "Tied up to stakes, its fruit red among the leaves, 1.1 m from row to row.",
             new Crop(new Rows(9, 22, 0), Habit.STAKED, 150, 52, new Vec3(0.22, 0.44, 0.18),
-                    new Vec3(0.78, 0.16, 0.08))),
+                    new Vec3(0.78, 0.16, 0.08)), new Sown(new Leafing(200, 300, 20, 40))),
     MAIZE(new Plants.Shrub(), "Maize", "Over a person's head and in tassel, 77 cm from row to row.",
             new Crop(new Rows(13, 36, 0), Habit.STALKED, 230, 90, new Vec3(0.36, 0.56, 0.18),
-                    new Vec3(0.66, 0.58, 0.34))),
+                    new Vec3(0.66, 0.58, 0.34)), new Sown(new Leafing(200, 300, 20, 40))),
     POTATO(new Plants.GroundCover(), "Potato", "Low bushes along ridges of drawn-up soil, 77 cm from row to row.",
             new Crop(new Rows(13, 30, 20), Habit.BUSHY, 42, 56, new Vec3(0.24, 0.42, 0.18),
-                    new Vec3(0.42, 0.30, 0.20)));
+                    new Vec3(0.42, 0.30, 0.20)), new Sown(new Leafing(200, 300, 20, 40)));
 
     private final Leaf<?> kind;
     private final String title;
     private final String said;
     private final PlantSheet sheet;
-    /** What it is like when it is not in full leaf; nothing, for what drops no leaves or is no tree. */
-    private final Optional<Shedding> shedding;
+    /** What it is like when it is not in full leaf; nothing, for what is the same all year. */
+    private final Optional<Yearly> yearly;
 
     Growing(final Leaf<?> kind, final String title, final String said, final PlantSheet sheet) {
         this(kind, title, said, sheet, Optional.empty());
     }
 
     Growing(final Leaf<?> kind, final String title, final String said, final PlantSheet sheet,
-            final Shedding shedding) {
-        this(kind, title, said, sheet, Optional.of(shedding));
+            final Yearly yearly) {
+        this(kind, title, said, sheet, Optional.of(yearly));
     }
 
     Growing(final Leaf<?> kind, final String title, final String said, final PlantSheet sheet,
-            final Optional<Shedding> shedding) {
+            final Optional<Yearly> yearly) {
         this.kind = kind;
         this.title = title;
         this.said = said;
         this.sheet = sheet;
-        this.shedding = shedding;
+        this.yearly = yearly;
     }
 
     /** The kind of plant it is. */
@@ -126,24 +133,24 @@ public enum Growing {
         return said;
     }
 
-    /** Its figures; of a tree, in full leaf. */
+    /** Its figures, in full leaf. */
     public PlantSheet sheet() {
         return sheet;
     }
 
-    Optional<Shedding> shedding() {
-        return shedding;
+    Optional<Yearly> yearly() {
+        return yearly;
     }
 
-    /** By what it opens its leaves and drops them; nothing, where it never does. */
+    /** By what it comes out and goes; nothing, where it is the same all year. */
     public Optional<Leafing> leafing() {
-        return shedding.map(Shedding::by);
+        return yearly.map(Yearly::by);
     }
 
     /** It in every look it may have. */
     public List<Guise> guises() {
         final List<Boolean> snowed = tree() ? List.of(false, true) : List.of(false);
-        return Stream.of(InLeaf.values()).filter(leaf -> leaf == InLeaf.FULL || shedding.isPresent()).flatMap(
+        return Stream.of(InLeaf.values()).filter(leaf -> leaf == InLeaf.FULL || yearly.isPresent()).flatMap(
                 leaf -> snowed.stream().map(under -> new Guise(this, new Look(leaf, under)))).toList();
     }
 

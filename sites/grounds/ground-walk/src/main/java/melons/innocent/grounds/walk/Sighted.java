@@ -112,13 +112,13 @@ record Sighted(Stacked land, Optional<Stacked> tops, double step) {
         return grounds;
     }
 
-    /** What is seen of a patch of a wood's floor, from {@code base}: snow, where it lies under the trees. */
+    /** What is seen of a patch of a wood's floor, from {@code base}: or snow or litter, where that lies on it. */
     private Cover floor(final Patch patch, final Spot base) {
         final Spot middle = patch.corners().stream().reduce(Spot::plus).orElseThrow().times(1.0 / patch.corners()
                 .size()).plus(base);
         final double upward = patch.facings().stream().mapToDouble(Spot::up).average().orElseThrow();
-        return land.relief().underSnow(middle.across(), middle.along(), middle.up(), upward) ? Ground.SNOW.cover()
-                : Ground.FOREST.floor();
+        final Ground lies = land.relief().beneath(middle.across(), middle.along(), middle.up(), upward);
+        return lies == Ground.FOREST ? lies.floor() : lies.cover();
     }
 
     /** The woods whose trees a block carries: the largest blocks that are not far off do, and none smaller. */

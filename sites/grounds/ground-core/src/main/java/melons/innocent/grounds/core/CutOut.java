@@ -42,8 +42,8 @@ public record CutOut(Heights whole, double across, double along, double wide, do
     }
 
     @Override
-    public boolean underSnow(final double x, final double z, final double high, final double upward) {
-        return whole.underSnow(x + across, z + along, high, upward);
+    public Ground beneath(final double x, final double z, final double high, final double upward) {
+        return whole.beneath(x + across, z + along, high, upward);
     }
 
     @Override

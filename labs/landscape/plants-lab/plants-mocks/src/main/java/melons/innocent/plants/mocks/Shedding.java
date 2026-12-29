@@ -10,10 +10,14 @@ import com.example.fxsuite.vulkan.space.Vec3;
  * @param turned  its leaves before they fall
  * @param bare    its crown with none
  */
-record Shedding(Leafing by, Vec3 opening, Vec3 turned, Crown bare) {
+record Shedding(Leafing by, Vec3 opening, Vec3 turned, Crown bare) implements Yearly {
 
-    /** {@code tree}, which is in full leaf, with its leaves as {@code leaf} has them. */
-    PlantSheet.Standing dressed(final PlantSheet.Standing tree, final InLeaf leaf) {
+    @Override
+    public PlantSheet dressed(final PlantSheet sheet, final InLeaf leaf) {
+        return sheet instanceof PlantSheet.Standing tree ? dressed(tree, leaf) : sheet;
+    }
+
+    private PlantSheet dressed(final PlantSheet.Standing tree, final InLeaf leaf) {
         return switch (leaf) {
             case OPENING -> tree.crowned(tree.crown().tinted(opening));
             case FULL -> tree;

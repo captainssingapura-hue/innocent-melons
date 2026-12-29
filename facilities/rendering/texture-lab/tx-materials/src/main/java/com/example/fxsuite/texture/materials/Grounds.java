@@ -36,6 +36,10 @@ import java.util.List;
 public enum Grounds {
     /** Grass kept short by grazing or mowing: tufts, with blades that catch the light, drier on the rises. */
     TURF("#6f8f4a", "#587a3c", 45, false, 0.55, "#9ab368", 0.6, 0.22, "#94a05a", 900, 0),
+    /** The same half dry, as it is in autumn before the frosts have it, and in spring as the green comes through. */
+    FADED_TURF("#93985b", "#7a8049", 45, false, 0.55, "#b5b97b", 0.6, 0.22, "#a59d60", 900, 0),
+    /** The same dry, as it is all winter where that is cold: the colour of straw, browner where it lies flat. */
+    DRY_TURF("#b3a06c", "#978455", 45, false, 0.55, "#d0c08e", 0.6, 0.22, "#a08d5c", 900, 0),
     /** Bare earth: clods, with small stones in it, paler where it has dried. */
     TOPSOIL("#6b5540", "#54412f", 22, false, 0.6, "#9a8a74", 0.8, 0.1, "#7c654b", 700, 0),
     /** Sand: nearly even, with dark grit in it. */
@@ -80,6 +84,8 @@ public enum Grounds {
      * where air is frozen into it or frost lies, with a dull shine.
      */
     ICE("#b4c9d1", "#7f9dab", 700, false, 0.6, "#e4edf0", 6, 0.08, "#cddadf", 3400, 0.35),
+    /** The floor of a wood in winter: the same with nothing green growing on it, and so brown from however far off. */
+    LEAF_LITTER("#6b5236", "#4a3927", 60, false, 0.6, "#94754a", 2.5, 0.2, "#85755c", 800, 0),
     /**
      * The floor of a wood: brown earth under dead leaves and needles, darker where they lie thick and damp, a dry one
      * pale here and there, and going over some metres on toward the grit of the rock it lies on. Far enough off that

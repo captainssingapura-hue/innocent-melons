@@ -28,6 +28,11 @@ public record Strewn(Form form, int kind, int first, int count, double least, do
         FERNS
     }
 
+    /** The same things of another colour. */
+    Strewn tinted(final Vec3 other) {
+        return new Strewn(form, kind, first, count, least, most, other);
+    }
+
     /** How high the highest may be: a bush is a little higher than it is out, a fern lower. */
     double high() {
         return switch (form) {

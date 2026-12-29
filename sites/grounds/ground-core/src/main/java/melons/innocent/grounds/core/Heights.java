@@ -37,11 +37,12 @@ public interface Heights extends Scalar {
     }
 
     /**
-     * Whether snow lies on the ground of a wood at a spot, under its trees: the wood is a wood still, seen from over
-     * it, and this is what is under the feet in it. Not, unless the heights say so.
+     * What lies on the ground of a wood at a spot, under its trees: snow, or litter with nothing green growing on it.
+     * The wood is a wood still, seen from over it, and this is what is under the feet in it. Its own floor, unless the
+     * heights say otherwise.
      */
-    default boolean underSnow(final double across, final double along, final double high, final double upward) {
-        return false;
+    default Ground beneath(final double across, final double along, final double high, final double upward) {
+        return Ground.FOREST;
     }
 
     /** Whether water covers the land at a spot, so that nothing lies on the ground there: not, unless they say so. */

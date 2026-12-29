@@ -42,8 +42,9 @@ public record Materials() {
                 new Rind(), new Timber(), new OakWood(), new OakBark(), new WalnutBark(), new BirchBark(), new PoplarBark(),
                 new WillowBark(), new PlaneBark(), new RainTreeBark(), new PineBark(),
                 new PineNeedles(), new Water(), new LakeWater(),
-                new Turf(), new Topsoil(), new Sand(), new Gravel(), new Bedrock(), new Dolomite(), new DolomiteScree(),
-                new Mud(), new Canopy(), new ForestFloor(), new Snow(), new Ice(),
+                new Turf(), new FadedTurf(), new DryTurf(), new Topsoil(), new Sand(), new Gravel(), new Bedrock(),
+                new Dolomite(), new DolomiteScree(),
+                new Mud(), new Canopy(), new ForestFloor(), new LeafLitter(), new Snow(), new Ice(),
                 new Skin(), new Lip(), new Nail(), new Hair(), new Sclera(), new Iris(), new Cornea(),
                 new ToothEnamel(), new Bone(), new Cartilage(), new Muscle(), new Tendon(), new Fat()),
                 Meanings.INSTANCE.beside(Materials.class));
@@ -154,6 +155,8 @@ public record Materials() {
     // Ground: what the land is covered with
     public record Ground() implements L1<Matter> { public Matter parent() { return new Matter(); } }
     public record Turf() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
+    public record FadedTurf() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
+    public record DryTurf() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
     public record Topsoil() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
     public record Sand() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
     public record Gravel() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
@@ -165,6 +168,7 @@ public record Materials() {
     public record Mud() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
     public record Canopy() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
     public record ForestFloor() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
+    public record LeafLitter() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
     public record Snow() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
     public record Ice() implements Leaf<Ground>, Material { public Ground parent() { return new Ground(); } }
 
