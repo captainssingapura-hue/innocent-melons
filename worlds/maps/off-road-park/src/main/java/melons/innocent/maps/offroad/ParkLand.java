@@ -4,6 +4,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.works.Course;
 import melons.innocent.grounds.works.Laying;
 
 import java.util.ArrayList;
@@ -125,6 +126,11 @@ public record ParkLand(Pieces pieces, Levelled levelled) implements Heights {
     public List<Laying> laid() {
         return Stream.of(pieces.laid(), tracks().stream().flatMap(track -> track.laid().laid().stream()).toList(),
                 fence()).flatMap(List::stream).toList();
+    }
+
+    /** The course marked on it: round its oval. */
+    public Course course() {
+        return new Oval(relief(), datum()).course();
     }
 
     /** The fence round it, in lengths. */

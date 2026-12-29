@@ -128,7 +128,8 @@ record Dressed(Breadth top, Dressing dressing, CarrierType on, Surfacing surface
             sheets.add(kerb.sides(concrete));
         }
         guards().forEach(guard -> sheets.add(guard.faces()));
-        sheets.addAll(new Painted(top.flats(), lines, begins).sheets());
+        sheets.addAll(new Painted(top.flats(), lines, dressing.marks().across().stream().map(one -> new Chequered(
+                top.whole(), one, begins, top.places().getLast())).toList(), begins).sheets());
         return sheets;
     }
 }

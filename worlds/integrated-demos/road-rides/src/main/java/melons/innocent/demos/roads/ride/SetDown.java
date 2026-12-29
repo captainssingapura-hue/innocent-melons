@@ -1,19 +1,22 @@
 package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.flight.Below;
-import java.util.List;
-import java.util.Optional;
-import java.util.OptionalDouble;
-import melons.innocent.core.rest.Gravity;
+
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
 import melons.innocent.core.offroad.Build;
 import melons.innocent.core.offroad.FromSheet;
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.offroad.Solids;
+import melons.innocent.core.rest.Gravity;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.touch.Hold;
+import melons.innocent.grounds.works.Course;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalDouble;
 
 /**
  * Where a car is driven off the road, and how it is set down there.
@@ -25,8 +28,10 @@ import melons.innocent.core.touch.Hold;
  * @param around what is round it
  * @param below  what lies below any spot
  * @param wet    where there is water, which it is not set down in
+ * @param course the course to be gone round there, if there is one
  */
-record SetDown(Driveable car, Frame from, boolean lies, Around around, Below below, Wet wet) {
+record SetDown(Driveable car, Frame from, boolean lies, Around around, Below below, Wet wet,
+               Optional<Course> course) {
 
     private static final double CM = 100;
     /** How far over what is under it a car is set down, in metres; how high over it what that is is looked for. */
@@ -43,12 +48,12 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
 
     /** Where there is no water. */
     SetDown(final Driveable car, final Frame from, final boolean lies, final Around around, final Below below) {
-        this(car, from, lies, around, below, (across, along) -> false);
+        this(car, from, lies, around, below, (across, along) -> false, Optional.empty());
     }
 
     /** The same with {@code other} in the car's place. */
     SetDown of(final Driveable other) {
-        return new SetDown(other, from, lies, around, below, wet);
+        return new SetDown(other, from, lies, around, below, wet, course);
     }
 
     /**
@@ -60,7 +65,7 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
         final Spot ahead = from.turned().turned(new Spot(0, 0, 1));
         final Rough here = stood(build, from.at().times(1 / CM), ahead, from.at().up() / CM + FROM);
         return new Nearest(this, FAR).to(here, build).map(there -> new SetDown(car, new Frame(there.nought().times(CM),
-                there.moves().turned()), true, around, below, wet)).orElse(this);
+                there.moves().turned()), true, around, below, wet, course)).orElse(this);
     }
 
     /**

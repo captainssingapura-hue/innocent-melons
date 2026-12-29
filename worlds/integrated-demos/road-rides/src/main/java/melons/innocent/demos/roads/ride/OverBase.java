@@ -58,7 +58,7 @@ record OverBase(BaseWalk over, Optional<Function<Opened, BiFunction<Card, Laid, 
         final GroundIs ground = new GroundIs();
         final Around around = new Around(setting::scene, new Touches().table(), controls, ground);
         final SetDown there = new SetDown(garage.first(), from, begins == Begins.LYING, around, base.over().apply(
-                new Underneath(setting, NOTHING)), new Wet.Of(base.natural()));
+                new Underneath(setting, NOTHING)), new Wet.Of(base.natural()), base.course());
         final BiFunction<Card, Laid, Place> placed = placing.map(one -> one.apply(opened)).orElse((card, look) -> with(
                 card, look, new WorksPlace(card, look, opened.composed(), setting, Optional.empty(), Optional.of(base
                         .said()), base.called()).weathered(ground::now), setting));

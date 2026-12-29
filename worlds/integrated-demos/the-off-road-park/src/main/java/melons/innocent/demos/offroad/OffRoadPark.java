@@ -66,6 +66,6 @@ public final class OffRoadPark {
                 + " round it with a rally loop of gravel through them, and round it all a banked oval", land
                         .relief(), List.of(), List.of(),
                 new Lettings(), new Furniture(), new Called(peak -> Optional.empty(), land.datum()), below -> below,
-                START, land.laid());
+                START, land.laid(), Optional.of(land.course()));
     }
 }

@@ -9,6 +9,7 @@ import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.roads.LaidMap;
+import melons.innocent.grounds.works.Course;
 import melons.innocent.grounds.works.Stretch;
 import melons.innocent.grounds.works.under.Earthwork;
 import melons.innocent.road.sections.Lengthwise;
@@ -19,6 +20,7 @@ import melons.innocent.road.spec.Pose;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -34,6 +36,7 @@ class OvalTest {
     private final Relief relief = land.relief();
     private final Track track = new Oval(relief, land.datum()).track();
     private final PlainWorks works = new PlainWorks(track.section());
+    private final List<Course.Gate> gates = land.course().gates();
 
     /** Its inner edge, or its outer one, every so many metres. */
     private List<Pose> edge(final Lengthwise of, final double apart, final boolean outer) {
@@ -150,6 +153,25 @@ class OvalTest {
             // a metre from it, as high as a car's door is
             assertEquals(100, off(barriers, out.minus(over.times(100)).plus(square.times(60))), 1.5, "at " + out);
             assertEquals(200, off(barriers, in.plus(square.times(60))), "at " + in);
+        }
+    }
+
+    @Test
+    void whoeverGoesRoundItGoesThroughEachOfItsGatesOnceInTheirOrder() {
+        for (final boolean outer : new boolean[] {false, true}) {
+            final List<Pose> way = edge(works, 7, outer);
+            final List<Integer> through = new ArrayList<>();
+            for (int k = 0; k < way.size(); k++) {
+                final Pose from = way.get(k);
+                final Pose to = way.get((k + 1) % way.size());
+                for (int gate = 0; gate < gates.size(); gate++) {
+                    if (gates.get(gate).crossed(new Spot(from.x(), 0, from.z()), new Spot(to.x(), 0, to.z()))
+                            .isPresent()) {
+                        through.add(gate);
+                    }
+                }
+            }
+            assertEquals(List.of(0, 1, 2, 3), through);
         }
     }
 

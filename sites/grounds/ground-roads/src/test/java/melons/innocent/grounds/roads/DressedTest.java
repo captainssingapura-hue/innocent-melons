@@ -4,6 +4,7 @@ import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
+
 import melons.innocent.core.faces.Patch;
 import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.index.Bounds;
@@ -37,6 +38,7 @@ import melons.innocent.road.sections.PlainWorks;
 import melons.innocent.road.sections.Road;
 import melons.innocent.road.sections.RoadMap;
 import melons.innocent.road.sections.Run;
+import melons.innocent.road.sections.dressing.Chequers;
 import melons.innocent.road.sections.dressing.CommonDressing;
 import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.sections.dressing.Edging;
@@ -49,12 +51,14 @@ import melons.innocent.road.spec.Pose;
 import melons.innocent.road.spec.Requirement;
 import melons.innocent.road.standard.common.CommonRoad;
 import melons.innocent.road.standard.defaults.Common;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -245,6 +249,53 @@ class DressedTest {
     }
 
     @Test
+    void chequersAcrossItAreEveryOtherSquareAndNoLineGoesOverThem() {
+        final Dressing across = DRESSED.with(DRESSED.marks().across(new Chequers(2_000, 50, 4)));
+        final int many = (int) Math.round(lanes.width() / 50);
+        // the whole of it, and in two parts that meet among them
+        for (final List<Flat> painted : List.of(lines(laid(across, 0, 60)), Stream.concat(lines(laid(across, 0, 21))
+                .stream(), lines(laid(across, 21, 60)).stream()).toList())) {
+            for (int row = 0; row < 4; row++) {
+                for (int one = 0; one < many; one++) {
+                    for (final double in : new double[] {0.2, 0.5, 0.8}) {
+                        final double s = 2_000 + (row + in) * 50;
+                        final Spot at = across((one + in) / many, s);
+                        assertEquals((row + one) % 2 == 0, painted(painted, at), row + ", " + one + ", " + in);
+                    }
+                }
+            }
+            // its line along the edge up to them and on after them
+            assertTrue(painted(painted, across(107 / lanes.width(), 1_990)));
+            assertTrue(painted(painted, across(107 / lanes.width(), 2_210)));
+        }
+    }
+
+    /** The spot such a share of the way across it, so far along the section, of its six thousand. */
+    private Spot across(final double share, final double s) {
+        final double along = s * top().along().getLast() / 6_000;
+        final Spot left = top().leftAt(along);
+        return left.plus(top().rightAt(along).minus(left).times(share));
+    }
+
+    /** Whether any of {@code flats} is over or under {@code at}. */
+    private boolean painted(final List<Flat> flats, final Spot at) {
+        // but for slivers, that are beside nothing and over nothing
+        return flats.stream().filter(flat -> Math.abs(area(List.of(flat))) > 1).anyMatch(flat -> {
+            final List<Spot> corners = flat.corners();
+            boolean left = true;
+            boolean right = true;
+            for (int k = 0; k < corners.size(); k++) {
+                final Spot way = corners.get((k + 1) % corners.size()).minus(corners.get(k));
+                final Spot to = at.minus(corners.get(k));
+                final double side = way.across() * to.along() - way.along() * to.across();
+                left &= side >= -SEAM;
+                right &= side <= SEAM;
+            }
+            return left || right;
+        });
+    }
+
+    @Test
     void whatIsSaidNearestIsTaken() {
         final Dressing class1 = COMMON;
         final Dressing roads = new Dressing();
@@ -351,5 +402,6 @@ class DressedTest {
         assertThrows(IllegalArgumentException.class, () -> new Guard.Fenced(100, 30, 0, 500));
         assertThrows(IllegalArgumentException.class, () -> new Kerb(0, 10));
         assertThrows(IllegalArgumentException.class, () -> new Mark(10, 300, 0, Mark.Paint.WHITE));
+        assertThrows(IllegalArgumentException.class, () -> new Chequers(100, 50, 0));
     }
 }

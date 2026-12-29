@@ -16,7 +16,7 @@ record Levelled() implements Scalar {
     /** How far on from there it is wholly as it would be. */
     private static final double EASED = 60;
     /** How wide the apron is, and how far under the oval it goes so that no grass is seen between. */
-    private static final double APRON = 12;
+    static final double APRON = 12;
     private static final double UNDER = 1;
     /** How far across the way out is, how far to either side of its middle it is level, and how wide its road is. */
     static final double WAY = 110;

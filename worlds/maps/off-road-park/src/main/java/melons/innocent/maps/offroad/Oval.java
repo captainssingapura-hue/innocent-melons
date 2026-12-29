@@ -2,8 +2,10 @@ package melons.innocent.maps.offroad;
 
 import com.example.fxsuite.texture.materials.Materials;
 
+import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.roads.Surfacing;
+import melons.innocent.grounds.works.Course;
 import melons.innocent.road.core.Crossfall;
 import melons.innocent.road.core.Curvature;
 import melons.innocent.road.core.Grade;
@@ -11,10 +13,14 @@ import melons.innocent.road.sections.End;
 import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.Line;
 import melons.innocent.road.sections.PlainSection;
+import melons.innocent.road.sections.PlainWorks;
 import melons.innocent.road.sections.Step;
+import melons.innocent.road.sections.dressing.Chequers;
 import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.sections.dressing.Edging;
 import melons.innocent.road.sections.dressing.Guard;
+import melons.innocent.road.sections.dressing.Mark;
+import melons.innocent.road.sections.dressing.Marks;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.standard.Rules;
 import melons.innocent.road.standard.defaults.Common;
@@ -26,6 +32,8 @@ import hue.captains.singapura.tao.ontology.Scalar;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
 
 /**
  * The park's oval, round everything else in it: two straights, and between them two bends, each half a turn to the
@@ -66,6 +74,24 @@ record Oval(Relief land, double datum) implements Scalar {
     private static final double FENCE = 4;
     private static final double POSTS = 5;
 
+    /**
+     * How far along it the line is that a race begins and ends at, how large the squares of that, and in how many
+     * rows.
+     */
+    static final double LINE = 20;
+    private static final double SQUARE = 0.75;
+    private static final int ROWS = 4;
+    /** How many gates there are to be gone through on a lap, the line among them. */
+    private static final int GATES = 4;
+    /**
+     * Its lines, in centimetres: along its edges, and between its ways, and how long a stroke of those and a gap
+     * is.
+     */
+    private static final double EDGE = 20;
+    private static final double BETWEEN = 12;
+    private static final double STROKE = 300;
+    private static final double GAP = 900;
+
     private Lanes across() {
         final RaceStandard standard = new RaceStandard();
         return new Lanes(standard.ways(), standard.way(), standard.shoulder());
@@ -102,11 +128,38 @@ record Oval(Relief land, double datum) implements Scalar {
         return new PlainSection(NAME, from, new Line(bends, List.of(), falls), lanes);
     }
 
+    /** Yellow along its inner edge, white along its outer one, strokes between its ways, and its line in chequers. */
+    private Marks marks() {
+        return new Marks(Optional.of(new Mark(EDGE, Mark.Paint.YELLOW)), Optional.of(new Mark(BETWEEN, STROKE, GAP,
+                Mark.Paint.WHITE)), Optional.of(new Mark(EDGE, Mark.Paint.WHITE))).across(new Chequers(LINE * METRE,
+                        SQUARE * METRE, ROWS));
+    }
+
+    /**
+     * It as a course: its line, and three gates more as far from each other all the way round, each from beyond the
+     * level tarmac within it to beyond its wall.
+     */
+    Course course() {
+        final PlainWorks works = new PlainWorks(section());
+        return new Course(NAME, IntStream.range(0, GATES).mapToObj(one -> {
+            final double at = LINE * METRE + one * works.length() / GATES;
+            final List<List<Pose>> lines = works.lines(METRE, at, at + METRE);
+            final Spot inner = spot(lines.getFirst().getFirst());
+            final Spot outer = spot(lines.getLast().getFirst());
+            final Spot out = outer.minus(inner).unit().times(METRE);
+            return new Course.Gate(inner.minus(out.times(Levelled.APRON)), outer.plus(out));
+        }).toList());
+    }
+
+    private Spot spot(final Pose at) {
+        return new Spot(at.x(), at.up() - datum, at.z());
+    }
+
     /** A wall with a fence on it all along its outer edge, and nothing else: along its inner one it is driven onto. */
     private Dressing dressed() {
         final Guard fenced = new Guard.Fenced(WALL * METRE, THICK * METRE, FENCE * METRE,
                 POSTS * METRE);
-        return new Dressing().right(new Edging().with(new Common<>(fenced, fenced, fenced, fenced)));
+        return new Dressing().with(marks()).right(new Edging().with(new Common<>(fenced, fenced, fenced, fenced)));
     }
 
     /** It on the land. */
