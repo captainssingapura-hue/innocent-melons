@@ -11,6 +11,7 @@ import melons.innocent.road.sections.Owned;
 import melons.innocent.road.sections.RoadMap;
 import melons.innocent.road.sections.Section;
 import melons.innocent.road.sections.dressing.Dressing;
+import melons.innocent.road.spec.Requirement;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -22,17 +23,25 @@ import java.util.Optional;
  * A map of roads with the groundworks that are specified for it. The network leads: what there is to be laid is its
  * sections, every one of them, and one with nothing under any of it is a fault.
  *
- * @param map   the roads
- * @param works the groundworks
- * @param usual what a section has besides its pavement where nobody says
- * @param datum how high over the sea the land's height of nothing is, in centimetres
+ * @param map      the roads
+ * @param works    the groundworks
+ * @param usual    what a section has besides its pavement where nobody says
+ * @param datum    how high over the sea the land's height of nothing is, in centimetres
+ * @param surfaced what a road of a class is surfaced with; one of a class that is not among them, with asphalt
  */
-public record LaidMap(RoadMap map, List<Supporting> works, Dressing usual, double datum) {
+public record LaidMap(RoadMap map, List<Supporting> works, Dressing usual, double datum,
+                      Map<Requirement, Surfacing> surfaced) {
 
     private static final double METRE = 100;
 
     public LaidMap {
         works = List.copyOf(works);
+        surfaced = Map.copyOf(surfaced);
+    }
+
+    /** One all of asphalt. */
+    public LaidMap(final RoadMap map, final List<Supporting> works, final Dressing usual, final double datum) {
+        this(map, works, usual, datum, Map.of());
     }
 
     private Map<String, Owned> sections() {
@@ -61,7 +70,8 @@ public record LaidMap(RoadMap map, List<Supporting> works, Dressing usual, doubl
 
     private LaidRoad road(final Supporting work, final Map<String, Owned> sections) {
         return new LaidRoad(work, work.supports().stream().map(Part::of).map(name -> section(name, sections)).map(one ->
-                new LaidRoad.Of(one.section(), map.dressed(one).or(usual))).toList(), datum);
+                new LaidRoad.Of(one.section(), map.dressed(one).or(usual), surfaced.getOrDefault(map.asked(one),
+                        new Surfacing()))).toList(), datum);
     }
 
     private Owned section(final String name, final Map<String, Owned> sections) {

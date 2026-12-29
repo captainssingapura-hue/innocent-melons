@@ -2,6 +2,7 @@ package melons.innocent.maps.offroad;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
@@ -13,8 +14,9 @@ import melons.innocent.grounds.works.Laying;
  * long ones with shorter ones over them, all of them waves; and along its four sides a bank that grows steeper the
  * further out it is, until no car climbs it, so that nobody drives off the map. On the field are the pieces made to
  * try one thing on: slopes, all of them grass however steep, so that nothing but their shape tells one from the next;
- * level strips, each of a ground of its own; what is uneven, humps, bumps, ditches and kerbs; and
- * what is run into or jumped off, walls, posts, drops and ramps.
+ * level strips, each of a ground of its own; what is uneven, humps, bumps, ditches and kerbs; and what is run into or
+ * jumped off, walls, posts, drops and ramps. From the field's west a rally loop of gravel goes out through the hills
+ * and comes back.
  *
  * @param pieces what stands on its field
  */
@@ -108,9 +110,9 @@ public record ParkLand(Pieces pieces) implements Heights {
                 - CM) - high(across, along + CM)).unit());
     }
 
-    /** What is built on it and dug in it. */
+    /** What is built on it and dug in it: its pieces, and its rally loop. */
     public List<Laying> laid() {
-        return pieces.laid();
+        return Stream.concat(pieces.laid().stream(), new RallyLoop(relief(), datum()).laid().laid().stream()).toList();
     }
 
     /** It, as a map is made of it. */

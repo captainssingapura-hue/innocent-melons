@@ -38,12 +38,18 @@ import java.util.Map;
 public record LaidRoad(Supporting work, List<Of> roads, double datum) implements Laying {
 
     /**
-     * A section, and what it has besides its pavement.
+     * A section, what it has besides its pavement, and what that is of.
      *
      * @param section  the section: any but a junction, which goes along nothing
      * @param dressing that, as it is said of it, of its road or of its class
+     * @param surfaced what it is surfaced with
      */
-    public record Of(Section section, Dressing dressing) {
+    public record Of(Section section, Dressing dressing, Surfacing surfaced) {
+
+        /** One surfaced as any road is of which nobody says. */
+        public Of(final Section section, final Dressing dressing) {
+            this(section, dressing, new Surfacing());
+        }
 
         public Of {
             if (section instanceof JunctionSection) {
@@ -99,7 +105,8 @@ public record LaidRoad(Supporting work, List<Of> roads, double datum) implements
             }
             final Of of = roads.get(k);
             parts.add(road.existence(part.name(), Map.of(road.stated(), of.section(), road.reach(), new Reach(part
-                    .from(), part.to()), road.dressing(), of.dressing(), road.carried(), new Carried(on()))));
+                    .from(), part.to()), road.dressing(), of.dressing(), road.surfacing(), of.surfaced(),
+                    road.carried(), new Carried(on()))));
         }
         return parts;
     }

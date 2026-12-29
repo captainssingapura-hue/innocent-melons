@@ -29,6 +29,16 @@
             <groupId>melons.innocent.grounds</groupId>
             <artifactId>ground-works</artifactId>
         </dependency>
+        <!-- its rally loop, and the standard that is built to -->
+        <dependency>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-roads</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-standard</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

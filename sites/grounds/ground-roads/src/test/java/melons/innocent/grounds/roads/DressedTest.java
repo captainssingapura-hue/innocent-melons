@@ -109,6 +109,26 @@ class DressedTest {
     }
 
     @Test
+    void oneSurfacedWithGravelIsOfGravelAllOverAndStandsAsFarOutOfItsVergeAsItIsSaid() {
+        final Sides sides = new Sides(List.of(new Sides.At(0, new Sides.Side(1, 4), new Sides.Side(0.667, 6))));
+        final Stretch road = new LaidRoad(new Earthwork("a bank", List.of(new Part("a road", 0, 60)), Optional.empty(),
+                sides, sides, 4), List.of(new LaidRoad.Of(section, new Dressing(), new Surfacing(new Materials.Gravel(),
+                        new Materials.Gravel(), 35))), 0).on(land);
+        assertTrue(road.laid().getFirst().body().faces().sheets().stream().allMatch(sheet -> sheet.cover().material()
+                .equals(new Materials.Gravel())));
+        final Underneath under = new Underneath(scene(road), -1e6);
+        final Strip top = top();
+        for (int k = 1; k + 1 < top.left().size(); k++) {
+            final Spot on = top.leftward(-200, -199).left().get(k);
+            assertEquals(on.up(), under.under(on.across(), on.along()), 0.01);
+            final Spot verge = top.rightward(15, 16).right().get(k);
+            assertEquals(verge.up() - 5, under.under(verge.across(), verge.along()), 0.01);
+        }
+        assertThrows(IllegalArgumentException.class, () -> new Surfacing(new Materials.Gravel(), new Materials.Gravel(),
+                30));
+    }
+
+    @Test
     void itsPavementIsAsItIsWithoutAndItsKerbsAndItsRailAreWhereTheyAreSaid() {
         final Underneath bare = new Underneath(scene(laid(new Dressing(), 0, 60)), -1e6);
         final Underneath dressed = new Underneath(scene(laid(DRESSED, 0, 60)), -1e6);

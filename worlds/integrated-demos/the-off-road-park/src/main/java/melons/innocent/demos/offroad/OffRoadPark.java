@@ -62,7 +62,8 @@ public final class OffRoadPark {
         final ParkLand land = new ParkLand();
         return new Base("The off-road park", "a level field with slopes on it to climb and to drive along, humps,"
                 + " ditches, kerbs, walls, posts, drops and ramps, a strip of each kind of ground, and hills"
-                + " round it", land.relief(), List.of(), List.of(), new Lettings(), new Furniture(), new Called(
-                peak -> Optional.empty(), land.datum()), below -> below, START, land.laid());
+                + " round it with a rally loop of gravel through them", land.relief(), List.of(), List.of(),
+                new Lettings(), new Furniture(), new Called(peak -> Optional.empty(), land.datum()), below -> below,
+                START, land.laid());
     }
 }

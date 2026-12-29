@@ -19,13 +19,13 @@ import melons.innocent.road.sections.dressing.Dressing;
 import java.util.List;
 
 /**
- * An aspect of a part of a section, from its top, its lanes and what it is dressed with: the pavement between its two
- * edges, as thick everywhere, with a kerb along either, a barrier beyond that, and its lines. Its underside is the
- * pavement's and its kerbs', and is over the sea; the others are in its own frame, which begins at the left corner of
- * where the pavement begins.
+ * An aspect of a part of a section, from its top, its lanes, what it is dressed and surfaced with: the pavement between
+ * its two edges, as thick everywhere, with a kerb along either, a barrier beyond that, and its lines. Its underside is
+ * the pavement's and its kerbs', and is over the sea; the others are in its own frame, which begins at the left corner
+ * of where the pavement begins.
  */
 record PartShapeOf(Attribute top, Attribute stated, Attribute reach, Attribute dressing, Attribute carried,
-                   Which which)
+                   Attribute surfacing, Which which)
         implements Derivation {
 
     private static final double METRE = 100;
@@ -40,19 +40,19 @@ record PartShapeOf(Attribute top, Attribute stated, Attribute reach, Attribute d
 
     @Override
     public List<Stage> stages() {
-        return List.of(new Own(List.of(top, stated, reach, dressing, carried)));
+        return List.of(new Own(List.of(top, stated, reach, dressing, carried, surfacing)));
     }
 
     @Override
     public ValueObject computed(final Told told) {
         final List<ValueObject> given = told.all(0, ValueObject.class);
         final Breadth over = (Breadth) given.get(0);
-        final double thick = new Pavement().thick();
+        final Surfacing surfacing = (Surfacing) given.get(5);
         final double begins = ((Reach) given.get(2)).from() * METRE;
         final Dressed dressed = new Dressed(over.from(over.begins()), (Dressing) given.get(3), ((Carried) given.get(4))
-                .on(), thick, begins);
+                .on(), surfacing, begins);
         return switch (which) {
-            case UNDERSIDE -> new Dressed(over, dressed.dressing(), dressed.on(), thick, begins).underside();
+            case UNDERSIDE -> new Dressed(over, dressed.dressing(), dressed.on(), surfacing, begins).underside();
             case BOXES -> new Boxes(dressed.solid().boxes());
             case SOLID -> dressed.solid();
             case FACES -> new Faces(List.of(), dressed.faces(lines((Section) given.get(1), (Reach) given.get(2),
