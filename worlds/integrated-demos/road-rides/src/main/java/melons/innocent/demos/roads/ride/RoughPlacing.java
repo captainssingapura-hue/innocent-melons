@@ -16,7 +16,7 @@ import melons.innocent.parts.core.PartAt;
  * @param car    the car
  * @param wheels what its parts do as its wheels turn
  */
-record RoughPlacing(CarOnRoad car, AtWheels wheels) {
+record RoughPlacing(Driveable car, AtWheels wheels) {
 
     /** How wide the view from its seat is, top to bottom, in degrees; and from how near it sees. */
     private static final double FIELD = 62;

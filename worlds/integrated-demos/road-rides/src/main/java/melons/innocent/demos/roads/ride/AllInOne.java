@@ -37,7 +37,7 @@ public record AllInOne(Base base, Ridable road, Set<Machine> machines) {
 
     /** All three. */
     public AllInOne(final Base base, final Ridable road) {
-        this(base, road, Set.of(Machine.values()));
+        this(base, road, new Machines().onRoads());
     }
 
     /** The run, in a window, until it is closed or ends of itself. */
@@ -61,7 +61,8 @@ public record AllInOne(Base base, Ridable road, Set<Machine> machines) {
 
     /** The machines there are, in words. */
     private String what() {
-        return machines.size() == Machine.values().length ? "three machines" : Stream.of(Machine.values()).filter(
+        return machines.size() == new Machines().onRoads().size() ? "three machines" : Stream.of(Machine.values())
+                .filter(
                 machines::contains).map(one -> one.called().toLowerCase(Locale.ROOT)).collect(Collectors.joining(
                         " and "));
     }

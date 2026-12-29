@@ -51,6 +51,22 @@ final class Driven {
         this.now = new Rough(new FromSheet(sheet()).build(), at, turned, G, round(at));
     }
 
+    /** One of {@code sheet} set down there, upright. */
+    Driven(final Scene scene, final Sheet sheet, final Spot at) {
+        this(scene, 1, at, new Turn());
+        this.now = new Rough(new FromSheet(sheet).build(), at, new Turn(), G, round(at));
+    }
+
+    /** A tractor: its front axle rocking, its back one fixed, and let go no faster than so many metres a second. */
+    static Sheet tractor(final double fastest) {
+        return new Sheet(new Weight(5_500, 1, 8_500, 1.05), new Carried.OnWheels(List.of(
+                new Axle(0, 1.8, new Tyre(0.62, 0.42), new Springs(Springs.Hung.ROCKING, 0, 0, 0.17, 0.17))
+                        .driven(false).steered(Math.toRadians(50)),
+                new Axle(2.7, 1.8, new Tyre(0.9, 0.58), new Springs(Springs.Hung.FIXED, 0, 0, 0, 0)).driven(true)),
+                0.4, new Handling(0.8, 5), true), Optional.of(new Power(110_000, 2, 4, 0.03).upTo(fastest)),
+                List.of(new Block(Block.Sort.BODY, "body", 0.9, 0.95, 1.75, -3, 0.8)));
+    }
+
     /** Level ground, its top where height is nothing. */
     static Scene level() {
         return slope(0);

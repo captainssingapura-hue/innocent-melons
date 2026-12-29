@@ -19,8 +19,8 @@ record Driving(Build build, Helped helped) {
     private static final double LOW = 1.2;
     /** Under this speed its power is no more than at it. */
     private static final double SLOWEST = 1;
-    /** How much faster than its fastest its wheels turn when its engine turns them no faster. */
-    private static final double PAST = 1.1;
+    /** Over how much of the speed its engine turns its wheels at most its pull comes down to none. */
+    private static final double FADES = 1 / 11.0;
     /** How hard its engine holds it back with the throttle shut, as a share of the most it pulls. */
     private static final double HOLDS_BACK = 0.08;
     /** How much of what turns a wheel its differentials take to the others at speed, and what they always do. */
@@ -47,7 +47,7 @@ record Driving(Build build, Helped helped) {
         final double most = Math.min(build.power().most() * (1 + LOW * low) * build.mass(), build.power().watts() / Math
                 .max(going, SLOWEST));
         // no engine turns its wheels faster than it could drive the vehicle, whether they are on the ground or not
-        final double pulls = most * Math.clamp((build.top() * PAST - going) / (build.top() * (PAST - 1)), 0, 1);
+        final double pulls = most * Math.clamp((build.top() - going) / (build.top() * FADES), 0, 1);
         final double back = (1 - Math.abs(asked.drive())) * HOLDS_BACK * build.power().most() * build.mass() / driven;
         for (final Rolling wheel : wheels) {
             final Corner corner = wheel.corner();

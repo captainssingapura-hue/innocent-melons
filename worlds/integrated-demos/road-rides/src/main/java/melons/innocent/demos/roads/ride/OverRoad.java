@@ -25,6 +25,8 @@ public record OverRoad(Base base, Ridable road, String title) {
         return switch (machine) {
             case MOTORCYCLE -> new RoadRide(base, road, title).outing();
             case SUV, SALOON -> new CarRide(base, road, title).outing(machine == Machine.SALOON);
+            case TRUCK, BUS, FARM_TRACTOR, QUAD -> throw new IllegalArgumentException(machine.called()
+                    + " is on no road");
         };
     }
 }

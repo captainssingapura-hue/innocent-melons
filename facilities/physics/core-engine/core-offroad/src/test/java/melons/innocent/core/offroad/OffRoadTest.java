@@ -5,6 +5,8 @@ import melons.innocent.core.motion.Turn;
 import melons.innocent.core.scene.Scene;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -25,6 +27,36 @@ class OffRoadTest {
         assertEquals(0, it.now().nought().up(), 0.005);
         assertEquals(1, it.now().over().up(), 1e-4);
         it.now().wheels().forEach(wheel -> assertEquals(2_200 * Driven.G / 4, wheel.load(), 60));
+    }
+
+    @Test
+    void withNoSpringsItStandsOnItsTyresAlone() {
+        final Rough it = new Driven(Driven.level(), Driven.tractor(14), NOUGHT).told(BRAKED, 4).now();
+        assertEquals(0, it.nought().up(), 0.01);
+        assertTrue(it.moves().goes().length() < 0.01, () -> it.moves().toString());
+        final double weight = 5_500 * Driven.G;
+        assertEquals(List.of(0.2, 0.2, 0.3, 0.3), it.wheels().stream().map(wheel -> Math.round(100 * wheel.load()
+                / weight) / 100.0).toList());
+    }
+
+    @Test
+    void anAxleThatRocksTakesAStoneAndLeavesTheVehicleLevel() {
+        // a stone as high as the axle can rock to, under its right front wheel
+        final Scene scene = Driven.box(Driven.level(), "stone", new Spot(0.4, 0.1, 0.4), new Spot(0.9, 0.1, 0),
+                new Turn(), false);
+        final Rough it = new Driven(scene, Driven.tractor(14), new Spot(0, 0.25, 0)).told(BRAKED, 6).now();
+        final double right = it.moves().turned().turned(new Spot(1, 0, 0)).up();
+        assertEquals(0, right, 0.005, "it does not lean");
+        assertEquals(0.1, it.wheels().get(1).up(), 0.02);
+        assertEquals(-0.1, it.wheels().get(0).up(), 0.02);
+        assertEquals(it.wheels().get(0).load(), it.wheels().get(1).load(), 100, "and each carries as much");
+    }
+
+    @Test
+    void itGoesNoFasterThanItIsLetGo() {
+        final double fast = new Driven(Driven.level(), Driven.tractor(8), NOUGHT).told(new Asked(1, 0, 0, 0), 12)
+                .now().speed();
+        assertTrue(fast > 7 && fast < 8.1, () -> "at " + fast);
     }
 
     @Test

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 import melons.innocent.core.driving.Drive;
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.offroad.Wheel;
@@ -22,24 +23,37 @@ import melons.innocent.physics.existences.Contacts;
 final class Controls {
 
     /** The keys that what is asked for is had by too, in the order it is offered. */
-    private static final String KEYS = "RBV";
+    private static final String KEYS = "RNBV";
+    /** What a step is told for another vehicle to be driven, its number after it. */
+    private static final String VEHICLE = "VEHICLE-";
 
     private final List<Node> tyres = List.of(new Contacts.OffRoadTyre(), new Contacts.RoadTyre(),
             new Contacts.WinterTyre());
-    private final Dial asks = new Dial("The car", List.of("Set it upright (R)", "Back to the start (B)",
+    private final Dial asks = new Dial("The car", List.of("Set it upright (R)",
+            "To the nearest drivable spot (N)", "Back to the start (B)",
             "Change the view (V)"));
     private final Dial tyre = new Dial("Its tyres", List.of("off-road", "road", "winter"), 0);
     private final AtomicReference<Optional<Reads>> now = new AtomicReference<>(Optional.empty());
+    private final Garage garage;
+    private final Optional<Dial> vehicle;
     private long done;
+    private int driven;
     private Stops stops = new Stops();
 
     /** How the car stands, what its engine does, and how it last stopped. */
     private record Reads(Rough car, Drive drive, Stops stops) {
     }
 
+    /** Of the vehicle {@code garage} has driven to begin with, any other of its to be chosen. */
+    Controls(final Garage garage) {
+        this.garage = garage;
+        this.vehicle = garage.dial();
+        this.driven = vehicle.map(Dial::step).orElse(0);
+    }
+
     /** It as a console shows it. */
     Panel panel() {
-        return new Panel(List.of(asks, tyre), this::reads);
+        return new Panel(Stream.concat(vehicle.stream(), Stream.of(asks, tyre)).toList(), this::reads);
     }
 
     /** What tyres it is on now. */
@@ -50,14 +64,30 @@ final class Controls {
     /** {@code step} with what has been asked for in the console since the last, as if its key were pressed. */
     Step with(final Step step) {
         final long asked = asks.asks();
-        if (asked == done) {
+        final int chosen = vehicle.map(Dial::step).orElse(driven);
+        if (asked == done && chosen == driven) {
             return step;
         }
-        done = asked;
         final List<String> pressed = new ArrayList<>(step.pressed());
-        pressed.add(String.valueOf(KEYS.charAt(asks.step())));
+        if (chosen != driven) {
+            pressed.add(VEHICLE + chosen);
+        }
+        if (asked != done) {
+            pressed.add(String.valueOf(KEYS.charAt(asks.step())));
+        }
+        driven = chosen;
+        done = asked;
         return new Step(step.held(), pressed, step.turn(), step.tilt(), step.flies(), step.circling(), step.scrolled(),
                 step.behind());
+    }
+
+    /** The vehicle to be driven from {@code step} on, where it tells of another. */
+    Optional<Driveable> other(final Step step) {
+        final Optional<Driveable> other = step.pressed().stream().filter(key -> key.startsWith(VEHICLE)).map(key ->
+                garage.of(Integer.parseInt(key.substring(VEHICLE.length())))).findFirst();
+        // how one stopped is not told of another
+        stops = other.isPresent() ? new Stops() : stops;
+        return other;
     }
 
     /** Told how the car stands after a step. */

@@ -2,6 +2,7 @@ package melons.innocent.demos.minimap;
 
 import melons.innocent.demos.roads.ride.InTheVillage;
 import melons.innocent.demos.roads.ride.Machine;
+import melons.innocent.demos.roads.ride.Machines;
 import melons.innocent.grounds.works.Outing;
 
 import java.io.IOException;
@@ -28,7 +29,7 @@ public final class MiniMapWalk {
     public static void main(final String[] args) throws IOException {
         final boolean none = "none".equals(System.getProperty("ride.machine")) || System.getProperty("bench.at")
                 != null;
-        new MiniMapWalk().outing(none ? Set.of() : Set.of(Machine.values())).run();
+        new MiniMapWalk().outing(none ? Set.of() : new Machines().onRoads()).run();
     }
 
     /** It made ready to go, with these {@code machines}: with none of them, as any map is walked. */

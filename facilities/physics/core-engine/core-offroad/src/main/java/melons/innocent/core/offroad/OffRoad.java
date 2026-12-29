@@ -151,9 +151,14 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
         private void sprung(final double seconds) {
             final double[] up = wheels.stream().mapToDouble(Rolling::up).toArray();
             final double[] rising = wheels.stream().mapToDouble(Rolling::rising).toArray();
+            final double[] lifted = wheels.stream().mapToDouble(Rolling::lifted).toArray();
             for (final Rolling wheel : wheels) {
                 final int other = wheel.corner().other();
-                wheel.sprung(body, up[other], rising[other], seconds);
+                if (wheel.corner().rocks()) {
+                    wheel.rocked(body, lifted[other], seconds);
+                } else {
+                    wheel.sprung(body, up[other], rising[other], seconds);
+                }
             }
         }
 

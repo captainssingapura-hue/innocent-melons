@@ -22,10 +22,10 @@ import melons.innocent.grounds.works.WorksPlace;
  *
  * @param base    the base
  * @param besides what is on it besides what is composed on it
- * @param car     the car
+ * @param garage  the vehicles to choose from, and which is driven to begin with
  * @param told    what is told of the car each step
  */
-record OverBase(Base base, List<Besides> besides, CarOnRoad car, Consumer<Rough> told) {
+record OverBase(Base base, List<Besides> besides, Garage garage, Consumer<Rough> told) {
 
     /** How far down it is where nothing lies below, in centimetres. */
     private static final double NOTHING = -30_000;
@@ -35,10 +35,10 @@ record OverBase(Base base, List<Besides> besides, CarOnRoad car, Consumer<Rough>
         final Composed composed = new Composed(base);
         final InScene setting = new InScene(besides.stream().reduce(composed.scene().changes(), (all, one) -> one.into(
                 all), (some, others) -> others).scene(), false);
-        final Controls controls = new Controls();
+        final Controls controls = new Controls(garage);
         final GroundIs ground = new GroundIs();
         final Around around = new Around(setting::scene, new Touches().table(), controls, ground);
-        final SetDown begins = new SetDown(car, from, lies, around, base.over().apply(new Underneath(setting,
+        final SetDown begins = new SetDown(garage.first(), from, lies, around, base.over().apply(new Underneath(setting,
                 NOTHING)));
         return new Walk(base.title() + ", driven off the road", (card, look) -> new Dialled(with(card, look,
                 new WorksPlace(card, look, composed, setting, Optional.empty(), Optional.of(base.said()), base.called())

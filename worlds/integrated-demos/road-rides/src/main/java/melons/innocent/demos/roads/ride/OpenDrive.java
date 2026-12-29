@@ -39,7 +39,7 @@ public record OpenDrive(Base base, List<Besides> besides) {
     /** It made ready to go. */
     public Outing outing() {
         final Frame from = from(System.getProperty("ride.start", base.start()));
-        return new Outing(new OverBase(base, besides, new CarAsked().car(), now -> { }).walk(from, false));
+        return new Outing(new OverBase(base, besides, new Garage(new CarAsked()), now -> { }).walk(from, false));
     }
 
     /** Where {@code start} says; what it says after its heading, as how high a walk looks from, is no matter here. */

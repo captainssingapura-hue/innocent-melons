@@ -2,6 +2,8 @@ package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.flight.Below;
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalDouble;
 import melons.innocent.core.rest.Gravity;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
@@ -23,7 +25,7 @@ import melons.innocent.core.touch.Hold;
  * @param around what is round it
  * @param below  what lies below any spot
  */
-record SetDown(CarOnRoad car, Frame from, boolean lies, Around around, Below below) {
+record SetDown(Driveable car, Frame from, boolean lies, Around around, Below below) {
 
     private static final double CM = 100;
     /** How far over what is under it a car is set down, in metres; how high over it what that is is looked for. */
@@ -35,6 +37,41 @@ record SetDown(CarOnRoad car, Frame from, boolean lies, Around around, Below bel
     private static final double BESIDE = 0.8;
     /** What leans further than this, as its cosine, is no ground to be stood on as it leans: the car is stood level. */
     private static final double STEEPEST = Math.cos(Math.toRadians(50));
+
+    /** The same with {@code other} in the car's place. */
+    SetDown of(final Driveable other) {
+        return new SetDown(other, from, lies, around, below);
+    }
+
+    /**
+     * {@code now} set down on the nearest spot to where it is that it can be driven on from, heading as it heads; where
+     * it began, where there is none near.
+     */
+    Rough nearest(final Rough now) {
+        return new Nearest(this).to(now, new FromSheet(car.sheet()).build()).orElseGet(this::first);
+    }
+
+    /** The car in {@code other}'s place, where it has room there; else on the nearest spot it can be driven from. */
+    Rough instead(final Rough other) {
+        return new Nearest(this).here(other, new FromSheet(car.sheet()).build()).orElseGet(() -> nearest(other));
+    }
+
+    /** One of {@code build} stood at a spot, as {@link #stood} has it; nothing, where nothing is under it. */
+    Optional<Rough> standing(final Build build, final Spot at, final Spot ahead, final double middle) {
+        return high(at, middle + FROM).isEmpty() ? Optional.empty() : Optional.of(stood(build, at, ahead, middle
+                + FROM));
+    }
+
+    /** How high what is under a spot and not over {@code from} is; nothing, where that is as good as nothing. */
+    OptionalDouble high(final Spot at, final double from) {
+        final double high = under(at, from);
+        return from - FROM - high > DEEPEST ? OptionalDouble.empty() : OptionalDouble.of(high);
+    }
+
+    /** How far over what is under it it is set down. */
+    double dropped() {
+        return OVER;
+    }
 
     /** The car standing where it begins. */
     Rough first() {

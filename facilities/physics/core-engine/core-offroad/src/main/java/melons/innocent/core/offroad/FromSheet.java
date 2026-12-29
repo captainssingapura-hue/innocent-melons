@@ -103,6 +103,6 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power) {
                 track > 0 ? springs.bar() / (track * track) * each : 0, 2 * on.handling().damped() * Math.sqrt(rate
                         * usual / G), springs.up(), springs.down(), axle.lock(), axle.driven(), brakes * on.handling()
                                 .stops() * weight, front ? 0 : HANDBRAKE * G * weight / (on.axles().size() - 1),
-                first + wheels - 1 - wheel);
+                first + wheels - 1 - wheel, springs.hung() == Springs.Hung.ROCKING && wheels > 1);
     }
 }

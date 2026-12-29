@@ -64,7 +64,7 @@ class CarSoundsWrittenTest {
         long step = 0;
         double fastest = 0;
         double boosted = 0;
-        try (Sounding sounding = new Sounding(new Voices(riding.car()).heard(now.drive()), new Tunings().truly(),
+        try (Sounding sounding = new Sounding(riding.car().voices().heard(now.drive()), new Tunings().truly(),
                 heard)) {
             for (final double[] part : program) {
                 for (int s = 0; s < Math.round(part[0] * Ridable.RATE); s++) {

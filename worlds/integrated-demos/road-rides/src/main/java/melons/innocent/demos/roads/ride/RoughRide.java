@@ -32,8 +32,8 @@ public record RoughRide(Base base, Ridable road, String title) {
         final CarRiding riding = new CarRiding(road);
         final double along = Double.parseDouble(System.getProperty("ride.at", "200"));
         final double beside = Double.parseDouble(System.getProperty("ride.beside", "0"));
-        return new Outing(new OverBase(base, List.of(), riding.car(), now -> map.at(fix(now))).walk(riding.lying(
-                along, beside), beside == 0), map.beside());
+        return new Outing(new OverBase(base, List.of(), new Garage(riding.car()), now -> map.at(fix(now)))
+                .walk(riding.lying(along, beside), beside == 0), map.beside());
     }
 
     private Fix fix(final Rough now) {

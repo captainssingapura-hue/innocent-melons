@@ -18,16 +18,16 @@ import melons.innocent.parts.core.PartAt;
  * @param placing where it is drawn
  * @param drawn   it on the card
  */
-record RoughSeen(CarOnRoad car, RoughPlacing placing, PlatformDrawn drawn) implements AutoCloseable {
+record RoughSeen(Driveable car, RoughPlacing placing, PlatformDrawn drawn) implements AutoCloseable {
 
     /** {@code car} put on {@code card}. */
-    RoughSeen(final CarOnRoad car, final Card card, final Laid laid) {
+    RoughSeen(final Driveable car, final Card card, final Laid laid) {
         this(car, new RoughPlacing(car, car.wheels()), new PlatformDrawn(card, laid, car.built()));
     }
 
-    /** It by {@code pass} as {@code camera} sees it, as {@code it} has it. */
-    void drawn(final Pass pass, final Camera camera, final RoughShown it) {
-        final OnShow shown = car.shown();
+    /** It by {@code pass} as {@code camera} sees it, from its driver's seat or not, as {@code it} has it. */
+    void drawn(final Pass pass, final Camera camera, final RoughShown it, final boolean seated) {
+        final OnShow shown = seated ? car.within() : car.shown();
         final Mat4 carried = placing.carried(it);
         final Function<PartAt, Mat4> parts = placing.parts(it);
         drawn.drawn(pass, camera, shown, carried, parts);

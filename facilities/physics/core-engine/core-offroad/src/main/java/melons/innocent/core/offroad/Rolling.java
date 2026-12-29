@@ -72,6 +72,11 @@ final class Rolling {
         return rising;
     }
 
+    /** How hard what is under it pushes it up along its spring, as it was last found. */
+    double lifted() {
+        return lifted;
+    }
+
     double spins() {
         return spins;
     }
@@ -158,7 +163,21 @@ final class Rolling {
         final double past = Math.max(0, up - STOP * corner.up());
         final double spring = Math.max(0, corner.usual() + corner.rate() * (together + tilted + STIFFER * past))
                 + corner.damped() * moving + corner.bar() * (up - opposite);
-        rising += (lifted - spring) / corner.heavy() * seconds;
+        moved(body, spring, lifted - spring, seconds);
+    }
+
+    /**
+     * On a beam that rocks about its middle, for a step of {@code seconds}, the wheel opposite being pushed up by
+     * {@code opposite}: the beam hands on what pushes both, half on either side, and where they are pushed unlike it
+     * rocks, the vehicle none the wiser till it comes to its stops.
+     */
+    void rocked(final Body body, final double opposite, final double seconds) {
+        moved(body, (lifted + opposite) / 2, (lifted - opposite) / 2, seconds);
+    }
+
+    /** The vehicle pushed up by {@code hands}, and the wheel by {@code over}, between the ends of its way. */
+    private void moved(final Body body, final double hands, final double over, final double seconds) {
+        rising += over / corner.heavy() * seconds;
         final double next = up + rising * seconds;
         double stopped = 0;
         if (next > corner.up() && rising > 0 || next < -corner.down() && rising < 0) {
@@ -167,7 +186,7 @@ final class Rolling {
             rising = 0;
         }
         up += rising * seconds;
-        body.pushed(body.way(new Spot(0, spring + stopped, 0)), body.out(at()));
+        body.pushed(body.way(new Spot(0, hands + stopped, 0)), body.out(at()));
     }
 
     /** Turned by {@code drive} and held back by {@code brake}, both in newton metres, for {@code seconds}. */

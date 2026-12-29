@@ -33,7 +33,7 @@ class OffTheRoadTest {
     private final MockCar mock = new MockCar(new GlmCar(false));
     private final Ridable road = new Ridge().road();
     private final CarRiding riding = new CarRiding(road, road.read(), mock);
-    private final Controls controls = new Controls();
+    private final Controls controls = new Controls(new Garage(mock));
     private final GroundIs on = new GroundIs("dry");
     private final Scene ground = level();
 
@@ -148,7 +148,7 @@ class OffTheRoadTest {
                 .lying(100, 0), true, around(ground), (x, z) -> -1e7), controls, stood::add);
         while (!driven.over()) {
             if (stood.size() == 3 * Ridable.RATE) {
-                dial("The car").chosen(1);
+                dial("The car").chosen(2);
             }
             driven.stepped(1.0 / Ridable.RATE);
         }

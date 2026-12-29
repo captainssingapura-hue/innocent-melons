@@ -21,7 +21,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
-import melons.innocent.core.driving.Steering;
 import melons.innocent.core.gauges.Gauges;
 import melons.innocent.core.motion.Motion;
 import melons.innocent.core.motion.Moving;
@@ -51,16 +50,14 @@ final class RoughDriven implements Roaming {
     private final Source source;
     private final Optional<Keeping> keeping;
     private final Optional<Skies> skies;
-    private final SetDown begins;
     private final Controls controls;
-    private final CarOnRoad car;
-    private final Steering steering;
-    private final RoughPlacing placing;
     private final OffRoad engine = new OffRoad(new Explaining(true), new Helped());
     private final boolean says = Boolean.getBoolean("ride.log");
     private final Moving moving;
     private final Consumer<Rough> told;
     private final RideSound sound;
+    private SetDown begins;
+    private InHand hand;
     private Rough now;
     private Rough before;
     private Running running;
@@ -70,7 +67,7 @@ final class RoughDriven implements Roaming {
     private Chasing chased;
     private boolean own;
     private Clock clock = Clock.START;
-    private Optional<RoughSeen> seen = Optional.empty();
+    private Optional<OnCard> seen = Optional.empty();
     private long step;
 
     /** From where it {@code begins}, told by {@code source} and its {@code controls}; each step told {@code told}. */
@@ -81,16 +78,14 @@ final class RoughDriven implements Roaming {
         this.skies = skies;
         this.begins = begins;
         this.controls = controls;
-        this.car = begins.car();
-        this.steering = car.car().steering();
-        this.placing = new RoughPlacing(car, car.wheels());
+        this.hand = new InHand(begins.car());
         this.now = begins.first();
         this.before = now;
-        this.running = new Running(now, car.drive());
+        this.running = new Running(now, begins.car().drive());
         this.told = told;
         this.moving = new Moving(running.going().at(), running.going().heading());
-        this.sound = new RideSound(new Voices(car));
-        this.chasing = new Chasing(0, DOWN, car.followed());
+        this.sound = new RideSound(begins.car().voices());
+        this.chasing = new Chasing(0, DOWN, begins.car().followed());
         this.chased = chasing;
     }
 
@@ -111,10 +106,10 @@ final class RoughDriven implements Roaming {
 
     private void taken(final Step step) {
         final Tick tick = new Tick(this.step, Ridable.RATE);
-        final boolean set = step.pressed().contains("R") || step.pressed().contains("B");
-        now = step.pressed().contains("B") ? begins.first() : set ? begins.upright(now) : now;
+        controls.other(step).ifPresent(this::changed);
+        now = set(step.pressed());
         before = now;
-        keys = keys.stepped(step, Clock.STEP, now, steering);
+        keys = keys.stepped(step, Clock.STEP, now, hand.steering(), hand.dares());
         final var next = engine.simulated(now.in(begins.around().of(now, tick.seconds())), tick, List.of(keys.asked(
                 now)));
         now = next.state();
@@ -133,6 +128,23 @@ final class RoughDriven implements Roaming {
             System.out.println(said());
         }
         kept(step);
+    }
+
+    /** It where {@code pressed} would have it set down; where it is, where nothing is asked. */
+    private Rough set(final List<String> pressed) {
+        return pressed.contains("B") ? begins.first() : pressed.contains("N") ? begins.nearest(now) : pressed.contains(
+                "R") ? begins.upright(now) : now;
+    }
+
+    /** {@code other} driven from now on, in this one's place and standing. */
+    private void changed(final Driveable other) {
+        begins = begins.of(other);
+        hand = new InHand(other);
+        now = begins.instead(now);
+        keys = new RoughKeys();
+        running = new Running(now, other.drive());
+        sound.by(other.voices(), running);
+        chasing = new Chasing(0, DOWN, other.followed());
     }
 
     /** The step kept, and checked against one kept before. */
@@ -200,7 +212,7 @@ final class RoughDriven implements Roaming {
 
     @Override
     public Vec3 head(final double blend) {
-        return shown(blend).middle().plus(new Vec3(0, car.looked() - now.build().middle().up() * CM, 0));
+        return shown(blend).middle().plus(new Vec3(0, hand.car().looked() - now.build().middle().up() * CM, 0));
     }
 
     @Override
@@ -212,8 +224,8 @@ final class RoughDriven implements Roaming {
     public Camera camera(final double blend) {
         final Chasing looked = chasing.between(chased, blend);
         final RoughShown it = shown(blend);
-        return own ? placing.seat(it, looked.round(), Math.clamp(looked.down() - DOWN, -STEEPEST, STEEPEST)) : looked
-                .camera(head(blend), it.heading(), begins.below());
+        return own ? hand.placing().seat(it, looked.round(), Math.clamp(looked.down() - DOWN, -STEEPEST, STEEPEST))
+                : looked.camera(head(blend), it.heading(), begins.below());
     }
 
     @Override
@@ -233,12 +245,18 @@ final class RoughDriven implements Roaming {
 
     @Override
     public void carded(final Card card, final Laid laid) {
-        seen = Optional.of(new RoughSeen(car, card, laid));
+        seen = Optional.of(new OnCard(card, laid));
+        readied();
+    }
+
+    @Override
+    public void readied() {
+        seen.ifPresent(cars -> cars.ready(hand.car()));
     }
 
     @Override
     public void drawn(final Pass pass, final Camera camera, final double blend) {
-        seen.ifPresent(one -> one.drawn(pass, camera, shown(blend)));
+        seen.ifPresent(one -> one.drawn(hand.car(), pass, camera, shown(blend), own));
     }
 
     @Override
@@ -249,13 +267,13 @@ final class RoughDriven implements Roaming {
     /** What a picture reads of the drive as a value: the camera and all it asks of what lies below, asked now. */
     @Override
     public Optional<Pictured> pictured(final double blend) {
-        return Optional.of(new RoughPicture(camera(blend), foot(blend), motion(), seen, shown(blend), now, running
-                .drive(), why));
+        return Optional.of(new RoughPicture(camera(blend), foot(blend), motion(), seen, hand.car(), shown(blend),
+                own, now, running.drive(), why));
     }
 
     @Override
     public void uncarded() {
-        seen.ifPresent(RoughSeen::close);
+        seen.ifPresent(OnCard::close);
         seen = Optional.empty();
     }
 

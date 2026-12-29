@@ -34,7 +34,9 @@ record RoughCars(SetDown begins, Controls controls, Consumer<Rough> told) implem
     public List<String> keys() {
         return List.of("In the card's window, the car from the keyboard, on the road or off it:", "  W: throttle",
                 "  S: brake; standing, back", "  A, D: steer it left and right", "  Space: the handbrake",
-                "  R: set it upright where it is; B: back where it began",
+                "  R: set it upright where it is; N: on the nearest spot it can be driven on from;"
+                        + " B: back where it began",
+                "  another vehicle: chosen in the console's Vehicle tab",
                 "  V: the view from the driver's seat, and back", "  Left, Right: look round it,"
                 + " or round from the seat; C: ahead again",
                 "  mouse: look up or down", "  scroll: the camera nearer or further");

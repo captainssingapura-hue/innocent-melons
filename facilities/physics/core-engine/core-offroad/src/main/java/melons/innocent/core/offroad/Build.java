@@ -26,6 +26,8 @@ public record Build(double mass, Spot middle, Spot turning, List<Corner> corners
 
     /** The density of the air, in kilograms a cubic metre. */
     static final double AIR = 1.2;
+    /** How much faster than its fastest its wheels turn when its engine turns them no faster. */
+    private static final double PAST = 1.1;
 
     public Build {
         corners = List.copyOf(corners);
@@ -37,9 +39,12 @@ public record Build(double mass, Spot middle, Spot turning, List<Corner> corners
         return (int) corners.stream().filter(Corner::driven).count();
     }
 
-    /** How fast it goes on the level at the most, all its power spent on the air, in metres a second. */
+    /**
+     * How fast its engine turns its wheels at the most, in metres a second: a little faster than it goes on the level
+     * with all its power spent on the air; and no faster than it is let go.
+     */
     double top() {
-        return Math.cbrt(2 * power.watts() / (AIR * power.drag()));
+        return Math.min(PAST * Math.cbrt(2 * power.watts() / (AIR * power.drag())), power.fastest());
     }
 
     /** How far its steered wheels turn at most, in radians. */
