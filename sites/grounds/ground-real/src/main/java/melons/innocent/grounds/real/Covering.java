@@ -6,23 +6,30 @@ import melons.innocent.grounds.core.Ground;
  * What covers a piece of the Earth by how high it is over the sea and how steep, said as three lines, in metres:
  * snow lies from the snow line up wherever it can; under it bare scree down to where meadow begins; meadow down to
  * the tree line, and forest under that; and bare rock wherever it is too steep for whatever would be there. The lines
- * are rough figures for a place, not measured. And of what rock it is, which says how steep it is where it stands bare.
+ * are rough figures for a place, not measured. And of what rock it is, which says how steep it is where it stands bare;
+ * and what trees its woods are of.
  *
  * @param snow  where snow begins to lie
  * @param bare  where scree begins
  * @param trees where forest ends
  * @param stone the kind of rock it is of
+ * @param woods the kind of woods it has
  */
-public record Covering(double snow, double bare, double trees, Stone stone) {
+public record Covering(double snow, double bare, double trees, Stone stone, Woodland woods) {
 
     /** How much upward a slope must face for snow to lie on it, for scree or meadow, and for forest to stand. */
     private static final double SNOW_LIES = 0.62;
     private static final double GENTLE = 0.78;
     private static final double WOODED = 0.6;
 
-    /** With nothing said of its rock. */
+    /** With nothing said of its rock, or of its woods. */
     public Covering(final double snow, final double bare, final double trees) {
         this(snow, bare, trees, Stone.UNSAID);
+    }
+
+    /** With nothing said of its woods. */
+    public Covering(final double snow, final double bare, final double trees, final Stone stone) {
+        this(snow, bare, trees, stone, Woodland.UNSAID);
     }
 
     /** What covers a spot so high over the sea, in metres, that faces so much upward. */

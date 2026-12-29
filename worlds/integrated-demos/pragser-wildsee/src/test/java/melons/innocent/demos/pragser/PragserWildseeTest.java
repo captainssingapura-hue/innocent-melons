@@ -1,6 +1,7 @@
 package melons.innocent.demos.pragser;
 
 import melons.innocent.grounds.core.Ground;
+import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Refined;
 import melons.innocent.grounds.core.Relief;
@@ -10,6 +11,7 @@ import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.real.Sampled;
 import melons.innocent.grounds.real.Surveyed;
+import melons.innocent.plants.mocks.Growing;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +19,8 @@ import org.junit.jupiter.api.Test;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -127,6 +131,19 @@ class PragserWildseeTest {
         assertEquals(0, heights.standing(land.shape()::high).stream().map(Still.Lying::middle).filter(water -> Math.max(
                 Math.abs(water.across() - across), Math.abs(water.along() - along)) < AROUND && water.up() / 100
                         + heights.base() > 1_700).count(), "waters on its walls");
+    }
+
+    @Test
+    void itsWoodsAreSpruceAndEveryFourthOrSoALarch() {
+        Assumptions.assumeTrue(land.heights().woods().isPresent(), "the maps have not been fetched");
+        final double across = (EAST - place.east()) * place.eastward() * 100;
+        final double along = (NORTH - place.north()) * place.northward() * 100;
+        final Map<Growing, Long> trees = land.heights().woods().orElseThrow().standing(across, along, AROUND,
+                land.shape()::high).stream().collect(Collectors.groupingBy(Grown::sort, Collectors.counting()));
+        assertEquals(Set.of(Growing.SPRUCE, Growing.LARCH), trees.keySet());
+        final double larch = (double) trees.get(Growing.LARCH) / (trees.get(Growing.LARCH) + trees.get(Growing.SPRUCE));
+        System.out.println("trees round the lake: " + trees + ", larch " + larch);
+        assertEquals(0.25, larch, 0.08);
     }
 
     /** How much of the ground within some four kilometres of the lake is steeper than 65 degrees, of one. */

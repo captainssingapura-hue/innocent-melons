@@ -6,7 +6,7 @@ import melons.innocent.grounds.core.Woods;
 import java.util.List;
 import java.util.function.DoubleBinaryOperator;
 
-/** The woods of a place whose tree heights are known: as high as those are, a tree to each ten metres of them. */
+/** The woods of a place whose tree heights are known: as high as those are, and as close as its kind of woods is. */
 record MappedWoods(Canopy canopy, Fields fields) implements Woods {
 
     @Override
