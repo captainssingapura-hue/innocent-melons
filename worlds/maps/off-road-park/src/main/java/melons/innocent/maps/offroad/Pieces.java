@@ -55,7 +55,8 @@ public record Pieces(List<Piece> all) implements Scalar {
 
     private List<Piece> every() {
         return Stream.of(slopes(), uneven(), solid(), strips(), List.<Piece>of(new Marked("Rally loop, go north",
-                new Piece.Plot(-266, -58, -258, -48)))).flatMap(List::stream).toList();
+                new Piece.Plot(-266, -58, -258, -48)), new Marked("Oval, go south", new Piece.Plot(Levelled.WAY - 4,
+                        -276, Levelled.WAY + 4, -266)))).flatMap(List::stream).toList();
     }
 
     private List<Piece> slopes() {

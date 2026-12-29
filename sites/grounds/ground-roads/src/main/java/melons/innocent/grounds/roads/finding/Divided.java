@@ -24,12 +24,14 @@ import java.util.List;
  * @param land   the land as they find it
  * @param datum  how high over the sea the land's height of nothing is, in centimetres
  * @param taken  what earth under them is to keep off
+ * @param banked how high over the land they are banked up at most, with something to spare, in metres
  */
-public record Divided(Chain chain, int begins, int ends, Relief land, double datum, Taken taken) {
+public record Divided(Chain chain, int begins, int ends, Relief land, double datum, Taken taken, double banked) {
 
     private static final int METRE = 100;
-    /** How high over the land it is banked up at most, and how deep it is dug, with something to spare; in metres. */
-    private static final double BANKED = 4.2;
+    /** How high over the land a road is banked up at most where nobody says; in metres. */
+    static final double BANKED = 4.2;
+    /** How deep it is dug at most, with something to spare; in metres. */
     private static final double DUG = -7.7;
     /** No bridge is shorter, and no earthwork between two bridges. */
     private static final int SHORTEST = 30;
@@ -57,6 +59,12 @@ public record Divided(Chain chain, int begins, int ends, Relief land, double dat
         public Piece {
             parts = List.copyOf(parts);
         }
+    }
+
+    /** Banked up no higher than any road is. */
+    public Divided(final Chain chain, final int begins, final int ends, final Relief land, final double datum,
+                   final Taken taken) {
+        this(chain, begins, ends, land, datum, taken, BANKED);
     }
 
     /** With nothing else near them. */
@@ -97,7 +105,7 @@ public record Divided(Chain chain, int begins, int ends, Relief land, double dat
                 high = Math.max(high, over);
                 low = Math.min(low, over);
             }
-            metres[metre] = high > BANKED || hindered(gone.across(metre)) ? Under.BRIDGE : low < DUG ? Under.ROUND
+            metres[metre] = high > banked || hindered(gone.across(metre)) ? Under.BRIDGE : low < DUG ? Under.ROUND
                     : Under.EARTHWORK;
         }
         return metres;

@@ -1,13 +1,14 @@
 package melons.innocent.maps.offroad;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Stream;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.works.Laying;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * The off-road park's land, 2.56 km square: a level field in its middle, 600 m across; round that hills, the
@@ -16,11 +17,12 @@ import melons.innocent.grounds.works.Laying;
  * try one thing on: slopes, all of them grass however steep, so that nothing but their shape tells one from the next;
  * level strips, each of a ground of its own; what is uneven, humps, bumps, ditches and kerbs; and what is run into or
  * jumped off, walls, posts, drops and ramps. From the field's west a rally loop of gravel goes out through the hills
- * and comes back.
+ * and comes back. Round all of that goes a banked oval, for which the hills are levelled.
  *
- * @param pieces what stands on its field
+ * @param pieces   what stands on its field
+ * @param levelled where its hills are levelled
  */
-public record ParkLand(Pieces pieces) implements Heights {
+public record ParkLand(Pieces pieces, Levelled levelled) implements Heights {
 
     /** How far it reaches from edge to edge, how large its tiles are and how far apart their points, in centimetres. */
     private static final double SIDE = 256_000;
@@ -51,6 +53,11 @@ public record ParkLand(Pieces pieces) implements Heights {
         this(new Pieces());
     }
 
+    /** With those pieces on its field. */
+    public ParkLand(final Pieces pieces) {
+        this(pieces, new Levelled());
+    }
+
     @Override
     public double high(final double across, final double along) {
         final double x = across / CM;
@@ -60,7 +67,8 @@ public record ParkLand(Pieces pieces) implements Heights {
         }
         final double hills = share((Math.hypot(x, z) - LEVEL) / (WHOLE - LEVEL)) * (1 - share(bank(x))) * (1 - share(
                 bank(z)));
-        return (FIELD + hills * waves(x, z) + TALL * (squared(bank(x)) + squared(bank(z)))) * CM;
+        return (FIELD + levelled.hills(x, z) * (hills * waves(x, z) + TALL * (squared(bank(x)) + squared(bank(z)))))
+                * CM;
     }
 
     /** How high the hills are over the field at a spot, where they are whole: each line as steep as 1 in 3 at most. */
@@ -93,7 +101,7 @@ public record ParkLand(Pieces pieces) implements Heights {
     @Override
     public Ground cover(final double across, final double along, final double high, final double upward) {
         if (Math.hypot(across, along) > LEVEL * CM) {
-            return cover(high, upward);
+            return levelled.paved(across / CM, along / CM) ? Ground.ASPHALT : cover(high, upward);
         }
         // the field is nowhere under its own level but where it is dug
         return high < FIELD * CM - DUG ? Ground.SOIL : pieces.ground(across / CM, along / CM);
@@ -110,9 +118,15 @@ public record ParkLand(Pieces pieces) implements Heights {
                 - CM) - high(across, along + CM)).unit());
     }
 
-    /** What is built on it and dug in it: its pieces, and its rally loop. */
+    /** What is built on it and dug in it: its pieces, and its tracks. */
     public List<Laying> laid() {
-        return Stream.concat(pieces.laid().stream(), new RallyLoop(relief(), datum()).laid().laid().stream()).toList();
+        return Stream.concat(pieces.laid().stream(), tracks().stream().flatMap(track -> track.laid().laid().stream()))
+                .toList();
+    }
+
+    /** Its rally loop, and its oval. */
+    List<Track> tracks() {
+        return List.of(new RallyLoop(relief(), datum()).track(), new Oval(relief(), datum()).track());
     }
 
     /** It, as a map is made of it. */
