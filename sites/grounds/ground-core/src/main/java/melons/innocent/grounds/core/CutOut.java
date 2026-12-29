@@ -132,8 +132,8 @@ public record CutOut(Heights whole, double across, double along, double wide, do
     }
 
     private List<Grown> grown(final List<Grown> all) {
-        return all.stream().map(one -> new Grown(own(one.foot()), one.up(), one.turned(), one.sized(), one.sort()))
-                .filter(one -> within(one.foot())).toList();
+        return all.stream().map(one -> new Grown(own(one.foot()), one.up(), one.turned(), one.sized(), one.sort(),
+                one.look()))                .filter(one -> within(one.foot())).toList();
     }
 
     /** What {@code high} says of a spot of the piece, asked of a spot of the whole. */

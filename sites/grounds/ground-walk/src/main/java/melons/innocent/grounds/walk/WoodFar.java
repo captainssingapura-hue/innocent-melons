@@ -13,8 +13,9 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.plants.mocks.Growing;
+import melons.innocent.plants.mocks.Guise;
 
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -27,22 +28,22 @@ import java.util.stream.Stream;
 final class WoodFar implements AutoCloseable {
 
     private final Looked look;
-    private final Map<Growing, Whole> wholes = new EnumMap<>(Growing.class);
+    private final Map<Guise, Whole> wholes = new HashMap<>();
 
     /** The sorts of {@code formed}, in woods worn as {@code form} says. */
     WoodFar(final Card card, final Laid laid, final TreesFormed formed, final WoodForm form, final WoodShade shade) {
-        final Surface tree = new Surfaced().of(new Materials.Render());
+        final Surface plain = new Surfaced().of(new Materials.Render());
         final Laid worn = laid.picturing(true);
-        this.look = new Looked(card, new Look(worn, form.among(tree, shade == WoodShade.BAKE)), form.afar());
-        Stream.of(Growing.values()).filter(Growing::tree).forEach(sort -> wholes.put(sort, new Whole(card, worn,
-                new Whole.Prepared(formed.parts(sort).stream().map(part -> new Whole.Piece(look, part.tint(), part
-                        .mesh(), new Mat4())).toList()), false)));
+        this.look = new Looked(card, new Look(worn, form.among(plain, shade == WoodShade.BAKE)), form.afar());
+        Stream.of(Growing.values()).filter(Growing::tree).flatMap(sort -> sort.guises().stream()).forEach(
+                tree -> wholes.put(tree, new Whole(card, worn, new Whole.Prepared(formed.parts(tree).stream().map(
+                        part -> new Whole.Piece(look, part.tint(), part.mesh(), new Mat4())).toList()), false)));
     }
 
-    /** {@code copies} of {@code sort}, placed from the least corner of their cell, whose picture is {@code wears}. */
-    void drawn(final Pass pass, final Camera camera, final Growing sort, final Copies copies, final Mat4 stands,
+    /** {@code copies} of {@code tree}, placed from the least corner of their cell, whose picture is {@code wears}. */
+    void drawn(final Pass pass, final Camera camera, final Guise tree, final Copies copies, final Mat4 stands,
                final int wears) {
-        wholes.get(sort).drawn(pass, camera, copies, stands, wears);
+        wholes.get(tree).drawn(pass, camera, copies, stands, wears);
     }
 
     @Override

@@ -19,10 +19,21 @@ public sealed interface PlantSheet {
     /**
      * What stands by itself: a tree.
      *
-     * @param trunk its trunk
-     * @param crown its crown
+     * @param trunk  its trunk
+     * @param crown  its crown
+     * @param snowed whether snow lies on it
      */
-    record Standing(Trunk trunk, Crown crown) implements PlantSheet {
+    record Standing(Trunk trunk, Crown crown, boolean snowed) implements PlantSheet {
+
+        /** One with nothing lying on it. */
+        public Standing(final Trunk trunk, final Crown crown) {
+            this(trunk, crown, false);
+        }
+
+        /** The same tree with another crown. */
+        Standing crowned(final Crown other) {
+            return new Standing(trunk, other, snowed);
+        }
 
         @Override
         public double high() {

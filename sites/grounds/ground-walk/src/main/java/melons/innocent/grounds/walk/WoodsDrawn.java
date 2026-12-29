@@ -17,7 +17,7 @@ import com.example.fxsuite.vulkan.shade.Look;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
-import melons.innocent.plants.mocks.Growing;
+import melons.innocent.plants.mocks.Guise;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Relief;
 
@@ -25,7 +25,6 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -78,7 +77,7 @@ final class WoodsDrawn implements AutoCloseable {
     private final WoodShade shade = WoodShade.NONE.asked();
     private final Dial shown = new Dial("Woods", WoodsShown.NEAR.all(), WoodsShown.NEAR.asked().ordinal());
     private final Dial near = new Dial("Every tree drawn out to, metres", 0, 4_000, number("land.growth.baked", 1_500));
-    private final Map<Growing, Whole> wholes = new EnumMap<>(Growing.class);
+    private final Map<Guise, Whole> wholes = new LinkedHashMap<>();
     private final List<Wooded> cells = new ArrayList<>();
     private final Deque<Runnable> putting = new ArrayDeque<>();
     private final Looks looks;
@@ -113,16 +112,16 @@ final class WoodsDrawn implements AutoCloseable {
         this.laid = laid;
         this.looks = new Looks(card, laid);
         final Looked render = looks.of(new Surfaced().of(new Materials.Render()));
-        final Map<At, Map<Growing, List<Grown>>> gathered = new LinkedHashMap<>();
+        final Map<At, Map<Guise, List<Grown>>> gathered = new LinkedHashMap<>();
         for (final Grown tree : all.stream().filter(one -> one.sort().tree()).toList()) {
             final WoodCell in = new WoodCell(land, tree.foot());
-            gathered.computeIfAbsent(new At(in.column(), in.row()), cell -> new EnumMap<>(Growing.class))
-                    .computeIfAbsent(tree.sort(), sort -> new ArrayList<>()).add(tree);
+            gathered.computeIfAbsent(new At(in.column(), in.row()), cell -> new LinkedHashMap<>())
+                    .computeIfAbsent(tree.guise(), as -> new ArrayList<>()).add(tree);
         }
         gathered.forEach((at, sorts) -> {
-            final Map<Growing, Copies> copies = new EnumMap<>(Growing.class);
+            final Map<Guise, Copies> copies = new LinkedHashMap<>();
             int triangles = 0;
-            for (final Map.Entry<Growing, List<Grown>> sort : sorts.entrySet()) {
+            for (final Map.Entry<Guise, List<Grown>> sort : sorts.entrySet()) {
                 triangles += sort.getValue().size() * wholes.computeIfAbsent(sort.getKey(), made -> new Whole(card,
                         laid, formed.parts(made).stream().map(part -> new Whole.Piece(render, part.tint(), part.mesh(),
                                 new Mat4())).toList())).triangles();

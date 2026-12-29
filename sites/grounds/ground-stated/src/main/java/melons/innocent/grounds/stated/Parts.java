@@ -36,6 +36,10 @@ final class Parts implements AutoCloseable {
     /** How long the same must be stated before what is slow to put on the card is fitted to it, in seconds. */
     private static final double STILL = 0.4;
 
+    /** What grows on a land, and that land as it is stated. */
+    private record Planted(Relief land, List<Grown> all) {
+    }
+
     private final Layer<Sea, Double, Waters.Formed> sea;
     private final Map<Part, Layer<?, Stated, ?>> layers = new EnumMap<>(Part.class);
     private final Looks looks;
@@ -68,9 +72,11 @@ final class Parts implements AutoCloseable {
         layers.put(Part.HOUSES, new Layer<List<Housed>, Stated, List<Housed>>(workers, () -> real.shape().houses(
                 land::high), (all, stated) -> by.apply(stated).standing(all), all -> new Houses(new HousesDrawn(card,
                 laid, all), all), STILL));
-        layers.put(Part.GROWTH, new Layer<List<Grown>, Stated, List<Grown>>(workers, () -> wooded ? List
-                .of() : real.shape().grown(land::high), (all, stated) -> by.apply(stated).growing(all),
-                all -> new Growth(new GrowthDrawn(card, laid, land, all, gallery, new Reach())), STILL));
+        // its far woods are baked with the ground they stand on, so that has to be as it is stated too
+        layers.put(Part.GROWTH, new Layer<List<Grown>, Stated, Planted>(workers, () -> wooded ? List
+                .of() : real.shape().grown(land::high), (all, stated) -> new Planted(land.having(by.apply(stated)), by
+                        .apply(stated).growing(all)), planted -> new Growth(new GrowthDrawn(card, laid, planted.land(),
+                                planted.all(), gallery, new Reach())), STILL));
     }
 
     /** Looked after for a picture, as is {@code stated} now, those there are {@code of} the land, at so many seconds. */

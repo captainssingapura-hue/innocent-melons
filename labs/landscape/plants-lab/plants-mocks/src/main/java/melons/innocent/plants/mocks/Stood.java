@@ -5,7 +5,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import java.util.List;
 
 /**
- * A tree as two meshes, its trunk and its crown.
+ * A tree as two meshes, its trunk and its crown; and a third, the snow on it, where there is any.
  *
  * @param tree its sheet
  */
@@ -14,7 +14,7 @@ record Stood(PlantSheet.Standing tree) {
     private static final int SIDES = 6;
 
     List<PlantMock.Part> parts() {
-        return List.of(trunk(), crown());
+        return tree.snowed() ? List.of(trunk(), crown(), new Snowcap(tree.crown()).part()) : List.of(trunk(), crown());
     }
 
     /** A trunk of four sides. */
@@ -37,6 +37,7 @@ record Stood(PlantSheet.Standing tree) {
             case Crown.Round round -> shaping.blob(new Vec3(0, round.middle(), 0), round.out(), round.tall());
             case Crown.Cones cones -> cones.cones().forEach(cone -> cone(shaping, cone));
             case Crown.Ringed ringed -> ringed(shaping, ringed);
+            case Crown.Boughs boughs -> new Limbs(boughs).all().forEach(limb -> limb.sides(shaping));
         }
         return new PlantMock.Part(shaping.formed(), tree.crown().tint());
     }

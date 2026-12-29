@@ -90,7 +90,8 @@ class RestatedTest {
 
     private Restated by(final Stated stated) {
         return new Restated(slope, BASE, natural, stated, () -> new Sea(slope::high, 400_000, 400_000, 5_000),
-                new Snowed(() -> climes.snow(stated), BASE, stated.raised(), new Settled(46)));
+                new Snowed(() -> climes.of(stated), BASE, stated.raised(), new Settled(46)), new Seasoned(() -> climes
+                        .of(stated), BASE, stated.raised()));
     }
 
     private Stated in(final int month) {
@@ -149,6 +150,11 @@ class RestatedTest {
         assertEquals(List.of("GRASS " + foot(1_200)), woods.low(0, 0, 400_000, slope::high).stream().map(one -> one
                 .sort() + " " + one.foot()).toList(), "low down is so little that so steep a slope keeps none");
         assertEquals(3, woods.standing(0, 0, 400_000, slope::high).size());
+    }
+
+    @Test
+    void itsWoodsStandAsTheMonthHasThem() {
+        assertTrue(by(in(1).fresh(20)).growing(List.of(tree(2_000))).getFirst().look().snowed());
     }
 
     /** What covers level ground so many metres over the sea. */

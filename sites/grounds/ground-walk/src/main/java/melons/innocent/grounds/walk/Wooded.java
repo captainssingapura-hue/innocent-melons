@@ -5,7 +5,7 @@ import com.example.fxsuite.vulkan.device.Copies;
 import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.plants.mocks.Growing;
+import melons.innocent.plants.mocks.Guise;
 
 import java.util.Map;
 import java.util.Optional;
@@ -22,7 +22,7 @@ final class Wooded implements AutoCloseable {
     }
 
     private final WoodCell cell;
-    private final Map<Growing, Copies> trees;
+    private final Map<Guise, Copies> trees;
     private final int triangles;
     private final double top;
     private Optional<Sheet> sheet = Optional.empty();
@@ -35,7 +35,7 @@ final class Wooded implements AutoCloseable {
     private long worn;
 
     /** {@code trees} standing in {@code cell}, of so many triangles in all, the highest foot of any at {@code top}. */
-    Wooded(final WoodCell cell, final Map<Growing, Copies> trees, final int triangles, final double top) {
+    Wooded(final WoodCell cell, final Map<Guise, Copies> trees, final int triangles, final double top) {
         this.cell = cell;
         this.trees = trees;
         this.triangles = triangles;
@@ -46,7 +46,7 @@ final class Wooded implements AutoCloseable {
         return cell;
     }
 
-    Map<Growing, Copies> trees() {
+    Map<Guise, Copies> trees() {
         return trees;
     }
 

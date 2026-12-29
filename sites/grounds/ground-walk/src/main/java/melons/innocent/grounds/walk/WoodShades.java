@@ -2,12 +2,12 @@ package melons.innocent.grounds.walk;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.plants.mocks.Growing;
+import melons.innocent.plants.mocks.Guise;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Woods;
 
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -46,8 +46,8 @@ final class WoodShades {
     /** How wide a point of a picture may be and have one crown in it or none, in centimetres; a wider one evens out. */
     private static final double ALONE = 500;
 
-    /** What share of the trees about a spot each sort is, and the colour of them all together with the floor. */
-    private record Mix(Map<Growing, Double> shares, Vec3 mean) {
+    /** What share of the trees about a spot each sort in each look is, and the colour of them all and the floor. */
+    private record Mix(Map<Guise, Double> shares, Vec3 mean) {
     }
 
     private final Relief land;
@@ -56,7 +56,8 @@ final class WoodShades {
     private final double step;
     private final double covered;
     private final double grain;
-    private final Map<Growing, Vec3> crowns = new EnumMap<>(Growing.class);
+    private final Map<Guise, FarCrown> crowns = new ConcurrentHashMap<>();
+    private final TreesFormed formed = new TreesFormed();
     private final Map<List<Long>, Optional<Mix>> mixes = new ConcurrentHashMap<>();
 
     /** Those of {@code land}, whose woods' floor is so coloured, for a picture so many centimetres to a point. */
@@ -76,12 +77,6 @@ final class WoodShades {
         this.woods = land.heights().flatMap(heights -> heights.woods());
         this.floor = floor.times(SHADED);
         this.grain = Math.min(1, ALONE / step);
-        final TreesFormed formed = new TreesFormed();
-        for (final Growing sort : Growing.values()) {
-            if (sort.tree()) {
-                crowns.put(sort, formed.parts(sort).getLast().tint().times(SHADED));
-            }
-        }
     }
 
     /**
@@ -108,15 +103,17 @@ final class WoodShades {
 
     private Vec3 one(final Mix mix, final double which) {
         double left = which / covered;
-        if (left < 1) {
-            for (final Map.Entry<Growing, Double> sort : mix.shares().entrySet()) {
-                left -= sort.getValue();
-                if (left < 0) {
-                    return crowns.get(sort.getKey());
-                }
+        for (final Map.Entry<Guise, Double> sort : mix.shares().entrySet()) {
+            left -= sort.getValue() * crown(sort.getKey()).covers();
+            if (left < 0) {
+                return crown(sort.getKey()).colour();
             }
         }
         return floor;
+    }
+
+    private FarCrown crown(final Guise tree) {
+        return crowns.computeIfAbsent(tree, one -> new FarCrown(one.look().leaf(), formed.parts(one)).lit(SHADED));
     }
 
     private Optional<Mix> mix(final Spot at) {
@@ -133,11 +130,12 @@ final class WoodShades {
         if (trees.isEmpty()) {
             return Optional.empty();
         }
-        final Map<Growing, Double> shares = new EnumMap<>(Growing.class);
-        Vec3 mean = floor.times(1 - covered);
+        final Map<Guise, Double> shares = new LinkedHashMap<>();
+        Vec3 mean = floor;
         for (final Grown tree : trees) {
-            shares.merge(tree.sort(), 1.0 / trees.size(), Double::sum);
-            mean = mean.plus(crowns.get(tree.sort()).times(covered / trees.size()));
+            final FarCrown crown = crown(tree.guise());
+            shares.merge(tree.guise(), 1.0 / trees.size(), Double::sum);
+            mean = mean.plus(crown.colour().minus(floor).times(covered * crown.covers() / trees.size()));
         }
         return Optional.of(new Mix(shares, mean));
     }

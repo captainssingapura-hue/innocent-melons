@@ -12,6 +12,8 @@ import melons.innocent.plants.mocks.PlantSheet.Wild;
 import melons.innocent.plants.mocks.Strewn.Form;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Every plant a land may be planted with, each with the kind it is of, what is said of it, and its sheet. This is the
@@ -25,10 +27,14 @@ public enum Growing {
 
     BROADLEAF(new Plants.Tree(), "Broadleaf", "A tree in full leaf, of no species in particular.",
             new Standing(new Trunk(350, 28, 800, new Vec3(0.34, 0.26, 0.18)), new Crown.Round(800, 400, 500,
-                    new Vec3(0.20, 0.42, 0.16)))),
+                    new Vec3(0.20, 0.42, 0.16))), new Shedding(new Leafing(110, 260, 100, 340),
+                    new Vec3(0.42, 0.58, 0.22), new Vec3(0.62, 0.42, 0.14),
+                    new Broad(new Vec3(0.34, 0.27, 0.21)).bare())),
     PALE_BROADLEAF(new Plants.Tree(), "Pale broadleaf", "The same, its leaves paler.",
             new Standing(new Trunk(350, 28, 800, new Vec3(0.34, 0.26, 0.18)), new Crown.Round(800, 400, 500,
-                    new Vec3(0.36, 0.52, 0.18)))),
+                    new Vec3(0.36, 0.52, 0.18))), new Shedding(new Leafing(80, 220, 70, 300),
+                    new Vec3(0.50, 0.64, 0.28), new Vec3(0.78, 0.62, 0.18),
+                    new Broad(new Vec3(0.46, 0.39, 0.32)).bare())),
     CONIFER(new Plants.Tree(), "Conifer", "A fir or a spruce, of no species in particular: a trunk under two cones.",
             new Standing(new Trunk(220, 22, 1_000, new Vec3(0.34, 0.26, 0.18)), new Crown.Cones(List.of(new Crown.Cone(
                     180, 320, 820), new Crown.Cone(620, 230, 1_450)), new Vec3(0.12, 0.30, 0.18)))),
@@ -39,7 +45,13 @@ public enum Growing {
     LARCH(new Plants.Tree(), "Larch", "Light green and open, its trunk seen between its branches, as in summer.",
             new Standing(new Trunk(1_700, 22, 1_100, new Vec3(0.42, 0.31, 0.24)), new Crown.Cones(List.of(
                     new Crown.Cone(480, 320, 900), new Crown.Cone(880, 285, 1_270), new Crown.Cone(1_250, 215, 1_620),
-                    new Crown.Cone(1_560, 130, 2_000)), new Vec3(0.38, 0.52, 0.24)))),
+                    new Crown.Cone(1_560, 130, 2_000)), new Vec3(0.38, 0.52, 0.24))), new Shedding(new Leafing(60, 180,
+                    200, 700), new Vec3(0.50, 0.66, 0.30), new Vec3(0.80, 0.58, 0.16), new Crown.Boughs(1_700, 2_000,
+                    List.of(new Crown.Whorl(6, 560, 310, 480, 18, 0), new Crown.Whorl(6, 720, 300, 660, 18, 0),
+                    new Crown.Whorl(6, 880, 285, 830, 17, 0), new Crown.Whorl(6, 1_050, 260, 1_000, 16, 0),
+                    new Crown.Whorl(6, 1_220, 230, 1_180, 15, 0), new Crown.Whorl(5, 1_390, 190, 1_360, 14, 0),
+                    new Crown.Whorl(5, 1_560, 145, 1_540, 13, 0), new Crown.Whorl(4, 1_730, 95, 1_730, 11, 0)),
+                    new Vec3(0.43, 0.37, 0.29)))),
 
     SHRUBS(new Plants.Shrub(), "Shrubs", "A patch of low bushes with grass between them.",
             new Wild(250, List.of(new Strewn(Form.BUSHES, 1, 0, 3, 55, 110, new Vec3(0.30, 0.42, 0.20)),
@@ -78,12 +90,25 @@ public enum Growing {
     private final String title;
     private final String said;
     private final PlantSheet sheet;
+    /** What it is like when it is not in full leaf; nothing, for what drops no leaves or is no tree. */
+    private final Optional<Shedding> shedding;
 
     Growing(final Leaf<?> kind, final String title, final String said, final PlantSheet sheet) {
+        this(kind, title, said, sheet, Optional.empty());
+    }
+
+    Growing(final Leaf<?> kind, final String title, final String said, final PlantSheet sheet,
+            final Shedding shedding) {
+        this(kind, title, said, sheet, Optional.of(shedding));
+    }
+
+    Growing(final Leaf<?> kind, final String title, final String said, final PlantSheet sheet,
+            final Optional<Shedding> shedding) {
         this.kind = kind;
         this.title = title;
         this.said = said;
         this.sheet = sheet;
+        this.shedding = shedding;
     }
 
     /** The kind of plant it is. */
@@ -101,9 +126,25 @@ public enum Growing {
         return said;
     }
 
-    /** Its figures. */
+    /** Its figures; of a tree, in full leaf. */
     public PlantSheet sheet() {
         return sheet;
+    }
+
+    Optional<Shedding> shedding() {
+        return shedding;
+    }
+
+    /** By what it opens its leaves and drops them; nothing, where it never does. */
+    public Optional<Leafing> leafing() {
+        return shedding.map(Shedding::by);
+    }
+
+    /** It in every look it may have. */
+    public List<Guise> guises() {
+        final List<Boolean> snowed = tree() ? List.of(false, true) : List.of(false);
+        return Stream.of(InLeaf.values()).filter(leaf -> leaf == InLeaf.FULL || shedding.isPresent()).flatMap(
+                leaf -> snowed.stream().map(under -> new Guise(this, new Look(leaf, under)))).toList();
     }
 
     /** Whether it stands one by one; else it is a patch of ground. */

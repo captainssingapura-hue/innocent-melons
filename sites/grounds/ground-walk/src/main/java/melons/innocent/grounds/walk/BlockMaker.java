@@ -10,7 +10,7 @@ import melons.innocent.core.faces.Patch;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.visibility.Columns;
 import melons.innocent.grounds.core.Ground;
-import melons.innocent.plants.mocks.Growing;
+import melons.innocent.plants.mocks.Guise;
 import melons.innocent.grounds.core.Stack;
 import melons.innocent.grounds.core.TileAt;
 
@@ -45,7 +45,7 @@ final class BlockMaker implements AutoCloseable {
      * it is surely solid; and where the trees it carries stand.
      */
     record Worked(Whole.Prepared prepared, Spot base, List<TileAt> layers, Columns solid,
-                  Map<Growing, List<Mat4>> trees, long covering) {
+                  Map<Guise, List<Mat4>> trees, long covering) {
     }
 
     /** The land as it is seen now, how many times that has changed, and whether far off it wears its picture. */
@@ -189,7 +189,7 @@ final class BlockMaker implements AutoCloseable {
         }
         final List<Whole.Piece> pieces = now.far() && now.seen().far(block) ? dressed.far(grounds, land, base) : dressed
                 .near(grounds);
-        final Map<Growing, List<Mat4>> trees = now.seen().planted(block).map(woods -> stands.standing(land.relief(),
+        final Map<Guise, List<Mat4>> trees = now.seen().planted(block).map(woods -> stands.standing(land.relief(),
                 woods, block)).orElse(Map.of());
         final Worked done = new Worked(new Whole.Prepared(pieces), base, List.copyOf(layers), solid, trees,
                 now.times());
