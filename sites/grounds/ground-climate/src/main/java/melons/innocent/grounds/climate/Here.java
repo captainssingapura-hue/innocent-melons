@@ -1,6 +1,8 @@
 package melons.innocent.grounds.climate;
 
+import hue.captains.singapura.tao.ontology.ValueObject;
 import melons.innocent.core.attributes.Attribute;
+import melons.innocent.core.attributes.Derivation;
 import melons.innocent.core.attributes.Id;
 import melons.innocent.core.attributes.Kind;
 import melons.innocent.core.attributes.Slot;
@@ -62,6 +64,16 @@ public record Here(Source globe) implements Described {
         return its("snow");
     }
 
+    /** What has just fallen as snow, and lies on whatever stands as well as on the ground. */
+    public Attribute fallen() {
+        return its("snow just fallen");
+    }
+
+    /** What the year has given what grows up to the month that it is. */
+    public Attribute soFar() {
+        return its("year so far");
+    }
+
     private Attribute season() {
         return its("season");
     }
@@ -80,14 +92,21 @@ public record Here(Source globe) implements Described {
 
     @Override
     public Map<Attribute, Slot> all() {
-        return Map.of(location(), new Slot(Location.class, new Source.Given()),
-                said(), new Slot(Perhaps.class, new Source.Usual(new Perhaps())),
-                byGlobe(), new Slot(Perhaps.class, globe),
-                climate(), new Slot(Climate.class, new Source.Derived(new FirstOf(List.of(said(), byGlobe())))),
-                season(), only(new Season()), weather(), only(new Weather()), shift(), only(new Shift()),
-                moved(), new Slot(Climate.class, new Source.Derived(new ClimateMoved(climate(), shift()))),
-                warmth(), new Slot(Warmth.class, new Source.Derived(new WarmthOf(moved(), season()))),
-                snow(), new Slot(Snow.class, new Source.Derived(new SnowOf(moved(), season(), weather()))));
+        return Map.ofEntries(Map.entry(location(), new Slot(Location.class, new Source.Given())),
+                Map.entry(said(), new Slot(Perhaps.class, new Source.Usual(new Perhaps()))),
+                Map.entry(byGlobe(), new Slot(Perhaps.class, globe)),
+                Map.entry(climate(), derived(Climate.class, new FirstOf(List.of(said(), byGlobe())))),
+                Map.entry(season(), only(new Season())), Map.entry(weather(), only(new Weather())),
+                Map.entry(shift(), only(new Shift())),
+                Map.entry(moved(), derived(Climate.class, new ClimateMoved(climate(), shift()))),
+                Map.entry(warmth(), derived(Warmth.class, new WarmthOf(moved(), season()))),
+                Map.entry(snow(), derived(Snow.class, new SnowOf(moved(), season(), weather()))),
+                Map.entry(fallen(), derived(Snow.class, new FallenOf(moved(), season(), weather()))),
+                Map.entry(soFar(), derived(YearSoFar.class, new YearSoFarOf(moved(), season()))));
+    }
+
+    private Slot derived(final Class<? extends ValueObject> what, final Derivation by) {
+        return new Slot(what, new Source.Derived(by));
     }
 
     /** Whichever is over it: the only one there is. */

@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * A real place's land by itself on the card, as it is stated while it is walked. Its ground is there from the start and
@@ -106,8 +107,10 @@ final class StatedPlace implements Place {
 
     /** The land's heights as they are {@code stated}. */
     private Restated by(final Stated stated) {
-        return new Restated(real.shape(), real.heights().base(), natural.lines(), stated, sea, new Snowed(new Once<>(
-                () -> climes.snow(stated)), real.heights().base(), stated.raised(), new Settled(real.place().north())));
+        final double base = real.heights().base();
+        final Supplier<Optional<Clime>> clime = new Once<>(() -> climes.of(stated));
+        return new Restated(real.shape(), base, natural.lines(), stated, sea, new Snowed(clime, base, stated.raised(),
+                new Settled(real.place().north())), new Seasoned(clime, base, stated.raised()));
     }
 
     @Override

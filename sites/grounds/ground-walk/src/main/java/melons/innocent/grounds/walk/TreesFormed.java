@@ -6,29 +6,31 @@ import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.plants.mocks.Growing;
+import melons.innocent.plants.mocks.Guise;
+import melons.innocent.plants.mocks.Look;
 import melons.innocent.plants.mocks.PlantMock;
 import melons.innocent.grounds.core.Grown;
 
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Stream;
 
 /**
- * The sorts of tree as they are formed, once each; how far out from its foot one of a sort reaches and how high, at its
- * sort's own size; and what takes a thing that grows from its own frame to where it stands. No card is asked.
+ * The sorts of tree as they are formed, once each in every look that is asked for; how far out from its foot one of a
+ * sort reaches and how high, at its sort's own size; and what takes a thing that grows from its own frame to where it
+ * stands. No card is asked.
  */
 final class TreesFormed {
 
-    private final Map<Growing, List<PlantMock.Part>> parts = new EnumMap<>(Growing.class);
+    private final Map<Guise, List<PlantMock.Part>> parts = new ConcurrentHashMap<>();
     private final Map<Growing, Double> wide = new EnumMap<>(Growing.class);
 
     TreesFormed() {
         Stream.of(Growing.values()).filter(Growing::tree).forEach(sort -> {
-            final List<PlantMock.Part> formed = new PlantMock(sort.sheet()).near();
-            parts.put(sort, formed);
-            wide.put(sort, most(formed, point -> Math.hypot(point.x(), point.z())));
+            wide.put(sort, most(parts(new Guise(sort, new Look())), point -> Math.hypot(point.x(), point.z())));
         });
     }
 
@@ -37,8 +39,9 @@ final class TreesFormed {
                 .orElseThrow();
     }
 
-    List<PlantMock.Part> parts(final Growing sort) {
-        return parts.get(sort);
+    /** What a tree that looks so is made of: its trunk, its crown and whatever lies on that. */
+    List<PlantMock.Part> parts(final Guise tree) {
+        return parts.computeIfAbsent(tree, one -> new PlantMock(one.sheet()).near());
     }
 
     /** How far out from its foot {@code tree} reaches. */

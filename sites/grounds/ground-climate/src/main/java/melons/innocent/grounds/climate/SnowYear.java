@@ -13,14 +13,10 @@ record SnowYear(Climate climate) {
     /** How deep snow is said to be where it lies all year, in centimetres. */
     static final double LASTING = 500;
 
-    private static final double DAYS = 365.25 / Month.ALL;
     /** What melts for each degree of a day over freezing, in millimetres of water: 2 to 6 is usual. */
     private static final double MELTS = 4;
     /** How warm it is when as much falls as snow as does as rain. */
     private static final double SNOWS = 1;
-    /** How far the days of a month are from its mean, in degrees, and what makes a bell's sum of a simple curve. */
-    private static final double SPREAD = 4.5;
-    private static final double BELL = 1.702;
     /** How many centimetres deep a millimetre of water lies, as snow that has settled. */
     private static final double SETTLED = 1 / 3.0;
 
@@ -39,7 +35,7 @@ record SnowYear(Climate climate) {
 
     /** What part of all that falls in a month falls as snow there, from none to one. */
     double asSnow(final Month month, final double high) {
-        return 1 / (1 + Math.exp(-BELL * (SNOWS - warm(month, high)) / SPREAD));
+        return new Days(warm(month, high)).under(SNOWS);
     }
 
     /** What lies after so many months, {@code lying} at the year's beginning; or in the {@code middle} of the last. */
@@ -56,8 +52,8 @@ record SnowYear(Climate climate) {
 
     /** By how much more falls in a month than could melt in it, in millimetres of water; or less. */
     private double change(final Month month, final double high) {
-        final double over = SPREAD / BELL * Math.log1p(Math.exp(BELL * warm(month, high) / SPREAD));
-        return climate.falls().in(month) * asSnow(month, high) - MELTS * DAYS * over;
+        return climate.falls().in(month) * asSnow(month, high) - MELTS * Days.ALL * new Days(warm(month, high)).warmer(
+                0);
     }
 
     private double warm(final Month month, final double high) {

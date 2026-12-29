@@ -1,6 +1,7 @@
 package melons.innocent.grounds.stated;
 
 import melons.innocent.grounds.real.Covering;
+import melons.innocent.grounds.climate.Month;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -48,6 +49,15 @@ class StatedTest {
 
         assertEquals(stated.bearing(), stated.with(Part.RIVERS, true).with(Part.HOUSES, false).bearing());
         assertNotEquals(stated.bearing(), stated.warmer(3).bearing());
+    }
+
+    @Test
+    void freshSnowBearsOnItOnlyInAMonth() {
+        final Stated winter = new Stated().month(Optional.of(new Month(1)));
+
+        assertEquals(new Stated().bearing(), new Stated().fresh(20).bearing());
+        assertNotEquals(winter.bearing(), winter.fresh(20).bearing());
+        assertEquals(0, winter.fresh(20).natural().fresh());
     }
 
     @Test

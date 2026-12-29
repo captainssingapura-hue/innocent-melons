@@ -4,14 +4,17 @@ import com.example.fxsuite.vulkan.space.Vec3;
 
 import java.util.List;
 
-/** The crown of a tree in full leaf, as a few flat faces have it. */
+/** The crown of a tree, as a few flat faces have it. */
 public sealed interface Crown {
 
     /** How high its top is over the tree's foot. */
     double top();
 
-    /** Its leaves. */
+    /** Its leaves; or its boughs, where it has none. */
     Vec3 tint();
+
+    /** The same crown with its leaves so coloured. */
+    Crown tinted(Vec3 leaves);
 
     /**
      * One rounded lump.
@@ -26,6 +29,11 @@ public sealed interface Crown {
         @Override
         public double top() {
             return middle + tall;
+        }
+
+        @Override
+        public Crown tinted(final Vec3 leaves) {
+            return new Round(middle, out, tall, leaves);
         }
     }
 
@@ -44,6 +52,11 @@ public sealed interface Crown {
         @Override
         public double top() {
             return cones.stream().mapToDouble(Cone::top).max().orElse(0);
+        }
+
+        @Override
+        public Crown tinted(final Vec3 leaves) {
+            return new Cones(cones, leaves);
         }
     }
 
@@ -70,6 +83,11 @@ public sealed interface Crown {
         public Ringed {
             rings = List.copyOf(rings);
         }
+
+        @Override
+        public Crown tinted(final Vec3 leaves) {
+            return new Ringed(under, rings, top, leaves);
+        }
     }
 
     /**
@@ -79,5 +97,38 @@ public sealed interface Crown {
      * @param out how far out
      */
     record Ring(double up, double out) {
+    }
+
+    /**
+     * Boughs with no leaves on them, about a stem that goes on from the trunk.
+     *
+     * @param foot   from where up the stem goes on
+     * @param top    how high its point is
+     * @param whorls the boughs, the lowest first
+     * @param tint   their bark
+     */
+    record Boughs(double foot, double top, List<Whorl> whorls, Vec3 tint) implements Crown {
+
+        public Boughs {
+            whorls = List.copyOf(whorls);
+        }
+
+        @Override
+        public Crown tinted(final Vec3 leaves) {
+            return new Boughs(foot, top, whorls, leaves);
+        }
+    }
+
+    /**
+     * Boughs that leave the stem at one height, going round it.
+     *
+     * @param many  how many
+     * @param foot  how high they leave it
+     * @param out   how far out from it their ends are
+     * @param up    and how high
+     * @param thick how thick one is where it leaves it
+     * @param twigs how many twigs each has, as long as the half of it
+     */
+    record Whorl(int many, double foot, double out, double up, double thick, int twigs) {
     }
 }

@@ -51,8 +51,11 @@ public record PlantMock(PlantSheet sheet) {
 
     /** The same of one {@code sized} times as big. */
     public Optional<Umbrella> solid(final double sized) {
-        return sheet instanceof PlantSheet.Standing(final PlantSheet.Trunk trunk, final Crown crown)
-                ? Optional.of(new Plain(new Bounds(new Spot(-trunk.out() * sized, -UNDER, -trunk.out() * sized),
-                        new Spot(trunk.out() * sized, trunk.met() * sized, trunk.out() * sized)))) : Optional.empty();
+        if (sheet instanceof PlantSheet.Standing tree) {
+            final double out = tree.trunk().out() * sized;
+            return Optional.of(new Plain(new Bounds(new Spot(-out, -UNDER, -out), new Spot(out, tree.trunk().met()
+                    * sized, out))));
+        }
+        return Optional.empty();
     }
 }

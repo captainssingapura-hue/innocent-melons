@@ -10,12 +10,12 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.view.Plane;
-import melons.innocent.plants.mocks.Growing;
+import melons.innocent.plants.mocks.Guise;
 import melons.innocent.grounds.core.Grown;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -85,13 +85,13 @@ final class WoodBake {
         return new Order(of.toString(), view, size, worn.facts(), WoodGround.REACH, false);
     }
 
-    /** What is baked: the ground, and each part of each sort of tree wherever one stands. */
+    /** What is baked: the ground, and each part of each sort of tree, as it looks, wherever one stands. */
     List<Stood> pieces() {
         final List<Stood> pieces = new ArrayList<>(ground.pieces(surfaced));
         final Mat4 stands = new Mat4(view.middle());
         final Mat4 back = new Mat4(view.middle().times(-1));
-        final Map<Growing, List<Mat4>> placed = new EnumMap<>(Growing.class);
-        trees.forEach(tree -> placed.computeIfAbsent(tree.sort(), sort -> new ArrayList<>()).add(back.times(formed
+        final Map<Guise, List<Mat4>> placed = new LinkedHashMap<>();
+        trees.forEach(tree -> placed.computeIfAbsent(tree.guise(), as -> new ArrayList<>()).add(back.times(formed
                 .placed(tree))));
         final Surface render = surfaced.of(new Materials.Render());
         placed.forEach((sort, copies) -> formed.parts(sort).forEach(part -> pieces.add(new Stood(render, part.tint(),

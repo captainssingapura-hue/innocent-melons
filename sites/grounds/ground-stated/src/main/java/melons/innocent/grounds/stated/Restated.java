@@ -27,9 +27,10 @@ import java.util.function.Supplier;
  * @param stated  what is stated
  * @param sea     where a sea would reach; asked only where one is stated
  * @param snowed  the snow of the month that is stated; asked only where one is
+ * @param trees   how its trees look in that month
  */
 public record Restated(Heights heights, double base, Covering natural, Stated stated,
-                       Supplier<Sea> sea, Snowed snowed) implements Heights {
+                       Supplier<Sea> sea, Snowed snowed, Seasoned trees) implements Heights {
 
     /** How much upward ground must face for snow to lie on it, for trees to stand, and for anything finer than rock. */
     private static final double SNOW_LIES = 0.62;
@@ -68,7 +69,7 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
 
     /** How much upward the land faces at a spot. */
     double upward(final double across, final double along) {
-        return Snowed.facing(heights, across, along).up();
+        return snowed.facing(heights, across, along).up();
     }
 
     @Override
@@ -167,9 +168,9 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
         return !under(foot.across(), foot.along(), foot.up());
     }
 
-    /** As many of {@code all} as grow still. */
+    /** As many of {@code all} as grow still, each as it looks now. */
     public List<Grown> growing(final List<Grown> all) {
-        return all.stream().filter(this::stays).toList();
+        return all.stream().filter(this::stays).map(trees::now).toList();
     }
 
     /** As many of {@code all} as stand still. */

@@ -13,14 +13,16 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.plants.mocks.Growing;
+import melons.innocent.plants.mocks.Guise;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Woods;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * The trees near the eye of a land whose woods are known, every one a copy of its sort where it stands: the trees of
@@ -30,8 +32,8 @@ final class Stands implements AutoCloseable {
 
     private static final double METRE = 100;
 
-    /** The trees of a block on the card, by their sort, and where the block's middle is. */
-    record Stand(Map<Growing, Copies> trees, double across, double along) implements AutoCloseable {
+    /** The trees of a block on the card, by what they look like, and where the block's middle is. */
+    record Stand(Map<Guise, Copies> trees, double across, double along) implements AutoCloseable {
 
         /** How many trees they are. */
         int count() {
@@ -49,7 +51,7 @@ final class Stands implements AutoCloseable {
     private final Looks looks;
     private final TreesFormed formed = new TreesFormed();
     private final double shadows = new Reach().shadows() * METRE;
-    private final Map<Growing, Whole> wholes = new EnumMap<>(Growing.class);
+    private final Map<Guise, Whole> wholes = new LinkedHashMap<>();
 
     Stands(final Card card, final Laid laid) {
         this.card = card;
@@ -57,21 +59,21 @@ final class Stands implements AutoCloseable {
         this.looks = new Looks(card, laid);
     }
 
-    /** Has every sort of tree on the card beforehand, so that nothing waits for it once the first are to be drawn. */
+    /**
+     * Has every sort of tree in all its looks on the card beforehand, so that nothing waits for it once the first are
+     * to be drawn.
+     */
     void readied() {
-        for (final Growing sort : Growing.values()) {
-            if (sort.tree()) {
-                wholes.computeIfAbsent(sort, this::whole);
-            }
-        }
+        Stream.of(Growing.values()).filter(Growing::tree).flatMap(sort -> sort.guises().stream()).forEach(
+                tree -> wholes.computeIfAbsent(tree, this::whole));
     }
 
-    /** Where every tree of a block stands, by its sort. No card is asked. */
-    Map<Growing, List<Mat4>> standing(final Relief land, final Woods woods, final Block block) {
+    /** Where every tree of a block stands, by what it looks like. No card is asked. */
+    Map<Guise, List<Mat4>> standing(final Relief land, final Woods woods, final Block block) {
         final double half = block.size() / 2;
-        final Map<Growing, List<Mat4>> trees = new EnumMap<>(Growing.class);
+        final Map<Guise, List<Mat4>> trees = new LinkedHashMap<>();
         woods.standing(block.across() + half, block.along() + half, half, land::high).stream().filter(tree -> in(block,
-                tree.foot())).forEach(tree -> trees.computeIfAbsent(tree.sort(), sort -> new ArrayList<>()).add(formed
+                tree.foot())).forEach(tree -> trees.computeIfAbsent(tree.guise(), as -> new ArrayList<>()).add(formed
                         .placed(tree)));
         return trees;
     }
@@ -82,11 +84,11 @@ final class Stands implements AutoCloseable {
     }
 
     /** A block's trees put on the card; nothing, where it has none. On the card's thread. */
-    Optional<Stand> put(final Map<Growing, List<Mat4>> trees, final Block block) {
+    Optional<Stand> put(final Map<Guise, List<Mat4>> trees, final Block block) {
         if (trees.isEmpty()) {
             return Optional.empty();
         }
-        final Map<Growing, Copies> copies = new EnumMap<>(Growing.class);
+        final Map<Guise, Copies> copies = new LinkedHashMap<>();
         trees.forEach((sort, all) -> {
             wholes.computeIfAbsent(sort, this::whole);
             copies.put(sort, card.copies(laid, all.size()).filled(all.stream().map(laid::copied).toList()));
@@ -94,8 +96,8 @@ final class Stands implements AutoCloseable {
         return Optional.of(new Stand(copies, block.across() + block.size() / 2, block.along() + block.size() / 2));
     }
 
-    private Whole whole(final Growing sort) {
-        return new Whole(card, laid, formed.parts(sort).stream().map(part -> new Whole.Piece(looks.of(new Surfaced().of(
+    private Whole whole(final Guise tree) {
+        return new Whole(card, laid, formed.parts(tree).stream().map(part -> new Whole.Piece(looks.of(new Surfaced().of(
                 new Materials.Render())), part.tint(), part.mesh(), new Mat4())).toList());
     }
 

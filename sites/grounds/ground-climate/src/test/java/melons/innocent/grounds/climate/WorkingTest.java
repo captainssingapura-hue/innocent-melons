@@ -90,6 +90,23 @@ class WorkingTest {
     }
 
     @Test
+    void whatHasJustFallenIsToldApartFromWhatLay() {
+        final Leaves winter = in(1);
+        final Resolved none = working.of(winter);
+        final Resolved fresh = working.of(winter.with(new Weather().fresh(), new Fresh(20)));
+        assertEquals(0, none.value(working.ask(here.fallen()), Snow.class).orElseThrow().at(2_000), 1e-9);
+        assertEquals(20, fresh.value(working.ask(here.fallen()), Snow.class).orElseThrow().at(2_000), 1);
+    }
+
+    @Test
+    void howTheYearHasBeenGoesByTheClimateAsItIsShifted() {
+        final YearSoFar may = working.of(in(5)).value(working.ask(here.soFar()), YearSoFar.class).orElseThrow();
+        final YearSoFar warmer = working.of(in(5).with(new Shift().warmer(), new Warmer(3))).value(working.ask(here
+                .soFar()), YearSoFar.class).orElseThrow();
+        assertTrue(warmer.warmth().at(500) > may.warmth().at(500));
+    }
+
+    @Test
     void whatComesOutTheSameIsEqual() {
         assertEquals(snow(in(1)), snow(in(1).with(here.said(), new Perhaps(mild))));
         assertNotEquals(snow(in(1)), snow(in(2)));
