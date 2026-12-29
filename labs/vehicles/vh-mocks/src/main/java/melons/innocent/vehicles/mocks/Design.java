@@ -68,7 +68,7 @@ public enum Design {
         }
     },
     /** Three quarters of a ton, four doors and a short bed. */
-    HEAVY_PICKUP("Heavy pickup",
+    HEAVY_PICKUP("Heavy crew-cab pickup",
             "Four doors and a short bed on a ladder frame, every wheel driven, a live axle at either end.") {
         @Override
         public Proxy proxy() {
