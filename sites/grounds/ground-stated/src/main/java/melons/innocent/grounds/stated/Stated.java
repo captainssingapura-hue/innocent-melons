@@ -83,6 +83,12 @@ public record Stated(Optional<Double> sea, boolean follows, double warmer, Optio
         return new Stated(sea, follows, warmer, snow, trees, month, month.isPresent() ? fresh : 0, Set.of());
     }
 
+    /** As much of it as bears on its still waters: where the sea stands, and what freezes them. */
+    Stated icing() {
+        final Stated none = new Stated().sea(sea).with(Part.GROWTH, false);
+        return month.isEmpty() ? none : none.follows(follows).warmer(warmer).month(month).fresh(fresh);
+    }
+
     /** The land as it is of itself, with the parts of it there that are there now. */
     public Stated natural() {
         final Stated none = new Stated();

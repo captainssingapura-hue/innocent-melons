@@ -280,6 +280,10 @@ What is trodden under a wood's trees: fallen leaves, needles and twigs over dark
 
 Snow lying on the ground as it fell: white and matt, bluer where the wind has packed it, with a few crystals that catch the light.
 
+## Ice
+
+Ice on still water with no snow on it: pale grey blue, darker where it is clear, whiter where air or frost is in it.
+
 ## Bodily
 
 What a human body is made of.

@@ -107,6 +107,18 @@ class WorkingTest {
     }
 
     @Test
+    void iceGoesByTheMonthAndByTheClimateAsItIsShifted() {
+        final Ice january = ice(in(1));
+        assertTrue(january.at(500, 3) > 0 && january.at(500, 3) > ice(in(1).with(new Shift().warmer(), new Warmer(2)))
+                .at(500, 3));
+        assertEquals(0, ice(in(7)).at(500, 3));
+    }
+
+    private Ice ice(final Leaves of) {
+        return working.of(of).value(working.ask(here.ice()), Ice.class).orElseThrow();
+    }
+
+    @Test
     void whatComesOutTheSameIsEqual() {
         assertEquals(snow(in(1)), snow(in(1).with(here.said(), new Perhaps(mild))));
         assertNotEquals(snow(in(1)), snow(in(2)));

@@ -1,5 +1,6 @@
 package melons.innocent.grounds.stated;
 
+import com.example.fxsuite.texture.materials.Material;
 import com.example.fxsuite.texture.materials.Materials;
 import com.example.fxsuite.texture.materials.Surfaced;
 import com.example.fxsuite.vulkan.bake.Gallery;
@@ -19,6 +20,7 @@ import melons.innocent.grounds.walk.Reach;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -47,28 +49,36 @@ final class Parts implements AutoCloseable {
 
     /**
      * Those of {@code real}, whose land is {@code land}, worked out on {@code workers}; {@code by} says how it is
-     * covered as anything is stated, and {@code reached} where a sea would come. Where the land is {@code wooded}, all
+     * covered as anything is stated, {@code icing} what of its lakes is frozen, and {@code reached} where a sea would
+     * come. Where the land is {@code wooded}, all
      * that grows is drawn with its ground and is none of these.
      */
     Parts(final Card card, final Laid laid, final RealLand real, final Relief land, final Executor workers,
-          final Function<Stated, Restated> by, final Supplier<Sea> reached, final boolean wooded) {
+          final Function<Stated, Restated> by, final Function<Stated, Icing> icing, final Supplier<Sea> reached,
+          final boolean wooded) {
         this.looks = new Looks(card, laid);
         this.gallery = new Gallery(card);
-        final Looked water = looks.of(new Surfaced().of(new Materials.LakeWater()));
+        final Surfaced surfaced = new Surfaced();
+        final Map<Material, Looked> tops = new HashMap<>();
+        for (final Material top : List.of(new Materials.LakeWater(), new Materials.Ice(), new Materials.Snow())) {
+            tops.put(top, looks.of(surfaced.of(top)));
+        }
+        final Looked water = tops.get(new Materials.LakeWater());
         final double base = real.heights().base();
         this.sea = new Layer<>(workers, reached, (where, stands) -> new Waters.Formed(new SeaSheet(where, (stands - base)
                 * 100).mesh(), (stands - base) * 100, water), formed -> new Waters(card, laid, formed, formed.prepared()
                 .triangles() == 0 ? "it reaches nowhere here" : "there"), 0);
         final Still still = new Still(land);
-        final Function<Waters.Formed, Drawn> wet = formed -> new Waters(card, laid, formed, formed.waters() + " sheets");
+        final Function<Waters.Formed, Drawn> wet = formed -> new Waters(card, laid, formed, formed.said());
         layers.put(Part.LAKES, new Layer<List<Still.Lying>, Stated, Waters.Formed>(workers, () -> {
             final List<Still.Lying> all = new ArrayList<>(still.pools());
             all.addAll(still.outside(real.heights().standing(land::high)));
             return all;
-        }, (all, stated) -> new Waters.Formed(by.apply(stated).lying(all), water), wet, STILL));
+        }, (all, stated) -> new Waters.Formed(icing.apply(stated).on(by.apply(stated).lying(all)), tops), wet, STILL));
+        // running water is taken to stay open
         layers.put(Part.RIVERS, new Layer<List<Still.Lying>, Stated, Waters.Formed>(workers, () -> still.outside(real
-                .heights().running(land::high)), (all, stated) -> new Waters.Formed(by.apply(stated).lying(all), water),
-                wet, STILL));
+                .heights().running(land::high)), (all, stated) -> new Waters.Formed(by.apply(stated).lying(all)
+                .stream().map(Iced::new).toList(), tops), wet, STILL));
         layers.put(Part.HOUSES, new Layer<List<Housed>, Stated, List<Housed>>(workers, () -> real.shape().houses(
                 land::high), (all, stated) -> by.apply(stated).standing(all), all -> new Houses(new HousesDrawn(card,
                 laid, all), all), STILL));
@@ -84,7 +94,7 @@ final class Parts implements AutoCloseable {
         sea.tended(stated.sea().isPresent(), stated.sea().orElse(of.lowest()), at);
         final Stated wetted = new Stated().sea(stated.sea());
         layers.forEach((part, layer) -> layer.tended(stated.shown().contains(part) && of.offered().contains(part),
-                part == Part.GROWTH ? stated.bearing() : wetted, at));
+                part == Part.GROWTH ? stated.bearing() : part == Part.LAKES ? stated.icing() : wetted, at));
         shown().forEach(one -> one.readied(camera));
     }
 
@@ -105,6 +115,12 @@ final class Parts implements AutoCloseable {
     List<Housed> housed() {
         return layers.get(Part.HOUSES).shown().filter(Houses.class::isInstance).map(one -> ((Houses) one).all()).orElse(
                 List.of());
+    }
+
+    /** The lakes that are there now and are walked on. */
+    List<Iced> frozen() {
+        return layers.get(Part.LAKES).shown().filter(Waters.class::isInstance).map(one -> ((Waters) one).waters()
+                .stream().filter(Iced::bears).toList()).orElse(List.of());
     }
 
     boolean settled() {

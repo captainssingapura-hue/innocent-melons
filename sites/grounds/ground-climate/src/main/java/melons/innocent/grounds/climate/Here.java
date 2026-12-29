@@ -69,6 +69,11 @@ public record Here(Source globe) implements Described {
         return its("snow just fallen");
     }
 
+    /** How thick ice is on still water in the month that it is. */
+    public Attribute ice() {
+        return its("ice");
+    }
+
     /** What the year has given what grows up to the month that it is. */
     public Attribute soFar() {
         return its("year so far");
@@ -102,6 +107,7 @@ public record Here(Source globe) implements Described {
                 Map.entry(warmth(), derived(Warmth.class, new WarmthOf(moved(), season()))),
                 Map.entry(snow(), derived(Snow.class, new SnowOf(moved(), season(), weather()))),
                 Map.entry(fallen(), derived(Snow.class, new FallenOf(moved(), season(), weather()))),
+                Map.entry(ice(), derived(Ice.class, new IceOf(moved(), season()))),
                 Map.entry(soFar(), derived(YearSoFar.class, new YearSoFarOf(moved(), season()))));
     }
 

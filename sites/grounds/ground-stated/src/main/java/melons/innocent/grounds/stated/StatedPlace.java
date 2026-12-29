@@ -10,15 +10,9 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.motion.Motion;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.core.scene.Changes;
-import melons.innocent.core.scene.Frame;
-import melons.innocent.core.scene.Scene;
-import melons.innocent.core.scene.Umbrella;
-import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.real.Settled;
 import melons.innocent.grounds.walk.Edge;
-import melons.innocent.grounds.walk.HousesInScene;
 import melons.innocent.grounds.walk.LandPlace;
 import melons.innocent.grounds.walk.Stacked;
 import melons.innocent.grounds.works.Opened;
@@ -47,7 +41,7 @@ final class StatedPlace implements Place {
 
     private final RealLand real;
     private final Stacked land;
-    private final InScene setting;
+    private final Standing standing;
     private final Natural natural;
     private final Climes climes;
     private final Stating stating;
@@ -66,10 +60,8 @@ final class StatedPlace implements Place {
     private Optional<Double> began = Optional.empty();
     private Optional<Double> took = Optional.empty();
     private Optional<Shares> come = Optional.empty();
-    /** What was stated when the trees in the scene were put there; nothing, where none are. */
-    private Optional<Stated> planted = Optional.empty();
-    /** The stand-in houses that are in the scene. */
-    private List<Housed> housed = List.of();
+    /** Where whoever goes about in it is; nothing, until that has been told. */
+    private Optional<Spot> observer = Optional.empty();
     private long pictures;
 
     /**
@@ -80,23 +72,23 @@ final class StatedPlace implements Place {
                 final Climes climes, final Stating stating) {
         this.real = real;
         this.land = opened.composed().sited().land();
-        this.setting = opened.setting();
+        this.standing = new Standing(opened.setting(), stated -> land.having(by(stated)).trees());
         this.natural = natural;
         this.climes = climes;
         this.stating = stating;
-        this.edge = new Edge(land, setting);
+        this.edge = new Edge(land, opened.setting());
         this.sea = new Once<>(() -> new Sea(land.relief()::high, land.relief().side(), land.relief().deep(), land
                 .relief().apart()));
         this.shares = new Later<>(workers, stated -> new Shares(land.relief(), by(stated)), STILL);
         try {
             ground = new LandPlace(card, laid, land, Optional.of(opened.walking()), opened.base().said(), Optional.of(
                     edge), opened.base().called());
-            parts = new Parts(card, laid, real, land.relief(), workers, this::by, sea, ground.wooded());
+            parts = new Parts(card, laid, real, land.relief(), workers, this::by, this::icing, sea, ground.wooded());
         } catch (final RuntimeException refused) {
             close();
             throw refused;
         }
-        planted(standing());
+        standing.planted(trees());
         stating.began(natural);
     }
 
@@ -111,6 +103,11 @@ final class StatedPlace implements Place {
         final Supplier<Optional<Clime>> clime = new Once<>(() -> climes.of(stated));
         return new Restated(real.shape(), base, natural.lines(), stated, sea, new Snowed(clime, base, stated.raised(),
                 new Settled(real.place().north())), new Seasoned(clime, base, stated.raised()));
+    }
+
+    /** Its lakes' ice as they are {@code stated}. */
+    private Icing icing(final Stated stated) {
+        return new Icing(() -> climes.of(stated), real.heights().base(), stated.raised());
     }
 
     @Override
@@ -130,8 +127,9 @@ final class StatedPlace implements Place {
     }
 
     @Override
-    public void moving(final Motion observer) {
-        ground.moving(observer);
+    public void moving(final Motion going) {
+        observer = Optional.of(going.at());
+        ground.moving(going);
     }
 
     @Override
@@ -150,20 +148,12 @@ final class StatedPlace implements Place {
         loaded(camera);
     }
 
-    /** What the run's steps go by: the trees and the houses that are to be seen stand in the scene, and no others. */
+    /** What the run's steps go by: the trees, houses and ice that are to be seen are in the scene, and no others. */
     @Override
     public void begun(final Camera camera) {
-        if (!planted.equals(standing())) {
-            planted(standing());
-        }
-        if (!housed.equals(parts.housed())) {
-            housed = parts.housed();
-            final Scene scene = setting.scene();
-            final Changes cleared = scene.things().containsKey(HousesInScene.NAME) ? scene.changes().gone(
-                    HousesInScene.NAME) : scene.changes();
-            setting.become((housed.isEmpty() ? cleared : cleared.rooted(HousesInScene.NAME, new HousesInScene(housed),
-                    new Frame(new Spot(0, 0, 0)))).scene());
-        }
+        standing.planted(trees());
+        standing.housed(parts.housed());
+        standing.iced(parts.frozen(), observer);
         ground.begun(camera);
     }
 
@@ -171,20 +161,9 @@ final class StatedPlace implements Place {
      * What was stated of the trees that are to be seen: those of the land's woods come with its ground, as that is
      * covered; else they are what grows on it, a part of it that may be there or not.
      */
-    private Optional<Stated> standing() {
+    private Optional<Stated> trees() {
         return real.shape().woods().isPresent() ? Optional.of(covered) : parts.grown().map(
                 stated -> stated.with(Part.GROWTH, true));
-    }
-
-    private void planted(final Optional<Stated> as) {
-        planted = as;
-        Changes changes = setting.scene().changes();
-        if (setting.scene().things().containsKey(Stacked.TREES)) {
-            changes = changes.gone(Stacked.TREES);
-        }
-        final Optional<Umbrella> trees = as.flatMap(stated -> land.having(by(stated)).trees());
-        setting.become((trees.isPresent() ? changes.rooted(Stacked.TREES, trees.get(), new Frame(new Spot(0, 0, 0)))
-                : changes).scene());
     }
 
     @Override
