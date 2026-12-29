@@ -36,11 +36,21 @@ public record UsualVehicles() {
 
     /** Those that are not the usual of their kind, and have no model yet. */
     public List<Entry> designs() {
+        return Stream.concat(driven(), drawn()).toList();
+    }
+
+    private Stream<Entry> drawn() {
+        return Stream.of(Drawn.values()).map(one -> new Entry(one.title().toLowerCase(Locale.ROOT), new Named<>(one
+                .kind(), one.title()), one.about()).giving(Gives.SHEET, Sheet.class, one::sheet).giving(Gives.MOCK, Mock
+                        .class, one::mock).giving(Gives.SOLID, Umbrella.class, () -> one.mock().solid()));
+    }
+
+    private Stream<Entry> driven() {
         return Stream.of(Design.values()).map(design -> new Entry(design.title().toLowerCase(Locale.ROOT), new Named<>(
                 design.proxy().kind(), design.title()), design.about()).giving(Gives.SHEET, Sheet.class, () -> design
                         .proxy().sheet()).giving(Gives.MOCK, Mock.class, () ->
                                 design.proxy().mock()).giving(Gives.SOLID, Umbrella.class, () ->
-                                        design.proxy().mock().solid())).toList();
+                                        design.proxy().mock().solid()));
     }
 
     /** {@code design} giving that sheet for its own, and the mock made to it. */

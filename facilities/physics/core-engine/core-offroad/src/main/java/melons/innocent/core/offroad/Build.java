@@ -3,6 +3,7 @@ package melons.innocent.core.offroad;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Leaning;
 import melons.innocent.core.vehicles.Power;
+import melons.innocent.core.vehicles.Rotary;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,10 +23,12 @@ import java.util.Optional;
  * @param low     whether it has a low range, and its driven wheels made to turn as one in it
  * @param reach   how far from its middle anything of it reaches
  * @param leaning how whoever rides it leans it, if its wheels are in one line
+ * @param steadied whether its engine is held back as soon as the wheels it turns slide any way at all
+ * @param rotary  what it flies by, if it flies too
  */
 public record Build(double mass, Spot middle, Spot turning, List<Corner> corners,
                     melons.innocent.core.collision.Body fills, List<Spot> feelers, double grip, Power power,
-                    boolean low, double reach, Optional<Leaning> leaning) {
+                    boolean low, double reach, Optional<Leaning> leaning, boolean steadied, Optional<Rotary> rotary) {
 
     /** The density of the air, in kilograms a cubic metre. */
     static final double AIR = 1.2;

@@ -40,6 +40,7 @@ public record Sheets() {
             case Vehicles.SidecarOutfit outfit -> new OnRoads().sidecarOutfit();
             case Vehicles.Boat boat -> new Elsewhere().boat();
             case Vehicles.TiltRotor rotors -> new Elsewhere().tiltRotor();
+            case Vehicles.Gyroplane gyroplane -> new Aloft().gyroplane();
             default -> throw new IllegalArgumentException(kind.title() + " is no kind of vehicle");
         };
     }

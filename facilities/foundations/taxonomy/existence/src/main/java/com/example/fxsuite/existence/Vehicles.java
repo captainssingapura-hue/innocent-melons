@@ -25,8 +25,8 @@ public final class Vehicles {
     /** The tree, read once from its leaves. */
     public static final Taxonomy TREE = new Taxonomy("vehicles", new Vehicle(), List.of(new RoadCar(),
             new OffRoadCar(), new MicroVan(), new Truck(), new Bus(), new FarmTractor(), new Quad(), new Trike(),
-            new SidecarOutfit(), new Trailer(), new Motorcycle(), new Tracked(), new Boat(), new TiltRotor()),
-                    Meanings.INSTANCE.beside(Vehicles.class));
+            new SidecarOutfit(), new Trailer(), new Motorcycle(), new Tracked(), new Boat(), new TiltRotor(), new
+                    Gyroplane()), Meanings.INSTANCE.beside(Vehicles.class));
 
     /** The root. What carries people or goods about. */
     public record Vehicle() implements L0 {
@@ -57,4 +57,5 @@ public final class Vehicles {
     public record Boat() implements Leaf<OnWater> { public OnWater parent() { return new OnWater(); } }
     public record InAir() implements L1<Vehicle> { public Vehicle parent() { return new Vehicle(); } }
     public record TiltRotor() implements Leaf<InAir> { public InAir parent() { return new InAir(); } }
+    public record Gyroplane() implements Leaf<InAir> { public InAir parent() { return new InAir(); } }
 }

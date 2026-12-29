@@ -40,6 +40,57 @@ public enum Design {
             return proxy(new Vehicles.OffRoadCar(), new Smalls().buggy(), UsualUnit.BUGGY, new Spot(0, 0.6, -2.62),
                     new Spot(-0.27, 1.26, -1.2));
         }
+    },
+    /** One that draws a trailer, its engine under a bonnet. */
+    AMERICAN_TRACTOR("American road tractor",
+            "A long bonnet, a cab with a bed in it, and a fifth wheel over two driven axles.") {
+        @Override
+        public Proxy proxy() {
+            return proxy(new Vehicles.Truck(), new Haulers().americanTractor(), UsualUnit.AMERICAN_HAULER, new Spot(0,
+                    1.1, 0.05), new Spot( -0.52, 2.36, -1.14));
+        }
+    },
+    /** The same truck, longer, with a body of its own. */
+    AMERICAN_TRUCK("American rigid truck", "The same bonnet and a day's cab, with a body of 24 ft behind.") {
+        @Override
+        public Proxy proxy() {
+            return proxy(new Vehicles.Truck(), new Haulers().americanTruck(), UsualUnit.AMERICAN_HAULER, new Spot(0,
+                    1.1, 0.05), new Spot( -0.52, 2.36, -1.14));
+        }
+    },
+    /** One that draws a trailer, its cab over its engine. */
+    EUROPEAN_TRACTOR("European road tractor",
+            "A tall flat-fronted cab over its engine, and a fifth wheel over one driven axle.") {
+        @Override
+        public Proxy proxy() {
+            return proxy(new Vehicles.Truck(), new Haulers().europeanTractor(), UsualUnit.EUROPEAN_HAULER, new Spot(0,
+                    1, -0.2), new Spot(-0.62, 2.5, 0.5));
+        }
+    },
+    /** Three quarters of a ton, four doors and a short bed. */
+    HEAVY_PICKUP("Heavy crew-cab pickup",
+            "Four doors and a short bed on a ladder frame, every wheel driven, a live axle at either end.") {
+        @Override
+        public Proxy proxy() {
+            return proxy(new Vehicles.OffRoadCar(), new HeavyDuty().pickup(), UsualUnit.HEAVY_PICKUP, new Spot(0, 0.95,
+                    0.1), new Spot( -0.44, 1.76, -1.5));
+        }
+    },
+    /** A ton and more, on six wheels. */
+    DUALLY("Dual-wheel pickup", "The same with a long bed, over two wheels at either end of its back axle.") {
+        @Override
+        public Proxy proxy() {
+            return proxy(new Vehicles.OffRoadCar(), new HeavyDuty().dually(), UsualUnit.HEAVY_PICKUP, new Spot(0, 0.95,
+                    0.1), new Spot( -0.44, 1.76, -1.5));
+        }
+    },
+    /** A city's bus with a floor over the first. */
+    DOUBLE_DECKER("Double-deck bus", "A city's bus on three axles with a second floor over all of the first.") {
+        @Override
+        public Proxy proxy() {
+            return proxy(new Vehicles.Bus(), new Heavy().doubleDecker(), UsualUnit.BUS, new Spot(0, 0.8, -8.4), new
+                    Spot( -0.65, 1.9, 1.75));
+        }
     };
 
     private final String title;

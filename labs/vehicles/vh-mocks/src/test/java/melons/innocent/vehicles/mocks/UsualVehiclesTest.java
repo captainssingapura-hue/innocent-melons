@@ -37,6 +37,7 @@ class UsualVehiclesTest {
         final Map<String, Mock> all = new TreeMap<>();
         Vehicles.TREE.leaves().forEach(kind -> all.put(kind.title(), new Mock(kind, sheets.of(kind))));
         Stream.of(Design.values()).forEach(design -> all.put(design.title(), design.proxy().mock()));
+        Stream.of(Drawn.values()).forEach(one -> all.put(one.title(), one.mock()));
         return all;
     }
 

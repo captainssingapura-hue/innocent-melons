@@ -3,6 +3,7 @@ package melons.innocent.demos.roads.ride;
 import com.example.fxsuite.existence.Vehicles;
 
 import melons.innocent.vehicles.mocks.Design;
+import melons.innocent.vehicles.mocks.Drawn;
 
 import java.util.Locale;
 
@@ -34,6 +35,16 @@ record CarAsked() {
             case "cargo-trike" -> new UsualVehicle(Design.CARGO_TRIKE.proxy());
             case "rickshaw" -> new UsualVehicle(Design.RICKSHAW.proxy());
             case "buggy" -> new UsualVehicle(Design.BUGGY.proxy());
+            case "heavy-pickup" -> new UsualVehicle(Design.HEAVY_PICKUP.proxy());
+            case "dually" -> new UsualVehicle(Design.DUALLY.proxy());
+            case "double-decker" -> new UsualVehicle(Design.DOUBLE_DECKER.proxy());
+            case "american-truck" -> new UsualVehicle(Design.AMERICAN_TRUCK.proxy());
+            case "american-tractor" -> new UsualVehicle(Design.AMERICAN_TRACTOR.proxy());
+            case "european-tractor" -> new UsualVehicle(Design.EUROPEAN_TRACTOR.proxy());
+            case "american-semi" -> new WithTrailer(Design.AMERICAN_TRACTOR, Drawn.AMERICAN_TRAILER);
+            case "european-semi" -> new WithTrailer(Design.EUROPEAN_TRACTOR, Drawn.EUROPEAN_TRAILER);
+            case "truck-and-trailer" -> new WithTrailer(Design.AMERICAN_TRUCK, Drawn.DECK_TRAILER);
+            case "gyroplane" -> new UsualVehicle(new Vehicles.Gyroplane());
             default -> car(asked);
         };
     }

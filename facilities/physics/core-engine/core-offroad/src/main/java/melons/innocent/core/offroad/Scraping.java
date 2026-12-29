@@ -12,8 +12,6 @@ final class Scraping {
 
     /** How hard bodywork rubs, as a share of how hard it is pushed. */
     private static final double RUBS = 0.5;
-    /** How often all of them are gone over in a step, each putting right what the others did. */
-    private static final int OVER = 8;
     /** How much of what it is in too deep it is let out in a step, how fast at most, and how deep it may be. */
     private static final double OUT = 0.1;
     private static final double FASTEST = 1;
@@ -78,12 +76,18 @@ final class Scraping {
         this.touches = met.stream().map(Touch::new).toList();
     }
 
-    /** A step of {@code seconds}: {@code body} kept out of all it met. */
-    void kept(final Body body, final double seconds) {
+    /** A step begun, {@code body} where it is. */
+    void begun(final Body body) {
         touches.forEach(touch -> touch.begun(body));
-        for (int time = 0; time < OVER; time++) {
-            touches.forEach(touch -> touch.struck(body, seconds));
-        }
+    }
+
+    /** {@code body} kept out of all it met, one after another: gone over again, for each undoes some of the others. */
+    void struck(final Body body, final double seconds) {
+        touches.forEach(touch -> touch.struck(body, seconds));
+    }
+
+    /** The step of {@code seconds} ended, and what it came to told. */
+    void ended(final double seconds) {
         int now = 0;
         for (final Touch touch : touches) {
             now += touch.pushed > 0 ? 1 : 0;

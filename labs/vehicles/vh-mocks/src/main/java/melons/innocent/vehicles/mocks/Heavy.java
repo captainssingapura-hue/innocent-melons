@@ -56,6 +56,26 @@ record Heavy() {
                         new Block(Block.Sort.UNDER, "roof", 2.55, 2.8, 3.05, -9.3, 2.7)));
     }
 
+    /**
+     * A bus with a second floor over all of the first, for more to ride along no more of the street: three axles, the
+     * middle one driven.
+     */
+    Sheet doubleDecker() {
+        final Tyre tyre = new Tyre(0.48, 0.285);
+        final Springs air = new Springs(Springs.Hung.TOGETHER, 280_000, 130_000, 0.08, 0.08);
+        return new Sheet(new Weight(16_500, 1.25, 25_500, 1.6), new Carried.OnWheels(List.of(
+                new Axle(0, 2.12, tyre, new Springs(Springs.Hung.TOGETHER, 210_000, 110_000, 0.08, 0.08))
+                        .steered(Math.toRadians(50)),
+                new Axle(5.75, 1.86, tyre, air).twinned(TWIN).driven(false), new Axle(7.1, 2.12, tyre, air)), 0.3,
+                new Handling(0.75, 0.1, 0.5, 7, 0.6, 2, 6, 0.25), false),
+                Optional.of(new Power(230_000, 1.7, 7.5, 0.007).upTo(20)), List.of(
+                        new Block(Block.Sort.BODY, "body", 2.55, 0.3, 1.18, -9.25, 2.7),
+                        new Block(Block.Sort.CABIN, "saloon", 2.5, 1.18, 2.2, -9.15, 2.6),
+                        new Block(Block.Sort.UNDER, "waist", 2.55, 2.2, 2.86, -9.25, 2.7),
+                        new Block(Block.Sort.LOAD, "upper saloon", 2.5, 2.86, 3.96, -9.15, 2.6),
+                        new Block(Block.Sort.UNDER, "roof", 2.55, 3.96, 4.32, -9.25, 2.7)));
+    }
+
     /** One that is drawn by its front: three axles under its back, a box on it; its nought under its hitch. */
     Sheet trailer() {
         final Tyre tyre = new Tyre(0.507, 0.29);
@@ -63,8 +83,8 @@ record Heavy() {
         return new Sheet(new Weight(6_500, 1.2, 34_000, 2.1), new Carried.OnWheels(List.of(
                 new Axle(6.4, 1.84, tyre, air).twinned(TWIN), new Axle(7.7, 1.84, tyre, air).twinned(TWIN),
                 new Axle(9, 1.84, tyre, air).twinned(TWIN)), 0.3, new Handling(0.7, 0.1, 0, 5, 0.5, 2, 6, 0.25),
-                false, Optional.empty(), List.of(new Hitch(0, 1.15, false))), Optional.empty(), List.of(
-                        new Block(Block.Sort.UNDER, "frame", 1, 1.15, 1.35, -11.9, 0.7),
+                false, Optional.empty(), List.of(new Hitch(0, 1.15, false, Hitch.Sort.PLATE))), Optional.empty(),
+                        List.of( new Block(Block.Sort.UNDER, "frame", 1, 1.15, 1.35, -11.9, 0.7),
                         new Block(Block.Sort.UNDER, "legs", 1.9, 0.3, 1.15, -2.45, -2.25),
                         new Block(Block.Sort.LOAD, "box", 2.5, 1.35, 3.95, -12.1, 0.9)));
     }

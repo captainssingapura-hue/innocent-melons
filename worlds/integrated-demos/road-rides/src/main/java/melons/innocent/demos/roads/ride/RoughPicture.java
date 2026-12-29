@@ -28,10 +28,12 @@ import java.util.Optional;
  * @param now    the car at its last step
  * @param drive  its engine, for what it reads
  * @param why    what its engine worked out at that step
- * @param laps   how long it takes round the course there, if there is one
+ * @param laps   how long it takes round the course that it is on, if it is on one
+ * @param high   how high it is over what is under it, in metres
  */
 record RoughPicture(Camera camera, Vec3 foot, Optional<Motion> motion, Optional<OnCard> cars, Driveable car,
-                    RoughShown it, View view, Rough now, Drive drive, Why why, Optional<Laps> laps)
+                    RoughShown it, View view, Rough now, Drive drive, Why why, Optional<Laps> laps,
+                    double high)
         implements Pictured {
 
     @Override
@@ -51,6 +53,6 @@ record RoughPicture(Camera camera, Vec3 foot, Optional<Motion> motion, Optional<
 
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over) {
-        new RoughReadout().drawn(pass, over, now, drive, why, view, laps);
+        new RoughReadout().drawn(pass, over, now, drive, why, view, laps, high);
     }
 }

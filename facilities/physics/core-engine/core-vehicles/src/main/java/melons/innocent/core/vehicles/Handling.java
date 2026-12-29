@@ -11,9 +11,11 @@ package melons.innocent.core.vehicles;
  * @param balanced    the speed under which it is steered as its wheels point and not by its forces at all
  * @param steered     and the speed over which it goes by its forces alone
  * @param lag         how long its turning takes to follow its steering
+ * @param steadied    whether its engine is held back as soon as the wheels it turns slide any way at all, as a tractor
+ *                    that draws a trailer has it, which is round before whoever drives it can do anything
  */
 public record Handling(double grip, double sensitivity, double bias, double stops, double damped, double balanced,
-                       double steered, double lag) {
+                       double steered, double lag, boolean steadied) {
 
     public Handling {
         if (!(grip > 0 && sensitivity >= 0 && sensitivity < 1 && bias >= 0 && bias <= 1 && stops > 0 && damped > 0
@@ -21,6 +23,12 @@ public record Handling(double grip, double sensitivity, double bias, double stop
             throw new IllegalArgumentException("a vehicle grips, stops and follows its steering: " + grip + ", " + stops
                     + ", " + lag);
         }
+    }
+
+    /** One whose engine is its driver's to hold back. */
+    public Handling(final double grip, final double sensitivity, final double bias, final double stops,
+                    final double damped, final double balanced, final double steered, final double lag) {
+        this(grip, sensitivity, bias, stops, damped, balanced, steered, lag, false);
     }
 
     /** One that grips and stops so, the rest as a car's usually is. */

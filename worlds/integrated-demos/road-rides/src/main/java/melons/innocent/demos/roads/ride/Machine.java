@@ -32,7 +32,27 @@ public enum Machine {
     /** One that is hired, its mock. */
     RICKSHAW("An auto-rickshaw", false, "rickshaw"),
     /** An off-road car that is hardly more than its wheels, its mock. */
-    BUGGY("A dune buggy", false, "buggy");
+    BUGGY("A dune buggy", false, "buggy"),
+    /** A heavy pickup, its mock. */
+    HEAVY_PICKUP("A heavy pickup", false, "heavy-pickup"),
+    /** One on six wheels, its mock. */
+    DUALLY("A dual-wheel pickup", false, "dually"),
+    /** A city's bus with two floors, its mock. */
+    DOUBLE_DECKER("A double-deck bus", false, "double-decker"),
+    /** The bonneted truck with a body of its own, its mock. */
+    AMERICAN_TRUCK("An American rigid truck", false, "american-truck"),
+    /** The bonneted road tractor by itself, its mock. */
+    AMERICAN_TRACTOR("An American road tractor", false, "american-tractor"),
+    /** The European one, its mock. */
+    EUROPEAN_TRACTOR("A European road tractor", false, "european-tractor"),
+    /** The bonneted one with its semi-trailer. */
+    AMERICAN_SEMI("An American semi-trailer truck", false, "american-semi"),
+    /** The European one with its own. */
+    EUROPEAN_SEMI("A European semi-trailer truck", false, "european-semi"),
+    /** The bonneted truck with a trailer on its hook. */
+    TRUCK_AND_TRAILER("An American truck and trailer", false, "truck-and-trailer"),
+    /** What rolls on three wheels, and flies. */
+    GYROPLANE("A light gyroplane", false, "gyroplane");
 
     private final String called;
     private final boolean roads;

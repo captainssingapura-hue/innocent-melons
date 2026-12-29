@@ -25,13 +25,14 @@ interface Look {
             return switch (kind) {
                 case Vehicles.RoadCar car -> new Cars(false, false);
                 case Vehicles.OffRoadCar car -> has(mock, "cage") ? new Buggies(mock.engine().orElseThrow())
-                        : new Cars(true, true);
+                        : has(mock, "bed") ? new Pickups() : new Cars(true, true);
                 case Vehicles.MicroVan van -> has(mock, "bed") ? new MicroTrucks() : new Cars(true, false);
                 case Vehicles.Trike trike -> has(mock, "hood") ? new Rickshaws(mock.engine().orElseThrow())
                         : new Trikes(mock.engine().orElseThrow());
-                case Vehicles.Truck truck -> new Trucks();
-                case Vehicles.Trailer trailer -> new Trailers();
-                case Vehicles.Bus bus -> new Buses();
+                case Vehicles.Truck truck -> has(mock, "bonnet") ? new Bonneted() : has(mock, "body") ? new Trucks()
+                        : new CabOvers();
+                case Vehicles.Trailer trailer -> has(mock, "drawbar") ? new DeckTrailers() : new Trailers();
+                case Vehicles.Bus bus -> has(mock, "upper saloon") ? new DoubleDeckers() : new Buses();
                 case Vehicles.Motorcycle motorcycle -> new Motorcycles(Optional.empty());
                 case Vehicles.SidecarOutfit outfit -> new Sidecars(mock.engine().orElseThrow());
                 case Vehicles.Quad quad -> new Quads(mock.engine().orElseThrow());
@@ -39,6 +40,8 @@ interface Look {
                 case Vehicles.Tracked tracked -> new Bulldozers();
                 case Vehicles.Boat boat -> new Boats();
                 case Vehicles.TiltRotor rotor -> new TiltRotors();
+                case Vehicles.Gyroplane gyroplane -> new Gyroplanes(mock.engine().orElseGet(() -> new Engines().of(kind)
+                        .orElseThrow()));
                 default -> throw new IllegalArgumentException(kind.title() + " is no kind of vehicle");
             };
         }

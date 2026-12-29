@@ -89,3 +89,7 @@ Held up by the air it moves.
 ## TiltRotor
 
 Rotors at its wings' ends that stand up to lift it and turn forward to pull it.
+
+## Gyroplane
+
+A rotor no engine turns in the air, but the air it is pushed through; it rolls on wheels till that lifts it.

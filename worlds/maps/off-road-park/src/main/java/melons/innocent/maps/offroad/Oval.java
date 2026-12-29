@@ -2,7 +2,6 @@ package melons.innocent.maps.offroad;
 
 import com.example.fxsuite.texture.materials.Materials;
 
-import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.roads.Surfacing;
 import melons.innocent.grounds.works.Course;
@@ -13,7 +12,6 @@ import melons.innocent.road.sections.End;
 import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.Line;
 import melons.innocent.road.sections.PlainSection;
-import melons.innocent.road.sections.PlainWorks;
 import melons.innocent.road.sections.Step;
 import melons.innocent.road.sections.dressing.Chequers;
 import melons.innocent.road.sections.dressing.Dressing;
@@ -33,7 +31,6 @@ import hue.captains.singapura.tao.ontology.Scalar;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.IntStream;
 
 /**
  * The park's oval, round everything else in it: two straights, and between them two bends, each half a turn to the
@@ -140,19 +137,7 @@ record Oval(Relief land, double datum) implements Scalar {
      * level tarmac within it to beyond its wall.
      */
     Course course() {
-        final PlainWorks works = new PlainWorks(section());
-        return new Course(NAME, IntStream.range(0, GATES).mapToObj(one -> {
-            final double at = LINE * METRE + one * works.length() / GATES;
-            final List<List<Pose>> lines = works.lines(METRE, at, at + METRE);
-            final Spot inner = spot(lines.getFirst().getFirst());
-            final Spot outer = spot(lines.getLast().getFirst());
-            final Spot out = outer.minus(inner).unit().times(METRE);
-            return new Course.Gate(inner.minus(out.times(Levelled.APRON)), outer.plus(out));
-        }).toList());
-    }
-
-    private Spot spot(final Pose at) {
-        return new Spot(at.x(), at.up() - datum, at.z());
+        return new Gates(section(), datum, LINE, GATES, Levelled.APRON, 1).course();
     }
 
     /** A wall with a fence on it all along its outer edge, and nothing else: along its inner one it is driven onto. */

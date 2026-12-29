@@ -13,8 +13,9 @@ import java.util.Optional;
  * @param mesh  its form, its middle at its own frame's
  * @param at    where that is in the vehicle's
  * @param turns how it turns as the vehicle goes, if it does
+ * @param spins what it flies by that it is, if it is any of that
  */
-public record Shape(Sort sort, String name, Mesh mesh, Vec3 at, Optional<Turns> turns) {
+public record Shape(Sort sort, String name, Mesh mesh, Vec3 at, Optional<Turns> turns, Optional<Spins> spins) {
 
     /** A sort of part, and the one plain colour of all of it. */
     public enum Sort {
@@ -66,6 +67,19 @@ public record Shape(Sort sort, String name, Mesh mesh, Vec3 at, Optional<Turns> 
      * @param steers whether it is steered
      */
     public record Turns(double radius, boolean steers) {
+    }
+
+    /** What turns whether the vehicle goes or not, about its own frame's middle. */
+    public enum Spins {
+        /** About the way up, leant as it is flown. */
+        ROTOR,
+        /** About the way along. */
+        PROPELLER
+    }
+
+    /** One that goes with a wheel, or stays where it is. */
+    Shape(final Sort sort, final String name, final Mesh mesh, final Vec3 at, final Optional<Turns> turns) {
+        this(sort, name, mesh, at, turns, Optional.empty());
     }
 
     /** One that does not turn. */

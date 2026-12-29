@@ -36,11 +36,11 @@ class ExistenceTest {
         assertEquals(15, Things.TREE.leaves().size());
         assertEquals(15, Wearables.TREE.leaves().size());
         assertEquals(2, Figures.TREE.leaves().size());
-        assertEquals(14, Vehicles.TREE.leaves().size());
+        assertEquals(15, Vehicles.TREE.leaves().size());
         assertEquals(3, Plants.TREE.leaves().size());
         assertEquals(List.of(new Things.Watermelon(), new Things.Melon(), new Things.Fruit(), new Things.Thing()),
                 new Things.Watermelon().lineage());
-        assertEquals(283, Existence.INSTANCE.trees().stream().mapToInt(tree -> tree.nodes().size()).sum());
+        assertEquals(284, Existence.INSTANCE.trees().stream().mapToInt(tree -> tree.nodes().size()).sum());
         assertEquals("Rooms let by the night, served from a lobby.", Uses.TREE.meaning(new Uses.HotelRooms()));
         assertEquals("A wide ditch round a town or a castle, often holding water, to keep out.",
                 Made.TREE.meaning(new Earthworks.Moat()));

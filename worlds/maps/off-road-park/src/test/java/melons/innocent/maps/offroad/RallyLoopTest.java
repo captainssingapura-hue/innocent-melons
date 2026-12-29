@@ -1,21 +1,29 @@
 package melons.innocent.maps.offroad;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.example.fxsuite.texture.materials.Materials;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+
+import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.works.Course;
 import melons.innocent.grounds.works.Laying;
 import melons.innocent.grounds.works.Stretch;
 import melons.innocent.road.sections.Lengthwise;
 import melons.innocent.road.sections.Way;
 import melons.innocent.road.spec.Pose;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The park's rally loop: it comes back to where it began, close to the land all the way, and is all of gravel. */
 class RallyLoopTest {
@@ -74,6 +82,33 @@ class RallyLoopTest {
                         sheet.cover().material()).collect(Collectors.toSet()));
             }
         }
+    }
+
+    @Test
+    void whoeverGoesRoundItGoesThroughEachOfItsGatesOnceInTheirOrder() {
+        final List<Course.Gate> gates = land.courses().getFirst().gates();
+        final List<Spot> way = middle(3).stream().map(at -> new Spot(at[0] * 100, 0, at[2] * 100)).toList();
+        final List<Integer> through = new ArrayList<>();
+        for (int k = 0; k < way.size(); k++) {
+            for (int gate = 0; gate < gates.size(); gate++) {
+                if (gates.get(gate).crossed(way.get(k), way.get((k + 1) % way.size())).isPresent()) {
+                    through.add(gate);
+                }
+            }
+        }
+        assertEquals(IntStream.range(0, gates.size()).boxed().toList(), through);
+    }
+
+    @Test
+    void theHighestVehicleGoesUnderTheBannerWhereALapBegins() {
+        final Stretch.Body banner = loop.banner().on(relief).banked();
+        final Course.Gate line = land.courses().getFirst().gates().getFirst();
+        final Spot middle = line.left().plus(line.right()).times(0.5).minus(banner.at());
+        final List<Spot> over = banner.faces().sheets().stream().flatMap(sheet -> sheet.patches().stream()).flatMap(
+                patch -> patch.corners().stream()).filter(corner -> Math.abs(corner.across() - middle.across()) < 200)
+                .toList();
+        assertFalse(over.isEmpty());
+        assertTrue(over.stream().allMatch(corner -> corner.up() > 450));
     }
 
     @Test

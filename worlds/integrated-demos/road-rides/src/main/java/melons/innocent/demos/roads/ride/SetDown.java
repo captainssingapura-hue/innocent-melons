@@ -5,6 +5,7 @@ import com.example.fxsuite.vulkan.flight.Below;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
 import melons.innocent.core.offroad.Build;
+import melons.innocent.core.offroad.Drawing;
 import melons.innocent.core.offroad.FromSheet;
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.offroad.Solids;
@@ -28,10 +29,10 @@ import java.util.OptionalDouble;
  * @param around what is round it
  * @param below  what lies below any spot
  * @param wet    where there is water, which it is not set down in
- * @param course the course to be gone round there, if there is one
+ * @param courses the courses to be gone round there
  */
 record SetDown(Driveable car, Frame from, boolean lies, Around around, Below below, Wet wet,
-               Optional<Course> course) {
+               List<Course> courses) {
 
     private static final double CM = 100;
     /** How far over what is under it a car is set down, in metres; how high over it what that is is looked for. */
@@ -48,12 +49,12 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
 
     /** Where there is no water. */
     SetDown(final Driveable car, final Frame from, final boolean lies, final Around around, final Below below) {
-        this(car, from, lies, around, below, (across, along) -> false, Optional.empty());
+        this(car, from, lies, around, below, (across, along) -> false, List.of());
     }
 
     /** The same with {@code other} in the car's place. */
     SetDown of(final Driveable other) {
-        return new SetDown(other, from, lies, around, below, wet, course);
+        return new SetDown(other, from, lies, around, below, wet, courses);
     }
 
     /**
@@ -61,11 +62,11 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
      * walk's beginning in the air may be from any: this, where there is none.
      */
     SetDown drivable() {
-        final Build build = new FromSheet(car.sheet()).build();
+        final Build build = build();
         final Spot ahead = from.turned().turned(new Spot(0, 0, 1));
         final Rough here = stood(build, from.at().times(1 / CM), ahead, from.at().up() / CM + FROM);
         return new Nearest(this, FAR).to(here, build).map(there -> new SetDown(car, new Frame(there.nought().times(CM),
-                there.moves().turned()), true, around, below, wet, course)).orElse(this);
+                there.moves().turned()), true, around, below, wet, courses)).orElse(this);
     }
 
     /**
@@ -73,12 +74,12 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
      * it began, where there is none near.
      */
     Rough nearest(final Rough now) {
-        return new Nearest(this).to(now, new FromSheet(car.sheet()).build()).orElseGet(this::first);
+        return new Nearest(this).to(now, build()).orElseGet(this::first);
     }
 
     /** The car in {@code other}'s place, where it has room there; else on the nearest spot it can be driven from. */
     Rough instead(final Rough other) {
-        return new Nearest(this).here(other, new FromSheet(car.sheet()).build()).orElseGet(() -> nearest(other));
+        return new Nearest(this).here(other, build()).orElseGet(() -> nearest(other));
     }
 
     /**
@@ -105,7 +106,7 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
 
     /** The car standing where it begins. */
     Rough first() {
-        final Build build = new FromSheet(car.sheet()).build();
+        final Build build = build();
         final Spot at = from.at().times(1 / CM);
         if (lies) {
             return set(build, at, from.turned());
@@ -154,6 +155,33 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
         // what is round it is gathered before each tick, so nothing is yet
         final Rough set = new Rough(build, at, turned, new Gravity().pull() / CM, new Solids(new Scene(), List.of(),
                 List .of(), any -> new Hold(1, 1, 1, 0, 0, 0)));
-        return car.drivetrain().map(set::through).orElse(set);
+        final Rough driven = car.drivetrain().map(set::through).orElse(set);
+        return car.trailing().map(Trailing::drawing).map(drawing -> behind(driven, drawing)).orElse(driven);
+    }
+
+    /** What the engine goes by of the car, with whatever it draws bearing on it. */
+    private Build build() {
+        return car.trailing().map(one -> one.drawing().ahead()).orElseGet(() -> new FromSheet(car.sheet()).build());
+    }
+
+    /**
+     * {@code ahead} drawing what it draws, straight behind it and turned up or down as far as what is under that one's
+     * wheels wants, twice over, for it reaches another spot turned otherwise.
+     */
+    private Rough behind(final Rough ahead, final Drawing drawing) {
+        Rough set = drawing.drawn(ahead, ahead.moves().turned());
+        final double back = drawing.behind().corners().stream().mapToDouble(corner -> corner.at().along()).average()
+                .orElseThrow() + drawing.behind().middle().along();
+        for (int time = 0; time < 2; time++) {
+            final Rough it = set.behind().orElseThrow().it();
+            final Spot wheels = it.nought().plus(it.moves().turned().turned(new Spot(0, 0, back)));
+            final double high = under(wheels, ahead.moves().at().up() + FROM) + OVER;
+            if (Math.abs(high - wheels.up()) > -back / 2) {
+                return set;
+            }
+            final double up = Math.atan2(high - wheels.up(), -back);
+            set = drawing.drawn(ahead, new Turn(new Spot(1, 0, 0), up).then(it.moves().turned()));
+        }
+        return set;
     }
 }

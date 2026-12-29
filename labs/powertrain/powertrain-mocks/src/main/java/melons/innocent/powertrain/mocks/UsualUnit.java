@@ -14,7 +14,11 @@ public enum UsualUnit {
     BUGGY,
     TRACTOR,
     TRUCK,
-    BUS;
+    AMERICAN_HAULER,
+    EUROPEAN_HAULER,
+    HEAVY_PICKUP,
+    BUS,
+    GYROPLANE;
 
     /** It, each as its sheet says. */
     public MockUnit unit() {
@@ -33,7 +37,11 @@ public enum UsualUnit {
             case BUGGY -> new MockUnit(motors.buggy(), gears.buggy());
             case TRACTOR -> new MockUnit(motors.tractor(), gears.tractor());
             case TRUCK -> new MockUnit(motors.truck(), gears.truck());
+            case AMERICAN_HAULER -> new MockUnit(motors.americanHauler(), gears.americanHauler());
+            case EUROPEAN_HAULER -> new MockUnit(motors.europeanHauler(), gears.europeanHauler());
+            case HEAVY_PICKUP -> new MockUnit(motors.heavyPickup(), gears.heavyPickup());
             case BUS -> new MockUnit(motors.bus(), gears.bus());
+            case GYROPLANE -> new MockUnit(motors.gyroplane(), gears.gyroplane());
         };
     }
 }

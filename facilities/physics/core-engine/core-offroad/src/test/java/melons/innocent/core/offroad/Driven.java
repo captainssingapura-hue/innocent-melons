@@ -17,6 +17,7 @@ import melons.innocent.core.vehicles.Axle;
 import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Handling;
+import melons.innocent.core.vehicles.Hitch;
 import melons.innocent.core.vehicles.Leaning;
 import melons.innocent.core.vehicles.Power;
 import melons.innocent.core.vehicles.Sheet;
@@ -149,12 +150,44 @@ final class Driven {
     /** Told {@code asked} for so many {@code seconds}. */
     Driven told(final Asked asked, final double seconds) {
         for (int k = 0; k < Math.round(seconds * RATE); k++) {
-            final Explained<Machine, Rough, Why> next = engine.simulated(now.in(round(now.moves().at())), new Tick(
-                    ticks++, RATE), List.of(asked));
+            final Explained<Machine, Rough, Why> next = engine.simulated(now.round(one -> round(one.moves().at())), new
+                    Tick( ticks++, RATE), List.of(asked));
             now = next.state();
             why = (Why.Worked) next.why();
         }
         return this;
+    }
+
+    /** With {@code trailer} behind it from now on, in place of the one there was, swung so far round. */
+    Driven drawing(final Sheet ahead, final Sheet trailer, final double swung) {
+        final Drawing drawing = new Drawing(ahead, trailer);
+        final Rough head = new Rough(drawing.ahead(), now.nought(), now.moves().turned(), G, now.round());
+        now = drawing.drawn(head, new Turn(new Spot(0, 1, 0), swung).then(head.moves().turned()));
+        return this;
+    }
+
+    /** What draws a trailer on a plate over its back axle. */
+    static Sheet hauler() {
+        final Tyre tyre = new Tyre(0.5, 0.3);
+        return new Sheet(new Weight(8_000, 1, 8_200, 1), new Carried.OnWheels(List.of(
+                new Axle(0, 2.05, tyre, new Springs(Springs.Hung.TOGETHER, 230_000, 20_000, 0.1, 0.1)).steered(Math
+                        .toRadians(45)),
+                new Axle(3.7, 1.83, tyre, new Springs(Springs.Hung.TOGETHER, 420_000, 70_000, 0.1, 0.12)).twinned(0.34)
+                        .driven(true)), 0.66, new Handling(0.7, 0.1, 0.75, 6, 0.5, 2, 6, 0.25, true), true,
+                                Optional.empty(), List.of(new Hitch(3.1, 1.15, true, Hitch.Sort.PLATE))),
+                                        Optional.of(new Power(350_000, 2.8, 5, 0.006).upTo(25)),
+                List.of(new Block(Block.Sort.CABIN, "cab", 2.5, 0.4, 3.8, -0.86, 1.4)));
+    }
+
+    /** The trailer. */
+    static Sheet trailer() {
+        final Springs air = new Springs(Springs.Hung.TOGETHER, 260_000, 60_000, 0.1, 0.1);
+        final Tyre tyre = new Tyre(0.53, 0.385);
+        return new Sheet(new Weight(12_000, 1.6, 32_000, 2), new Carried.OnWheels(List.of(new Axle(6.4, 2.04, tyre,
+                air), new Axle(7.7, 2.04, tyre, air), new Axle(9, 2.04, tyre, air)), 0.28, new Handling(0.7, 5.5),
+                        false,
+                Optional.empty(), List.of(new Hitch(0, 1.15, false, Hitch.Sort.PLATE))), Optional.empty(), List.of(
+                        new Block(Block.Sort.LOAD, "box", 2.55, 1.2, 4, -12, 1.6)));
     }
 
     /** Driven by that from now on. */

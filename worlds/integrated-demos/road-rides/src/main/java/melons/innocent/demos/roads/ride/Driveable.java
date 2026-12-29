@@ -1,14 +1,10 @@
 package melons.innocent.demos.roads.ride;
 
-import com.example.fxsuite.taxonomy.Leaf;
-
 import melons.innocent.core.driving.Drive;
 import melons.innocent.core.driving.Steering;
 import melons.innocent.core.offroad.Drivetrain;
-import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
-import melons.innocent.parts.core.Assembled;
 
 import java.util.Optional;
 
@@ -17,24 +13,17 @@ import java.util.Optional;
  * axle's middle on the ground at nought, ahead along and its right across; its sheet, which is all an engine goes by;
  * and what drives it, which is heard.
  */
-interface Driveable {
-
-    /** It put together, as it is drawn. */
-    Assembled built();
-
-    /** What it is seen in. */
-    OnShow shown();
+interface Driveable extends OnItsWheels {
 
     /** What it is seen in from its driver's seat. */
     default OnShow within() {
         return shown();
     }
 
-    /** Which kind of vehicle it is. */
-    Leaf<?> kind();
-
-    /** Its sheet of figures, which is all any engine goes by. */
-    Sheet sheet();
+    /** What it draws; nothing, of most. */
+    default Optional<Trailing> trailing() {
+        return Optional.empty();
+    }
 
     /** Its drivetrain, it standing and its engine idling. */
     Drive drive();
@@ -55,9 +44,6 @@ interface Driveable {
 
     /** Its driver's eyes in its own frame. */
     DriversEyes eyes();
-
-    /** What its parts do as its wheels turn. */
-    AtWheels wheels();
 
     /** How high over the ground whoever follows it looks, and from how far behind it to begin with, in centimetres. */
     double looked();

@@ -84,10 +84,36 @@ record UsualMotors() {
                 420);
     }
 
+    /** An American road tractor's: the largest six there is on a road, slow, its pipes up behind its cab. */
+    MotorSheet americanHauler() {
+        return new MotorSheet("A big diesel six", Laid.IN_LINE, 6, 14.9, true, true, pulls(new double[][] {{550,
+            1_350}, {800, 2_100}, {1_000, 2_500}, {1_400, 2_500}, {1_700, 2_080}, {2_000, 1_100}}), 580, 2_050, 4,
+                1_300, 480);
+    }
+
+    /** A European one's, smaller and blown harder. */
+    MotorSheet europeanHauler() {
+        return new MotorSheet("A long-stroke diesel six", Laid.IN_LINE, 6, 12.8, true, true, pulls(new double[][] {{550,
+            1_250}, {750, 2_000}, {900, 2_500}, {1_330, 2_500}, {1_700, 1_960}, {2_050, 950}}), 550, 2_100, 3.4,
+                1_080, 380);
+    }
+
+    /** A heavy pickup's: a V of eight that burns diesel. */
+    MotorSheet heavyPickup() {
+        return new MotorSheet("A diesel V eight", Laid.VEE, 8, 6.7, true, true, pulls(new double[][] {{650, 480},
+            {1_200, 1_050}, {1_600, 1_420}, {2_200, 1_300}, {2_800, 1_130}, {3_500, 520}}), 650, 3_500, 0.75, 460, 430);
+    }
+
     /** A city bus's, behind its back axle. */
     MotorSheet bus() {
         return new MotorSheet("A bus's diesel six", Laid.IN_LINE, 6, 7.7, true, true, pulls(new double[][] {{600, 620},
             {900, 950}, {1_200, 1_150}, {1_600, 1_150}, {2_100, 955}, {2_500, 420}}), 600, 2_500, 1.8, 620, 220);
+    }
+
+    /** A gyroplane's: a light four lying flat and blown, its propeller on it. */
+    MotorSheet gyroplane() {
+        return new MotorSheet("A blown flat four", Laid.FLAT, 4, 1.35, false, true, pulls(new double[][] {{1_300, 85},
+            {3_000, 130}, {4_500, 144}, {5_500, 141}, {5_900, 134}}), 1_400, 5_900, 0.16, 80, 70);
     }
 
     private List<Pulling.At> pulls(final double[][] figures) {

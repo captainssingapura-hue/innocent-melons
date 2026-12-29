@@ -43,6 +43,13 @@ final class Shapes {
         all.add(new Shape(sort, name, mesh, at, Optional.of(turns)));
     }
 
+    /** One that spins about its own frame's middle, which is at {@code at}, made of all of {@code meshes}. */
+    void spinning(final Shape.Sort sort, final String name, final List<Mesh> meshes, final Vec3 at,
+                  final Shape.Spins spins) {
+        all.add(new Shape(sort, name, new Merged(meshes.stream().map(mesh -> new Merged.Placed(mesh, new Mat4()))
+                .toList()).mesh(), at, Optional.empty(), Optional.of(spins)));
+    }
+
     /** {@code right} on the left. */
     Vec3 left(final Vec3 right) {
         return new Vec3(-right.x(), right.y(), right.z());

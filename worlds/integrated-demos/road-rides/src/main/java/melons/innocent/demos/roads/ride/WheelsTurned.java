@@ -7,6 +7,7 @@ import melons.innocent.core.offroad.Drivetrain;
 import melons.innocent.powertrain.alone.EngineSaid;
 import melons.innocent.sound.voices.EngineFacts;
 import melons.innocent.vehicles.driven.Hauling;
+import melons.innocent.vehicles.driven.Pushing;
 
 /**
  * What turns a vehicle's wheels off the road, as it is read and heard. The off-road engine steps it along with the
@@ -33,7 +34,10 @@ record WheelsTurned(Drivetrain by) implements Drive {
 
     /** What its engine says of itself to its voice. */
     EngineFacts said() {
-        return by instanceof Hauling hauling ? new EngineSaid(hauling.hauled().stood()).facts() : new EngineFacts(Math
-                .max(0, by.rpm()));
+        return switch (by) {
+            case Hauling hauling -> new EngineSaid(hauling.hauled().stood()).facts();
+            case Pushing pushing -> new EngineSaid(pushing.stood()).facts();
+            default -> new EngineFacts(Math.max(0, by.rpm()));
+        };
     }
 }

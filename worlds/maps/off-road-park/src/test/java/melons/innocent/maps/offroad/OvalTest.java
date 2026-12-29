@@ -36,7 +36,7 @@ class OvalTest {
     private final Relief relief = land.relief();
     private final Track track = new Oval(relief, land.datum()).track();
     private final PlainWorks works = new PlainWorks(track.section());
-    private final List<Course.Gate> gates = land.course().gates();
+    private final List<Course.Gate> gates = land.courses().getLast().gates();
 
     /** Its inner edge, or its outer one, every so many metres. */
     private List<Pose> edge(final Lengthwise of, final double apart, final boolean outer) {

@@ -81,6 +81,33 @@ record UsualGears() {
                 Optional.of(new Shifting(1_250, 1_700, 950, 1_100, 3, 1)), 20.9, 3.4, 0.93);
     }
 
+    GearSheet americanHauler() {
+        return new GearSheet("12-speed automated", hauler(), Optional.of(new Shifting(1_200, 1_600, 950, 1_080, 3, 1)),
+                20.9, 2.64, 0.93);
+    }
+
+    GearSheet europeanHauler() {
+        return new GearSheet("12-speed automated", hauler(), Optional.of(new Shifting(1_150, 1_600, 880, 1_050, 3, 1)),
+                20.9, 2.8, 0.94);
+    }
+
+    private Gears hauler() {
+        return new Gears.OneClutch(new Ladder(14.94, 11.73, 9.04, 7.09, 5.54, 4.35, 3.44, 2.7, 2.08, 1.63, 1.27, 1.0),
+                new Clutch(4_200, 0.3, 0, 0.5), 0.25, 0.25, true);
+    }
+
+    GearSheet heavyPickup() {
+        return new GearSheet("10-speed automatic", new Gears.Automatic(new Ladder(4.62, 2.92, 2.13, 1.77, 1.52, 1.28,
+                1.0, 0.85, 0.69, 0.63), new Converter(62, 1.9, 0.88, 2_200, 0.12), 0.2), Optional.of(new Shifting(1_500,
+                        3_000, 1_050, 1_500, 1, 1.5)), 4.87, 3.55, 0.88);
+    }
+
+    /** One pair of wheels between its engine and its propeller, and no gear to change. */
+    GearSheet gyroplane() {
+        return new GearSheet("Geared down once", new Gears.OneClutch(new Ladder(1.0), new Clutch(240, 0.01, 1_300, 1),
+                0.1, 0.1, false), 1, 2.43, 0.96);
+    }
+
     GearSheet bus() {
         return new GearSheet("6-speed automatic", new Gears.Automatic(new Ladder(3.36, 1.91, 1.42, 1.0, 0.72, 0.62),
                 new Converter(50, 1.9, 0.88, 1_900, 0.5), 0.35), Optional.of(new Shifting(1_350, 2_200, 900, 1_200, 1,
