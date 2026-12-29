@@ -66,6 +66,10 @@ record Dressed(Breadth top, Dressing dressing, CarrierType on, Surfacing surface
                 case Guard.Rail rail -> guards.add(new Railing(rail, by, right, kerb(right), thick(), begins));
                 case Guard.Concrete concrete -> guards.add(new Parapet(concrete, new Beside(by, right, kerb(right)),
                         thick()));
+                case Guard.Fenced fenced -> {
+                    final Beside square = new Beside(by, right, kerb(right), true);
+                    guards.addAll(List.of(new Walling(fenced, square, thick()), new Fencing(fenced, square, begins)));
+                }
             }
         }
         return guards;

@@ -9,6 +9,7 @@ import melons.innocent.road.core.Curvature;
 import melons.innocent.road.core.Grade;
 import melons.innocent.road.sections.End;
 import melons.innocent.road.sections.Lanes;
+import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.sections.making.Corner;
 import melons.innocent.road.sections.making.Drawn;
 import melons.innocent.road.sections.making.Line;
@@ -111,7 +112,7 @@ record RallyLoop(Relief land, double datum, List<Double> heights) implements Sca
 
     /** It on the land. */
     Track track() {
-        return new Track(trace().whole(), new RallyStage(SURFACE), rules(), new Surfacing(new Materials.Gravel(),
-                new Materials.Gravel(), THICK), land, datum, WORKS);
+        return new Track(trace().whole(), new RallyStage(SURFACE), rules(), new Dressing(), new Surfacing(new
+                Materials.Gravel(), new Materials.Gravel(), THICK), land, datum, WORKS);
     }
 }

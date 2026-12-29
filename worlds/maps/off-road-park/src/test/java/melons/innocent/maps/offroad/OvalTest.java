@@ -2,6 +2,10 @@ package melons.innocent.maps.offroad;
 
 import com.example.fxsuite.texture.materials.Materials;
 
+import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Frame;
+import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.roads.LaidMap;
@@ -117,6 +121,35 @@ class OvalTest {
         assertTrue(laid.works().stream().allMatch(Earthwork.class::isInstance));
         for (final Stretch.Laid one : laid.laid().getFirst().on(relief).laid()) {
             assertEquals(new Materials.Asphalt(), one.body().faces().sheets().getFirst().cover().material());
+        }
+    }
+
+    /** What stands along it, each length as it lies in the land. */
+    private List<Umbrella.Fitted> barriers() {
+        return track.laid().laid().stream().flatMap(laying -> laying.on(relief).laid().stream()).flatMap(one -> one
+                .body().solid().barring().stream().map(length -> new Umbrella.Fitted(new Frame(length.stands().at()
+                        .plus(one.body().at()), length.stands().turned()), length.umbrella()))).toList();
+    }
+
+    private double off(final List<Umbrella.Fitted> barriers, final Spot spot) {
+        return barriers.stream().filter(one -> one.round().overlaps(new Bounds(spot, 200))).mapToDouble(one -> one
+                .umbrella().form().orElseThrow().off(one.stands().inward(spot)).far()).min().orElse(200);
+    }
+
+    @Test
+    void aWallStandsAllAlongItsOuterEdgeAsSmoothAsThatIsAndNothingAlongItsInnerOne() {
+        final List<Umbrella.Fitted> barriers = barriers();
+        final List<Pose> inner = edge(works, 3, false);
+        final List<Pose> outer = edge(works, 3, true);
+        for (int k = 0; k < outer.size(); k++) {
+            final Spot in = new Spot(inner.get(k).x(), inner.get(k).up() - land.datum(), inner.get(k).z());
+            final Spot out = new Spot(outer.get(k).x(), outer.get(k).up() - land.datum(), outer.get(k).z());
+            final Spot over = out.minus(in).unit();
+            final double level = Math.hypot(over.across(), over.along());
+            final Spot square = new Spot(-over.across() * over.up() / level, level, -over.along() * over.up() / level);
+            // a metre from it, as high as a car's door is
+            assertEquals(100, off(barriers, out.minus(over.times(100)).plus(square.times(60))), 1.5, "at " + out);
+            assertEquals(200, off(barriers, in.plus(square.times(60))), "at " + in);
         }
     }
 

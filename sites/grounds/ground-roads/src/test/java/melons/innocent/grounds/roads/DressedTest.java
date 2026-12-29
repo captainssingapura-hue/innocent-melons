@@ -84,6 +84,8 @@ class DressedTest {
     /** The common one, with a kerb, and nothing beyond its right edge. */
     private static final Dressing COMMON = new CommonDressing().dressing().with(new Kerb(15, 10));
     private static final Dressing DRESSED = COMMON.right(new Edging().with(COMMON.right().kerb()));
+    /** What is in something is no further out of it than this, where two pieces of that meet too. */
+    private static final double SEAM = 0.01;
     private final Relief land = new Relief(new Level(), 400_000, 400_000, 100_000, 1_000);
     private final Lanes lanes = new Lanes(100, List.of(350.0, 350.0), 100);
     private final PlainSection section = new PlainSection("a road", new End(new Pose(0, 0, 150, 20), new Grade(1),
@@ -313,8 +315,40 @@ class DressedTest {
         assertEquals(List.of(), within(composed.scene(), lane, composed.bears()));
     }
 
+    /** How far it is from {@code spot} to the nearest of what stands along the road; less than nothing, in it. */
+    private double off(final Stretch road, final Spot spot) {
+        final Stretch.Body body = road.laid().getFirst().body();
+        return body.solid().barring().stream().mapToDouble(one -> one.umbrella().form().orElseThrow().off(one.stands()
+                .inward(spot.minus(body.at()))).far()).min().orElseThrow();
+    }
+
+    @Test
+    void aFencedWallStandsSquareToTheRoadWhereThatLeansAndItsFenceUprightOnIt() {
+        final Guard fenced = new Guard.Fenced(100, 30, 300, 500);
+        final Stretch road = laid(new Dressing().right(new Edging().with(new Common<>(fenced, fenced, fenced,
+                fenced))), 0, 60);
+        final Strip top = top();
+        for (int k = 1; k + 1 < top.left().size(); k++) {
+            final Spot edge = top.right().get(k);
+            final Spot out = edge.minus(top.left().get(k)).unit();
+            final double level = Math.hypot(out.across(), out.along());
+            final Spot square = new Spot(-out.across() * out.up() / level, level, -out.along() * out.up() / level);
+            for (final double high : new double[] {5, 50, 95}) {
+                // twenty from its face all the way up, whichever way is up there
+                assertEquals(20, off(road, edge.plus(square.times(high)).minus(out.times(20))), 0.5, k + ", " + high);
+                assertTrue(off(road, edge.plus(square.times(high)).plus(out.times(15))) < SEAM, "in the wall");
+            }
+            final Spot head = edge.plus(square.times(100)).plus(out.times(5));
+            for (final double high : new double[] {20, 150, 280}) {
+                assertTrue(off(road, head.plus(new Spot(0, high, 0))) < SEAM, "in its fence, between the wires or not");
+            }
+            assertTrue(off(road, head.plus(new Spot(0, 320, 0))) > 0, "over it");
+        }
+    }
+
     @Test
     void whatCannotBeIsRefused() {
+        assertThrows(IllegalArgumentException.class, () -> new Guard.Fenced(100, 30, 0, 500));
         assertThrows(IllegalArgumentException.class, () -> new Kerb(0, 10));
         assertThrows(IllegalArgumentException.class, () -> new Mark(10, 300, 0, Mark.Paint.WHITE));
     }

@@ -12,8 +12,12 @@ import melons.innocent.road.sections.Lanes;
 import melons.innocent.road.sections.Line;
 import melons.innocent.road.sections.PlainSection;
 import melons.innocent.road.sections.Step;
+import melons.innocent.road.sections.dressing.Dressing;
+import melons.innocent.road.sections.dressing.Edging;
+import melons.innocent.road.sections.dressing.Guard;
 import melons.innocent.road.spec.Pose;
 import melons.innocent.road.standard.Rules;
+import melons.innocent.road.standard.defaults.Common;
 import melons.innocent.road.standard.race.RaceStandard;
 import melons.innocent.road.standard.race.RaceTrack;
 import melons.innocent.towers.core.Glue;
@@ -53,6 +57,15 @@ record Oval(Relief land, double datum) implements Scalar {
     /** How high over the level land its inner edge is, and its top over the earth beside it: a car hardly feels it. */
     private static final double OVER = 0.02;
 
+    /**
+     * How high the wall along its outer edge is, and how thick; how high the fence on that, on what
+     * posts.
+     */
+    private static final double WALL = 1.1;
+    private static final double THICK = 0.3;
+    private static final double FENCE = 4;
+    private static final double POSTS = 5;
+
     private Lanes across() {
         final RaceStandard standard = new RaceStandard();
         return new Lanes(standard.ways(), standard.way(), standard.shoulder());
@@ -89,9 +102,16 @@ record Oval(Relief land, double datum) implements Scalar {
         return new PlainSection(NAME, from, new Line(bends, List.of(), falls), lanes);
     }
 
+    /** A wall with a fence on it all along its outer edge, and nothing else: along its inner one it is driven onto. */
+    private Dressing dressed() {
+        final Guard fenced = new Guard.Fenced(WALL * METRE, THICK * METRE, FENCE * METRE,
+                POSTS * METRE);
+        return new Dressing().right(new Edging().with(new Common<>(fenced, fenced, fenced, fenced)));
+    }
+
     /** It on the land. */
     Track track() {
-        return new Track(section(), asked(), rules(), new Surfacing(new Materials.Asphalt(), new Materials.Asphalt(),
-                new Glue().thick() + OVER * METRE), land, datum, WORKS);
+        return new Track(section(), asked(), rules(), dressed(), new Surfacing(new Materials.Asphalt(), new
+                Materials.Asphalt(), new Glue().thick() + OVER * METRE), land, datum, WORKS);
     }
 }

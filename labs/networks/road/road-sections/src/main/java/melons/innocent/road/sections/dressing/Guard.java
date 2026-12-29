@@ -40,4 +40,24 @@ public sealed interface Guard extends Scalar {
             }
         }
     }
+
+    /**
+     * A wall of concrete with a fence of steel on it, wires along posts, as beside a race track. The wall is
+     * flat, and square to the road however that leans, so that whoever comes to it is against it with a whole side and
+     * slides along it; the fence is upright.
+     *
+     * @param wall  how high the wall is over the edge of the pavement, in centimetres
+     * @param wide  how thick it is
+     * @param high  how high the fence goes on over that
+     * @param apart how far apart its posts are
+     */
+    record Fenced(double wall, double wide, double high, double apart) implements Guard {
+
+        public Fenced {
+            if (!(wall > 0 && wide > 0 && high > 0 && apart > 0)) {
+                throw new IllegalArgumentException("a wall is some way high and thick, and its fence some way high, on "
+                        + "posts some way apart: " + wall + ", " + wide + ", " + high + ", " + apart);
+            }
+        }
+    }
 }
