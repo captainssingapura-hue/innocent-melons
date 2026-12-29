@@ -1,9 +1,10 @@
 package melons.innocent.plants.mocks;
 
 /**
- * By what a kind of tree opens its leaves and drops them, in degree-days: how much warmer than 5 degrees the days have
- * been since the coldest time of the year, all together; and how much colder than 15 since the leaves began to go. The
- * figures are chosen, so that each kind comes out about when it does where it is known.
+ * By what a kind of plant opens its leaves and drops them, or comes up and dries, in degree-days: how much warmer than
+ * 5 degrees the days have been since the coldest time of the year, all together; and how much colder since leaves began
+ * to go: than 15 for a tree, and than 5 for what grows low. The figures are chosen, so that each kind comes out about
+ * when it does where it is known.
  *
  * @param opens after how much warmth its leaves come out
  * @param out   after how much they are all out

@@ -19,7 +19,8 @@ record GrowthYear(Climate climate) {
         final int since = Math.floorMod(month.number() - warmest, Month.ALL);
         final boolean going = since >= GOES && since <= HALF;
         return new YearSoFar(going, new ByHeight(high -> warmth(warmest, going ? GOES : since, going, high)),
-                new ByHeight(high -> cold(warmest, going ? since : HALF, high)));
+                new ByHeight(high -> under(COLD, warmest, going ? since : HALF, high)),
+                new ByHeight(high -> under(GROWS, warmest, going ? since : HALF, high)));
     }
 
     /** From the middle of the coldest month to the middle of one so long after the warmest; or to its beginning. */
@@ -33,11 +34,11 @@ record GrowthYear(Climate climate) {
         return all;
     }
 
-    /** From when leaves begin to go to the middle of a month so long after the warmest. */
-    private double cold(final int warmest, final int since, final double high) {
+    /** How much colder than so many degrees, from when leaves begin to go to so long after the warmest month. */
+    private double under(final double degrees, final int warmest, final int since, final double high) {
         double all = 0;
         for (int one = GOES; one <= since; one++) {
-            all += (one < since ? 1 : 0.5) * Days.ALL * days(warmest + one, high).colder(COLD);
+            all += (one < since ? 1 : 0.5) * Days.ALL * days(warmest + one, high).colder(degrees);
         }
         return all;
     }

@@ -26,8 +26,8 @@ public interface Overlaid extends Heights {
     }
 
     @Override
-    default boolean underSnow(final double across, final double along, final double high, final double upward) {
-        return land().underSnow(across, along, high, upward);
+    default Ground beneath(final double across, final double along, final double high, final double upward) {
+        return land().beneath(across, along, high, upward);
     }
 
     @Override

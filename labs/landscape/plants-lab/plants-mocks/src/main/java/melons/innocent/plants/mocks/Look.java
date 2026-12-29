@@ -1,7 +1,7 @@
 package melons.innocent.plants.mocks;
 
 /**
- * How a tree looks at a time of the year.
+ * How a plant looks at a time of the year.
  *
  * @param leaf   how it has its leaves
  * @param snowed whether snow lies on it

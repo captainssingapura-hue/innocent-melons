@@ -7,11 +7,13 @@ import melons.innocent.grounds.climate.Month;
 import melons.innocent.grounds.climate.Months;
 import melons.innocent.grounds.climate.Perhaps;
 import melons.innocent.grounds.climate.Working;
+import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.attributes.Source;
 import melons.innocent.plants.mocks.Growing;
 import melons.innocent.plants.mocks.InLeaf;
+import melons.innocent.plants.mocks.Look;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -40,7 +42,7 @@ class SeasonedTest {
     }
 
     private Grown now(final Stated stated, final Grown tree) {
-        return new Seasoned(() -> climes.of(stated), BASE, stated.raised()).now(tree);
+        return new Seasoned(() -> climes.of(stated), BASE, stated.raised()).now(tree, 0);
     }
 
     private InLeaf leaf(final int month, final Growing sort) {
@@ -97,10 +99,48 @@ class SeasonedTest {
         assertTrue(looks.stream().anyMatch(these -> these.size() > 1), "at some height two looks are mixed: " + looks);
     }
 
-    @Test
-    void whatGrowsLowLooksTheSame() {
-        final Grown grass = tree(Growing.GRASS, 1_600, 0);
+    private Seasoned seasoned(final Stated stated) {
+        return new Seasoned(() -> climes.of(stated), BASE, stated.raised());
+    }
 
-        assertEquals(grass, now(in(1).fresh(20), grass));
+    private Ground grass(final int month) {
+        return seasoned(in(month)).grass(60_000, () -> 0);
+    }
+
+    @Test
+    void grassDriesByTheFrostsAndIsGreenAgainInSummer() {
+        assertEquals(Ground.DRY_GRASS, grass(1));
+        assertEquals(Ground.GRASS, grass(7));
+        assertEquals(Ground.FADED_GRASS, grass(10));
+        assertEquals(Ground.GRASS, seasoned(new Stated()).grass(60_000, () -> 0), "where no month is said");
+    }
+
+    @Test
+    void grassInTheShadeIsDrySooner() {
+        final Set<Ground> autumn = IntStream.rangeClosed(-26, 26).mapToObj(high -> seasoned(in(10)).grass(60_000,
+                () -> high * 10)).collect(Collectors.toSet());
+        assertTrue(autumn.size() > 1, "in autumn some of it is further on than the rest: " + autumn);
+    }
+
+    @Test
+    void whatGrowsLowGoesWithTheGrassAndHasNoSnowOnIt() {
+        final Grown grass = now(in(1).fresh(20), tree(Growing.GRASS, 1_600, 0));
+
+        assertEquals(new Look(InLeaf.BARE, false), grass.look());
+        assertEquals(tree(Growing.GRASS, 1_600, 0), now(in(7), tree(Growing.GRASS, 1_600, 0)));
+    }
+
+    @Test
+    void aWoodsFloorIsLitterOnceItsUndergrowthHasDied() {
+        assertEquals(Ground.LITTER, seasoned(in(1)).floor(60_000));
+        assertEquals(Ground.FOREST, seasoned(in(7)).floor(60_000));
+        assertEquals(Ground.FOREST, seasoned(new Stated()).floor(60_000));
+    }
+
+    @Test
+    void aCropIsOnItsFieldInSummerAlone() {
+        assertTrue(seasoned(in(7)).there(now(in(7), tree(Growing.MAIZE, 1_100, 0))));
+        assertFalse(seasoned(in(1)).there(now(in(1), tree(Growing.MAIZE, 1_100, 0))));
+        assertTrue(seasoned(new Stated()).there(tree(Growing.MAIZE, 1_100, 0)));
     }
 }

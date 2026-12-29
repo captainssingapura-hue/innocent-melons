@@ -67,9 +67,9 @@ public record Relief(double side, double deep, double tile, double apart, double
                 upward));
     }
 
-    /** Whether snow lies under the trees of a wood at a spot, as its heights say. */
-    public boolean underSnow(final double across, final double along, final double high, final double upward) {
-        return heights.isPresent() && heights.get().underSnow(across, along, high, upward);
+    /** What lies under the trees of a wood at a spot, as its heights say. */
+    public Ground beneath(final double across, final double along, final double high, final double upward) {
+        return heights.map(had -> had.beneath(across, along, high, upward)).orElse(Ground.FOREST);
     }
 
     /** {@code covers} as it is of the rock the land is of. */

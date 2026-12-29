@@ -10,6 +10,8 @@ import hue.captains.singapura.tao.ontology.Scalar;
  * @param going  whether it is between those two
  * @param warmth how much warmer than 5 degrees the days have been, all together, since the last coldest time
  * @param cold   how much colder than 15 they have been since leaves began to go; else in all of the winter past
+ * @param frost  how much colder than 5 they have been over the same time: what grass and herbs go by, which outlast
+ *               leaves where a winter is mild
  */
-public record YearSoFar(boolean going, ByHeight warmth, ByHeight cold) implements Scalar {
+public record YearSoFar(boolean going, ByHeight warmth, ByHeight cold, ByHeight frost) implements Scalar {
 }

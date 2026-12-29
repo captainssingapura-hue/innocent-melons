@@ -62,7 +62,8 @@ public record Shares(double sea, double snowed, Map<Ground, Double> grounds) {
             final double upward = by.upward(across, along);
             final Ground ground = by.cover(across, along, high, upward);
             met.merge(ground, 1, Integer::sum);
-            if (ground == Ground.SNOW || ground == Ground.FOREST && by.underSnow(across, along, high, upward)) {
+            if (ground == Ground.SNOW || ground == Ground.FOREST && by.beneath(across, along, high, upward)
+                    == Ground.SNOW) {
                 snowed++;
             }
         }

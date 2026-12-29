@@ -27,7 +27,7 @@ import java.util.function.Supplier;
  * @param stated  what is stated
  * @param sea     where a sea would reach; asked only where one is stated
  * @param snowed  the snow of the month that is stated; asked only where one is
- * @param trees   how its trees look in that month
+ * @param trees   how what grows looks in that month
  */
 public record Restated(Heights heights, double base, Covering natural, Stated stated,
                        Supplier<Sea> sea, Snowed snowed, Seasoned trees) implements Heights {
@@ -48,7 +48,11 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
             return upward >= GENTLE ? Ground.SCREE : Ground.ROCK;
         }
         final Ground covers = covered(heights.cover(across, along, high, upward), base + high / 100, upward);
-        return covers != Ground.FOREST && snowed(across, along, high, upward) ? Ground.SNOW : covers;
+        if (covers != Ground.FOREST && snowed(across, along, high, upward)) {
+            return Ground.SNOW;
+        }
+        return covers == Ground.GRASS ? trees.grass(high, () -> snowed.settled().higher(across, along, snowed.facing(
+                heights, across, along))) : covers;
     }
 
     /** Whether the snow of the month lies on the ground, under trees or not. */
@@ -58,8 +62,11 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
 
     /** Only where its trees are drawn standing: a wood drawn as its tops alone has no floor to be seen. */
     @Override
-    public boolean underSnow(final double across, final double along, final double high, final double upward) {
-        return heights.woods().isPresent() && !under(across, along, high) && snowed(across, along, high, upward);
+    public Ground beneath(final double across, final double along, final double high, final double upward) {
+        if (heights.woods().isEmpty() || under(across, along, high)) {
+            return Ground.FOREST;
+        }
+        return snowed(across, along, high, upward) ? Ground.SNOW : trees.floor(high);
     }
 
     @Override
@@ -121,7 +128,7 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
     }
 
     /** Whether what grows at a spot, a tree or something low, grows there still. */
-    private boolean stays(final Spot foot, final boolean tree) {
+    boolean stays(final Spot foot, final boolean tree) {
         if (under(foot.across(), foot.along(), foot.up())) {
             return false;
         }
@@ -137,31 +144,10 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
                 .along()));
     }
 
-    /** Its woods as many of whose trees stand still, and nothing where none does now. */
-    private record Standing(Restated said, Woods woods) implements Woods {
-
-        @Override
-        public double over(final double across, final double along) {
-            return said.stays(new Spot(across, said.high(across, along), along), true) ? woods.over(across, along) : 0;
-        }
-
-        @Override
-        public List<Grown> standing(final double across, final double along, final double reach,
-                                    final DoubleBinaryOperator high) {
-            return said.growing(woods.standing(across, along, reach, high));
-        }
-
-        @Override
-        public List<Grown> low(final double across, final double along, final double reach,
-                               final DoubleBinaryOperator high) {
-            return said.growing(woods.low(across, along, reach, high));
-        }
-    }
-
     @Override
     public Optional<Woods> woods() {
-        return stated.shown().contains(Part.GROWTH) ? heights.woods().map(woods -> new Standing(this, woods)) : Optional
-                .empty();
+        return stated.shown().contains(Part.GROWTH) ? heights.woods().map(woods -> new StillStanding(this, woods))
+                : Optional.empty();
     }
 
     private boolean dry(final Spot foot) {
@@ -170,7 +156,13 @@ public record Restated(Heights heights, double base, Covering natural, Stated st
 
     /** As many of {@code all} as grow still, each as it looks now. */
     public List<Grown> growing(final List<Grown> all) {
-        return all.stream().filter(this::stays).map(trees::now).toList();
+        return all.stream().filter(this::stays).map(this::now).filter(trees::there).toList();
+    }
+
+    /** One as it looks now: grass is dry sooner in the shade, as snow lies longer there. */
+    private Grown now(final Grown one) {
+        return trees.now(one, one.sort().tree() || one.sort().crop() ? 0 : snowed.settled().higher(one.foot().across(),
+                one.foot().along(), one.up()));
     }
 
     /** As many of {@code all} as stand still. */

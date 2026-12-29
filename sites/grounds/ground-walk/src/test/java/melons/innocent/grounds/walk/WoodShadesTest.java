@@ -40,8 +40,8 @@ class WoodShadesTest {
         }
 
         @Override
-        public boolean underSnow(final double across, final double along, final double high, final double upward) {
-            return snowed;
+        public Ground beneath(final double across, final double along, final double high, final double upward) {
+            return snowed ? Ground.SNOW : Ground.FOREST;
         }
 
         @Override

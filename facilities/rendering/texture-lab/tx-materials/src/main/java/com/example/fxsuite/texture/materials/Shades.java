@@ -71,6 +71,8 @@ public record Shades() {
     private Surface ground(final Material material) {
         return switch (material) {
             case Materials.Turf turf -> Grounds.TURF.surface();
+            case Materials.FadedTurf turf -> Grounds.FADED_TURF.surface();
+            case Materials.DryTurf turf -> Grounds.DRY_TURF.surface();
             case Materials.Topsoil soil -> Grounds.TOPSOIL.surface();
             case Materials.Sand sand -> Grounds.SAND.surface();
             case Materials.Gravel gravel -> Grounds.GRAVEL.surface();
@@ -80,6 +82,7 @@ public record Shades() {
             case Materials.Mud mud -> Grounds.MUD.surface();
             case Materials.Canopy canopy -> Grounds.CANOPY.surface();
             case Materials.ForestFloor floor -> Grounds.FOREST_FLOOR.surface();
+            case Materials.LeafLitter litter -> Grounds.LEAF_LITTER.surface();
             case Materials.Snow snow -> Grounds.SNOW.surface();
             case Materials.Ice ice -> Grounds.ICE.surface();
             default -> glowing(material);

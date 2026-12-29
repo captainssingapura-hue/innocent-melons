@@ -6,11 +6,11 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.plants.mocks.Growing;
+import melons.innocent.plants.mocks.Guise;
 import melons.innocent.plants.mocks.PlantSheet;
 import melons.innocent.grounds.core.Relief;
 
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -36,8 +36,8 @@ final class LowSquare implements AutoCloseable {
 
     private final At at;
     private final double up;
-    private final Map<Growing, Copies> copies = new EnumMap<>(Growing.class);
-    private Optional<Future<Map<Growing, List<Mat4>>>> working = Optional.empty();
+    private final Map<Guise, Copies> copies = new HashMap<>();
+    private Optional<Future<Map<Guise, List<Mat4>>>> working = Optional.empty();
     private boolean current;
     /** Whether the land was covered otherwise since the working out began. */
     private boolean overtaken;
@@ -88,7 +88,7 @@ final class LowSquare implements AutoCloseable {
     }
 
     /** What of it is on the card. */
-    Map<Growing, Copies> copies() {
+    Map<Guise, Copies> copies() {
         return copies;
     }
 
@@ -116,14 +116,14 @@ final class LowSquare implements AutoCloseable {
     }
 
     /** Has {@code placing} say on another thread where everything on it lies. */
-    void begun(final ExecutorService worker, final Callable<Map<Growing, List<Mat4>>> placing) {
+    void begun(final ExecutorService worker, final Callable<Map<Guise, List<Mat4>>> placing) {
         overtaken = false;
         working = Optional.of(worker.submit(placing));
     }
 
     /** What was worked out put on the card by {@code putting}, in place of what was there. */
-    void put(final BiFunction<Growing, List<Mat4>, Copies> putting) {
-        final Map<Growing, List<Mat4>> placed = had(working.orElseThrow());
+    void put(final BiFunction<Guise, List<Mat4>, Copies> putting) {
+        final Map<Guise, List<Mat4>> placed = had(working.orElseThrow());
         working = Optional.empty();
         current = !overtaken;
         copies.values().forEach(Copies::close);
@@ -131,7 +131,7 @@ final class LowSquare implements AutoCloseable {
         placed.forEach((sort, all) -> copies.put(sort, putting.apply(sort, all)));
     }
 
-    private Map<Growing, List<Mat4>> had(final Future<Map<Growing, List<Mat4>>> done) {
+    private Map<Guise, List<Mat4>> had(final Future<Map<Guise, List<Mat4>>> done) {
         try {
             return done.get();
         } catch (final InterruptedException stopped) {

@@ -240,6 +240,14 @@ What the land is covered with, where nothing is built on it.
 
 Grass kept short, by grazing or by mowing, and the mat of roots it grows in.
 
+## FadedTurf
+
+Grass half dry, as in autumn, or as the green comes through in spring.
+
+## DryTurf
+
+Grass dried by the frosts of a winter: the colour of straw.
+
 ## Topsoil
 
 Bare earth: the dark upper soil things grow in, with nothing growing on it.
@@ -275,6 +283,10 @@ A wood as it is seen from over it or from far off: the tops of its trees run tog
 ## ForestFloor
 
 What is trodden under a wood's trees: fallen leaves, needles and twigs over dark, soft earth.
+
+## LeafLitter
+
+The floor of a wood in winter: dead leaves and earth, with nothing green growing on it.
 
 ## Snow
 

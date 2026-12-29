@@ -8,6 +8,7 @@ import melons.innocent.grounds.core.Relief;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.IntConsumer;
@@ -78,11 +79,12 @@ record GroundPainted(Relief land, double step) {
         final byte[] grounds = new byte[across() * down()];
         final int[] points = new int[grounds.length];
         return CompletableFuture.supplyAsync(() -> new GroundShades(step), workers).thenCompose(shades -> {
-            final WoodShades woods = new WoodShades(land, shades.floor(), step);
-            final WoodShades snowed = woods.snowed(shades.colour(Ground.SNOW));
+            final WoodShades green = new WoodShades(land, shades.floor(), step);
+            final Map<Ground, WoodShades> woods = Map.of(Ground.FOREST, green, Ground.SNOW, green.snowed(shades.colour(
+                    Ground.SNOW)), Ground.LITTER, new WoodShades(land, shades.colour(Ground.LITTER), step));
             return strips(workers, point -> grounds[point] = code(shades, at(point).across(), at(point).along()))
                     .thenCompose(told -> strips(workers, point -> points[point] = shades.mixed(grounds, across(), point,
-                            shades.snowed(grounds[point]) ? snowed : woods, at(point))));
+                            woods.get(shades.beneath(grounds[point])), at(point))));
         }).thenApply(done -> new Layers(across(), down(), List.of(points)));
     }
 
@@ -112,6 +114,6 @@ record GroundPainted(Relief land, double step) {
         });
         final double high = land.high(across, along);
         final Ground ground = land.cover(across, along, high, upward);
-        return shades.code(ground, ground == Ground.FOREST && land.underSnow(across, along, high, upward));
+        return shades.code(ground, ground == Ground.FOREST ? land.beneath(across, along, high, upward) : ground);
     }
 }

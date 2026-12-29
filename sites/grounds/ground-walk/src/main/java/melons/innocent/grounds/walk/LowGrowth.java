@@ -13,6 +13,7 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.plants.mocks.Growing;
+import melons.innocent.plants.mocks.Guise;
 import melons.innocent.plants.mocks.PlantMock;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Relief;
@@ -21,7 +22,6 @@ import melons.innocent.grounds.core.Woods;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,9 +57,9 @@ final class LowGrowth implements AutoCloseable {
     private final Laid laid;
     private final Looks looks;
     private final TreesFormed formed = new TreesFormed();
-    private final Map<Growing, Whole> wholes = new EnumMap<>(Growing.class);
+    private final Map<Guise, Whole> wholes = new HashMap<>();
     /** The crops with every plant of them by itself, for near by. */
-    private final Map<Growing, Whole> fields = new EnumMap<>(Growing.class);
+    private final Map<Guise, Whole> fields = new HashMap<>();
     private final Map<LowSquare.At, LowSquare> squares = new HashMap<>();
     private final boolean snowed = new Snowfall().lies();
     private final Dial dial = new Dial("Low plants shown within, metres", 0, MOST, Double.parseDouble(System
@@ -155,22 +155,22 @@ final class LowGrowth implements AutoCloseable {
         return (int) Math.floor(far / LowSquare.SIZE);
     }
 
-    /** Where every patch of a square lies, by its sort. No card is asked. */
-    private Map<Growing, List<Mat4>> placed(final LowSquare square, final Relief relief, final Woods woods) {
+    /** Where every patch of a square lies, by what it is and how it looks. No card is asked. */
+    private Map<Guise, List<Mat4>> placed(final LowSquare square, final Relief relief, final Woods woods) {
         final Relief near = relief.near(square.box(relief));
-        final Map<Growing, List<Mat4>> placed = new EnumMap<>(Growing.class);
+        final Map<Guise, List<Mat4>> placed = new HashMap<>();
         for (final Grown one : woods.low(square.across(), square.along(), LowSquare.SIZE / 2, near::high)) {
             if (square.has(one.foot())) {
-                placed.computeIfAbsent(one.sort(), sort -> new ArrayList<>()).add(formed.placed(one));
+                placed.computeIfAbsent(one.guise(), guise -> new ArrayList<>()).add(formed.placed(one));
             }
         }
         return placed;
     }
 
-    /** All the patches of one sort in a square, on the card. */
-    private Copies copies(final Growing sort, final List<Mat4> placed) {
+    /** All the patches of one sort and look in a square, on the card. */
+    private Copies copies(final Guise sort, final List<Mat4> placed) {
         wholes.computeIfAbsent(sort, made -> whole(new PlantMock(made.sheet()).far()));
-        if (sort.crop()) {
+        if (sort.plant().crop()) {
             fields.computeIfAbsent(sort, made -> whole(new PlantMock(made.sheet()).near()));
         }
         return card.copies(laid, placed.size()).filled(placed.stream().map(laid::copied).toList()).standing(false);
@@ -187,9 +187,10 @@ final class LowGrowth implements AutoCloseable {
         for (final LowSquare square : squares.values()) {
             final double away = square.away(camera.eye());
             if (away <= reach && square.before(camera)) {
-                square.copies().forEach((sort, copies) -> {
+                square.copies().forEach((guise, copies) -> {
+                    final Growing sort = guise.plant();
                     if (sort != Growing.GRASS && sort != Growing.FLOWERS || away <= reach * SMALL) {
-                        (sort.crop() && away <= PLANTS ? fields : wholes).get(sort).drawn(pass, camera, copies);
+                        (sort.crop() && away <= PLANTS ? fields : wholes).get(guise).drawn(pass, camera, copies);
                     }
                 });
             }
