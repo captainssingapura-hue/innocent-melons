@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.maps</groupId>
+        <artifactId>maps</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>off-road-park</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The land of the off-road park: a level field with hills round it, and a bank round those that no car climbs. All
+        of it is worked out from figures, and nothing of it is written down.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-core</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

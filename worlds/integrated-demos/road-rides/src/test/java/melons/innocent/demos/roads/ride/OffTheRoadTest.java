@@ -36,7 +36,7 @@ class OffTheRoadTest {
 
     /** Level ground under where the road begins, and nothing else: no road and no edge. */
     private Scene level() {
-        final Spot under = new SetDown(riding, around(new Scene()), (x, z) -> 0, 100, 0).first().nought().times(CM);
+        final Spot under = new SetDown(mock, riding.lying(100, 0), true, around(new Scene()), (x, z) -> 0).first().nought().times(CM);
         final Bounds box = new Bounds(new Spot(-50_000, -500, -50_000), new Spot(50_000, 0, 50_000));
         return new Scene().changes().rooted("ground", new Plain(box), new Frame(under)).scene();
     }
@@ -54,8 +54,8 @@ class OffTheRoadTest {
         final Steered hands = new Steered((long) (all * Ridable.RATE));
         hands.by(step -> told((double) step / Ridable.RATE, keys));
         final List<Rough> stood = new ArrayList<>();
-        final RoughDriven driven = new RoughDriven(hands, Optional.empty(), Optional.empty(), new SetDown(riding,
-                around(ground), (x, z) -> -1e7, 100, 0), stood::add);
+        final RoughDriven driven = new RoughDriven(hands, Optional.empty(), Optional.empty(), new SetDown(mock,
+                riding.lying(100, 0), true, around(ground), (x, z) -> -1e7), stood::add);
         while (!driven.over()) {
             driven.stepped(1.0 / 60);
         }

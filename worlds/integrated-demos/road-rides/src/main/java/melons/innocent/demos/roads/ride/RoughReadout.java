@@ -23,7 +23,7 @@ record RoughReadout() {
     private static final double BAR = 0.05;
     private static final double MOST = 2;
     private static final String KEYS = "W THROTTLE  S BRAKE, BACK  A D STEER  SPACE HANDBRAKE  R UPRIGHT"
-            + "  B BACK ON THE ROAD  V VIEW  ARROWS LOOK ROUND  C BEHIND";
+            + "  B BACK TO THE START  V VIEW  ARROWS LOOK ROUND  C BEHIND";
 
     /** It, by {@code pass} over {@code over}, of {@code now}, its engine as {@code drive} has it. */
     void drawn(final Pass pass, final Overlay.Over over, final Rough now, final Drive drive, final Why why) {

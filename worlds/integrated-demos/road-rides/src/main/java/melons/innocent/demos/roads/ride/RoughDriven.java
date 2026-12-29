@@ -79,7 +79,7 @@ final class RoughDriven implements Roaming {
         this.keeping = keeping;
         this.skies = skies;
         this.begins = begins;
-        this.car = begins.riding().car();
+        this.car = begins.car();
         this.steering = car.car().steering();
         this.placing = new RoughPlacing(car, car.wheels());
         this.now = begins.first();
