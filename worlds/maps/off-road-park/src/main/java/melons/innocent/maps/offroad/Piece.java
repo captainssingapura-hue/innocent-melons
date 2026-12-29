@@ -4,9 +4,9 @@ import hue.captains.singapura.tao.ontology.Scalar;
 import melons.innocent.grounds.core.Ground;
 
 /**
- * A piece of the park made to try one thing on, on its level field: how high it stands over the field at a spot, what
- * it is made of, and the ground of it that is to be marked, with what it is called there. In metres, from the park's
- * middle.
+ * A piece of the park made to try one thing on, on its level field: how high the land stands over the field at a spot
+ * of it, what it is made of, and the ground of it that is to be marked, with what it is called there. In metres, from
+ * the park's middle.
  */
 public interface Piece extends Scalar {
 

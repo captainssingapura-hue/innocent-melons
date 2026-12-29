@@ -31,7 +31,9 @@ class ParkLandTest {
             for (int out = 0; out <= 300; out += 50) {
                 final double x = out * Math.sin(Math.toRadians(round));
                 final double z = out * Math.cos(Math.toRadians(round));
-                if (Math.abs(x) > 110 || Math.abs(z) < 60 || Math.abs(z) > 170) {
+                final boolean slopes = Math.abs(x) <= 110 && Math.abs(z) >= 60 && Math.abs(z) <= 170;
+                final boolean uneven = x < -110 && x >= -225 && Math.abs(z) <= 100;
+                if (!slopes && !uneven) {
                     assertEquals(0, over(x, z), 1e-9);
                 }
             }

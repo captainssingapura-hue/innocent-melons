@@ -1,17 +1,19 @@
 package melons.innocent.maps.offroad;
 
+import java.util.List;
 import java.util.Optional;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.works.Laying;
 
 /**
  * The off-road park's land, 2.56 km square: a level field in its middle, 600 m across; round that hills, the
  * long ones with shorter ones over them, all of them waves; and along its four sides a bank that grows steeper the
  * further out it is, until no car climbs it, so that nobody drives off the map. On the field are the pieces made to
  * try one thing on: slopes, all of them grass however steep, so that nothing but their shape tells one from the next;
- * and level strips, each of a ground of its own.
+ * level strips, each of a ground of its own; and what is uneven, humps, bumps, ditches and kerbs.
  *
  * @param pieces what stands on its field
  */
@@ -35,6 +37,8 @@ public record ParkLand(Pieces pieces) implements Heights {
     private static final double BANK = 1_000;
     private static final double BROAD = 280;
     private static final double TALL = 160;
+    /** How far under the field's level the land is only where it is dug, in centimetres. */
+    private static final double DUG = 1;
     /** How gentle the ground is, of one that is level, for grass to grow on it, and for any earth to lie on it. */
     private static final double GRASSED = 0.9;
     private static final double EARTHED = 0.78;
@@ -85,7 +89,11 @@ public record ParkLand(Pieces pieces) implements Heights {
 
     @Override
     public Ground cover(final double across, final double along, final double high, final double upward) {
-        return Math.hypot(across, along) <= LEVEL * CM ? pieces.ground(across / CM, along / CM) : cover(high, upward);
+        if (Math.hypot(across, along) > LEVEL * CM) {
+            return cover(high, upward);
+        }
+        // the field is nowhere under its own level but where it is dug
+        return high < FIELD * CM - DUG ? Ground.SOIL : pieces.ground(across / CM, along / CM);
     }
 
     @Override
@@ -97,6 +105,11 @@ public record ParkLand(Pieces pieces) implements Heights {
     public Optional<Spot> faces(final double across, final double along) {
         return Optional.of(new Spot(high(across - CM, along) - high(across + CM, along), 2 * CM, high(across, along
                 - CM) - high(across, along + CM)).unit());
+    }
+
+    /** What is built on it and dug in it. */
+    public List<Laying> laid() {
+        return pieces.laid();
     }
 
     /** It, as a map is made of it. */
