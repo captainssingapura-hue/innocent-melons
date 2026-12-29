@@ -19,7 +19,8 @@
         so is how gearboxes do and what the two drive together (powertrain-gearing), which may be anything that can be
         turned. An engine by itself is its parts, how it runs and what it sounds like (engine-alone), the petrol ones
         (petrol-running) and the diesel (diesel-running). What is heard through a vehicle's own pipes is told how long
-        they are.
+        they are. What stands in for an engine and a gearbox not made yet is a sheet of figures, run and heard as they
+        would be (powertrain-mocks).
     </description>
 
     <properties>
@@ -54,6 +55,9 @@
         <module>petrol-running</module>
         <!-- The truck's diesel so. No card, no window. -->
         <module>diesel-running</module>
+
+        <!-- Engines and gearboxes as sheets of figures alone, run and heard, for those not made yet. No card. -->
+        <module>powertrain-mocks</module>
     </modules>
 
     <dependencyManagement>

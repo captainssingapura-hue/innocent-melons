@@ -31,9 +31,10 @@ record AsBike(Sheet sheet, Carried.OnWheels on) {
         final Spot least = sheet.least();
         final Spot most = sheet.most();
         return new Sheet(new Weight(weight.mass(), bike.high(), weight.laden(), Math.max(bike.high(), weight
-                .ladenHigh())), new Carried.OnWheels(List.of(front, back.placed(front.behind() + bike.wheelbase(),
-                        back.track(), back.springs())), on.front(), new Handling(bike.grip(), its.sensitivity(),
-                                its.bias(), bike.stops(), its.damped(), bike.balanced(), bike.steered(), its.lag()),
+                .ladenHigh()), weight.lumps()), new Carried.OnWheels(List.of(front, back.placed(front.behind() +
+                        bike.wheelbase(), back.track(), back.springs())), on.front(), new Handling(bike.grip(),
+                                its.sensitivity(), its.bias(), bike.stops(), its.damped(), bike.balanced(),
+                                        bike.steered(), its.lag()),
                         on.joined(), Optional.of(new Leaning(bike.quick(), bike.halved(), bike.damped(), bike.fastest(),
                                 bike.slewed(), bike.leans(), bike.braked(), bike.shown())), on.hitches()),
                 sheet.power(), sheet.blocks()).within(new Spot(-bike.reach(), least.up(), least.along()),

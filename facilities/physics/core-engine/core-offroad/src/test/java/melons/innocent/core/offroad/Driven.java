@@ -157,6 +157,12 @@ final class Driven {
         return this;
     }
 
+    /** Driven by that from now on. */
+    Driven through(final Drivetrain other) {
+        now = now.through(other);
+        return this;
+    }
+
     /** On that from now on. */
     Driven on(final Scene other) {
         scene = other;
@@ -182,7 +188,7 @@ final class Driven {
         now = new Rough(now.build(), new Moves(moves.at(), moves.turned(), moves.turned().turned(own), spins),
                 now.wheels().stream().map(wheel -> new Wheel(wheel.up(), wheel.rising(), own.along() / 0.39, wheel
                         .round(), wheel.along(), wheel.aside(), wheel.load(), wheel.slides(), wheel.hold())).toList(),
-                now.steered(), now.asked(), 0, now.gravity(), now.round());
+                now.steered(), now.asked(), 0, now.gravity(), now.round(), now.through());
         return this;
     }
 }

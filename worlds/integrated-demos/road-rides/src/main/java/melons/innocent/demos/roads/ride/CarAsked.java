@@ -1,7 +1,10 @@
 package melons.innocent.demos.roads.ride;
 
-import java.util.Locale;
 import com.example.fxsuite.existence.Vehicles;
+
+import melons.innocent.vehicles.mocks.Design;
+
+import java.util.Locale;
 
 /**
  * What the run asks to drive: the large SUV, or where it says {@code -Dride.car=santana} the retro saloon, or
@@ -25,6 +28,12 @@ record CarAsked() {
             case "quad" -> new UsualVehicle(new Vehicles.Quad());
             case "motorcycle" -> new UsualVehicle(new Vehicles.Motorcycle());
             case "sidecar" -> new UsualVehicle(new Vehicles.SidecarOutfit());
+            case "micro-van" -> new UsualVehicle(new Vehicles.MicroVan());
+            case "trike" -> new UsualVehicle(new Vehicles.Trike());
+            case "micro-truck" -> new UsualVehicle(Design.MICRO_TRUCK.proxy());
+            case "cargo-trike" -> new UsualVehicle(Design.CARGO_TRIKE.proxy());
+            case "rickshaw" -> new UsualVehicle(Design.RICKSHAW.proxy());
+            case "buggy" -> new UsualVehicle(Design.BUGGY.proxy());
             default -> car(asked);
         };
     }

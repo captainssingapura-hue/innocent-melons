@@ -2,6 +2,7 @@ package melons.innocent.demos.roads.ride;
 
 import melons.innocent.core.driving.Drive;
 import melons.innocent.glm.running.MotorcycleAlone;
+import melons.innocent.powertrain.alone.EngineRuns;
 import melons.innocent.powertrain.alone.PowerUnit;
 import melons.innocent.sound.core.Playing;
 import melons.innocent.sound.core.Voice;
@@ -24,7 +25,12 @@ record Voices(Voice<EngineFacts, ?> engine) {
 
     /** The engine's of {@code unit}. */
     Voices(final PowerUnit<?> unit) {
-        this(unit.engine().voice(SEED));
+        this(unit.engine());
+    }
+
+    /** That of {@code engine}. */
+    Voices(final EngineRuns<?> engine) {
+        this(engine.voice(SEED));
     }
 
     /** It heard from now, first told what {@code first} says. */

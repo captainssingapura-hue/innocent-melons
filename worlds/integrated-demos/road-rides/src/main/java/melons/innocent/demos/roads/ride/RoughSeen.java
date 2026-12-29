@@ -25,9 +25,9 @@ record RoughSeen(Driveable car, RoughPlacing placing, PlatformDrawn drawn) imple
         this(car, new RoughPlacing(car, car.wheels()), new PlatformDrawn(card, laid, car.built()));
     }
 
-    /** It by {@code pass} as {@code camera} sees it, from its driver's seat or not, as {@code it} has it. */
-    void drawn(final Pass pass, final Camera camera, final RoughShown it, final boolean seated) {
-        final OnShow shown = seated ? car.within() : car.shown();
+    /** It by {@code pass} as {@code camera} sees it, from where {@code view} is, as {@code it} has it. */
+    void drawn(final Pass pass, final Camera camera, final RoughShown it, final View view) {
+        final OnShow shown = view.within() ? car.within() : car.shown();
         final Mat4 carried = placing.carried(it);
         final Function<PartAt, Mat4> parts = placing.parts(it);
         drawn.drawn(pass, camera, shown, carried, parts);

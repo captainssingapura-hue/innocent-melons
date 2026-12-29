@@ -35,7 +35,7 @@ class NearestTest {
         final Turn turned = new Turn(new Spot(0, 1, 0), Math.toRadians(heading));
         final Spot up = new Spot(0, down.high(new Spot(0, 0, 0), 5).orElse(0), 0);
         return new Rough(first.build(), new Moves(up.plus(turned.turned(first.build().middle())), turned), first
-                .wheels(), 0, first.asked(), 0, first.gravity(), first.round());
+                .wheels(), 0, first.asked(), 0, first.gravity(), first.round(), first.through());
     }
 
     private double off(final Rough there) {
@@ -56,7 +56,7 @@ class NearestTest {
         final Rough stood = at(down, 0);
         final Rough over = new Rough(stood.build(), new Moves(new Spot(0, 0.7, 0), new Turn(new Spot(0, 0, 1), Math
                 .PI)),
-                stood.wheels(), 0, stood.asked(), 0, stood.gravity(), stood.round());
+                stood.wheels(), 0, stood.asked(), 0, stood.gravity(), stood.round(), stood.through());
         assertEquals(1, down.nearest(over).over().up(), 1e-6);
         assertTrue(off(down.nearest(over)) < 1.5, "close by");
     }

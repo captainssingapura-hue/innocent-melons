@@ -4,16 +4,18 @@ import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Panel;
 import com.example.fxsuite.vulkan.bench.play.Step;
+
+import melons.innocent.core.driving.Drive;
+import melons.innocent.core.offroad.Rough;
+import melons.innocent.core.offroad.Wheel;
+import melons.innocent.physics.existences.Contacts;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
-import melons.innocent.core.driving.Drive;
-import melons.innocent.core.offroad.Rough;
-import melons.innocent.core.offroad.Wheel;
-import melons.innocent.physics.existences.Contacts;
 
 /**
  * A car's control panel, in the console: what the car reads now; what can be asked of it, each as its key asks it; and
@@ -23,25 +25,28 @@ import melons.innocent.physics.existences.Contacts;
 final class Controls {
 
     /** The keys that what is asked for is had by too, in the order it is offered. */
-    private static final String KEYS = "RNBV";
+    private static final String KEYS = "RNB";
     /** What a step is told for another vehicle to be driven, its number after it. */
     private static final String VEHICLE = "VEHICLE-";
+    /** And for it to be seen from elsewhere, that view's number after it. */
+    private static final String VIEW = "VIEW-";
 
     private final List<Node> tyres = List.of(new Contacts.OffRoadTyre(), new Contacts.RoadTyre(),
             new Contacts.WinterTyre());
     private final Dial asks = new Dial("The car", List.of("Set it upright (R)",
-            "To the nearest drivable spot (N)", "Back to the start (B)",
-            "Change the view (V)"));
+            "To the nearest drivable spot (N)", "Back to the start (B)"));
+    private final Dial views = new Dial("Seen (V for the next)", Stream.of(View.values()).map(View::said).toList());
     private final Dial tyre = new Dial("Its tyres", List.of("off-road", "road", "winter"), 0);
     private final AtomicReference<Optional<Reads>> now = new AtomicReference<>(Optional.empty());
     private final Garage garage;
     private final Optional<Dial> vehicle;
     private long done;
+    private long viewed;
     private int driven;
     private Stops stops = new Stops();
 
-    /** How the car stands, what its engine does, and how it last stopped. */
-    private record Reads(Rough car, Drive drive, Stops stops) {
+    /** How the car stands, what its engine does, how it last stopped, and where it is seen from. */
+    private record Reads(Rough car, Drive drive, Stops stops, View view) {
     }
 
     /** Of the vehicle {@code garage} has driven to begin with, any other of its to be chosen. */
@@ -53,7 +58,7 @@ final class Controls {
 
     /** It as a console shows it. */
     Panel panel() {
-        return new Panel(Stream.concat(vehicle.stream(), Stream.of(asks, tyre)).toList(), this::reads);
+        return new Panel(Stream.concat(vehicle.stream(), Stream.of(asks, views, tyre)).toList(), this::reads);
     }
 
     /** What tyres it is on now. */
@@ -64,8 +69,9 @@ final class Controls {
     /** {@code step} with what has been asked for in the console since the last, as if its key were pressed. */
     Step with(final Step step) {
         final long asked = asks.asks();
+        final long seen = views.asks();
         final int chosen = vehicle.map(Dial::step).orElse(driven);
-        if (asked == done && chosen == driven) {
+        if (asked == done && seen == viewed && chosen == driven) {
             return step;
         }
         final List<String> pressed = new ArrayList<>(step.pressed());
@@ -75,8 +81,12 @@ final class Controls {
         if (asked != done) {
             pressed.add(String.valueOf(KEYS.charAt(asks.step())));
         }
+        if (seen != viewed) {
+            pressed.add(VIEW + views.step());
+        }
         driven = chosen;
         done = asked;
+        viewed = seen;
         return new Step(step.held(), pressed, step.turn(), step.tilt(), step.flies(), step.circling(), step.scrolled(),
                 step.behind());
     }
@@ -90,10 +100,10 @@ final class Controls {
         return other;
     }
 
-    /** Told how the car stands after a step. */
-    void told(final Rough car, final Drive drive) {
+    /** Told how the car stands after a step, and where it is seen from. */
+    void told(final Rough car, final Drive drive, final View view) {
         stops = stops.stepped(car);
-        now.set(Optional.of(new Reads(car, drive, stops)));
+        now.set(Optional.of(new Reads(car, drive, stops, view)));
     }
 
     private List<String> reads() {
@@ -110,6 +120,6 @@ final class Controls {
                         .stream().filter(wheel -> wheel.slides() > 1).count()),
                 String.format(Locale.ROOT, "Tyres hold %.0f%% of what they do on dry asphalt", 100 * down.stream()
                         .mapToDouble(wheel -> wheel.hold().grip()).average().orElse(0)),
-                reads.stops().said());
+                "Seen " + reads.view().said().toLowerCase(Locale.ROOT), reads.stops().said());
     }
 }

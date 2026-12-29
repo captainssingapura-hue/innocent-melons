@@ -26,10 +26,11 @@ record RoughReadout() {
     private static final double BAR = 0.05;
     private static final double MOST = 2;
     private static final String KEYS = "W THROTTLE  S BRAKE, BACK  A D STEER  SPACE HANDBRAKE  R UPRIGHT"
-            + "  N NEAREST SPOT  B START  V VIEW  ARROWS LOOK  C BEHIND";
+            + "  N NEAREST SPOT  B START  V VIEW  ARROWS LOOK  C AHEAD";
 
-    /** It, by {@code pass} over {@code over}, of {@code now}, its engine as {@code drive} has it. */
-    void drawn(final Pass pass, final Overlay.Over over, final Rough now, final Drive drive, final Why why) {
+    /** It, by {@code pass} over {@code over}, of {@code now}, its engine as {@code drive} has it, and the view. */
+    void drawn(final Pass pass, final Overlay.Over over, final Rough now, final Drive drive, final Why why,
+               final View view) {
         final Vec3 light = new Vec3(0.92, 0.95, 0.97);
         final Vec3 amber = new Vec3(1, 0.72, 0.2);
         final double left = -over.aspect() + 0.06;
@@ -47,6 +48,8 @@ record RoughReadout() {
         over.text(pass, why instanceof Why.Worked worked && worked.scrapes() > 0 ? "BODYWORK SCRAPING" : "", left, foot,
                 LETTER, amber);
         loads(pass, over, now, left + 0.95, foot + LINE, light, amber);
+        final String from = view.said().toUpperCase(Locale.ROOT);
+        over.text(pass, from, over.aspect() - 0.06 - over.wide(from, LETTER), foot, LETTER, light);
         over.text(pass, KEYS, -over.wide(KEYS, LETTER * 0.8) / 2, 0.92, LETTER * 0.8, light.times(0.7));
     }
 

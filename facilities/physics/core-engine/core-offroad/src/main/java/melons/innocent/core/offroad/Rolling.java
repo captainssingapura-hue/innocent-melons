@@ -84,6 +84,17 @@ final class Rolling {
         return spins;
     }
 
+    /** How hard its tyre pushes the vehicle ahead, which holds the wheel back, as it was last found. */
+    double pulls() {
+        return pulls;
+    }
+
+    /** How hard it is to roll, in newton metres. */
+    double rolls() {
+        final double sunk = hold.sinks() * load / corner.flat() / 1_000_000;
+        return (hold.rolling() + SUNK * sunk / corner.radius()) * load * corner.radius();
+    }
+
     /** How much its tyre slips along, of what it slips at the most it holds, as it was last found: braking below. */
     double slip() {
         return slip;
@@ -100,7 +111,7 @@ final class Rolling {
      */
     double askew(final double push) {
         final double most = grip * hold.grip() * load;
-        return most > 0 ? curve.aside() * curve.slips(Math.clamp(push / most, -NEARLY, NEARLY)) : 0;
+        return most > 0 ? curve.aside() * corner.drifts() * curve.slips(Math.clamp(push / most, -NEARLY, NEARLY)) : 0;
     }
 
     /** Where its middle is, from the vehicle's. */
@@ -108,10 +119,13 @@ final class Rolling {
         return corner.at().plus(new Spot(0, up, 0));
     }
 
-    /** What is under it pushes it and holds it, for a step of {@code seconds}, it steered {@code by} so much. */
-    void stood(final Body body, final Round about, final double by, final double seconds) {
+    /**
+     * What is under it pushes it and holds it, for a step of {@code seconds}, it steered {@code by} so much and what it
+     * is on tilting up so far for each metre to the right.
+     */
+    void stood(final Body body, final Round about, final double by, final double tilts, final double seconds) {
         final Spot middle = body.out(at());
-        final Spot axle = body.way(new Spot(Math.cos(by), 0, -Math.sin(by)));
+        final Spot axle = body.way(new Spot(Math.cos(by), tilts, -Math.sin(by)).unit());
         final Optional<Ground> under = new Ground.Under(middle, axle, corner.round(), corner.width(), corner
                 .rounded(), about.near(middle, corner.round())).ground();
         load = 0;
@@ -152,7 +166,7 @@ final class Rolling {
         along = (along + (turning - going) * seconds) / kept;
         aside = (aside - across * seconds) / kept;
         slip = along / WINDS / curve.along();
-        final double drift = aside / WINDS / curve.aside();
+        final double drift = aside / WINDS / (curve.aside() * corner.drifts());
         final double much = Math.hypot(slip, drift);
         slides = much;
         final double most = grip * hold.grip() * load * Math.clamp(1 - hold.fades() * (load / corner.usual() - 1),
@@ -170,18 +184,20 @@ final class Rolling {
         body.pushed(ahead.times(drives).plus(right.times(holds)), on.at());
     }
 
-    /**
-     * Its spring pushing the vehicle up and it down, for a step of {@code seconds}, the wheel opposite being
-     * {@code opposite}.
-     */
+    /** Its spring pushing the vehicle up and it down, for a step of {@code seconds}, as {@link #spring} has it. */
     void sprung(final Body body, final double opposite, final double going, final double seconds) {
+        final double spring = spring(opposite, going);
+        moved(body, spring, (lifted - spring) / corner.heavy(), seconds);
+    }
+
+    /** How hard its spring pushes, the wheel opposite being up so far and {@code going} up so fast. */
+    double spring(final double opposite, final double going) {
         final double together = (up + opposite) / 2;
         final double tilted = (up - opposite) / 2 * corner.tilting();
         final double moving = (rising + going) / 2 + (rising - going) / 2 * corner.tilting();
         final double past = Math.max(0, up - STOP * corner.up());
-        final double spring = Math.max(0, corner.usual() + corner.rate() * (together + tilted + STIFFER * past))
-                + corner.damped() * moving + corner.bar() * (up - opposite);
-        moved(body, spring, lifted - spring, seconds);
+        return Math.max(0, corner.usual() + corner.rate() * (together + tilted + STIFFER * past)) + corner.damped()
+                .held(moving) + corner.bar() * (up - opposite);
     }
 
     /**
@@ -190,17 +206,20 @@ final class Rolling {
      * rocks, the vehicle none the wiser till it comes to its stops.
      */
     void rocked(final Body body, final double opposite, final double seconds) {
-        moved(body, (lifted + opposite) / 2, (lifted - opposite) / 2, seconds);
+        moved(body, (lifted + opposite) / 2, (lifted - opposite) / 2 / corner.heavy(), seconds);
     }
 
-    /** The vehicle pushed up by {@code hands}, and the wheel by {@code over}, between the ends of its way. */
-    private void moved(final Body body, final double hands, final double over, final double seconds) {
-        rising += over / corner.heavy() * seconds;
+    /**
+     * The vehicle pushed up by {@code hands}, and the wheel gathering {@code over} a second, in metres a second,
+     * between the ends of its way.
+     */
+    void moved(final Body body, final double hands, final double over, final double seconds) {
+        rising += over * seconds;
         final double next = up + rising * seconds;
         double stopped = 0;
         if (next > corner.up() && rising > 0 || next < -corner.down() && rising < 0) {
             // at the end of its way: what it still had is the vehicle's
-            stopped = corner.heavy() * rising / seconds;
+            stopped = (corner.heavy() + corner.beam()) * rising / seconds;
             rising = 0;
         }
         up += rising * seconds;
@@ -209,12 +228,16 @@ final class Rolling {
 
     /** Turned by {@code drive} and held back by {@code brake}, both in newton metres, for {@code seconds}. */
     void turned(final double drive, final double brake, final double seconds) {
-        final double sunk = hold.sinks() * load / corner.flat() / 1_000_000;
-        final double rolls = (hold.rolling() + SUNK * sunk / corner.radius()) * load * corner.radius();
         spins += (drive - pulls * corner.radius()) / corner.turning() * seconds;
-        final double back = (brake + rolls) / corner.turning() * seconds;
+        final double back = (brake + rolls()) / corner.turning() * seconds;
         spins = Math.signum(spins) * Math.max(0, Math.abs(spins) - back);
         round += spins * seconds;
+    }
+
+    /** So far up, and going up so fast: where what it is on has it. */
+    void put(final double high, final double fast) {
+        up = high;
+        rising = fast;
     }
 
     /** Turned {@code by} so much faster at once. */

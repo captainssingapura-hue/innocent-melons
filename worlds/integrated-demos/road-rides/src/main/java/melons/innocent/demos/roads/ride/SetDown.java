@@ -122,7 +122,8 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
 
     private Rough set(final Build build, final Spot at, final Turn turned) {
         // what is round it is gathered before each tick, so nothing is yet
-        return new Rough(build, at, turned, new Gravity().pull() / CM, new Solids(new Scene(), List.of(), List
-                .of(), any -> new Hold(1, 1, 1, 0, 0, 0)));
+        final Rough set = new Rough(build, at, turned, new Gravity().pull() / CM, new Solids(new Scene(), List.of(),
+                List .of(), any -> new Hold(1, 1, 1, 0, 0, 0)));
+        return car.drivetrain().map(set::through).orElse(set);
     }
 }

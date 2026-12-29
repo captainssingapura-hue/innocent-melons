@@ -108,10 +108,13 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
         private final Asked asked;
         private final Body body;
         private final List<Rolling> wheels = new ArrayList<>();
+        /** Its axles that are one stiff beam. */
+        private final List<Beam> beams = new ArrayList<>();
         private final List<Under> under;
         private final Scraping scraping;
         private final Optional<Riding> rider;
         private final double steering;
+        private Optional<Drivetrain> through;
         private double by;
 
         private Working(final Rough before, final Asked asked, final double seconds, final int steps,
@@ -120,14 +123,35 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
             this.asked = asked;
             this.body = new Body(before.build(), before.moves());
             this.by = before.steered();
+            this.through = before.through();
             this.steering = Math.clamp(asked.steer() - by, -STEERS * seconds, STEERS * seconds) / steps;
             for (int k = 0; k < before.wheels().size(); k++) {
                 wheels.add(new Rolling(before.build().corners().get(k), before.wheels().get(k), under.get(k)
                         .hold(), before.build().grip()));
             }
+            beamed();
             this.under = under;
             this.scraping = new Scraping(met);
             this.rider = before.build().leaning().map(leaning -> new Riding(before.build(), leaning, before.gravity()));
+        }
+
+        /** Its beams found: each from its first wheel to the one opposite that. */
+        private void beamed() {
+            for (int k = 0; k < wheels.size(); k++) {
+                final Corner corner = wheels.get(k).corner();
+                if (corner.beam() > 0 && corner.other() > k && beams.stream().noneMatch(beam -> beam.has(
+                        corner))) {
+                    beams.add(new Beam(wheels.subList(k, corner.other() + 1)));
+                }
+            }
+        }
+
+        /** How far what wheel {@code k} is on tilts up to the right; not at all, of one held by itself. */
+        private double tilts(final int k) {
+            final Rolling wheel = wheels.get(k);
+            final Rolling other = wheels.get(wheel.corner().other());
+            final double apart = other.corner().at().across() - wheel.corner().at().across();
+            return wheel.corner().beam() > 0 || wheel.corner().rocks() ? (other.up() - wheel.up()) / apart : 0;
         }
 
         private void step(final double seconds) {
@@ -140,12 +164,14 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
             boolean stands = false;
             for (int k = 0; k < wheels.size(); k++) {
                 final Rolling wheel = wheels.get(k);
-                wheel.stood(body, under.get(k).about(), turned(wheel.corner()), seconds);
+                wheel.stood(body, under.get(k).about(), turned(wheel.corner()), tilts(k), seconds);
                 stands |= wheel.wheel().stands();
             }
             rider.ifPresent(on -> on.propped(body, wheels, told));
             sprung(seconds);
-            new Driving(build, helped).turned(wheels, told, went.dot(body.way(new Spot(0, 0, 1))), seconds);
+            final Spot ahead = body.way(new Spot(0, 0, 1));
+            through = new Driving(build, helped, through).turned(wheels, told, went.dot(ahead), before.gravity() * ahead
+                    .up(), seconds);
             body.hastened(seconds);
             scraping.kept(body, seconds);
             // on something, as fast as it now goes, which keeps springs from winding themselves up; in the air, as fast
@@ -157,11 +183,12 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
             final double[] up = wheels.stream().mapToDouble(Rolling::up).toArray();
             final double[] rising = wheels.stream().mapToDouble(Rolling::rising).toArray();
             final double[] lifted = wheels.stream().mapToDouble(Rolling::lifted).toArray();
+            beams.forEach(beam -> beam.sprung(body, seconds));
             for (final Rolling wheel : wheels) {
                 final int other = wheel.corner().other();
                 if (wheel.corner().rocks()) {
                     wheel.rocked(body, lifted[other], seconds);
-                } else {
+                } else if (wheel.corner().beam() <= 0) {
                     wheel.sprung(body, up[other], rising[other], seconds);
                 }
             }
@@ -184,7 +211,7 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
                     .allMatch(wheel -> Math.abs(wheel.spins()) < STILL && Math.abs(wheel.rising()) < STILL)
                     && asked.equals(before.asked()) && Math.abs(by - before.steered()) < STEERED;
             final Rough now = new Rough(before.build(), moves, wheels.stream().map(Rolling::wheel).toList(), by,
-                    asked, still ? before.still() + 1 : 0, before.gravity(), before.round());
+                    asked, still ? before.still() + 1 : 0, before.gravity(), before.round(), through);
             return new Explained<>(now, explaining.on() ? new Why.Worked(now.standing(), scraping.met(), scraping
                     .hardest(), false) : Why.Unsaid.UNSAID);
         }

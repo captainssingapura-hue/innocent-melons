@@ -5,16 +5,21 @@ import com.example.fxsuite.existence.Existence;
 import com.example.fxsuite.existence.Vehicles;
 import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.space.Vec3;
+
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Sheet;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,6 +31,14 @@ class UsualVehiclesTest {
     private static final double NEAR = 6;
 
     private final Sheets sheets = new Sheets();
+
+    /** One of every kind and of every design, by what it is called. */
+    private Map<String, Mock> mocks() {
+        final Map<String, Mock> all = new TreeMap<>();
+        Vehicles.TREE.leaves().forEach(kind -> all.put(kind.title(), new Mock(kind, sheets.of(kind))));
+        Stream.of(Design.values()).forEach(design -> all.put(design.title(), design.proxy().mock()));
+        return all;
+    }
 
     @Test
     void everyKindOfVehicleHasWhatIsUsualOfIt() {
@@ -50,12 +63,12 @@ class UsualVehiclesTest {
     /** Whatever is under a mock is its tyres, its tracks or its keel: no box of its body is in the ground. */
     @Test
     void aMockStandsOnTheGroundAndNoneOfItUnder() {
-        for (final Leaf<?> kind : Vehicles.TREE.leaves()) {
-            assertEquals(0, new Mock(kind, sheets.of(kind)).solid().bounds().least().up(), 1e-9, kind.title());
-            final double lowest = new Mock(kind, sheets.of(kind)).shapes().stream().flatMap(shape -> shape.mesh()
-                    .points().stream().map(shape.at()::plus)).mapToDouble(Vec3::y).min().orElseThrow();
-            assertEquals(0, lowest, 1e-9, kind.title());
-        }
+        mocks().forEach((called, mock) -> {
+            assertEquals(0, mock.solid().bounds().least().up(), 1e-9, called);
+            final double lowest = mock.shapes().stream().flatMap(shape -> shape.mesh().points().stream().map(shape
+                    .at()::plus)).mapToDouble(Vec3::y).min().orElseThrow();
+            assertEquals(0, lowest, 1e-9, called);
+        });
     }
 
     @Test
@@ -79,8 +92,7 @@ class UsualVehiclesTest {
     /** What is run into is as big as what is seen, on every side, but for its rotors and what it is coupled by. */
     @Test
     void whatIsRunIntoIsWhatIsSeen() {
-        for (final Leaf<?> kind : Vehicles.TREE.leaves()) {
-            final Mock mock = new Mock(kind, sheets.of(kind));
+        mocks().forEach((called, mock) -> {
             final Bounds seen = mock.shapes().stream().filter(shape -> shape.sort() != Shape.Sort.HITCH
                     && !shape.name().contains("rotor")).flatMap(shape -> shape.mesh().points().stream().map(shape
                             .at()::plus)).map(point -> new Spot(point.x(), point.y(), point.z()))
@@ -90,26 +102,39 @@ class UsualVehiclesTest {
             final Spot most = seen.most().minus(met.most());
             for (final double off : new double[] {least.across(), least.up(), least.along(), most.across(), most.up(),
                 most.along()}) {
-                assertEquals(0, off, NEAR, kind.title() + ": off by " + least + " and " + most);
+                assertEquals(0, off, NEAR, called + ": off by " + least + " and " + most);
             }
-        }
+        });
     }
 
     /** Each piece can be told from every other by its name, and none is so small or so odd that it is nothing. */
     @Test
     void everyPieceHasANameOfItsOwnAndSomeSize() {
-        for (final Leaf<?> kind : Vehicles.TREE.leaves()) {
-            final List<Shape> shapes = new Mock(kind, sheets.of(kind)).shapes();
-            assertEquals(shapes.size(), shapes.stream().map(Shape::name).distinct().count(), kind.title());
-            shapes.forEach(shape -> assertTrue(shape.mesh().area() > 1, kind.title() + "'s " + shape.name()));
-        }
+        mocks().forEach((called, mock) -> {
+            final List<Shape> shapes = mock.shapes();
+            assertEquals(shapes.size(), shapes.stream().map(Shape::name).distinct().count(), called);
+            shapes.forEach(shape -> assertTrue(shape.mesh().area() > 1, called + "'s " + shape.name()));
+        });
+    }
+
+    /** Whoever drives one sits in it, and its engine is where there is room for one. */
+    @Test
+    void whatStandsInForOneHasItsDriverAndItsEngineInIt() {
+        Stream.concat(Vehicles.TREE.leaves().stream().filter(kind -> new Engines().of(kind).isPresent())
+                .<Proxy>map(Proxy::new), Stream.of(Design.values()).map(Design::proxy)).forEach(proxy -> {
+                    final Bounds all = proxy.mock().solid().bounds();
+                    for (final Spot at : List.of(proxy.eyes(), proxy.engine().at())) {
+                        final Bounds spot = new Bounds(at.times(100), at.times(100));
+                        assertEquals(all, all.and(spot), proxy.kind().title() + ": outside it at " + at);
+                    }
+                });
     }
 
     /** Its boxes meet and do not go through one another, so nothing of it is said twice. */
     @Test
     void noBoxOfASheetIsInAnother() {
-        for (final Leaf<?> kind : Vehicles.TREE.leaves()) {
-            final List<Block> blocks = sheets.of(kind).blocks();
+        mocks().forEach((called, mock) -> {
+            final List<Block> blocks = mock.sheet().blocks();
             final Set<String> through = new HashSet<>();
             for (final Block one : blocks) {
                 for (final Block other : blocks) {
@@ -119,9 +144,8 @@ class UsualVehiclesTest {
                 }
             }
             // a tilt-rotor's wing goes into its nacelles, and into its fuselage's back
-            assertEquals(Set.of(), sheets.of(kind).carried() instanceof Carried.ByRotors ? Set.of() : through,
-                    kind.title());
-        }
+            assertEquals(Set.of(), mock.sheet().carried() instanceof Carried.ByRotors ? Set.of() : through, called);
+        });
     }
 
     private double deep(final Bounds one, final Bounds other) {

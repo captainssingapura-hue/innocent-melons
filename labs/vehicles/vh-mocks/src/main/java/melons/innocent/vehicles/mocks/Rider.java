@@ -28,27 +28,34 @@ record Rider(Vec3 seat, Astride how) {
         final Mesh drum = new Drum().formed();
         final Forms forms = new Forms();
         final Map<Shape.Sort, List<Mesh>> of = new EnumMap<>(Shape.Sort.class);
-        for (final Courier.Placed part : new Bot().astride(how)) {
-            of.computeIfAbsent(sort(part.tone()), sort -> new ArrayList<>()).add(forms.moved(new Merged(List.of(
-                    new Merged.Placed(part.round() ? drum : box, part.stands()))).mesh(), seat));
+        final List<Courier.Placed> whole = new Bot().astride(how);
+        final List<Courier.Placed> body = new Bot().headless(whole);
+        for (final Courier.Placed part : whole) {
+            of.computeIfAbsent(body.contains(part) ? sort(part.tone()) : head(part.tone()), sort -> new
+                    ArrayList<>()).add(forms.moved(new Merged(List.of( new Merged.Placed(part.round() ? drum : box,
+                            part.stands()))).mesh(), seat));
         }
         of.forEach((sort, meshes) -> to.put(sort, name(sort), meshes));
     }
 
     private String name(final Shape.Sort sort) {
         return switch (sort) {
-            case RIDER -> "rider's body and head";
+            case RIDER -> "rider's body";
+            case HEAD -> "rider's head";
+            case EYES -> "rider's eyes";
             case LIMB -> "rider's limbs";
-            case LAMP -> "rider's eyes";
             default -> "rider's joints";
         };
+    }
+
+    private Shape.Sort head(final Tone tone) {
+        return tone == Tone.VISOR ? Shape.Sort.EYES : Shape.Sort.HEAD;
     }
 
     private Shape.Sort sort(final Tone tone) {
         return switch (tone) {
             case GOLD -> Shape.Sort.RIDER;
             case TITANIUM -> Shape.Sort.LIMB;
-            case VISOR -> Shape.Sort.LAMP;
             default -> Shape.Sort.UNDER;
         };
     }

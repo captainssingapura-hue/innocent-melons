@@ -4,6 +4,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Axle;
 import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Carried;
+import melons.innocent.core.vehicles.Dampers;
 import melons.innocent.core.vehicles.Handling;
 import melons.innocent.core.vehicles.Leaning;
 import melons.innocent.core.vehicles.Power;
@@ -23,9 +24,11 @@ record OnRoads() {
     Sheet car() {
         final Tyre tyre = new Tyre(0.316, 0.205);
         return new Sheet(new Weight(1_525, 0.54, 1_950, 0.58), new Carried.OnWheels(List.of(
-                new Axle(0, 1.55, tyre, new Springs(Springs.Hung.APART, 26_000, 25_000, 0.09, 0.08)).driven(false)
+                new Axle(0, 1.55, tyre, new Springs(Springs.Hung.APART, 26_000, 25_000, 0.09, 0.08).on(
+                        new Dampers(0.4, 0.75))).driven(false)
                         .steered(Math.toRadians(35)),
-                new Axle(2.65, 1.55, tyre, new Springs(Springs.Hung.APART, 24_000, 12_000, 0.09, 0.08))), 0.58,
+                new Axle(2.65, 1.55, tyre, new Springs(Springs.Hung.APART, 24_000, 12_000, 0.09, 0.08).on(
+                        new Dampers(0.35, 0.65)))), 0.58,
                 new Handling(1, 10), false), Optional.of(new Power(100_000, 5, 0.66, 0.011)), List.of(
                         new Block(Block.Sort.BODY, "body", 1.8, 0.17, 0.92, -3.57, 0.88),
                         new Block(Block.Sort.CABIN, "cabin", 1.5, 0.92, 1.46, -2.95, -0.75)));
@@ -35,10 +38,11 @@ record OnRoads() {
     Sheet offRoadCar() {
         final Tyre tyre = new Tyre(0.39, 0.265);
         return new Sheet(new Weight(2_200, 0.75, 2_900, 0.82), new Carried.OnWheels(List.of(
-                new Axle(0, 1.62, tyre, new Springs(Springs.Hung.APART, 30_000, 20_000, 0.13, 0.13)).driven(true)
+                new Axle(0, 1.62, tyre, new Springs(Springs.Hung.APART, 30_000, 20_000, 0.13, 0.13).on(
+                        new Dampers(0.45, 0.75))).driven(true)
                         .steered(Math.toRadians(35)),
-                new Axle(2.85, 1.62, tyre, new Springs(Springs.Hung.TOGETHER, 34_000, 10_000, 0.15, 0.17))
-                        .driven(true)), 0.5, new Handling(0.9, 9), true),
+                new Axle(2.85, 1.62, tyre, new Springs(Springs.Hung.TOGETHER, 34_000, 10_000, 0.15, 0.17).on(
+                        new Dampers(0.4, 0.7))).driven(true)), 0.5, new Handling(0.9, 9), true),
                 Optional.of(new Power(150_000, 4.5, 1.1, 0.014)), List.of(
                         new Block(Block.Sort.UNDER, "underneath", 1.1, 0.27, 0.48, -3.2, 0.35),
                         new Block(Block.Sort.BODY, "body", 1.9, 0.48, 1.12, -3.65, 0.72),

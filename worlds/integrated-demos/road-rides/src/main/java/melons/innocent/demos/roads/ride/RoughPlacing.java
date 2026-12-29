@@ -64,14 +64,20 @@ record RoughPlacing(Driveable car, AtWheels wheels) {
      * of the way it points and {@code down} degrees under it: fixed to the body, however that is turned.
      */
     Camera seat(final RoughShown it, final double round, final double down) {
-        final Mat4 by = carried(it);
-        final Mat4 eyes = by.times(new Mat4(car.eyes().turned(round)));
-        final Vec3 looking = car.eyes().looking(round, down);
+        return seen(it, car.eyes().turned(round), car.eyes().looking(round, down), FIELD);
+    }
+
+    /**
+     * The view from {@code own} in its own frame, {@code looking} that way in it, {@code field} degrees from top to
+     * bottom: fixed to the body, however that is turned.
+     */
+    Camera seen(final RoughShown it, final Vec3 own, final Vec3 looking, final double field) {
+        final Mat4 eyes = carried(it).times(new Mat4(own));
         final Vec3 up = way(it, new Spot(0, 1, 0));
         final Vec3 ahead = way(it, new Spot(1, 0, 0)).times(looking.x()).plus(up.times(looking.y())).plus(way(it,
                 new Spot(0, 0, 1)).times(looking.z())).unit();
         final Vec3 right = up.cross(ahead).unit();
         return new Camera(new Vec3(eyes.at(0, 3), eyes.at(1, 3), eyes.at(2, 3)), right, ahead.cross(right), ahead,
-                FIELD, NEAR);
+                field, NEAR);
     }
 }

@@ -191,7 +191,7 @@ class OffTheRoadTest {
         wheels.set(0, new Wheel(first.up() + 0.1, first.rising(), first.spins(), first.round(), first.along(), first
                 .aside(), first.load(), first.slides(), first.hold()));
         final Rough bumped = new Rough(now.build(), now.moves(), wheels, now.steered(), now.asked(), now.still(), now
-                .gravity(), now.round());
+                .gravity(), now.round(), now.through());
         final RoughPlacing placing = new RoughPlacing(mock, mock.wheels());
         final Function<PartAt, Mat4> flat = placing.parts(new RoughShown.Between(now, now, 1).shown());
         final Function<PartAt, Mat4> up = placing.parts(new RoughShown.Between(bumped, bumped, 1).shown());

@@ -30,9 +30,9 @@ final class OnCard implements AutoCloseable {
         }
     }
 
-    /** {@code car} drawn by {@code pass} as {@code camera} sees it, from its driver's seat or not. */
-    void drawn(final Driveable car, final Pass pass, final Camera camera, final RoughShown it, final boolean seated) {
-        Optional.ofNullable(seen.get(car)).ifPresent(one -> one.drawn(pass, camera, it, seated));
+    /** {@code car} drawn by {@code pass} as {@code camera} sees it, from where {@code view} is. */
+    void drawn(final Driveable car, final Pass pass, final Camera camera, final RoughShown it, final View view) {
+        Optional.ofNullable(seen.get(car)).ifPresent(one -> one.drawn(pass, camera, it, view));
     }
 
     @Override

@@ -1,6 +1,7 @@
 package melons.innocent.vehicles.mocks;
 
 import com.example.fxsuite.taxonomy.Leaf;
+
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Frame;
@@ -13,6 +14,7 @@ import melons.innocent.core.vehicles.Sheet;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 
 /**
@@ -22,15 +24,21 @@ import java.util.TreeMap;
  *
  * @param kind  which kind of vehicle it is
  * @param sheet the sheet it is made from
+ * @param engine the engine in it, for where that is seen; nothing, where it has none
  */
-public record Mock(Leaf<?> kind, Sheet sheet) {
+public record Mock(Leaf<?> kind, Sheet sheet, Optional<InIt> engine) {
 
     private static final double CM = 100;
+
+    /** One with the engine usual in its kind. */
+    public Mock(final Leaf<?> kind, final Sheet sheet) {
+        this(kind, sheet, new Engines().of(kind));
+    }
 
     /** All it is made of. */
     public List<Shape> shapes() {
         final Shapes shapes = new Shapes();
-        new Look.Looks().of(kind).drawn(sheet, shapes);
+        new Look.Looks().of(this).drawn(sheet, shapes);
         return shapes.all();
     }
 

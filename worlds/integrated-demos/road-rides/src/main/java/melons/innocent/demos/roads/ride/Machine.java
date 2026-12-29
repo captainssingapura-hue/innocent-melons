@@ -20,7 +20,19 @@ public enum Machine {
     /** What is usual of a quad, its mock. */
     QUAD("A quad", false, "quad"),
     /** What is usual of a motorcycle with a car made fast to its side, its mock. */
-    SIDECAR("A motorcycle and sidecar", false, "sidecar");
+    SIDECAR("A motorcycle and sidecar", false, "sidecar"),
+    /** What is usual of a micro van, its mock. */
+    MICRO_VAN("A micro van", false, "micro-van"),
+    /** The micro van's front, and a bed behind it, its mock. */
+    MICRO_TRUCK("A micro truck", false, "micro-truck"),
+    /** What is usual of a trike, a motorcycle's front with two wheels behind, its mock. */
+    TRIKE("A motor trike", false, "trike"),
+    /** One that carries, its mock. */
+    CARGO_TRIKE("A cargo trike", false, "cargo-trike"),
+    /** One that is hired, its mock. */
+    RICKSHAW("An auto-rickshaw", false, "rickshaw"),
+    /** An off-road car that is hardly more than its wheels, its mock. */
+    BUGGY("A dune buggy", false, "buggy");
 
     private final String called;
     private final boolean roads;

@@ -1,9 +1,13 @@
 package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+
 import melons.innocent.core.driving.Steering;
 import melons.innocent.core.driving.four.Car;
+import melons.innocent.core.offroad.Drivetrain;
 import melons.innocent.powertrain.alone.PowerUnit;
+
+import java.util.Optional;
 
 /**
  * Whatever is driven on the road by the car's engine: how that engine knows it, and what drives it.
@@ -20,6 +24,12 @@ interface CarOnRoad extends Driveable {
 
     @Override
     Powered drive();
+
+    /** The very same, off the road. */
+    @Override
+    default Optional<Drivetrain> drivetrain() {
+        return Optional.of(new OffRoadDrive(drive().works()).drivetrain());
+    }
 
     /** Its engine's own. */
     @Override
@@ -50,8 +60,8 @@ interface CarOnRoad extends Driveable {
 
     /** The room it fills, as whatever is run into finds it. */
     default Filled filled() {
-        return new Filled(built(), new CarPlacing(this).carried(new CarShown(new Vec3(0, 0, 0), 0, 0, 0, 0, 0, 0, 0, 0)),
-                car().reach());
+        return new Filled(built(), new CarPlacing(this).carried(new CarShown(new Vec3(0, 0, 0), 0, 0, 0, 0, 0, 0, 0,
+                0)), car().reach());
     }
 
     /** How far its middle of mass is behind its front axle, in centimetres. */
