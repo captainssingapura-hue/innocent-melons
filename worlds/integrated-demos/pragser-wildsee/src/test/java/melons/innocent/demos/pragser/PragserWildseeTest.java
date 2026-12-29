@@ -1,5 +1,7 @@
 package melons.innocent.demos.pragser;
 
+import melons.innocent.grounds.core.Heights;
+import melons.innocent.grounds.core.Refined;
 import melons.innocent.grounds.core.Still;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
@@ -28,6 +30,9 @@ class PragserWildseeTest {
     private static final double SEEKOFEL = 2_810;
     private static final double SEEKOFEL_NORTH = 46.6750;
     private static final double SEEKOFEL_EAST = 12.0725;
+
+    /** How far round the lake its walls are looked for, in centimetres: within what the province's file has. */
+    private static final double AROUND = 360_000;
 
     private final Place place = new PragserWildsee().place();
     private RealLand land;
@@ -80,6 +85,33 @@ class PragserWildseeTest {
         }
         assertEquals(DEEPEST, deepest, 1);
         assertEquals(VOLUME, volume, 0.15 * VOLUME, "though its bed is worked out and not measured");
+    }
+
+    @Test
+    void theWallsRoundItAreAsSteepAsTheProvinceSurveyedThem() {
+        final Heights before = new RealLand(place, PragserWildsee.FINE).shape();
+        final Heights shape = new RealLand(place, PragserWildsee.FINE).refined().shape();
+        Assumptions.assumeTrue(shape instanceof Refined, "the province's survey has not been fetched");
+        assertEquals(0.002, walls(before), 0.002, "thirty metres apart, points know next to no wall");
+        // of the survey itself, by its points 2.5 m apart, 3.1 in a hundred
+        assertEquals(0.027, walls(shape), 0.006);
+    }
+
+    /** How much of the ground within some four kilometres of the lake is steeper than 65 degrees, of one. */
+    private double walls(final Heights shape) {
+        final double across = (EAST - place.east()) * place.eastward() * 100;
+        final double along = (NORTH - place.north()) * place.northward() * 100;
+        int walls = 0;
+        int all = 0;
+        for (double x = -AROUND; x <= AROUND; x += 1_500) {
+            for (double z = -AROUND; z <= AROUND; z += 1_500) {
+                all++;
+                if (shape.faces(across + x, along + z).orElseThrow().up() < Math.cos(Math.toRadians(65))) {
+                    walls++;
+                }
+            }
+        }
+        return (double) walls / all;
     }
 
     private double high(final double north, final double east) {

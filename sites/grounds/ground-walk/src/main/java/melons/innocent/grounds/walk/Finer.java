@@ -13,8 +13,9 @@ import java.util.function.Consumer;
  * How a land's picture goes on finer than its tiles near the eye, where the land is made finer than its points: a tile
  * opens into four tiles half its size each way, and those again, as deep as the land is made fine or as the window's
  * list says, each where the eye, or where it will soon be, is within so many of its widths, counted over the ground
- * and up; so from high up nothing under the eye opens finer than it needs. What it opened into is let go once the eye
- * is twice as far.
+ * and up; so from high up nothing under the eye opens finer than it needs. Ground so craggy that it would be seen to be
+ * drawn too coarsely opens from further off ({@link Rough}), its trees with it. What a block opened into is let go once
+ * the eye is twice as far.
  */
 final class Finer {
 
@@ -28,10 +29,12 @@ final class Finer {
     private final Relief relief;
     private final Optional<Dial> dial;
     private final TreesOut trees = new TreesOut();
+    private final Rough rough;
 
     /** For {@code relief}, its list in the window saying how many of its halvings are drawn, unless it has none. */
     Finer(final Relief relief) {
         this.relief = relief;
+        this.rough = new Rough(relief);
         final int most = relief.fine();
         final List<String> steps = new ArrayList<>();
         for (int halvings = 0; halvings <= most; halvings++) {
@@ -81,7 +84,7 @@ final class Finer {
 
     /** How near the eye is where a block of a tile or finer opens. */
     private double within(final Block block, final Sighted seen) {
-        return trees.opens(seen, block, WIDTHS * block.size());
+        return Math.max(trees.opens(seen, block, WIDTHS * block.size()), block.rough(rough::seen));
     }
 
     /** Reckons how far a block finer than a tile is, before it is wanted on the card. */

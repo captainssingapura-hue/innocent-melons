@@ -35,6 +35,8 @@ record GroundPainted(Relief land, double step) {
     /** The same two for how large the patches are that wear it: a patch does that sooner than it has all of it. */
     private static final double PATCHES_NEAREST = 400;
     private static final double PATCHES_FINER = 4;
+    /** A block wears the picture where its patches are so many times as wide as that. */
+    private static final double WIDER = 1.5;
     /** In how many strips it is worked out. */
     private static final int STRIPS = 64;
 
@@ -51,6 +53,11 @@ record GroundPainted(Relief land, double step) {
     /** What the patches that wear it are measured by: not how fine it is, but how fine it is at the least. */
     double patches() {
         return stepped(land, land.apart() / PATCHES_FINER, PATCHES_NEAREST);
+    }
+
+    /** How wide the patches of a block are at the least, for it to wear the picture. */
+    double least() {
+        return WIDER * patches();
     }
 
     int across() {

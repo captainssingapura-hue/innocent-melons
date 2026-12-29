@@ -9,9 +9,11 @@ import melons.innocent.grounds.core.TileAt;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
 import java.util.function.DoubleBinaryOperator;
+import java.util.function.ToDoubleFunction;
 
 /**
  * One block of a land as the picture has it: a square of the land so many tiles each way, every layer of it, drawn
@@ -39,6 +41,8 @@ final class Block {
     /** Of which covering of the land it was last made. */
     private long covering;
     private double away;
+    /** How far off it is seen to be too coarse, once that has been asked. */
+    private OptionalDouble rough = OptionalDouble.empty();
     /** How many times nearer than it is it is taken to be ({@link Reach#nearer}). */
     private final double nearer;
 
@@ -120,6 +124,14 @@ final class Block {
 
     double size() {
         return size;
+    }
+
+    /** How far off it is seen to be too coarse, as {@code reckoned} once and for all. */
+    double rough(final ToDoubleFunction<Block> reckoned) {
+        if (rough.isEmpty()) {
+            rough = OptionalDouble.of(reckoned.applyAsDouble(this));
+        }
+        return rough.getAsDouble();
     }
 
     /** Where each layer of it is, in its own size's stack, the lowest first. */

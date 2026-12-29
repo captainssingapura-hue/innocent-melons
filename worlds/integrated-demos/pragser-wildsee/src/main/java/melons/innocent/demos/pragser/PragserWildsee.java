@@ -29,16 +29,19 @@ public record PragserWildsee() {
     /** The lake as the map writes it, and how deep it is known to go, in metres. */
     private static final Sounded LAKE = new Sounded("Pragser Wildsee - Lago di Braies", 36);
     /** How many halvings finer than its points the land is drawn near the eye and walked on, unless said. */
-    private static final int FINE = 5;
+    static final int FINE = 5;
 
     /** Where it is. */
     public Place place() {
         return new Place("Pragser Wildsee", NORTH, EAST, REACH, REACH, new Covering(NOWHERE, SCREE, WOODS));
     }
 
-    /** Its land: as it is measured, made smooth between the points, with the lake and its bed in it. */
+    /**
+     * Its land: as it is measured, made smooth between the points, and round the lake as finely as the province has
+     * surveyed it; with the lake and its bed in it.
+     */
     public RealLand land() {
-        return new RealLand(place(), FINE).laked(List.of(LAKE));
+        return new RealLand(place(), FINE).refined().laked(List.of(LAKE));
     }
 
     /** Where a walk of it begins: 60 m over the lake's north end, facing the Seekofel down the length of it. */

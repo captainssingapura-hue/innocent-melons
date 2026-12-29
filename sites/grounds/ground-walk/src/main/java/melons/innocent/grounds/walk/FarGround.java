@@ -34,8 +34,6 @@ import java.util.concurrent.Executors;
  */
 final class FarGround implements AutoCloseable {
 
-    /** A block wears the picture where its patches are so many times as wide as {@link GroundPainted#patches}. */
-    private static final double WIDER = 1.5;
     private static final int THREADS = 4;
     private static final double MEGABYTE = 1 << 20;
 
@@ -101,7 +99,7 @@ final class FarGround implements AutoCloseable {
 
     /** How wide the patches of a block of {@code land} are at least, for it to wear the picture, in centimetres. */
     double least(final Stacked land) {
-        return WIDER * new GroundPainted(land.relief()).patches();
+        return new GroundPainted(land.relief()).least();
     }
 
     /** What far ground of {@code cover} is drawn in; there once the picture has been asked for. */

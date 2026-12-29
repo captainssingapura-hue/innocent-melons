@@ -3,12 +3,11 @@ package melons.innocent.grounds.core.lakes;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Felled;
 import melons.innocent.grounds.core.Ground;
-import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.core.Lakes;
+import melons.innocent.grounds.core.Overlaid;
 import melons.innocent.grounds.core.Still;
-import melons.innocent.grounds.core.Woods;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,7 +18,7 @@ import java.util.stream.Stream;
  * A land's heights with its lakes in them: as they were, but that each lake has its bed and its bank, and that nothing
  * grows and no house stands in its water.
  */
-public final class Laked implements Heights, Lakes {
+public final class Laked implements Overlaid, Lakes {
 
     /** How far from the water a plant's foot is at the least. */
     private static final double DRY = 150;
@@ -34,6 +33,11 @@ public final class Laked implements Heights, Lakes {
     public Laked(final Heights land, final List<Basin> basins) {
         this.basins = List.copyOf(basins);
         this.land = new Felled(land, (across, along) -> holds(across, along, DRY));
+    }
+
+    @Override
+    public Heights land() {
+        return land;
     }
 
     @Override
@@ -72,11 +76,6 @@ public final class Laked implements Heights, Lakes {
     }
 
     @Override
-    public Ground cover(final double high, final double upward) {
-        return land.cover(high, upward);
-    }
-
-    @Override
     public Ground cover(final double across, final double along, final double high, final double upward) {
         return holds(across, along, 0) ? upward >= GENTLE ? Ground.SCREE : Ground.ROCK
                 : land.cover(across, along, high, upward);
@@ -100,36 +99,5 @@ public final class Laked implements Heights, Lakes {
 
     private List<Housed> dry(final List<Housed> all) {
         return all.stream().filter(one -> !holds(one.foot().across(), one.foot().along(), DRY)).toList();
-    }
-
-    @Override
-    public List<Grown> grown(final DoubleBinaryOperator high) {
-        return land.grown(high);
-    }
-
-    @Override
-    public List<Grown> grown(final double across, final double along, final double reach,
-                             final DoubleBinaryOperator high) {
-        return land.grown(across, along, reach, high);
-    }
-
-    @Override
-    public boolean grows() {
-        return land.grows();
-    }
-
-    @Override
-    public Optional<Woods> woods() {
-        return land.woods();
-    }
-
-    @Override
-    public double apart(final double usual) {
-        return land.apart(usual);
-    }
-
-    @Override
-    public Optional<Double> foot() {
-        return land.foot();
     }
 }
