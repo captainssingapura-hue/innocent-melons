@@ -14,6 +14,11 @@ public final class AoTaiWalk {
 
     /** It made ready to go. */
     public Outing outing() {
-        return new BaseWalk(new AoTaiBase().base()).outing();
+        return walk().outing();
+    }
+
+    /** The walk of it. */
+    public BaseWalk walk() {
+        return new BaseWalk(new AoTaiBase().base());
     }
 }

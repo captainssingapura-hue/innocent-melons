@@ -93,6 +93,17 @@ class NearestTest {
     }
 
     @Test
+    void begunOverALakeItIsSetOnTheShoreWithNoWaterOnItsWay() {
+        // a lake that goes on for 300 m ahead of it and behind, its bed as level as its shore
+        final SetDown over = new SetDown(quad, new Frame(new Spot(0, 6_000, 0)), false, down(quad, new Scene(), (x,
+                z) -> 0).around(), (x, z) -> 0, (across, along) -> Math.abs(along) < 30_000);
+        final Rough there = over.drivable().first();
+        assertTrue(Math.abs(there.nought().along()) > 300 && off(there) < 600, () -> "at " + there.nought());
+        assertEquals(0, there.nought().up(), 0.3);
+        assertEquals(there.nought(), over.drivable().first().nought(), "there each time it is gone back to");
+    }
+
+    @Test
     void whereNoneIsNearItIsSetWhereItBegan() {
         // ledges too high for any wheel, but where it began
         final SetDown down = down(quad, new Scene(), (x, z) -> x > 40_000 ? 0 : Math.floorMod(Math.round(x / 50), 2)

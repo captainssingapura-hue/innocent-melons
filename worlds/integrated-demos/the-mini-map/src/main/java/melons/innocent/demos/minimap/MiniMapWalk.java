@@ -3,6 +3,7 @@ package melons.innocent.demos.minimap;
 import melons.innocent.demos.roads.ride.InTheVillage;
 import melons.innocent.demos.roads.ride.Machine;
 import melons.innocent.demos.roads.ride.Machines;
+import melons.innocent.demos.roads.ride.RoughRide;
 import melons.innocent.grounds.works.Outing;
 
 import java.io.IOException;
@@ -37,6 +38,12 @@ public final class MiniMapWalk {
         final MiniMap.Whole map = new MiniMap().whole();
         return machines.isEmpty() ? map.walk().outing() : new InTheVillage(map.walk().opened(), map.road(), said(
                 "ride.at", MOTORCYCLE), SUV, said("ride.saloon", SALOON), machines).outing();
+    }
+
+    /** It made ready to go in whatever the run asks for, set down on its road and free to leave it. */
+    public Outing free() {
+        final MiniMap.Whole map = new MiniMap().whole();
+        return new RoughRide(map.walk(), map.road(), "The village's road", MOTORCYCLE).outing();
     }
 
     private double said(final String name, final double otherwise) {

@@ -21,9 +21,14 @@ public final class BaseMapWalk {
 
     /** It made ready to go. */
     public Outing outing() {
+        return walk().outing();
+    }
+
+    /** The walk of it. */
+    public BaseWalk walk() {
         final OnTheBaseMap built = new OnTheBaseMap(new Tower());
         return new BaseWalk(new Base("The base map: a basin, a plateau and a river's valley, and what is built on it",
                 "a basin, a plateau and a valley between", built.rim().natural(), built.kinds(), built.composed(),
-                built.lettings(), built.furniture(), new Called(), below -> below, "60,-640,235,110")).outing();
+                built.lettings(), built.furniture(), new Called(), below -> below, "60,-640,235,110"));
     }
 }

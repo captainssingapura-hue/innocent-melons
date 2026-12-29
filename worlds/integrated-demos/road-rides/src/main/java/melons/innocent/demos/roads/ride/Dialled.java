@@ -36,6 +36,16 @@ record Dialled(Place place, List<Dial> more) implements Place {
     }
 
     @Override
+    public void begun(final Camera camera) {
+        place.begun(camera);
+    }
+
+    @Override
+    public void loaded(final Camera camera) {
+        place.loaded(camera);
+    }
+
+    @Override
     public List<Dial> dials() {
         final List<Dial> all = new ArrayList<>(more);
         all.addAll(place.dials());

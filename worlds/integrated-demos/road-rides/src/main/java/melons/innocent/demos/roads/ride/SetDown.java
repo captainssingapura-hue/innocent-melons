@@ -24,8 +24,9 @@ import melons.innocent.core.touch.Hold;
  *               leaning as that does
  * @param around what is round it
  * @param below  what lies below any spot
+ * @param wet    where there is water, which it is not set down in
  */
-record SetDown(Driveable car, Frame from, boolean lies, Around around, Below below) {
+record SetDown(Driveable car, Frame from, boolean lies, Around around, Below below, Wet wet) {
 
     private static final double CM = 100;
     /** How far over what is under it a car is set down, in metres; how high over it what that is is looked for. */
@@ -33,14 +34,33 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
     private static final double FROM = 1.5;
     /** How far under it that may be, in metres, and it still be set down there. */
     private static final double DEEPEST = 100;
+    /** How far off a drivable beginning is looked for, in metres. */
+    private static final double FAR = 1_500;
     /** How far to either side of its middle what it leans as is looked for, in metres. */
     private static final double BESIDE = 0.8;
     /** What leans further than this, as its cosine, is no ground to be stood on as it leans: the car is stood level. */
     private static final double STEEPEST = Math.cos(Math.toRadians(50));
 
+    /** Where there is no water. */
+    SetDown(final Driveable car, final Frame from, final boolean lies, final Around around, final Below below) {
+        this(car, from, lies, around, below, (across, along) -> false);
+    }
+
     /** The same with {@code other} in the car's place. */
     SetDown of(final Driveable other) {
-        return new SetDown(other, from, lies, around, below);
+        return new SetDown(other, from, lies, around, below, wet);
+    }
+
+    /**
+     * Beginning on the nearest spot to where this begins that it can be driven on from, looked for as far as a
+     * walk's beginning in the air may be from any: this, where there is none.
+     */
+    SetDown drivable() {
+        final Build build = new FromSheet(car.sheet()).build();
+        final Spot ahead = from.turned().turned(new Spot(0, 0, 1));
+        final Rough here = stood(build, from.at().times(1 / CM), ahead, from.at().up() / CM + FROM);
+        return new Nearest(this, FAR).to(here, build).map(there -> new SetDown(car, new Frame(there.nought().times(CM),
+                there.moves().turned()), true, around, below, wet)).orElse(this);
     }
 
     /**
@@ -56,10 +76,15 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
         return new Nearest(this).here(other, new FromSheet(car.sheet()).build()).orElseGet(() -> nearest(other));
     }
 
-    /** One of {@code build} stood at a spot, as {@link #stood} has it; nothing, where nothing is under it. */
-    Optional<Rough> standing(final Build build, final Spot at, final Spot ahead, final double middle) {
-        return high(at, middle + FROM).isEmpty() ? Optional.empty() : Optional.of(stood(build, at, ahead, middle
-                + FROM));
+    /**
+     * One of {@code build} stood at a spot {@code off} metres from where it was, as {@link #stood} has it: what is
+     * there may be as much higher or lower than {@code middle}. Nothing, where nothing is under it.
+     */
+    Optional<Rough> standing(final Build build, final Spot at, final Spot ahead, final double middle,
+                             final double off) {
+        final double from = middle + off + FROM;
+        return from - FROM - under(at, from) > DEEPEST + 2 * off ? Optional.empty() : Optional.of(stood(build, at,
+                ahead, from));
     }
 
     /** How high what is under a spot and not over {@code from} is; nothing, where that is as good as nothing. */

@@ -35,6 +35,11 @@ public final class ResortWalk {
 
     /** It made ready to go. */
     public Outing outing() throws IOException {
+        return walk().outing();
+    }
+
+    /** The walk of it. */
+    public BaseWalk walk() throws IOException {
         new Season().said();
         final ResortOpen open = new ResortOpen();
         final Surveyed surveyed = new Surveyed(open.place());
@@ -68,6 +73,6 @@ public final class ResortWalk {
         // a lift's stations are buildings: sited on the base, each on its groundwork, which levels its ground and
         // digs its bay before anything of it is built
         return new BaseWalk(lifted ? new ResortBase().base(land, resort.kinds(), resort.stations(ropeways))
-                : new ResortBase().base(land), besides).outing();
+                : new ResortBase().base(land), besides);
     }
 }

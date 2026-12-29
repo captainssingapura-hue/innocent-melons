@@ -16,13 +16,15 @@ import melons.innocent.core.offroad.Round;
  * behind it with no step in it, nothing on it and no slope too steep. So it is not left in a ditch, whose bottom is as
  * level as any road.
  *
- * @param down how it is set down
+ * @param down     how it is set down
+ * @param furthest how far off it is looked for, in metres
  */
-record Nearest(SetDown down) {
+record Nearest(SetDown down, double furthest) {
 
     private static final double CM = 100;
-    /** How far it is looked for, in metres; how far apart the rings are near by, and by what share further off. */
+    /** How far it is looked for from where it is in trouble, in metres. */
     private static final double FURTHEST = 80;
+    /** How far apart the rings are near by, in metres, and by what share further off. */
     private static final double APART = 1;
     private static final double WIDER = 1.25;
     /** How many spots of a ring are looked at, at least, and how far apart at most, in metres. */
@@ -40,15 +42,21 @@ record Nearest(SetDown down) {
     /** How far to and fro it is moved for what is within its bodywork to be found, in metres. */
     private static final double STIRRED = 0.25;
 
+    /** For one in trouble, not to be taken far. */
+    Nearest(final SetDown down) {
+        this(down, FURTHEST);
+    }
+
     /** The nearest one to where {@code now} is; nothing, where there is none so near. */
     Optional<Rough> to(final Rough now, final Build build) {
         double far = 0;
-        while (far <= FURTHEST) {
+        while (far <= furthest) {
             final int spots = far == 0 ? 1 : (int) Math.max(ROUND, Math.ceil(2 * Math.PI * far / BETWEEN));
             for (int k = 0; k < spots; k++) {
                 final double way = 2 * Math.PI * k / spots;
                 final Optional<Rough> there = at(now, build, new Spot(far * Math.sin(way), 0, far * Math.cos(way)));
-                if (there.filter(one -> one.over().up() > LEANS && room(one) && way(one)).isPresent()) {
+                if (there.filter(one -> one.over().up() > LEANS && !wet(one, 0, 0) && room(one)
+                        && way(one)).isPresent()) {
                     return there;
                 }
             }
@@ -63,8 +71,7 @@ record Nearest(SetDown down) {
     }
 
     private Optional<Rough> at(final Rough now, final Build build, final Spot off) {
-        // what is so far off may be so much higher
-        return down.standing(build, now.nought().plus(off), now.ahead(), now.moves().at().up() + off.length());
+        return down.standing(build, now.nought().plus(off), now.ahead(), now.moves().at().up(), off.length());
     }
 
     /** Whether {@code it} stands on all its wheels with nothing in its bodywork. */
@@ -116,13 +123,18 @@ record Nearest(SetDown down) {
             double last = high(it, beside * half, from).orElse(Double.NaN);
             for (double gone = EACH; gone <= WAY; gone += EACH) {
                 final double next = high(it, beside * half, from + on * gone).orElse(Double.NaN);
-                if (!(Math.abs(next - last) < STEP)) {
+                if (!(Math.abs(next - last) < STEP) || wet(it, beside * half, from + on * gone)) {
                     return false;
                 }
                 last = next;
             }
         }
         return true;
+    }
+
+    private boolean wet(final Rough it, final double across, final double along) {
+        final Spot at = own(it, across, along);
+        return down.wet().at(at.across() * CM, at.along() * CM);
     }
 
     /** How much higher what is there is than what it would stand on, at a spot of its own; far, where nothing is. */

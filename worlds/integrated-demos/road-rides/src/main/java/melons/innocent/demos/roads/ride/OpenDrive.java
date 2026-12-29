@@ -1,34 +1,38 @@
 package melons.innocent.demos.roads.ride;
 
-import java.io.IOException;
-import java.util.List;
-import java.util.StringTokenizer;
+import com.example.fxsuite.vulkan.bench.Place;
+import com.example.fxsuite.vulkan.device.Card;
+import com.example.fxsuite.vulkan.shade.Laid;
+
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
 import melons.innocent.core.scene.Frame;
-import melons.innocent.grounds.works.Base;
-import melons.innocent.grounds.works.Besides;
+import melons.innocent.grounds.works.BaseWalk;
+import melons.innocent.grounds.works.Opened;
 import melons.innocent.grounds.works.Outing;
 
+import java.io.IOException;
+import java.util.Optional;
+import java.util.StringTokenizer;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
 /**
- * A base driven over in the car the run asks for ({@link CarAsked}), moved by the off-road engine, with no road needed:
- * set down on the land where a walk of the base begins, or where {@code -Dride.start=} says, across and along in metres
- * and which way it heads in degrees, as {@code 120,-40,90}.
+ * What a walk goes about in driven over instead, in the car the run asks for ({@link CarAsked}), moved by the off-road
+ * engine, with no road needed: set down on the nearest spot to where the walk begins that can be driven on from, or
+ * just where {@code -Dride.start=} says, across and along in metres and which way it heads in degrees, as
+ * {@code 120,-40,90}.
  *
- * @param base    the base
- * @param besides what is on it besides what is composed on it
+ * @param walk    the walk
+ * @param placing what puts it on the card, where that is not as usual
  */
-public record OpenDrive(Base base, List<Besides> besides) {
+public record OpenDrive(BaseWalk walk, Optional<Function<Opened, BiFunction<Card, Laid, Place>>> placing) {
 
     private static final double CM = 100;
 
-    public OpenDrive {
-        besides = List.copyOf(besides);
-    }
-
-    /** Of a base with nothing on it but what is composed. */
-    public OpenDrive(final Base base) {
-        this(base, List.of());
+    /** Of one put on the card as usual. */
+    public OpenDrive(final BaseWalk walk) {
+        this(walk, Optional.empty());
     }
 
     /** The run, in a window, until it is closed or ends of itself. */
@@ -38,8 +42,9 @@ public record OpenDrive(Base base, List<Besides> besides) {
 
     /** It made ready to go. */
     public Outing outing() {
-        final Frame from = from(System.getProperty("ride.start", base.start()));
-        return new Outing(new OverBase(base, besides, new Garage(new CarAsked()), now -> { }).walk(from, false));
+        final Optional<String> said = Optional.ofNullable(System.getProperty("ride.start"));
+        return new Outing(new OverBase(walk, placing, new Garage(new CarAsked()), now -> { }).walk(from(said.orElse(walk
+                .base().start())), said.isPresent() ? OverBase.Begins.STOOD : OverBase.Begins.NEAR));
     }
 
     /** Where {@code start} says; what it says after its heading, as how high a walk looks from, is no matter here. */
@@ -51,7 +56,7 @@ public record OpenDrive(Base base, List<Besides> besides) {
         final double across = Double.parseDouble(said.nextToken().trim());
         final double along = Double.parseDouble(said.nextToken().trim());
         final double heading = Math.toRadians(Double.parseDouble(said.nextToken().trim()));
-        final double up = base.natural().high(across * CM, along * CM);
+        final double up = walk.base().natural().high(across * CM, along * CM);
         return new Frame(new Spot(across * CM, up, along * CM), new Turn(new Spot(0, 1, 0), heading));
     }
 }

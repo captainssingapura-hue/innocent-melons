@@ -1,6 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
 import melons.innocent.grounds.works.Base;
+import melons.innocent.grounds.works.BaseWalk;
 import melons.innocent.grounds.works.Outing;
 
 import java.util.Set;
@@ -20,7 +21,12 @@ public record OverRoad(Base base, Ridable road, String title) {
         return new AllInOne(base, road, machines).outing();
     }
 
-    /** On or in {@code machine}, with nobody else there. */
+    /** In whatever the run asks for, set down on the road and free to leave it ({@link RoughRide}). */
+    public Outing free() {
+        return new RoughRide(new BaseWalk(base), road, title).outing();
+    }
+
+    /** On or in {@code machine}, with nobody else there, kept to the road. */
     public Outing alone(final Machine machine) {
         return switch (machine) {
             case MOTORCYCLE -> new RoadRide(base, road, title).outing();

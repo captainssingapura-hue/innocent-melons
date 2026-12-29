@@ -3,15 +3,18 @@ package melons.innocent.demos.roads.ride;
 import com.example.fxsuite.vulkan.bench.Walk;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
-import java.io.IOException;
-import java.util.Optional;
-import java.util.Set;
+
 import melons.innocent.core.driving.four.Gripped;
 import melons.innocent.driving.guidance.Fix;
 import melons.innocent.grounds.works.Base;
+import melons.innocent.grounds.works.BaseWalk;
 import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.Outing;
 import melons.innocent.grounds.works.WorksPlace;
+
+import java.io.IOException;
+import java.util.Optional;
+import java.util.Set;
 
 /**
  * A way over a base's roads driven in the car the run asks for ({@link CarAsked}), moved by the car's engine (the
@@ -29,7 +32,7 @@ public record CarRide(Base base, Ridable road, String title) {
 
     public void driven() throws IOException {
         if ("offroad".equals(System.getProperty("ride.engine"))) {
-            new RoughRide(base, road, title).driven();
+            new RoughRide(new BaseWalk(base), road, title).driven();
         } else {
             outing(new CarRiding(road)).run();
         }
