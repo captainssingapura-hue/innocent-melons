@@ -8,6 +8,7 @@ import com.homing_labs.cq.scan.ScannedUnit;
 import com.homing_labs.cq.scan.Scanner;
 import hue.captains.singapura.tao.ontology.StatelessFunctionalObject;
 import melons.innocent.vehicles.drawn.OspreyDrawn;
+import melons.innocent.vehicles.driven.Hauling;
 import melons.innocent.vehicles.osprey.Osprey;
 import melons.innocent.vehicles.boat.RiverBoat;
 import melons.innocent.vehicles.mocks.Mock;
@@ -36,6 +37,7 @@ class TheCodeKeepsCqsBasicRulesTest {
         @Override
         public List<Path> sources() {
             return List.of(Path.of("..", "vh-mocks", "src", "main", "java").toAbsolutePath().normalize(),
+                    Path.of("..", "vh-driven", "src", "main", "java").toAbsolutePath().normalize(),
                     Path.of("..", "vh-osprey", "src", "main", "java").toAbsolutePath().normalize(),
                     Path.of("..", "vh-boat", "src", "main", "java").toAbsolutePath().normalize(),
                     Path.of("..", "vh-drawn", "src", "main", "java").toAbsolutePath().normalize());
@@ -43,7 +45,8 @@ class TheCodeKeepsCqsBasicRulesTest {
     }
 
     /** One class of each module the scan must read. */
-    private final List<Class<?>> modules = List.of(Mock.class, Osprey.class, RiverBoat.class, OspreyDrawn.class);
+    private final List<Class<?>> modules = List.of(Mock.class, Hauling.class, Osprey.class, RiverBoat.class,
+            OspreyDrawn.class);
 
     private final ScanResult result = Scanner.INSTANCE.scan(new Checked().and(BasicRules.INSTANCE),
             getClass().getClassLoader());

@@ -3,6 +3,7 @@ package melons.innocent.vehicles.mocks;
 import melons.innocent.core.vehicles.Axle;
 import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Carried;
+import melons.innocent.core.vehicles.Dampers;
 import melons.innocent.core.vehicles.Handling;
 import melons.innocent.core.vehicles.Hitch;
 import melons.innocent.core.vehicles.Power;
@@ -14,7 +15,10 @@ import melons.innocent.core.vehicles.Weight;
 import java.util.List;
 import java.util.Optional;
 
-/** The usual sheets of what carries loads and crowds, in metres, kilograms, newtons and radians. */
+/**
+ * The usual sheets of what carries loads and crowds, in metres, kilograms, newtons and radians. A truck is on springs
+ * of leaves, which rub; a bus and a trailer on air.
+ */
 record Heavy() {
 
     /** How far apart two wheels side by side on one end of an axle are, middle to middle. */
@@ -23,9 +27,11 @@ record Heavy() {
     /** A truck with a body of its own: two driven axles at the back, twice as heavy laden and more. */
     Sheet truck() {
         final Tyre tyre = new Tyre(0.507, 0.29);
-        final Springs back = new Springs(Springs.Hung.TOGETHER, 330_000, 60_000, 0.1, 0.12);
+        final Springs back = new Springs(Springs.Hung.TOGETHER, 330_000, 60_000, 0.1, 0.12).on(new Dampers(0.25,
+                0.4, 0.1));
         return new Sheet(new Weight(10_500, 1.1, 26_000, 1.7), new Carried.OnWheels(List.of(
-                new Axle(0, 2.05, tyre, new Springs(Springs.Hung.TOGETHER, 210_000, 20_000, 0.1, 0.1))
+                new Axle(0, 2.05, tyre, new Springs(Springs.Hung.TOGETHER, 210_000, 20_000, 0.1, 0.1).on(
+                        new Dampers(0.35, 0.6, 0.06)))
                         .steered(Math.toRadians(42)),
                 new Axle(4.6, 1.84, tyre, back).twinned(TWIN).driven(true),
                 new Axle(5.95, 1.84, tyre, back).twinned(TWIN).driven(true)), 0.45,

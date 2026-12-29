@@ -70,8 +70,8 @@ public record Sheet(Weight weight, Carried carried, Optional<Power> power, List<
 
     /** The same, all it may carry on it. */
     public Sheet laden() {
-        return new Sheet(new Weight(weight.laden(), weight.ladenHigh(), weight.laden(), weight.ladenHigh()), carried,
-                power, blocks);
+        return new Sheet(new Weight(weight.laden(), weight.ladenHigh(), weight.laden(), weight.ladenHigh(), weight
+                .lumps()), carried, power, blocks);
     }
 
     /** The same on other tyres, one size to each axle from the front, the last for all those after. */

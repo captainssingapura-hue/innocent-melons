@@ -14,7 +14,7 @@ import melons.innocent.core.motion.Spot;
  * @param rate    how stiff its spring is
  * @param tilting how much less stiff that is to one wheel going up as the other goes down, as a share: one, held apart
  * @param bar     how hard the anti-roll bar pushes for each metre it is higher than the wheel opposite
- * @param damped  how hard it is damped, for each metre a second
+ * @param damped  how it is damped
  * @param up      how far it can rise
  * @param down    how far it can fall
  * @param lock    how far it is steered at most
@@ -22,12 +22,15 @@ import melons.innocent.core.motion.Spot;
  * @param braked  how hard its brake holds, full on, in newton metres
  * @param held    and the handbrake
  * @param other   which wheel is opposite; its own number, where none is
+ * @param beam    how heavy its share is of the one stiff beam it and the wheel opposite are on; nought, on none
  * @param rocks   whether the two are on a beam that rocks about its middle, so that one falls as the other rises
  * @param rounded whether its tyre is round across, to roll on as it leans, and not flat
+ * @param drifts  how far askew it goes for as much of its hold, as a share of what the vehicle's tyres do on the whole:
+ *                a wide one little for what it carries, a narrow one far
  */
 public record Corner(Spot at, double radius, double width, double heavy, double usual, double rate, double tilting,
-                     double bar, double damped, double up, double down, double lock, boolean driven, double braked,
-                     double held, int other, boolean rocks, boolean rounded) {
+                     double bar, Damper damped, double up, double down, double lock, boolean driven, double braked,
+                     double held, int other, double beam, boolean rocks, boolean rounded, double drifts) {
 
     /** How far a tyre is pressed in standing, as a share of its radius; how well it is damped of itself. */
     private static final double PRESSED = 0.04;

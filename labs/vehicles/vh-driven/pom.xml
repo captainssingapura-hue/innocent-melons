@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.vehicles</groupId>
+        <artifactId>vehicles</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>vh-driven</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        An engine and its gears turning a vehicle's wheels: any of the powertrain lab's, made or standing in for one that
+        is not, behind the off-road engine's own contract for whatever turns wheels. Neither knows the other. No card, no
+        window and no sound.
+    </description>
+
+    <dependencies>
+        <!-- what turns wheels, as the engine that moves vehicles knows it -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-offroad</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- engines and gears as figures, and how the two run together -->
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-running</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-gearing</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-mocks</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

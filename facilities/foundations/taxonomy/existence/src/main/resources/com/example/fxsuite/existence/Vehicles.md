@@ -23,6 +23,11 @@ Four wheels on springs, low, and made for made roads.
 
 Four wheels on springs, high over the ground, each wheel free to rise and fall a long way.
 
+## MicroVan
+
+Small, narrow and tall, its engine under its front seats and driving the wheels behind, which are on one beam on springs
+of leaves: half as heavy again laden, and another thing to drive then.
+
 ## Truck
 
 Two axles or more, heavy, and far heavier laden than empty.
@@ -38,6 +43,11 @@ Large wheels at the back, with no springs, and a front axle that rocks.
 ## Quad
 
 Four fat wheels under a rider who sits astride it, and leans to keep it down.
+
+## Trike
+
+Three wheels, one by itself at one end and two at the other. It cannot lean, and tips over toward the one: more easily
+braked in a bend where that is in front, and driven in one where it is behind.
 
 ## SidecarOutfit
 

@@ -26,6 +26,11 @@
         </dependency>
         <dependency>
             <groupId>melons.innocent.vehicles</groupId>
+            <artifactId>vh-driven</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.vehicles</groupId>
             <artifactId>vh-osprey</artifactId>
             <scope>test</scope>
         </dependency>

@@ -1,12 +1,16 @@
 package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.taxonomy.Leaf;
+
 import melons.innocent.core.driving.Drive;
 import melons.innocent.core.driving.Steering;
+import melons.innocent.core.offroad.Drivetrain;
 import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
 import melons.innocent.parts.core.Assembled;
+
+import java.util.Optional;
 
 /**
  * Whatever stands on its own wheels and is driven, on a road or off it: what it looks like, put together, its front
@@ -34,6 +38,11 @@ interface Driveable {
 
     /** Its drivetrain, it standing and its engine idling. */
     Drive drive();
+
+    /** What turns its wheels off the road; nothing, where only the power its sheet says does. */
+    default Optional<Drivetrain> drivetrain() {
+        return Optional.empty();
+    }
 
     /** What it is heard by. */
     Voices voices();

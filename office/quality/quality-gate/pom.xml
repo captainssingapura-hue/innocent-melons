@@ -213,6 +213,12 @@
         </dependency>
         <dependency>
             <groupId>melons.innocent.powertrain</groupId>
+            <artifactId>powertrain-mocks</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.powertrain</groupId>
             <artifactId>powertrain-existences</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <scope>test</scope>

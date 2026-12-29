@@ -3,10 +3,17 @@ package melons.innocent.vehicles.mocks;
 import com.example.fxsuite.vulkan.bench.subject.Astride;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+
 import melons.innocent.core.vehicles.Sheet;
 
-/** A motorcycle, the bot astride it: its engine in its frame, a tank and a seat over it, a fork, a lamp and bars. */
-record Motorcycles() implements Look {
+import java.util.Optional;
+
+/**
+ * A motorcycle, the bot astride it: its engine in its frame, a tank and a seat over it, a fork, a lamp and bars.
+ *
+ * @param other the engine in it, where that is not its own V twin
+ */
+record Motorcycles(Optional<InIt> other) implements Look {
 
     /** How far aside each leg of the fork is, over half its tyre's width. */
     private static final double LEG = 4;
@@ -17,7 +24,9 @@ record Motorcycles() implements Look {
         final Room bars = new Room(sheet, "bars");
         final Room rider = new Room(sheet, "rider");
         final Rolling rolling = new Rolling(sheet);
-        engine(body, rolling, to);
+        other.ifPresentOrElse(engine -> new MotorForm(engine, -1).drawn(to, new Vec3(18, body.up(0.3), rolling.along(
+                -1) - 8)), () -> engine(body, rolling, to));
+        tank(body, rider, to);
         over(body, rider, to);
         frame(body, rolling, to);
         front(body, bars, rolling, to);
@@ -69,14 +78,20 @@ record Motorcycles() implements Look {
                         - 36), new Vec3(18, low + 14, end), 9));
     }
 
-    /** Its tank, its seat and its tail. */
-    private void over(final Room body, final Room rider, final Shapes to) {
+    /** Its tank, under its rider's arms. */
+    void tank(final Room body, final Room rider, final Shapes to) {
         final double fore = body.front() - 5;
         final double hind = rider.front() - 22;
         final double high = body.high();
         to.put(Shape.Sort.BODY, "tank", new Loft(new Rib(hind, high - 14, high - 2, 9, 7), new Rib(hind + 12, high
                 - 19, high + 4, 12, 9), new Rib(fore - 14, high - 20, high + 8, 14, 10), new Rib(fore, high - 14, high
                         + 3, 9, 6)).mesh());
+    }
+
+    /** Its seat and its tail. */
+    private void over(final Room body, final Room rider, final Shapes to) {
+        final double hind = rider.front() - 22;
+        final double high = body.high();
         to.put(Shape.Sort.SEAT, "seat", new Loft(new Rib(body.back() + 28, high - 6, high + 3, 9, 7), new Rib(rider
                 .back() - 8, high - 9, high + 1, 12, 10), new Rib(rider.along(0.4), high - 11, high - 1, 14, 12),
                 new Rib(hind + 3, high - 10, high, 9, 7)).mesh());
@@ -109,11 +124,12 @@ record Motorcycles() implements Look {
     }
 
     /** Where its fork turns. */
-    private Vec3 head(final Room body) {
+    Vec3 head(final Room body) {
         return new Vec3(0, body.high() + 3, body.front() + 1);
     }
 
-    private void front(final Room body, final Room bars, final Rolling rolling, final Shapes to) {
+    /** Its fork, its bars and its lamp. */
+    void front(final Room body, final Room bars, final Rolling rolling, final Shapes to) {
         final Forms forms = new Forms();
         final double aside = rolling.wide(0) / 2 + LEG;
         final Vec3 hub = new Vec3(aside, rolling.radius(0), rolling.along(0));

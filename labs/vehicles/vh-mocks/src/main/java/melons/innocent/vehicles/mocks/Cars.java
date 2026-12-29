@@ -2,6 +2,7 @@ package melons.innocent.vehicles.mocks;
 
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+
 import melons.innocent.core.vehicles.Sheet;
 
 import java.util.ArrayList;
@@ -11,9 +12,10 @@ import java.util.List;
  * A car: a body with a bonnet and arches over its wheels, windows between pillars under a roof, bumpers, a grille and
  * lamps.
  *
- * @param boxy whether it is one for bad roads: upright at either end, and with flares round its arches
+ * @param boxy   whether it is upright at either end, as one for bad roads is and a van
+ * @param flared whether it has flares round its arches
  */
-record Cars(boolean boxy) implements Look {
+record Cars(boolean boxy, boolean flared) implements Look {
 
     /** How much a car's sides lean in, to its roof: how wide it is there, for how wide under its windows. */
     private double roof() {
@@ -109,7 +111,15 @@ record Cars(boolean boxy) implements Look {
     /** Where the pillars between its side windows are. */
     private double[] posts(final Room cabin) {
         final double fore = cabin.front() - raked(cabin) / 2;
-        return boxy ? new double[] {fore - 85, fore - 170} : new double[] {fore - 85};
+        if (!boxy) {
+            return new double[] {fore - 85};
+        }
+        final int all = (int) ((fore - cabin.back() - 45) / 85);
+        final double[] posts = new double[all];
+        for (int post = 0; post < all; post++) {
+            posts[post] = fore - 85 * (post + 1);
+        }
+        return posts;
     }
 
     private void sides(final Room body, final Room cabin, final Rolling rolling, final Shapes to) {
@@ -120,8 +130,8 @@ record Cars(boolean boxy) implements Look {
         final List<Mesh> handles = new ArrayList<>();
         for (final int side : new int[] {-1, 1}) {
             for (final double seam : new double[] {fore, fore - 85, fore - 165}) {
-                seams.add(forms.box(new Vec3(side * (all - 2), Math.max(body.up(0.16), seam < fore - 100 ? rolling
-                        .arches().getLast().top() : 0), seam - 0.7), new Vec3(side * (all + 0.4), body.up(0.96),
+                seams.add(forms.box(new Vec3(side * (all - 2), Math.max(body.up(0.16), over(seam, rolling)),
+                        seam - 0.7), new Vec3(side * (all + 0.4), body.up(0.96),
                                 seam + 0.7)));
             }
             for (final double handle : new double[] {fore - 74, fore - 152}) {
@@ -136,9 +146,15 @@ record Cars(boolean boxy) implements Look {
         final double hind = rolling.along(1) + rolling.radius(1) * 1.2;
         to.pair(Shape.Sort.UNDER, "sills", new Vec3(0.9 * all, body.low() - 1, hind), new Vec3(all, body.up(0.12),
                 rolling.along(0) - rolling.radius(0) * 1.2));
-        if (boxy) {
+        if (flared) {
             flares(all, rolling, to);
         }
+    }
+
+    /** How high a door's seam at {@code along} must begin to be clear of the wheels. */
+    private double over(final double along, final Rolling rolling) {
+        return rolling.arches().stream().filter(arch -> Math.abs(along - arch.along()) < arch.radius()).mapToDouble(
+                Shell.Arch::top).max().orElse(0);
     }
 
     private void flares(final double all, final Rolling rolling, final Shapes to) {

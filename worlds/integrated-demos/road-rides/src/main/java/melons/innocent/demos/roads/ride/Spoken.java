@@ -19,6 +19,9 @@ record Spoken(Drive drive) {
 
     /** What its engine's voice is told. */
     EngineFacts engine() {
+        if (drive instanceof WheelsTurned turned) {
+            return turned.said();
+        }
         if (drive instanceof Powered powered) {
             return new EngineSaid(powered.moment().hauled().stood()).facts();
         }

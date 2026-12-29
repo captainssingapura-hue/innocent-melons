@@ -7,6 +7,7 @@ import melons.innocent.core.step.Situated;
 import melons.innocent.core.touch.Hold;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The state of a vehicle as the off-road engine is handed it and gives it back. There is no road in it: it is a body
@@ -20,9 +21,10 @@ import java.util.List;
  * @param still   for how many ticks it has stood still, told that
  * @param gravity how hard the world pulls, in metres a second each second
  * @param round   what is round it
+ * @param through its engine and gears; nothing, where it is driven by the power its sheet says
  */
 public record Rough(Build build, Moves moves, List<Wheel> wheels, double steered, Asked asked, int still,
-                    double gravity, Round round) implements Situated<Machine> {
+                    double gravity, Round round, Optional<Drivetrain> through) implements Situated<Machine> {
 
     public Rough {
         wheels = List.copyOf(wheels);
@@ -31,12 +33,18 @@ public record Rough(Build build, Moves moves, List<Wheel> wheels, double steered
     /** One set down: its own nought at {@code at}, turned so, standing as on level ground. */
     public Rough(final Build build, final Spot at, final Turn turned, final double gravity, final Round round) {
         this(build, new Moves(at.plus(turned.turned(build.middle())), turned), build.corners().stream().map(
-                corner -> new Wheel(new Hold(1, 0.1, 1, 0, 0, 0))).toList(), 0, new Asked(), 0, gravity, round);
+                corner -> new Wheel(new Hold(1, 0.1, 1, 0, 0, 0))).toList(), 0, new Asked(), 0, gravity, round,
+                        Optional.empty());
+    }
+
+    /** The same driven by {@code other}. */
+    public Rough through(final Drivetrain other) {
+        return new Rough(build, moves, wheels, steered, asked, still, gravity, round, Optional.of(other));
     }
 
     /** The same with that round it. */
     public Rough in(final Round other) {
-        return new Rough(build, moves, wheels, steered, asked, still, gravity, other);
+        return new Rough(build, moves, wheels, steered, asked, still, gravity, other, through);
     }
 
     /** Where its own nought is: on the ground under its front axle, when it stands. */

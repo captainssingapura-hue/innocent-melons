@@ -1,16 +1,22 @@
 package melons.innocent.vehicles.mocks;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+
 import melons.innocent.core.vehicles.Sheet;
 
 import java.util.List;
+import java.util.Optional;
 
-/** A motorcycle with a car made fast to its side: a hull with a seat in it, on a frame of tubes and a wheel. */
-record Sidecars() implements Look {
+/**
+ * A motorcycle with a car made fast to its side: a hull with a seat in it, on a frame of tubes and a wheel.
+ *
+ * @param engine the motorcycle's
+ */
+record Sidecars(InIt engine) implements Look {
 
     @Override
     public void drawn(final Sheet sheet, final Shapes to) {
-        new Motorcycles().drawn(sheet, to);
+        new Motorcycles(Optional.of(engine)).drawn(sheet, to);
         final Room car = new Room(sheet, "sidecar");
         final Room frame = new Room(sheet, "sidecar's frame");
         hull(car, to);

@@ -1,5 +1,7 @@
 package melons.innocent.core.vehicles;
 
+import java.util.Optional;
+
 /**
  * How an axle's wheels are held to the vehicle, and how far they may go: in metres and newtons.
  *
@@ -8,8 +10,9 @@ package melons.innocent.core.vehicles;
  * @param bar  how stiff its anti-roll bar is, newton metres a radian of roll; nought where it has none
  * @param up   how far a wheel can rise from where it stands
  * @param down and how far it can fall
+ * @param dampers how they are kept from bouncing, where that is not as the whole vehicle's {@link Handling} says
  */
-public record Springs(Hung hung, double rate, double bar, double up, double down) {
+public record Springs(Hung hung, double rate, double bar, double up, double down, Optional<Dampers> dampers) {
 
     /** How an axle's wheels are held. */
     public enum Hung {
@@ -30,8 +33,18 @@ public record Springs(Hung hung, double rate, double bar, double up, double down
         }
     }
 
+    /** Those damped as the whole vehicle is. */
+    public Springs(final Hung hung, final double rate, final double bar, final double up, final double down) {
+        this(hung, rate, bar, up, down, Optional.empty());
+    }
+
     /** The same, as stiff as that. */
     public Springs stiff(final double wheel, final double roll) {
-        return new Springs(hung, wheel, roll, up, down);
+        return new Springs(hung, wheel, roll, up, down, dampers);
+    }
+
+    /** The same on dampers of its own. */
+    public Springs on(final Dampers own) {
+        return new Springs(hung, rate, bar, up, down, Optional.of(own));
     }
 }

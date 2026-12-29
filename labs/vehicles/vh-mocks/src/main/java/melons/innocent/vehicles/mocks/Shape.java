@@ -23,6 +23,8 @@ public record Shape(Sort sort, String name, Mesh mesh, Vec3 at, Optional<Turns> 
         UNDER("Underneath", "#5b5f64"),
         LOAD("Load", "#b99a63"),
         RIDER("Rider", "#d9a32b"),
+        HEAD("Rider's head", "#d9a32b"),
+        EYES("Rider's eyes", "#f3ecd2"),
         LIMB("Rider's limbs", "#9b9da1"),
         WING("Wing", "#97a7a1"),
         GLASS("Windows", "#26333d"),

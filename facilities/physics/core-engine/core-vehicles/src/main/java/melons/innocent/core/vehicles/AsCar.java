@@ -16,7 +16,10 @@ import java.util.List;
  */
 record AsCar(Sheet sheet, Carried.OnWheels on) {
 
-    /** Whether what is {@code on} those is what that engine drives: steered at the front, standing by itself, sprung. */
+    /**
+     * Whether what is {@code on} those is what that engine drives: steered at the front, standing by itself,
+     * sprung.
+     */
     static boolean fits(final Carried.OnWheels on) {
         return on.axles().size() > 1 && on.leaning().isEmpty() && on.axles().getFirst().lock() > 0 && on.axles()
                 .stream().allMatch(axle -> axle.track() > 0 && axle.springs().rate() > 0);
@@ -60,7 +63,8 @@ record AsCar(Sheet sheet, Carried.OnWheels on) {
         final Spot most = sheet.most();
         final double longer = car.length() / (most.along() - least.along());
         return new Sheet(new Weight(car.mass(), car.high(), Math.max(car.mass(), weight.laden()), Math.max(car.high(),
-                weight.ladenHigh())), new Carried.OnWheels(axles(car), car.front(), handling, on.joined(),
+                weight.ladenHigh()), weight.lumps()), new Carried.OnWheels(axles(car), car.front(), handling,
+                        on.joined(),
                 on.leaning(), on.hitches()), sheet.power(), sheet.blocks()).within(new Spot(-car.reach(), least.up(),
                         least.along() * longer), new Spot(car.reach(), most.up(), most.along() * longer));
     }

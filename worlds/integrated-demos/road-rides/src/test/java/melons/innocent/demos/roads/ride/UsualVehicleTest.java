@@ -1,17 +1,12 @@
 package melons.innocent.demos.roads.ride;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
+import com.example.fxsuite.existence.Vehicles;
 import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.texture.touch.Touches;
 import com.example.fxsuite.vulkan.bench.play.Source;
 import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.space.Vec3;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.offroad.Rough;
@@ -21,8 +16,19 @@ import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.vehicles.Block;
 import melons.innocent.grounds.walk.Stacked;
-import com.example.fxsuite.existence.Vehicles;
+import melons.innocent.vehicles.mocks.Design;
+import melons.innocent.vehicles.mocks.Shape;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What there is no model of yet is driven from what is usual of its kind: it stands, goes, turns and stops. */
 class UsualVehicleTest {
@@ -31,7 +37,7 @@ class UsualVehicleTest {
     /** Each kind, and about how fast it goes at the most, in metres a second. */
     private final Map<Leaf<?>, Double> kinds = Map.of(new Vehicles.Truck(), 25.0, new Vehicles.Bus(), 22.0,
             new Vehicles.FarmTractor(), 14.0, new Vehicles.Quad(), 30.0, new Vehicles.Motorcycle(), 61.0,
-            new Vehicles.SidecarOutfit(), 45.0);
+            new Vehicles.SidecarOutfit(), 45.0, new Vehicles.MicroVan(), 39.0, new Vehicles.Trike(), 50.0);
 
     /** Whoever holds those keys for so many seconds each, one after the other. */
     private record Holding(List<Set<String>> keys, double each) implements Source {
@@ -60,10 +66,14 @@ class UsualVehicleTest {
 
     /** One of {@code kind} on level ground, once each of {@code keys} has been held so many seconds. */
     private Rough driven(final Leaf<?> kind, final double each, final List<Set<String>> keys) {
+        return driven(new UsualVehicle(kind), each, keys);
+    }
+
+    private Rough driven(final UsualVehicle one, final double each, final List<Set<String>> keys) {
         final Scene level = new Scene().changes().rooted(Stacked.LAND, new Plain(new Bounds(new Spot(-3e5, -1e3, -3e5),
                 new Spot(3e5, 0, 3e5))), new Frame()).scene();
-        final Controls controls = new Controls(new Garage(new UsualVehicle(kind)));
-        final SetDown down = new SetDown(new UsualVehicle(kind), new Frame(), false, new Around(() -> level,
+        final Controls controls = new Controls(new Garage(one));
+        final SetDown down = new SetDown(one, new Frame(), false, new Around(() -> level,
                 new Touches().table(), controls, new GroundIs("dry")), (x, z) -> 0);
         final RoughDriven run = new RoughDriven(new Holding(keys, each), Optional.empty(), Optional.empty(), down,
                 controls, now -> { });
@@ -106,6 +116,16 @@ class UsualVehicleTest {
     }
 
     @Test
+    void whatTipsSoonIsNotSteeredOver() {
+        for (final Design design : Design.values()) {
+            final Rough it = driven(new UsualVehicle(design.proxy()), 8, List.of(Set.of("W"), Set.of("W", "D"), Set.of(
+                    "W", "A")));
+            assertTrue(it.over().up() > 0.95, () -> design.title() + " leans " + it.over());
+            assertTrue(it.nought().along() > 50 && it.speed() > 10, () -> design.title() + " went to " + it.nought());
+        }
+    }
+
+    @Test
     void aMotorcycleLeansIntoItsTurnAndComesUpOutOfIt() {
         final List<Set<String>> into = List.of(Set.of("W"), Set.of("W", "D"));
         final Rough bent = driven(new Vehicles.Motorcycle(), 5, into);
@@ -119,6 +139,25 @@ class UsualVehicleTest {
     void aSidecarIsHeldAgainstWhatPullsItAside() {
         final Rough it = driven(new Vehicles.SidecarOutfit(), 3, List.of(Set.of("W")));
         assertTrue(Math.abs(it.nought().across()) < 0.12 * it.nought().along(), () -> "went to " + it.nought());
+    }
+
+    /** Where a rider is drawn, their eyes are what is seen from. */
+    @Test
+    void aRiderSeesFromTheirOwnEyes() {
+        final List<UsualVehicle> all = new ArrayList<>(kinds.keySet().stream().map(UsualVehicle::new).toList());
+        List.of(Design.values()).forEach(design -> all.add(new UsualVehicle(design.proxy())));
+        int ridden = 0;
+        for (final UsualVehicle one : all) {
+            for (final Shape shape : one.parts().shapes().values()) {
+                if (shape.sort() == Shape.Sort.EYES) {
+                    final Vec3 drawn = shape.mesh().points().stream().reduce(new Vec3(0, 0, 0), Vec3::plus).times(1.0
+                            / shape.mesh().points().size()).plus(shape.at());
+                    assertEquals(0, drawn.minus(one.eyes().ahead()).length(), 3, one.kind().title());
+                    ridden++;
+                }
+            }
+        }
+        assertEquals(5, ridden);
     }
 
     @Test

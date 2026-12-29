@@ -77,6 +77,17 @@ class AnotherVehicleTest {
     }
 
     @Test
+    void aViewChosenInTheConsoleIsAskedForOnce() {
+        final Dial views = controls.panel().dials().stream().filter(dial -> dial.steps().contains(View.DASH.said()))
+                .findFirst().orElseThrow();
+        views.chosen(View.DASH.ordinal());
+        final Looking looked = new Looking(garage.first()).stepped(controls.with(new Step()), 1);
+        assertEquals(View.DASH, looked.view());
+        assertTrue(controls.with(new Step()).pressed().isEmpty());
+        assertEquals(View.DASH, looked.of(garage.of(called("A quad"))).view(), "and stays, another vehicle driven");
+    }
+
+    @Test
     void withNoRoomForItThereItStandsWhereThereIs() {
         // walls either side of where the first goes, near enough for it and for nothing wider or longer
         driven("A bus", (x, z) -> all.size() < BEFORE || Math.hypot(x, z) > 3_500 ? 0 : 400 * Math.floorMod(Math.round(

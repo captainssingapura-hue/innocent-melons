@@ -3,13 +3,18 @@ package melons.innocent.vehicles.mocks;
 import com.example.fxsuite.vulkan.bench.subject.Astride;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
+
 import melons.innocent.core.vehicles.Sheet;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** A quad, the bot astride it: a narrow middle, a guard over each wheel, racks at both ends and boards for feet. */
-record Quads() implements Look {
+/**
+ * A quad, the bot astride it: a narrow middle, a guard over each wheel, racks at both ends and boards for feet.
+ *
+ * @param engine what drives it
+ */
+record Quads(InIt engine) implements Look {
 
     @Override
     public void drawn(final Sheet sheet, final Shapes to) {
@@ -46,12 +51,10 @@ record Quads() implements Look {
                 .along(0.4), high - 8, high - 1, 14, 12), new Rib(rider.front() + 8, high - 8, high + 1, 11, 9))
                         .mesh());
         final Forms forms = new Forms();
-        to.put(Shape.Sort.UNDER, "engine and frame", forms.box(new Vec3(-under.half(), under.low(), under.along(0.2)),
-                new Vec3(under.half(), under.up(0.8), under.along(0.72))), forms.box(new Vec3(-0.6 * under.half(),
+        to.put(Shape.Sort.UNDER, "frame", forms.box(new Vec3(-0.6 * under.half(),
                         under.up(0.1), under.back()), new Vec3(0.6 * under.half(), under.up(0.55), under.front())));
-        to.put(Shape.Sort.METAL, "engine's covers", forms.moved(new Turned(Turned.About.ACROSS, 11, 2 * under.half()
-                + 5).mesh(), new Vec3(0, under.up(0.45), under.along(0.5))));
-        to.put(Shape.Sort.METAL, "exhaust", forms.moved(new Turned(Turned.About.ALONG, 6, 46).mesh(), new Vec3(under
+        new MotorForm(engine, -1).drawn(to, new Vec3(under.half() + 1, under.up(0.86), body.back() + 50));
+        to.put(Shape.Sort.METAL, "silencer", forms.moved(new Turned(Turned.About.ALONG, 6, 46).mesh(), new Vec3(under
                 .half() + 1, under.up(0.86), body.back() + 34)));
     }
 

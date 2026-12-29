@@ -27,6 +27,12 @@
             <artifactId>vh-mocks</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
+        <!-- its engine and gears turning its wheels, off the road -->
+        <dependency>
+            <groupId>melons.innocent.vehicles</groupId>
+            <artifactId>vh-driven</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <!-- what there is, said as entries of the catalogue, and the kinds they are of -->
         <dependency>
             <groupId>com.example.fxsuite</groupId>

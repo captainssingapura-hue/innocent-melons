@@ -1,0 +1,29 @@
+package melons.innocent.vehicles.mocks;
+
+import com.example.fxsuite.existence.Vehicles;
+import com.example.fxsuite.taxonomy.Leaf;
+
+import melons.innocent.core.motion.Spot;
+
+import java.util.Optional;
+
+/** Where the eyes of whoever drives the usual vehicle of every kind are, in metres from its nought. */
+public record Seats() {
+
+    /** Those of {@code kind}; nothing, where nobody sits in it to drive it over the ground. */
+    public Optional<Spot> of(final Leaf<?> kind) {
+        return Optional.ofNullable(switch (kind) {
+            case Vehicles.RoadCar car -> new Spot(-0.36, 1.19, -1.62);
+            case Vehicles.OffRoadCar car -> new Spot(-0.4, 1.58, -1.5);
+            case Vehicles.MicroVan van -> new Spot(-0.36, 1.5, -0.42);
+            case Vehicles.Truck truck -> new Spot(-0.62, 2.35, 0.35);
+            case Vehicles.Bus bus -> new Spot(-0.65, 1.95, 1.7);
+            case Vehicles.FarmTractor tractor -> new Spot(0, 2.2, -2.3);
+            case Vehicles.Quad quad -> new Spot(0, 1.72, -0.64);
+            case Vehicles.Motorcycle motorcycle -> new Spot(0, 1.67, -0.69);
+            case Vehicles.SidecarOutfit outfit -> new Spot(0, 1.67, -0.69);
+            case Vehicles.Trike trike -> new Spot(0, 1.65, -0.87);
+            default -> null;
+        });
+    }
+}
