@@ -14,6 +14,7 @@ import java.util.Optional;
 record Answered(String answered) {
 
     private static final String TYPE = "\"type\"";
+    private static final String GEOMETRY = "\"geometry\"";
     private static final String LAT = "\"lat\"";
     /** How a letter said by its number begins, and how many figures the number has. */
     private static final String NUMBERED = "\\u";
@@ -41,10 +42,25 @@ record Answered(String answered) {
 
     /** The points of a thing's first run of them: a way's own, or a relation's first member's. */
     List<MappedWaters.At> points(final String thing) {
-        final int from = thing.indexOf("\"geometry\"");
-        if (from < 0) {
-            return List.of();
+        final int from = thing.indexOf(GEOMETRY);
+        return from < 0 ? List.of() : points(thing, from);
+    }
+
+    /** The outlines a thing has: a way's own, or those a relation's outer members make, joined end to end. */
+    List<List<MappedWaters.At>> outlines(final String thing) {
+        final List<List<MappedWaters.At>> runs = new ArrayList<>();
+        int before = 0;
+        for (int at = thing.indexOf(GEOMETRY); at >= 0; at = thing.indexOf(GEOMETRY, at + 1)) {
+            // what is said of a member is said before its points
+            if (said(thing.substring(before, at), "role").filter("inner"::equals).isEmpty()) {
+                runs.add(points(thing, at));
+            }
+            before = at;
         }
+        return new Joined(runs).all();
+    }
+
+    private List<MappedWaters.At> points(final String thing, final int from) {
         final int to = thing.indexOf(']', from);
         final String run = thing.substring(from, to < 0 ? thing.length() : to);
         final List<MappedWaters.At> points = new ArrayList<>();

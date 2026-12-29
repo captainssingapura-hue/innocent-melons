@@ -5,6 +5,8 @@ import melons.innocent.grounds.core.Dug;
 import melons.innocent.grounds.core.Pool;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Smoothed;
+import melons.innocent.grounds.core.lakes.Basin;
+import melons.innocent.grounds.core.lakes.Laked;
 import melons.innocent.grounds.walk.Stacked;
 
 import java.util.List;
@@ -43,6 +45,15 @@ public record RealLand(Place place, Sampled heights, Heights shape, List<Lake> l
         final List<Dug> all = new java.util.ArrayList<>(cut);
         all.addAll(more);
         return new RealLand(place, heights, shape, lakes, all);
+    }
+
+    /**
+     * The same land with the {@code sounded} lakes in its shape, as many as the map of its waters has: each with its
+     * own shore, its water level, and a bed.
+     */
+    public RealLand laked(final List<Sounded> sounded) {
+        final List<Basin> basins = sounded.stream().flatMap(lake -> lake.in(place, shape).stream()).toList();
+        return basins.isEmpty() ? this : new RealLand(place, heights, new Laked(shape, basins), lakes, cut);
     }
 
     public RealLand() {

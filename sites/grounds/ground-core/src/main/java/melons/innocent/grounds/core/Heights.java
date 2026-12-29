@@ -36,6 +36,11 @@ public interface Heights extends Scalar {
         return List.of();
     }
 
+    /** The lakes whose beds are in the heights themselves, where there are any: none, unless the heights say so. */
+    default Optional<Lakes> lakes() {
+        return Optional.empty();
+    }
+
     /**
      * The houses the heights know to stand on the land, each a stand-in where {@code high} says the land is: none,
      * unless the heights say so.

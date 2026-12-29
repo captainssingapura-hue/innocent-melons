@@ -44,8 +44,19 @@ public record Felled(Heights heights, Clear clear) implements Heights {
     }
 
     @Override
+    public Optional<Lakes> lakes() {
+        return heights.lakes();
+    }
+
+    @Override
     public List<Housed> houses(final DoubleBinaryOperator high) {
         return heights.houses(high);
+    }
+
+    @Override
+    public List<Housed> houses(final double across, final double along, final double reach,
+                               final DoubleBinaryOperator high) {
+        return heights.houses(across, along, reach, high);
     }
 
     @Override

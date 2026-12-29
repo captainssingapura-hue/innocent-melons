@@ -4,6 +4,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
+import melons.innocent.grounds.core.Lakes;
 import melons.innocent.grounds.core.Still;
 import melons.innocent.grounds.core.Woods;
 
@@ -41,6 +42,11 @@ record Cleared(Heights heights, Homes homes) implements Heights {
     @Override
     public List<Still.Lying> waters(final DoubleBinaryOperator high) {
         return heights.waters(high);
+    }
+
+    @Override
+    public Optional<Lakes> lakes() {
+        return heights.lakes();
     }
 
     @Override
