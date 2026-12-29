@@ -1,10 +1,10 @@
-package melons.innocent.grounds.walk;
+package melons.innocent.plants.mocks;
 
 import com.example.fxsuite.vulkan.form.Forming;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 
-/** A mesh of a few flat faces while it is being made, about a middle of its own: what stand-ins are formed of. */
+/** A mesh of a few flat faces while it is being made, about a middle of its own: what every mock here is formed of. */
 final class LowPoly {
 
     private final Forming forming;

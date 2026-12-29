@@ -8,6 +8,7 @@ import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.plants.mocks.PlantMock;
 import melons.innocent.grounds.core.Words;
 import com.example.fxsuite.taxonomy.Leaf;
 
@@ -47,7 +48,8 @@ final class TreesInScene implements Umbrella {
     TreesInScene(final Relief land, final Heights heights, final Bounds over) {
         this.land = land;
         this.heights = heights;
-        this.bounds = new Bounds(new Spot(over.least().across(), over.least().up() - Stem.UNDER, over.least().along()),
+        this.bounds = new Bounds(new Spot(over.least().across(), over.least().up() - PlantMock.UNDER, over.least()
+                .along()),
                 new Spot(over.most().across(), over.most().up() + TALLEST, over.most().along()));
     }
 
@@ -131,6 +133,7 @@ final class TreesInScene implements Umbrella {
 
     /** A tree's trunk as it stands: its frame at its foot, its box from under that to the middle of its crown. */
     Fitted fitted(final Grown tree) {
-        return new Fitted(new Frame(tree.foot()), new Stem(tree.sort(), tree.sized()).solid());
+        return new Fitted(new Frame(tree.foot()), new PlantMock(tree.sort().sheet()).solid(tree.sized())
+                .orElseThrow());
     }
 }

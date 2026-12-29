@@ -1,6 +1,5 @@
 package melons.innocent.grounds.real;
 
-import melons.innocent.grounds.core.Growing;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
@@ -88,7 +87,7 @@ class CanopyTest {
         final List<Grown> trees = woods.standing(20_000, 90_000, 30_000, relief::high);
         assertTrue(trees.size() > 500, trees.size() + " trees");
         for (final Grown tree : trees) {
-            final double tall = tree.sized() * (tree.sort() == Growing.CONIFER ? Fields.CONIFER : Fields.BROADLEAF);
+            final double tall = tree.sized() * tree.sort().high();
             final double wood = Math.max(300, canopy.over(tree.foot().across(), tree.foot().along()));
             assertTrue(tree.sort().tree() && tall >= 0.8 * wood - 1e-6 && tall <= 1.05 * wood + 1e-6, tree.toString());
         }

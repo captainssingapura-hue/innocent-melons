@@ -5,7 +5,8 @@ import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Sized;
 import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.grounds.core.Growing;
+import melons.innocent.plants.mocks.Growing;
+import melons.innocent.plants.mocks.PlantMock;
 import melons.innocent.grounds.core.Grown;
 
 import java.util.EnumMap;
@@ -20,25 +21,23 @@ import java.util.stream.Stream;
  */
 final class TreesFormed {
 
-    private final Map<Growing, List<GrowthFormed.Part>> parts = new EnumMap<>(Growing.class);
+    private final Map<Growing, List<PlantMock.Part>> parts = new EnumMap<>(Growing.class);
     private final Map<Growing, Double> wide = new EnumMap<>(Growing.class);
-    private final Map<Growing, Double> tall = new EnumMap<>(Growing.class);
 
     TreesFormed() {
         Stream.of(Growing.values()).filter(Growing::tree).forEach(sort -> {
-            final List<GrowthFormed.Part> formed = new GrowthFormed().of(sort);
+            final List<PlantMock.Part> formed = new PlantMock(sort.sheet()).near();
             parts.put(sort, formed);
             wide.put(sort, most(formed, point -> Math.hypot(point.x(), point.z())));
-            tall.put(sort, most(formed, Vec3::y));
         });
     }
 
-    private double most(final List<GrowthFormed.Part> of, final ToDoubleFunction<Vec3> far) {
-        return of.stream().map(GrowthFormed.Part::mesh).map(Mesh::points).flatMap(List::stream).mapToDouble(far).max()
+    private double most(final List<PlantMock.Part> of, final ToDoubleFunction<Vec3> far) {
+        return of.stream().map(PlantMock.Part::mesh).map(Mesh::points).flatMap(List::stream).mapToDouble(far).max()
                 .orElseThrow();
     }
 
-    List<GrowthFormed.Part> parts(final Growing sort) {
+    List<PlantMock.Part> parts(final Growing sort) {
         return parts.get(sort);
     }
 
@@ -49,7 +48,7 @@ final class TreesFormed {
 
     /** How high the top of {@code tree} is, where the land is as high as it is. */
     double top(final Grown tree) {
-        return tree.foot().up() + tall.get(tree.sort()) * tree.sized();
+        return tree.foot().up() + tree.sort().high() * tree.sized();
     }
 
     /** Where a thing stands: sized, turned about its own upright, stood as it stands, then moved to its foot. */

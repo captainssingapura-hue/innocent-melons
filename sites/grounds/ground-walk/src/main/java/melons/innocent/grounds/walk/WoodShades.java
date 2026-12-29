@@ -2,7 +2,7 @@ package melons.innocent.grounds.walk;
 
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.grounds.core.Growing;
+import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Woods;

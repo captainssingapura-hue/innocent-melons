@@ -6,7 +6,8 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.grounds.core.Growing;
+import melons.innocent.plants.mocks.Growing;
+import melons.innocent.plants.mocks.PlantSheet;
 import melons.innocent.grounds.core.Relief;
 
 import java.util.EnumMap;
@@ -68,7 +69,7 @@ final class LowSquare implements AutoCloseable {
 
     /** A box over all of {@code land} that any patch of it is on, or measured from. */
     Bounds box(final Relief land) {
-        final double aside = SIZE / 2 + 2 * Growing.CABBAGE.aside();
+        final double aside = SIZE / 2 + 2 * PlantSheet.Crop.ASIDE;
         return new Bounds(new Spot(across() - aside, -land.side(), along() - aside), new Spot(across() + aside, land
                 .side(), along() + aside));
     }

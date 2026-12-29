@@ -17,7 +17,7 @@ import com.example.fxsuite.vulkan.shade.Look;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
-import melons.innocent.grounds.core.Growing;
+import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Relief;
 

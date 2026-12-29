@@ -1,6 +1,6 @@
 package melons.innocent.grounds.real;
 
-import melons.innocent.grounds.core.Growing;
+import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;

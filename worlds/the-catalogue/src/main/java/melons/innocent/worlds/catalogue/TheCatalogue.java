@@ -11,12 +11,13 @@ import com.example.fxsuite.existence.Vehicles;
 import com.example.fxsuite.vulkan.bench.subject.BotsCatalogued;
 import com.example.fxsuite.vulkan.onfoot.HoundCatalogued;
 import com.example.fxsuite.vulkan.onfoot.UsualFigures;
+import melons.innocent.building.mocks.HousesMocked;
 import melons.innocent.building.scenes.BuildingsGoneAbout;
 import melons.innocent.demos.roads.ride.RidesCatalogued;
 import melons.innocent.figures.posed.FiguresCatalogued;
 import melons.innocent.frame.driveline.PickupsCatalogued;
 import melons.innocent.frame.truck.TrucksCatalogued;
-import melons.innocent.grounds.walk.GrowthCatalogued;
+import melons.innocent.plants.mocks.PlantsCatalogued;
 import melons.innocent.houses.walk.HousesCatalogued;
 import melons.innocent.plants.walk.TreesCatalogued;
 import melons.innocent.shophouses.walk.ShopHousesCatalogued;
@@ -39,14 +40,15 @@ public record TheCatalogue() {
     /** All of it. */
     public Catalogue catalogue() {
         return new Catalogue(Stream.of(
-                new BuildingsGoneAbout().entries(), new HousesCatalogued().entries(),
+                new BuildingsGoneAbout().entries(), new HousesCatalogued().entries(), new HousesMocked().entries(),
                 new ShopHousesCatalogued().entries(), new TowersCatalogued().entries(),
                 new RidesCatalogued().entries(), new PickupsCatalogued().entries(), new TrucksCatalogued().entries(),
                 new BoxerCatalogued().entries(), new BoatCatalogued().entries(), new OspreyCatalogued().entries(),
-                new TreesCatalogued().entries(), new GrowthCatalogued().entries(),
+                new TreesCatalogued().entries(), new PlantsCatalogued().entries(),
                 new FiguresCatalogued().entries(), new BotsCatalogued().entries(), new HoundCatalogued().entries())
-                .<Entry>flatMap(List::stream).toList(), Stream.of(new UsualVehicles().entries(),
-                        new UsualFigures().entries()).flatMap(List::stream).toList());
+                .<Entry>flatMap(List::stream).toList(), Stream.of(new HousesMocked().usual(),
+                        new UsualVehicles().entries(), new UsualFigures().entries(), new PlantsCatalogued().usual())
+                .flatMap(List::stream).toList());
     }
 
     /** What is given and what is missing, of every kind of building, vehicle, plant and figure. */

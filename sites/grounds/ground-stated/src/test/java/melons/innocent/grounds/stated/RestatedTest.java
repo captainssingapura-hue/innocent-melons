@@ -1,8 +1,9 @@
 package melons.innocent.grounds.stated;
 
+import melons.innocent.building.mocks.Housing;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Ground;
-import melons.innocent.grounds.core.Growing;
+import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Housed;
@@ -154,7 +155,7 @@ class RestatedTest {
     }
 
     private Housed house(final double metres) {
-        return new Housed(foot(metres), 0, 1, 0);
+        return new Housed(foot(metres), 0, 1, Housing.COTTAGE);
     }
 
     private Grown tree(final double metres) {

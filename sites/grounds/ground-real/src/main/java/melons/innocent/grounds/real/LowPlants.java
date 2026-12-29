@@ -1,7 +1,7 @@
 package melons.innocent.grounds.real;
 
 import melons.innocent.core.motion.Spot;
-import melons.innocent.grounds.core.Growing;
+import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
 
 import java.util.List;
@@ -9,7 +9,8 @@ import java.util.function.DoubleBinaryOperator;
 
 /**
  * What grows low in a real place, by the land-cover map, one 10 m square of it at a time. Crops have a patch to a
- * square, a field being all the squares of a block some 80 m each way, of one crop and its rows one way; the crops are
+ * square, a field being all the squares of a block some 80 m each way, of one crop and its rows one way, a patch
+ * here and there end for end, so that no two side by side need be alike; the crops are
  * those the valleys north of the Ao-Tai ridge are said to grow, cabbage, lettuce, cauliflower and tomato, with maize
  * and potato besides, in shares that are chosen. What grows wild has four patches to a square, less one here and there:
  * grass where there is grass, with flowers in some meadows; bushes and grass where there is shrub; what stands under
@@ -50,7 +51,8 @@ record LowPlants(Place place, LandCover cover, Bed bed, boolean bare) {
         final double north = (row + 0.5) * APART - place.deep() / 2;
         if (at(east, north) == Cover.CROPS) {
             final Chance field = new Chance((int) Math.floor(east / FIELD) + 7_919, (int) Math.floor(north / FIELD));
-            patch(grown, high, east * 100, north * 100, crop(field.share(8)), field.share(24) < 0.5 ? 0 : 90);
+            patch(grown, high, east * 100, north * 100, crop(field.share(8)), (field.share(24) < 0.5
+                    ? 0 : 90) + (new Chance(column, row + 32_452_843).share(8) < 0.5 ? 0 : 180));
             return;
         }
         final boolean flowery = !bare && new Chance(Math.floorDiv(column, MEADOW) + 104_729, Math.floorDiv(row, MEADOW))

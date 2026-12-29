@@ -1,7 +1,7 @@
 package melons.innocent.grounds.real;
 
 import melons.innocent.core.motion.Spot;
-import melons.innocent.grounds.core.Growing;
+import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
 
 import java.util.ArrayList;
@@ -23,9 +23,6 @@ import java.util.function.DoubleBinaryOperator;
  */
 record Fields(Place place, LandCover cover, double base, Optional<Canopy> canopy, LowPlants low) {
 
-    /** How high a tree of a sort is at its sort's own size, in centimetres. */
-    static final double BROADLEAF = 1_300;
-    static final double CONIFER = 1_450;
     /** How high a tree is at least, where a wood is so thin that the map has it lower, in centimetres. */
     private static final double LEAST = 300;
     /** The trees of a wood are so much of its height, and so much more by chance: its tallest are what it reaches. */
@@ -126,7 +123,7 @@ record Fields(Place place, LandCover cover, double base, Optional<Canopy> canopy
             final Growing sort = chance.share(40) < conifers ? Growing.CONIFER : chance.share(48) < 0.4
                     ? Growing.PALE_BROADLEAF : Growing.BROADLEAF;
             final double sized = canopy.map(trees -> Math.max(LEAST, trees.tree(across, along)) * (SHORTEST + TALLER
-                    * chance.share(32)) / (sort == Growing.CONIFER ? CONIFER : BROADLEAF)).orElse(0.75 + chance.share(
+                    * chance.share(32)) / sort.high()).orElse(0.75 + chance.share(
                             32) * 0.55);
             grown.add(new Grown(new Spot(across, up, along), new Spot(0, 1, 0), chance.share(24) * 360, sized, sort));
         }

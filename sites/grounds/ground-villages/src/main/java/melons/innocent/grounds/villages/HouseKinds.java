@@ -96,11 +96,11 @@ public final class HouseKinds {
         if (share < UNROOFED) {
             return 10;
         }
-        return switch (standIn.sort()) {
-            case 0 -> any % 3;
-            case 1 -> 3 + any % 3;
-            case 2 -> 6 + any % 2;
-            default -> 8;
+        return switch (standIn.house()) {
+            case COTTAGE -> any % 3;
+            case TWO_STOREYS -> 3 + any % 3;
+            case HUT -> 6 + any % 2;
+            case LONG_HOUSE -> 8;
         };
     }
 

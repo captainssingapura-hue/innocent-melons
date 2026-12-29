@@ -12,7 +12,8 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
-import melons.innocent.grounds.core.Growing;
+import melons.innocent.plants.mocks.Growing;
+import melons.innocent.plants.mocks.PlantMock;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Snowfall;
@@ -33,7 +34,8 @@ import java.util.concurrent.Executors;
  * trees, a patch at a time. The ground about the eye is taken in squares 100 m each way; what grows in one is worked
  * out on another thread as the eye comes near, put on the card, and let go once the eye is well past. Beyond that the
  * ground's own colour is what is seen. How far off is a slider in the window, or {@code -Dland.low=<metres>}; the
- * smallest things are drawn a part of the way only, being nothing to see further off. None of it casts a shadow or
+ * smallest things are drawn a part of the way only, being nothing to see further off, and a field nearest the eye is
+ * its plants one by one, and beyond that its rows. None of it casts a shadow or
  * is in anybody's way, and under snow there is none.
  */
 final class LowGrowth implements AutoCloseable {
@@ -43,6 +45,8 @@ final class LowGrowth implements AutoCloseable {
     private static final double USUAL = 500;
     /** How far the smallest things are drawn, as a share of how far the others are. */
     private static final double SMALL = 0.5;
+    /** Within how far of the eye a field is seen as its plants, and no longer as its rows. */
+    private static final double PLANTS = 60 * METRE;
     /** A square is let go once it is so many times further than what is drawn. */
     private static final double GONE = 1.3;
     /** How many squares are worked out at once, and put on the card in one picture. */
@@ -54,6 +58,8 @@ final class LowGrowth implements AutoCloseable {
     private final Looks looks;
     private final TreesFormed formed = new TreesFormed();
     private final Map<Growing, Whole> wholes = new EnumMap<>(Growing.class);
+    /** The crops with every plant of them by itself, for near by. */
+    private final Map<Growing, Whole> fields = new EnumMap<>(Growing.class);
     private final Map<LowSquare.At, LowSquare> squares = new HashMap<>();
     private final boolean snowed = new Snowfall().lies();
     private final Dial dial = new Dial("Low plants shown within, metres", 0, MOST, Double.parseDouble(System
@@ -163,10 +169,16 @@ final class LowGrowth implements AutoCloseable {
 
     /** All the patches of one sort in a square, on the card. */
     private Copies copies(final Growing sort, final List<Mat4> placed) {
-        wholes.computeIfAbsent(sort, made -> new Whole(card, laid, new GrowthFormed().of(made).stream().map(
-                part -> new Whole.Piece(looks.of(new Surfaced().of(new Materials.Render())), part.tint(), part.mesh(),
-                        new Mat4())).toList()));
+        wholes.computeIfAbsent(sort, made -> whole(new PlantMock(made.sheet()).far()));
+        if (sort.crop()) {
+            fields.computeIfAbsent(sort, made -> whole(new PlantMock(made.sheet()).near()));
+        }
         return card.copies(laid, placed.size()).filled(placed.stream().map(laid::copied).toList()).standing(false);
+    }
+
+    private Whole whole(final List<PlantMock.Part> parts) {
+        return new Whole(card, laid, parts.stream().map(part -> new Whole.Piece(looks.of(new Surfaced().of(new Materials
+                .Render())), part.tint(), part.mesh(), new Mat4())).toList());
     }
 
     /** What grows near enough to the eye, and before it, drawn. */
@@ -177,7 +189,7 @@ final class LowGrowth implements AutoCloseable {
             if (away <= reach && square.before(camera)) {
                 square.copies().forEach((sort, copies) -> {
                     if (sort != Growing.GRASS && sort != Growing.FLOWERS || away <= reach * SMALL) {
-                        wholes.get(sort).drawn(pass, camera, copies);
+                        (sort.crop() && away <= PLANTS ? fields : wholes).get(sort).drawn(pass, camera, copies);
                     }
                 });
             }
@@ -191,6 +203,8 @@ final class LowGrowth implements AutoCloseable {
         squares.clear();
         wholes.values().forEach(Whole::close);
         wholes.clear();
+        fields.values().forEach(Whole::close);
+        fields.clear();
         looks.close();
     }
 }

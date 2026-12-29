@@ -1,4 +1,4 @@
-package melons.innocent.grounds.walk;
+package melons.innocent.building.mocks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,40 +10,43 @@ import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Faceted;
 import melons.innocent.core.scene.Form;
+import melons.innocent.core.scene.Plain;
+import melons.innocent.core.scene.Umbrella;
 
 /**
- * A stand-in house as two meshes, its walls and its roof: an oblong of walls under a pitched roof whose ridge lies
- * along it, with no door, window or room. Its floor's middle is its frame's; its walls go on down under its floor, so
- * on ground that falls across it no side hangs in the air. In centimetres, with no card asked.
+ * A house as two meshes, its walls and its roof, each of one colour, made from its sheet and nothing else, with no
+ * door, window or room. Its floor's middle is its frame's; its walls go on down under its floor, so on ground that
+ * falls across it no side hangs in the air. In centimetres, with no card asked.
  *
- * @param wide  how far across it is
- * @param deep  how long it is, along its ridge
- * @param eaves how high its walls are
- * @param ridge how high its ridge is
+ * @param sheet its sheet
  */
-public record HouseFormed(double wide, double deep, double eaves, double ridge) {
+public record HouseMock(HouseSheet sheet) {
 
     /** How far its walls go under its floor, and how far its roof reaches out past them. */
     private static final double UNDER = 400;
     private static final double OUT = 40;
 
-    /**
-     * A sort of stand-in house: a cottage, a house of two storeys, a hut, a long house.
-     *
-     * @param sort which, from nothing up
-     */
-    public HouseFormed(final int sort) {
-        this(sort == 0 ? 700 : sort == 1 ? 800 : sort == 2 ? 600 : 900, sort == 0 ? 1_000 : sort == 1 ? 1_200
-                : sort == 2 ? 900 : 1_400, sort == 0 ? 300 : sort == 1 ? 580 : sort == 2 ? 280 : 320, sort == 0 ? 480
-                        : sort == 1 ? 780 : sort == 2 ? 430 : 520);
+    /** One colour's part of it. */
+    public record Part(Mesh mesh, Vec3 tint) {
+    }
+
+    /** All of it: its walls, then its roof. */
+    public List<Part> parts() {
+        return List.of(new Part(walls(), sheet.walls()), new Part(roof(), sheet.roof()));
+    }
+
+    /** What of it is run into: all of it, for there is no way in. */
+    public Umbrella solid() {
+        return new Plain(box(1), form());
     }
 
     /** It as a solid: its walls, on down under its floor, and all that is under its roof but for the roof's edges. */
-    Form solid() {
-        final double x = wide / 2;
-        final double z = deep / 2;
+    public Form form() {
+        final double x = sheet.wide() / 2;
+        final double z = sheet.deep() / 2;
         final List<List<Spot>> ends = Stream.of(-z, z).map(end -> List.of(new Spot(-x, -UNDER, end), new Spot(x, -UNDER,
-                end), new Spot(x, eaves, end), new Spot(0, ridge, end), new Spot(-x, eaves, end))).toList();
+                end), new Spot(x, sheet.eaves(), end), new Spot(0, sheet.ridge(), end), new Spot(-x, sheet
+                        .eaves(), end))).toList();
         final List<List<Spot>> faces = new ArrayList<>(ends);
         final int corners = ends.getFirst().size();
         for (int corner = 0; corner < corners; corner++) {
@@ -55,46 +58,46 @@ public record HouseFormed(double wide, double deep, double eaves, double ridge) 
     }
 
     /** The box round that solid in the house's own frame, the house {@code sized} times this. */
-    Bounds box(final double sized) {
-        return new Bounds(new Spot(-wide / 2, -UNDER, -deep / 2).times(sized), new Spot(wide / 2, ridge, deep / 2).times(
-                sized));
+    public Bounds box(final double sized) {
+        return new Bounds(new Spot(-sheet.wide() / 2, -UNDER, -sheet.deep() / 2).times(sized), new Spot(sheet.wide()
+                / 2, sheet.ridge(), sheet.deep() / 2).times(sized));
     }
 
     /** The box that one at {@code foot}, {@code sized} times this, is within, however it is turned. */
     public Bounds within(final Spot foot, final double sized) {
-        final double round = Math.hypot(wide / 2 + OUT, deep / 2 + OUT) * sized;
-        return new Bounds(foot.minus(new Spot(round, UNDER * sized, round)), foot.plus(new Spot(round, ridge * sized,
-                round)));
+        final double round = Math.hypot(sheet.wide() / 2 + OUT, sheet.deep() / 2 + OUT) * sized;
+        return new Bounds(foot.minus(new Spot(round, UNDER * sized, round)), foot.plus(new Spot(round, sheet.ridge()
+                * sized, round)));
     }
 
     /** Its four walls and the two gables over them. */
-    public Mesh walls() {
-        final Forming forming = new Forming(new Vec3(0, eaves / 2, 0));
-        final double x = wide / 2;
-        final double z = deep / 2;
+    Mesh walls() {
+        final Forming forming = new Forming(new Vec3(0, sheet.eaves() / 2, 0));
+        final double x = sheet.wide() / 2;
+        final double z = sheet.deep() / 2;
         for (final int side : new int[] {-1, 1}) {
             sheet(forming, new Vec3(side, 0, 0), new Vec3(side * x, -UNDER, -z), new Vec3(side * x, -UNDER, z),
-                    new Vec3(side * x, eaves, z), new Vec3(side * x, eaves, -z));
+                    new Vec3(side * x, sheet.eaves(), z), new Vec3(side * x, sheet.eaves(), -z));
             sheet(forming, new Vec3(0, 0, side), new Vec3(-x, -UNDER, side * z), new Vec3(x, -UNDER, side * z),
-                    new Vec3(x, eaves, side * z), new Vec3(-x, eaves, side * z));
-            sheet(forming, new Vec3(0, 0, side), new Vec3(-x, eaves, side * z), new Vec3(x, eaves, side * z),
-                    new Vec3(0, ridge, side * z));
+                    new Vec3(x, sheet.eaves(), side * z), new Vec3(-x, sheet.eaves(), side * z));
+            sheet(forming, new Vec3(0, 0, side), new Vec3(-x, sheet.eaves(), side * z), new Vec3(x, sheet.eaves(), side
+                    * z), new Vec3(0, sheet.ridge(), side * z));
         }
         return forming.formed();
     }
 
     /** Its roof's two slopes, each with a face under it too, since it is a sheet. */
-    public Mesh roof() {
-        final Forming forming = new Forming(new Vec3(0, (eaves + ridge) / 2, 0));
-        final double z = deep / 2 + OUT;
-        final double fall = (ridge - eaves) / (wide / 2);
-        final double x = wide / 2 + OUT;
-        final double low = eaves - OUT * fall;
+    Mesh roof() {
+        final Forming forming = new Forming(new Vec3(0, (sheet.eaves() + sheet.ridge()) / 2, 0));
+        final double z = sheet.deep() / 2 + OUT;
+        final double fall = (sheet.ridge() - sheet.eaves()) / (sheet.wide() / 2);
+        final double x = sheet.wide() / 2 + OUT;
+        final double low = sheet.eaves() - OUT * fall;
         final double long1 = Math.hypot(fall, 1);
         for (final int side : new int[] {-1, 1}) {
             for (final int face : new int[] {-1, 1}) {
                 sheet(forming, new Vec3(face * side * fall / long1, face / long1, 0), new Vec3(side * x, low, -z),
-                        new Vec3(side * x, low, z), new Vec3(0, ridge, z), new Vec3(0, ridge, -z));
+                        new Vec3(side * x, low, z), new Vec3(0, sheet.ridge(), z), new Vec3(0, sheet.ridge(), -z));
             }
         }
         return forming.formed();

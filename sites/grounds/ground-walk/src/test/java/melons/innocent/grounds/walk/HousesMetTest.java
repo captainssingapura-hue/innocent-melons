@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
+import melons.innocent.building.mocks.Housing;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Frame;
@@ -70,18 +71,18 @@ class HousesMetTest {
 
     @Test
     void aFigureRunningAtAHouseIsStoppedAtItsWallHoweverItIsTurnedAndSized() {
-        final Vec3 square = run(new Housed(new Spot(0, 0, 0), 0, 1, 0), -1_500);
+        final Vec3 square = run(new Housed(new Spot(0, 0, 0), 0, 1, Housing.COTTAGE), -1_500);
         assertTrue(square.z() < -500 && square.z() > -580, "at its gable: " + square);
-        final Vec3 turned = run(new Housed(new Spot(0, 0, 0), 90, 1, 0), -1_500);
+        final Vec3 turned = run(new Housed(new Spot(0, 0, 0), 90, 1, Housing.COTTAGE), -1_500);
         assertTrue(turned.z() < -350 && turned.z() > -430, "at its long wall: " + turned);
-        final Vec3 larger = run(new Housed(new Spot(0, 0, 0), 0, 1.4, 0), -1_500);
+        final Vec3 larger = run(new Housed(new Spot(0, 0, 0), 0, 1.4, Housing.COTTAGE), -1_500);
         assertTrue(larger.z() < -700 && larger.z() > -780, "a larger one's gable is nearer: " + larger);
     }
 
     @Test
     void ofManyHousesOnlyThoseAskedAboutAreFound() {
         final List<Housed> row = IntStream.range(0, 500).mapToObj(one -> new Housed(new Spot(3_000 * one, 0, 0), 30, 1,
-                one % Housed.SORTS)).toList();
+                Housing.values()[one % Housing.values().length])).toList();
         final Umbrella houses = new HousesInScene(row);
         final Spot at = row.get(77).foot();
         final List<String> found = houses.parts(new Bounds(at, 200));

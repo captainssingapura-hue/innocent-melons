@@ -72,7 +72,7 @@ public record CutOut(Heights whole, double across, double along, double wide, do
     }
 
     private List<Housed> houses(final List<Housed> all) {
-        return all.stream().map(house -> new Housed(own(house.foot()), house.turned(), house.sized(), house.sort()))
+        return all.stream().map(house -> new Housed(own(house.foot()), house.turned(), house.sized(), house.house()))
                 .filter(house -> within(house.foot())).toList();
     }
 

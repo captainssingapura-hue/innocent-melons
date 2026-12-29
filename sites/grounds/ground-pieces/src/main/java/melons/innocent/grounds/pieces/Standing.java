@@ -1,14 +1,10 @@
 package melons.innocent.grounds.pieces;
 
-import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.grounds.core.Growing;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.villages.Village;
-import melons.innocent.grounds.walk.GrowthFormed;
 import melons.innocent.grounds.works.Opened;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -39,13 +35,8 @@ public record Standing(double mean, double tallest, int many, double rises) {
     private record Tops(Relief land, Opened piece) {
 
         List<Double> all() {
-            final Map<Growing, Double> sorts = new EnumMap<>(Growing.class);
-            for (final Growing sort : Growing.values()) {
-                sorts.put(sort, new GrowthFormed().of(sort).stream().flatMap(part -> part.mesh().points().stream())
-                        .mapToDouble(Vec3::y).max().orElse(0));
-            }
             final Map<Boolean, List<Double>> grown = land.heights().orElseThrow().grown(land::high).stream().collect(
-                    Collectors.partitioningBy(one -> one.sort().tree(), Collectors.mapping(one -> sorts.get(one.sort())
+                    Collectors.partitioningBy(one -> one.sort().tree(), Collectors.mapping(one -> one.sort().high()
                             * one.sized(), Collectors.toList())));
             final List<Double> all = new ArrayList<>(grown.get(true));
             piece.besides().stream().filter(Village.class::isInstance).map(Village.class::cast).map(Village::homes)

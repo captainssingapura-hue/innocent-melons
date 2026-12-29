@@ -1,13 +1,14 @@
 package melons.innocent.grounds.villages;
 
 import com.example.fxsuite.texture.materials.Materials;
+import melons.innocent.building.mocks.Housing;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Laws;
 import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Underfoot;
 import melons.innocent.grounds.core.Ground;
-import melons.innocent.grounds.core.Growing;
+import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Housed;
@@ -48,8 +49,8 @@ class HomesTest {
                 for (int row = -4; row <= 4; row++) {
                     final double x = column * apart;
                     final double z = row * apart;
-                    all.add(new Housed(new Spot(x, high.applyAsDouble(x, z), z), (column + row) * 7, 1, Math.floorMod(
-                            column * 3 + row, Housed.SORTS)));
+                    all.add(new Housed(new Spot(x, high.applyAsDouble(x, z), z), (column + row) * 7, 1, Housing
+                            .values()[Math.floorMod(column * 3 + row, Housing.values().length)]));
                 }
             }
             return all;
