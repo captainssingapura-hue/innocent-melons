@@ -1,12 +1,16 @@
 package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import java.util.ArrayList;
-import java.util.List;
+
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
+import melons.innocent.core.offroad.Rotor;
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.offroad.Wheel;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * A car off the road as it is drawn at a moment, between its last two steps.
@@ -16,8 +20,11 @@ import melons.innocent.core.offroad.Wheel;
  * @param turned how it is turned
  * @param wheels each of its wheels
  * @param steer  how far its front wheels are turned, in degrees to the right
+ * @param behind what it draws, if it draws anything
+ * @param rotor  its rotor and its propeller, if it flies by those
  */
-record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double steer) {
+record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double steer, Optional<RoughShown> behind,
+                  Optional<Rotor> rotor) {
 
     private static final double CM = 100;
 
@@ -57,7 +64,14 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
                         other.up()), CM * radius * on(one.round(), other.round())));
             }
             return new RoughShown(vec(at), vec(middle), turned, wheels, Math.toDegrees(on(before.steered(), now
-                    .steered()) * now.build().lock()));
+                    .steered()) * now.build().lock()), before.behind().flatMap(one -> now.behind().map(other -> new
+                            Between(one.it(), other.it(), blend).shown())), before.rotor().flatMap(one -> now.rotor()
+                                    .map(other -> rotor(one, other))));
+        }
+
+        private Rotor rotor(final Rotor one, final Rotor other) {
+            return new Rotor(other.turns(), on(one.round(), other.round()), on(one.back(), other.back()),
+                    on(one.aside(), other.aside()), on(one.pushed(), other.pushed()));
         }
 
         /** Between two turnings a tick apart: along the straight line between them, which is as good as round. */

@@ -16,9 +16,10 @@ public sealed interface Carried {
      * @param joined  whether its driven axles can be made to turn as one
      * @param leaning how it leans, if it is on wheels in one line
      * @param hitches where it is joined to others
+     * @param rotary  what it flies by, if it flies too
      */
     record OnWheels(List<Axle> axles, double front, Handling handling, boolean joined, Optional<Leaning> leaning,
-                    List<Hitch> hitches) implements Carried {
+                    List<Hitch> hitches, Optional<Rotary> rotary) implements Carried {
 
         public OnWheels {
             axles = List.copyOf(axles);
@@ -29,6 +30,12 @@ public sealed interface Carried {
             }
         }
 
+        /** One that stays on the ground. */
+        public OnWheels(final List<Axle> axles, final double front, final Handling handling, final boolean joined,
+                        final Optional<Leaning> leaning, final List<Hitch> hitches) {
+            this(axles, front, handling, joined, leaning, hitches, Optional.empty());
+        }
+
         /** Neither leaning nor joined to anything. */
         public OnWheels(final List<Axle> axles, final double front, final Handling handling, final boolean joined) {
             this(axles, front, handling, joined, Optional.empty(), List.of());
@@ -36,7 +43,12 @@ public sealed interface Carried {
 
         /** The same with those axles. */
         public OnWheels with(final List<Axle> others) {
-            return new OnWheels(others, front, handling, joined, leaning, hitches);
+            return new OnWheels(others, front, handling, joined, leaning, hitches, rotary);
+        }
+
+        /** The same, flying by {@code other}. */
+        public OnWheels flying(final Rotary other) {
+            return new OnWheels(axles, front, handling, joined, leaning, hitches, Optional.of(other));
         }
     }
 

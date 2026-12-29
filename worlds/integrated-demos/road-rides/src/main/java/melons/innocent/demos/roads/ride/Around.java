@@ -2,7 +2,7 @@ package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.texture.materials.Materials;
-import java.util.function.Supplier;
+
 import melons.innocent.core.collision.Nearby;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.offroad.Rough;
@@ -12,11 +12,16 @@ import melons.innocent.core.scene.Scene;
 import melons.innocent.core.touch.Touching;
 import melons.innocent.grounds.walk.Stacked;
 
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.function.Supplier;
+
 /**
- * What is round a vehicle, gathered for its engine a tick at a time from a scene: every solid it may reach in the tick,
- * the land known from all that stands on it, and how its tyres hold on what each is made of, in the
+ * What is round a vehicle and what it draws, gathered for its engine a tick at a time from a scene: every solid it may
+ * reach in the tick, the land known from all that stands on it, and how its tyres hold on what each is made of, in the
  * state the ground is in; on what does not say, as on concrete. For one vehicle, on one thread: what is round it is
- * asked of the scene as it comes to more.
+ * asked of the scene as it comes to more, and so is what is round whatever it draws.
  */
 final class Around {
 
@@ -24,7 +29,7 @@ final class Around {
     private static final double MORE = 0.3;
     private static final double CM = 100;
 
-    private final Nearby nearby = new Nearby(any -> true);
+    private final List<Nearby> nearby = new ArrayList<>();
     private final Supplier<Scene> scene;
     private final Touching touching;
     private final Controls controls;
@@ -38,8 +43,26 @@ final class Around {
         this.ground = ground;
     }
 
-    /** For the next tick of {@code now}, {@code seconds} long. */
+    /** {@code now} with all that is round it for its next tick, {@code seconds} long, and round all it draws. */
+    Rough gathered(final Rough now, final double seconds) {
+        final Iterator<Nearby> next = nearby(now.all().size()).iterator();
+        return now.round(one -> of(one, next.next(), seconds));
+    }
+
+    /** What is round {@code now} alone, for a tick so long. */
     Round of(final Rough now, final double seconds) {
+        return of(now, nearby(1).getFirst(), seconds);
+    }
+
+    /** As many of what looks round one as there are of them, the same ones each time. */
+    private List<Nearby> nearby(final int many) {
+        while (nearby.size() < many) {
+            nearby.add(new Nearby(any -> true));
+        }
+        return nearby;
+    }
+
+    private Round of(final Rough now, final Nearby nearby, final double seconds) {
         final Scene here = scene.get();
         final Bounds box = new Bounds(now.moves().at().times(CM), (now.build().reach() + now.moves().goes().length()
                 * seconds + MORE) * CM);

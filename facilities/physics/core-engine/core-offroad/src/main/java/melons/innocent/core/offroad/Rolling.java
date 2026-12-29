@@ -100,6 +100,16 @@ final class Rolling {
         return slip;
     }
 
+    /** And how much it slips aside, of what it does at the most it holds. */
+    double drift() {
+        return aside / WINDS / (curve.aside() * corner.drifts());
+    }
+
+    /** How hard its tyre holds at the most, in newtons, on what it was last found on. */
+    double holds() {
+        return grip * hold.grip() * load;
+    }
+
     /** Which way what it is on faces, as it was last found; up, till it is on anything. */
     Spot faces() {
         return faces;
@@ -166,7 +176,7 @@ final class Rolling {
         along = (along + (turning - going) * seconds) / kept;
         aside = (aside - across * seconds) / kept;
         slip = along / WINDS / curve.along();
-        final double drift = aside / WINDS / (curve.aside() * corner.drifts());
+        final double drift = drift();
         final double much = Math.hypot(slip, drift);
         slides = much;
         final double most = grip * hold.grip() * load * Math.clamp(1 - hold.fades() * (load / corner.usual() - 1),

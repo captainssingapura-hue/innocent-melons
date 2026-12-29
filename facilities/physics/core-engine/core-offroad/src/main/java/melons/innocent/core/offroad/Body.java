@@ -93,6 +93,22 @@ final class Body {
         return 1 / mass + spun(from.cross(way)).cross(from).dot(way);
     }
 
+    /** How much faster it goes at a spot, and which way, struck there with {@code blow}. */
+    Spot answers(final Spot where, final Spot blow) {
+        final Spot from = where.minus(at);
+        return blow.times(1 / mass).plus(spun(from.cross(blow)).cross(from));
+    }
+
+    /** How much faster it turns about {@code axis}, for each newton metre second it is wrung with about that. */
+    double yields(final Spot axis) {
+        return spun(axis).dot(axis);
+    }
+
+    /** Wrung with {@code by}, in newton metre seconds: at once. */
+    void wrenched(final Spot by) {
+        spins = spins.plus(spun(by));
+    }
+
     private Spot spun(final Spot twist) {
         return turned.turned(eased(turned.back().turned(twist)));
     }

@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.view.Camera;
+
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -14,7 +15,7 @@ import java.util.Optional;
  */
 final class OnCard implements AutoCloseable {
 
-    private final Map<Driveable, RoughSeen> seen = new IdentityHashMap<>();
+    private final Map<OnItsWheels, RoughSeen> seen = new IdentityHashMap<>();
     private final Card card;
     private final Laid laid;
 
@@ -23,8 +24,13 @@ final class OnCard implements AutoCloseable {
         this.laid = laid;
     }
 
-    /** {@code car} put there, if it is not there yet: never while a picture is drawn. */
+    /** {@code car} put there and what it draws, if it is not there yet: never while a picture is drawn. */
     void ready(final Driveable car) {
+        put(car);
+        car.trailing().ifPresent(behind -> put(behind.it()));
+    }
+
+    private void put(final OnItsWheels car) {
         if (!seen.containsKey(car)) {
             seen.put(car, new RoughSeen(car, card, laid));
         }
@@ -32,7 +38,10 @@ final class OnCard implements AutoCloseable {
 
     /** {@code car} drawn by {@code pass} as {@code camera} sees it, from where {@code view} is. */
     void drawn(final Driveable car, final Pass pass, final Camera camera, final RoughShown it, final View view) {
-        Optional.ofNullable(seen.get(car)).ifPresent(one -> one.drawn(pass, camera, it, view));
+        Optional.ofNullable(seen.get(car)).ifPresent(one -> one.drawn(pass, camera, it, view.within() ? car.within()
+                : car.shown()));
+        car.trailing().map(Trailing::it).ifPresent(behind -> it.behind().ifPresent(its -> Optional.ofNullable(seen.get(
+                behind)).ifPresent(one -> one.drawn(pass, camera, its, behind.shown()))));
     }
 
     @Override

@@ -74,8 +74,12 @@ record Nearest(SetDown down, double furthest) {
         return down.standing(build, now.nought().plus(off), now.ahead(), now.moves().at().up(), off.length());
     }
 
-    /** Whether {@code it} stands on all its wheels with nothing in its bodywork. */
+    /** Whether {@code it} and all it draws stand on all their wheels with nothing in their bodywork. */
     private boolean room(final Rough it) {
+        return it.all().stream().allMatch(this::alone);
+    }
+
+    private boolean alone(final Rough it) {
         final Build build = it.build();
         final boolean stands = build.corners().stream().map(corner -> corner.at().plus(build.middle())).allMatch(at ->
                 Math.abs(over(it, at.across(), at.along())) < WHEEL);

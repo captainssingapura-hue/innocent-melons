@@ -23,6 +23,7 @@ public record Seats() {
             case Vehicles.Motorcycle motorcycle -> new Spot(0, 1.67, -0.69);
             case Vehicles.SidecarOutfit outfit -> new Spot(0, 1.67, -0.69);
             case Vehicles.Trike trike -> new Spot(0, 1.65, -0.87);
+            case Vehicles.Gyroplane gyroplane -> new Spot(0, 1.62, -0.3);
             default -> null;
         });
     }

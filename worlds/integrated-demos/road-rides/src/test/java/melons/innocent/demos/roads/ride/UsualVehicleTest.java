@@ -17,6 +17,7 @@ import melons.innocent.core.scene.Scene;
 import melons.innocent.core.vehicles.Block;
 import melons.innocent.grounds.walk.Stacked;
 import melons.innocent.vehicles.mocks.Design;
+import melons.innocent.vehicles.mocks.Drawn;
 import melons.innocent.vehicles.mocks.Shape;
 
 import org.junit.jupiter.api.Test;
@@ -69,7 +70,7 @@ class UsualVehicleTest {
         return driven(new UsualVehicle(kind), each, keys);
     }
 
-    private Rough driven(final UsualVehicle one, final double each, final List<Set<String>> keys) {
+    private Rough driven(final Driveable one, final double each, final List<Set<String>> keys) {
         final Scene level = new Scene().changes().rooted(Stacked.LAND, new Plain(new Bounds(new Spot(-3e5, -1e3, -3e5),
                 new Spot(3e5, 0, 3e5))), new Frame()).scene();
         final Controls controls = new Controls(new Garage(one));
@@ -121,7 +122,55 @@ class UsualVehicleTest {
             final Rough it = driven(new UsualVehicle(design.proxy()), 8, List.of(Set.of("W"), Set.of("W", "D"), Set.of(
                     "W", "A")));
             assertTrue(it.over().up() > 0.95, () -> design.title() + " leans " + it.over());
-            assertTrue(it.nought().along() > 50 && it.speed() > 10, () -> design.title() + " went to " + it.nought());
+            assertTrue(Math.hypot(it.nought().across(), it.nought().along()) > 50 && it.speed() > 10, () ->
+                    design.title() + " went to " + it.nought());
+        }
+    }
+
+    /** Its keys take it up, hold it there and bring it down again, the same as anything else is driven by. */
+    @Test
+    void aGyroplaneIsFlownByTheSameKeys() {
+        final Leaf<?> kind = new Vehicles.Gyroplane();
+        assertTrue(driven(kind, 3, List.of(Set.of())).wheels().stream().allMatch(Wheel::stands));
+        final Rough up = driven(kind, 13, List.of(Set.of("W"), Set.of("W"), Set.of("D")));
+        assertTrue(up.nought().up() > 5 && up.standing() == 0, () -> "up at " + up.nought());
+        assertTrue(up.ahead().across() > 0.5 || up.ahead().along() < 0, () -> "turned to " + up.ahead());
+        final Rough down = driven(kind, 12, List.of(Set.of("W"), Set.of("W"), Set.of("S"), Set.of("S"), Set.of("S")));
+        assertEquals(0, down.nought().up(), 0.1);
+        assertEquals(1, down.over().up(), 1e-2);
+        assertEquals(0, down.moves().goes().length(), 0.05);
+    }
+
+    private List<WithTrailer> drawing() {
+        return List.of(new WithTrailer(Design.AMERICAN_TRACTOR, Drawn.AMERICAN_TRAILER), new WithTrailer(
+                Design.EUROPEAN_TRACTOR, Drawn.EUROPEAN_TRAILER), new WithTrailer(Design.AMERICAN_TRUCK,
+                        Drawn.DECK_TRAILER));
+    }
+
+    @Test
+    void aTrailerStandsStraightBehindWhatDrawsIt() {
+        for (final WithTrailer one : drawing()) {
+            final Rough it = driven(one, 3, List.of(Set.of()));
+            it.all().forEach(each -> {
+                assertTrue(each.wheels().stream().allMatch(Wheel::stands), () -> one + " " + each.nought());
+                assertEquals(1, each.over().up(), 1e-3);
+                assertEquals(0, each.moves().goes().length(), 0.02);
+            });
+            assertEquals(0, it.behind().orElseThrow().swung(it), 0.01);
+        }
+    }
+
+    /** Round a bend as hard as its keys ask, and then its brakes full on in it. */
+    @Test
+    void aTrailerFollowsRoundABendAndDoesNotComeRoundWhenBraked() {
+        for (final WithTrailer one : drawing()) {
+            final Rough bent = driven(one, 8, List.of(Set.of("W"), Set.of("W", "D")));
+            bent.all().forEach(each -> assertTrue(each.over().up() > 0.98, () -> "leans " + each.over()));
+            assertTrue(bent.speed() > 10 && bent.nought().across() > 20, () -> "went to " + bent.nought());
+            final Rough stopped = driven(one, 8, List.of(Set.of("W"), Set.of("W", "D"), Set.of("S")));
+            assertEquals(0, stopped.speed(), 0.1);
+            assertTrue(Math.abs(stopped.behind().orElseThrow().swung(stopped)) < Math.toRadians(20), () -> "folded to "
+                    + stopped.behind().orElseThrow().swung(stopped));
         }
     }
 

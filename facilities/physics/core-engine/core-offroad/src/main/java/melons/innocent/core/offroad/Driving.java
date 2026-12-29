@@ -12,8 +12,19 @@ import java.util.Optional;
  * @param build   the vehicle
  * @param helped  what helps
  * @param through its engine and gears, if it has any said
+ * @param drawn   what it draws, as they feel it
  */
-record Driving(Build build, Helped helped, Optional<Drivetrain> through) {
+record Driving(Build build, Helped helped, Optional<Drivetrain> through, Drags drawn) {
+
+    /**
+     * What is drawn, as whatever draws it feels it.
+     *
+     * @param mass  how heavy it is
+     * @param rolls how hard it is to roll, in newtons
+     */
+    record Drags(double mass, double rolls) {
+    }
+
 
     /** Under this speed it is in its low range, and out of it when so much faster, in metres a second. */
     private static final double SLOW = 5;
@@ -37,6 +48,9 @@ record Driving(Build build, Helped helped, Optional<Drivetrain> through) {
     private static final double SPINS = 1.4;
     private static final double SPUN = 4;
     private static final double LEFT = 0.08;
+    /** And how far it is let slide aside, one being as far as it holds most, of what is steadied. */
+    private static final double SLIDES = 0.4;
+    private static final double SLID = 1;
 
     /**
      * What turns its wheels for a step.
@@ -57,7 +71,7 @@ record Driving(Build build, Helped helped, Optional<Drivetrain> through) {
         final double going = Math.abs(going(wheels));
         final double low = build.low() ? Math.clamp(1 - (going - SLOW) / FASTER, 0, 1) : 0;
         final Shove shove = through.map(by -> geared(by, wheels, asked, speed, climbs, seconds)).orElseGet(() ->
-                plainly(asked, going, low));
+                plainly(asked, going, low, build.steadied() ? holds(wheels) : Double.POSITIVE_INFINITY));
         for (final Rolling wheel : wheels) {
             final Corner corner = wheel.corner();
             final double drive = !corner.driven() ? 0 : shove.each() * corner.radius() * (shove.each() * asked.drive()
@@ -84,13 +98,21 @@ record Driving(Build build, Helped helped, Optional<Drivetrain> through) {
                 wheel.corner().held());
     }
 
-    /** By its power alone, its driven wheels {@code going} so fast. */
-    private Shove plainly(final Asked asked, final double going, final double low) {
+    /** How hard what it drives by can hold, all told, in newtons. */
+    private double holds(final List<Rolling> wheels) {
+        return wheels.stream().filter(wheel -> wheel.corner().driven()).mapToDouble(Rolling::holds).sum();
+    }
+
+    /** By its power alone, its driven wheels {@code going} so fast, and let push no harder than {@code holds}. */
+    private Shove plainly(final Asked asked, final double going, final double low, final double holds) {
+        if (build.driven() == 0) {
+            return new Shove(0, 0, Optional.empty());
+        }
         final int driven = Math.max(1, build.driven());
         final double most = Math.min(build.power().most() * (1 + LOW * low) * build.mass(), build.power().watts() / Math
                 .max(going, SLOWEST));
         // no engine turns its wheels faster than it could drive the vehicle, whether they are on the ground or not
-        final double pulls = most * Math.clamp((build.top() - going) / (build.top() * FADES), 0, 1);
+        final double pulls = Math.min(holds, most * Math.clamp((build.top() - going) / (build.top() * FADES), 0, 1));
         return new Shove(asked.drive() * pulls / driven, (1 - Math.abs(asked.drive())) * HOLDS_BACK * build.power()
                 .most() * build.mass() / driven, Optional.empty());
     }
@@ -111,12 +133,25 @@ record Driving(Build build, Helped helped, Optional<Drivetrain> through) {
                 most = Math.max(most, let(wheel, asked));
             }
         }
-        final double against = 0.5 * Build.AIR * build.power().drag() * speed * Math.abs(speed) + build.mass() * climbs
-                + Math.signum(speed) * wheels.stream().mapToDouble(wheel -> wheel.rolls() /
-                        wheel.corner().radius()).sum();
-        final Drivetrain.Given given = by.turned(new Drivetrain.Rims(going(wheels), heavy, held, slows, build.mass(),
-                against), asked.drive() * most, seconds);
+        final double against = 0.5 * Build.AIR * build.power().drag() * speed * Math.abs(speed) + (build.mass() + drawn
+                .mass()) * climbs + Math.signum(speed) * (drawn.rolls() + wheels.stream().mapToDouble(wheel -> wheel
+                        .rolls() / wheel.corner().radius()).sum());
+        final Drivetrain.Rims rims = new Drivetrain.Rims(going(wheels), heavy, held, slows, build.mass() + drawn
+                .mass(), against);
+        final double told = asked.drive() * most;
+        final Drivetrain.Given given = by.turned(rims, told * kept(by, wheels, rims, told, seconds), seconds);
         return new Shove(given.pushes() / Math.max(1, build.driven()), 0, Optional.of(given.next()));
+    }
+
+    /** How much of what it is {@code told} its engine is let do, of what is steadied: what its tyres can hold. */
+    private double kept(final Drivetrain by, final List<Rolling> wheels, final Drivetrain.Rims rims, final double told,
+                        final double seconds) {
+        if (!build.steadied() || told == 0) {
+            return 1;
+        }
+        final double pushes = Math.abs(by.turned(rims, told, seconds).pushes());
+        final double holds = holds(wheels);
+        return pushes > holds ? holds / pushes : 1;
     }
 
     /** How much of what its engine holds it back by comes to a wheel: of what is ridden, less as that holds less. */
@@ -136,7 +171,9 @@ record Driving(Build build, Helped helped, Optional<Drivetrain> through) {
             return LEFT;
         }
         final double slips = wheel.slip() * Math.signum(asked.drive());
-        return helped.wheels() ? Math.clamp((SPUN - slips) / (SPUN - SPINS), LEFT, 1) : 1;
+        final double drifts = build.steadied() ? Math.clamp((SLID - Math.abs(wheel.drift())) / (SLID - SLIDES), 0, 1)
+                : 1;
+        return helped.wheels() ? drifts * Math.clamp((SPUN - slips) / (SPUN - SPINS), LEFT, 1) : 1;
     }
 
     /**

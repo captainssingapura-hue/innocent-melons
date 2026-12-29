@@ -109,7 +109,7 @@ final class RoughDriven implements Roaming {
         now = set(step.pressed());
         before = now;
         keys = keys.stepped(step, Clock.STEP, now, hand.steering(), hand.dares());
-        final var next = engine.simulated(now.in(begins.around().of(now, tick.seconds())), tick, List.of(keys.asked(
+        final var next = engine.simulated(begins.around().gathered(now, tick.seconds()), tick, List.of(keys.asked(
                 now)));
         now = next.state();
         laps = laps.stepped(before.nought(), now.nought(), tick.seconds());
@@ -255,14 +255,21 @@ final class RoughDriven implements Roaming {
 
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
-        new RoughReadout().drawn(pass, over, now, running.drive(), why, looking.view(), laps.shown());
+        new RoughReadout().drawn(pass, over, now, running.drive(), why, looking.view(), laps.shown(), high());
+    }
+
+    /** How high its wheels are over what is under them, in metres; asked only of what flies. */
+    private double high() {
+        final Spot at = now.nought().times(CM);
+        return now.rotor().isEmpty() ? 0 : Math.max(0, at.up() - begins.below().under(at.across(), at.along(), at.up()
+                + CM)) / CM;
     }
 
     /** What a picture reads of the drive as a value: the camera and all it asks of what lies below, asked now. */
     @Override
     public Optional<Pictured> pictured(final double blend) {
         return Optional.of(new RoughPicture(camera(blend), foot(blend), motion(), seen, hand.car(), shown(blend),
-                looking.view(), now, running.drive(), why, laps.shown()));
+                looking.view(), now, running.drive(), why, laps.shown(), high()));
     }
 
     @Override

@@ -5,25 +5,29 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 
 import melons.innocent.core.vehicles.Block;
+import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.extended.seats.DriversEyes;
 
 /**
- * The cameras on a vehicle, each put where its own sheet has room for it: its driver's eyes; a dash-cam, in the middle
- * behind its windscreen, or on its bars where it is ridden; a small camera on a short pole at its back, looking ahead
+ * The cameras on a vehicle, each put where its own sheet has room for it: its driver's eyes; a dash-cam, by the middle
+ * of its windscreen, or on its bars where it is ridden; a small camera on a short pole at its back, looking ahead
  * over it and going as it goes; and one held up behind it on a longer stick, always level, which looks any way.
  *
  * @param placing where the vehicle is drawn
+ * @param eyes    its driver's eyes
  * @param ridden  whether whoever drives it sits on it, their helmet open to more than a windscreen shows
  * @param dash    where the dash-cam is, in the vehicle's own frame, in centimetres
- * @param tail    and the camera on its back
+ * @param tail    and the camera on its back; on the back of what it draws, in that one's own frame, if it draws any
  * @param held    and the one on a stick, from its middle of mass
  */
-record Cameras(RoughPlacing placing, boolean ridden, Vec3 dash, Vec3 tail, Vec3 held) {
+record Cameras(RoughPlacing placing, DriversEyes eyes, boolean ridden, Vec3 dash, Vec3 tail, Vec3 held) {
 
     private static final double CM = 100;
     /** How far a dash-cam is over its driver's eyes and ahead of them; or over the bars. */
     private static final double OVER = 10;
     private static final double AHEAD = 45;
+    /** How far from the middle, on the side its driver is not: some windscreens have a post there. */
+    private static final double ASIDE = 18;
     /** How far over the top of it and behind its back the others are. */
     private static final double POLE = 35;
     private static final double POLE_BEHIND = 40;
@@ -32,6 +36,7 @@ record Cameras(RoughPlacing placing, boolean ridden, Vec3 dash, Vec3 tail, Vec3 
     /** How many degrees each sees from top to bottom, and how far under level it looks by itself. */
     private static final double DASH_SEES = 68;
     private static final double DASH_DOWN = 4;
+    private static final double SEAT_SEES = 62;
     private static final double RIDER_SEES = 80;
     private static final double RIDER_DOWN = 14;
     private static final double WIDE = 74;
@@ -44,11 +49,11 @@ record Cameras(RoughPlacing placing, boolean ridden, Vec3 dash, Vec3 tail, Vec3 
 
     /** Those of {@code car}. */
     Cameras(final Driveable car) {
-        this(new RoughPlacing(car, car.wheels()), new Room(car));
+        this(new RoughPlacing(car.wheels()), new Room(car));
     }
 
     private Cameras(final RoughPlacing placing, final Room room) {
-        this(placing, room.ridden(), room.dash(), room.tail(), room.held());
+        this(placing, room.car().eyes(), room.ridden(), room.dash(), room.tail(), room.held());
     }
 
     /** Where {@code car} has room for them. */
@@ -62,15 +67,18 @@ record Cameras(RoughPlacing placing, boolean ridden, Vec3 dash, Vec3 tail, Vec3 
             final Vec3 eyes = car.eyes().ahead();
             return car.sheet().blocks().stream().filter(block -> ridden() && block.name().equals(BARS)).findFirst().map(
                     Block::bounds).map(bars -> new Vec3(0, bars.most().up() + OVER, bars.most().along())).orElseGet(
-                            () -> new Vec3(0, eyes.y() + OVER, eyes.z() + AHEAD));
+                            () -> new Vec3(eyes.x() == 0 ? 0 : -Math.signum(eyes.x()) * ASIDE, eyes.y() + OVER, eyes
+                                    .z() + AHEAD));
         }
 
         private Vec3 tail() {
-            return new Vec3(0, car.sheet().most().up() * CM + POLE, car.sheet().least().along() * CM - POLE_BEHIND);
+            final Sheet last = car.trailing().map(one -> one.it().sheet()).orElse(car.sheet());
+            return new Vec3(0, last.most().up() * CM + POLE, last.least().along() * CM - POLE_BEHIND);
         }
 
         private Vec3 held() {
-            final double half = (car.sheet().most().along() - car.sheet().least().along()) / 2;
+            final double drawn = car.trailing().map(one -> -one.it().sheet().least().along()).orElse(0.0);
+            final double half = (car.sheet().most().along() - car.sheet().least().along()) / 2 + drawn;
             return new Vec3(0, (car.sheet().most().up() - car.sheet().weight().high()) * CM + STICK, -half * CM
                     - STICK_BEHIND);
         }
@@ -80,12 +88,12 @@ record Cameras(RoughPlacing placing, boolean ridden, Vec3 dash, Vec3 tail, Vec3 
     Camera camera(final Looking how, final RoughShown it, final Vec3 head, final Below below) {
         return switch (how.view()) {
             case BEHIND -> how.behind().camera(head, it.heading(), below);
-            case SEAT -> ridden ? placing.seen(it, placing.car().eyes().turned(how.round()), new DriversEyes(dash)
-                    .looking(how.round(), how.down() + RIDER_DOWN), RIDER_SEES) : placing.seat(it, how.round(), how
-                            .down());
+            case SEAT -> ridden ? placing.seen(it, eyes.turned(how.round()), new DriversEyes(dash)
+                    .looking(how.round(), how.down() + RIDER_DOWN), RIDER_SEES) : placing.seen(it,
+                            eyes.turned(how.round()), eyes.looking(how .round(), how.down()), SEAT_SEES);
             case DASH -> placing.seen(it, dash, new DriversEyes(dash).looking(0, DASH_DOWN), DASH_SEES);
-            case TAIL -> over(placing.seen(it, tail, new DriversEyes(tail).looking(how.round(), how.down()
-                    + WIDE_DOWN), WIDE), below);
+            case TAIL -> over(placing.seen(it.behind().orElse(it), tail, new DriversEyes(tail).looking(how.round(),
+                    how.down() + WIDE_DOWN), WIDE), below);
             case ROUND -> over(level(it, how), below);
         };
     }

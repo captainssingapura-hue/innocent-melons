@@ -11,6 +11,7 @@ import melons.innocent.core.motion.Turn;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -36,7 +37,8 @@ class LookingTest {
 
     /** The van seen as {@code how} says, turned {@code turned}, over ground at nought. */
     private Camera seen(final Looking how, final Turn turned) {
-        final RoughShown it = new RoughShown(new Vec3(0, 0, 0), new Vec3(0, 60, -100), turned, List.of(), 0);
+        final RoughShown it = new RoughShown(new Vec3(0, 0, 0), new Vec3(0, 60, -100), turned, List.of(), 0,
+                Optional.empty(), Optional.empty());
         return new Cameras(van).camera(how, it, new Vec3(0, 150, -100), (x, z) -> 0);
     }
 

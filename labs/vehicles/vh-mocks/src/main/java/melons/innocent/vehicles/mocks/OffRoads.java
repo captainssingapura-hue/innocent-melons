@@ -24,7 +24,8 @@ record OffRoads() {
                         .driven(false).steered(Math.toRadians(52)),
                 new Axle(2.7, 1.85, new Tyre(0.9, 0.58), new Springs(Springs.Hung.FIXED, 0, 0, 0, 0)).driven(true)),
                 0.4, new Handling(0.8, 0.05, 0.4, 5, 0.3, 2, 6, 0.2), true, Optional.empty(),
-                List.of(new Hitch(3.45, 0.55, true))), Optional.of(new Power(110_000, 2, 4, 0.03).upTo(14)),
+                List.of(new Hitch(3.45, 0.55, true, Hitch.Sort.EYE))), Optional.of(new Power(110_000, 2, 4,
+                        0.03).upTo(14)),
                 List.of(
                         new Block(Block.Sort.UNDER, "underneath", 0.62, 0.5, 0.95, -3.35, 0.5),
                         new Block(Block.Sort.BODY, "bonnet", 0.85, 0.95, 1.75, -1.55, 0.8),

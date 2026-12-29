@@ -6,6 +6,7 @@ import melons.innocent.core.vehicles.Axle;
 import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Dampers;
+import melons.innocent.core.vehicles.Hitch;
 import melons.innocent.core.vehicles.Lump;
 import melons.innocent.core.vehicles.Power;
 import melons.innocent.core.vehicles.Sheet;
@@ -13,6 +14,7 @@ import melons.innocent.core.vehicles.Springs;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.IntStream;
 
@@ -22,9 +24,10 @@ import java.util.stream.IntStream;
  *
  * @param sheet the sheet
  * @param on    its wheels
- * @param power what drives it
+ * @param power what drives it; of what is drawn, nothing, and the air it pushes besides
+ * @param bears how hard what it draws bears on it, in newtons, there where it draws it
  */
-public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power) {
+public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power, double bears) {
 
     private static final double G = 9.81;
     /** How heavy a wheel is with what goes up and down with it, for each square metre of its radius squared. */
@@ -42,12 +45,40 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power) {
     /** How much further askew a tyre goes that carries more for its width: as that to this power. */
     private static final double DRIFTS = 0.5;
 
-    /** Refused, of what is not on wheels, or has nothing to drive it. */
+    /** How much more air what is drawn pushes, close behind what draws it, in square metres. */
+    private static final double BEHIND = 2;
+
+    /** Refused, of what is not on wheels, or has nothing to drive it and nothing to be drawn by. */
     public FromSheet(final Sheet sheet) {
         if (!(sheet.carried() instanceof Carried.OnWheels on)) {
             throw new IllegalArgumentException("it is not on wheels");
         }
-        this(sheet, on, sheet.power().orElseThrow(() -> new IllegalArgumentException("nothing drives it")));
+        this(sheet, on, sheet.power().orElseGet(() -> {
+            if (on.hitches().stream().allMatch(Hitch::draws)) {
+                throw new IllegalArgumentException("nothing drives it");
+            }
+            return new Power(0, 0, BEHIND, 0);
+        }), 0);
+    }
+
+    /** The same with what it draws bearing on it by so many newtons: on springs and brakes that are set for that. */
+    public FromSheet bearing(final double newtons) {
+        return new FromSheet(sheet, on, power, newtons);
+    }
+
+    /** How hard it bears on what draws it, in newtons; not at all, where nothing does. */
+    double borne() {
+        return drawn() ? on.front() * sheet.weight().mass() * G : 0;
+    }
+
+    /** Whether it is drawn, and has its front held up for it. */
+    private boolean drawn() {
+        return sheet.power().isEmpty();
+    }
+
+    /** Where it draws what is behind it, or, as {@code draws} says, is drawn. */
+    Optional<Hitch> hitch(final boolean draws) {
+        return on.hitches().stream().filter(one -> one.draws() == draws).findFirst();
     }
 
     /** What the engine goes by of it. */
@@ -58,7 +89,7 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power) {
         final Spot most = sheet.most().minus(middle);
         return new Build(sheet.weight().mass(), middle, turning(most.minus(least), middle), corners(middle),
                 fills(middle), new Feelers(sheet.blocks(), middle).spots(), on.handling().grip(), power, on.joined(),
-                Math.max(least.length(), most.length()), on.leaning());
+                Math.max(least.length(), most.length()), on.leaning(), on.handling().steadied(), on.rotary());
     }
 
     private melons.innocent.core.collision.Body fills(final Spot middle) {
@@ -73,8 +104,37 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power) {
      */
     private double carries(final int axle) {
         final List<Axle> axles = on.axles();
+        if (drawn()) {
+            return (1 - on.front()) * large(axles.get(axle)) / axles.stream().mapToDouble(this::large).sum();
+        }
         return axle == 0 ? on.front() : (1 - on.front()) * large(axles.get(axle)) / axles.stream().skip(1).mapToDouble(
                 this::large).sum();
+    }
+
+    /** How hard what it draws bears on one of its axles, in newtons: over its back ones, on those and little ahead. */
+    private double bears(final int axle) {
+        if (bears == 0) {
+            return 0;
+        }
+        final double back = shared(Axle::behind) / (1 - on.front());
+        final double behind = bears * hitch(true).orElseThrow().behind() / back;
+        return axle == 0 ? bears - behind : behind * carries(axle) / (1 - on.front());
+    }
+
+    /** How hard one of its axles is pressed on, standing, in newtons. */
+    private double presses(final int axle) {
+        return sheet.weight().mass() * G * carries(axle) + bears(axle);
+    }
+
+    /** What share of its braking an axle does: of what is drawn, what it carries. */
+    private double brakes(final int axle) {
+        final double bias = on.handling().bias();
+        return drawn() ? carries(axle) : axle == 0 ? bias : (1 - bias) / (on.axles().size() - 1);
+    }
+
+    /** And of its handbrake's holding: all but its front one. */
+    private double holds(final int axle) {
+        return drawn() ? carries(axle) : axle == 0 ? 0 : 1.0 / (on.axles().size() - 1);
     }
 
     private double large(final Axle axle) {
@@ -134,19 +194,17 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power) {
         final int wheels = axle.across().size();
         final double each = wheels > 1 ? 2.0 / wheels : 1;
         final double radius = axle.tyre().radius();
-        final boolean front = number == 0;
-        final double usual = sheet.weight().mass() * G * carries(number) / wheels;
+        final double usual = presses(number) / wheels;
         final Springs springs = axle.springs();
         final double rate = springs.rate() * each;
-        final double bias = on.handling().bias();
-        final double brakes = front ? bias : (1 - bias) / (on.axles().size() - 1);
-        final double weight = sheet.weight().mass() * radius / wheels;
+        final double weight = radius / wheels;
+        final double brakes = brakes(number) * sheet.weight().mass() + Math.max(0, bears(number)) / G;
         final double track = axle.track();
         return new Corner(new Spot(axle.across().get(wheel), radius, -axle.behind()).minus(middle), radius, axle.tyre()
                 .width(), WHEEL * radius * radius, usual, rate, springs.hung() == Springs.Hung.APART ? 1 : INBOARD,
                 track > 0 ? springs.bar() / (track * track) * each : 0, damper(springs, rate, usual), springs.up(),
                                 springs.down(), axle.lock(), axle.driven(), brakes * on.handling().stops() * weight,
-                                        front ? 0 : HANDBRAKE * G * weight / (on.axles().size() - 1),
+                                        HANDBRAKE * G * holds(number) * sheet.weight().mass() * weight,
                 first + wheels - 1 - wheel, springs.hung() == Springs.Hung.TOGETHER && wheels > 1 ? (axle.driven()
                         ? TURNED_IN : BARE) * WHEEL * radius * radius : 0, springs.hung() == Springs.Hung.ROCKING
                                 && wheels > 1, on.leaning().isPresent(), Math.pow(pressed(number, axle) / pressed(),
@@ -155,7 +213,7 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power) {
 
     /** How much each tyre of {@code axle} carries for how wide it is, of all the vehicle's weight. */
     private double pressed(final int number, final Axle axle) {
-        return carries(number) / axle.across().size() / axle.tyre().width();
+        return presses(number) / axle.across().size() / axle.tyre().width();
     }
 
     /** The same of the vehicle's axles, one with another. */

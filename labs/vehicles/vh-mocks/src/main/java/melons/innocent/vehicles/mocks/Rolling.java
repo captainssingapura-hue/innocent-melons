@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.form.Merged;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
+
 import melons.innocent.core.vehicles.Axle;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Hitch;
@@ -79,9 +80,22 @@ record Rolling(Carried.OnWheels on) {
             }
         }
         for (final Hitch hitch : on.hitches()) {
-            if (hitch.draws()) {
+            if (hitch.draws() && hitch.sort() == Hitch.Sort.EYE) {
                 to.put(Shape.Sort.UNDER, "drawbar", forms.bar(new Vec3(0, hitch.up() * CM, -hitch.behind() * CM),
                         new Vec3(0, hitch.up() * CM, 80 - hitch.behind() * CM), 9, 4));
+            }
+            if (hitch.draws() && hitch.sort() == Hitch.Sort.PLATE) {
+                // slit from behind for the pin, and lying back a little with nothing on it
+                final double top = hitch.up() * CM;
+                final double at = -hitch.behind() * CM;
+                final Mesh[] halves = new Mesh[2];
+                for (int side = 0; side < 2; side++) {
+                    final int way = side == 0 ? -1 : 1;
+                    halves[side] = forms.pane(5, new Vec3(way * 3, top - 9, at - 46), new Vec3(way * 45, top - 9, at -
+                            40), new Vec3(way * 45, top - 1, at + 34), new Vec3(way * 3, top - 1, at + 40));
+                }
+                to.put(Shape.Sort.HITCH, "plate", halves);
+                continue;
             }
             to.put(Shape.Sort.HITCH, hitch.draws() ? "what it draws by" : "what it is drawn by", forms.moved(
                     new Turned(Turned.About.UP, HITCH / 2, HITCH).mesh(), new Vec3(0, hitch.up() * CM, -hitch.behind()

@@ -3,23 +3,23 @@ package melons.innocent.demos.roads.ride;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+
+import melons.innocent.core.motion.Spot;
+import melons.innocent.parts.core.PartAt;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
-import melons.innocent.core.motion.Spot;
-import melons.innocent.parts.core.PartAt;
 
 /**
  * Where a car off the road is drawn, in centimetres: the whole of it as its body is turned; and what goes with a wheel
  * as high as that wheel is on its spring, steered and turned as that one is.
  *
- * @param car    the car
  * @param wheels what its parts do as its wheels turn
  */
-record RoughPlacing(Driveable car, AtWheels wheels) {
+record RoughPlacing(AtWheels wheels) {
 
-    /** How wide the view from its seat is, top to bottom, in degrees; and from how near it sees. */
-    private static final double FIELD = 62;
+    /** From how near a view from it sees. */
     private static final double NEAR = 4;
 
     /** What carries the car as it is made to where {@code it} is. */
@@ -40,7 +40,7 @@ record RoughPlacing(Driveable car, AtWheels wheels) {
     Function<PartAt, Mat4> parts(final RoughShown it) {
         final List<Function<PartAt, Mat4>> each = new ArrayList<>();
         it.wheels().forEach(wheel -> each.add(wheels.moved(it.steer(), wheel.rolled())));
-        final Function<PartAt, Mat4> body = wheels.moved(it.steer(), 0);
+        final Function<PartAt, Mat4> body = it.rotor().map(wheels::spun).orElseGet(() -> wheels.moved(it.steer(), 0));
         return part -> wheels.middle(part).map(middle -> {
             final int nearest = nearest(it.wheels(), middle);
             return new Mat4(new Vec3(0, it.wheels().get(nearest).up(), 0)).times(each.get(nearest).apply(part));
@@ -57,14 +57,6 @@ record RoughPlacing(Driveable car, AtWheels wheels) {
 
     private double off(final RoughShown.Of wheel, final Vec3 middle) {
         return wheel.middle().minus(middle).length();
-    }
-
-    /**
-     * The view from its driver's seat, it as {@code it} has it, the driver looking {@code round} degrees to the right
-     * of the way it points and {@code down} degrees under it: fixed to the body, however that is turned.
-     */
-    Camera seat(final RoughShown it, final double round, final double down) {
-        return seen(it, car.eyes().turned(round), car.eyes().looking(round, down), FIELD);
     }
 
     /**
