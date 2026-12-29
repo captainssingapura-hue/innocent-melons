@@ -1,6 +1,7 @@
 package melons.innocent.grounds.roads;
 
 import com.example.fxsuite.texture.materials.Materials;
+
 import melons.innocent.core.faces.Cover;
 import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.index.Bounds;
@@ -16,16 +17,19 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
- * The lines painted along a part of a section, as its specification has them. Strokes are counted from where the
+ * What is painted on a part of a section, as its specification has it: lines along it, and chequers across it that no
+ * line goes over. Strokes are counted from where the
  * section begins, so that they go on over a join between two parts of it.
  *
  * @param pavement what they are painted on
- * @param lines    them
+ * @param lines    the lines
+ * @param across   the chequers, and all of the pavement that they go across
  * @param begins   how far along the section the part begins, in centimetres
  */
-record Painted(List<Flat> pavement, List<Ruling.Line> lines, double begins) {
+record Painted(List<Flat> pavement, List<Ruling.Line> lines, List<Chequered> across, double begins) {
 
     /** How far over the pavement paint is drawn, so that the two are not in one plane. */
     private static final double THICK = 1;
@@ -35,18 +39,22 @@ record Painted(List<Flat> pavement, List<Ruling.Line> lines, double begins) {
     Painted {
         pavement = List.copyOf(pavement);
         lines = List.copyOf(lines);
+        across = List.copyOf(across);
     }
 
     /** Those of a road whose lanes lie across it alike all the way. */
     Painted(final Strip top, final Lanes lanes, final Marks marks, final double begins) {
-        this(top.flats(), new Ruling(marks).across(top, lanes), begins);
+        this(top.flats(), new Ruling(marks).across(top, lanes), marks.across().stream().map(one -> new Chequered(top,
+                one, begins, begins + top.along().getLast())).toList(), begins);
     }
 
     /** Them all, a sheet to each colour there is. */
     List<Sheet> sheets() {
         final Map<Mark.Paint, List<Flat>> painted = new EnumMap<>(Mark.Paint.class);
-        lines.forEach(line -> painted.computeIfAbsent(line.mark().paint(), none -> new ArrayList<>()).addAll(line.mark()
-                .broken() ? broken(line.where(), line.mark()) : line.where().flats()));
+        lines.forEach(line -> painted.computeIfAbsent(line.mark().paint(), none -> new ArrayList<>()).addAll(strokes(
+                line.where(), line.mark())));
+        across.forEach(one -> painted.computeIfAbsent(Mark.Paint.WHITE, none -> new ArrayList<>()).addAll(one
+                .squares()));
         return painted.entrySet().stream().map(one -> new Sheets().of(laid(one.getValue()), cover(one.getKey())))
                 .toList();
     }
@@ -79,16 +87,32 @@ record Painted(List<Flat> pavement, List<Ruling.Line> lines, double begins) {
         return laid;
     }
 
-    private List<Flat> broken(final Strip line, final Mark mark) {
-        final List<Flat> strokes = new ArrayList<>();
+    /** From where along the part to where something is painted. */
+    private record Stroke(double from, double to) {
+    }
+
+    /** What is painted of a line: all of it that is said to be, but where there are chequers. */
+    private List<Flat> strokes(final Strip line, final Mark mark) {
         final double length = line.along().getLast();
+        List<Stroke> strokes = mark.broken() ? broken(length, mark) : List.of(new Stroke(0, length));
+        if (across.isEmpty() && !mark.broken()) {
+            return line.flats();
+        }
+        for (final Chequered one : across) {
+            final double from = one.along(one.said().at(), length);
+            final double to = one.along(one.said().to(), length);
+            strokes = strokes.stream().flatMap(stroke -> Stream.of(new Stroke(stroke.from(), Math.min(stroke.to(),
+                    from)), new Stroke(Math.max(stroke.from(), to), stroke.to()))).toList();
+        }
+        return strokes.stream().filter(stroke -> stroke.to() > stroke.from() + THICK).flatMap(stroke -> line.part(
+                stroke.from(), stroke.to()).flats().stream()).toList();
+    }
+
+    private List<Stroke> broken(final double length, final Mark mark) {
+        final List<Stroke> strokes = new ArrayList<>();
         final double every = mark.stroke() + mark.gap();
         for (double s = -(begins % every); s < length; s += every) {
-            final double from = Math.max(0, s);
-            final double to = Math.min(length, s + mark.stroke());
-            if (to > from + THICK) {
-                strokes.addAll(line.part(from, to).flats());
-            }
+            strokes.add(new Stroke(Math.max(0, s), Math.min(length, s + mark.stroke())));
         }
         return strokes;
     }

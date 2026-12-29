@@ -16,7 +16,7 @@ right 53.8  1.000 14.0  0.667 0.5
 right 71.8  1.000 13.0  0.667 0.5
 right 89.7  1.000 12.0  0.667 0.5
 right 107.7  1.000 10.5  0.667 0.5
-right 125.6  1.000 9.0  1.000 8.5
+right 125.6  1.000 8.5  1.000 8.5
 deep 5.0
 
 # Found on the land by Beds, and kept. Its surface is had from the road.

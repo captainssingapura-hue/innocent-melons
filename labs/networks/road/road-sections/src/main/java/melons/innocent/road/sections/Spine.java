@@ -77,7 +77,12 @@ record Spine(double x, double z, double way, int inward, double from, double to,
 
     /** The same, about its knots from the {@code first} to the {@code last} alone: it may come by more than once. */
     Told told(final double px, final double pz, final int first, final int last) {
-        double s = nearest(px, pz, first, last) * length / (knots.size() - 1);
+        return nearer(px, pz, nearest(px, pz, first, last) * length / (knots.size() - 1));
+    }
+
+    /** The same, about {@code from} along it: from there on it is gone nearer to. */
+    Told nearer(final double px, final double pz, final double from) {
+        double s = from;
         double in = 0;
         for (int k = 0; k < CLOSER; k++) {
             final Spot on = at(s, 0);

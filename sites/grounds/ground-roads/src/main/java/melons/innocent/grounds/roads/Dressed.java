@@ -1,6 +1,7 @@
 package melons.innocent.grounds.roads;
 
 import com.example.fxsuite.texture.materials.Materials;
+
 import melons.innocent.core.faces.Cover;
 import melons.innocent.core.faces.Sheet;
 import melons.innocent.grounds.core.Cast;
@@ -16,7 +17,9 @@ import melons.innocent.road.spec.CarrierType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * A part of a section with all that its specification says it has: its pavement, its kerbs, what stands beyond those,
@@ -63,6 +66,10 @@ record Dressed(Breadth top, Dressing dressing, CarrierType on, Surfacing surface
                 case Guard.Rail rail -> guards.add(new Railing(rail, by, right, kerb(right), thick(), begins));
                 case Guard.Concrete concrete -> guards.add(new Parapet(concrete, new Beside(by, right, kerb(right)),
                         thick()));
+                case Guard.Fenced fenced -> {
+                    final Beside square = new Beside(by, right, kerb(right), true);
+                    guards.addAll(List.of(new Walling(fenced, square, thick()), new Fencing(fenced, square, begins)));
+                }
             }
         }
         return guards;
@@ -80,22 +87,36 @@ record Dressed(Breadth top, Dressing dressing, CarrierType on, Surfacing surface
                 .right()).raised(-thick());
     }
 
-    /** All of it as it is met: what is gone on, and, along that, its barriers, which are run into. */
-    Mass solid() {
-        final List<List<Cast>> casts = new ArrayList<>();
-        pavement().getFirst().casts().forEach(some -> casts.add(new ArrayList<>(some)));
-        final List<List<List<Cast>>> more = new ArrayList<>(pavement().stream().skip(1).map(Slab::casts).toList());
-        more.addAll(kerbs().stream().map(Slab::casts).toList());
-        for (final List<List<Cast>> one : more) {
-            for (int k = 0; k < casts.size(); k++) {
-                casts.get(k).addAll(one.get(k));
-            }
-        }
-        Mass mass = new Mass(top.beside(false), casts);
+    /**
+     * All of it as it is met: what is gone on, its top {@code curving} where that is told and else in flat pieces, and,
+     * along that, its barriers, which are run into.
+     */
+    Mass solid(final Optional<Curving> curving) {
+        final Strip along = top.beside(false);
+        final List<List<Cast>> paved = together(pavement());
+        final List<List<Cast>> beside = together(kerbs());
+        Mass mass = curving.map(curved -> new Mass(along, paved, beside, curved)).orElseGet(() -> new Mass(along,
+                IntStream.range(0, paved.size()).mapToObj(k -> Stream.concat(paved.get(k).stream(), beside.get(k)
+                        .stream()).toList()).toList()));
         for (final Guarding guard : guards()) {
             mass = mass.barred(new Mass(top.beside(false), guard.casts()));
         }
         return mass;
+    }
+
+    /** The pieces of them all, those that are beside each other together: as many as it is told in, or none in each. */
+    private List<List<Cast>> together(final List<Slab> slabs) {
+        final List<List<Cast>> casts = new ArrayList<>();
+        for (int k = 0; k + 1 < top.beside(false).left().size(); k++) {
+            casts.add(new ArrayList<>());
+        }
+        for (final Slab slab : slabs) {
+            final List<List<Cast>> each = slab.casts();
+            for (int k = 0; k < casts.size(); k++) {
+                casts.get(k).addAll(each.get(k));
+            }
+        }
+        return casts;
     }
 
     List<Sheet> faces(final List<Ruling.Line> lines) {
@@ -107,7 +128,8 @@ record Dressed(Breadth top, Dressing dressing, CarrierType on, Surfacing surface
             sheets.add(kerb.sides(concrete));
         }
         guards().forEach(guard -> sheets.add(guard.faces()));
-        sheets.addAll(new Painted(top.flats(), lines, begins).sheets());
+        sheets.addAll(new Painted(top.flats(), lines, dressing.marks().across().stream().map(one -> new Chequered(
+                top.whole(), one, begins, top.places().getLast())).toList(), begins).sheets());
         return sheets;
     }
 }

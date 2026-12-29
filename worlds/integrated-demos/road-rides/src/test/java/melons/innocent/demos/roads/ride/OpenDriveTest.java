@@ -1,23 +1,27 @@
 package melons.innocent.demos.roads.ride;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
 import com.example.fxsuite.texture.touch.Touches;
-import java.util.List;
+
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.walk.Called;
 import melons.innocent.grounds.works.Base;
+import melons.innocent.grounds.works.BaseWalk;
 import melons.innocent.maps.testroads.LevelLand;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** A base with no road on it, driven over from where the run says. */
 class OpenDriveTest {
 
-    private final OpenDrive drive = new OpenDrive(new Base("Level land", "level land", new LevelLand().relief(),
-            List.of(), List.of(), new Called(), below -> below, "0,0,0"));
+    private final OpenDrive drive = new OpenDrive(new BaseWalk(new Base("Level land", "level land",
+            new LevelLand().relief(), List.of(), List.of(), new Called(), below -> below, "0,0,0")));
 
     private final Controls controls = new Controls(new Garage(new MockCar(new GlmCar(false))));
 

@@ -67,8 +67,8 @@ class RallyLoopTest {
 
     @Test
     void allOfItLiesOnSomethingAndIsOfGravel() {
-        assertEquals(List.of(), loop.laid().problems());
-        for (final Laying laying : loop.laid().laid()) {
+        assertEquals(List.of(), loop.track().laid().problems());
+        for (final Laying laying : loop.track().laid().laid()) {
             for (final Stretch.Laid laid : laying.on(relief).laid()) {
                 assertEquals(Set.of(new Materials.Gravel()), laid.body().faces().sheets().stream().map(sheet ->
                         sheet.cover().material()).collect(Collectors.toSet()));
@@ -79,6 +79,6 @@ class RallyLoopTest {
     @Test
     @Tag("slow")
     void itsGroundworksAreWrittenDownAsTheyAreFound() {
-        assertEquals(loop.found(), loop.laid().works());
+        assertEquals(loop.track().found(), loop.track().laid().works());
     }
 }

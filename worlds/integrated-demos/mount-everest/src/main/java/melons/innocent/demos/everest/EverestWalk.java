@@ -22,11 +22,16 @@ public final class EverestWalk {
 
     /** It made ready to go. */
     public Outing outing() {
+        return walk().outing();
+    }
+
+    /** The walk of it. */
+    public BaseWalk walk() {
         final RealLand real = new RealLand(new Place("everest"), FINE);
         final Tower tower = new Tower();
         final OnEverest built = new OnEverest(real, tower, new SignsFile("everest").overrides());
         built.street().unread().forEach(problem -> System.err.println("the file of signs: " + problem));
         return new BaseWalk(new Mapped(real).base("Mount Everest, from real elevation data, and what is built there",
-                built.kinds(), built.composed(), built.lettings(), built.furniture(), built.camp().start())).outing();
+                built.kinds(), built.composed(), built.lettings(), built.furniture(), built.camp().start()));
     }
 }

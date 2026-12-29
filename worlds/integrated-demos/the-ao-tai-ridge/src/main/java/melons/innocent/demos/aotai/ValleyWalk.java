@@ -19,8 +19,13 @@ public final class ValleyWalk {
 
     /** It made ready to go. */
     public Outing outing() {
+        return walk().outing();
+    }
+
+    /** The walk of it. */
+    public BaseWalk walk() {
         final RealLand land = new ValleyBase().land();
         return new BaseWalk(new ValleyBase().base(land), new Winter.Asked(land.relief(), land.heights().base())
-                .besides()).outing();
+                .besides());
     }
 }

@@ -1,6 +1,5 @@
 package melons.innocent.grounds.roads;
 
-import hue.captains.singapura.tao.ontology.ValueObject;
 import melons.innocent.core.attributes.Attribute;
 import melons.innocent.core.attributes.Derivation;
 import melons.innocent.core.attributes.Own;
@@ -13,10 +12,14 @@ import melons.innocent.road.sections.ForkSection;
 import melons.innocent.road.sections.ForkWorks;
 import melons.innocent.road.sections.JunctionSection;
 import melons.innocent.road.sections.PlainSection;
+import melons.innocent.road.sections.PlainWorks;
 import melons.innocent.road.sections.Section;
 import melons.innocent.road.sections.dressing.Dressing;
 
+import hue.captains.singapura.tao.ontology.ValueObject;
+
 import java.util.List;
+import java.util.Optional;
 
 /**
  * An aspect of a part of a section, from its top, its lanes, what it is dressed and surfaced with: the pavement between
@@ -53,11 +56,17 @@ record PartShapeOf(Attribute top, Attribute stated, Attribute reach, Attribute d
                 .on(), surfacing, begins);
         return switch (which) {
             case UNDERSIDE -> new Dressed(over, dressed.dressing(), dressed.on(), surfacing, begins).underside();
-            case BOXES -> new Boxes(dressed.solid().boxes());
-            case SOLID -> dressed.solid();
+            case BOXES -> new Boxes(dressed.solid(Optional.empty()).boxes());
+            case SOLID -> dressed.solid(curving((Section) given.get(1), over));
             case FACES -> new Faces(List.of(), dressed.faces(lines((Section) given.get(1), (Reach) given.get(2),
                     dressed, over.begins())));
         };
+    }
+
+    /** Its top as the section's own line has it: of one that parts, or that others come to, nothing is said. */
+    private Optional<Curving> curving(final Section section, final Breadth over) {
+        return section.works() instanceof PlainWorks works ? Optional.of(new Curving(works, over.places(), over
+                .begins())) : Optional.empty();
     }
 
     /** The lines along it, in its own frame. */
@@ -68,7 +77,7 @@ record PartShapeOf(Attribute top, Attribute stated, Attribute reach, Attribute d
             case PlainSection plain -> ruling.across(dressed.top().whole(), plain.lanes());
             case ForkSection fork -> {
                 final ForkWorks works = new ForkWorks(fork);
-                yield ruling.along(works.ruled(TopOf.APART, reached.from() * METRE, Math.min(works.length(), reached
+                yield ruling.along(works.ruled(Finely.APART, reached.from() * METRE, Math.min(works.length(), reached
                         .to() * METRE)), begins);
             }
             case JunctionSection junction -> throw new IllegalArgumentException(junction.name() + " is no road");

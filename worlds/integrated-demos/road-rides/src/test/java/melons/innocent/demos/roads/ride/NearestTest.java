@@ -1,11 +1,9 @@
 package melons.innocent.demos.roads.ride;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.example.fxsuite.existence.Vehicles;
 import com.example.fxsuite.texture.touch.Touches;
 import com.example.fxsuite.vulkan.flight.Below;
+
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
@@ -14,7 +12,13 @@ import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A vehicle in trouble is set down on the nearest spot that it can be driven on from. */
 class NearestTest {
@@ -90,6 +94,17 @@ class NearestTest {
         assertTrue(!new Bounds(bodywork.least().plus(from), bodywork.most().plus(from)).overlaps(post), () -> "at "
                 + there.nought());
         assertTrue(off(there) > 0.5 && off(there) < 15, () -> "it has moved off it: " + there.nought());
+    }
+
+    @Test
+    void begunOverALakeItIsSetOnTheShoreWithNoWaterOnItsWay() {
+        // a lake that goes on for 300 m ahead of it and behind, its bed as level as its shore
+        final SetDown over = new SetDown(quad, new Frame(new Spot(0, 6_000, 0)), false, down(quad, new Scene(), (x,
+                z) -> 0).around(), (x, z) -> 0, (across, along) -> Math.abs(along) < 30_000, Optional.empty());
+        final Rough there = over.drivable().first();
+        assertTrue(Math.abs(there.nought().along()) > 300 && off(there) < 600, () -> "at " + there.nought());
+        assertEquals(0, there.nought().up(), 0.3);
+        assertEquals(there.nought(), over.drivable().first().nought(), "there each time it is gone back to");
     }
 
     @Test

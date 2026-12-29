@@ -189,7 +189,17 @@ public record Relief(double side, double deep, double tile, double apart, double
 
     /** How high the land is at the spot so far across and along, with whatever is cut into it. */
     public double high(final double across, final double along) {
-        double high = natural(across, along);
+        return cut(natural(across, along), across, along);
+    }
+
+    /** The same as it is drawn and walked on: straight from point to point where nothing is cut into it. */
+    public double drawn(final double across, final double along) {
+        return cut(made(across, along), across, along);
+    }
+
+    /** How high it is there of what is so high uncut. */
+    private double cut(final double uncut, final double across, final double along) {
+        double high = uncut;
         for (final Dug pad : ((Cuts) pads).by(across, along)) {
             high = Math.min(high, pad.high(across, along));
         }

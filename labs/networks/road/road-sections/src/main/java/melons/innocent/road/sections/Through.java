@@ -47,6 +47,19 @@ record Through(Spine spine, double up, double rises, double risen, double falls,
                 * in;
     }
 
+    /** How it lies there. */
+    Lies lies(final double s, final double in) {
+        final double length = spine.length();
+        final double t = Math.clamp(s / length, 0, 1);
+        // a line so far in from its far edge is shorter or longer than that, as it bends
+        final double onward = (rises + (risen - rises) * s / length - (fallen - falls) * 6 * t * (1 - t) / length * in)
+                / (1 - spine.bend(s) * in);
+        final double inward = -spine.inward() * (falls + (fallen - falls) * eased(s));
+        final double heading = spine.heading(s);
+        return new Lies(high(s, in), onward * StrictMath.sin(heading) + inward * StrictMath.cos(heading), onward
+                * StrictMath.cos(heading) - inward * StrictMath.sin(heading));
+    }
+
     /** The end it goes out by, {@code lanes} across it. */
     End end(final Lanes lanes) {
         final double s = spine.length();

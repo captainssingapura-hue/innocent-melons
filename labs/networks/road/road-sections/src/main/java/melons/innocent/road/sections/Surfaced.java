@@ -4,6 +4,7 @@ import melons.innocent.road.spec.Side;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The top of a section with two ends, worked out run by run: told so far along the edge it is told by and so far in
@@ -155,6 +156,29 @@ final class Surfaced {
     double high(final double s, final double in) {
         final Part part = at(s);
         return part.through().high(s - part.begins(), in);
+    }
+
+    /**
+     * How it lies at a place on the map, about so far along it, as if it went on beyond its edges and its ends as it
+     * does at them; nothing, where that is too far off for any place of it to be abreast.
+     */
+    Optional<Lies> lies(final double x, final double z, final double about) {
+        int run = parts.indexOf(at(about));
+        double s = about - parts.get(run).begins();
+        for (int turn = 0; turn < parts.size(); turn++) {
+            final Through through = parts.get(run).through();
+            final Spine.Told told = through.spine().nearer(x, z, s);
+            final int next = told.along() < -HAIR ? run - 1 : told.along() > through.spine().length() + HAIR ? run + 1
+                    : run;
+            if (next == run || next < 0 || next == parts.size()) {
+                final Spine.Spot on = through.spine().at(told.along(), told.in());
+                return StrictMath.hypot(on.x() - x, on.z() - z) < HAIR ? Optional.of(through.lies(told.along(), told
+                        .in())) : Optional.empty();
+            }
+            s = next < run ? parts.get(next).through().spine().length() : 0;
+            run = next;
+        }
+        return Optional.empty();
     }
 
     /** How high it is at a place on the map: once, or more often where it goes over itself. */

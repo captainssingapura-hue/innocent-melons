@@ -1,12 +1,11 @@
 package melons.innocent.grounds.roads;
 
 import com.example.fxsuite.texture.materials.Materials;
+
 import melons.innocent.core.faces.Cover;
 import melons.innocent.core.faces.Patch;
 import melons.innocent.core.faces.Sheet;
-import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Cast;
-import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.grounds.works.under.Sheets;
 import melons.innocent.grounds.works.under.Slab;
@@ -40,8 +39,9 @@ record Railing(Guard.Rail said, Strip top, boolean right, double beyond, double 
     private static final double OUT = 22;
     private static final double HALF = 5;
     private static final double UNDER = 3;
-    /** A post nearer the part's end than this does for that too. */
-    private static final double BY = 50;
+    private Posting posting() {
+        return new Posting(beside(), begins, said.apart());
+    }
 
     private Beside beside() {
         return new Beside(top, right, beyond);
@@ -53,7 +53,7 @@ record Railing(Guard.Rail said, Strip top, boolean right, double beyond, double 
         final List<List<Cast>> casts = new ArrayList<>();
         rail.forEach(some -> casts.add(new ArrayList<>(some)));
         final List<Double> along = top.along();
-        for (final double s : posts()) {
+        for (final double s : posting().places()) {
             int piece = 0;
             while (piece + 1 < casts.size() && along.get(piece + 1) < s) {
                 piece++;
@@ -63,38 +63,9 @@ record Railing(Guard.Rail said, Strip top, boolean right, double beyond, double 
         return casts;
     }
 
-    /** How far along the part each post is. */
-    private List<Double> posts() {
-        final double length = top.along().getLast();
-        final List<Double> posts = new ArrayList<>();
-        for (double s = Math.ceil(begins / said.apart()) * said.apart() - begins; s <= length; s += said.apart()) {
-            posts.add(s);
-        }
-        if (posts.isEmpty() || posts.getFirst() > BY) {
-            posts.addFirst(0.0);
-        }
-        if (posts.getLast() < length - BY) {
-            posts.add(length);
-        }
-        return posts;
-    }
-
     /** The post so far along the part. */
     private Cast post(final double s) {
-        final Strip strip = beside().strip(FAR, OUT);
-        // told along its own edge, which is as much longer or shorter than the road's middle as it lies out of a bend
-        final double there = s * strip.along().getLast() / top.along().getLast();
-        final Spot inner = right ? strip.leftAt(there) : strip.rightAt(there);
-        final Spot outer = right ? strip.rightAt(there) : strip.leftAt(there);
-        final Spot out = outer.minus(inner);
-        final Spot half = new Spot(-out.along(), 0, out.across()).unit().times(HALF);
-        final double up = inner.up() + said.high() - UNDER;
-        return new Cast(new Flat(List.of(level(inner.minus(half), up), level(inner.plus(half), up), level(outer.plus(
-                half), up), level(outer.minus(half), up))), said.high() - UNDER + deep);
-    }
-
-    private Spot level(final Spot spot, final double up) {
-        return new Spot(spot.across(), up, spot.along());
+        return posting().post(s, FAR, OUT, HALF, said.high() - UNDER, said.high() - UNDER + deep);
     }
 
     @Override
@@ -102,7 +73,7 @@ record Railing(Guard.Rail said, Strip top, boolean right, double beyond, double 
         final List<Patch> patches = new ArrayList<>();
         beside().drawn(high(RIBBED), -1, patches);
         beside().drawn(high(BACK), 1, patches);
-        posts().forEach(s -> patches.addAll(new Sheets().round(post(s))));
+        posting().places().forEach(s -> patches.addAll(new Sheets().round(post(s))));
         return new Sheet(patches, new Cover(new Materials.Steel()));
     }
 

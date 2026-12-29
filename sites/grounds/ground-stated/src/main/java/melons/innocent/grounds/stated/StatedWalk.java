@@ -1,5 +1,8 @@
 package melons.innocent.grounds.stated;
 
+import com.example.fxsuite.vulkan.device.Card;
+import com.example.fxsuite.vulkan.shade.Laid;
+
 import melons.innocent.grounds.climate.Location;
 import melons.innocent.grounds.climate.Working;
 import melons.innocent.grounds.core.Relief;
@@ -9,11 +12,14 @@ import melons.innocent.grounds.real.MappedWaters;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.works.BaseWalk;
+import melons.innocent.grounds.works.Opened;
 import melons.innocent.grounds.works.Outing;
 
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 /**
  * A walk over a real place's land by itself, with nothing built on it, stated otherwise while it goes.
@@ -28,9 +34,17 @@ public record StatedWalk(String title, RealLand real, String start, Working work
 
     /** It made ready to go. */
     public Outing outing() {
-        final BaseWalk walk = new BaseWalk(new Mapped(real).base(title, List.of(), List.of(), start));
-        return walk.outing(opened -> (card, laid) -> new StatedPlace(card, laid, real, opened, natural(), climes(),
-                stating));
+        return walk().outing(placing());
+    }
+
+    /** The walk, the land in it as it is of itself: to be put on the card by {@link #placing}. */
+    public BaseWalk walk() {
+        return new BaseWalk(new Mapped(real).base(title, List.of(), List.of(), start));
+    }
+
+    /** What puts it on the card as it is stated. */
+    public Function<Opened, BiFunction<Card, Laid, com.example.fxsuite.vulkan.bench.Place>> placing() {
+        return opened -> (card, laid) -> new StatedPlace(card, laid, real, opened, natural(), climes(), stating);
     }
 
     private Climes climes() {

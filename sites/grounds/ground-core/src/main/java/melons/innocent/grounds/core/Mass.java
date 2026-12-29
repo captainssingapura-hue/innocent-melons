@@ -52,6 +52,15 @@ public record Mass(List<Umbrella.Fitted> lengths, List<Umbrella.Fitted> barring)
         this(new Mass(List.of()).made(along, casts));
     }
 
+    /**
+     * What is {@code paved}, its top truly {@code curving} however flat its pieces are, and what lies {@code beside}
+     * that, those of each piece of {@code along} together.
+     */
+    public Mass(final Strip along, final List<? extends List<? extends Faced>> paved,
+                final List<? extends List<? extends Faced>> beside, final Curved.Along curving) {
+        this(new Mass(List.of()).curved(along, paved, beside, curving));
+    }
+
     /** All of some pieces that go along nothing, those together that are beside each other, a few to a box. */
     public Mass of(final List<? extends List<? extends Faced>> casts) {
         final List<Umbrella.Fitted> made = new ArrayList<>();
@@ -67,15 +76,37 @@ public record Mass(List<Umbrella.Fitted> lengths, List<Umbrella.Fitted> barring)
         final List<Umbrella.Fitted> made = new ArrayList<>();
         for (int k = 0; k < casts.size(); k += MANY) {
             final int next = Math.min(casts.size(), k + MANY);
-            final Spot at = along.left().get(k);
-            final Spot way = along.left().get(next).minus(at);
-            final Frame frame = new Frame(at, Math.toDegrees(Math.atan2(way.across(), way.along())));
-            final Several form = new Several(casts.subList(k, next).stream().flatMap(List::stream).map(cast ->
-                    new Faceted(cast.faces().stream().map(face -> face.stream().map(frame::inward)
-                            .toList()).toList())).toList());
+            final Frame frame = frame(along, k, next);
+            final Several form = several(casts.subList(k, next), frame);
             made.add(new Umbrella.Fitted(frame, new Plain(form.bounds(), form)));
         }
         return made;
+    }
+
+    private List<Umbrella.Fitted> curved(final Strip along, final List<? extends List<? extends Faced>> paved,
+                                         final List<? extends List<? extends Faced>> beside,
+                                         final Curved.Along curving) {
+        final List<Umbrella.Fitted> made = new ArrayList<>();
+        for (int k = 0; k < paved.size(); k += MANY) {
+            final int next = Math.min(paved.size(), k + MANY);
+            final Frame frame = frame(along, k, next);
+            final Topped form = new Topped(several(paved.subList(k, next), frame), several(beside.subList(k, next),
+                    frame), curving.between(k, next), frame);
+            made.add(new Umbrella.Fitted(frame, new Plain(form.bounds(), form)));
+        }
+        return made;
+    }
+
+    /** How a length lies that goes from one place along something to another. */
+    private Frame frame(final Strip along, final int from, final int to) {
+        final Spot at = along.left().get(from);
+        final Spot way = along.left().get(to).minus(at);
+        return new Frame(at, Math.toDegrees(Math.atan2(way.across(), way.along())));
+    }
+
+    private Several several(final List<? extends List<? extends Faced>> casts, final Frame frame) {
+        return new Several(casts.stream().flatMap(List::stream).map(cast -> new Faceted(cast.faces().stream().map(
+                face -> face.stream().map(frame::inward).toList()).toList())).toList());
     }
 
     /** The boxes round its lengths and what stands along it, upright in its own frame. */

@@ -1,22 +1,26 @@
 package melons.innocent.demos.roads.ride;
 
-import java.util.List;
-import melons.innocent.core.motion.Spot;
-import melons.innocent.core.offroad.Corner;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.space.Vec3;
-import java.util.Locale;
+
 import melons.innocent.core.driving.Drive;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.offroad.Corner;
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.offroad.Wheel;
 import melons.innocent.core.offroad.Why;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 
 /**
  * What the driver of a car off the road reads, over the picture low on its left on a shade: how fast it goes, its gear
  * and revs; how steeply it climbs, and leans to its right; how well its tyres hold on what they are on; whether it
  * scrapes on anything; and what each of its wheels carries, as a bar each, amber where its tyre slides. Along the top,
- * which key does what.
+ * which key does what; and under that on the right, on a course, how long its lap goes on for, the last one and the
+ * best.
  */
 record RoughReadout() {
 
@@ -28,9 +32,12 @@ record RoughReadout() {
     private static final String KEYS = "W THROTTLE  S BRAKE, BACK  A D STEER  SPACE HANDBRAKE  R UPRIGHT"
             + "  N NEAREST SPOT  B START  V VIEW  ARROWS LOOK  C AHEAD";
 
-    /** It, by {@code pass} over {@code over}, of {@code now}, its engine as {@code drive} has it, and the view. */
+    /**
+     * It, by {@code pass} over {@code over}, of {@code now}, its engine as {@code drive} has it, the view and its
+     * {@code laps}.
+     */
     void drawn(final Pass pass, final Overlay.Over over, final Rough now, final Drive drive, final Why why,
-               final View view) {
+               final View view, final Optional<Laps> laps) {
         final Vec3 light = new Vec3(0.92, 0.95, 0.97);
         final Vec3 amber = new Vec3(1, 0.72, 0.2);
         final double left = -over.aspect() + 0.06;
@@ -48,9 +55,21 @@ record RoughReadout() {
         over.text(pass, why instanceof Why.Worked worked && worked.scrapes() > 0 ? "BODYWORK SCRAPING" : "", left, foot,
                 LETTER, amber);
         loads(pass, over, now, left + 0.95, foot + LINE, light, amber);
+        laps.filter(Laps::any).ifPresent(all -> timed(pass, over, all, light));
         final String from = view.said().toUpperCase(Locale.ROOT);
         over.text(pass, from, over.aspect() - 0.06 - over.wide(from, LETTER), foot, LETTER, light);
         over.text(pass, KEYS, -over.wide(KEYS, LETTER * 0.8) / 2, 0.92, LETTER * 0.8, light.times(0.7));
+    }
+
+    private void timed(final Pass pass, final Overlay.Over over, final Laps laps, final Vec3 light) {
+        final double left = over.aspect() - 0.06 - 0.95;
+        final double top = 0.74;
+        final List<String> gone = laps.gone();
+        over.shade(pass, left - 0.03, top - 0.03 - gone.size() * LINE, over.aspect() - 0.04, top + LINE + 0.02);
+        over.text(pass, laps.now().toUpperCase(Locale.ROOT), left, top, LETTER * 1.2, light);
+        for (int k = 0; k < gone.size(); k++) {
+            over.text(pass, gone.get(k).toUpperCase(Locale.ROOT), left, top - (k + 1) * LINE, LETTER, light);
+        }
     }
 
     private String holds(final Rough now) {

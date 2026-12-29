@@ -1,30 +1,14 @@
 package melons.innocent.maps.offroad;
 
 import com.example.fxsuite.texture.materials.Materials;
-import hue.captains.singapura.tao.ontology.Scalar;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.DoubleStream;
+
 import melons.innocent.grounds.core.Relief;
-import melons.innocent.grounds.roads.LaidMap;
 import melons.innocent.grounds.roads.Surfacing;
-import melons.innocent.grounds.roads.finding.RoadGroundworks;
-import melons.innocent.grounds.works.under.Supporting;
-import melons.innocent.grounds.works.under.SupportingText;
 import melons.innocent.road.core.Crossfall;
 import melons.innocent.road.core.Curvature;
 import melons.innocent.road.core.Grade;
 import melons.innocent.road.sections.End;
 import melons.innocent.road.sections.Lanes;
-import melons.innocent.road.sections.Owned;
-import melons.innocent.road.sections.PlainSection;
-import melons.innocent.road.sections.Road;
-import melons.innocent.road.sections.RoadMap;
 import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.sections.making.Corner;
 import melons.innocent.road.sections.making.Drawn;
@@ -32,10 +16,15 @@ import melons.innocent.road.sections.making.Line;
 import melons.innocent.road.sections.making.Profile;
 import melons.innocent.road.sections.making.Trace;
 import melons.innocent.road.spec.Pose;
-import melons.innocent.road.spec.Requirement;
 import melons.innocent.road.standard.Rules;
 import melons.innocent.road.standard.rally.RallyStage;
 import melons.innocent.road.standard.rally.RallyStandard;
+
+import hue.captains.singapura.tao.ontology.Scalar;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.DoubleStream;
 
 /**
  * The park's rally loop, as the road works specify any road: a gravel stage one car wide and all one way, that begins
@@ -121,34 +110,9 @@ record RallyLoop(Relief land, double datum, List<Double> heights) implements Sca
         return met;
     }
 
-    /** It as a map of roads: the one. */
-    RoadMap map() {
-        final PlainSection whole = trace().whole();
-        return new RoadMap(List.of(new Road(NAME, new RallyStage(SURFACE))), List.of(), List.of(new Owned(whole,
-                new Owned.Owner.OfRoad(NAME))));
-    }
-
-    private Map<Requirement, Surfacing> surfaced() {
-        return Map.of(new RallyStage(SURFACE), new Surfacing(new Materials.Gravel(), new Materials.Gravel(), THICK));
-    }
-
-    /** What is to be under it, found on the land as it lies, to be written down. */
-    List<Supporting> found() {
-        return new RoadGroundworks(map(), new Dressing(), land, datum, surfaced()).found();
-    }
-
-    /** What is under it, as it is written. */
-    private List<Supporting> works() {
-        try (InputStream in = Optional.ofNullable(RallyLoop.class.getResourceAsStream(WORKS)).orElseThrow(() ->
-                new IllegalStateException("nothing is written down: " + WORKS))) {
-            return new SupportingText().all(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        } catch (final IOException failed) {
-            throw new IllegalStateException("it could not be read: " + WORKS, failed);
-        }
-    }
-
-    /** It on that. */
-    LaidMap laid() {
-        return new LaidMap(map(), works(), new Dressing(), datum, surfaced());
+    /** It on the land. */
+    Track track() {
+        return new Track(trace().whole(), new RallyStage(SURFACE), rules(), new Dressing(), new Surfacing(new
+                Materials.Gravel(), new Materials.Gravel(), THICK), land, datum, WORKS);
     }
 }
