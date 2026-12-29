@@ -12,7 +12,7 @@ import java.util.Optional;
 import melons.innocent.core.motion.Motion;
 
 /**
- * A place as it is, with lists of the ride's own after its own in the walk's window: how the rider is covered, which a
+ * A place as it is, with lists of the ride's own before its own in the walk's window: how the rider is covered, which a
  * walk asks only of its place. Everything else is the place's, passed on as it is.
  *
  * @param place the place
@@ -37,8 +37,8 @@ record Dialled(Place place, List<Dial> more) implements Place {
 
     @Override
     public List<Dial> dials() {
-        final List<Dial> all = new ArrayList<>(place.dials());
-        all.addAll(more);
+        final List<Dial> all = new ArrayList<>(more);
+        all.addAll(place.dials());
         return all;
     }
 

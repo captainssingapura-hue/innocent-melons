@@ -1,31 +1,14 @@
 package melons.innocent.demos.roads.ride;
 
-import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.core.driving.Steering;
 import melons.innocent.core.driving.four.Car;
-import melons.innocent.core.vehicles.Sheet;
-import melons.innocent.extended.seats.DriversEyes;
-import melons.innocent.glm.bench.OnShow;
-import melons.innocent.parts.core.Assembled;
 import melons.innocent.powertrain.alone.PowerUnit;
 
 /**
- * Whatever is driven on the road by the car's engine: what it looks like, put together, its front axle's middle on the
- * ground at nought, ahead along and its right across; how that engine knows it; and what drives it.
+ * Whatever is driven on the road by the car's engine: how that engine knows it, and what drives it.
  */
-interface CarOnRoad {
-
-    /** It put together, as it is drawn. */
-    Assembled built();
-
-    /** What it is seen in. */
-    OnShow shown();
-
-    /** Which kind of vehicle it is. */
-    Leaf<?> kind();
-
-    /** Its sheet of figures, which is all any engine goes by. */
-    Sheet sheet();
+interface CarOnRoad extends Driveable {
 
     /** How the car's engine knows it. */
     default Car car() {
@@ -35,20 +18,32 @@ interface CarOnRoad {
     /** Its engine, and the gearbox behind it. */
     PowerUnit<?> unit();
 
-    /** Its drivetrain, it standing and its engine idling. */
+    @Override
     Powered drive();
 
-    /** Its driver's eyes in its own frame. */
-    DriversEyes eyes();
+    /** Its engine's own. */
+    @Override
+    default Voices voices() {
+        return new Voices(unit());
+    }
 
-    /** What its parts do as its wheels turn. */
-    AtWheels wheels();
+    @Override
+    default Steering steering() {
+        return car().steering();
+    }
 
-    /** How high over the road whoever follows it looks, and from how far behind it to begin with, in centimetres. */
+    /** As hard as its tyres hold: it slides before it tips over. */
+    @Override
+    default double dares() {
+        return Double.POSITIVE_INFINITY;
+    }
+
+    @Override
     default double looked() {
         return 165;
     }
 
+    @Override
     default double followed() {
         return 1_100;
     }

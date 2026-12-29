@@ -1,5 +1,8 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.List;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.offroad.Corner;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -23,7 +26,7 @@ record RoughReadout() {
     private static final double BAR = 0.05;
     private static final double MOST = 2;
     private static final String KEYS = "W THROTTLE  S BRAKE, BACK  A D STEER  SPACE HANDBRAKE  R UPRIGHT"
-            + "  B BACK ON THE ROAD  V VIEW  ARROWS LOOK ROUND  C BEHIND";
+            + "  N NEAREST SPOT  B START  V VIEW  ARROWS LOOK  C BEHIND";
 
     /** It, by {@code pass} over {@code over}, of {@code now}, its engine as {@code drive} has it. */
     void drawn(final Pass pass, final Overlay.Over over, final Rough now, final Drive drive, final Why why) {
@@ -52,15 +55,23 @@ record RoughReadout() {
                 .wheels().stream().filter(Wheel::stands).mapToDouble(wheel -> wheel.hold().grip()).average().orElse(0));
     }
 
-    /** A bar for each wheel, the front ones over the back ones from ({@code x}, {@code y}). */
+    /** A bar for each wheel, each axle over the ones behind it, from ({@code x}, {@code y}); the more, the lower. */
     private void loads(final Pass pass, final Overlay.Over over, final Rough now, final double x, final double y,
                        final Vec3 light, final Vec3 amber) {
-        for (int k = 0; k < now.wheels().size(); k++) {
+        final List<Corner> corners = now.build().corners();
+        final List<Double> rows = corners.stream().map(corner -> corner.at().along()).distinct().sorted().toList();
+        for (int k = 0; k < corners.size(); k++) {
             final Wheel wheel = now.wheels().get(k);
-            final double share = Math.min(MOST, wheel.load() / now.build().corners().get(k).usual());
-            final double across = x + (k % 2) * 0.12;
-            final double up = y + (k < 2 ? 2 * LINE : 0);
-            over.line(pass, across, up, across, up + share * BAR, 0.03, wheel.slides() > 1 ? amber : light);
+            final Spot at = corners.get(k).at();
+            final double share = Math.min(MOST, wheel.load() / corners.get(k).usual());
+            final List<Double> beside = corners.stream().map(Corner::at).filter(one -> one.along() == at.along()).map(
+                    Spot::across).sorted().toList();
+            // one by itself where it is: in line with others like it, or out to one side
+            final double across = x + 0.12 * (beside.size() > 1 ? beside.indexOf(at.across()) / (beside.size() - 1.0)
+                    : at.across() > 0.5 ? 1 : 0);
+            final double up = y + 4 * LINE / rows.size() * rows.indexOf(at.along());
+            over.line(pass, across, up, across, up + 2 * BAR / rows.size() * share, 0.03, wheel.slides() > 1 ? amber
+                    : light);
         }
     }
 }

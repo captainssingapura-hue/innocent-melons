@@ -48,6 +48,11 @@ public record RoadPart() implements Paved {
         return its("dressing");
     }
 
+    /** What it is surfaced with. */
+    public Attribute surfacing() {
+        return its("surfacing");
+    }
+
     /** What carries it. */
     public Attribute carried() {
         return its("carried");
@@ -89,6 +94,7 @@ public record RoadPart() implements Paved {
         slots.put(stated(), new Slot(Section.class, new Source.Given()));
         slots.put(reach(), new Slot(Reach.class, new Source.Given()));
         slots.put(dressing(), new Slot(Dressing.class, new Source.Usual(new Dressing())));
+        slots.put(surfacing(), new Slot(Surfacing.class, new Source.Usual(new Surfacing())));
         slots.put(carried(), new Slot(Carried.class, new Source.Usual(new Carried(CarrierType.EARTH))));
         slots.put(top(), new Slot(Breadth.class, new Source.Derived(new TopOf(stated(), reach()))));
         slots.put(underside(), new Slot(Strip.class, shape(PartShapeOf.Which.UNDERSIDE)));
@@ -99,7 +105,8 @@ public record RoadPart() implements Paved {
     }
 
     private Source shape(final PartShapeOf.Which which) {
-        return new Source.Derived(new PartShapeOf(top(), stated(), reach(), dressing(), carried(), which));
+        return new Source.Derived(new PartShapeOf(top(), stated(), reach(), dressing(), carried(), surfacing(),
+                which));
     }
 
     public Offers offers() {

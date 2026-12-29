@@ -35,9 +35,18 @@ final class Sounding implements AutoCloseable {
 
     /** {@code voiced}, mixed under {@code tuning}, into {@code to}. */
     Sounding(final Voiced voiced, final Tuning tuning, final Destination to) {
+        this(voiced, new Mix(tuning), to);
+    }
+
+    private Sounding(final Voiced voiced, final Mix mix, final Destination to) {
         this.voiced = voiced;
-        this.mix = new Mix(tuning);
+        this.mix = mix;
         this.to = to;
+    }
+
+    /** {@code other} heard in its voice's place, going where it goes. */
+    Sounding by(final Voiced other) {
+        return new Sounding(other, mix, to);
     }
 
     /** The step {@code tick}, the machine as it then is, {@code now}: its sound made and handed on. */

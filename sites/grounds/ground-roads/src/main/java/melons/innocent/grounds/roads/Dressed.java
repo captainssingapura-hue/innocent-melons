@@ -25,10 +25,15 @@ import java.util.stream.IntStream;
  * @param top      its pavement's top, in the part's own frame
  * @param dressing what it has besides
  * @param on       what carries it
- * @param thick    how thick its pavement is, in centimetres
+ * @param surfaced what its pavement is of, and how thick that is
  * @param begins   how far along the section it begins
  */
-record Dressed(Breadth top, Dressing dressing, CarrierType on, double thick, double begins) {
+record Dressed(Breadth top, Dressing dressing, CarrierType on, Surfacing surfaced, double begins) {
+
+    /** How thick its pavement is, in centimetres. */
+    private double thick() {
+        return surfaced.thick();
+    }
 
     private Edging edging(final boolean right) {
         return right ? dressing.right() : dressing.left();
@@ -44,7 +49,7 @@ record Dressed(Breadth top, Dressing dressing, CarrierType on, double thick, dou
         for (final boolean right : new boolean[] {false, true}) {
             final Strip by = top.beside(right);
             edging(right).kerb().ifPresent(kerb -> kerbs.add(new Slab((right ? by.rightward(0, kerb.wide()) : by
-                    .leftward(0, kerb.wide())).raised(kerb.high()), kerb.high() + thick)));
+                    .leftward(0, kerb.wide())).raised(kerb.high()), kerb.high() + thick())));
         }
         return kerbs;
     }
@@ -55,9 +60,9 @@ record Dressed(Breadth top, Dressing dressing, CarrierType on, double thick, dou
             final Strip by = top.beside(right);
             switch (edging(right).guard().on(on)) {
                 case Guard.Nothing nothing -> { }
-                case Guard.Rail rail -> guards.add(new Railing(rail, by, right, kerb(right), thick, begins));
+                case Guard.Rail rail -> guards.add(new Railing(rail, by, right, kerb(right), thick(), begins));
                 case Guard.Concrete concrete -> guards.add(new Parapet(concrete, new Beside(by, right, kerb(right)),
-                        thick));
+                        thick()));
             }
         }
         return guards;
@@ -65,14 +70,14 @@ record Dressed(Breadth top, Dressing dressing, CarrierType on, double thick, dou
 
     /** Its pavement, a slab to each strip of it. */
     private List<Slab> pavement() {
-        final List<Strip> under = top.under(thick);
+        final List<Strip> under = top.under(thick());
         return IntStream.range(0, under.size()).mapToObj(k -> new Slab(top.each().get(k), under.get(k))).toList();
     }
 
     /** The underside of it all, kerbs and all: one strip, whatever is over it. */
     Strip underside() {
         return new Strip(top.beside(false).leftward(0, kerb(false)).left(), top.beside(true).rightward(0, kerb(true))
-                .right()).raised(-thick);
+                .right()).raised(-thick());
     }
 
     /** All of it as it is met: what is gone on, and, along that, its barriers, which are run into. */
@@ -95,8 +100,8 @@ record Dressed(Breadth top, Dressing dressing, CarrierType on, double thick, dou
 
     List<Sheet> faces(final List<Ruling.Line> lines) {
         final Cover concrete = new Cover(new Materials.Concrete());
-        final List<Sheet> sheets = new ArrayList<>(List.of(new Sheets().of(top.flats(), new Cover(new Materials
-                .Asphalt())), new Slab(top.whole(), thick).sides(concrete)));
+        final List<Sheet> sheets = new ArrayList<>(List.of(new Sheets().of(top.flats(), new Cover(surfaced
+                .top())), new Slab(top.whole(), thick()).sides(new Cover(surfaced.sides()))));
         for (final Slab kerb : kerbs()) {
             sheets.add(kerb.over(concrete));
             sheets.add(kerb.sides(concrete));

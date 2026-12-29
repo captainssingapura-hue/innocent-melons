@@ -55,7 +55,7 @@ public record InTheVillage(Opened opened, Ridable road, double motorcycle, doubl
     /** With all three machines, the rider covered as the rides have it to begin with. */
     public InTheVillage(final Opened opened, final Ridable road, final double motorcycle, final double suv,
                         final double saloon) {
-        this(opened, road, motorcycle, suv, saloon, Set.of(Machine.values()));
+        this(opened, road, motorcycle, suv, saloon, new Machines().onRoads());
     }
 
     /** With the machines that are {@code there}, the rider covered as the rides have it to begin with. */
@@ -106,6 +106,8 @@ public record InTheVillage(Opened opened, Ridable road, double motorcycle, doubl
             case MOTORCYCLE -> ridden;
             case SUV -> parked("THE SUV", new CarRiding(road, riding.read(), cars.get(0)), suv, relay, below);
             case SALOON -> parked("THE SALOON", new CarRiding(road, riding.read(), cars.get(1)), saloon, relay, below);
+            case TRUCK, BUS, FARM_TRACTOR, QUAD, SIDECAR -> throw new IllegalArgumentException(one.called()
+                    + " is on no road");
         }).toList();
         final Vec3 feet = ridden.beside(0);
         final int gear = new Aloft(feet, 0, 0).gearFor(Double.parseDouble(System.getProperty("bench.flight.speed",

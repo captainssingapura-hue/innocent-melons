@@ -1,5 +1,6 @@
 package melons.innocent.grounds.works;
 
+import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
@@ -24,19 +25,24 @@ import java.util.Locale;
 /**
  * Marked areas on the card: each a fence of light on the land round it, and its name over its middle, turned to the
  * eye and as large as keeps it one size in the picture. Laid over the finished picture in the screen's own colours,
- * hidden by whatever stands nearer, never lit, mirrored or in the way of a ray; the same by day and by night.
+ * hidden by whatever stands nearer, never lit, mirrored or in the way of a ray; the same by day and by night. Whoever
+ * looks may have them all, their names only, or none.
  */
 final class HighlightsDrawn extends Within {
 
     private static final Vec3 YELLOW = new Vec3(1, 0.85, 0.1);
     private static final double LETTER = 0.013;
     private static final double NEAREST = 2_500;
+    /** What of them is drawn, as the dial has it: from this step on no fences, and from this one on nothing. */
+    private static final int NAMES = 1;
+    private static final int NONE = 2;
     private final Relief land;
     private final List<Highlighted> areas;
     private final Looked light;
     private final List<Shaped> fences = new ArrayList<>();
     private final List<Shaped> names = new ArrayList<>();
     private final Lettering lettering = new Lettering();
+    private final Dial shown = new Dial("Marks", List.of("fences and names", "names only", "none"), 0);
 
     HighlightsDrawn(final Card card, final Laid laid, final Place around, final Relief land,
                     final List<Highlighted> areas) {
@@ -51,16 +57,27 @@ final class HighlightsDrawn extends Within {
         }
     }
 
+    /** The place's own, and what of the marks is drawn. */
+    @Override
+    public List<Dial> dials() {
+        final List<Dial> all = new ArrayList<>(super.dials());
+        all.add(shown);
+        return all;
+    }
+
     @Override
     public void laidOver(final Pass pass, final Camera camera) {
         super.laidOver(pass, camera);
-        if (pass.gathers()) {
+        final int step = shown.step();
+        if (pass.gathers() || step >= NONE) {
             return;
         }
         for (int at = 0; at < areas.size(); at++) {
             final Highlighted area = areas.get(at);
             final Vec3 middle = area.middle(land);
-            light.drawn(pass, fences.get(at), new Mat4(middle), camera, 1, YELLOW);
+            if (step < NAMES) {
+                light.drawn(pass, fences.get(at), new Mat4(middle), camera, 1, YELLOW);
+            }
             final Vec3 over = new Vec3(middle.x(), area.highest(land) + 900, middle.z());
             final double high = Math.max(NEAREST, over.minus(camera.eye()).length()) * LETTER;
             final Vec3 right = camera.right().times(high);

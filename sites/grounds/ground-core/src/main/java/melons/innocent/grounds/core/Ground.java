@@ -7,7 +7,8 @@ import melons.innocent.core.faces.Cover;
 /** What a spot of a made piece of ground may hold: nothing, or one of the kinds of ground it is laid with. */
 public enum Ground {
 
-    NOTHING, GRASS, ROOTZONE, DRAINAGE, SUBSOIL, SOIL, ROCK, SCREE, SNOW, FOREST, DOLOMITE, DOLOMITE_SCREE;
+    NOTHING, GRASS, ROOTZONE, DRAINAGE, SUBSOIL, SOIL, ROCK, SCREE, SNOW, FOREST, DOLOMITE, DOLOMITE_SCREE, ASPHALT,
+    SAND, MUD;
 
     /** What it is drawn as: a material of the lab's. */
     public Node material() {
@@ -22,6 +23,9 @@ public enum Ground {
             case FOREST -> new Materials.Canopy();
             case DOLOMITE -> new Materials.Dolomite();
             case DOLOMITE_SCREE -> new Materials.DolomiteScree();
+            case ASPHALT -> new Materials.Asphalt();
+            case SAND -> new Materials.Sand();
+            case MUD -> new Materials.Mud();
             case NOTHING -> throw new IllegalStateException("nothing is of no material");
         };
     }

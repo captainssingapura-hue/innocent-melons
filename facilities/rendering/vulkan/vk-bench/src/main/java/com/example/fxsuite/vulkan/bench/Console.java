@@ -32,9 +32,11 @@ public interface Console extends AutoCloseable {
      * @param card     what the card is called
      * @param keys     what the keys and the mouse do, line by line
      * @param dials    the place's figures that may be set while it goes
+     * @param panel    what whoever moves in it offers of itself
      * @param arranged how its windows are arranged over the screens
      */
-    record Subject(Asked asked, String card, List<String> keys, List<Dial> dials, Arranged arranged) {
+    record Subject(Asked asked, String card, List<String> keys, List<Dial> dials, Panel panel,
+                   Arranged arranged) {
 
         public Subject {
             keys = List.copyOf(keys);

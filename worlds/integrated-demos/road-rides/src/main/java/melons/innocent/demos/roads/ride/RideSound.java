@@ -22,7 +22,7 @@ import melons.innocent.sound.device.Outlets;
  */
 final class RideSound {
 
-    private final Voices voices;
+    private Voices voices;
     private Optional<Path> track = Optional.empty();
     private Optional<Destination> opened = Optional.empty();
     private Optional<Sounding> sounding = Optional.empty();
@@ -33,6 +33,12 @@ final class RideSound {
     /** Heard by {@code voices}. */
     RideSound(final Voices voices) {
         this.voices = voices;
+    }
+
+    /** Heard by {@code others} from now on, the machine {@code now} being another. */
+    void by(final Voices others, final Driven now) {
+        voices = others;
+        sounding = sounding.map(sound -> sound.by(others.heard(now.drive())));
     }
 
     /** Gauged among {@code gauges}, before the walk's simulation begins: the speakers opened now, where it is live. */

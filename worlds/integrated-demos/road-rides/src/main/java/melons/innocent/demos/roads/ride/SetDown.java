@@ -2,6 +2,8 @@ package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.flight.Below;
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalDouble;
 import melons.innocent.core.rest.Gravity;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
@@ -16,13 +18,14 @@ import melons.innocent.core.touch.Hold;
 /**
  * Where a car is driven off the road, and how it is set down there.
  *
- * @param riding the road it begins on, and the car
+ * @param car    the car
+ * @param from   where it begins and how it is turned there, in the world's centimetres
+ * @param lies   whether it lies just so, as on a road; else it is stood on whatever is under or over that spot,
+ *               leaning as that does
  * @param around what is round it
  * @param below  what lies below any spot
- * @param along  how far along the road it begins, in metres
- * @param aside  how far to the right of the road's middle it begins, in metres; on the road, at nought
  */
-record SetDown(CarRiding riding, Around around, Below below, double along, double aside) {
+record SetDown(Driveable car, Frame from, boolean lies, Around around, Below below) {
 
     private static final double CM = 100;
     /** How far over what is under it a car is set down, in metres; how high over it what that is is looked for. */
@@ -30,33 +33,91 @@ record SetDown(CarRiding riding, Around around, Below below, double along, doubl
     private static final double FROM = 1.5;
     /** How far under it that may be, in metres, and it still be set down there. */
     private static final double DEEPEST = 100;
+    /** How far to either side of its middle what it leans as is looked for, in metres. */
+    private static final double BESIDE = 0.8;
+    /** What leans further than this, as its cosine, is no ground to be stood on as it leans: the car is stood level. */
+    private static final double STEEPEST = Math.cos(Math.toRadians(50));
 
-    /** The car standing on the road where it begins. */
+    /** The same with {@code other} in the car's place. */
+    SetDown of(final Driveable other) {
+        return new SetDown(other, from, lies, around, below);
+    }
+
+    /**
+     * {@code now} set down on the nearest spot to where it is that it can be driven on from, heading as it heads; where
+     * it began, where there is none near.
+     */
+    Rough nearest(final Rough now) {
+        return new Nearest(this).to(now, new FromSheet(car.sheet()).build()).orElseGet(this::first);
+    }
+
+    /** The car in {@code other}'s place, where it has room there; else on the nearest spot it can be driven from. */
+    Rough instead(final Rough other) {
+        return new Nearest(this).here(other, new FromSheet(car.sheet()).build()).orElseGet(() -> nearest(other));
+    }
+
+    /** One of {@code build} stood at a spot, as {@link #stood} has it; nothing, where nothing is under it. */
+    Optional<Rough> standing(final Build build, final Spot at, final Spot ahead, final double middle) {
+        return high(at, middle + FROM).isEmpty() ? Optional.empty() : Optional.of(stood(build, at, ahead, middle
+                + FROM));
+    }
+
+    /** How high what is under a spot and not over {@code from} is; nothing, where that is as good as nothing. */
+    OptionalDouble high(final Spot at, final double from) {
+        final double high = under(at, from);
+        return from - FROM - high > DEEPEST ? OptionalDouble.empty() : OptionalDouble.of(high);
+    }
+
+    /** How far over what is under it it is set down. */
+    double dropped() {
+        return OVER;
+    }
+
+    /** The car standing where it begins. */
     Rough first() {
-        final Frame frame = new Lying().frame(riding.read().sampled().at(along));
-        final Build build = new FromSheet(riding.car().sheet()).build();
-        if (aside == 0) {
-            return set(build, frame.at().times(1 / CM), frame.turned());
+        final Build build = new FromSheet(car.sheet()).build();
+        final Spot at = from.at().times(1 / CM);
+        if (lies) {
+            return set(build, at, from.turned());
         }
-        // beside it the land may be far over or under it
-        final Spot at = frame.outward(new Spot(aside * CM, 0, 0)).times(1 / CM);
-        final Spot ahead = frame.turned().turned(new Spot(0, 0, 1));
-        return set(build, new Spot(at.across(), below.under(at.across() * CM, at.along() * CM, (at.up() + DEEPEST)
-                * CM) / CM + OVER, at.along()), upright(ahead));
+        // the land may be far over or under where it is said to begin
+        final Spot ahead = from.turned().turned(new Spot(0, 0, 1));
+        return stood(build, at, ahead, at.up() + DEEPEST);
     }
 
-    private Turn upright(final Spot ahead) {
-        return new Turn(new Spot(0, 1, 0), Math.atan2(ahead.across(), ahead.along()));
+    /** The car stood at a spot, heading {@code ahead}, on what is under there and not over {@code from}. */
+    private Rough stood(final Build build, final Spot at, final Spot ahead, final double from) {
+        final Turn heading = new Turn(new Spot(0, 1, 0), Math.atan2(ahead.across(), ahead.along()));
+        final Spot on = new Spot(at.across(), under(at, from) + OVER, at.along());
+        final Spot before = heading.turned(new Spot(0, 0, build.wheelbase() / 2));
+        final Spot right = heading.turned(new Spot(BESIDE, 0, 0));
+        // what leans stands upright, whatever falls away beside it
+        final Spot beside = build.leaning().isPresent() ? right : over(at, right, from);
+        final Spot faces = over(at, before, from).cross(beside).unit();
+        if (faces.up() < STEEPEST || faces.up() > 1 - 1e-12) {
+            return set(build, on, heading);
+        }
+        // tipped from upright the shortest way to how the ground faces, which leaves it heading as it did
+        return set(build, on, heading.then(new Turn(new Spot(0, 1, 0).cross(faces).unit(), Math.acos(faces.up()))));
     }
 
-    /** It as it is, set down upright where it is, heading as it heads; nowhere to stand there, where it began. */
+    /** From what is under a spot so far behind {@code at} as {@code way} goes to what is under one so far ahead. */
+    private Spot over(final Spot at, final Spot way, final double from) {
+        return new Spot(2 * way.across(), under(at.plus(way), from) - under(at.minus(way), from), 2 * way.along());
+    }
+
+    private double under(final Spot at, final double from) {
+        return below.under(at.across() * CM, at.along() * CM, from * CM) / CM;
+    }
+
+    /** It as it is, set down on its wheels where it is, heading as it heads; nowhere to stand there, where it began. */
     Rough upright(final Rough now) {
         final Spot at = now.nought();
-        final double under = below.under(at.across() * CM, at.along() * CM, (now.moves().at().up() + FROM) * CM) / CM;
-        if (now.moves().at().up() - under > DEEPEST) {
+        final double from = now.moves().at().up() + FROM;
+        if (from - FROM - under(at, from) > DEEPEST) {
             return first();
         }
-        return set(now.build(), new Spot(at.across(), under + OVER, at.along()), upright(now.ahead()));
+        return stood(now.build(), at, now.ahead(), from);
     }
 
     private Rough set(final Build build, final Spot at, final Turn turned) {

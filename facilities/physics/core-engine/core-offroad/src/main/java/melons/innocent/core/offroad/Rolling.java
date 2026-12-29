@@ -24,6 +24,8 @@ final class Rolling {
     private static final double STIFFER = 8;
     /** How much harder it rolls for each metre it has sunk, as a share of its radius. */
     private static final double SUNK = 0.7;
+    /** How near to all it holds a tyre is steered to. */
+    private static final double NEARLY = 0.97;
 
     private final Corner corner;
     private final Curve curve;
@@ -40,6 +42,7 @@ final class Rolling {
     private double lifted;
     private double pulls;
     private double slip;
+    private Spot faces = new Spot(0, 1, 0);
 
     /** As {@code wheel} left it, on what holds so, its tyre holding {@code grip} on dry asphalt. */
     Rolling(final Corner corner, final Wheel wheel, final Hold hold, final double grip) {
@@ -72,6 +75,11 @@ final class Rolling {
         return rising;
     }
 
+    /** How hard what is under it pushes it up along its spring, as it was last found. */
+    double lifted() {
+        return lifted;
+    }
+
     double spins() {
         return spins;
     }
@@ -79,6 +87,20 @@ final class Rolling {
     /** How much its tyre slips along, of what it slips at the most it holds, as it was last found: braking below. */
     double slip() {
         return slip;
+    }
+
+    /** Which way what it is on faces, as it was last found; up, till it is on anything. */
+    Spot faces() {
+        return faces;
+    }
+
+    /**
+     * How far askew to the way it goes it has to point for its tyre to push {@code push} to its right, as the sine of
+     * that; as far as is any use, where it cannot; not at all, on nothing.
+     */
+    double askew(final double push) {
+        final double most = grip * hold.grip() * load;
+        return most > 0 ? curve.aside() * curve.slips(Math.clamp(push / most, -NEARLY, NEARLY)) : 0;
     }
 
     /** Where its middle is, from the vehicle's. */
@@ -90,8 +112,8 @@ final class Rolling {
     void stood(final Body body, final Round about, final double by, final double seconds) {
         final Spot middle = body.out(at());
         final Spot axle = body.way(new Spot(Math.cos(by), 0, -Math.sin(by)));
-        final Optional<Ground> under = new Ground.Under(middle, axle, corner.round(), corner.width(), about.near(middle,
-                corner.round())).ground();
+        final Optional<Ground> under = new Ground.Under(middle, axle, corner.round(), corner.width(), corner
+                .rounded(), about.near(middle, corner.round())).ground();
         load = 0;
         lifted = 0;
         pulls = 0;
@@ -103,6 +125,7 @@ final class Rolling {
             return;
         }
         final Ground on = under.get();
+        faces = on.out();
         final Spot over = body.way(new Spot(0, 1, 0));
         final Spot goes = body.goes(on.at()).plus(over.times(rising));
         final double sinks = hold.sinks() / 1_000_000 / corner.flat();
@@ -158,7 +181,21 @@ final class Rolling {
         final double past = Math.max(0, up - STOP * corner.up());
         final double spring = Math.max(0, corner.usual() + corner.rate() * (together + tilted + STIFFER * past))
                 + corner.damped() * moving + corner.bar() * (up - opposite);
-        rising += (lifted - spring) / corner.heavy() * seconds;
+        moved(body, spring, lifted - spring, seconds);
+    }
+
+    /**
+     * On a beam that rocks about its middle, for a step of {@code seconds}, the wheel opposite being pushed up by
+     * {@code opposite}: the beam hands on what pushes both, half on either side, and where they are pushed unlike it
+     * rocks, the vehicle none the wiser till it comes to its stops.
+     */
+    void rocked(final Body body, final double opposite, final double seconds) {
+        moved(body, (lifted + opposite) / 2, (lifted - opposite) / 2, seconds);
+    }
+
+    /** The vehicle pushed up by {@code hands}, and the wheel by {@code over}, between the ends of its way. */
+    private void moved(final Body body, final double hands, final double over, final double seconds) {
+        rising += over / corner.heavy() * seconds;
         final double next = up + rising * seconds;
         double stopped = 0;
         if (next > corner.up() && rising > 0 || next < -corner.down() && rising < 0) {
@@ -167,7 +204,7 @@ final class Rolling {
             rising = 0;
         }
         up += rising * seconds;
-        body.pushed(body.way(new Spot(0, spring + stopped, 0)), body.out(at()));
+        body.pushed(body.way(new Spot(0, hands + stopped, 0)), body.out(at()));
     }
 
     /** Turned by {@code drive} and held back by {@code brake}, both in newton metres, for {@code seconds}. */

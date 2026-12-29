@@ -11,6 +11,7 @@ import melons.innocent.core.vehicles.Springs;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 
 /**
  * A vehicle's sheet read as this engine goes by it. What a sheet does not say is reckoned from what it does: how heavy
@@ -33,22 +34,23 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power) {
     private static final double HANDBRAKE = 0.6;
     private static final double CM = 100;
 
-    /** Refused, of what is not on wheels, leans on them, or has nothing to drive it. */
+    /** Refused, of what is not on wheels, or has nothing to drive it. */
     public FromSheet(final Sheet sheet) {
-        if (!(sheet.carried() instanceof Carried.OnWheels on) || on.leaning().isPresent()) {
-            throw new IllegalArgumentException("it does not stand on wheels by itself");
+        if (!(sheet.carried() instanceof Carried.OnWheels on)) {
+            throw new IllegalArgumentException("it is not on wheels");
         }
         this(sheet, on, sheet.power().orElseThrow(() -> new IllegalArgumentException("nothing drives it")));
     }
 
     /** What the engine goes by of it. */
     public Build build() {
-        final Spot middle = new Spot(0, sheet.weight().high(), -behind());
+        final Spot middle = new Spot(shared(axle -> axle.across().stream().mapToDouble(at -> at).average()
+                .orElse(0)), sheet.weight().high(), -shared(Axle::behind));
         final Spot least = sheet.least().minus(middle);
         final Spot most = sheet.most().minus(middle);
         return new Build(sheet.weight().mass(), middle, turning(most.minus(least)), corners(middle),
                 fills(middle), new Feelers(sheet.blocks(), middle).spots(), on.handling().grip(), power, on.joined(),
-                Math.max(least.length(), most.length()));
+                Math.max(least.length(), most.length()), on.leaning());
     }
 
     private melons.innocent.core.collision.Body fills(final Spot middle) {
@@ -57,11 +59,27 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power) {
                 box.least().minus(from), box.most().minus(from))).toList());
     }
 
-    /** How far behind its nought its middle of mass is, for its axles to share its weight as they do. */
-    private double behind() {
+    /**
+     * How much of its weight each axle carries: the front one as the sheet says; of the rest the others share as large
+     * as their tyres are, so that a sidecar's wheel has less than the motorcycle's own.
+     */
+    private double carries(final int axle) {
         final List<Axle> axles = on.axles();
-        final double others = axles.stream().skip(1).mapToDouble(Axle::behind).average().orElse(0);
-        return on.front() * axles.getFirst().behind() + (1 - on.front()) * others;
+        return axle == 0 ? on.front() : (1 - on.front()) * large(axles.get(axle)) / axles.stream().skip(1).mapToDouble(
+                this::large).sum();
+    }
+
+    private double large(final Axle axle) {
+        return axle.tyre().radius() * axle.tyre().width() * axle.across().size();
+    }
+
+    /** Where its middle of mass is, for its axles to share its weight as they do, by where each of them {@code is}. */
+    private double shared(final ToDoubleFunction<Axle> is) {
+        double all = 0;
+        for (int axle = 0; axle < on.axles().size(); axle++) {
+            all += carries(axle) * is.applyAsDouble(on.axles().get(axle));
+        }
+        return all;
     }
 
     private Spot turning(final Spot size) {
@@ -90,8 +108,7 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power) {
         final double each = wheels > 1 ? 2.0 / wheels : 1;
         final double radius = axle.tyre().radius();
         final boolean front = number == 0;
-        final double carries = front ? on.front() : (1 - on.front()) / (on.axles().size() - 1);
-        final double usual = sheet.weight().mass() * G * carries / wheels;
+        final double usual = sheet.weight().mass() * G * carries(number) / wheels;
         final Springs springs = axle.springs();
         final double rate = springs.rate() * each;
         final double bias = on.handling().bias();
@@ -103,6 +120,7 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power) {
                 track > 0 ? springs.bar() / (track * track) * each : 0, 2 * on.handling().damped() * Math.sqrt(rate
                         * usual / G), springs.up(), springs.down(), axle.lock(), axle.driven(), brakes * on.handling()
                                 .stops() * weight, front ? 0 : HANDBRAKE * G * weight / (on.axles().size() - 1),
-                first + wheels - 1 - wheel);
+                first + wheels - 1 - wheel, springs.hung() == Springs.Hung.ROCKING && wheels > 1,
+                on.leaning().isPresent());
     }
 }

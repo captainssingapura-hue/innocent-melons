@@ -19,14 +19,16 @@ import melons.innocent.core.offroad.Why;
  * @param camera the camera following the car
  * @param foot   the ground under it
  * @param motion how it moves
- * @param car    the car on the card, once it is put there
+ * @param cars   the cars on the card, once there is one
+ * @param car    which of them it is
  * @param it     the car as it is drawn
+ * @param seated whether it is seen from its driver's seat
  * @param now    the car at its last step
  * @param drive  its engine, for what it reads
  * @param why    what its engine worked out at that step
  */
-record RoughPicture(Camera camera, Vec3 foot, Optional<Motion> motion, Optional<RoughSeen> car, RoughShown it,
-                    Rough now, Drive drive, Why why) implements Pictured {
+record RoughPicture(Camera camera, Vec3 foot, Optional<Motion> motion, Optional<OnCard> cars, Driveable car,
+                    RoughShown it, boolean seated, Rough now, Drive drive, Why why) implements Pictured {
 
     @Override
     public List<Courier.Placed> figures() {
@@ -40,7 +42,7 @@ record RoughPicture(Camera camera, Vec3 foot, Optional<Motion> motion, Optional<
 
     @Override
     public void drawn(final Pass pass, final Camera camera) {
-        car.ifPresent(drawn -> drawn.drawn(pass, camera, it));
+        cars.ifPresent(all -> all.drawn(car, pass, camera, it, seated));
     }
 
     @Override

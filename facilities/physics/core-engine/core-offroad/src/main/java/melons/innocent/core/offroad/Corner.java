@@ -22,14 +22,17 @@ import melons.innocent.core.motion.Spot;
  * @param braked  how hard its brake holds, full on, in newton metres
  * @param held    and the handbrake
  * @param other   which wheel is opposite; its own number, where none is
+ * @param rocks   whether the two are on a beam that rocks about its middle, so that one falls as the other rises
+ * @param rounded whether its tyre is round across, to roll on as it leans, and not flat
  */
 public record Corner(Spot at, double radius, double width, double heavy, double usual, double rate, double tilting,
                      double bar, double damped, double up, double down, double lock, boolean driven, double braked,
-                     double held, int other) {
+                     double held, int other, boolean rocks, boolean rounded) {
 
     /** How far a tyre is pressed in standing, as a share of its radius; how well it is damped of itself. */
     private static final double PRESSED = 0.04;
     private static final double TYRE_DAMPED = 0.15;
+    private static final double G = 9.81;
     /** How much of a wheel's weight is out at its rim. */
     private static final double RIM = 0.7;
     /** How long the part of a tyre on the ground is, as a share of its radius. */
@@ -40,9 +43,12 @@ public record Corner(Spot at, double radius, double width, double heavy, double 
         return usual / (PRESSED * radius);
     }
 
-    /** How hard its tyre is damped, for each metre a second. */
+    /**
+     * How hard its tyre is damped, for each metre a second: for the wheel, which goes up and down on it by itself;
+     * where no spring is between them, for all of the vehicle that it carries.
+     */
     double tyreDamped() {
-        return 2 * TYRE_DAMPED * Math.sqrt(stiff() * heavy);
+        return 2 * TYRE_DAMPED * Math.sqrt(stiff() * (rate > 0 ? heavy : usual / G));
     }
 
     /** How far it reaches with nothing on it. */

@@ -175,7 +175,7 @@ public final class Walk {
 
     /** Its own window. */
     private Console window(final Console.Subject subject) {
-        return new Shown(new Guide(subject.asked(), subject.card(), subject.keys(), subject.dials()), beside, subject
+        return new Shown(new Guide(subject), beside, subject
                 .arranged());
     }
 
@@ -239,7 +239,7 @@ public final class Walk {
             // a run nobody attends keeps the windows where they have always been, and as big
             arranged = new Arranged(!roaming.ends() && settle < 0, LEFT, TOP, BESIDE);
             try (Console console = opening.opened(new Console.Subject(asked, card.name(), roamer.keys(), place.dials(),
-                    arranged))) {
+                    roamer.panel(), arranged))) {
                 arranged.shown(window, desk);
                 final Picturing picturing = picturing(new Staged(place, cast, shadows, overlay, heavens, developing,
                         lamps));

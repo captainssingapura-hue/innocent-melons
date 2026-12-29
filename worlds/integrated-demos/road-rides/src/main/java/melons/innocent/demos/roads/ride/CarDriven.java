@@ -99,7 +99,7 @@ final class CarDriven implements Roaming {
         this.below = below;
         this.moving = new Moving(first.going().at(), first.going().heading());
         this.where = riding.at(first);
-        this.sound = new RideSound(new Voices(riding.car()));
+        this.sound = new RideSound(riding.car().voices());
         this.chasing = new Chasing(0, DOWN, riding.car().followed());
         this.chased = chasing;
     }

@@ -1,5 +1,6 @@
 package melons.innocent.grounds.works;
 
+import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.avatar.sim.Obstacles;
 import com.example.fxsuite.texture.materials.Surfaced;
 import com.example.fxsuite.vulkan.bake.Gallery;
@@ -33,6 +34,7 @@ import melons.innocent.grounds.walk.PoolsDrawn;
 import melons.innocent.grounds.walk.Called;
 import melons.innocent.grounds.walk.Meshed;
 import melons.innocent.grounds.walk.Standing;
+import melons.innocent.physics.existences.Conditions;
 import melons.innocent.towers.walk.TowersPlace;
 
 import java.util.ArrayList;
@@ -68,6 +70,8 @@ public final class WorksPlace implements Place {
     private final Touching touching = new Touches().table();
     /** Where the lead was last, once it has been anywhere. */
     private Optional<Spot> lead = Optional.empty();
+    /** What state its ground is in, by what whoever made it says. */
+    private Supplier<Node> state = Conditions.Dry::new;
     private LandPlace land;
     private PoolsDrawn pools;
     private HousesDrawn houses;
@@ -176,6 +180,12 @@ public final class WorksPlace implements Place {
         return true;
     }
 
+    /** Its ground in the state {@code now} says each time, and no longer dry: it, for its maker to hand on. */
+    public WorksPlace weathered(final Supplier<Node> now) {
+        state = now;
+        return this;
+    }
+
     @Override
     public String said() {
         return on() + land.said() + growth.said() + "\n" + gallery.said() + said + (rays() ? "\n" + sighted.said()
@@ -184,7 +194,7 @@ public final class WorksPlace implements Place {
 
     /** What the lead stands or drives on, and how that holds: lines of their own, once there is a lead. */
     private String on() {
-        return lead.map(at -> new Stood(setting.scene(), touching).at(at) + "\n").orElse("");
+        return lead.map(at -> new Stood(setting.scene(), touching, state.get()).at(at) + "\n").orElse("");
     }
 
     @Override

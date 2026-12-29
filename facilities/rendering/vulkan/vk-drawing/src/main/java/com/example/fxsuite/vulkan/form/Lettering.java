@@ -45,7 +45,8 @@ public record Lettering() {
                 Map.entry('-', "0333"), Map.entry('+', "0333 2125"), Map.entry('.', "2021"),
                 Map.entry(':', "2122 2425"), Map.entry('/', "0046"), Map.entry('|', "2026"),
                 Map.entry('<', "400346"), Map.entry('>', "004306"), Map.entry('[', "30101636"),
-                Map.entry(']', "10303616"), Map.entry('%', "0046 0516 3040"), Map.entry('*', "2636352526"));
+                Map.entry(']', "10303616"), Map.entry('%', "0046 0516 3040"), Map.entry('*', "2636352526"),
+                Map.entry('°', "1626241416"));
     }
 
     /** Whether there is a form for {@code letter}; a space is none, and needs none. */

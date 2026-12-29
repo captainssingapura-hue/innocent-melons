@@ -37,6 +37,8 @@
         <module>ao-tai-road</module>
         <!-- Roads of every kind, on land that is level everywhere. -->
         <module>test-roads</module>
+        <!-- Hills round a level field, for driving where no road is. -->
+        <module>off-road-park</module>
     </modules>
 
     <dependencyManagement>

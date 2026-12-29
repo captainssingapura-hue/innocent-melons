@@ -4,6 +4,7 @@ import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.grounds.roads.LaidJunction;
 import melons.innocent.grounds.roads.LaidMap;
+import melons.innocent.grounds.roads.Surfacing;
 import melons.innocent.grounds.works.under.Earthwork;
 import melons.innocent.grounds.works.under.Formation;
 import melons.innocent.grounds.works.under.Part;
@@ -19,8 +20,10 @@ import melons.innocent.road.sections.MapWorks;
 import melons.innocent.road.sections.RoadMap;
 import melons.innocent.road.sections.Section;
 import melons.innocent.road.sections.dressing.Dressing;
+import melons.innocent.road.spec.Requirement;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -29,12 +32,14 @@ import java.util.stream.Stream;
  * goes on alike is gone along as one, whatever sections it is of, and divided only where something else is to be under
  * it. Each has the land as the roads under it leave it, and keeps its banks and its piers off them.
  *
- * @param map   the roads
- * @param usual what a section has besides its pavement where nobody says
- * @param land  the land as it lies
- * @param datum how high over the sea the land's height of nothing is, in centimetres
+ * @param map      the roads
+ * @param usual    what a section has besides its pavement where nobody says
+ * @param land     the land as it lies
+ * @param datum    how high over the sea the land's height of nothing is, in centimetres
+ * @param surfaced what a road of a class is surfaced with, where that is not asphalt
  */
-public record RoadGroundworks(RoadMap map, Dressing usual, Relief land, double datum) {
+public record RoadGroundworks(RoadMap map, Dressing usual, Relief land, double datum,
+                              Map<Requirement, Surfacing> surfaced) {
 
     /** A round tunnel: how wide from its middle, how high that is, how thick its concrete, and its box's roof. */
     private static final double WIDE = 5;
@@ -43,12 +48,21 @@ public record RoadGroundworks(RoadMap map, Dressing usual, Relief land, double d
     private static final double MOUTH = 5.7;
     private static final Sides.Side ANY = new Sides.Side(1, 1);
 
+    public RoadGroundworks {
+        surfaced = Map.copyOf(surfaced);
+    }
+
+    /** For roads all of asphalt. */
+    public RoadGroundworks(final RoadMap map, final Dressing usual, final Relief land, final double datum) {
+        this(map, usual, land, datum, Map.of());
+    }
+
     /** All of them, in the order the network is gone along. */
     public List<Supporting> found() {
         final MapWorks works = new MapWorks(map);
         final List<Chain> chains = new Chains(works).all();
         final Others others = new Others(works, tunnels(chains), land, datum);
-        final LaidMap laid = new LaidMap(map, List.of(), usual, datum);
+        final LaidMap laid = new LaidMap(map, List.of(), usual, datum, surfaced);
         return Stream.concat(chains.parallelStream().flatMap(chain -> under(chain, others, laid)
                 .stream()), map.sections().parallelStream().map(one -> one.section()).filter(
                         JunctionSection.class::isInstance).map(one -> formed((JunctionSection) one, others))).toList();

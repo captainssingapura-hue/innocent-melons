@@ -30,7 +30,7 @@ record Heavy() {
                 new Axle(4.6, 1.84, tyre, back).twinned(TWIN).driven(true),
                 new Axle(5.95, 1.84, tyre, back).twinned(TWIN).driven(true)), 0.45,
                 new Handling(0.7, 0.1, 0.6, 6.5, 0.5, 2, 6, 0.25), true),
-                Optional.of(new Power(300_000, 2.5, 6, 0.007)), List.of(
+                Optional.of(new Power(300_000, 2.5, 6, 0.007).upTo(25)), List.of(
                         new Block(Block.Sort.UNDER, "frame", 0.9, 0.62, 1.1, -7.6, -0.7),
                         new Block(Block.Sort.CABIN, "cab", 2.5, 0.5, 2.95, -0.7, 1.4),
                         new Block(Block.Sort.LOAD, "body", 2.5, 1.1, 3.4, -7.8, -0.85)));
@@ -44,7 +44,7 @@ record Heavy() {
                         .steered(Math.toRadians(52)),
                 new Axle(5.9, 1.86, tyre, new Springs(Springs.Hung.TOGETHER, 280_000, 80_000, 0.08, 0.08))
                         .twinned(TWIN).driven(false)), 0.35, new Handling(0.75, 0.1, 0.6, 7, 0.6, 2, 6, 0.25), false),
-                Optional.of(new Power(210_000, 1.8, 6.5, 0.007)), List.of(
+                Optional.of(new Power(210_000, 1.8, 6.5, 0.007).upTo(22)), List.of(
                         new Block(Block.Sort.BODY, "body", 2.55, 0.32, 1.2, -9.3, 2.7),
                         new Block(Block.Sort.CABIN, "saloon", 2.5, 1.2, 2.8, -9.2, 2.6),
                         new Block(Block.Sort.UNDER, "roof", 2.55, 2.8, 3.05, -9.3, 2.7)));

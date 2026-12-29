@@ -51,6 +51,8 @@
         <module>road-rides</module>
         <module>the-ao-tai-ride</module>
         <module>the-test-ride</module>
+        <!-- Land made for the off-road engine, driven over. -->
+        <module>the-off-road-park</module>
     </modules>
 
     <dependencyManagement>

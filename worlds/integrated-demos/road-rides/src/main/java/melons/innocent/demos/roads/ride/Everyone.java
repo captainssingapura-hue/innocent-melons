@@ -54,7 +54,7 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
     /** With all three machines. */
     Everyone(final Riding riding, final Aboard aboard, final Below below, final InScene setting, final Engines engines,
              final Optional<SelfDrawn> drawn, final Set<String> bears) {
-        this(riding, aboard, below, setting, engines, drawn, Set.of(Machine.values()), bears);
+        this(riding, aboard, below, setting, engines, drawn, new Machines().onRoads(), bears);
     }
 
     @Override
@@ -78,6 +78,8 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
             // the last, for the glass it has: see how they are drawn
             case SALOON -> car("THE SALOON", new CarRiding(riding.road(), riding.read(), new GlmCar(true)), along
                     + SALOON, relay);
+            case TRUCK, BUS, FARM_TRACTOR, QUAD, SIDECAR -> throw new IllegalArgumentException(one.called()
+                    + " is on no road");
         }).toList();
         final Vec3 feet = motorcycle.beside(0);
         // its jets as fast as any walk's flight: slower than that it flew slower than it runs

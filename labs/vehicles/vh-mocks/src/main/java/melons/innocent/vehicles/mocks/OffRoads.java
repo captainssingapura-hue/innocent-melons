@@ -24,7 +24,8 @@ record OffRoads() {
                         .driven(false).steered(Math.toRadians(52)),
                 new Axle(2.7, 1.85, new Tyre(0.9, 0.58), new Springs(Springs.Hung.FIXED, 0, 0, 0, 0)).driven(true)),
                 0.4, new Handling(0.8, 0.05, 0.4, 5, 0.3, 2, 6, 0.2), true, Optional.empty(),
-                List.of(new Hitch(3.45, 0.55, true))), Optional.of(new Power(110_000, 2, 4, 0.03)), List.of(
+                List.of(new Hitch(3.45, 0.55, true))), Optional.of(new Power(110_000, 2, 4, 0.03).upTo(14)),
+                List.of(
                         new Block(Block.Sort.UNDER, "underneath", 0.62, 0.5, 0.95, -3.35, 0.5),
                         new Block(Block.Sort.BODY, "bonnet", 0.85, 0.95, 1.75, -1.55, 0.8),
                         new Block(Block.Sort.CABIN, "cab", 1.25, 0.95, 2.85, -3.15, -1.55)));
@@ -37,7 +38,7 @@ record OffRoads() {
                 new Axle(0, 0.92, tyre, new Springs(Springs.Hung.APART, 11_000, 0, 0.11, 0.09)).driven(true)
                         .steered(Math.toRadians(38)),
                 new Axle(1.28, 0.9, tyre, new Springs(Springs.Hung.APART, 13_000, 900, 0.12, 0.1)).driven(true)),
-                0.48, new Handling(0.8, 7), true), Optional.of(new Power(33_000, 5, 0.9, 0.03)), List.of(
+                0.48, new Handling(0.8, 7), true), Optional.of(new Power(33_000, 5, 0.9, 0.03).upTo(30)), List.of(
                         new Block(Block.Sort.UNDER, "underneath", 0.4, 0.28, 0.62, -1.4, 0.2),
                         new Block(Block.Sort.BODY, "body", 1.1, 0.62, 0.86, -1.7, 0.42),
                         new Block(Block.Sort.UNDER, "bars", 0.8, 1.02, 1.14, -0.45, -0.28),
