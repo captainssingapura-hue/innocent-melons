@@ -10,7 +10,6 @@ import melons.innocent.grounds.works.Laying;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 /**
  * The off-road park's land, 3.2 km square: a level field in its middle, 600 m across; round that hills, the
@@ -122,15 +121,18 @@ public record ParkLand(Pieces pieces, Levelled levelled) implements Heights {
                 - CM) - high(across, along + CM)).unit());
     }
 
-    /** What is built on it and dug in it: its pieces, its tracks, and the fence round it. */
+    /** What is built on it and dug in it: its pieces, its tracks with what stands over one, and the fence round it. */
     public List<Laying> laid() {
-        return Stream.of(pieces.laid(), tracks().stream().flatMap(track -> track.laid().laid().stream()).toList(),
-                fence()).flatMap(List::stream).toList();
+        final List<Laying> all = new ArrayList<>(pieces.laid());
+        tracks().forEach(track -> all.addAll(track.laid().laid()));
+        all.add(loop().banner());
+        all.addAll(fence());
+        return all;
     }
 
-    /** The course marked on it: round its oval. */
-    public Course course() {
-        return new Oval(relief(), datum()).course();
+    /** The courses marked on it: round its rally loop, and round its oval. */
+    public List<Course> courses() {
+        return List.of(loop().course(), oval().course());
     }
 
     /** The fence round it, in lengths. */
@@ -148,7 +150,15 @@ public record ParkLand(Pieces pieces, Levelled levelled) implements Heights {
 
     /** Its rally loop, and its oval. */
     List<Track> tracks() {
-        return List.of(new RallyLoop(relief(), datum()).track(), new Oval(relief(), datum()).track());
+        return List.of(loop().track(), oval().track());
+    }
+
+    private RallyLoop loop() {
+        return new RallyLoop(relief(), datum());
+    }
+
+    private Oval oval() {
+        return new Oval(relief(), datum());
     }
 
     /** It, as a map is made of it. */

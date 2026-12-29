@@ -56,7 +56,7 @@ final class RoughDriven implements Roaming {
     private final RideSound sound;
     private SetDown begins;
     private InHand hand;
-    private Optional<Laps> laps;
+    private Timed laps;
     private Rough now;
     private Rough before;
     private Running running;
@@ -77,7 +77,7 @@ final class RoughDriven implements Roaming {
         this.begins = begins;
         this.controls = controls;
         this.hand = new InHand(begins.car());
-        this.laps = begins.course().map(Laps::new);
+        this.laps = new Timed(begins.courses());
         this.now = begins.first();
         this.before = now;
         this.running = new Running(now, begins.car().drive());
@@ -112,7 +112,7 @@ final class RoughDriven implements Roaming {
         final var next = engine.simulated(now.in(begins.around().of(now, tick.seconds())), tick, List.of(keys.asked(
                 now)));
         now = next.state();
-        laps = laps.map(all -> all.stepped(before.nought(), now.nought(), tick.seconds()));
+        laps = laps.stepped(before.nought(), now.nought(), tick.seconds());
         why = next.why();
         running = running.stepped(now, tick.seconds());
         sound.stepped(running, tick);
@@ -132,7 +132,7 @@ final class RoughDriven implements Roaming {
     /** It where {@code pressed} would have it set down; where it is, where nothing is asked. */
     private Rough set(final List<String> pressed) {
         if (pressed.contains("B") || pressed.contains("N")) {
-            laps = laps.map(Laps::broken);
+            laps = laps.broken();
         }
         return pressed.contains("B") ? begins.first() : pressed.contains("N") ? begins.nearest(now) : pressed.contains(
                 "R") ? begins.upright(now) : now;
@@ -143,7 +143,7 @@ final class RoughDriven implements Roaming {
         begins = begins.of(other);
         hand = new InHand(other);
         // how long one took is not told of another
-        laps = begins.course().map(Laps::new);
+        laps = new Timed(begins.courses());
         now = begins.instead(now);
         keys = new RoughKeys();
         running = new Running(now, other.drive());
@@ -255,14 +255,14 @@ final class RoughDriven implements Roaming {
 
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
-        new RoughReadout().drawn(pass, over, now, running.drive(), why, looking.view(), laps);
+        new RoughReadout().drawn(pass, over, now, running.drive(), why, looking.view(), laps.shown());
     }
 
     /** What a picture reads of the drive as a value: the camera and all it asks of what lies below, asked now. */
     @Override
     public Optional<Pictured> pictured(final double blend) {
         return Optional.of(new RoughPicture(camera(blend), foot(blend), motion(), seen, hand.car(), shown(blend),
-                looking.view(), now, running.drive(), why, laps));
+                looking.view(), now, running.drive(), why, laps.shown()));
     }
 
     @Override

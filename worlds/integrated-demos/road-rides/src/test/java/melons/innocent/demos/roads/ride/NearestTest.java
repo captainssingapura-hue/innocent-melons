@@ -15,7 +15,7 @@ import melons.innocent.core.scene.Scene;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -100,7 +100,7 @@ class NearestTest {
     void begunOverALakeItIsSetOnTheShoreWithNoWaterOnItsWay() {
         // a lake that goes on for 300 m ahead of it and behind, its bed as level as its shore
         final SetDown over = new SetDown(quad, new Frame(new Spot(0, 6_000, 0)), false, down(quad, new Scene(), (x,
-                z) -> 0).around(), (x, z) -> 0, (across, along) -> Math.abs(along) < 30_000, Optional.empty());
+                z) -> 0).around(), (x, z) -> 0, (across, along) -> Math.abs(along) < 30_000, List.of());
         final Rough there = over.drivable().first();
         assertTrue(Math.abs(there.nought().along()) > 300 && off(there) < 600, () -> "at " + there.nought());
         assertEquals(0, there.nought().up(), 0.3);

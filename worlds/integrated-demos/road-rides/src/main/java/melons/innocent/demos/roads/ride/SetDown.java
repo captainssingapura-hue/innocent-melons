@@ -28,10 +28,10 @@ import java.util.OptionalDouble;
  * @param around what is round it
  * @param below  what lies below any spot
  * @param wet    where there is water, which it is not set down in
- * @param course the course to be gone round there, if there is one
+ * @param courses the courses to be gone round there
  */
 record SetDown(Driveable car, Frame from, boolean lies, Around around, Below below, Wet wet,
-               Optional<Course> course) {
+               List<Course> courses) {
 
     private static final double CM = 100;
     /** How far over what is under it a car is set down, in metres; how high over it what that is is looked for. */
@@ -48,12 +48,12 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
 
     /** Where there is no water. */
     SetDown(final Driveable car, final Frame from, final boolean lies, final Around around, final Below below) {
-        this(car, from, lies, around, below, (across, along) -> false, Optional.empty());
+        this(car, from, lies, around, below, (across, along) -> false, List.of());
     }
 
     /** The same with {@code other} in the car's place. */
     SetDown of(final Driveable other) {
-        return new SetDown(other, from, lies, around, below, wet, course);
+        return new SetDown(other, from, lies, around, below, wet, courses);
     }
 
     /**
@@ -65,7 +65,7 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
         final Spot ahead = from.turned().turned(new Spot(0, 0, 1));
         final Rough here = stood(build, from.at().times(1 / CM), ahead, from.at().up() / CM + FROM);
         return new Nearest(this, FAR).to(here, build).map(there -> new SetDown(car, new Frame(there.nought().times(CM),
-                there.moves().turned()), true, around, below, wet, course)).orElse(this);
+                there.moves().turned()), true, around, below, wet, courses)).orElse(this);
     }
 
     /**

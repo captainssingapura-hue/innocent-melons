@@ -4,6 +4,7 @@ import com.example.fxsuite.texture.materials.Materials;
 
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.roads.Surfacing;
+import melons.innocent.grounds.works.Course;
 import melons.innocent.road.core.Crossfall;
 import melons.innocent.road.core.Curvature;
 import melons.innocent.road.core.Grade;
@@ -48,6 +49,12 @@ record RallyLoop(Relief land, double datum, List<Double> heights) implements Sca
     private static final double THICK = 35;
     /** For what speed its bends are eased into, in km/h: less than they are made for, so each comes up suddenly. */
     private static final double EASED = 20;
+    /** How far along it a lap begins, in metres; how many gates it has, and how far they reach beside it. */
+    private static final double LINE = 10;
+    private static final int GATES = 8;
+    private static final double BESIDE = 6;
+    /** How far beside it the posts stand of what is over it there, in metres. */
+    private static final double POSTS = 1.5;
 
     RallyLoop {
         heights = List.copyOf(heights);
@@ -108,6 +115,21 @@ record RallyLoop(Relief land, double datum, List<Double> heights) implements Sca
             met.add(new Profile.Met(length * k / (heights.size() - 1), heights.get(k) * METRE));
         }
         return met;
+    }
+
+    /** It as a course: a slide a little way off it anywhere is still through its gates. */
+    Course course() {
+        return gates(GATES, BESIDE);
+    }
+
+    /** What stands over it where a lap begins: gravel cannot be painted. */
+    Banner banner() {
+        final Course.Gate line = gates(1, POSTS).gates().getFirst();
+        return new Banner("the line of " + NAME, line.left(), line.right());
+    }
+
+    private Course gates(final int many, final double beside) {
+        return new Gates(trace().whole(), datum, LINE, many, beside, beside).course();
     }
 
     /** It on the land. */

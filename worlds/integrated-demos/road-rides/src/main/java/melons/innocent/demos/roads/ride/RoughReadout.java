@@ -19,8 +19,8 @@ import java.util.Optional;
  * What the driver of a car off the road reads, over the picture low on its left on a shade: how fast it goes, its gear
  * and revs; how steeply it climbs, and leans to its right; how well its tyres hold on what they are on; whether it
  * scrapes on anything; and what each of its wheels carries, as a bar each, amber where its tyre slides. Along the top,
- * which key does what; and under that on the right, on a course, how long its lap goes on for, the last one and the
- * best.
+ * which key does what; and under that on the right, on a course, which that is, how long its lap goes on for, the
+ * last one and the best.
  */
 record RoughReadout() {
 
@@ -65,7 +65,9 @@ record RoughReadout() {
         final double left = over.aspect() - 0.06 - 0.95;
         final double top = 0.74;
         final List<String> gone = laps.gone();
-        over.shade(pass, left - 0.03, top - 0.03 - gone.size() * LINE, over.aspect() - 0.04, top + LINE + 0.02);
+        over.shade(pass, left - 0.03, top - 0.03 - gone.size() * LINE, over.aspect() - 0.04, top + 2 * LINE + 0.02);
+        over.text(pass, laps.course().name().toUpperCase(Locale.ROOT), left, top + LINE + 0.01, LETTER * 0.8, light
+                .times(0.7));
         over.text(pass, laps.now().toUpperCase(Locale.ROOT), left, top, LETTER * 1.2, light);
         for (int k = 0; k < gone.size(); k++) {
             over.text(pass, gone.get(k).toUpperCase(Locale.ROOT), left, top - (k + 1) * LINE, LETTER, light);

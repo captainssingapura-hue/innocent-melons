@@ -46,7 +46,7 @@ final class Controls {
     private Stops stops = new Stops();
 
     /** How the car stands, what its engine does, how it last stopped, where it is seen from, and its laps. */
-    private record Reads(Rough car, Drive drive, Stops stops, View view, Optional<Laps> laps) {
+    private record Reads(Rough car, Drive drive, Stops stops, View view, Timed laps) {
     }
 
     /** Of the vehicle {@code garage} has driven to begin with, any other of its to be chosen. */
@@ -100,8 +100,8 @@ final class Controls {
         return other;
     }
 
-    /** Told how the car stands after a step, where it is seen from, and its laps where there is a course. */
-    void told(final Rough car, final Drive drive, final View view, final Optional<Laps> laps) {
+    /** Told how the car stands after a step, where it is seen from, and its laps round each course there is. */
+    void told(final Rough car, final Drive drive, final View view, final Timed laps) {
         stops = stops.stepped(car);
         now.set(Optional.of(new Reads(car, drive, stops, view, laps)));
     }
@@ -121,10 +121,7 @@ final class Controls {
                 String.format(Locale.ROOT, "Tyres hold %.0f%% of what they do on dry asphalt", 100 * down.stream()
                         .mapToDouble(wheel -> wheel.hold().grip()).average().orElse(0)),
                 "Seen " + reads.view().said().toLowerCase(Locale.ROOT), reads.stops().said()));
-        reads.laps().ifPresent(laps -> {
-            lines.add("Round " + laps.course().name() + ": " + laps.now());
-            lines.addAll(laps.gone());
-        });
+        lines.addAll(reads.laps().said());
         return lines;
     }
 }
