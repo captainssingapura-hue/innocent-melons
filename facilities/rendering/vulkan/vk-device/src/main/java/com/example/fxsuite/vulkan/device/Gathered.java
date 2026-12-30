@@ -49,11 +49,11 @@ final class Gathered {
 
     /**
      * {@code mesh} added once for each of {@code copies}, each standing where {@code placed} says the whole does,
-     * after its copy has taken it there: read as a look laid out by {@code laid} is told. Its groups answer a ray as
-     * {@code groups} say, one to each, in order: the colour and glow of the look each is drawn with, each scaled by
-     * the colour that group is told.
+     * after its copy has taken it there, as {@code copies} says in rows ({@link Rows}): read as a look laid
+     * out by {@code laid} is told. Its groups answer a ray as {@code groups} say, one to each, in order: the colour and
+     * glow of the look each is drawn with, each scaled by the colour that group is told.
      */
-    void stood(final Laid laid, final Sent mesh, final Filling placed, final List<Filling> copies,
+    void stood(final Laid laid, final Sent mesh, final Filling placed, final List<double[]> copies,
                final List<Answered> groups) {
         if (!placed.layout().equals(laid.draw())) {
             throw new IllegalArgumentException("a thing is told what is laid out as " + laid.draw() + ", not as "
@@ -65,7 +65,7 @@ final class Gathered {
         }
         final Structured solid = mesh.solid().orElseThrow(() -> new IllegalStateException(
                 "the mesh was not kept for rays to be asked of"));
-        final double[] whole = matrix(placed.filled(), placed.layout().blockAt(laid.stands()));
+        final double[] whole = new Rows().of(placed.filled(), placed.layout().blockAt(laid.stands()));
         final int first = filled / 2;
         if (first > MOST) {
             throw new IllegalStateException("more groups stand than twenty-four bits can count");
@@ -76,8 +76,8 @@ final class Gathered {
             final ByteBuffer bytes = told.filled();
             added(tinted(group.drawing().answers(), bytes, at), tinted(group.drawing().glows(), bytes, at));
         }
-        for (final Filling copy : copies) {
-            final double[] each = matrix(copy.filled(), 0);
+        final long kept = solid.address();
+        for (final double[] each : copies) {
             final float[] rows = new float[ROWS * ACROSS];
             for (int row = 0; row < ROWS; row++) {
                 for (int across = 0; across < ACROSS; across++) {
@@ -88,7 +88,7 @@ final class Gathered {
                     rows[row * ACROSS + across] = (float) sum;
                 }
             }
-            all.add(new Stood(solid.address(), rows, first));
+            all.add(new Stood(kept, rows, first));
         }
     }
 
@@ -113,17 +113,6 @@ final class Gathered {
             all = all << 8 | (int) scaled;
         }
         return all | answers & 0xff000000;
-    }
-
-    /** The matrix told from {@code at} on in {@code told}, a column at a time: as rows, four numbers to a row. */
-    private double[] matrix(final ByteBuffer told, final int at) {
-        final double[] rows = new double[ACROSS * ACROSS];
-        for (int row = 0; row < ACROSS; row++) {
-            for (int across = 0; across < ACROSS; across++) {
-                rows[row * ACROSS + across] = told.getFloat(at + Float.BYTES * (across * ACROSS + row));
-            }
-        }
-        return rows;
     }
 
     /** How many things were gathered. */

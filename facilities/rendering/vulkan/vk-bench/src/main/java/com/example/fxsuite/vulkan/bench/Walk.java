@@ -298,7 +298,7 @@ public final class Walk {
                  Encoder encoder = filming.encoder(film, ffmpeg)) {
                 carded.roaming().inTheWay(place.inTheWay());
                 // a film is made on one thread, at its own time: nothing steps the run while a frame reads it
-                filming.filmed(card, roaming, encoder, (target, camera, blend) -> {
+                filming.filmed(card, roaming, encoder, (target, camera, blend, time) -> {
                     settling.settled(camera);
                     picturing.frame(target, roaming, new Asking(roaming, blend), camera, 1 / filming.rate(),
                             new Unheld(), false);

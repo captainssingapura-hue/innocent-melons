@@ -1,6 +1,7 @@
 package com.example.fxsuite.vulkan.bench;
 
 import com.example.fxsuite.vulkan.bench.film.Encoder;
+import com.example.fxsuite.vulkan.bench.film.Sampling;
 import com.example.fxsuite.vulkan.bench.film.Shots;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
@@ -25,15 +26,19 @@ import java.util.function.BooleanSupplier;
  * @param height and high
  * @param shots  where its camera is
  * @param over   how many times as wide and as high as that each frame is drawn, to be made smooth of
+ * @param sampling how many times over each frame is made, the run going on between them while the shutter is open
  */
-public record Filming(double rate, int width, int height, Shots shots, int over) {
+public record Filming(double rate, int width, int height, Shots shots, int over, Sampling sampling) {
 
     /** From how far over a camera what is under it is sought: a little, or one just under the ground finds none. */
     private static final double ABOVE = 100;
 
-    /** How a frame is drawn: on {@code target}, as {@code camera} sees it, everyone {@code blend} of the way on. */
+    /**
+     * How a frame is drawn: on {@code target}, as {@code camera} sees it, everyone {@code blend} of the way on, for the
+     * {@code time}th time, from nothing, of those it is made.
+     */
     public interface Drawing {
-        void drawn(Target target, Camera camera, double blend);
+        void drawn(Target target, Camera camera, double blend, int time);
     }
 
     public Filming {
@@ -42,9 +47,9 @@ public record Filming(double rate, int width, int height, Shots shots, int over)
         }
     }
 
-    /** Each frame drawn as large as it is. */
+    /** Each frame drawn once, as large as it is. */
     public Filming(final double rate, final int width, final int height, final Shots shots) {
-        this(rate, width, height, shots, 1);
+        this(rate, width, height, shots, 1, new Sampling());
     }
 
     /** The encoder for a film made in {@code film} by the FFmpeg that {@code ffmpeg} names. */
@@ -71,7 +76,11 @@ public record Filming(double rate, int width, int height, Shots shots, int over)
             double blend = 1;
             long frame = 0;
             while (true) {
-                drawing.drawn(canvas, camera(ending, frame / rate, roaming, blend), blend);
+                for (int time = 0; time < sampling.times(); time++) {
+                    blend = time == 0 ? blend : gone(roaming, sampling.apart() / rate, blend);
+                    drawing.drawn(canvas, camera(ending, (frame + time * sampling.apart()) / rate, roaming, blend),
+                            blend, time);
+                }
                 encoder.frame(canvas.pixels());
                 final List<String> said = card.heard();
                 if (!said.isEmpty()) {
@@ -84,11 +93,20 @@ public record Filming(double rate, int width, int height, Shots shots, int over)
                 if (!going.getAsBoolean()) {
                     return false;
                 }
-                blend = roaming.stepped(1 / rate);
-                // what the run puts on the card as it goes, put there between frames, as its steps once did
-                roaming.readied();
+                blend = gone(roaming, (1 - (sampling.times() - 1) * sampling.apart()) / rate, blend);
             }
         }
+    }
+
+    /** {@code roaming} gone on for {@code seconds}, how far on it is then; where it is over, it stays where it was. */
+    private double gone(final Roaming roaming, final double seconds, final double blend) {
+        if (roaming.over()) {
+            return blend;
+        }
+        final double now = roaming.stepped(seconds);
+        // what the run puts on the card as it goes, put there between frames, as its steps once did
+        roaming.readied();
+        return now;
     }
 
     /** Where {@code roaming} is seen from {@code at} seconds on; it told whether that is from outside. */

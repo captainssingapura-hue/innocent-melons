@@ -147,7 +147,7 @@ public final class Pass {
         }
         if (gathered.isPresent()) {
             if (copies.stands() && mesh.solid().isPresent()) {
-                gathered.get().stood(drawing.laid(), mesh, placed, copies.each(), Collections.nCopies(mesh.groups(),
+                gathered.get().stood(drawing.laid(), mesh, placed, copies.rows(), Collections.nCopies(mesh.groups(),
                         new Answered(drawing, placed)));
             }
             return;
@@ -207,7 +207,7 @@ public final class Pass {
      * of {@code copies}, or a mesh not kept for rays, stands for none.
      */
     public void stood(final Sent mesh, final Filling placed, final List<Answered> groups, final Copies copies) {
-        kept(mesh, placed, groups, copies, copies.each());
+        kept(mesh, placed, groups, copies, copies.rows());
     }
 
     /**
@@ -216,11 +216,11 @@ public final class Pass {
      */
     public void stood(final Sent mesh, final Filling placed, final List<Answered> groups, final Copies copies,
                       final List<Integer> which) {
-        kept(mesh, placed, groups, copies, copies.of(which));
+        kept(mesh, placed, groups, copies, copies.rows(which));
     }
 
     private void kept(final Sent mesh, final Filling placed, final List<Answered> groups, final Copies copies,
-                      final List<Filling> each) {
+                      final List<double[]> each) {
         if (ended) {
             throw new IllegalStateException("drawing on this picture has ended, and nothing more is drawn on it");
         }
@@ -256,7 +256,7 @@ public final class Pass {
         this.behind = now;
     }
 
-    /** Whether nothing in that box can be seen in this picture: it need not be drawn. No, for all it was not told of. */
+    /** Whether nothing in that box can be seen in this picture: it need not be drawn. No, for what it was not told. */
     public boolean hides(final Vec3 least, final Vec3 most) {
         return behind.hides(least, most);
     }

@@ -2,11 +2,14 @@ package com.example.fxsuite.vulkan.bench;
 
 import com.example.fxsuite.avatar.sim.Clock;
 import com.example.fxsuite.vulkan.bench.film.Encoder;
+import com.example.fxsuite.vulkan.bench.film.Sampling;
 import com.example.fxsuite.vulkan.bench.film.Soundtrack;
 import com.example.fxsuite.vulkan.bench.play.Replayed;
 import com.example.fxsuite.vulkan.bench.play.Take;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.shade.Laid;
+import com.example.fxsuite.vulkan.space.Vec3;
+import com.example.fxsuite.vulkan.view.Camera;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -116,15 +119,32 @@ record Filmmaking(Card card, Laid laid, Under picturing, Roamer roamer) {
         final double away = Math.clamp(roaming.camera(1).eye().minus(roaming.head(1)).length() / METRE, NEAREST,
                 FURTHEST);
         final Filming filming = new Filming(film.rate(), film.width(), film.height(), film.angles().shots(seconds,
-                away), film.finely() ? 2 : 1);
+                away), film.over(), film.sampling());
         final Settling settling = new Settling(pictures.staged().place());
         try (Encoder encoder = filming.encoder(part, film.ffmpeg())) {
-            return filming.filmed(card, roaming, seconds, encoder, (target, camera, blend) -> {
-                settling.settled(camera);
-                pictures.frame(target, roaming, new Asking(roaming, blend), camera, 1 / film.rate(), new Unheld(),
-                        false);
+            return filming.filmed(card, roaming, seconds, encoder, (target, camera, blend, time) -> {
+                if (time == 0) {
+                    settling.settled(camera);
+                }
+                final Pictured now = new Asking(roaming, blend);
+                if (time == 0 && (!film.sampling().many() || encoder.frames() == 0)) {
+                    // made many times over too, the first is drawn once before: for how bright it is to be read
+                    pictures.frame(target, roaming, now, camera, 1 / film.rate(), new Unheld(), false);
+                }
+                if (film.sampling().many()) {
+                    pictures.taken(target, roaming, now, taking(film, camera, roaming.head(blend), time), 1 / film
+                            .rate());
+                }
             }, () -> making.goes(film, said(encoder.frames() / film.rate() / seconds)));
         }
+    }
+
+    /** How {@code film}'s picture seen by {@code camera} is made the {@code time}th time, {@code head} in focus. */
+    private Taking taking(final Filmed film, final Camera camera, final Vec3 head, final int time) {
+        final Sampling sampling = film.sampling();
+        final double focus = head.minus(camera.eye()).dot(camera.ahead());
+        return new Taking(camera, sampling.taken(camera, time, film.height(), focus), light -> light.sunTowards(sampling
+                .shining(light.sunTowards(), time)), time, sampling.times());
     }
 
     private String said(final double share) {
