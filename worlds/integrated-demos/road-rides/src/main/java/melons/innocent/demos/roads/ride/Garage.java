@@ -27,6 +27,12 @@ final class Garage {
         this.strips = new Strips();
     }
 
+    /** With none: whatever is there stands about, to be got into, where there are those {@code strips}. */
+    Garage(final Strips strips) {
+        this.first = 0;
+        this.strips = strips;
+    }
+
     /** The same where there are no strips. */
     Garage(final CarAsked asks) {
         this(asks, new Strips());

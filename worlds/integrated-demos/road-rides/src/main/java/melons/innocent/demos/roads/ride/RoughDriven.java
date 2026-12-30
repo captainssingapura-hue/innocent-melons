@@ -1,5 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.glm.bench.OnShow;
+import java.util.function.UnaryOperator;
 import com.example.fxsuite.avatar.sim.Clock;
 import com.example.fxsuite.avatar.sim.Obstacles;
 import com.example.fxsuite.vulkan.bench.Pictured;
@@ -39,16 +41,22 @@ final class RoughDriven implements Roaming {
     private static final double CM = 100;
     /** How often the run says what it is doing, where it is asked to, in steps. */
     private static final int SAYS = 60;
+    /** How long one of several is let come down on its wheels before anything goes on, in steps. */
+    private static final int SETTLES = 240;
 
     private final Source source;
-    private final Optional<Keeping> keeping;
+    private final Kept kept;
     private final Optional<Skies> skies;
     private final Controls controls;
     private final boolean says = Boolean.getBoolean("ride.log");
     private final Moving moving;
     private final Consumer<Rough> told;
+    /** What a step is made of what the console asks. */
+    private final UnaryOperator<Step> asked;
     private final RideSound sound;
     private SetDown begins;
+    /** Whether nobody is in it. */
+    private boolean empty;
     /** Whether it is seen from outside whichever view it has, by a film's camera. */
     private boolean outside;
     private Timed laps;
@@ -63,8 +71,25 @@ final class RoughDriven implements Roaming {
     /** From where it {@code begins}, told by {@code source} and its {@code controls}; each step told {@code told}. */
     RoughDriven(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies,
                 final SetDown begins, final Controls controls, final Consumer<Rough> told) {
+        this(source, keeping, skies, begins, controls, told, controls::with);
+    }
+
+    /** One of several, whose steps are told what the console asks already, standing with nobody in it. */
+    RoughDriven(final Source source, final SetDown begins, final Controls controls) {
+        this(source, Optional.empty(), Optional.empty(), begins, controls, now -> { }, step -> step);
+        for (int each = 0; each < SETTLES; each++) {
+            now = now.settling(begins.around(), new Tick(each, Ridable.RATE));
+        }
+        before = now;
+        held(false, false);
+    }
+
+    private RoughDriven(final Source source, final Optional<Keeping> keeping, final Optional<Skies> skies,
+                        final SetDown begins, final Controls controls, final Consumer<Rough> told,
+                        final UnaryOperator<Step> asked) {
+        this.asked = asked;
         this.source = source;
-        this.keeping = keeping;
+        this.kept = new Kept(source, keeping);
         this.skies = skies;
         this.begins = begins;
         this.controls = controls;
@@ -88,7 +113,7 @@ final class RoughDriven implements Roaming {
         final Clock.Ticked ticked = clock.advance(seconds);
         clock = ticked.clock();
         for (int done = 0; done < ticked.steps() && !over(); done++) {
-            taken(controls.with(source.step(step + 1, ticked.steps() - done)));
+            taken(asked.apply(source.step(step + 1, ticked.steps() - done)));
         }
         return ticked.blend();
     }
@@ -137,21 +162,32 @@ final class RoughDriven implements Roaming {
     /** The step kept, and checked against one kept before. */
     private void kept(final Step step) {
         final Spot at = now.running().going().at();
-        final Where stood = new Where(at.across(), at.up(), at.along());
-        keeping.ifPresent(kept -> kept.kept(this.step, step, stood));
-        source.check(this.step).ifPresent(kept -> {
-            if (!kept.equals(stood)) {
-                throw new IllegalStateException("the replay has gone astray at step " + this.step + ": the car was at "
-                        + stood + ", and the kept run has it at " + kept + "; a rule has changed since");
-            }
-        });
+        kept.step(this.step, step, new Where(at.across(), at.up(), at.along()), "the car");
     }
 
-    private Driveable car() {
+    /** Whether anyone is in it from now on, and whether it is heard: left, it stands where it is. */
+    void held(final boolean in, final boolean heard) {
+        empty = !in;
+        before = now;
+        sound.heard(heard);
+    }
+
+    /** A step gone by with nobody in it. */
+    void rests() {
+        before = now;
+        now = now.left(new Tick(step, Ridable.RATE));
+    }
+
+    /** It as it goes. */
+    Underway goes() {
+        return now;
+    }
+
+    Driveable car() {
         return now.hand().car();
     }
 
-    private RoughShown shown(final double blend) {
+    RoughShown shown(final double blend) {
         return now.shown(before, blend);
     }
 
@@ -266,13 +302,26 @@ final class RoughDriven implements Roaming {
                 .view()));
     }
 
+    /** What is not seen through of it, and then what is. */
+    void solid(final Pass pass, final Camera camera, final double blend) {
+        seen.ifPresent(one -> one.solid(car(), pass, camera, shown(blend), seenIn()));
+    }
+
+    void seenThrough(final Pass pass, final Camera camera, final double blend) {
+        seen.ifPresent(one -> one.seenThrough(car(), pass, camera, shown(blend), seenIn()));
+    }
+
+    private OnShow seenIn() {
+        return empty ? car().empty() : !outside && looking.view().within() ? car().within() : car().shown();
+    }
+
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over, final double blend) {
         now.read(pass, over, looking.view(), laps.shown(), high());
     }
 
     /** How high it is over what is under it, in metres; asked only of what flies. */
-    private double high() {
+    double high() {
         final Spot at = now.it().nought().times(CM);
         return !now.flies() ? 0 : Math.max(0, at.up() - begins.seen().under(at.across(), at.along(), at.up()
                 + CM)) / CM;

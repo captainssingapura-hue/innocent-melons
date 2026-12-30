@@ -79,6 +79,11 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
         return new SetDown(other, from, lies, around, below, wet, courses, crowns);
     }
 
+    /** {@code other} begun at {@code there} instead, on whatever is there. */
+    SetDown at(final Driveable other, final Frame there) {
+        return new SetDown(other, there, false, around, below, wet, courses, crowns);
+    }
+
     /**
      * Beginning on the nearest spot to where this begins that it can be driven on from, looked for as far as a
      * walk's beginning in the air may be from any: this, where there is none.
@@ -93,10 +98,13 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
 
     /**
      * {@code now} set down on the nearest spot to where it is that it can be driven on from, heading as it heads; where
-     * it began, where there is none near.
+     * it began, where there is none near. A parked aeroplane, at the end of the nearest strip, if that is free.
      */
     Rough nearest(final Rough now) {
-        return new Nearest(this).to(now, build()).orElseGet(this::first);
+        final Build build = build();
+        return car.lines(now.nought()).map(end -> stood(build, end.at().times(1 / CM), end.turned().turned(new Spot(0,
+                0, 1)), end.at().up() / CM + FROM)).flatMap(there -> new Nearest(this).here(there, build)).or(() ->
+                        new Nearest(this).to(now, build)).orElseGet(this::first);
     }
 
     /** The car in {@code other}'s place, where it has room there; else on the nearest spot it can be driven from. */

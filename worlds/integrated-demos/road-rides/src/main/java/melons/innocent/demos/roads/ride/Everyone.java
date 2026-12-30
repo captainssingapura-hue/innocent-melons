@@ -80,7 +80,7 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
         final Balanced first = riding.first(along);
         final Ridden bike = new Ridden(relay, Optional.empty(), Optional.empty(), riding, aboard, first, now -> { },
                 below, inItsWay());
-        final Mount motorcycle = new Mount("THE MOTORCYCLE", bike, bike::now, BESIDE * CM, bike::held, bike
+        final Mount motorcycle = new RoadMount("THE MOTORCYCLE", bike, bike::now, BESIDE * CM, bike::held, bike
                 .filled());
         final List<Mount> mounts = Stream.of(Machine.values()).filter(there::contains).map(one -> switch (one) {
             case MOTORCYCLE -> motorcycle;
@@ -111,7 +111,7 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
         final Gripped first = riding.first(along, Math.max(0, lie.rightmost(reach) - IN));
         final CarDriven driven = new CarDriven(relay, Optional.empty(), Optional.empty(), riding, first, now -> { },
                 below, inItsWay());
-        return new Mount(name, driven, driven::now, (reach + OUT) * CM, driven::held, driven.filled());
+        return new RoadMount(name, driven, driven::now, (reach + OUT) * CM, driven::held, driven.filled());
     }
 
     /** What is in one machine's way: all of the scene but what bears it. */

@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.core.flying.Controls;
 import com.example.fxsuite.avatar.sim.Clock;
 import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.device.Pass;
@@ -42,6 +43,8 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
 
     /** Faster than this on the ground, in metres a second, it is rolling. */
     private static final double ROLLS = 0.3;
+    /** Slower than this, in turns a minute, its rotors stand. */
+    private static final double STANDS = 2;
     private static final double CM = 100;
 
     /** What a step holds for as long as its engine is not to run. */
@@ -69,6 +72,29 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
                 .seconds()), around.air(now.nought(), tick)).carrying(bears.slung().map(one -> one.in(around.beside(one
                         .moves(), one.asks(), tick.seconds())))), tick, told);
         return new Aloft(hand, stood, gone.state(), next, gone.why());
+    }
+
+    @Override
+    public Aloft settling(final Around around, final Tick tick) {
+        final Flying flying = new Flying(new Explaining(true));
+        final var gone = flying.simulated(now.in(around.round(now.moves(), flying.asks(now.craft()), tick.seconds())),
+                tick, shut());
+        return new Aloft(hand, stood, gone.state(), flier, why);
+    }
+
+    /** All let go and nothing running. */
+    private List<Event<Machine>> shut() {
+        return List.of(new melons.innocent.core.flying.Asked(), new Controls(), new Switched(false, List.of(), true));
+    }
+
+    /** Its engines shut down, its rotors turn on until they stand. */
+    @Override
+    public Aloft left(final Tick tick) {
+        if (now.rpm() < STANDS) {
+            return this;
+        }
+        final var gone = new Flying(new Explaining(true)).simulated(now, tick, shut());
+        return new Aloft(hand, stood, gone.state().held(now), flier, why);
     }
 
     /** It with what a step says is to hang under it, given that now if it was not before. */

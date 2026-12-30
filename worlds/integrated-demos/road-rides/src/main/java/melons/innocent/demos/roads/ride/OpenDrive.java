@@ -1,5 +1,9 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.stream.Stream;
+import java.util.Set;
+import java.util.Locale;
+import java.util.Comparator;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -54,6 +58,25 @@ public record OpenDrive(BaseWalk walk, Optional<Function<Opened, BiFunction<Card
         return new Outing(new OverBase(walk, placing, new Garage(new CarAsked(), new Strips(strips)), now -> {
                 }).walk(from(said.orElse(walk .base().start())), said.isPresent() ? OverBase.Begins.STOOD :
                         OverBase.Begins.NEAR));
+    }
+
+    /** With a figure on foot, and those {@code machines} standing by for it to get into, one at least. */
+    public Outing afoot(final Set<Machine> machines) {
+        final Strips there = new Strips(strips);
+        // where aeroplanes have a strip one of them stands on it, and so is the first
+        final List<Fleet.Called> cars = Stream.of(Machine.values()).filter(machines::contains).parallel().map(one ->
+                called(one, there)).sorted(Comparator.comparing(one -> one.car().lines(new Spot(0, 0, 0)).isEmpty()))
+                .toList();
+        return new Outing(new OverBase(walk, placing, new Garage(there), now -> {
+        }).afoot(from(Optional.ofNullable(System.getProperty("ride.start")).orElse(walk.base().start())), cars));
+    }
+
+    private Fleet.Called called(final Machine machine, final Strips there) {
+        final Driveable made = new CarAsked().offRoad(machine.asked().orElseThrow());
+        final String title = machine.called().substring(machine.called().indexOf(' ') + 1);
+        return new Fleet.Called("THE " + (title.indexOf(',') < 0 ? title : title.substring(0,
+                title.indexOf(','))).toUpperCase(Locale.ROOT), made instanceof Aircraft craft ?
+                        craft.among(there).standing() : made);
     }
 
     /** Where {@code start} says; what it says after its heading, as how high a walk looks from, is no matter here. */

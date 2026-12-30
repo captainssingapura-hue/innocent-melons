@@ -31,8 +31,8 @@ record Parked(InScene setting) {
                 .isPresent()) {
             return;
         }
-        final Changes changes = scene.changes();
-        setting.become((there ? changes.moved(mount.name(), at) : changes.rooted(mount.name(), mount.filled().standing(),
-                at)).scene());
+        // anew each time: what one draws may stand to it otherwise than it did
+        final Changes changes = there ? scene.changes().gone(mount.name()) : scene.changes();
+        setting.become(changes.rooted(mount.name(), mount.standing(), at).scene());
     }
 }

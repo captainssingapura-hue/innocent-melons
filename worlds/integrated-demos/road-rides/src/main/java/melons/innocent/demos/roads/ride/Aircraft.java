@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.core.scene.Frame;
 import com.example.fxsuite.existence.Vehicles;
 import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.space.Vec3;
@@ -57,8 +58,9 @@ import java.util.stream.Stream;
  * @param of    what stands in for it
  * @param parts its mock, put together
  * @param strips what an aeroplane is stood on, where there are any
+ * @param parked whether an aeroplane is left standing where it is set down, for someone to come to
  */
-record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
+record Aircraft(Proxy of, Parted parts, Strips strips, boolean parked) implements Driveable {
 
     private static final double CM = 100;
     /** How high over where it would be set down an aeroplane is begun, in metres. */
@@ -82,7 +84,7 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
 
     /** What stands in for one. */
     Aircraft(final Proxy of) {
-        this(of, new Parted(of.mock()), new Strips());
+        this(of, new Parted(of.mock()), new Strips(), false);
     }
 
     /** One for one person on four rotors. */
@@ -92,7 +94,18 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
 
     /** The same, where there are those {@code strips}. */
     Aircraft among(final Strips other) {
-        return new Aircraft(of, parts, other);
+        return new Aircraft(of, parts, other, parked);
+    }
+
+    /** The same, an aeroplane standing wherever it is set down, and neither lined up nor in the air. */
+    Aircraft standing() {
+        return new Aircraft(of, parts, strips, true);
+    }
+
+    @Override
+    public Optional<Frame> lines(final Spot at) {
+        return parked && sheet().carried() instanceof Carried.OnWings ? strips.nearest(at).map(way -> new Frame(strips
+                .stands(way).times(CM), new Turn(new Spot(0, 1, 0), way.heading()))) : Optional.empty();
     }
 
     @Override
@@ -119,6 +132,13 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
     public OnShow within() {
         final OnShow all = shown();
         return new OnShow(all.finishes(), Set.of(Group.GLASS, Group.ROOF), all.madeOf());
+    }
+
+    /** Without whoever is drawn in it. */
+    @Override
+    public OnShow empty() {
+        final OnShow all = shown();
+        return new OnShow(all.finishes(), Set.of(Group.CREW, Group.ROOF), all.madeOf());
     }
 
     @Override
@@ -151,8 +171,19 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
         final Craft craft = new melons.innocent.core.flying.FromSheet(sheet()).craft();
         final Flight stands = new Flight(craft, set.moves().at().minus(set.moves().turned().turned(craft.middle())),
                 set.moves() .turned(), set.gravity(), set.round()).fed(supply());
+        if (parked && sheet().carried() instanceof Carried.OnWings) {
+            return left(stands, set);
+        }
         return sheet().carried() instanceof Carried.OnWings by ? strips.nearest(set.nought()).map(way ->
                 lined(stands, way)).orElseGet(() -> by.blown().isPresent() ? stands : begun(stands, by)) : stands;
+    }
+
+    /** On its wheels where it is {@code set}, a little over what is there. */
+    private Flight left(final Flight stands, final Rough set) {
+        final Craft.Standing standing = stands.craft().standing();
+        return stands.set(new Moves(set.moves().at().plus(set.over().times(standing.high() + SMALL - set.build()
+                .middle().up())), standing.turned().then(set.moves().turned())), stands.supply(), stands.gravity(),
+                        stands.round());
     }
 
     private Flight lined(final Flight stands, final Airstrip.Way way) {

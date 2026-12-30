@@ -63,7 +63,7 @@ record Rider(Vec3 seat, Astride how, Bot who, String called) {
         return switch (tone) {
             case GOLD -> Shape.Sort.RIDER;
             case TITANIUM -> Shape.Sort.LIMB;
-            default -> Shape.Sort.UNDER;
+            default -> Shape.Sort.JOINT;
         };
     }
 }

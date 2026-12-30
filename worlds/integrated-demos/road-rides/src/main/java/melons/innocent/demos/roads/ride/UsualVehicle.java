@@ -90,6 +90,13 @@ record UsualVehicle(Proxy of, Parted parts) implements Driveable {
         return new OnShow(all.finishes(), Set.of(Group.GLASS, Group.ROOF), all.madeOf());
     }
 
+    /** Without whoever is drawn in it. */
+    @Override
+    public OnShow empty() {
+        final OnShow all = shown();
+        return new OnShow(all.finishes(), Set.of(Group.CREW, Group.ROOF), all.madeOf());
+    }
+
     @Override
     public AtWheels wheels() {
         return new MockAtWheels(parts.shapes());

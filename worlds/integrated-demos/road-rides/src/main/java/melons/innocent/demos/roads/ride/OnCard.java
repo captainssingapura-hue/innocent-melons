@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.glm.bench.OnShow;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -46,13 +47,26 @@ final class OnCard implements AutoCloseable {
 
     /** {@code car} drawn by {@code pass} as {@code camera} sees it, from where {@code view} is. */
     void drawn(final Driveable car, final Pass pass, final Camera camera, final RoughShown it, final View view) {
-        // before the windows of what carries it, which are seen through
+        final OnShow in = view.within() ? car.within() : car.shown();
+        solid(car, pass, camera, it, in);
+        seenThrough(car, pass, camera, it, in);
+    }
+
+    /** What of it is not seen through, seen in {@code in}, with what hangs from it and what it draws. */
+    void solid(final Driveable car, final Pass pass, final Camera camera, final RoughShown it, final OnShow in) {
         it.slung().ifPresent(slung -> Optional.ofNullable(loads.get(slung.cargo())).ifPresent(one -> one.drawn(pass,
                 camera, slung)));
-        Optional.ofNullable(seen.get(car)).ifPresent(one -> one.drawn(pass, camera, it, view.within() ? car.within()
-                : car.shown()));
+        Optional.ofNullable(seen.get(car)).ifPresent(one -> one.drawn(pass, camera, it, in));
         car.trailing().map(Trailing::it).ifPresent(behind -> it.behind().ifPresent(its -> Optional.ofNullable(seen.get(
                 behind)).ifPresent(one -> one.drawn(pass, camera, its, behind.shown()))));
+    }
+
+    /** What of it is, after all that is not. */
+    void seenThrough(final Driveable car, final Pass pass, final Camera camera, final RoughShown it,
+                     final OnShow in) {
+        Optional.ofNullable(seen.get(car)).ifPresent(one -> one.seenThrough(pass, camera, it, in));
+        car.trailing().map(Trailing::it).ifPresent(behind -> it.behind().ifPresent(its -> Optional.ofNullable(seen.get(
+                behind)).ifPresent(one -> one.seenThrough(pass, camera, its, behind.shown()))));
     }
 
     @Override

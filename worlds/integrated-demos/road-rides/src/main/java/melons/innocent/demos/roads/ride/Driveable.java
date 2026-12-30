@@ -1,5 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.core.scene.Frame;
+import melons.innocent.core.motion.Spot;
 import melons.innocent.core.driving.Drive;
 import melons.innocent.core.driving.Steering;
 import melons.innocent.core.offroad.Build;
@@ -21,6 +23,16 @@ interface Driveable extends OnItsWheels {
     /** What it is seen in from its driver's seat. */
     default OnShow within() {
         return shown();
+    }
+
+    /** What it is seen in with nobody in it. */
+    default OnShow empty() {
+        return shown();
+    }
+
+    /** Where it is stood to set off from, nearest {@code at}: at a strip's end, of an aeroplane that is parked. */
+    default Optional<Frame> lines(final Spot at) {
+        return Optional.empty();
     }
 
     /** What it draws; nothing, of most. */

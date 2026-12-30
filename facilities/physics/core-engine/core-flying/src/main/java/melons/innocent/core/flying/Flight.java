@@ -86,6 +86,12 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
                 gravity, round, below, air, helped, kept, controls, rolls, slung);
     }
 
+    /** The same, but where {@code other} is and standing as that does: only what turns in it has gone on. */
+    public Flight held(final Flight other) {
+        return new Flight(craft, other.moves, spins, supply, asked, other.stands, other.still, watts, gravity, round,
+                below, air, helped, other.kept, controls, other.rolls, other.slung);
+    }
+
     /** The same with its power from {@code other}. */
     public Flight fed(final Supply other) {
         return new Flight(craft, moves, spins, other, asked, stands, still, watts, gravity, round, below, air, helped,

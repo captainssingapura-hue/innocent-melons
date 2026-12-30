@@ -58,7 +58,8 @@ public final class Parted {
             case LAMP -> Group.LAMPS;
             case TAIL -> Group.TAIL_LAMPS;
             case UNDER -> Group.UNDERBODY;
-            case RIDER, LIMB, SEAT -> Group.SEATS;
+            case SEAT -> Group.SEATS;
+            case RIDER, LIMB, JOINT -> Group.CREW;
             // over whoever looks out from there, as a glass roof is, and as little to be seen by them
             case HEAD, EYES -> Group.ROOF;
             case TYRE, TRACK -> Group.TYRES;

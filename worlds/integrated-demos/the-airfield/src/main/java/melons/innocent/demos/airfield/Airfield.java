@@ -19,8 +19,8 @@ import melons.innocent.maps.airfield.AirfieldLand;
  */
 public final class Airfield {
 
-    /** At the runway's end in the south, looking north along it. */
-    private static final String START = "0,-880,0";
+    /** At the runway's end in the south, looking north along it, three metres up for whoever goes on foot. */
+    private static final String START = "0,-880,0,3";
 
     private final AirfieldLand land = new AirfieldLand();
 

@@ -27,6 +27,16 @@ interface Underway {
     /** It a tick on, told {@code step}, among what is round it there. */
     Underway stepped(Step step, Around around, Tick tick);
 
+    /** It a tick on with nobody in it, standing still: only what turns in it runs down. */
+    default Underway left(final Tick tick) {
+        return this;
+    }
+
+    /** It a tick on with nobody in it yet, come down on what it has been set over. */
+    default Underway settling(final Around around, final Tick tick) {
+        return stepped(new Step(), around, tick);
+    }
+
     /** It set down as {@code there} is. */
     Underway set(Rough there);
 

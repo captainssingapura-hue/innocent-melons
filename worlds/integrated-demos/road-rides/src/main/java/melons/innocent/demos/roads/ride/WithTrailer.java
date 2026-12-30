@@ -77,6 +77,11 @@ record WithTrailer(Driveable ahead, Trailing trails) implements Driveable {
     }
 
     @Override
+    public OnShow empty() {
+        return ahead.empty();
+    }
+
+    @Override
     public OnShow shown() {
         return ahead.shown();
     }
