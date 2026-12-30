@@ -31,9 +31,11 @@ record Computer(Helped helped, Lifting by, Supply supply) {
         final Spot over = body.way(by.balanced(body));
         // what the air holds it back with is made up for, and what pushes it beside its lift
         final Spot goes = body.goes();
+        final Spot held = goes.times(0.5 * Craft.AIR * craft.drag() * goes.length() / craft.mass()).minus(by.aside(body)
+                .times(1 / craft.mass()));
+        final Spot made = helped.ground().goesOn() ? held : held.minus(now.ahead().times(held.dot(now.ahead())));
         final Spot hurries = helped.ground().hurries(now, asked).plus(new Spot(0, helped.up().hurries(now, asked), 0))
-                .plus(goes.times(0.5 * Craft.AIR * craft.drag() * goes.length() / craft.mass())).minus(by.aside(body)
-                        .times(1 / craft.mass()));
+                .plus(made);
         // what there is goes to holding it up first, and what is left of that to going anywhere
         final double up = Math.clamp(hurries.up() + now.pull(), 0, most);
         final Spot level = level(now, hurries, up, Math.sqrt(most * most - up * up));

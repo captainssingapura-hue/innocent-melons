@@ -16,6 +16,7 @@ import java.util.TreeSet;
  */
 public final class Played implements Source {
 
+    private Sticks sticks = new Sticks();
     private Set<String> held = Set.of();
     private final List<String> pressed = new ArrayList<>();
     private double turning;
@@ -42,6 +43,11 @@ public final class Played implements Source {
         this.behind |= pressed.contains("C");
     }
 
+    /** Told how far the sticks of a controller are moved now, till told otherwise. */
+    public synchronized void told(final Sticks now) {
+        this.sticks = now;
+    }
+
     @Override
     public long length() {
         return Long.MAX_VALUE;
@@ -54,7 +60,7 @@ public final class Played implements Source {
         final double tilt = tilting / share;
         turning -= turn;
         tilting -= tilt;
-        final Step told = new Step(held, List.copyOf(pressed), turn, tilt, flies, circling, scrolling, behind);
+        final Step told = new Step(held, List.copyOf(pressed), turn, tilt, flies, circling, scrolling, behind, sticks);
         pressed.clear();
         scrolling = 0;
         flies = false;

@@ -22,44 +22,43 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
- * An aircraft flown, by the flying engine, told from the keys ({@link AirKeys}). It is set down and known to the map as
- * what stands on wheels is, as if there were one at each end of what it stands on; no engine moves it by those.
+ * An aircraft flown, by the flying engine, told by whoever flies it ({@link Flier}). It is set down and known to the
+ * map as what stands on wheels is, as if there were one at each end of what it stands on; no engine moves it by those.
  *
  * @param hand   it
  * @param stood  it as it was last set down, so
  * @param now    how it flies
- * @param keys   what the keys have come to
+ * @param flier  who flies it
  * @param why    what the engine that moves it worked out
  */
-record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Why why) implements Underway {
+record Aloft(InHand hand, Rough stood, Flight now, Flier flier, Why why) implements Underway {
 
     private static final double CM = 100;
-    private static final Set<String> ARROWS = Set.of("UP", "DOWN", "LEFT", "RIGHT");
 
     /** What a step holds for as long as its engine is not to run. */
     static final String ENGINE_OFF = "ENGINE-OFF";
 
     /** {@code craft} standing as {@code set}, its rotors stopped. */
     Aloft(final Aircraft craft, final Rough set) {
-        this(new InHand(craft), set, craft.flight(set), new AirKeys(), Why.Unsaid.UNSAID);
+        this(new InHand(craft), set, craft.flight(set), new Flier(), Why.Unsaid.UNSAID);
     }
 
     @Override
     public Aloft stepped(final Step step, final Around around, final Tick tick) {
-        final AirKeys next = keys.stepped(step, Clock.STEP);
+        final Flier next = flier.stepped(step, Clock.STEP);
         final Flying flying = new Flying(new Explaining(true));
         final var gone = flying.simulated(now.in(around.round(now.moves(), flying.asks(now.craft().reach()), tick
-                .seconds())), tick, List.of(next.asked(), new Switched(!step.held().contains(ENGINE_OFF))));
+                .seconds())), tick, List.of(next.asked(), next.helped(), new
+                        Switched(!step.held().contains(ENGINE_OFF))));
         return new Aloft(hand, stood, gone.state(), next, gone.why());
     }
 
     /** Set down, its battery and its tank are full again. */
     @Override
     public Aloft set(final Rough there) {
-        return new Aloft(hand, there, now.set(there.moves(), full(), there.gravity(), there.round()), new AirKeys(),
+        return new Aloft(hand, there, now.set(there.moves(), full(), there.gravity(), there.round()), new Flier(),
                 why);
     }
 
@@ -112,17 +111,16 @@ record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Why why) implem
         return false;
     }
 
-    /** Without the arrows, which it flies by. */
+    /** Without the arrows, which it flies by, and with what of a controller it does not. */
     @Override
     public Step looks(final Step step) {
-        return new Step(step.held().stream().filter(key -> !ARROWS.contains(key)).collect(Collectors.toSet()), step
-                .pressed(), step.turn(), step.tilt(), step.flies(), 0, step.scrolled(), step.behind());
+        return new AirSticks(step).looks(Clock.STEP);
     }
 
     @Override
     public void read(final Pass pass, final Overlay.Over over, final View view, final Optional<Laps> laps,
                      final double high) {
-        new FlightReadout().drawn(pass, over, now, fed(), why, view, high);
+        new FlightReadout().drawn(pass, over, now, fed(), why, view, high, flier.pad());
     }
 
     @Override
@@ -131,16 +129,16 @@ record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Why why) implem
                 .moves().goes().up()),
                 String.format(Locale.ROOT, "Rotors at %.0f rpm, taking %.0f of %.0f kW", now.rpm(), now.watts() / 1_000,
                         now.craft().watts() / 1_000),
-                now.stands() ? "Standing" : "Flying", fed().engine(), fed().battery(), fed().petrol());
+                now.stands() ? "Standing" : "Flying", flier.said(), fed().engine(), fed().battery(), fed().petrol());
     }
 
     @Override
     public String logged() {
         final Spot at = now.nought();
         return String.format(Locale.ROOT, "at %.1f %.1f %.1f  %5.1f km/h  up %+5.1f m/s  leans %3.0f  rotors %4.0f rpm"
-                + "  %3.0f kW  %s; %s  %s", at.across(), at.up(), at.along(), now.moves().goes().length() * 3.6,
+                + "  %3.0f kW  %s; %s  %s; %s", at.across(), at.up(), at.along(), now.moves().goes().length() * 3.6,
                         now.moves() .goes().up(), Math.toDegrees(Math.acos(Math.clamp(now.over().up(), -1, 1))),
                                 now.rpm(), now .watts() / 1_000, fed().engine(), fed().battery(),
-                                        why);
+                                        why, flier.said());
     }
 }

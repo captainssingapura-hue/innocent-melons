@@ -70,6 +70,7 @@ public final class Replayed implements Source {
         double tilt = 0;
         int circling = 0;
         double scrolled = 0;
+        Sticks sticks = new Sticks();
         for (final String word : words) {
             final String[] said = word.split("=", -1);
             final String value = said.length > 1 ? said[1] : "";
@@ -80,12 +81,18 @@ public final class Replayed implements Source {
                 case "tilt" -> tilt = Double.parseDouble(value);
                 case "circling" -> circling = Integer.parseInt(value);
                 case "scrolled" -> scrolled = Double.parseDouble(value);
+                case "sticks" -> sticks = sticks(value);
                 case "flies", "behind" -> { }
                 default -> throw new IllegalArgumentException("no step is told " + word);
             }
         }
         return new Step(held, pressed, turn, tilt, words.contains("flies"), circling, scrolled,
-                words.contains("behind"));
+                words.contains("behind"), sticks);
+    }
+
+    private Sticks sticks(final String said) {
+        final double[] each = Arrays.stream(said.split(",")).mapToDouble(Double::parseDouble).toArray();
+        return new Sticks(each[0], each[1], each[2], each[3], each[4], each[5]);
     }
 
     /** The place it was kept in, by the walk's title. */

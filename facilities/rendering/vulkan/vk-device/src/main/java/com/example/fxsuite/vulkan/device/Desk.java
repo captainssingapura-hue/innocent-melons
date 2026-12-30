@@ -8,6 +8,7 @@ import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import static org.lwjgl.glfw.GLFW.glfwGetMonitorContentScale;
 import static org.lwjgl.glfw.GLFW.glfwGetMonitorName;
@@ -29,6 +30,7 @@ import static org.lwjgl.glfw.GLFWVulkan.glfwVulkanSupported;
 public final class Desk implements AutoCloseable {
 
     private final Thread thread = Thread.currentThread();
+    private final Pads pads = new Pads();
     private boolean closed;
 
     public Desk() {
@@ -84,6 +86,15 @@ public final class Desk implements AutoCloseable {
     public void heard() {
         mine();
         glfwPollEvents();
+    }
+
+    /**
+     * The first game controller plugged in, as it is held now, whichever window is in front: one is held for the game
+     * alone, and the game's own settings are in another window.
+     */
+    public Optional<Pad> pad() {
+        mine();
+        return pads.first();
     }
 
     /** Refuses any thread but the one that opened the desk, and a desk that is closed. */

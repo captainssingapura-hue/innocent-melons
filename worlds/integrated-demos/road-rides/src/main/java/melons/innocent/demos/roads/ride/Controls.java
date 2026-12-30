@@ -35,6 +35,11 @@ final class Controls {
             "To the nearest drivable spot (N)", "Back to the start (B)"));
     private final Dial views = new Dial("Seen (V for the next)", Stream.of(View.values()).map(View::said).toList());
     private final Dial engine = new Dial("An aircraft's engine", List.of("running", "failed"), 0);
+    private final Dial ground = new Dial("Flown, over the ground", new Help(0, 0, 0).grounds(), 0);
+    private final Dial up = new Dial("Flown, up and down", new Help(0, 0, 0).ups(), 0);
+    private final Dial round = new Dial("Flown, turning", new Help(0, 0, 0).rounds(), 0);
+    private final Dial pad = new Dial("A controller's sticks", List.of("as a drone's: left up, down and round",
+            "as a game's: triggers up and down"), 0);
     private final Dial tyre = new Dial("Its tyres", List.of("off-road", "road", "winter"), 0);
     private final AtomicReference<Optional<Reads>> now = new AtomicReference<>(Optional.empty());
     private final Garage garage;
@@ -57,7 +62,8 @@ final class Controls {
 
     /** It as a console shows it. */
     Panel panel() {
-        return new Panel(Stream.concat(vehicle.stream(), Stream.of(asks, views, tyre, engine)).toList(), this::reads);
+        return new Panel(Stream.concat(vehicle.stream(), Stream.of(asks, views, tyre, engine, ground,
+                up, round, pad)).toList(), this::reads);
     }
 
     /** What tyres it is on now. */
@@ -66,18 +72,32 @@ final class Controls {
     }
 
     /**
-     * {@code step} as {@link #asked} has it, and held in it that an aircraft's engine fails, for as long as it
-     * does.
+     * {@code step} as {@link #asked} has it, a controller's buttons pressing the keys they stand for; and held in it
+     * how an aircraft is flown, and that its engine fails, for as long as it does.
      */
     Step with(final Step step) {
         final Step told = asked(step);
-        if (engine.step() == 0) {
-            return told;
-        }
         final Set<String> held = new HashSet<>(told.held());
-        held.add(Aloft.ENGINE_OFF);
-        return new Step(held, told.pressed(), told.turn(), told.tilt(), told.flies(), told.circling(), told.scrolled(),
-                told.behind());
+        held.addAll(new Help(ground.step(), up.step(), round.step()).held());
+        if (engine.step() > 0) {
+            held.add(Aloft.ENGINE_OFF);
+        }
+        if (pad.step() > 0) {
+            held.add(AirSticks.GAME);
+        }
+        return told.with(held, told.pressed().stream().map(this::key).toList());
+    }
+
+    /** The key that {@code pressed} stands for, where it is a controller's button that has one. */
+    private String key(final String pressed) {
+        return switch (pressed) {
+            case "PAD-Y" -> "V";
+            case "PAD-X" -> "R";
+            case "PAD-START" -> "N";
+            case "PAD-BACK" -> "B";
+            case "PAD-RIGHT_STICK" -> "C";
+            default -> pressed;
+        };
     }
 
     /** {@code step} with what has been asked for in the console since the last, as if its key were pressed. */
@@ -101,8 +121,7 @@ final class Controls {
         driven = chosen;
         done = asked;
         viewed = seen;
-        return new Step(step.held(), pressed, step.turn(), step.tilt(), step.flies(), step.circling(), step.scrolled(),
-                step.behind());
+        return step.with(step.held(), pressed);
     }
 
     /** The vehicle to be driven from {@code step} on, where it tells of another. */

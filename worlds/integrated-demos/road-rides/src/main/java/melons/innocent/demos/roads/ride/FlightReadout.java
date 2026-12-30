@@ -21,12 +21,15 @@ record FlightReadout() {
     private static final String KEYS = "W UP  S DOWN  A D TURN  ARROWS AHEAD, BACK, ASIDE  LET GO, STAND STILL"
             + "  R UPRIGHT  N NEAREST SPOT  B START  V VIEW  C AHEAD";
 
+    private static final String STICKS = "FLOWN BY THE CONTROLLER  Y VIEW  X UPRIGHT  START NEAREST SPOT  BACK START"
+            + "  RIGHT STICK IN: LOOK AHEAD  ANY KEY TAKES OVER";
+
     /**
      * It, by {@code pass} over {@code over}, of {@code now}, its power from {@code fed}, so {@code high} over what is
-     * under it, in metres.
+     * under it, in metres; flown by a controller where {@code pad}, or by the keys.
      */
     void drawn(final Pass pass, final Overlay.Over over, final Flight now, final Fuelled fed,
-               final Why why, final View view, final double high) {
+               final Why why, final View view, final double high, final boolean pad) {
         final Vec3 light = new Vec3(0.92, 0.95, 0.97);
         final Vec3 amber = new Vec3(1, 0.72, 0.2);
         final double left = -over.aspect() + 0.06;
@@ -49,6 +52,7 @@ record FlightReadout() {
                 : amber);
         final String from = view.said().toUpperCase(Locale.ROOT);
         over.text(pass, from, over.aspect() - 0.06 - over.wide(from, LETTER), foot, LETTER, light);
-        over.text(pass, KEYS, -over.wide(KEYS, LETTER * 0.8) / 2, 0.92, LETTER * 0.8, light.times(0.7));
+        final String keys = pad ? STICKS : KEYS;
+        over.text(pass, keys, -over.wide(keys, LETTER * 0.8) / 2, 0.92, LETTER * 0.8, light.times(0.7));
     }
 }

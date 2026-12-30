@@ -2,6 +2,7 @@ package melons.innocent.core.flying;
 
 import melons.innocent.core.free.Moves;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.vehicles.Flown;
 
 /**
  * An aircraft at a moment, as whatever helps whoever flies it sees it.
@@ -13,6 +14,9 @@ import melons.innocent.core.motion.Spot;
  * @param pull  how hard the world pulls
  */
 public record Moment(Craft craft, Moves moves, Kept kept, double high, double pull) {
+
+    /** From how much slower than it is let go it is let go faster less and less, in metres a second. */
+    private static final double NEAR = 5;
 
     /** Which way it points over the ground, one long. */
     public Spot ahead() {
@@ -38,6 +42,19 @@ public record Moment(Craft craft, Moves moves, Kept kept, double high, double pu
         final Spot moved = moves.spins().cross(nose);
         final double far = Math.max(1e-6, Math.hypot(nose.across(), nose.along()));
         return moved.dot(right()) / far;
+    }
+
+    /**
+     * How much of what it is {@code asked} to its right and ahead is left to it: all of it, till it goes nearly as
+     * fast that way as it is let go, and then less and less.
+     */
+    Spot left(final Asked asked) {
+        final Flown flown = craft.flown();
+        final double ahead = level().dot(ahead());
+        final double aside = level().dot(right());
+        return new Spot(asked.aside() * Math.clamp((flown.aside() - Math.signum(asked.aside()) * aside) / NEAR, 0, 1),
+                0, asked.ahead() * Math.clamp((asked.ahead() > 0 ? flown.ahead() - ahead : flown.back() + ahead) / NEAR,
+                        0, 1));
     }
 
     /** How it goes over the ground. */

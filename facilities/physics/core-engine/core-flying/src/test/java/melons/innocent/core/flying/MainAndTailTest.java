@@ -70,7 +70,7 @@ class MainAndTailTest {
         return new Solids(scene, at, 14, "land"::equals, of -> new Hold(1, 0.1, 0.72, 0.1, 0.015, 0));
     }
 
-    private Flight set() {
+    Flight set() {
         final Flight set = new Flight(new FromSheet(sheet()).craft(), new Spot(0, 0.05, 0), new Turn(), 9.81, round(new
                 Spot(0, 0, 0)));
         return set.fed(new Turbines(((Carried.ByMainAndTail) sheet().carried()).fed()));
