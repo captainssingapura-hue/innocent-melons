@@ -148,7 +148,7 @@ public final class Pass {
         if (gathered.isPresent()) {
             if (copies.stands() && mesh.solid().isPresent()) {
                 gathered.get().stood(drawing.laid(), mesh, placed, copies.each(), Collections.nCopies(mesh.groups(),
-                        new Answered(drawing, placed)));
+                        new Answered(drawing, placed)), Optional.of(copies));
             }
             return;
         }

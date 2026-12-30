@@ -51,7 +51,9 @@ class OakInLeafOnTheCardTest {
         try (Card card = new Card(); Canvas canvas = card.canvas(WIDTH, HEIGHT);
              Formed wood = new Formed(card, new Look(laid, new Shades().of(new Barks().of(Kind.OAK))),
                      new Wooded(oak).formed());
-             LeafageDrawn leaves = new LeafageDrawn(card, laid, oak, new Leaves().oak())) {
+             LeafageDrawn leaves = new LeafageDrawn(card, laid, oak, new Leaves().oak());
+             TwigCardsDrawn cards = new TwigCardsDrawn(card, laid, oak, new Leaves().oak())) {
+            System.out.println("the oak by cards: " + cards.said());
             System.out.println("the oak in leaf: " + leaves.said());
             final Map<String, Camera> shots = new LinkedHashMap<>();
             shots.put("whole", new Orbit(new Vec3(0, oak.height() / 2, 0), 205, 4, oak.height() * 1.5).camera(48, 10));
@@ -76,6 +78,13 @@ class OakInLeafOnTheCardTest {
                         }
                     }
                     if (leafed) {
+                        canvas.drawn(day.sky(), new Framed(laid, camera, day.light()).filling((double) WIDTH
+                                / HEIGHT), pass -> {
+                                    wood.drawn(pass, new Vec3(0, 0, 0), camera);
+                                    cards.drawn(pass, camera, new Mat4());
+                                });
+                        ImageIO.write(new Picture(canvas.width(), canvas.pixels()).image(), "png",
+                                folder.resolve("oak-by-cards-" + shot.getKey() + ".png").toFile());
                         ImageIO.write(picture.image(), "png",
                                 folder.resolve("oak-in-leaf-" + shot.getKey() + ".png").toFile());
                         assertTrue(!shot.getKey().equals("whole") || drawn > bare * 2,

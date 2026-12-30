@@ -12,8 +12,8 @@ import java.util.Set;
 /**
  * A tree in leaf: where every leaf of it hangs. Leaves grow on its slender wood: all along a twig, the bough nothing
  * forks from, and along as much of any other bough as is no thicker than a finger; one after another going round it
- * as a spiral, each reaching out and a little up and forward, its upper side toward the sky; and one at the tip. The same tree has the same leaves. In the tree's own
- * frame, centimetres.
+ * as a spiral, each reaching out and a little up and forward, its upper side toward the sky; and one at the tip.
+ * The same tree has the same leaves. In the tree's own frame, centimetres.
  *
  * @param tree  the tree
  * @param sheet its leaf's sheet, which says how large a leaf is
@@ -26,6 +26,8 @@ public record Foliated(Tree tree, LeafSheet sheet) {
     private static final int MOST = 60;
     /** How thick wood may be, from its middle to its bark, and still bear leaves. */
     private static final double SLENDER = 0.9;
+    /** How short a last stretch of leafy wood may be and still be a spray of its own, of a spray's length. */
+    private static final double SHORTEST = 0.3;
     /** How far round the twig the next leaf is, degrees: the angle most plants keep. */
     private static final double ROUND = 137.5;
     private static final double SMALLEST = 0.7;
@@ -40,6 +42,51 @@ public record Foliated(Tree tree, LeafSheet sheet) {
      * @param times how large it is, of its sheet's size
      */
     public record Hung(Vec3 at, Vec3 along, Vec3 faces, double times) {
+    }
+
+    /**
+     * A stretch of leafy wood taken as one thing: what a card with a spray of leaves pictured on it stands for.
+     *
+     * @param at    where the stretch begins
+     * @param along the way it runs, one long
+     * @param faces the way its leaves' upper sides mostly face, one long and square to that
+     * @param times how long it is, of the length a spray is pictured at
+     */
+    public record Spray(Vec3 at, Vec3 along, Vec3 faces, double times) {
+    }
+
+    /** The leaves of one straight twig lying level, {@code length} long, as any twig's: a spray, to be pictured. */
+    public List<Hung> spray(final double length) {
+        final List<Hung> leaves = new ArrayList<>();
+        twig(leaves, new Bough(List.of(new Vec3(0, 0, 0), new Vec3(length, 0, 0)), List.of(0.4, 0.2), 9, 0), 0,
+                new Random(tree.number()));
+        return leaves;
+    }
+
+    /** The tree's leafy wood in stretches some {@code length} long, each to be shown as one spray. */
+    public List<Spray> sprays(final double length) {
+        final List<Bough> boughs = tree.boughs();
+        final Set<Integer> forked = new HashSet<>();
+        boughs.forEach(bough -> forked.add(bough.from()));
+        final List<Spray> sprays = new ArrayList<>();
+        for (int which = 0; which < boughs.size(); which++) {
+            final Bough bough = boughs.get(which);
+            final double whole = bough.length();
+            double from = forked.contains(which) ? slender(bough) : BEGIN * whole;
+            while (whole - from > length * SHORTEST) {
+                final double to = Math.min(whole, from + length);
+                final Vec3 begins = at(bough, from)[0];
+                final Vec3 runs = at(bough, to)[0].minus(begins);
+                if (runs.length() > 0) {
+                    final Vec3 along = runs.unit();
+                    final Vec3 sky = new Vec3(0, 1, 0).minus(along.times(along.y()));
+                    sprays.add(new Spray(begins, along, sky.length() < 0.2
+                            ? along.cross(new Vec3(1, 0, 0)).unit() : sky.unit(), (to - from) / length));
+                }
+                from = to;
+            }
+        }
+        return sprays;
     }
 
     /** Every leaf of the tree. */

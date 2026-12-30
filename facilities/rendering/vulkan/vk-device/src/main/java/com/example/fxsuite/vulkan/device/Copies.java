@@ -5,7 +5,9 @@ import com.example.fxsuite.vulkan.layout.Layout;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
 
 import static org.lwjgl.vulkan.VK13.VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
 
@@ -26,6 +28,11 @@ public final class Copies implements AutoCloseable {
     private List<Filling> each = List.of();
     /** Whether the copies stand in the way of rays, when what a frame holds is gathered for them. */
     private boolean stand = true;
+    /** What all of them were last written as for rays, and what that went by: nothing kept, until first asked. */
+    private ByteBuffer written;
+    private double[] stoodAs = new double[0];
+    private long solid;
+    private int group;
 
     /** Room for {@code most} copies, laid out as {@code copy}, none of them filled yet. */
     Copies(final Reach reach, final Layout copy, final int most) {
@@ -60,6 +67,7 @@ public final class Copies implements AutoCloseable {
         copies.forEach(one -> all.put(one.filled().limit(copy.packedBytes())));
         bytes.filled(all.rewind());
         this.each = List.copyOf(copies);
+        this.written = null;
         return this;
     }
 
@@ -74,6 +82,22 @@ public final class Copies implements AutoCloseable {
     }
 
     /** Whether the copies stand in the way of rays. */
+    /**
+     * What all of them are written as for rays, their whole standing as {@code whole} says, their mesh kept at
+     * {@code kept} and their groups beginning at {@code first}: as last made by {@code making} if none of those is
+     * another and they have not been filled since, else made now and kept. So copies that do not move are worked out
+     * once, however many frames they stand in.
+     */
+    ByteBuffer written(final double[] whole, final long kept, final int first, final Supplier<ByteBuffer> making) {
+        if (written == null || kept != solid || first != group || !Arrays.equals(whole, stoodAs)) {
+            written = making.get();
+            stoodAs = whole.clone();
+            solid = kept;
+            group = first;
+        }
+        return written;
+    }
+
     boolean stands() {
         return stand;
     }
