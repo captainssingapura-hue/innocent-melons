@@ -112,8 +112,11 @@ class GroundBlocksTest {
             assertEquals(new HashSet<>(terrain(bare, 5_000)), new HashSet<>(terrain(bare, size)));
             final List<Grown> all = new ArrayList<>(terrain(built, size));
             all.addAll(trees(built, "a bridge"));
+            assertEquals(List.of("a bridge"), List.copyOf(built.grounds().rounds().keySet()));
             assertEquals(all.size(), new HashSet<>(all).size(), "none is told twice");
             assertTrue(terrain(bare, 5_000).containsAll(all), "and each is as it was");
+            assertEquals(new HashSet<>(all), new HashSet<>(built.all().stream().filter(one -> one.sort().tree()
+                    && one.foot().across() < HALF && one.foot().along() < HALF).toList()), "and the same at once");
         }
     }
 

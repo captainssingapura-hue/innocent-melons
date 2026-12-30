@@ -5,12 +5,14 @@ import melons.innocent.grounds.core.Flat;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
@@ -42,6 +44,13 @@ public final class Grounds {
 
     /** What is claimed of each square: a claim's pieces together and in their order. */
     private final Map<Square, List<Claimed>> on = new HashMap<>();
+    /** The box round all that each takes, by its name; none of one that takes nothing. */
+    private final Map<String, Bounds> rounds = new TreeMap<>();
+
+    /** That of a land with no groundwork on it: all the ground is the land's own. */
+    public Grounds() {
+        this(Map.of());
+    }
 
     /** That of some groundworks by their names, each with the ground it takes, in the land's frame. */
     public Grounds(final Map<String, Claim> claims) {
@@ -51,6 +60,7 @@ public final class Grounds {
     private void put(final String name, final Part part) {
         final Bounds round = part.flat().round();
         final Claimed claimed = new Claimed(name, part, round);
+        rounds.merge(name, round, Bounds::and);
         squares(round).forEach(square -> on.computeIfAbsent(square, none -> new ArrayList<>()).add(claimed));
     }
 
@@ -89,6 +99,11 @@ public final class Grounds {
         final Flat flat = one.part().flat();
         return across >= round.least().across() && across <= round.most().across() && along >= round.least().along()
                 && along <= round.most().along() && flat.holds(across, along);
+    }
+
+    /** The box round all that each groundwork takes, by its name, in order of name. */
+    public Map<String, Bounds> rounds() {
+        return Collections.unmodifiableMap(rounds);
     }
 
     /** The groundworks that may have ground in {@code box}, in order of name: too many perhaps, and none too few. */

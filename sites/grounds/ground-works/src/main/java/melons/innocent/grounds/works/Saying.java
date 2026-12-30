@@ -34,7 +34,7 @@ public record Saying(Composed composed) {
     private static final double TIE = 0.1;
     /** How far round a spot the same is to be seen, for it not to be on the edge of two things. */
     private static final double EDGE = 1;
-    private static final Set<String> MANY = Set.of(Stacked.LAND, Stacked.TREES, HousesInScene.NAME);
+    private static final Set<String> MANY = Set.of(Stacked.LAND, HousesInScene.NAME);
 
     /**
      * Every solid of it that has a top to stand on and says nothing of what that is made of, by its name. A top that
@@ -42,8 +42,9 @@ public record Saying(Composed composed) {
      */
     public List<String> nothing() {
         final Scene scene = composed.scene();
-        return scene.things().keySet().stream().filter(name -> !MANY.contains(name)).flatMap(name -> solids(scene,
-                new Path(name))).flatMap(path -> silent(scene, path).stream()).toList();
+        final Set<String> trees = composed.sited().land().trees().keySet();
+        return scene.things().keySet().stream().filter(name -> !MANY.contains(name) && !trees.contains(name)).flatMap(
+                name -> solids(scene, new Path(name))).flatMap(path -> silent(scene, path).stream()).toList();
     }
 
     private Stream<Path> solids(final Scene scene, final Path path) {

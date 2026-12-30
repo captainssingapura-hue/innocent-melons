@@ -11,11 +11,16 @@ import com.example.fxsuite.vulkan.worked.Daylight;
 import melons.innocent.core.faces.Cover;
 import melons.innocent.core.faces.Patch;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Stack;
 import melons.innocent.grounds.core.TileAt;
+import melons.innocent.grounds.core.growing.Claim;
+import melons.innocent.grounds.core.growing.GroundBlocks;
+import melons.innocent.grounds.core.growing.Grounds;
+import melons.innocent.grounds.core.growing.Part;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -116,18 +121,35 @@ class SightedOnTheCardTest {
         }
     }
 
+    /** All of the land over again, level so high. */
+    private List<Flat> level(final double up) {
+        return List.of(new Flat(List.of(new Spot(-40_000, up, -40_000), new Spot(40_000, up, -40_000), new Spot(40_000,
+                up, 40_000), new Spot(-40_000, up, 40_000))));
+    }
+
+    /** The grove's ground, where one groundwork takes so much of it. */
+    private GroundBlocks taken(final Claim claim) {
+        return new Stacked(grove.relief(), new Grounds(Map.of("a work", claim))).ground();
+    }
+
     @Test
     void everyTreeIsOfOneBlock() {
         try (Card card = new Card(); Stands stands = new Stands(card, new Laid())) {
             int trees = 0;
             for (int column = 0; column < 4; column++) {
                 for (int row = 0; row < 4; row++) {
-                    trees += stands.standing(grove.relief(), new Grove(true), block(2, -20_000 + column * 5_000, row
-                            * 5_000)).values().stream().mapToInt(List::size).sum();
+                    trees += stands.standing(grove.ground(), block(2, -20_000 + column * 5_000, row * 5_000))
+                            .values().stream().mapToInt(List::size).sum();
                 }
             }
             assertEquals(20 * 20, trees);
-            assertEquals(Map.of(), stands.standing(grove.relief(), new Grove(true), block(2, 5_000, 0)));
+            final Block one = block(2, -20_000, 0);
+            final int all = stands.standing(grove.ground(), one).values().stream().mapToInt(List::size).sum();
+            assertEquals(0, stands.standing(taken(new Claim().and(Part.Is.DUG, level(-1e6))), one).size(),
+                    "where a road has all the ground there is none");
+            assertEquals(all, stands.standing(taken(new Claim().and(Part.Is.SPANNED, level(1e6))), one).values()
+                    .stream().mapToInt(List::size).sum(), "and under a bridge as many as ever");
+            assertEquals(Map.of(), stands.standing(grove.ground(), block(2, 5_000, 0)));
             assertEquals(Optional.empty(), stands.put(Map.of(), block(2, 5_000, 0)));
         }
     }

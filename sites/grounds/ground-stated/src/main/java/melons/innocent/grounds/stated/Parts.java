@@ -17,6 +17,7 @@ import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.walk.GrowthDrawn;
 import melons.innocent.grounds.walk.HousesDrawn;
 import melons.innocent.grounds.walk.Reach;
+import melons.innocent.grounds.walk.Stacked;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -48,14 +49,15 @@ final class Parts implements AutoCloseable {
     private final Gallery gallery;
 
     /**
-     * Those of {@code real}, whose land is {@code land}, worked out on {@code workers}; {@code by} says how it is
+     * Those of {@code real}, whose land is {@code on}, worked out on {@code workers}; {@code by} says how it is
      * covered as anything is stated, {@code icing} what of its lakes is frozen, and {@code reached} where a sea would
      * come. Where the land is {@code wooded}, all
      * that grows is drawn with its ground and is none of these.
      */
-    Parts(final Card card, final Laid laid, final RealLand real, final Relief land, final Executor workers,
+    Parts(final Card card, final Laid laid, final RealLand real, final Stacked on, final Executor workers,
           final Function<Stated, Restated> by, final Function<Stated, Icing> icing, final Supplier<Sea> reached,
           final boolean wooded) {
+        final Relief land = on.relief();
         this.looks = new Looks(card, laid);
         this.gallery = new Gallery(card);
         final Surfaced surfaced = new Surfaced();
@@ -84,8 +86,8 @@ final class Parts implements AutoCloseable {
                 laid, all), all), STILL));
         // its far woods are baked with the ground they stand on, so that has to be as it is stated too
         layers.put(Part.GROWTH, new Layer<List<Grown>, Stated, Planted>(workers, () -> wooded ? List
-                .of() : real.shape().grown(land::high), (all, stated) -> new Planted(land.having(by.apply(stated)), by
-                        .apply(stated).growing(all)), planted -> new Growth(new GrowthDrawn(card, laid, planted.land(),
+                .of() : on.ground().all(), (all, stated) -> new Planted(land.having(by.apply(stated)), by.apply(stated)
+                        .growing(all)), planted -> new Growth(new GrowthDrawn(card, laid, planted.land(),
                                 planted.all(), gallery, new Reach())), STILL));
     }
 

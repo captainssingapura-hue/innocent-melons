@@ -9,10 +9,15 @@ import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.growing.Claim;
+import melons.innocent.grounds.core.growing.Grounds;
+import melons.innocent.grounds.core.growing.Part;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -56,6 +61,11 @@ class LowGrowthOnTheCardTest {
             final int[] here = drawn(canvas, laid, low, grove, over(5_000));
             assertTrue(share(here) > 0.01, "grass: " + share(here));
             assertTrue(share(drawn(canvas, laid, low, bare, over(5_000))) == 0, "a land with no woods has none");
+            final List<Flat> all = List.of(new Flat(List.of(new Spot(-40_000, -1e6, -40_000), new Spot(40_000, -1e6,
+                    -40_000), new Spot(40_000, -1e6, 40_000), new Spot(-40_000, -1e6, 40_000))));
+            final Sighted dug = new Sighted(new Stacked(grove.land().relief(), new Grounds(Map.of("a road", new Claim()
+                    .and(Part.Is.DUG, all)))), 900, 3);
+            assertTrue(share(drawn(canvas, laid, low, dug, over(5_000))) == 0, "nor has ground that a road takes");
             assertTrue(share(drawn(canvas, laid, low, grove, over(25_000))) > 0.01, "nor is it only where it was");
             low.dial().set(0);
             assertEquals(0, share(drawn(canvas, laid, low, grove, over(5_000))), "none is asked for");

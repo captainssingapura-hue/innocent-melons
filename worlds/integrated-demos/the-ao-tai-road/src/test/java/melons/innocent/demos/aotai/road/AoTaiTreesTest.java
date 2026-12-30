@@ -2,6 +2,7 @@ package melons.innocent.demos.aotai.road;
 
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.core.Dug;
 import melons.innocent.grounds.core.Grown;
@@ -11,6 +12,8 @@ import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Woods;
 import melons.innocent.grounds.core.growing.Claim;
 import melons.innocent.grounds.core.growing.GroundBlocks;
+import melons.innocent.grounds.works.Base;
+import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.Stretch;
 import melons.innocent.plants.mocks.Growing;
 import org.junit.jupiter.api.Assumptions;
@@ -76,16 +79,25 @@ class AoTaiTreesTest {
         }
     }
 
-    @Test
-    void noTreeStandsInTheRoadOrItsGroundworks() {
+    /** Passes a test over where the elevation files have not been fetched. */
+    private void had() {
         final Path cache = Path.of(System.getProperty("elevation.cache", System.getProperty("user.home")
                 + "/.innocent-melons/elevation/copernicus-glo30"));
         for (final String file : new String[] {"N33", "N34"}) {
             Assumptions.assumeTrue(Files.isRegularFile(cache.resolve("Copernicus_DSM_COG_10_" + file
                     + "_00_E107_00_DEM.tif")), "the elevation cache has not the files");
         }
+    }
+
+    private Relief wooded(final Relief land) {
+        return land.having(new Wooded(land.heights().orElseThrow()));
+    }
+
+    @Test
+    void noTreeStandsInTheRoadOrItsGroundworks() {
+        had();
         final var base = new AoTaiRoadBase().base();
-        final Relief land = base.natural().having(new Wooded(base.natural().heights().orElseThrow()));
+        final Relief land = wooded(base.natural());
         final List<Stretch> all = base.laid().parallelStream().map(one -> one.on(base.natural())).toList();
         final Map<String, Claim> claims = new HashMap<>();
         all.forEach(one -> claims.put(one.name(), one.takes()));
@@ -104,6 +116,28 @@ class AoTaiTreesTest {
         final Map<Spot, Grown> standing = new HashMap<>();
         left.forEach(tree -> standing.put(spot(tree.foot().across(), tree.foot().along()), tree));
         assertEquals(List.of(), all.parallelStream().flatMap(one -> inTheWay(one, standing).stream()).toList());
+    }
+
+    @Test
+    void whoGoesAlongTheRoadIsStoppedByTheTreesUnderItsBridgesAndMeetsNoOthersThanAreSeen() {
+        had();
+        final Base bare = new AoTaiRoadBase().base();
+        final Composed composed = new Composed(new Base(bare.title(), bare.said(), wooded(bare.natural()), bare.kinds(),
+                bare.composed(), bare.lettings(), bare.furniture(), bare.called(), bare.over(), bare.start(), bare
+                        .laid()));
+        final Scene scene = composed.scene();
+        final List<String> works = scene.roots().stream().filter(name -> name.endsWith(", its trees")).toList();
+        assertTrue(works.size() > 20, "bridges have trees under them: " + works.size());
+        assertTrue(works.stream().noneMatch(composed.bears()::contains), "none of which bears whoever drives");
+        for (final String name : works) {
+            final String work = name.substring(0, name.length() - ", its trees".length());
+            final Umbrella met = scene.thing(name).umbrella();
+            final Bounds round = composed.blocks().grounds().rounds().get(work);
+            final double reach = Math.max(round.most().across() - round.least().across(), round.most().along() - round
+                    .least().along()) / 2;
+            assertEquals(composed.blocks().work(work).standing(round.middle().across(), round.middle().along(), reach)
+                    .size(), met.parts(met.bounds()).size(), name);
+        }
     }
 
     private Spot spot(final double across, final double along) {

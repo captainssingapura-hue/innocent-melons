@@ -8,8 +8,11 @@ import melons.innocent.core.attributes.Resolved;
 import melons.innocent.core.attributes.Resolver;
 import melons.innocent.core.attributes.Slot;
 import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Relief;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -25,6 +28,9 @@ import java.util.Map;
  */
 public record GroundBlocks(Relief natural, Grounds grounds) {
 
+    /** Farther than any land reaches, in centimetres. */
+    private static final double EVERYWHERE = 1e12;
+
     /** Those of a land, and of groundworks by their names, each with the ground it takes. */
     public GroundBlocks(final Relief natural, final Map<String, Claim> claims) {
         this(natural, new Grounds(claims));
@@ -33,6 +39,37 @@ public record GroundBlocks(Relief natural, Grounds grounds) {
     /** The groundworks that may have ground in {@code box}, by their names: too many perhaps, and none too few. */
     public Collection<String> works(final Bounds box) {
         return grounds.near(box);
+    }
+
+    /** What grows on all the terrain, taken as one block, where no groundwork has the ground. */
+    public Grows terrain() {
+        return terrain(new Bounds(new Spot(-EVERYWHERE, -EVERYWHERE, -EVERYWHERE), new Spot(EVERYWHERE, EVERYWHERE,
+                EVERYWHERE)));
+    }
+
+    /**
+     * All that grows on the land, on every block of it: only for a land small enough for such a list, and which knows
+     * nothing of its woods.
+     */
+    public List<Grown> all() {
+        final double reach = Math.max(natural.side(), natural.deep()) / 2;
+        final List<Grown> all = new ArrayList<>(terrain().standing(0, 0, reach));
+        all.addAll(terrain().low(0, 0, reach));
+        grounds.rounds().forEach((name, round) -> {
+            final Spot middle = round.middle();
+            final Spot size = round.most().minus(round.least());
+            final double about = Math.max(size.across(), size.along()) / 2;
+            all.addAll(work(name).standing(middle.across(), middle.along(), about));
+            all.addAll(work(name).low(middle.across(), middle.along(), about));
+        });
+        return all;
+    }
+
+    /** What grows on each block that has ground in a square, seen from over it: its terrain, and every groundwork. */
+    public List<Grows> about(final Bounds square) {
+        final List<Grows> about = new ArrayList<>(List.of(terrain(square)));
+        works(square).forEach(name -> about.add(work(name)));
+        return about;
     }
 
     /** What grows on the terrain of a square, seen from over it, where no groundwork has the ground. */

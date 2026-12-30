@@ -14,15 +14,12 @@ import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.core.Housed;
-import melons.innocent.grounds.core.growing.Claim;
 import melons.innocent.grounds.core.growing.GroundBlocks;
-import melons.innocent.grounds.walk.Stacked;
 import melons.innocent.grounds.walk.HousesInScene;
 import melons.innocent.grounds.walk.Stacked;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -52,7 +49,10 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
         houses = List.copyOf(houses);
     }
 
-    /** With the stand-in houses its land knows of, but for those a road is laid through. */
+    /**
+     * With the stand-in houses its land knows of, but for those a road is laid through. The land is as {@code sited}
+     * has it: that the stretches are dug in it, and take ground of it, is for whoever made that to have said.
+     */
     public Composed(final Sited sited, final List<Stretch> stretches) {
         this(sited, stretches, new OffTheRoads(stretches).of(sited.relief()));
     }
@@ -69,7 +69,7 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
 
     private Composed(final Base base, final List<Stretch> stretches) {
         this(stretches, new Sited(base.natural(), base.kinds(), base.composed(), base.lettings(), base.furniture(),
-                stretches.stream().flatMap(one -> one.dug().stream()).toList()));
+                new Alongside(stretches)));
     }
 
     /** Each seen as it is on the land as all of them leave it. */
@@ -146,11 +146,7 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
      * of the land as nature left it: whatever is dug or banked up in that is a groundwork's.
      */
     public GroundBlocks blocks() {
-        final Map<String, Claim> claims = new LinkedHashMap<>();
-        sited.plots().stream().filter(plot -> plot.filled().isPresent()).forEach(plot -> claims.put(plot.work(), sited
-                .takes(plot)));
-        stretches.forEach(one -> claims.put(one.name(), one.takes()));
-        return new GroundBlocks(sited.natural(), claims);
+        return sited.land().ground();
     }
 
     /** What there is at any spot, of the land and of the groundworks in it, those asked first. */

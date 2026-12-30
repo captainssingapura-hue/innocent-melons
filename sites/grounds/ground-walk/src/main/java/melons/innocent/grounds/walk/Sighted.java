@@ -8,7 +8,7 @@ import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Stack;
 import melons.innocent.grounds.core.TileAt;
-import melons.innocent.grounds.core.Woods;
+import melons.innocent.grounds.core.growing.GroundBlocks;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -121,9 +121,12 @@ record Sighted(Stacked land, Optional<Stacked> tops, double step) {
         return lies == Ground.FOREST ? lies.floor() : lies.cover();
     }
 
-    /** The woods whose trees a block carries: the largest blocks that are not far off do, and none smaller. */
-    Optional<Woods> planted(final Block block) {
-        return tops.isPresent() && !far(block) && 2 * apart(block) >= step ? land.relief().heights().flatMap(
-                heights -> heights.woods()) : Optional.empty();
+    /**
+     * The ground whose trees a block of the picture carries: the largest blocks that are not far off do, and none
+     * smaller; nothing, where the land knows of no woods.
+     */
+    Optional<GroundBlocks> planted(final Block block) {
+        return tops.isPresent() && !far(block) && 2 * apart(block) >= step ? Optional.of(land.ground()) : Optional
+                .empty();
     }
 }

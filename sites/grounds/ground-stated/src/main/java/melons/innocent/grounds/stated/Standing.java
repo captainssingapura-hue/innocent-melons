@@ -7,12 +7,12 @@ import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.walk.HousesInScene;
-import melons.innocent.grounds.walk.Stacked;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -25,7 +25,9 @@ final class Standing {
     private static final String ICE = "the ice of lake ";
 
     private final InScene setting;
-    private final Function<Stated, Optional<Umbrella>> trees;
+    private final Function<Stated, Map<String, Umbrella>> trees;
+    /** What its trees in the scene are called: its terrain's, and each groundwork's. */
+    private Set<String> rooted;
     /** What was stated when the trees in the scene were put there; nothing, where none are. */
     private Optional<Stated> planted = Optional.empty();
     /** The stand-in houses that are in the scene. */
@@ -35,18 +37,28 @@ final class Standing {
     private Map<String, IceSheet> sheets = Map.of();
     private final Map<String, IceSheet> laid = new HashMap<>();
 
-    /** That of a land walked in {@code setting}, {@code trees} being its trees as anything is stated. */
-    Standing(final InScene setting, final Function<Stated, Optional<Umbrella>> trees) {
+    /**
+     * That of a land walked in {@code setting}, {@code trees} being its trees as anything is stated, and {@code rooted}
+     * what those are called that are there already.
+     */
+    Standing(final InScene setting, final Set<String> rooted, final Function<Stated, Map<String, Umbrella>> trees) {
         this.setting = setting;
         this.trees = trees;
-        put(Stacked.TREES, Optional.empty());
+        this.rooted = rooted;
+        planting(Map.of());
+    }
+
+    private void planting(final Map<String, Umbrella> all) {
+        rooted.stream().filter(name -> !all.containsKey(name)).forEach(name -> put(name, Optional.empty()));
+        all.forEach((name, some) -> put(name, Optional.of(some)));
+        rooted = Set.copyOf(all.keySet());
     }
 
     /** Its trees as they were when {@code as} was stated; none, where nothing is. */
     void planted(final Optional<Stated> as) {
         if (!planted.equals(as)) {
             planted = as;
-            put(Stacked.TREES, as.flatMap(trees));
+            planting(as.map(trees).orElse(Map.of()));
         }
     }
 
