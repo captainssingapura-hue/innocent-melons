@@ -28,6 +28,8 @@
     </properties>
 
     <modules>
+        <!-- A leaf by itself: the kinds of leaf, its sheet, its proxy, and the leaf made by rule. No card. -->
+        <module>plants-leaf</module>
         <!-- A tree as it is grown: its boughs from the trunk to the twigs, and its form. No card, no window. -->
         <module>plants-tree</module>
         <!-- Every plant a land may be planted with: its sheet, and a mock made to it in few faces. No card. -->
@@ -61,6 +63,11 @@
             <dependency>
                 <groupId>melons.innocent.plants</groupId>
                 <artifactId>plants-tree</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.plants</groupId>
+                <artifactId>plants-leaf</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

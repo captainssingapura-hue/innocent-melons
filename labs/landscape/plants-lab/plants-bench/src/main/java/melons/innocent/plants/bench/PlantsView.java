@@ -16,10 +16,17 @@ import com.example.fxsuite.vulkan.worked.Daylight;
 import melons.innocent.plants.tree.Stage;
 import melons.innocent.plants.walk.Impostors;
 import melons.innocent.plants.walk.Pictures;
+import melons.innocent.plants.leaf.Leaves;
+import melons.innocent.plants.tree.Tree;
+import melons.innocent.plants.walk.LeafageDrawn;
+import melons.innocent.plants.walk.LeavesDrawn;
+import melons.innocent.plants.walk.TwigCardsDrawn;
 import melons.innocent.plants.walk.WoodDrawn;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -42,12 +49,18 @@ public final class PlantsView implements AutoCloseable {
     private static final double METRE = 100;
     /** How much further than a tree gives way to its impostor it goes before it does, once it is a tree. */
     private static final double BACK = 1.1;
+    /** How high the leaves' middle is shown: where the bench looks. */
+    private static final double LEAVES = 700;
+    private static final int MANY = 100;
 
     private final Laid laid;
     private final WoodDrawn wood;
     private final Cast cast;
     private final Shaded shadows;
     private final OneMesh oneMesh;
+    private final LeavesDrawn leaves;
+    private final Map<Integer, LeafageDrawn> leafage = new HashMap<>();
+    private final Map<Integer, TwigCardsDrawn> carded = new HashMap<>();
     private final List<Runnable> closing = new ArrayList<>();
     /** What is planted now; and of what is on show as impostors, which are trees yet, being too near. */
     private OnShow planted;
@@ -69,6 +82,8 @@ public final class PlantsView implements AutoCloseable {
             closing.add(shadows::close);
             this.oneMesh = new OneMesh(card, laid, first.kinds().grown());
             closing.add(oneMesh::close);
+            this.leaves = new LeavesDrawn(card, laid, new Leaves().all());
+            closing.add(leaves::close);
 
         } catch (final RuntimeException refused) {
             close();
@@ -88,6 +103,8 @@ public final class PlantsView implements AutoCloseable {
     public void drawn(final Target target, final OnShow shown, final Camera camera, final Daylight time,
                       final boolean shadowed, final Shadowing by) {
         planted(shown, camera);
+        final List<WoodDrawn.Planted> leafed = shown.subject() == Subject.IN_LEAF ? shown.planted() : List.of();
+        made(shown, leafed);
         oneMesh.wanted(shown);
         oneMesh.readied();
         final boolean one = !shown.joined().apart();
@@ -98,6 +115,10 @@ public final class PlantsView implements AutoCloseable {
         final Framed framed = new Framed(laid, camera, time.light());
         final Consumer<Pass> casting = pass -> {
             wood.drawn(pass, camera);
+            leaved(pass, camera, shown, leafed);
+            if (shown.subject() == Subject.LEAVES) {
+                leaves.drawn(pass, camera, new Mat4(new Vec3(0, LEAVES - leaves.reach().y() / 2, 0)));
+            }
             if (one) {
                 oneMesh.drawn(pass, camera, shown.where());
             }
@@ -129,6 +150,44 @@ public final class PlantsView implements AutoCloseable {
      * What is {@code shown} planted, where it is not yet; and of what is shown as impostors, each tree nearer the eye
      * than gives way to one, planted as a tree: and one that is a tree stays so until it is a tenth further.
      */
+    /** The leaves of each of {@code leafed} put on the card, if not there: the first's each, the rest's as cards. */
+    private void made(final OnShow shown, final List<WoodDrawn.Planted> leafed) {
+        for (int which = 0; which < leafed.size(); which++) {
+            // made here, before any drawing: nothing is put on the card within a pass
+            final WoodDrawn.Planted tree = leafed.get(which);
+            final int key = shown.kinds().ordinal() * MANY + tree.grown();
+            final Tree grown = shown.kinds().grown().get(tree.grown()).tree();
+            if (which == 0) {
+                leafage.computeIfAbsent(key, any -> {
+                    final LeafageDrawn made = new LeafageDrawn(card, laid, grown, new Leaves().oak());
+                    closing.add(made::close);
+                    return made;
+                });
+            } else {
+                carded.computeIfAbsent(key, any -> {
+                    final TwigCardsDrawn made = new TwigCardsDrawn(card, laid, grown, new Leaves().oak());
+                    closing.add(made::close);
+                    return made;
+                });
+            }
+        }
+    }
+
+    /** The first of {@code leafed} drawn with every leaf, and the same beside it by twig cards. */
+    private void leaved(final Pass pass, final Camera camera, final OnShow shown,
+                        final List<WoodDrawn.Planted> leafed) {
+        for (int which = 0; which < leafed.size(); which++) {
+            // the first with every leaf; the same beside it, by twig cards
+            final WoodDrawn.Planted tree = leafed.get(which);
+            final int key = shown.kinds().ordinal() * MANY + tree.grown();
+            if (which == 0) {
+                leafage.get(key).drawn(pass, camera, tree.placed());
+            } else {
+                carded.get(key).drawn(pass, camera, tree.placed());
+            }
+        }
+    }
+
     private void planted(final OnShow shown, final Camera camera) {
         final boolean same = shown.equals(planted);
         if (!same) {
