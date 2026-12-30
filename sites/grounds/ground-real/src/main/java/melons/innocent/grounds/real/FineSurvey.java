@@ -7,7 +7,7 @@ import melons.innocent.grounds.core.Refined;
 import java.util.Optional;
 
 /**
- * What a file of a country's own survey has of a place: the bare ground, its trees and houses not in it, as heights
+ * What a country's own survey has of a place: the bare ground, its trees and houses not in it, as heights
  * over the place's base at spots of the place.
  */
 final class FineSurvey implements Refined.Finer {
@@ -18,27 +18,27 @@ final class FineSurvey implements Refined.Finer {
 
     private final Place place;
     private final double base;
-    private final SurveyFile file;
+    private final SurveySheets sheets;
     private final int columns;
     private final int rows;
     private final double[] across;
     private final double[] down;
 
-    /** What {@code file} has of {@code place}, whose heights are to be over {@code base} metres. */
-    FineSurvey(final Place place, final double base, final SurveyFile file) {
+    /** What {@code sheets} have of {@code place}, whose heights are to be over {@code base} metres. */
+    FineSurvey(final Place place, final double base, final SurveySheets sheets) {
         this.place = place;
         this.base = base;
-        this.file = file;
+        this.sheets = sheets;
         this.columns = (int) Math.ceil(place.wide() / ASKED) + 1;
         this.rows = (int) Math.ceil(place.deep() / ASKED) + 1;
         this.across = new double[columns * rows];
         this.down = new double[columns * rows];
-        final Utm grid = file.grid();
+        final Grid grid = sheets.grid();
         for (int at = 0; at < across.length; at++) {
-            final Utm.On on = grid.on(place.north(at / columns * ASKED - place.deep() / 2), place.east(at % columns
+            final Grid.On on = grid.on(place.north(at / columns * ASKED - place.deep() / 2), place.east(at % columns
                     * ASKED - place.wide() / 2));
-            across[at] = file.across(on);
-            down[at] = file.down(on);
+            across[at] = sheets.across(on);
+            down[at] = sheets.down(on);
         }
     }
 
@@ -78,14 +78,11 @@ final class FineSurvey implements Refined.Finer {
 
     @Override
     public double high(final double x, final double z) {
-        return (file.metres(between(across, x, z), between(down, x, z)) - base) * CENTIMETRES;
+        return (sheets.metres(between(across, x, z), between(down, x, z)) - base) * CENTIMETRES;
     }
 
     @Override
     public double within(final double x, final double z) {
-        final double column = between(across, x, z);
-        final double row = between(down, x, z);
-        return Math.min(Math.min(column, file.width() - 1 - column), Math.min(row, file.height() - 1 - row)) * file
-                .apart() * CENTIMETRES;
+        return sheets.within(between(across, x, z), between(down, x, z)) * CENTIMETRES;
     }
 }

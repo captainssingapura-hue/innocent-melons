@@ -31,8 +31,8 @@ class SurveyFileTest {
         final int entries = 10;
         final int after = 8 + 2 + entries * 12;
         final ByteBuffer all = ByteBuffer.allocate(after + 16 * 8 + 16 + POINTS * POINTS * 4).order(order);
-        all.put(0, (byte) (order == ByteOrder.BIG_ENDIAN ? 'M' : 'I')).putShort(2, (short) 42).putInt(4, 8).putShort(8,
-                (short) entries);
+        final byte letter = (byte) (order == ByteOrder.BIG_ENDIAN ? 'M' : 'I');
+        all.put(0, letter).put(1, letter).putShort(2, (short) 42).putInt(4, 8).putShort(8, (short) entries);
         final int data = after + 16 * 8 + 16;
         final int[][] said = {{256, 3, 1, POINTS}, {257, 3, 1, POINTS}, {258, 3, 1, 32}, {259, 3, 1, packing}, {322, 3,
             1, POINTS}, {323, 3, 1, POINTS}, {324, 4, 1, data}, {325, 4, 1, POINTS * POINTS * 4}, {34264, 12, 16,
@@ -60,7 +60,7 @@ class SurveyFileTest {
 
     @Test
     void theGridOfAZoneIsMetresFromItsMiddleLine() {
-        final Utm.On middle = new Utm(32).on(0, 9);
+        final Grid.On middle = new Utm(32).on(0, 9);
         assertEquals(500_000, middle.east(), 1e-3);
         assertEquals(0, middle.north(), 1e-3);
         // a quarter of the way round the Earth on the middle line, 10,001,965.7 m, by the map's scale
@@ -71,11 +71,11 @@ class SurveyFileTest {
     void itIsReadWhicheverByteIsFirst() throws IOException {
         for (final ByteOrder order : new ByteOrder[] {ByteOrder.BIG_ENDIAN, ByteOrder.LITTLE_ENDIAN}) {
             final SurveyFile file = new SurveyFile(file(order, 1));
-            assertEquals(32, file.grid().zone());
+            assertEquals(new Utm(32), file.grid());
             assertEquals(100, file.apart());
-            assertEquals(1_500 + 3 + 2 * 5, file.metres(3, 5), 1e-3);
-            assertEquals(3, file.across(new Utm.On(WEST + 350, NORTH)), 1e-9);
-            assertEquals(5, file.down(new Utm.On(WEST, NORTH - 550)), 1e-9);
+            assertEquals(1_500 + 3 + 2 * 5, file.at(3, 5), 1e-3);
+            assertEquals(3, file.across(new Grid.On(WEST + 350, NORTH)), 1e-9);
+            assertEquals(5, file.down(new Grid.On(WEST, NORTH - 550)), 1e-9);
         }
         final Path packed = file(ByteOrder.BIG_ENDIAN, 8);
         assertThrows(IllegalArgumentException.class, () -> new SurveyFile(packed));
@@ -88,7 +88,7 @@ class SurveyFileTest {
         final Heights flat = new Flat();
         final Place there = new Place("there", 46.68, 12.05, 4_000, 4_000, new Covering(9_999, 2_400, 2_000));
         final Heights now = surveys.in(flat, there, 1_000, 500);
-        final Utm.On on = new Utm(32).on(there.north(), there.east());
+        final Grid.On on = new Utm(32).on(there.north(), there.east());
         final double metres = 1_500 + (on.east() - WEST) / 100 - 0.5 + 2 * ((NORTH - on.north()) / 100 - 0.5);
         assertEquals((metres - 1_000) * 100, now.high(0, 0), 5);
         final Place elsewhere = new Place("elsewhere", 30, 12.05, 4_000, 4_000, there.covering());

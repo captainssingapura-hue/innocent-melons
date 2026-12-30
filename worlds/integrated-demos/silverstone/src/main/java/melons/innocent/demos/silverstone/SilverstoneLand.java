@@ -29,9 +29,12 @@ public record SilverstoneLand() {
                 Stone.UNSAID, Woodland.UNSAID, Farming.ENGLISH));
     }
 
-    /** Its land: as it is measured, made smooth between the points, with no circuit on it yet. */
+    /**
+     * Its land: as it is measured, made smooth between the points, and round the circuit as finely as the country has
+     * surveyed it, the banks beside the track and the bed it lies in among it; with no circuit on it yet.
+     */
     public RealLand land() {
-        return new RealLand(place(), FINE);
+        return new RealLand(place(), FINE).refined();
     }
 
     /** Where a walk of it begins: 120 m over the south end of where the circuit is, facing north along it. */
