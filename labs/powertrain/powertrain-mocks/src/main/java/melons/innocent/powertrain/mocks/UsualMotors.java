@@ -116,6 +116,12 @@ record UsualMotors() {
             {3_000, 130}, {4_500, 144}, {5_500, 141}, {5_900, 134}}), 1_400, 5_900, 0.16, 80, 70);
     }
 
+    /** What turns the generator of whatever flies by motors: the same sort, a little larger and blown harder. */
+    MotorSheet multicopter() {
+        return new MotorSheet("A blown flat four, larger", Laid.FLAT, 4, 1.5, false, true, pulls(new double[][] {{1_300,
+            100}, {3_000, 160}, {4_500, 176}, {5_500, 174}, {5_900, 166}}), 1_400, 5_900, 0.17, 84, 72);
+    }
+
     private List<Pulling.At> pulls(final double[][] figures) {
         return Stream.of(figures).map(at -> new Pulling.At(at[0], at[1])).toList();
     }

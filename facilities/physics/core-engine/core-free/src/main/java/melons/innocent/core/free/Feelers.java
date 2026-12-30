@@ -1,4 +1,4 @@
-package melons.innocent.core.offroad;
+package melons.innocent.core.free;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,13 +14,13 @@ import melons.innocent.core.vehicles.Block;
  * @param blocks its boxes
  * @param middle where its middle of mass is, from its own nought
  */
-record Feelers(List<Block> blocks, Spot middle) {
+public record Feelers(List<Block> blocks, Spot middle) {
 
     /** How far apart they are along an edge at the most, in metres. */
     private static final double APART = 1.3;
     private static final double AT = 1e-6;
 
-    List<Spot> spots() {
+    public List<Spot> spots() {
         final List<Spot> all = new ArrayList<>();
         for (final Block block : blocks) {
             final double length = block.most().along() - block.least().along();

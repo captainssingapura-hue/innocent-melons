@@ -2,11 +2,12 @@ package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
-
 import melons.innocent.core.offroad.Rotor;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.vehicles.mocks.Shape;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -49,7 +50,21 @@ record MockAtWheels(Map<PartAt, Shape> shapes) implements AtWheels {
                 Mat4(shapes.get(part) .at()).times(switch (spins) {
                     case ROTOR -> spun(-rotor.back()).times(rolled(rotor.aside())).times(steered(rotor.round()));
                     case PROPELLER -> rolled(rotor.pushed());
+                    case FAN -> new Mat4();
                 }).times(new Mat4(shapes.get(part).at().times(-1)))).orElseGet(Mat4::new);
+    }
+
+    /** Each turned about its hub, as the one whose hub is nearest is. */
+    @Override
+    public Function<PartAt, Mat4> fanned(final List<RoughShown.Fanned> fans) {
+        return part -> Optional.ofNullable(shapes.get(part)).filter(shape -> shape.spins().equals(Optional.of(
+                Shape.Spins.FAN))).map(Shape::at).map(hub -> new Mat4(hub).times(steered(round(fans, hub))).times(
+                        new Mat4(hub.times(-1)))).orElseGet(Mat4::new);
+    }
+
+    private double round(final List<RoughShown.Fanned> fans, final Vec3 hub) {
+        return fans.stream().min(Comparator.comparingDouble(fan -> fan.hub().minus(hub).length())).orElseThrow()
+                .round();
     }
 
     /** Turned {@code r} about the way along, its top going to the right. */

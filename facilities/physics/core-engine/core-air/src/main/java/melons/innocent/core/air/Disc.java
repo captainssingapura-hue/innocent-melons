@@ -1,7 +1,6 @@
-package melons.innocent.core.offroad;
+package melons.innocent.core.air;
 
 import melons.innocent.core.motion.Spot;
-import melons.innocent.core.vehicles.Rotary;
 
 /**
  * What the air does to a rotor turning in it, taken all round at once: its blades lift by how fast they go and by how
@@ -9,9 +8,10 @@ import melons.innocent.core.vehicles.Rotary;
  * and the air that does come up through it turns it, against what drags on its blades. So nothing need turn it but the
  * way it goes, and it comes to turn at a speed of its own.
  *
- * @param by the rotor's figures
+ * @param by  its blades
+ * @param air how heavy a cubic metre of the air is, in kilograms
  */
-record Disc(Rotary by) {
+public record Disc(Blades by, double air) {
 
     /** How much more a blade lifts for each radian it is turned up, and how much drags on it. */
     private static final double LIFTS = 5.7;
@@ -29,11 +29,11 @@ record Disc(Rotary by) {
      * @param holds how hard it is held back across that
      * @param wrung how hard the air turns it on, in newton metres
      */
-    record Lift(double lifts, double holds, double wrung) {
+    public record Lift(double lifts, double holds, double wrung) {
     }
 
-    /** It facing {@code faces} and turning so fast, its hub going through still air as {@code goes} says. */
-    Lift lift(final Spot goes, final Spot faces, final double turns) {
+    /** It facing {@code faces} and turning so fast, its hub going through the air as {@code goes} says. */
+    public Lift lift(final Spot goes, final Spot faces, final double turns) {
         final double tip = turns * by.reach();
         if (tip < 1) {
             return new Lift(0, 0, 0);
@@ -41,8 +41,8 @@ record Disc(Rotary by) {
         final double through = -goes.dot(faces);
         final double across = goes.plus(faces.times(through)).length();
         final double area = Math.PI * by.reach() * by.reach();
-        final double full = by.blade() / (Math.PI * by.reach());
-        final double hard = Build.AIR * area * tip * tip;
+        final double full = by.width() / (Math.PI * by.reach());
+        final double hard = air * area * tip * tip;
         final double fast = across / tip;
         double down = 0;
         double lifts = 0;
@@ -51,7 +51,7 @@ record Disc(Rotary by) {
                     / 2);
             lifts = hard * Math.clamp(share, 0, STALLS * full);
             final double past = Math.max(LEAST, Math.hypot(across, through - down));
-            down = (down + lifts / (2 * Build.AIR * area * past)) / 2;
+            down = (down + lifts / (2 * air * area * past)) / 2;
         }
         final double drags = full * DRAGS / 8 * hard * (1 + 4.65 * fast * fast);
         return new Lift(lifts, full * DRAGS / 4 * fast * hard, (lifts * (through - down) / tip - drags) * by.reach());

@@ -1,4 +1,4 @@
-package melons.innocent.core.offroad;
+package melons.innocent.core.free;
 
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;

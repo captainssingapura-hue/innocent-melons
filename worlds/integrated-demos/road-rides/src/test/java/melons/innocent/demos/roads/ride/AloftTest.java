@@ -1,0 +1,103 @@
+package melons.innocent.demos.roads.ride;
+
+import com.example.fxsuite.texture.touch.Touches;
+import com.example.fxsuite.vulkan.bench.play.Step;
+
+import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.offroad.Rough;
+import melons.innocent.core.scene.Frame;
+import melons.innocent.core.scene.Plain;
+import melons.innocent.core.scene.Scene;
+import melons.innocent.grounds.walk.Stacked;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** An aircraft flown by the keys in the same drive that anything on wheels is driven in. */
+class AloftTest {
+
+    private final Garage garage = new Garage(new Aircraft());
+    private final Controls controls = new Controls(garage);
+
+    /** It once each of {@code keys} has been held so many seconds, over level ground; "N" and the like are pressed. */
+    private Rough flown(final int each, final List<Set<String>> keys) {
+        final Scene level = new Scene().changes().rooted(Stacked.LAND, new Plain(new Bounds(new Spot(-1e5, -1e3, -1e5),
+                new Spot(1e5, 0, 1e5))), new Frame()).scene();
+        final Steered hands = new Steered((long) keys.size() * each * Ridable.RATE);
+        hands.by(step -> {
+            final Set<String> held = keys.get((int) Math.min(keys.size() - 1, (step - 1) / (each * Ridable.RATE)));
+            final boolean first = (step - 1) % (each * Ridable.RATE) == 0;
+            return new Step(held, first ? new ArrayList<>(held) : List.of(), 0, 0, false, 0, 0, false);
+        });
+        final RoughDriven run = new RoughDriven(hands, Optional.empty(), Optional.empty(), new SetDown(garage.first(),
+                new Frame(), false, new Around(() -> level, new Touches().table(), controls, new GroundIs("dry")),
+                (x, z) -> 0), controls, now -> { });
+        while (!run.over()) {
+            run.stepped(1.0 / Ridable.RATE);
+        }
+        return run.now();
+    }
+
+    private double fast(final Rough it) {
+        return it.moves().goes().length();
+    }
+
+    @Test
+    void setDownItStandsOnItsSkidsUpright() {
+        final Rough it = flown(3, List.of(Set.of()));
+        assertEquals(0, it.nought().up(), 0.02);
+        assertEquals(1, it.over().up(), 1e-4);
+        assertEquals(0, fast(it), 1e-3);
+    }
+
+    @Test
+    void climbedAndLetGoItStandsStillInTheAir() {
+        final Rough it = flown(4, List.of(Set.of("W"), Set.of()));
+        assertTrue(it.nought().up() > 5, () -> "up at " + it.nought());
+        assertEquals(0, fast(it), 0.1);
+        assertEquals(1, it.over().up(), 1e-3);
+    }
+
+    @Test
+    void theArrowsTakeItAheadAndAsideAndTheTurnIsAnothers() {
+        final Rough ahead = flown(4, List.of(Set.of("W"), Set.of("UP")));
+        assertTrue(ahead.nought().along() > 10 && Math.abs(ahead.nought().across()) < 1, () -> "at " + ahead.nought());
+        final Rough aside = flown(4, List.of(Set.of("W"), Set.of("RIGHT")));
+        assertTrue(aside.nought().across() > 5 && aside.ahead().along() > 0.99, () -> "at " + aside.nought());
+        final Rough turned = flown(4, List.of(Set.of("W"), Set.of("D"), Set.of()));
+        assertTrue(turned.ahead().along() < 0.9, () -> "turned to " + turned.ahead());
+        final Spot off = turned.moves().at().minus(flown(4, List.of(Set.of())).moves().at());
+        assertTrue(Math.hypot(off.across(), off.along()) < 0.1, () -> "about where it stood, but for " + off);
+    }
+
+    @Test
+    void broughtDownItStandsWhereItCameDown() {
+        final Rough it = flown(4, List.of(Set.of("W"), Set.of("S"), Set.of("S"), Set.of("S"), Set.of("S"), Set.of()));
+        assertEquals(0, it.nought().up(), 0.02);
+        assertEquals(0, fast(it), 1e-3);
+        assertEquals(1, it.over().up(), 1e-3);
+    }
+
+    @Test
+    void askedBackToTheStartItIsThereAgainAndFliesOff() {
+        final Rough back = flown(4, List.of(Set.of("W"), Set.of("UP"), Set.of("B")));
+        assertEquals(0, back.nought().length(), 0.1);
+        final Rough off = flown(4, List.of(Set.of("W"), Set.of("UP"), Set.of("B"), Set.of("W")));
+        assertTrue(off.nought().up() > 5, () -> "up at " + off.nought());
+    }
+
+    @Test
+    void theArrowsFlyItAndTurnNoCamera() {
+        final Aloft it = new Aloft(new Aircraft(), new SetDown(garage.first(), new Frame(), false, new
+                Around(Scene::new, new Touches().table(), controls, new GroundIs("dry")), (x, z) -> 0).first());
+        final Step step = new Step(Set.of("UP", "LEFT", "W"), List.of("V"), 3, 1, false, 0, 0, false);
+        assertEquals(new Step(Set.of("W"), List.of("V"), 3, 1, false, 0, 0, false), it.looks(step));
+    }
+}

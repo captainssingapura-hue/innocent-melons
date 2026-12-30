@@ -1,4 +1,4 @@
-package melons.innocent.core.offroad;
+package melons.innocent.core.free;
 
 import java.util.List;
 
@@ -19,10 +19,10 @@ public interface Round {
     Round about(Spot spot, double reach);
 
     /**
-     * Where the bodywork of what is built so comes to anything, going {@code from} how it stands {@code to} how it
-     * would stand, and turning on the way as it does: nowhere, and it may go so.
+     * Where {@code bulk}, which is the bodywork of something, comes to anything, going {@code from} how it stands
+     * {@code to} how it would stand, and turning on the way as it does: nowhere, and it may go so.
      */
-    List<Met> met(Build build, Moves from, Moves to);
+    List<Met> met(Bulk bulk, Moves from, Moves to);
 
     /** How a tyre holds at {@code spot} of a surface. */
     Hold tyre(Spot spot);

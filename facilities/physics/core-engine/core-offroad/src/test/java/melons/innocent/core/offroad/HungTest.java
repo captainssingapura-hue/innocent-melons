@@ -14,7 +14,6 @@ import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.core.vehicles.Springs;
 import melons.innocent.core.vehicles.Tyre;
 import melons.innocent.core.vehicles.Weight;
-
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

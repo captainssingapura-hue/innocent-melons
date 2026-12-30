@@ -1,5 +1,8 @@
 package melons.innocent.core.offroad;
 
+import melons.innocent.core.air.Blades;
+import melons.innocent.core.air.Disc;
+import melons.innocent.core.free.Body;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Rotary;
 
@@ -64,7 +67,7 @@ final class Flying {
     Flying(final Build build, final Rotary by, final Rotor rotor, final double pull) {
         this.build = build;
         this.by = by;
-        this.disc = new Disc(by);
+        this.disc = new Disc(new Blades(by.reach(), by.blade(), by.pitch()), Build.AIR);
         this.rotor = rotor;
         this.pull = pull;
     }

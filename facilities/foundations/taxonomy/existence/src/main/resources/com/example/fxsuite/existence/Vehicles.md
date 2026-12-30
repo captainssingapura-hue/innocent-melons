@@ -93,3 +93,8 @@ Rotors at its wings' ends that stand up to lift it and turn forward to pull it.
 ## Gyroplane
 
 A rotor no engine turns in the air, but the air it is pushed through; it rolls on wheels till that lifts it.
+
+## Multicopter
+
+Four rotors or more that neither tilt nor lean, each turned faster or slower to lift it, keep it upright and take it
+along.

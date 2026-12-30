@@ -41,6 +41,7 @@ public record Sheets() {
             case Vehicles.Boat boat -> new Elsewhere().boat();
             case Vehicles.TiltRotor rotors -> new Elsewhere().tiltRotor();
             case Vehicles.Gyroplane gyroplane -> new Aloft().gyroplane();
+            case Vehicles.Multicopter multicopter -> new Hovering().quadrotor();
             default -> throw new IllegalArgumentException(kind.title() + " is no kind of vehicle");
         };
     }

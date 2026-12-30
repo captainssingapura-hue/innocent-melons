@@ -2,7 +2,10 @@ package melons.innocent.demos.roads.ride;
 
 import melons.innocent.core.driving.Drive;
 import melons.innocent.core.driving.Steering;
+import melons.innocent.core.offroad.Build;
 import melons.innocent.core.offroad.Drivetrain;
+import melons.innocent.core.offroad.FromSheet;
+import melons.innocent.core.offroad.Rough;
 import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
 
@@ -23,6 +26,16 @@ interface Driveable extends OnItsWheels {
     /** What it draws; nothing, of most. */
     default Optional<Trailing> trailing() {
         return Optional.empty();
+    }
+
+    /** It standing as {@code set}, to be moved by the engine for its sort: on its wheels, unless it says otherwise. */
+    default Underway underway(final Rough set) {
+        return new Rolled(this, set);
+    }
+
+    /** What it is set down by: on its wheels, wherever those have room. */
+    default Build stands() {
+        return new FromSheet(sheet()).build();
     }
 
     /** Its drivetrain, it standing and its engine idling. */

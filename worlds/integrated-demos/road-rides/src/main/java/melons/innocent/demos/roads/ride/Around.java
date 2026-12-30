@@ -2,12 +2,12 @@ package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.texture.materials.Materials;
-
 import melons.innocent.core.collision.Nearby;
+import melons.innocent.core.free.Moves;
+import melons.innocent.core.free.Round;
+import melons.innocent.core.free.Solids;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.offroad.Rough;
-import melons.innocent.core.offroad.Round;
-import melons.innocent.core.offroad.Solids;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.touch.Touching;
 import melons.innocent.grounds.walk.Stacked;
@@ -54,6 +54,11 @@ final class Around {
         return of(now, nearby(1).getFirst(), seconds);
     }
 
+    /** What is round whatever goes as {@code moves} says and asks so far round it, in metres, for a tick so long. */
+    Round round(final Moves moves, final double reach, final double seconds) {
+        return of(moves, reach, nearby(1).getFirst(), seconds);
+    }
+
     /** As many of what looks round one as there are of them, the same ones each time. */
     private List<Nearby> nearby(final int many) {
         while (nearby.size() < many) {
@@ -63,9 +68,12 @@ final class Around {
     }
 
     private Round of(final Rough now, final Nearby nearby, final double seconds) {
+        return of(now.moves(), now.build().reach(), nearby, seconds);
+    }
+
+    private Round of(final Moves moves, final double reach, final Nearby nearby, final double seconds) {
         final Scene here = scene.get();
-        final Bounds box = new Bounds(now.moves().at().times(CM), (now.build().reach() + now.moves().goes().length()
-                * seconds + MORE) * CM);
+        final Bounds box = new Bounds(moves.at().times(CM), (reach + moves.goes().length() * seconds + MORE) * CM);
         // both as they are at this tick, whatever is set in it
         final Node tyre = controls.tyre();
         final Node state = ground.now();

@@ -6,11 +6,7 @@ import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
-
-import melons.innocent.core.driving.Drive;
 import melons.innocent.core.motion.Motion;
-import melons.innocent.core.offroad.Rough;
-import melons.innocent.core.offroad.Why;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,15 +21,12 @@ import java.util.Optional;
  * @param car    which of them it is
  * @param it     the car as it is drawn
  * @param view   where it is seen from
- * @param now    the car at its last step
- * @param drive  its engine, for what it reads
- * @param why    what its engine worked out at that step
+ * @param now    the car at its last step, for what is read of it
  * @param laps   how long it takes round the course that it is on, if it is on one
  * @param high   how high it is over what is under it, in metres
  */
 record RoughPicture(Camera camera, Vec3 foot, Optional<Motion> motion, Optional<OnCard> cars, Driveable car,
-                    RoughShown it, View view, Rough now, Drive drive, Why why, Optional<Laps> laps,
-                    double high)
+                    RoughShown it, View view, Underway now, Optional<Laps> laps, double high)
         implements Pictured {
 
     @Override
@@ -53,6 +46,6 @@ record RoughPicture(Camera camera, Vec3 foot, Optional<Motion> motion, Optional<
 
     @Override
     public void overlaid(final Pass pass, final Overlay.Over over) {
-        new RoughReadout().drawn(pass, over, now, drive, why, view, laps, high);
+        now.read(pass, over, view, laps, high);
     }
 }

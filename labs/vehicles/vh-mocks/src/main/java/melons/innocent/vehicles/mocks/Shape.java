@@ -74,7 +74,9 @@ public record Shape(Sort sort, String name, Mesh mesh, Vec3 at, Optional<Turns> 
         /** About the way up, leant as it is flown. */
         ROTOR,
         /** About the way along. */
-        PROPELLER
+        PROPELLER,
+        /** About the way one of several rotors made fast to it faces. */
+        FAN
     }
 
     /** One that goes with a wheel, or stays where it is. */

@@ -1,5 +1,7 @@
 package melons.innocent.core.offroad;
 
+import melons.innocent.core.free.Body;
+import melons.innocent.core.free.Bulk;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Leaning;
 import melons.innocent.core.vehicles.Power;
@@ -38,6 +40,11 @@ public record Build(double mass, Spot middle, Spot turning, List<Corner> corners
     public Build {
         corners = List.copyOf(corners);
         feelers = List.copyOf(feelers);
+    }
+
+    /** What of it comes to things. */
+    public Bulk bulk() {
+        return new Bulk(fills, feelers);
     }
 
     /** How many of its wheels are driven. */

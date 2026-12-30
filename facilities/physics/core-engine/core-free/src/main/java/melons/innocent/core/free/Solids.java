@@ -1,4 +1,4 @@
-package melons.innocent.core.offroad;
+package melons.innocent.core.free;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -97,13 +97,13 @@ public record Solids(Scene scene, List<Standing> land, List<Standing> others,
     }
 
     @Override
-    public List<Met> met(final Build build, final Moves from, final Moves to) {
+    public List<Met> met(final Bulk bulk, final Moves from, final Moves to) {
         final List<Met> met = new ArrayList<>();
-        for (final Touch touch : new Colliding().touches(others, build.fills(), new Way(frame(from), frame(to)))) {
+        for (final Touch touch : new Colliding().touches(others, bulk.fills(), new Way(frame(from), frame(to)))) {
             met.add(new Met(touch.what(), touch.own().times(1 / CM), touch.out(), (touch.plane() + OFF)
                     / CM));
         }
-        for (final Spot own : build.feelers()) {
+        for (final Spot own : bulk.feelers()) {
             felt(own, to.at().plus(to.turned().turned(own)).times(CM)).ifPresent(met::add);
         }
         return met;

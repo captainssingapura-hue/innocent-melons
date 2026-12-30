@@ -5,9 +5,9 @@ import java.util.OptionalDouble;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.offroad.Build;
-import melons.innocent.core.offroad.Moves;
+import melons.innocent.core.free.Moves;
 import melons.innocent.core.offroad.Rough;
-import melons.innocent.core.offroad.Round;
+import melons.innocent.core.free.Round;
 
 /**
  * Where a vehicle can be set down for it to be driven on from there: looked for from where it is outwards, one ring
@@ -112,7 +112,7 @@ record Nearest(SetDown down, double furthest) {
         final Spot stirred = it.ahead().times(STIRRED);
         final Moves back = new Moves(it.moves().at().minus(stirred), it.moves().turned());
         final Moves on = new Moves(it.moves().at().plus(stirred), it.moves().turned());
-        return round.met(it.build(), back, on).isEmpty() && round.met(it.build(), on, back).isEmpty();
+        return round.met(it.build().bulk(), back, on).isEmpty() && round.met(it.build().bulk(), on, back).isEmpty();
     }
 
     /** Whether there is a way before it or behind it: from its wheels on, so that none begins past what is in it. */

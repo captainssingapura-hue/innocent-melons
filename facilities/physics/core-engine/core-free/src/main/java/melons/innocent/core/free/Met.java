@@ -1,4 +1,4 @@
-package melons.innocent.core.offroad;
+package melons.innocent.core.free;
 
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Path;
@@ -18,7 +18,7 @@ public record Met(Path what, Spot own, Spot out, double plane) {
     private static final double ALIKE = 0.99;
 
     /** Whether it is the same spot come to the same side of the same thing. */
-    boolean same(final Met other) {
+    public boolean same(final Met other) {
         return own.equals(other.own) && what.equals(other.what) && out.dot(other.out) > ALIKE;
     }
 }

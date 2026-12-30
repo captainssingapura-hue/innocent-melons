@@ -90,4 +90,21 @@ public sealed interface Carried {
      */
     record ByRotors(double reach, double apart, double behind, double up, double tilts) implements Carried {
     }
+
+    /**
+     * Rotors that neither tilt nor lean, each turned faster or slower to keep it upright. It stands on whatever of it
+     * is lowest, and does not go along the ground.
+     *
+     * @param fans  them
+     * @param flown how it is flown
+     */
+    record ByFans(List<Fan> fans, Flown flown) implements Carried {
+
+        public ByFans {
+            fans = List.copyOf(fans);
+            if (fans.size() < 4) {
+                throw new IllegalArgumentException("fewer than four do not keep anything upright: " + fans.size());
+            }
+        }
+    }
 }

@@ -52,7 +52,9 @@ public enum Machine {
     /** The bonneted truck with a trailer on its hook. */
     TRUCK_AND_TRAILER("An American truck and trailer", false, "truck-and-trailer"),
     /** What rolls on three wheels, and flies. */
-    GYROPLANE("A light gyroplane", false, "gyroplane");
+    GYROPLANE("A light gyroplane", false, "gyroplane"),
+    /** What stands in the air on four rotors, and rolls on nothing. */
+    QUADROTOR("A manned quadrotor", false, "quadrotor");
 
     private final String called;
     private final boolean roads;

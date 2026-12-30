@@ -78,6 +78,12 @@
             <artifactId>core-offroad</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
+        <!-- what flies an aircraft -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-flying</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <!-- gauges: how long a step of the ride's sound takes, and how much of it waits to be heard -->
         <dependency>
             <groupId>melons.innocent.core</groupId>

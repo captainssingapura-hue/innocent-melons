@@ -1,6 +1,10 @@
 package melons.innocent.core.offroad;
 
 import melons.innocent.core.driving.Machine;
+import melons.innocent.core.free.Body;
+import melons.innocent.core.free.Met;
+import melons.innocent.core.free.Moves;
+import melons.innocent.core.free.Round;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.step.Engine;
 import melons.innocent.core.step.Event;
@@ -76,8 +80,8 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
         for (int k = 0; k < all.size(); k++) {
             final List<Met> its = met.get(k);
             final Rough before = all.get(k);
-            final List<Met> more = before.round().met(before.build(), before.moves(), working.one(k).body().moves())
-                    .stream().filter(one -> its.stream().noneMatch(one::same)).toList();
+            final List<Met> more = before.round().met(before.build().bulk(), before.moves(),
+                    working.one(k).body().moves()).stream().filter(one -> its.stream().noneMatch(one::same)).toList();
             its.addAll(more);
             any |= !more.isEmpty();
         }
@@ -86,7 +90,7 @@ public record OffRoad(Explaining explaining, Helped helped) implements Engine<Ma
 
     /** What each wheel may come to, and how it holds: asked once a tick, for it is dear, and changes little. */
     private List<Under> under(final Rough before, final double seconds) {
-        final Body body = new Body(before.build(), before.moves());
+        final Body body = new Body(before.build().mass(), before.build().turning(), before.moves());
         final Moves moves = before.moves();
         final double goes = (moves.goes().length() + moves.spins().length() * before.build().reach()) * seconds + MORE;
         final List<Under> under = new ArrayList<>();

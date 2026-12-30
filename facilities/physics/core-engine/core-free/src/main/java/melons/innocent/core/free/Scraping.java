@@ -1,4 +1,4 @@
-package melons.innocent.core.offroad;
+package melons.innocent.core.free;
 
 import java.util.List;
 
@@ -8,7 +8,7 @@ import melons.innocent.core.motion.Spot;
  * A vehicle's bodywork kept out of all it has met in a tick: step by step, however hard it comes, it is struck back
  * from each, and rubs. What it meets is not found here, but told. For one tick only, and by one thread.
  */
-final class Scraping {
+public final class Scraping {
 
     /** How hard bodywork rubs, as a share of how hard it is pushed. */
     private static final double RUBS = 0.5;
@@ -72,22 +72,22 @@ final class Scraping {
     private double hardest;
     private int met;
 
-    Scraping(final List<Met> met) {
+    public Scraping(final List<Met> met) {
         this.touches = met.stream().map(Touch::new).toList();
     }
 
     /** A step begun, {@code body} where it is. */
-    void begun(final Body body) {
+    public void begun(final Body body) {
         touches.forEach(touch -> touch.begun(body));
     }
 
     /** {@code body} kept out of all it met, one after another: gone over again, for each undoes some of the others. */
-    void struck(final Body body, final double seconds) {
+    public void struck(final Body body, final double seconds) {
         touches.forEach(touch -> touch.struck(body, seconds));
     }
 
     /** The step of {@code seconds} ended, and what it came to told. */
-    void ended(final double seconds) {
+    public void ended(final double seconds) {
         int now = 0;
         for (final Touch touch : touches) {
             now += touch.pushed > 0 ? 1 : 0;
@@ -97,12 +97,12 @@ final class Scraping {
     }
 
     /** At how many places at once it met anything, at the most. */
-    int met() {
+    public int met() {
         return met;
     }
 
     /** How hard it was pushed at one of them, at the most, in newtons. */
-    double hardest() {
+    public double hardest() {
         return hardest;
     }
 }

@@ -1,5 +1,6 @@
 package melons.innocent.core.offroad;
 
+import melons.innocent.core.free.Near;
 import melons.innocent.core.motion.Spot;
 
 import java.util.List;

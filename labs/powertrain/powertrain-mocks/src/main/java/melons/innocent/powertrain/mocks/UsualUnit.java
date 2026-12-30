@@ -18,7 +18,8 @@ public enum UsualUnit {
     EUROPEAN_HAULER,
     HEAVY_PICKUP,
     BUS,
-    GYROPLANE;
+    GYROPLANE,
+    MULTICOPTER;
 
     /** It, each as its sheet says. */
     public MockUnit unit() {
@@ -42,6 +43,8 @@ public enum UsualUnit {
             case HEAVY_PICKUP -> new MockUnit(motors.heavyPickup(), gears.heavyPickup());
             case BUS -> new MockUnit(motors.bus(), gears.bus());
             case GYROPLANE -> new MockUnit(motors.gyroplane(), gears.gyroplane());
+            // it turns a generator, as straight as another turns a propeller
+            case MULTICOPTER -> new MockUnit(motors.multicopter(), gears.gyroplane());
         };
     }
 }

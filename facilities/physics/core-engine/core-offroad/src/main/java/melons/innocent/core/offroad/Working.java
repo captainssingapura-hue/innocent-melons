@@ -1,5 +1,9 @@
 package melons.innocent.core.offroad;
 
+import melons.innocent.core.free.Body;
+import melons.innocent.core.free.Met;
+import melons.innocent.core.free.Moves;
+import melons.innocent.core.free.Scraping;
 import melons.innocent.core.motion.Spot;
 
 import java.util.ArrayList;
@@ -40,7 +44,7 @@ final class Working {
         this.helped = helped;
         this.before = before;
         this.asked = asked;
-        this.body = new Body(before.build(), before.moves());
+        this.body = new Body(before.build().mass(), before.build().turning(), before.moves());
         this.by = before.steered();
         this.through = before.through();
         this.steering = Math.clamp(asked.steer() - by, -STEERS * seconds, STEERS * seconds) / steps;
