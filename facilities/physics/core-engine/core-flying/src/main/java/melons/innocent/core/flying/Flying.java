@@ -54,23 +54,25 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
                                                      final List<? extends Event<Machine>> events) {
         final Flight fed = events.stream().filter(Switched.class::isInstance).map(Switched.class::cast).findFirst()
                 .map(was::switched).orElse(was);
+        final Flight hooked = events.stream().filter(Hooked.class::isInstance).map(Hooked.class::cast).findFirst()
+                .map(told -> fed.carrying(fed.slung().map(one -> one.told(told, fed.moves())))).orElse(fed);
         final Flight before = events.stream().filter(Helped.class::isInstance).map(Helped.class::cast).findFirst()
-                .filter(told -> !told.equals(fed.helped())).map(fed::helped).orElse(fed);
+                .filter(told -> !told.equals(hooked.helped())).map(hooked::helped).orElse(hooked);
         final Asked asked = events.stream().filter(Asked.class::isInstance).map(Asked.class::cast).findFirst()
                 .orElseGet(Asked::new);
         final Controls controls = events.stream().filter(Controls.class::isInstance).map(Controls.class::cast)
                 .findFirst().orElse(before.controls());
         if (before.still() > RESTS * tick.rate() && asked.equals(before.asked()) && controls.equals(before.controls())
-                && before.craft().rests(before.supply())) {
+                && before.craft().rests(before.supply()) && before.slung().filter(one -> !one.rests()).isEmpty()) {
             // its engine runs on all the same, and charges what is to be charged
             return new Explained<>(before.fed(before.supply().given(0, tick.seconds())), explaining.on() ? new
                     Why.Worked(0, 0, 0, true) : Why.Unsaid.UNSAID);
         }
         final Optional<Near> below = below(before);
-        final List<Met> met = new ArrayList<>();
-        Working working = worked(before, asked, controls, below, met, tick.seconds());
-        for (int again = 0; again < AGAIN && more(before, working, met); again++) {
-            working = worked(before, asked, controls, below, met, tick.seconds());
+        final Struck struck = new Struck(new ArrayList<>(), new ArrayList<>());
+        Working working = worked(before, asked, controls, below, struck, tick.seconds());
+        for (int again = 0; again < AGAIN && struck.more(before, working); again++) {
+            working = worked(before, asked, controls, below, struck, tick.seconds());
         }
         return new Explained<>(working.done(), explaining.on() ? new Why.Worked(working.lifts(), working.scraping()
                 .met(), working.scraping().hardest(), false) : Why.Unsaid.UNSAID);
@@ -82,19 +84,34 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
                 near.out().up() > LEVEL).min(Comparator.comparingDouble(Near::far));
     }
 
-    /** Whether it, gone the way worked out, would come to more than it had {@code met}, which is added. */
-    private boolean more(final Flight before, final Working working, final List<Met> met) {
-        final List<Met> more = before.round().met(before.craft().bulk(), before.moves(), working.body().moves())
-                .stream().filter(one -> met.stream().noneMatch(one::same)).toList();
-        met.addAll(more);
-        return !more.isEmpty();
+    /**
+     * What is met in a tick, as far as that is known.
+     *
+     * @param met     by the aircraft
+     * @param strikes by what hangs from it
+     */
+    private record Struck(List<Met> met, List<Met> strikes) {
+
+        /** Whether {@code before}, gone the way worked out, would come to more than that, which is added. */
+        private boolean more(final Flight before, final Working working) {
+            final boolean it = added(met, before.round().met(before.craft().bulk(), before.moves(), working.body()
+                    .moves()));
+            return working.hung().flatMap(now -> before.slung().map(one -> added(strikes, one.round().met(one.load()
+                    .bulk(), one.moves(), now.moves())))).orElse(false) || it;
+        }
+
+        private boolean added(final List<Met> to, final List<Met> all) {
+            final List<Met> more = all.stream().filter(one -> to.stream().noneMatch(one::same)).toList();
+            to.addAll(more);
+            return !more.isEmpty();
+        }
     }
 
     private Working worked(final Flight before, final Asked asked, final Controls controls,
-                           final Optional<Near> below, final List<Met> met, final double seconds) {
+                           final Optional<Near> below, final Struck struck, final double seconds) {
         final int steps = (int) Math.ceil(seconds / SMALL - 1e-9);
-        final Working working = new Working(before, asked, controls, below, asks(before.craft()), met,
-                seconds);
+        final Working working = new Working(before, asked, controls, below, asks(before.craft()), struck
+                .met(), struck.strikes(), seconds);
         for (int step = 0; step < steps; step++) {
             working.step(seconds / steps);
         }

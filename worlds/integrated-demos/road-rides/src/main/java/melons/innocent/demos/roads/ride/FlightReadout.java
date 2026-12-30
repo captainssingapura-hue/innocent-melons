@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.flying.Flight;
+import melons.innocent.core.flying.Slung;
 import melons.innocent.core.flying.Why;
 
 import java.util.Locale;
@@ -19,11 +20,11 @@ record FlightReadout() {
     private static final double LARGE = 0.08;
     private static final double LINE = 0.06;
     private static final String KEYS = "W UP  S DOWN  A D TURN  ARROWS AHEAD, BACK, ASIDE  LET GO, STAND STILL"
-            + "  R UPRIGHT  N NEAREST SPOT  B START  P BY ITSELF  V VIEW  C AHEAD";
+            + "  R UPRIGHT  N NEAREST SPOT  B START  P BY ITSELF  H HOOK  V VIEW  C AHEAD";
 
     private static final String STICKS =
             "FLOWN BY THE CONTROLLER  Y VIEW  X UPRIGHT  A BY ITSELF  B NEAREST SPOT  BACK START" +
-                    "  RIGHT STICK IN: LOOK AHEAD  MENU PAUSES";
+                    "  LEFT STICK IN: HOOK  RIGHT: LOOK AHEAD  MENU PAUSES";
 
     /**
      * It, by {@code pass} over {@code over}, of {@code now}, its power from {@code fed}, so {@code high} over what is
@@ -41,6 +42,7 @@ record FlightReadout() {
                 * LINE, LARGE, light);
         over.text(pass, String.format(Locale.ROOT, "UP %3.0f M  %+4.1f M/S", high, now.moves().goes().up()), left, foot
                 + 5 * LINE, LETTER, light);
+        now.slung().ifPresent(slung -> load(pass, over, slung, left, foot + 6 * LINE + LARGE + 0.05));
         final double share = now.watts() / now.craft().watts();
         over.text(pass, String.format(Locale.ROOT, "ROTORS %4.0f RPM  %3.0f KW", now.rpm(), now.watts() / 1_000), left,
                 foot + 4 * LINE, LETTER, share > 0.97 ? amber : light);
@@ -56,5 +58,16 @@ record FlightReadout() {
         over.text(pass, from, over.aspect() - 0.06 - over.wide(from, LETTER), foot, LETTER, light);
         final String keys = pad ? STICKS : KEYS;
         over.text(pass, keys, -over.wide(keys, LETTER * 0.8) / 2, 0.92, LETTER * 0.8, light.times(0.7));
+    }
+
+    /** What is on its hook or was let go, by {@code pass} from {@code left}, over all else: how heavy, and how high. */
+    private void load(final Pass pass, final Overlay.Over over, final Slung slung, final double left, final double
+            foot) {
+        over.shade(pass, left - 0.03, foot - 0.03, left + 1.05, foot + LETTER + 0.02);
+        final boolean stands = slung.high() < 0.1;
+        over.text(pass, String.format(Locale.ROOT, "%s %.1f T  %s", slung.on() ? "ON ITS HOOK" : "LET GO", slung.load()
+                .mass() / 1_000, stands ? "STANDING" : slung.high() < 1_000 ? String.format(Locale.ROOT, "%.1f M UP",
+                        slung.high()) : "CLEAR"), left, foot, LETTER, slung.on() ? new Vec3(0.92, 0.95, 0.97) : new
+                                Vec3(0.65, 0.68, 0.7));
     }
 }

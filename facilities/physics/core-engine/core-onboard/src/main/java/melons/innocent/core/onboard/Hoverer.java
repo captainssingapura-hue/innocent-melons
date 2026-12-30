@@ -44,6 +44,9 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
     private static final double LEANS = 0.75;
     /** How quickly it comes to a spot near it, a second. */
     private static final double COMES = 0.35;
+    private static final double GENTLY = 0.35;
+    /** And how much further off its spot, and faster, it is still over it. */
+    private static final double ROOM = 2;
     /** Hardly going, it asks for no more than so much more than that, which leaves time to find what the wind takes. */
     private static final double SLOW = 1.5;
     private static final double EASY = 1.6;
@@ -60,12 +63,19 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
      *
      * @param trip  how far the flight has come
      * @param asked how the aircraft is to go
+     * @param lets  whether what is on its hook is let go
      */
-    public record Does(Trip trip, Asked asked) {
+    public record Does(Trip trip, Asked asked, boolean lets) {
     }
 
     /** What it does, the aircraft going as {@code now}, a step of {@code seconds}. */
     public Does done(final Trip was, final Flight now, final double seconds) {
+        final Carries carries = new Carries(now);
+        return carries.lets(was) ? new Does(was.leg() == Leg.GLIDES ? was : was.next(Leg.GOES).down(carries.beside()),
+                new Asked(), true) : new Hoverer(of, reach, carries.on(sees)).flown(was, now, seconds);
+    }
+
+    private Does flown(final Trip was, final Flight now, final double seconds) {
         final Trip seen = looked(was, now);
         final Trip trip = come(seen, now).on(seconds);
         return new Does(trip, switch (trip.leg()) {
@@ -75,7 +85,7 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
             case SETS -> sets(trip, now);
             case GLIDES -> new Gliding(of).asked(now, over(now), way(trip, now));
             case STANDS -> new Asked();
-        });
+        }, false);
     }
 
     /** Where it comes down, from where it is, level. */
@@ -84,8 +94,9 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
         return new Spot(off.across(), 0, off.along());
     }
 
+    /** How high it is, and what hangs from it. */
     private double over(final Flight now) {
-        return now.nought().up() - sees.tops(now.nought());
+        return now.nought().up() - sees.tops(now.nought()) - new Carries(now).under();
     }
 
     private double fast(final Flight now) {
@@ -118,7 +129,14 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
     }
 
     private Trip came(final Trip was, final Flight now) {
-        return off(was, now).length() < OVER && fast(now) < STILL && was.clearing().found() ? was.next(Leg.SETS) : was;
+        final double room = new Carries(now).under() > 0 ? ROOM : 1;
+        return off(was, now).length() < room * OVER && fast(now) < room * STILL && was.clearing().found() ?
+                was.next(Leg.SETS) : was;
+    }
+
+    /** How quickly it comes to a spot near it: with a load to be kept from swinging, far more slowly. */
+    private double comes(final Flight now) {
+        return new Carries(now).under() > 0 ? COMES * GENTLY : COMES;
     }
 
     /** From how far it slows down, going so fast. */
@@ -141,8 +159,8 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
         final Spot there = new Circles().ahead(was, now, on);
         final Spot out = there.minus(was.to());
         final Spot beside = new Spot(out.across(), 0, out.along()).unit().times(reach + WIDE);
-        return was.seen(was.sweep().looked(tops(there, beside) + was.over() / 2 - CLIMBS * of.climbs() * Math.max(0, on
-                / Circles.FAST - BEFORE)));
+        return was.seen(was.sweep().looked(tops(there, beside) + new Carries(now).under() + was.over() / 2 - CLIMBS *
+                of.climbs() * Math.max(0, on / Circles.FAST - BEFORE)));
     }
 
     /** The highest there is about {@code there}, so far to each side of it. */
@@ -159,8 +177,8 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
         final Spot there = now.nought().plus(way.times(on));
         final Spot beside = new Spot(way.along(), 0, -way.across()).times(reach + WIDE);
         final double left = Math.max(0, on / Math.max(SLOWLY, fast(now)) - BEFORE);
-        final Trip seen = was.seen(was.sweep().looked(tops(there, beside) + Math.min(was.over(), LOW + SLOPE * (far -
-                on)) - CLIMBS * of.climbs() * left));
+        final Trip seen = was.seen(was.sweep().looked(tops(there, beside) + new Carries(now).under() +
+                Math.min(was.over(), LOW + SLOPE * (far - on)) - CLIMBS * of.climbs() * left));
         return seen.found(was.clearing().looked(sees, reach, LOOKS));
     }
 
@@ -173,8 +191,8 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
     private Asked goes(final Trip trip, final Flight now) {
         final double far = off(trip, now).length();
         final double lacks = trip.sweep().high() - now.nought().up();
-        final double fast = Math.min(Math.min(trip.speed(), COMES * far), Math.sqrt(2 * SLOWS * far)) * Math.clamp(1
-                - (lacks - SHORT) / TOO_LOW, 0, 1);
+        final double fast = Math.min(Math.min(trip.speed(), comes(now) * far), Math.sqrt(2 * SLOWS * far)) *
+                Math.clamp(1 - (lacks - SHORT) / TOO_LOW, 0, 1);
         final double sinks = fast(now) < SLOWLY ? Math.min(SINKS, of.sinks()) : of.sinks();
         final double climbs = Math.clamp(RISES * lacks, -sinks, of.climbs());
         return towards(trip, now, fast, climbs);
@@ -192,8 +210,8 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
 
     private Asked sets(final Trip trip, final Flight now) {
         final double far = off(trip, now).length();
-        return towards(trip, now, far < OVER / 3 ? 0 : COMES * far, -Math.min(Math.min(SINKS, of.sinks()), 0.8 + 0.12
-                * Math.max(0, over(now))));
+        return towards(trip, now, far < OVER / 3 ? 0 : comes(now) * far, -Math.min(Math.min(SINKS, of.sinks()), 0.8 +
+                0.12 * Math.max(0, over(now))));
     }
 
     /** To go to its spot so {@code fast}, pointing there if that is not near, and to climb so. */

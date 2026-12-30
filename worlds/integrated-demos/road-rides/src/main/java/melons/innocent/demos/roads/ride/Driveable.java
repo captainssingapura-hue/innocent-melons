@@ -68,4 +68,9 @@ interface Driveable extends OnItsWheels {
     double looked();
 
     double followed();
+
+    /** Whether something can be hung under it. */
+    default boolean hooks() {
+        return false;
+    }
 }

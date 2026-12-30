@@ -35,10 +35,11 @@ record Computer(Helped helped, Lifting by, Supply supply) {
                 craft.mass()).minus(by.aside(body) .times(1 / craft.mass()));
         final Spot made = helped.ground().goesOn() ? held : held.minus(now.ahead().times(held.dot(now.ahead())));
         final Spot hurries = helped.ground().hurries(now, asked).plus(new Spot(0, helped.up().hurries(now, asked), 0))
-                .plus(made);
+                .plus(made).plus(now.borne().hurries(asked.climbs() > 0));
         // what there is goes to holding it up first, and what is left of that to going anywhere; with no power it sinks
         // whatever it does, and leans all the same
-        final double up = Math.clamp(hurries.up() + now.pull(), 0, supply.steady() > 0 ? most : most * Math.cos(craft
+        final double up = Math.clamp(hurries.up() + now.pull(), 0, supply.steady() > 0 ? most * now.borne().leaves()
+                : most * Math.cos(craft
                 .flown().leans()));
         final Spot level = level(now, hurries, up, Math.sqrt(most * most - up * up));
         final Spot to = level.plus(new Spot(0, Math.max(1e-3, up), 0));

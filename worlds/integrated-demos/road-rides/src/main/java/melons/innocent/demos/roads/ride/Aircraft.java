@@ -123,6 +123,12 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
         return new MockAtWheels(parts.shapes());
     }
 
+    /** What stands in the air can carry something under it. */
+    @Override
+    public boolean hooks() {
+        return open() > 0;
+    }
+
     @Override
     public double open() {
         final Craft craft = new melons.innocent.core.flying.FromSheet(sheet()).craft();

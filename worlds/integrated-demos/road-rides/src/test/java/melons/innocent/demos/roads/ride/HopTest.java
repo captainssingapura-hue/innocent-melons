@@ -4,6 +4,7 @@ import com.example.fxsuite.texture.touch.Touches;
 import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.bench.play.Sticks;
 import melons.innocent.core.flying.Flight;
+import melons.innocent.core.flying.Slung;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.onboard.Leg;
@@ -20,6 +21,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A helicopter sent off by itself: over what is in its way, and down where there is room. */
@@ -112,5 +114,18 @@ class HopTest {
         final Set<String> up = Set.of("W");
         assertEquals(0, gone(up, 1, up, later).flight().moves().spins().length(), 0.05);
         assertTrue(Math.abs(gone(up, 1, Set.of("W", "TAIL-OFF"), later).flight().moves().spins().up()) > 1);
+    }
+
+    @Test
+    void whatItCarriesItSetsDownWhereItWasSentAndLetsGo() {
+        final Set<String> load = Set.of("SLING-2");
+        final Gone gone = gone(Set.of("SLING-2", "P"), 0, load, now -> now.now().slung().filter(one -> !one.on())
+                .isPresent());
+        final Slung slung = gone.flight().slung().orElseThrow();
+        final Spot at = slung.moves().at();
+        assertFalse(slung.on());
+        assertTrue(slung.high() < 0.1, () -> "it is up " + slung.high());
+        assertTrue(at.along() > 850 && at.along() < 912 || at.along() > 1_068 && at.along() < 1_130, () -> "at " + at);
+        assertTrue(gone.lowest() > 35, () -> "over the ridge by " + gone.lowest());
     }
 }

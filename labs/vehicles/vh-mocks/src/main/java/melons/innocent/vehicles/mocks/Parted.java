@@ -24,8 +24,13 @@ public final class Parted {
 
     /** {@code mock} as such. */
     public Parted(final Mock mock) {
+        this(mock.shapes());
+    }
+
+    /** All those as such. */
+    public Parted(final List<Shape> shapes) {
         final Map<PartAt, Vec3> placed = new LinkedHashMap<>();
-        for (final Shape shape : mock.shapes()) {
+        for (final Shape shape : shapes) {
             final PartAt part = new PartAt(new Part(shape.name(), group(shape.sort()), false, List.of(), shape.mesh(),
                     new Made(shape.sort() == Shape.Sort.TYRE ? Material.RUBBER : Material.STEEL, false)), Side.MIDDLE);
             of.put(part, shape);

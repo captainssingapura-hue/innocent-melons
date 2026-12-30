@@ -33,10 +33,11 @@ import melons.innocent.core.wing.Flow;
  * @param kept    what is kept in mind for that
  * @param controls where what an aeroplane is flown by is; as it is left standing, of anything else
  * @param rolls   how each of its legs is, if it has any
+ * @param slung   what hangs from its hook, or was let go by it
  */
 public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, Asked asked, boolean stands, int still,
                      double watts, double gravity, Round round, Optional<Near> below, Air air, Helped helped, Kept kept,
-                     Controls controls, List<Rolls> rolls)
+                     Controls controls, List<Rolls> rolls, Optional<Slung> slung)
         implements Situated<Machine> {
 
     /** How much of what a large rotor's blades leave those of one behind it or under it hit. */
@@ -54,13 +55,14 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
     public Flight(final Craft craft, final Spot at, final Turn turned, final double gravity, final Round round) {
         this(craft, new Moves(at.plus(turned.turned(craft.middle())), turned), craft.set(), new Supply.Unending(craft
                 .watts()), new Asked(), true, 0, 0, gravity, round, Optional.empty(), new Air(), new Helped(), new
-                        Kept(), new Controls(), craft.legs() .stream().map(leg -> new Rolls()).toList());
+                        Kept(), new Controls(), craft.legs() .stream().map(leg -> new Rolls()).toList(),
+                                Optional.empty());
     }
 
     /** It set down anew as {@code there} says, with its power from {@code full}. */
     public Flight set(final Moves there, final Supply full, final double pull, final Round other) {
         return new Flight(craft, there, craft.set(), full, new Asked(), true, 0, 0, pull, other, below, air, helped, new
-                Kept(), new Controls(), craft.legs().stream().map(leg -> new Rolls()).toList());
+                Kept(), new Controls(), craft.legs().stream().map(leg -> new Rolls()).toList(), Optional.empty());
     }
 
     /** The same with that round it. */
@@ -71,31 +73,37 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
     /** The same with that round it, in {@code blows}. */
     public Flight in(final Round other, final Air blows) {
         return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, other, below, blows,
-                helped, kept, controls, rolls);
+                helped, kept, controls, rolls, slung);
     }
 
     /** The same with what of it runs as {@code told}. */
     Flight switched(final Switched told) {
         return new Flight(craft.tailed(told.tail()), moves, spins, supply.switched(told), asked, stands, still, watts,
-                gravity, round, below, air, helped, kept, controls, rolls);
+                gravity, round, below, air, helped, kept, controls, rolls, slung);
     }
 
     /** The same with its power from {@code other}. */
     public Flight fed(final Supply other) {
         return new Flight(craft, moves, spins, other, asked, stands, still, watts, gravity, round, below, air, helped,
-                kept, controls, rolls);
+                kept, controls, rolls, slung);
     }
 
     /** The same with whoever flies it helped so from now on. */
     public Flight helped(final Helped other) {
         return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, below, air, other,
-                new Kept(), controls, rolls);
+                new Kept(), controls, rolls, slung);
     }
 
     /** The same with its controls so already, as one begun in the air has them. */
     public Flight with(final Controls other) {
         return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, below, air, helped,
-                kept, other, rolls);
+                kept, other, rolls, slung);
+    }
+
+    /** The same with that on its hook, or let go by it; or nothing. */
+    public Flight carrying(final Optional<Slung> other) {
+        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, below, air, helped,
+                kept, controls, rolls, other);
     }
 
     /** Where its own nought is: on the ground under its middle, when it stands. */

@@ -62,9 +62,21 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
         told.add(new Switched(!step.held().contains(ENGINE_OFF) && !next.shuts(), IntStream.range(0, MOST).filter(k ->
                 step.held().contains(ONE_OFF + k)).boxed().toList(), !step.held().contains(TAIL_OFF)));
         final Flying flying = new Flying(new Explaining(true));
-        final var gone = flying.simulated(now.in(around.round(now.moves(), flying.asks(now.craft()), tick
-                .seconds()), around.air(now.nought(), tick)), tick, told);
+        final Flight bears = slung(step, around);
+        final var gone = flying.simulated(bears.in(around.round(now.moves(), flying.asks(now.craft()), tick
+                .seconds()), around.air(now.nought(), tick)).carrying(bears.slung().map(one -> one.in(around.beside(one
+                        .moves(), one.asks(), tick.seconds())))), tick, told);
         return new Aloft(hand, stood, gone.state(), next, gone.why());
+    }
+
+    /** It with what a step says is to hang under it, given that now if it was not before. */
+    private Flight slung(final Step step, final Around around) {
+        final Optional<Loaded> loaded = hand.car().hooks() ? new Loaded.Told(step.held()).loaded() : Optional.empty();
+        if (loaded.isEmpty()) {
+            return now.slung().isEmpty() ? now : now.carrying(Optional.empty());
+        }
+        return now.slung().filter(loaded.get()::is).isPresent() ? now : loaded.get().given(now, hand.car().sheet(),
+                around.lies());
     }
 
     /** Set down, its battery and its tank are full again. */

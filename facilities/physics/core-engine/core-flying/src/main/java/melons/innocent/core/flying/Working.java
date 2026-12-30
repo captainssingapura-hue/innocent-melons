@@ -29,17 +29,18 @@ final class Working {
     private final OnLegs legs;
     private final Scraping scraping;
     private final boolean under;
+    private final Optional<Hanging> hanging;
     private boolean stands;
     private Supply supply;
     private double watts;
 
     /**
      * As {@code before} left it, told {@code asked} and flown by {@code controls}, over what is {@code below} it, or
-     * nothing as far as it {@code looks}; {@code met} by all that, for {@code seconds}.
+     * nothing as far as it {@code looks}; {@code met} by all that, and what hangs from it by all it {@code strikes},
+     * for {@code seconds}.
      */
     Working(final Flight before, final Asked asked, final Controls controls, final Optional<Near> below,
-            final double looks, final List<Met> met,
-            final double seconds) {
+            final double looks, final List<Met> met, final List<Met> strikes, final double seconds) {
         final double high = below.map(near -> Math.max(0, near.far())).orElse(looks);
         this.before = before;
         this.below = below;
@@ -48,6 +49,8 @@ final class Working {
         this.body = new Body(before.craft().mass(), before.craft().turning(), before.moves());
         this.scraping = new Scraping(met);
         this.legs = new OnLegs(before, controls);
+        this.hanging = before.slung().filter(one -> !one.rests()).map(one -> new Hanging(one, before.craft().mass(),
+                strikes));
         this.under = met.stream().anyMatch(one -> one.out().up() > UNDER);
         // what is on wings stands only as long as it is seen to
         this.stands = before.stands() && asked.climbs() <= 0 && !(before.craft().by() instanceof MovedBy.Winged);
@@ -55,13 +58,18 @@ final class Working {
             case MovedBy.Winged winged -> new OnWings(before, winged, controls, high);
             default -> new ByRotors(before, before.craft().lifting(body, before.spins(), high,
                     before.gravity(), before.air().thick()), stands
-                    ? new Kept() : before.helped().keeps(new Moment(before.craft(), before.moves(), before.kept(), high,
-                            before.gravity()), asked, seconds), high, asked);
+                    ? new Kept() : before.helped().keeps(new Moment(before, before.moves(), before.kept(), high),
+                            asked, seconds), high, asked);
         };
     }
 
     Body body() {
         return body;
+    }
+
+    /** What hangs from it, or was let go and still goes, as it now is. */
+    Optional<Body> hung() {
+        return hanging.map(Hanging::body);
     }
 
     Scraping scraping() {
@@ -81,6 +89,8 @@ final class Working {
         body.pushed(new Spot(0, -before.gravity() * before.craft().mass(), 0));
         body.pushed(through.times(-0.5 * before.air().thick() * before.craft().drag() * through.length()));
         legs.pushed(body, seconds);
+        hanging.ifPresent(one -> one.pulled(body));
+        hanging.ifPresent(one -> one.step(wind, before.air().thick(), before.gravity(), seconds));
         body.hastened(seconds);
         scraping.begun(body);
         for (int time = 0; time < OVER; time++) {
@@ -106,6 +116,7 @@ final class Working {
     Flight done() {
         return new Flight(before.craft(), body.moves(), mover.spins(), supply, asked,
                 stands, still() ? before.still() + 1 : 0, watts, before.gravity(), before.round(), below, before.air(),
-                before.helped(), mover.kept(), mover.controls(), legs.rolls());
+                before.helped(), mover.kept(), mover.controls(), legs.rolls(),
+                hanging.map(Hanging::done).or(before::slung));
     }
 }

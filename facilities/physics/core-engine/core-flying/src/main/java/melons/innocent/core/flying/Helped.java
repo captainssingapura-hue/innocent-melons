@@ -26,6 +26,6 @@ public record Helped(OverGround ground, UpAndDown up, RoundAbout round) implemen
     }
 
     private Moment with(final Moment now, final Kept kept) {
-        return new Moment(now.craft(), now.moves(), kept, now.high(), now.pull());
+        return new Moment(now.craft(), now.moves(), kept, now.high(), now.pull(), now.borne());
     }
 }

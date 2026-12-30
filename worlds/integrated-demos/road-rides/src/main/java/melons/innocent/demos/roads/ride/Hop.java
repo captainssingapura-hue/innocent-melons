@@ -5,6 +5,7 @@ import java.util.Locale;
 import com.example.fxsuite.vulkan.bench.play.Step;
 import melons.innocent.core.flying.Asked;
 import melons.innocent.core.flying.Flight;
+import melons.innocent.core.flying.Slung;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.onboard.Hoverer;
 import melons.innocent.core.onboard.Leg;
@@ -16,8 +17,9 @@ import melons.innocent.core.onboard.Trip;
  *
  * @param trip its flight
  * @param asks how it is to go for that
+ * @param lets whether it lets go what is on its hook
  */
-record Hop(Trip trip, Asked asks) {
+record Hop(Trip trip, Asked asks, boolean lets) {
 
     /** What a step holds where it is chosen how far it is sent, its number after it. */
     static final String FAR = "HOP-";
@@ -29,11 +31,15 @@ record Hop(Trip trip, Asked asks) {
     /** How high over what is in its way it goes, unless that is set, in metres, and how fast, of its most. */
     private static final double HIGH = 60;
     private static final double FAST = 0.8;
+    /** With something on its hook no faster than this, in metres a second. */
+    private static final double SLUNG = 35;
 
     /** One sent as {@code step} says, going as {@code now}: to a strip, back to where it was {@code begun}, or on. */
     Hop(final Step step, final Flight now, final Spot begun, final Strips strips) {
         this(new Trip(new Sent(step).to(now, begun, strips), new Settings(step.held()).high(HIGH), Math.min(now.craft()
-                .flown().ahead(), new Settings(step.held()).speed(FAST * now.craft().flown().ahead()))), new Asked());
+                .flown().ahead(), new Settings(step.held()).speed(now.slung().filter(Slung::on).isPresent()
+                        ? Math.min(SLUNG, FAST * now.craft().flown().ahead()) : FAST * now.craft().flown().ahead()))),
+                new Asked(), false);
     }
 
     /** Where a step says. */
@@ -54,7 +60,7 @@ record Hop(Trip trip, Asked asks) {
 
     /** It told once more that it is to fly by itself: it comes down where it is. */
     Hop down(final Flight now) {
-        return new Hop(trip.down(now.nought()), asks);
+        return new Hop(trip.down(now.nought()), asks, false);
     }
 
     boolean over() {
@@ -63,7 +69,7 @@ record Hop(Trip trip, Asked asks) {
 
     Hop stepped(final Flight now, final Lookout sees, final double seconds) {
         final Hoverer.Does does = new Hoverer(now.craft().flown(), now.craft().reach(), sees).done(trip, now, seconds);
-        return new Hop(does.trip(), does.asked());
+        return new Hop(does.trip(), does.asked(), does.lets());
     }
 
     /** What it does, in words, going as {@code now}. */

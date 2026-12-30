@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 import com.example.fxsuite.vulkan.bench.Dial;
+import melons.innocent.vehicles.mocks.Cargo;
 
 /**
  * What of an aircraft is set in the console: how much is done for whoever flies it, how a controller's sticks are
@@ -16,6 +17,8 @@ final class AirDials {
     private final Dial engine = new Dial("An aircraft's engines", List.of("running", "failed",
             "the first from the left failed", "the second failed", "the third failed", "the fourth failed"), 0);
     private final Dial tail = new Dial("A helicopter's tail rotor", List.of("driven", "no longer driven"), 0);
+    private final Dial slung = new Dial("Under a helicopter, on its hook (H)", Stream.concat(Stream.of("nothing"),
+            Stream .of(Cargo.values()).map(Cargo::title)).toList(), 0);
     private final Dial ground = new Dial("Flown, over the ground", new Help(0, 0, 0).grounds(), 0);
     private final Dial up = new Dial("Flown, up and down", new Help(0, 0, 0).ups(), 0);
     private final Dial round = new Dial("Flown, turning", new Help(0, 0, 0).rounds(), 0);
@@ -66,7 +69,7 @@ final class AirDials {
     /** All of them, in the order they are shown. */
     List<Dial> dials() {
         return Stream.concat(to.stream().map(one -> one.dial), Stream.of(heading.dial, height.dial, speed.dial, hop,
-                hand, engine, tail, ground, up, round, pad)).toList();
+                slung, hand, engine, tail, ground, up, round, pad)).toList();
     }
 
     /** What a step holds for them; nothing for what is left as it is to begin with. */
@@ -77,6 +80,9 @@ final class AirDials {
         }
         if (tail.step() > 0) {
             held.add(Aloft.TAIL_OFF);
+        }
+        if (slung.step() > 0) {
+            held.add(Loaded.SLING + slung.step());
         }
         if (hop.step() > 0) {
             held.add(Hop.FAR + hop.step());

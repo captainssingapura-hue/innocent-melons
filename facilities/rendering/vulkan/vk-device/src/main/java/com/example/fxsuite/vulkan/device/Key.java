@@ -16,6 +16,8 @@ public enum Key {
     E(GLFW_KEY_E, GLFW_KEY_E),
     C(GLFW_KEY_C, GLFW_KEY_C),
     F(GLFW_KEY_F, GLFW_KEY_F),
+    /** What a hook is told. */
+    H(GLFW_KEY_H, GLFW_KEY_H),
     /** Faster, flying only. */
     R(GLFW_KEY_R, GLFW_KEY_R),
     /** Slower, flying only. */

@@ -78,6 +78,11 @@ final class Around {
         return of(moves, reach, nearby(1).getFirst(), seconds);
     }
 
+    /** The same round something else, that goes along with it: a load under it. */
+    Round beside(final Moves moves, final double reach, final double seconds) {
+        return of(moves, reach, nearby(2).getLast(), seconds);
+    }
+
     /** What whoever flies by itself sees of it. */
     Lookout lies() {
         return lies;

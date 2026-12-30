@@ -3,8 +3,9 @@ package melons.innocent.demos.roads.ride;
 import melons.innocent.core.onboard.Leg;
 import melons.innocent.core.onboard.Lookout;
 import melons.innocent.core.motion.Spot;
-import java.util.Optional;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.bench.play.Step;
@@ -13,6 +14,7 @@ import melons.innocent.core.step.Event;
 import melons.innocent.core.flying.Asked;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Helped;
+import melons.innocent.core.flying.Hooked;
 import melons.innocent.core.driving.Machine;
 
 /**
@@ -27,13 +29,19 @@ import melons.innocent.core.driving.Machine;
  * @param strips the strips there are there
  * @param hop    how it flies by itself, while it does
  * @param now    how it goes
+ * @param hook   what its hook is told, if anything
  */
 record Flier(AirKeys keys, Asked sticks, boolean pad, Helped helped, Spot begun, Strips strips, Optional<Hop> hop,
-             Optional<Flight> now) implements AtControls {
+             Optional<Flight> now, Optional<Hooked> hook) implements AtControls {
+
+    /** What a step holds pressed for its hook to take what is there, or to let it go. */
+    static final String HOOK = "H";
+    static final String HOOKS = "PAD-LEFT_STICK";
 
     /** By the keys, none held; set down where it was {@code begun}, among {@code strips}. */
     Flier(final Spot begun, final Strips strips) {
-        this(new AirKeys(), new Asked(), false, new Helped(), begun, strips, Optional.empty(), Optional.empty());
+        this(new AirKeys(), new Asked(), false, new Helped(), begun, strips, Optional.empty(), Optional.empty(),
+                Optional.empty());
     }
 
     /** Where there are none. */
@@ -51,7 +59,14 @@ record Flier(AirKeys keys, Asked sticks, boolean pad, Helped helped, Spot begun,
         final Optional<Hop> flies = (taken ? Optional.<Hop>empty() : told ? Optional.of(given(step, flying)) : hop).map(
                 one -> one.stepped(flying, lies, seconds));
         return new Flier(keys.stepped(step, seconds), asks, padded, flies.isPresent() ? new Helped() : new Help(step)
-                .helped(padded), begun, strips, flies, Optional.ofNullable(flying));
+                .helped(padded), begun, strips, flies, Optional.ofNullable(flying), hooked(step, flying, flies));
+    }
+
+    /** Its hook told by whoever flies it to take what is there, or to let go. */
+    private Optional<Hooked> hooked(final Step step, final Flight flying, final Optional<Hop> flies) {
+        final boolean told = step.pressed().contains(HOOK) || step.pressed().contains(HOOKS);
+        return flies.filter(Hop::lets).map(one -> new Hooked(false)).or(() -> Optional.ofNullable(flying).filter(one ->
+                told).flatMap(Flight::slung).map(one -> new Hooked(!one.on())));
     }
 
     /** It told to fly by itself: sent somewhere, or on its way already, down where it is. */
@@ -62,7 +77,7 @@ record Flier(AirKeys keys, Asked sticks, boolean pad, Helped helped, Spot begun,
 
     @Override
     public List<Event<Machine>> tells() {
-        return List.of(asked(), helped);
+        return Stream.<Event<Machine>>concat(Stream.of(asked(), helped), hook.stream()).toList();
     }
 
     /** With no tail rotor it is turned round by its engines, however it is flown: gliding, nothing turns it. */
