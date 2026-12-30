@@ -29,7 +29,7 @@ public record Engines() {
             case Vehicles.Trike trike -> in(UsualUnit.CRUISER, 0.46, -0.82);
             case Vehicles.SidecarOutfit outfit -> in(UsualUnit.SIDECAR_OUTFIT, 0.42, -0.74);
             // behind its mast, its propeller on it
-            case Vehicles.Gyroplane gyroplane -> in(UsualUnit.GYROPLANE, 1.25, -2.05);
+            case Vehicles.Gyroplane gyroplane -> in(UsualUnit.GYROPLANE, 1.25, -0.77);
             // behind whoever flies it, its generator on it
             case Vehicles.Multicopter multicopter -> in(UsualUnit.MULTICOPTER, 1.02, -0.92);
             // at its tail, the only one of its three that is not out at a side

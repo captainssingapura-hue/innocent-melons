@@ -21,6 +21,7 @@ import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.onboard.Airstrip;
 import melons.innocent.core.vehicles.Axle;
 import melons.innocent.core.vehicles.Block;
+import melons.innocent.core.vehicles.Blown;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Feathered;
@@ -47,6 +48,7 @@ import melons.innocent.vehicles.mocks.Proxy;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * An aircraft with no wheels there is no model of yet, flown all the same: what is usual of its kind, and the mock made
@@ -143,14 +145,14 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
 
     /**
      * It standing as {@code set}, its rotors stopped; an aeroplane, at the nearest end of a strip, its engine running,
-     * or where there is none, in the air over there, flying straight on.
+     * or where there is none, in the air over there, flying straight on, but for what needs hardly any way to take off.
      */
     Flight flight(final Rough set) {
         final Craft craft = new melons.innocent.core.flying.FromSheet(sheet()).craft();
         final Flight stands = new Flight(craft, set.moves().at().minus(set.moves().turned().turned(craft.middle())),
                 set.moves() .turned(), set.gravity(), set.round()).fed(supply());
         return sheet().carried() instanceof Carried.OnWings by ? strips.nearest(set.nought()).map(way ->
-                lined(stands, way)).orElseGet(() -> begun(stands, by)) : stands;
+                lined(stands, way)).orElseGet(() -> by.blown().isPresent() ? stands : begun(stands, by)) : stands;
     }
 
     private Flight lined(final Flight stands, final Airstrip.Way way) {
@@ -279,7 +281,8 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
             case Carried.ByTandem by -> List.of(by.front().fan(), by.rear().fan());
             case Carried.ByCoaxial by -> List.of(by.upper().fan(), by.lower().fan());
             case Carried.ByRotors by -> List.of(by.left().fan(), by.right().fan());
-            case Carried.OnWings by -> by.propellers().stream().map(Feathered::fan).toList();
+            case Carried.OnWings by -> Stream.concat(by.propellers().stream().map(Feathered::fan), by.blown().map(
+                    Blown::fan).stream()).toList();
             case Carried.ByGas by -> List.of(by.left().fan(), by.right().fan(), by.rear().fan(), by.aside()
                     .fan());
             default -> List.of();

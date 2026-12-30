@@ -40,7 +40,7 @@ public record Sheets() {
             case Vehicles.SidecarOutfit outfit -> new OnRoads().sidecarOutfit();
             case Vehicles.Boat boat -> new Elsewhere().boat();
             case Vehicles.TiltRotor rotors -> new PodRotored().tiltRotor();
-            case Vehicles.Gyroplane gyroplane -> new Aloft().gyroplane();
+            case Vehicles.Gyroplane gyroplane -> new AirTurned().gyroplane();
             case Vehicles.Multicopter multicopter -> new Hovering().quadrotor();
             case Vehicles.Helicopter helicopter -> new MainRotored().helicopter();
             case Vehicles.TandemHelicopter helicopter -> new TandemRotored().helicopter();

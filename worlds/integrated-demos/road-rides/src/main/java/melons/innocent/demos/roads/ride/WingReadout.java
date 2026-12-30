@@ -2,10 +2,12 @@ package melons.innocent.demos.roads.ride;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.OptionalDouble;
 
 import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.device.Pass;
 import melons.innocent.core.flying.Controls;
+import melons.innocent.core.flying.Flight;
 
 /**
  * What whoever flies an aeroplane reads, over the picture low on its left on a shade: its flight display, and under
@@ -29,8 +31,7 @@ record WingReadout() {
         final Controls controls = seen.now().controls();
         over.shade(pass, left - 0.02, foot - 0.03, left + FlightDisplay.WIDE, foot + 3 * LINE + FlightDisplay.TALL);
         final List<String> lines = List.of(seen.fed().petrol(), seen.fed().engine(), String.format(Locale.ROOT,
-                "Power %3.0f%%  %3.0f kW  flaps %3.0f%%", 100 * controls.power(), seen.now().watts() / 1_000, 100
-                        * controls.flaps()));
+                "Power %3.0f%%  %3.0f kW  ", 100 * controls.power(), seen.now().watts() / 1_000) + lifting(seen.now()));
         for (int line = 0; line < lines.size(); line++) {
             pen.text(lines.get(line).toUpperCase(Locale.ROOT), left, foot + line * LINE, line == 1 && !seen.fed().runs()
                     ? pen.amber() : pen.light());
@@ -40,5 +41,12 @@ record WingReadout() {
         over.text(pass, from, over.aspect() - 0.06 - over.wide(from, 0.042), foot, 0.042, pen.light());
         final String keys = pilot.pad() ? STICKS : KEYS;
         over.text(pass, keys, -over.wide(keys, SMALL) / 2, 0.92, SMALL, pen.light().times(0.7));
+    }
+
+    /** How far its flaps are down, or how fast the rotor it has for its wings goes round. */
+    private String lifting(final Flight now) {
+        final OptionalDouble turns = now.blown();
+        return turns.isPresent() ? String.format(Locale.ROOT, "rotor %3.0f rpm", turns.getAsDouble()) : String.format(
+                Locale.ROOT, "flaps %3.0f%%", 100 * now.controls().flaps());
     }
 }

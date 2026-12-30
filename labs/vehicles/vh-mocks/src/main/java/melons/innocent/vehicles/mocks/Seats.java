@@ -23,7 +23,7 @@ public record Seats() {
             case Vehicles.Motorcycle motorcycle -> new Spot(0, 1.67, -0.69);
             case Vehicles.SidecarOutfit outfit -> new Spot(0, 1.67, -0.69);
             case Vehicles.Trike trike -> new Spot(0, 1.65, -0.87);
-            case Vehicles.Gyroplane gyroplane -> new Spot(0, 1.62, -0.3);
+            case Vehicles.Gyroplane gyroplane -> new Spot(0, 1.641, 0.98);
             case Vehicles.Multicopter multicopter -> new Spot(0, 1.56, 0.06);
             case Vehicles.Helicopter helicopter -> new Spot(0.46, 1.862, 3.479);
             case Vehicles.TandemHelicopter helicopter -> new Spot(0.52, 2.022, 6.049);

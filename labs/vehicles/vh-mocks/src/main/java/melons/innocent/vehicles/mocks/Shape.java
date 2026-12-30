@@ -73,11 +73,7 @@ public record Shape(Sort sort, String name, Mesh mesh, Vec3 at, Optional<Turns> 
 
     /** What turns whether the vehicle goes or not, about its own frame's middle. */
     public enum Spins {
-        /** About the way up, leant as it is flown. */
-        ROTOR,
-        /** About the way along. */
-        PROPELLER,
-        /** About the way up, as one of several rotors made fast to it. */
+        /** About the way up, as one of several rotors made fast to it, or one that is leant as it is flown. */
         FAN,
         /** About the way it faces itself, as a rotor whose shaft leans or lies does. */
         SHAFT

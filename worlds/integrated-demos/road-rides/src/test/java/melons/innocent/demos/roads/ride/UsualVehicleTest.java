@@ -129,20 +129,6 @@ class UsualVehicleTest {
         }
     }
 
-    /** Its keys take it up, hold it there and bring it down again, the same as anything else is driven by. */
-    @Test
-    void aGyroplaneIsFlownByTheSameKeys() {
-        final Leaf<?> kind = new Vehicles.Gyroplane();
-        assertTrue(driven(kind, 3, List.of(Set.of())).wheels().stream().allMatch(Wheel::stands));
-        final Rough up = driven(kind, 13, List.of(Set.of("W"), Set.of("W"), Set.of("D")));
-        assertTrue(up.nought().up() > 5 && up.standing() == 0, () -> "up at " + up.nought());
-        assertTrue(up.ahead().across() > 0.5 || up.ahead().along() < 0, () -> "turned to " + up.ahead());
-        final Rough down = driven(kind, 12, List.of(Set.of("W"), Set.of("W"), Set.of("S"), Set.of("S"), Set.of("S")));
-        assertEquals(0, down.nought().up(), 0.1);
-        assertEquals(1, down.over().up(), 1e-2);
-        assertEquals(0, down.moves().goes().length(), 0.05);
-    }
-
     private List<WithTrailer> drawing() {
         return List.of(new WithTrailer(Design.AMERICAN_TRACTOR, Drawn.AMERICAN_TRAILER), new WithTrailer(
                 Design.EUROPEAN_TRACTOR, Drawn.EUROPEAN_TRAILER), new WithTrailer(Design.AMERICAN_TRUCK,

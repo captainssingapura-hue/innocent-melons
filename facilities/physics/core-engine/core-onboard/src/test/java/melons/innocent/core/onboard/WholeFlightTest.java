@@ -10,6 +10,7 @@ import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Flying;
 import melons.innocent.core.flying.FromSheet;
 import melons.innocent.core.flying.Supply;
+import melons.innocent.core.flying.Switched;
 import melons.innocent.core.free.Moves;
 import melons.innocent.core.free.Round;
 import melons.innocent.core.free.Solids;
@@ -66,7 +67,7 @@ class WholeFlightTest {
     @Test
     void itFliesAWholeFlightAndStandsOnTheStripAgain() {
         final Flight now = flownWhole(standing(9, 140));
-        assertEquals(EnumSet.complementOf(EnumSet.of(Phase.STOPS)), come);
+        assertEquals(EnumSet.complementOf(EnumSet.of(Phase.STOPS, Phase.GLIDES)), come);
         final Readings reads = new Readings(now);
         assertEquals(0, strip.way(true).beside(reads.at()), 1, "on its middle line");
         assertTrue(strip.way(true).beyond(reads.at()) > 0 && strip.way(true).beyond(reads.at()) < 450, () ->
@@ -82,6 +83,24 @@ class WholeFlightTest {
             now = stepped(now, By.WHOLE, new Moved(), k);
         }
         return now;
+    }
+
+    @Test
+    void itsEngineFailedOnItsWayItGlidesDownAndStandsWhereItComesTo() {
+        Flight now = held(standing(), new Moved(), 1);
+        onboard = onboard.sent(new Route(strip.way(true), strip.way(true), 160, 50), new Readings(now));
+        double fast = 0;
+        for (int k = 0; k < 400 * RATE && !come.contains(Phase.STANDS); k++) {
+            final boolean before = now.rolls().stream().noneMatch(wheel -> wheel.in() > 0);
+            fast = before ? -now.moves().goes().up() : fast;
+            onboard = onboard.stepped(By.WHOLE, new Moved(), new Readings(now), 1.0 / RATE);
+            come.add(onboard.journey().orElseThrow().phase());
+            now = engine.simulated(now, new Tick(k, RATE), List.of(new Switched(!come.contains(Phase.GOES), List.of()),
+                    onboard.controls())).state();
+        }
+        assertTrue(come.contains(Phase.GLIDES) && come.contains(Phase.STANDS), come::toString);
+        assertTrue(fast < 2.5, "down at " + fast);
+        assertEquals(1, now.over().up(), 0.03);
     }
 
     @Test

@@ -17,10 +17,9 @@ public sealed interface Carried {
      * @param joined  whether its driven axles can be made to turn as one
      * @param leaning how it leans, if it is on wheels in one line
      * @param hitches where it is joined to others
-     * @param rotary  what it flies by, if it flies too
      */
     record OnWheels(List<Axle> axles, double front, Handling handling, boolean joined, Optional<Leaning> leaning,
-                    List<Hitch> hitches, Optional<Rotary> rotary) implements Carried {
+                    List<Hitch> hitches) implements Carried {
 
         public OnWheels {
             axles = List.copyOf(axles);
@@ -31,12 +30,6 @@ public sealed interface Carried {
             }
         }
 
-        /** One that stays on the ground. */
-        public OnWheels(final List<Axle> axles, final double front, final Handling handling, final boolean joined,
-                        final Optional<Leaning> leaning, final List<Hitch> hitches) {
-            this(axles, front, handling, joined, leaning, hitches, Optional.empty());
-        }
-
         /** Neither leaning nor joined to anything. */
         public OnWheels(final List<Axle> axles, final double front, final Handling handling, final boolean joined) {
             this(axles, front, handling, joined, Optional.empty(), List.of());
@@ -44,12 +37,7 @@ public sealed interface Carried {
 
         /** The same with those axles. */
         public OnWheels with(final List<Axle> others) {
-            return new OnWheels(others, front, handling, joined, leaning, hitches, rotary);
-        }
-
-        /** The same, flying by {@code other}. */
-        public OnWheels flying(final Rotary other) {
-            return new OnWheels(axles, front, handling, joined, leaning, hitches, Optional.of(other));
+            return new OnWheels(others, front, handling, joined, leaning, hitches);
         }
     }
 
@@ -203,7 +191,8 @@ public sealed interface Carried {
     }
 
     /**
-     * Wings, and propellers that pull it along: an aeroplane. What is hinged to its wings and its tail turns it.
+     * Wings, and propellers that pull it along: an aeroplane. What is hinged to its wings and its tail turns it. Or a
+     * rotor that the air turns in place of wings, which is leant to turn it, and a tail: a gyroplane.
      *
      * @param wings      its wings, its tail and its fin
      * @param propellers each kept at one speed, whatever power it is given
@@ -212,12 +201,19 @@ public sealed interface Carried {
      * @param fed        what turns them
      * @param legs       what it stands and rolls on
      * @param bears      how many times its own weight its wings bear; many, of one made to be flown any way up
+     * @param blown      the rotor that lifts it, if that does
      */
     record OnWings(List<Wing> wings, List<Feathered> propellers, Airspeeds speeds, Flown flown, Fed fed,
-                   List<Leg> legs, double bears) implements Carried {
+                   List<Leg> legs, double bears, Optional<Blown> blown) implements Carried {
 
         /** What is usual. */
         private static final double USUAL = 3.5;
+
+        /** One with no rotor over it. */
+        public OnWings(final List<Wing> wings, final List<Feathered> propellers, final Airspeeds speeds,
+                       final Flown flown, final Fed fed, final List<Leg> legs, final double bears) {
+            this(wings, propellers, speeds, flown, fed, legs, bears, Optional.empty());
+        }
 
         /** One that bears what is usual. */
         public OnWings(final List<Wing> wings, final List<Feathered> propellers, final Airspeeds speeds,
@@ -234,7 +230,7 @@ public sealed interface Carried {
             wings = List.copyOf(wings);
             propellers = List.copyOf(propellers);
             legs = List.copyOf(legs);
-            if (wings.stream().allMatch(Wing::behind) || propellers.isEmpty()) {
+            if (blown.isEmpty() && wings.stream().allMatch(Wing::behind) || propellers.isEmpty()) {
                 throw new IllegalArgumentException("an aeroplane has wings, and something that pulls it");
             }
         }

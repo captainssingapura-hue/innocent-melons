@@ -1,9 +1,11 @@
 package melons.innocent.core.flying;
 
 import java.util.List;
+import java.util.Optional;
 
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
+import melons.innocent.core.vehicles.Blown;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Airspeeds;
 import melons.innocent.core.vehicles.Fan;
@@ -62,8 +64,11 @@ public sealed interface MovedBy {
      * @param propellers what pulls it
      * @param speeds     how fast it goes at what
      * @param bears      how many times its own weight its wings bear
+     * @param blown      the rotor over it that the air turns, if that lifts it
      */
-    record Winged(Wings wings, List<Feathered> propellers, Airspeeds speeds, double bears) implements MovedBy {
+    record Winged(Wings wings, List<Feathered> propellers, Airspeeds speeds, double bears, Optional<Blown> blown)
+            implements MovedBy {
+
         public Winged {
             propellers = List.copyOf(propellers);
         }

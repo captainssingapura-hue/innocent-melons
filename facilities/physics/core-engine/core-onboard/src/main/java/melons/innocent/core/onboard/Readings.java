@@ -24,14 +24,24 @@ import melons.innocent.core.motion.Spot;
  * @param wind    how the air goes over the ground, and which way
  * @param under   what it is over, near the ground
  * @param rolling whether any of its wheels bears on the ground
+ * @param ready   whether it may be let roll to take off
+ * @param powered whether any engine of it still runs
  */
 public record Readings(double speed, double fast, double climbs, double high, double heading, double pitch, double bank,
                        double noses, double rolls, double yaws, double slips, Spot at, Spot goes, Spot wind, Under
-                               under,
-                       boolean rolling) {
+                               under, boolean rolling, boolean ready, boolean powered) {
 
     /** Slower than this it is said to slip nowhere, in metres a second. */
     private static final double SLOW = 5;
+
+    /** Of one that is always ready to, its engines running. */
+    public Readings(final double speed, final double fast, final double climbs, final double high, final double heading,
+                    final double pitch, final double bank, final double noses, final double rolls, final double yaws,
+                    final double slips, final Spot at, final Spot goes, final Spot wind, final Under under,
+                    final boolean rolling) {
+        this(speed, fast, climbs, high, heading, pitch, bank, noses, rolls, yaws, slips, at, goes, wind, under, rolling,
+                true, true);
+    }
 
     /** Those of {@code now}. */
     public Readings(final Flight now) {
@@ -45,7 +55,8 @@ public record Readings(double speed, double fast, double climbs, double high, do
                         1)), Math.atan2(-right.up(), now.over().up()), -own.across(), -own.along(), own .up(),
                                 Math.atan2(goes.dot(right), Math.max(SLOW, goes.dot(ahead))), now.nought(),
                                         now.moves().goes(), now.air().goes(), new Under(now),
-                                                now.rolls().stream().anyMatch(wheel -> wheel.in() > 0));
+                                                now.rolls().stream().anyMatch(wheel -> wheel.in() > 0), now.ready(),
+                                                        now.supply().steady() > 0);
     }
 
     /** How fast it goes over the ground. */

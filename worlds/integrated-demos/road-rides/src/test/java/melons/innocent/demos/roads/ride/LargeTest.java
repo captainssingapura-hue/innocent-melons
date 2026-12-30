@@ -37,7 +37,7 @@ class LargeTest {
 
     private RoughShown shown(final double along, final Optional<RoughShown> behind) {
         final Vec3 at = new Vec3(0, 0, along);
-        return new RoughShown(at, at, new Turn(), List.of(), 0, behind, Optional.empty());
+        return new RoughShown(at, at, new Turn(), List.of(), 0, behind);
     }
 
     @Test

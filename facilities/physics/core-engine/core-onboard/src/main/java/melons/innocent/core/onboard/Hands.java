@@ -50,6 +50,8 @@ public record Hands(Figures of) {
     /** And how many times as quickly on its wheels, whose weight is on them till it lifts. */
     private static final double LIFTS = 3;
     private static final double FINDS_POWER = 0.12;
+    /** With less of its power on than this it is not to go on. */
+    private static final double IDLES = 0.05;
 
     /**
      * What they do at a moment.
@@ -85,12 +87,14 @@ public record Hands(Figures of) {
         final double fast = Math.max(now.fast(), blown);
         final double hard = 0.5 * Air.USUAL * blown * blown;
         final double noses = Math.clamp(NODS * (wanted.pitch() - now.pitch()), -NOSES, NOSES);
-        final double pitch = of.turning().across() * PITCHING * (noses - now.noses()) / hard / of.gives().across();
+        final double pitch = of.turning().across() * PITCHING * (noses - now.noses()) / of.turned(hard).across();
+        // a rotor that still lifts is laid flat, or it would draw it back
+        final boolean flat = of.swings() > 0 && wanted.power() < IDLES && now.speed() < of.speeds().lands();
         final double level = roll(new Wanted(0, 0, 0, 0), now, hard, fast);
         final Trims next = new Trims(found(trims.pitch(), pitch, LIFTS * FINDS * seconds), trims.roll(),
                 found(trims.yaw(), wanted.turns() - now.yaws(), HOLDS * seconds), Math.max(0.5, wanted.power()));
-        return new Does(new Controls(over(pitch + next.pitch()), over(level + next.roll()), over(steered(wanted, now) +
-                next.yaw()), wanted.power(), wanted.flaps(), wanted.brakes()), next);
+        return new Does(new Controls(flat ? -1 : over(pitch + next.pitch()), over(level + next.roll()),
+                over(steered(wanted, now) + next.yaw()), wanted.power(), wanted.flaps(), wanted.brakes()), next);
     }
 
     /** How far the pedals are to be pushed: as its wheel would turn it at that speed, and more while it does not. */
@@ -107,8 +111,8 @@ public record Hands(Figures of) {
     private double roll(final Wanted wanted, final Readings now, final double hard, final double fast) {
         final double rolls = Math.clamp(LEANS * Math.IEEEremainder(wanted.bank() - now.bank(), 2 * Math.PI), -ROLLS,
                 ROLLS);
-        return (of.turning().along() * ROLLING * (rolls - now.rolls()) / hard + of.damps().along() * rolls / fast) / of
-                .gives().along();
+        return (of.turning().along() * ROLLING * (rolls - now.rolls()) + hard * of.damps().along() * rolls / fast) / of
+                .turned(hard).along();
     }
 
     /** Its nose brought up as fast as bends its way to where it is to climb, and as it has to come up in a bend. */
@@ -117,8 +121,8 @@ public record Hands(Figures of) {
         final double bends = G / fast * Math.tan(now.bank()) * Math.sin(now.bank());
         final double noses = Math.clamp(BENDS * (path - now.path()), -NOSES, near(now) ? HARDER * NOSES : NOSES)
                 + bends;
-        return (of.turning().across() * PITCHING * (noses - now.noses()) / hard + of.damps().across() * bends / fast)
-                / of.gives().across();
+        return (of.turning().across() * PITCHING * (noses - now.noses()) + hard * of.damps().across() * bends / fast)
+                / of.turned(hard).across();
     }
 
     private boolean near(final Readings now) {

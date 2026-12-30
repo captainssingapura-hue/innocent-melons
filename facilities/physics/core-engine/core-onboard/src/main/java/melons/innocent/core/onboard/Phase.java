@@ -22,6 +22,8 @@ public enum Phase {
     COMES_IN("On the approach"),
     /** Over the strip, let down on it. */
     FLARES("Flaring"),
+    /** With no engine left, straight on and down onto whatever is there, and braked on it. */
+    GLIDES("Gliding, no engine"),
     /** On the strip, braked. */
     ROLLS_OUT("Rolling out"),
     /** Standing. */

@@ -1,5 +1,6 @@
 package melons.innocent.core.onboard;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -12,6 +13,9 @@ import java.util.Optional;
  * @param again how often it has gone round, to try again
  */
 public record Journey(Route route, Phase phase, Optional<Path> path, double since, int again) {
+
+    /** Further than any glides, in metres. */
+    private static final double FAR = 100_000;
 
     /** One begun lined up at the end of the strip. */
     public Journey(final Route route) {
@@ -29,6 +33,11 @@ public record Journey(Route route, Phase phase, Optional<Path> path, double sinc
 
     Journey next(final Phase other) {
         return new Journey(route, other, path, 0, again);
+    }
+
+    /** With no engine left: straight on the way it goes as {@code now}. */
+    Journey gliding(final Readings now) {
+        return next(Phase.GLIDES).along(new Path(List.of(new Piece(now.at(), now.track(), FAR, 0)), 0));
     }
 
     Journey along(final Path other) {

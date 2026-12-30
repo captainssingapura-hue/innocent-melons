@@ -2,7 +2,9 @@ package melons.innocent.core.flying;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import melons.innocent.core.air.Blades;
 import melons.innocent.core.free.Body;
@@ -35,6 +37,7 @@ final class OnWings implements Mover {
     private final double thick;
     private Controls controls;
     private List<Spin> spins;
+    private final Optional<Blowing> blown;
 
     /** As {@code before} has it, so {@code high} over what is under it, its controls to come where {@code wanted}. */
     OnWings(final Flight before, final MovedBy.Winged by, final Controls wanted, final double high) {
@@ -44,7 +47,8 @@ final class OnWings implements Mover {
         this.high = high;
         this.thick = before.air().thick();
         this.controls = before.controls();
-        this.spins = before.spins();
+        this.spins = before.spins().subList(0, by.propellers().size());
+        this.blown = by.blown().map(one -> new Blowing(one, before));
         this.wide = 2 * by.wings().strips().stream().mapToDouble(strip -> strip.at().across()).max().orElse(1);
     }
 
@@ -63,8 +67,9 @@ final class OnWings implements Mover {
         // where each has an engine of its own, what has failed turns nothing, and the others no harder for that
         final List<Integer> turned = IntStream.range(0, spins.size()).filter(k -> supply.runs(own(supply) ? k :
                 0)).boxed() .toList();
-        final double each = turned.isEmpty() ? 0 : Math.min(supply.most() / turned.size(), controls.power() * craft
-                .watts() / spins.size());
+        final double readies = blown.map(one -> one.pushed(body, controls, supply.most(), seconds)).orElse(0.0);
+        final double each = turned.isEmpty() ? 0 : Math.max(0, Math.min(supply.most() / turned.size(), controls.power()
+                * craft.watts() / spins.size()) - readies);
         final List<Double> washes = new ArrayList<>();
         final List<Spin> next = new ArrayList<>();
         for (int k = 0; k < spins.size(); k++) {
@@ -77,7 +82,7 @@ final class OnWings implements Mover {
         final Wings.Does does = by.wings().does(new Flow(goes, turns, thick, washes, near()), controls.levers());
         body.pushed(body.way(does.pushed()));
         body.wrung(body.way(does.turned()));
-        return each * turned.size();
+        return each * turned.size() + readies;
     }
 
     /** Whether each propeller has an engine to itself. */
@@ -107,7 +112,7 @@ final class OnWings implements Mover {
 
     @Override
     public List<Spin> spins() {
-        return List.copyOf(spins);
+        return Stream.concat(spins.stream(), blown.map(Blowing::spin).stream()).toList();
     }
 
     /** Nothing: whoever flies it does that. */

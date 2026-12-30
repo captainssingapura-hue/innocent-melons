@@ -3,7 +3,6 @@ package melons.innocent.demos.roads.ride;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.core.offroad.Rotor;
 import melons.innocent.parts.core.PartAt;
 import melons.innocent.vehicles.mocks.Shape;
 
@@ -45,16 +44,6 @@ record MockAtWheels(Map<PartAt, Shape> shapes) implements AtWheels {
         }).orElseGet(Mat4::new);
     }
 
-    @Override
-    public Function<PartAt, Mat4> spun(final Rotor rotor) {
-        return part -> Optional.ofNullable(shapes.get(part)).flatMap(Shape::spins).map(spins -> new
-                Mat4(shapes.get(part) .at()).times(switch (spins) {
-                    case ROTOR -> spun(-rotor.back()).times(rolled(rotor.aside())).times(steered(rotor.round()));
-                    case PROPELLER -> rolled(rotor.pushed());
-                    case FAN, SHAFT -> new Mat4();
-                }).times(new Mat4(shapes.get(part).at().times(-1)))).orElseGet(Mat4::new);
-    }
-
     /** Each turned about its hub, as the one whose hub is nearest is. */
     @Override
     public Function<PartAt, Mat4> fanned(final List<RoughShown.Fanned> fans) {
@@ -75,7 +64,6 @@ record MockAtWheels(Map<PartAt, Shape> shapes) implements AtWheels {
         return switch (spins) {
             case FAN -> steered(fan.round());
             case SHAFT -> about(fan.faces(), fan.round());
-            case ROTOR, PROPELLER -> new Mat4();
         };
     }
 
@@ -94,12 +82,6 @@ record MockAtWheels(Map<PartAt, Shape> shapes) implements AtWheels {
         return new Mat4(new double[] {c + x * x * less, x * y * less - z * s, x * z * less + y * s, 0, y * x * less + z
                 * s, c + y * y * less, y * z * less - x * s, 0, z * x * less - y * s, z * y * less + x * s, c + z * z
                         * less, 0, 0, 0, 0, 1});
-    }
-
-    /** Turned {@code r} about the way along, its top going to the right. */
-    private Mat4 rolled(final double r) {
-        return new Mat4(new double[] {Math.cos(r), Math.sin(r), 0, 0, -Math.sin(r), Math.cos(r), 0, 0, 0, 0, 1, 0, 0, 0,
-            0, 1});
     }
 
     /** Turned {@code s} to the right about the upright. */

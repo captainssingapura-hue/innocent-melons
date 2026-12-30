@@ -2,6 +2,7 @@ package melons.innocent.core.flying;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 import melons.innocent.core.air.Air;
 import melons.innocent.core.driving.Machine;
@@ -45,6 +46,8 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
 
     /** Slower than this, in metres a second, no wing is said to stall. */
     private static final double SLOW = 12;
+    /** How much of how fast a rotor is to be turned before it rolls is enough. */
+    private static final double READY = 0.75;
 
     public Flight {
         spins = List.copyOf(spins);
@@ -153,6 +156,18 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
         final Fan fan = craft.fans().get(k);
         return new Wash(fan.reach(), air.thick()).meets(spins.get(k).lifts(), through(),
                 moves.turned().turned(fan.faces()));
+    }
+
+    /** Whether it may be let roll to take off: a rotor that the air is to turn has to be turned fast enough first. */
+    public boolean ready() {
+        return !(craft.by() instanceof MovedBy.Winged by) || by.blown().stream().allMatch(one -> spins.getLast()
+                .turns() >= READY * one.readied());
+    }
+
+    /** How fast the rotor the air turns for it goes round, in turns a minute, if it has one in place of wings. */
+    public OptionalDouble blown() {
+        return craft.by() instanceof MovedBy.Winged by && by.blown().isPresent() ? OptionalDouble.of(Math.abs(spins
+                .getLast().turns()) * 30 / Math.PI) : OptionalDouble.empty();
     }
 
     /** How near its wings are to stalling, by how the air comes at them: one, they do. Nothing, without or standing. */

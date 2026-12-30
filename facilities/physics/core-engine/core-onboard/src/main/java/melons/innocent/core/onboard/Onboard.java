@@ -93,7 +93,8 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
             return new Onboard(of, next, held, wanted, turning, climbing, does.trims(), does.controls(), journey);
         }
         return switch (next) {
-            case ITSELF -> flown(next, held, new Autopilot(of).wanted(held, now), false, false, now, seconds);
+            case ITSELF -> !now.powered() ? glided(now, seconds) : flown(next, held, new Autopilot(of).wanted(held,
+                    now), false, false, now, seconds);
             case HELPED -> helped(moved, now, seconds);
             case EASED -> eased(moved, now, seconds);
             case BARE -> bare(moved, now, seconds);
@@ -107,6 +108,12 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
         return new Onboard(of, next, kept, wants, turns, climbs, does.trims(), does.controls(), journey);
     }
 
+    /** By itself, with no engine left. */
+    private Onboard glided(final Readings now, final double seconds) {
+        final Hands.Does does = new Powerless(of).done(held.heading(), now, trims, seconds);
+        return new Onboard(of, By.ITSELF, held, wanted, false, false, does.trims(), does.controls(), journey);
+    }
+
     private Onboard whole(final Readings now, final double seconds) {
         final Manager.Does does = new Manager(of).done(journey.orElseThrow(), now, trims, seconds);
         return new Onboard(of, By.WHOLE, does.held(), wanted, false, false, does.trims(), does.controls(), Optional.of(
@@ -115,7 +122,8 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
 
     /** On its wheels: by itself, with nowhere to fly to, it stands on its brakes. */
     private Onboard rolled(final By next, final Moved moved, final Readings now, final double seconds) {
-        final double lever = next == By.ITSELF ? 0 : lever(moved, seconds);
+        final double told = next == By.ITSELF ? 0 : lever(moved, seconds);
+        final double lever = moved.power() <= 0 && told < IDLES ? 0 : told;
         final Hands.Does does = new Hands(of).rolled(new ByHand(of).rolling(next == By.ITSELF ? new Moved(0, 0, 0, -1) :
                 moved, now, lever), now, trims, seconds);
         final Held kept = new Held(now.heading(), now.high(), within(of.speeds().climbs()));
@@ -202,9 +210,12 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
                         moved, seconds), does.flaps(), braked(moved, now)));
     }
 
-    /** Its power off and asked for less still, it is braked; and so, off its wheels, it does nothing. */
+    /**
+     * Its power off and asked for less still, it is braked; and so, off its wheels, it does nothing. With some on, it
+     * is held till it may be let roll.
+     */
     private double braked(final Moved moved, final Readings now) {
-        return controls.power() == 0 && (moved.power() < 0 || now.over() < 1) ? 1 : 0;
+        return controls.power() == 0 && (moved.power() < 0 || now.over() < 1) || !now.ready() && now.over() < 1 ? 1 : 0;
     }
 
     /** The stick stays trimmed as it was when it was taken. */

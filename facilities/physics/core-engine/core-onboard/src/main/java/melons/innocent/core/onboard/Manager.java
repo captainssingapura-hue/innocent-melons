@@ -85,6 +85,7 @@ public record Manager(Figures of) {
             case TAXIES, LINES_UP, RUNS, LIFTS, STOPS, ROLLS_OUT, STANDS -> hands.rolled(rolling(journey, now), now,
                     trims, seconds);
             case CLIMBS, GOES, SINKS, COMES_IN, FLARES -> hands.done(wanted(journey, held, now), now, trims, seconds);
+            case GLIDES -> new Powerless(of).done(held.heading(), now, trims, seconds);
         };
         return new Does(journey, held, journey.phase() == Phase.FLARES ? idle(does.controls(), journey) : does
                 .controls(), does.trims());
@@ -98,12 +99,15 @@ public record Manager(Figures of) {
 
     /** How far the flight has come, the aeroplane going as {@code now}. */
     private Journey come(final Journey was, final Readings now) {
+        if (!now.powered() && was.phase() != Phase.GLIDES && was.phase() != Phase.STANDS) {
+            return was.gliding(now);
+        }
         final Airstrip.Way from = was.route().from();
         final Airstrip.Way to = was.route().to();
         final double lifts = OFF * of.stalls(FLAPS);
         return switch (was.phase()) {
             case TAXIES -> taxies(was, now);
-            case LINES_UP -> was.since() > COMES_UP ? was.next(Phase.RUNS) : was;
+            case LINES_UP -> was.since() > COMES_UP && now.ready() ? was.next(Phase.RUNS) : was;
             case RUNS -> now.rolling() && Math.abs(from.beside(now.at())) > NEAR && stops(from, now) ?
                     was.next(Phase.STOPS) : now.speed() > lifts || !now.rolling() && now.speed() > of.speeds().lands()
                             ? was.next(Phase.LIFTS) : was;
@@ -115,6 +119,8 @@ public record Manager(Figures of) {
             case COMES_IN -> over(to, now) < DECIDES && over(to, now) > DECIDES / 2 && Math.abs(to.beside(now.at()))
                     > NEAR ? was.round() : over(to, now) < Math.max(3, -now.climbs() * new
                             Softly(now.speed()).from(FLARES)) ? was.next(Phase.FLARES) : was;
+            case GLIDES -> now.over() < STILL ? was.next(Phase.STANDS) : now.powered() ? new Journey(was.route(), now) :
+                    was;
             case FLARES -> now.rolling() ? was.next(Phase.ROLLS_OUT) : was;
             case ROLLS_OUT -> now.over() < STILL ? was.next(Phase.STANDS) : was;
             case STANDS -> was;
@@ -189,6 +195,7 @@ public record Manager(Figures of) {
                     of.speeds().climbs());
             case GOES, SINKS -> new Held(way(journey, now), high(journey, now), journey.path().orElseThrow().left(now
                     .at()) < slows(route.speed(), 1.15 * in) ? 1.15 * in : route.speed());
+            case GLIDES -> new Held(way(journey, now), now.high(), of.speeds().climbs());
             case COMES_IN, FLARES, ROLLS_OUT, STANDS -> new Held(route.to().heading(), slope(route.to(), now), in);
         };
     }

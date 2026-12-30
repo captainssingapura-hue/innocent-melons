@@ -1,6 +1,7 @@
 package melons.innocent.core.flying;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import melons.innocent.core.air.Air;
 import melons.innocent.core.air.Blades;
@@ -117,7 +118,8 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
                     .turns(), 0, 0));
             case MovedBy.Swivelled swivelled -> List.of(new Spin(swivelled.left().turns(), 0, 0), new Spin(swivelled
                     .right().turns(), 0, 0));
-            case MovedBy.Winged winged -> winged.propellers().stream().map(one -> new Spin(one.turns(), 0, 0)).toList();
+            case MovedBy.Winged winged -> Stream.concat(winged.propellers().stream().map(one -> new Spin(one.turns(), 0,
+                    0)), winged.blown().map(one -> new Spin()).stream()).toList();
             case MovedBy.Floating floating -> floating.propellers().stream().map(one -> new Spin(one.turns(), 0, 0))
                     .toList();
         };

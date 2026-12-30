@@ -30,17 +30,15 @@ record RoughReadout() {
     private static final double LINE = 0.06;
     private static final double BAR = 0.05;
     private static final double MOST = 2;
-    private static final String FLYING = "W POWER, AND UP  LET GO, LEVEL  S DOWN, AND BRAKE  A D TURN  R UPRIGHT"
-            + "  N NEAREST SPOT  B START  V VIEW  ARROWS LOOK  C AHEAD";
     private static final String KEYS = "W THROTTLE  S BRAKE, BACK  A D STEER  SPACE HANDBRAKE  R UPRIGHT"
             + "  N NEAREST SPOT  B START  V VIEW  ARROWS LOOK  C AHEAD";
 
     /**
      * It, by {@code pass} over {@code over}, of {@code now}, its engine as {@code drive} has it, the view and its
-     * {@code laps}; so {@code high} over what is under it, in metres.
+     * {@code laps}.
      */
     void drawn(final Pass pass, final Overlay.Over over, final Rough now, final Drive drive, final Why why,
-               final View view, final Optional<Laps> laps, final double high) {
+               final View view, final Optional<Laps> laps) {
         final Vec3 light = new Vec3(0.92, 0.95, 0.97);
         final Vec3 amber = new Vec3(1, 0.72, 0.2);
         final double left = -over.aspect() + 0.06;
@@ -61,13 +59,9 @@ record RoughReadout() {
         laps.filter(Laps::any).ifPresent(all -> timed(pass, over, all, light));
         now.behind().ifPresent(behind -> trailer(pass, over, now, behind, left, foot + 5 * LINE + LARGE + 0.02, light,
                 amber));
-        now.rotor().ifPresent(rotor -> strip(pass, over, String.format(Locale.ROOT,
-                "ROTOR %3.0f  UP %3.0f M  %+4.1f M/S", rotor.rpm(), high, now.moves().goes().up()), left, foot + 5 *
-                        LINE + LARGE + 0.02, light));
-        final String keys = now.rotor().isPresent() ? FLYING : KEYS;
         final String from = view.said().toUpperCase(Locale.ROOT);
         over.text(pass, from, over.aspect() - 0.06 - over.wide(from, LETTER), foot, LETTER, light);
-        over.text(pass, keys, -over.wide(keys, LETTER * 0.8) / 2, 0.92, LETTER * 0.8, light.times(0.7));
+        over.text(pass, KEYS, -over.wide(KEYS, LETTER * 0.8) / 2, 0.92, LETTER * 0.8, light.times(0.7));
     }
 
     /** How far round what it draws is, over all the rest; amber, near where that comes to it. */

@@ -10,9 +10,9 @@ import melons.innocent.core.free.Moves;
 import melons.innocent.vehicles.mocks.Cargo;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
-import melons.innocent.core.offroad.Rotor;
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.offroad.Wheel;
+import melons.innocent.core.vehicles.Blown;
 import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Hung;
 import melons.innocent.core.vehicles.Leg;
@@ -32,12 +32,11 @@ import java.util.stream.IntStream;
  * @param wheels each of its wheels
  * @param steer  how far its front wheels are turned, in degrees to the right
  * @param behind what it draws, if it draws anything
- * @param rotor  its rotor and its propeller, if it flies by those
- * @param fans   its rotors, if it flies by several made fast to it
+ * @param fans   its rotors, if it flies
  * @param slung  what is on its hook, or was let go by it
  */
 record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double steer, Optional<RoughShown> behind,
-                  Optional<Rotor> rotor, List<Fanned> fans, Optional<Loaded.Shown> slung) {
+                  List<Fanned> fans, Optional<Loaded.Shown> slung) {
 
     private static final double CM = 100;
 
@@ -70,8 +69,8 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
 
     /** One with none of those. */
     RoughShown(final Vec3 at, final Vec3 middle, final Turn turned, final List<Of> wheels, final double steer,
-               final Optional<RoughShown> behind, final Optional<Rotor> rotor) {
-        this(at, middle, turned, wheels, steer, behind, rotor, List.of(), Optional.empty());
+               final Optional<RoughShown> behind) {
+        this(at, middle, turned, wheels, steer, behind, List.of(), Optional.empty());
     }
 
     /** An aircraft {@code blend} of the way on from {@code before} to {@code now}, with what is {@code hung} to it. */
@@ -97,7 +96,7 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
             hung.forEach(one -> fans.add(new Fanned(on.vec(one.at()), one.about(), on.on(turned(one, before.controls()),
                     turned(one, now.controls())), 0)));
             return new RoughShown(on.vec(middle.minus(turned.turned(now.craft().middle()))), on.vec(middle), turned,
-                    wheels(on), steered(on), Optional.empty(), Optional.empty(), fans, now.slung()
+                    wheels(on), steered(on), Optional.empty(), fans, now.slung()
                             .flatMap(one -> slung(one, on, on.vec(middle.plus(turned.turned(one.hook()))))));
         }
 
@@ -110,8 +109,20 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
             };
         }
 
+        /** What leans the rotor over it that the air turns: about its hub, as the stick has it. */
+        private Fanned leant(final Blown one, final Blend on) {
+            final Turn leant = on.turned(one.leant(before.controls().pitch(), before.controls().roll()), one.leant(now
+                    .controls().pitch(), now.controls().roll()));
+            final Spot about = new Spot(leant.x(), leant.y(), leant.z());
+            return new Fanned(on.vec(one.fan().at().plus(now.craft().middle())), about.unit(), 2 * Math.atan2(about
+                    .length(), leant.w()), 0);
+        }
+
         /** The pod that one is on, if it is on any: turned ahead from standing up, about the way across. */
         private Optional<Fanned> pod(final int k, final Blend on) {
+            if (now.craft().by() instanceof MovedBy.Winged by) {
+                return by.blown().filter(one -> k == by.propellers().size()).map(one -> leant(one, on));
+            }
             if (now.craft().by() instanceof MovedBy.Floating by && before.craft().by() instanceof MovedBy.Floating was
                     && k < by.swivels()) {
                 // about its own hub, so about any place on the line across through that: a little to one side
@@ -218,13 +229,7 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
             }
             return new RoughShown(vec(at), vec(middle), turned, wheels, Math.toDegrees(on(before.steered(), now
                     .steered()) * now.build().lock()), before.behind().flatMap(one -> now.behind().map(other -> new
-                            Between(one.it(), other.it(), blend).shown())), before.rotor().flatMap(one -> now.rotor()
-                                    .map(other -> rotor(one, other))));
-        }
-
-        private Rotor rotor(final Rotor one, final Rotor other) {
-            return new Rotor(other.turns(), on(one.round(), other.round()), on(one.back(), other.back()),
-                    on(one.aside(), other.aside()), on(one.pushed(), other.pushed()));
+                            Between(one.it(), other.it(), blend).shown())));
         }
 
         private double on(final double one, final double other) {

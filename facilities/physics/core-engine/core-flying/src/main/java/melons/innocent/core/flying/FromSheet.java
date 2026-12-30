@@ -2,6 +2,7 @@ package melons.innocent.core.flying;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -14,6 +15,7 @@ import melons.innocent.core.free.Spread;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Block;
+import melons.innocent.core.vehicles.Blown;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Feathered;
@@ -115,12 +117,19 @@ public record FromSheet(Sheet sheet, Power power) {
 
     private Craft winged(final Carried.OnWings by, final Spot middle) {
         final List<Feathered> propellers = by.propellers().stream().map(one -> from(one, middle)).toList();
-        return new Craft(sheet.weight().mass(), middle, turning(by.propellers().stream().map(Feathered::fan).toList(),
-                Set.of(Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(rolls(by.legs()), middle), propellers.stream()
-                        .map(Feathered::fan).toList(), new MovedBy.Winged(new WingsFromSheet(by.wings(), propellers,
-                                middle) .wings(), propellers, by.speeds(), by.bears()), by.flown(), new Nimble(0.35,
+        final Optional<Blown> blown = by.blown().map(one -> new Blown(from(one.fan(), middle), one.leans(), one.tilts(),
+                one.readied()));
+        return new Craft(sheet.weight().mass(), middle, turning(turning(by.propellers(), by.blown()), Set.of(Block.Sort
+                .BODY, Block.Sort.CABIN), middle), bulk(rolls(by.legs()), middle), turning(propellers, blown), new
+                        MovedBy.Winged(new WingsFromSheet(by.wings(), propellers, middle).wings(), propellers,
+                                by.speeds(), by.bears(), blown), by.flown(), new Nimble(0.35,
                                         0.5, 1.6, 1.5), by .fed().limit(), power.drag(), reach(middle),
                                                 sprung(by.legs(), middle));
+    }
+
+    /** All that turns on it: its propellers, and then the rotor over it, if it has one. */
+    private List<Fan> turning(final List<Feathered> propellers, final Optional<Blown> blown) {
+        return Stream.concat(propellers.stream().map(Feathered::fan), blown.map(Blown::fan).stream()).toList();
     }
 
     /** One whose rotors are far out at both its sides, slowest of all to lean. */
