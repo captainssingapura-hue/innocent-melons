@@ -24,6 +24,8 @@ public final class Encoder implements AutoCloseable {
     private static final int PIXEL = 4;
     /** How faithful the video is, from 0 for exact to 51 for poorest: FFmpeg's own scale; 18 looks as drawn. */
     private static final int FAITHFUL = 18;
+    /** How many bytes are handed over at once: a large frame all at once is more than the system may have room for. */
+    private static final int AT_ONCE = 1 << 20;
     /** How many of the last lines FFmpeg said are told, where it failed. */
     private static final int TOLD = 12;
 
@@ -83,9 +85,12 @@ public final class Encoder implements AutoCloseable {
         frame.clear();
         frame.asIntBuffer().put(pixels);
         try {
-            into.write(frame.array());
+            for (int from = 0; from < frame.capacity(); from += AT_ONCE) {
+                into.write(frame.array(), from, Math.min(AT_ONCE, frame.capacity() - from));
+            }
         } catch (final IOException failed) {
-            throw new IllegalStateException("FFmpeg stopped taking frames, after " + frames + ": " + said(), failed);
+            throw new IllegalStateException("FFmpeg took no more frames, after " + frames + ": " + failed.getMessage()
+                    + " " + said(), failed);
         }
         frames++;
     }
