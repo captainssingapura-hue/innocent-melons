@@ -105,4 +105,19 @@ class CutsTest {
         assertThrows(IllegalArgumentException.class, () -> new Edit(List.of("something else")));
         assertThrows(IllegalArgumentException.class, () -> new Edit(List.of("edit 1", "colour red")));
     }
+
+    @Test
+    void howAPieceIsFlownIsKeptWithIt() {
+        final Edit edit = new Edit(1920, 804, 24, new Cuts(List.of(new Cut(0, Carrier.DRONE, new Lens(50, 2), 0.5)
+                .flying(new Flying(120, 30, false, List.of(new Waymark(2.5, new Vec3(-10, 12.5, 40)), new Waymark(7,
+                        new Vec3(1, 2, 3))))), new Cut(4, Carrier.HELICOPTER, new Lens(200, 4), 0.3))));
+        assertEquals(edit, new Edit(edit.lines()));
+    }
+
+    @Test
+    void aPlaceAtTheMomentOfAnotherTakesItsPlace() {
+        final Flying one = new Flying().with(new Waymark(3, new Vec3(1, 2, 3))).with(new Waymark(3.1, new Vec3(4, 5,
+                6)));
+        assertEquals(List.of(new Waymark(3.1, new Vec3(4, 5, 6))), one.marks());
+    }
 }

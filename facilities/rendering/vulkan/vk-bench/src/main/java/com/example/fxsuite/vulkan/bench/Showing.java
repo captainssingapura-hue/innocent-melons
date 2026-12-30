@@ -120,7 +120,8 @@ final class Showing {
             }
         }
         final Trace trace = new Trace(moments, APART);
-        cutting.known(new Cutting.Known(trace, run.roaming().large(), new Relief(trace, run.roaming()::under, MAP)));
+        cutting.known(new Cutting.Known(trace, run.roaming().large(), new Relief(trace, run.roaming()::under, MAP),
+                new Relief(trace, run.roaming()::tops, MAP)));
     }
 
     private void gone(final Passing run, final Framing view) {

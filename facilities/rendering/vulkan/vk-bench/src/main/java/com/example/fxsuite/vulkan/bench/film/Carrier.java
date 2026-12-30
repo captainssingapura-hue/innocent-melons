@@ -1,6 +1,7 @@
 package com.example.fxsuite.vulkan.bench.film;
 
 import java.util.Locale;
+import java.util.Optional;
 
 /** What a film's camera is carried by, from one cut to the next. */
 public enum Carrier {
@@ -39,6 +40,30 @@ public enum Carrier {
         String shot(final double away) {
             return String.format(Locale.ROOT, "orbit distance=%.2f height=%.2f speed=12", away, away / 4);
         }
+    },
+    /** By a drone as film crews fly: nimble, and no match for what is fast. */
+    DRONE("By a drone", false) {
+        @Override
+        String shot(final double away) {
+            return flown(away);
+        }
+
+        @Override
+        public Optional<Weight> weight() {
+            return Optional.of(new Weight(25, 7, 6, 1.5, 0.25, 3, 0));
+        }
+    },
+    /** By a helicopter: fast, in wide slow curves, best with a long lens. */
+    HELICOPTER("By a helicopter", false) {
+        @Override
+        String shot(final double away) {
+            return flown(away);
+        }
+
+        @Override
+        public Optional<Weight> weight() {
+            return Optional.of(new Weight(75, 9, 4, 0.75, 0.6, 15, 0.0016));
+        }
     };
 
     private final String called;
@@ -52,6 +77,20 @@ public enum Carrier {
     /** Whether it goes where what the film is of goes, so many metres from it. */
     public boolean follows() {
         return follows;
+    }
+
+    /** What it can do, where it is flown: nothing, where it is not. */
+    public Optional<Weight> weight() {
+        return Optional.empty();
+    }
+
+    /** Whether it is flown. */
+    public boolean flies() {
+        return weight().isPresent();
+    }
+
+    String flown(final double away) {
+        return String.format(Locale.ROOT, "flown by=%s away=%.2f", name(), away);
     }
 
     /** Its shot, as a list of shots has it, but for where a tripod stands; {@code away} metres off. */

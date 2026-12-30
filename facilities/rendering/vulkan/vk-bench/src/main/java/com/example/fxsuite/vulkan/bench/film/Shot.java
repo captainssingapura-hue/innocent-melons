@@ -4,8 +4,11 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.StringTokenizer;
 
 /**
  * One shot of a film: from {@code start} seconds of the run, the camera placed as its {@code kind} says, by what
@@ -25,6 +28,11 @@ public record Shot(double start, Kind kind, Map<String, String> said, List<Vec3>
         ORBIT,
         /** Travelling with the avatar at a set offset from it: to its right, above it, ahead of it. */
         BESIDE,
+        /**
+         * Flown by a machine with weight along with the avatar, or by places of its own; as its {@link Flight} has it
+         * once the run is known, and before that just where it is to be.
+         */
+        FLOWN,
         /** Moving through a few set places, eased, watching the avatar or looking the way it moves. */
         PATH
     }
@@ -68,6 +76,7 @@ public record Shot(double start, Kind kind, Map<String, String> said, List<Vec3>
                         head, number("fov", FIELD));
             }
             case PATH -> along(into, until - start, head);
+            case FLOWN -> looking(head.plus(station().from(yaw)), head, number("fov", FIELD));
         };
     }
 
@@ -99,6 +108,29 @@ public record Shot(double start, Kind kind, Map<String, String> said, List<Vec3>
         final double pitch = Math.max(-STEEPEST, Math.min(STEEPEST, Math.toDegrees(Math.asin(-way.y() / away))));
         return new Orbit(eye.plus(way.unit().times(away)), Math.toDegrees(Math.atan2(way.x(), way.z())), pitch, away)
                 .camera(field, NEAR);
+    }
+
+    /** Where it is flown from what it goes along with. */
+    Station station() {
+        return new Station(number("away", 20), number("round", 0), number("up", 0));
+    }
+
+    /** What it is flown by, which can do what such a machine can, unless the shot says otherwise. */
+    Weight weight() {
+        final Weight weight = Carrier.valueOf(said.getOrDefault("by", Carrier.DRONE.name()).toUpperCase(Locale.ROOT))
+                .weight().orElseThrow();
+        return said.getOrDefault("real", "true").equals("true") ? weight : weight.free();
+    }
+
+    /** The places it is flown by, in metres, each as high over what is under it as it says: four numbers a place. */
+    List<Waymark> marks() {
+        final List<Waymark> marks = new ArrayList<>();
+        final StringTokenizer each = new StringTokenizer(said.getOrDefault("marks", ""), ";,");
+        while (each.hasMoreTokens()) {
+            marks.add(new Waymark(Double.parseDouble(each.nextToken()), new Vec3(Double.parseDouble(each.nextToken()),
+                    Double.parseDouble(each.nextToken()), Double.parseDouble(each.nextToken()))));
+        }
+        return marks;
     }
 
     /** The number said as {@code name}, or {@code otherwise} where none is. */

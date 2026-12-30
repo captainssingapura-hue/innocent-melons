@@ -79,8 +79,8 @@ class SightTest {
         final Shots shots = new Shots("shots 1\n0 beside offset=60,2,0 fov=10 least=0.1\n"
                 + "12.5 beside offset=-60,2,0 fov=10"
                 + " least=0.1\n").endingAt(30);
-        final Ahead ahead = new Ahead(shots, new Trace(moments, 0.1), at -> at.x() > 3000 && at.z() > 9000 && at.z()
-                < 11_000 ? 5000 : 0);
+        final Ahead ahead = new Ahead(shots, new Trace(moments, 0.1), new Lie(at -> at.x() > 3000 && at.z() > 9000
+                && at.z() < 11_000 ? 5000 : 0));
         final Sight all = ahead.sight();
         assertTrue(all.shares().stream().anyMatch(share -> share < 0.6), "a hill is in the way of some of it");
         for (final double at : new double[] {0, 3.3, 7.95, 10, 12.44, 12.5, 13, 29.9}) {

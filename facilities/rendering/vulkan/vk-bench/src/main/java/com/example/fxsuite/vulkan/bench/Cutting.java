@@ -30,8 +30,9 @@ public final class Cutting {
      * @param trace  where what the film is of goes
      * @param large  how many metres of a picture's width it takes
      * @param relief how high the land there is
+     * @param tops   how high what stands on it reaches, its trees with it
      */
-    public record Known(Trace trace, double large, Relief relief) {
+    public record Known(Trace trace, double large, Relief relief, Relief tops) {
     }
 
     /** A film {@code seconds} long, cut as {@code edit} says to begin with. */

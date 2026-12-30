@@ -103,6 +103,11 @@ public interface Roaming {
         return Double.NEGATIVE_INFINITY;
     }
 
+    /** How high what stands there reaches, its trees with it, for one to be flown over it: as much, unless known. */
+    default double tops(final Vec3 eye) {
+        return under(eye);
+    }
+
     /** The lead was carried along by what it is on since its last step: nothing, to one that is never carried. */
     default void carried(final Carried by) {
     }

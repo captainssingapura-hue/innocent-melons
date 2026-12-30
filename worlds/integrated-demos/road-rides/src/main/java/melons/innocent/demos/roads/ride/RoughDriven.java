@@ -235,6 +235,11 @@ final class RoughDriven implements Roaming {
     }
 
     @Override
+    public double tops(final Vec3 eye) {
+        return begins.tops(eye.x(), eye.z(), eye.y());
+    }
+
+    @Override
     public List<Courier.Placed> figures(final double blend) {
         return List.of();
     }

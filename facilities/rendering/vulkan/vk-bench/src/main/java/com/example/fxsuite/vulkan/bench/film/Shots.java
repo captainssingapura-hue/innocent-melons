@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.ToDoubleFunction;
 
 /**
@@ -119,6 +120,10 @@ public record Shots(List<Shot> shots, double end) {
         if (played(at)) {
             return camera;
         }
+        final Optional<Flight> flown = sight.flown(now(at));
+        if (flown.isPresent()) {
+            return flown.get().camera(at, there.middle());
+        }
         final Camera nearer = sight.nearer(camera, there.middle(), at, now(at));
         return kept(nearer, there.middle(), under.applyAsDouble(nearer.eye()));
     }
@@ -133,7 +138,7 @@ public record Shots(List<Shot> shots, double end) {
     }
 
     /** When the shot after the {@code shot}th begins; for the last, when the film ends. */
-    private double until(final int shot) {
+    double until(final int shot) {
         return shot + 1 < shots.size() ? shots.get(shot + 1).start() : end;
     }
 

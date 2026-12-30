@@ -28,9 +28,10 @@ import java.util.OptionalDouble;
  * @param below  what lies below any spot
  * @param wet    where there is water, which it is not set down in
  * @param courses the courses to be gone round there
+ * @param crowns the trees there
  */
 record SetDown(Driveable car, Frame from, boolean lies, Around around, Below below, Wet wet,
-               List<Course> courses) {
+               List<Course> courses, Crowns crowns) {
 
     private static final double CM = 100;
     /** How far over what is under it a car is set down, in metres; how high over it what that is is looked for. */
@@ -45,6 +46,12 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
     /** What leans further than this, as its cosine, is no ground to be stood on as it leans: the car is stood level. */
     private static final double STEEPEST = Math.cos(Math.toRadians(50));
 
+    /** Where there are no trees. */
+    SetDown(final Driveable car, final Frame from, final boolean lies, final Around around, final Below below,
+            final Wet wet, final List<Course> courses) {
+        this(car, from, lies, around, below, wet, courses, (across, along) -> 0);
+    }
+
     /** Where there is no water. */
     SetDown(final Driveable car, final Frame from, final boolean lies, final Around around, final Below below) {
         this(car, from, lies, around, below, (across, along) -> false, List.of());
@@ -55,14 +62,21 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
         return new OverWater(below, wet);
     }
 
+    /** How high what stands at a spot reaches, in centimetres, its trees with it. */
+    double tops(final double across, final double along, final double from) {
+        final double high = seen().under(across, along, from);
+        final double trees = crowns.over(across, along);
+        return trees > 0 ? high + trees : high;
+    }
+
     /** The same on the tyres that {@code controls} say. */
     SetDown on(final Controls controls) {
-        return new SetDown(car, from, lies, around.on(controls), below, wet, courses);
+        return new SetDown(car, from, lies, around.on(controls), below, wet, courses, crowns);
     }
 
     /** The same with {@code other} in the car's place. */
     SetDown of(final Driveable other) {
-        return new SetDown(other, from, lies, around, below, wet, courses);
+        return new SetDown(other, from, lies, around, below, wet, courses, crowns);
     }
 
     /**
@@ -74,7 +88,7 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
         final Spot ahead = from.turned().turned(new Spot(0, 0, 1));
         final Rough here = stood(build, from.at().times(1 / CM), ahead, from.at().up() / CM + FROM);
         return new Nearest(this, FAR).to(here, build).map(there -> new SetDown(car, new Frame(there.nought().times(CM),
-                there.moves().turned()), true, around, below, wet, courses)).orElse(this);
+                there.moves().turned()), true, around, below, wet, courses, crowns)).orElse(this);
     }
 
     /**

@@ -2,6 +2,7 @@ package com.example.fxsuite.vulkan.bench;
 
 import com.example.fxsuite.vulkan.bench.film.Ahead;
 import com.example.fxsuite.vulkan.bench.film.Edit;
+import com.example.fxsuite.vulkan.bench.film.Lie;
 import com.example.fxsuite.vulkan.bench.film.Sampling;
 import com.example.fxsuite.vulkan.bench.film.Shots;
 import com.example.fxsuite.vulkan.bench.film.Sight;
@@ -152,7 +153,8 @@ final class Framing implements AutoCloseable {
         if (seen.isEmpty() || !seen.get().edit().equals(edit)) {
             final Shots shots = edit.cuts().shots(known.large(), edit.shape(), run.roaming()::under).endingAt(run
                     .seconds());
-            seen = Optional.of(new Seen(edit, shots, new Ahead(shots, known.trace(), this::under)));
+            seen = Optional.of(new Seen(edit, shots, new Ahead(shots, known.trace(), new Lie(this::under,
+                    at -> run.roaming().tops(at.plus(new Vec3(0, ABOVE, 0)))))));
         }
         return seen.get();
     }

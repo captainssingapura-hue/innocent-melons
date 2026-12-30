@@ -96,9 +96,9 @@ public record Cuts(List<Cut> all) {
         return new Cuts(made);
     }
 
-    /** Whether any follows what the film is of, and so must know beforehand where it will be. */
+    /** Whether any follows what the film is of or is flown, and so must know beforehand where that will be. */
     public boolean follow() {
-        return all.stream().anyMatch(one -> one.by().follows());
+        return all.stream().anyMatch(one -> one.by().follows() || one.by().flies());
     }
 
     /**
@@ -112,12 +112,26 @@ public record Cuts(List<Cut> all) {
             if (one.by() == Carrier.TRIPOD) {
                 said.append(standing(one.stands(), under));
             }
+            if (one.by().flies()) {
+                said.append(flown(one.flying(), large));
+            }
             // no nearer than with a lens that sees as the game does
             final double least = one.by().follows() ? Math.min(1, 1 / one.lens().further()) : 1;
             said.append(String.format(Locale.ROOT, " fov=%.4f stop=%.2f least=%.4f%n", one.lens().field(shape), one
                     .lens().stop(), least));
         }
         return new Shots(said.toString());
+    }
+
+    private String flown(final Flying how, final double large) {
+        final StringBuilder said = new StringBuilder(String.format(Locale.ROOT, " round=%.2f up=%.2f real=%s"
+                + " large=%.2f", how.round(), how.up(), how.real(), large));
+        for (int mark = 0; mark < how.marks().size(); mark++) {
+            final Waymark one = how.marks().get(mark);
+            said.append(mark == 0 ? " marks=" : ";").append(one.at()).append(',').append(one.place().x()).append(',')
+                    .append(one.place().y()).append(',').append(one.place().z());
+        }
+        return said.toString();
     }
 
     private String standing(final Vec3 at, final ToDoubleFunction<Vec3> under) {

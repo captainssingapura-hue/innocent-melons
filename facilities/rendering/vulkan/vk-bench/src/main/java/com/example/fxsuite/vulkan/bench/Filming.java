@@ -2,6 +2,7 @@ package com.example.fxsuite.vulkan.bench;
 
 import com.example.fxsuite.vulkan.bench.film.Ahead;
 import com.example.fxsuite.vulkan.bench.film.Encoder;
+import com.example.fxsuite.vulkan.bench.film.Lie;
 import com.example.fxsuite.vulkan.bench.film.Sampling;
 import com.example.fxsuite.vulkan.bench.film.Shots;
 import com.example.fxsuite.vulkan.bench.film.Sight;
@@ -146,7 +147,8 @@ public record Filming(double rate, int width, int height, Shots shots, Sight sig
         while (!roaming.over()) {
             moments.add(moment(roaming, roaming.stepped(LOOKED)));
         }
-        return new Ahead(shots.endingAt(seconds), new Trace(moments, LOOKED), eye -> under(roaming, eye)).sight();
+        return new Ahead(shots.endingAt(seconds), new Trace(moments, LOOKED), new Lie(eye -> under(roaming,
+                eye), eye -> roaming.tops(eye.plus(new Vec3(0, ABOVE, 0))))).sight();
     }
 
     /**

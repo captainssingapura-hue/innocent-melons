@@ -13,6 +13,10 @@ public enum Angles {
     BESIDE(Carrier.BESIDE),
     /** Looked back at from ahead of it. */
     AHEAD(Carrier.AHEAD),
+    /** Flown along with it by a drone. */
+    DRONE(Carrier.DRONE),
+    /** Flown along with it by a helicopter. */
+    HELICOPTER(Carrier.HELICOPTER),
     /** One after another of these, some seconds of each. */
     CHANGING(Carrier.PLAYED, Carrier.BESIDE, Carrier.ROUND, Carrier.AHEAD);
 

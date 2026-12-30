@@ -4,6 +4,8 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.IntStream;
 
 /**
@@ -15,8 +17,10 @@ import java.util.stream.IntStream;
  * @param pieces which of the film's pieces each moment is in: what one must do is nothing to the next
  * @param begins when the first of them is, in seconds
  * @param apart  how far apart the moments are, in seconds
+ * @param flown  where the camera of each piece that is flown goes, by which piece it is
  */
-public record Sight(List<Double> shares, List<Integer> pieces, double begins, double apart) {
+public record Sight(List<Double> shares, List<Integer> pieces, double begins, double apart,
+                    Map<Integer, Flight> flown) {
 
     /** For how long before a moment and after it what must be then is held to, and for how long it goes there. */
     static final double AROUND = 2;
@@ -24,6 +28,12 @@ public record Sight(List<Double> shares, List<Integer> pieces, double begins, do
     public Sight {
         shares = List.copyOf(shares);
         pieces = List.copyOf(pieces);
+        flown = Map.copyOf(flown);
+    }
+
+    /** With none flown. */
+    public Sight(final List<Double> shares, final List<Integer> pieces, final double begins, final double apart) {
+        this(shares, pieces, begins, apart, Map.of());
     }
 
     /** All clear. */
@@ -37,7 +47,12 @@ public record Sight(List<Double> shares, List<Integer> pieces, double begins, do
         final List<Double> held = shares.isEmpty() ? shares : IntStream.range(0, shares.size()).mapToObj(at -> near(
                 shares, at, around).stream().mapToDouble(Double::doubleValue).min().orElse(1)).toList();
         return new Sight(IntStream.range(0, held.size()).mapToObj(at -> near(held, at, around).stream().mapToDouble(
-                Double::doubleValue).average().orElse(1)).toList(), pieces, begins, apart);
+                Double::doubleValue).average().orElse(1)).toList(), pieces, begins, apart, flown);
+    }
+
+    /** How the {@code piece}th piece is flown, where it is. */
+    Optional<Flight> flown(final int piece) {
+        return Optional.ofNullable(flown.get(piece));
     }
 
     /** {@code camera}, {@code at} seconds on and in the {@code piece}th piece, as near {@code head} as it must be. */
