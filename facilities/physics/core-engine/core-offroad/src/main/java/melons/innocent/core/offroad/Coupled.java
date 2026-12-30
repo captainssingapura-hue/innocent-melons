@@ -1,5 +1,6 @@
 package melons.innocent.core.offroad;
 
+import melons.innocent.core.free.Body;
 import melons.innocent.core.motion.Spot;
 
 /**

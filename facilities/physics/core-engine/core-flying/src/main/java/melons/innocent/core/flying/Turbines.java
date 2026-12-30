@@ -1,0 +1,79 @@
+package melons.innocent.core.flying;
+
+import melons.innocent.core.vehicles.Turbine;
+
+/**
+ * Gas turbines at a moment, which turn an aircraft's rotors through one gearbox. They come up to what is taken a
+ * second or so behind it, with a little to spare, and go down again as slowly.
+ *
+ * @param by    what they are
+ * @param run   how many of them run
+ * @param ready how much they could give at this moment, in watts
+ * @param gives and how much is taken
+ * @param fuel  how much fuel there is, in kilograms
+ */
+public record Turbines(Turbine by, int run, double ready, double gives, double fuel) implements Supply {
+
+    /** How much of all they can do they keep ready beside what is taken, and with nothing taken at all. */
+    private static final double SPARE = 0.12;
+    /** How quickly they come up to that, a second, as a share of all; and how quickly they go down. */
+    private static final double UP = 0.6;
+    private static final double DOWN = 0.4;
+    /** Stopped, how quickly what they still give is gone. */
+    private static final double GONE = 1.5;
+    /** How they spin faster the more they are ready for. */
+    private static final double SPINS = 0.2;
+    /** How much fuel each burns a second only to run, and for each watt it gives. */
+    private static final double IDLES = 0.018;
+    private static final double BURNS = 6.6e-8;
+
+    /** All of them running, with a full tank. */
+    public Turbines(final Turbine by) {
+        this(by, by.many(), 2 * SPARE * by.many() * by.watts(), 0, by.fuel());
+    }
+
+    @Override
+    public Turbines switched(final boolean on) {
+        return on == run > 0 ? this : new Turbines(by, on ? by.many() : 0, ready, gives, fuel);
+    }
+
+    /** Whether any of them runs. */
+    public boolean runs() {
+        return run > 0 && fuel > 0;
+    }
+
+    /** How fast what spins in them does, of its most: fast already with nothing asked, and long in running down. */
+    public double turns() {
+        return Math.pow(Math.clamp(ready / (by.many() * by.watts()), 0, 1), SPINS);
+    }
+
+    /** How hard they work, of all they can. */
+    public double works() {
+        return Math.clamp(gives / (by.many() * by.watts()), 0, 1);
+    }
+
+    /** How much fuel they burn a second, in kilograms. */
+    public double burns() {
+        return run * IDLES + BURNS * gives;
+    }
+
+    @Override
+    public double most() {
+        return Math.min(by.limit(), ready);
+    }
+
+    @Override
+    public double steady() {
+        return runs() ? Math.min(by.limit(), run * by.watts()) : 0;
+    }
+
+    @Override
+    public Turbines given(final double watts, final double seconds) {
+        final double all = run * by.watts();
+        final double to = runs() ? Math.min(all, watts + SPARE * all) : 0;
+        final double next = !runs() ? ready * Math.max(0, 1 - GONE * seconds) : ready + Math.clamp(to - ready, -DOWN
+                * all * seconds, UP * all * seconds);
+        return new Turbines(by, run, next, watts, runs() ? Math.max(0, fuel - (run * IDLES + BURNS * watts) * seconds)
+                : fuel);
+    }
+}

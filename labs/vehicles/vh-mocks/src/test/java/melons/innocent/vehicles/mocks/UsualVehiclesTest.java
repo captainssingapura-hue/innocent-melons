@@ -98,7 +98,7 @@ class UsualVehiclesTest {
                     && !shape.name().contains("rotor")).flatMap(shape -> shape.mesh().points().stream().map(shape
                             .at()::plus)).map(point -> new Spot(point.x(), point.y(), point.z()))
                     .map(spot -> new Bounds(spot, spot)).reduce(Bounds::and).orElseThrow();
-            final Bounds met = mock.solid().bounds();
+            final Bounds met = new Mock(mock.kind(), rotorless(mock.sheet())).solid().bounds();
             final Spot least = seen.least().minus(met.least());
             final Spot most = seen.most().minus(met.most());
             for (final double off : new double[] {least.across(), least.up(), least.along(), most.across(), most.up(),
@@ -106,6 +106,12 @@ class UsualVehiclesTest {
                 assertEquals(0, off, NEAR, called + ": off by " + least + " and " + most);
             }
         });
+    }
+
+    /** Without the boxes its rotors go round in. */
+    private Sheet rotorless(final Sheet sheet) {
+        return new Sheet(sheet.weight(), sheet.carried(), sheet.power(), sheet.blocks().stream().filter(block -> !block
+                .name().contains("rotor")).toList());
     }
 
     /** Each piece can be told from every other by its name, and none is so small or so odd that it is nothing. */
@@ -121,10 +127,11 @@ class UsualVehiclesTest {
     /** Whoever drives one sits in it, and its engine is where there is room for one. */
     @Test
     void whatStandsInForOneHasItsDriverAndItsEngineInIt() {
-        Stream.concat(Vehicles.TREE.leaves().stream().filter(kind -> new Engines().of(kind).isPresent())
+        Stream.concat(Vehicles.TREE.leaves().stream().filter(kind -> new Seats().of(kind).isPresent())
                 .<Proxy>map(Proxy::new), Stream.of(Design.values()).map(Design::proxy)).forEach(proxy -> {
                     final Bounds all = proxy.mock().solid().bounds();
-                    for (final Spot at : List.of(proxy.eyes(), proxy.engine().at())) {
+                    for (final Spot at : Stream.concat(Stream.of(proxy.eyes()), proxy.engine().stream().map(InIt::at))
+                            .toList()) {
                         final Bounds spot = new Bounds(at.times(100), at.times(100));
                         assertEquals(all, all.and(spot), proxy.kind().title() + ": outside it at " + at);
                     }

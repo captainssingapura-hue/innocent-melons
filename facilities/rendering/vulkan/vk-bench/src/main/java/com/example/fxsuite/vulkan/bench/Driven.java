@@ -1,11 +1,14 @@
 package com.example.fxsuite.vulkan.bench;
 
+import com.example.fxsuite.vulkan.bench.play.Sticks;
 import com.example.fxsuite.vulkan.device.Key;
+import com.example.fxsuite.vulkan.device.Pad;
 import com.example.fxsuite.vulkan.device.Window;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -17,8 +20,12 @@ import java.util.TreeSet;
  */
 public final class Driven {
 
+    /** What a controller's button is called by, before its own name. */
+    private static final String PAD = "PAD-";
+
     private final Set<Key> held = EnumSet.noneOf(Key.class);
     private final List<String> pressed = new ArrayList<>();
+    private Set<Pad.Button> buttons = Set.of();
 
     /** The keys heard: which are held in {@code window} now, and which have gone down since they were last heard. */
     public void heard(final Window window) {
@@ -35,6 +42,16 @@ public final class Driven {
         }
     }
 
+    /** A controller's buttons heard as keys, each by its name after {@code PAD-}; and its sticks. */
+    public Sticks heard(final Optional<Pad> pad) {
+        final Set<Pad.Button> now = pad.map(Pad::held).orElseGet(Set::of);
+        now.stream().filter(button -> !buttons.contains(button)).sorted().forEach(button -> pressed.add(PAD
+                + button.name()));
+        buttons = now;
+        return pad.map(one -> new Sticks(one.leftAcross(), one.leftUp(), one.rightAcross(), one.rightUp(), one
+                .leftTrigger(), one.rightTrigger()).settled()).orElseGet(Sticks::new);
+    }
+
     /** Whether {@code key} has gone down and not yet been taken; taken here, it is told to no step. */
     public boolean taken(final Key key) {
         return pressed.remove(key.name());
@@ -44,6 +61,7 @@ public final class Driven {
     public Set<String> held() {
         final Set<String> names = new TreeSet<>();
         held.forEach(key -> names.add(key.name()));
+        buttons.forEach(button -> names.add(PAD + button.name()));
         return names;
     }
 

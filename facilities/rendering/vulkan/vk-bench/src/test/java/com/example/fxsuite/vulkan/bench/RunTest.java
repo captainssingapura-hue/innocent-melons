@@ -8,6 +8,8 @@ import com.example.fxsuite.vulkan.bench.play.Replayed;
 import com.example.fxsuite.vulkan.bench.play.Scripted;
 import com.example.fxsuite.vulkan.bench.play.Source;
 import com.example.fxsuite.vulkan.bench.play.Step;
+import com.example.fxsuite.vulkan.bench.play.Sticks;
+import com.example.fxsuite.vulkan.bench.play.Where;
 import com.example.fxsuite.vulkan.view.Camera;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -85,6 +87,26 @@ class RunTest {
         assertTrue(steps.get(1).pressed().isEmpty() && !steps.get(1).flies() && steps.get(1).scrolled() == 0);
         assertEquals(1, steps.get(2).circling(), "E held swings the view");
         assertEquals(Set.of("W", "E"), steps.get(2).held());
+    }
+
+    @Test
+    void aControllersSticksAreKeptAndReadBackAsTheyWere() {
+        final Sticks moved = new Sticks(0.9, -0.31, 0.05, 1, 0, 0.77).settled();
+        assertEquals(0, moved.rightAcross(), "let go, though not quite in the middle");
+        assertEquals(1, moved.rightUp());
+        final Played played = new Played();
+        played.told(moved);
+        played.told(Set.of("PAD-A"), List.of(), 0, 0, 0);
+        final Path kept = folder.resolve("sticks.walk");
+        try (Keeping keeping = new Keeping(kept, "somewhere")) {
+            keeping.kept(1, played.step(1, 1), new Where(0, 0, 0));
+            keeping.kept(2, played.step(2, 1), new Where(0, 0, 0));
+            played.told(new Sticks());
+            keeping.kept(3, played.step(3, 1), new Where(0, 0, 0));
+        }
+        final Replayed again = new Replayed(kept);
+        assertEquals(List.of(moved, moved, new Sticks()), List.of(again.step(1, 1).sticks(), again.step(2, 1).sticks(),
+                again.step(3, 1).sticks()));
     }
 
     @Test

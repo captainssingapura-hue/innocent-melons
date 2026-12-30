@@ -42,6 +42,11 @@ interface Look {
                 case Vehicles.TiltRotor rotor -> new TiltRotors();
                 case Vehicles.Gyroplane gyroplane -> new Gyroplanes(mock.engine().orElseGet(() -> new Engines().of(kind)
                         .orElseThrow()));
+                case Vehicles.Helicopter helicopter -> new Helicopters();
+                case Vehicles.TandemHelicopter helicopter -> new Tandems();
+                case Vehicles.CoaxialHelicopter helicopter -> new Coaxials();
+                case Vehicles.Multicopter multicopter -> new Quadrotors(mock.engine().orElseGet(() -> new Engines().of(
+                        kind).orElseThrow()));
                 default -> throw new IllegalArgumentException(kind.title() + " is no kind of vehicle");
             };
         }

@@ -1,5 +1,8 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.List;
+import java.util.stream.IntStream;
+
 import melons.innocent.core.driving.Drive;
 import melons.innocent.glm.running.MotorcycleAlone;
 import melons.innocent.powertrain.alone.EngineRuns;
@@ -7,16 +10,37 @@ import melons.innocent.powertrain.alone.PowerUnit;
 import melons.innocent.sound.core.Playing;
 import melons.innocent.sound.core.Voice;
 import melons.innocent.sound.voices.EngineFacts;
+import melons.innocent.sound.voices.GasTurbine;
+import melons.innocent.sound.voices.GasTurbineVoice;
+import melons.innocent.sound.voices.RotorFacts;
+import melons.innocent.sound.voices.RotorSpec;
+import melons.innocent.sound.voices.RotorVoice;
 
 /**
  * What a machine is heard by, made before it is heard: the voice of its engine, with its turbocharger's in it where it
  * has one. A car's is that of the very engine that pulls it, whichever that is.
  *
  * @param engine the engine's voice
+ * @param rotors each of its rotors', if it has any
  */
-record Voices(Voice<EngineFacts, ?> engine) {
+record Voices(Voice<EngineFacts, ?> engine, List<RotorVoice> rotors) {
 
     private static final long SEED = 1;
+
+    Voices {
+        rotors = List.copyOf(rotors);
+    }
+
+    /** That of an engine, and nothing beside it. */
+    Voices(final Voice<EngineFacts, ?> engine) {
+        this(engine, List.of());
+    }
+
+    /** The same with those rotors, no two standing alike. */
+    Voices beside(final List<RotorSpec> others) {
+        return new Voices(engine, IntStream.range(0, others.size()).mapToObj(k -> new RotorVoice(others.get(k), SEED + 1
+                + k)).toList());
+    }
 
     /** The motorcycle's: its twin, breathing freely. */
     Voices() {
@@ -28,6 +52,11 @@ record Voices(Voice<EngineFacts, ?> engine) {
         this(unit.engine());
     }
 
+    /** That of gas turbines. */
+    Voices(final GasTurbine turbines) {
+        this(new GasTurbineVoice(turbines, SEED));
+    }
+
     /** That of {@code engine}. */
     Voices(final EngineRuns<?> engine) {
         this(engine.voice(SEED));
@@ -35,7 +64,9 @@ record Voices(Voice<EngineFacts, ?> engine) {
 
     /** It heard from now, first told what {@code first} says. */
     Voiced heard(final Drive first) {
-        return new Voiced(playing(engine, new Spoken(first).engine()));
+        final List<RotorFacts> turning = new Spoken(first).rotors();
+        return new Voiced(playing(engine, new Spoken(first).engine()), IntStream.range(0, rotors.size()).mapToObj(k ->
+                new Playing<>(rotors.get(k), turning.get(k))).toList());
     }
 
     private <S> Playing<EngineFacts, S> playing(final Voice<EngineFacts, S> voice, final EngineFacts first) {

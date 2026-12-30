@@ -1,6 +1,9 @@
 package melons.innocent.core.offroad;
 
 import melons.innocent.core.driving.Machine;
+import melons.innocent.core.free.Moves;
+import melons.innocent.core.free.Round;
+import melons.innocent.core.free.Solids;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;

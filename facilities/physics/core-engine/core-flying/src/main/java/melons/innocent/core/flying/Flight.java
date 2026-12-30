@@ -1,0 +1,110 @@
+package melons.innocent.core.flying;
+
+import java.util.List;
+
+import melons.innocent.core.driving.Machine;
+import melons.innocent.core.free.Moves;
+import melons.innocent.core.free.Round;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.motion.Turn;
+import melons.innocent.core.step.Situated;
+import melons.innocent.core.vehicles.Fan;
+
+/**
+ * The state of an aircraft as the flying engine is handed it and gives it back.
+ *
+ * @param craft   what it is
+ * @param moves   where it is and how it goes
+ * @param spins   each of its rotors, in the order its sheet has them
+ * @param supply  what its motors have their power from
+ * @param asked   what it was last told
+ * @param stands  whether it has come down on something and its motors are let run down
+ * @param still   for how many ticks it has stood still, told that
+ * @param watts   how much power its motors took in the last tick
+ * @param gravity how hard the world pulls, in metres a second each second
+ * @param round   what is round it
+ * @param helped  how much is done for whoever flies it
+ * @param kept    what is kept in mind for that
+ */
+public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, Asked asked, boolean stands, int still,
+                     double watts, double gravity, Round round, Helped helped, Kept kept)
+        implements Situated<Machine> {
+
+    /** How much of what a large rotor's blades leave those of one behind it or under it hit. */
+    private static final double CROSSES = 0.4;
+
+    public Flight {
+        spins = List.copyOf(spins);
+    }
+
+    /** One set down: its own nought at {@code at}, turned so, its rotors standing, with power without end. */
+    public Flight(final Craft craft, final Spot at, final Turn turned, final double gravity, final Round round) {
+        this(craft, new Moves(at.plus(turned.turned(craft.middle())), turned), craft.set(), new Supply.Unending(craft
+                .watts()), new Asked(), true, 0, 0, gravity, round, new Helped(), new Kept());
+    }
+
+    /** It set down anew as {@code there} says, with its power from {@code full}. */
+    public Flight set(final Moves there, final Supply full, final double pull, final Round other) {
+        return new Flight(craft, there, craft.set(), full, new Asked(), true, 0, 0, pull, other, helped, new Kept());
+    }
+
+    /** The same with that round it. */
+    public Flight in(final Round other) {
+        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, other, helped, kept);
+    }
+
+    /** The same with its power from {@code other}. */
+    public Flight fed(final Supply other) {
+        return new Flight(craft, moves, spins, other, asked, stands, still, watts, gravity, round, helped, kept);
+    }
+
+    /** The same with whoever flies it helped so from now on. */
+    public Flight helped(final Helped other) {
+        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, other, new Kept());
+    }
+
+    /** Where its own nought is: on the ground under its middle, when it stands. */
+    public Spot nought() {
+        return moves.at().minus(moves.turned().turned(craft.middle()));
+    }
+
+    /** Which way it points. */
+    public Spot ahead() {
+        return moves.turned().turned(new Spot(0, 0, 1));
+    }
+
+    /** Which way its top is. */
+    public Spot over() {
+        return moves.turned().turned(new Spot(0, 1, 0));
+    }
+
+    /**
+     * How much of what each blade of its {@code k}th rotor leaves in the air the next one hits, nought to one: going
+     * along and coming down so that the air neither goes down through it nor comes up. Only a large one's is reckoned.
+     * Of two, the one behind or under the other hits what that one's leave besides, whenever it lifts.
+     */
+    public double slaps(final int k) {
+        return switch (craft.by()) {
+            case MovedBy.Speeds speeds -> 0;
+            case MovedBy.Tilting tilting -> k == 0 ? meets(k) : 0;
+            case MovedBy.Paired paired -> crosses(k);
+            case MovedBy.Stacked stacked -> crosses(k);
+        };
+    }
+
+    private double crosses(final int k) {
+        return k == 0 ? meets(k) : Math.max(meets(k), CROSSES * Math.clamp(spins.get(k).lifts() / (gravity * craft
+                .mass() / 2), 0, 1));
+    }
+
+    private double meets(final int k) {
+        final Fan fan = craft.fans().get(k);
+        return new Wash(fan.reach()).meets(spins.get(k).lifts(), moves.goes(), moves.turned().turned(fan.faces()));
+    }
+
+    /** How fast its rotors turn, one with another, in turns a minute; where large ones lift it, those. */
+    public double rpm() {
+        return !(craft.by() instanceof MovedBy.Speeds) ? spins.getFirst().rpm() :
+                spins.stream().mapToDouble(Spin::rpm).average().orElse(0);
+    }
+}

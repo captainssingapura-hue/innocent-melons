@@ -1,14 +1,12 @@
 package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.flight.Below;
-
+import melons.innocent.core.free.Solids;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
 import melons.innocent.core.offroad.Build;
 import melons.innocent.core.offroad.Drawing;
-import melons.innocent.core.offroad.FromSheet;
 import melons.innocent.core.offroad.Rough;
-import melons.innocent.core.offroad.Solids;
 import melons.innocent.core.rest.Gravity;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Scene;
@@ -161,7 +159,7 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
 
     /** What the engine goes by of the car, with whatever it draws bearing on it. */
     private Build build() {
-        return car.trailing().map(one -> one.drawing().ahead()).orElseGet(() -> new FromSheet(car.sheet()).build());
+        return car.trailing().map(one -> one.drawing().ahead()).orElseGet(car::stands);
     }
 
     /**

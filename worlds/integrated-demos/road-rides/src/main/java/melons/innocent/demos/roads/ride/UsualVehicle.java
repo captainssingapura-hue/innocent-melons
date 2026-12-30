@@ -101,7 +101,7 @@ record UsualVehicle(Proxy of, Parted parts) implements Driveable {
     }
 
     private MockUnit unit() {
-        return of.engine().unit();
+        return of.engine().orElseThrow().unit();
     }
 
     /**

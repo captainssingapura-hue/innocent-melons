@@ -17,7 +17,8 @@ import java.util.TreeSet;
  * 1 held=W,SHIFT pressed= turn=0.0 tilt=0.0 circling=0 scrolled=0.0
  *                                        from step 1, until the next line: what is held, what went down, the turn
  *                                        and the tilt in degrees, the swing, the wheel; and, where they happened,
- *                                        the words flies and behind
+ *                                        the words flies and behind; and, moved, a controller's sticks, across and
+ *                                        up, the left and the right, and its triggers
  * check 120 0.0 -0.0 412.5               where the avatar stood after step 120, in centimetres
  * end 4210                               the last step
  * </pre>
@@ -71,7 +72,13 @@ public final class Keeping implements AutoCloseable {
     private String line(final Step told) {
         return "held=" + String.join(",", new TreeSet<>(told.held())) + " pressed=" + String.join(",", told.pressed())
                 + " turn=" + told.turn() + " tilt=" + told.tilt() + " circling=" + told.circling()
-                + " scrolled=" + told.scrolled() + (told.flies() ? " flies" : "") + (told.behind() ? " behind" : "");
+                + " scrolled=" + told.scrolled() + (told.flies() ? " flies" : "") + (told.behind() ? " behind" : "")
+                + (told.sticks().equals(new Sticks()) ? "" : " sticks=" + line(told.sticks()));
+    }
+
+    private String line(final Sticks moved) {
+        return moved.leftAcross() + "," + moved.leftUp() + "," + moved.rightAcross() + "," + moved.rightUp() + ","
+                + moved.leftTrigger() + "," + moved.rightTrigger();
     }
 
     /** The keeping ended: the last step said, and the file closed. */

@@ -8,7 +8,7 @@ import melons.innocent.powertrain.mocks.UsualUnit;
 
 import java.util.Optional;
 
-/** The engine usual in every kind of vehicle that is driven over the ground, and where in it that sits. */
+/** The engine usual in every kind of vehicle that has one it is driven or flown by, and where in it that sits. */
 public record Engines() {
 
     /** That in {@code kind}; nothing, where nothing turns wheels. */
@@ -30,6 +30,8 @@ public record Engines() {
             case Vehicles.SidecarOutfit outfit -> in(UsualUnit.SIDECAR_OUTFIT, 0.42, -0.74);
             // behind its mast, its propeller on it
             case Vehicles.Gyroplane gyroplane -> in(UsualUnit.GYROPLANE, 1.25, -2.05);
+            // behind whoever flies it, its generator on it
+            case Vehicles.Multicopter multicopter -> in(UsualUnit.MULTICOPTER, 1.02, -0.92);
             default -> null;
         });
     }

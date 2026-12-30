@@ -4,16 +4,14 @@ import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Panel;
 import com.example.fxsuite.vulkan.bench.play.Step;
-
-import melons.innocent.core.driving.Drive;
-import melons.innocent.core.offroad.Rough;
-import melons.innocent.core.offroad.Wheel;
 import melons.innocent.physics.existences.Contacts;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
@@ -36,6 +34,12 @@ final class Controls {
     private final Dial asks = new Dial("The car", List.of("Set it upright (R)",
             "To the nearest drivable spot (N)", "Back to the start (B)"));
     private final Dial views = new Dial("Seen (V for the next)", Stream.of(View.values()).map(View::said).toList());
+    private final Dial engine = new Dial("An aircraft's engine", List.of("running", "failed"), 0);
+    private final Dial ground = new Dial("Flown, over the ground", new Help(0, 0, 0).grounds(), 0);
+    private final Dial up = new Dial("Flown, up and down", new Help(0, 0, 0).ups(), 0);
+    private final Dial round = new Dial("Flown, turning", new Help(0, 0, 0).rounds(), 0);
+    private final Dial pad = new Dial("A controller's sticks", List.of("as a drone's: left up, down and round",
+            "as a game's: triggers up and down"), 0);
     private final Dial tyre = new Dial("Its tyres", List.of("off-road", "road", "winter"), 0);
     private final AtomicReference<Optional<Reads>> now = new AtomicReference<>(Optional.empty());
     private final Garage garage;
@@ -45,8 +49,8 @@ final class Controls {
     private int driven;
     private Stops stops = new Stops();
 
-    /** How the car stands, what its engine does, how it last stopped, where it is seen from, and its laps. */
-    private record Reads(Rough car, Drive drive, Stops stops, View view, Timed laps) {
+    /** How the car goes, how it last stopped, where it is seen from, and its laps. */
+    private record Reads(Underway car, Stops stops, View view, Timed laps) {
     }
 
     /** Of the vehicle {@code garage} has driven to begin with, any other of its to be chosen. */
@@ -58,7 +62,8 @@ final class Controls {
 
     /** It as a console shows it. */
     Panel panel() {
-        return new Panel(Stream.concat(vehicle.stream(), Stream.of(asks, views, tyre)).toList(), this::reads);
+        return new Panel(Stream.concat(vehicle.stream(), Stream.of(asks, views, tyre, engine, ground,
+                up, round, pad)).toList(), this::reads);
     }
 
     /** What tyres it is on now. */
@@ -66,8 +71,37 @@ final class Controls {
         return tyres.get(tyre.step());
     }
 
-    /** {@code step} with what has been asked for in the console since the last, as if its key were pressed. */
+    /**
+     * {@code step} as {@link #asked} has it, a controller's buttons pressing the keys they stand for; and held in it
+     * how an aircraft is flown, and that its engine fails, for as long as it does.
+     */
     Step with(final Step step) {
+        final Step told = asked(step);
+        final Set<String> held = new HashSet<>(told.held());
+        held.addAll(new Help(ground.step(), up.step(), round.step()).held());
+        if (engine.step() > 0) {
+            held.add(Aloft.ENGINE_OFF);
+        }
+        if (pad.step() > 0) {
+            held.add(AirSticks.GAME);
+        }
+        return told.with(held, told.pressed().stream().map(this::key).toList());
+    }
+
+    /** The key that {@code pressed} stands for, where it is a controller's button that has one. */
+    private String key(final String pressed) {
+        return switch (pressed) {
+            case "PAD-Y" -> "V";
+            case "PAD-X" -> "R";
+            case "PAD-START" -> "N";
+            case "PAD-BACK" -> "B";
+            case "PAD-RIGHT_STICK" -> "C";
+            default -> pressed;
+        };
+    }
+
+    /** {@code step} with what has been asked for in the console since the last, as if its key were pressed. */
+    private Step asked(final Step step) {
         final long asked = asks.asks();
         final long seen = views.asks();
         final int chosen = vehicle.map(Dial::step).orElse(driven);
@@ -87,8 +121,7 @@ final class Controls {
         driven = chosen;
         done = asked;
         viewed = seen;
-        return new Step(step.held(), pressed, step.turn(), step.tilt(), step.flies(), step.circling(), step.scrolled(),
-                step.behind());
+        return step.with(step.held(), pressed);
     }
 
     /** The vehicle to be driven from {@code step} on, where it tells of another. */
@@ -101,9 +134,9 @@ final class Controls {
     }
 
     /** Told how the car stands after a step, where it is seen from, and its laps round each course there is. */
-    void told(final Rough car, final Drive drive, final View view, final Timed laps) {
-        stops = stops.stepped(car);
-        now.set(Optional.of(new Reads(car, drive, stops, view, laps)));
+    void told(final Underway car, final View view, final Timed laps) {
+        stops = stops.stepped(car.it());
+        now.set(Optional.of(new Reads(car, stops, view, laps)));
     }
 
     private List<String> reads() {
@@ -111,16 +144,11 @@ final class Controls {
     }
 
     private List<String> said(final Reads reads) {
-        final Rough car = reads.car();
-        final List<Wheel> down = car.wheels().stream().filter(Wheel::stands).toList();
-        final List<String> lines = new ArrayList<>(List.of(
-                String.format(Locale.ROOT, "%.0f km/h, gear %s, %.0f rpm", car.moves().goes().length() * 3.6, car
-                        .asked().drive() < 0 ? "R" : reads.drive().gear(), reads.drive().rpm()),
-                String.format(Locale.ROOT, "%d of %d wheels down, %d sliding", down.size(), car.wheels().size(), down
-                        .stream().filter(wheel -> wheel.slides() > 1).count()),
-                String.format(Locale.ROOT, "Tyres hold %.0f%% of what they do on dry asphalt", 100 * down.stream()
-                        .mapToDouble(wheel -> wheel.hold().grip()).average().orElse(0)),
-                "Seen " + reads.view().said().toLowerCase(Locale.ROOT), reads.stops().said()));
+        final List<String> lines = new ArrayList<>(reads.car().said());
+        lines.add("Seen " + reads.view().said().toLowerCase(Locale.ROOT));
+        if (reads.car().brakes()) {
+            lines.add(reads.stops().said());
+        }
         lines.addAll(reads.laps().said());
         return lines;
     }

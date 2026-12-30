@@ -39,6 +39,8 @@ record Cameras(RoughPlacing placing, DriversEyes eyes, boolean ridden, Vec3 dash
     private static final double SEAT_SEES = 62;
     private static final double RIDER_SEES = 80;
     private static final double RIDER_DOWN = 14;
+    /** How far down whoever flies looks, however far that is tipped: they keep their head up. */
+    private static final double PILOT_DOWN = 8;
     private static final double WIDE = 74;
     private static final double WIDE_DOWN = 12;
     private static final double NEAR = 4;
@@ -89,13 +91,18 @@ record Cameras(RoughPlacing placing, DriversEyes eyes, boolean ridden, Vec3 dash
         return switch (how.view()) {
             case BEHIND -> how.behind().camera(head, it.heading(), below);
             case SEAT -> ridden ? placing.seen(it, eyes.turned(how.round()), new DriversEyes(dash)
-                    .looking(how.round(), how.down() + RIDER_DOWN), RIDER_SEES) : placing.seen(it,
+                    .looking(how.round(), how.down() + down(how, it)), RIDER_SEES) : placing.seen(it,
                             eyes.turned(how.round()), eyes.looking(how .round(), how.down()), SEAT_SEES);
             case DASH -> placing.seen(it, dash, new DriversEyes(dash).looking(0, DASH_DOWN), DASH_SEES);
             case TAIL -> over(placing.seen(it.behind().orElse(it), tail, new DriversEyes(tail).looking(how.round(),
                     how.down() + WIDE_DOWN), WIDE), below);
             case ROUND -> over(level(it, how), below);
         };
+    }
+
+    /** How far down whoever sits on it looks by themselves, in its own frame. */
+    private double down(final Looking how, final RoughShown it) {
+        return it.fans().isEmpty() ? RIDER_DOWN : PILOT_DOWN + it.nose() * Math.cos(Math.toRadians(how.round()));
     }
 
     /** The one on a stick: behind it as it heads and level, however it is turned. */

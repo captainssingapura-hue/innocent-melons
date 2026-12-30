@@ -1,5 +1,8 @@
 package melons.innocent.core.offroad;
 
+import melons.innocent.core.free.Body;
+import melons.innocent.core.free.Feelers;
+import melons.innocent.core.free.Spread;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Axle;
@@ -7,7 +10,6 @@ import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Dampers;
 import melons.innocent.core.vehicles.Hitch;
-import melons.innocent.core.vehicles.Lump;
 import melons.innocent.core.vehicles.Power;
 import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.core.vehicles.Springs;
@@ -87,7 +89,8 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power, double be
                 .orElse(0)), sheet.weight().high(), -shared(Axle::behind));
         final Spot least = sheet.least().minus(middle);
         final Spot most = sheet.most().minus(middle);
-        return new Build(sheet.weight().mass(), middle, turning(most.minus(least), middle), corners(middle),
+        return new Build(sheet.weight().mass(), middle, new Spread(sheet.weight().mass(), sheet
+                .weight().lumps(), ROUND_ITS_LENGTH).turning(most.minus(least), middle), corners(middle),
                 fills(middle), new Feelers(sheet.blocks(), middle).spots(), on.handling().grip(), power, on.joined(),
                 Math.max(least.length(), most.length()), on.leaning(), on.handling().steadied(), on.rotary());
     }
@@ -148,34 +151,6 @@ public record FromSheet(Sheet sheet, Carried.OnWheels on, Power power, double be
             all += carries(axle) * is.applyAsDouble(on.axles().get(axle));
         }
         return all;
-    }
-
-    /**
-     * How heavy it is to turn about its middle: what is heavy in it where that is, and the rest spread through the box
-     * round it, so placed that the middle of all is where it is said to be.
-     */
-    private Spot turning(final Spot size, final Spot middle) {
-        double rest = sheet.weight().mass();
-        Spot pulls = new Spot(0, 0, 0);
-        Spot all = new Spot(0, 0, 0);
-        for (final Lump lump : sheet.weight().lumps()) {
-            final Spot from = lump.at().minus(middle);
-            rest -= lump.mass();
-            pulls = pulls.plus(from.times(lump.mass()));
-            all = all.plus(about(from).times(lump.mass()));
-        }
-        final double twelfth = rest / 12;
-        final Spot spread = about(size).times(twelfth);
-        return all.plus(new Spot(spread.across(), spread.up(), ROUND_ITS_LENGTH * spread.along())).plus(about(pulls
-                .times(1 / rest)).times(rest));
-    }
-
-    /** How far {@code from} is from each of the lines through nothing, squared. */
-    private Spot about(final Spot from) {
-        final double across = from.across() * from.across();
-        final double up = from.up() * from.up();
-        final double along = from.along() * from.along();
-        return new Spot(up + along, across + along, across + up);
     }
 
     private List<Corner> corners(final Spot middle) {

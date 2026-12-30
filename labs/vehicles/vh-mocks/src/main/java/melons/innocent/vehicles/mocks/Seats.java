@@ -10,7 +10,7 @@ import java.util.Optional;
 /** Where the eyes of whoever drives the usual vehicle of every kind are, in metres from its nought. */
 public record Seats() {
 
-    /** Those of {@code kind}; nothing, where nobody sits in it to drive it over the ground. */
+    /** Those of {@code kind}; nothing, where nobody sits in it to drive or fly it. */
     public Optional<Spot> of(final Leaf<?> kind) {
         return Optional.ofNullable(switch (kind) {
             case Vehicles.RoadCar car -> new Spot(-0.36, 1.19, -1.62);
@@ -24,6 +24,10 @@ public record Seats() {
             case Vehicles.SidecarOutfit outfit -> new Spot(0, 1.67, -0.69);
             case Vehicles.Trike trike -> new Spot(0, 1.65, -0.87);
             case Vehicles.Gyroplane gyroplane -> new Spot(0, 1.62, -0.3);
+            case Vehicles.Multicopter multicopter -> new Spot(0, 1.56, 0.06);
+            case Vehicles.Helicopter helicopter -> new Spot(0.46, 1.74, 3.62);
+            case Vehicles.TandemHelicopter helicopter -> new Spot(0.52, 1.92, 6.1);
+            case Vehicles.CoaxialHelicopter helicopter -> new Spot(-0.45, 2.12, 2.5);
             default -> null;
         });
     }

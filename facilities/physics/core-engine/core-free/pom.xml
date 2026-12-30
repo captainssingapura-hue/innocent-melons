@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.core</groupId>
+        <artifactId>core-engine</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>core-free</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        A body free to go and turn any way, in small steps: pushed at any spot of it, and kept out of whatever it meets
+        on its way, which is found by the core among the solids round it. It is what a vehicle's engine moves, on wheels
+        or in the air alike, and says nothing of what pushes it.
+    </description>
+
+    <dependencies>
+        <!-- the solids round it, each asked the one question -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-scene</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- what it comes to on its way, found by the core -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-collision</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- the boxes it is run into as -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-vehicles</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- how well a tyre holds on them -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-touch</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,225 @@
+package melons.innocent.demos.roads.ride;
+
+import com.example.fxsuite.existence.Vehicles;
+import com.example.fxsuite.taxonomy.Leaf;
+import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.core.driving.Drive;
+import melons.innocent.core.driving.Steering;
+import melons.innocent.core.flying.Craft;
+import melons.innocent.core.flying.Flight;
+import melons.innocent.core.flying.Supply;
+import melons.innocent.core.flying.Turbines;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.offroad.Build;
+import melons.innocent.core.offroad.Drivetrain;
+import melons.innocent.core.offroad.FromSheet;
+import melons.innocent.core.offroad.Rough;
+import melons.innocent.core.vehicles.Axle;
+import melons.innocent.core.vehicles.Block;
+import melons.innocent.core.vehicles.Carried;
+import melons.innocent.core.vehicles.Fan;
+import melons.innocent.core.vehicles.Handling;
+import melons.innocent.core.vehicles.Sheet;
+import melons.innocent.core.vehicles.Springs;
+import melons.innocent.core.vehicles.Tyre;
+import melons.innocent.extended.seats.DriversEyes;
+import melons.innocent.glm.bench.OnShow;
+import melons.innocent.parts.core.Assembled;
+import melons.innocent.parts.core.Group;
+import melons.innocent.powertrain.mocks.MotorSheet;
+import melons.innocent.sound.voices.GasTurbine;
+import melons.innocent.sound.voices.RotorFacts;
+import melons.innocent.sound.voices.RotorSpec;
+import melons.innocent.vehicles.driven.Generating;
+import melons.innocent.vehicles.mocks.Parted;
+import melons.innocent.vehicles.mocks.Proxy;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * An aircraft with no wheels there is no model of yet, flown all the same: what is usual of its kind, and the mock made
+ * to that.
+ *
+ * @param of    what stands in for it
+ * @param parts its mock, put together
+ */
+record Aircraft(Proxy of, Parted parts) implements Driveable {
+
+    private static final double CM = 100;
+    /** How thick a wheel would be that it might be set down on, in metres. */
+    private static final double SMALL = 0.05;
+    /** How many times further off than it is a helicopter's rotor is heard from, for each metre it reaches. */
+    private static final double FAR = 17;
+    /** How many teeth of its gears meet for each turn of its large rotor, and of the one at its tail. */
+    private static final int MAIN_TEETH = 228;
+    private static final int TAIL_TEETH = 53;
+    /** And how many times as loud as a small motor those are. */
+    private static final double GEARS = 4;
+
+    /** What is usual of {@code kind}. */
+    Aircraft(final Leaf<?> kind) {
+        this(new Proxy(kind));
+    }
+
+    private Aircraft(final Proxy of) {
+        this(of, new Parted(of.mock()));
+    }
+
+    /** One for one person on four rotors. */
+    Aircraft() {
+        this(new Vehicles.Multicopter());
+    }
+
+    @Override
+    public Leaf<?> kind() {
+        return of.kind();
+    }
+
+    @Override
+    public Sheet sheet() {
+        return of.sheet();
+    }
+
+    @Override
+    public Assembled built() {
+        return parts.built();
+    }
+
+    @Override
+    public OnShow shown() {
+        return new MockSeen(parts).shown();
+    }
+
+    @Override
+    public OnShow within() {
+        final OnShow all = shown();
+        return new OnShow(all.finishes(), Set.of(Group.GLASS, Group.ROOF), all.madeOf());
+    }
+
+    @Override
+    public AtWheels wheels() {
+        return new MockAtWheels(parts.shapes());
+    }
+
+    /** It standing as {@code set}, its rotors stopped. */
+    Flight flight(final Rough set) {
+        final Craft craft = new melons.innocent.core.flying.FromSheet(sheet()).craft();
+        return new Flight(craft, set.moves().at().minus(set.moves().turned().turned(craft.middle())), set.moves()
+                .turned(), set.gravity(), set.round()).fed(supply());
+    }
+
+    /** What gives it its power, its engine idling. */
+    private Supply supply() {
+        return switch (sheet().carried()) {
+            case Carried.ByFans by -> new Generating(engine().motor(), by.electric().orElseThrow());
+            case Carried.ByMainAndTail by -> new Turbines(by.fed());
+            case Carried.ByTandem by -> new Turbines(by.fed());
+            case Carried.ByCoaxial by -> new Turbines(by.fed());
+            default -> throw new IllegalStateException(of.kind().title() + " does not fly");
+        };
+    }
+
+    private MotorSheet engine() {
+        return of.engine().orElseThrow().unit().engine();
+    }
+
+    @Override
+    public Underway underway(final Rough set) {
+        return new Aloft(this, set);
+    }
+
+    /** As if there were small wheels at both ends of what of it is lowest, its middle of mass where it is. */
+    @Override
+    public Build stands() {
+        final double low = sheet().least().up();
+        final List<Block> feet = sheet().blocks().stream().filter(block -> block.least().up() <= low + SMALL).toList();
+        final double front = feet.stream().mapToDouble(block -> block.most().along()).max().orElseThrow() - SMALL;
+        final double hind = feet.stream().mapToDouble(block -> block.least().along()).min().orElseThrow() + SMALL;
+        final double wide = 2 * feet.stream().mapToDouble(block -> block.most().across()).max().orElseThrow() - SMALL;
+        final Springs none = new Springs(Springs.Hung.FIXED, 0, 0, 0, 0);
+        final Tyre small = new Tyre(SMALL, SMALL);
+        final Spot back = new Spot(0, 0, front);
+        return new FromSheet(new Sheet(sheet().weight(), new Carried.OnWheels(List.of(new Axle(0, wide, small, none),
+                new Axle(front - hind, wide, small, none)), 0.5, new Handling(1, 5), false), sheet().power(),
+                        sheet().blocks().stream().map(block -> new Block(block.sort(), block.name(),
+                                block.least().minus(back), block.most().minus(back))).toList())).build();
+    }
+
+    @Override
+    public Drive drive() {
+        final List<RotorFacts> still = fans().stream().map(fan -> new RotorFacts()).toList();
+        return switch (supply()) {
+            case Generating generating -> new Generated(generating, still);
+            case Turbines turbines -> new Shafted(turbines, 0, still);
+            default -> throw new IllegalStateException(of.kind().title() + " has nothing to turn its rotors");
+        };
+    }
+
+    @Override
+    public Voices voices() {
+        return switch (sheet().carried()) {
+            case Carried.ByMainAndTail by -> new Voices(new GasTurbine()).beside(List.of(geared(by.main().fan(),
+                    MAIN_TEETH), geared(by.tail().fan(), TAIL_TEETH)));
+            case Carried.ByTandem by -> twins();
+            case Carried.ByCoaxial by -> twins();
+            default -> new Voices(engine().runs()).beside(fans().stream().map(this::spec).toList());
+        };
+    }
+
+    /** Two large ones turned together. */
+    private Voices twins() {
+        return new Voices(new GasTurbine()).beside(fans().stream().map(fan -> geared(fan, MAIN_TEETH)).toList());
+    }
+
+    /** One turned by turbines, {@code teeth} of its gears meeting for each time it goes round. */
+    private RotorSpec geared(final Fan fan, final int teeth) {
+        return spec(fan).from(FAR * fan.reach()).geared(teeth, GEARS);
+    }
+
+    private RotorSpec spec(final Fan fan) {
+        return new RotorSpec(fan.reach(), fan.blades(), fan.blade());
+    }
+
+    private List<Fan> fans() {
+        return switch (sheet().carried()) {
+            case Carried.ByFans by -> by.fans();
+            case Carried.ByMainAndTail by -> List.of(by.main().fan(), by.tail().fan());
+            case Carried.ByTandem by -> List.of(by.front().fan(), by.rear().fan());
+            case Carried.ByCoaxial by -> List.of(by.upper().fan(), by.lower().fan());
+            default -> List.of();
+        };
+    }
+
+    /** Any will do: it has no wheels to steer. */
+    @Override
+    public Steering steering() {
+        return new Steering();
+    }
+
+    @Override
+    public double dares() {
+        return 0;
+    }
+
+    @Override
+    public DriversEyes eyes() {
+        return new DriversEyes(new Vec3(of.eyes().across(), of.eyes().up(), of.eyes().along()).times(CM));
+    }
+
+    @Override
+    public double looked() {
+        return 0.8 * sheet().most().up() * CM;
+    }
+
+    @Override
+    public double followed() {
+        return (5 - sheet().least().along() + sheet().most().up()) * CM;
+    }
+
+    @Override
+    public Optional<Drivetrain> drivetrain() {
+        return Optional.empty();
+    }
+}

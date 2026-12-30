@@ -45,6 +45,18 @@
             <artifactId>core-collision</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- the body it moves, and what is round that -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-free</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- what a rotor does in the air -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-air</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <!-- how well a tyre holds -->
         <dependency>
             <groupId>melons.innocent.core</groupId>

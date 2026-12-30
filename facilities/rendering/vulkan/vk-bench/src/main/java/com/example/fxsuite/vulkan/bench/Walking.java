@@ -108,6 +108,7 @@ final class Walking {
                 simulating.checked();
                 desk.heard();
                 driven.heard(window);
+                played.told(driven.heard(desk.pad()));
                 arranged.heard(window, desk);
                 asked.pixels().ifPresent(window::pixels);
                 if (!threaded) {

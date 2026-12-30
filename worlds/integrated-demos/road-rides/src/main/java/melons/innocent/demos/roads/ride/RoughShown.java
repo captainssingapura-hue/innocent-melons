@@ -1,12 +1,13 @@
 package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-
+import melons.innocent.core.flying.Flight;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
 import melons.innocent.core.offroad.Rotor;
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.offroad.Wheel;
+import melons.innocent.core.vehicles.Fan;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,9 +23,10 @@ import java.util.Optional;
  * @param steer  how far its front wheels are turned, in degrees to the right
  * @param behind what it draws, if it draws anything
  * @param rotor  its rotor and its propeller, if it flies by those
+ * @param fans   its rotors, if it flies by several made fast to it
  */
 record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double steer, Optional<RoughShown> behind,
-                  Optional<Rotor> rotor) {
+                  Optional<Rotor> rotor, List<Fanned> fans) {
 
     private static final double CM = 100;
 
@@ -38,21 +40,77 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
     record Of(Vec3 middle, double up, double rolled) {
     }
 
+    /**
+     * A rotor made fast to it.
+     *
+     * @param hub   where its middle is, from the aircraft's own nought, in centimetres
+     * @param faces which way it faces, one long, as the aircraft has it
+     * @param round how far round that it is, to the right as it is more
+     */
+    record Fanned(Vec3 hub, Spot faces, double round) {
+    }
+
+    /** One with none of those. */
+    RoughShown(final Vec3 at, final Vec3 middle, final Turn turned, final List<Of> wheels, final double steer,
+               final Optional<RoughShown> behind, final Optional<Rotor> rotor) {
+        this(at, middle, turned, wheels, steer, behind, rotor, List.of());
+    }
+
+    /** An aircraft {@code blend} of the way on from {@code before} to {@code now}. */
+    record Aired(Flight before, Flight now, double blend) {
+
+        RoughShown shown() {
+            final Blend on = new Blend(blend);
+            final Turn turned = on.turned(before.moves().turned(), now.moves().turned());
+            final Spot middle = before.moves().at().plus(now.moves().at().minus(before.moves().at()).times(blend));
+            final List<Fanned> fans = new ArrayList<>();
+            for (int k = 0; k < now.spins().size(); k++) {
+                final Fan fan = now.craft().fans().get(k);
+                fans.add(new Fanned(on.vec(fan.at().plus(now.craft().middle())), fan.faces(), fan.way() *
+                        on.on(before.spins().get(k) .round(), now.spins().get(k).round())));
+            }
+            return new RoughShown(on.vec(middle.minus(turned.turned(now.craft().middle()))), on.vec(middle), turned,
+                    List.of(), 0, Optional.empty(), Optional.empty(), fans);
+        }
+    }
+
+    /** So much of the way from one step to the next, in its amounts, its spots and its turnings. */
+    private record Blend(double far) {
+
+        /** Between two turnings a tick apart: along the straight line between them, which is as good as round. */
+        private Turn turned(final Turn one, final Turn other) {
+            final double same = Math.signum(one.w() * other.w() + one.x() * other.x() + one.y() * other.y() + one.z()
+                    * other.z());
+            return new Turn(on(one.w(), same * other.w()), on(one.x(), same * other.x()), on(one.y(), same * other
+                    .y()), on(one.z(), same * other.z()));
+        }
+
+        private double on(final double one, final double other) {
+            return one + (other - one) * far;
+        }
+
+        private Vec3 vec(final Spot spot) {
+            return new Vec3(spot.across() * CM, spot.up() * CM, spot.along() * CM);
+        }
+    }
+
     /** It {@code blend} of the way on from {@code before} to {@code now}. */
     static final class Between {
 
         private final Rough before;
         private final Rough now;
+        private final Blend far;
         private final double blend;
 
         Between(final Rough before, final Rough now, final double blend) {
             this.before = before;
             this.now = now;
             this.blend = blend;
+            this.far = new Blend(blend);
         }
 
         RoughShown shown() {
-            final Turn turned = turned(before.moves().turned(), now.moves().turned());
+            final Turn turned = far.turned(before.moves().turned(), now.moves().turned());
             final Spot middle = before.moves().at().plus(now.moves().at().minus(before.moves().at()).times(blend));
             final Spot at = middle.minus(turned.turned(now.build().middle()));
             final List<Of> wheels = new ArrayList<>();
@@ -74,21 +132,18 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
                     on(one.aside(), other.aside()), on(one.pushed(), other.pushed()));
         }
 
-        /** Between two turnings a tick apart: along the straight line between them, which is as good as round. */
-        private Turn turned(final Turn one, final Turn other) {
-            final double same = Math.signum(one.w() * other.w() + one.x() * other.x() + one.y() * other.y() + one.z()
-                    * other.z());
-            return new Turn(on(one.w(), same * other.w()), on(one.x(), same * other.x()), on(one.y(), same * other
-                    .y()), on(one.z(), same * other.z()));
-        }
-
         private double on(final double one, final double other) {
-            return one + (other - one) * blend;
+            return far.on(one, other);
         }
 
         private Vec3 vec(final Spot spot) {
-            return new Vec3(spot.across() * CM, spot.up() * CM, spot.along() * CM);
+            return far.vec(spot);
         }
+    }
+
+    /** How far its nose is up, in degrees. */
+    double nose() {
+        return Math.toDegrees(Math.asin(Math.clamp(turned.turned(new Spot(0, 0, 1)).up(), -1, 1)));
     }
 
     /** Which way it heads over the map, in degrees as a compass goes. */

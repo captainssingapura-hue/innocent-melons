@@ -26,6 +26,12 @@
             <artifactId>core-offroad</artifactId>
             <version>0.1.0-SNAPSHOT</version>
         </dependency>
+        <!-- and what turns rotors, as the engine that flies aircraft does -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-flying</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <!-- engines and gears as figures, and how the two run together -->
         <dependency>
             <groupId>melons.innocent.powertrain</groupId>

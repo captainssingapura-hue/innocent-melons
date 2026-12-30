@@ -1,5 +1,7 @@
 package melons.innocent.core.offroad;
 
+import melons.innocent.core.free.Body;
+import melons.innocent.core.free.Round;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.touch.Hold;
 

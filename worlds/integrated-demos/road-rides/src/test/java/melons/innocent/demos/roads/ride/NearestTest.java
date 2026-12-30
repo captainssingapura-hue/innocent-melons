@@ -7,7 +7,7 @@ import com.example.fxsuite.vulkan.flight.Below;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
-import melons.innocent.core.offroad.Moves;
+import melons.innocent.core.free.Moves;
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Plain;

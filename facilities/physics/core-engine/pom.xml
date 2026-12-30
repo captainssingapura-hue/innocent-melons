@@ -75,8 +75,14 @@
         <module>core-driving</module>
         <!-- A vehicle's sheet of figures, whatever holds it up: what a driving engine goes by, and no model. -->
         <module>core-vehicles</module>
+        <!-- A body free to go and turn any way, kept out of what it meets: what any vehicle's engine moves. -->
+        <module>core-free</module>
+        <!-- What the air does to what goes through it. -->
+        <module>core-air</module>
         <!-- a vehicle off the road, on whatever is under it -->
         <module>core-offroad</module>
+        <!-- an aircraft from standing to landing, on the same body -->
+        <module>core-flying</module>
     </modules>
 
     <properties>

@@ -1,5 +1,7 @@
 package melons.innocent.core.offroad;
 
+import melons.innocent.core.free.Body;
+
 import java.util.List;
 
 /**

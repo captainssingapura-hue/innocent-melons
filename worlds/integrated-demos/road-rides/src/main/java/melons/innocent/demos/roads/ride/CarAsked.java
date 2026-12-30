@@ -45,6 +45,10 @@ record CarAsked() {
             case "european-semi" -> new WithTrailer(Design.EUROPEAN_TRACTOR, Drawn.EUROPEAN_TRAILER);
             case "truck-and-trailer" -> new WithTrailer(Design.AMERICAN_TRUCK, Drawn.DECK_TRAILER);
             case "gyroplane" -> new UsualVehicle(new Vehicles.Gyroplane());
+            case "quadrotor" -> new Aircraft();
+            case "helicopter" -> new Aircraft(new Vehicles.Helicopter());
+            case "chinook" -> new Aircraft(new Vehicles.TandemHelicopter());
+            case "ka-52" -> new Aircraft(new Vehicles.CoaxialHelicopter());
             default -> car(asked);
         };
     }

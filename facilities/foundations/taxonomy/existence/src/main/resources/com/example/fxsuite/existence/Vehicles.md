@@ -93,3 +93,23 @@ Rotors at its wings' ends that stand up to lift it and turn forward to pull it.
 ## Gyroplane
 
 A rotor no engine turns in the air, but the air it is pushed through; it rolls on wheels till that lifts it.
+
+## Multicopter
+
+Four rotors or more that neither tilt nor lean, each turned faster or slower to lift it, keep it upright and take it
+along.
+
+## Helicopter
+
+A large rotor over it, turned at one speed, its blades turned up to lift it and its disc tilted to take it along; and a
+small one at its tail against its being turned round by the other.
+
+## TandemHelicopter
+
+Two large rotors, one behind the other, turned at one speed opposite ways round, so that neither turns it; one lifting
+harder than the other tips it, and their discs tilted aside, each its own way, turn it about.
+
+## CoaxialHelicopter
+
+Two large rotors on one shaft, one over the other, turned at one speed opposite ways round, so that neither turns it; one
+lifting harder than the other turns it about, and so, going fast, do its rudders.

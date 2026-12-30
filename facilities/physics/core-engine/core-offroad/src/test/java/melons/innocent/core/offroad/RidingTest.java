@@ -1,7 +1,6 @@
 package melons.innocent.core.offroad;
 
 import melons.innocent.core.motion.Spot;
-
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

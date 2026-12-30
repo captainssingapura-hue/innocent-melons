@@ -14,7 +14,6 @@ import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.core.vehicles.Springs;
 import melons.innocent.core.vehicles.Tyre;
 import melons.innocent.core.vehicles.Weight;
-
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -57,20 +56,6 @@ class FlyingTest {
 
     private double banked(final Rough now) {
         return Math.toDegrees(Math.asin(now.ahead().cross(now.over()).up()));
-    }
-
-    /** Leant back in the air that goes by, nothing else turning it. */
-    @Test
-    void theAirAloneBringsARotorToASpeedOfItsOwn() {
-        final Disc disc = new Disc(rotary);
-        for (final double begun : new double[] {15, 60}) {
-            double turns = begun;
-            for (int step = 0; step < 60 * 120; step++) {
-                turns += disc.lift(new Spot(0, 0, 25), new Spot(0, Math.cos(0.15), -Math.sin(0.15)), turns).wrung()
-                        / rotary.heavy() / 120;
-            }
-            assertEquals(37, turns, 7, "about as fast as such rotors turn, begun at " + begun);
-        }
     }
 
     @Test
