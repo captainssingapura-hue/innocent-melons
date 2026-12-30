@@ -15,7 +15,7 @@ public enum Leg {
     /** Straight down. */
     SETS("Setting down"),
     /** With nothing to turn its rotors but the air, to the ground ahead of it. */
-    GLIDES("No engine: gliding down"),
+    GLIDES("Gliding down, nothing turning its rotors"),
     /** On the ground. */
     STANDS("Standing");
 

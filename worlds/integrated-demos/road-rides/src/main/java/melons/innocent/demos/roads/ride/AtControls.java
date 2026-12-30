@@ -23,6 +23,11 @@ interface AtControls {
     /** What the engine is told by them. */
     List<Event<Machine>> tells();
 
+    /** Whether they have shut its engines down, for a landing without them. */
+    default boolean shuts() {
+        return false;
+    }
+
     /** Who that is, in words, and what they are about. */
     String said();
 

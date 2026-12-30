@@ -58,7 +58,7 @@ record TwinOtters() implements Look {
     private void windows(final Room cabin, final Shapes to) {
         final double front = cabin.front();
         final double back = cabin.back();
-        to.put(Shape.Sort.GLASS, "windows", new Loft(new Rib(back + 2, SILL, HEAD, 82, 78), new Rib(front - 96, SILL,
+        to.put(Shape.Sort.SCREEN, "windows", new Loft(new Rib(back + 2, SILL, HEAD, 82, 78), new Rib(front - 96, SILL,
                 HEAD + 2, 82, 76), new Rib(front - 6, SILL, SILL + 10, 76, 70)).mesh());
         final Forms forms = new Forms();
         final List<Mesh> frames = new ArrayList<>();
@@ -91,6 +91,9 @@ record TwinOtters() implements Look {
             }
         }
         to.put(Shape.Sort.SEAT, "seats", seats);
+        for (final int side : new int[] {-1, 1}) {
+            new Crew(new Vec3(side * 42, 156, cabin.front() - 87)).drawn(to);
+        }
         to.put(Shape.Sort.CABIN, "instruments", forms.pane(8, new Vec3(-66, 164, cabin.front() - 26), new Vec3(66, 164,
                 cabin.front() - 26), new Vec3(64, SILL + 3, cabin.front() - 18), new Vec3(-64, SILL + 3, cabin.front()
                         - 18)));

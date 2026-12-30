@@ -29,6 +29,8 @@ public record Shape(Sort sort, String name, Mesh mesh, Vec3 at, Optional<Turns> 
         LIMB("Rider's limbs", "#9b9da1"),
         WING("Wing", "#97a7a1"),
         GLASS("Windows", "#26333d"),
+        /** Round where it is flown from: seen through, to whoever flies it. */
+        SCREEN("Windscreen", "#c3d2d8"),
         LAMP("Lamps", "#f3ecd2"),
         TAIL("Tail lamps", "#b3261e"),
         SEAT("Seats", "#4a3a31"),

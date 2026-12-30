@@ -16,6 +16,9 @@ import melons.innocent.core.vehicles.Fan;
  */
 final class MainAndTail implements Lifting {
 
+    /** How long the small one takes to run down to a third, no longer driven, in seconds. */
+    private static final double RUNS_DOWN = 4;
+
     private final Craft craft;
     private final MovedBy.Tilting by;
     private final Planes planes;
@@ -49,8 +52,8 @@ final class MainAndTail implements Lifting {
     /** The same, knowing what the air does to it as {@code body} goes, lifting as it did. */
     MainAndTail going(final Body body) {
         main.going(body, 0);
-        tails = turned(body.goes(body.out(by.tail().fan().at())), body.way(by.tail().fan().faces()), tail.turns())
-                .lift(Math.abs(tail.lifts()));
+        tails = !by.drives() ? tails : turned(body.goes(body.out(by.tail().fan().at())),
+                body.way(by.tail().fan().faces()), tail.turns()) .lift(Math.abs(tail.lifts()));
         return this;
     }
 
@@ -121,6 +124,9 @@ final class MainAndTail implements Lifting {
 
     /** What the tail's does, to turn the aircraft so hard about its way up: it pushes either way. */
     private Disc.Lift tailed(final Body body, final double turns) {
+        if (!by.drives()) {
+            return new Disc.Lift(0, 0, 0);
+        }
         final Fan fan = by.tail().fan();
         final double wanted = turns / fan.at().cross(fan.faces()).up();
         final double side = Math.signum(wanted);
@@ -142,6 +148,8 @@ final class MainAndTail implements Lifting {
         planes.push(body);
         final double turns = governed().on(given, stood, seconds);
         main.turned(turns, seconds);
-        tail = new Spin(turns * geared, tail.round() + turns * geared * seconds, tails.lifts());
+        // what no longer drives it lets it run down
+        final double round = by.drives() ? turns * geared : tail.turns() * Math.exp(-seconds / RUNS_DOWN);
+        tail = new Spin(round, tail.round() + round * seconds, tails.lifts());
     }
 }

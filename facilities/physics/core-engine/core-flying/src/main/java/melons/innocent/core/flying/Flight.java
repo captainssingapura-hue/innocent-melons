@@ -74,6 +74,12 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
                 helped, kept, controls, rolls);
     }
 
+    /** The same with what of it runs as {@code told}. */
+    Flight switched(final Switched told) {
+        return new Flight(craft.tailed(told.tail()), moves, spins, supply.switched(told), asked, stands, still, watts,
+                gravity, round, below, air, helped, kept, controls, rolls);
+    }
+
     /** The same with its power from {@code other}. */
     public Flight fed(final Supply other) {
         return new Flight(craft, moves, spins, other, asked, stands, still, watts, gravity, round, below, air, helped,

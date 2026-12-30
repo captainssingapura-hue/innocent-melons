@@ -50,7 +50,7 @@ record Gyroplanes(InIt engine) implements Look {
                                 * all), new Rib(pod.front(), pod.up(0.36), pod.up(0.6), 0.16 * all, 0.2 * all)).mesh());
         final double foot = pod.high() - 6;
         final double at = pod.along(0.76);
-        to.put(Shape.Sort.GLASS, "screen", new Forms().pane(1.5, new Vec3(-0.6 * all, foot, at), new Vec3(0.6 * all,
+        to.put(Shape.Sort.SCREEN, "screen", new Forms().pane(1.5, new Vec3(-0.6 * all, foot, at), new Vec3(0.6 * all,
                 foot, at), new Vec3(0.4 * all, foot + 40, at - 26), new Vec3(-0.4 * all, foot + 40, at - 26)));
         to.pair(Shape.Sort.LAMP, "lamps", new Vec3(4, pod.up(0.5), pod.front() - 12), new Vec3(11, pod.up(0.62), pod
                 .front() - 6));

@@ -47,6 +47,8 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
     /** And for as long as one of several is not, its number after it, the first nought; and how many there may be. */
     static final String ONE_OFF = "ENGINE-OFF-";
     private static final int MOST = 4;
+    /** And for as long as its tail rotor is no longer driven. */
+    static final String TAIL_OFF = "TAIL-OFF";
 
     /** {@code craft} standing as {@code set}, its rotors stopped. */
     Aloft(final Aircraft craft, final Rough set) {
@@ -57,8 +59,8 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
     public Aloft stepped(final Step step, final Around around, final Tick tick) {
         final AtControls next = flier.stepped(step, now, around.lies(), Clock.STEP);
         final List<Event<Machine>> told = new ArrayList<>(next.tells());
-        told.add(new Switched(!step.held().contains(ENGINE_OFF), IntStream.range(0, MOST).filter(k ->
-                step.held().contains( ONE_OFF + k)).boxed().toList()));
+        told.add(new Switched(!step.held().contains(ENGINE_OFF) && !next.shuts(), IntStream.range(0, MOST).filter(k ->
+                step.held().contains(ONE_OFF + k)).boxed().toList(), !step.held().contains(TAIL_OFF)));
         final Flying flying = new Flying(new Explaining(true));
         final var gone = flying.simulated(now.in(around.round(now.moves(), flying.asks(now.craft()), tick
                 .seconds()), around.air(now.nought(), tick)), tick, told);

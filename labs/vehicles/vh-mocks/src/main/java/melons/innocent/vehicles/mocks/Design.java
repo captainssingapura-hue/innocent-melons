@@ -98,7 +98,7 @@ public enum Design {
         @Override
         public Proxy proxy() {
             return new Proxy(new Vehicles.Aeroplane(), new TwinWinged().twinOtter(), Optional.empty(), new Spot(-0.42,
-                    2.26, 2.35));
+                    2.402, 2.369));
         }
     },
     /** An aeroplane flown any way up. */
@@ -106,7 +106,7 @@ public enum Design {
         @Override
         public Proxy proxy() {
             return proxy(new Vehicles.Aeroplane(), new Tumbling().aerobatic(), UsualUnit.AEROBATIC, new Spot(0, 1.2,
-                    1.35), new Spot(0, 1.68, -1.2));
+                    1.35), new Spot(0, 1.711, -1.359));
         }
     },
     /** An aeroplane that carries vehicles. */
@@ -114,7 +114,7 @@ public enum Design {
         @Override
         public Proxy proxy() {
             return new Proxy(new Vehicles.Aeroplane(), new FourWinged().freighter(), Optional.empty(), new Spot(-0.62,
-                    3.72, 9.05));
+                    3.932, 9.219));
         }
     };
 

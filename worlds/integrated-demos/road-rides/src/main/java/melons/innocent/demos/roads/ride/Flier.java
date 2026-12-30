@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.core.onboard.Leg;
 import melons.innocent.core.onboard.Lookout;
 import melons.innocent.core.motion.Spot;
 import java.util.Optional;
@@ -62,6 +63,13 @@ record Flier(AirKeys keys, Asked sticks, boolean pad, Helped helped, Spot begun,
     @Override
     public List<Event<Machine>> tells() {
         return List.of(asked(), helped);
+    }
+
+    /** With no tail rotor it is turned round by its engines, however it is flown: gliding, nothing turns it. */
+    @Override
+    public boolean shuts() {
+        return hop.map(one -> one.trip().leg()).filter(leg -> leg == Leg.GLIDES || leg == Leg.STANDS).isPresent()
+                && now.filter(one -> !one.craft().whole()).isPresent();
     }
 
     Asked asked() {

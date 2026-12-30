@@ -108,8 +108,8 @@ record Freighters() implements Look {
     /** All round the flight deck, and lower down before those who fly it. */
     private void windows(final Room deck, final Shapes to) {
         final double front = deck.front();
-        to.put(Shape.Sort.GLASS, "windows", new Loft(new Rib(front - 205, 344, 404, 160, 148), new Rib(front - 104, 340,
-                412, 156, 140), new Rib(front - 18, 318, 332, 140, 126)).mesh());
+        to.put(Shape.Sort.SCREEN, "windows", new Loft(new Rib(front - 205, 344, 404, 160, 148), new Rib(front - 104,
+                340, 412, 156, 140), new Rib(front - 18, 318, 332, 140, 126)).mesh());
         final Forms forms = new Forms();
         final List<Mesh> frames = new ArrayList<>();
         for (final int side : new int[] {-1, 1}) {
@@ -135,6 +135,9 @@ record Freighters() implements Look {
                     140)));
         }
         to.put(Shape.Sort.SEAT, "seats", seats);
+        for (final int side : new int[] {-1, 1}) {
+            new Crew(new Vec3(side * 62, 309, deck.front() - 122)).drawn(to);
+        }
         to.put(Shape.Sort.CABIN, "deck's floor", forms.box(new Vec3(-150, 250, deck.back()), new Vec3(150, 256, deck
                 .front() - 20)));
         to.put(Shape.Sort.CABIN, "instruments", forms.pane(10, new Vec3(-128, 286, deck.front() - 58), new Vec3(128,

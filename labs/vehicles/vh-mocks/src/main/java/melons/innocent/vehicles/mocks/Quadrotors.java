@@ -88,8 +88,8 @@ record Quadrotors(InIt engine) implements Look {
         final Vec3 high = new Vec3(0.36 * all, top, at - 12);
         final Vec3 lowOut = new Vec3(0.88 * all, foot, at - 6);
         final Vec3 highOut = new Vec3(0.68 * all, top - 5, at - 22);
-        to.put(Shape.Sort.GLASS, "screen", forms.pane(1.2, to.left(low), low, high, to.left(high)), forms.pane(1.2, low,
-                lowOut, highOut, high), forms.pane(1.2, to.left(high), to.left(highOut), to.left(lowOut), to.left(
+        to.put(Shape.Sort.SCREEN, "screen", forms.pane(1.2, to.left(low), low, high, to.left(high)), forms.pane(1.2,
+                low, lowOut, highOut, high), forms.pane(1.2, to.left(high), to.left(highOut), to.left(lowOut), to.left(
                         low)));
         final double dial = pod.high() + 9;
         to.put(Shape.Sort.CABIN, "instruments", forms.bar(new Vec3(0, pod.up(0.8), at - 4), new Vec3(0, dial, at - 10),

@@ -57,7 +57,7 @@ record Porters() implements Look {
     private void windows(final Room cabin, final Shapes to) {
         final double front = cabin.front();
         final double back = cabin.back();
-        to.put(Shape.Sort.GLASS, "windows", new Loft(new Rib(back + 60, SILL, 228, 63, 59), new Rib(front - 78, SILL,
+        to.put(Shape.Sort.SCREEN, "windows", new Loft(new Rib(back + 60, SILL, 228, 63, 59), new Rib(front - 78, SILL,
                 232, 63.5, 57), new Rib(front - 10, SILL, SILL + 8, 57, 53)).mesh());
         final Forms forms = new Forms();
         final List<Mesh> frames = new ArrayList<>();
@@ -84,6 +84,7 @@ record Porters() implements Look {
                     95)));
         }
         to.put(Shape.Sort.SEAT, "seats", seats);
+        new Crew(new Vec3(-32, 128, cabin.front() - 77)).drawn(to);
         to.put(Shape.Sort.CABIN, "instruments", forms.pane(8, new Vec3(-52, 146, cabin.front() - 24), new Vec3(52, 146,
                 cabin.front() - 24), new Vec3(50, SILL + 2, cabin.front() - 18), new Vec3(-50, SILL + 2, cabin.front()
                         - 18)));

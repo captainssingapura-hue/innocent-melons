@@ -53,7 +53,7 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
     public Explained<Machine, Flight, Why> simulated(final Flight was, final Tick tick,
                                                      final List<? extends Event<Machine>> events) {
         final Flight fed = events.stream().filter(Switched.class::isInstance).map(Switched.class::cast).findFirst()
-                .map(told -> was.fed(was.supply().switched(told))).orElse(was);
+                .map(was::switched).orElse(was);
         final Flight before = events.stream().filter(Helped.class::isInstance).map(Helped.class::cast).findFirst()
                 .filter(told -> !told.equals(fed.helped())).map(fed::helped).orElse(fed);
         final Asked asked = events.stream().filter(Asked.class::isInstance).map(Asked.class::cast).findFirst()

@@ -60,7 +60,7 @@ record Tumblers() implements Look {
         final double back = cockpit.back() + 26;
         final double front = cockpit.front();
         final double top = cockpit.high();
-        to.put(Shape.Sort.GLASS, "canopy", new Loft(new Rib(back, SILL, 176, 31, 15), new Rib(back + 70, SILL, top, 36,
+        to.put(Shape.Sort.SCREEN, "canopy", new Loft(new Rib(back, SILL, 176, 31, 15), new Rib(back + 70, SILL, top, 36,
                 18), new Rib(front - 88, SILL, top - 3, 36, 18), new Rib(front - 8, SILL, SILL + 6, 34, 28)).mesh());
         final Forms forms = new Forms();
         final List<Mesh> frames = new ArrayList<>();
@@ -86,6 +86,8 @@ record Tumblers() implements Look {
             read.add(forms.bar(new Vec3(0, 78, at + 38), new Vec3(0, 116, at + 32), 3));
         }
         to.put(Shape.Sort.SEAT, "seats", seats);
+        // one flown alone is flown from behind
+        new Crew(new Vec3(0, 95, cockpit.front() - 206), "pilot's", -14, 165).drawn(to);
         to.put(Shape.Sort.CABIN, "instruments and sticks", read);
     }
 

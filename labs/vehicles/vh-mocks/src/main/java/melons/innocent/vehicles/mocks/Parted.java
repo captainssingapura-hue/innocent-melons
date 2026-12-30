@@ -49,7 +49,7 @@ public final class Parted {
             case BODY, CABIN, LOAD, WING, DECK -> Group.BODYWORK;
             case METAL -> Group.TRIM;
             case SPRING -> Group.SPRINGS;
-            case GLASS -> Group.GLASS;
+            case GLASS, SCREEN -> Group.GLASS;
             case LAMP -> Group.LAMPS;
             case TAIL -> Group.TAIL_LAMPS;
             case UNDER -> Group.UNDERBODY;

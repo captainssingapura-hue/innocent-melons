@@ -25,10 +25,10 @@ public record Seats() {
             case Vehicles.Trike trike -> new Spot(0, 1.65, -0.87);
             case Vehicles.Gyroplane gyroplane -> new Spot(0, 1.62, -0.3);
             case Vehicles.Multicopter multicopter -> new Spot(0, 1.56, 0.06);
-            case Vehicles.Helicopter helicopter -> new Spot(0.46, 1.74, 3.62);
-            case Vehicles.TandemHelicopter helicopter -> new Spot(0.52, 1.92, 6.1);
-            case Vehicles.CoaxialHelicopter helicopter -> new Spot(-0.45, 2.12, 2.5);
-            case Vehicles.Aeroplane aeroplane -> new Spot(-0.32, 2.02, 1.2);
+            case Vehicles.Helicopter helicopter -> new Spot(0.46, 1.862, 3.479);
+            case Vehicles.TandemHelicopter helicopter -> new Spot(0.52, 2.022, 6.049);
+            case Vehicles.CoaxialHelicopter helicopter -> new Spot(-0.45, 2.142, 2.449);
+            case Vehicles.Aeroplane aeroplane -> new Spot(-0.32, 2.122, 1.169);
             default -> null;
         });
     }

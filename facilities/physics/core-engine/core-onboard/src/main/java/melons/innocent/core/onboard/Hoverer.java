@@ -95,8 +95,8 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
 
     /** How far the flight has come. */
     private Trip come(final Trip was, final Flight now) {
-        if (was.leg() != Leg.STANDS && was.leg() != Leg.GLIDES && (now.supply().steady() <= 0 || now
-                .craft().by() instanceof MovedBy.Speeds && !now.supply().runs(0))) {
+        if (was.leg() != Leg.STANDS && was.leg() != Leg.GLIDES && (!now.craft().whole() || now.supply().steady() <= 0
+                || now .craft().by() instanceof MovedBy.Speeds && !now.supply().runs(0))) {
             // with nothing to turn them, large rotors bring it down gliding; small ones have a battery, for a while
             return !(now.craft().by() instanceof MovedBy.Speeds) ? was.next(Leg.GLIDES) : step(off(was, now).length()
                     > SOON ? was.down(now.nought()) : was, now);

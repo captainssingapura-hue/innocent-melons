@@ -42,6 +42,17 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
         legs = List.copyOf(legs);
     }
 
+    /** Whether all of its rotors are still driven; one at the tail may have broken off from what drives it. */
+    public boolean whole() {
+        return !(by instanceof MovedBy.Tilting tilting) || tilting.drives();
+    }
+
+    /** The same, its tail rotor driven or not, if it has one. */
+    Craft tailed(final boolean driven) {
+        return by instanceof MovedBy.Tilting tilting && tilting.drives() != driven ? new Craft(mass, middle, turning,
+                bulk, fans, tilting.driven(driven), flown, nimble, watts, drag, reach, legs) : this;
+    }
+
     /** One that stands on whatever of it is lowest. */
     public Craft(final double mass, final Spot middle, final Spot turning, final Bulk bulk, final List<Fan> fans,
                  final MovedBy by, final Flown flown, final Nimble nimble, final double watts, final double drag,

@@ -97,4 +97,20 @@ class HopTest {
         assertEquals(1, gone.flight().over().up(), 0.01);
         assertTrue(gone.flight().supply().steady() <= 0);
     }
+
+    @Test
+    void withItsTailRotorGoneItShutsItsEnginesDownAndGlides() {
+        final Gone gone = gone(Set.of("P"), 22, Set.of("TAIL-OFF"), this::stands);
+        assertEquals(Leg.STANDS, gone.trip().leg());
+        assertEquals(1, gone.flight().over().up(), 0.01);
+        assertTrue(gone.flight().supply().steady() <= 0);
+    }
+
+    @Test
+    void withItsTailRotorGoneAndItsEnginesOnItIsTurnedRound() {
+        final Predicate<Aloft> later = now -> now.now().nought().up() > 14;
+        final Set<String> up = Set.of("W");
+        assertEquals(0, gone(up, 1, up, later).flight().moves().spins().length(), 0.05);
+        assertTrue(Math.abs(gone(up, 1, Set.of("W", "TAIL-OFF"), later).flight().moves().spins().up()) > 1);
+    }
 }

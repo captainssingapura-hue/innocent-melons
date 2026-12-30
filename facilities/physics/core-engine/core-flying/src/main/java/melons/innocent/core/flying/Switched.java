@@ -10,11 +10,17 @@ import melons.innocent.core.step.Event;
  *
  * @param on     whether it is
  * @param failed which of several have failed all the same, the first nought
+ * @param tail   whether a tail rotor is still driven: not, where what lies between has broken
  */
-public record Switched(boolean on, List<Integer> failed) implements Event<Machine> {
+public record Switched(boolean on, List<Integer> failed, boolean tail) implements Event<Machine> {
 
     public Switched {
         failed = List.copyOf(failed);
+    }
+
+    /** Its tail rotor, if it has one, driven. */
+    public Switched(final boolean on, final List<Integer> failed) {
+        this(on, failed, true);
     }
 
     /** None of them failed. */

@@ -192,23 +192,25 @@ class UsualVehicleTest {
         assertTrue(Math.abs(it.nought().across()) < 0.12 * it.nought().along(), () -> "went to " + it.nought());
     }
 
-    /** Where a rider is drawn, their eyes are what is seen from. */
+    /** Where a rider is drawn, their eyes are what is seen from; of a crew, those of whoever flies it. */
     @Test
     void aRiderSeesFromTheirOwnEyes() {
         final List<UsualVehicle> all = new ArrayList<>(kinds.keySet().stream().map(UsualVehicle::new).toList());
         List.of(Design.values()).forEach(design -> all.add(new UsualVehicle(design.proxy())));
+        List.of(new Vehicles.Helicopter(), new Vehicles.TandemHelicopter(), new Vehicles.CoaxialHelicopter(), new
+                Vehicles.Aeroplane()).forEach(kind -> all.add(new UsualVehicle(kind)));
         int ridden = 0;
         for (final UsualVehicle one : all) {
-            for (final Shape shape : one.parts().shapes().values()) {
-                if (shape.sort() == Shape.Sort.EYES) {
-                    final Vec3 drawn = shape.mesh().points().stream().reduce(new Vec3(0, 0, 0), Vec3::plus).times(1.0
-                            / shape.mesh().points().size()).plus(shape.at());
-                    assertEquals(0, drawn.minus(one.eyes().ahead()).length(), 3, one.kind().title());
-                    ridden++;
-                }
+            final List<Vec3> drawn = one.parts().shapes().values().stream().filter(shape -> shape.sort() == Shape.Sort
+                    .EYES).map(shape -> shape.mesh().points().stream().reduce(new Vec3(0, 0, 0), Vec3::plus).times(1.0
+                            / shape.mesh().points().size()).plus(shape.at())).toList();
+            if (!drawn.isEmpty()) {
+                assertEquals(0, drawn.stream().mapToDouble(eyes -> eyes.minus(one.eyes().ahead()).length()).min()
+                        .orElseThrow(), 3, one.kind().title());
+                ridden++;
             }
         }
-        assertEquals(5, ridden);
+        assertEquals(12, ridden);
     }
 
     @Test

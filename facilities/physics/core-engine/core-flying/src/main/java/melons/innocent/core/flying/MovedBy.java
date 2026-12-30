@@ -32,11 +32,22 @@ public sealed interface MovedBy {
      * @param hub  what its blades are held by
      * @param tail the small one
      * @param fins what keeps it pointing as it goes
+     * @param drives whether the small one is still driven by what drives the large one
      */
-    record Tilting(Feathered main, Hub hub, Feathered tail, List<Fin> fins) implements MovedBy {
+    record Tilting(Feathered main, Hub hub, Feathered tail, List<Fin> fins, boolean drives) implements MovedBy {
 
         public Tilting {
             fins = List.copyOf(fins);
+        }
+
+        /** With both of them driven. */
+        public Tilting(final Feathered main, final Hub hub, final Feathered tail, final List<Fin> fins) {
+            this(main, hub, tail, fins, true);
+        }
+
+        /** The same, its small one driven or not. */
+        Tilting driven(final boolean now) {
+            return new Tilting(main, hub, tail, fins, now);
         }
     }
 
