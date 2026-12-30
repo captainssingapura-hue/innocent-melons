@@ -55,7 +55,8 @@ record OverBase(BaseWalk over, Optional<Function<Opened, BiFunction<Card, Laid, 
         final InScene setting = opened.setting();
         final Controls controls = new Controls(garage);
         final GroundIs ground = new GroundIs();
-        final Around around = new Around(setting::scene, new Touches().table(), controls, ground);
+        final Winds winds = new Winds(new Winds.Over(base.natural()::high), base.called().datum() / 100);
+        final Around around = new Around(setting::scene, new Touches().table(), controls, ground, winds);
         final SetDown there = new SetDown(garage.first(), from, begins == Begins.LYING, around, base.over().apply(
                 new Underneath(setting, NOTHING)), new Wet.Of(base.natural()), base.courses(),
                 new Crowns.Of(base.natural()));
@@ -63,8 +64,8 @@ record OverBase(BaseWalk over, Optional<Function<Opened, BiFunction<Card, Laid, 
                 card, look, new WorksPlace(card, look, opened.composed(), setting, Optional.empty(), Optional.of(base
                         .said()), base.called()).weathered(ground::now), setting));
         return new Walk(base.title() + ", driven off the road", (card, look) -> new Dialled(placed.apply(card, look),
-                List.of(ground.dial())), new RoughCars(begins == Begins.NEAR ? there.drivable() : there, controls,
-                        told.andThen(now -> ticked(setting)), setting::aside));
+                List.of(ground.dial()), winds.dials()), new RoughCars(begins == Begins.NEAR ? there.drivable() : there,
+                        controls, told.andThen(now -> ticked(setting)), setting::aside));
     }
 
     /** What moves there of itself moved on by a step. */

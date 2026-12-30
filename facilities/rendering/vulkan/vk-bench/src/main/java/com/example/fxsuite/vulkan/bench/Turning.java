@@ -39,6 +39,16 @@ final class Turning implements Source {
         this.stood = dials.stream().map(Dial::value).toList();
     }
 
+    /** Those the run says nothing of as it begins, there having been none, as they then were. */
+    private void older(final List<Turned> says) {
+        for (int at = 0; at < dials.size(); at++) {
+            final int which = at;
+            if (says.stream().noneMatch(turned -> turned.dial() == which)) {
+                dials.get(at).before().ifPresent(dials.get(at)::set);
+            }
+        }
+    }
+
     /** The last step it has told. */
     long told() {
         return told;
@@ -46,6 +56,9 @@ final class Turning implements Source {
 
     @Override
     public Step step(final long step, final int left) {
+        if (step == 1) {
+            older(kept.turned(step));
+        }
         for (final Turned turned : kept.turned(step)) {
             if (turned.dial() < dials.size() && dials.get(turned.dial()).asking() == turned.asked()
                     && !(finely && dials.get(turned.dial()).fineness())) {

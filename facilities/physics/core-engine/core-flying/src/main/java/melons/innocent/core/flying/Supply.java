@@ -1,5 +1,7 @@
 package melons.innocent.core.flying;
 
+import melons.innocent.core.air.Air;
+
 /**
  * What an aircraft's motors have their power from, whichever that is, as a value stepped along with them: in watts, as
  * the motors turn the rotors with them. The flying engine knows nothing of it but this.
@@ -14,6 +16,11 @@ public interface Supply {
 
     /** It {@code seconds} on, having given so many {@code watts} for them. */
     Supply given(double watts, double seconds);
+
+    /** It in {@code air}, which what burns something has the less of the thinner it is; the same, of what does not. */
+    default Supply in(final Air air) {
+        return this;
+    }
 
     /** It with its engine to run, or stopped; the same, of what has none. */
     default Supply switched(final boolean on) {

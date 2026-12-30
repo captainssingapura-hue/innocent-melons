@@ -49,19 +49,19 @@ interface Rotored extends Drive {
         private static final double SOON = 3;
 
         List<RotorFacts> facts() {
-            return IntStream.range(0, now.spins().size()).mapToObj(k -> facts(k, now.spins().get(k), now.moves()
-                    .goes().dot(now.moves().turned().turned(now.craft().fans().get(k).faces())))).toList();
+            return IntStream.range(0, now.spins().size()).mapToObj(k -> facts(k, now.spins().get(k), now
+                    .through().dot(now.moves().turned().turned(now.craft().fans().get(k).faces())))).toList();
         }
 
         private RotorFacts facts(final int k, final Spin spin, final double along) {
-            final double fast = now.moves().goes().length();
+            final double fast = now.through().length();
             return new RotorFacts(spin.rpm(), Math.abs(spin.lifts()), Math.sqrt(Math.max(0, fast * fast - along *
                     along)), now.slaps(k), Math.abs(along));
         }
 
         /** What the air past it says. */
         AirFacts air() {
-            return new AirFacts(now.moves().goes().length(), Math.clamp((now.nears() - WARNS) / (1 - WARNS) * SOON, 0,
+            return new AirFacts(now.through().length(), Math.clamp((now.nears() - WARNS) / (1 - WARNS) * SOON, 0,
                     1));
         }
     }

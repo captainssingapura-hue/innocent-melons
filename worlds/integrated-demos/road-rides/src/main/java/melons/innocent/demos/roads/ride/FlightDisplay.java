@@ -80,7 +80,18 @@ record FlightDisplay(double left, double foot) {
         if (!reads.rolling()) {
             new WayIn.Found(pilot.strips()).by(reads).ifPresent(in -> comesIn(pen, in));
         }
+        blows(pen, reads);
         flies(pen, pilot);
+    }
+
+    /** Which way the wind comes from and how fast it is, where there is any. */
+    private void blows(final Pen pen, final Readings reads) {
+        final double fast = Math.hypot(reads.wind().across(), reads.wind().along());
+        if (fast > 0.5) {
+            final double from = Math.toDegrees(Math.atan2(-reads.wind().across(), -reads.wind().along()));
+            pen.text(String.format(Locale.ROOT, "WIND %03.0f/%.0f", (from + 360) % 360, fast * KMH), left, foot + TALL
+                    - 0.075, pen.dim());
+        }
     }
 
     /** What flies it, and what that is about. */

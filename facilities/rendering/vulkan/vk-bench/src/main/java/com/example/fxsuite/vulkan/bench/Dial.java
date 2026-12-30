@@ -1,6 +1,7 @@
 package com.example.fxsuite.vulkan.bench;
 
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -25,6 +26,8 @@ public final class Dial {
     private final boolean asking;
     /** Whether it says only how finely things are drawn. */
     private volatile boolean fineness;
+    /** What a run was made with that was kept before there was this dial; no number, where nobody said. */
+    private volatile double before = Double.NaN;
 
     /** A dial called {@code name}, from {@code least} to {@code most}, at {@code first} to begin with. */
     public Dial(final String name, final double least, final double most, final double first) {
@@ -73,6 +76,17 @@ public final class Dial {
     public Dial ofFineness() {
         fineness = true;
         return this;
+    }
+
+    /** The same dial, told what a run kept before there was such a dial was made with. */
+    public Dial since(final double was) {
+        before = was;
+        return this;
+    }
+
+    /** What a run that says nothing of it was made with, where that is known. */
+    public OptionalDouble before() {
+        return Double.isNaN(before) ? OptionalDouble.empty() : OptionalDouble.of(before);
     }
 
     /** Whether it is only of how finely things are drawn: a film may be drawn finer than the run it is of was. */

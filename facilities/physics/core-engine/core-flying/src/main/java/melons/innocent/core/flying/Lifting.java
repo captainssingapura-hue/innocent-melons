@@ -11,6 +11,9 @@ import melons.innocent.core.motion.Spot;
  */
 interface Lifting {
 
+    /** How heavy a cubic metre of the air is that it turns in. */
+    double thick();
+
     /** Which way of the aircraft's own it lifts, with nothing to turn it. */
     Spot balanced(Body body);
 

@@ -31,23 +31,27 @@ final class Coaxial implements Lifting {
     private final Craft craft;
     private final MovedBy.Stacked by;
     private final double pull;
+    private final double thick;
     private final double high;
     private final LargeRotor upper;
     private final LargeRotor lower;
     private final Twins both;
     private Planes planes;
 
-    /** As {@code spins} have them, so {@code high} over what is under it, the world pulling so. */
+    /** As {@code spins} have them, so {@code high} over what is under it, the world pulling so; in air so {@code
+     * thick}. */
     Coaxial(final Craft craft, final MovedBy.Stacked by, final List<Spin> spins, final double high,
-            final double pull) {
+            final double pull,
+            final double thick) {
         this.craft = craft;
         this.by = by;
-        this.planes = new Planes(by.fins());
+        this.planes = new Planes(by.fins(), thick);
         this.pull = pull;
+        this.thick = thick;
         this.high = high;
         final double foot = high + craft.middle().up();
-        this.upper = new LargeRotor(by.upper(), by.hub(), spins.getFirst(), foot + by.upper().fan().at().up());
-        this.lower = new LargeRotor(by.lower(), by.hub(), spins.getLast(), foot + by.lower().fan().at().up());
+        this.upper = new LargeRotor(by.upper(), by.hub(), spins.getFirst(), foot + by.upper().fan().at().up(), thick);
+        this.lower = new LargeRotor(by.lower(), by.hub(), spins.getLast(), foot + by.lower().fan().at().up(), thick);
         this.both = new Twins(upper, lower, by.upper().turns());
     }
 
@@ -78,6 +82,11 @@ final class Coaxial implements Lifting {
 
     private double weighs() {
         return pull * craft.mass();
+    }
+
+    @Override
+    public double thick() {
+        return thick;
     }
 
     @Override
@@ -134,7 +143,7 @@ final class Coaxial implements Lifting {
     public double begun(final Body body, final Computer.Wants wants, final boolean stands, final double seconds) {
         final double lifts = both.comes(stands ? 0 : wants.lifts(), weighs(), seconds);
         final Spot turns = stands ? craft.steadied(body) : wants.turns();
-        final Planes still = new Planes(by.fins());
+        final Planes still = new Planes(by.fins(), thick);
         final double about = turns.up() - still.turns(body).up();
         planes = still.steered(body, about - both.turns(upper).plus(both.turns(lower)).up(), by.rudder());
         final double unlike = unlike(turns.up() - planes.turns(body).up(), lifts);

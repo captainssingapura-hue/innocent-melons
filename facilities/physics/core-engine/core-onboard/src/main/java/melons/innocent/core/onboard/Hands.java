@@ -1,5 +1,6 @@
 package melons.innocent.core.onboard;
 
+import melons.innocent.core.air.Air;
 import melons.innocent.core.flying.Controls;
 
 /**
@@ -13,7 +14,6 @@ import melons.innocent.core.flying.Controls;
 public record Hands(Figures of) {
 
     private static final double G = 9.81;
-    private static final double AIR = 1.2;
     /** How quickly it comes to lean as it is to, a second, and how fast it rolls at the most. */
     private static final double LEANS = 1.3;
     private static final double ROLLS = 0.45;
@@ -24,6 +24,9 @@ public record Hands(Figures of) {
     private static final double ROLLING = 6;
     private static final double PITCHING = 6;
     private static final double YAWING = 2.5;
+    /** How quickly its nose is brought round to where it is to point, and how fast it goes at the most. */
+    private static final double POINTS = 1.8;
+    private static final double SWINGS = 0.35;
     /** How quickly its nose is brought to where it goes. */
     private static final double SLIPS = 0.8;
     /** How quickly it comes to its speed, and how hard it is hurried for that at the most, a second each second. */
@@ -31,7 +34,9 @@ public record Hands(Figures of) {
     private static final double HARDEST = 1.5;
     /** How quickly its nose is brought up, and how hard the pedals keep it from turning otherwise. */
     private static final double NODS = 1.5;
-    private static final double STEADY = 2;
+    private static final double STEADY = 3;
+    /** How quickly it finds out how far they are to be pushed for it to go straight, the wind at its side. */
+    private static final double HOLDS = 3;
     /** How far its wheel is turned by them, and how fast it rolls for half of that. */
     private static final double STEERS = 0.6;
     private static final double HALF = 7;
@@ -52,11 +57,12 @@ public record Hands(Figures of) {
 
     /** What they do, the aeroplane going as {@code now}, for it to go as {@code wanted}, a step of {@code seconds}. */
     public Does done(final Wanted wanted, final Readings now, final Trims trims, final double seconds) {
-        final double fast = Math.max(now.speed(), 0.6 * of.speeds().lands());
-        final double hard = 0.5 * AIR * fast * fast;
+        final double blown = Math.max(now.speed(), 0.6 * of.speeds().lands());
+        final double fast = Math.max(now.fast(), blown);
+        final double hard = 0.5 * Air.USUAL * blown * blown;
         final double roll = roll(wanted, now, hard, fast);
         final double pitch = pitch(wanted, now, hard, fast);
-        final double yaw = yaw(now, hard, fast);
+        final double yaw = yaw(wanted, now, hard, fast);
         final double power = power(wanted, now);
         final Trims next = new Trims(found(trims.pitch(), pitch, FINDS * seconds), found(trims.roll(), roll, FINDS / 4
                 * seconds), found(trims.yaw(), yaw, FINDS / 2 * seconds), foundPower(trims.power(), power, (wanted
@@ -70,14 +76,15 @@ public record Hands(Figures of) {
      * its wheel and its rudder together.
      */
     Does rolled(final Rolling wanted, final Readings now, final Trims trims, final double seconds) {
-        final double fast = Math.max(now.speed(), 0.6 * of.speeds().lands());
-        final double hard = 0.5 * AIR * fast * fast;
+        final double blown = Math.max(now.speed(), 0.6 * of.speeds().lands());
+        final double fast = Math.max(now.fast(), blown);
+        final double hard = 0.5 * Air.USUAL * blown * blown;
         final double noses = Math.clamp(NODS * (wanted.pitch() - now.pitch()), -NOSES, NOSES);
         final double pitch = of.turning().across() * PITCHING * (noses - now.noses()) / hard / of.gives().across();
         final double level = roll(new Wanted(0, 0, 0, 0), now, hard, fast);
-        final Trims next = new Trims(found(trims.pitch(), pitch, FINDS * seconds), trims.roll(), trims.yaw(), Math.max(
-                0.5, wanted.power()));
-        return new Does(new Controls(over(pitch + next.pitch()), over(level + next.roll()), over(steered(wanted, now)),
+        final Trims next = new Trims(found(trims.pitch(), pitch, FINDS * seconds), trims.roll(), found(trims.yaw(), wanted.turns() - now.yaws(),
+                HOLDS * seconds), Math.max(0.5, wanted.power()));
+        return new Does(new Controls(over(pitch + next.pitch()), over(level + next.roll()), over(steered(wanted, now) + next.yaw()),
                 wanted.power(), wanted.flaps(), wanted.brakes()), next);
     }
 
@@ -108,16 +115,19 @@ public record Hands(Figures of) {
                 / of.gives().across();
     }
 
-    /** Its nose brought round as fast as the bend it leans for goes, and to where it goes. */
-    private double yaw(final Readings now, final double hard, final double fast) {
-        final double yaws = G / fast * Math.sin(now.bank()) * Math.cos(now.pitch()) + SLIPS * now.slips();
+    /** Its nose brought round as fast as the bend it leans for goes, and to where it goes, or to where it is to point.
+     * */
+    private double yaw(final Wanted wanted, final Readings now, final double hard, final double fast) {
+        final double yaws = wanted.points().isPresent() ? Math.clamp(POINTS * Math.IEEEremainder(wanted.points()
+                .getAsDouble() - now.heading(), 2 * Math.PI), -SWINGS, SWINGS) : G / fast * Math.sin(now.bank()) *
+                        Math.cos(now.pitch()) + SLIPS * now.slips();
         return of.turning().up() * YAWING * (yaws - now.yaws()) / hard / of.gives().up();
     }
 
     /** What it takes to climb so and to come to its speed, of all its power, beside what it takes to go on. */
     private double power(final Wanted wanted, final Readings now) {
         final double hurries = Math.clamp(HURRIES * (wanted.speed() - now.speed()), -HARDEST, HARDEST);
-        return of.mass() * (G * wanted.climbs() + now.speed() * hurries) / (PULLS * of.watts());
+        return of.mass() * (G * wanted.climbs() + now.fast() * hurries) / (PULLS * of.watts());
     }
 
     private double found(final double trim, final double more, final double share) {

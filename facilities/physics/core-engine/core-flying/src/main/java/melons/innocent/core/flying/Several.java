@@ -3,6 +3,7 @@ package melons.innocent.core.flying;
 import java.util.ArrayList;
 import java.util.List;
 
+import melons.innocent.core.air.Air;
 import melons.innocent.core.free.Body;
 import melons.innocent.core.motion.Spot;
 
@@ -11,14 +12,24 @@ final class Several implements Lifting {
 
     private final Craft craft;
     private final MovedBy.Speeds by;
+    private final double thick;
+    private final double dearer;
     private final List<Turning> fans = new ArrayList<>();
 
-    Several(final Craft craft, final MovedBy.Speeds by, final List<Spin> spins) {
+    Several(final Craft craft, final MovedBy.Speeds by, final List<Spin> spins, final double thick) {
         this.craft = craft;
         this.by = by;
+        this.thick = thick;
+        // the thinner the air, the more of it is blown down, and the more that takes
+        this.dearer = Math.sqrt(Air.USUAL / thick);
         for (int k = 0; k < spins.size(); k++) {
-            fans.add(new Turning(craft.fans().get(k), craft.disc(k), spins.get(k)));
+            fans.add(new Turning(craft.fans().get(k), craft.disc(k, thick), spins.get(k)));
         }
+    }
+
+    @Override
+    public double thick() {
+        return thick;
     }
 
     @Override
@@ -34,7 +45,7 @@ final class Several implements Lifting {
     /** What they lift standing in the air with the power there is for good: going along they need less for it. */
     @Override
     public double most(final Body body, final Supply supply) {
-        return Math.pow(Math.max(0, Math.min(craft.watts(), supply.steady())) / by.hovers(), 2.0 / 3);
+        return Math.pow(Math.max(0, Math.min(craft.watts(), supply.steady())) / by.hovers() / dearer, 2.0 / 3);
     }
 
     @Override

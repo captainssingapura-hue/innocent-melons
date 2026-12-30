@@ -2,6 +2,7 @@ package melons.innocent.core.flying;
 
 import java.util.List;
 
+import melons.innocent.core.air.Air;
 import melons.innocent.core.air.Blades;
 import melons.innocent.core.air.Disc;
 import melons.innocent.core.free.Body;
@@ -32,7 +33,7 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
                     Nimble nimble, double watts, double drag, double reach, List<Sprung> legs) {
 
     /** The density of the air, in kilograms a cubic metre. */
-    static final double AIR = 1.2;
+    static final double AIR = Air.USUAL;
     /** Standing, how quickly it is kept from tipping, a second. */
     private static final double STEADIES = 3;
 
@@ -85,13 +86,15 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
         };
     }
 
-    /** The rotors that lift it, for a tick: it going as {@code body} does, they as {@code spins}. */
-    Lifting lifting(final Body body, final List<Spin> spins, final double high, final double pull) {
+    /** The rotors that lift it, for a tick: it going as {@code body} does, they as {@code spins}; in air so {@code
+     * thick}. */
+    Lifting lifting(final Body body, final List<Spin> spins, final double high, final double pull,
+                    final double thick) {
         return switch (by) {
-            case MovedBy.Speeds speeds -> new Several(this, speeds, spins);
-            case MovedBy.Tilting tilting -> new MainAndTail(this, tilting, spins, high, pull).going(body);
-            case MovedBy.Paired paired -> new Tandem(this, paired, spins, high, pull).going(body);
-            case MovedBy.Stacked stacked -> new Coaxial(this, stacked, spins, high, pull).going(body);
+            case MovedBy.Speeds speeds -> new Several(this, speeds, spins, thick);
+            case MovedBy.Tilting tilting -> new MainAndTail(this, tilting, spins, high, pull, thick).going(body);
+            case MovedBy.Paired paired -> new Tandem(this, paired, spins, high, pull, thick).going(body);
+            case MovedBy.Stacked stacked -> new Coaxial(this, stacked, spins, high, pull, thick).going(body);
             case MovedBy.Winged winged -> throw new IllegalStateException("no rotor lifts it");
         };
     }
@@ -108,9 +111,9 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
         return by instanceof MovedBy.Speeds || supply.steady() <= 0;
     }
 
-    /** What the air does to the rotor numbered {@code which}. */
-    Disc disc(final int which) {
+    /** What air so {@code thick} does to the rotor numbered {@code which}. */
+    Disc disc(final int which, final double thick) {
         final Fan fan = fans.get(which);
-        return new Disc(new Blades(fan.reach(), fan.blade(), fan.pitch()), AIR);
+        return new Disc(new Blades(fan.reach(), fan.blade(), fan.pitch()), thick);
     }
 }

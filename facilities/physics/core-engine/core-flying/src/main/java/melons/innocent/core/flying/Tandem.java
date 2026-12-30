@@ -22,21 +22,25 @@ final class Tandem implements Lifting {
     private final MovedBy.Paired by;
     private final Planes planes;
     private final double pull;
+    private final double thick;
     private final double high;
     private final LargeRotor front;
     private final LargeRotor rear;
     private final Twins both;
 
-    /** As {@code spins} have them, so {@code high} over what is under it, the world pulling so. */
-    Tandem(final Craft craft, final MovedBy.Paired by, final List<Spin> spins, final double high, final double pull) {
+    /** As {@code spins} have them, so {@code high} over what is under it, the world pulling so; in air so {@code
+     * thick}. */
+    Tandem(final Craft craft, final MovedBy.Paired by, final List<Spin> spins, final double high, final double pull,
+            final double thick) {
         this.craft = craft;
         this.by = by;
-        this.planes = new Planes(by.fins());
+        this.planes = new Planes(by.fins(), thick);
         this.pull = pull;
+        this.thick = thick;
         this.high = high;
         final double foot = high + craft.middle().up();
-        this.front = new LargeRotor(by.front(), by.hub(), spins.getFirst(), foot + by.front().fan().at().up());
-        this.rear = new LargeRotor(by.rear(), by.hub(), spins.getLast(), foot + by.rear().fan().at().up());
+        this.front = new LargeRotor(by.front(), by.hub(), spins.getFirst(), foot + by.front().fan().at().up(), thick);
+        this.rear = new LargeRotor(by.rear(), by.hub(), spins.getLast(), foot + by.rear().fan().at().up(), thick);
         this.both = new Twins(front, rear, by.front().turns());
     }
 
@@ -68,6 +72,11 @@ final class Tandem implements Lifting {
 
     private double weighs() {
         return pull * craft.mass();
+    }
+
+    @Override
+    public double thick() {
+        return thick;
     }
 
     @Override

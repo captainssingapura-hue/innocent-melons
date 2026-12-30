@@ -21,7 +21,8 @@ class WayInTest {
     /** That of one there, going north at 35 metres a second. */
     private Optional<WayIn> at(final double across, final double high, final double along) {
         final Spot at = new Spot(across, high, along);
-        return found.by(new Readings(35, 0, high, 0, 0, 0, 0, 0, 0, 0, at, new Spot(0, 0, 35), false));
+        return found.by(new Readings(35, 35, 0, high, 0, 0, 0, 0, 0, 0, 0, at, new Spot(0, 0, 35), new Spot(0, 0, 0),
+                false));
     }
 
     @Test

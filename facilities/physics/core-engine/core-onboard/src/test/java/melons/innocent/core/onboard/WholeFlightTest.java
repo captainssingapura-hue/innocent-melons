@@ -4,6 +4,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
+import melons.innocent.core.air.Air;
 import melons.innocent.core.flying.Craft;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Flying;
@@ -64,17 +65,34 @@ class WholeFlightTest {
 
     @Test
     void itFliesAWholeFlightAndStandsOnTheStripAgain() {
-        Flight now = held(standing(9, 140), new Moved(), 1);
-        onboard = onboard.sent(new Route(strip.way(true), strip.way(true), 160, 50), new Readings(now));
-        for (int k = 0; k < 400 * RATE && !come.contains(Phase.STANDS); k++) {
-            now = stepped(now, By.WHOLE, new Moved(), k);
-        }
+        final Flight now = flownWhole(standing(9, 140));
         assertEquals(EnumSet.allOf(Phase.class), come);
         final Readings reads = new Readings(now);
         assertEquals(0, strip.way(true).beside(reads.at()), 1, "on its middle line");
         assertTrue(strip.way(true).beyond(reads.at()) > 0 && strip.way(true).beyond(reads.at()) < 450, () ->
                 "stopped at " + reads.at());
         assertEquals(0, onboard.journey().orElseThrow().again());
+        assertEquals(1, now.over().up(), 0.02);
+    }
+
+    private Flight flownWhole(final Flight from) {
+        Flight now = held(from, new Moved(), 1);
+        onboard = onboard.sent(new Route(strip.way(true), strip.way(true), 160, 50), new Readings(now));
+        for (int k = 0; k < 400 * RATE && !come.contains(Phase.STANDS); k++) {
+            now = stepped(now, By.WHOLE, new Moved(), k);
+        }
+        return now;
+    }
+
+    /** Fifteen knots straight across the strip. */
+    @Test
+    void inASideWindItComesDownOnTheStripAndStaysOnIt() {
+        final Flight set = standing(9, 140);
+        final Flight now = flownWhole(set.in(set.round(), new Air(Air.USUAL, new Spot(7.7, 0, 0))));
+        final Readings reads = new Readings(now);
+        assertEquals(0, strip.way(true).beside(reads.at()), 5, "near its middle line");
+        assertTrue(come.contains(Phase.STANDS) && strip.way(true).beyond(reads.at()) < 450, () -> "stopped at " + reads
+                .at());
         assertEquals(1, now.over().up(), 0.02);
     }
 
@@ -119,6 +137,6 @@ class WholeFlightTest {
     }
 
     private Readings in(final double beside) {
-        return new Readings(32, -2, 25, 0, 0, 0, 0, 0, 0, 0, new Spot(beside, 25, -250), new Spot(0, -2, 32), false);
+        return new Readings(32, 32, -2, 25, 0, 0, 0, 0, 0, 0, 0, new Spot(beside, 25, -250), new Spot(0, -2, 32), new Spot(0, 0, 0), false);
     }
 }

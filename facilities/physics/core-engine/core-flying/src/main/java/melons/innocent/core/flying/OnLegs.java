@@ -91,12 +91,17 @@ final class OnLegs {
         final double rolls = goes.dot(ahead);
         final double slides = goes.dot(aside);
         final double most = HOLDS * on.hold().grip() * bears;
-        final double brakes = leg.brakes() ? controls.brakes() * most : 0;
+        final double brakes = leg.brakes() ? braked(leg) * most : 0;
         final double back = -(on.hold().rolling() * bears + brakes) * Math.clamp(rolls / HARDLY, -1, 1);
         final double across = -most * Math.clamp(slides / Math.max(SLOW, Math.abs(rolls)) / ASIDE, -1, 1);
         final double all = Math.max(1, Math.hypot(back, across) / Math.max(1e-6, most));
         body.pushed(on.out().times(bears).plus(ahead.times(back / all)).plus(aside.times(across / all)), foot);
         return new Rolls(in, was.round() + rolls / leg.radius() * seconds, rolls / leg.radius(), steers);
+    }
+
+    /** How hard it is braked: a pedal pushed lets go the brake on the other side, so that it is turned by them too. */
+    private double braked(final Leg leg) {
+        return controls.brakes() * Math.clamp(1 + Math.signum(leg.at().across()) * controls.yaw(), 0, 1);
     }
 
     /** How far it is steered to the right, going so fast: what is steered behind is turned the other way. */

@@ -33,6 +33,7 @@ final class OnWings implements Mover {
     private final Controls wanted;
     private final double high;
     private final double wide;
+    private final double thick;
     private Controls controls;
     private List<Spin> spins;
 
@@ -42,6 +43,7 @@ final class OnWings implements Mover {
         this.by = by;
         this.wanted = wanted;
         this.high = high;
+        this.thick = before.air().thick();
         this.controls = before.controls();
         this.spins = before.spins();
         this.wide = 2 * by.wings().strips().stream().mapToDouble(strip -> strip.at().across()).max().orElse(1);
@@ -69,7 +71,7 @@ final class OnWings implements Mover {
                     .at())), next));
         }
         spins = next;
-        final Wings.Does does = by.wings().does(new Flow(goes, turns, Craft.AIR, washes, near()), controls.levers());
+        final Wings.Does does = by.wings().does(new Flow(goes, turns, thick, washes, near()), controls.levers());
         body.pushed(body.way(does.pushed()));
         body.wrung(body.way(does.turned()));
         return gives;
@@ -80,7 +82,7 @@ final class OnWings implements Mover {
                           final Spot goes, final List<Spin> next) {
         final Fan fan = propeller.fan();
         final Airscrew.Does does = new Airscrew(new Blades(fan.reach(), fan.blade(), 0), fan.faces(), Math.max(1, spin
-                .turns())).does(watts, goes, Craft.AIR);
+                .turns())).does(watts, goes, thick);
         body.pushed(body.way(fan.faces().times(does.pulls())), body.out(fan.at()));
         // what turns it turns the aircraft the other way
         body.wrung(body.way(fan.faces().times(-fan.way() * watts / Math.max(1, spin.turns()))));

@@ -38,7 +38,7 @@ final class Working {
             final double seconds) {
         this.before = before;
         this.asked = asked;
-        this.supply = before.supply();
+        this.supply = before.supply().in(before.air());
         this.body = new Body(before.craft().mass(), before.craft().turning(), before.moves());
         this.scraping = new Scraping(met);
         this.legs = new OnLegs(before, controls);
@@ -47,7 +47,8 @@ final class Working {
         this.stands = before.stands() && asked.climbs() <= 0 && !(before.craft().by() instanceof MovedBy.Winged);
         this.mover = switch (before.craft().by()) {
             case MovedBy.Winged winged -> new OnWings(before, winged, controls, high);
-            default -> new ByRotors(before, before.craft().lifting(body, before.spins(), high, before.gravity()), stands
+            default -> new ByRotors(before, before.craft().lifting(body, before.spins(), high,
+                    before.gravity(), before.air().thick()), stands
                     ? new Kept() : before.helped().keeps(new Moment(before.craft(), before.moves(), before.kept(), high,
                             before.gravity()), asked, seconds), high, asked);
         };
@@ -64,10 +65,15 @@ final class Working {
     /** A step of {@code seconds}. */
     void step(final double seconds) {
         final Spot went = body.goes();
+        // what the air does, it does as the aircraft goes through it, wherever it goes itself
+        final Spot wind = before.air().goes();
+        final Spot through = went.minus(wind);
+        body.seen(wind.times(-1));
         watts = mover.pushed(body, supply, stands, seconds);
+        body.seen(wind);
         supply = supply.given(watts, seconds);
         body.pushed(new Spot(0, -before.gravity() * before.craft().mass(), 0));
-        body.pushed(went.times(-0.5 * Craft.AIR * before.craft().drag() * went.length()));
+        body.pushed(through.times(-0.5 * before.air().thick() * before.craft().drag() * through.length()));
         legs.pushed(body, seconds);
         body.hastened(seconds);
         scraping.begun(body);
@@ -93,7 +99,7 @@ final class Working {
     /** It as it is now. */
     Flight done() {
         return new Flight(before.craft(), body.moves(), mover.spins(), supply, asked,
-                stands, still() ? before.still() + 1 : 0, watts, before.gravity(), before.round(),
+                stands, still() ? before.still() + 1 : 0, watts, before.gravity(), before.round(), before.air(),
                 before.helped(), mover.kept(), mover.controls(), legs.rolls());
     }
 }

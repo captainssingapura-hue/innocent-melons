@@ -1,12 +1,16 @@
 package melons.innocent.core.onboard;
 
+import melons.innocent.core.air.Air;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.motion.Spot;
 
 /**
  * What an aeroplane's own instruments say of how it goes: in metres and radians, a second.
  *
- * @param speed   how fast it goes through the air
+ * @param speed   how fast it goes through the air, as an instrument has it that is blown by that: what lifts it,
+ * however
+ *                thin the air is
+ * @param fast    how fast it truly goes through it
  * @param climbs  how fast it goes up
  * @param high    how high it is, as the world has heights
  * @param heading which way it points, to the right of the way along
@@ -15,13 +19,15 @@ import melons.innocent.core.motion.Spot;
  * @param noses   how fast its nose comes up
  * @param rolls   how fast it leans further to the right
  * @param yaws    how fast its nose goes to the right
- * @param slips   how far to the right of where it points it goes
+ * @param slips   how far to the right of where it points it goes through the air
  * @param at      where it is, as the world has it
  * @param goes    how fast it goes over the ground, and which way
+ * @param wind    how the air goes over the ground, and which way
  * @param rolling whether any of its wheels bears on the ground
  */
-public record Readings(double speed, double climbs, double high, double heading, double pitch, double bank,
-                       double noses, double rolls, double yaws, double slips, Spot at, Spot goes, boolean rolling) {
+public record Readings(double speed, double fast, double climbs, double high, double heading, double pitch, double bank,
+                       double noses, double rolls, double yaws, double slips, Spot at, Spot goes, Spot wind,
+                       boolean rolling) {
 
     /** Slower than this it is said to slip nowhere, in metres a second. */
     private static final double SLOW = 5;
@@ -29,14 +35,16 @@ public record Readings(double speed, double climbs, double high, double heading,
     /** Those of {@code now}. */
     public Readings(final Flight now) {
         this(now, now.ahead(), now.moves().turned().turned(new Spot(1, 0, 0)), now.moves().turned().back().turned(now
-                .moves().spins()), now.moves().goes());
+                .moves().spins()), now.through());
     }
 
     private Readings(final Flight now, final Spot ahead, final Spot right, final Spot own, final Spot goes) {
-        this(goes.length(), goes.up(), now.nought().up(), Math.atan2(ahead.across(), ahead.along()), Math.asin(Math
-                .clamp(ahead.up(), -1, 1)), Math.atan2(-right.up(), now.over().up()), -own.across(), -own.along(), own
-                        .up(), Math.atan2(goes.dot(right), Math.max(SLOW, goes.dot(ahead))), now.nought(), goes, now
-                                .rolls().stream().anyMatch(wheel -> wheel.in() > 0));
+        this(goes.length() * Math.sqrt(now.air().thick() / Air.USUAL), goes.length(), now.moves().goes().up(),
+                now.nought().up(), Math.atan2(ahead.across(), ahead.along()), Math.asin(Math .clamp(ahead.up(), -1,
+                        1)), Math.atan2(-right.up(), now.over().up()), -own.across(), -own.along(), own .up(),
+                                Math.atan2(goes.dot(right), Math.max(SLOW, goes.dot(ahead))), now.nought(),
+                                        now.moves().goes(), now.air().goes(), now .rolls().stream().anyMatch(wheel ->
+                                                wheel.in() > 0));
     }
 
     /** How fast it goes over the ground. */
@@ -51,6 +59,6 @@ public record Readings(double speed, double climbs, double high, double heading,
 
     /** How steeply it goes up. */
     public double path() {
-        return Math.asin(Math.clamp(climbs / Math.max(SLOW, speed), -1, 1));
+        return Math.asin(Math.clamp(climbs / Math.max(SLOW, fast), -1, 1));
     }
 }

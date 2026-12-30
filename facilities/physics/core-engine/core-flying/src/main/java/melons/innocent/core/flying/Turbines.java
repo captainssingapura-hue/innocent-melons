@@ -1,5 +1,6 @@
 package melons.innocent.core.flying;
 
+import melons.innocent.core.air.Air;
 import melons.innocent.core.vehicles.Turbine;
 
 /**
@@ -11,8 +12,9 @@ import melons.innocent.core.vehicles.Turbine;
  * @param ready how much they could give at this moment, in watts
  * @param gives and how much is taken
  * @param fuel  how much fuel there is, in kilograms
+ * @param thin  how much of what they could give by the sea they can in the air they are in
  */
-public record Turbines(Turbine by, int run, double ready, double gives, double fuel) implements Supply {
+public record Turbines(Turbine by, int run, double ready, double gives, double fuel, double thin) implements Supply {
 
     /** How much of all they can do they keep ready beside what is taken, and with nothing taken at all. */
     private static final double SPARE = 0.12;
@@ -29,12 +31,17 @@ public record Turbines(Turbine by, int run, double ready, double gives, double f
 
     /** All of them running, with a full tank. */
     public Turbines(final Turbine by) {
-        this(by, by.many(), 2 * SPARE * by.many() * by.watts(), 0, by.fuel());
+        this(by, by.many(), 2 * SPARE * by.many() * by.watts(), 0, by.fuel(), 1);
+    }
+
+    @Override
+    public Turbines in(final Air air) {
+        return new Turbines(by, run, ready, gives, fuel, Math.min(1, air.thick() / Air.USUAL));
     }
 
     @Override
     public Turbines switched(final boolean on) {
-        return on == run > 0 ? this : new Turbines(by, on ? by.many() : 0, ready, gives, fuel);
+        return on == run > 0 ? this : new Turbines(by, on ? by.many() : 0, ready, gives, fuel, thin);
     }
 
     /** Whether any of them runs. */
@@ -64,16 +71,16 @@ public record Turbines(Turbine by, int run, double ready, double gives, double f
 
     @Override
     public double steady() {
-        return runs() ? Math.min(by.limit(), run * by.watts()) : 0;
+        return runs() ? Math.min(by.limit(), thin * run * by.watts()) : 0;
     }
 
     @Override
     public Turbines given(final double watts, final double seconds) {
-        final double all = run * by.watts();
+        final double all = thin * run * by.watts();
         final double to = runs() ? Math.min(all, watts + SPARE * all) : 0;
         final double next = !runs() ? ready * Math.max(0, 1 - GONE * seconds) : ready + Math.clamp(to - ready, -DOWN
                 * all * seconds, UP * all * seconds);
         return new Turbines(by, run, next, watts, runs() ? Math.max(0, fuel - (run * IDLES + BURNS * watts) * seconds)
-                : fuel);
+                : fuel, thin);
     }
 }

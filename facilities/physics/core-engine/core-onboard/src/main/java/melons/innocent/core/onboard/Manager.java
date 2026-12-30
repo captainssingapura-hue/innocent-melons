@@ -58,6 +58,8 @@ public record Manager(Figures of) {
     private static final double FLARES = 3.2;
     private static final double SOFTLY = 2.6;
     private static final double TOUCHES = 0.5;
+    /** How low its nose is turned along the strip. */
+    private static final double ALONG = 1.8;
     /** How long it takes to come to sink as it is to, in seconds. */
     private static final double LAGS = 1.1;
     /** How long its power is taken off for then, in seconds. */
@@ -153,7 +155,9 @@ public record Manager(Figures of) {
     private Path path(final Route route, final Readings now) {
         final Airstrip.Way to = route.to();
         final double out = FIX / Math.tan(to.use().glides()) - AIMS;
-        final double radius = route.speed() * route.speed() / (9.81 * Math.tan(LEANS * of.flown().banks()));
+        // as fast as it will truly go, and the wind behind it
+        final double fast = route.speed() * now.fast() / Math.max(1, now.speed()) + now.wind().length();
+        final double radius = fast * fast / (9.81 * Math.tan(LEANS * of.flown().banks()));
         final List<Piece> pieces = new ArrayList<>(new Shortest(now.at(), now.track(), to.at(-out), to.heading(),
                 radius).pieces());
         pieces.add(new Piece(to.at(-out), to.heading(), out + to.far(), 0));
@@ -198,8 +202,13 @@ public record Manager(Figures of) {
                     TURNED));
             case COMES_IN -> autopilot.wanted(held, now, turns(journey.route().to(), now)).rising(-now.over() * Math
                     .tan(journey.route().to().use().glides()) + BACK * (held.high() - now.high()), 1);
-            case FLARES -> autopilot.wanted(held, now, turns(journey.route().to(), now)).rising(slopes(journey, now)
-                    - Math.max(TOUCHES, (over(journey.route().to(), now) + LAGS * now.climbs()) / SOFTLY), 1);
+            // let down pointing where the wind has it, and turned along the strip only as it touches
+            case FLARES -> {
+                final Wanted down = autopilot.wanted(held, now, turns(journey.route().to(),
+                    now)).rising(slopes(journey, now) - Math.max(TOUCHES, (over(journey.route().to(), now) + LAGS *
+                            now.climbs()) / SOFTLY), 1);
+                yield over(journey.route().to(), now) < ALONG ? down.pointing(journey.route().to().heading()) : down;
+            }
             // just off the ground it goes on up, and comes to its speed the slower
             default -> autopilot.wanted(held, now, turns(left(journey), now)).atLeast(RISES);
         };

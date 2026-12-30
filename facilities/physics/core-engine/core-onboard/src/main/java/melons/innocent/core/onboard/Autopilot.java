@@ -31,7 +31,7 @@ public record Autopilot(Figures of) {
     /** How it is to go for its height and speed, turning to the right so fast. */
     Wanted wanted(final Held held, final Readings now, final double turns) {
         final double most = of.flown().banks();
-        final double bank = Math.clamp(Math.atan(now.speed() * turns / G), -most, most);
+        final double bank = Math.clamp(Math.atan(now.fast() * turns / G), -most, most);
         final double flaps = flaps(held.speed());
         final double rises = Math.clamp(RISES * (held.high() - now.high()), -of.flown().sinks(), of.flown().climbs());
         // climbing, all the power it has goes into that: what is too much makes it faster, and that lets it climb more

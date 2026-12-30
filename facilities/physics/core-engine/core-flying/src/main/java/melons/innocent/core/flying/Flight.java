@@ -2,6 +2,7 @@ package melons.innocent.core.flying;
 
 import java.util.List;
 
+import melons.innocent.core.air.Air;
 import melons.innocent.core.driving.Machine;
 import melons.innocent.core.free.Moves;
 import melons.innocent.core.free.Round;
@@ -24,13 +25,14 @@ import melons.innocent.core.wing.Flow;
  * @param watts   how much power its motors took in the last tick
  * @param gravity how hard the world pulls, in metres a second each second
  * @param round   what is round it
+ * @param air     the air it is in
  * @param helped  how much is done for whoever flies it
  * @param kept    what is kept in mind for that
  * @param controls where what an aeroplane is flown by is; as it is left standing, of anything else
  * @param rolls   how each of its legs is, if it has any
  */
 public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, Asked asked, boolean stands, int still,
-                     double watts, double gravity, Round round, Helped helped, Kept kept,
+                     double watts, double gravity, Round round, Air air, Helped helped, Kept kept,
                      Controls controls, List<Rolls> rolls)
         implements Situated<Machine> {
 
@@ -48,43 +50,53 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
     /** One set down: its own nought at {@code at}, turned so, its rotors standing, with power without end. */
     public Flight(final Craft craft, final Spot at, final Turn turned, final double gravity, final Round round) {
         this(craft, new Moves(at.plus(turned.turned(craft.middle())), turned), craft.set(), new Supply.Unending(craft
-                .watts()), new Asked(), true, 0, 0, gravity, round, new Helped(), new Kept(), new Controls(),
+                .watts()), new Asked(), true, 0, 0, gravity, round, new Air(), new Helped(), new Kept(), new Controls(),
                         craft.legs() .stream().map(leg -> new Rolls()).toList());
     }
 
     /** It set down anew as {@code there} says, with its power from {@code full}. */
     public Flight set(final Moves there, final Supply full, final double pull, final Round other) {
-        return new Flight(craft, there, craft.set(), full, new Asked(), true, 0, 0, pull, other, helped, new Kept(), new
-                Controls(), craft.legs().stream().map(leg -> new Rolls()).toList());
+        return new Flight(craft, there, craft.set(), full, new Asked(), true, 0, 0, pull, other, air, helped, new
+                Kept(), new Controls(), craft.legs().stream().map(leg -> new Rolls()).toList());
     }
 
     /** The same with that round it. */
     public Flight in(final Round other) {
-        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, other, helped, kept,
+        return in(other, air);
+    }
+
+    /** The same with that round it, in {@code blows}. */
+    public Flight in(final Round other, final Air blows) {
+        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, other, blows, helped, kept,
                 controls, rolls);
     }
 
     /** The same with its power from {@code other}. */
     public Flight fed(final Supply other) {
-        return new Flight(craft, moves, spins, other, asked, stands, still, watts, gravity, round, helped, kept,
+        return new Flight(craft, moves, spins, other, asked, stands, still, watts, gravity, round, air, helped, kept,
                 controls, rolls);
     }
 
     /** The same with whoever flies it helped so from now on. */
     public Flight helped(final Helped other) {
-        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, other, new Kept(),
-                controls, rolls);
+        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, air, other, new
+                Kept(), controls, rolls);
     }
 
     /** The same with its controls so already, as one begun in the air has them. */
     public Flight with(final Controls other) {
-        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, helped, kept,
+        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, air, helped, kept,
                 other, rolls);
     }
 
     /** Where its own nought is: on the ground under its middle, when it stands. */
     public Spot nought() {
         return moves.at().minus(moves.turned().turned(craft.middle()));
+    }
+
+    /** How it goes through the air. */
+    public Spot through() {
+        return moves.goes().minus(air.goes());
     }
 
     /** Which way it points. */
@@ -119,16 +131,17 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
 
     private double meets(final int k) {
         final Fan fan = craft.fans().get(k);
-        return new Wash(fan.reach()).meets(spins.get(k).lifts(), moves.goes(), moves.turned().turned(fan.faces()));
+        return new Wash(fan.reach(), air.thick()).meets(spins.get(k).lifts(), through(),
+                moves.turned().turned(fan.faces()));
     }
 
     /** How near its wings are to stalling, by how the air comes at them: one, they do. Nothing, without or standing. */
     public double nears() {
-        if (!(craft.by() instanceof MovedBy.Winged winged) || moves.goes().length() < SLOW) {
+        if (!(craft.by() instanceof MovedBy.Winged winged) || through().length() < SLOW) {
             return 0;
         }
         final Turn back = moves.turned().back();
-        return winged.wings().nears(new Flow(back.turned(moves.goes()), back.turned(moves.spins()), Craft.AIR,
+        return winged.wings().nears(new Flow(back.turned(through()), back.turned(moves.spins()), air.thick(),
                 List.of(), 1), controls.levers());
     }
 

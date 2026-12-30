@@ -20,6 +20,7 @@ final class MainAndTail implements Lifting {
     private final MovedBy.Tilting by;
     private final Planes planes;
     private final double pull;
+    private final double thick;
     private final double high;
     private final double geared;
     private final LargeRotor main;
@@ -28,17 +29,20 @@ final class MainAndTail implements Lifting {
     private double wrings;
     private boolean stood;
 
-    /** As {@code spins} have them, so {@code high} over what is under it, the world pulling so. */
+    /** As {@code spins} have them, so {@code high} over what is under it, the world pulling so; in air so {@code
+     * thick}. */
     MainAndTail(final Craft craft, final MovedBy.Tilting by, final List<Spin> spins, final double high,
-                final double pull) {
+                final double pull,
+            final double thick) {
         this.craft = craft;
         this.by = by;
-        this.planes = new Planes(by.fins());
+        this.planes = new Planes(by.fins(), thick);
         this.pull = pull;
+        this.thick = thick;
         this.high = high;
         this.geared = by.tail().turns() / by.main().turns();
         this.main = new LargeRotor(by.main(), by.hub(), spins.getFirst(), high + craft.middle().up() + by.main().fan()
-                .at().up());
+                .at().up(), thick);
         this.tail = spins.getLast();
     }
 
@@ -53,6 +57,11 @@ final class MainAndTail implements Lifting {
     private Governed governed() {
         return new Governed(main.spin().turns(), by.main().turns(), by.main().fan().heavy(), main.lift().wrung() + tails
                 .wrung() * geared);
+    }
+
+    @Override
+    public double thick() {
+        return thick;
     }
 
     @Override
@@ -84,7 +93,7 @@ final class MainAndTail implements Lifting {
 
     private Turned turned(final Spot goes, final Spot out, final double turns) {
         final Fan fan = by.tail().fan();
-        return new Turned(new Blades(fan.reach(), fan.blade(), 0), Craft.AIR, goes, out, turns);
+        return new Turned(new Blades(fan.reach(), fan.blade(), 0), thick, goes, out, turns);
     }
 
     /** How far its disc is to be tilted to turn the aircraft with {@code turns}, lifting so. */

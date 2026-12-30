@@ -25,6 +25,7 @@ final class LargeRotor {
     private final Feathered rotor;
     private final Hub hub;
     private final double over;
+    private final double thick;
     private Spin spin;
     private Spot tilts = new Spot(0, 0, 0);
     private Spot faces = new Spot(0, 1, 0);
@@ -33,13 +34,16 @@ final class LargeRotor {
     private double comesDown;
     private double set;
 
-    /** Held by {@code hub}, turning as {@code spin} has it, so far {@code over} what is under it. */
-    LargeRotor(final Feathered rotor, final Hub hub, final Spin spin, final double over) {
+    /** Held by {@code hub}, turning as {@code spin} has it, so far {@code over} what is under it, in air so {@code
+     * thick}. */
+    LargeRotor(final Feathered rotor, final Hub hub, final Spin spin, final double over,
+               final double thick) {
         this.rotor = rotor;
         this.hub = hub;
         this.spin = spin;
         this.set = spin.set();
         this.over = over;
+        this.thick = thick;
     }
 
     Fan fan() {
@@ -68,7 +72,8 @@ final class LargeRotor {
         goes = body.goes(body.out(fan().at()));
         faces = body.way(fan().faces());
         comesDown = more(spin.set()) + others;
-        lift = new Wash(fan().reach()).left(turned(goes.plus(faces.times(comesDown))).lift(spin.set()), goes, faces);
+        lift = new Wash(fan().reach(), thick).left(turned(goes.plus(faces.times(comesDown))).lift(spin.set()), goes,
+                faces);
     }
 
     /** As hard as it is {@code wanted} to lift, or as near that as it comes in {@code seconds}, of a weight. */
@@ -87,7 +92,7 @@ final class LargeRotor {
         comesDown = more(lifts) + others;
         final Turned at = turned(goes.plus(faces.times(comesDown)));
         set = Math.min(stalls(body), at.lifts(lifts, fan().pitch(), rotor.most()));
-        lift = new Wash(fan().reach()).left(at.lift(set), goes, faces);
+        lift = new Wash(fan().reach(), thick).left(at.lift(set), goes, faces);
     }
 
     /**
@@ -113,7 +118,7 @@ final class LargeRotor {
     }
 
     private Turned turned(final Spot through) {
-        return new Turned(new Blades(fan().reach(), fan().blade(), 0), Craft.AIR, through, faces, spin.turns());
+        return new Turned(new Blades(fan().reach(), fan().blade(), 0), thick, through, faces, spin.turns());
     }
 
     /** How far it is blown back and hangs back by itself. */
@@ -128,7 +133,7 @@ final class LargeRotor {
 
     /** How fast it blows the air down as it goes, lifting so. */
     double down(final double lifts) {
-        final double blows = new Wash(fan().reach()).blows(lifts);
+        final double blows = new Wash(fan().reach(), thick).blows(lifts);
         final double past = past();
         return Math.sqrt(Math.sqrt(Math.pow(past, 4) / 4 + Math.pow(blows, 4)) - past * past / 2);
     }
@@ -140,7 +145,7 @@ final class LargeRotor {
     /** How much faster than evenly it blows the air down, lifting so; near the ground, slower, which holds it up. */
     private double more(final double lifts) {
         final double reach = fan().reach();
-        final double blows = new Wash(reach).blows(lifts);
+        final double blows = new Wash(reach, thick).blows(lifts);
         return down(lifts) * (UNEVEN - Math.pow(reach / 4 / Math.max(reach / 3, over), 2) / (1 + Math.pow(past()
                 / blows, 2)));
     }

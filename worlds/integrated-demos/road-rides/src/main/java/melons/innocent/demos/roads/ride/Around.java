@@ -2,13 +2,16 @@ package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.texture.materials.Materials;
+import melons.innocent.core.air.Air;
 import melons.innocent.core.collision.Nearby;
 import melons.innocent.core.free.Moves;
 import melons.innocent.core.free.Round;
 import melons.innocent.core.free.Solids;
 import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.scene.Scene;
+import melons.innocent.core.tick.Tick;
 import melons.innocent.core.touch.Touching;
 import melons.innocent.grounds.walk.Stacked;
 
@@ -34,9 +37,17 @@ final class Around {
     private final Touching touching;
     private final Controls controls;
     private final GroundIs ground;
+    private final Winds winds;
 
     /** In {@code scene} as it is each time, on the tyres {@code controls} say, which hold as {@code touching} says. */
     Around(final Supplier<Scene> scene, final Touching touching, final Controls controls, final GroundIs ground) {
+        this(scene, touching, controls, ground, new Winds());
+    }
+
+    /** The same, in the air that {@code winds} say. */
+    Around(final Supplier<Scene> scene, final Touching touching, final Controls controls, final GroundIs ground,
+           final Winds winds) {
+        this.winds = winds;
         this.scene = scene;
         this.touching = touching;
         this.controls = controls;
@@ -45,7 +56,7 @@ final class Around {
 
     /** The same on the tyres that {@code others} say. */
     Around on(final Controls others) {
-        return new Around(scene, touching, others, ground);
+        return new Around(scene, touching, others, ground, winds);
     }
 
     /** {@code now} with all that is round it for its next tick, {@code seconds} long, and round all it draws. */
@@ -62,6 +73,11 @@ final class Around {
     /** What is round whatever goes as {@code moves} says and asks so far round it, in metres, for a tick so long. */
     Round round(final Moves moves, final double reach, final double seconds) {
         return of(moves, reach, nearby(1).getFirst(), seconds);
+    }
+
+    /** The air {@code at} a spot, in metres, at {@code tick}. */
+    Air air(final Spot at, final Tick tick) {
+        return winds.at(at, tick.count() * tick.seconds());
     }
 
     /** As many of what looks round one as there are of them, the same ones each time. */
