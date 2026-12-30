@@ -9,6 +9,7 @@ import melons.innocent.grounds.core.growing.Claim;
 import melons.innocent.grounds.core.growing.Part;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * A groundwork along a land and what lies on it, road sections or parts of them, worked out, each from what was stated
@@ -43,6 +44,8 @@ public record Stretch(String name, List<Dug> dug, Body banked, List<Laid> laid, 
         dug = List.copyOf(dug);
         laid = List.copyOf(laid);
         earth = List.copyOf(earth);
+        takes = takes.sharing(Stream.concat(dug.stream().flatMap(one -> one.flats().stream()), earth.stream())
+                .toList());
     }
 
     /** One all of whose faces are among those it has. */

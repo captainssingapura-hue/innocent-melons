@@ -35,8 +35,17 @@ public final class Grounds {
     public record Owned(String of, Left left) {
     }
 
-    /** A piece of the ground that a groundwork takes, and the box round it. */
-    private record Claimed(String of, Part part, Bounds round) {
+    /** A piece of the ground that a groundwork takes, and from where to where it is: there are very many of them. */
+    private record Claimed(String of, Part part, double west, double east, double south, double north) {
+
+        private Claimed(final String of, final Part part, final Bounds round) {
+            this(of, part, round.least().across(), round.most().across(), round.least().along(), round.most().along());
+        }
+
+        private boolean holds(final double across, final double along) {
+            return across >= west && across <= east && along >= south && along <= north && part.flat().holds(across,
+                    along);
+        }
     }
 
     /** A square of the map, so many across and along. */
@@ -84,7 +93,7 @@ public final class Grounds {
         final List<Owned> all = new ArrayList<>();
         final Set<String> told = new HashSet<>();
         for (final Claimed one : on.getOrDefault(new Square(square(across), square(along)), List.of())) {
-            if (!told.contains(one.of()) && in(one, across, along)) {
+            if (!told.contains(one.of()) && one.holds(across, along)) {
                 one.part().left(across, along, land).ifPresent(left -> {
                     told.add(one.of());
                     all.add(new Owned(one.of(), left));
@@ -108,13 +117,6 @@ public final class Grounds {
     public List<Bounds> squares() {
         return on.keySet().stream().map(one -> new Bounds(new Spot(one.across() * SQUARE, 0, one.along() * SQUARE),
                 new Spot((one.across() + 1) * SQUARE, 0, (one.along() + 1) * SQUARE))).toList();
-    }
-
-    private boolean in(final Claimed one, final double across, final double along) {
-        final Bounds round = one.round();
-        final Flat flat = one.part().flat();
-        return across >= round.least().across() && across <= round.most().across() && along >= round.least().along()
-                && along <= round.most().along() && flat.holds(across, along);
     }
 
     /** The box round all that each groundwork takes, by its name, in order of name. */

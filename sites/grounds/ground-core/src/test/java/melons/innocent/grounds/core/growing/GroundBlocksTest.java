@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.function.DoubleBinaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Blocks of ground that each answer for what grows on their own, on land that is all wood. */
@@ -156,6 +157,16 @@ class GroundBlocksTest {
         assertTrue(under.stream().allMatch(one -> one.foot().up() + TALL + 100 <= 1_200));
         assertEquals(1_200 - 200 - 100, blocks.work("a bridge").over(2_000, 0), 1e-9, "the wood is no higher there");
         assertEquals(21, blocks.work("a bridge").low(0, 0, HALF).size(), "and grass grows under all of it");
+    }
+
+    @Test
+    void aClaimSharesThePiecesThatItsGroundworkHasAlready() {
+        final List<Flat> dug = oblong(-100, -100, 100, 100, 0);
+        final Claim claim = new Claim().and(Part.Is.DUG, oblong(-100, -100, 100, 100, 0)).and(Part.Is.RAISED, oblong(
+                100, -100, 200, 100, 0));
+        final Claim shared = claim.sharing(dug);
+        assertEquals(claim, shared, "it says the same");
+        assertSame(dug.getFirst(), shared.parts().getFirst().flat());
     }
 
     @Test
