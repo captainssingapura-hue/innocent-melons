@@ -27,6 +27,7 @@ import melons.innocent.glm.bench.OnShow;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Group;
 import melons.innocent.powertrain.mocks.MotorSheet;
+import melons.innocent.sound.voices.GasTurbine;
 import melons.innocent.sound.voices.RotorFacts;
 import melons.innocent.sound.voices.RotorSpec;
 import melons.innocent.vehicles.driven.Generating;
@@ -50,7 +51,12 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
     /** How thick a wheel would be that it might be set down on, in metres. */
     private static final double SMALL = 0.05;
     /** How many times further off than it is a helicopter's rotor is heard from, for each metre it reaches. */
-    private static final double FAR = 7;
+    private static final double FAR = 17;
+    /** How many teeth of its gears meet for each turn of its large rotor, and of the one at its tail. */
+    private static final int MAIN_TEETH = 228;
+    private static final int TAIL_TEETH = 53;
+    /** And how many times as loud as a small motor those are. */
+    private static final double GEARS = 4;
 
     /** What is usual of {@code kind}. */
     Aircraft(final Leaf<?> kind) {
@@ -142,18 +148,26 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
     @Override
     public Drive drive() {
         final List<RotorFacts> still = fans().stream().map(fan -> new RotorFacts()).toList();
-        return supply() instanceof Generating generating ? new Generated(generating, still) : new Shafted(0, still);
+        return switch (supply()) {
+            case Generating generating -> new Generated(generating, still);
+            case Turbines turbines -> new Shafted(turbines, 0, still);
+            default -> throw new IllegalStateException(of.kind().title() + " has nothing to turn its rotors");
+        };
     }
 
     @Override
     public Voices voices() {
-        final Voices engine = of.engine().isPresent() ? new Voices(engine().runs()) : new Voices(new Unheard());
-        return engine.beside(fans().stream().map(fan -> new RotorSpec(fan.reach(), fan.blades(), fan.blade())
-                .from(far(fan))).toList());
+        if (sheet().carried() instanceof Carried.ByMainAndTail by) {
+            final Fan main = by.main().fan();
+            final Fan tail = by.tail().fan();
+            return new Voices(new GasTurbine()).beside(List.of(spec(main).from(FAR * main.reach()).geared(MAIN_TEETH,
+                    GEARS), spec(tail).from(FAR * tail.reach()).geared(TAIL_TEETH, GEARS)));
+        }
+        return new Voices(engine().runs()).beside(fans().stream().map(this::spec).toList());
     }
 
-    private double far(final Fan fan) {
-        return sheet().carried() instanceof Carried.ByMainAndTail ? FAR * fan.reach() : 1;
+    private RotorSpec spec(final Fan fan) {
+        return new RotorSpec(fan.reach(), fan.blades(), fan.blade());
     }
 
     private List<Fan> fans() {

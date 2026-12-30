@@ -77,7 +77,11 @@ record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Why why) implem
     }
 
     private Rotored turning() {
-        return now.supply() instanceof Generating generating ? new Generated(generating, now) : new Shafted(now);
+        return switch (now.supply()) {
+            case Generating generating -> new Generated(generating, now);
+            case Turbines turbines -> new Shafted(turbines, now);
+            default -> throw new IllegalStateException("nothing turns its rotors: " + now.supply());
+        };
     }
 
     @Override

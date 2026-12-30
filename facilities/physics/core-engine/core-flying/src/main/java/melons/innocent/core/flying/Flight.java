@@ -74,6 +74,18 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
         return moves.turned().turned(new Spot(0, 1, 0));
     }
 
+    /**
+     * How much of what each blade of its {@code k}th rotor leaves in the air the next one hits, nought to one: going
+     * along and coming down so that the air neither goes down through it nor comes up. Only a large one's is reckoned.
+     */
+    public double slaps(final int k) {
+        if (k > 0 || !(craft.by() instanceof MovedBy.Tilting by)) {
+            return 0;
+        }
+        return new Wash(by.main().fan().reach()).meets(spins.getFirst().lifts(), moves.goes(), moves.turned().turned(by
+                .main().fan().faces()));
+    }
+
     /** How fast its rotors turn, one with another, in turns a minute; where one lifts it, that one. */
     public double rpm() {
         return craft.by() instanceof MovedBy.Tilting ? spins.getFirst().rpm() :

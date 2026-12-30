@@ -15,6 +15,21 @@ record Wash(double reach) {
     private static final double FROM = 0.5;
     private static final double TILL = 1.6;
 
+    /** How fast what it blew down may leave it, in metres a second, and its blades still hit most of that. */
+    private static final double STAYS = 2;
+    /** How fast it goes along at least for that, and from how fast on fully. */
+    private static final double ALONG = 6;
+    private static final double FULLY = 18;
+
+    /** How much of what each blade leaves the next one hits, lifting so and going so, nought to one. */
+    double meets(final double lifts, final Spot goes, final Spot faces) {
+        final double blows = blows(lifts);
+        final double past = goes.minus(faces.times(goes.dot(faces))).length();
+        final double down = Math.sqrt(Math.sqrt(Math.pow(past, 4) / 4 + Math.pow(blows, 4)) - past * past / 2);
+        final double leaves = (down + goes.dot(faces)) / STAYS;
+        return Math.exp(-leaves * leaves) * Math.clamp((past - ALONG) / (FULLY - ALONG), 0, 1);
+    }
+
     /** How fast it blows the air down standing in it, lifting with {@code lifts}. */
     double blows(final double lifts) {
         return Math.sqrt(Math.max(1, lifts) / (2 * Craft.AIR * Math.PI * reach * reach));

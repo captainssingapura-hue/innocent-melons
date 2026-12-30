@@ -1,6 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import melons.innocent.core.driving.Drive;
 import melons.innocent.core.driving.Pulled;
@@ -37,8 +38,8 @@ interface Rotored extends Drive {
     record Turning(Flight now) {
 
         List<RotorFacts> facts() {
-            return now.spins().stream().map(spin -> new RotorFacts(spin.rpm(), Math.abs(spin.lifts()), now.moves()
-                    .goes().length())).toList();
+            return IntStream.range(0, now.spins().size()).mapToObj(k -> new RotorFacts(now.spins().get(k).rpm(), Math
+                    .abs(now.spins().get(k).lifts()), now.moves().goes().length(), now.slaps(k))).toList();
         }
     }
 }

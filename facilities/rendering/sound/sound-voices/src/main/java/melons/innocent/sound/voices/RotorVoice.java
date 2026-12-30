@@ -17,7 +17,9 @@ import melons.innocent.sound.core.Voice;
  *       alike, so there is a little of every turn in it.</li>
  *   <li>The air comes off the blades with a rush, which grows as the third power of how fast the tips go, and comes and
  *       goes as they pass.</li>
- *   <li>Its motor sings, so many times a turn, as hard as it works.</li>
+ *   <li>Its motor or its gears sing, so many times a turn, as hard as it works.</li>
+ *   <li>A large one slaps: a short, hard knock from each blade that hits what the one before it left in the air, or
+ *       whose tip goes nearly as fast as sound.</li>
  * </ul>
  *
  * <p>Several rotors are several such voices added: no two turn quite as fast, so they beat against each other by
@@ -38,8 +40,19 @@ public final class RotorVoice implements Voice<RotorFacts, RotorState> {
     private static final double BEAT = 0.075;
     private static final double RUSH = 0.16;
     private static final double SINGS = 0.006;
-    /** Air going past it so fast makes its beat as strong again. */
-    private static final double SIDE = 30;
+    /** How much stronger air going past from the side makes its beat, for each share of its tips' speed; ever less. */
+    private static final double SIDE = 6.35;
+    private static final double LESS = 2;
+    /** How loud a slap is beside the beat, and how short: the more, the shorter. */
+    private static final double SLAPS = 9;
+    private static final double SHORT = 90;
+    /**
+     * From how fast a tip on a blade slaps by that alone, in metres a second, at how fast as much as it does, and how
+     * much.
+     */
+    private static final double NEAR_SOUND = 280;
+    private static final double AT_SOUND = 320;
+    private static final double CHOPS = 0.25;
     /** How unlike its blades are, a share. */
     private static final double UNLIKE = 0.12;
     private static final double TURN = 2 * StrictMath.PI;
@@ -90,15 +103,19 @@ public final class RotorVoice implements Voice<RotorFacts, RotorState> {
             final double past = was.past() + (now.past() - was.past()) * share;
             round += revs / 60 / rate.samples();
             round -= StrictMath.floor(round);
+            final double slaps = was.slaps() + (now.slaps() - was.slaps()) * share;
             final double tips = revs / 60 * TURN * spec.reach() / TIPS;
+            final double aside = past / Math.max(1, tips * TIPS);
+            final double chops = Math.min(1, slaps + CHOPS * Math.clamp((tips * TIPS + past - NEAR_SOUND) / (AT_SOUND
+                    - NEAR_SOUND), 0, 1));
             final double noise = chance.signed(tick.count(), i, 0);
             final double air = low.band(noise, memory, LOW) + 0.6 * high.band(noise, memory, HIGH);
             final double passing = TURN * spec.blades() * round;
-            samples[i] = (BEAT * pushes * tips * (1 + past / SIDE) * (1 + UNLIKE * StrictMath.sin(TURN * round))
-                    * beat(passing)
+            samples[i] = (BEAT * pushes * tips * (1 + UNLIKE * StrictMath.sin(TURN * round)) * ((1 + SIDE * aside / (1
+                    + LESS * aside)) * beat(passing) + (chops > 0 ? SLAPS * chops * slap(passing) : 0))
                     + RUSH * tips * tips * tips * Math.sqrt(spec.reach() * spec.wide())
                             * (0.65 + 0.35 * StrictMath.cos(passing)) * air
-                    + SINGS * pushes * sung(round)) / spec.far();
+                    + SINGS * spec.loud() * pushes * sung(round)) / spec.far();
         }
         return new Sounded<>(new RotorState(round, memory), new Block(samples));
     }
@@ -116,6 +133,11 @@ public final class RotorVoice implements Voice<RotorFacts, RotorState> {
             now = next;
         }
         return all;
+    }
+
+    /** A knock as each blade goes by: up and down again at once, nothing between. */
+    private double slap(final double passing) {
+        return StrictMath.sqrt(SHORT) * StrictMath.sin(passing) * StrictMath.exp(SHORT * (StrictMath.cos(passing) - 1));
     }
 
     private double sung(final double round) {

@@ -10,6 +10,8 @@ import melons.innocent.powertrain.alone.PowerUnit;
 import melons.innocent.sound.core.Playing;
 import melons.innocent.sound.core.Voice;
 import melons.innocent.sound.voices.EngineFacts;
+import melons.innocent.sound.voices.GasTurbine;
+import melons.innocent.sound.voices.GasTurbineVoice;
 import melons.innocent.sound.voices.RotorFacts;
 import melons.innocent.sound.voices.RotorSpec;
 import melons.innocent.sound.voices.RotorVoice;
@@ -48,6 +50,11 @@ record Voices(Voice<EngineFacts, ?> engine, List<RotorVoice> rotors) {
     /** The engine's of {@code unit}. */
     Voices(final PowerUnit<?> unit) {
         this(unit.engine());
+    }
+
+    /** That of gas turbines. */
+    Voices(final GasTurbine turbines) {
+        this(new GasTurbineVoice(turbines, SEED));
     }
 
     /** That of {@code engine}. */

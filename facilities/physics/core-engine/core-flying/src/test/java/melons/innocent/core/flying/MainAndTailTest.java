@@ -181,6 +181,16 @@ class MainAndTailTest {
         assertTrue(off.over().up() > 0.9);
     }
 
+    /** Coming down as it goes along, its blades come into what they left in the air; standing or cruising, not. */
+    @Test
+    void comingDownAsItGoesItsBladesSlap() {
+        final Flight up = told(up(), UP, 15);
+        final Flight along = told(up, new Asked(0.35, 0, 0, 0), 25);
+        assertTrue(up.slaps(0) < 0.1 && along.slaps(0) < 0.2, () -> up.slaps(0) + ", " + along.slaps(0));
+        assertTrue(told(along, new Asked(0.35, 0, -1, 0), 8).slaps(0) > 0.5, () -> "it slaps "
+                + told(along, new Asked(0.35, 0, -1, 0), 8).slaps(0));
+    }
+
     @Test
     void nearTheGroundItTakesLessToStandInTheAir() {
         final Flight low = told(told(set(), UP, 1.2), NOTHING, 12);

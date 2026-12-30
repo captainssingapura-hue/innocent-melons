@@ -46,6 +46,17 @@ class RotorVoiceTest {
         assertTrue(level(new RotorFacts(1_000, 1_000, 25)) > 1.1 * usual);
     }
 
+    /** Its blades hitting what each other leave, it knocks as each goes by, far over how loud it is between. */
+    @Test
+    void slappingItIsHarderHeard() {
+        final double clear = most(heard(new RotorFacts(1_000, 1_000, 10)));
+        assertTrue(most(heard(new RotorFacts(1_000, 1_000, 10, 1))) > 1.5 * clear);
+    }
+
+    private double most(final double[] samples) {
+        return Arrays.stream(samples).map(Math::abs).max().orElseThrow();
+    }
+
     @Test
     void standingItIsNotHeard() {
         assertEquals(0, level(new RotorFacts()), 1e-9);

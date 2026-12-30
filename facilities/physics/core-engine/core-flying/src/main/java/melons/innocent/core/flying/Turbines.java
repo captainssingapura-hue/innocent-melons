@@ -21,6 +21,8 @@ public record Turbines(Turbine by, int run, double ready, double gives, double f
     private static final double DOWN = 0.4;
     /** Stopped, how quickly what they still give is gone. */
     private static final double GONE = 1.5;
+    /** How they spin faster the more they are ready for. */
+    private static final double SPINS = 0.2;
     /** How much fuel each burns a second only to run, and for each watt it gives. */
     private static final double IDLES = 0.018;
     private static final double BURNS = 6.6e-8;
@@ -38,6 +40,16 @@ public record Turbines(Turbine by, int run, double ready, double gives, double f
     /** Whether any of them runs. */
     public boolean runs() {
         return run > 0 && fuel > 0;
+    }
+
+    /** How fast what spins in them does, of its most: fast already with nothing asked, and long in running down. */
+    public double turns() {
+        return Math.pow(Math.clamp(ready / (by.many() * by.watts()), 0, 1), SPINS);
+    }
+
+    /** How hard they work, of all they can. */
+    public double works() {
+        return Math.clamp(gives / (by.many() * by.watts()), 0, 1);
     }
 
     /** How much fuel they burn a second, in kilograms. */
