@@ -54,17 +54,19 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
                 .filter(told -> !told.equals(fed.helped())).map(fed::helped).orElse(fed);
         final Asked asked = events.stream().filter(Asked.class::isInstance).map(Asked.class::cast).findFirst()
                 .orElseGet(Asked::new);
-        if (before.still() > RESTS * tick.rate() && asked.equals(before.asked()) &&
-                before.craft().rests(before.supply())) {
+        final Controls controls = events.stream().filter(Controls.class::isInstance).map(Controls.class::cast)
+                .findFirst().orElse(before.controls());
+        if (before.still() > RESTS * tick.rate() && asked.equals(before.asked()) && controls.equals(before.controls())
+                && before.craft().rests(before.supply())) {
             // its engine runs on all the same, and charges what is to be charged
             return new Explained<>(before.fed(before.supply().given(0, tick.seconds())), explaining.on() ? new
                     Why.Worked(0, 0, 0, true) : Why.Unsaid.UNSAID);
         }
         final double high = high(before);
         final List<Met> met = new ArrayList<>();
-        Working working = worked(before, asked, high, met, tick.seconds());
+        Working working = worked(before, asked, controls, high, met, tick.seconds());
         for (int again = 0; again < AGAIN && more(before, working, met); again++) {
-            working = worked(before, asked, high, met, tick.seconds());
+            working = worked(before, asked, controls, high, met, tick.seconds());
         }
         return new Explained<>(working.done(), explaining.on() ? new Why.Worked(working.lifts(), working.scraping()
                 .met(), working.scraping().hardest(), false) : Why.Unsaid.UNSAID);
@@ -85,10 +87,10 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
         return !more.isEmpty();
     }
 
-    private Working worked(final Flight before, final Asked asked, final double high, final List<Met> met,
-                           final double seconds) {
+    private Working worked(final Flight before, final Asked asked, final Controls controls, final double high,
+                           final List<Met> met, final double seconds) {
         final int steps = (int) Math.ceil(seconds / SMALL - 1e-9);
-        final Working working = new Working(before, asked, high, met, seconds);
+        final Working working = new Working(before, asked, controls, high, met, seconds);
         for (int step = 0; step < steps; step++) {
             working.step(seconds / steps);
         }

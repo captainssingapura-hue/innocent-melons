@@ -16,7 +16,8 @@
     <description>
         The flying engine: an aircraft from standing to landing, as one body free to go and turn any way, pushed by what
         the air does to each thing on its sheet and kept out of whatever it meets. It knows no ground to take off from
-        and no way of being joined to anything. It begins with what flies by rotors that do not tilt.
+        and no way of being joined to anything. What flies by rotors is flown by a computer; what
+        flies on wings by whoever has its controls.
     </description>
 
     <dependencies>
@@ -36,6 +37,12 @@
         <dependency>
             <groupId>melons.innocent.core</groupId>
             <artifactId>core-air</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- what the air does to wings -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-wing</artifactId>
             <version>${project.version}</version>
         </dependency>
         <!-- the figures it goes by -->

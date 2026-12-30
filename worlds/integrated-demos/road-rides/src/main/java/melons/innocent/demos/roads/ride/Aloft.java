@@ -5,9 +5,10 @@ import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.render.Overlay;
 import melons.innocent.core.driving.Going;
+import melons.innocent.core.step.Event;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Flying;
-import melons.innocent.core.flying.Supply;
+import melons.innocent.core.driving.Machine;
 import melons.innocent.core.flying.Switched;
 import melons.innocent.core.flying.Turbines;
 import melons.innocent.core.flying.Why;
@@ -18,13 +19,15 @@ import melons.innocent.core.step.Explaining;
 import melons.innocent.core.tick.Tick;
 import melons.innocent.vehicles.driven.Generating;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
 /**
- * An aircraft flown, by the flying engine, told by whoever flies it ({@link Flier}). It is set down and known to the
+ * An aircraft flown, by the flying engine, told by whoever flies it ({@link AtControls}). It is set down and known to
+ * the
  * map as what stands on wheels is, as if there were one at each end of what it stands on; no engine moves it by those.
  *
  * @param hand   it
@@ -33,7 +36,7 @@ import java.util.Set;
  * @param flier  who flies it
  * @param why    what the engine that moves it worked out
  */
-record Aloft(InHand hand, Rough stood, Flight now, Flier flier, Why why) implements Underway {
+record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) implements Underway {
 
     private static final double CM = 100;
 
@@ -42,32 +45,25 @@ record Aloft(InHand hand, Rough stood, Flight now, Flier flier, Why why) impleme
 
     /** {@code craft} standing as {@code set}, its rotors stopped. */
     Aloft(final Aircraft craft, final Rough set) {
-        this(new InHand(craft), set, craft.flight(set), new Flier(), Why.Unsaid.UNSAID);
+        this(new InHand(craft), set, craft.flight(set), craft.flier(set), Why.Unsaid.UNSAID);
     }
 
     @Override
     public Aloft stepped(final Step step, final Around around, final Tick tick) {
-        final Flier next = flier.stepped(step, Clock.STEP);
+        final AtControls next = flier.stepped(step, now, Clock.STEP);
+        final List<Event<Machine>> told = new ArrayList<>(next.tells());
+        told.add(new Switched(!step.held().contains(ENGINE_OFF)));
         final Flying flying = new Flying(new Explaining(true));
         final var gone = flying.simulated(now.in(around.round(now.moves(), flying.asks(now.craft().reach()), tick
-                .seconds())), tick, List.of(next.asked(), next.helped(), new
-                        Switched(!step.held().contains(ENGINE_OFF))));
+                .seconds())), tick, told);
         return new Aloft(hand, stood, gone.state(), next, gone.why());
     }
 
     /** Set down, its battery and its tank are full again. */
     @Override
     public Aloft set(final Rough there) {
-        return new Aloft(hand, there, now.set(there.moves(), full(), there.gravity(), there.round()), new Flier(),
-                why);
-    }
-
-    private Supply full() {
-        return switch (now.supply()) {
-            case Generating generating -> new Generating(generating.motor(), generating.by());
-            case Turbines turbines -> new Turbines(turbines.by());
-            default -> now.supply();
-        };
+        final Aircraft craft = (Aircraft) hand.car();
+        return new Aloft(hand, there, craft.flight(there), craft.flier(there), why);
     }
 
     /** What its rotors have their power from, in words. */
@@ -98,7 +94,8 @@ record Aloft(InHand hand, Rough stood, Flight now, Flier flier, Why why) impleme
 
     @Override
     public RoughShown shown(final Underway before, final double blend) {
-        return new RoughShown.Aired(before instanceof Aloft one ? one.now : now, now, blend).shown();
+        return new RoughShown.Aired(before instanceof Aloft one ? one.now : now, now, ((Aircraft) hand.car()).hung(),
+                blend).shown();
     }
 
     @Override
@@ -120,14 +117,14 @@ record Aloft(InHand hand, Rough stood, Flight now, Flier flier, Why why) impleme
     @Override
     public void read(final Pass pass, final Overlay.Over over, final View view, final Optional<Laps> laps,
                      final double high) {
-        new FlightReadout().drawn(pass, over, now, fed(), why, view, high, flier.pad());
+        flier.read(pass, over, new AtControls.Seen(now, fed(), why, view, high));
     }
 
     @Override
     public List<String> said() {
         return List.of(String.format(Locale.ROOT, "%.0f km/h, %+.1f m/s up", now.moves().goes().length() * 3.6, now
                 .moves().goes().up()),
-                String.format(Locale.ROOT, "Rotors at %.0f rpm, taking %.0f of %.0f kW", now.rpm(), now.watts() / 1_000,
+                String.format(Locale.ROOT, "Turned at %.0f rpm, taking %.0f of %.0f kW", now.rpm(), now.watts() / 1_000,
                         now.craft().watts() / 1_000),
                 now.stands() ? "Standing" : "Flying", flier.said(), fed().engine(), fed().battery(), fed().petrol());
     }

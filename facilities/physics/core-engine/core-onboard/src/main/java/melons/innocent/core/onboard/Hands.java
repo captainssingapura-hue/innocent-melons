@@ -1,0 +1,104 @@
+package melons.innocent.core.onboard;
+
+import melons.innocent.core.flying.Controls;
+
+/**
+ * What moves an aeroplane's controls so that it goes as it is wanted to. From how it is to lean and climb it works out
+ * how fast it is to roll and its nose to come up; from that how hard it is to be turned; and from that how far each
+ * control is to be moved, the less the faster the air goes over the surfaces. What each has to be held at for the
+ * aeroplane to go straight on it finds out as it goes ({@link Trims}).
+ *
+ * @param of what it knows of the aeroplane
+ */
+public record Hands(Figures of) {
+
+    private static final double G = 9.81;
+    private static final double AIR = 1.2;
+    /** How quickly it comes to lean as it is to, a second, and how fast it rolls at the most. */
+    private static final double LEANS = 1.3;
+    private static final double ROLLS = 0.45;
+    /** How quickly it comes to climb as it is to, and how fast its nose goes at the most. */
+    private static final double BENDS = 0.9;
+    private static final double NOSES = 0.12;
+    /** How quickly it comes to turn as fast as it is to about each of its ways. */
+    private static final double ROLLING = 6;
+    private static final double PITCHING = 6;
+    private static final double YAWING = 2.5;
+    /** How quickly its nose is brought to where it goes. */
+    private static final double SLIPS = 0.8;
+    /** How quickly it comes to its speed, and how hard it is hurried for that at the most, a second each second. */
+    private static final double HURRIES = 0.3;
+    private static final double HARDEST = 1.5;
+    /** How much of its power pulls it. */
+    private static final double PULLS = 0.78;
+    /** How quickly it finds out where a control is to stand, and the power. */
+    private static final double FINDS = 0.8;
+    private static final double FINDS_POWER = 0.12;
+
+    /**
+     * What they do at a moment.
+     *
+     * @param controls where the controls are to be
+     * @param trims    what has been found out
+     */
+    public record Does(Controls controls, Trims trims) {
+    }
+
+    /** What they do, the aeroplane going as {@code now}, for it to go as {@code wanted}, a step of {@code seconds}. */
+    public Does done(final Wanted wanted, final Readings now, final Trims trims, final double seconds) {
+        final double fast = Math.max(now.speed(), 0.6 * of.speeds().lands());
+        final double hard = 0.5 * AIR * fast * fast;
+        final double roll = roll(wanted, now, hard, fast);
+        final double pitch = pitch(wanted, now, hard, fast);
+        final double yaw = yaw(now, hard, fast);
+        final double power = power(wanted, now);
+        final Trims next = new Trims(found(trims.pitch(), pitch, FINDS * seconds), found(trims.roll(), roll, FINDS / 4
+                * seconds), found(trims.yaw(), yaw, FINDS / 2 * seconds), foundPower(trims.power(), power, (wanted
+                        .speed() - now.speed()) / wanted.speed(), seconds));
+        return new Does(new Controls(over(pitch + next.pitch()), over(roll + next.roll()), over(yaw + next.yaw()), Math
+                .clamp(power + next.power(), 0, 1), wanted.flaps(), 0), next);
+    }
+
+    private double over(final double control) {
+        return Math.clamp(control, -1, 1);
+    }
+
+    private double roll(final Wanted wanted, final Readings now, final double hard, final double fast) {
+        final double rolls = Math.clamp(LEANS * Math.IEEEremainder(wanted.bank() - now.bank(), 2 * Math.PI), -ROLLS,
+                ROLLS);
+        return (of.turning().along() * ROLLING * (rolls - now.rolls()) / hard + of.damps().along() * rolls / fast) / of
+                .gives().along();
+    }
+
+    /** Its nose brought up as fast as bends its way to where it is to climb, and as it has to come up in a bend. */
+    private double pitch(final Wanted wanted, final Readings now, final double hard, final double fast) {
+        final double path = Math.asin(Math.clamp(wanted.climbs() / fast, -0.5, 0.5));
+        final double bends = G / fast * Math.tan(now.bank()) * Math.sin(now.bank());
+        final double noses = Math.clamp(BENDS * (path - now.path()), -NOSES, NOSES) + bends;
+        return (of.turning().across() * PITCHING * (noses - now.noses()) / hard + of.damps().across() * bends / fast)
+                / of.gives().across();
+    }
+
+    /** Its nose brought round as fast as the bend it leans for goes, and to where it goes. */
+    private double yaw(final Readings now, final double hard, final double fast) {
+        final double yaws = G / fast * Math.sin(now.bank()) * Math.cos(now.pitch()) + SLIPS * now.slips();
+        return of.turning().up() * YAWING * (yaws - now.yaws()) / hard / of.gives().up();
+    }
+
+    /** What it takes to climb so and to come to its speed, of all its power, beside what it takes to go on. */
+    private double power(final Wanted wanted, final Readings now) {
+        final double hurries = Math.clamp(HURRIES * (wanted.speed() - now.speed()), -HARDEST, HARDEST);
+        return of.mass() * (G * wanted.climbs() + now.speed() * hurries) / (PULLS * of.watts());
+    }
+
+    private double found(final double trim, final double more, final double share) {
+        return over(trim + share * Math.clamp(more, -0.5, 0.5));
+    }
+
+    /** Not while it can give no more, nor less: that says nothing of what it takes. */
+    private double foundPower(final double trim, final double more, final double slow, final double seconds) {
+        final double all = trim + more;
+        final boolean spent = all > 1 && slow > 0 || all < 0 && slow < 0;
+        return spent ? trim : Math.clamp(trim + FINDS_POWER * Math.clamp(5 * slow, -1, 1) * seconds, 0, 1);
+    }
+}

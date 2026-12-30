@@ -21,10 +21,8 @@ final class Working {
 
     private final Flight before;
     private final Asked asked;
-    private final double high;
-    private final Kept kept;
     private final Body body;
-    private final Lifting lifting;
+    private final Mover mover;
     private final Scraping scraping;
     private final boolean under;
     private boolean stands;
@@ -32,21 +30,25 @@ final class Working {
     private double watts;
 
     /**
-     * As {@code before} left it, told {@code asked}, so {@code high} over what is under it; {@code met} by all
-     * that, for {@code seconds}.
+     * As {@code before} left it, told {@code asked} and flown by {@code controls}, so {@code high} over what is under
+     * it; {@code met} by all that, for {@code seconds}.
      */
-    Working(final Flight before, final Asked asked, final double high, final List<Met> met, final double seconds) {
+    Working(final Flight before, final Asked asked, final Controls controls, final double high, final List<Met> met,
+            final double seconds) {
         this.before = before;
         this.asked = asked;
-        this.high = high;
         this.supply = before.supply();
         this.body = new Body(before.craft().mass(), before.craft().turning(), before.moves());
-        this.lifting = before.craft().lifting(body, before.spins(), high, before.gravity());
         this.scraping = new Scraping(met);
         this.under = met.stream().anyMatch(one -> one.out().up() > UNDER);
-        this.stands = before.stands() && asked.climbs() <= 0;
-        this.kept = stands ? new Kept() : before.helped().keeps(new Moment(before.craft(), before.moves(),
-                before.kept(), high, before.gravity()), asked, seconds);
+        // what is on wings stands only as long as it is seen to
+        this.stands = before.stands() && asked.climbs() <= 0 && !(before.craft().by() instanceof MovedBy.Winged);
+        this.mover = switch (before.craft().by()) {
+            case MovedBy.Winged winged -> new OnWings(before, winged, controls, high);
+            default -> new ByRotors(before, before.craft().lifting(body, before.spins(), high, before.gravity()), stands
+                    ? new Kept() : before.helped().keeps(new Moment(before.craft(), before.moves(), before.kept(), high,
+                            before.gravity()), asked, seconds), high, asked);
+        };
     }
 
     Body body() {
@@ -60,7 +62,8 @@ final class Working {
     /** A step of {@code seconds}. */
     void step(final double seconds) {
         final Spot went = body.goes();
-        lifted(seconds);
+        watts = mover.pushed(body, supply, stands, seconds);
+        supply = supply.given(watts, seconds);
         body.pushed(new Spot(0, -before.gravity() * before.craft().mass(), 0));
         body.pushed(went.times(-0.5 * Craft.AIR * before.craft().drag() * went.length()));
         body.hastened(seconds);
@@ -74,31 +77,20 @@ final class Working {
         stands |= under && scraping.met() > 0 && asked.climbs() <= 0 && body.goes().length() < SETTLES;
     }
 
-    /** Its rotors turned as its computer wants them, as far as there is power for that. */
-    private void lifted(final double seconds) {
-        final Computer.Wants wants = new Computer(before.helped(), lifting, supply).wants(body, new Moment(before
-                .craft(), body.moves(), kept, high, before.gravity()), asked);
-        final double takes = lifting.begun(body, wants, stands, seconds);
-        final double share = Math.min(1, Math.min(before.craft().watts(), supply.most()) / Math.max(1, takes));
-        lifting.turned(body, share, seconds);
-        watts = takes * share;
-        supply = supply.given(watts, seconds);
-    }
-
     /** How hard its rotors lift together, in newtons. */
     double lifts() {
-        return lifting.spins().stream().mapToDouble(Spin::lifts).sum();
+        return mover.spins().stream().mapToDouble(Spin::lifts).sum();
     }
 
     private boolean still() {
-        return body.goes().length() < STILL && body.spins().length() < STILL && lifting.spins().stream().allMatch(spin
-                -> spin .turns() == 0) && asked.equals(before.asked());
+        return body.goes().length() < STILL && body.spins().length() < STILL && mover.spins().stream().allMatch(spin
+                -> spin .turns() == 0) && asked.equals(before.asked()) && mover.controls().equals(before.controls());
     }
 
     /** It as it is now. */
     Flight done() {
-        return new Flight(before.craft(), body.moves(), lifting.spins(), supply, asked,
+        return new Flight(before.craft(), body.moves(), mover.spins(), supply, asked,
                 stands, still() ? before.still() + 1 : 0, watts, before.gravity(), before.round(),
-                before.helped(), kept);
+                before.helped(), mover.kept(), mover.controls());
     }
 }

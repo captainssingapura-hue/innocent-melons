@@ -36,12 +36,7 @@ final class Controls {
     private final Dial asks = new Dial("The car", List.of("Set it upright (R)",
             "To the nearest drivable spot (N)", "Back to the start (B)"));
     private final Dial views = new Dial("Seen (V for the next)", Stream.of(View.values()).map(View::said).toList());
-    private final Dial engine = new Dial("An aircraft's engine", List.of("running", "failed"), 0);
-    private final Dial ground = new Dial("Flown, over the ground", new Help(0, 0, 0).grounds(), 0);
-    private final Dial up = new Dial("Flown, up and down", new Help(0, 0, 0).ups(), 0);
-    private final Dial round = new Dial("Flown, turning", new Help(0, 0, 0).rounds(), 0);
-    private final Dial pad = new Dial("A controller's sticks", List.of("as a drone's: left up, down and round",
-            "as a game's: triggers up and down"), 0);
+    private final AirDials air = new AirDials();
     private final Dial tyre = new Dial("Its tyres", List.of("off-road", "road", "winter"), 0);
     private final AtomicReference<Optional<Reads>> now = new AtomicReference<>(Optional.empty());
     private final Garage garage;
@@ -71,8 +66,8 @@ final class Controls {
 
     /** It as a console shows it. */
     Panel panel() {
-        return new Panel(Stream.concat(vehicle.stream(), Stream.of(asks, views, tyre, engine, ground,
-                up, round, pad)).toList(), this::reads);
+        return new Panel(Stream.of(vehicle.stream(), Stream.of(asks, views, tyre), air.dials().stream()).flatMap(some ->
+                some).toList(), this::reads);
     }
 
     /** What tyres it is on now. */
@@ -87,13 +82,7 @@ final class Controls {
     Step with(final Step step) {
         final Step told = asked(step);
         final Set<String> held = new HashSet<>(told.held());
-        held.addAll(new Help(ground.step(), up.step(), round.step()).held());
-        if (engine.step() > 0) {
-            held.add(Aloft.ENGINE_OFF);
-        }
-        if (pad.step() > 0) {
-            held.add(AirSticks.GAME);
-        }
+        held.addAll(air.held());
         if (tyre.step() > 0) {
             held.add(TYRE + tyre.step());
         }

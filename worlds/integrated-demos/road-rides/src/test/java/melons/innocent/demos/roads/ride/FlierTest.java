@@ -8,6 +8,7 @@ import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.bench.play.Sticks;
 import java.util.List;
 import java.util.Set;
+import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Asked;
 import melons.innocent.core.flying.GroundSpeed;
 import melons.innocent.core.flying.KeepsGoing;
@@ -17,13 +18,15 @@ import org.junit.jupiter.api.Test;
 class FlierTest {
 
     private final Controls controls = new Controls(new Garage(new Aircraft()));
+    /** It minds nothing of how it flies. */
+    private final Flight flying = null;
 
     private Step step(final Set<String> held, final Sticks sticks) {
         return new Step(held, List.of(), 0, 0, false, 0, 0, false, sticks);
     }
 
     private Flier after(final Flier before, final Set<String> held, final Sticks sticks) {
-        return before.stepped(controls.with(step(held, sticks)), 0.1);
+        return before.stepped(controls.with(step(held, sticks)), flying, 0.1);
     }
 
     private void chosen(final String dial, final int option) {

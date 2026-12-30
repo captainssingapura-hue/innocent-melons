@@ -1,6 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.core.flying.Controls;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
@@ -8,6 +9,7 @@ import melons.innocent.core.offroad.Rotor;
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.offroad.Wheel;
 import melons.innocent.core.vehicles.Fan;
+import melons.innocent.core.vehicles.Hung;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,8 +59,9 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
         this(at, middle, turned, wheels, steer, behind, rotor, List.of());
     }
 
-    /** An aircraft {@code blend} of the way on from {@code before} to {@code now}. */
-    record Aired(Flight before, Flight now, double blend) {
+    /** An aircraft {@code blend} of the way on from {@code before} to {@code now}, with what is {@code hung} to it. */
+    record Aired(Flight before, Flight now, List<Hung> hung, double blend) {
+
 
         RoughShown shown() {
             final Blend on = new Blend(blend);
@@ -71,8 +74,20 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
                         on.on(before.spins().get(k) .round(), now.spins().get(k).round()), fan
                                 .reach() * CM));
             }
+            hung.forEach(one -> fans.add(new Fanned(on.vec(one.at()), one.about(), on.on(turned(one, before.controls()),
+                    turned(one, now.controls())), 0)));
             return new RoughShown(on.vec(middle.minus(turned.turned(now.craft().middle()))), on.vec(middle), turned,
                     List.of(), 0, Optional.empty(), Optional.empty(), fans);
+        }
+
+        /** How far something is turned to lift more, its control as {@code controls} have it. */
+        private double turned(final Hung one, final Controls controls) {
+            return one.hinge().turned(switch (one.hinge().by()) {
+                case FLAPS -> controls.flaps();
+                case ROLL -> -one.side() * controls.roll();
+                case PITCH -> -controls.pitch();
+                case YAW -> -controls.yaw();
+            });
         }
     }
 

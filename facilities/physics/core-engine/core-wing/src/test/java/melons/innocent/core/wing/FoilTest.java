@@ -1,0 +1,47 @@
+package melons.innocent.core.wing;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** What the air does to a wing seen cut across, at any angle. */
+class FoilTest {
+
+    private final Foil foil = new Foil(6, Math.toRadians(-3), Math.toRadians(18), 0.009, -0.05);
+    /** A wing eight times as long as it is deep. */
+    private static final double ENDS = 1 / (Math.PI * 8);
+
+    private Foil.Does at(final double degrees, final double turned) {
+        return foil.at(Math.toRadians(degrees), turned, ENDS);
+    }
+
+    @Test
+    void itLiftsMoreTheSteeperTheAirComesTillItStallsAndThenLess() {
+        assertEquals(0, at(-3, 0).lift(), 0.01);
+        assertTrue(at(5, 0).lift() > at(0, 0).lift() + 0.35);
+        assertTrue(at(26, 0).lift() < at(15, 0).lift(), "stalled, it lifts less");
+        assertTrue(at(26, 0).drag() > 2 * at(15, 0).drag(), "and is held back far more");
+    }
+
+    @Test
+    void whatIsHingedToItTurnedDownMakesItLiftMoreAtTheMostAndTurnsItsNoseDown() {
+        double most = 0;
+        double more = 0;
+        for (int degrees = 0; degrees < 40; degrees++) {
+            most = Math.max(most, at(degrees, 0).lift());
+            more = Math.max(more, at(degrees, 0.3).lift());
+        }
+        assertTrue(most > 1.4 && most < 1.8, "at the most " + most);
+        assertTrue(more > most + 0.4, "and " + more);
+        assertTrue(at(4, 0.3).pitch() < at(4, 0).pitch());
+    }
+
+    @Test
+    void flatToTheAirItIsHeldBackAndLiftsNothingWhicheverWayItFalls() {
+        assertEquals(0, at(90, 0).lift(), 0.02);
+        assertTrue(at(90, 0).drag() > 1.5);
+        assertEquals(at(60, 0).drag(), at(-60, 0).drag(), 0.02);
+        assertTrue(at(178, 0).drag() < 0.1, "going backwards it is thin again");
+    }
+}

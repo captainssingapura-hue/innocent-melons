@@ -162,6 +162,26 @@ public sealed interface Carried {
     }
 
     /**
+     * Wings, and propellers that pull it along: an aeroplane. What is hinged to its wings and its tail turns it.
+     *
+     * @param wings      its wings, its tail and its fin
+     * @param propellers each kept at one speed, whatever power it is given
+     * @param speeds     how fast it goes at what
+     * @param flown      how it is flown by whatever keeps it upright
+     * @param fed        what turns them
+     */
+    record OnWings(List<Wing> wings, List<Feathered> propellers, Airspeeds speeds, Flown flown, Turbine fed)
+            implements Carried {
+        public OnWings {
+            wings = List.copyOf(wings);
+            propellers = List.copyOf(propellers);
+            if (wings.stream().allMatch(Wing::behind) || propellers.isEmpty()) {
+                throw new IllegalArgumentException("an aeroplane has wings, and something that pulls it");
+            }
+        }
+    }
+
+    /**
      * Rotors that neither tilt nor lean, each turned faster or slower to keep it upright. It stands on whatever of it
      * is lowest, and does not go along the ground.
      *

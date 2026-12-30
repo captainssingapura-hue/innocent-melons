@@ -1,0 +1,36 @@
+package melons.innocent.core.onboard;
+
+import melons.innocent.core.flying.Craft;
+import melons.innocent.core.flying.MovedBy;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.core.vehicles.Airspeeds;
+import melons.innocent.core.vehicles.Flown;
+
+/**
+ * What a system on board has to know of the aeroplane it flies, once and for all: in metres, kilograms and radians.
+ *
+ * @param mass    how heavy it is
+ * @param turning how hard it is to turn about each of its ways
+ * @param gives   how hard each control all the way over turns it, for each newton a square metre of the air's push
+ * @param damps   how hard the air holds it back from turning, for each radian a metre gone
+ * @param speeds  how fast it goes at what
+ * @param flown   how it is to be flown
+ * @param watts   how much power it has
+ */
+public record Figures(double mass, Spot turning, Spot gives, Spot damps, Airspeeds speeds, Flown flown, double watts) {
+
+    private Figures(final Craft craft, final MovedBy.Winged by) {
+        this(craft.mass(), craft.turning(), by.wings().gives(), by.wings().damps(), by.speeds(), craft.flown(), craft
+                .watts());
+    }
+
+    /** Those of {@code craft}, which is an aeroplane. */
+    public Figures(final Craft craft) {
+        this(craft, (MovedBy.Winged) craft.by());
+    }
+
+    /** Slower than this it does not fly, so much of its flaps down. */
+    double stalls(final double flaps) {
+        return speeds.stalls() + (speeds.lands() - speeds.stalls()) * flaps;
+    }
+}

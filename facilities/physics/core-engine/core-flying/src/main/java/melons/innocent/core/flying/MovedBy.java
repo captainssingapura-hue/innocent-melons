@@ -2,9 +2,11 @@ package melons.innocent.core.flying;
 
 import java.util.List;
 
+import melons.innocent.core.vehicles.Airspeeds;
 import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Fin;
 import melons.innocent.core.vehicles.Hub;
+import melons.innocent.core.wing.Wings;
 
 /** What moves an aircraft through the air, as its engine goes by it: from its middle of mass. */
 public sealed interface MovedBy {
@@ -35,6 +37,19 @@ public sealed interface MovedBy {
 
         public Tilting {
             fins = List.copyOf(fins);
+        }
+    }
+
+    /**
+     * Wings, and propellers that pull it.
+     *
+     * @param wings      them, its tail and its fins, in strips
+     * @param propellers what pulls it
+     * @param speeds     how fast it goes at what
+     */
+    record Winged(Wings wings, List<Feathered> propellers, Airspeeds speeds) implements MovedBy {
+        public Winged {
+            propellers = List.copyOf(propellers);
         }
     }
 

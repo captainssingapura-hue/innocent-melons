@@ -9,7 +9,9 @@ import melons.innocent.core.flying.Craft;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Supply;
 import melons.innocent.core.flying.Turbines;
+import melons.innocent.core.free.Moves;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.motion.Turn;
 import melons.innocent.core.offroad.Build;
 import melons.innocent.core.offroad.Drivetrain;
 import melons.innocent.core.offroad.FromSheet;
@@ -18,7 +20,9 @@ import melons.innocent.core.vehicles.Axle;
 import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Fan;
+import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Handling;
+import melons.innocent.core.vehicles.Hung;
 import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.core.vehicles.Springs;
 import melons.innocent.core.vehicles.Tyre;
@@ -48,6 +52,8 @@ import java.util.Set;
 record Aircraft(Proxy of, Parted parts) implements Driveable {
 
     private static final double CM = 100;
+    /** How high over where it would be set down an aeroplane is begun, in metres. */
+    private static final double OVER = 300;
     /** How thick a wheel would be that it might be set down on, in metres. */
     private static final double SMALL = 0.05;
     /** How many times further off than it is a helicopter's rotor is heard from, for each metre it reaches. */
@@ -103,11 +109,31 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
         return new MockAtWheels(parts.shapes());
     }
 
-    /** It standing as {@code set}, its rotors stopped. */
+    /** It standing as {@code set}, its rotors stopped; an aeroplane, in the air over there, flying straight on. */
     Flight flight(final Rough set) {
         final Craft craft = new melons.innocent.core.flying.FromSheet(sheet()).craft();
-        return new Flight(craft, set.moves().at().minus(set.moves().turned().turned(craft.middle())), set.moves()
-                .turned(), set.gravity(), set.round()).fed(supply());
+        final Flight stands = new Flight(craft, set.moves().at().minus(set.moves().turned().turned(craft.middle())),
+                set.moves() .turned(), set.gravity(), set.round()).fed(supply());
+        return sheet().carried() instanceof Carried.OnWings by ? begun(stands, by) : stands;
+    }
+
+    private Flight begun(final Flight stands, final Carried.OnWings by) {
+        final Spot ahead = new Spot(stands.ahead().across(), 0, stands.ahead().along()).unit();
+        return stands.set(new Moves(stands.moves().at().plus(new Spot(0, OVER, 0)), new Turn(new Spot(0, 1, 0), Math
+                .atan2(ahead.across(), ahead.along())), ahead.times(by.speeds().cruises()), new Spot(0, 0, 0)), stands
+                        .supply(), stands.gravity(), stands.round()).with(new melons.innocent.core.flying.Controls(0, 0,
+                                0, 0.7, 0, 0));
+    }
+
+    /** Whoever flies it, set down or begun as {@code set} is. */
+    AtControls flier(final Rough set) {
+        return sheet().carried() instanceof Carried.OnWings ? new Pilot(flight(set), set.nought().up()) : new Flier();
+    }
+
+    /** What is hinged to it, which is turned as it is flown. */
+    List<Hung> hung() {
+        return sheet().carried() instanceof Carried.OnWings by ? by.wings().stream().flatMap(wing -> wing.hung()
+                .stream()).toList() : List.of();
     }
 
     /** What gives it its power, its engine idling. */
@@ -117,6 +143,7 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
             case Carried.ByMainAndTail by -> new Turbines(by.fed());
             case Carried.ByTandem by -> new Turbines(by.fed());
             case Carried.ByCoaxial by -> new Turbines(by.fed());
+            case Carried.OnWings by -> new Turbines(by.fed());
             default -> throw new IllegalStateException(of.kind().title() + " does not fly");
         };
     }
@@ -164,6 +191,8 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
                     MAIN_TEETH), geared(by.tail().fan(), TAIL_TEETH)));
             case Carried.ByTandem by -> twins();
             case Carried.ByCoaxial by -> twins();
+            case Carried.OnWings by -> new Voices(new GasTurbine()).beside(fans().stream().map(fan -> spec(fan).from(FAR
+                    * fan.reach())).toList());
             default -> new Voices(engine().runs()).beside(fans().stream().map(this::spec).toList());
         };
     }
@@ -188,6 +217,7 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
             case Carried.ByMainAndTail by -> List.of(by.main().fan(), by.tail().fan());
             case Carried.ByTandem by -> List.of(by.front().fan(), by.rear().fan());
             case Carried.ByCoaxial by -> List.of(by.upper().fan(), by.lower().fan());
+            case Carried.OnWings by -> by.propellers().stream().map(Feathered::fan).toList();
             default -> List.of();
         };
     }

@@ -48,16 +48,18 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
                     .turns(), 0, 0));
             case MovedBy.Stacked stacked -> List.of(new Spin(stacked.upper().turns(), 0, 0), new Spin(stacked.lower()
                     .turns(), 0, 0));
+            case MovedBy.Winged winged -> winged.propellers().stream().map(one -> new Spin(one.turns(), 0, 0)).toList();
         };
     }
 
-    /** What moves it, for a tick: it going as {@code body} does, its rotors as {@code spins}. */
+    /** The rotors that lift it, for a tick: it going as {@code body} does, they as {@code spins}. */
     Lifting lifting(final Body body, final List<Spin> spins, final double high, final double pull) {
         return switch (by) {
             case MovedBy.Speeds speeds -> new Several(this, speeds, spins);
             case MovedBy.Tilting tilting -> new MainAndTail(this, tilting, spins, high, pull).going(body);
             case MovedBy.Paired paired -> new Tandem(this, paired, spins, high, pull).going(body);
             case MovedBy.Stacked stacked -> new Coaxial(this, stacked, spins, high, pull).going(body);
+            case MovedBy.Winged winged -> throw new IllegalStateException("no rotor lifts it");
         };
     }
 

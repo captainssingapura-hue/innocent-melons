@@ -42,7 +42,7 @@ record RoughPlacing(AtWheels wheels) {
         it.wheels().forEach(wheel -> each.add(wheels.moved(it.steer(), wheel.rolled())));
         final Function<PartAt, Mat4> body = it.fans().isEmpty() ? it.rotor().map(wheels::spun).orElseGet(() -> wheels
                 .moved(it.steer(), 0)) : wheels.fanned(it.fans());
-        return part -> wheels.middle(part).map(middle -> {
+        return part -> wheels.middle(part).filter(middle -> !it.wheels().isEmpty()).map(middle -> {
             final int nearest = nearest(it.wheels(), middle);
             return new Mat4(new Vec3(0, it.wheels().get(nearest).up(), 0)).times(each.get(nearest).apply(part));
         }).orElseGet(() -> body.apply(part));

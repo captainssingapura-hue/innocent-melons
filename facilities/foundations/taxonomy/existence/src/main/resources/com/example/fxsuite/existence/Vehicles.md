@@ -113,3 +113,8 @@ harder than the other tips it, and their discs tilted aside, each its own way, t
 
 Two large rotors on one shaft, one over the other, turned at one speed opposite ways round, so that neither turns it; one
 lifting harder than the other turns it about, and so, going fast, do its rudders.
+
+## Aeroplane
+
+Wings that lift it as long as it goes fast enough, propellers that pull it along, and a tail that keeps it pointing; what is
+hinged to those turns it. It takes off and lands on wheels.

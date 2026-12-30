@@ -60,7 +60,9 @@ public enum Machine {
     /** What flies on two, one behind the other, and stands on six wheels, its brakes on. */
     CHINOOK("A Chinook helicopter", false, "chinook"),
     /** What flies on two, one over the other, and stands on four wheels, its brakes on. */
-    KA_52("A Ka-52 helicopter", false, "ka-52");
+    KA_52("A Ka-52 helicopter", false, "ka-52"),
+    /** An aeroplane for short strips, one propeller before it, flown by its own system or by hand. */
+    PORTER("A Turbo Porter aeroplane", false, "porter");
 
     private final String called;
     private final boolean roads;

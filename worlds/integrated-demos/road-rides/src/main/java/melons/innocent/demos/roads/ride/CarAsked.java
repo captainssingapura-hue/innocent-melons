@@ -49,6 +49,7 @@ record CarAsked() {
             case "helicopter" -> new Aircraft(new Vehicles.Helicopter());
             case "chinook" -> new Aircraft(new Vehicles.TandemHelicopter());
             case "ka-52" -> new Aircraft(new Vehicles.CoaxialHelicopter());
+            case "porter" -> new Aircraft(new Vehicles.Aeroplane());
             default -> car(asked);
         };
     }

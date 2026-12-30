@@ -49,7 +49,8 @@ public record FromSheet(Sheet sheet, Power power) {
             case Carried.ByMainAndTail by -> tilting(by, middle);
             case Carried.ByTandem by -> paired(by, middle);
             case Carried.ByCoaxial by -> stacked(by, middle);
-            default -> throw new IllegalArgumentException("it does not fly by rotors of a sort there is an engine for");
+            case Carried.OnWings by -> winged(by, middle);
+            default -> throw new IllegalArgumentException("it does not fly by anything there is an engine for");
         };
     }
 
@@ -94,6 +95,15 @@ public record FromSheet(Sheet sheet, Power power) {
                 Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(middle), List.of(upper.fan(), lower.fan()),
                 new MovedBy.Stacked(upper, lower, by.hub(), from(by.fins(), middle), by.rudder()), by.flown(),
                 new Nimble(0.55, 1.4, 2.5, 2), by.fed().limit(), power.drag(), reach(middle));
+    }
+
+    private Craft winged(final Carried.OnWings by, final Spot middle) {
+        final List<Feathered> propellers = by.propellers().stream().map(one -> from(one, middle)).toList();
+        return new Craft(sheet.weight().mass(), middle, turning(by.propellers().stream().map(Feathered::fan).toList(),
+                Set.of(Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(middle), propellers.stream().map(
+                        Feathered::fan).toList(), new MovedBy.Winged(new WingsFromSheet(by.wings(), propellers, middle)
+                                .wings(), propellers, by.speeds()), by.flown(), new Nimble(0.35, 0.5, 1.6, 1.5), by
+                                        .fed().limit(), power.drag(), reach(middle));
     }
 
     private List<Fin> from(final List<Fin> fins, final Spot middle) {
