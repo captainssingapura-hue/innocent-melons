@@ -1,6 +1,10 @@
 package melons.innocent.grounds.roads;
 
 import melons.innocent.core.motion.Spot;
+import melons.innocent.grounds.core.Dug;
+import melons.innocent.grounds.core.Ground;
+import melons.innocent.grounds.core.Heights;
+import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.grounds.works.under.Earthwork;
 import melons.innocent.grounds.works.under.Part;
@@ -81,6 +85,36 @@ class FinenessTest {
         final Strip next = laid(333, 720).undersides(new Fineness()).getFirst();
         assertEquals(0, first.left().getLast().minus(next.left().getFirst()).length(), 1e-6);
         assertEquals(0, first.right().getLast().minus(next.right().getFirst()).length(), 1e-6);
+    }
+
+    @Test
+    void whatIsDugForItIsInFewerPiecesFromAfarAndNowhereHigher() {
+        final Relief hill = new Relief(new Hill(), 200_000, 200_000, 20_000, 2_500);
+        final List<Dug> fine = laid(0, 720).on(hill).dug();
+        final List<Dug> far = laid(0, 720).dug(hill, 25);
+        assertTrue(far.size() < fine.size() / 2, far.size() + " in place of " + fine.size());
+        final Relief near = hill.with(fine);
+        final Relief off = hill.with(far);
+        final Strip bed = told(new Fineness());
+        for (int k = 0; k < bed.left().size(); k++) {
+            final Spot middle = bed.left().get(k).plus(bed.right().get(k)).times(0.5);
+            final double high = near.high(middle.across(), middle.along());
+            final double told = off.high(middle.across(), middle.along());
+            assertTrue(told <= high && told > high - 2 * 25 * HAIR, told + " where it is " + high);
+        }
+    }
+
+    /** Level ground, twenty metres over where the road begins. */
+    private record Hill() implements Heights {
+        @Override
+        public double high(final double across, final double along) {
+            return 12_000;
+        }
+
+        @Override
+        public Ground cover(final double high, final double upward) {
+            return Ground.GRASS;
+        }
     }
 
     @Test

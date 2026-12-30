@@ -140,7 +140,7 @@ public final class Sited {
         this.plots = siting.plots(stands);
         this.worked = worked();
         // whatever each groundwork says itself that it cuts out, and what is dug besides
-        final List<Dug> dug = new ArrayList<>(besides.dug());
+        final List<Dug> dug = new ArrayList<>();
         works().forEach(one -> one.cut().ifPresent(dug::add));
         // and under a building that wants room there, its pit: dug after the levelling, so it is the deeper
         final Map<String, Claim> takes = new HashMap<>(besides.takes());
@@ -148,8 +148,8 @@ public final class Sited {
             dug.addAll(kinded(plot).pits(plot));
             takes.put(plot.work(), kinded(plot).takes(plot));
         });
-        this.relief = natural.with(dug);
-        this.land = new Stacked(relief, new Grounds(takes));
+        this.relief = natural.with(besides.and(dug));
+        this.land = new Stacked(relief, new Grounds(takes), off -> natural.with(besides.and(dug, off)).pads());
     }
 
     private Map<Kind, Kinded> worked() {

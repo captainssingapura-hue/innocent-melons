@@ -2,6 +2,8 @@ package melons.innocent.grounds.roads;
 
 import melons.innocent.core.attributes.Attribute;
 import melons.innocent.core.attributes.Existence;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.grounds.core.Dug;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.grounds.works.Laying;
@@ -132,5 +134,11 @@ public record LaidRoad(Supporting work, List<Of> roads, double datum) implements
      */
     public Stretch on(final Relief natural, final Fineness finely) {
         return laid(finely).on(work, under(new RoadPart()), natural);
+    }
+
+    /** So much lower as it may be off: where it is told so, it may be higher than the road's own underside. */
+    @Override
+    public List<Dug> dug(final Relief natural, final double off) {
+        return laid(new Fineness(off)).dug(work, under(new RoadPart()), natural).from(new Spot(0, off, 0)).lengths();
     }
 }

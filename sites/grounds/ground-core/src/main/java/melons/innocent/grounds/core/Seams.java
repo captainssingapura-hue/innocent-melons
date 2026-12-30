@@ -3,12 +3,14 @@ package melons.innocent.grounds.core;
 import melons.innocent.core.motion.Spot;
 
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntPredicate;
 
 /**
  * A surface in flat pieces wherever something is dug in it, with no seam open: wherever one piece has a corner on the
@@ -22,14 +24,26 @@ record Seams(Surface top) {
 
     /** The pieces of each cell that is cut or has such a corner on its edge, by {@link #key}; of no other. */
     Map<Integer, List<Cell.Part>> cells() {
+        return cells(key -> true);
+    }
+
+    /** The same of those cells alone that are {@code wanted}, by their keys: what is cut in others is not looked at. */
+    Map<Integer, List<Cell.Part>> cells(final IntPredicate wanted) {
         final Map<Integer, List<Cell.Part>> cut = new HashMap<>();
         if (top.pits().isEmpty()) {
             return cut;
         }
         final Lattice rows = top.lattice();
+        final BitSet asked = new BitSet();
         for (int row = 0; row + 1 < rows.rows(); row++) {
             for (int column = 0; column + 1 < rows.columns(); column++) {
-                final List<Cell.Part> pieces = new Cell(top, column, row).pieces();
+                asked.set(key(column, row), wanted.test(key(column, row)));
+            }
+        }
+        for (int row = 0; row + 1 < rows.rows(); row++) {
+            for (int column = 0; column + 1 < rows.columns(); column++) {
+                final List<Cell.Part> pieces = beside(asked, column, row) ? new Cell(top, column, row).pieces()
+                        : List.of();
                 if (!pieces.isEmpty()) {
                     cut.put(key(column, row), pieces);
                 }
@@ -38,13 +52,25 @@ record Seams(Surface top) {
         final Map<Integer, List<Cell.Part>> closed = new HashMap<>();
         for (int row = 0; row + 1 < rows.rows(); row++) {
             for (int column = 0; column + 1 < rows.columns(); column++) {
-                final List<Cell.Part> whole = closed(cut, column, row);
+                final List<Cell.Part> whole = asked.get(key(column, row)) ? closed(cut, column, row) : List.of();
                 if (!whole.isEmpty()) {
                     closed.put(key(column, row), whole);
                 }
             }
         }
         return closed;
+    }
+
+    /** Whether a cell or any of those round it is asked for. */
+    private boolean beside(final BitSet asked, final int column, final int row) {
+        for (int z = Math.max(0, row - 1); z <= Math.min(top.lattice().rows() - 2, row + 1); z++) {
+            for (int x = Math.max(0, column - 1); x <= Math.min(top.lattice().columns() - 2, column + 1); x++) {
+                if (asked.get(key(x, z))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** The pieces of one cell, the very ones {@link #cells} has for it; none, where it has none. */

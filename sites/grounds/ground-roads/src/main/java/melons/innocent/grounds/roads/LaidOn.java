@@ -53,22 +53,30 @@ record LaidOn(Paved kind, List<Existence> parts, double datum) {
         return parts.stream().map(part -> had(worked, part, kind.underside(), as)).toList();
     }
 
+    private Existence under(final Supporting work, final Underworks earth, final Relief natural) {
+        return earth.existence(work.name(), Map.of(earth.stated(), work, earth.supported(), new Supported(parts.stream()
+                .map(Existence::id).toList()), earth.land(), natural, earth.datum(), new Datum(datum)));
+    }
+
+    /** What is dug for it on {@code natural}, in the land's frame, and nothing else of it. */
+    Digs dug(final Supporting work, final Underworks earth, final Relief natural) {
+        final Existence under = under(work, earth, natural);
+        final Resolved worked = worked(earth, under, List.of(new Ask(under.id(), earth.dug()), new Ask(under.id(), earth
+                .bed())));
+        return had(worked, under, earth.dug(), Digs.class).from(new Spot(0, 0, 0).minus(begins(worked, under, earth
+                .bed())));
+    }
+
     /** All of it on {@code natural}, {@code earth} being the kind of groundwork that {@code work} is. */
     Stretch on(final Supporting work, final Underworks earth, final Relief natural) {
-        final Existence under = earth.existence(work.name(), Map.of(earth.stated(), work, earth.supported(),
-                new Supported(parts.stream().map(Existence::id).toList()), earth.land(), natural, earth.datum(),
-                new Datum(datum)));
-        final Map<Attribute, Slot> slots = new HashMap<>(kind.slots());
-        slots.putAll(earth.slots());
-        final List<Existence> all = new ArrayList<>(parts);
-        all.add(under);
+        final Existence under = under(work, earth, natural);
         final List<Ask> asks = new ArrayList<>();
         List.of(earth.bed(), earth.dug(), earth.takes(), earth.solid(), earth.faces()).forEach(one -> asks.add(
                 new Ask(under.id(), one)));
         earth.earth().ifPresent(one -> asks.add(new Ask(under.id(), one)));
         parts.forEach(part -> List.of(kind.top(), kind.solid(), kind.faces()).forEach(one -> asks.add(new Ask(part.id(),
                 one))));
-        final Resolved worked = worked(slots, all, asks);
+        final Resolved worked = worked(earth, under, asks);
         final Spot at = begins(worked, under, earth.bed());
         final Spot back = new Spot(0, 0, 0).minus(at);
         return new Stretch(work.name(), had(worked, under, earth.dug(), Digs.class).from(back)
@@ -97,6 +105,15 @@ record LaidOn(Paved kind, List<Existence> parts, double datum) {
     /** Where the frame of something begins that has {@code surface}, in the land's. */
     private Spot begins(final Resolved worked, final Existence one, final Attribute surface) {
         return ((Begun) had(worked, one, surface, Scalar.class)).begins().minus(new Spot(0, datum, 0));
+    }
+
+    /** What is asked of a groundwork, {@code under}, and of all that lies on it. */
+    private Resolved worked(final Underworks earth, final Existence under, final List<Ask> asks) {
+        final Map<Attribute, Slot> slots = new HashMap<>(kind.slots());
+        slots.putAll(earth.slots());
+        final List<Existence> all = new ArrayList<>(parts);
+        all.add(under);
+        return worked(slots, all, asks);
     }
 
     private Resolved worked(final Map<Attribute, Slot> slots, final List<Existence> all, final List<Ask> asks) {

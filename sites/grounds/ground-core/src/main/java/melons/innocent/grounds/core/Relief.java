@@ -133,7 +133,8 @@ public record Relief(double side, double deep, double tile, double apart, double
         return dug(pads.stream().filter(pad -> pad.over(box)).toList());
     }
 
-    private Relief dug(final List<Dug> all) {
+    /** This land with {@code all} dug in it, and nothing else. */
+    public Relief dug(final List<Dug> all) {
         return new Relief(side, deep, tile, apart, high, reach, scarp, basinOut, basinDeep, valleyWide, valleyHead,
                 soft, all, heights, grown);
     }

@@ -51,15 +51,14 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
         final Leaning faced = new Leaning(land, new Stack(land).corner(at), top);
         final Covering covering = new Covering(faced, level);
         final Seams seams = new Seams(top);
-        final Map<Integer, List<Cell.Part>> cut = seams.cells();
+        final Map<Integer, List<Cell.Part>> cut = seams.cells(key -> inside(covering, key, rows, size));
         for (int row = 0; row + 1 < rows.rows(); row++) {
             for (int column = 0; column + 1 < rows.columns(); column++) {
-                final List<Spot> corners = covering.corners(column, row);
-                final double mean = corners.stream().mapToDouble(Spot::up).average().orElseThrow();
-                if (mean > 0 && mean <= size) {
+                final int key = seams.key(column, row);
+                if (inside(covering, key, rows, size)) {
+                    final List<Spot> corners = covering.corners(column, row);
                     final List<Spot> facings = covering.facings(corners);
                     final Ground cover = covering.cell(corners, facings);
-                    final int key = seams.key(column, row);
                     if (cut.containsKey(key)) {
                         dug(covered, covering, cut.get(key), cover);
                     } else {
@@ -84,6 +83,13 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
         }
         return new Faces(List.of(), covered.entrySet().stream().map(one -> new Sheet(one.getValue(),
                 one.getKey().cover())).toList());
+    }
+
+    /** Whether a cell of the surface is this tile's: so high in the middle as to be in its layer. */
+    private boolean inside(final Covering covering, final int key, final Lattice rows, final double size) {
+        final double mean = covering.corners(key % rows.columns(), key / rows.columns()).stream().mapToDouble(Spot::up)
+                .average().orElseThrow();
+        return mean > 0 && mean <= size;
     }
 
     /**

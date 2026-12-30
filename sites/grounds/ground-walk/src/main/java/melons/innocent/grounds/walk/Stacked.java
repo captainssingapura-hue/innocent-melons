@@ -18,6 +18,7 @@ import melons.innocent.core.scene.Made;
 import melons.innocent.core.scene.Massed;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
+import melons.innocent.grounds.core.Dug;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Stack;
@@ -25,7 +26,6 @@ import melons.innocent.grounds.core.Tile;
 import melons.innocent.grounds.core.TileAt;
 import melons.innocent.grounds.core.growing.GroundBlocks;
 import melons.innocent.grounds.core.growing.Grounds;
-import melons.innocent.grounds.core.growing.Grows;
 import melons.innocent.physics.existences.Askers;
 import melons.innocent.physics.existences.Aspects;
 
@@ -36,8 +36,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.DoubleFunction;
 
 /**
  * Natural land stacked in tiles, as one thing of the scene. A tile is known by where it is in the stack and nothing
@@ -51,13 +51,10 @@ public final class Stacked {
     public static final String LAND = "the land";
     /** What its terrain's trees are called in a scene, where it has any. */
     public static final String TREES = "the trees";
-    /** What the trees on a groundwork's ground are called, after its own name. */
-    private static final String ITS_TREES = ", its trees";
-    /** How far beside its foot any of a tree is met at the most, in centimetres. */
-    private static final double BESIDE = 150;
 
     private final Relief relief;
     private final GroundBlocks ground;
+    private final CutFar cut;
     private final Tile tile = new Tile();
     private final Stack stack;
     private final Plan plan;
@@ -75,11 +72,20 @@ public final class Stacked {
 
     /** A land some of whose ground is groundworks': whose, is as {@code grounds} says. */
     public Stacked(final Relief relief, final Grounds grounds) {
-        this(relief, grounds, List.copyOf(new Stack(relief).tiles()));
+        this(relief, grounds, off -> relief.pads());
     }
 
-    private Stacked(final Relief relief, final Grounds grounds, final List<TileAt> tiles) {
+    /**
+     * The same, {@code dug} saying what is dug in it so many centimetres off itself at most, for the picture of what
+     * is far off.
+     */
+    public Stacked(final Relief relief, final Grounds grounds, final DoubleFunction<List<Dug>> dug) {
+        this(relief, grounds, new CutFar(dug), List.copyOf(new Stack(relief).tiles()));
+    }
+
+    private Stacked(final Relief relief, final Grounds grounds, final CutFar cut, final List<TileAt> tiles) {
         this.relief = relief;
+        this.cut = cut;
         this.ground = new GroundBlocks(relief, grounds);
         this.stack = new Stack(relief);
         this.plan = new Plan(tile.all());
@@ -91,7 +97,7 @@ public final class Stacked {
      * where they were, so nothing is looked for again.
      */
     public Stacked having(final Heights other) {
-        return new Stacked(relief.having(other), ground.grounds(), tiles);
+        return new Stacked(relief.having(other), ground.grounds(), cut, tiles);
     }
 
     /** The blocks of its ground, terrain and groundworks, each of which answers for what grows on its own. */
@@ -105,28 +111,16 @@ public final class Stacked {
      * stopped by what grows on its ground. None, where the land knows none to grow.
      */
     public Map<String, Umbrella> trees() {
-        if (relief.heights().filter(heights -> heights.grows() || heights.woods().isPresent()).isEmpty()) {
-            return Map.of();
-        }
-        final Bounds all = umbrella().bounds();
-        final Map<String, Umbrella> trees = new ConcurrentSkipListMap<>(Map.of(TREES, new TreesInScene(ground
-                .terrain(), all)));
-        ground.grounds().rounds().entrySet().parallelStream().forEach(work -> {
-            final Bounds round = work.getValue();
-            final Grows grows = ground.work(work.getKey());
-            final Spot size = round.most().minus(round.least());
-            final Spot middle = round.middle();
-            if (!grows.standing(middle.across(), middle.along(), Math.max(size.across(), size.along()) / 2).isEmpty()) {
-                trees.put(work.getKey() + ITS_TREES, new TreesInScene(grows, new Bounds(new Spot(round.least().across()
-                        - BESIDE, all.least().up(), round.least().along() - BESIDE), new Spot(round.most().across()
-                                + BESIDE, all.most().up(), round.most().along() + BESIDE))));
-            }
-        });
-        return trees;
+        return new TreesByName(this).all();
     }
 
     public Relief relief() {
         return relief;
+    }
+
+    /** The land as its picture has it far off: what is dug in it told no more finely than is seen from there. */
+    Relief far() {
+        return cut.of(relief);
     }
 
     public Stack stack() {

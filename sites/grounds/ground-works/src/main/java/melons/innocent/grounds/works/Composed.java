@@ -69,7 +69,8 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
 
     private Composed(final Base base, final List<Stretch> stretches) {
         this(stretches, new Sited(base.natural(), base.kinds(), base.composed(), base.lettings(), base.furniture(),
-                new Alongside(stretches)));
+                new Alongside(stretches, off -> base.laid().parallelStream().flatMap(one -> one.dug(base.natural(), off)
+                        .stream()).toList())));
     }
 
     /** Each seen as it is on the land as all of them leave it. */

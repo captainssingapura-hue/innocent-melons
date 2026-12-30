@@ -80,13 +80,13 @@ record Sighted(Stacked land, Optional<Stacked> tops, double step, Clearings clea
 
     /** That land, in tiles as large as the block. */
     Relief shape(final Block block) {
-        final Relief relief = tops.isPresent() && far(block) ? raised(apart(block)) : land.relief();
+        final Relief relief = !far(block) ? land.relief() : tops.isPresent() ? raised(apart(block)) : land.far();
         return block.finer() > 0 ? relief.finer(block.finer()) : relief.blocks(block.times());
     }
 
     /** The land up to its treetops, for a shape whose points are {@code points} apart. */
     private Relief raised(final double points) {
-        final Relief ground = land.relief();
+        final Relief ground = land.far();
         return ground.heights().flatMap(heights -> heights.woods().map(woods -> ground.having(new Treetops(heights,
                 woods, clearings, points)))).orElse(ground);
     }
