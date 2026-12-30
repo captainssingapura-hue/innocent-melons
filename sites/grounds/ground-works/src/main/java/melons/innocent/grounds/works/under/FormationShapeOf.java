@@ -14,9 +14,9 @@ import melons.innocent.grounds.core.Digs;
 import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Slant;
 import melons.innocent.grounds.core.Tops;
 import melons.innocent.grounds.core.growing.Claim;
-import melons.innocent.grounds.core.growing.Part;
 
 import java.util.List;
 
@@ -50,14 +50,18 @@ record FormationShapeOf(Attribute bed, Attribute stated, Attribute land, Attribu
         final List<List<Flat>> earth = surface.sided(sides.banked());
         return switch (which) {
             case DUG -> new Digs(List.of()).of(surface.sided(sides.dug()));
-            case TAKES -> new Claim().and(Part.Is.DUG, surface.sided(sides.dug()).stream().flatMap(List::stream)
-                    .toList()).and(Part.Is.RAISED, earth.stream().flatMap(List::stream).toList());
+            case TAKES -> new Claim().earthwork(surface.flats(), side(surface, sides.dug()), surface.flats(), side(
+                    surface, sides.banked()));
             case BOXES -> new Boxes(solid(earth, work).boxes());
             case SOLID -> solid(earth, work);
             case EARTH -> new Tops(earth.stream().flatMap(List::stream).toList());
-            case FACES -> new Seen((Relief) own.get(2)).of(earth, new Spot(0, ((Datum) own.get(3)).up(), 0).minus(there
-                    .begins()));
+            case FACES -> new Seen((Relief) own.get(2)).of(surface.flats(), side(surface, sides
+                    .banked()), new Spot(0, ((Datum) own.get(3)).up(), 0).minus(there.begins()));
         };
+    }
+
+    private List<Flat> side(final Area surface, final Slant slant) {
+        return surface.sides(slant).stream().flatMap(List::stream).toList();
     }
 
     private Mass solid(final List<List<Flat>> earth, final Formation work) {

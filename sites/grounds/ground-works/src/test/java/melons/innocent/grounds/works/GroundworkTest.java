@@ -150,8 +150,10 @@ class GroundworkTest {
     }
 
     @Test
-    void theGroundUnderTheHouseAndAllThatIsDugRoundItIsTheGroundworksAndNothingGrowsThere() {
+    void theGroundUnderTheHouseAndAllThatIsDugRoundItIsTheGroundworksAndOnlyOnThePitsSidesGrowsAnything() {
         final Grounds grounds = new Composed(piers).blocks().grounds();
+        int floor = 0;
+        int sides = 0;
         for (double x = -3_000; x <= 3_000; x += 200) {
             for (double z = -3_000; z <= 3_000; z += 200) {
                 final double across = plot.site().across() + x;
@@ -161,10 +163,13 @@ class GroundworkTest {
                         < land - 0.1;
                 final Optional<Grounds.Owned> whose = grounds.at(across, along, land);
                 assertEquals(its, whose.isPresent(), x + ", " + z);
-                whose.ifPresent(one -> assertTrue(one.of().equals(plot.work()) && one.left().under() <= one.left()
-                        .up()));
+                whose.ifPresent(one -> assertTrue(one.of().equals(plot.work()) && !one.left().woods() && one.left()
+                        .leans().isPresent() == one.left().under() > one.left().up()));
+                floor += whose.filter(one -> one.left().leans().isEmpty()).isPresent() ? 1 : 0;
+                sides += whose.filter(one -> one.left().leans().isPresent()).isPresent() ? 1 : 0;
             }
         }
+        assertTrue(floor >= 11 * 11 && sides > 0, floor + " of its floor, " + sides + " of its sides");
         assertEquals(Optional.empty(), new Composed(bare).blocks().grounds().at(plot.site().across(), plot.site()
                 .along(), 0), "one with no groundwork takes nothing");
     }

@@ -23,6 +23,10 @@ public record Part(Flat flat, Is is) implements Scalar {
         DUG,
         /** The top of earth banked up or of something built: its own where it is over the land. Nothing grows on it. */
         RAISED,
+        /** A side of what is dug, going up to the land: the groundwork's as that is, and what is low grows on it. */
+        CUT,
+        /** A side of earth banked up, going down to the land: its own as that is, and what is low grows on it. */
+        BANKED,
         /** Earth laid on something built, wherever the land is: deep enough for what grows low, and for no tree. */
         COVERED,
         /** The underside of something over the land, which lies there as it did: what stays under it may grow. */
@@ -33,8 +37,8 @@ public record Part(Flat flat, Is is) implements Scalar {
     Optional<Left> left(final double across, final double along, final double land) {
         final double high = flat.plane().high(across, along);
         final boolean its = switch (is) {
-            case DUG -> high <= land + ON;
-            case RAISED, SPANNED -> high >= land - ON;
+            case DUG, CUT -> high <= land + ON;
+            case RAISED, BANKED, SPANNED -> high >= land - ON;
             case COVERED -> true;
         };
         if (!its) {
@@ -42,6 +46,7 @@ public record Part(Flat flat, Is is) implements Scalar {
         }
         return Optional.of(switch (is) {
             case DUG, RAISED -> new Left(high, high, false);
+            case CUT, BANKED -> new Left(high, Double.POSITIVE_INFINITY, false, Optional.of(flat.plane().facing()));
             case COVERED -> new Left(high, Double.POSITIVE_INFINITY, false);
             case SPANNED -> new Left(land, high, true);
         });

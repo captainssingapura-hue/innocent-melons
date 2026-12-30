@@ -40,6 +40,9 @@ record TakesOf(Attribute anchors, Attribute site, Attribute cut) implements Deri
         final Spot most = block.most();
         final Flat foot = new Flat(List.of(site.onLand(least.across(), least.along()), site.onLand(most.across(), least
                 .along()), site.onLand(most.across(), most.along()), site.onLand(least.across(), most.along())));
-        return new Claim().and(Part.Is.RAISED, List.of(foot)).dug(List.of((Pad) own.get(2)));
+        // the pit's floor, and the four sides that go up from it
+        final List<Flat> pit = ((Pad) own.get(2)).flats();
+        return new Claim().and(Part.Is.RAISED, List.of(foot)).and(Part.Is.DUG, pit.subList(0, 1)).and(Part.Is.CUT, pit
+                .subList(1, pit.size()));
     }
 }

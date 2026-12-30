@@ -41,6 +41,15 @@ public record Claim(List<Part> parts) implements Scalar {
     }
 
     /**
+     * It and an earthwork of a surface with a side to it, dug in where the land is higher and banked up where it is
+     * lower: its surface bears what lies on it, and on its sides grows what is low.
+     */
+    public Claim earthwork(final List<Flat> dug, final List<Flat> cut, final List<Flat> raised,
+                           final List<Flat> banked) {
+        return and(Part.Is.DUG, dug).and(Part.Is.RAISED, raised).and(Part.Is.CUT, cut).and(Part.Is.BANKED, banked);
+    }
+
+    /**
      * The same, of the very pieces among {@code had} that are as its own are: what a groundwork digs and what it banks
      * up it has already, and a land with many has no room for all of it twice.
      */

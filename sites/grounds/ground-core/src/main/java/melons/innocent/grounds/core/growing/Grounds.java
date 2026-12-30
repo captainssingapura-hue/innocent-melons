@@ -7,6 +7,7 @@ import melons.innocent.grounds.core.Flat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -100,8 +101,9 @@ public final class Grounds {
                 });
             }
         }
-        return all.stream().min((one, other) -> Left.LEAST.compare(one.left(), other.left())).map(least -> new Owned(
-                least.of(), all.stream().map(Owned::left).reduce(least.left(), Left::and)));
+        final Comparator<Left> least = Left.least(land);
+        return all.stream().min((one, other) -> least.compare(one.left(), other.left())).map(first -> new Owned(
+                first.of(), all.stream().map(Owned::left).reduce(first.left(), Left::and)));
     }
 
     /**
