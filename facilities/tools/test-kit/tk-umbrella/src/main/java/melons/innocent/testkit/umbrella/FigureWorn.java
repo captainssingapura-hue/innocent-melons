@@ -77,6 +77,11 @@ public final class FigureWorn implements SelfDrawn {
     }
 
     @Override
+    public void readied(final Flier flier) {
+        worn().readied(flier);
+    }
+
+    @Override
     public Vec3 eyes(final Flier flier) {
         return worn().eyes(flier);
     }
