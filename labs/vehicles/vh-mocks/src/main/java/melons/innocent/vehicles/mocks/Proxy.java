@@ -5,6 +5,7 @@ import com.example.fxsuite.taxonomy.Leaf;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Sheet;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -27,6 +28,11 @@ public record Proxy(Leaf<?> kind, Sheet sheet, Optional<InIt> engine, Spot eyes)
     /** What is usual of {@code kind}; refused, of what nobody sits in to drive or fly it. */
     public Proxy(final Leaf<?> kind) {
         this(kind, new Sheets().of(kind), new Engines().of(kind), new Seats().of(kind).orElseThrow());
+    }
+
+    /** What of it is let down or up, about a hinge, the same way about as its mock has it. */
+    public List<Gate> gates() {
+        return new Holds.Of(sheet).gates();
     }
 
     /** Its mock. */

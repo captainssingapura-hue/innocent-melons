@@ -30,9 +30,10 @@ import melons.innocent.core.step.Event;
  * @param set     what its autopilot was set to in the console
  * @param ground  how high what it was begun over lies, in metres
  * @param strips  what there is to land on
+ * @param ramp    what is let down behind, if it has that
  */
-record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double ground, Strips strips) implements
-        AtControls {
+record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double ground, Strips strips,
+             Optional<Ramp> ramp) implements AtControls {
 
     /**
      * What a step presses for the autopilot to have it: a key, and a controller's button; and having it, where there
@@ -49,12 +50,22 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
 
     /** It begun as {@code now}, over what lies so high, with those {@code strips} there. */
     Pilot(final Flight now, final double ground, final Strips strips) {
-        this(new Onboard(now), new AirKeys(), false, new Settings(Set.of()), ground, strips);
+        this(new Onboard(now), new AirKeys(), false, new Settings(Set.of()), ground, strips, Optional.empty());
     }
 
     /** Where there is nothing to land on. */
     Pilot(final Flight now, final double ground) {
         this(now, ground, new Strips());
+    }
+
+    /** The same, in one that has a ramp, shut. */
+    Pilot ramped() {
+        return new Pilot(onboard, keys, pad, set, ground, strips, Optional.of(new Ramp()));
+    }
+
+    @Override
+    public double open() {
+        return ramp.map(Ramp::open).orElse(0.0);
     }
 
     @Override
@@ -70,7 +81,8 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
         final Onboard told = told(route, asked, reads, given(step));
         final boolean gives = route.isPresent() || given(step) || asked.moved(set);
         final By by = !gives && (held || sticks.touched()) ? byHand(step, padded) : told.by();
-        return new Pilot(told.stepped(by, moved, reads, seconds), typed, padded, asked, ground, strips);
+        return new Pilot(told.stepped(by, moved, reads, seconds), typed, padded, asked, ground, strips,
+                ramp.map(one -> one.stepped(step, now, seconds)));
     }
 
     /** What is on board, sent somewhere, set, or given back what flies it; else as it is. */

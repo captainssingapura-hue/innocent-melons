@@ -28,6 +28,11 @@ interface AtControls {
         return false;
     }
 
+    /** How far what of it opens behind is let down, from nought to one. */
+    default double open() {
+        return 0;
+    }
+
     /** Who that is, in words, and what they are about. */
     String said();
 

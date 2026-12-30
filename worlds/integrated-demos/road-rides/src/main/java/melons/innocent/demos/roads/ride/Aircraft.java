@@ -173,9 +173,18 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
 
     /** Whoever flies it, set down or begun as {@code set} is. */
     AtControls flier(final Rough set) {
-        return sheet().carried() instanceof Carried.OnWings ? new Pilot(flight(set), strips.nearest(set
-                .nought()).map(way -> way.from().up()).orElse(set.nought().up()), strips) : new Flier(set.nought(),
-                        strips);
+        if (!(sheet().carried() instanceof Carried.OnWings)) {
+            return new Flier(set.nought(), strips);
+        }
+        final Pilot pilot = new Pilot(flight(set), strips.nearest(set.nought()).map(way -> way.from().up()).orElse(set
+                .nought().up()), strips);
+        return of.gates().isEmpty() ? pilot : pilot.ramped();
+    }
+
+    /** What of it is let down or up, so far {@code open}. */
+    List<RoughShown.Fanned> let(final double open) {
+        return of.gates().stream().map(gate -> new RoughShown.Fanned(new Vec3(gate.at().across(), gate.at().up(), gate
+                .at().along()).times(CM), new Spot(1, 0, 0), -open * gate.opens(), 0)).toList();
     }
 
     /** What is hinged to it, which is turned as it is flown. */
@@ -312,8 +321,8 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
 
     @Override
     public double followed() {
-        return Math.max(5 - sheet().least().along() + sheet().most().up(), 1.1 * (sheet().most().along() - sheet().least()
-                .along())) * CM;
+        return Math.max(5 - sheet().least().along() + sheet().most().up(), 1.1 * (sheet().most().along() -
+                sheet().least() .along())) * CM;
     }
 
     @Override

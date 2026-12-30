@@ -73,9 +73,10 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
         this(at, middle, turned, wheels, steer, behind, List.of(), Optional.empty());
     }
 
-    /** An aircraft {@code blend} of the way on from {@code before} to {@code now}, with what is {@code hung} to it. */
-    record Aired(Flight before, Flight now, List<Hung> hung, double blend) {
-
+    /** An aircraft {@code blend} of the way on from {@code before} to {@code now}, with what is {@code hung} to it,
+     * and what
+     * is {@code let} down. */
+    record Aired(Flight before, Flight now, List<Hung> hung, List<Fanned> let, double blend) {
 
         /** How far from its hub a propeller that swivels about that is seen to, in metres. */
         private static final double ASIDE = 0.2;
@@ -84,7 +85,7 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
             final Blend on = new Blend(blend);
             final Turn turned = on.turned(before.moves().turned(), now.moves().turned());
             final Spot middle = before.moves().at().plus(now.moves().at().minus(before.moves().at()).times(blend));
-            final List<Fanned> fans = new ArrayList<>();
+            final List<Fanned> fans = new ArrayList<>(let);
             for (int k = 0; k < now.spins().size(); k++) {
                 final Optional<Fanned> pod = pod(k, on);
                 final Fan fan = standing(k);
