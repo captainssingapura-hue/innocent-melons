@@ -86,8 +86,8 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
 
     /** From where it is to where that is set to; nothing, where there are no strips. */
     private Optional<Route> route(final Settings asked, final Readings reads) {
-        return strips.route(reads.at(), asked.to(), ground + asked.high(HIGH), asked.speed(onboard.of().speeds()
-                .cruises()));
+        return strips.route(reads.at(), asked.to(), ground + asked.high(HIGH), asked.speed(onboard.of()
+                .near()));
     }
 
     /** Whether the autopilot, or a flight that is over, is told once more to have it. */

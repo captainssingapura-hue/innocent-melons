@@ -66,7 +66,7 @@ class WholeFlightTest {
     @Test
     void itFliesAWholeFlightAndStandsOnTheStripAgain() {
         final Flight now = flownWhole(standing(9, 140));
-        assertEquals(EnumSet.allOf(Phase.class), come);
+        assertEquals(EnumSet.complementOf(EnumSet.of(Phase.STOPS)), come);
         final Readings reads = new Readings(now);
         assertEquals(0, strip.way(true).beside(reads.at()), 1, "on its middle line");
         assertTrue(strip.way(true).beyond(reads.at()) > 0 && strip.way(true).beyond(reads.at()) < 450, () ->
@@ -82,6 +82,24 @@ class WholeFlightTest {
             now = stepped(now, By.WHOLE, new Moved(), k);
         }
         return now;
+    }
+
+    @Test
+    void thrownOffItsLineAsItRunsItGivesUpTakingOffAndStops() {
+        Flight now = held(standing(), new Moved(), 1);
+        onboard = onboard.sent(new Route(strip.way(true), strip.way(true), 160, 50), new Readings(now));
+        int step = 0;
+        while (now.moves().goes().length() < 12) {
+            now = stepped(now, By.WHOLE, new Moved(), step++);
+        }
+        final Moves was = now.moves();
+        now = now.set(new Moves(was.at().plus(new Spot(8, 0, 0)), was.turned(), was.goes(), was.spins()), now.supply(),
+                9.81, now.round());
+        for (int k = 0; k < 40 * RATE && !come.contains(Phase.STANDS); k++) {
+            now = stepped(now, By.WHOLE, new Moved(), step++);
+        }
+        assertTrue(come.contains(Phase.STOPS) && !come.contains(Phase.CLIMBS), come::toString);
+        assertEquals(0, now.moves().goes().length(), 0.2);
     }
 
     /** Fifteen knots straight across the strip. */

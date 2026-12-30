@@ -12,6 +12,8 @@ public enum Phase {
     LIFTS("Lifting off"),
     /** Straight on from the strip, till it is high enough to turn. */
     CLIMBS("Climbing out"),
+    /** Off its line as it ran, an engine failed or the wind too strong: braked, and not taken off. */
+    STOPS("Take-off given up"),
     /** On its way, as high as it is to go. */
     GOES("On its way"),
     /** Coming down on its way. */

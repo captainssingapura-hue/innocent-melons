@@ -66,7 +66,9 @@ public enum Machine {
     /** One with an engine on each wing, which flies on with one. */
     TWIN_OTTER("A Twin Otter aeroplane", false, "twin-otter"),
     /** One flown any way up. */
-    AEROBATIC("An aerobatic aeroplane", false, "aerobatic");
+    AEROBATIC("An aerobatic aeroplane", false, "aerobatic"),
+    /** One with four engines, which carries vehicles. */
+    HERCULES("A Hercules aeroplane", false, "hercules");
 
     private final String called;
     private final boolean roads;

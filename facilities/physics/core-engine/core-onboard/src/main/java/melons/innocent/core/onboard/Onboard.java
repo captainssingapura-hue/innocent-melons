@@ -139,13 +139,13 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
 
     /** Whether it is being brought down onto the ground: told to go down near it, or let go as it is about to touch. */
     private boolean lands(final Moved moved, final Readings now) {
-        return moved.pitch() < 0 || moved.pitch() == 0 && controls.power() < IDLES && new Softly().touches(now.under()
-                .far());
+        return moved.pitch() < 0 || moved.pitch() == 0 && controls.power() < IDLES && new
+                Softly(now.speed()).touches(now.under() .far());
     }
 
     /** {@code wants}, but let down softly, its power off, and touching the way it goes over the ground. */
     private Wanted landing(final Wanted wants, final Moved moved, final Readings now) {
-        final Softly softly = new Softly();
+        final Softly softly = new Softly(now.speed());
         final double far = now.under().far();
         final double least = softly.climbs(far, now.under().rises(), now.climbs());
         if (moved.pitch() < 0 && wants.climbs() > least) {
@@ -191,7 +191,7 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
         final double flaps = autopilot.flaps(now.speed());
         final Wanted wants = new Wanted(moved.roll() == 0 && Math.abs(leans) < LEVEL ? 0 : leans,
                 Math.max(autopilot.kept( Math.clamp(rises, -2.5 * of.flown().sinks(), 1.5 * of.flown().climbs()),
-                        now.speed(), now, flaps), rises < 0 ? new Softly().climbs(now.under().far(),
+                        now.speed(), now, flaps), rises < 0 ? new Softly(now.speed()).climbs(now.under().far(),
                                 now.under().rises(), now.climbs())
                         : Double.NEGATIVE_INFINITY), now.speed(), flaps);
         final Onboard flown = flown(By.EASED, new Held(now.heading(), now.high(), within(now.speed())), wants, false,

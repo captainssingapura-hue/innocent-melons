@@ -46,6 +46,7 @@ public record Manager(Figures of) {
     private static final double SINKS = Math.toRadians(4);
     private static final double LEVELS = 300;
     private static final double SLOWS = 1_200;
+    private static final double SLOWED = 0.6;
     /** How far ahead it looks for coming back to its way, in seconds, and how quickly it turns for that. */
     private static final double COMES = 5;
     private static final double TURNED = 0.6;
@@ -61,6 +62,8 @@ public record Manager(Figures of) {
     /** How hard it is braked as it rolls out, and how slowly it goes to be standing. */
     private static final double BRAKES = 0.6;
     private static final double STILL = 0.15;
+    /** How quickly it surely loses its speed, braked as hard, in metres a second each second. */
+    private static final double STOPPED = 2.6;
 
     /**
      * What it does at a moment.
@@ -79,8 +82,8 @@ public record Manager(Figures of) {
         final Held held = held(journey, now);
         final Hands hands = new Hands(of);
         final Hands.Does does = switch (journey.phase()) {
-            case TAXIES, LINES_UP, RUNS, LIFTS, ROLLS_OUT, STANDS -> hands.rolled(rolling(journey, now), now, trims,
-                    seconds);
+            case TAXIES, LINES_UP, RUNS, LIFTS, STOPS, ROLLS_OUT, STANDS -> hands.rolled(rolling(journey, now), now,
+                    trims, seconds);
             case CLIMBS, GOES, SINKS, COMES_IN, FLARES -> hands.done(wanted(journey, held, now), now, trims, seconds);
         };
         return new Does(journey, held, journey.phase() == Phase.FLARES ? idle(does.controls(), journey) : does
@@ -101,18 +104,26 @@ public record Manager(Figures of) {
         return switch (was.phase()) {
             case TAXIES -> taxies(was, now);
             case LINES_UP -> was.since() > COMES_UP ? was.next(Phase.RUNS) : was;
-            case RUNS -> now.speed() > lifts ? was.next(Phase.LIFTS) : was;
+            case RUNS -> now.rolling() && Math.abs(from.beside(now.at())) > NEAR && stops(from, now) ?
+                    was.next(Phase.STOPS) : now.speed() > lifts || !now.rolling() && now.speed() > of.speeds().lands()
+                            ? was.next(Phase.LIFTS) : was;
+            case STOPS -> now.over() < STILL ? was.next(Phase.STANDS) : was;
             case LIFTS -> now.high() > from.high(from.beyond(now.at())) + LEFT ? was.next(Phase.CLIMBS) : was;
             case CLIMBS -> now.high() > left(was).to().up() + TURNS ? was.next(Phase.GOES).along(path(was.route(), now))
                     : was;
             case GOES, SINKS -> along(was, now);
             case COMES_IN -> over(to, now) < DECIDES && over(to, now) > DECIDES / 2 && Math.abs(to.beside(now.at()))
-                    > NEAR ? was.round() : over(to, now) < Math.max(3, -now.climbs() * FLARES) ? was.next(Phase.FLARES)
-                            : was;
+                    > NEAR ? was.round() : over(to, now) < Math.max(3, -now.climbs() * new
+                            Softly(now.speed()).from(FLARES)) ? was.next(Phase.FLARES) : was;
             case FLARES -> now.rolling() ? was.next(Phase.ROLLS_OUT) : was;
             case ROLLS_OUT -> now.over() < STILL ? was.next(Phase.STANDS) : was;
             case STANDS -> was;
         };
+    }
+
+    /** Whether it can still be braked to a stand before the strip ends. */
+    private boolean stops(final Airstrip.Way from, final Readings now) {
+        return from.beyond(now.at()) + now.over() * now.over() / 2 / STOPPED < from.far();
     }
 
     /** To the end of the strip, unless it stands there. */
@@ -174,12 +185,17 @@ public record Manager(Figures of) {
         final Route route = journey.route();
         final double in = NEARS * of.speeds().lands();
         return switch (journey.phase()) {
-            case TAXIES, LINES_UP, RUNS, LIFTS, CLIMBS -> new Held(left(journey).heading(), route.high(),
+            case TAXIES, LINES_UP, RUNS, LIFTS, STOPS, CLIMBS -> new Held(left(journey).heading(), route.high(),
                     of.speeds().climbs());
             case GOES, SINKS -> new Held(way(journey, now), high(journey, now), journey.path().orElseThrow().left(now
-                    .at()) < SLOWS ? 1.15 * in : route.speed());
+                    .at()) < slows(route.speed(), 1.15 * in) ? 1.15 * in : route.speed());
             case COMES_IN, FLARES, ROLLS_OUT, STANDS -> new Held(route.to().heading(), slope(route.to(), now), in);
         };
+    }
+
+    /** How far before the way in it begins to go slower, as fast as it goes: no harder than the air alone slows it. */
+    private double slows(final double fast, final double to) {
+        return Math.max(SLOWS, (fast * fast - to * to) / 2 / SLOWED);
     }
 
     private double way(final Journey journey, final Readings now) {
@@ -195,10 +211,11 @@ public record Manager(Figures of) {
             case GOES, SINKS -> autopilot.wanted(held, now, journey.path().orElseThrow().turns(now, COMES * now.speed(),
                     TURNED));
             case COMES_IN -> autopilot.wanted(held, now, turns(journey.route().to(), now)).rising(-now.over() * Math
-                    .tan(journey.route().to().use().glides()) + BACK * (held.high() - now.high()), 1);
+                    .tan(journey.route().to().use().glides()) + BACK * (held.high() - now.high()), autopilot.flaps(now
+                            .speed()));
             case FLARES -> {
                 final double far = over(journey.route().to(), now);
-                final Softly softly = new Softly();
+                final Softly softly = new Softly(now.speed());
                 yield softly.pointed(autopilot.wanted(held, now, turns(journey.route().to(), now)).rising(softly.climbs(
                         far, slopes(journey, now), now.climbs()), 1), far, journey.route().to().heading());
             }
@@ -245,6 +262,7 @@ public record Manager(Figures of) {
             case LIFTS -> new Rolling(Math.max(LIFTS, of.stands()), turns, 1, FLAPS, 0);
             case ROLLS_OUT -> new Rolling(now.speed() > of.speeds().lands() ? level : of.stands(), turns, 0, 1, BRAKES
                     * Math.min(1, journey.since()));
+            case STOPS -> new Rolling(level, turns, 0, 0, BRAKES);
             default -> new Rolling(of.stands(), 0, 0, 0, 1);
         };
     }

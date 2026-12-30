@@ -108,6 +108,14 @@ public enum Design {
             return proxy(new Vehicles.Aeroplane(), new Tumbling().aerobatic(), UsualUnit.AEROBATIC, new Spot(0, 1.2,
                     1.35), new Spot(0, 1.68, -1.2));
         }
+    },
+    /** An aeroplane that carries vehicles. */
+    FREIGHTER("Hercules", "Four engines over a hold that vehicles are driven into, for rough strips.") {
+        @Override
+        public Proxy proxy() {
+            return new Proxy(new Vehicles.Aeroplane(), new FourWinged().freighter(), Optional.empty(), new Spot(-0.62,
+                    3.72, 9.05));
+        }
     };
 
     private final String title;

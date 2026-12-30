@@ -23,6 +23,13 @@ import melons.innocent.core.vehicles.Flown;
 public record Figures(double mass, Spot turning, Spot gives, Spot damps, Airspeeds speeds, Flown flown, double watts,
                       double stands, double wheels, double bears) {
 
+    private static final double G = 9.81;
+    /** How wide a turn there is room for, in metres, how much of what it leans at the most it leans in it, and how many
+     * times as fast as it stalls it goes at the least. */
+    private static final double ROUND = 1_500;
+    private static final double LEANS = 0.8;
+    private static final double FLIES = 1.35;
+
     private Figures(final Craft craft, final MovedBy.Winged by) {
         this(craft.mass(), craft.turning(), by.wings().gives(), by.wings().damps(), by.speeds(), craft.flown(), craft
                 .watts(), new Stance(craft).pitch(), new Stance(craft).wheels(), by.bears());
@@ -36,5 +43,12 @@ public record Figures(double mass, Spot turning, Spot gives, Spot damps, Airspee
     /** Slower than this it does not fly, so much of its flaps down. */
     public double stalls(final double flaps) {
         return speeds.stalls() + (speeds.lands() - speeds.stalls()) * flaps;
+    }
+
+    /** How fast it flies from strip to strip near them: as fast as it cruises, but no faster than lets it turn there.
+     * */
+    public double near() {
+        return Math.min(speeds.cruises(), Math.max(FLIES * speeds.stalls(), Math.sqrt(ROUND * G * Math.tan(LEANS * flown
+                .banks()))));
     }
 }

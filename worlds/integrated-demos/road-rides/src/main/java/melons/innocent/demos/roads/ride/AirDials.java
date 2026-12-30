@@ -14,7 +14,7 @@ import com.example.fxsuite.vulkan.bench.Dial;
 final class AirDials {
 
     private final Dial engine = new Dial("An aircraft's engines", List.of("running", "failed",
-            "the left or first failed", "the right or second failed"), 0);
+            "the first from the left failed", "the second failed", "the third failed", "the fourth failed"), 0);
     private final Dial ground = new Dial("Flown, over the ground", new Help(0, 0, 0).grounds(), 0);
     private final Dial up = new Dial("Flown, up and down", new Help(0, 0, 0).ups(), 0);
     private final Dial round = new Dial("Flown, turning", new Help(0, 0, 0).rounds(), 0);
