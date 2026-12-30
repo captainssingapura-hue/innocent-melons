@@ -84,6 +84,21 @@ class PlantMockTest {
     }
 
     @Test
+    void aTreesTrunkGoesOnIntoItsCrownAtAnyTimeOfTheYear() {
+        for (final Growing plant : Growing.values()) {
+            for (final InLeaf leaf : InLeaf.values()) {
+                if (plant.tree()) {
+                    final List<PlantMock.Part> parts = new PlantMock(new Guise(plant, new Look(leaf, false)).sheet())
+                            .near();
+                    final double into = most(parts.subList(0, 1), Vec3::y) + most(parts.subList(1, 2), point -> -point
+                            .y());
+                    assertTrue(into > 5, plant + " " + leaf + ": its crown begins " + -into + " over its trunk");
+                }
+            }
+        }
+    }
+
+    @Test
     void aTreeIsRunIntoAndNothingElseIs() {
         for (final Growing plant : Growing.values()) {
             assertEquals(plant.tree(), new PlantMock(plant.sheet()).solid().isPresent(), plant.title());

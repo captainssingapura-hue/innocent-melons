@@ -12,7 +12,7 @@ import java.util.List;
 record Broad(Vec3 bark) {
 
     Crown.Boughs bare() {
-        return new Crown.Boughs(350, 1_300, List.of(new Crown.Whorl(5, 340, 370, 760, 18, 2), new Crown.Whorl(4, 520,
+        return new Crown.Boughs(450, 1_300, List.of(new Crown.Whorl(5, 440, 370, 760, 18, 2), new Crown.Whorl(4, 520,
                 270, 1_060, 15, 2), new Crown.Whorl(3, 760, 140, 1_220, 11, 1)), bark);
     }
 }

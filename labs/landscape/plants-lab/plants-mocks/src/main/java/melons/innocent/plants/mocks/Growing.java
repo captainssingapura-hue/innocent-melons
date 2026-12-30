@@ -26,12 +26,12 @@ import java.util.stream.Stream;
 public enum Growing {
 
     BROADLEAF(new Plants.Tree(), "Broadleaf", "A tree in full leaf, of no species in particular.",
-            new Standing(new Trunk(350, 28, 800, new Vec3(0.34, 0.26, 0.18)), new Crown.Round(800, 400, 500,
+            new Standing(new Trunk(450, 28, 800, new Vec3(0.34, 0.26, 0.18)), new Crown.Round(800, 400, 500,
                     new Vec3(0.20, 0.42, 0.16))), new Shedding(new Leafing(110, 260, 100, 340),
                     new Vec3(0.42, 0.58, 0.22), new Vec3(0.62, 0.42, 0.14),
                     new Broad(new Vec3(0.34, 0.27, 0.21)).bare())),
     PALE_BROADLEAF(new Plants.Tree(), "Pale broadleaf", "The same, its leaves paler.",
-            new Standing(new Trunk(350, 28, 800, new Vec3(0.34, 0.26, 0.18)), new Crown.Round(800, 400, 500,
+            new Standing(new Trunk(450, 28, 800, new Vec3(0.34, 0.26, 0.18)), new Crown.Round(800, 400, 500,
                     new Vec3(0.36, 0.52, 0.18))), new Shedding(new Leafing(80, 220, 70, 300),
                     new Vec3(0.50, 0.64, 0.28), new Vec3(0.78, 0.62, 0.18),
                     new Broad(new Vec3(0.46, 0.39, 0.32)).bare())),
