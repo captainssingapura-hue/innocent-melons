@@ -26,7 +26,10 @@ import java.util.List;
 record Turning(double speed, Lanes lanes) implements Scalar {
 
     private static final double WIDEST = 1e8;
+    /** How tight a curve may be that is driven, in centimetres; and one on foot, up to how many km/h. */
     private static final double TIGHTEST = 500;
+    private static final double ON_FOOT = 220;
+    private static final double WALKED = 7;
     private static final int HALVED = 60;
     /** How much longer it is eased than it must be. */
     private static final double EASY = 1.02;
@@ -67,7 +70,7 @@ record Turning(double speed, Lanes lanes) implements Scalar {
     /** How far round a curve can go at the most that begins no further than {@code room} from its corner. */
     double widest(final double turn, final double room) {
         final double all = StrictMath.toRadians(Math.abs(turn));
-        double low = TIGHTEST;
+        double low = speed > WALKED ? TIGHTEST : ON_FOOT;
         double high = WIDEST;
         for (int k = 0; k < HALVED; k++) {
             final double middle = StrictMath.sqrt(low * high);

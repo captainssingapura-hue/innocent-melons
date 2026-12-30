@@ -37,10 +37,10 @@ import java.util.stream.Stream;
  * @param land     the land as it lies
  * @param datum    how high over the sea the land's height of nothing is, in centimetres
  * @param surfaced what a road of a class is surfaced with, where that is not asphalt
- * @param banked   how high over the land they are banked up at most, before a bridge carries them, in metres
+ * @param moved    how much earth is moved for them
  */
 public record RoadGroundworks(RoadMap map, Dressing usual, Relief land, double datum,
-                              Map<Requirement, Surfacing> surfaced, double banked) {
+                              Map<Requirement, Surfacing> surfaced, Moved moved) {
 
     /** A round tunnel: how wide from its middle, how high that is, how thick its concrete, and its box's roof. */
     private static final double WIDE = 5;
@@ -53,10 +53,10 @@ public record RoadGroundworks(RoadMap map, Dressing usual, Relief land, double d
         surfaced = Map.copyOf(surfaced);
     }
 
-    /** Banked up no higher than any road is. */
+    /** With as much earth moved as for any road. */
     public RoadGroundworks(final RoadMap map, final Dressing usual, final Relief land, final double datum,
                            final Map<Requirement, Surfacing> surfaced) {
-        this(map, usual, land, datum, surfaced, Divided.BANKED);
+        this(map, usual, land, datum, surfaced, new Moved());
     }
 
     /** For roads all of asphalt. */
@@ -77,10 +77,10 @@ public record RoadGroundworks(RoadMap map, Dressing usual, Relief land, double d
 
     /** What of the roads is so deep in the land that it goes under that, whatever else there is. */
     private List<Part> tunnels(final List<Chain> chains) {
-        return chains.parallelStream().flatMap(chain -> new Divided(chain, 0, 0, land, datum, spot -> false, banked)
-                .pieces().stream()).filter(
-                piece -> piece.under() == Divided.Under.BOX || piece.under() == Divided.Under.ROUND).flatMap(piece ->
-                        piece.parts().stream()).toList();
+        return chains.parallelStream().flatMap(chain -> new Divided(chain, 0, 0, land, datum, spot -> false, moved
+                .banked()).pieces().stream()).filter(
+                        piece -> piece.under() == Divided.Under.BOX || piece.under() == Divided.Under.ROUND)
+                .flatMap(piece -> piece.parts().stream()).toList();
     }
 
     private Formation formed(final JunctionSection junction, final Others others) {
@@ -92,8 +92,8 @@ public record RoadGroundworks(RoadMap map, Dressing usual, Relief land, double d
     private List<Supporting> under(final Chain chain, final Others others, final LaidMap laid) {
         final Others.Of near = others.of(chain.sections().stream().map(Section::name).toList());
         final Relief left = new Left(land, near).relief();
-        return new Divided(chain, 0, 0, left, datum, near::at, banked).pieces().stream().map(piece -> under(piece, left,
-                near, laid)).toList();
+        return new Divided(chain, 0, 0, left, datum, near::at, moved.banked()).pieces().stream().map(piece -> under(
+                piece, left, near, laid)).toList();
     }
 
     private Supporting under(final Divided.Piece piece, final Relief left, final Others.Of near, final LaidMap laid) {
@@ -104,7 +104,7 @@ public record RoadGroundworks(RoadMap map, Dressing usual, Relief land, double d
             case ROUND -> new RoundTunnel(name(piece, "round tunnel"), piece.parts(), WIDE, MIDDLE, LINING, LINING,
                     new RoundTunnel.Mouth(MOUTH, LINING));
             case EARTHWORK -> simpler(new Proposed(name(piece, "earthwork"), piece.parts(), undersides(piece, laid),
-                    left, datum, near::at).found());
+                    left, datum, near::at, moved.gentle()).found());
         };
     }
 

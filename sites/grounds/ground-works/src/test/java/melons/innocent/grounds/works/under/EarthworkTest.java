@@ -116,6 +116,23 @@ class EarthworkTest {
     }
 
     @Test
+    void oneWithNarrowSidesIsSteeperAndTakesLessGround() {
+        // set two metres lower than the hill is there, so that it is dug in
+        final Strip lower = house.raised(-200);
+        final List<Part> supports = List.of(part("a house", 10));
+        final Earthwork wide = new Proposed("dug in", supports, List.of(lower), land, DATUM).found();
+        final Earthwork narrow = new Proposed("dug in", supports, List.of(lower), land, DATUM, spot -> false, 1)
+                .found();
+        assertEquals(List.of(), new Fitted(narrow, List.of(lower), land, DATUM).problems());
+        assertTrue(furthest(narrow) <= 1, "as far out as it may: " + furthest(narrow));
+        assertTrue(furthest(wide) > 1, "it need not be steep: " + furthest(wide));
+    }
+
+    private double furthest(final Earthwork work) {
+        return work.left().all().stream().mapToDouble(one -> one.dug().out()).max().orElseThrow();
+    }
+
+    @Test
     void oneThatDoesNotFitIsSaidNotTo() {
         final List<Part> supports = List.of(part("a house", 10));
         final Sides near = new Sides(List.of(new Sides.At(0, new Sides.Side(1, 0.1), new Sides.Side(0.667, 0.1))));
