@@ -63,8 +63,8 @@ class FlyingTest {
             final Spot out = new Spot(Math.sin(round), 0, Math.cos(round));
             // leant a little the way that turning it helps to turn the aircraft
             final Spot faces = new Spot(0, 1, 0).plus(new Spot(-out.along(), 0, out.across()).times(0.07 * way)).unit();
-            fans.add(new Fan(out.times(2.12).plus(new Spot(0, 1.95, 0)), faces, 1.2 * Math.sqrt(4.0 / many), 0.36, 0.23,
-                    way, 14, 1.3, 240));
+            fans.add(new Fan(out.times(2.12).plus(new Spot(0, 1.95, 0)), faces, 1.2 * Math.sqrt(4.0 / many), 3, 0.36,
+                    0.23, way, 14, 1.3, 240));
         }
         return new Sheet(new Weight(420, 0.95, 420, 0.95), new Carried.ByFans(fans, new Flown(25, 8, 10, 4, 3, 1, Math
                 .toRadians(28))), Optional.of(new Power(95_000, 0, 1.6, 0)), List.of(
@@ -218,7 +218,8 @@ class FlyingTest {
     void rotorsInOneLineCannotKeepItUpright() {
         final List<Fan> fans = new ArrayList<>();
         for (int k = 0; k < 4; k++) {
-            fans.add(new Fan(new Spot(0, 0, 3.0 * k), new Spot(0, 1, 0), 1, 0.3, 0.2, k % 2 == 0 ? 1 : -1, 10, 1, 200));
+            fans.add(new Fan(new Spot(0, 0, 3.0 * k), new Spot(0, 1, 0), 1, 2, 0.3, 0.2, k % 2 == 0 ? 1 : -1, 10, 1,
+                    200));
         }
         assertThrows(IllegalArgumentException.class, () -> new Shared(fans, 0.09).shares());
     }

@@ -78,7 +78,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Why why) implem
     public Running running() {
         final Spot ahead = now.ahead();
         return new Running(new Going(now.nought().times(CM), Math.toDegrees(Math.atan2(ahead.across(), ahead.along())),
-                now.moves().goes().length() * CM, 0), new Generated(fed()));
+                now.moves().goes().length() * CM, 0), new Generated(fed(), now));
     }
 
     @Override

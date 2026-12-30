@@ -15,6 +15,7 @@ import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.vehicles.Axle;
 import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Carried;
+import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Handling;
 import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.core.vehicles.Springs;
@@ -23,6 +24,8 @@ import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Group;
+import melons.innocent.sound.voices.RotorFacts;
+import melons.innocent.sound.voices.RotorSpec;
 import melons.innocent.vehicles.driven.Generating;
 import melons.innocent.vehicles.mocks.Parted;
 import melons.innocent.vehicles.mocks.Proxy;
@@ -125,12 +128,17 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
 
     @Override
     public Drive drive() {
-        return new Generated(generating());
+        return new Generated(generating(), fans().stream().map(fan -> new RotorFacts()).toList());
     }
 
     @Override
     public Voices voices() {
-        return new Voices(of.engine().unit().engine().runs());
+        return new Voices(of.engine().unit().engine().runs()).beside(fans().stream().map(fan -> new
+                RotorSpec(fan.reach(), fan.blades(), fan.blade())).toList());
+    }
+
+    private List<Fan> fans() {
+        return ((Carried.ByFans) sheet().carried()).fans();
     }
 
     /** Any will do: it has no wheels to steer. */

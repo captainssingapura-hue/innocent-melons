@@ -1,9 +1,12 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.List;
+
 import com.example.fxsuite.avatar.sound.Driving;
 import melons.innocent.core.driving.Drive;
 import melons.innocent.powertrain.alone.EngineSaid;
 import melons.innocent.sound.voices.EngineFacts;
+import melons.innocent.sound.voices.RotorFacts;
 
 /**
  * What a machine's drivetrain says of its engine for its sound: its revs; how far its throttle is open as its cylinders
@@ -16,6 +19,11 @@ import melons.innocent.sound.voices.EngineFacts;
 record Spoken(Drive drive) {
 
     private static final double FASTEST = 40_000;
+
+    /** What its rotors' voices are, each in its place; nothing, where it has none. */
+    List<RotorFacts> rotors() {
+        return drive instanceof Generated generated ? generated.rotors() : List.of();
+    }
 
     /** What its engine's voice is told. */
     EngineFacts engine() {

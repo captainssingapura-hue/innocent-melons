@@ -42,7 +42,7 @@ record Hovering() {
                 final int way = across * along;
                 final Spot out = new Spot(across, 0, along).unit();
                 fans.add(new Fan(new Spot(across * OUT, HIGH, along * OUT), new Spot(0, 1, 0).plus(new Spot(-out
-                        .along(), 0, out.across()).times(LEANS * way)).unit(), 1.2, 0.36, 0.23, way, 14, 1.3, 240));
+                        .along(), 0, out.across()).times(LEANS * way)).unit(), 1.2, 3, 0.36, 0.23, way, 14, 1.3, 240));
                 blocks.add(new Block(Block.Sort.WING, (along > 0 ? "front " : "back ") + (across > 0 ? "right" : "left")
                         + " hoop", new Spot(across * OUT - HOOP, 1.88, along * OUT - HOOP), new Spot(across * OUT
                                 + HOOP, 2.06, along * OUT + HOOP)));

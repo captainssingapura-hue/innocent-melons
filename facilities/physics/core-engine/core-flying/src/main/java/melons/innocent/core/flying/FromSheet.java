@@ -58,8 +58,8 @@ public record FromSheet(Sheet sheet, Carried.ByFans by, Power power) {
     }
 
     private Fan from(final Fan fan, final Spot middle) {
-        return new Fan(fan.at().minus(middle), fan.faces(), fan.reach(), fan.blade(), fan.pitch(), fan.way(), fan
-                .mass(), fan.heavy(), fan.wrings());
+        return new Fan(fan.at().minus(middle), fan.faces(), fan.reach(), fan.blades(), fan.blade(), fan.pitch(),
+                fan.way(), fan .mass(), fan.heavy(), fan.wrings());
     }
 
     private Body fills(final Spot middle) {

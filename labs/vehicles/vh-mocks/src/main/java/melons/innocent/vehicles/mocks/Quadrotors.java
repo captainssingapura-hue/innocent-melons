@@ -4,7 +4,6 @@ import com.example.fxsuite.vulkan.bench.subject.Astride;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Vec3;
 
-import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Fan;
@@ -14,66 +13,95 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What one person flies on four rotors: the bot in the open on a narrow pod, the engine and its generator behind, a
- * frame on posts over both with an arm to every rotor, each of those in a hoop, and two skids under it all.
+ * What one person flies on four rotors: the bot in the open, its feet in a tub, a stick to either hand and its
+ * instruments ahead of it; behind its seat the generator, the engine that turns it, the tank and what cools them; a
+ * frame on posts over it all with an arm to every rotor ({@link Hooped}) and the battery on it; and two skids.
  *
  * @param engine what turns its generator
  */
 record Quadrotors(InIt engine) implements Look {
 
     private static final double CM = 100;
-    private static final int BLADES = 3;
-    /** Of how many straight pieces a hoop is. */
-    private static final int PIECES = 20;
 
     @Override
     public void drawn(final Sheet sheet, final Shapes to) {
         final Room pod = new Room(sheet, "pod");
         final Room frame = new Room(sheet, "frame");
-        pod(pod, to);
+        tub(pod, to);
+        nose(pod, to);
         rider(pod, new Room(sheet, "rider"), to);
-        new MotorForm(engine, -1).drawn(to, new Vec3(30, pod.high() + 6, pod.back() + 8));
+        behind(pod, new Room(sheet, "engine"), to);
         frame(pod, frame, to);
         skids(pod, new Room(sheet, "left skid"), new Room(sheet, "right skid"), to);
         final List<Fan> fans = ((Carried.ByFans) sheet.carried()).fans();
         final List<Block> hoops = sheet.blocks().stream().filter(block -> block.sort() == Block.Sort.WING).toList();
-        final List<Mesh> arms = new ArrayList<>();
-        final List<Mesh> motors = new ArrayList<>();
         for (int k = 0; k < fans.size(); k++) {
-            final Vec3 hub = vec(fans.get(k).at());
             final Room hoop = new Room(sheet, hoops.get(k).name());
-            hoop(hoops.get(k).name(), hoop, to);
-            blades("rotor " + (k + 1), fans.get(k), to);
-            final Forms forms = new Forms();
-            final double low = hoop.low() + 3;
-            arms.add(forms.bar(new Vec3(0, low, Math.signum(hub.z()) * 40), new Vec3(hub.x(), low, hub.z()), 7, 5));
-            // and one across the hoop, which holds it
-            final Vec3 aside = new Vec3(hub.z(), 0, -hub.x()).unit().times(hoop.half() - 2);
-            arms.add(forms.bar(new Vec3(hub.x(), low, hub.z()).minus(aside), new Vec3(hub.x(), low,
-                    hub.z()).plus(aside), 3, 3));
-            motors.add(forms.moved(new Turned(Turned.About.UP, 9, 11).mesh(), new Vec3(hub.x(), hub.y() - 6, hub.z())));
+            new Hooped(fans.get(k), hoop, k + 1).drawn(new Vec3(Math.signum(hoop.middle()) * (frame.half() - 4), hoop
+                    .low() + 3, Math.signum(hoop.along(0.5)) * 0.66 * frame.front()), to);
         }
-        to.put(Shape.Sort.UNDER, "arms", arms);
-        to.put(Shape.Sort.METAL, "motors", motors);
+        lamps(hoops.stream().map(hoop -> new Room(sheet, hoop.name())).toList(), to);
     }
 
-    private Vec3 vec(final Spot spot) {
-        return new Vec3(spot.across(), spot.up(), spot.along()).times(CM);
-    }
-
-    private void pod(final Room pod, final Shapes to) {
+    /** What its feet are in, open over its legs, and closed behind its seat, on a keel. */
+    private void tub(final Room pod, final Shapes to) {
+        final Forms forms = new Forms();
         final double all = pod.half();
-        to.put(Shape.Sort.BODY, "pod", new Loft(new Rib(pod.back(), pod.up(0.3), pod.up(0.9), 0.8 * all, 0.8 * all),
-                new Rib(pod.along(0.2), pod.low(), pod.high(), all, all), new Rib(pod.along(0.6), pod.low(), pod.up(
-                        0.84), 0.9 * all, all), new Rib(pod.along(0.86), pod.up(0.08), pod.up(0.9), 0.6 * all, 0.7
-                                * all), new Rib(pod.front(), pod.up(0.36), pod.up(0.6), 0.2 * all, 0.24 * all))
-                                        .mesh());
-        final double foot = pod.up(0.84);
-        final double at = pod.along(0.8);
-        to.put(Shape.Sort.GLASS, "screen", new Forms().pane(1.5, new Vec3(-0.6 * all, foot, at), new Vec3(0.6 * all,
-                foot, at), new Vec3(0.44 * all, foot + 40, at - 24), new Vec3(-0.44 * all, foot + 40, at - 24)));
-        to.pair(Shape.Sort.LAMP, "lamps", new Vec3(4, pod.up(0.5), pod.front() - 14), new Vec3(11, pod.up(0.62), pod
-                .front() - 7));
+        final double floor = pod.up(0.24);
+        final double front = pod.along(0.76);
+        final double seat = pod.along(0.42);
+        to.put(Shape.Sort.BODY, "pod", new Loft(new Rib(pod.back(), pod.up(0.34), pod.up(0.84), 0.62 * all, 0.7 * all),
+                new Rib(pod.along(0.12), pod.up(0.16), pod.up(0.94), 0.86 * all, 0.94 * all), new Rib(pod.along(0.26),
+                        pod.up(0.12), pod.high(), 0.92 * all, all), new Rib(seat, pod.up(0.12), pod.high(), 0.92 * all,
+                                all)).mesh(),
+                wall(pod, floor, seat, front, 1), wall(pod, floor, seat, front, -1));
+        to.put(Shape.Sort.CABIN, "keel", new Loft(new Rib(pod.along(0.06), pod.up(0.14), pod.up(0.3), 0.3 * all, 0.6
+                * all), new Rib(pod.along(0.24), pod.low(), pod.up(0.2), 0.5 * all, 0.9 * all), new Rib(pod.along(0.72),
+                        pod.low(), floor, 0.5 * all, 0.86 * all), new Rib(pod.along(0.94), pod.up(0.2), pod.up(0.34),
+                                0.24 * all, 0.42 * all)).mesh());
+        to.pair(Shape.Sort.CABIN, "stripes", new Vec3(0.86 * all, pod.up(0.62), pod.along(0.2)), new Vec3(all + 0.8, pod
+                .up(0.7), seat));
+        to.put(Shape.Sort.METAL, "footrests", forms.bar(new Vec3(-0.8 * all, floor + 5, front - 12), new Vec3(0.8 * all,
+                floor + 5, front - 12), 3));
+    }
+
+    private Mesh wall(final Room pod, final double floor, final double back, final double front, final int side) {
+        final double all = side * pod.half();
+        return new Forms().pane(2.4, new Vec3(0.84 * all, floor - 2, back - 2), new Vec3(0.78 * all, floor - 2, front),
+                new Vec3(0.88 * all, pod.up(0.9), front), new Vec3(0.96 * all, pod.up(0.72), back - 2));
+    }
+
+    /** What is ahead of its feet: the nose with its lamps, the screen, and what it reads. */
+    private void nose(final Room pod, final Shapes to) {
+        final Forms forms = new Forms();
+        final double all = pod.half();
+        final double at = pod.along(0.76);
+        to.put(Shape.Sort.BODY, "nose", new Loft(new Rib(at - 2, pod.up(0.18), pod.up(0.92), 0.8 * all, 0.9 * all),
+                new Rib(pod.along(0.86), pod.up(0.2), pod.up(0.9), 0.66 * all, 0.76 * all), new Rib(pod.along(0.94), pod
+                        .up(0.28), pod.up(0.78), 0.44 * all, 0.52 * all), new Rib(pod.front(), pod.up(0.4), pod.up(
+                                0.62), 0.16 * all, 0.2 * all)).mesh());
+        to.pair(Shape.Sort.LAMP, "lamps", new Vec3(5, pod.up(0.44), pod.front() - 12), new Vec3(13, pod.up(0.58), pod
+                .front() - 4.5));
+        final double foot = pod.up(0.9);
+        final double top = foot + 38;
+        final Vec3 low = new Vec3(0.46 * all, foot, at + 9);
+        final Vec3 high = new Vec3(0.36 * all, top, at - 12);
+        final Vec3 lowOut = new Vec3(0.88 * all, foot, at - 6);
+        final Vec3 highOut = new Vec3(0.68 * all, top - 5, at - 22);
+        to.put(Shape.Sort.GLASS, "screen", forms.pane(1.2, to.left(low), low, high, to.left(high)), forms.pane(1.2, low,
+                lowOut, highOut, high), forms.pane(1.2, to.left(high), to.left(highOut), to.left(lowOut), to.left(
+                        low)));
+        final double dial = pod.high() + 9;
+        to.put(Shape.Sort.CABIN, "instruments", forms.bar(new Vec3(0, pod.up(0.8), at - 4), new Vec3(0, dial, at - 10),
+                7, 4), forms.pane(5, new Vec3(-17, dial - 7, at - 13), new Vec3(17, dial - 7, at - 13), new Vec3(17,
+                        dial + 9, at - 7), new Vec3(-17, dial + 9, at - 7)));
+        to.put(Shape.Sort.LAMP, "dials", dial(-9.5, dial, at), dial(0, dial, at), dial(9.5, dial, at));
+    }
+
+    /** One of what it reads, on the side toward it. */
+    private Mesh dial(final double across, final double up, final double at) {
+        return new Forms().pane(0.8, new Vec3(across - 3.8, up - 4, at - 14.6), new Vec3(across + 3.8, up - 4, at
+                - 14.6), new Vec3(across + 3.8, up + 5.4, at - 11), new Vec3(across - 3.8, up + 5.4, at - 11));
     }
 
     private void rider(final Room pod, final Room rider, final Shapes to) {
@@ -81,16 +109,74 @@ record Quadrotors(InIt engine) implements Look {
         final double low = pod.up(0.76);
         final double half = 0.62 * pod.half();
         final double back = rider.back() - 2;
-        to.put(Shape.Sort.SEAT, "seat", forms.box(new Vec3(-half, low, back + 6), new Vec3(half, low + 9, back + 46)),
-                forms.pane(7, new Vec3(-half, low, back + 6), new Vec3(half, low, back + 6), new Vec3(0.8 * half, rider
-                        .up(0.55), back + 3), new Vec3(-0.8 * half, rider.up(0.55), back + 3)));
-        final double seat = rider.along(0.35);
+        final double high = rider.up(0.6);
+        final List<Mesh> seat = new ArrayList<>(List.of(forms.box(new Vec3(-half, low, back + 6), new Vec3(half, low
+                + 9, back + 46)), forms.pane(6, new Vec3(-half, low, back + 5), new Vec3(half, low, back + 5), new Vec3(
+                        0.84 * half, high, back), new Vec3(-0.84 * half, high, back)), forms.box(new Vec3(-9, high + 5,
+                                back - 4), new Vec3(9, high + 22, back + 2))));
+        for (final int side : new int[] {-1, 1}) {
+            seat.add(forms.bar(new Vec3(side * half, low + 14, back + 9), new Vec3(side * 0.86 * half, high - 2, back
+                    + 4), 4, 9));
+            seat.add(forms.bar(new Vec3(side * half, low + 9, back + 8), new Vec3(side * half, low + 9, back + 44), 4,
+                    5));
+        }
+        to.put(Shape.Sort.SEAT, "seat", seat);
+        to.put(Shape.Sort.METAL, "headrest's posts", forms.bar(new Vec3(-5, high - 4, back), new Vec3(-5, high + 8, back
+                - 1), 1.6), forms.bar(new Vec3(5, high - 4, back), new Vec3(5, high + 8, back - 1), 1.6));
+        final double at = rider.along(0.35);
         final double hips = low + 9;
-        final Vec3 grip = new Vec3(24, hips + 32, rider.front() + 2);
-        to.put(Shape.Sort.UNDER, "handlebar", forms.bar(new Vec3(-30, grip.y(), grip.z()), new Vec3(30, grip.y(), grip
-                .z()), 3), forms.bar(new Vec3(0, low, grip.z() + 8), new Vec3(0, grip.y(), grip.z()), 4));
-        new Rider(new Vec3(0, hips, seat), new Astride(-4, new Vec3(grip.x(), grip.y() - hips, grip.z() - seat),
-                new Vec3(20, pod.up(0.3) - hips, rider.front() + 14 - seat), 12)).drawn(to);
+        final Vec3 grip = new Vec3(24, hips + 26, rider.front() - 2);
+        sticks(pod, grip, to);
+        new Rider(new Vec3(0, hips, at), new Astride(-4, new Vec3(grip.x(), grip.y() - hips, grip.z() - at),
+                new Vec3(19, pod.up(0.38) - hips, rider.front() + 18 - at), 12)).drawn(to);
+    }
+
+    /** One to either hand, on the side of the tub. */
+    private void sticks(final Room pod, final Vec3 grip, final Shapes to) {
+        final Forms forms = new Forms();
+        final Vec3 foot = new Vec3(0.84 * pod.half(), pod.up(0.78), grip.z() + 4);
+        final Vec3 top = grip.plus(new Vec3(0, 6, 1));
+        final Vec3 low = grip.plus(new Vec3(0, -6, -0.6));
+        to.put(Shape.Sort.METAL, "sticks", forms.bar(foot, low, 2.4), forms.bar(to.left(foot), to.left(low), 2.4));
+        to.put(Shape.Sort.UNDER, "grips", forms.bar(low, top, 4.4), forms.bar(to.left(low), to.left(top), 4.4));
+    }
+
+    /** Behind the seat: the generator on the end of its engine, the engine, the tank over it, and what cools it. */
+    private void behind(final Room pod, final Room bay, final Shapes to) {
+        final Forms forms = new Forms();
+        final Vec3 crank = new Vec3(engine.at().across(), engine.at().up(), engine.at().along()).times(CM);
+        new MotorForm(engine, -1).drawn(to, new Vec3(30, pod.high() + 6, pod.back() + 4));
+        to.put(Shape.Sort.METAL, "generator", forms.moved(new Turned(Turned.About.ALONG, new double[] {0, -8},
+                new double[] {15, -8}, new double[] {16, -6}, new double[] {16, 5}, new double[] {12, 8}, new double[] {
+                    0, 8}).mesh(), new Vec3(0, crank.y(), bay.front() - 9)));
+        to.put(Shape.Sort.UNDER, "engine's bed", forms.box(new Vec3(-24, pod.high() - 2, bay.back() + 6), new Vec3(-18,
+                pod.high() + 6, bay.front())), forms.box(new Vec3(18, pod.high() - 2, bay.back() + 6), new Vec3(24, pod
+                        .high() + 6, bay.front())));
+        final double tank = bay.high() + 2;
+        to.put(Shape.Sort.BODY, "tank", new Loft(new Rib(bay.back() + 12, tank + 3, tank + 14, 17, 14), new Rib(bay
+                .back() + 20, tank, tank + 19, 22, 17), new Rib(bay.front() - 14, tank, tank + 19, 22, 17), new Rib(bay
+                        .front() - 6, tank + 3, tank + 14, 17, 14)).mesh());
+        to.put(Shape.Sort.METAL, "tank's cap", forms.moved(new Turned(Turned.About.UP, 4, 2.4).mesh(), new Vec3(0, tank
+                + 20, bay.along(0.5))));
+        final List<Mesh> straps = new ArrayList<>();
+        for (final double along : new double[] {0.36, 0.7}) {
+            for (final int side : new int[] {-1, 1}) {
+                straps.add(forms.bar(new Vec3(side * 19, tank + 10, bay.along(along)), new Vec3(side * 22.5, CM * 1.86,
+                        bay .along(along)), 1.4, 5));
+            }
+        }
+        to.put(Shape.Sort.METAL, "tank's straps", straps);
+        final double sill = pod.high() + 8;
+        for (final int side : new int[] {-1, 1}) {
+            final List<Mesh> slats = new ArrayList<>();
+            for (int slat = 0; slat < 7; slat++) {
+                slats.add(forms.box(new Vec3(side * 9 - 7, sill + 4.6 * slat, bay.back() + 1), new Vec3(side * 9 + 7,
+                        sill + 4.6 * slat + 2, bay.back() + 5)));
+            }
+            slats.add(forms.box(new Vec3(side * 9 - 8, sill - 2, bay.back() + 4.6), new Vec3(side * 9 + 8, sill + 33,
+                    bay .back() + 8)));
+            to.put(Shape.Sort.UNDER, side < 0 ? "left radiator" : "right radiator", slats);
+        }
     }
 
     private void frame(final Room pod, final Room frame, final Shapes to) {
@@ -101,66 +187,58 @@ record Quadrotors(InIt engine) implements Look {
         for (final int side : new int[] {-1, 1}) {
             bars.add(forms.box(new Vec3(side < 0 ? -all : all - 5, low, frame.back()), new Vec3(side < 0 ? 5 - all :
                     all, low + 6, frame.front())));
-            for (final double along : new double[] {0.12, 0.86}) {
-                bars.add(forms.bar(new Vec3(side * 0.7 * pod.half(), pod.up(0.7), pod.along(along)), new Vec3(side
-                        * (all - 2.5), low + 2, pod.along(along) * 0.72), 4));
-            }
+            final Vec3 front = new Vec3(side * 0.86 * pod.half(), pod.up(0.86), pod.along(0.79));
+            final Vec3 back = new Vec3(side * 0.8 * pod.half(), pod.up(0.9), pod.along(0.1));
+            final Vec3 mid = new Vec3(side * 0.94 * pod.half(), pod.up(0.96), pod.along(0.34));
+            final double top = side * (all - 2.5);
+            bars.add(forms.bar(front, new Vec3(top, low + 2, 0.78 * front.z()), 4, 5));
+            bars.add(forms.bar(back, new Vec3(top, low + 2, 0.86 * back.z()), 4, 5));
+            bars.add(forms.bar(mid, new Vec3(top, low + 2, mid.z() + 4), 4, 5));
+            bars.add(forms.bar(mid, new Vec3(top, low + 2, 0.82 * back.z()), 2.6));
         }
-        for (final double along : new double[] {0, 0.5, 1}) {
+        for (final double along : new double[] {0, 0.19, 0.5, 0.81, 1}) {
             final double at = frame.back() + 3 + along * (frame.front() - frame.back() - 6);
             bars.add(forms.box(new Vec3(-all, low, at - 3), new Vec3(all, low + 6, at + 3)));
         }
         to.put(Shape.Sort.UNDER, "frame", bars);
-        // what the generator's power is shared out from
-        to.box(Shape.Sort.CABIN, "battery", new Vec3(-0.6 * all, low + 6, -34), new Vec3(0.6 * all, frame.high(), 34));
+        // the battery, and what the power is shared out by
+        to.put(Shape.Sort.CABIN, "battery", new Loft(new Rib(-52, low + 6, frame.high() - 3, 0.7 * all, 0.6 * all),
+                new Rib(-46, low + 6, frame.high(), 0.76 * all, 0.66 * all), new Rib(12, low + 6, frame.high(), 0.76
+                        * all, 0.66 * all), new Rib(18, low + 6, frame.high() - 3, 0.7 * all, 0.6 * all)).mesh());
+        to.box(Shape.Sort.METAL, "sharing box", new Vec3(-0.5 * all, low + 6, 26), new Vec3(0.5 * all, frame.high() - 2,
+                52));
     }
 
+    /** Two, turned up ahead, on two legs each. */
     private void skids(final Room pod, final Room left, final Room right, final Shapes to) {
         final Forms forms = new Forms();
         final List<Mesh> all = new ArrayList<>();
         for (final Room skid : List.of(left, right)) {
+            final double thick = skid.tall();
+            final double side = Math.signum(skid.middle());
             all.add(forms.box(new Vec3(skid.middle() - skid.half(), skid.low(), skid.back()), new Vec3(skid.middle()
-                    + skid.half(), skid.high(), skid.front())));
-            for (final double along : new double[] {0.2, 0.8}) {
-                all.add(forms.bar(new Vec3(Math.signum(skid.middle()) * 0.8 * pod.half(), pod.up(0.24), 0.8 *
-                        skid.along(along)), new Vec3(skid.middle(), skid.high() - 2, skid.along(along)), 5, 3.5));
+                    + skid.half(), skid.high(), skid.along(0.9))));
+            all.add(forms.bar(new Vec3(skid.middle(), skid.low() + thick / 2, skid.along(0.89)), new Vec3(skid.middle(),
+                    skid.high() + 9, skid.front() - 1), 2 * skid.half(), 0.8 * thick));
+            for (final double along : new double[] {0.2, 0.78}) {
+                final Vec3 knee = new Vec3(side * (pod.half() + 22), pod.up(0.18), 0.9 * skid.along(along));
+                all.add(forms.bar(new Vec3(side * 0.5 * pod.half(), pod.up(0.16), 0.84 * skid.along(along)), knee, 5,
+                        3.6));
+                all.add(forms.bar(knee, new Vec3(skid.middle(), skid.high() - 2, skid.along(along)), 5, 3.6));
             }
         }
         to.put(Shape.Sort.METAL, "skids", all);
     }
 
-    /** A ring as far round as its box is, of straight pieces. */
-    private void hoop(final String name, final Room of, final Shapes to) {
+    /** White ahead and red behind, on the hoops, so it is seen which way it points. */
+    private void lamps(final List<Room> hoops, final Shapes to) {
         final Forms forms = new Forms();
-        final double middle = of.along(0.5);
-        final double far = of.half() - 1.5;
-        final List<Mesh> pieces = new ArrayList<>();
-        for (int k = 0; k < PIECES; k++) {
-            final double one = 2 * Math.PI * (k - 0.5) / PIECES;
-            final double next = 2 * Math.PI * (k + 0.5) / PIECES;
-            pieces.add(forms.pane(3, of.at(far * Math.sin(one), of.low(), middle + far * Math.cos(one)), of.at(far *
-                    Math.sin(next), of.low(), middle + far * Math.cos(next)), of.at(far * Math.sin(next), of.high(),
-                            middle + far * Math.cos(next)), of.at(far * Math.sin(one), of.high(), middle + far *
-                                    Math.cos(one))));
+        for (int k = 0; k < hoops.size(); k++) {
+            final Room hoop = hoops.get(k);
+            final double end = Math.signum(hoop.along(0.5));
+            final Vec3 at = hoop.at(0, hoop.up(0.5), end > 0 ? hoop.front() - 1 : hoop.back() + 1);
+            to.put(end > 0 ? Shape.Sort.LAMP : Shape.Sort.TAIL, "hoop's lamp " + (k + 1), forms.box(at.minus(new Vec3(6,
+                    1.6, 2)), at.plus(new Vec3(6, 1.6, 2))));
         }
-        to.put(Shape.Sort.WING, name, pieces);
-    }
-
-    /** Its blades, drawn about their hub, about which they turn, each turned up at the edge that goes first. */
-    private void blades(final String name, final Fan fan, final Shapes to) {
-        final Forms forms = new Forms();
-        final double reach = fan.reach() * CM;
-        final double half = fan.blade() * CM / BLADES / 2;
-        final List<Mesh> blades = new ArrayList<>();
-        for (int blade = 0; blade < BLADES; blade++) {
-            final double round = 2 * Math.PI * blade / BLADES;
-            final Vec3 out = new Vec3(Math.sin(round), 0, Math.cos(round));
-            final Vec3 first = new Vec3(out.z(), 0, -out.x()).times(fan.way()).plus(new Vec3(0, 0.22, 0));
-            blades.add(forms.pane(1.4, out.times(8).minus(first.times(0.8 * half)), out.times(8).plus(first.times(0.8
-                    * half)), out.times(reach).plus(first.times(0.7 * half)), out.times(reach).minus(first.times(0.7
-                            * half))));
-        }
-        blades.add(new Turned(Turned.About.UP, 8, 5).mesh());
-        to.spinning(Shape.Sort.ROTOR, name, blades, vec(fan.at()), Shape.Spins.FAN);
     }
 }
