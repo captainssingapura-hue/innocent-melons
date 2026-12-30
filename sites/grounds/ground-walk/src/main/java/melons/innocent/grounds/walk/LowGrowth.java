@@ -12,13 +12,14 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
-import melons.innocent.plants.mocks.Growing;
-import melons.innocent.plants.mocks.Guise;
-import melons.innocent.plants.mocks.PlantMock;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Snowfall;
-import melons.innocent.grounds.core.Woods;
+import melons.innocent.grounds.core.growing.GroundBlocks;
+import melons.innocent.grounds.core.growing.Grows;
+import melons.innocent.plants.mocks.Growing;
+import melons.innocent.plants.mocks.Guise;
+import melons.innocent.plants.mocks.PlantMock;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -94,20 +95,15 @@ final class LowGrowth implements AutoCloseable {
      */
     void tended(final Vec3 eye, final Sighted seen) {
         final Relief relief = seen.land().relief();
-        final Optional<Woods> woods = snowed || seen.tops().isEmpty() ? Optional.empty() : relief.heights().flatMap(
-                heights -> heights.woods());
-        final double reach = woods.isPresent() ? dial.value() * METRE : 0;
+        final boolean grows = !snowed && seen.tops().isPresent();
+        final double reach = grows ? dial.value() * METRE : 0;
         if (land.isEmpty() || land.get() != seen.land()) {
             land = Optional.of(seen.land());
             squares.values().forEach(LowSquare::stale);
         }
         gone(eye, reach);
         final List<LowSquare> wanted = new ArrayList<>();
-        woods.ifPresent(known -> about(eye, reach, relief).forEach(square -> {
-            if (square.wanted()) {
-                wanted.add(square);
-            }
-        }));
+        about(eye, reach, relief).stream().filter(LowSquare::wanted).forEach(wanted::add);
         // whatever was worked out is put there, though the eye has gone on: else it would be in the way of the next
         squares.values().stream().filter(LowSquare::done).sorted(nearest(eye)).limit(A_PICTURE).toList().forEach(
                 square -> square.put(this::copies));
@@ -115,7 +111,7 @@ final class LowGrowth implements AutoCloseable {
         int busy = (int) squares.values().stream().filter(LowSquare::busy).count();
         for (final LowSquare square : wanted) {
             if (busy < AT_ONCE && square.idle()) {
-                square.begun(worker, () -> placed(square, relief, woods.orElseThrow()));
+                square.begun(worker, () -> placed(square, seen.land().ground()));
                 busy++;
             }
         }
@@ -155,13 +151,17 @@ final class LowGrowth implements AutoCloseable {
         return (int) Math.floor(far / LowSquare.SIZE);
     }
 
-    /** Where every patch of a square lies, by what it is and how it looks. No card is asked. */
-    private Map<Guise, List<Mat4>> placed(final LowSquare square, final Relief relief, final Woods woods) {
-        final Relief near = relief.near(square.box(relief));
+    /**
+     * Where every patch of a square lies, by what it is and how it looks: as each block of the ground there says of its
+     * own. No card is asked.
+     */
+    private Map<Guise, List<Mat4>> placed(final LowSquare square, final GroundBlocks ground) {
         final Map<Guise, List<Mat4>> placed = new HashMap<>();
-        for (final Grown one : woods.low(square.across(), square.along(), LowSquare.SIZE / 2, near::high)) {
-            if (square.has(one.foot())) {
-                placed.computeIfAbsent(one.guise(), guise -> new ArrayList<>()).add(formed.placed(one));
+        for (final Grows block : ground.about(square.box())) {
+            for (final Grown one : block.low(square.across(), square.along(), LowSquare.SIZE / 2)) {
+                if (square.has(one.foot())) {
+                    placed.computeIfAbsent(one.guise(), guise -> new ArrayList<>()).add(formed.placed(one));
+                }
             }
         }
         return placed;

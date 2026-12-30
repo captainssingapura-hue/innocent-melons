@@ -11,6 +11,8 @@ import melons.innocent.grounds.core.Dug;
 import melons.innocent.grounds.core.Facing;
 import melons.innocent.grounds.core.Pad;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.growing.Claim;
+import melons.innocent.grounds.core.growing.Grounds;
 import melons.innocent.grounds.walk.Stacked;
 import melons.innocent.tenancies.lettings.Lettings;
 import melons.innocent.tenancies.lettings.Tenants;
@@ -22,6 +24,7 @@ import melons.innocent.towers.core.Tower;
 import melons.innocent.towers.walk.Stand;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -120,12 +123,12 @@ public final class Sited {
      */
     public Sited(final Relief natural, final List<Generic> kinds, final List<Asked> asked, final Lettings lettings,
                  final Furniture furniture) {
-        this(natural, kinds, asked, lettings, furniture, List.of());
+        this(natural, kinds, asked, lettings, furniture, new Alongside());
     }
 
-    /** As the other, on a land in which {@code besides} is dug for whatever else is on it. */
+    /** As the other, on a land that has {@code besides} on it. */
     Sited(final Relief natural, final List<Generic> kinds, final List<Asked> asked, final Lettings lettings,
-          final Furniture furniture, final List<Dug> besides) {
+          final Furniture furniture, final Alongside besides) {
         this.furniture = furniture;
         this.furnished = furniture.stand();
         this.kinds = List.copyOf(kinds);
@@ -137,13 +140,16 @@ public final class Sited {
         this.plots = siting.plots(stands);
         this.worked = worked();
         // whatever each groundwork says itself that it cuts out, and what is dug besides
-        final List<Dug> dug = new ArrayList<>(besides);
+        final List<Dug> dug = new ArrayList<>();
         works().forEach(one -> one.cut().ifPresent(dug::add));
         // and under a building that wants room there, its pit: dug after the levelling, so it is the deeper
-        plots.stream().filter(plot -> plot.filled().isPresent()).forEach(plot -> dug.addAll(kinded(plot).pits(
-                plot)));
-        this.relief = natural.with(dug);
-        this.land = new Stacked(relief);
+        final Map<String, Claim> takes = new HashMap<>(besides.takes());
+        plots.stream().filter(plot -> plot.filled().isPresent()).forEach(plot -> {
+            dug.addAll(kinded(plot).pits(plot));
+            takes.put(plot.work(), kinded(plot).takes(plot));
+        });
+        this.relief = natural.with(besides.and(dug));
+        this.land = new Stacked(relief, new Grounds(takes), off -> natural.with(besides.and(dug, off)).pads());
     }
 
     private Map<Kind, Kinded> worked() {

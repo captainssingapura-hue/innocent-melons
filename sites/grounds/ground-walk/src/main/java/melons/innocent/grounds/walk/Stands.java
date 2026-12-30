@@ -11,11 +11,11 @@ import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
+import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.grounds.core.growing.GroundBlocks;
 import melons.innocent.plants.mocks.Growing;
 import melons.innocent.plants.mocks.Guise;
-import melons.innocent.grounds.core.Relief;
-import melons.innocent.grounds.core.Woods;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -68,13 +68,18 @@ final class Stands implements AutoCloseable {
                 tree -> wholes.computeIfAbsent(tree, this::whole));
     }
 
-    /** Where every tree of a block stands, by what it looks like. No card is asked. */
-    Map<Guise, List<Mat4>> standing(final Relief land, final Woods woods, final Block block) {
+    /**
+     * Where every tree of a block of the picture stands, by what it looks like: as each block of the ground there says
+     * of its own. No card is asked.
+     */
+    Map<Guise, List<Mat4>> standing(final GroundBlocks ground, final Block block) {
         final double half = block.size() / 2;
         final Map<Guise, List<Mat4>> trees = new LinkedHashMap<>();
-        woods.standing(block.across() + half, block.along() + half, half, land::high).stream().filter(tree -> in(block,
-                tree.foot())).forEach(tree -> trees.computeIfAbsent(tree.guise(), as -> new ArrayList<>()).add(formed
-                        .placed(tree)));
+        final Bounds square = new Bounds(new Spot(block.across(), 0, block.along()), new Spot(block.across() + block
+                .size(), 0, block.along() + block.size()));
+        ground.about(square).stream().flatMap(one -> one.standing(block.across() + half, block.along() + half, half)
+                .stream()).filter(tree -> in(block, tree.foot())).forEach(tree -> trees.computeIfAbsent(tree.guise(),
+                        as -> new ArrayList<>()).add(formed.placed(tree)));
         return trees;
     }
 

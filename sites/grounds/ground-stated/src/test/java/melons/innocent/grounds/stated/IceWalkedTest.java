@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -36,7 +37,7 @@ class IceWalkedTest {
 
     private final Iced lake = new Iced(new SquareLake(20, LEVEL, LEVEL).lying(), 40, false);
     private final InScene setting = new InScene(new Scene());
-    private final Standing standing = new Standing(setting, stated -> Optional.empty());
+    private final Standing standing = new Standing(setting, Set.of(), stated -> Map.of());
 
     /** Where the bot is after {@code script}, set down 10 m from the middle at so many metres. */
     private Spot after(final String script, final double metres) {

@@ -7,8 +7,12 @@ import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.core.growing.GroundBlocks;
+import melons.innocent.grounds.core.growing.Grounds;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -123,5 +127,15 @@ class RoundTunnelTest {
 
     private boolean in(final List<Umbrella> solids, final Spot spot) {
         return solids.stream().anyMatch(one -> one.form().orElseThrow().off(spot).far() <= 0);
+    }
+
+    @Test
+    void whatIsOverItIsTheLandsAndOnlyAWallThatComesOutOfItIsNot() {
+        final Grounds grounds = new GroundBlocks(land(2_200), Map.of("it", built().takes())).grounds();
+        for (int along = -1_990; along < 2_000; along += 199) {
+            assertEquals(Optional.empty(), grounds.at(352.5, along, land(2_200).natural(352.5, along)));
+        }
+        assertEquals("it", grounds.at(352.5, 1_990, 700).orElseThrow().of(), "land too low to hide the wall");
+        assertEquals(Optional.empty(), grounds.at(352.5, 0, 700), "and yet only the wall");
     }
 }

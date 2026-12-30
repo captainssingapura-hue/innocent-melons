@@ -1,10 +1,10 @@
 package melons.innocent.grounds.works;
 
-import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.avatar.sim.Obstacles;
+import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.texture.materials.Surfaced;
-import com.example.fxsuite.vulkan.bake.Gallery;
 import com.example.fxsuite.texture.touch.Touches;
+import com.example.fxsuite.vulkan.bake.Gallery;
 import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.Place;
 import com.example.fxsuite.vulkan.device.Card;
@@ -23,16 +23,15 @@ import melons.innocent.core.scene.Path;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.touch.Touching;
 import melons.innocent.grounds.core.Grown;
-import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.walk.Called;
 import melons.innocent.grounds.walk.Casting;
 import melons.innocent.grounds.walk.Edge;
-import melons.innocent.grounds.walk.LandPlace;
 import melons.innocent.grounds.walk.GrowthDrawn;
-import melons.innocent.grounds.walk.Reach;
 import melons.innocent.grounds.walk.HousesDrawn;
-import melons.innocent.grounds.walk.PoolsDrawn;
-import melons.innocent.grounds.walk.Called;
+import melons.innocent.grounds.walk.LandPlace;
 import melons.innocent.grounds.walk.Meshed;
+import melons.innocent.grounds.walk.PoolsDrawn;
+import melons.innocent.grounds.walk.Reach;
 import melons.innocent.grounds.walk.Standing;
 import melons.innocent.physics.existences.Conditions;
 import melons.innocent.towers.walk.TowersPlace;
@@ -128,8 +127,7 @@ public final class WorksPlace implements Place {
 
     /** What grows on the land; nothing, where its woods are drawn with it and all that grows about them. */
     private List<Grown> grown(final boolean wooded) {
-        final Relief on = sited.relief();
-        return wooded ? List.of() : on.heights().map(heights -> heights.grown(on::high)).orElse(List.of());
+        return wooded ? List.of() : sited.land().ground().all();
     }
 
     /** The groundworks put on the card, each where {@code scene} has it, and what is said of them. */

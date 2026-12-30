@@ -9,38 +9,39 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
- * The top of a part of a section told finely enough: no further apart than is usual, and where the road bends or leans
- * over more as it goes, as near each other as it takes for what is straight between two places to be on the road.
+ * The top of a part of a section told as finely as is asked: at places no further apart than that says, and where the
+ * road bends or leans over more as it goes, as near each other as it takes for what is straight between two of them to
+ * be no further off the road than that lets it.
  *
  * @param works the section
  * @param from  how far along it the part begins, in centimetres
  * @param to    and where it ends
+ * @param asked how finely
  */
-record Finely(Lengthwise works, double from, double to) {
+record Finely(Lengthwise works, double from, double to, Fineness asked) {
 
     private static final double METRE = 100;
-    /** How far two places are from each other at most, in centimetres. */
-    static final double APART = 400;
-    /** Into how many at most a length that is so long is parted, halved over and over. */
-    private static final int PARTED = 8;
-    /** How far what is straight between two places may be off the road, in centimetres. */
-    private static final double OFF = 1;
+    /** How many of the lengths that it is looked at in are short: over so little a road is furthest off midway. */
+    private static final int SHORT = 8;
+    /** Into how many parts a longer one is parted to see how far off the road is from the one to the next. */
+    private static final int LOOKS = 8;
     /** How much longer a step is taken to be than it is, so that none is added for how a number is rounded. */
     private static final double HAIR = 1 + 1e-9;
 
     /** As much of a section as is reached. */
-    Finely(final Lengthwise works, final Reach reached) {
-        this(works, reached.from() * METRE, Math.min(works.length(), reached.to() * METRE));
+    Finely(final Lengthwise works, final Reach reached, final Fineness asked) {
+        this(works, reached.from() * METRE, Math.min(works.length(), reached.to() * METRE), asked);
     }
 
     Breadth top() {
-        final int lengths = (int) Math.max(1, Math.ceil((to - from) / APART));
-        final double step = (to - from) / (lengths * PARTED);
+        final int lengths = (int) Math.max(1, Math.ceil((to - from) / asked.apart()));
+        final int parted = asked.parted();
+        final double step = (to - from) / (lengths * parted);
         final List<List<Spot>> lines = works.lines(step * HAIR, from, to).stream().map(side -> side.stream().map(at ->
                 new Spot(at.x(), at.up(), at.z())).toList()).toList();
         final List<Integer> told = new ArrayList<>(List.of(0));
         for (int k = 0; k < lengths; k++) {
-            parted(lines, k * PARTED, (k + 1) * PARTED, told);
+            parted(lines, k * parted, (k + 1) * parted, told);
         }
         final List<List<Spot>> places = lines.stream().map(line -> told.stream().map(line::get).toList()).toList();
         return new Breadth(IntStream.range(1, places.size()).mapToObj(k -> new Strip(places.get(k - 1), places.get(k)))
@@ -60,17 +61,13 @@ record Finely(Lengthwise works, double from, double to) {
 
     /** Whether the road is where two flat pieces from the one place to the other are, along its lines and between. */
     private boolean straight(final List<List<Spot>> lines, final int one, final int other) {
-        final int middle = (one + other) / 2;
-        for (int k = 0; k < lines.size(); k++) {
-            final List<Spot> line = lines.get(k);
-            if (off(line.get(middle), line.get(one), line.get(other)) > OFF) {
-                return false;
-            }
-            if (k > 0) {
-                // where the two pieces meet, from the one's left to the other's right
-                final List<Spot> before = lines.get(k - 1);
-                final Spot between = before.get(middle).plus(line.get(middle)).times(0.5);
-                if (Math.abs(between.up() - (before.get(one).up() + line.get(other).up()) / 2) > OFF) {
+        final int step = (other - one) / (other - one > SHORT ? LOOKS : 2);
+        for (int at = one + step; at < other; at += step) {
+            final double share = (at - one) / (double) (other - one);
+            for (int k = 0; k < lines.size(); k++) {
+                final List<Spot> line = lines.get(k);
+                if (between(line.get(one), line.get(other), share).minus(line.get(at)).length() > asked.off() || k > 0
+                        && leans(lines.get(k - 1), line, one, other, at) > asked.off()) {
                     return false;
                 }
             }
@@ -78,7 +75,14 @@ record Finely(Lengthwise works, double from, double to) {
         return true;
     }
 
-    private double off(final Spot middle, final Spot one, final Spot other) {
-        return one.plus(other).times(0.5).minus(middle).length();
+    /** How far off in height the road is where the two pieces meet, from the one's left to the other's right. */
+    private double leans(final List<Spot> left, final List<Spot> right, final int one, final int other, final int at) {
+        final double share = (at - one) / (double) (other - one);
+        return Math.abs(between(left.get(at), right.get(at), share).up() - between(left.get(one), right.get(other),
+                share).up());
+    }
+
+    private Spot between(final Spot one, final Spot other, final double share) {
+        return one.plus(other.minus(one).times(share));
     }
 }

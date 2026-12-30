@@ -189,8 +189,8 @@ final class BlockMaker implements AutoCloseable {
         }
         final List<Whole.Piece> pieces = now.far() && now.seen().far(block) ? dressed.far(grounds, land, base) : dressed
                 .near(grounds);
-        final Map<Guise, List<Mat4>> trees = now.seen().planted(block).map(woods -> stands.standing(land.relief(),
-                woods, block)).orElse(Map.of());
+        final Map<Guise, List<Mat4>> trees = now.seen().planted(block).map(ground -> stands.standing(ground, block))
+                .orElse(Map.of());
         final Worked done = new Worked(new Whole.Prepared(pieces), base, List.copyOf(layers), solid, trees,
                 now.times());
         worked.addAndGet(System.nanoTime() - began);

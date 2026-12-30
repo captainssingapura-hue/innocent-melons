@@ -77,8 +77,8 @@ record PartShapeOf(Attribute top, Attribute stated, Attribute reach, Attribute d
             case PlainSection plain -> ruling.across(dressed.top().whole(), plain.lanes());
             case ForkSection fork -> {
                 final ForkWorks works = new ForkWorks(fork);
-                yield ruling.along(works.ruled(Finely.APART, reached.from() * METRE, Math.min(works.length(), reached
-                        .to() * METRE)), begins);
+                yield ruling.along(works.ruled(new Fineness().apart(), reached.from() * METRE, Math.min(works.length(),
+                        reached.to() * METRE)), begins);
             }
             case JunctionSection junction -> throw new IllegalArgumentException(junction.name() + " is no road");
         };

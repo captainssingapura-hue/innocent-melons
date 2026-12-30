@@ -72,7 +72,8 @@ final class StatedPlace implements Place {
                 final Climes climes, final Stating stating) {
         this.real = real;
         this.land = opened.composed().sited().land();
-        this.standing = new Standing(opened.setting(), stated -> land.having(by(stated)).trees());
+        this.standing = new Standing(opened.setting(), land.trees().keySet(), stated -> land.having(by(stated))
+                .trees());
         this.natural = natural;
         this.climes = climes;
         this.stating = stating;
@@ -83,7 +84,7 @@ final class StatedPlace implements Place {
         try {
             ground = new LandPlace(card, laid, land, Optional.of(opened.walking()), opened.base().said(), Optional.of(
                     edge), opened.base().called());
-            parts = new Parts(card, laid, real, land.relief(), workers, this::by, this::icing, sea, ground.wooded());
+            parts = new Parts(card, laid, real, land, workers, this::by, this::icing, sea, ground.wooded());
         } catch (final RuntimeException refused) {
             close();
             throw refused;

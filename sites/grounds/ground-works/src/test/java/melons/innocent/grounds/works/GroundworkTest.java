@@ -10,6 +10,7 @@ import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.walk.Stacked;
 import melons.innocent.towers.core.Tower;
+import melons.innocent.grounds.core.growing.Grounds;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -146,5 +147,25 @@ class GroundworkTest {
         assertEquals(foot + 450, below.under(x, z, foot + 450 + 150), 1, "a metre and a half up in its first storey");
         assertEquals(foot + 450 + 390, below.under(x, z, foot + 450 + 390 + 150), 1, "and in the storey over that");
         assertEquals(foot, below.under(x, z, foot + 150), 1, "and on its ground floor");
+    }
+
+    @Test
+    void theGroundUnderTheHouseAndAllThatIsDugRoundItIsTheGroundworksAndNothingGrowsThere() {
+        final Grounds grounds = new Composed(piers).blocks().grounds();
+        for (double x = -3_000; x <= 3_000; x += 200) {
+            for (double z = -3_000; z <= 3_000; z += 200) {
+                final double across = plot.site().across() + x;
+                final double along = plot.site().along() + z;
+                final double land = natural.natural(across, along);
+                final boolean its = Math.abs(x) <= 1_000 && Math.abs(z) <= 1_000 || piers.relief().high(across, along)
+                        < land - 0.1;
+                final Optional<Grounds.Owned> whose = grounds.at(across, along, land);
+                assertEquals(its, whose.isPresent(), x + ", " + z);
+                whose.ifPresent(one -> assertTrue(one.of().equals(plot.work()) && one.left().under() <= one.left()
+                        .up()));
+            }
+        }
+        assertEquals(Optional.empty(), new Composed(bare).blocks().grounds().at(plot.site().across(), plot.site()
+                .along(), 0), "one with no groundwork takes nothing");
     }
 }

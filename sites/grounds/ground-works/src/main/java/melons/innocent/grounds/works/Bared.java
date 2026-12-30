@@ -47,7 +47,7 @@ record Bared(Relief land, List<Stretch> stretches) {
         final Cover earth = sheets.getFirst().cover();
         sheets.add(new Sheets().of(bared.stream().map(flat -> flat.from(body.at())).toList(), earth));
         return new Stretch(one.name(), one.dug(), new Stretch.Body(body.at(), body.solid(), new Faces(body.faces()
-                .panels(), sheets)), one.laid(), one.earth());
+                .panels(), sheets)), one.laid(), one.earth(), one.takes());
     }
 
     /** What others have dug bare of its earth, in the land's frame. */

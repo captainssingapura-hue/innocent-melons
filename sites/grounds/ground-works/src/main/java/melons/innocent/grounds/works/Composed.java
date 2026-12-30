@@ -14,7 +14,7 @@ import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.core.Housed;
-import melons.innocent.grounds.walk.Stacked;
+import melons.innocent.grounds.core.growing.GroundBlocks;
 import melons.innocent.grounds.walk.HousesInScene;
 import melons.innocent.grounds.walk.Stacked;
 
@@ -49,7 +49,10 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
         houses = List.copyOf(houses);
     }
 
-    /** With the stand-in houses its land knows of, but for those a road is laid through. */
+    /**
+     * With the stand-in houses its land knows of, but for those a road is laid through. The land is as {@code sited}
+     * has it: that the stretches are dug in it, and take ground of it, is for whoever made that to have said.
+     */
     public Composed(final Sited sited, final List<Stretch> stretches) {
         this(sited, stretches, new OffTheRoads(stretches).of(sited.relief()));
     }
@@ -66,7 +69,8 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
 
     private Composed(final Base base, final List<Stretch> stretches) {
         this(stretches, new Sited(base.natural(), base.kinds(), base.composed(), base.lettings(), base.furniture(),
-                stretches.stream().flatMap(one -> one.dug().stream()).toList()));
+                new Alongside(stretches, off -> base.laid().parallelStream().flatMap(one -> one.dug(base.natural(), off)
+                        .stream()).toList())));
     }
 
     /** Each seen as it is on the land as all of them leave it. */
@@ -136,6 +140,14 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
         return new Clad(new Made(parts), spot -> covers.at(spot, near).map(Cover::material).or(() -> Optional.of(
                 spot.plus(body.at())).filter(at -> Math.abs(sited.relief().high(at.across(), at.along()) - at.up()) < ON)
                 .flatMap(land::madeOf)).or(() -> only));
+    }
+
+    /**
+     * The blocks of its ground, terrain and groundworks, each of which answers for what grows on what is its own. Asked
+     * of the land as nature left it: whatever is dug or banked up in that is a groundwork's.
+     */
+    public GroundBlocks blocks() {
+        return sited.land().ground();
     }
 
     /** What there is at any spot, of the land and of the groundworks in it, those asked first. */

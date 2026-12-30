@@ -15,6 +15,7 @@ import melons.innocent.core.scene.Boxes;
 import melons.innocent.grounds.core.Digs;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.growing.Claim;
 import melons.innocent.physics.existences.Aspects;
 
 import java.util.HashMap;
@@ -74,6 +75,11 @@ public record Structures(String called, List<Attribute> undersides) implements U
         return its("dug");
     }
 
+    @Override
+    public Attribute takes() {
+        return its("takes");
+    }
+
     public Attribute boxes() {
         return its("boxes");
     }
@@ -101,6 +107,7 @@ public record Structures(String called, List<Attribute> undersides) implements U
         slots.put(datum(), new Slot(Datum.class, new Source.Given()));
         slots.put(bed(), new Slot(Surfaces.class, new Source.Derived(new BedOf(stated(), supported(), undersides))));
         slots.put(dug(), new Slot(Digs.class, shape(StructureShapeOf.Which.DUG)));
+        slots.put(takes(), new Slot(Claim.class, shape(StructureShapeOf.Which.TAKES)));
         slots.put(boxes(), new Slot(Boxes.class, shape(StructureShapeOf.Which.BOXES)));
         slots.put(solid(), new Slot(Mass.class, shape(StructureShapeOf.Which.SOLID)));
         slots.put(faces(), new Slot(Faces.class, shape(StructureShapeOf.Which.FACES)));

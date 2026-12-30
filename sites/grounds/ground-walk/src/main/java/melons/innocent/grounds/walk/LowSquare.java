@@ -7,8 +7,6 @@ import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.plants.mocks.Guise;
-import melons.innocent.plants.mocks.PlantSheet;
-import melons.innocent.grounds.core.Relief;
 
 import java.util.HashMap;
 import java.util.List;
@@ -67,11 +65,10 @@ final class LowSquare implements AutoCloseable {
         return Math.floor(foot.across() / SIZE) == at.column() && Math.floor(foot.along() / SIZE) == at.row();
     }
 
-    /** A box over all of {@code land} that any patch of it is on, or measured from. */
-    Bounds box(final Relief land) {
-        final double aside = SIZE / 2 + 2 * PlantSheet.Crop.ASIDE;
-        return new Bounds(new Spot(across() - aside, -land.side(), along() - aside), new Spot(across() + aside, land
-                .side(), along() + aside));
+    /** It, seen from over it. */
+    Bounds box() {
+        return new Bounds(new Spot(across() - SIZE / 2, 0, along() - SIZE / 2), new Spot(across() + SIZE / 2, 0,
+                along() + SIZE / 2));
     }
 
     /** How far the eye is from it, over the ground and up from its middle. */

@@ -11,12 +11,11 @@ import melons.innocent.grounds.core.Woods;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.DoubleBinaryOperator;
-import java.util.stream.Stream;
 
 /**
  * A land's heights once its houses are truly there: as they were, but with no stand-ins for houses, and with nothing
- * growing where a house, its plinth or its steps are, nor where ground is kept for something else; a tree a little
- * further off than that, so that none leans through a wall.
+ * growing where a house, its plinth or its steps are; a tree a little further off than that, so that none leans through
+ * a wall. What grows on the ground that is kept for something else is for that to say, whose ground it is.
  */
 record Cleared(Heights heights, Homes homes) implements Heights {
 
@@ -86,7 +85,7 @@ record Cleared(Heights heights, Homes homes) implements Heights {
         return heights.woods().map(woods -> new Left(this, woods));
     }
 
-    /** What is left of its woods: all but the trees a house or what else is there has no room for. */
+    /** What is left of its woods: all but the trees a house has no room for. */
     private record Left(Cleared land, Woods woods) implements Woods {
 
         @Override
@@ -113,7 +112,7 @@ record Cleared(Heights heights, Homes homes) implements Heights {
     }
 
     private List<Oblong> taken(final List<Home> near) {
-        return Stream.concat(near.stream().map(Home::ground), homes.kept().stream()).toList();
+        return near.stream().map(Home::ground).toList();
     }
 
     private List<Grown> clear(final List<Grown> all, final List<Home> near) {

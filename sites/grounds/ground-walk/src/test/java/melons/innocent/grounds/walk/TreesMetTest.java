@@ -15,21 +15,28 @@ import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
+import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Ground;
-import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Woods;
+import melons.innocent.grounds.core.growing.Claim;
+import melons.innocent.grounds.core.growing.Grounds;
+import melons.innocent.grounds.core.growing.Part;
+import melons.innocent.plants.mocks.Growing;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.DoubleBinaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The trees of a land as things met: a level land with a tree every ten metres, gone about with no window. */
@@ -189,5 +196,32 @@ class TreesMetTest {
         final Vec3 through = run(1_000, -300, 0, 6);
         assertTrue(through.z() > 2_500, "between the rows it runs on past many trees: " + through);
         assertEquals(1_000, through.x(), 5, "straight");
+    }
+
+    /** An oblong of ground, level so high. */
+    private List<Flat> oblong(final double west, final double south, final double east, final double north,
+                              final double up) {
+        return List.of(new Flat(List.of(new Spot(west, up, south), new Spot(east, up, south), new Spot(east, up, north),
+                new Spot(west, up, north))));
+    }
+
+    @Test
+    void eachBlockOfGroundHasTheTreesOnItsOwnAndNoneIsMetWhereARoadIs() {
+        final Claim road = new Claim().and(Part.Is.RAISED, oblong(200, -1_000, 1_200, 6_000, 5_100));
+        final Claim bridge = new Claim().and(Part.Is.SPANNED, oblong(2_000, -1_000, 4_000, 6_000, 8_000));
+        final Scene built = new Stacked(new Relief(new Planted(), 200_000, 200_000, 100_000, 2_500), new Grounds(Map.of(
+                "a road", road, "a bridge", bridge))).scene();
+        assertEquals(Set.of(Stacked.LAND, Stacked.TREES, "a bridge, its trees"), built.roots(),
+                "a groundwork that has none is not there");
+        final Bounds round = new Bounds(new Spot(0, 5_000, 0), new Spot(5_000, 5_200, 1_000));
+        assertEquals(List.of("tree 1500 500", "tree 4500 500"), built.thing(Stacked.TREES).umbrella().parts(round));
+        final Umbrella under = built.thing("a bridge, its trees").umbrella();
+        assertEquals(List.of("tree 2500 500", "tree 3500 500"), under.parts(round));
+        assertEquals(scene.thing(Stacked.TREES).umbrella().part("tree 2500 500").round(), under.part("tree 2500 500")
+                .round(), "each as it was");
+        assertThrows(NoSuchElementException.class, () -> built.thing(Stacked.TREES).umbrella().part("tree 2500 500"));
+        assertTrue(run(built, 500, -300, 0, 6).z() > 2_500, "along the road nothing is in the way");
+        final Vec3 stopped = run(built, 2_500, -300, 0, 6);
+        assertTrue(stopped.z() < 500 - 28 && stopped.z() > 300, "and under the bridge a tree is: " + stopped);
     }
 }

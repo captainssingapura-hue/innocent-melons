@@ -30,6 +30,12 @@ public interface Underworks {
     /** What it digs out of the land. */
     Attribute dug();
 
+    /**
+     * The {@link melons.innocent.grounds.core.growing.Claim} it has on the ground: what of that it takes for its own,
+     * so that what grows there is for it to say.
+     */
+    Attribute takes();
+
     Attribute solid();
 
     Attribute faces();

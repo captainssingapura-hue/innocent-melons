@@ -6,6 +6,8 @@ import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.core.growing.GroundBlocks;
+import melons.innocent.grounds.core.growing.Grounds;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -163,5 +165,29 @@ class BridgeTest {
         final Matching matching = new Matching(Map.of("a road", 300.0), List.of(found, bank));
         assertEquals(List.of(), matching.problems());
         assertEquals(List.of(new Part("a road", 260, 300)), matching.missing());
+    }
+
+    /** Whose a spot is, of the land's and its own. */
+    private Optional<Grounds.Owned> whose(final double across, final double along) {
+        final Built built = new Built(found, new Bed(found, List.of(under)).strip());
+        return new GroundBlocks(land, Map.of("it", built.takes())).grounds().at(across, along, land.natural(across,
+                along));
+    }
+
+    @Test
+    void theGroundUnderItIsItsOwnBareAtItsPiersAndElseFreeUpToItsDeck() {
+        for (final Bridge.Pier pier : found.piers()) {
+            final Grounds.Owned foot = whose(350, -10_000 + 100 * pier.along()).orElseThrow();
+            assertTrue(foot.left().under() <= foot.left().up(), "nothing in a pier");
+        }
+        final double between = -10_000 + 50 * (found.piers().get(2).along() + found.piers().get(3).along());
+        for (final double across : new double[] {-40, 350, 740}) {
+            final Grounds.Owned under = whose(across, between).orElseThrow();
+            assertTrue(under.left().woods());
+            assertEquals(land.natural(across, between), under.left().up(), 1e-9, "on the land as it lies");
+            assertEquals(-12.5 - 100 * found.deepAt((between + 10_000) / 100), under.left().under(), 10, "to its deck");
+        }
+        assertEquals(Optional.empty(), whose(-60, between), "beside it the ground is the land's");
+        assertEquals(Optional.empty(), whose(760, between));
     }
 }

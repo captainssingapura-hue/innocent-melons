@@ -14,9 +14,9 @@ import java.util.List;
 
 /**
  * The top of a part of a section, over the sea, from the section's specification and from where to where along it the
- * part is: straight from place to place, as finely as the road bends.
+ * part is: straight from place to place, as finely as is asked and as the road bends.
  */
-record TopOf(Attribute stated, Attribute reach) implements Derivation {
+record TopOf(Attribute stated, Attribute reach, Attribute fineness) implements Derivation {
 
     @Override
     public String name() {
@@ -25,13 +25,13 @@ record TopOf(Attribute stated, Attribute reach) implements Derivation {
 
     @Override
     public List<Stage> stages() {
-        return List.of(new Own(List.of(stated, reach)));
+        return List.of(new Own(List.of(stated, reach, fineness)));
     }
 
     @Override
     public ValueObject computed(final Told told) {
         final List<ValueObject> own = told.all(0, ValueObject.class);
         final Lengthwise works = (Lengthwise) ((Section) own.get(0)).works();
-        return new Finely(works, (Reach) own.get(1)).top();
+        return new Finely(works, (Reach) own.get(1), (Fineness) own.get(2)).top();
     }
 }

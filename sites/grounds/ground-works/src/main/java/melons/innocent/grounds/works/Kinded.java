@@ -15,6 +15,7 @@ import melons.innocent.core.scene.Blocks;
 import melons.innocent.core.scene.Boxes;
 import melons.innocent.grounds.core.Pad;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.growing.Claim;
 import melons.innocent.towers.core.Bearings;
 import melons.innocent.towers.core.Generic;
 import melons.innocent.towers.walk.Stand;
@@ -64,8 +65,8 @@ final class Kinded {
                 final Existence one = work.existence(plot.work(), Map.of(work.of(), plot.stood().existence().id(),
                         work.site(), plot.site(), work.land(), natural, work.filled(), plot.filled().get()));
                 works.put(one.id(), one);
-                List.of(work.anchors(), work.cut(), work.pit(), work.boxes(), work.solid(), work.faces()).forEach(asked -> asks.add(
-                        new Ask(one.id(), asked)));
+                List.of(work.anchors(), work.cut(), work.takes(), work.pit(), work.boxes(), work.solid(), work.faces())
+                        .forEach(asked -> asks.add(new Ask(one.id(), asked)));
             }
         }
         final Resolved answers = new Resolver(plan, wanted -> {
@@ -93,6 +94,11 @@ final class Kinded {
     /** What the groundwork of a plot cuts out of the land. */
     Pad cut(final Sited.Plot plot) {
         return resolved.value(new Ask(id(plot), work.cut()), Pad.class).orElseThrow();
+    }
+
+    /** What ground the groundwork of a plot takes. */
+    Claim takes(final Sited.Plot plot) {
+        return resolved.value(new Ask(id(plot), work.takes()), Claim.class).orElseThrow();
     }
 
     /** What the groundwork of a plot digs under its building's foot besides. */

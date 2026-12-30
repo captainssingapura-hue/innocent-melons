@@ -17,6 +17,7 @@ import melons.innocent.grounds.core.Digs;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Tops;
+import melons.innocent.grounds.core.growing.Claim;
 import melons.innocent.physics.existences.Aspects;
 
 import java.util.HashMap;
@@ -75,6 +76,11 @@ public record Formations(List<Attribute> undersides) implements Underworks {
         return its("dug");
     }
 
+    @Override
+    public Attribute takes() {
+        return its("takes");
+    }
+
     public Attribute boxes() {
         return its("boxes");
     }
@@ -107,6 +113,7 @@ public record Formations(List<Attribute> undersides) implements Underworks {
         slots.put(datum(), new Slot(Datum.class, new Source.Given()));
         slots.put(bed(), new Slot(Area.class, new Source.Derived(new AreaBedOf(stated(), supported(), undersides))));
         slots.put(dug(), new Slot(Digs.class, shape(EarthShapeOf.Which.DUG)));
+        slots.put(takes(), new Slot(Claim.class, shape(EarthShapeOf.Which.TAKES)));
         slots.put(boxes(), new Slot(Boxes.class, shape(EarthShapeOf.Which.BOXES)));
         slots.put(solid(), new Slot(Mass.class, shape(EarthShapeOf.Which.SOLID)));
         slots.put(faces(), new Slot(Faces.class, shape(EarthShapeOf.Which.FACES)));

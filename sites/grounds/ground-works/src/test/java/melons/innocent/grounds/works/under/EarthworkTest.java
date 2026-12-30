@@ -6,6 +6,12 @@ import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.grounds.core.Trench;
+import melons.innocent.grounds.core.growing.Claim;
+import melons.innocent.grounds.core.growing.GroundBlocks;
+import melons.innocent.grounds.core.growing.Grounds;
+import melons.innocent.core.attributes.Attribute;
+import melons.innocent.core.attributes.Kind;
+import melons.innocent.core.attributes.Told;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -133,5 +139,34 @@ class EarthworkTest {
                 Optional.empty());
         final List<String> wrong = new Matching(built, List.of(one, over)).problems();
         assertEquals(3, wrong.size(), "twice, too far and of nothing there is: " + wrong);
+    }
+
+    @Test
+    void theGroundIsItsOwnAsFarAsItIsDugInOrBankedUpAndNoFurther() {
+        final Earthwork work = work(List.of(part("a house", 10)), Optional.empty());
+        final Strip bed = new Bed(work, List.of(house)).strip();
+        final Attribute none = new Attribute(new Kind("none"), "none");
+        final Claim takes = (Claim) new EarthShapeOf(none, none, none, none, EarthShapeOf.Which.TAKES).computed(
+                new Told(List.of(List.of(new Surfaces(List.of(bed)), work))));
+        final Grounds grounds = new GroundBlocks(land, Map.of("it", takes.from(new Spot(0, DATUM, 0).minus(bed.left()
+                .getFirst())))).grounds();
+        int bare = 0;
+        for (double x = -900; x <= 1_900; x += 50) {
+            for (double z = -900; z <= 1_700; z += 50) {
+                final double natural = land.natural(x, z);
+                final Optional<Grounds.Owned> whose = grounds.at(x, z, natural);
+                final double off = Math.max(Math.max(-50 - x, x - 1_050), Math.max(-50 - z, z - 850));
+                // its sides go up as much as out, for three metres, and down two for three out, for six
+                final double dug = 5_030 + Math.max(0, off);
+                final double banked = 5_030 - 0.667 * Math.max(0, off);
+                if (off <= 0 || natural > dug + 30 && off < 299 || natural < banked - 30 && off < 599) {
+                    assertTrue(whose.filter(one -> one.left().under() <= one.left().up()).isPresent(), x + ", " + z);
+                    bare++;
+                } else if (natural < dug - 60 && natural > banked + 60) {
+                    assertEquals(Optional.empty(), whose, x + ", " + z);
+                }
+            }
+        }
+        assertTrue(bare > 23 * 19, "more than its surface alone");
     }
 }

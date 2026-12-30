@@ -10,6 +10,8 @@ import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Formed;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.core.growing.Claim;
+import melons.innocent.grounds.core.growing.Part;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -168,5 +170,18 @@ record BuiltBox(BoxTunnel box, Strip bed) implements Standing {
             pieces.add(piece);
         }
         return new Digs(List.of()).of(pieces);
+    }
+
+    /**
+     * The earth on its roof, between the walls that hold that at either end; all else that is dug for it; and wherever
+     * it stands over the land.
+     */
+    @Override
+    public Claim takes() {
+        final double brow = box.concrete().brow() * METRE;
+        final Strip whole = bed.sideways(box.concrete().walls() * METRE).raised(box.top() * METRE);
+        final List<Flat> earth = bed.along().getLast() > 2 * brow ? bed.part(brow, bed.along().getLast() - brow).raised(
+                box.top() * METRE).flats() : List.of();
+        return new Claim().and(Part.Is.COVERED, earth).dug(dug().lengths()).and(Part.Is.RAISED, whole.flats());
     }
 }

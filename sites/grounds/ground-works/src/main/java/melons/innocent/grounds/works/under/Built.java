@@ -12,6 +12,8 @@ import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Formed;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.core.growing.Claim;
+import melons.innocent.grounds.core.growing.Part;
 import melons.innocent.towers.core.Glue;
 
 import java.util.ArrayList;
@@ -104,5 +106,22 @@ record Built(Bridge bridge, Strip bed) implements Standing {
     @Override
     public Digs dug() {
         return new Digs(cleared());
+    }
+
+    /**
+     * Where its piers stand; where the land is dug away for its deck; and all else that its deck is over, where the
+     * land lies as it did and what stays under the deck may grow.
+     */
+    @Override
+    public Claim takes() {
+        final Formed cleared = cleared();
+        return new Claim().and(Part.Is.RAISED, bridge.piers().stream().map(pier -> standing(pier(pier))).toList()).and(
+                Part.Is.DUG, cleared.flats()).and(Part.Is.SPANNED, cleared.bed().flats());
+    }
+
+    /** All the ground a pier has, its foot being the widest of it, as high as its top. */
+    private Flat standing(final Cast pier) {
+        final double up = pier.top().round().most().up();
+        return new Flat(pier.foot().corners().stream().map(one -> new Spot(one.across(), up, one.along())).toList());
     }
 }

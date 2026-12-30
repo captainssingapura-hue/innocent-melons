@@ -7,8 +7,11 @@ import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.core.growing.GroundBlocks;
+import melons.innocent.grounds.core.growing.Grounds;
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -135,5 +138,22 @@ class BoxTunnelTest {
 
     private boolean in(final List<Umbrella> solids, final Spot spot) {
         return solids.stream().anyMatch(one -> one.form().orElseThrow().off(spot).far() <= 0);
+    }
+
+    @Test
+    void theEarthOnItsRoofIsDeepEnoughForWhatGrowsLowAndAllElseThatIsDugForItIsBare() {
+        final BoxTunnel box = found(0.5);
+        final Relief land = land(0.5);
+        final Grounds grounds = new GroundBlocks(land, Map.of("it", new BuiltBox(box, new Bed(box, under).strip())
+                .takes())).grounds();
+        final Grounds.Owned roof = grounds.at(350, 0, land.natural(350, 0)).orElseThrow();
+        assertEquals(-20 + 100 * box.top(), roof.left().up(), 0.01);
+        assertFalse(roof.left().woods());
+        assertEquals(Double.POSITIVE_INFINITY, roof.left().under(), "under the open sky");
+        for (final double across : new double[] {-75, -200, 775, 900}) {
+            final Grounds.Owned beside = grounds.at(across, 0, land.natural(across, 0)).orElseThrow();
+            assertTrue(beside.left().under() <= beside.left().up(), "bare " + across);
+        }
+        assertEquals(Optional.empty(), grounds.at(5_000, 0, land.natural(5_000, 0)));
     }
 }

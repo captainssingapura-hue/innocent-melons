@@ -69,10 +69,6 @@ public final class Homes {
         return kinds;
     }
 
-    List<Oblong> kept() {
-        return kept;
-    }
-
     /** Every house of the land. */
     public List<Home> all() {
         return stand(heights.houses(land::high));

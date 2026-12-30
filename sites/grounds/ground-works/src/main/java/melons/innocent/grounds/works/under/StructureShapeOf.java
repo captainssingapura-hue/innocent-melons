@@ -17,7 +17,7 @@ import java.util.List;
 record StructureShapeOf(Attribute bed, Attribute stated, Which which) implements Derivation {
 
     /** Which aspect. */
-    enum Which { DUG, BOXES, SOLID, FACES }
+    enum Which { DUG, TAKES, BOXES, SOLID, FACES }
 
     @Override
     public String name() {
@@ -44,6 +44,7 @@ record StructureShapeOf(Attribute bed, Attribute stated, Which which) implements
         };
         return switch (which) {
             case DUG -> built.dug();
+            case TAKES -> built.takes();
             case BOXES -> new Boxes(built.solid().boxes());
             case SOLID -> built.solid();
             case FACES -> built.faces();
