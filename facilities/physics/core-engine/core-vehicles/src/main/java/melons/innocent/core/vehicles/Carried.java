@@ -2,6 +2,7 @@ package melons.innocent.core.vehicles;
 
 import java.util.List;
 import java.util.Optional;
+import melons.innocent.core.motion.Spot;
 
 /** What holds a vehicle up and moves it, each sort by its own figures: in metres and radians. */
 public sealed interface Carried {
@@ -80,15 +81,31 @@ public sealed interface Carried {
     }
 
     /**
-     * Rotors that lift it standing up and pull it leaning forward.
+     * Two large rotors on pods at the ends of its wing, that turn opposite ways at one speed: they lift it standing up,
+     * and pull it with the pods turned ahead, its wings carrying it then.
      *
-     * @param reach  how far a blade reaches from its hub
-     * @param apart  how far apart the two hubs are
-     * @param behind how far behind the vehicle's own nought
-     * @param up     how high, standing up
-     * @param tilts  how far they turn, from ahead
+     * @param left  the one on the left, its pod standing up
+     * @param right the one on the right, as far out
+     * @param pivot what the right one's pod turns about
+     * @param tilts how far they turn at the most, from ahead, in radians
+     * @param hub   what the blades of each are held by
+     * @param wings its wings, its tail and its fins
+     * @param flown how it is flown
+     * @param fed   what turns both
+     * @param legs  what it stands and rolls on
      */
-    record ByRotors(double reach, double apart, double behind, double up, double tilts) implements Carried {
+    record ByRotors(Feathered left, Feathered right, Spot pivot, double tilts, Hub hub, List<Wing> wings, Flown flown,
+                    Turbine fed, List<Leg> legs) implements Carried {
+
+        public ByRotors {
+            wings = List.copyOf(wings);
+            legs = List.copyOf(legs);
+            if (left.turns() != right.turns() || left.fan().way() == right.fan().way() || left.fan().at().across()
+                    != -right.fan().at().across() || !(tilts >= Math.PI / 2)) {
+                throw new IllegalArgumentException("one turns beside the other, as fast and the other way round, and"
+                        + " both can stand up: " + left + ", " + right + ", " + tilts);
+            }
+        }
     }
 
     /**

@@ -53,6 +53,17 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
                 bulk, fans, tilting.driven(driven), flown, nimble, watts, drag, reach, legs) : this;
     }
 
+    /** The same with its pods turned as {@code other} has them. */
+    Craft swivelled(final MovedBy.Swivelled other) {
+        return other.equals(by) ? this : new Craft(mass, middle, turning, bulk, List.of(other.turned(other.left())
+                .fan(), other.turned(other.right()).fan()), other, flown, nimble, watts, drag, reach, legs);
+    }
+
+    /** The same as it is set down: its pods up, if it has any. */
+    Craft upright() {
+        return by instanceof MovedBy.Swivelled swivelled ? swivelled(swivelled.at(Math.PI / 2)) : this;
+    }
+
     /** One that stands on whatever of it is lowest. */
     public Craft(final double mass, final Spot middle, final Spot turning, final Bulk bulk, final List<Fan> fans,
                  final MovedBy by, final Flown flown, final Nimble nimble, final double watts, final double drag,
@@ -93,6 +104,8 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
                     .turns(), 0, 0));
             case MovedBy.Stacked stacked -> List.of(new Spin(stacked.upper().turns(), 0, 0), new Spin(stacked.lower()
                     .turns(), 0, 0));
+            case MovedBy.Swivelled swivelled -> List.of(new Spin(swivelled.left().turns(), 0, 0), new Spin(swivelled
+                    .right().turns(), 0, 0));
             case MovedBy.Winged winged -> winged.propellers().stream().map(one -> new Spin(one.turns(), 0, 0)).toList();
         };
     }
@@ -106,6 +119,7 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
             case MovedBy.Tilting tilting -> new MainAndTail(this, tilting, spins, high, pull, thick).going(body);
             case MovedBy.Paired paired -> new Tandem(this, paired, spins, high, pull, thick).going(body);
             case MovedBy.Stacked stacked -> new Coaxial(this, stacked, spins, high, pull, thick).going(body);
+            case MovedBy.Swivelled swivelled -> new Swivelling(this, swivelled, spins, high, pull, thick).going(body);
             case MovedBy.Winged winged -> throw new IllegalStateException("no rotor lifts it");
         };
     }

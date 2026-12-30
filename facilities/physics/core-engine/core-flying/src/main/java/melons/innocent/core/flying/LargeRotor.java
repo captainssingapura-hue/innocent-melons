@@ -5,6 +5,7 @@ import melons.innocent.core.air.Disc;
 import melons.innocent.core.air.Turned;
 import melons.innocent.core.free.Body;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.motion.Turn;
 import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Hub;
@@ -113,7 +114,7 @@ final class LargeRotor {
 
     /** How hard it lifts at the most before the air leaves the blade that goes back. */
     double stalls(final Body body) {
-        final double fast = body.goes().length() / Math.max(1, spin.turns() * fan().reach());
+        final double fast = past() / Math.max(1, spin.turns() * fan().reach());
         return turned(goes).most() * Math.max(0.1, 1 - SOONER * fast);
     }
 
@@ -123,12 +124,11 @@ final class LargeRotor {
 
     /** How far it is blown back and hangs back by itself. */
     private Spot hangs(final Body body) {
-        final Spot right = body.way(new Spot(1, 0, 0));
-        final Spot nose = body.way(new Spot(0, 0, 1));
-        final double back = hub.blows() / Math.max(1, spin.turns() * fan().reach());
-        final Spot spins = body.spins();
-        return new Spot(-back * goes.dot(nose) - hub.lags() * spins.dot(right), 0, back * goes.dot(right) - hub.lags()
-                * spins.dot(nose));
+        final Turn own = body.moves().turned().back();
+        final Spot shaft = fan().faces();
+        final Spot spins = own.turned(body.spins());
+        return own.turned(goes).cross(shaft).times(hub.blows() / Math.max(1, spin.turns() * fan().reach())).minus(spins
+                .minus(shaft.times(spins.dot(shaft))).times(hub.lags()));
     }
 
     /** How fast it blows the air down as it goes, lifting so. */

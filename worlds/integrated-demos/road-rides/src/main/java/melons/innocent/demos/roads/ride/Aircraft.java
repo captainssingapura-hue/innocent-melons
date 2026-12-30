@@ -30,6 +30,7 @@ import melons.innocent.core.vehicles.Piston;
 import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.core.vehicles.Springs;
 import melons.innocent.core.vehicles.Tyre;
+import melons.innocent.core.vehicles.Wing;
 import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
 import melons.innocent.parts.core.Assembled;
@@ -123,10 +124,10 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
         return new MockAtWheels(parts.shapes());
     }
 
-    /** What stands in the air can carry something under it. */
+    /** What stands in the air can carry something under it, but not what then flies on its wings. */
     @Override
     public boolean hooks() {
-        return open() > 0;
+        return open() > 0 && !(sheet().carried() instanceof Carried.ByRotors);
     }
 
     @Override
@@ -172,8 +173,15 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
 
     /** What is hinged to it, which is turned as it is flown. */
     List<Hung> hung() {
-        return sheet().carried() instanceof Carried.OnWings by ? by.wings().stream().flatMap(wing -> wing.hung()
-                .stream()).toList() : List.of();
+        return wings().stream().flatMap(wing -> wing.hung().stream()).toList();
+    }
+
+    private List<Wing> wings() {
+        return switch (sheet().carried()) {
+            case Carried.OnWings by -> by.wings();
+            case Carried.ByRotors by -> by.wings();
+            default -> List.of();
+        };
     }
 
     /** What gives it its power, its engine idling. */
@@ -183,6 +191,7 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
             case Carried.ByMainAndTail by -> new Turbines(by.fed());
             case Carried.ByTandem by -> new Turbines(by.fed());
             case Carried.ByCoaxial by -> new Turbines(by.fed());
+            case Carried.ByRotors by -> new Turbines(by.fed());
             case Carried.OnWings by -> new Supply.Full(by.fed()).supply();
             default -> throw new IllegalStateException(of.kind().title() + " does not fly");
         };
@@ -232,6 +241,7 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
                     MAIN_TEETH), geared(by.tail().fan(), TAIL_TEETH)));
             case Carried.ByTandem by -> twins();
             case Carried.ByCoaxial by -> twins();
+            case Carried.ByRotors by -> twins();
             case Carried.OnWings by -> (by.fed() instanceof Piston ? new Voices(engine().runs()) : new Voices(new
                     GasTurbine())).beside(fans().stream().map(fan ->
                     spec(fan).from(NEAR * fan.reach())).toList()).aired();
@@ -259,6 +269,7 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
             case Carried.ByMainAndTail by -> List.of(by.main().fan(), by.tail().fan());
             case Carried.ByTandem by -> List.of(by.front().fan(), by.rear().fan());
             case Carried.ByCoaxial by -> List.of(by.upper().fan(), by.lower().fan());
+            case Carried.ByRotors by -> List.of(by.left().fan(), by.right().fan());
             case Carried.OnWings by -> by.propellers().stream().map(Feathered::fan).toList();
             default -> List.of();
         };

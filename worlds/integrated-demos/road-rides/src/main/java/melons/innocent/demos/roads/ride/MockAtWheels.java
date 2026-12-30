@@ -58,9 +58,17 @@ record MockAtWheels(Map<PartAt, Shape> shapes) implements AtWheels {
     /** Each turned about its hub, as the one whose hub is nearest is. */
     @Override
     public Function<PartAt, Mat4> fanned(final List<RoughShown.Fanned> fans) {
-        return part -> Optional.ofNullable(shapes.get(part)).flatMap(shape -> shape.spins().map(spins -> new Mat4(shape
-                .at()).times(turned(spins, nearest(fans, shape.at()))).times(new Mat4(shape.at().times(-1)))))
-                .orElseGet(Mat4::new);
+        return part -> Optional.ofNullable(shapes.get(part)).flatMap(shape -> shape.spins().map(spins -> fanned(shape
+                .at(), spins, nearest(fans, shape.at())))).orElseGet(Mat4::new);
+    }
+
+    private Mat4 fanned(final Vec3 at, final Shape.Spins spins, final RoughShown.Fanned fan) {
+        final Mat4 own = turnedAt(at, turned(spins, fan));
+        return fan.on().map(on -> turnedAt(on.hub(), about(on.faces(), on.round())).times(own)).orElse(own);
+    }
+
+    private Mat4 turnedAt(final Vec3 at, final Mat4 turned) {
+        return new Mat4(at).times(turned).times(new Mat4(at.times(-1)));
     }
 
     private Mat4 turned(final Shape.Spins spins, final RoughShown.Fanned fan) {

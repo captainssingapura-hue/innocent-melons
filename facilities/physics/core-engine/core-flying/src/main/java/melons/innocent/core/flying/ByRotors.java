@@ -22,7 +22,7 @@ record ByRotors(Flight before, Lifting lifting, Kept kept, double high, Asked as
         final boolean rolls = stands && rolling.rolls(supply);
         final Moment now = new Moment(before, over(body.moves()), kept, high);
         final Computer.Wants wants = rolls ? rolling.wants(body, before.gravity(), before.helped().round().turns(now,
-                asked)) : new Computer(before.helped(), lifting, supply).wants(body, now, asked);
+                asked)) : lifting.wants(new Computer(before.helped(), lifting, supply), body, now, asked);
         final double takes = lifting.begun(body, wants, stands && !rolls, seconds);
         final double share = Math.min(1, Math.min(before.craft().watts(), supply.most()) / Math.max(1, takes));
         lifting.turned(body, share, seconds);
@@ -39,9 +39,13 @@ record ByRotors(Flight before, Lifting lifting, Kept kept, double high, Asked as
         return lifting.spins();
     }
 
-    /** They have none to be left anywhere. */
+    @Override
+    public Craft craft(final Craft was, final boolean stands, final double seconds) {
+        return lifting.craft(was, stands, seconds);
+    }
+
     @Override
     public Controls controls() {
-        return before.controls();
+        return lifting.controls(before.controls());
     }
 }

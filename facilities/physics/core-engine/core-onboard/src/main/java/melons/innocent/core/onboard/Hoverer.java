@@ -21,6 +21,8 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
     /** So high over where it stood it goes on its way; and so high it comes in, over where it comes down. */
     private static final double OFF = 10;
     private static final double LOW = 12;
+    /** Not that high after so long, in seconds, it is too heavy for air so thin, and is set down again. */
+    private static final double GIVES_UP = 40;
     /** How steeply it comes in, and how quickly it slows down for that, in metres a second each second. */
     private static final double SLOPE = 0.13;
     private static final double SLOWS = 1;
@@ -118,7 +120,8 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
     private Trip step(final Trip was, final Flight now) {
         final double far = off(was, now).length();
         return switch (was.leg()) {
-            case RISES -> over(now) > OFF ? was.next(Leg.GOES) : was;
+            case RISES -> over(now) > OFF ? was.next(Leg.GOES) : was.since() > GIVES_UP ? was.next(Leg.SETS).down(now
+                    .nought()) : was;
             case GOES -> far < SOON + slowing(fast(now)) ? was.next(Leg.COMES) : was;
             case COMES -> new Circles().begin(was, now, sees.tops(was.to())) ? was.next(Leg.CIRCLES) : came(was, now);
             case CIRCLES -> new Circles().end(was, now, sees.tops(was.to())) ? was.next(Leg.NEARS) : was;

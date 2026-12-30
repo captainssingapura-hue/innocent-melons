@@ -3,6 +3,7 @@ package melons.innocent.demos.roads.ride;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.flying.Controls;
 import melons.innocent.core.flying.Flight;
+import melons.innocent.core.flying.MovedBy;
 import melons.innocent.core.flying.Rolls;
 import melons.innocent.core.flying.Slung;
 import melons.innocent.core.free.Moves;
@@ -57,8 +58,14 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
      * @param faces which way it faces, one long, as the aircraft has it
      * @param round how far round that it is, to the right as it is more
      * @param reach how long its blades are, in centimetres
+     * @param on    what it goes round with besides, if it is on anything that turns: a pod
      */
-    record Fanned(Vec3 hub, Spot faces, double round, double reach) {
+    record Fanned(Vec3 hub, Spot faces, double round, double reach, Optional<Fanned> on) {
+
+        /** One made fast to the aircraft itself. */
+        Fanned(final Vec3 hub, final Spot faces, final double round, final double reach) {
+            this(hub, faces, round, reach, Optional.empty());
+        }
     }
 
     /** One with none of those. */
@@ -77,16 +84,32 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
             final Spot middle = before.moves().at().plus(now.moves().at().minus(before.moves().at()).times(blend));
             final List<Fanned> fans = new ArrayList<>();
             for (int k = 0; k < now.spins().size(); k++) {
-                final Fan fan = now.craft().fans().get(k);
+                final Optional<Fanned> pod = pod(k, on);
+                final Fan fan = standing(k);
                 fans.add(new Fanned(on.vec(fan.at().plus(now.craft().middle())), fan.faces(), fan.way() *
                         on.on(before.spins().get(k) .round(), now.spins().get(k).round()), fan
-                                .reach() * CM));
+                                .reach() * CM, pod));
+                pod.ifPresent(fans::add);
             }
             hung.forEach(one -> fans.add(new Fanned(on.vec(one.at()), one.about(), on.on(turned(one, before.controls()),
                     turned(one, now.controls())), 0)));
             return new RoughShown(on.vec(middle.minus(turned.turned(now.craft().middle()))), on.vec(middle), turned,
                     wheels(on), steered(on), Optional.empty(), Optional.empty(), fans, now.slung()
                             .flatMap(one -> slung(one, on, on.vec(middle.plus(turned.turned(one.hook()))))));
+        }
+
+        /** Its {@code k}th rotor as it is drawn: one on a pod, as that stands up. */
+        private Fan standing(final int k) {
+            return now.craft().by() instanceof MovedBy.Swivelled by ? (k == 0 ? by.left() : by.right()).fan() : now
+                    .craft().fans().get(k);
+        }
+
+        /** The pod that one is on, if it is on any: turned ahead from standing up, about the way across. */
+        private Optional<Fanned> pod(final int k, final Blend on) {
+            return now.craft().by() instanceof MovedBy.Swivelled by && before.craft().by() instanceof MovedBy.Swivelled
+                    was ? Optional.of(new Fanned(on.vec(new Spot(standing(k).at().across(), by.pivot().up(), by.pivot()
+                            .along()).plus(now.craft().middle())), new Spot(1, 0, 0), Math.PI / 2 - on.on(was.up(), by
+                                    .up()), 0)) : Optional.empty();
         }
 
         /** What hangs from it, or lies where it was let go. */

@@ -30,6 +30,7 @@ final class Working {
     private final Controls controls;
     private final Scraping scraping;
     private final boolean under;
+    private final double seconds;
     private final Optional<Hanging> hanging;
     private boolean stands;
     private Supply supply;
@@ -43,6 +44,7 @@ final class Working {
     Working(final Flight before, final Asked asked, final Controls controls, final Optional<Near> below,
             final double looks, final List<Met> met, final List<Met> strikes, final double seconds) {
         final double high = below.map(near -> Math.max(0, near.far())).orElse(looks);
+        this.seconds = seconds;
         this.before = before;
         this.below = below;
         this.asked = asked;
@@ -129,7 +131,7 @@ final class Working {
 
     /** It as it is now. */
     Flight done() {
-        return new Flight(before.craft(), body.moves(), mover.spins(), supply, asked,
+        return new Flight(mover.craft(before.craft(), stands, seconds), body.moves(), mover.spins(), supply, asked,
                 stands, still() ? before.still() + 1 : 0, watts, before.gravity(), before.round(), below, before.air(),
                 before.helped(), mover.kept(), mover.controls(), legs.rolls(),
                 hanging.map(Hanging::done).or(before::slung));

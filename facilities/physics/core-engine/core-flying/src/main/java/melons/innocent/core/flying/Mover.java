@@ -13,6 +13,11 @@ interface Mover {
      */
     double pushed(Body body, Supply supply, boolean stands, double seconds);
 
+    /** The aircraft {@code seconds} on, which was {@code was}, standing or not. */
+    default Craft craft(final Craft was, final boolean stands, final double seconds) {
+        return was;
+    }
+
     /** What turns of it as it is now. */
     List<Spin> spins();
 

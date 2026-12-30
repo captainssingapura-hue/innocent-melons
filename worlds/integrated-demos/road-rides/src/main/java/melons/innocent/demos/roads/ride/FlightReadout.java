@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.flying.Flight;
+import melons.innocent.core.flying.MovedBy;
 import melons.innocent.core.flying.Slung;
 import melons.innocent.core.flying.Why;
 
@@ -56,8 +57,13 @@ record FlightReadout() {
                 LETTER, now.stands() || !scrapes ? light : amber);
         final String from = view.said().toUpperCase(Locale.ROOT);
         over.text(pass, from, over.aspect() - 0.06 - over.wide(from, LETTER), foot, LETTER, light);
-        final String keys = pad ? STICKS : KEYS;
+        final String keys = keys(pad ? STICKS : KEYS, !(now.craft().by() instanceof MovedBy.Swivelled));
         over.text(pass, keys, -over.wide(keys, LETTER * 0.8) / 2, 0.92, LETTER * 0.8, light.times(0.7));
+    }
+
+    /** {@code all} of them, without the one for a hook where it has none. */
+    private String keys(final String all, final boolean hooks) {
+        return hooks ? all : all.replace("  H HOOK", "").replace("LEFT STICK IN: HOOK  RIGHT:", "RIGHT STICK IN:");
     }
 
     /** What is on its hook or was let go, by {@code pass} from {@code left}, over all else: how heavy, and how high. */

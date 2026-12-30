@@ -55,6 +55,7 @@ record Gliding(Flown of) {
             case MovedBy.Tilting by -> now.spins().getFirst().turns() / by.main().turns();
             case MovedBy.Paired by -> now.spins().getFirst().turns() / by.front().turns();
             case MovedBy.Stacked by -> now.spins().getFirst().turns() / by.upper().turns();
+            case MovedBy.Swivelled by -> now.spins().getFirst().turns() / by.right().turns();
             case MovedBy.Speeds by -> 0;
             case MovedBy.Winged by -> 0;
         };

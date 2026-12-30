@@ -45,8 +45,7 @@ record Computer(Helped helped, Lifting by, Supply supply) {
         final Spot held = goes.times(0.5 * by.thick() * craft.drag() * goes.length() /
                 craft.mass()).minus(by.aside(body) .times(1 / craft.mass()));
         final Spot made = helped.ground().goesOn() ? held : held.minus(now.ahead().times(held.dot(now.ahead())));
-        final Spot hurries = helped.ground().hurries(now, asked).plus(new Spot(0, helped.up().hurries(now, asked), 0))
-                .plus(made).plus(now.borne().hurries(asked.climbs() > 0));
+        final Spot hurries = hurried(now, asked).plus(made).plus(now.borne().hurries(asked.climbs() > 0));
         // what there is goes to holding it up first, and what is left of that to going anywhere; with no power it sinks
         // whatever it does, and leans all the same
         final double up = Math.clamp(hurries.up() + now.pull(), 0, supply.steady() > 0 ? most * now.borne().leaves()
@@ -56,6 +55,11 @@ record Computer(Helped helped, Lifting by, Supply supply) {
         final Spot to = level.plus(new Spot(0, Math.max(1e-3, up), 0));
         return new Wants(craft.mass() * Math.max(0, to.dot(over)), turned(craft, body, over, to.unit(), helped.round()
                 .turns(now, asked)));
+    }
+
+    /** How it is to go faster or slower every way, for what is {@code asked}. */
+    Spot hurried(final Moment now, final Asked asked) {
+        return helped.ground().hurries(now, asked).plus(new Spot(0, helped.up().hurries(now, asked), 0));
     }
 
     /** How it is to be hurried over the ground, no harder than {@code most}, nor than it may lean, so held up. */

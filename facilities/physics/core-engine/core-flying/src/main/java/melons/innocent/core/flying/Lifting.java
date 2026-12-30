@@ -40,6 +40,21 @@ interface Lifting {
     /** {@code body} pushed and turned by it, given that {@code share} of what it takes. */
     void turned(Body body, double share, double seconds);
 
+    /** What {@code computer} wants of it for how {@code body} is {@code asked} to go. */
+    default Computer.Wants wants(final Computer computer, final Body body, final Moment now, final Asked asked) {
+        return computer.wants(body, now, asked);
+    }
+
+    /** The aircraft {@code seconds} on, which was {@code was}: another only where what lifts it is turned on it. */
+    default Craft craft(final Craft was, final boolean stands, final double seconds) {
+        return was;
+    }
+
+    /** What is hinged to it, as far as that is moved. */
+    default Controls controls(final Controls was) {
+        return was;
+    }
+
     /** Its rotors as they are now. */
     List<Spin> spins();
 }

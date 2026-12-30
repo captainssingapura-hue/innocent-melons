@@ -61,8 +61,9 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
 
     /** It set down anew as {@code there} says, with its power from {@code full}. */
     public Flight set(final Moves there, final Supply full, final double pull, final Round other) {
-        return new Flight(craft, there, craft.set(), full, new Asked(), true, 0, 0, pull, other, below, air, helped, new
-                Kept(), new Controls(), craft.legs().stream().map(leg -> new Rolls()).toList(), Optional.empty());
+        return new Flight(craft.upright(), there, craft.set(), full, new Asked(), true, 0, 0, pull, other, below, air,
+                helped, new Kept(), new Controls(), craft.legs().stream().map(leg -> new Rolls()).toList(),
+                        Optional.empty());
     }
 
     /** The same with that round it. */
@@ -137,6 +138,7 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
             case MovedBy.Tilting tilting -> k == 0 ? meets(k) : 0;
             case MovedBy.Paired paired -> crosses(k);
             case MovedBy.Stacked stacked -> crosses(k);
+            case MovedBy.Swivelled swivelled -> meets(k);
             case MovedBy.Winged winged -> 0;
         };
     }

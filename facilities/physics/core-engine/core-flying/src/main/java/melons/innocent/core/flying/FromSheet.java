@@ -21,6 +21,9 @@ import melons.innocent.core.vehicles.Leg;
 import melons.innocent.core.vehicles.Lump;
 import melons.innocent.core.vehicles.Power;
 import melons.innocent.core.vehicles.Sheet;
+import melons.innocent.core.wing.Flow;
+import melons.innocent.core.wing.Levers;
+import melons.innocent.core.wing.Wings;
 
 /**
  * An aircraft's sheet read as this engine goes by it. Its weight is spread through all of it but what is there for its
@@ -51,6 +54,7 @@ public record FromSheet(Sheet sheet, Power power) {
             case Carried.ByMainAndTail by -> tilting(by, middle);
             case Carried.ByTandem by -> paired(by, middle);
             case Carried.ByCoaxial by -> stacked(by, middle);
+            case Carried.ByRotors by -> swivelled(by, middle);
             case Carried.OnWings by -> winged(by, middle);
             default -> throw new IllegalArgumentException("it does not fly by anything there is an engine for");
         };
@@ -113,6 +117,31 @@ public record FromSheet(Sheet sheet, Power power) {
                                 middle) .wings(), propellers, by.speeds(), by.bears()), by.flown(), new Nimble(0.35,
                                         0.5, 1.6, 1.5), by .fed().limit(), power.drag(), reach(middle),
                                                 sprung(by.legs(), middle));
+    }
+
+    /** One whose rotors are far out at both its sides, slowest of all to lean. */
+    private Craft swivelled(final Carried.ByRotors by, final Spot middle) {
+        final Feathered left = from(by.left(), middle);
+        final Feathered right = from(by.right(), middle);
+        final Wings wings = new WingsFromSheet(by.wings(), List.of(), middle).wings();
+        return new Craft(sheet.weight().mass(), middle, turning(List.of(by.left().fan(), by.right().fan()), Set.of(
+                Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(rolls(by.legs()), middle), List.of(left.fan(), right
+                        .fan()), new MovedBy.Swivelled(left, right, by.pivot().minus(middle), Math.PI / 2, by.tilts(),
+                                by.hub(), wings, lifts(wings)), by.flown(), new Nimble(0.35, 1.6, 1.5, 1.1), by.fed()
+                                        .limit(), power.drag(), Math.max(reach(middle), right.fan().at().across()
+                                                + right.fan().reach()), sprung(by.legs(), middle));
+    }
+
+    /** How much harder they lift for each radian the air comes at them steeper, for each newton a square metre of its
+     * push. */
+    private double lifts(final Wings wings) {
+        final double steep = 0.05;
+        final Levers none = new Levers(0, 0, 0, 0);
+        final Spot flat = wings.does(new Flow(new Spot(0, 0, TIP), new Spot(0, 0, 0), Craft.AIR, List.of(), 1), none)
+                .pushed();
+        final Spot more = wings.does(new Flow(new Spot(0, -TIP * steep, TIP), new Spot(0, 0, 0), Craft.AIR, List.of(),
+                1), none).pushed();
+        return (more.up() - flat.up()) / steep / (0.5 * Craft.AIR * TIP * TIP);
     }
 
     private List<Sprung> sprung(final List<Leg> legs, final Spot middle) {
