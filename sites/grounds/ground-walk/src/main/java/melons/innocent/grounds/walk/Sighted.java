@@ -22,11 +22,12 @@ import java.util.Optional;
  * is goes by how large it is alone, so a block of either kind meets the other along a wood's height, and the first
  * blocks that are ground are the ones whose trees are drawn: every wood is there once, however near.
  *
- * @param land the land
- * @param tops the same land as high as its treetops, where its woods are drawn so
- * @param step how far apart the points of a block are at least, for it to be far off, in centimetres
+ * @param land      the land
+ * @param tops      the same land as high as its treetops, where its woods are drawn so
+ * @param step      how far apart the points of a block are at least, for it to be far off, in centimetres
+ * @param clearings where its groundworks leave no room for trees
  */
-record Sighted(Stacked land, Optional<Stacked> tops, double step) {
+record Sighted(Stacked land, Optional<Stacked> tops, double step, Clearings clearings) {
 
     /**
      * That of {@code land} drawn {@code halvings} finer than its points near the eye, where its blocks from
@@ -34,8 +35,13 @@ record Sighted(Stacked land, Optional<Stacked> tops, double step) {
      * so fine, the eye would be under the treetops with nothing but them about it.
      */
     Sighted(final Stacked land, final double step, final int halvings) {
+        this(land, step, halvings, new Clearings(land.ground().natural(), land.ground().grounds()));
+    }
+
+    private Sighted(final Stacked land, final double step, final int halvings, final Clearings clearings) {
         this(land, land.relief().apart() / (1 << halvings) >= step ? Optional.empty() : land.relief().heights().flatMap(
-                heights -> heights.woods().map(woods -> land.having(new Treetops(heights, woods)))), step);
+                heights -> heights.woods().map(woods -> land.having(new Treetops(heights, woods, clearings, land
+                        .relief().apart())))), step, clearings);
     }
 
     /** What a block has to do with the land's woods, where they are drawn as their tops far off. */
@@ -74,8 +80,15 @@ record Sighted(Stacked land, Optional<Stacked> tops, double step) {
 
     /** That land, in tiles as large as the block. */
     Relief shape(final Block block) {
-        final Relief relief = of(block).relief();
+        final Relief relief = tops.isPresent() && far(block) ? raised(apart(block)) : land.relief();
         return block.finer() > 0 ? relief.finer(block.finer()) : relief.blocks(block.times());
+    }
+
+    /** The land up to its treetops, for a shape whose points are {@code points} apart. */
+    private Relief raised(final double points) {
+        final Relief ground = land.relief();
+        return ground.heights().flatMap(heights -> heights.woods().map(woods -> ground.having(new Treetops(heights,
+                woods, clearings, points)))).orElse(ground);
     }
 
     /**

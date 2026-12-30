@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.DoubleBinaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -185,5 +186,15 @@ class GroundBlocksTest {
         final List<Grown> under = trees(blocks, "c");
         assertEquals(3, under.size());
         assertTrue(under.stream().allMatch(one -> one.foot().across() <= -4_000));
+    }
+
+    @Test
+    void whoAsksHowHighATreeMayBeIsToldByWhoeverHasTheGround() {
+        final Grounds grounds = new Grounds(Map.of("a road", new Claim().and(Part.Is.RAISED, oblong(0, 0, 900, 900,
+                500)), "a bridge", new Claim().and(Part.Is.SPANNED, oblong(3_000, 0, 3_900, 900, 2_000))));
+        assertEquals(0, grounds.room(500, 500, 50));
+        assertEquals(2_000 - 350 - 100, grounds.room(3_500, 500, 350), "up to a metre under it");
+        assertEquals(Double.POSITIVE_INFINITY, grounds.room(-500, 500, -50));
+        assertEquals(Set.of(square(0, 0, 1_000), square(3_000, 0, 1_000)), Set.copyOf(grounds.squares()));
     }
 }

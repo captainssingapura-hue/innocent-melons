@@ -1,6 +1,7 @@
 package melons.innocent.grounds.core.growing;
 
 import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Flat;
 
 import java.util.ArrayList;
@@ -92,6 +93,21 @@ public final class Grounds {
         }
         return all.stream().min((one, other) -> Left.LEAST.compare(one.left(), other.left())).map(least -> new Owned(
                 least.of(), all.stream().map(Owned::left).reduce(least.left(), Left::and)));
+    }
+
+    /**
+     * How high a tree may be at a spot, where the land as nature left it lies so high: of any height on the land's own
+     * ground, and not at all where a groundwork leaves no earth for one.
+     */
+    public double room(final double across, final double along, final double land) {
+        return at(across, along, land).map(owned -> owned.left().woods() ? owned.left().room() : 0).orElse(
+                Double.POSITIVE_INFINITY);
+    }
+
+    /** The squares of the map that groundworks may have ground in, seen from over them: each once. */
+    public List<Bounds> squares() {
+        return on.keySet().stream().map(one -> new Bounds(new Spot(one.across() * SQUARE, 0, one.along() * SQUARE),
+                new Spot((one.across() + 1) * SQUARE, 0, (one.along() + 1) * SQUARE))).toList();
     }
 
     private boolean in(final Claimed one, final double across, final double along) {
