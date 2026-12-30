@@ -83,11 +83,11 @@ public sealed interface Outline {
      */
     record Pinnate(int lobes, double deep, double widest, double foot) implements Outline {
 
-        private static final int EACH = 8;
+        private static final int EACH = 2;
 
         @Override
         public Flat flat(final int fine) {
-            final int steps = Math.max(lobes * EACH, fine / 2);
+            final int steps = Math.max(lobes * EACH, fine * lobes / 8);
             final List<double[]> points = new ArrayList<>();
             final List<int[]> triangles = new ArrayList<>();
             for (int step = 0; step <= steps; step++) {

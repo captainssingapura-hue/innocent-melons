@@ -17,11 +17,14 @@ import melons.innocent.plants.tree.Stage;
 import melons.innocent.plants.walk.Impostors;
 import melons.innocent.plants.walk.Pictures;
 import melons.innocent.plants.leaf.Leaves;
+import melons.innocent.plants.walk.LeafageDrawn;
 import melons.innocent.plants.walk.LeavesDrawn;
 import melons.innocent.plants.walk.WoodDrawn;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -46,6 +49,7 @@ public final class PlantsView implements AutoCloseable {
     private static final double BACK = 1.1;
     /** How high the leaves' middle is shown: where the bench looks. */
     private static final double LEAVES = 700;
+    private static final int MANY = 100;
 
     private final Laid laid;
     private final WoodDrawn wood;
@@ -53,6 +57,7 @@ public final class PlantsView implements AutoCloseable {
     private final Shaded shadows;
     private final OneMesh oneMesh;
     private final LeavesDrawn leaves;
+    private final Map<Integer, LeafageDrawn> leafage = new HashMap<>();
     private final List<Runnable> closing = new ArrayList<>();
     /** What is planted now; and of what is on show as impostors, which are trees yet, being too near. */
     private OnShow planted;
@@ -95,6 +100,16 @@ public final class PlantsView implements AutoCloseable {
     public void drawn(final Target target, final OnShow shown, final Camera camera, final Daylight time,
                       final boolean shadowed, final Shadowing by) {
         planted(shown, camera);
+        final List<WoodDrawn.Planted> leafed = shown.subject() == Subject.IN_LEAF ? shown.planted() : List.of();
+        for (final WoodDrawn.Planted tree : leafed) {
+            // made here, before any drawing: nothing is put on the card within a pass
+            leafage.computeIfAbsent(shown.kinds().ordinal() * MANY + tree.grown(), any -> {
+                final LeafageDrawn made = new LeafageDrawn(card, laid,
+                        shown.kinds().grown().get(tree.grown()).tree(), new Leaves().oak());
+                closing.add(made::close);
+                return made;
+            });
+        }
         oneMesh.wanted(shown);
         oneMesh.readied();
         final boolean one = !shown.joined().apart();
@@ -105,6 +120,9 @@ public final class PlantsView implements AutoCloseable {
         final Framed framed = new Framed(laid, camera, time.light());
         final Consumer<Pass> casting = pass -> {
             wood.drawn(pass, camera);
+            for (final WoodDrawn.Planted tree : leafed) {
+                leafage.get(shown.kinds().ordinal() * MANY + tree.grown()).drawn(pass, camera, tree.placed());
+            }
             if (shown.subject() == Subject.LEAVES) {
                 leaves.drawn(pass, camera, new Mat4(new Vec3(0, LEAVES - leaves.reach().y() / 2, 0)));
             }
