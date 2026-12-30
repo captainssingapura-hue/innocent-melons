@@ -62,6 +62,11 @@ final class Pointed {
         return heard;
     }
 
+    /** Its going counted afresh from the next asking: the pointer has been put elsewhere, and did not go there. */
+    void anew() {
+        asked = false;
+    }
+
     /** What the mouse did since this was last asked. */
     Moved moved() {
         try (MemoryStack stack = MemoryStack.stackPush()) {
