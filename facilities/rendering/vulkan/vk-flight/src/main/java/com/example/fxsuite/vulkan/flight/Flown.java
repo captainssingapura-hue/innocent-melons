@@ -240,10 +240,8 @@ public final class Flown implements Roaming {
         }
         final Body body = Body.standing(new com.example.fxsuite.avatar.sim.Vec3(shown.feet().x(), -shown.feet().y(),
                 shown.feet().z()), shown.yaw()).toggledFlight();
-        final Avatar flying = new Avatar(body, false);
-        final Chasing looking = chasing.between(chased, blend);
-        return new Scaled(scale).about(bot.placed(body, shown.thrust(), Gait.of(flying, shown.yaw(), -looking.down())),
-                shown.feet());
+        return new Scaled(scale).about(bot.placed(body, shown.thrust(), Gait.of(new Avatar(body, false), shown.yaw(),
+                -chasing.between(chased, blend).down())), shown.feet());
     }
 
     /**
@@ -371,6 +369,12 @@ public final class Flown implements Roaming {
         if (self().isPresent() && grounding.drawn(blend, false).isEmpty()) {
             figure.get().drawn(pass, camera, flier(blend, own && !pass.gathers()));
         }
+    }
+
+    /** Its own figure, where it draws itself, made ready on the card for the next picture, as it now is. */
+    @Override
+    public void readied() {
+        self().ifPresent(drawing -> drawing.readied(flier(1, own)));
     }
 
     @Override

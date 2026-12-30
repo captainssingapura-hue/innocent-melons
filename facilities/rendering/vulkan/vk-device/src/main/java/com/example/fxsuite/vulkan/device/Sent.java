@@ -20,6 +20,11 @@ import static org.lwjgl.vulkan.VK13.*;
  * the layout its points were packed by. On a card that answers rays its triangles are kept as well for a ray to be
  * asked of, built once here, so that it can stand in a frame ({@link Standing}): as one group, or in the groups of its
  * corners it is said to be in, in order, so a ray says which it met. Closed, it is gone from the card.
+ *
+ * <p>One that bends is sent to be sent again: its points are kept where Java reaches them and are filled again
+ * whole, as often as it is posed, its corners never; and its triangles for rays are fitted again to them each time.
+ * A frame is waited for before the next is begun, so nothing reads its points while they are filled; if frames are
+ * ever let overlap, it wants a copy of its points for each frame in flight.
  */
 public final class Sent implements AutoCloseable {
 
@@ -32,6 +37,7 @@ public final class Sent implements AutoCloseable {
     private final int count;
     private final Optional<Structured> solid;
     private final List<Part> groups;
+    private final Optional<Recording> bends;
 
     Sent(final Reach reach, final Recording recording, final Packed mesh) {
         this(reach, recording, mesh, true);
@@ -51,6 +57,13 @@ public final class Sent implements AutoCloseable {
      */
     Sent(final Reach reach, final Recording recording, final Packed mesh, final boolean standing,
          final List<Part> groups) {
+        this(reach, recording, mesh, standing, groups, false);
+    }
+
+    /** The same; where {@code bending}, its points are to be filled again as it bends ({@link #bent}). */
+    Sent(final Reach reach, final Recording recording, final Packed mesh, final boolean standing,
+         final List<Part> groups, final boolean bending) {
+        this.bends = bending ? Optional.of(recording) : Optional.empty();
         this.layout = mesh.layout();
         this.count = mesh.mesh().corners().size();
         this.groups = groups.isEmpty() ? List.of(new Part(0, count)) : List.copyOf(groups);
@@ -68,7 +81,7 @@ public final class Sent implements AutoCloseable {
         // in the card's own memory, which is far the faster to draw from; or, asked for, where Java reaches them
         final boolean carded = !"host".equals(System.getProperty("vulkan.meshes", "card"));
         this.points = held(reach, recording, "a mesh's points", mesh.points(),
-                VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | read, carded);
+                VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | read, carded && !bending);
         this.corners = held(reach, recording, "a mesh's corners", mesh.corners(),
                 VK_BUFFER_USAGE_INDEX_BUFFER_BIT | read, carded);
         this.solid = kept ? Optional.of(solid(reach, recording, mesh.mesh().points().size()))
@@ -119,14 +132,34 @@ public final class Sent implements AutoCloseable {
                 of.geometry().triangles().indexData().deviceAddress(cornersAt);
             });
         }
+        // one that bends is built quickly and so that it can be fitted again, and keeps what it is worked out with
+        final int how = bends.isPresent() ? VK_BUILD_ACCELERATION_STRUCTURE_PREFER_FAST_BUILD_BIT_KHR
+                | VK_BUILD_ACCELERATION_STRUCTURE_ALLOW_UPDATE_BIT_KHR
+                : VK_BUILD_ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT_KHR;
         final Structured made = new Structured(reach, "a mesh's triangles",
                 VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR,
-                VK_BUILD_ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT_KHR
-                        | VK_BUILD_ACCELERATION_STRUCTURE_ALLOW_DATA_ACCESS_KHR, triangles, read);
+                how | VK_BUILD_ACCELERATION_STRUCTURE_ALLOW_DATA_ACCESS_KHR, triangles, read);
         made.built(recording.begun(), triangles);
         recording.sent();
-        made.settled();
+        if (bends.isEmpty()) {
+            made.settled();
+        }
         return made;
+    }
+
+    /**
+     * Bent: its points filled again with {@code posed}, as many bytes as it was sent with and laid out the same,
+     * and its triangles for rays fitted again to them, done before this comes back. Between frames, never while one
+     * is drawn. Only one sent to bend takes it.
+     */
+    public void bent(final ByteBuffer posed) {
+        final Recording recording = bends.orElseThrow(() -> new IllegalStateException(
+                "a mesh sent once is not bent: it is sent to bend, or sent again"));
+        points.filled(posed);
+        if (solid.isPresent()) {
+            solid.get().refitted(recording.begun(), groups.stream().mapToInt(group -> group.many() / 3).toArray());
+            recording.sent();
+        }
     }
 
     /** How its points are laid out. */

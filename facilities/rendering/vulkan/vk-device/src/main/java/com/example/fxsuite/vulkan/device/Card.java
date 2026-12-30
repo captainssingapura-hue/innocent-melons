@@ -287,6 +287,14 @@ public final class Card implements AutoCloseable {
         return made(() -> new Sent(reach, recording, mesh, false));
     }
 
+    /**
+     * {@code mesh} sent to the card to bend: drawn from as any other, and its points filled again as often as it is
+     * posed ({@link Sent#bent}), its triangles for rays fitted again to them each time.
+     */
+    public Sent sentBending(final Packed mesh) {
+        return made(() -> new Sent(reach, recording, mesh, true, List.of(), true));
+    }
+
     /** The card as the kit reaches it: for the kit, and for its tests to misuse the card with. */
     Reach reach() {
         open();

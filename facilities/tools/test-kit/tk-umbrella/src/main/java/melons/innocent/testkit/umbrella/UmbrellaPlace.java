@@ -22,6 +22,7 @@ import melons.innocent.testkit.Site;
 import melons.innocent.testkit.SiteDrawn;
 
 import java.util.List;
+import java.util.function.DoubleSupplier;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -50,9 +51,8 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
     private final InScene setting;
     private final Engines engines;
     private final Stand stand;
-    private final Dial figured = new Dial("The figure", List.of("the bot", "the robot dog",
-            "the shelled robot", "the framed robot"),
-            Integer.getInteger("umbrella.figure", 1) - 1);
+    private final Dial figured;
+    private final DoubleSupplier share;
     private final Dial size = new Dial("The figure's size, percent of full", 20, 100,
             Double.parseDouble(System.getProperty("umbrella.size", "100")));
     private final Dial subject;
@@ -84,7 +84,21 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
      */
     UmbrellaPlace(final Card card, final Laid laid, final List<Subject> subjects, final Stand stand,
                   final InScene setting, final Engines engines, final BaseMap map) {
+        this(card, laid, subjects, stand, setting, engines, map, List.of("the shelled robot", "the framed robot"),
+                () -> 1);
+    }
+
+    /**
+     * The same, the figures that draw themselves called {@code worn}, in their order, and whichever is worn taken by
+     * the engines as {@code share} says, of their full size.
+     */
+    UmbrellaPlace(final Card card, final Laid laid, final List<Subject> subjects, final Stand stand,
+                  final InScene setting, final Engines engines, final BaseMap map, final List<String> worn,
+                  final DoubleSupplier share) {
         this.setting = setting;
+        this.share = share;
+        this.figured = new Dial("The figure", Stream.concat(Stream.of("the bot", "the robot dog"),
+                worn.stream()).toList(), Integer.getInteger("umbrella.figure", 1) - 1);
         this.engines = engines;
         this.subjects = List.copyOf(subjects);
         this.stood = this.subjects.indexOf(stand.subject());
@@ -155,11 +169,11 @@ public final class UmbrellaPlace implements com.example.fxsuite.vulkan.bench.Pla
                 default -> stand.stood(stand.subject());
             }
         }
-        setting.sized(size.value() / 100);
         setting.become(stand.scene());
-        // the robot dog goes by its own engine; the two robots go as the bot does, and draw themselves
+        // the robot dog goes by its own engine; the others go as the bot does, and draw themselves
         engines.chosen(figured.step() == 1 ? 1 : 0);
         engines.worn(Math.max(0, figured.step() - 1));
+        setting.sized(size.value() / 100 * share.getAsDouble());
         told.readied(stand.scene(), clothed() ? stand.subject().worn().keySet().stream().map(Path::thing)
                 .collect(Collectors.toSet()) : Set.of());
         if (clothed()) {

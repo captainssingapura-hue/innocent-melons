@@ -17,6 +17,13 @@ public interface SelfDrawn {
     /** Whatever it draws itself with, put on {@code card}, its layouts as {@code laid} says. */
     void carded(Card card, Laid laid);
 
+    /**
+     * Whatever it must do on the card before a picture of it as {@code flier} has it, outside any pass: a mesh that
+     * bends is bent here, since nothing may be put on the card while a picture is drawn. Nothing, unless it says so.
+     */
+    default void readied(final Flier flier) {
+    }
+
     /** It drawn by {@code pass} as {@code camera} sees it, as {@code flier} has it. */
     void drawn(Pass pass, Camera camera, Flier flier);
 

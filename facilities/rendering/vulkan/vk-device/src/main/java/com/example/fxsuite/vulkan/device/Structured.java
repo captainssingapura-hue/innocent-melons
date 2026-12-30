@@ -107,6 +107,24 @@ final class Structured {
         }
     }
 
+    /**
+     * Fitted again to where its pieces now are, among the commands {@code strokes} writes: as many pieces as it was
+     * built of, {@code count[n]} in group {@code n}, read from where they were. Far cheaper than building afresh;
+     * only for one built to be fitted again ({@code VK_BUILD_ACCELERATION_STRUCTURE_ALLOW_UPDATE_BIT_KHR}). It
+     * loosens as its pieces stray from where they were when it was built, and is built afresh to tighten it.
+     */
+    void refitted(final Strokes strokes, final int[] count) {
+        final Bytes with = working.orElseThrow(() -> new IllegalStateException(
+                structure.name() + " is settled, and is not fitted again"));
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            final VkAccelerationStructureBuildGeometryInfoKHR.Buffer asked = asked(stack);
+            asked.get(0).mode(VK_BUILD_ACCELERATION_STRUCTURE_MODE_UPDATE_KHR)
+                    .srcAccelerationStructure(structure.raw()).dstAccelerationStructure(structure.raw());
+            asked.get(0).scratchData().deviceAddress((with.address() + ROUNDED - 1) / ROUNDED * ROUNDED);
+            strokes.built(asked, count);
+        }
+    }
+
     /** Never to be built again: what it was worked out with is let go. Only once the building is done. */
     void settled() {
         working.ifPresent(Bytes::close);
