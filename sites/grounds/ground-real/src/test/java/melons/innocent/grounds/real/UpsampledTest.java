@@ -14,6 +14,8 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.faces.Patch;
 import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.scene.Frame;
+import melons.innocent.core.scene.Scene;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Smoothed;
 import melons.innocent.grounds.core.Stack;
@@ -134,7 +136,9 @@ class UpsampledTest {
         final RealLand real = new RealLand(place, sampled(place), 5);
         final Stacked land = real.land();
         final Relief finer = land.relief().finer(5);
-        final Underneath under = new Underneath(new InScene(land.scene(), false), -100_000);
+        // the ground alone: what is under a tree's top is its trunk
+        final Underneath under = new Underneath(new InScene(new Scene().changes().rooted(Stacked.LAND, land.umbrella(),
+                new Frame()).scene(), false), -100_000);
         final Stack stack = new Stack(finer);
         final Random chance = new Random(13);
         double worst = 0;

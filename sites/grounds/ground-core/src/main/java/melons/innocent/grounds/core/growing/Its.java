@@ -8,6 +8,9 @@ import java.util.Optional;
 /** The ground that is a block's own, whichever kind of block it is: it alone answers for what grows there. */
 public sealed interface Its extends Scalar {
 
+    /** Whose the ground is, its own and all about it. */
+    Grounds grounds();
+
     /** What it leaves at a spot for something to grow in, the land lying so high; nothing, where it is not its. */
     Optional<Left> left(double across, double along, double land);
 

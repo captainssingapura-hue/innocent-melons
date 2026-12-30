@@ -9,6 +9,7 @@ import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.growing.Grounds;
 import melons.innocent.grounds.real.LandCover;
 import melons.innocent.grounds.real.MappedWaters;
 import melons.innocent.grounds.real.Place;
@@ -146,8 +147,14 @@ class MiniMapTest {
         for (final Grown one : all) {
             final double off = homes.stream().mapToDouble(home -> home.ground().off(one.foot())).min().orElseThrow();
             assertTrue(off > (one.sort().tree() ? 249 : 0), one + " is " + off + " cm from a house");
-            taken.forEach(ground -> assertTrue(ground.off(one.foot()) > 0, one + " grows on " + ground));
         }
+        final List<Grown> seen = opened.composed().blocks().all();
+        final Grounds grounds = opened.composed().blocks().grounds();
+        assertTrue(grounds.rounds().size() > whole.ground().size(), "the road, the shops, the towers and the pitch");
+        seen.forEach(one -> assertTrue(grounds.at(one.foot().across(), one.foot().along(), lived.natural(one.foot()
+                .across(), one.foot().along())).isEmpty(), one + " grows on what is built"));
+        assertTrue(seen.size() > 0.9 * all.size(), "but for that all is as it was: " + seen.size() + " of " + all
+                .size());
         assertEquals(List.of(), lived.heights().orElseThrow().houses(lived::high), "and no stand-in is left");
         // and what is near a spot is the same
         final Set<String> near = new HashSet<>();

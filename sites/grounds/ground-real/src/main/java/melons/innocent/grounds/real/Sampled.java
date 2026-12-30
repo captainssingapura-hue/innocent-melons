@@ -73,16 +73,14 @@ public final class Sampled implements Heights {
 
     /**
      * How tall its trees are: as a map in the cache has it; or by a rule, over {@code metres}, its heights as they were
-     * measured, where the cache has none. The rule is for a small place ({@link #grows}), or for any with {@code
-     * -Dland.woods=rule}, or for none with {@code -Dland.woods=none}.
+     * measured, where the cache has none; by neither with {@code -Dland.woods=none}.
      */
     private Optional<Tallness> tallness(final float[] metres) {
         final TreeHeights trees = new TreeHeights();
         if (mapped() && trees.had(place)) {
             return Optional.of(new MappedTallness(place, trees));
         }
-        final boolean ruled = mapped() && !bare && "rule".equals(System.getProperty("land.woods", grows() ? "rule"
-                : "none"));
+        final boolean ruled = mapped() && !bare && !"none".equals(System.getProperty("land.woods"));
         return ruled && seen.had(place.north(), place.east()) ? Optional.of(new RuledTallness(covering.trees(), (east,
                 north) -> between(metres, east * 100, north * 100))) : Optional.empty();
     }

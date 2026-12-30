@@ -12,6 +12,9 @@ import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Woods;
 import melons.innocent.grounds.core.growing.Claim;
 import melons.innocent.grounds.core.growing.GroundBlocks;
+import melons.innocent.grounds.core.growing.Grounds;
+import melons.innocent.grounds.real.LandCover;
+import melons.innocent.grounds.walk.Stacked;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Composed;
 import melons.innocent.grounds.works.Stretch;
@@ -138,6 +141,28 @@ class AoTaiTreesTest {
             assertEquals(composed.blocks().work(work).standing(round.middle().across(), round.middle().along(), reach)
                     .size(), met.parts(met.bounds()).size(), name);
         }
+    }
+
+    @Test
+    void theRidgeHasTheForestTheMapsTellOfAndNoneOfItGrowsOnTheRoad() {
+        had();
+        Assumptions.assumeTrue(new LandCover().had(33.95, 107.6), "the land-cover map is not in the cache");
+        final Composed composed = new Composed(new AoTaiRoadBase().base());
+        final Woods woods = composed.sited().relief().heights().orElseThrow().woods().orElseThrow();
+        assertTrue(composed.scene().roots().contains(Stacked.TREES));
+        final Grounds grounds = composed.blocks().grounds();
+        int gone = 0;
+        for (final Bounds round : grounds.rounds().values()) {
+            final double reach = Math.max(round.most().across() - round.least().across(), round.most().along() - round
+                    .least().along()) / 2;
+            final double x = round.middle().across();
+            final double z = round.middle().along();
+            final List<Grown> left = composed.blocks().terrain().standing(x, z, reach);
+            assertTrue(left.stream().noneMatch(tree -> grounds.at(tree.foot().across(), tree.foot().along(), tree.foot()
+                    .up()).isPresent()));
+            gone += woods.standing(x, z, reach, composed.blocks().natural()::natural).size() - left.size();
+        }
+        assertTrue(gone > 200, "though many would: " + gone);
     }
 
     private Spot spot(final double across, final double along) {

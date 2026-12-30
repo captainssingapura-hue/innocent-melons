@@ -159,9 +159,24 @@ class GroundBlocksTest {
     }
 
     @Test
+    void aPatchReachesOverNoGroundWhereItCouldNotGrow() {
+        // patches of five metres, their middles at one metre and every five from there, beside a road from three metres
+        final GroundBlocks road = new GroundBlocks(land, Map.of("a road", new Claim().and(Part.Is.RAISED, oblong(300,
+                -HALF, 900, HALF, 2_000))));
+        final List<Double> across = road.terrain().low(0, 0, 2_000).stream().map(one -> one.foot().across()).distinct()
+                .sorted().toList();
+        assertEquals(List.of(-1_900.0, -1_400.0, -900.0, -400.0, 1_600.0), across, "none reaches over it");
+        // and under a bridge that is high enough they lie as they did, over its edge too
+        final GroundBlocks bridge = new GroundBlocks(land, Map.of("a bridge", new Claim().and(Part.Is.SPANNED, oblong(
+                300, -HALF, 900, HALF, 2_000))));
+        assertEquals(new GroundBlocks(land, Map.of()).terrain().low(0, 0, 1_500).size(), bridge.terrain().low(0, 0,
+                1_500).size() + bridge.work("a bridge").low(0, 0, 1_500).size());
+    }
+
+    @Test
     void onEarthOverSomethingBuiltGrowsWhatIsLowAndStandsOnThat() {
         final GroundBlocks blocks = new GroundBlocks(land, Map.of("a tunnel", new Claim().and(Part.Is.COVERED, oblong(
-                -550, -550, 550, 550, 300)).and(Part.Is.DUG, oblong(-1_100, -1_100, 1_100, 1_100, -700))));
+                -800, -800, 800, 800, 300)).and(Part.Is.DUG, oblong(-1_400, -1_400, 1_400, 1_400, -700))));
         assertEquals(List.of(), trees(blocks, "a tunnel"));
         final List<Grown> low = blocks.work("a tunnel").low(0, 0, HALF);
         assertEquals(2 * 3, low.size());
