@@ -23,6 +23,7 @@ final class Working {
     private final Asked asked;
     private final Body body;
     private final Mover mover;
+    private final OnLegs legs;
     private final Scraping scraping;
     private final boolean under;
     private boolean stands;
@@ -40,6 +41,7 @@ final class Working {
         this.supply = before.supply();
         this.body = new Body(before.craft().mass(), before.craft().turning(), before.moves());
         this.scraping = new Scraping(met);
+        this.legs = new OnLegs(before, controls);
         this.under = met.stream().anyMatch(one -> one.out().up() > UNDER);
         // what is on wings stands only as long as it is seen to
         this.stands = before.stands() && asked.climbs() <= 0 && !(before.craft().by() instanceof MovedBy.Winged);
@@ -66,6 +68,7 @@ final class Working {
         supply = supply.given(watts, seconds);
         body.pushed(new Spot(0, -before.gravity() * before.craft().mass(), 0));
         body.pushed(went.times(-0.5 * Craft.AIR * before.craft().drag() * went.length()));
+        legs.pushed(body, seconds);
         body.hastened(seconds);
         scraping.begun(body);
         for (int time = 0; time < OVER; time++) {
@@ -91,6 +94,6 @@ final class Working {
     Flight done() {
         return new Flight(before.craft(), body.moves(), mover.spins(), supply, asked,
                 stands, still() ? before.still() + 1 : 0, watts, before.gravity(), before.round(),
-                before.helped(), mover.kept(), mover.controls());
+                before.helped(), mover.kept(), mover.controls(), legs.rolls());
     }
 }

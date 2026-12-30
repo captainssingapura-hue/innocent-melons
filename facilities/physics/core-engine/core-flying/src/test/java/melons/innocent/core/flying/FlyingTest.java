@@ -191,7 +191,7 @@ class FlyingTest {
         final Moves moves = up.moves();
         final Flight over = new Flight(up.craft(), new Moves(moves.at(), new Turn(new Spot(0, 0, 1),
                 Math.toRadians(70)), moves.goes(), new Spot(0, 0, 0)), up.spins(), up.supply(), NOTHING, false, 0, 0,
-                        9.81, up.round(), up.helped(), new Kept(), up.controls());
+                        9.81, up.round(), up.helped(), new Kept(), up.controls(), up.rolls());
         final Flight after = told(over, NOTHING, 12);
         assertTrue(after.over().up() > 0.999 && after.nought().up() > 5, () -> after.over() + " at " + after.nought());
     }

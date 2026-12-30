@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.maps</groupId>
+        <artifactId>maps</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>airfield</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        The land of the airfield: a level field in hills, with a paved runway, a strip of grass beside it, a taxiway and
+        a stand, and out in the hills a sloping strip of gravel; and what a system on board is told of its strips.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-core</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- what is built on it and dug in it -->
+        <dependency>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-works</artifactId>
+        </dependency>
+        <!-- what a strip is to whoever lands on it -->
+        <dependency>
+            <groupId>melons.innocent.core</groupId>
+            <artifactId>core-onboard</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

@@ -10,6 +10,7 @@ import com.example.fxsuite.vulkan.bench.play.Sticks;
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.offroad.Rough;
+import melons.innocent.core.onboard.Airstrip;
 import melons.innocent.core.onboard.By;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Plain;
@@ -88,6 +89,22 @@ class PilotTest {
         assertTrue(leans < -0.3, () -> "leaning " + leans);
         flown(3);
         assertEquals(leans, now.now().moves().turned().turned(new Spot(1, 0, 0)).up(), 0.05);
+    }
+
+    @Test
+    void onAStripItBeginsStandingAndGivenTheFlightItTakesOff() {
+        final Airstrip.Use use = new Airstrip.Use(0.06, true, true);
+        final Aircraft there = craft.among(new Strips(List.of(new Airstrip("Main", new Spot(0, 0, 0), new Spot(0, 0,
+                900), 30, use, use))));
+        now = new Aloft(there, new SetDown(there, new Frame(), false, around(), (x, z) -> 0).first());
+        flown(3);
+        assertTrue(now.it().nought().up() < 3 && now.now().moves().goes().length() < 0.2);
+        final Spot stood = now.it().nought();
+        flown(24, Set.of(), List.of("P"), new Sticks());
+        assertEquals(By.WHOLE, by());
+        assertTrue(now.it().nought().up() > 30 && now.it().nought().along() > stood.along() + 400);
+        flown(1, "D");
+        assertEquals(By.HELPED, by());
     }
 
     @Test

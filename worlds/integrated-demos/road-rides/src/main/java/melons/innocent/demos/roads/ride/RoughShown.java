@@ -3,6 +3,7 @@ package melons.innocent.demos.roads.ride;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.flying.Controls;
 import melons.innocent.core.flying.Flight;
+import melons.innocent.core.flying.Rolls;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
 import melons.innocent.core.offroad.Rotor;
@@ -10,6 +11,7 @@ import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.offroad.Wheel;
 import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Hung;
+import melons.innocent.core.vehicles.Leg;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -77,7 +79,25 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
             hung.forEach(one -> fans.add(new Fanned(on.vec(one.at()), one.about(), on.on(turned(one, before.controls()),
                     turned(one, now.controls())), 0)));
             return new RoughShown(on.vec(middle.minus(turned.turned(now.craft().middle()))), on.vec(middle), turned,
-                    List.of(), 0, Optional.empty(), Optional.empty(), fans);
+                    wheels(on), steered(on), Optional.empty(), Optional.empty(), fans);
+        }
+
+        /** Its wheels, each as far up as its leg is pressed in beyond how it stands. */
+        private List<Of> wheels(final Blend on) {
+            final List<Of> wheels = new ArrayList<>();
+            for (int k = 0; k < now.rolls().size(); k++) {
+                final Leg leg = now.craft().legs().get(k).leg();
+                final Rolls one = before.rolls().get(k);
+                final Rolls other = now.rolls().get(k);
+                wheels.add(new Of(on.vec(leg.at().plus(now.craft().middle())), (on.on(one.in(), other.in()) - leg
+                        .stands()) * CM, on.on(one.round(), other.round()) * leg.radius() * CM));
+            }
+            return wheels;
+        }
+
+        private double steered(final Blend on) {
+            return Math.toDegrees(on.on(before.rolls().stream().mapToDouble(Rolls::steered).sum(), now.rolls().stream()
+                    .mapToDouble(Rolls::steered).sum()));
         }
 
         /** How far something is turned to lift more, its control as {@code controls} have it. */

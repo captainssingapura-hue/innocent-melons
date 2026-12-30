@@ -9,4 +9,14 @@ package melons.innocent.core.onboard;
  * @param flaps  how far its flaps are to be down, from nought to one
  */
 public record Wanted(double bank, double climbs, double speed, double flaps) {
+
+    /** The same, but going up so fast at least. */
+    Wanted atLeast(final double least) {
+        return new Wanted(bank, Math.max(least, climbs), speed, flaps);
+    }
+
+    /** So, but going up so fast, its flaps so far down. */
+    Wanted rising(final double other, final double down) {
+        return new Wanted(bank, other, speed, down);
+    }
 }

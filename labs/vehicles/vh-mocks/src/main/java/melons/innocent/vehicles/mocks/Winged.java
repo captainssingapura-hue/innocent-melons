@@ -12,6 +12,7 @@ import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Flown;
 import melons.innocent.core.vehicles.Hinge;
+import melons.innocent.core.vehicles.Leg;
 import melons.innocent.core.vehicles.Lump;
 import melons.innocent.core.vehicles.Power;
 import melons.innocent.core.vehicles.Section;
@@ -50,8 +51,13 @@ record Winged() {
                 new Lump("right tank", 150, new Spot(1.8, HIGH, 0)),
                 new Lump("tail", 90, new Spot(0, 2, -6)))), new Carried.OnWings(wings(), List.of(propeller),
                         new Airspeeds(28.5, 24.8, 38, 58, 77), new Flown(77, 1, 1, 5.5, 6, 0.3, Math.toRadians(15), Math
-                                .toRadians(28)), fed), Optional.of(new Power(fed.limit(), 0, 1.35, 0)), Stream.of(
-                                        body(), surfaces(), wheels()).flatMap(List::stream).toList());
+                                .toRadians(28)), fed, legs()), Optional.of(new Power(fed.limit(), 0, 1.35, 0)),
+                                        Stream.of( body(), surfaces(), wheels()).flatMap(List::stream).toList());
+    }
+
+    private List<Leg> legs() {
+        return List.of(new Leg(new Spot(-1.5, 0.4, 0.75), 0.4, 0.12, 0.22, false, true), new Leg(new Spot(1.5, 0.4,
+                0.75), 0.4, 0.12, 0.22, false, true), new Leg(new Spot(0, 1.17, -6.3), 0.15, 0.05, 0.12, true, false));
     }
 
     private List<Wing> wings() {

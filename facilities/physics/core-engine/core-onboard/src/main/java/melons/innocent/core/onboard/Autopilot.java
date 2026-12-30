@@ -15,6 +15,8 @@ public record Autopilot(Figures of) {
     /** How many metres a second less it climbs for each it is too slow, and how far over a stall it is kept. */
     private static final double GIVES_UP = 1.5;
     private static final double SAFE = 1.2;
+    /** How much faster it is to go for each share of the most it climbs, in metres a second. */
+    private static final double HURRIED = 3;
     /** It is reckoned to lean no further than has this for its cosine. */
     private static final double MOST = 0.4;
     /** How many times as fast as it stalls it is to go for its flaps to be up, and for them to be down. */
@@ -23,12 +25,18 @@ public record Autopilot(Figures of) {
 
     /** How it is to go, going as {@code now}, for what is {@code held}. */
     public Wanted wanted(final Held held, final Readings now) {
-        final double turns = ROUND * held.off(now.heading());
+        return wanted(held, now, ROUND * held.off(now.heading()));
+    }
+
+    /** How it is to go for its height and speed, turning to the right so fast. */
+    Wanted wanted(final Held held, final Readings now, final double turns) {
         final double most = of.flown().banks();
         final double bank = Math.clamp(Math.atan(now.speed() * turns / G), -most, most);
         final double flaps = flaps(held.speed());
         final double rises = Math.clamp(RISES * (held.high() - now.high()), -of.flown().sinks(), of.flown().climbs());
-        return new Wanted(bank, kept(rises, held.speed(), now, flaps), held.speed(), flaps);
+        // climbing, all the power it has goes into that: what is too much makes it faster, and that lets it climb more
+        return new Wanted(bank, kept(rises, held.speed(), now, flaps), held.speed() + HURRIED * Math.max(0, rises / of
+                .flown().climbs()), flaps);
     }
 
     /** How far its flaps are to be down for it to go so fast, from nought to one. */

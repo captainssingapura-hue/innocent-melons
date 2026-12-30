@@ -17,6 +17,8 @@ record Settings(Set<String> held) {
     static final String HEADING = "SET-HEADING-";
     static final String HEIGHT = "SET-HEIGHT-";
     static final String SPEED = "SET-SPEED-";
+    /** And for which of the ways strips are landed it is to fly to. */
+    static final String TO = "FLY-TO-";
     private static final double KMH = 3.6;
 
     Settings {
@@ -26,6 +28,30 @@ record Settings(Set<String> held) {
     private OptionalDouble of(final String what) {
         return held.stream().filter(one -> one.startsWith(what)).mapToDouble(one ->
                 Double.parseDouble(one.substring(what .length()))).findFirst();
+    }
+
+    /** How high it is to fly over where it was begun, and how fast, in metres a second; so, where that is not set. */
+    double high(final double usual) {
+        return of(HEIGHT).orElse(usual);
+    }
+
+    double speed(final double usual) {
+        return of(SPEED).isPresent() ? of(SPEED).getAsDouble() / KMH : usual;
+    }
+
+    /** Which of the strips it is to land on; none, less than nothing. */
+    int to() {
+        return (int) of(TO).orElse(-1);
+    }
+
+    /** Whether it is set to go somewhere else than {@code before}. */
+    boolean sent(final Settings before) {
+        return moved(before, TO);
+    }
+
+    /** Whether only how high or how fast it flies is. */
+    boolean eased(final Settings before) {
+        return !moved(before, HEADING) && moved(before);
     }
 
     /** Whether anything is set otherwise than {@code before} it, or first. */

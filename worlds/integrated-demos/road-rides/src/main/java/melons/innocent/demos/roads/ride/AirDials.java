@@ -2,6 +2,8 @@ package melons.innocent.demos.roads.ride;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.example.fxsuite.vulkan.bench.Dial;
 
@@ -24,6 +26,15 @@ final class AirDials {
     private final Setting height = new Setting(new Dial("Its autopilot: metres over where it began", 0, 3_000, 300),
             Settings.HEIGHT);
     private final Setting speed = new Setting(new Dial("Its autopilot: speed, km/h", 80, 600, 200), Settings.SPEED);
+
+    private final Optional<Setting> to;
+
+    /** With those to land on. */
+    AirDials(final Strips strips) {
+        this.to = strips.all().isEmpty() ? Optional.empty() : Optional.of(new Setting(new Dial(
+                "An aeroplane's whole flight, by itself", Stream.concat(Stream.of("begun by P, round and back"), strips
+                        .landed().stream().map(way -> "to " + way.called())).toList(), 0), Settings.TO));
+    }
 
     /** What an autopilot is set to: nothing, till its dial is moved. */
     private static final class Setting {
@@ -50,7 +61,8 @@ final class AirDials {
 
     /** All of them, in the order they are shown. */
     List<Dial> dials() {
-        return List.of(heading.dial, height.dial, speed.dial, hand, engine, ground, up, round, pad);
+        return Stream.concat(to.stream().map(one -> one.dial), Stream.of(heading.dial, height.dial, speed.dial, hand,
+                engine, ground, up, round, pad)).toList();
     }
 
     /** What a step holds for them; nothing for what is left as it is to begin with. */
@@ -66,6 +78,7 @@ final class AirDials {
             held.add(Pilot.BY_HAND + hand.step());
         }
         List.of(heading, height, speed).forEach(one -> one.held(held));
+        to.map(one -> one.dial.step()).filter(step -> step > 0).ifPresent(step -> held.add(Settings.TO + (step - 1)));
         return held;
     }
 }

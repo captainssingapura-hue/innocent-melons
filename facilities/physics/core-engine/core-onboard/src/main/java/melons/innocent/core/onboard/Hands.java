@@ -29,6 +29,12 @@ public record Hands(Figures of) {
     /** How quickly it comes to its speed, and how hard it is hurried for that at the most, a second each second. */
     private static final double HURRIES = 0.3;
     private static final double HARDEST = 1.5;
+    /** How quickly its nose is brought up, and how hard the pedals keep it from turning otherwise. */
+    private static final double NODS = 1.5;
+    private static final double STEADY = 2;
+    /** How far its wheel is turned by them, and how fast it rolls for half of that. */
+    private static final double STEERS = 0.6;
+    private static final double HALF = 7;
     /** How much of its power pulls it. */
     private static final double PULLS = 0.78;
     /** How quickly it finds out where a control is to stand, and the power. */
@@ -57,6 +63,29 @@ public record Hands(Figures of) {
                         .speed() - now.speed()) / wanted.speed(), seconds));
         return new Does(new Controls(over(pitch + next.pitch()), over(roll + next.roll()), over(yaw + next.yaw()), Math
                 .clamp(power + next.power(), 0, 1), wanted.flaps(), 0), next);
+    }
+
+    /**
+     * What they do for it to go so along the ground: its wings kept level, its nose brought up so far, and turned by
+     * its wheel and its rudder together.
+     */
+    Does rolled(final Rolling wanted, final Readings now, final Trims trims, final double seconds) {
+        final double fast = Math.max(now.speed(), 0.6 * of.speeds().lands());
+        final double hard = 0.5 * AIR * fast * fast;
+        final double noses = Math.clamp(NODS * (wanted.pitch() - now.pitch()), -NOSES, NOSES);
+        final double pitch = of.turning().across() * PITCHING * (noses - now.noses()) / hard / of.gives().across();
+        final double level = roll(new Wanted(0, 0, 0, 0), now, hard, fast);
+        final Trims next = new Trims(found(trims.pitch(), pitch, FINDS * seconds), trims.roll(), trims.yaw(), Math.max(
+                0.5, wanted.power()));
+        return new Does(new Controls(over(pitch + next.pitch()), over(level + next.roll()), over(steered(wanted, now)),
+                wanted.power(), wanted.flaps(), wanted.brakes()), next);
+    }
+
+    /** How far the pedals are to be pushed: as its wheel would turn it at that speed, and more while it does not. */
+    private double steered(final Rolling wanted, final Readings now) {
+        final double rolls = Math.max(2, now.over());
+        final double wheel = rolls * STEERS / (1 + Math.pow(rolls / HALF, 2)) / Math.max(1, Math.abs(of.wheels()));
+        return wanted.turns() / Math.max(0.15, wheel) + STEADY * (wanted.turns() - now.yaws());
     }
 
     private double over(final double control) {

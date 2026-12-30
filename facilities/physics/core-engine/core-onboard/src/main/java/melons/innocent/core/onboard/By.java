@@ -12,5 +12,7 @@ public enum By {
     /** By hand, helped: rolled and pitched; let go it stays as it leans and climbs. Nor can it be stalled so. */
     EASED,
     /** By hand and by nothing else: its surfaces are where its controls are. */
-    BARE
+    BARE,
+    /** By its flight manager: a whole flight, from strip to strip. */
+    WHOLE
 }

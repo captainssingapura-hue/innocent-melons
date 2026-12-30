@@ -20,10 +20,11 @@ record WingReadout() {
     private static final double LETTER = 0.042;
     private static final double LARGE = 0.08;
     private static final double LINE = 0.06;
-    private static final String KEYS = "W CLIMB  S SINK  A D TURN  UP FASTER  DOWN SLOWER  LET GO, STRAIGHT AND LEVEL"
-            + "  P AUTOPILOT  R N B AGAIN  V VIEW  C AHEAD";
-    private static final String STICKS = "FLOWN BY THE CONTROLLER  A AUTOPILOT  Y VIEW  BACK AGAIN  RIGHT STICK IN:"
-            + " LOOK AHEAD  MENU PAUSES";
+    private static final String KEYS = "W S CLIMB  A D TURN  UP DOWN SPEED"
+            + "  P AUTOPILOT, TWICE: WHOLE FLIGHT  R N B AGAIN  V VIEW";
+    private static final String STICKS =
+            "FLOWN BY THE CONTROLLER  A AUTOPILOT, TWICE: WHOLE FLIGHT  Y VIEW  BACK AGAIN  RIGHT STICK IN:" +
+                    " LOOK AHEAD  MENU PAUSES";
 
     /** It, by {@code pass} over {@code over}: what is {@code seen}, flown by {@code pilot}. */
     void drawn(final Pass pass, final Overlay.Over over, final AtControls.Seen seen, final Pilot pilot) {

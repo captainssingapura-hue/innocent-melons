@@ -7,6 +7,7 @@ import melons.innocent.core.air.Disc;
 import melons.innocent.core.free.Body;
 import melons.innocent.core.free.Bulk;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.core.motion.Turn;
 import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Flown;
 
@@ -25,9 +26,10 @@ import melons.innocent.core.vehicles.Flown;
  * @param watts   how much power there is for its rotors at the most
  * @param drag    its drag area, in square metres
  * @param reach   how far from its middle anything of it reaches
+ * @param legs    what it rolls on, if it does
  */
 public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan> fans, MovedBy by, Flown flown,
-                    Nimble nimble, double watts, double drag, double reach) {
+                    Nimble nimble, double watts, double drag, double reach, List<Sprung> legs) {
 
     /** The density of the air, in kilograms a cubic metre. */
     static final double AIR = 1.2;
@@ -36,6 +38,37 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
 
     public Craft {
         fans = List.copyOf(fans);
+        legs = List.copyOf(legs);
+    }
+
+    /** One that stands on whatever of it is lowest. */
+    public Craft(final double mass, final Spot middle, final Spot turning, final Bulk bulk, final List<Fan> fans,
+                 final MovedBy by, final Flown flown, final Nimble nimble, final double watts, final double drag,
+                 final double reach) {
+        this(mass, middle, turning, bulk, fans, by, flown, nimble, watts, drag, reach, List.of());
+    }
+
+    /**
+     * How it stands on its legs on level ground: turned so, from level, its middle so high over that.
+     *
+     * @param turned how
+     * @param high   how high
+     */
+    public record Standing(Turn turned, double high) {
+    }
+
+    /** That, of one that has legs before its middle and behind it. */
+    public Standing standing() {
+        final Spot front = foot(true);
+        final Spot line = front.minus(foot(false));
+        final Turn turned = new Turn(new Spot(1, 0, 0), Math.atan2(line.up(), line.along()));
+        return new Standing(turned, -turned.turned(front).up());
+    }
+
+    /** Where the wheels before its middle touch, or those behind it, as it stands. */
+    private Spot foot(final boolean before) {
+        return legs.stream().map(Sprung::leg).filter(leg -> leg.at().along() > 0 == before).map(leg -> new Spot(0, leg
+                .at().up() - leg.radius(), leg.at().along())).findFirst().orElseThrow();
     }
 
     /** Its rotors as it is set down: standing, or, kept at one speed, turning at that and ready to go. */

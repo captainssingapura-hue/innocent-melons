@@ -17,16 +17,27 @@ final class Garage {
     private final List<String> names = new ArrayList<>();
     private final List<CompletableFuture<Driveable>> made = new ArrayList<>();
     private final int first;
+    private final Strips strips;
 
     /** With nothing to choose: {@code only} is driven. */
     Garage(final Driveable only) {
         names.add(only.kind().title());
         made.add(CompletableFuture.completedFuture(only));
         this.first = 0;
+        this.strips = new Strips();
     }
 
-    /** Every machine that may be driven off the road, and what the run asks for, if that is none of them. */
+    /** The same where there are no strips. */
     Garage(final CarAsked asks) {
+        this(asks, new Strips());
+    }
+
+    /**
+     * Every machine that may be driven off the road, and what the run asks for, if that is none of them, where there
+     * are those {@code strips}.
+     */
+    Garage(final CarAsked asks, final Strips strips) {
+        this.strips = strips;
         final String asked = System.getProperty("ride.car", "").toLowerCase(Locale.ROOT);
         final List<String> all = new ArrayList<>();
         for (final Machine machine : Machine.values()) {
@@ -40,11 +51,20 @@ final class Garage {
             all.add(asked);
         }
         this.first = all.indexOf(asked);
-        final Driveable begins = asks.offRoad(asked);
+        final Driveable begins = among(asks.offRoad(asked));
         for (final String word : all) {
             made.add(word.equals(asked) ? CompletableFuture.completedFuture(begins) : CompletableFuture.supplyAsync(
-                    () -> asks.offRoad(word)));
+                    () -> among(asks.offRoad(word))));
         }
+    }
+
+    private Driveable among(final Driveable one) {
+        return one instanceof Aircraft craft ? craft.among(strips) : one;
+    }
+
+    /** What there is there for aeroplanes. */
+    Strips strips() {
+        return strips;
     }
 
     /** The one driven to begin with. */

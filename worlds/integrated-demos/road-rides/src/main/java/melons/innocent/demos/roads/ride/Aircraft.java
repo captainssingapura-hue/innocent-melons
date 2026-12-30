@@ -16,6 +16,7 @@ import melons.innocent.core.offroad.Build;
 import melons.innocent.core.offroad.Drivetrain;
 import melons.innocent.core.offroad.FromSheet;
 import melons.innocent.core.offroad.Rough;
+import melons.innocent.core.onboard.Airstrip;
 import melons.innocent.core.vehicles.Axle;
 import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Carried;
@@ -48,8 +49,9 @@ import java.util.Set;
  *
  * @param of    what stands in for it
  * @param parts its mock, put together
+ * @param strips what an aeroplane is stood on, where there are any
  */
-record Aircraft(Proxy of, Parted parts) implements Driveable {
+record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
 
     private static final double CM = 100;
     /** How high over where it would be set down an aeroplane is begun, in metres. */
@@ -70,12 +72,17 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
     }
 
     private Aircraft(final Proxy of) {
-        this(of, new Parted(of.mock()));
+        this(of, new Parted(of.mock()), new Strips());
     }
 
     /** One for one person on four rotors. */
     Aircraft() {
         this(new Vehicles.Multicopter());
+    }
+
+    /** The same, where there are those {@code strips}. */
+    Aircraft among(final Strips other) {
+        return new Aircraft(of, parts, other);
     }
 
     @Override
@@ -109,12 +116,24 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
         return new MockAtWheels(parts.shapes());
     }
 
-    /** It standing as {@code set}, its rotors stopped; an aeroplane, in the air over there, flying straight on. */
+    /**
+     * It standing as {@code set}, its rotors stopped; an aeroplane, at the nearest end of a strip, its engine running,
+     * or where there is none, in the air over there, flying straight on.
+     */
     Flight flight(final Rough set) {
         final Craft craft = new melons.innocent.core.flying.FromSheet(sheet()).craft();
         final Flight stands = new Flight(craft, set.moves().at().minus(set.moves().turned().turned(craft.middle())),
                 set.moves() .turned(), set.gravity(), set.round()).fed(supply());
-        return sheet().carried() instanceof Carried.OnWings by ? begun(stands, by) : stands;
+        return sheet().carried() instanceof Carried.OnWings by ? strips.nearest(set.nought()).map(way ->
+                lined(stands, way)).orElseGet(() -> begun(stands, by)) : stands;
+    }
+
+    private Flight lined(final Flight stands, final Airstrip.Way way) {
+        final Craft.Standing standing = stands.craft().standing();
+        final Turn turned = standing.turned().then(new Turn(new Spot(1, 0, 0), -Math.atan2(way.to().up() - way.from()
+                .up(), way.far()))).then(new Turn(new Spot(0, 1, 0), way.heading()));
+        return stands.set(new Moves(strips.stands(way).plus(new Spot(0, standing.high() + SMALL, 0)), turned), stands
+                .supply(), stands.gravity(), stands.round());
     }
 
     private Flight begun(final Flight stands, final Carried.OnWings by) {
@@ -127,7 +146,8 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
 
     /** Whoever flies it, set down or begun as {@code set} is. */
     AtControls flier(final Rough set) {
-        return sheet().carried() instanceof Carried.OnWings ? new Pilot(flight(set), set.nought().up()) : new Flier();
+        return sheet().carried() instanceof Carried.OnWings ? new Pilot(flight(set), strips.nearest(set
+                .nought()).map(way -> way.from().up()).orElse(set.nought().up()), strips) : new Flier();
     }
 
     /** What is hinged to it, which is turned as it is flown. */

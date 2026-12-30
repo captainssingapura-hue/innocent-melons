@@ -26,10 +26,11 @@ import melons.innocent.core.vehicles.Fan;
  * @param helped  how much is done for whoever flies it
  * @param kept    what is kept in mind for that
  * @param controls where what an aeroplane is flown by is; as it is left standing, of anything else
+ * @param rolls   how each of its legs is, if it has any
  */
 public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, Asked asked, boolean stands, int still,
                      double watts, double gravity, Round round, Helped helped, Kept kept,
-                     Controls controls)
+                     Controls controls, List<Rolls> rolls)
         implements Situated<Machine> {
 
     /** How much of what a large rotor's blades leave those of one behind it or under it hit. */
@@ -37,42 +38,44 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
 
     public Flight {
         spins = List.copyOf(spins);
+        rolls = List.copyOf(rolls);
     }
 
     /** One set down: its own nought at {@code at}, turned so, its rotors standing, with power without end. */
     public Flight(final Craft craft, final Spot at, final Turn turned, final double gravity, final Round round) {
         this(craft, new Moves(at.plus(turned.turned(craft.middle())), turned), craft.set(), new Supply.Unending(craft
-                .watts()), new Asked(), true, 0, 0, gravity, round, new Helped(), new Kept(), new Controls());
+                .watts()), new Asked(), true, 0, 0, gravity, round, new Helped(), new Kept(), new Controls(),
+                        craft.legs() .stream().map(leg -> new Rolls()).toList());
     }
 
     /** It set down anew as {@code there} says, with its power from {@code full}. */
     public Flight set(final Moves there, final Supply full, final double pull, final Round other) {
         return new Flight(craft, there, craft.set(), full, new Asked(), true, 0, 0, pull, other, helped, new Kept(), new
-                Controls());
+                Controls(), craft.legs().stream().map(leg -> new Rolls()).toList());
     }
 
     /** The same with that round it. */
     public Flight in(final Round other) {
         return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, other, helped, kept,
-                controls);
+                controls, rolls);
     }
 
     /** The same with its power from {@code other}. */
     public Flight fed(final Supply other) {
         return new Flight(craft, moves, spins, other, asked, stands, still, watts, gravity, round, helped, kept,
-                controls);
+                controls, rolls);
     }
 
     /** The same with whoever flies it helped so from now on. */
     public Flight helped(final Helped other) {
         return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, other, new Kept(),
-                controls);
+                controls, rolls);
     }
 
     /** The same with its controls so already, as one begun in the air has them. */
     public Flight with(final Controls other) {
         return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, helped, kept,
-                other);
+                other, rolls);
     }
 
     /** Where its own nought is: on the ground under its middle, when it stands. */

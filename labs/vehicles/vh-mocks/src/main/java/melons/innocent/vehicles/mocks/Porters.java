@@ -105,7 +105,7 @@ record Porters() implements Look {
             legs.add(forms.bar(new Vec3(out * 56, cabin.low() + 2, -10), wheel.hub().minus(new Vec3(out * 14, 4, 0)),
                     7));
         }
-        final Wheeled tail = new Wheeled(sheet, "tail wheel");
+        final Wheeled tail = new Wheeled(sheet, "tail wheel", true);
         tail.drawn(to);
         legs.add(forms.bar(new Vec3(0, 160, -590), tail.hub().plus(new Vec3(0, 10, 4)), 7));
         to.put(Shape.Sort.BODY, "wings' struts", struts);

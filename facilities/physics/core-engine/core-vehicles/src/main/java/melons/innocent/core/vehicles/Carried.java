@@ -169,12 +169,20 @@ public sealed interface Carried {
      * @param speeds     how fast it goes at what
      * @param flown      how it is flown by whatever keeps it upright
      * @param fed        what turns them
+     * @param legs       what it stands and rolls on
      */
-    record OnWings(List<Wing> wings, List<Feathered> propellers, Airspeeds speeds, Flown flown, Turbine fed)
-            implements Carried {
+    record OnWings(List<Wing> wings, List<Feathered> propellers, Airspeeds speeds, Flown flown, Turbine fed,
+                   List<Leg> legs) implements Carried {
+
+        /** One with nothing to stand on. */
+        public OnWings(final List<Wing> wings, final List<Feathered> propellers, final Airspeeds speeds,
+                       final Flown flown, final Turbine fed) {
+            this(wings, propellers, speeds, flown, fed, List.of());
+        }
         public OnWings {
             wings = List.copyOf(wings);
             propellers = List.copyOf(propellers);
+            legs = List.copyOf(legs);
             if (wings.stream().allMatch(Wing::behind) || propellers.isEmpty()) {
                 throw new IllegalArgumentException("an aeroplane has wings, and something that pulls it");
             }

@@ -17,6 +17,7 @@ import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Fin;
+import melons.innocent.core.vehicles.Leg;
 import melons.innocent.core.vehicles.Lump;
 import melons.innocent.core.vehicles.Power;
 import melons.innocent.core.vehicles.Sheet;
@@ -31,6 +32,7 @@ import melons.innocent.core.vehicles.Sheet;
 public record FromSheet(Sheet sheet, Power power) {
 
     private static final double CM = 100;
+    private static final double G = 9.81;
     /** How much of what a box is hard to turn by about its length such a thing is. */
     private static final double ROUND_ITS_LENGTH = 0.85;
     /** How fast a blade's tip goes as its rotor hovers, about, in metres a second. */
@@ -100,10 +102,18 @@ public record FromSheet(Sheet sheet, Power power) {
     private Craft winged(final Carried.OnWings by, final Spot middle) {
         final List<Feathered> propellers = by.propellers().stream().map(one -> from(one, middle)).toList();
         return new Craft(sheet.weight().mass(), middle, turning(by.propellers().stream().map(Feathered::fan).toList(),
-                Set.of(Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(middle), propellers.stream().map(
-                        Feathered::fan).toList(), new MovedBy.Winged(new WingsFromSheet(by.wings(), propellers, middle)
-                                .wings(), propellers, by.speeds()), by.flown(), new Nimble(0.35, 0.5, 1.6, 1.5), by
-                                        .fed().limit(), power.drag(), reach(middle));
+                Set.of(Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(rolls(by.legs()), middle), propellers.stream()
+                        .map(Feathered::fan).toList(), new MovedBy.Winged(new WingsFromSheet(by.wings(), propellers,
+                                middle) .wings(), propellers, by.speeds()), by.flown(), new Nimble(0.35, 0.5, 1.6,
+                                        1.5), by .fed().limit(), power.drag(), reach(middle), by.legs().isEmpty() ?
+                                                List.of() : new LegsFromSheet(by.legs(), sheet.weight().mass() * G,
+                                                        middle) .sprung());
+    }
+
+    /** Its boxes but its wheels', which roll. */
+    private List<Block> rolls(final List<Leg> legs) {
+        return sheet.blocks().stream().filter(block -> legs.stream().noneMatch(leg -> block.bounds().overlaps(new
+                Bounds(leg.at().times(CM), leg.at().times(CM))))).toList();
     }
 
     private List<Fin> from(final List<Fin> fins, final Spot middle) {
@@ -124,9 +134,13 @@ public record FromSheet(Sheet sheet, Power power) {
     }
 
     private Bulk bulk(final Spot middle) {
+        return bulk(sheet.blocks(), middle);
+    }
+
+    private Bulk bulk(final List<Block> blocks, final Spot middle) {
         final Spot from = middle.times(CM);
-        return new Bulk(new Body(sheet.blocks().stream().map(Block::bounds).map(box -> new Bounds(box.least().minus(
-                from), box.most().minus(from))).toList()), new Feelers(sheet.blocks(), middle).spots());
+        return new Bulk(new Body(blocks.stream().map(Block::bounds).map(box -> new Bounds(box.least().minus(
+                from), box.most().minus(from))).toList()), new Feelers(blocks, middle).spots());
     }
 
     /** Its weight but its rotors' and its lumps' is in the boxes of those {@code sorts}. */

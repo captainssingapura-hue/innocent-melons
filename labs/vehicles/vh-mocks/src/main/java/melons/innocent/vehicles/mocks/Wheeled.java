@@ -8,11 +8,17 @@ import melons.innocent.core.vehicles.Sheet;
  *
  * @param called what the box is called
  * @param room   the box
+ * @param steers whether it is steered
  */
-record Wheeled(String called, Room room) {
+record Wheeled(String called, Room room, boolean steers) {
 
+    Wheeled(final Sheet sheet, final String called, final boolean steers) {
+        this(called, new Room(sheet, called), steers);
+    }
+
+    /** One that is not steered. */
     Wheeled(final Sheet sheet, final String called) {
-        this(called, new Room(sheet, called));
+        this(sheet, called, false);
     }
 
     /** Where its middle is. */
@@ -23,7 +29,7 @@ record Wheeled(String called, Room room) {
     /** It, turning as the aircraft rolls. */
     void drawn(final Shapes to) {
         final double radius = room.tall() / 2;
-        final Shape.Turns turns = new Shape.Turns(radius, false);
+        final Shape.Turns turns = new Shape.Turns(radius, steers);
         to.turning(Shape.Sort.TYRE, called + "'s tyre", new Turned(Turned.About.ACROSS, radius, 2 * room.half()).mesh(),
                 hub(), turns);
         to.turning(Shape.Sort.WHEEL, called, new Turned(Turned.About.ACROSS, 0.5 * radius, 2 * room.half() + 2).mesh(),

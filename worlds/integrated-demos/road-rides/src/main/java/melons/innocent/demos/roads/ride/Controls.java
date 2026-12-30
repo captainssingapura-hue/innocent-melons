@@ -36,7 +36,7 @@ final class Controls {
     private final Dial asks = new Dial("The car", List.of("Set it upright (R)",
             "To the nearest drivable spot (N)", "Back to the start (B)"));
     private final Dial views = new Dial("Seen (V for the next)", Stream.of(View.values()).map(View::said).toList());
-    private final AirDials air = new AirDials();
+    private final AirDials air;
     private final Dial tyre = new Dial("Its tyres", List.of("off-road", "road", "winter"), 0);
     private final AtomicReference<Optional<Reads>> now = new AtomicReference<>(Optional.empty());
     private final Garage garage;
@@ -55,6 +55,7 @@ final class Controls {
     /** Of the vehicle {@code garage} has driven to begin with, any other of its to be chosen. */
     Controls(final Garage garage) {
         this.garage = garage;
+        this.air = new AirDials(garage.strips());
         this.vehicle = garage.dial();
         this.driven = vehicle.map(Dial::step).orElse(0);
     }

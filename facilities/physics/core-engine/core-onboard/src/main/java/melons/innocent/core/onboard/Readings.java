@@ -16,9 +16,12 @@ import melons.innocent.core.motion.Spot;
  * @param rolls   how fast it leans further to the right
  * @param yaws    how fast its nose goes to the right
  * @param slips   how far to the right of where it points it goes
+ * @param at      where it is, as the world has it
+ * @param goes    how fast it goes over the ground, and which way
+ * @param rolling whether any of its wheels bears on the ground
  */
 public record Readings(double speed, double climbs, double high, double heading, double pitch, double bank,
-                       double noses, double rolls, double yaws, double slips) {
+                       double noses, double rolls, double yaws, double slips, Spot at, Spot goes, boolean rolling) {
 
     /** Slower than this it is said to slip nowhere, in metres a second. */
     private static final double SLOW = 5;
@@ -32,7 +35,18 @@ public record Readings(double speed, double climbs, double high, double heading,
     private Readings(final Flight now, final Spot ahead, final Spot right, final Spot own, final Spot goes) {
         this(goes.length(), goes.up(), now.nought().up(), Math.atan2(ahead.across(), ahead.along()), Math.asin(Math
                 .clamp(ahead.up(), -1, 1)), Math.atan2(-right.up(), now.over().up()), -own.across(), -own.along(), own
-                        .up(), Math.atan2(goes.dot(right), Math.max(SLOW, goes.dot(ahead))));
+                        .up(), Math.atan2(goes.dot(right), Math.max(SLOW, goes.dot(ahead))), now.nought(), goes, now
+                                .rolls().stream().anyMatch(wheel -> wheel.in() > 0));
+    }
+
+    /** How fast it goes over the ground. */
+    double over() {
+        return Math.hypot(goes.across(), goes.along());
+    }
+
+    /** Which way it goes over the ground; hardly going, the way it points. */
+    double track() {
+        return over() < SLOW ? heading : Math.atan2(goes.across(), goes.along());
     }
 
     /** How steeply it goes up. */

@@ -1,5 +1,7 @@
 package melons.innocent.core.onboard;
 
+import java.util.Optional;
+
 import melons.innocent.core.flying.Controls;
 import melons.innocent.core.flying.Flight;
 
@@ -16,9 +18,10 @@ import melons.innocent.core.flying.Flight;
  * @param climbing whether it is being made to climb or sink by hand, or has not come level since
  * @param trims    what has been found out of where the controls are to stand
  * @param controls where they are to be
+ * @param journey  the whole flight it is on, or was on till it was taken by hand; nothing, where there is none
  */
 public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turning, boolean climbing, Trims trims,
-                      Controls controls) {
+                      Controls controls, Optional<Journey> journey) {
 
     /** How much faster or slower it is to go for each second that is asked, in metres a second. */
     private static final double FASTER = 6;
@@ -44,13 +47,26 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
 
     private Onboard(final Figures of, final Readings now, final Controls controls) {
         this(of, By.ITSELF, new Held(now.heading(), now.high(), Math.max(now.speed(), of.speeds().climbs())), new
-                Wanted(0, 0, Math.max(now.speed(), of.speeds().climbs()), 0), false, false, new Trims(), controls);
+                Wanted(0, 0, Math.max(now.speed(), of.speeds().climbs()), 0), false, false, new Trims(), controls,
+                        Optional.empty());
+    }
+
+    /** The flight it is on gone on with, to be flown as {@code route} says. */
+    public Onboard rerouted(final Route route) {
+        return new Onboard(of, by, held, wanted, turning, climbing, trims, controls, journey.map(one -> one.rerouted(
+                route)));
+    }
+
+    /** It sent on a whole flight, or on with one, going as {@code now}. */
+    public Onboard sent(final Route route, final Readings now) {
+        return new Onboard(of, By.WHOLE, held, wanted, false, false, trims, controls, Optional.of(new Journey(route,
+                now)));
     }
 
     /** It set to hold {@code other} from now on, by itself; as fast as it may go, where that is faster or slower. */
     public Onboard set(final Held other) {
         return new Onboard(of, By.ITSELF, new Held(other.heading(), other.high(), within(other.speed())), wanted, false,
-                false, trims, controls);
+                false, trims, controls, journey);
     }
 
     /** It given back what flies it, going as {@code now}: it goes on straight, as high and as fast. */
@@ -64,18 +80,37 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
 
     /** A step of {@code seconds} on, flown {@code by} that, by hand as {@code moved}, going as {@code now}. */
     public Onboard stepped(final By next, final Moved moved, final Readings now, final double seconds) {
+        if (now.rolling() && (next == By.ITSELF || next == By.HELPED)) {
+            return rolled(next, moved, now, seconds);
+        }
         return switch (next) {
             case ITSELF -> flown(next, held, new Autopilot(of).wanted(held, now), false, false, now, seconds);
             case HELPED -> helped(moved, now, seconds);
             case EASED -> eased(moved, now, seconds);
             case BARE -> bare(moved, now, seconds);
+            case WHOLE -> whole(now, seconds);
         };
     }
 
     private Onboard flown(final By next, final Held kept, final Wanted wants, final boolean turns, final boolean climbs,
                           final Readings now, final double seconds) {
         final Hands.Does does = new Hands(of).done(wants, now, trims, seconds);
-        return new Onboard(of, next, kept, wants, turns, climbs, does.trims(), does.controls());
+        return new Onboard(of, next, kept, wants, turns, climbs, does.trims(), does.controls(), journey);
+    }
+
+    private Onboard whole(final Readings now, final double seconds) {
+        final Manager.Does does = new Manager(of).done(journey.orElseThrow(), now, trims, seconds);
+        return new Onboard(of, By.WHOLE, does.held(), wanted, false, false, does.trims(), does.controls(), Optional.of(
+                does.journey()));
+    }
+
+    /** On its wheels: by itself, with nowhere to fly to, it stands on its brakes. */
+    private Onboard rolled(final By next, final Moved moved, final Readings now, final double seconds) {
+        final double lever = next == By.ITSELF ? 0 : lever(moved, seconds);
+        final Hands.Does does = new Hands(of).rolled(new ByHand(of).rolling(next == By.ITSELF ? new Moved(0, 0, 0, -1) :
+                moved, now, lever), now, trims, seconds);
+        final Held kept = new Held(now.heading(), now.high(), within(of.speeds().climbs()));
+        return new Onboard(of, next, kept, wanted, false, false, does.trims(), does.controls(), journey);
     }
 
     private Onboard helped(final Moved moved, final Readings now, final double seconds) {
@@ -120,7 +155,12 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
         final Controls does = flown.controls;
         return flown.told(new Trims(flown.trims.pitch(), flown.trims.roll(), flown.trims.yaw(), lever(moved, seconds)),
                 new Controls(does.pitch(), does.roll(), Math.clamp(does.yaw() + PEDALS * moved.yaw(), -1, 1), lever(
-                        moved, seconds), does.flaps(), 0));
+                        moved, seconds), does.flaps(), braked(moved, now)));
+    }
+
+    /** Its power off and asked for less still, it is braked; and so, off its wheels, it does nothing. */
+    private double braked(final Moved moved, final Readings now) {
+        return controls.power() == 0 && (moved.power() < 0 || now.over() < 1) ? 1 : 0;
     }
 
     /** The stick stays trimmed as it was when it was taken. */
@@ -129,10 +169,11 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
         return new Onboard(of, By.BARE, new Held(now.heading(), now.high(), within(now.speed())), wanted, false, false,
                 new Trims(trims.pitch(), trims.roll(), trims.yaw(), lever), new Controls(Math.clamp(trims.pitch() +
                         moved .pitch(), -1, 1), Math.clamp(trims.roll() + moved.roll(), -1, 1), Math.clamp(trims.yaw()
-                                + moved .yaw(), -1, 1), lever, new Autopilot(of).flaps(now.speed()), 0));
+                                + moved .yaw(), -1, 1), lever, new Autopilot(of).flaps(now.speed()), braked(moved,
+                                        now)), journey);
     }
 
     private Onboard told(final Trims other, final Controls does) {
-        return new Onboard(of, by, held, wanted, turning, climbing, other, does);
+        return new Onboard(of, by, held, wanted, turning, climbing, other, does, journey);
     }
 }
