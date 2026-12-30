@@ -109,6 +109,39 @@ final class Strokes {
         }
     }
 
+    /**
+     * Drawing begun again on {@code on}, keeping what is on it: against its depths as they are, which are from now
+     * on only tested against and never written, so that they may be read as well.
+     */
+    private void resumed(final Ground on) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            final VkRenderingAttachmentInfo.Buffer colours = VkRenderingAttachmentInfo.calloc(1, stack)
+                    .sType$Default().imageView(on.view().raw())
+                    .imageLayout(VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
+                    .loadOp(VK_ATTACHMENT_LOAD_OP_LOAD).storeOp(VK_ATTACHMENT_STORE_OP_STORE);
+            final VkRenderingAttachmentInfo against = VkRenderingAttachmentInfo.calloc(stack).sType$Default()
+                    .imageView(on.depths().view().raw())
+                    .imageLayout(VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL)
+                    .loadOp(VK_ATTACHMENT_LOAD_OP_LOAD).storeOp(VK_ATTACHMENT_STORE_OP_STORE);
+            vkCmdBeginRendering(commands, VkRenderingInfo.calloc(stack).sType$Default()
+                    .renderArea(area -> area.extent(size -> size.width(on.width()).height(on.height())))
+                    .layerCount(1).pColorAttachments(colours).pDepthAttachment(against));
+            sized(on.width(), on.height(), stack);
+        }
+    }
+
+    /** All of {@code from}, a picture {@code width} pixels by {@code height}, copied onto {@code into}, as large. */
+    void copied(final Kept<Of.Image> from, final Kept<Of.Image> into, final int width, final int height) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            final VkImageCopy.Buffer whole = VkImageCopy.calloc(1, stack);
+            whole.srcSubresource().aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).layerCount(1);
+            whole.dstSubresource().aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).layerCount(1);
+            whole.extent().width(width).height(height).depth(1);
+            vkCmdCopyImage(commands, from.raw(), VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, into.raw(),
+                    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, whole);
+        }
+    }
+
     /** The whole of a picture {@code width} pixels by {@code height} said to be what is drawn on. */
     private void sized(final int width, final int height, final MemoryStack stack) {
         vkCmdSetViewport(commands, 0, VkViewport.calloc(1, stack).width(width).height(height).maxDepth(1));
@@ -137,9 +170,15 @@ final class Strokes {
         moved(on.colours(), Move.TO_BE_DRAWN_ON);
         moved(on.depths().image(), Move.TO_BE_DRAWN_AGAINST);
         begun(on.view(), on.depths().view(), on.width(), on.height(), sky, wide.isPresent());
-        final Pass pass = new Pass(commands, frame, Optional.of(read), Optional.empty(),
+        final Pass pass = new Pass(commands, frame, Optional.of(wide.map(picture -> read.behind(picture.past()))
+                .orElse(read)), Optional.empty(),
                 wide.<Runnable>map(picture -> () -> picture.brought(commands, ground)),
                 Optional.of((double) on.width() / on.height()), counting());
+        // on a wide picture a look that reads what is behind it parts the frame: what is drawn so far is kept for it
+        wide.ifPresent(picture -> pass.parting(() -> {
+            picture.parted(this);
+            resumed(on);
+        }));
         drawn(pass, drawing);
     }
 

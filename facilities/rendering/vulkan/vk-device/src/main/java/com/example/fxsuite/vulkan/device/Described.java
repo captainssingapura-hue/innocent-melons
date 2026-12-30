@@ -37,6 +37,11 @@ record Described(Reach reach, Laid laid) {
 
     /** How many things a look is bound: the frame, its depths and its lights; and two for rays. */
     private int bindings() {
+        return base() + (laid.beyond() ? 2 : 0);
+    }
+
+    /** How many it is bound before what is behind it, for a look that reads that. */
+    private int base() {
         return laid.rays() ? 5 : 3;
     }
 
@@ -59,6 +64,13 @@ record Described(Reach reach, Laid laid) {
                     .descriptorCount(1).stageFlags(VK_SHADER_STAGE_FRAGMENT_BIT);
             both.get(1).binding(laid.depthsBound()).descriptorType(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER)
                     .descriptorCount(1).stageFlags(VK_SHADER_STAGE_FRAGMENT_BIT);
+            if (laid.beyond()) {
+                both.get(base()).binding(laid.beyondBound()).descriptorType(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER)
+                        .descriptorCount(1).stageFlags(VK_SHADER_STAGE_FRAGMENT_BIT);
+                both.get(base() + 1).binding(laid.beyondDepthsBound())
+                        .descriptorType(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER)
+                        .descriptorCount(1).stageFlags(VK_SHADER_STAGE_FRAGMENT_BIT);
+            }
             final LongBuffer made = stack.mallocLong(1);
             new Checked("vkCreateDescriptorSetLayout").of(vkCreateDescriptorSetLayout(device,
                     VkDescriptorSetLayoutCreateInfo.calloc(stack).sType$Default().pBindings(both), null, made));
@@ -98,6 +110,10 @@ record Described(Reach reach, Laid laid) {
             each.get(0).type(VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER).descriptorCount(1);
             each.get(1).type(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1);
             each.get(laid.rays() ? 4 : 2).type(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER).descriptorCount(1);
+            if (laid.beyond()) {
+                each.get(base()).type(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1);
+                each.get(base() + 1).type(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1);
+            }
             final LongBuffer made = stack.mallocLong(1);
             new Checked("vkCreateDescriptorPool").of(vkCreateDescriptorPool(device,
                     VkDescriptorPoolCreateInfo.calloc(stack).sType$Default().maxSets(1).pPoolSizes(each), null, made));
@@ -147,6 +163,22 @@ record Described(Reach reach, Laid laid) {
      * {@code bound} set to read the lights it is lit by from {@code lamps}: for the frames drawn from now on, until
      * it is set to others.
      */
+    void behind(final Kept<Of.Bound> bound, final Past past) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            final VkWriteDescriptorSet.Buffer written = VkWriteDescriptorSet.calloc(2, stack);
+            written.get(0).sType$Default().dstSet(bound.raw()).dstBinding(laid.beyondBound())
+                    .descriptorType(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1)
+                    .pImageInfo(VkDescriptorImageInfo.calloc(1, stack).sampler(past.blended().raw())
+                            .imageView(past.colours().raw()).imageLayout(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL));
+            written.get(1).sType$Default().dstSet(bound.raw()).dstBinding(laid.beyondDepthsBound())
+                    .descriptorType(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1)
+                    .pImageInfo(VkDescriptorImageInfo.calloc(1, stack).sampler(past.nearest().raw())
+                            .imageView(past.depths().raw())
+                            .imageLayout(VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL));
+            vkUpdateDescriptorSets(reach.device(), written, null);
+        }
+    }
+
     void lit(final Kept<Of.Bound> bound, final Bytes lamps) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             final VkDescriptorBufferInfo.Buffer read = VkDescriptorBufferInfo.calloc(1, stack)

@@ -22,7 +22,8 @@ import java.util.Optional;
 public record Surface(Colour base, List<Term> terms, Colour shine, double tightness, Colour glow, Colour mirror,
                       Optional<Colour> glance, Optional<Flakes> flakes, double through,
                       boolean haze, double nits, boolean light, double sinks, Optional<Direction> faces,
-                      Optional<Reached> open, Optional<Real> veils, Optional<Real> only) {
+                      Optional<Reached> open, Optional<Real> veils, Optional<Real> only, double scatters,
+                      boolean bends) {
 
     /** A term is taken to have faded altogether once a pixel covers this many of its smallest feature. */
     private static final double FADED = 8;
@@ -44,6 +45,37 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
     }
 
     /**
+     * The same surface, showing what is behind it as the frame has it, and not only by being laid over it: as deep
+     * as what is truly behind it lies, where it sinks ({@link #sunk}), whatever its mesh says of its depth; and bent a
+     * little, as the surface faces. Only where a frame keeps what was drawn before ({@link Beyond#kept}); elsewhere
+     * as it was. For a surface that is seen through, drawn with a look laid out to read what is behind it.
+     */
+    public Surface bending() {
+        return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, through, haze, nits, light,
+                sinks, faces, open, veils, only, scatters, true);
+    }
+
+    /** The same surface, showing what is behind it only by being laid over it, as a surface does unless told. */
+    public Surface straight() {
+        return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, through, haze, nits, light,
+                sinks, faces, open, veils, only, scatters, false);
+    }
+
+    /**
+     * The same surface, with light spreading under it as it does under skin: {@code share} of the light on it, from
+     * none to all, goes a little way in and comes out round where it fell, so shade on it has soft edges. The
+     * surface only says so beside its colour, on a wide picture; whoever makes the picture spreads the light. A
+     * surface never told this spreads none.
+     */
+    public Surface scattering(final double share) {
+        if (!(share >= 0 && share <= 1)) {
+            throw new IllegalArgumentException("a surface spreads none, some or all of its light under it: " + share);
+        }
+        return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, through, haze, nits, light,
+                sinks, faces, open, veils, only, share, bends);
+    }
+
+    /**
      * The same surface, seen through, as a pane of glass is: of what is behind it, {@code share} shows where the
      * surface is seen square on, and less the more nearly it is seen edge on, as it comes to mirror more. Its own
      * colour shows only as much as is not let through; its shine and what it mirrors show in full. A surface
@@ -51,7 +83,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      */
     public Surface clear(final double share) {
         return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, share, haze, nits, light,
-                sinks, faces, open, veils, only);
+                sinks, faces, open, veils, only, scatters, bends);
     }
 
     /**
@@ -66,7 +98,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
                     + deep);
         }
         return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, through, haze, nits, light,
-                deep, faces, open, veils, only);
+                deep, faces, open, veils, only, scatters, bends);
     }
 
     /**
@@ -78,7 +110,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      */
     public Surface facing(final Direction said) {
         return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, through, haze, nits, light,
-                sinks, Optional.of(said), open, veils, only);
+                sinks, Optional.of(said), open, veils, only, scatters, bends);
     }
 
     /**
@@ -99,7 +131,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      */
     public Surface shaded(final Real sky, final Real sun) {
         return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, through, haze, nits, light,
-                sinks, faces, Optional.of(new Reached(sky, sun)), veils, only);
+                sinks, faces, Optional.of(new Reached(sky, sun)), veils, only, scatters, bends);
     }
 
     /**
@@ -114,7 +146,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
             throw new IllegalStateException("only what is seen through is a haze: told clear first");
         }
         return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, through, true, nits, light,
-                sinks, faces, open, veils, only);
+                sinks, faces, open, veils, only, scatters, bends);
     }
 
     /**
@@ -125,7 +157,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
         final List<Term> all = new ArrayList<>(terms);
         all.add(mark);
         return new Surface(base, all, shine, tightness, glow, mirror, glance, flakes, through, haze, nits, light,
-                sinks, faces, open, veils, only);
+                sinks, faces, open, veils, only, scatters, bends);
     }
 
     /** Whether anything behind it shows through it. */
@@ -137,7 +169,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
     public Surface(final Colour base, final List<Term> terms, final Colour shine, final double tightness) {
         this(base, terms, shine, tightness, new Colour(0, 0, 0), new Colour(0, 0, 0), Optional.empty(),
                 Optional.empty(), 0, false, GLOWS, false, 0, Optional.empty(), Optional.empty(), Optional.empty(),
-                Optional.empty());
+                Optional.empty(), 0, false);
     }
 
     /**
@@ -148,7 +180,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      */
     public Surface veiling(final Real share) {
         return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, through, haze, nits, light,
-                sinks, faces, open, Optional.of(share), only);
+                sinks, faces, open, Optional.of(share), only, scatters, bends);
     }
 
     /**
@@ -158,7 +190,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      */
     public Surface onlyWhere(final Real there) {
         return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, through, haze, nits, light,
-                sinks, faces, open, veils, Optional.of(there));
+                sinks, faces, open, veils, Optional.of(there), scatters, bends);
     }
 
     /**
@@ -169,7 +201,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
                    final Colour glow, final Colour mirror, final Optional<Colour> glance, final Optional<Flakes> flakes,
                    final double through, final boolean haze) {
         this(base, terms, shine, tightness, glow, mirror, glance, flakes, through, haze, GLOWS, false, 0,
-                Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+                Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), 0, false);
     }
 
     /**
@@ -178,7 +210,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      */
     public Surface flaked(final Flakes lying) {
         return new Surface(base, terms, shine, tightness, glow, mirror, glance, Optional.of(lying), through, haze,
-                nits, light, sinks, faces, open, veils, only);
+                nits, light, sinks, faces, open, veils, only, scatters, bends);
     }
 
     /**
@@ -188,7 +220,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      */
     public Surface mirroring(final Colour share) {
         return new Surface(base, terms, shine, tightness, glow, share, glance, flakes, through, haze, nits, light,
-                sinks, faces, open, veils, only);
+                sinks, faces, open, veils, only, scatters, bends);
     }
 
     /**
@@ -199,7 +231,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      */
     public Surface glancing(final Colour atGlance) {
         return new Surface(base, terms, shine, tightness, glow, mirror, Optional.of(atGlance), flakes, through,
-                haze, nits, light, sinks, faces, open, veils, only);
+                haze, nits, light, sinks, faces, open, veils, only, scatters, bends);
     }
 
     /**
@@ -209,7 +241,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      */
     public Surface glowing(final Colour own) {
         return new Surface(base, terms, shine, tightness, own, mirror, glance, flakes, through, haze, nits, light,
-                sinks, faces, open, veils, only);
+                sinks, faces, open, veils, only, scatters, bends);
     }
 
     /**
@@ -219,7 +251,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      */
     public Surface glowing(final Colour own, final double candelas) {
         return new Surface(base, terms, shine, tightness, own, mirror, glance, flakes, through, haze, candelas,
-                light, sinks, faces, open, veils, only);
+                light, sinks, faces, open, veils, only, scatters, bends);
     }
 
     /**
@@ -229,7 +261,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
      */
     public Surface asLight() {
         return new Surface(base, terms, shine, tightness, glow, mirror, glance, flakes, through, haze, nits, true,
-                sinks, faces, open, veils, only);
+                sinks, faces, open, veils, only, scatters, bends);
     }
 
     /** Whether it gives any light of its own, seen from anywhere. */
@@ -268,7 +300,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
         return new Surface(base, terms.stream()
                 .map(term -> covers >= FADED * term.smallest() ? term.evened(average(term, averaged)) : term)
                 .toList(), shine, tightness, glow, mirror, glance, flakes, through, haze, nits, light, sinks, faces,
-                open, veils, only);
+                open, veils, only, scatters, bends);
     }
 
     /**
@@ -300,7 +332,7 @@ public record Surface(Colour base, List<Term> terms, Colour shine, double tightn
         return new Surface(under.base.mixed(base, share), all, under.shine.mixed(shine, share), tightness,
                 under.glow.mixed(glow, share), under.mirror.mixed(mirror, share), atGlance, Optional.empty(), 0,
                 false, Math.max(nits, under.nits), light && under.light, 0, Optional.empty(), Optional.empty(),
-                Optional.empty(), Optional.empty());
+                Optional.empty(), Optional.empty(), 0, false);
     }
 
     /** What {@code term} comes to over the part of the thing it belongs to. */

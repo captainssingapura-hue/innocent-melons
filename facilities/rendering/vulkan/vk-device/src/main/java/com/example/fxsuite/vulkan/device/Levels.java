@@ -35,6 +35,10 @@ final class Levels {
     private final int height;
     private final Sheet scene;
     private final Sheet depths;
+    /** A second picture as large as the scene's, and what reads the scene and it with the depths, where worked over. */
+    private final Sheet other;
+    private final List<Kept<Of.Bound>> reworking = new ArrayList<>();
+    private final Past past;
     private final List<Sheet> levels = new ArrayList<>();
     private final Kept<Of.Tellings> pool;
     private final List<Kept<Of.Bound>> down = new ArrayList<>();
@@ -64,7 +68,8 @@ final class Levels {
         this.gathered = gathers ? Optional.of(new Sheet(reach, "a wide picture gathered", Paper.WIDE, width,
                 height)) : Optional.empty();
         this.scene = new Sheet(reach, "a wide picture", Paper.WIDE, width, height);
-        this.depths = new Sheet(reach, "a wide picture's depths", Paper.DEPTH, width, height);
+        this.depths = new Sheet(reach, "a wide picture's depths", Paper.DEPTH_LOOKED_UP, width, height);
+        this.other = new Sheet(reach, "a wide picture's second", Paper.WIDE, width, height);
         for (int level = 1; level <= many; level++) {
             levels.add(new Sheet(reach, "a wide picture's level " + level, Paper.WIDE, wide(level), tall(level)));
         }
@@ -72,7 +77,11 @@ final class Levels {
             meter.add(new Sheet(reach, "a wide picture's meter " + step, Paper.WIDE, METERED >> step,
                     Math.max(1, METERED / 2 >> step)));
         }
-        this.pool = pool(2 * many + 1 + METER_STEPS + GATHERINGS, 2 * many + 2 + METER_STEPS + GATHERINGS);
+        this.pool = pool(2 * many + 1 + METER_STEPS + GATHERINGS + 2, 2 * many + 2 + METER_STEPS + GATHERINGS + 4);
+        reworking.add(bound(wide.last().reads(), scene, sampler, wide.reworking().nearest()));
+        reworking.add(bound(wide.last().reads(), other, sampler, wide.reworking().nearest()));
+        this.past = new Past(other.view(), depths.view(), sampler, wide.reworking().nearest());
+        strokes.moved(other.image(), Move.TO_BE_SAMPLED_EMPTY);
         gathered.ifPresent(sheet -> {
             gathering.add(bound(wide.gather().reads(), List.of(scene), sampler));
             gathering.add(bound(wide.added().reads(), List.of(scene), sampler));
@@ -128,6 +137,45 @@ final class Levels {
             vkUpdateDescriptorSets(device, written, null);
             return reach.owner().kept("a wide picture's reading", made.get(0), raw -> { });
         }
+    }
+
+    /** One reading of two pictures: {@code colours}, and after it the depths, read as {@code nearest} reads. */
+    private Kept<Of.Bound> bound(final Kept<Of.Told> reads, final Sheet colours, final Kept<Of.Sampler> sampler,
+                                 final Kept<Of.Sampler> nearest) {
+        final VkDevice device = reach.device();
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            final LongBuffer made = stack.mallocLong(1);
+            new Checked("vkAllocateDescriptorSets").of(vkAllocateDescriptorSets(device,
+                    VkDescriptorSetAllocateInfo.calloc(stack).sType$Default().descriptorPool(pool.raw())
+                            .pSetLayouts(stack.longs(reads.raw())), made));
+            final VkWriteDescriptorSet.Buffer written = VkWriteDescriptorSet.calloc(2, stack);
+            written.get(0).sType$Default().dstSet(made.get(0)).dstBinding(0)
+                    .descriptorType(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1)
+                    .pImageInfo(VkDescriptorImageInfo.calloc(1, stack).sampler(sampler.raw())
+                            .imageView(colours.view().raw()).imageLayout(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL));
+            written.get(1).sType$Default().dstSet(made.get(0)).dstBinding(1)
+                    .descriptorType(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).descriptorCount(1)
+                    .pImageInfo(VkDescriptorImageInfo.calloc(1, stack).sampler(nearest.raw())
+                            .imageView(depths.view().raw())
+                            .imageLayout(VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL));
+            vkUpdateDescriptorSets(device, written, null);
+            return reach.owner().kept("a wide picture's reading, worked over", made.get(0), raw -> { });
+        }
+    }
+
+    /** The second picture: what a scene is worked over on, and where what was drawn before a look is kept. */
+    Sheet other() {
+        return other;
+    }
+
+    /** What a look that reads what is behind it reads: the second picture, and the depths. */
+    Past past() {
+        return past;
+    }
+
+    /** What a look that works the scene over reads: at nothing the scene and its depths, at one the second picture. */
+    Kept<Of.Bound> reworking(final int which) {
+        return reworking.get(which);
     }
 
     /** Whether these are of a frame {@code wide} pixels by {@code tall}. */
@@ -208,6 +256,7 @@ final class Levels {
     }
 
     void close() {
+        reworking.reversed().forEach(Kept::close);
         gathering.reversed().forEach(Kept::close);
         metering.reversed().forEach(Kept::close);
         last.close();
@@ -216,6 +265,7 @@ final class Levels {
         pool.close();
         meter.reversed().forEach(Sheet::close);
         levels.reversed().forEach(Sheet::close);
+        other.close();
         depths.close();
         scene.close();
         gathered.ifPresent(Sheet::close);

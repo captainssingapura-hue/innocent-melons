@@ -194,6 +194,7 @@ public final class Walk {
         asked.quickened(said("bench.sky.speed", asked.quickened()));
         asked.shadowing(System.getProperty("bench.shadows.mode", ""));
         asked.mirrored(!"false".equals(System.getProperty("bench.mirrors", "true")));
+        asked.spread(!"false".equals(System.getProperty("bench.bright.skin", "true")));
         asked.lighting(System.getProperty("bench.lights", System.getProperty("bench.film", "").isEmpty() ? ""
                 : "rays"));
         asked.brightness(new Asked.Brightness(true, !"false".equals(System.getProperty("bench.bright", "true")),

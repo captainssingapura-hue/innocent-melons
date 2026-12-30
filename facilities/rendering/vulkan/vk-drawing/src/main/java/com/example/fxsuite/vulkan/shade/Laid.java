@@ -33,6 +33,7 @@ public final class Laid {
     private final boolean pictures;
     private final boolean slides;
     private final boolean turns;
+    private final boolean beyond;
     private final Layout point;
     private final Layout copy = new Layout("Copy", List.of(new Field(COPIED, Kind.MATRIX),
             new Field(WEARS, Kind.REAL)));
@@ -48,10 +49,12 @@ public final class Laid {
 
     /** The layouts, for looks that ask rays where {@code rays}: each made here, once, and handed out from then on. */
     public Laid(final boolean rays) {
-        this(rays, false, false, false);
+        this(rays, false, false, false, false);
     }
 
-    private Laid(final boolean rays, final boolean pictures, final boolean slides, final boolean turns) {
+    private Laid(final boolean rays, final boolean pictures, final boolean slides, final boolean turns,
+                 final boolean beyond) {
+        this.beyond = beyond;
         this.rays = rays;
         this.pictures = pictures;
         this.slides = slides;
@@ -89,6 +92,28 @@ public final class Laid {
         return rays;
     }
 
+    /** Whether its looks read what was drawn before them: the colours behind them, and how deep. */
+    public boolean beyond() {
+        return beyond;
+    }
+
+    /**
+     * The same layouts, for looks that read what is behind them where {@code reads}: what a frame had drawn before
+     * them, its colours and its depths. Such looks are mixed with what is drawn, and so drawn after all that is not.
+     */
+    public Laid reading(final boolean reads) {
+        return new Laid(rays, pictures, slides, turns, reads);
+    }
+
+    /** Where the colours behind are bound, and where the depths behind. */
+    public int beyondBound() {
+        return 5;
+    }
+
+    public int beyondDepthsBound() {
+        return 6;
+    }
+
     /** Whether its looks read pictures. */
     public boolean pictures() {
         return pictures;
@@ -97,18 +122,20 @@ public final class Laid {
     @Override
     public boolean equals(final Object other) {
         return other instanceof Laid laid && laid.rays == rays && laid.pictures == pictures
-                && laid.slides == slides && laid.turns == turns;
+                && laid.slides == slides && laid.turns == turns && laid.beyond == beyond;
     }
 
     @Override
     public int hashCode() {
-        return 8 * Boolean.hashCode(turns) + 4 * Boolean.hashCode(rays) + 2 * Boolean.hashCode(pictures)
+        return 16 * Boolean.hashCode(beyond) + 8 * Boolean.hashCode(turns) + 4 * Boolean.hashCode(rays)
+                + 2 * Boolean.hashCode(pictures)
                 + Boolean.hashCode(slides);
     }
 
     @Override
     public String toString() {
-        return "Laid[rays=" + rays + ", pictures=" + pictures + ", slides=" + slides + ", turns=" + turns + "]";
+        return "Laid[rays=" + rays + ", pictures=" + pictures + ", slides=" + slides + ", turns=" + turns
+                + ", beyond=" + beyond + "]";
     }
 
     /** The layouts of looks that ask no rays: what any card draws. */
@@ -122,7 +149,7 @@ public final class Laid {
      * builds such looks.
      */
     public Laid asking(final boolean able) {
-        return new Laid(able, pictures, slides, turns);
+        return new Laid(able, pictures, slides, turns, beyond);
     }
 
     /**
@@ -132,7 +159,7 @@ public final class Laid {
      * and with the same copies.
      */
     public Laid picturing(final boolean worn) {
-        return new Laid(rays, worn, slides, turns);
+        return new Laid(rays, worn, slides, turns, beyond);
     }
 
     /**
@@ -142,7 +169,7 @@ public final class Laid {
      * are laid out alike either way, so what slides and what does not are drawn in one frame.
      */
     public Laid sliding(final boolean able) {
-        return new Laid(rays, pictures, able, turns);
+        return new Laid(rays, pictures, able, turns, beyond);
     }
 
     /**
@@ -154,7 +181,7 @@ public final class Laid {
      * point, a frame, a thing drawn and a copy are told is laid out alike either way. A copy stands upright.
      */
     public Laid turning(final boolean able) {
-        return new Laid(rays, pictures, slides, able);
+        return new Laid(rays, pictures, slides, able, beyond);
     }
 
     /** Whether its looks' things are cards turned to the eye. */

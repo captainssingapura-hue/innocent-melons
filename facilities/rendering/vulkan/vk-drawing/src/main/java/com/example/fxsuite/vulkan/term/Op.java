@@ -23,6 +23,14 @@ public interface Op {
     }
 
     /** Its code, done to what goes by the names {@code of}. */
+/**
+     * Whether what comes of it is told by what it is done to alone, so that done to constants it is a constant and
+     * may be worked out once beforehand. It is, unless something a frame holds tells it besides.
+     */
+    default boolean settled() {
+        return true;
+    }
+
     String written(List<String> of);
 
     /**

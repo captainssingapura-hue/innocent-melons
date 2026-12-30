@@ -2,6 +2,7 @@ package com.example.fxsuite.vulkan.shade;
 
 import com.example.fxsuite.vulkan.term.Averaged;
 import com.example.fxsuite.vulkan.term.Node;
+import com.example.fxsuite.vulkan.term.Past;
 import com.example.fxsuite.vulkan.term.Real;
 import com.example.fxsuite.vulkan.term.Seen;
 import com.example.fxsuite.vulkan.term.Surface;
@@ -43,6 +44,8 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
     }
 
     public Look {
+        // a surface reads what is behind it only in a look laid out to: in any other it is laid over it, as it was
+        surface = laid.beyond() ? surface : surface.straight();
         if (laid.slides() != slides.isPresent()) {
             throw new IllegalArgumentException("a look whose points slide is laid out for them to, and has a rule for"
                     + " how far: " + laid);
@@ -240,6 +243,12 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
         }
         lines.add("layout(std430, set = 0, binding = " + laid.lampsBound() + ") readonly buffer Lamps { vec4 "
                 + Lamplit.LAMPS + "[]; };");
+        if (laid.beyond()) {
+            lines.add("layout(set = 0, binding = " + laid.beyondBound() + ") uniform sampler2D "
+                    + Past.KEPT.colours() + ";");
+            lines.add("layout(set = 0, binding = " + laid.beyondDepthsBound() + ") uniform sampler2D "
+                    + Past.KEPT.depths() + ";");
+        }
         if (laid.pictures()) {
             lines.add("layout(set = " + laid.picturesSet() + ", binding = " + laid.picturesBound()
                     + ") uniform sampler2DArray " + new Worn().picturesName() + "[];");
@@ -263,6 +272,11 @@ public record Look(Laid laid, Surface surface, Optional<Sliding> slides) {
         lamply.lines().forEach(line -> lines.add("            " + line));
         lines.add("            shown.rgb = clamp(" + truly + " + " + lamped + ", 0.0, 65504.0);");
         lines.add("        }");
+        // beside its colour a wide picture's pixel says how much of its light does not spread under the surface:
+        // all of it, unless the surface says otherwise
+        if (surface.scatters() > 0 && !mixed()) {
+            lines.add("        shown.a = " + (1 - surface.scatters()) + ";");
+        }
         lines.add("    }");
         return lines;
     }

@@ -4,13 +4,16 @@ import com.example.fxsuite.vulkan.develop.Adapting;
 import com.example.fxsuite.vulkan.develop.Developed;
 import com.example.fxsuite.vulkan.develop.Exposure;
 import com.example.fxsuite.vulkan.develop.Metered;
+import com.example.fxsuite.vulkan.develop.Spread;
 import com.example.fxsuite.vulkan.develop.Viewed;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Covering;
 import com.example.fxsuite.vulkan.device.Target;
 import com.example.fxsuite.vulkan.device.Wide;
 import com.example.fxsuite.vulkan.shade.Light;
+import com.example.fxsuite.vulkan.view.Camera;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -39,6 +42,9 @@ public final class Developing implements AutoCloseable {
     private final Covering gather;
     private final Covering added;
     private final Wide wide;
+    /** Light spread under what says it spreads it, as skin does: one look, drawn across and then down. */
+    private final Spread spread = new Spread();
+    private final Covering spreading;
     private double ev;
 
     /** All of it built on {@code card}. */
@@ -51,6 +57,23 @@ public final class Developing implements AutoCloseable {
         this.gather = card.covering(developed.gathering(), developed.gathered(), Covering.Onto.WIDE);
         this.added = card.covering(developed.gathering(), developed.gathered(), Covering.Onto.WIDE_ADDED);
         this.wide = card.wide(down, up, last, LEVELS, first, reduce, gather, added);
+        this.spreading = card.covering(spread.covered(), spread.spreading(), Covering.Onto.WIDE);
+    }
+
+    /**
+     * Frames of true brightness, from the next on, have light spread under whatever surface says it spreads it:
+     * {@code camera} being what they are seen by and {@code tall} how many pixels high they are. Asked again for each
+     * frame whose camera or size may be another.
+     */
+    public void spreading(final Camera camera, final int tall) {
+        wide.reworked(List.of(spreading, spreading), List.of(
+                spread.told(true, tall, camera.fieldOfView(), camera.near()),
+                spread.told(false, tall, camera.fieldOfView(), camera.near())));
+    }
+
+    /** Frames from the next on have no light spread under anything, as they had before any was asked. */
+    public void unspread() {
+        wide.reworked(List.of(), List.of());
     }
 
     /**
@@ -112,6 +135,7 @@ public final class Developing implements AutoCloseable {
     @Override
     public void close() {
         wide.close();
+        spreading.close();
         added.close();
         gather.close();
         reduce.close();
