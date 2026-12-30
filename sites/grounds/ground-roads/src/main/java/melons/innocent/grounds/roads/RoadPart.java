@@ -43,6 +43,11 @@ public record RoadPart() implements Paved {
         return its("reach");
     }
 
+    /** How finely it is told: what it is made of, not what it is. */
+    public Attribute fineness() {
+        return its("fineness");
+    }
+
     /** What it has besides its pavement. */
     public Attribute dressing() {
         return its("dressing");
@@ -93,10 +98,11 @@ public record RoadPart() implements Paved {
         final Map<Attribute, Slot> slots = new HashMap<>();
         slots.put(stated(), new Slot(Section.class, new Source.Given()));
         slots.put(reach(), new Slot(Reach.class, new Source.Given()));
+        slots.put(fineness(), new Slot(Fineness.class, new Source.Usual(new Fineness())));
         slots.put(dressing(), new Slot(Dressing.class, new Source.Usual(new Dressing())));
         slots.put(surfacing(), new Slot(Surfacing.class, new Source.Usual(new Surfacing())));
         slots.put(carried(), new Slot(Carried.class, new Source.Usual(new Carried(CarrierType.EARTH))));
-        slots.put(top(), new Slot(Breadth.class, new Source.Derived(new TopOf(stated(), reach()))));
+        slots.put(top(), new Slot(Breadth.class, new Source.Derived(new TopOf(stated(), reach(), fineness()))));
         slots.put(underside(), new Slot(Strip.class, shape(PartShapeOf.Which.UNDERSIDE)));
         slots.put(boxes(), new Slot(Boxes.class, shape(PartShapeOf.Which.BOXES)));
         slots.put(solid(), new Slot(Mass.class, shape(PartShapeOf.Which.SOLID)));

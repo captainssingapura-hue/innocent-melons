@@ -68,7 +68,12 @@ public record LaidRoad(Supporting work, List<Of> roads, double datum) implements
 
     /** The underside of each part it supports, over the sea. */
     public List<Strip> undersides() {
-        return laid().undersides(Strip.class);
+        return undersides(new Fineness());
+    }
+
+    /** The same, told so finely. */
+    public List<Strip> undersides(final Fineness finely) {
+        return laid(finely).undersides(Strip.class);
     }
 
     /** What carries the road there. */
@@ -95,7 +100,7 @@ public record LaidRoad(Supporting work, List<Of> roads, double datum) implements
         };
     }
 
-    private List<Existence> parts(final RoadPart road) {
+    private List<Existence> parts(final RoadPart road, final Fineness finely) {
         final List<Existence> parts = new ArrayList<>();
         for (int k = 0; k < roads.size(); k++) {
             final Part part = work.supports().get(k);
@@ -105,19 +110,27 @@ public record LaidRoad(Supporting work, List<Of> roads, double datum) implements
             }
             final Of of = roads.get(k);
             parts.add(road.existence(part.name(), Map.of(road.stated(), of.section(), road.reach(), new Reach(part
-                    .from(), part.to()), road.dressing(), of.dressing(), road.surfacing(), of.surfaced(),
-                    road.carried(), new Carried(on()))));
+                    .from(), part.to()), road.fineness(), finely, road.dressing(), of.dressing(), road.surfacing(), of
+                    .surfaced(), road.carried(), new Carried(on()))));
         }
         return parts;
     }
 
-    private LaidOn laid() {
+    private LaidOn laid(final Fineness finely) {
         final RoadPart road = new RoadPart();
-        return new LaidOn(road, parts(road), datum);
+        return new LaidOn(road, parts(road, finely), datum);
     }
 
     @Override
     public Stretch on(final Relief natural) {
-        return laid().on(work, under(new RoadPart()), natural);
+        return on(natural, new Fineness());
+    }
+
+    /**
+     * The same, the road on it told so finely; and so all that follows the road, its bed and its sides and what ground
+     * it takes.
+     */
+    public Stretch on(final Relief natural, final Fineness finely) {
+        return laid(finely).on(work, under(new RoadPart()), natural);
     }
 }
