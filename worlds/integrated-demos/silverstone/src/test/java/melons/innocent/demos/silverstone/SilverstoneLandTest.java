@@ -3,6 +3,7 @@ package melons.innocent.demos.silverstone;
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Housed;
+import melons.innocent.grounds.core.Refined;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.real.MappedWays;
 import melons.innocent.grounds.real.Place;
@@ -45,9 +46,34 @@ class SilverstoneLandTest {
         final double lowest = lap[0];
         final double highest = lap[lap.length - 1];
         System.out.printf("the lap lies between %.1f and %.1f m%n", lowest, highest);
-        assertEquals(LAP, highest - lowest, 2);
+        // these are not quite the lowest and highest spots of the survey's lap, which goes up and down by 11.3 m
+        assertEquals(LAP, highest - lowest, surveyed() ? 0.5 : 2);
         // the weather station there is at 158 m, other heights given for it are 155 and 144
         assertEquals(151, (lowest + highest) / 2, 7);
+    }
+
+    /** Whether the country's own survey of it is had, which is fetched by hand. */
+    private boolean surveyed() {
+        return land.shape() instanceof Refined;
+    }
+
+    @Test
+    void theBankBesideTheTrackIsAsSteepAsItWasSurveyed() {
+        Assumptions.assumeTrue(surveyed(), "the Environment Agency's survey has not been fetched");
+        double steepest = 0;
+        int steep = 0;
+        for (double x = -100_000; x <= 100_000; x += 500) {
+            for (double z = -200_000; z <= 0; z += 500) {
+                final double slope = Math.hypot(land.shape().high(x + 200, z) - land.shape().high(x - 200, z), land
+                        .shape().high(x, z + 200) - land.shape().high(x, z - 200)) / 400;
+                steepest = Math.max(steepest, slope);
+                steep += slope > 0.3 ? 1 : 0;
+            }
+        }
+        System.out.printf("steepest %.2f, steeper than 0.3 at %d of 160,801%n", steepest, steep);
+        // by points 30 m apart it is nowhere steeper than 0.62, and steeper than 0.3 at 374, where trees and stands are
+        assertTrue(steepest > 1, "a bank as steep as " + steepest);
+        assertTrue(steep > 1_000, steep + " spots of banks and mounds");
     }
 
     @Test

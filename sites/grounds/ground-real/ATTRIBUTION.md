@@ -38,9 +38,10 @@ The outlines of a place's lakes and rivers come from **OpenStreetMap**, as its p
 
 ## Heights a country has surveyed itself
 
-Where the cache has them, a place's heights are taken from its country's own survey (`~/.innocent-melons/elevation/<whose>-dtm-<how fine>`, or wherever `-Dsurveys.cache=` says). None of that data is in this repository. So far there is one:
+Where the cache has them, a place's heights are taken from its country's own survey (`~/.innocent-melons/elevation/<whose>-dtm-<how fine>`, or `-lidar-` for `-dtm-`, or wherever `-Dsurveys.cache=` says). None of that data is in this repository. So far there are two:
 
 - **South Tyrol**, `bolzano-dtm-2.5m`: the digital terrain model at 2.5 m of the Autonomous Province of Bolzano, from its open geodata catalogue (`https://geonetwork1.civis.bz.it/geonetwork/srv/api/records/p_bz:Elevation:DigitalTerrainModel-2.5m`), which offers it under CC0.
+- **England**, `england-lidar-1m`: the LIDAR Composite Digital Terrain Model of 2022 at 1 m of the Environment Agency (`https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc`), in sheets of 5 km fetched by hand from its survey download page: `SP64se` and `SP64sw`, flown in the first months of 2019. It is offered under the Open Government Licence v3.0, and asks that this be shown with what is made from it: © Environment Agency copyright and/or database right 2022. All rights reserved.
 
 ## Roads, airfields, circuits and plantations
 

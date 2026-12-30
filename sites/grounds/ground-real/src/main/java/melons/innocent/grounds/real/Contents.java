@@ -13,7 +13,7 @@ import java.util.Map;
  * What a tiled TIFF says of itself before any of its picture is read: how large it is, how it is cut into tiles and
  * where each lies in the file, and where on the Earth its corner is. It is the part every reader of such a file has
  * in common; how a tile is packed and what its numbers mean are each reader's own. It reads only the first picture of
- * a file written low byte first, and nothing of the picture itself but a tile's bytes as they are packed.
+ * a file, and nothing of the picture itself but a tile's bytes as they are packed.
  */
 final class Contents {
 
@@ -28,6 +28,8 @@ final class Contents {
     static final int TILE_COUNTS = 325;
     static final int SCALE = 33550;
     static final int TIED = 33922;
+    static final int PLACED = 34264;
+    static final int KEYS = 34735;
 
     private static final int SHORT = 3;
     private static final int LONG = 4;
@@ -35,13 +37,16 @@ final class Contents {
 
     private final Path file;
     private final Map<Integer, double[]> said = new HashMap<>();
+    private final ByteOrder order;
 
     Contents(final Path file) {
         this.file = file;
         try (RandomAccessFile in = new RandomAccessFile(file.toFile(), "r")) {
+            this.order = read(in, 0, 1, ByteOrder.LITTLE_ENDIAN).get(0) == 'M' ? ByteOrder.BIG_ENDIAN
+                    : ByteOrder.LITTLE_ENDIAN;
             final ByteBuffer head = read(in, 0, 8);
-            if (head.getShort(0) != 0x4949 || head.getShort(2) != 42) {
-                throw new IllegalArgumentException(file + " is no TIFF written low byte first");
+            if (head.get(0) != head.get(1) || head.getShort(2) != 42) {
+                throw new IllegalArgumentException(file + " is no TIFF");
             }
             final long at = head.getInt(4) & 0xffffffffL;
             final int entries = read(in, at, 2).getShort(0) & 0xffff;
@@ -55,10 +60,15 @@ final class Contents {
     }
 
     private ByteBuffer read(final RandomAccessFile in, final long at, final int bytes) throws IOException {
+        return read(in, at, bytes, order);
+    }
+
+    private ByteBuffer read(final RandomAccessFile in, final long at, final int bytes, final ByteOrder first)
+            throws IOException {
         final byte[] read = new byte[bytes];
         in.seek(at);
         in.readFully(read);
-        return ByteBuffer.wrap(read).order(ByteOrder.LITTLE_ENDIAN);
+        return ByteBuffer.wrap(read).order(first);
     }
 
     /** An entry's values: shorts, longs or doubles, held in the entry itself where they fit and elsewhere where not. */
@@ -69,7 +79,7 @@ final class Contents {
         if (size == 0) {
             return new double[0];
         }
-        final ByteBuffer held = (long) count * size <= 4 ? all.slice(at + 8, 4).order(ByteOrder.LITTLE_ENDIAN)
+        final ByteBuffer held = (long) count * size <= 4 ? all.slice(at + 8, 4).order(order)
                 : read(in, all.getInt(at + 8) & 0xffffffffL, count * size);
         final double[] values = new double[count];
         for (int value = 0; value < count; value++) {
@@ -82,6 +92,27 @@ final class Contents {
     /** The file it is of. */
     Path file() {
         return file;
+    }
+
+    /** Which byte of a number it is written with first. */
+    ByteOrder order() {
+        return order;
+    }
+
+    /** What it says under a key of where it lies: the number of its grid, say. Refused, where it does not say it. */
+    int key(final int key) {
+        final double[] keys = said.getOrDefault(KEYS, new double[0]);
+        for (int at = 4; at + 3 < keys.length; at += 4) {
+            if (keys[at] == key) {
+                return (int) keys[at + 3];
+            }
+        }
+        throw new IllegalArgumentException(file + " does not say its key " + key);
+    }
+
+    /** How far apart its points are, across, in what it is measured in. */
+    double apart() {
+        return scale()[0];
     }
 
     /** The first value said under a tag: refused, where the file does not say it. */
@@ -132,7 +163,8 @@ final class Contents {
 
     /**
      * How far across from its left a longitude is, in points and parts of one, and how far down from its top a
-     * latitude: by the corner the file says it is tied to and how much of a degree it says a point is.
+     * latitude, or metres east and north where it is on a grid of those: by the corner the file says it is tied to and
+     * how much of a degree, or how many metres, it says a point is.
      */
     double across(final double east) {
         return tied()[0] + (east - tied()[3]) / scale()[0];
@@ -143,6 +175,10 @@ final class Contents {
     }
 
     private double[] tied() {
+        final double[] placed = said.get(PLACED);
+        if (placed != null && placed.length > 7) {
+            return new double[] {0, 0, 0, placed[3], placed[7]};
+        }
         final double[] tied = said.get(TIED);
         if (tied == null || tied.length < 6) {
             throw new IllegalArgumentException(file + " does not say where on the Earth it lies");
@@ -151,6 +187,10 @@ final class Contents {
     }
 
     private double[] scale() {
+        final double[] placed = said.get(PLACED);
+        if (placed != null && placed.length > 7) {
+            return new double[] {placed[0], -placed[5]};
+        }
         final double[] scale = said.get(SCALE);
         if (scale == null || scale.length < 2) {
             throw new IllegalArgumentException(file + " does not say how large its points are");
