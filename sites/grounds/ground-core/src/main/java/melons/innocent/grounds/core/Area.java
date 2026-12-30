@@ -181,13 +181,20 @@ public record Area(List<Spot> round) implements Scalar, Begun {
 
     /** It with a side that goes out from all round it so: its own flat pieces each by itself, and each edge's two. */
     public List<List<Flat>> sided(final Slant slant) {
-        final List<Spot> edge = edge(slant);
         final List<List<Flat>> sided = new ArrayList<>(flats().stream().map(List::of).toList());
+        sided.addAll(sides(slant));
+        return sided;
+    }
+
+    /** That side alone: each edge's two flat pieces. */
+    public List<List<Flat>> sides(final Slant slant) {
+        final List<Spot> edge = edge(slant);
+        final List<List<Flat>> sides = new ArrayList<>();
         for (int k = 0; k < round.size(); k++) {
             final int next = after(round, k);
-            sided.add(List.of(new Flat(List.of(round.get(k), round.get(next), edge.get(next))), new Flat(List.of(round
+            sides.add(List.of(new Flat(List.of(round.get(k), round.get(next), edge.get(next))), new Flat(List.of(round
                     .get(k), edge.get(next), edge.get(k)))));
         }
-        return sided;
+        return sides;
     }
 }

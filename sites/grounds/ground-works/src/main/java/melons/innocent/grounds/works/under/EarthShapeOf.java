@@ -10,12 +10,12 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Boxes;
 import melons.innocent.grounds.core.Digs;
 import melons.innocent.grounds.core.Flat;
+import melons.innocent.grounds.core.Formed;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.grounds.core.Tops;
 import melons.innocent.grounds.core.growing.Claim;
-import melons.innocent.grounds.core.growing.Part;
 
 import java.util.List;
 
@@ -49,17 +49,18 @@ record EarthShapeOf(Attribute bed, Attribute stated, Attribute land, Attribute d
         final Spot begins = there.left().getFirst();
         final Strip bed = there.from(begins);
         final Earthwork work = (Earthwork) own.get(1);
-        final List<List<Flat>> earth = new Sided(work).banked(bed).lengths();
+        final Formed banked = new Sided(work).banked(bed);
+        final List<List<Flat>> earth = banked.lengths();
         return switch (which) {
             case DUG -> new Digs(new Sided(work).dug(bed));
             // its own wherever it is dug in or banked up, and so all over its surface
-            case TAKES -> new Claim().and(Part.Is.DUG, new Sided(work).dug(bed).flats()).and(Part.Is.RAISED, earth
-                    .stream().flatMap(List::stream).toList());
+            case TAKES -> new Claim().earthwork(bed.flats(), new Sided(work).dug(bed).sides(), bed.flats(), banked
+                    .sides());
             case BOXES -> new Boxes(new Mass(bed, earth, work.deep() * METRE).boxes());
             case SOLID -> new Mass(bed, earth, work.deep() * METRE);
             case EARTH -> new Tops(earth.stream().flatMap(List::stream).toList());
-            case FACES -> new Seen((Relief) own.get(2)).of(earth, new Spot(0, ((Datum) own.get(3)).up(), 0).minus(
-                    begins));
+            case FACES -> new Seen((Relief) own.get(2)).of(bed.flats(), banked.sides(), new Spot(0,
+                    ((Datum) own.get(3)).up(), 0).minus(begins));
         };
     }
 }

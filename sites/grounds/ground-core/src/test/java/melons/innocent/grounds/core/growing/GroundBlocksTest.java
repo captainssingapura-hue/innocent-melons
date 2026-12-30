@@ -39,7 +39,7 @@ class GroundBlocksTest {
 
         @Override
         public Ground cover(final double high, final double upward) {
-            return Ground.FOREST;
+            return upward < 0.5 ? Ground.ROCK : Ground.FOREST;
         }
 
         @Override
@@ -176,7 +176,9 @@ class GroundBlocksTest {
                 -HALF, 900, HALF, 2_000))));
         final List<Double> across = road.terrain().low(0, 0, 2_000).stream().map(one -> one.foot().across()).distinct()
                 .sorted().toList();
-        assertEquals(List.of(-1_900.0, -1_400.0, -900.0, -400.0, 1_600.0), across, "none reaches over it");
+        // but halves of what would, and quarters, on either side up to where the next would reach over it
+        assertEquals(List.of(-1_900.0, -1_400.0, -900.0, -400.0, -25.0, 162.5, 1_037.5, 1_225.0, 1_600.0), across,
+                "none reaches over it");
         // and under a bridge that is high enough they lie as they did, over its edge too
         final GroundBlocks bridge = new GroundBlocks(land, Map.of("a bridge", new Claim().and(Part.Is.SPANNED, oblong(
                 300, -HALF, 900, HALF, 2_000))));
@@ -190,9 +192,50 @@ class GroundBlocksTest {
                 -800, -800, 800, 800, 300)).and(Part.Is.DUG, oblong(-1_400, -1_400, 1_400, 1_400, -700))));
         assertEquals(List.of(), trees(blocks, "a tunnel"));
         final List<Grown> low = blocks.work("a tunnel").low(0, 0, HALF);
-        assertEquals(2 * 3, low.size());
+        // six that lie on it with all of them, and at its edges the parts of others that do
+        assertEquals(6, low.stream().filter(one -> one.sized() == 1).count());
+        assertTrue(low.stream().anyMatch(one -> one.sized() == 0.5));
+        assertTrue(low.stream().allMatch(one -> one.sized() >= 0.25 && Math.max(Math.abs(one.foot().across()), Math
+                .abs(one.foot().along())) + one.sort().aside() * one.sized() <= 800));
         assertTrue(low.stream().allMatch(one -> one.foot().up() == 300));
         assertEquals(1_600 - 25, terrain(blocks, 5_000).size(), "and in what is dug beside it nothing");
+    }
+
+    /** A slope along the land, going up to the north by {@code rise} from so high where along is nothing. */
+    private List<Flat> slope(final double west, final double east, final double wide, final double low,
+                             final double rise) {
+        return List.of(new Flat(List.of(new Spot(west, low, 0), new Spot(east, low, 0), new Spot(east, low + rise
+                * wide, wide), new Spot(west, low + rise * wide, wide))));
+    }
+
+    @Test
+    void onASlopeThatWasMadeGrowsWhatIsLowAndLiesAlongItAndNothingWhereItIsTooSteep() {
+        // the land is from four metres high to eight there, and what is dug from two below that
+        final GroundBlocks cut = new GroundBlocks(land, Map.of("a road", new Claim().earthwork(List.of(), slope(6_000,
+                8_000, 800, -200, 0.7), List.of(), List.of())));
+        final List<Grown> low = cut.work("a road").low(7_000, 0, 2_000);
+        assertEquals(List.of(), trees(cut, "a road"));
+        assertTrue(low.size() > 6, "there is some: " + low.size());
+        for (final Grown one : low) {
+            assertEquals(-200 + 0.7 * one.foot().along(), one.foot().up(), 1e-6);
+            assertEquals(0.7, -one.up().along() / one.up().up(), 1e-6, "as steep as it is");
+            assertTrue(one.foot().along() - one.sort().aside() * one.sized() >= 0, "all of it on the slope");
+        }
+        final GroundBlocks steep = new GroundBlocks(land, Map.of("a road", new Claim().earthwork(List.of(), slope(6_000,
+                8_000, 800, -2_000, 2), List.of(), List.of())));
+        assertEquals(List.of(), steep.work("a road").low(7_000, 0, 2_000), "it is rock");
+    }
+
+    @Test
+    void whereSlopesAreOverEachOtherItGrowsOnTheOneThatIsSeen() {
+        final Claim cut = new Claim().earthwork(List.of(), slope(6_000, 8_000, 800, 100, 0.2), List.of(), List.of());
+        final Claim deeper = new Claim().earthwork(List.of(), slope(6_000, 8_000, 800, 0, 0.2), List.of(), List.of());
+        final Claim banked = new Claim().earthwork(List.of(), List.of(), List.of(), slope(6_000, 8_000, 800, 900,
+                0.2));
+        final Grounds dug = new Grounds(Map.of("a", cut, "b", deeper));
+        assertEquals("b", dug.at(7_000, 400, 700).orElseThrow().of());
+        assertEquals("c", new Grounds(Map.of("a", cut, "b", deeper, "c", banked)).at(7_000, 400, 700).orElseThrow()
+                .of());
     }
 
     @Test
