@@ -32,6 +32,7 @@ import melons.innocent.glm.bench.OnShow;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Group;
 import melons.innocent.powertrain.mocks.MotorSheet;
+import melons.innocent.sound.voices.AirFacts;
 import melons.innocent.sound.voices.GasTurbine;
 import melons.innocent.sound.voices.RotorFacts;
 import melons.innocent.sound.voices.RotorSpec;
@@ -60,6 +61,8 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
     private static final double SMALL = 0.05;
     /** How many times further off than it is a helicopter's rotor is heard from, for each metre it reaches. */
     private static final double FAR = 17;
+    /** And an aeroplane's propeller, which is louder than what turns it. */
+    private static final double NEAR = 6.5;
     /** How many teeth of its gears meet for each turn of its large rotor, and of the one at its tail. */
     private static final int MAIN_TEETH = 228;
     private static final int TAIL_TEETH = 53;
@@ -199,7 +202,7 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
         final List<RotorFacts> still = fans().stream().map(fan -> new RotorFacts()).toList();
         return switch (supply()) {
             case Generating generating -> new Generated(generating, still);
-            case Turbines turbines -> new Shafted(turbines, 0, still);
+            case Turbines turbines -> new Shafted(turbines, 0, still, new AirFacts());
             default -> throw new IllegalStateException(of.kind().title() + " has nothing to turn its rotors");
         };
     }
@@ -211,8 +214,8 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
                     MAIN_TEETH), geared(by.tail().fan(), TAIL_TEETH)));
             case Carried.ByTandem by -> twins();
             case Carried.ByCoaxial by -> twins();
-            case Carried.OnWings by -> new Voices(new GasTurbine()).beside(fans().stream().map(fan -> spec(fan).from(FAR
-                    * fan.reach())).toList());
+            case Carried.OnWings by -> new Voices(new GasTurbine()).beside(fans().stream().map(fan -> spec(fan).from(NEAR
+                    * fan.reach())).toList()).aired();
             default -> new Voices(engine().runs()).beside(fans().stream().map(this::spec).toList());
         };
     }

@@ -9,6 +9,7 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
 import melons.innocent.core.step.Situated;
 import melons.innocent.core.vehicles.Fan;
+import melons.innocent.core.wing.Flow;
 
 /**
  * The state of an aircraft as the flying engine is handed it and gives it back.
@@ -35,6 +36,9 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
 
     /** How much of what a large rotor's blades leave those of one behind it or under it hit. */
     private static final double CROSSES = 0.4;
+
+    /** Slower than this, in metres a second, no wing is said to stall. */
+    private static final double SLOW = 12;
 
     public Flight {
         spins = List.copyOf(spins);
@@ -116,6 +120,16 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
     private double meets(final int k) {
         final Fan fan = craft.fans().get(k);
         return new Wash(fan.reach()).meets(spins.get(k).lifts(), moves.goes(), moves.turned().turned(fan.faces()));
+    }
+
+    /** How near its wings are to stalling, by how the air comes at them: one, they do. Nothing, without or standing. */
+    public double nears() {
+        if (!(craft.by() instanceof MovedBy.Winged winged) || moves.goes().length() < SLOW) {
+            return 0;
+        }
+        final Turn back = moves.turned().back();
+        return winged.wings().nears(new Flow(back.turned(moves.goes()), back.turned(moves.spins()), Craft.AIR,
+                List.of(), 1), controls.levers());
     }
 
     /** How fast its rotors turn, one with another, in turns a minute; where large ones lift it, those. */

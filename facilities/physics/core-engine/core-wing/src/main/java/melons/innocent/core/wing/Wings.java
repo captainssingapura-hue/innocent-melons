@@ -16,6 +16,9 @@ public record Wings(List<Strip> strips) {
     /** Of how much the ones ahead turn the air down where they are, how much more it is turned down at the tail. */
     private static final double BEHIND = 1.7;
 
+    /** What faces up so far is of a wing, and not of a fin. */
+    private static final double LIES = 0.7;
+
     public Wings {
         strips = List.copyOf(strips);
     }
@@ -42,6 +45,12 @@ public record Wings(List<Strip> strips) {
         final Sum all = new Sum(flow, levers, ahead);
         then.forEach(strip -> all.with(strip, flow.at(strip).plus(new Spot(0, down, 0))));
         return new Does(all.pushed, all.turned, ahead.lifts());
+    }
+
+    /** How near the first strip of its wings to stall is to that: one, it does. */
+    public double nears(final Flow flow, final Levers levers) {
+        return strips.stream().filter(strip -> !strip.behind() && strip.faces().up() > LIES).mapToDouble(strip -> strip
+                .nears(flow.at(strip), levers.moved(strip))).max().orElse(0);
     }
 
     private double ends(final List<Strip> some) {

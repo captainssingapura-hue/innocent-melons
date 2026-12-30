@@ -1,6 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 
 import melons.innocent.core.driving.Drive;
@@ -9,6 +10,7 @@ import melons.innocent.powertrain.alone.EngineRuns;
 import melons.innocent.powertrain.alone.PowerUnit;
 import melons.innocent.sound.core.Playing;
 import melons.innocent.sound.core.Voice;
+import melons.innocent.sound.voices.AirVoice;
 import melons.innocent.sound.voices.EngineFacts;
 import melons.innocent.sound.voices.GasTurbine;
 import melons.innocent.sound.voices.GasTurbineVoice;
@@ -22,8 +24,9 @@ import melons.innocent.sound.voices.RotorVoice;
  *
  * @param engine the engine's voice
  * @param rotors each of its rotors', if it has any
+ * @param air    that of the air past it, if it is heard
  */
-record Voices(Voice<EngineFacts, ?> engine, List<RotorVoice> rotors) {
+record Voices(Voice<EngineFacts, ?> engine, List<RotorVoice> rotors, Optional<AirVoice> air) {
 
     private static final long SEED = 1;
 
@@ -33,13 +36,18 @@ record Voices(Voice<EngineFacts, ?> engine, List<RotorVoice> rotors) {
 
     /** That of an engine, and nothing beside it. */
     Voices(final Voice<EngineFacts, ?> engine) {
-        this(engine, List.of());
+        this(engine, List.of(), Optional.empty());
     }
 
     /** The same with those rotors, no two standing alike. */
     Voices beside(final List<RotorSpec> others) {
         return new Voices(engine, IntStream.range(0, others.size()).mapToObj(k -> new RotorVoice(others.get(k), SEED + 1
-                + k)).toList());
+                + k)).toList(), air);
+    }
+
+    /** The same with the air heard going past. */
+    Voices aired() {
+        return new Voices(engine, rotors, Optional.of(new AirVoice(SEED + 1 + rotors.size())));
     }
 
     /** The motorcycle's: its twin, breathing freely. */
@@ -66,7 +74,8 @@ record Voices(Voice<EngineFacts, ?> engine, List<RotorVoice> rotors) {
     Voiced heard(final Drive first) {
         final List<RotorFacts> turning = new Spoken(first).rotors();
         return new Voiced(playing(engine, new Spoken(first).engine()), IntStream.range(0, rotors.size()).mapToObj(k ->
-                new Playing<>(rotors.get(k), turning.get(k))).toList());
+                new Playing<>(rotors.get(k), turning.get(k))).toList(), air.map(one -> new Playing<>(one, new
+                        Spoken(first).air())));
     }
 
     private <S> Playing<EngineFacts, S> playing(final Voice<EngineFacts, S> voice, final EngineFacts first) {

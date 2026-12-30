@@ -40,17 +40,17 @@ public record Readings(double speed, double climbs, double high, double heading,
     }
 
     /** How fast it goes over the ground. */
-    double over() {
+    public double over() {
         return Math.hypot(goes.across(), goes.along());
     }
 
     /** Which way it goes over the ground; hardly going, the way it points. */
-    double track() {
+    public double track() {
         return over() < SLOW ? heading : Math.atan2(goes.across(), goes.along());
     }
 
     /** How steeply it goes up. */
-    double path() {
+    public double path() {
         return Math.asin(Math.clamp(climbs / Math.max(SLOW, speed), -1, 1));
     }
 }

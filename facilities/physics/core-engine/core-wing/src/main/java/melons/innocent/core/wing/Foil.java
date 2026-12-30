@@ -27,6 +27,9 @@ public record Foil(double slope, double zero, double stall, double drag, double 
     private static final double FLAT = 1.7;
     private static final double MIDDLE = 0.2;
 
+    /** It is reckoned to stall no sooner than so steeply. */
+    private static final double LEAST = 0.05;
+
     public Foil {
         if (!(slope > 0 && stall > 0 && drag >= 0)) {
             throw new IllegalArgumentException("a wing lifts till it stalls: " + slope + ", " + stall + ", " + drag);
@@ -63,5 +66,17 @@ public record Foil(double slope, double zero, double stall, double drag, double 
         final double held = drag + LIFTING * lifts * lifts + TURNED * turned * turned + lifts * lifts * ends;
         return new Does(still * lifts + (1 - still) * plate, still * held + (1 - still) * (drag + FLAT * sine * sine),
                 still * (pitch - DOWN * turned) - (1 - still) * MIDDLE * FLAT * sine * Math.abs(Math.cos(off)), still);
+    }
+
+    /**
+     * How near the air is to leaving it, coming at it so: nought, it comes straight; one, it has half left it.
+     *
+     * @param off    as {@link #at} has it
+     * @param turned and so
+     * @param ends   and so
+     */
+    double nears(final double off, final double turned, final double ends) {
+        final double comes = off - zero - slope / (1 + slope * ends) * (off + turned - zero) * ends;
+        return Math.max(0, comes) / Math.max(LEAST, stall - SOONER * turned);
     }
 }

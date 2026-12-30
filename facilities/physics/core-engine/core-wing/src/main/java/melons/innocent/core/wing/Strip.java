@@ -55,6 +55,11 @@ public record Strip(Spot at, Spot faces, Spot ahead, double area, double chord, 
                 .times(hard * chord * does.pitch()), does.lift());
     }
 
+    /** How near it is to stalling, going through the air as {@code goes}: one, it does. */
+    double nears(final Spot goes, final double moved) {
+        return foil.nears(Math.atan2(-goes.dot(faces), goes.dot(ahead)), hinged.turned(moved), ends);
+    }
+
     /** How hard its control all the way over turns the aircraft, for each newton a square metre of the air's push. */
     Spot gives() {
         final double steeper = (hinged.more() + hinged.less()) / 2;

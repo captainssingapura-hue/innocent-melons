@@ -33,7 +33,7 @@ public record Figures(double mass, Spot turning, Spot gives, Spot damps, Airspee
     }
 
     /** Slower than this it does not fly, so much of its flaps down. */
-    double stalls(final double flaps) {
+    public double stalls(final double flaps) {
         return speeds.stalls() + (speeds.lands() - speeds.stalls()) * flaps;
     }
 }

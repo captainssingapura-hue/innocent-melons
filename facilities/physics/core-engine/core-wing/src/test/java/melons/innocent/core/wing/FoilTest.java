@@ -44,4 +44,19 @@ class FoilTest {
         assertEquals(at(60, 0).drag(), at(-60, 0).drag(), 0.02);
         assertTrue(at(178, 0).drag() < 0.1, "going backwards it is thin again");
     }
+
+    @Test
+    void itIsSaidToStallWhereItLiftsNoMore() {
+        final Foil foil = new Foil(6.1, Math.toRadians(-4), Math.toRadians(18.5), 0.0085, -0.06);
+        double most = 0;
+        double at = 0;
+        for (double off = 0; off < 0.6; off += 0.005) {
+            final double lift = foil.at(off, 0, 0.05).lift();
+            at = lift > most ? off : at;
+            most = Math.max(most, lift);
+        }
+        final double nears = foil.nears(at, 0, 0.05);
+        assertTrue(nears > 0.75 && nears < 1.1, () -> "at its most it is as near as " + nears);
+        assertTrue(foil.nears(0.05, 0, 0.05) < 0.5);
+    }
 }
