@@ -21,8 +21,8 @@ record FlightReadout() {
     private static final String KEYS = "W UP  S DOWN  A D TURN  ARROWS AHEAD, BACK, ASIDE  LET GO, STAND STILL"
             + "  R UPRIGHT  N NEAREST SPOT  B START  V VIEW  C AHEAD";
 
-    private static final String STICKS = "FLOWN BY THE CONTROLLER  Y VIEW  X UPRIGHT  START NEAREST SPOT  BACK START"
-            + "  RIGHT STICK IN: LOOK AHEAD  ANY KEY TAKES OVER";
+    private static final String STICKS = "FLOWN BY THE CONTROLLER  Y VIEW  X UPRIGHT  B NEAREST SPOT  BACK START"
+            + "  RIGHT STICK IN: LOOK AHEAD  MENU PAUSES";
 
     /**
      * It, by {@code pass} over {@code over}, of {@code now}, its power from {@code fed}, so {@code high} over what is

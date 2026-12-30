@@ -1,0 +1,18 @@
+package com.example.fxsuite.vulkan.bench;
+
+import com.example.fxsuite.vulkan.bench.film.Angles;
+
+import java.nio.file.Path;
+
+/**
+ * How a film is made of a take.
+ *
+ * @param film   the file it is made in
+ * @param angles where it is seen from
+ * @param width  how many pixels wide it is
+ * @param height and high
+ * @param rate   how many pictures a second it has
+ * @param ffmpeg what makes it of its pictures: a path, or a name that is found
+ */
+public record Filmed(Path film, Angles angles, int width, int height, double rate, String ffmpeg) {
+}

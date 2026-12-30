@@ -60,7 +60,10 @@ public final class AtWork {
     /** How finely a body's sizes are told, so that it is the same body as it goes: so many to a centimetre. */
     /** How far before where it rested a figure is set on its feet again, and what is said of what it cannot do. */
     private static final double RISES = 75;
-    /** How far from its place room to stand is looked for, at most and how far apart; and how much room a figure wants. */
+    /**
+     * How far from its place room to stand is looked for, at most and how far apart; and how much room a figure
+     * wants.
+     */
     private static final double FURTHEST = 260;
     private static final double APART = 15;
     private static final double ROOM = 36;
@@ -119,7 +122,30 @@ public final class AtWork {
     /** {@code roamer} with these in step with it. */
     public Roamer told(final Roamer roamer) {
         return new Stepping(roamer, this::stepped, List.of("  T: what is written low in the picture, where anything is"
-                + " at hand: a door opened and shut"), this::hints);
+                + " at hand: a door opened and shut"), this::hints, this::aside);
+    }
+
+    /** The scene as it was at first and nothing at hand, for another run to begin; and what puts all of it back. */
+    private Runnable aside() {
+        final Runnable scene = setting.aside();
+        final Optional<Hands> had = hands;
+        final Optional<Typing> was = typing;
+        final Optional<Path> on = resting;
+        final String last = said;
+        final int offered = marked;
+        hands = Optional.empty();
+        typing = Optional.empty();
+        resting = Optional.empty();
+        said = "";
+        marked = 0;
+        return () -> {
+            scene.run();
+            hands = had;
+            typing = was;
+            resting = on;
+            said = last;
+            marked = offered;
+        };
     }
 
     private void stepped(final Step step, final Roaming going) {
@@ -143,8 +169,9 @@ public final class AtWork {
             final Spot half = fine(box.most().minus(box.middle()));
             return new Bounds(middle.minus(half), middle.plus(half));
         }).toList();
-        final Optional<Path> on = resting.isPresent() ? resting : engines.bearer().filter(Solidly.class::isInstance).map(Solidly.class::cast)
-                .map(solid -> solid.solid().path())
+        final Optional<Path> on = resting.isPresent() ? resting :
+                engines.bearer().filter(Solidly.class::isInstance).map(Solidly.class::cast) .map(solid ->
+                        solid.solid().path())
                 .filter(path -> setting.scene().things().containsKey(path.thing()));
         return riders.stood(setting.scene(), FIGURE, new Body(boxes, boxes.size() > 1 ? DOG : BOT), stands, on);
     }
@@ -299,7 +326,8 @@ public final class AtWork {
     private List<String> worked() {
         if (resting.isPresent()) {
             return List.of(resting.get().thing(), "[T] " + engines.rested().map(was -> was.posture().equals(
-                    new Postures.GenericLying()) ? Action.LIE : Action.SIT).flatMap(action -> action.offered(Relation.HELD)).orElse("")
+                    new Postures.GenericLying()) ? Action.LIE : Action.SIT).flatMap(action ->
+                            action.offered(Relation.HELD)).orElse("")
                     .toUpperCase(java.util.Locale.ROOT));
         }
         return atHand().map(hand -> {

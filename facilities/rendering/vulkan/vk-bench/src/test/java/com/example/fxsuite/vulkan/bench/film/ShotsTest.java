@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -100,6 +101,24 @@ class ShotsTest {
         near(new Vec3(0, 200, 0), blend.camera(4, head, 0, played).eye());
         near(new Vec3(2000, 200, 0), blend.camera(5, head, 0, played).eye());
         near(new Vec3(4000, 200, 0), blend.camera(6, head, 0, played).eye());
+    }
+
+    @Test
+    void eachReadyMadeListOfShotsIsOneForAFilmHoweverShortOrLongAndKeepsItsDistance() {
+        for (final Angles angles : Angles.values()) {
+            for (final double seconds : new double[] {0.5, 9, 100}) {
+                final Shots shots = angles.shots(seconds, 12).endingAt(seconds);
+                for (int at = 0; at < 10; at++) {
+                    final double off = shots.camera(at * seconds / 10, head, 0, played).eye().minus(head).length();
+                    assertTrue(off > 0 && off < 3_000 || off == played.eye().minus(head).length(), angles + ": " + off);
+                }
+            }
+        }
+        assertSame(played, Angles.PLAYED.shots(5, 12).camera(2, head, 0, played));
+        assertSame(played, Angles.CHANGING.shots(60, 12).camera(2, head, 0, played), "first as it was played");
+        assertNotEquals(played.eye(), Angles.CHANGING.shots(60, 12).camera(12, head, 0, played).eye());
+        assertNotEquals(played.eye(), Angles.CHANGING.shots(10, 12).camera(9, head, 0, played).eye(),
+                "a short one too");
     }
 
     @Test

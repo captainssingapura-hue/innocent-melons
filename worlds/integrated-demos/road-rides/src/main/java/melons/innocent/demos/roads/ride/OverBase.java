@@ -8,7 +8,6 @@ import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
 import com.example.fxsuite.vulkan.shade.Laid;
-
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Scene;
@@ -64,7 +63,7 @@ record OverBase(BaseWalk over, Optional<Function<Opened, BiFunction<Card, Laid, 
                         .said()), base.called()).weathered(ground::now), setting));
         return new Walk(base.title() + ", driven off the road", (card, look) -> new Dialled(placed.apply(card, look),
                 List.of(ground.dial())), new RoughCars(begins == Begins.NEAR ? there.drivable() : there, controls,
-                        told.andThen(now -> ticked(setting))));
+                        told.andThen(now -> ticked(setting)), setting::aside));
     }
 
     /** What moves there of itself moved on by a step. */

@@ -153,6 +153,13 @@ public interface Roaming {
         return false;
     }
 
+    /**
+     * Its own sound not made from now on, or made again: of a run taken on faster than it went. Nothing, to one that
+     * makes none as it steps.
+     */
+    default void hushed(final boolean hushed) {
+    }
+
     /** The run over: whatever it holds open of its own, the speakers or its sound's file, let go. Nothing, of most. */
     default void ended() {
     }

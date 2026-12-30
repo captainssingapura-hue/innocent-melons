@@ -80,6 +80,7 @@ public final class LandPlace implements Place {
     public LandPlace(final Card card, final Laid laid, final Stacked land, final Optional<Engines> walking,
                      final String what, final Optional<Edge> edge, final Called called, final double nearer) {
         this.walking = walking;
+        walking.ifPresent(engines -> engines.asking(figure::step));
         this.edge = edge;
         this.land = land;
         this.card = card;
@@ -177,7 +178,6 @@ public final class LandPlace implements Place {
 
     @Override
     public void begun(final Camera camera) {
-        walking.ifPresent(engines -> engines.chosen(figure.step()));
         edge.ifPresent(Edge::told);
     }
 

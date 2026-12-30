@@ -164,6 +164,11 @@ final class RoughDriven implements Roaming {
     }
 
     @Override
+    public void hushed(final boolean hushed) {
+        sound.hushed(hushed);
+    }
+
+    @Override
     public void ended() {
         sound.ended();
     }

@@ -99,6 +99,7 @@ public final class TowersPlace implements Place {
                 final Optional<Engines> walking, final boolean grounded) {
         this.grounded = grounded;
         this.walking = walking;
+        walking.ifPresent(engines -> engines.asking(figure::step));
         this.card = card;
         this.laid = laid;
         this.stands = List.copyOf(stands);
@@ -183,7 +184,6 @@ public final class TowersPlace implements Place {
 
     @Override
     public void readied(final Camera camera) {
-        walking.ifPresent(engines -> engines.chosen(figure.step()));
         followed();
     }
 

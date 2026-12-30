@@ -43,6 +43,11 @@ final class Around {
         this.ground = ground;
     }
 
+    /** The same on the tyres that {@code others} say. */
+    Around on(final Controls others) {
+        return new Around(scene, touching, others, ground);
+    }
+
     /** {@code now} with all that is round it for its next tick, {@code seconds} long, and round all it draws. */
     Rough gathered(final Rough now, final double seconds) {
         final Iterator<Nearby> next = nearby(now.all().size()).iterator();

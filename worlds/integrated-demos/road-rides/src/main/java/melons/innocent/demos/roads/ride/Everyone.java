@@ -1,5 +1,10 @@
 package melons.innocent.demos.roads.ride;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
+
 import com.example.fxsuite.vulkan.bench.Afoot;
 import com.example.fxsuite.vulkan.bench.Roamer;
 import com.example.fxsuite.vulkan.bench.Roaming;
@@ -15,10 +20,6 @@ import com.example.fxsuite.vulkan.onfoot.Engines;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.KeptOut;
 import com.example.fxsuite.vulkan.space.Vec3;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Stream;
 import melons.innocent.core.driving.Lie;
 import melons.innocent.core.driving.balance.Balanced;
 import melons.innocent.core.driving.four.Gripped;
@@ -55,6 +56,16 @@ record Everyone(Riding riding, Aboard aboard, Below below, InScene setting, Engi
     Everyone(final Riding riding, final Aboard aboard, final Below below, final InScene setting, final Engines engines,
              final Optional<SelfDrawn> drawn, final Set<String> bears) {
         this(riding, aboard, below, setting, engines, drawn, new Machines().onRoads(), bears);
+    }
+
+    @Override
+    public Runnable aside() {
+        final Runnable scene = setting.aside();
+        final Runnable legs = engines.aside();
+        return () -> {
+            legs.run();
+            scene.run();
+        };
     }
 
     @Override

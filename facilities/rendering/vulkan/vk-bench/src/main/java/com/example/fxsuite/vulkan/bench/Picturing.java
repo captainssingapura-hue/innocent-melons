@@ -4,6 +4,7 @@ import com.example.fxsuite.vulkan.bench.subject.Courier;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.device.Target;
 import com.example.fxsuite.vulkan.render.Framed;
+import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Light;
 import com.example.fxsuite.vulkan.view.Beam;
@@ -31,8 +32,9 @@ import java.util.function.Function;
  * @param asked  what the walk's window asks
  * @param laid   the layouts of every look
  * @param shaded how wide the ground the sun's picture covers round the lead is, in centimetres
+ * @param captions what is laid over it
  */
-record Picturing(Staged staged, Skies skies, Asked asked, Laid laid, double shaded) {
+record Picturing(Staged staged, Skies skies, Asked asked, Laid laid, double shaded, Captions captions) {
 
     /**
      * One frame on {@code target}, as {@code camera} sees {@code pictured}, {@code seconds} after the one before: its
@@ -96,8 +98,11 @@ record Picturing(Staged staged, Skies skies, Asked asked, Laid laid, double shad
                 stood.apply(seen).accept(pass);
                 // what is laid over the picture is laid over it as it is shown, whatever its brightness
                 pass.laidOver();
-                staged.place().laidOver(pass, camera);
-                pictured.overlaid(pass, staged.overlay().over(camera, aspect));
+                final Overlay.Over over = staged.overlay().over(camera, aspect);
+                captions.laid(pass, over, () -> {
+                    staged.place().laidOver(pass, camera);
+                    pictured.overlaid(pass, over);
+                });
                 if (last) {
                     // nothing more of the run is read for this frame: it may step on while the card draws it
                     held.let();

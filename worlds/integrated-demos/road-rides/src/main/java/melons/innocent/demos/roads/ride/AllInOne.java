@@ -49,7 +49,8 @@ public record AllInOne(Base base, Ridable road, Set<Machine> machines) {
     public Outing outing() {
         final Composed composed = new Composed(base);
         final InScene setting = new InScene(composed.scene(), false);
-        final Engines engines = new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(setting)));
+        final Engines engines = new Engines(setting, () -> List.of(new SurfaceWalk(setting), new FourWalk(
+                setting)));
         final Cover cover = new Cover();
         final Everyone everyone = new Everyone(new Riding(road), new Aboard(cover), base.over().apply(new Underneath(
                 setting, -30_000)), setting, engines, new Picked(System.getProperty("figure", "bot")).flier(),

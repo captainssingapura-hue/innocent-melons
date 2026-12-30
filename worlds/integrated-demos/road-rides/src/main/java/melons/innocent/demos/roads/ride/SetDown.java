@@ -50,6 +50,11 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
         this(car, from, lies, around, below, (across, along) -> false, List.of());
     }
 
+    /** The same on the tyres that {@code controls} say. */
+    SetDown on(final Controls controls) {
+        return new SetDown(car, from, lies, around.on(controls), below, wet, courses);
+    }
+
     /** The same with {@code other} in the car's place. */
     SetDown of(final Driveable other) {
         return new SetDown(other, from, lies, around, below, wet, courses);

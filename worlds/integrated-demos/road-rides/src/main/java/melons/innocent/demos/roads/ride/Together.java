@@ -303,6 +303,11 @@ final class Together implements Roaming {
         mounts.forEach(mount -> mount.roaming().gauged(gauges));
     }
 
+    @Override
+    public void hushed(final boolean hushed) {
+        mounts.forEach(mount -> mount.roaming().hushed(hushed));
+    }
+
     /** Filmed, it is not heard at all: its machines' sounds are one at a time, and a film's track is one throughout. */
     @Override
     public boolean recording(final Path track) {

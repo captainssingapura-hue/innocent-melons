@@ -26,6 +26,16 @@ public record Ticking(Roamer roamer, Runnable tick) implements Roamer {
     }
 
     @Override
+    public Roamer again() {
+        return new Ticking(roamer.again(), tick);
+    }
+
+    @Override
+    public Runnable aside() {
+        return roamer.aside();
+    }
+
+    @Override
     public List<String> keys() {
         return roamer.keys();
     }

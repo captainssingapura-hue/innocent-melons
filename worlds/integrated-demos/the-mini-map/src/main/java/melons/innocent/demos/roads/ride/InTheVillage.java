@@ -89,6 +89,16 @@ public record InTheVillage(Opened opened, Ridable road, double motorcycle, doubl
     }
 
     @Override
+    public Runnable aside() {
+        final Runnable scene = opened.setting().aside();
+        final Runnable legs = opened.walking().aside();
+        return () -> {
+            legs.run();
+            scene.run();
+        };
+    }
+
+    @Override
     public Roaming roaming(final Source source, final Optional<Keeping> keeping, final Skies skies) {
         return going(source, keeping, Optional.of(skies));
     }

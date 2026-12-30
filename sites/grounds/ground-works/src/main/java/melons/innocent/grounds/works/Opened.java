@@ -34,8 +34,8 @@ public record Opened(Base base, List<Besides> besides, Composed composed, InScen
     }
 
     private Opened(final Base base, final List<Besides> besides, final Composed composed, final InScene setting) {
-        this(base, besides, composed, setting, new Engines(setting, List.of(new SurfaceWalk(setting), new FourWalk(
-                setting))));
+        this(base, besides, composed, setting, new Engines(setting, () -> List.of(new SurfaceWalk(setting), new
+                FourWalk( setting))));
     }
 
     /** All of it on {@code card}: closed by whoever asked. */

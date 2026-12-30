@@ -50,6 +50,11 @@ public record Flying(Below below, String first, Barred barred, Grounding groundi
         return flown(source, keeping, skies);
     }
 
+    @Override
+    public Runnable aside() {
+        return grounding.aside();
+    }
+
     /** The flight itself, for whoever is to tell it more than a walk does: how big its figure is. */
     public Flown flown(final Source source, final Optional<Keeping> keeping, final Skies skies) {
         final String said = System.getProperty("bench.at", "").isBlank() ? first : System.getProperty("bench.at");
@@ -71,7 +76,7 @@ public record Flying(Below below, String first, Barred barred, Grounding groundi
     @Override
     public List<String> keys() {
         final List<String> keys = new ArrayList<>(List.of("In the card's window, flying only:",
-                "  mouse: turn, and look up or down (Esc lets it go)",
+                "  mouse: turn, and look up or down (Esc stops the game and lets it go)",
                 "  W, S: ahead and back", "  A, D: sideways", "  Space: climb; Ctrl: sink",
                 "  Shift: a quarter speed",
                 "  Shift with Up or Down: twice or half as fast (80 cm to 100 m a second)",

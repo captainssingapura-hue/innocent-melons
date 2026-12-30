@@ -28,6 +28,8 @@ final class Controls {
     private static final String VEHICLE = "VEHICLE-";
     /** And for it to be seen from elsewhere, that view's number after it. */
     private static final String VIEW = "VIEW-";
+    /** What it holds for as long as the car is on other tyres than the first, their number after it. */
+    private static final String TYRE = "TYRE-";
 
     private final List<Node> tyres = List.of(new Contacts.OffRoadTyre(), new Contacts.RoadTyre(),
             new Contacts.WinterTyre());
@@ -47,6 +49,8 @@ final class Controls {
     private long done;
     private long viewed;
     private int driven;
+    /** The tyres it is on, by the last step told. */
+    private int on;
     private Stops stops = new Stops();
 
     /** How the car goes, how it last stopped, where it is seen from, and its laps. */
@@ -60,6 +64,11 @@ final class Controls {
         this.driven = vehicle.map(Dial::step).orElse(0);
     }
 
+    /** The same vehicles to choose from and all as it is to begin with, for a run to be played again. */
+    Controls anew() {
+        return new Controls(garage);
+    }
+
     /** It as a console shows it. */
     Panel panel() {
         return new Panel(Stream.concat(vehicle.stream(), Stream.of(asks, views, tyre, engine, ground,
@@ -68,7 +77,7 @@ final class Controls {
 
     /** What tyres it is on now. */
     Node tyre() {
-        return tyres.get(tyre.step());
+        return tyres.get(on);
     }
 
     /**
@@ -85,6 +94,11 @@ final class Controls {
         if (pad.step() > 0) {
             held.add(AirSticks.GAME);
         }
+        if (tyre.step() > 0) {
+            held.add(TYRE + tyre.step());
+        }
+        on = held.stream().filter(one -> one.startsWith(TYRE)).mapToInt(one -> Integer.parseInt(one.substring(TYRE
+                .length()))).findFirst().orElse(0);
         return told.with(held, told.pressed().stream().map(this::key).toList());
     }
 
@@ -93,7 +107,7 @@ final class Controls {
         return switch (pressed) {
             case "PAD-Y" -> "V";
             case "PAD-X" -> "R";
-            case "PAD-START" -> "N";
+            case "PAD-B" -> "N";
             case "PAD-BACK" -> "B";
             case "PAD-RIGHT_STICK" -> "C";
             default -> pressed;

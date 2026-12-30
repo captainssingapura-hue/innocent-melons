@@ -17,17 +17,16 @@ import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.render.Shaded;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Light;
-import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.worked.Daylight;
 import com.example.fxsuite.vulkan.worked.Picture;
 
-import javax.imageio.ImageIO;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.BiFunction;
+import javax.imageio.ImageIO;
 
 /**
  * The avatar walking about a place, drawn by the card: the way anything being built is gone round and looked at
@@ -40,12 +39,16 @@ import java.util.function.BiFunction;
  * <p>The keys and the mouse are the engine's game's own, in the card's window: the mouse turns the avatar with no
  * button held, W and S go ahead and back, A and D sideways, at full speed unless Shift is held; Space jumps; F
  * takes off on the jets built into its back, or lands, and flying Space climbs and Ctrl sinks; Q and E
- * swing the view round and C puts it back; the wheel brings it nearer; Esc lets the mouse go or takes it back. A
+ * swing the view round and C puts it back; the wheel brings it nearer; Esc, or a controller's menu
+ * button, stops the run where it is and lets the mouse go, and has both go on again. A
  * JavaFX window beside it says so. For a run with nobody at the keys: {@code -Dbench.script=} a script as the engine
  * writes them drives the avatar and ends the run when it ends, {@code -Dbench.settle=} so many thousandths of a
  * second ends it after that long, and {@code -Dbench.snapshot=} a file saves, as it ends, the picture the card draws
  * for its window. {@code -Dbench.checks=false} has nothing the card is told looked over as it is told, for playing and
  * for measuring how fast a place is drawn; a place being made is walked with it looked over, which finds its mistakes.
+ *
+ * <p>Every run is kept from its first step, in a file that goes with it, so that a stretch of it can be saved, played
+ * again in the place that is open and made a film of from a console ({@link Deck}, {@link Replaying}).
  *
  * <p>A run can be kept and played again, and filmed ({@link Run}, {@link Filming}). {@code -Dbench.record=} a file
  * keeps each step of the run as it is taken, whoever drives it; {@code -Dbench.replay=} a file plays a kept run
@@ -112,10 +115,7 @@ public final class Walk {
     private static final int BESIDE = 380;
     /** How much glow is laid round what is bright, unless a run says: a share. */
     private static final double GLOW = 0.02;
-    private static final double MILLION = 1e6;
     private static final double METRE = 100;
-    /** How long a film's frame waits, at most, for its place to settle, in thousandths of a second. */
-    private static final long WAITING = 20_000;
 
     private final String title;
     private final BiFunction<Card, Laid, Place> placing;
@@ -123,6 +123,10 @@ public final class Walk {
     private final Roamer roamer;
     /** Whether it is opened beside a bench whose JavaFX is already running. */
     private boolean beside;
+    /** What the walk is of, as its takes say it. */
+    private String about;
+    /** What its run is stopped by, recorded and played again. */
+    private final Deck deck = new Deck();
     /** What opens the console it is told in: a window of its own, unless it is told elsewhere. */
     private Console.Opening opening = this::window;
     /** The layouts of every look: asking rays, once the card is open, where the card answers them. */
@@ -140,6 +144,8 @@ public final class Walk {
     private final double shaded = said("bench.shadows.across", 120) * METRE;
     /** Someone playing, told what was done each frame; the run's source unless a script or a kept run is given. */
     private final Played played = new Played();
+    /** A kept run told again, where the walk is one. */
+    private Optional<Turning> turning = Optional.empty();
     /** How long a run with nobody watching lasts, in thousandths of a second; less than nothing, for no such run. */
     private final long settle = Long.getLong("bench.settle", -1);
 
@@ -154,6 +160,7 @@ public final class Walk {
     /** The same, its figures moved as {@code roamer} moves them. */
     public Walk(final String title, final BiFunction<Card, Laid, Place> placing, final Roamer roamer) {
         this.title = title;
+        this.about = title;
         this.placing = placing;
         this.roamer = roamer;
     }
@@ -170,6 +177,12 @@ public final class Walk {
     /** The same walk, told in what {@code opening} opens and not in a window of its own. */
     public Walk told(final Console.Opening opening) {
         this.opening = opening;
+        return this;
+    }
+
+    /** The same walk, its takes said to be of {@code scene}: they are played again only in one of the same. */
+    public Walk about(final String scene) {
+        this.about = scene;
         return this;
     }
 
@@ -202,27 +215,41 @@ public final class Walk {
         asked.almanac(asked.almanac().told(System.getProperty("bench.sky.at", ""),
                 System.getProperty("bench.sky.when", ""), System.getProperty("bench.sky.zone", "")));
         final String kept = System.getProperty("bench.record", "");
-        try (Keeping keeping = kept.isEmpty() ? null : new Keeping(Path.of(kept), title)) {
-            final Roaming roaming = roamer.roaming(source(), Optional.ofNullable(keeping), skies);
+        final Path file = kept.isEmpty() ? Files.createTempFile("run", ".walk") : Path.of(kept);
+        try (Keeping keeping = new Keeping(file, title)) {
+            deck.begun(keeping, about);
+            final Noting noting = new Noting(source(), keeping);
+            final Roaming roaming = roamer.roaming(noting, Optional.of(keeping), skies);
             final String film = System.getProperty("bench.film", "");
             if (film.isEmpty()) {
-                walked(roaming);
+                walked(roaming, noting);
             } else {
-                filmed(roaming, Path.of(film));
+                filmed(roaming, noting, Path.of(film));
             }
             roaming.ended();
+        } finally {
+            if (kept.isEmpty()) {
+                Files.deleteIfExists(file);
+            }
         }
+    }
+
+    /** The dials of {@code place}, once it is there, told to whatever keeps them or turns them. */
+    private void dials(final Place place, final Noting noting) {
+        turning.ifPresent(told -> told.dials(place.dials()));
+        noting.dials(place.dials());
     }
 
     /** Where the run's steps come from: a kept run, a script, or the keys and the mouse. */
     private Source source() {
         final String replay = System.getProperty("bench.replay", "");
         final String script = System.getProperty("bench.script", "");
-        return !replay.isEmpty() ? new Replayed(Path.of(replay)) : !script.isEmpty() ? new Scripted(script) : played;
+        turning = replay.isEmpty() ? Optional.empty() : Optional.of(new Turning(new Replayed(Path.of(replay))));
+        return turning.<Source>map(told -> told).orElseGet(() -> script.isEmpty() ? played : new Scripted(script));
     }
 
     /** The walk in its windows, the card's and JavaFX's, until it ends. */
-    private void walked(final Roaming roaming) throws IOException {
+    private void walked(final Roaming roaming, final Noting noting) throws IOException {
         try (Desk desk = new Desk();
              Card card = new Card(desk, !"false".equals(System.getProperty("bench.checks", "true")));
              Window window = card.window(title + ", drawn on " + card.name(), WIDTH, HEIGHT);
@@ -236,14 +263,17 @@ public final class Walk {
              Carded carded = new Carded(roaming, card, laid);
              Hearing hearing = Hearing.open(roaming.ends() || settle >= 0)) {
             asked.offered(shadows.offered());
+            dials(place, noting);
             // a run nobody attends keeps the windows where they have always been, and as big
             arranged = new Arranged(!roaming.ends() && settle < 0, LEFT, TOP, BESIDE);
             try (Console console = opening.opened(new Console.Subject(asked, card.name(), roamer.keys(), place.dials(),
-                    roamer.panel(), arranged))) {
+                    roamer.panel(), arranged, deck))) {
                 arranged.shown(window, desk);
-                final Picturing picturing = picturing(new Staged(place, cast, shadows, overlay, heavens, developing,
-                        lamps));
-                new Walking(desk, card, window, picturing, console, arranged, played, settle).walked(roaming, hearing);
+                final Opened open = new Opened(desk, card, window, laid, new Staged(place, cast, shadows, overlay,
+                        heavens, developing, lamps), asked, shaded, console, arranged, deck);
+                final Picturing picturing = open.picturing(skies, new Captions(deck));
+                new Walking(open, picturing, played, settle).replaying(new Replaying(open, roamer, hearing)).walked(
+                        roaming, hearing);
                 final String snapshot = System.getProperty("bench.snapshot", "");
                 if (!snapshot.isEmpty()) {
                     try (Canvas canvas = card.canvas(window.width(), window.height())) {
@@ -257,13 +287,8 @@ public final class Walk {
         }
     }
 
-    /** How a frame of {@code staged} is drawn, under the walk's sky and as its window asks. */
-    private Picturing picturing(final Staged staged) {
-        return new Picturing(staged, skies, asked, laid, shaded);
-    }
-
     /** The run made into a film in {@code film}, with no windows, drawn at the run's own time. */
-    private void filmed(final Roaming roaming, final Path film) throws IOException {
+    private void filmed(final Roaming roaming, final Noting noting, final Path film) throws IOException {
         if (!roaming.ends()) {
             throw new IllegalArgumentException("a film is made of a run that ends of itself: give -Dbench.script= or"
                     + " -Dbench.replay=");
@@ -286,12 +311,14 @@ public final class Walk {
              Carded carded = new Carded(roaming, card, laid);
              Encoder encoder = filming.encoder(film, System.getProperty("bench.film.ffmpeg", "ffmpeg"))) {
             asked.offered(shadows.offered());
-            final Picturing picturing = picturing(new Staged(place, cast, shadows, overlay, heavens, developing,
-                    lamps));
+            dials(place, noting);
+            final Picturing picturing = new Picturing(new Staged(place, cast, shadows, overlay, heavens, developing,
+                    lamps), skies, asked, laid, shaded, new Captions(deck::bare, () -> ""));
+            final Settling settling = new Settling(place);
             roaming.inTheWay(place.inTheWay());
             // a film is made on one thread, at its own time: nothing steps the run while a frame reads it
             filming.filmed(card, roaming, encoder, (target, camera, blend) -> {
-                settled(place, camera);
+                settling.settled(camera);
                 picturing.frame(target, roaming, new Asking(roaming, blend), camera, 1 / filming.rate(),
                         new Unheld(), false);
             });
@@ -299,19 +326,6 @@ public final class Walk {
                     encoder.frames() / filming.rate(), film.toAbsolutePath());
         }
         track.joined(roaming::ended);
-    }
-
-    /**
-     * {@code place} readied for {@code camera} again and again till it has settled, or {@link #WAITING} has gone by:
-     * a film's frame is drawn at the run's own time, so waiting for what streams onto the card costs no frame.
-     */
-    private void settled(final Place place, final Camera camera) {
-        final long began = System.nanoTime();
-        place.readied(camera);
-        while (!place.settled() && (System.nanoTime() - began) / MILLION < WAITING) {
-            Thread.onSpinWait();
-            place.readied(camera);
-        }
     }
 
     /** The number the run was told as {@code name}, or {@code otherwise} where it was told none. */

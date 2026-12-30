@@ -10,6 +10,7 @@ import com.example.fxsuite.vulkan.view.Camera;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
  * A run made into a film, drawn offscreen at the run's own time: {@code rate} frames to a second of the run,
@@ -41,7 +42,16 @@ public record Filming(double rate, int width, int height, Shots shots) {
      * {@code encoder}.
      */
     public void filmed(final Card card, final Roaming roaming, final Encoder encoder, final Drawing drawing) {
-        final Shots ending = shots.endingAt(roaming.seconds());
+        filmed(card, roaming, roaming.seconds(), encoder, drawing, () -> true);
+    }
+
+    /**
+     * The same, {@code seconds} of it left from where it stands, for as long as {@code going} says so before each frame
+     * but the first: whether it came to its end.
+     */
+    boolean filmed(final Card card, final Roaming roaming, final double seconds, final Encoder encoder,
+                   final Drawing drawing, final BooleanSupplier going) {
+        final Shots ending = shots.endingAt(seconds);
         try (Canvas canvas = card.canvas(width, height)) {
             double blend = 1;
             long frame = 0;
@@ -56,7 +66,10 @@ public record Filming(double rate, int width, int height, Shots shots) {
                 }
                 frame++;
                 if (roaming.over()) {
-                    return;
+                    return true;
+                }
+                if (!going.getAsBoolean()) {
+                    return false;
                 }
                 blend = roaming.stepped(1 / rate);
                 // what the run puts on the card as it goes, put there between frames, as its steps once did
