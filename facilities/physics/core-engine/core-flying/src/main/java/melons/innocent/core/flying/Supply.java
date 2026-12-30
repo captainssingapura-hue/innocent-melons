@@ -22,8 +22,13 @@ public interface Supply {
         return this;
     }
 
-    /** It with its engine to run, or stopped; the same, of what has none. */
-    default Supply switched(final boolean on) {
+    /** Whether the {@code k}th of its engines runs, where it has several. */
+    default boolean runs(final int k) {
+        return steady() > 0;
+    }
+
+    /** It with its engine to run, or stopped, as {@code told}; the same, of what has none. */
+    default Supply switched(final Switched told) {
         return this;
     }
 

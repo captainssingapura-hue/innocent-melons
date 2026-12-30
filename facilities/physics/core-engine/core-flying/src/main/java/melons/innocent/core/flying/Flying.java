@@ -43,7 +43,8 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
         this(new Explaining());
     }
 
-    /** How far round {@code craft} it asks what is there, in metres: what comes down on wings sees the ground sooner. */
+    /** How far round {@code craft} it asks what is there, in metres: what comes down on wings sees the ground sooner.
+     * */
     public double asks(final Craft craft) {
         return Math.max(craft.reach(), craft.by() instanceof MovedBy.Winged ? LANDS : LOOKS);
     }
@@ -52,7 +53,7 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
     public Explained<Machine, Flight, Why> simulated(final Flight was, final Tick tick,
                                                      final List<? extends Event<Machine>> events) {
         final Flight fed = events.stream().filter(Switched.class::isInstance).map(Switched.class::cast).findFirst()
-                .map(told -> was.fed(was.supply().switched(told.on()))).orElse(was);
+                .map(told -> was.fed(was.supply().switched(told))).orElse(was);
         final Flight before = events.stream().filter(Helped.class::isInstance).map(Helped.class::cast).findFirst()
                 .filter(told -> !told.equals(fed.helped())).map(fed::helped).orElse(fed);
         final Asked asked = events.stream().filter(Asked.class::isInstance).map(Asked.class::cast).findFirst()

@@ -5,16 +5,16 @@ import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.render.Overlay;
 import melons.innocent.core.driving.Going;
-import melons.innocent.core.step.Event;
+import melons.innocent.core.driving.Machine;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Flying;
-import melons.innocent.core.driving.Machine;
 import melons.innocent.core.flying.Switched;
 import melons.innocent.core.flying.Turbines;
 import melons.innocent.core.flying.Why;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.offroad.Asked;
 import melons.innocent.core.offroad.Rough;
+import melons.innocent.core.step.Event;
 import melons.innocent.core.step.Explaining;
 import melons.innocent.core.tick.Tick;
 import melons.innocent.vehicles.driven.Generating;
@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 /**
  * An aircraft flown, by the flying engine, told by whoever flies it ({@link AtControls}). It is set down and known to
@@ -42,6 +43,9 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
 
     /** What a step holds for as long as its engine is not to run. */
     static final String ENGINE_OFF = "ENGINE-OFF";
+    /** And for as long as one of several is not, its number after it, the first nought; and how many there may be. */
+    static final String ONE_OFF = "ENGINE-OFF-";
+    private static final int MOST = 4;
 
     /** {@code craft} standing as {@code set}, its rotors stopped. */
     Aloft(final Aircraft craft, final Rough set) {
@@ -52,7 +56,8 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
     public Aloft stepped(final Step step, final Around around, final Tick tick) {
         final AtControls next = flier.stepped(step, now, Clock.STEP);
         final List<Event<Machine>> told = new ArrayList<>(next.tells());
-        told.add(new Switched(!step.held().contains(ENGINE_OFF)));
+        told.add(new Switched(!step.held().contains(ENGINE_OFF), IntStream.range(0, MOST).filter(k ->
+                step.held().contains( ONE_OFF + k)).boxed().toList()));
         final Flying flying = new Flying(new Explaining(true));
         final var gone = flying.simulated(now.in(around.round(now.moves(), flying.asks(now.craft()), tick
                 .seconds()), around.air(now.nought(), tick)), tick, told);

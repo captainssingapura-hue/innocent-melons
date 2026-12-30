@@ -13,7 +13,8 @@ import com.example.fxsuite.vulkan.bench.Dial;
  */
 final class AirDials {
 
-    private final Dial engine = new Dial("An aircraft's engine", List.of("running", "failed"), 0);
+    private final Dial engine = new Dial("An aircraft's engines", List.of("running", "failed",
+            "the left or first failed", "the right or second failed"), 0);
     private final Dial ground = new Dial("Flown, over the ground", new Help(0, 0, 0).grounds(), 0);
     private final Dial up = new Dial("Flown, up and down", new Help(0, 0, 0).ups(), 0);
     private final Dial round = new Dial("Flown, turning", new Help(0, 0, 0).rounds(), 0);
@@ -69,7 +70,7 @@ final class AirDials {
     List<String> held() {
         final List<String> held = new ArrayList<>(new Help(ground.step(), up.step(), round.step()).held());
         if (engine.step() > 0) {
-            held.add(Aloft.ENGINE_OFF);
+            held.add(engine.step() == 1 ? Aloft.ENGINE_OFF : Aloft.ONE_OFF + (engine.step() - 2));
         }
         if (pad.step() > 0) {
             held.add(AirSticks.GAME);

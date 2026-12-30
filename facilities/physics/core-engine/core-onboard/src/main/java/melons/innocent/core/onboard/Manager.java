@@ -202,9 +202,15 @@ public record Manager(Figures of) {
                 yield softly.pointed(autopilot.wanted(held, now, turns(journey.route().to(), now)).rising(softly.climbs(
                         far, slopes(journey, now), now.climbs()), 1), far, journey.route().to().heading());
             }
-            // just off the ground it goes on up, and comes to its speed the slower
-            default -> autopilot.wanted(held, now, turns(left(journey), now)).atLeast(RISES);
+            // just off the ground it goes on up, and comes to its speed the slower; its flaps come in once it is high
+            default -> autopilot.wanted(held, now, turns(left(journey), now)).atLeast(rises(now)).flapped(FLAPS *
+                    Math.clamp( 2 - 2 * over(left(journey), now) / TURNS, 0, 1));
         };
+    }
+
+    /** How fast it goes up at least, just off the ground: slower with less power than that takes, before it stalls. */
+    private double rises(final Readings now) {
+        return RISES * Math.clamp((now.speed() / of.stalls(FLAPS) - 1) / (OFF - 1), 0, 1);
     }
 
     /** How fast the strip under it rises as it goes. */

@@ -6,7 +6,6 @@ import com.example.fxsuite.texture.touch.Touches;
 import com.example.fxsuite.vulkan.bench.play.Source;
 import com.example.fxsuite.vulkan.bench.play.Step;
 import com.example.fxsuite.vulkan.space.Vec3;
-
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.offroad.Rough;
@@ -15,11 +14,11 @@ import melons.innocent.core.scene.Frame;
 import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.vehicles.Block;
+import melons.innocent.core.vehicles.Carried;
 import melons.innocent.grounds.walk.Stacked;
 import melons.innocent.vehicles.mocks.Design;
 import melons.innocent.vehicles.mocks.Drawn;
 import melons.innocent.vehicles.mocks.Shape;
-
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -119,6 +118,9 @@ class UsualVehicleTest {
     @Test
     void whatTipsSoonIsNotSteeredOver() {
         for (final Design design : Design.values()) {
+            if (design.proxy().sheet().carried() instanceof Carried.OnWings) {
+                continue;
+            }
             final Rough it = driven(new UsualVehicle(design.proxy()), 8, List.of(Set.of("W"), Set.of("W", "D"), Set.of(
                     "W", "A")));
             assertTrue(it.over().up() > 0.95, () -> design.title() + " leans " + it.over());

@@ -23,7 +23,6 @@ public record Wanted(double bank, double climbs, double speed, double flaps, Opt
         return new Wanted(bank, climbs, speed, flaps, OptionalDouble.of(heading));
     }
 
-
     /** The same, but going up so fast at least. */
     Wanted atLeast(final double least) {
         return new Wanted(bank, Math.max(least, climbs), speed, flaps, points);
@@ -32,5 +31,10 @@ public record Wanted(double bank, double climbs, double speed, double flaps, Opt
     /** So, but going up so fast, its flaps so far down. */
     Wanted rising(final double other, final double down) {
         return new Wanted(bank, other, speed, down, points);
+    }
+
+    /** The same with its flaps down at least so far. */
+    Wanted flapped(final double least) {
+        return new Wanted(bank, climbs, speed, Math.max(flaps, least), points);
     }
 }

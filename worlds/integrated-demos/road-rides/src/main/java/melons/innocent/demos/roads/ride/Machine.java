@@ -62,7 +62,9 @@ public enum Machine {
     /** What flies on two, one over the other, and stands on four wheels, its brakes on. */
     KA_52("A Ka-52 helicopter", false, "ka-52"),
     /** An aeroplane for short strips, one propeller before it, flown by its own system or by hand. */
-    PORTER("A Turbo Porter aeroplane", false, "porter");
+    PORTER("A Turbo Porter aeroplane", false, "porter"),
+    /** One with an engine on each wing, which flies on with one. */
+    TWIN_OTTER("A Twin Otter aeroplane", false, "twin-otter");
 
     private final String called;
     private final boolean roads;

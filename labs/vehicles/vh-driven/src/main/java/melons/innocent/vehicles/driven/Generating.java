@@ -1,6 +1,7 @@
 package melons.innocent.vehicles.driven;
 
 import melons.innocent.core.flying.Supply;
+import melons.innocent.core.flying.Switched;
 import melons.innocent.core.vehicles.Electric;
 import melons.innocent.powertrain.running.EngineNow;
 import melons.innocent.powertrain.running.EngineStand;
@@ -58,7 +59,8 @@ public record Generating(Motor motor, Electric by, boolean on, Stood stood, doub
     }
 
     @Override
-    public Generating switched(final boolean to) {
+    public Generating switched(final Switched told) {
+        final boolean to = told.on();
         return to == on ? this : new Generating(motor, by, to, stood, charge, fuel, gives, draws, lately);
     }
 

@@ -74,7 +74,8 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
         this(new Proxy(kind));
     }
 
-    private Aircraft(final Proxy of) {
+    /** What stands in for one. */
+    Aircraft(final Proxy of) {
         this(of, new Parted(of.mock()), new Strips());
     }
 
@@ -214,8 +215,8 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
                     MAIN_TEETH), geared(by.tail().fan(), TAIL_TEETH)));
             case Carried.ByTandem by -> twins();
             case Carried.ByCoaxial by -> twins();
-            case Carried.OnWings by -> new Voices(new GasTurbine()).beside(fans().stream().map(fan -> spec(fan).from(NEAR
-                    * fan.reach())).toList()).aired();
+            case Carried.OnWings by -> new Voices(new GasTurbine()).beside(fans().stream().map(fan ->
+                    spec(fan).from(NEAR * fan.reach())).toList()).aired();
             default -> new Voices(engine().runs()).beside(fans().stream().map(this::spec).toList());
         };
     }

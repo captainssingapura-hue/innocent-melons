@@ -85,10 +85,10 @@ public record Hands(Figures of) {
         final double noses = Math.clamp(NODS * (wanted.pitch() - now.pitch()), -NOSES, NOSES);
         final double pitch = of.turning().across() * PITCHING * (noses - now.noses()) / hard / of.gives().across();
         final double level = roll(new Wanted(0, 0, 0, 0), now, hard, fast);
-        final Trims next = new Trims(found(trims.pitch(), pitch, FINDS * seconds), trims.roll(), found(trims.yaw(), wanted.turns() - now.yaws(),
-                HOLDS * seconds), Math.max(0.5, wanted.power()));
-        return new Does(new Controls(over(pitch + next.pitch()), over(level + next.roll()), over(steered(wanted, now) + next.yaw()),
-                wanted.power(), wanted.flaps(), wanted.brakes()), next);
+        final Trims next = new Trims(found(trims.pitch(), pitch, FINDS * seconds), trims.roll(), found(trims.yaw(),
+                wanted.turns() - now.yaws(), HOLDS * seconds), Math.max(0.5, wanted.power()));
+        return new Does(new Controls(over(pitch + next.pitch()), over(level + next.roll()), over(steered(wanted, now) +
+                next.yaw()), wanted.power(), wanted.flaps(), wanted.brakes()), next);
     }
 
     /** How far the pedals are to be pushed: as its wheel would turn it at that speed, and more while it does not. */

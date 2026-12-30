@@ -2,6 +2,7 @@ package melons.innocent.core.flying;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import melons.innocent.core.air.Blades;
 import melons.innocent.core.free.Body;
@@ -23,8 +24,6 @@ final class OnWings implements Mover {
     private static final double COMES = 1.5;
     private static final double RUNS_DOWN = 0.25;
     private static final double STOPS = 1;
-    /** With less than this, in watts, a propeller is not kept at its speed. */
-    private static final double SOME = 1_000;
     /** How many times as high as it is wide a wing still feels the ground, squared. */
     private static final double FEELS = 256;
 
@@ -61,20 +60,29 @@ final class OnWings implements Mover {
         final Turn back = body.moves().turned().back();
         final Spot goes = back.turned(body.goes());
         final Spot turns = back.turned(body.spins());
-        final double gives = Math.min(supply.most(), controls.power() * craft.watts());
+        // where each has an engine of its own, what has failed turns nothing, and the others no harder for that
+        final List<Integer> turned = IntStream.range(0, spins.size()).filter(k -> supply.runs(own(supply) ? k :
+                0)).boxed() .toList();
+        final double each = turned.isEmpty() ? 0 : Math.min(supply.most() / turned.size(), controls.power() * craft
+                .watts() / spins.size());
         final List<Double> washes = new ArrayList<>();
         final List<Spin> next = new ArrayList<>();
         for (int k = 0; k < spins.size(); k++) {
             final Feathered propeller = by.propellers().get(k);
-            final Spin spin = spun(propeller, spins.get(k), supply, seconds);
-            washes.add(pulled(body, propeller, spin, gives / spins.size(), goes.plus(turns.cross(propeller.fan()
-                    .at())), next));
+            final Spin spin = spun(propeller, spins.get(k), turned.contains(k), seconds);
+            washes.add(pulled(body, propeller, spin, turned.contains(k) ? each : 0,
+                    goes.plus(turns.cross(propeller.fan() .at())), next));
         }
         spins = next;
         final Wings.Does does = by.wings().does(new Flow(goes, turns, thick, washes, near()), controls.levers());
         body.pushed(body.way(does.pushed()));
         body.wrung(body.way(does.turned()));
-        return gives;
+        return each * turned.size();
+    }
+
+    /** Whether each propeller has an engine to itself. */
+    private boolean own(final Supply supply) {
+        return supply instanceof Turbines turbines && turbines.by().many() == spins.size();
     }
 
     /** {@code body} pulled by one propeller on {@code watts}, which is added to {@code next}; how hard it blows. */
@@ -90,8 +98,8 @@ final class OnWings implements Mover {
         return does.blows();
     }
 
-    private Spin spun(final Feathered propeller, final Spin spin, final Supply supply, final double seconds) {
-        final double to = supply.steady() > SOME ? propeller.turns() : 0;
+    private Spin spun(final Feathered propeller, final Spin spin, final boolean turned, final double seconds) {
+        final double to = turned ? propeller.turns() : 0;
         final double comes = spin.turns() + (to - spin.turns()) * (to > 0 ? COMES : RUNS_DOWN) * seconds;
         final double turns = to > 0 || comes > STOPS ? comes : 0;
         return new Spin(turns, spin.round() + propeller.fan().way() * turns * seconds, spin.lifts());

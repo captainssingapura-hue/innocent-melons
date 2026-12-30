@@ -173,7 +173,7 @@ class MainAndTailTest {
     @Test
     void withNoEngineItsRotorWindmills() {
         final Flight on = told(told(up(), UP, 25), new Asked(0.45, 0, 0, 0), 20);
-        final Flight off = told(on.fed(on.supply().switched(false)), new Asked(0.45, 0, 0, 0), 12);
+        final Flight off = told(on.fed(on.supply().switched(new Switched(false))), new Asked(0.45, 0, 0, 0), 12);
         assertEquals(0, off.watts(), 1_000);
         assertTrue(off.spins().getFirst().rpm() > 235, () -> "its rotor turns at " + off.spins().getFirst().rpm());
         final double sinks = -off.moves().goes().up();
