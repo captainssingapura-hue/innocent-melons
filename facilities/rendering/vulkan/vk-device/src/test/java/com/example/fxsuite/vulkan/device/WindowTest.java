@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -52,6 +53,19 @@ class WindowTest {
                 assertEquals(new Moved(0, 0, false, false, 0), mouse, "and nobody touched it");
             }
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say of it");
+        }
+    }
+
+    @Test
+    void aWindowThatIsNotInFrontLeavesTheMouseToWhoeverUsesIt() {
+        try (Desk desk = new Desk(); Card card = new Card(desk);
+             Window window = card.window("a window never shown", 320, 240)) {
+            window.taken(true);
+            for (int frame = 0; frame < 3; frame++) {
+                desk.heard();
+                assertEquals(new Moved(0, 0, false, false, 0), window.mouse());
+                assertFalse(window.holding(), "wanted, and not had");
+            }
         }
     }
 

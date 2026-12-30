@@ -176,11 +176,12 @@ final class Walking {
         window.clicks().forEach(click -> pressed.addAll(roaming.clicked(click, window.width(), window.height())));
         // the mouse's button held, while the mouse is the walk's, is told as a key held: the trigger
         final Set<String> held = driven.held();
-        if (taken && window.pressing()) {
+        final boolean has = window.holding();
+        if (has && window.pressing()) {
             held.add(new Step().trigger());
         }
-        played.told(held, pressed, taken ? mouse.across() * SENSITIVITY : 0,
-                taken ? -mouse.down() * SENSITIVITY : 0, mouse.scrolled());
+        played.told(held, pressed, has ? mouse.across() * SENSITIVITY : 0,
+                has ? -mouse.down() * SENSITIVITY : 0, mouse.scrolled());
         roaming.steadied(asked.steady());
     }
 

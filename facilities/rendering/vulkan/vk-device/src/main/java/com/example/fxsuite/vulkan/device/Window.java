@@ -37,6 +37,7 @@ public final class Window implements Target, AutoCloseable {
     private final Read nothing;
     private final Kept<Of.Glass> glass;
     private final Pointed pointed;
+    private final Grasped grasped;
     private final Kept<Of.Surface> surface;
     private final Kept<Of.Signal> ready;
     private Shown shown;
@@ -72,6 +73,7 @@ public final class Window implements Target, AutoCloseable {
         });
         new PlainKeys(glass).kept();
         this.pointed = new Pointed(glass);
+        this.grasped = new Grasped(glass);
         this.surface = new Surfaced(reach).of(glass);
         this.ready = new Signalled(reach).by("a window's picture being ready");
         this.shown = new Shown(reach, surface);
@@ -154,6 +156,7 @@ public final class Window implements Target, AutoCloseable {
 
     /** What the mouse did in it since this was last asked: to be asked once a frame, after the desk has heard. */
     public Moved mouse() {
+        grasp();
         return pointed.moved();
     }
 
@@ -168,10 +171,23 @@ public final class Window implements Target, AutoCloseable {
     /**
      * The mouse taken ({@code true}) or let go: taken, its pointer is hidden and held in this window, and it goes on
      * saying how far it moves however far that is, as a game wants of it; let go, it is the desk's again. It is the
-     * window's only while the window is the one being used.
+     * window's only while the window is in front of all others, and from when the pointer is over its picture: taken
+     * as another is used, it is left to that one, and had once this one is used again.
      */
     public void taken(final boolean taken) {
-        glfwSetInputMode(glass.raw(), GLFW_CURSOR, taken ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+        grasped.wanted(taken);
+        grasp();
+    }
+
+    /** Whether it has the mouse now: it is taken, and this window is the one being used. */
+    public boolean holding() {
+        return grasped.had();
+    }
+
+    private void grasp() {
+        if (grasped.changed()) {
+            pointed.anew();
+        }
     }
 
     /** Whether the mouse's first button is held down now, over this window. */
