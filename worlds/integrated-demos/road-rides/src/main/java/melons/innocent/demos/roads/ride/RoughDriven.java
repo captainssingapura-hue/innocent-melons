@@ -217,7 +217,7 @@ final class RoughDriven implements Roaming {
 
     @Override
     public Vec3 middle(final double blend) {
-        return shown(blend).middle().plus(new Vec3(0, whole().over(), 0));
+        return whole().middle(shown(blend));
     }
 
     private Large whole() {
