@@ -13,8 +13,9 @@ import melons.innocent.core.vehicles.Fan;
  *
  * @param fan    it
  * @param called what it is called
+ * @param from   how far round from straight ahead the first of its blades stands, in radians
  */
-record Bladed(Fan fan, String called) {
+record Bladed(Fan fan, String called, double from) {
 
     private static final double CM = 100;
     /** Where along it a blade begins, and where its tip does. */
@@ -25,6 +26,11 @@ record Bladed(Fan fan, String called) {
     private static final double CONES = 0.03;
     private static final double SET = 0.12;
 
+    /** One standing a quarter past straight ahead, so that none of four hides the mast from there. */
+    Bladed(final Fan fan, final String called) {
+        this(fan, called, Math.PI / 4);
+    }
+
     void drawn(final Shapes to) {
         final Vec3 up = new Vec3(fan.faces().across(), fan.faces().up(), fan.faces().along()).unit();
         final Vec3 ahead = new Vec3(0, 0, 1).minus(up.times(up.z())).unit();
@@ -32,8 +38,7 @@ record Bladed(Fan fan, String called) {
         final List<Mesh> blades = new ArrayList<>();
         final List<Mesh> metal = new ArrayList<>();
         for (int k = 0; k < fan.blades(); k++) {
-            // a quarter past straight ahead, so that none hides the mast from there
-            final double round = Math.PI / 4 + 2 * Math.PI * k / fan.blades();
+            final double round = from + 2 * Math.PI * k / fan.blades();
             final Vec3 out = ahead.times(Math.cos(round)).plus(aside.times(Math.sin(round))).plus(up.times(CONES))
                     .unit();
             final Vec3 on = up.cross(out).unit().times(fan.way());

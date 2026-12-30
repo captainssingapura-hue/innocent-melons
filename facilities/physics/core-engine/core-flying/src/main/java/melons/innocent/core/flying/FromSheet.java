@@ -47,6 +47,7 @@ public record FromSheet(Sheet sheet, Power power) {
         return switch (sheet.carried()) {
             case Carried.ByFans by -> several(by, middle);
             case Carried.ByMainAndTail by -> tilting(by, middle);
+            case Carried.ByTandem by -> paired(by, middle);
             default -> throw new IllegalArgumentException("it does not fly by rotors of a sort there is an engine for");
         };
     }
@@ -70,9 +71,22 @@ public record FromSheet(Sheet sheet, Power power) {
         final Feathered tail = from(by.tail(), middle);
         return new Craft(sheet.weight().mass(), middle, turning(List.of(by.main().fan(), by.tail().fan()), Set.of(
                 Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(middle), List.of(main.fan(), tail.fan()),
-                new MovedBy.Tilting(main, by.hub(), tail, by.fins().stream().map(fin -> new Fin(fin.at().minus(middle),
-                        fin.faces(), fin.area())).toList()), by.flown(), new Nimble(0.4, 1.2, 1.9, 1.6), by.fed()
-                                .limit(), power.drag(), reach(middle));
+                new MovedBy.Tilting(main, by.hub(), tail, from(by.fins(), middle)), by.flown(), new Nimble(0.4, 1.2,
+                        1.9, 1.6), by.fed().limit(), power.drag(), reach(middle));
+    }
+
+    /** One twice as heavy again, with a rotor at each end, more slowly still, and turned about slowest of all. */
+    private Craft paired(final Carried.ByTandem by, final Spot middle) {
+        final Feathered front = from(by.front(), middle);
+        final Feathered rear = from(by.rear(), middle);
+        return new Craft(sheet.weight().mass(), middle, turning(List.of(by.front().fan(), by.rear().fan()), Set.of(
+                Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(middle), List.of(front.fan(), rear.fan()),
+                new MovedBy.Paired(front, rear, by.hub(), from(by.fins(), middle)), by.flown(), new Nimble(0.35, 1.1,
+                        1.7, 1.1), by.fed().limit(), power.drag(), reach(middle));
+    }
+
+    private List<Fin> from(final List<Fin> fins, final Spot middle) {
+        return fins.stream().map(fin -> new Fin(fin.at().minus(middle), fin.faces(), fin.area())).toList();
     }
 
     private double reach(final Spot middle) {

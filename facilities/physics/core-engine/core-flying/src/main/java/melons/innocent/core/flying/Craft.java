@@ -42,6 +42,8 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
             case MovedBy.Speeds speeds -> fans.stream().map(fan -> new Spin()).toList();
             case MovedBy.Tilting tilting -> List.of(new Spin(tilting.main().turns(), 0, 0), new Spin(tilting.tail()
                     .turns(), 0, 0));
+            case MovedBy.Paired paired -> List.of(new Spin(paired.front().turns(), 0, 0), new Spin(paired.rear()
+                    .turns(), 0, 0));
         };
     }
 
@@ -50,6 +52,7 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
         return switch (by) {
             case MovedBy.Speeds speeds -> new Several(this, speeds, spins);
             case MovedBy.Tilting tilting -> new MainAndTail(this, tilting, spins, high, pull).going(body);
+            case MovedBy.Paired paired -> new Tandem(this, paired, spins, high, pull).going(body);
         };
     }
 

@@ -8,6 +8,7 @@ import melons.innocent.core.free.Round;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
 import melons.innocent.core.step.Situated;
+import melons.innocent.core.vehicles.Fan;
 
 /**
  * The state of an aircraft as the flying engine is handed it and gives it back.
@@ -28,6 +29,9 @@ import melons.innocent.core.step.Situated;
 public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, Asked asked, boolean stands, int still,
                      double watts, double gravity, Round round, Helped helped, Kept kept)
         implements Situated<Machine> {
+
+    /** How much of what a large rotor's blades leave those of one behind it hit, where both reach. */
+    private static final double CROSSES = 0.4;
 
     public Flight {
         spins = List.copyOf(spins);
@@ -77,18 +81,25 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
     /**
      * How much of what each blade of its {@code k}th rotor leaves in the air the next one hits, nought to one: going
      * along and coming down so that the air neither goes down through it nor comes up. Only a large one's is reckoned.
+     * Of two, one behind the other, the one behind hits what the other's leave besides, whenever it lifts.
      */
     public double slaps(final int k) {
-        if (k > 0 || !(craft.by() instanceof MovedBy.Tilting by)) {
-            return 0;
-        }
-        return new Wash(by.main().fan().reach()).meets(spins.getFirst().lifts(), moves.goes(), moves.turned().turned(by
-                .main().fan().faces()));
+        return switch (craft.by()) {
+            case MovedBy.Speeds speeds -> 0;
+            case MovedBy.Tilting tilting -> k == 0 ? meets(k) : 0;
+            case MovedBy.Paired paired -> k == 0 ? meets(k) : Math.max(meets(k), CROSSES * Math.clamp(spins.get(k)
+                    .lifts() / (gravity * craft.mass() / 2), 0, 1));
+        };
     }
 
-    /** How fast its rotors turn, one with another, in turns a minute; where one lifts it, that one. */
+    private double meets(final int k) {
+        final Fan fan = craft.fans().get(k);
+        return new Wash(fan.reach()).meets(spins.get(k).lifts(), moves.goes(), moves.turned().turned(fan.faces()));
+    }
+
+    /** How fast its rotors turn, one with another, in turns a minute; where large ones lift it, those. */
     public double rpm() {
-        return craft.by() instanceof MovedBy.Tilting ? spins.getFirst().rpm() :
+        return !(craft.by() instanceof MovedBy.Speeds) ? spins.getFirst().rpm() :
                 spins.stream().mapToDouble(Spin::rpm).average().orElse(0);
     }
 }

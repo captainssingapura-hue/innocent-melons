@@ -26,6 +26,7 @@ public record Seats() {
             case Vehicles.Gyroplane gyroplane -> new Spot(0, 1.62, -0.3);
             case Vehicles.Multicopter multicopter -> new Spot(0, 1.56, 0.06);
             case Vehicles.Helicopter helicopter -> new Spot(0.46, 1.74, 3.62);
+            case Vehicles.TandemHelicopter helicopter -> new Spot(0.52, 1.92, 6.1);
             default -> null;
         });
     }

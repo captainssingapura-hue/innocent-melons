@@ -47,6 +47,7 @@ record CarAsked() {
             case "gyroplane" -> new UsualVehicle(new Vehicles.Gyroplane());
             case "quadrotor" -> new Aircraft();
             case "helicopter" -> new Aircraft(new Vehicles.Helicopter());
+            case "chinook" -> new Aircraft(new Vehicles.TandemHelicopter());
             default -> car(asked);
         };
     }

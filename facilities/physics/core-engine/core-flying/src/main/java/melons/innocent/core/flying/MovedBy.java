@@ -37,4 +37,19 @@ public sealed interface MovedBy {
             fins = List.copyOf(fins);
         }
     }
+
+    /**
+     * Two large rotors, one behind the other, turned as one, opposite ways round.
+     *
+     * @param front the one ahead
+     * @param rear  the one behind
+     * @param hub   what the blades of each are held by
+     * @param fins  what turns it as the air comes at it from the side
+     */
+    record Paired(Feathered front, Feathered rear, Hub hub, List<Fin> fins) implements MovedBy {
+
+        public Paired {
+            fins = List.copyOf(fins);
+        }
+    }
 }

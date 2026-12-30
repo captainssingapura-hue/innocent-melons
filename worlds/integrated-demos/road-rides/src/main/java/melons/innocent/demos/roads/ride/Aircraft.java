@@ -115,6 +115,7 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
         return switch (sheet().carried()) {
             case Carried.ByFans by -> new Generating(engine().motor(), by.electric().orElseThrow());
             case Carried.ByMainAndTail by -> new Turbines(by.fed());
+            case Carried.ByTandem by -> new Turbines(by.fed());
             default -> throw new IllegalStateException(of.kind().title() + " does not fly");
         };
     }
@@ -157,13 +158,18 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
 
     @Override
     public Voices voices() {
-        if (sheet().carried() instanceof Carried.ByMainAndTail by) {
-            final Fan main = by.main().fan();
-            final Fan tail = by.tail().fan();
-            return new Voices(new GasTurbine()).beside(List.of(spec(main).from(FAR * main.reach()).geared(MAIN_TEETH,
-                    GEARS), spec(tail).from(FAR * tail.reach()).geared(TAIL_TEETH, GEARS)));
-        }
-        return new Voices(engine().runs()).beside(fans().stream().map(this::spec).toList());
+        return switch (sheet().carried()) {
+            case Carried.ByMainAndTail by -> new Voices(new GasTurbine()).beside(List.of(geared(by.main().fan(),
+                    MAIN_TEETH), geared(by.tail().fan(), TAIL_TEETH)));
+            case Carried.ByTandem by -> new Voices(new GasTurbine()).beside(fans().stream().map(fan -> geared(fan,
+                    MAIN_TEETH)).toList());
+            default -> new Voices(engine().runs()).beside(fans().stream().map(this::spec).toList());
+        };
+    }
+
+    /** One turned by turbines, {@code teeth} of its gears meeting for each time it goes round. */
+    private RotorSpec geared(final Fan fan, final int teeth) {
+        return spec(fan).from(FAR * fan.reach()).geared(teeth, GEARS);
     }
 
     private RotorSpec spec(final Fan fan) {
@@ -174,6 +180,7 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
         return switch (sheet().carried()) {
             case Carried.ByFans by -> by.fans();
             case Carried.ByMainAndTail by -> List.of(by.main().fan(), by.tail().fan());
+            case Carried.ByTandem by -> List.of(by.front().fan(), by.rear().fan());
             default -> List.of();
         };
     }

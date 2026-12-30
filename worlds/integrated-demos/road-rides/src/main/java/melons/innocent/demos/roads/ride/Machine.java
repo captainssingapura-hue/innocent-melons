@@ -56,7 +56,9 @@ public enum Machine {
     /** What stands in the air on four rotors, and rolls on nothing. */
     QUADROTOR("A manned quadrotor", false, "quadrotor"),
     /** What flies on one large rotor and stands on three wheels, its brakes on. */
-    HELICOPTER("A Black Hawk helicopter", false, "helicopter");
+    HELICOPTER("A Black Hawk helicopter", false, "helicopter"),
+    /** What flies on two, one behind the other, and stands on six wheels, its brakes on. */
+    CHINOOK("A Chinook helicopter", false, "chinook");
 
     private final String called;
     private final boolean roads;

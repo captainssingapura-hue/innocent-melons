@@ -111,6 +111,31 @@ public sealed interface Carried {
     }
 
     /**
+     * Two large rotors, one behind the other, that turn opposite ways at one speed, so that neither turns it round. One
+     * lifting harder than the other tips it; both tilted aside take it aside, and each tilted its own way turns it
+     * about. It stands on whatever of it is lowest, its brakes on.
+     *
+     * @param front the one ahead
+     * @param rear  the one behind, which may be higher, and whose blades go between the other's where both reach
+     * @param hub   what the blades of each are held by
+     * @param fins  what turns it as the air comes at it from the side
+     * @param flown how it is flown
+     * @param fed   what turns both
+     */
+    record ByTandem(Feathered front, Feathered rear, Hub hub, List<Fin> fins, Flown flown, Turbine fed)
+            implements Carried {
+
+        public ByTandem {
+            fins = List.copyOf(fins);
+            if (front.turns() != rear.turns() || front.fan().way() == rear.fan().way() || front.fan().at().along()
+                    <= rear.fan().at().along()) {
+                throw new IllegalArgumentException("one turns ahead of the other, as fast and the other way round: "
+                        + front + ", " + rear);
+            }
+        }
+    }
+
+    /**
      * Rotors that neither tilt nor lean, each turned faster or slower to keep it upright. It stands on whatever of it
      * is lowest, and does not go along the ground.
      *

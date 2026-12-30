@@ -66,18 +66,8 @@ record MainRotored() {
 
     /** What the rotors go round in, which is run into as they are. */
     private List<Block> round() {
-        final double in = 5.8;
-        final double out = 8;
-        final double half = 4;
-        final double low = 3.7;
-        final double high = 3.9;
-        return List.of(new Block(Block.Sort.WING, "rotor", 2 * in, low, high, AHEAD - in, AHEAD + in),
-                new Block(Block.Sort.WING, "rotor ahead", 2 * half, low, high, AHEAD + in, AHEAD + out),
-                new Block(Block.Sort.WING, "rotor behind", 2 * half, low, high, AHEAD - out, AHEAD - in),
-                new Block(Block.Sort.WING, "rotor left", new Spot(-out, low, AHEAD - half), new Spot(-in, high, AHEAD
-                        + half)),
-                new Block(Block.Sort.WING, "rotor right", new Spot(in, low, AHEAD - half), new Spot(out, high, AHEAD
-                        + half)),
-                new Block(Block.Sort.WING, "tail rotor", new Spot(0.4, 1.8, -11.28), new Spot(1.34, 5.1, -7.92)));
+        return Stream.concat(new Swept("rotor", new Spot(0, HIGH, AHEAD), 0, 5.8, 8, 4).blocks().stream(), Stream.of(
+                new Block(Block.Sort.WING, "tail rotor", new Spot(0.4, 1.8, -11.28), new Spot(1.34, 5.1, -7.92))))
+                .toList();
     }
 }
