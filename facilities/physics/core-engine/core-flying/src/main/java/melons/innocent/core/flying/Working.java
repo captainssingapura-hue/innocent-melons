@@ -27,6 +27,7 @@ final class Working {
     private final Body body;
     private final Mover mover;
     private final OnLegs legs;
+    private final Controls controls;
     private final Scraping scraping;
     private final boolean under;
     private final Optional<Hanging> hanging;
@@ -48,18 +49,19 @@ final class Working {
         this.supply = before.supply().in(before.air());
         this.body = new Body(before.craft().mass(), before.craft().turning(), before.moves());
         this.scraping = new Scraping(met);
-        this.legs = new OnLegs(before, controls);
+        this.legs = new OnLegs(before);
+        this.controls = controls;
         this.hanging = before.slung().filter(one -> !one.rests()).map(one -> new Hanging(one, before.craft().mass(),
                 strikes));
         this.under = met.stream().anyMatch(one -> one.out().up() > UNDER);
-        // what is on wings stands only as long as it is seen to
-        this.stands = before.stands() && asked.climbs() <= 0 && !(before.craft().by() instanceof MovedBy.Winged);
+        this.stands = before.stands() && asked.climbs() <= 0 && !lifted();
         this.mover = switch (before.craft().by()) {
             case MovedBy.Winged winged -> new OnWings(before, winged, controls, high);
             default -> new ByRotors(before, before.craft().lifting(body, before.spins(), high,
                     before.gravity(), before.air().thick()), stands
-                    ? new Kept() : before.helped().keeps(new Moment(before, before.moves(), before.kept(), high),
-                            asked, seconds), high, asked);
+                    ? before.helped().stands(new Moment(before, before.moves(), before.kept(), high), asked) : before
+                            .helped().keeps(new Moment(before, before.moves(), before.kept(), high), asked, seconds),
+                    high, asked);
         };
     }
 
@@ -88,7 +90,7 @@ final class Working {
         supply = supply.given(watts, seconds);
         body.pushed(new Spot(0, -before.gravity() * before.craft().mass(), 0));
         body.pushed(through.times(-0.5 * before.air().thick() * before.craft().drag() * through.length()));
-        legs.pushed(body, seconds);
+        legs.pushed(body, braked(), seconds);
         hanging.ifPresent(one -> one.pulled(body));
         hanging.ifPresent(one -> one.step(wind, before.air().thick(), before.gravity(), seconds));
         body.hastened(seconds);
@@ -99,7 +101,20 @@ final class Working {
         scraping.ended(seconds);
         // on something, as fast as it now goes; in the air, as fast as it went on the way, which is how a thing falls
         body.moved(scraping.met() > 0 ? body.goes() : went.plus(body.goes()).times(0.5), seconds);
-        stands |= under && scraping.met() > 0 && asked.climbs() <= 0 && body.goes().length() < SETTLES;
+        final boolean on = legs.bears() || under && scraping.met() > 0;
+        stands = !lifted() && (stands && (before.craft().legs().isEmpty() || on) || on && asked.climbs() <= 0 && body
+                .goes().length() < SETTLES);
+    }
+
+    /** Whether it is on wings, which stand only as long as that is seen to. */
+    private boolean lifted() {
+        return before.craft().by() instanceof MovedBy.Winged;
+    }
+
+    /** The controls its wheels go by: what is on rotors has none to be flown with, and is braked for whoever flies. */
+    private Controls braked() {
+        final Rolling rolling = new Rolling(before.craft(), asked);
+        return lifted() ? controls : rolling.braked(body, stands && rolling.rolls(supply));
     }
 
     /** How hard its rotors lift together, in newtons. */

@@ -32,20 +32,25 @@ final class OnLegs {
     private static final double HALF = 7;
     /** Rolling no faster than this, a wheel is held back by its brake as much as it goes. */
     private static final double HARDLY = 0.03;
+    /** How quickly one that trails comes round to where it is drawn, for each of its radii it goes. */
+    private static final double TRAILS = 3;
 
     private final List<Sprung> legs;
     private final List<Optional<Under>> under;
-    private final Controls controls;
+    private Controls controls;
+    private final boolean trails;
     private List<Rolls> rolls;
 
     /** What a wheel is over: which way that faces, how far up that way it is, and how a tyre holds on it. */
     private record Under(Spot out, double plane, Hold hold) {
     }
 
-    /** Those of {@code before}, steered and braked as {@code controls} are. */
-    OnLegs(final Flight before, final Controls controls) {
+    /** Those of {@code before}. */
+    OnLegs(final Flight before) {
         this.legs = before.craft().legs();
-        this.controls = controls;
+        this.controls = before.controls();
+        // with no pedals to steer it by, what is not held straight goes wherever it is drawn
+        this.trails = !(before.craft().by() instanceof MovedBy.Winged);
         this.rolls = before.rolls();
         this.under = legs.stream().map(leg -> under(before, leg.leg())).toList();
     }
@@ -57,8 +62,14 @@ final class OnLegs {
                         - near.far(), before.round().tyre(at.minus(near.out().times(near.far())))));
     }
 
-    /** {@code body} pushed by all of them for a step of {@code seconds}. */
-    void pushed(final Body body, final double seconds) {
+    /** Whether any of them bears anything. */
+    boolean bears() {
+        return rolls.stream().anyMatch(one -> one.in() > 0);
+    }
+
+    /** {@code body} pushed by all of them for a step of {@code seconds}, braked as {@code controls} have it. */
+    void pushed(final Body body, final Controls controls, final double seconds) {
+        this.controls = controls;
         final List<Rolls> next = new ArrayList<>();
         for (int k = 0; k < legs.size(); k++) {
             final Rolls was = rolls.get(k);
@@ -85,7 +96,7 @@ final class OnLegs {
         final Spot foot = hangs.plus(up.times(in)).minus(on.out().times(leg.radius()));
         final Spot goes = body.goes(foot);
         final double bears = sprung.pushes(in, -goes.dot(on.out()));
-        final double steers = steers(leg, goes);
+        final double steers = trails ? trails(leg, body, goes, was.steered(), seconds) : steers(leg, goes);
         final Spot ahead = ahead(body, on, steers);
         final Spot aside = on.out().cross(ahead);
         final double rolls = goes.dot(ahead);
@@ -93,7 +104,9 @@ final class OnLegs {
         final double most = HOLDS * on.hold().grip() * bears;
         final double brakes = leg.brakes() ? braked(leg) * most : 0;
         final double back = -(on.hold().rolling() * bears + brakes) * Math.clamp(rolls / HARDLY, -1, 1);
-        final double across = -most * Math.clamp(slides / Math.max(SLOW, Math.abs(rolls)) / ASIDE, -1, 1);
+        // one that trails is drawn round before it holds
+        final double holds = trails && leg.steers() ? Math.min(1, goes.length() / SLOW) : 1;
+        final double across = -holds * most * Math.clamp(slides / Math.max(SLOW, Math.abs(rolls)) / ASIDE, -1, 1);
         final double all = Math.max(1, Math.hypot(back, across) / Math.max(1e-6, most));
         body.pushed(on.out().times(bears).plus(ahead.times(back / all)).plus(aside.times(across / all)), foot);
         return new Rolls(in, was.round() + rolls / leg.radius() * seconds, rolls / leg.radius(), steers);
@@ -108,6 +121,20 @@ final class OnLegs {
     private double steers(final Leg leg, final Spot goes) {
         return leg.steers() ? Math.signum(leg.at().along()) * controls.yaw() * STEERS / (1 + Math.pow(goes.length()
                 / HALF, 2)) : 0;
+    }
+
+    /** How far to the right one that trails points, that pointed so far: soon where it is drawn, or straight back. */
+    private double trails(final Leg leg, final Body body, final Spot goes, final double was, final double seconds) {
+        if (!leg.steers()) {
+            return 0;
+        }
+        final double ahead = goes.dot(body.way(new Spot(0, 0, 1)));
+        final double aside = goes.dot(body.way(new Spot(1, 0, 0)));
+        final double fast = Math.hypot(ahead, aside);
+        // drawn back, it is as good as pointing the other way
+        final double to = fast < SLOW / 10 ? was : Math.atan(aside / Math.copySign(Math.max(1e-3, Math.abs(ahead)),
+                ahead));
+        return was + Math.IEEEremainder(to - was, Math.PI) * Math.min(1, TRAILS * fast / leg.radius() * seconds);
     }
 
     /** Which way its wheel rolls, on what is under it: as the aircraft points, or as it is steered. */

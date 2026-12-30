@@ -18,9 +18,12 @@ record ByRotors(Flight before, Lifting lifting, Kept kept, double high, Asked as
 
     @Override
     public double pushed(final Body body, final Supply supply, final boolean stands, final double seconds) {
-        final Computer.Wants wants = new Computer(before.helped(), lifting, supply).wants(body, new Moment(before,
-                over(body.moves()), kept, high), asked);
-        final double takes = lifting.begun(body, wants, stands, seconds);
+        final Rolling rolling = new Rolling(before.craft(), asked);
+        final boolean rolls = stands && rolling.rolls(supply);
+        final Moment now = new Moment(before, over(body.moves()), kept, high);
+        final Computer.Wants wants = rolls ? rolling.wants(body, before.gravity(), before.helped().round().turns(now,
+                asked)) : new Computer(before.helped(), lifting, supply).wants(body, now, asked);
+        final double takes = lifting.begun(body, wants, stands && !rolls, seconds);
         final double share = Math.min(1, Math.min(before.craft().watts(), supply.most()) / Math.max(1, takes));
         lifting.turned(body, share, seconds);
         return takes * share;

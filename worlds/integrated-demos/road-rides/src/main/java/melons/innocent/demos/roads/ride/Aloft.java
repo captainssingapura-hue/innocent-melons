@@ -40,6 +40,8 @@ import java.util.stream.IntStream;
  */
 record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) implements Underway {
 
+    /** Faster than this on the ground, in metres a second, it is rolling. */
+    private static final double ROLLS = 0.3;
     private static final double CM = 100;
 
     /** What a step holds for as long as its engine is not to run. */
@@ -147,7 +149,8 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
                 .moves().goes().up()),
                 String.format(Locale.ROOT, "Turned at %.0f rpm, taking %.0f of %.0f kW", now.rpm(), now.watts() / 1_000,
                         now.craft().watts() / 1_000),
-                now.stands() ? "Standing" : "Flying", flier.said(), fed().engine(), fed().battery(), fed().petrol());
+                now.stands() ? now.moves().goes().length() > ROLLS ? "On its wheels" : "Standing" : "Flying",
+                        flier.said(), fed().engine(), fed().battery(), fed().petrol());
     }
 
     @Override

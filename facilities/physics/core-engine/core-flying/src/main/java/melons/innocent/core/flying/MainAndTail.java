@@ -115,7 +115,7 @@ final class MainAndTail implements Lifting {
         final double lifts = main.comes(stands ? 0 : wants.lifts(), pull * craft.mass(), seconds);
         final Spot turns = stands ? craft.steadied(body) : wants.turns();
         stood = stands;
-        main.told(body, lifts, tilt(turns, body, lifts), 0);
+        main.told(body, lifts, wants.tilted(tilt(turns, body, lifts)), 0);
         tails = tailed(body, turns.up() - fan.way() * main.lift().wrung() * fan.faces().up() - planes.turns(body)
                 .up());
         wrings = governed().wrings(fan.wrings());

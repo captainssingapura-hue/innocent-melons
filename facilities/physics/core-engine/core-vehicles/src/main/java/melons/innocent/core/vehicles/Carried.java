@@ -93,7 +93,7 @@ public sealed interface Carried {
 
     /**
      * A large rotor over it, tilted the way it is to go, and a small one at its tail that keeps it from being turned
-     * round by that: a helicopter of the usual sort. It stands on whatever of it is lowest, its brakes on.
+     * round by that: a helicopter of the usual sort.
      *
      * @param main  the large one
      * @param hub   what that one's blades are held by
@@ -101,19 +101,27 @@ public sealed interface Carried {
      * @param fins  what keeps it pointing as it goes
      * @param flown how it is flown
      * @param fed   what turns both
+     * @param legs  what it stands and rolls on
      */
-    record ByMainAndTail(Feathered main, Hub hub, Feathered tail, List<Fin> fins, Flown flown, Turbine fed)
-            implements Carried {
+    record ByMainAndTail(Feathered main, Hub hub, Feathered tail, List<Fin> fins, Flown flown, Turbine fed,
+                         List<Leg> legs) implements Carried {
 
         public ByMainAndTail {
             fins = List.copyOf(fins);
+            legs = List.copyOf(legs);
+        }
+
+        /** One with no wheels, that stands on whatever of it is lowest. */
+        public ByMainAndTail(final Feathered main, final Hub hub, final Feathered tail, final List<Fin> fins, final
+                Flown flown, final Turbine fed) {
+            this(main, hub, tail, fins, flown, fed, List.of());
         }
     }
 
     /**
      * Two large rotors, one behind the other, that turn opposite ways at one speed, so that neither turns it round. One
      * lifting harder than the other tips it; both tilted aside take it aside, and each tilted its own way turns it
-     * about. It stands on whatever of it is lowest, its brakes on.
+     * about.
      *
      * @param front the one ahead
      * @param rear  the one behind, which may be higher, and whose blades go between the other's where both reach
@@ -121,12 +129,20 @@ public sealed interface Carried {
      * @param fins  what turns it as the air comes at it from the side
      * @param flown how it is flown
      * @param fed   what turns both
+     * @param legs  what it stands and rolls on
      */
-    record ByTandem(Feathered front, Feathered rear, Hub hub, List<Fin> fins, Flown flown, Turbine fed)
-            implements Carried {
+    record ByTandem(Feathered front, Feathered rear, Hub hub, List<Fin> fins, Flown flown, Turbine fed,
+                    List<Leg> legs) implements Carried {
+
+        /** One with no wheels, that stands on whatever of it is lowest. */
+        public ByTandem(final Feathered front, final Feathered rear, final Hub hub, final List<Fin> fins, final Flown
+                flown, final Turbine fed) {
+            this(front, rear, hub, fins, flown, fed, List.of());
+        }
 
         public ByTandem {
             fins = List.copyOf(fins);
+            legs = List.copyOf(legs);
             if (front.turns() != rear.turns() || front.fan().way() == rear.fan().way() || front.fan().at().along()
                     <= rear.fan().at().along()) {
                 throw new IllegalArgumentException("one turns ahead of the other, as fast and the other way round: "
@@ -138,7 +154,7 @@ public sealed interface Carried {
     /**
      * Two large rotors on one shaft, one over the other, that turn opposite ways at one speed, so that neither turns it
      * round. Both are tilted the way it is to go. One lifting harder than the other is harder to turn, which turns the
-     * aircraft about; going fast its rudders do. It stands on whatever of it is lowest, its brakes on.
+     * aircraft about; going fast its rudders do.
      *
      * @param upper  the one on top
      * @param lower  the one under it, in what that blows down
@@ -147,12 +163,20 @@ public sealed interface Carried {
      * @param rudder how far those turn, in radians
      * @param flown  how it is flown
      * @param fed    what turns both
+     * @param legs   what it stands and rolls on
      */
     record ByCoaxial(Feathered upper, Feathered lower, Hub hub, List<Fin> fins, double rudder, Flown flown,
-                     Turbine fed) implements Carried {
+                     Turbine fed, List<Leg> legs) implements Carried {
+
+        /** One with no wheels, that stands on whatever of it is lowest. */
+        public ByCoaxial(final Feathered upper, final Feathered lower, final Hub hub, final List<Fin> fins,
+                final double rudder, final Flown flown, final Turbine fed) {
+            this(upper, lower, hub, fins, rudder, flown, fed, List.of());
+        }
 
         public ByCoaxial {
             fins = List.copyOf(fins);
+            legs = List.copyOf(legs);
             if (upper.turns() != lower.turns() || upper.fan().way() == lower.fan().way() || upper.fan().at().up()
                     <= lower.fan().at().up() || !(rudder >= 0)) {
                 throw new IllegalArgumentException("one turns over the other, as fast and the other way round: "

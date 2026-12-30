@@ -149,7 +149,7 @@ final class Coaxial implements Lifting {
         final double unlike = unlike(turns.up() - planes.turns(body).up(), lifts);
         final double one = upper.comes((lifts + unlike) / 2, weighs(), seconds);
         final double other = lower.comes((lifts - unlike) / 2, weighs(), seconds);
-        final Spot tilt = tilt(turns, body, one, other);
+        final Spot tilt = wants.tilted(tilt(turns, body, one, other));
         final double fromUnder = over(body);
         final double fromOver = under(body);
         upper.told(body, one, tilt, fromUnder);

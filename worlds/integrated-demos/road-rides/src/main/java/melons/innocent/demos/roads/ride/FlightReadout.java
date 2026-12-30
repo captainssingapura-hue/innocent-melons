@@ -19,8 +19,8 @@ record FlightReadout() {
     private static final double LETTER = 0.042;
     private static final double LARGE = 0.08;
     private static final double LINE = 0.06;
-    private static final String KEYS = "W UP  S DOWN  A D TURN  ARROWS AHEAD, BACK, ASIDE  LET GO, STAND STILL"
-            + "  R UPRIGHT  N NEAREST SPOT  B START  P BY ITSELF  H HOOK  V VIEW  C AHEAD";
+    private static final String KEYS = "W UP  S DOWN  A D TURN  ARROWS GO  H HOOK  P BY ITSELF"
+            + "  R UPRIGHT  N NEAREST SPOT  B START  V VIEW  C AHEAD";
 
     private static final String STICKS =
             "FLOWN BY THE CONTROLLER  Y VIEW  X UPRIGHT  A BY ITSELF  B NEAREST SPOT  BACK START" +

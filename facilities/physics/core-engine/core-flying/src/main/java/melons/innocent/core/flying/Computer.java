@@ -20,8 +20,19 @@ record Computer(Helped helped, Lifting by, Supply supply) {
      *
      * @param lifts how hard it is to lift
      * @param turns how hard it is to turn it, about each of its own ways
+     * @param tilts how far its rotors are to be tilted ahead beside that, in radians, for it to roll on its wheels
      */
-    record Wants(double lifts, Spot turns) {
+    record Wants(double lifts, Spot turns, double tilts) {
+
+        /** In the air. */
+        Wants(final double lifts, final Spot turns) {
+            this(lifts, turns, 0);
+        }
+
+        /** {@code tilt}, tilted ahead so far more. */
+        Spot tilted(final Spot tilt) {
+            return tilt.plus(new Spot(tilts, 0, 0));
+        }
     }
 
     /** What it wants of {@code body}, as it is {@code now} and told {@code asked}. */

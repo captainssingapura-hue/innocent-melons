@@ -74,9 +74,11 @@ public record FromSheet(Sheet sheet, Power power) {
         final Feathered main = from(by.main(), middle);
         final Feathered tail = from(by.tail(), middle);
         return new Craft(sheet.weight().mass(), middle, turning(List.of(by.main().fan(), by.tail().fan()), Set.of(
-                Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(middle), List.of(main.fan(), tail.fan()),
+                Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(rolls(by.legs()), middle), List.of(main.fan(),
+                        tail.fan()),
                 new MovedBy.Tilting(main, by.hub(), tail, from(by.fins(), middle)), by.flown(), new Nimble(0.4, 1.2,
-                        1.9, 1.6), by.fed().limit(), power.drag(), reach(middle));
+                        1.9, 1.6), by.fed().limit(), power.drag(), reach(middle),
+                sprung(by.legs(), middle));
     }
 
     /** One twice as heavy again, with a rotor at each end, more slowly still, and turned about slowest of all. */
@@ -84,9 +86,11 @@ public record FromSheet(Sheet sheet, Power power) {
         final Feathered front = from(by.front(), middle);
         final Feathered rear = from(by.rear(), middle);
         return new Craft(sheet.weight().mass(), middle, turning(List.of(by.front().fan(), by.rear().fan()), Set.of(
-                Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(middle), List.of(front.fan(), rear.fan()),
+                Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(rolls(by.legs()), middle), List.of(front.fan(),
+                        rear.fan()),
                 new MovedBy.Paired(front, rear, by.hub(), from(by.fins(), middle)), by.flown(), new Nimble(0.35, 1.1,
-                        1.7, 1.1), by.fed().limit(), power.drag(), reach(middle));
+                        1.7, 1.1), by.fed().limit(), power.drag(), reach(middle),
+                sprung(by.legs(), middle));
     }
 
     /** One with nothing far out behind it to swing round, quickly. */
@@ -94,9 +98,11 @@ public record FromSheet(Sheet sheet, Power power) {
         final Feathered upper = from(by.upper(), middle);
         final Feathered lower = from(by.lower(), middle);
         return new Craft(sheet.weight().mass(), middle, turning(List.of(by.upper().fan(), by.lower().fan()), Set.of(
-                Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(middle), List.of(upper.fan(), lower.fan()),
+                Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(rolls(by.legs()), middle), List.of(upper.fan(),
+                        lower.fan()),
                 new MovedBy.Stacked(upper, lower, by.hub(), from(by.fins(), middle), by.rudder()), by.flown(),
-                new Nimble(0.55, 1.4, 2.5, 2), by.fed().limit(), power.drag(), reach(middle));
+                new Nimble(0.55, 1.4, 2.5, 2), by.fed().limit(), power.drag(), reach(middle),
+                sprung(by.legs(), middle));
     }
 
     private Craft winged(final Carried.OnWings by, final Spot middle) {
@@ -106,8 +112,11 @@ public record FromSheet(Sheet sheet, Power power) {
                         .map(Feathered::fan).toList(), new MovedBy.Winged(new WingsFromSheet(by.wings(), propellers,
                                 middle) .wings(), propellers, by.speeds(), by.bears()), by.flown(), new Nimble(0.35,
                                         0.5, 1.6, 1.5), by .fed().limit(), power.drag(), reach(middle),
-                                                by.legs().isEmpty() ? List.of() : new LegsFromSheet(by.legs(),
-                                                        sheet.weight().mass() * G, middle) .sprung());
+                                                sprung(by.legs(), middle));
+    }
+
+    private List<Sprung> sprung(final List<Leg> legs, final Spot middle) {
+        return legs.isEmpty() ? List.of() : new LegsFromSheet(legs, sheet.weight().mass() * G, middle).sprung();
     }
 
     /** Its boxes but its wheels', which roll. */

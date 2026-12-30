@@ -185,10 +185,11 @@ record Helicopters() implements Look {
         final double way = Math.signum(wheel.middle());
         final double radius = wheel.high() / 2;
         final Vec3 hub = new Vec3(wheel.middle(), radius, wheel.along(0.5));
-        to.put(Shape.Sort.TYRE, side + " tyre", forms.moved(new Turned(Turned.About.ACROSS, radius, 2 * wheel.half()
-                - 4).mesh(), hub));
-        to.put(Shape.Sort.WHEEL, side + " wheel", forms.moved(new Turned(Turned.About.ACROSS, 0.5 * radius, 2 * wheel
-                .half()).mesh(), hub));
+        final Shape.Turns turns = new Shape.Turns(radius, false);
+        to.turning(Shape.Sort.TYRE, side + " tyre", new Turned(Turned.About.ACROSS, radius, 2 * wheel.half() - 4)
+                .mesh(), hub, turns);
+        to.turning(Shape.Sort.WHEEL, side + " wheel", new Turned(Turned.About.ACROSS, 0.5 * radius, 2 * wheel.half())
+                .mesh(), hub, turns);
         final Vec3 axle = hub.minus(new Vec3(way * wheel.half(), 0, 0));
         final Vec3 top = new Vec3(way * (cabin.half() - 2), BELT + 8, hub.z() + 34);
         to.put(Shape.Sort.METAL, side + " leg", forms.bar(axle, top, 11), forms.bar(axle, new Vec3(way * 84, 62, hub.z()
@@ -199,8 +200,8 @@ record Helicopters() implements Look {
         final Forms forms = new Forms();
         final double radius = wheel.high() / 2;
         final Vec3 hub = new Vec3(0, radius, wheel.along(0.5));
-        to.put(Shape.Sort.TYRE, "tail tyre", forms.moved(new Turned(Turned.About.ACROSS, radius, 2 * wheel.half() - 6)
-                .mesh(), hub));
+        to.turning(Shape.Sort.TYRE, "tail tyre", new Turned(Turned.About.ACROSS, radius, 2 * wheel.half() - 6).mesh(),
+                hub, new Shape.Turns(radius, true));
         final Vec3 knee = new Vec3(0, wheel.high() + 8, hub.z() + 4);
         to.put(Shape.Sort.METAL, "tail leg", forms.bar(new Vec3(-9, radius, hub.z()), new Vec3(-9, knee.y(), knee.z()),
                 2.4, 5), forms.bar(new Vec3(9, radius, hub.z()), new Vec3(9, knee.y(), knee.z()), 2.4, 5), forms.box(

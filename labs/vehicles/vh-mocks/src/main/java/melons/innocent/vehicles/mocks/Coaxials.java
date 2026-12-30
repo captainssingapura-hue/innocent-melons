@@ -177,9 +177,9 @@ record Coaxials() implements Look {
     private void wheel(final String called, final double middle, final Room room, final double wide, final Shapes to) {
         final double radius = room.high() / 2;
         final Vec3 hub = new Vec3(middle, radius, room.along(0.5));
-        to.put(Shape.Sort.TYRE, called + " tyre", new Forms().moved(new Turned(Turned.About.ACROSS, radius, wide)
-                .mesh(), hub));
-        to.put(Shape.Sort.WHEEL, called + " wheel", new Forms().moved(new Turned(Turned.About.ACROSS, 0.5 * radius, wide
-                + 2).mesh(), hub));
+        final Shape.Turns turns = new Shape.Turns(radius, called.startsWith("nose"));
+        to.turning(Shape.Sort.TYRE, called + " tyre", new Turned(Turned.About.ACROSS, radius, wide).mesh(), hub, turns);
+        to.turning(Shape.Sort.WHEEL, called + " wheel", new Turned(Turned.About.ACROSS, 0.5 * radius, wide + 2).mesh(),
+                hub, turns);
     }
 }

@@ -154,8 +154,10 @@ final class Tandem implements Lifting {
         final Shares shares = shares(stands ? craft.steadied(body) : wants.turns(), body, lifts);
         final double fromRear = from(rear, front, body);
         final double fromFront = from(front, rear, body);
-        front.told(body, front.comes(shares.front().lifts(), weighs(), seconds), shares.front().tilt(), fromRear);
-        rear.told(body, rear.comes(shares.rear().lifts(), weighs(), seconds), shares.rear().tilt(), fromFront);
+        front.told(body, front.comes(shares.front().lifts(), weighs(), seconds), wants.tilted(shares.front()
+                .tilt()), fromRear);
+        rear.told(body, rear.comes(shares.rear().lifts(), weighs(), seconds), wants.tilted(shares.rear()
+                .tilt()), fromFront);
         return both.takes(stands);
     }
 

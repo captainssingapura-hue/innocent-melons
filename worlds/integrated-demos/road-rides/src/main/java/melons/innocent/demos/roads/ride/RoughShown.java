@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 /**
  * A car off the road as it is drawn at a moment, between its last two steps.
@@ -112,8 +113,13 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
         }
 
         private double steered(final Blend on) {
-            return Math.toDegrees(on.on(before.rolls().stream().mapToDouble(Rolls::steered).sum(), now.rolls().stream()
-                    .mapToDouble(Rolls::steered).sum()));
+            return Math.toDegrees(on.on(steered(before), steered(now)));
+        }
+
+        /** How far those of its wheels that are steered are, one with another. */
+        private double steered(final Flight one) {
+            return IntStream.range(0, one.rolls().size()).filter(k -> one.craft().legs().get(k).leg().steers())
+                    .mapToDouble(k -> one.rolls().get(k).steered()).average().orElse(0);
         }
 
         /** How far something is turned to lift more, its control as {@code controls} have it. */
