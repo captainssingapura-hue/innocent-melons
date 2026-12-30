@@ -272,6 +272,17 @@ final class Together implements Roaming {
     }
 
     @Override
+    public void outside(final boolean outside) {
+        figure.flown().outside(outside);
+        mounts.forEach(mount -> mount.roaming().outside(outside));
+    }
+
+    @Override
+    public double under(final Vec3 eye) {
+        return hand().under(eye);
+    }
+
+    @Override
     public Optional<Motion> motion() {
         return hand().motion();
     }

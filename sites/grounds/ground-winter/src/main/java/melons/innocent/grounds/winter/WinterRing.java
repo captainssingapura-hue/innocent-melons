@@ -68,7 +68,7 @@ final class WinterRing implements AutoCloseable {
     WinterRing(final Card card, final Laid laid, final List<WoodDrawn.Grown> grown, final double metres) {
         this.card = card;
         this.laid = laid;
-        this.cards = new Dial("Trees as cards within, metres", 0, 9_000, metres);
+        this.cards = new Dial("Trees as cards within, metres", 0, 9_000, metres).ofFineness();
         this.impostors = new Impostors(card, laid, grown, new Pictures());
         closing.add(impostors);
         for (int one = 0; one < grown.size(); one++) {

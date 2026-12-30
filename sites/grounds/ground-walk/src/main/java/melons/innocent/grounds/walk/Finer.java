@@ -43,7 +43,7 @@ final class Finer {
         }
         final int first = Math.clamp(Integer.getInteger("land.fine.drawn", most), 0, most);
         this.dial = most > 0 ? Optional.of(new Dial("The land drawn finer than its points near the eye", steps,
-                first)) : Optional.empty();
+                first).ofFineness()) : Optional.empty();
     }
 
     /** Its lists and sliders in the window: how finely it is drawn, and how far off its woods are trees. */

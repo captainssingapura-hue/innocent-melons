@@ -103,6 +103,13 @@ class DeckTest {
         assertEquals(List.of(2, 2L, 1), List.of(ground.step(), asking.asks(), asking.step()));
         turning.back();
         assertEquals(0, ground.step());
+        // for a film that is drawn finer than the run was, what is only of that is left as it stands
+        final Turning finely = new Turning(new Replayed(deck.takes().getFirst().file()), true);
+        final Dial off = new Dial("How far off", 0, 100, 90).ofFineness();
+        finely.dials(List.of(off, asking));
+        finely.step(1, 1);
+        finely.step(11, 1);
+        assertEquals(List.of(90.0, 3L), List.of(off.value(), asking.asks()));
     }
 
     @Test
@@ -112,7 +119,7 @@ class DeckTest {
             deck.begun(keeping, "the park");
             stepped(keeping, 1, 10, "W");
             deck.whole();
-            final Deck.Again again = new Deck.Again(deck.takes().getFirst(), Optional.empty());
+            final Take again = deck.takes().getFirst();
             deck.paused(true);
             deck.wanted(again);
             assertEquals(Optional.of(again), deck.taken());

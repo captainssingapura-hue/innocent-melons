@@ -9,6 +9,7 @@ import com.example.fxsuite.vulkan.bench.play.Played;
 import com.example.fxsuite.vulkan.bench.play.Replayed;
 import com.example.fxsuite.vulkan.bench.play.Scripted;
 import com.example.fxsuite.vulkan.bench.play.Source;
+import com.example.fxsuite.vulkan.bench.play.Take;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Desk;
@@ -24,7 +25,9 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import javax.imageio.ImageIO;
 
@@ -113,8 +116,6 @@ public final class Walk {
     private static final int LEFT = 60;
     private static final int TOP = 120;
     private static final int BESIDE = 380;
-    /** How much glow is laid round what is bright, unless a run says: a share. */
-    private static final double GLOW = 0.02;
     private static final double METRE = 100;
 
     private final String title;
@@ -199,28 +200,16 @@ public final class Walk {
 
     /** The walk, until a window is closed, the run or the time is up, or the validation layer speaks. */
     public void run() throws IOException {
-        asked.night(Boolean.getBoolean("bench.night"));
+        final String film = System.getProperty("bench.film", "");
+        new AskedInWords(asked).told(film.isEmpty() ? "" : "rays");
         asked.pixels(System.getProperty("bench.pixels", "1080p"));
         asked.logged(!System.getProperty("bench.log", "").isBlank());
-        asked.steadied(!"false".equals(System.getProperty("bench.steady", "true")));
-        asked.clocked(Boolean.getBoolean("bench.sky"));
-        asked.quickened(said("bench.sky.speed", asked.quickened()));
-        asked.shadowing(System.getProperty("bench.shadows.mode", ""));
-        asked.mirrored(!"false".equals(System.getProperty("bench.mirrors", "true")));
-        asked.lighting(System.getProperty("bench.lights", System.getProperty("bench.film", "").isEmpty() ? ""
-                : "rays"));
-        asked.brightness(new Asked.Brightness(true, !"false".equals(System.getProperty("bench.bright", "true")),
-                said("bench.bright.stops", 0), said("bench.bright.glow", GLOW),
-                !"false".equals(System.getProperty("bench.bright.follows", "true"))));
-        asked.almanac(asked.almanac().told(System.getProperty("bench.sky.at", ""),
-                System.getProperty("bench.sky.when", ""), System.getProperty("bench.sky.zone", "")));
         final String kept = System.getProperty("bench.record", "");
         final Path file = kept.isEmpty() ? Files.createTempFile("run", ".walk") : Path.of(kept);
         try (Keeping keeping = new Keeping(file, title)) {
             deck.begun(keeping, about);
             final Noting noting = new Noting(source(), keeping);
             final Roaming roaming = roamer.roaming(noting, Optional.of(keeping), skies);
-            final String film = System.getProperty("bench.film", "");
             if (film.isEmpty()) {
                 walked(roaming, noting);
             } else {
@@ -298,8 +287,42 @@ public final class Walk {
                 Integer.getInteger("bench.film.height", 720),
                 shots.isEmpty() ? new Shots() : new Shots(Files.readString(Path.of(shots))));
         // the run's own sound, if it has any, written beside the film and joined to it once both are made
-        final Soundtrack track = new Soundtrack(film, System.getProperty("bench.film.ffmpeg", "ffmpeg"),
-                roaming::recording);
+        final String ffmpeg = System.getProperty("bench.film.ffmpeg", "ffmpeg");
+        final Soundtrack track = new Soundtrack(film, ffmpeg, roaming::recording);
+        unwatched((card, staged) -> {
+            final Place place = staged.place();
+            dials(place, noting);
+            final Picturing picturing = picturing(staged, skies);
+            final Settling settling = new Settling(place);
+            try (Carded carded = new Carded(roaming, card, laid);
+                 Encoder encoder = filming.encoder(film, ffmpeg)) {
+                carded.roaming().inTheWay(place.inTheWay());
+                // a film is made on one thread, at its own time: nothing steps the run while a frame reads it
+                filming.filmed(card, roaming, encoder, (target, camera, blend) -> {
+                    settling.settled(camera);
+                    picturing.frame(target, roaming, new Asking(roaming, blend), camera, 1 / filming.rate(),
+                            new Unheld(), false);
+                });
+                System.out.printf("filmed %d frames, %.1f s of the run, to %s%n", encoder.frames(),
+                        encoder.frames() / filming.rate(), film.toAbsolutePath());
+            }
+        });
+        track.joined(roaming::ended);
+    }
+
+    /** In place of being walked: {@code films} made of {@code take}, no window opened, {@code making} told how. */
+    public void films(final Take take, final List<Filmed> films, final Making making) {
+        new AskedInWords(asked).told("");
+        unwatched((card, staged) -> new Filmmaking(card, laid, under -> picturing(staged, under), roamer).made(take,
+                films, asked, making));
+    }
+
+    private Picturing picturing(final Staged staged, final Skies under) {
+        return new Picturing(staged, under, asked, laid, shaded, new Captions(deck::bare, () -> ""));
+    }
+
+    /** All there is to draw with and the place on the card, with no window, for as long as {@code drawing} draws. */
+    private void unwatched(final BiConsumer<Card, Staged> drawing) {
         try (Card card = new Card();
              Place place = placing.apply(card, laid = new Laid().asking(card.rays()));
              Cast cast = new Cast(card, laid);
@@ -307,25 +330,10 @@ public final class Walk {
              Overlay overlay = new Overlay(card, laid);
              Heavenly heavens = new Heavenly(card, laid);
              Developing developing = new Developing(card);
-             Lamplighter lamps = new Lamplighter(card, true);
-             Carded carded = new Carded(roaming, card, laid);
-             Encoder encoder = filming.encoder(film, System.getProperty("bench.film.ffmpeg", "ffmpeg"))) {
+             Lamplighter lamps = new Lamplighter(card, true)) {
             asked.offered(shadows.offered());
-            dials(place, noting);
-            final Picturing picturing = new Picturing(new Staged(place, cast, shadows, overlay, heavens, developing,
-                    lamps), skies, asked, laid, shaded, new Captions(deck::bare, () -> ""));
-            final Settling settling = new Settling(place);
-            roaming.inTheWay(place.inTheWay());
-            // a film is made on one thread, at its own time: nothing steps the run while a frame reads it
-            filming.filmed(card, roaming, encoder, (target, camera, blend) -> {
-                settling.settled(camera);
-                picturing.frame(target, roaming, new Asking(roaming, blend), camera, 1 / filming.rate(),
-                        new Unheld(), false);
-            });
-            System.out.printf("filmed %d frames, %.1f s of the run, to %s%n", encoder.frames(),
-                    encoder.frames() / filming.rate(), film.toAbsolutePath());
+            drawing.accept(card, new Staged(place, cast, shadows, overlay, heavens, developing, lamps));
         }
-        track.joined(roaming::ended);
     }
 
     /** The number the run was told as {@code name}, or {@code otherwise} where it was told none. */

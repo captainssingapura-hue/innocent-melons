@@ -4,8 +4,9 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -119,6 +120,24 @@ class ShotsTest {
         assertNotEquals(played.eye(), Angles.CHANGING.shots(60, 12).camera(12, head, 0, played).eye());
         assertNotEquals(played.eye(), Angles.CHANGING.shots(10, 12).camera(9, head, 0, played).eye(),
                 "a short one too");
+    }
+
+    @Test
+    void itIsAsPlayedOnlyWithNothingOfAnotherShotInIt() {
+        final Shots shots = new Shots("shots 1\n0 as played\n4 beside offset=4,0,0 blend 1\n8 as played blend 2\n");
+        assertTrue(shots.played(0) && shots.played(3.9) && shots.played(10));
+        assertFalse(shots.played(4) || shots.played(7) || shots.played(9.9));
+    }
+
+    @Test
+    void aCameraIsKeptOverTheGroundAndLooksAtTheSame() {
+        final Shots beside = new Shots("shots 1\n0 beside offset=4,0,0\n");
+        final Camera camera = beside.camera(0, head, 0, played);
+        assertSame(camera, beside.kept(camera, head, Double.NEGATIVE_INFINITY));
+        assertSame(camera, beside.kept(camera, head, camera.eye().y() - 60));
+        final Camera over = beside.kept(camera, head, camera.eye().y() + 100);
+        near(camera.eye().plus(new Vec3(0, 150, 0)), over.eye());
+        near(head.minus(over.eye()).unit(), over.ahead());
     }
 
     @Test

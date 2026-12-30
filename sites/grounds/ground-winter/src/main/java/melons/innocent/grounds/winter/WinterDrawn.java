@@ -77,9 +77,10 @@ final class WinterDrawn extends Within {
         this.card = card;
         this.laid = laid;
         this.wanted = wanted;
-        this.near = new Dial("Bare trees twig by twig within, metres", 0, 1_000, wanted.near());
-        this.trunked = new Dial("Trunks in the mass of a wood within, metres", 0, 8_000, wanted.trunks());
-        this.pined = new Dial("Pines one by one in it within, metres", 0, 8_000, wanted.pines());
+        this.near = new Dial("Bare trees twig by twig within, metres", 0, 1_000, wanted.near()).ofFineness();
+        this.trunked = new Dial("Trunks in the mass of a wood within, metres", 0, 8_000, wanted.trunks())
+                .ofFineness();
+        this.pined = new Dial("Pines one by one in it within, metres", 0, 8_000, wanted.pines()).ofFineness();
         final List<WoodDrawn.Grown> grown = stand.grown();
         final double most = new Highest(land).found();
         final Strewn strewn = new Strewn(grown, land.side(), land.deep(), most);

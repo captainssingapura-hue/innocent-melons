@@ -6,6 +6,7 @@ import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Refused;
 import com.example.fxsuite.vulkan.device.Target;
+import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 
 import java.nio.file.Path;
@@ -18,8 +19,17 @@ import java.util.function.BooleanSupplier;
  * as the run stands then, between its last two steps as a window draws it, seen from wherever the shots put the
  * camera; read back; and handed to the encoder. The film is the run's from its first step to its last, and the
  * validation layer is heard after every frame.
+ *
+ * @param rate   how many frames a second it has
+ * @param width  how many pixels wide it is
+ * @param height and high
+ * @param shots  where its camera is
+ * @param over   how many times as wide and as high as that each frame is drawn, to be made smooth of
  */
-public record Filming(double rate, int width, int height, Shots shots) {
+public record Filming(double rate, int width, int height, Shots shots, int over) {
+
+    /** From how far over a camera what is under it is sought: a little, or one just under the ground finds none. */
+    private static final double ABOVE = 100;
 
     /** How a frame is drawn: on {@code target}, as {@code camera} sees it, everyone {@code blend} of the way on. */
     public interface Drawing {
@@ -32,9 +42,14 @@ public record Filming(double rate, int width, int height, Shots shots) {
         }
     }
 
+    /** Each frame drawn as large as it is. */
+    public Filming(final double rate, final int width, final int height, final Shots shots) {
+        this(rate, width, height, shots, 1);
+    }
+
     /** The encoder for a film made in {@code film} by the FFmpeg that {@code ffmpeg} names. */
     public Encoder encoder(final Path film, final String ffmpeg) {
-        return new Encoder(film, width, height, rate, ffmpeg);
+        return new Encoder(film, width * over, height * over, rate, ffmpeg, over);
     }
 
     /**
@@ -52,13 +67,11 @@ public record Filming(double rate, int width, int height, Shots shots) {
     boolean filmed(final Card card, final Roaming roaming, final double seconds, final Encoder encoder,
                    final Drawing drawing, final BooleanSupplier going) {
         final Shots ending = shots.endingAt(seconds);
-        try (Canvas canvas = card.canvas(width, height)) {
+        try (Canvas canvas = card.canvas(width * over, height * over)) {
             double blend = 1;
             long frame = 0;
             while (true) {
-                final Camera camera = ending.camera(frame / rate, roaming.head(blend), roaming.yaw(blend),
-                        roaming.camera(blend));
-                drawing.drawn(canvas, camera, blend);
+                drawing.drawn(canvas, camera(ending, frame / rate, roaming, blend), blend);
                 encoder.frame(canvas.pixels());
                 final List<String> said = card.heard();
                 if (!said.isEmpty()) {
@@ -76,5 +89,15 @@ public record Filming(double rate, int width, int height, Shots shots) {
                 roaming.readied();
             }
         }
+    }
+
+    /** Where {@code roaming} is seen from {@code at} seconds on; it told whether that is from outside. */
+    private Camera camera(final Shots ending, final double at, final Roaming roaming, final double blend) {
+        final Vec3 head = roaming.head(blend);
+        final Camera camera = ending.camera(at, head, roaming.yaw(blend), roaming.camera(blend));
+        final boolean played = ending.played(at);
+        roaming.outside(!played);
+        return played ? camera : ending.kept(camera, head, roaming.under(camera.eye().plus(new Vec3(0, ABOVE,
+                0))));
     }
 }

@@ -29,6 +29,8 @@ public record Shots(List<Shot> shots, double end) {
     /** The first line of every list of shots, and the format's number. */
     private static final String FORMAT = "shots 1";
     private static final double FAR = 1000;
+    /** How far over whatever is under it a camera is kept, in centimetres. */
+    private static final double CLEAR = 50;
 
     public Shots {
         shots = List.copyOf(shots);
@@ -63,10 +65,7 @@ public record Shots(List<Shot> shots, double end) {
      * way from where the shot before has it to where this one does.
      */
     public Camera camera(final double at, final Vec3 head, final double yaw, final Camera asPlayed) {
-        int now = 0;
-        while (now + 1 < shots.size() && shots.get(now + 1).start() <= at) {
-            now++;
-        }
+        final int now = now(at);
         final Shot shot = shots.get(now);
         final Camera seen = shot.seen(at, until(now), head, yaw, asPlayed);
         if (now == 0 || !(shot.blend() > 0) || at - shot.start() >= shot.blend()) {
@@ -78,6 +77,34 @@ public record Shots(List<Shot> shots, double end) {
         final Vec3 aimWas = was.eye().plus(was.ahead().times(FAR));
         final Vec3 aim = aimWas.plus(seen.eye().plus(seen.ahead().times(FAR)).minus(aimWas).times(share));
         return shot.looking(eye, aim, was.fieldOfView() + (seen.fieldOfView() - was.fieldOfView()) * share);
+    }
+
+    /** Whether {@code at} seconds on the run is seen as it was played, with nothing of another shot in it. */
+    public boolean played(final double at) {
+        final Shot shot = shots.get(now(at));
+        return shot.kind() == Shot.Kind.AS_PLAYED && (now(at) == 0 || at - shot.start() >= shot.blend());
+    }
+
+    /**
+     * {@code camera} kept over the ground, which is {@code ground} high under it: where it is, or as far over that as
+     * it must be and looking at what it did, that being as far from it as {@code head} is.
+     */
+    public Camera kept(final Camera camera, final Vec3 head, final double ground) {
+        final Vec3 eye = camera.eye();
+        if (eye.y() >= ground + CLEAR) {
+            return camera;
+        }
+        final Vec3 at = eye.plus(camera.ahead().times(head.minus(eye).length()));
+        return shots.getFirst().looking(new Vec3(eye.x(), ground + CLEAR, eye.z()), at, camera.fieldOfView());
+    }
+
+    /** Which shot it is {@code at} seconds on. */
+    private int now(final double at) {
+        int now = 0;
+        while (now + 1 < shots.size() && shots.get(now + 1).start() <= at) {
+            now++;
+        }
+        return now;
     }
 
     /** When the shot after the {@code shot}th begins; for the last, when the film ends. */

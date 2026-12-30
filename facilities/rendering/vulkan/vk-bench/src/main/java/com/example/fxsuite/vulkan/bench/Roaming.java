@@ -80,6 +80,19 @@ public interface Roaming {
         return figures(blend);
     }
 
+    /**
+     * Seen from somewhere of a film's own from now on, or again as whoever goes has it: from outside, whoever sees from
+     * within is drawn whole, head, windows and all. The camera it says is as it ever was. Nothing, to one that is drawn
+     * the same from anywhere.
+     */
+    default void outside(final boolean outside) {
+    }
+
+    /** How high whatever is under {@code eye} reaches, for a film's camera to be kept over it: not known, of most. */
+    default double under(final Vec3 eye) {
+        return Double.NEGATIVE_INFINITY;
+    }
+
     /** The lead was carried along by what it is on since its last step: nothing, to one that is never carried. */
     default void carried(final Carried by) {
     }

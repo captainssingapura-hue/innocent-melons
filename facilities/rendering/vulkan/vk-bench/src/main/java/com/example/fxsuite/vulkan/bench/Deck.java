@@ -12,8 +12,8 @@ import java.util.concurrent.Executor;
 /**
  * What a run is stopped by, recorded and played again: asked from the keys, a controller or a console, on any thread,
  * and heeded by the walk between its pictures. The run is kept from its first step, whoever asks, so that a stretch of
- * it already gone can be saved too; a take is played again in the place that is open, or made a film of there, the run
- * standing still meanwhile, and paused when that is over.
+ * it already gone can be saved too; a take is played again in the place that is open, the run standing still meanwhile,
+ * and paused when that is over.
  */
 public final class Deck {
 
@@ -29,7 +29,7 @@ public final class Deck {
     private boolean bare = "false".equals(System.getProperty("bench.readouts", "true"));
     /** After which step what is being recorded begins; nothing, while nothing is. */
     private Optional<Long> since = Optional.empty();
-    private Optional<Again> wanted = Optional.empty();
+    private Optional<Take> wanted = Optional.empty();
     private boolean again;
     private boolean ending;
     private String doing = "";
@@ -45,10 +45,6 @@ public final class Deck {
     Deck(final Recordings recordings, final Executor beside) {
         this.recordings = recordings;
         this.beside = beside;
-    }
-
-    /** What is to be done with a take: played again, or made a {@code film} of. */
-    public record Again(Take take, Optional<Filmed> film) {
     }
 
     /** The run about to begin, kept by {@code keeping}, is of {@code about}. */
@@ -141,16 +137,16 @@ public final class Deck {
         return changed;
     }
 
-    /** {@code what} to be done, once the picture being drawn is; nothing, while another take is being gone through. */
-    public synchronized void wanted(final Again what) {
+    /** {@code take} to be played again, once the picture being drawn is; not, while another is being gone through. */
+    public synchronized void wanted(final Take take) {
         if (!again && since.isEmpty()) {
-            wanted = Optional.of(what);
+            wanted = Optional.of(take);
         }
     }
 
-    /** What is to be done, if anything: asked once, it is being done. */
-    synchronized Optional<Again> taken() {
-        final Optional<Again> now = wanted;
+    /** The take to be played again, if any: asked once, it is being gone through. */
+    synchronized Optional<Take> taken() {
+        final Optional<Take> now = wanted;
         wanted = Optional.empty();
         if (now.isPresent()) {
             again = true;

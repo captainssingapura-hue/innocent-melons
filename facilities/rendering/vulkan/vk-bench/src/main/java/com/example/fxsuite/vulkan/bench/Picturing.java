@@ -59,6 +59,14 @@ record Picturing(Staged staged, Skies skies, Asked asked, Laid laid, double shad
         }
     }
 
+    /** A moment of {@code roaming} gone past with no picture of it: its place readied all the same, where it is. */
+    void passed(final Roaming roaming) {
+        final Pictured pictured = new Asking(roaming, 1);
+        roaming.readied();
+        readied(roaming, pictured, pictured.camera());
+        staged.place().loaded(pictured.camera());
+    }
+
     /** The place's being readied begun, told how {@code pictured}'s lead moves; and the sky as it now is. */
     private Moment readied(final Roaming roaming, final Pictured pictured, final Camera camera) {
         pictured.motion().ifPresent(staged.place()::moving);

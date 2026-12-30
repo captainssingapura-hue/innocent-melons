@@ -49,6 +49,8 @@ final class RoughDriven implements Roaming {
     private final Consumer<Rough> told;
     private final RideSound sound;
     private SetDown begins;
+    /** Whether it is seen from outside whichever view it has, by a film's camera. */
+    private boolean outside;
     private Timed laps;
     private Underway now;
     private Underway before;
@@ -209,6 +211,16 @@ final class RoughDriven implements Roaming {
     }
 
     @Override
+    public void outside(final boolean from) {
+        outside = from;
+    }
+
+    @Override
+    public double under(final Vec3 eye) {
+        return begins.below().under(eye.x(), eye.z(), eye.y());
+    }
+
+    @Override
     public List<Courier.Placed> figures(final double blend) {
         return List.of();
     }
@@ -231,7 +243,8 @@ final class RoughDriven implements Roaming {
 
     @Override
     public void drawn(final Pass pass, final Camera camera, final double blend) {
-        seen.ifPresent(one -> one.drawn(car(), pass, camera, shown(blend), looking.view()));
+        seen.ifPresent(one -> one.drawn(car(), pass, camera, shown(blend), outside ? View.BEHIND : looking
+                .view()));
     }
 
     @Override

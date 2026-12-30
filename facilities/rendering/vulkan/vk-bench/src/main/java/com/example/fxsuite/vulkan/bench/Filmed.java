@@ -12,7 +12,9 @@ import java.nio.file.Path;
  * @param width  how many pixels wide it is
  * @param height and high
  * @param rate   how many pictures a second it has
+ * @param finely whether it is drawn as finely as this program was told, whatever the take says of that, and its edges
+ *               smooth; or just as the run it is of was
  * @param ffmpeg what makes it of its pictures: a path, or a name that is found
  */
-public record Filmed(Path film, Angles angles, int width, int height, double rate, String ffmpeg) {
+public record Filmed(Path film, Angles angles, int width, int height, double rate, boolean finely, String ffmpeg) {
 }

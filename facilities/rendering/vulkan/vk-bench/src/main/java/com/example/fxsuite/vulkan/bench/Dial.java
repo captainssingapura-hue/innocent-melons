@@ -23,6 +23,8 @@ public final class Dial {
     /** How many times a step has been chosen, and whether choosing one asks for something to be done. */
     private final AtomicLong asks = new AtomicLong();
     private final boolean asking;
+    /** Whether it says only how finely things are drawn. */
+    private volatile boolean fineness;
 
     /** A dial called {@code name}, from {@code least} to {@code most}, at {@code first} to begin with. */
     public Dial(final String name, final double least, final double most, final double first) {
@@ -67,12 +69,23 @@ public final class Dial {
         this.asking = true;
     }
 
+    /** The same dial, of how finely or how far off things are drawn and nothing else: no run goes otherwise by it. */
+    public Dial ofFineness() {
+        fineness = true;
+        return this;
+    }
+
+    /** Whether it is only of how finely things are drawn: a film may be drawn finer than the run it is of was. */
+    public boolean fineness() {
+        return fineness;
+    }
+
     /** Whether each choosing of one of its steps is an asking, to be done then, and not a figure it stays at. */
     public boolean asking() {
         return asking;
     }
 
-    /** The step numbered {@code step} chosen: it is at that step, and one more thing has been asked. From any thread. */
+    /** The step numbered {@code step} chosen: it is at that step, and once more asked. From any thread. */
     public void chosen(final int step) {
         set(step);
         asks.incrementAndGet();

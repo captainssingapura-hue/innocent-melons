@@ -62,6 +62,7 @@ final class Ridden implements Roaming {
     private Chasing chasing = new Chasing();
     private Chasing chased = chasing;
     private boolean own;
+    private boolean outside;
     private Clock clock = Clock.START;
     private Optional<Seen> seen = Optional.empty();
     private String where = "";
@@ -245,6 +246,16 @@ final class Ridden implements Roaming {
         seen.ifPresent(bike -> bike.drawn(pass, camera, shown(blend), aboard, headless(pass.gathers())));
     }
 
+    @Override
+    public void outside(final boolean from) {
+        outside = from;
+    }
+
+    @Override
+    public double under(final Vec3 eye) {
+        return below.under(eye.x(), eye.z(), eye.y());
+    }
+
     /** Whether the view is from the rider's own eyes. */
     boolean own() {
         return own;
@@ -252,7 +263,7 @@ final class Ridden implements Roaming {
 
     /** Whether the rider is drawn without its head: from its own eyes, unless gathered for rays, for its shadow. */
     boolean headless(final boolean gathering) {
-        return own && !gathering;
+        return own && !outside && !gathering;
     }
 
     /** The machine at its last step. */

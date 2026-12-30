@@ -16,6 +16,7 @@ import java.util.Optional;
 final class Turning implements Source {
 
     private final Replayed kept;
+    private final boolean finely;
     private List<Dial> dials = List.of();
     private List<Double> stood = List.of();
     /** The last step it has told: read by whoever says how far it is. */
@@ -23,7 +24,13 @@ final class Turning implements Source {
 
     /** Of {@code kept}. */
     Turning(final Replayed kept) {
+        this(kept, false);
+    }
+
+    /** Of {@code kept}; the dials of how finely things are drawn left as they stand, where {@code finely}. */
+    Turning(final Replayed kept, final boolean finely) {
         this.kept = kept;
+        this.finely = finely;
     }
 
     /** Turning {@code dials}, once there is a place to have them. */
@@ -40,7 +47,8 @@ final class Turning implements Source {
     @Override
     public Step step(final long step, final int left) {
         for (final Turned turned : kept.turned(step)) {
-            if (turned.dial() < dials.size() && dials.get(turned.dial()).asking() == turned.asked()) {
+            if (turned.dial() < dials.size() && dials.get(turned.dial()).asking() == turned.asked()
+                    && !(finely && dials.get(turned.dial()).fineness())) {
                 final Dial dial = dials.get(turned.dial());
                 if (turned.asked()) {
                     dial.chosen((int) Math.round(turned.value()));

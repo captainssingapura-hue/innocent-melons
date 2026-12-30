@@ -224,6 +224,11 @@ final class CarDriven implements Roaming {
     }
 
     @Override
+    public double under(final Vec3 eye) {
+        return below.under(eye.x(), eye.z(), eye.y());
+    }
+
+    @Override
     public List<Courier.Placed> figures(final double blend) {
         return List.of();
     }
