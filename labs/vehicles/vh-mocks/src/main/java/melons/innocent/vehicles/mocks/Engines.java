@@ -32,6 +32,8 @@ public record Engines() {
             case Vehicles.Gyroplane gyroplane -> in(UsualUnit.GYROPLANE, 1.25, -2.05);
             // behind whoever flies it, its generator on it
             case Vehicles.Multicopter multicopter -> in(UsualUnit.MULTICOPTER, 1.02, -0.92);
+            // at its tail, the only one of its three that is not out at a side
+            case Vehicles.Airship airship -> in(UsualUnit.AEROBATIC, 10.3, -37);
             default -> null;
         });
     }

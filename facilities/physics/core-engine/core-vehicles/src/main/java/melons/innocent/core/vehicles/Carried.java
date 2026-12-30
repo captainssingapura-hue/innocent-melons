@@ -241,6 +241,33 @@ public sealed interface Carried {
     }
 
     /**
+     * Gas, and propellers that take it along: an airship. Those at its sides swivel, and so does the one at its tail;
+     * beside that one is another that pushes its tail to either side.
+     *
+     * @param bag   what the gas is in
+     * @param left  the propeller on its left, ahead of its middle, pointing ahead
+     * @param right and the one on its right
+     * @param rear  the one at its tail
+     * @param aside and the one that pushes that to the right, or to the left
+     * @param up    how far those at its sides are turned up at the most, in radians
+     * @param down  and down
+     * @param fins  its fins, with what is hinged to them
+     * @param flown how it is flown
+     * @param fed   what turns its propellers, all of it together: a third for each side, and one for the two at its tail
+     * @param legs  what it stands on
+     */
+    record ByGas(Gasbag bag, Feathered left, Feathered right, Feathered rear, Feathered aside, double up, double down,
+                 List<Wing> fins, Flown flown, Piston fed, List<Leg> legs) implements Carried {
+        public ByGas {
+            fins = List.copyOf(fins);
+            legs = List.copyOf(legs);
+            if (!(up > 0 && down >= 0 && rear.fan().at().along() < bag.middle().along())) {
+                throw new IllegalArgumentException("its propellers swivel, and one is at its tail: " + up + ", " + down);
+            }
+        }
+    }
+
+    /**
      * Rotors that neither tilt nor lean, each turned faster or slower to keep it upright. It stands on whatever of it
      * is lowest, and does not go along the ground.
      *

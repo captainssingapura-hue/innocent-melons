@@ -10,6 +10,7 @@ import melons.innocent.core.free.Bulk;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
 import melons.innocent.core.vehicles.Fan;
+import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Flown;
 
 /**
@@ -59,9 +60,19 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
                 .fan(), other.turned(other.right()).fan()), other, flown, nimble, watts, drag, reach, legs);
     }
 
-    /** The same as it is set down: its pods up, if it has any. */
+    /** The same with its propellers turned as {@code other} has them. */
+    Craft floating(final MovedBy.Floating other) {
+        return other.equals(by) ? this : new Craft(mass, middle, turning, bulk, other.propellers().stream().map(
+                Feathered::fan).toList(), other, flown, nimble, watts, drag, reach, legs);
+    }
+
+    /** The same as it is set down: its pods up, if it has any; its propellers ahead, if those swivel. */
     Craft upright() {
-        return by instanceof MovedBy.Swivelled swivelled ? swivelled(swivelled.at(Math.PI / 2)) : this;
+        return switch (by) {
+            case MovedBy.Swivelled swivelled -> swivelled(swivelled.at(Math.PI / 2));
+            case MovedBy.Floating floating -> floating(floating.set());
+            default -> this;
+        };
     }
 
     /** One that stands on whatever of it is lowest. */
@@ -107,6 +118,8 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
             case MovedBy.Swivelled swivelled -> List.of(new Spin(swivelled.left().turns(), 0, 0), new Spin(swivelled
                     .right().turns(), 0, 0));
             case MovedBy.Winged winged -> winged.propellers().stream().map(one -> new Spin(one.turns(), 0, 0)).toList();
+            case MovedBy.Floating floating -> floating.propellers().stream().map(one -> new Spin(one.turns(), 0, 0))
+                    .toList();
         };
     }
 
@@ -120,6 +133,7 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
             case MovedBy.Paired paired -> new Tandem(this, paired, spins, high, pull, thick).going(body);
             case MovedBy.Stacked stacked -> new Coaxial(this, stacked, spins, high, pull, thick).going(body);
             case MovedBy.Swivelled swivelled -> new Swivelling(this, swivelled, spins, high, pull, thick).going(body);
+            case MovedBy.Floating floating -> new Buoyed(this, floating, spins, high, pull, thick);
             case MovedBy.Winged winged -> throw new IllegalStateException("no rotor lifts it");
         };
     }

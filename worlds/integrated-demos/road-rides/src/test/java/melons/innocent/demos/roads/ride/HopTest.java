@@ -45,7 +45,12 @@ class HopTest {
     /** It gone until {@code over} says, {@code pressed} at the start and {@code held} from {@code from} seconds on. */
     private Gone gone(final Set<String> pressed, final double from, final Set<String> held, final Predicate<
             Aloft> over) {
-        final Aircraft craft = (Aircraft) new CarAsked().offRoad("helicopter");
+        return gone("helicopter", 150, pressed, from, held, over);
+    }
+
+    private Gone gone(final String kind, final double most, final Set<String> pressed, final double from, final Set<
+            String> held, final Predicate<Aloft> over) {
+        final Aircraft craft = (Aircraft) new CarAsked().offRoad(kind);
         final Controls controls = new Controls(new Garage(craft));
         // a ridge eighty metres high across its way half a kilometre on, and trees where it is sent
         final LooksDown lies = new LooksDown((across, along) -> Math.max(0, 80 - Math.abs(along / CM - 500)) * CM,
@@ -56,7 +61,7 @@ class HopTest {
                 lies);
         Aloft now = new Aloft(craft, new SetDown(craft, new Frame(), false, around, (x, z) -> 0).first());
         double lowest = Double.MAX_VALUE;
-        for (int k = 0; k < 150 * RATE && !over.test(now); k++) {
+        for (int k = 0; k < most * RATE && !over.test(now); k++) {
             final Set<String> keys = k == RATE ? pressed : k > from * RATE ? held : Set.of();
             now = now.stepped(new Step(keys, List.copyOf(k == RATE ? pressed : Set.of()), 0, 0, false, 0, 0, false,
                     new Sticks()), around, new Tick(k, RATE));
@@ -82,6 +87,16 @@ class HopTest {
         assertTrue(at.along() > 850 && at.along() < 912 || at.along() > 1_068 && at.along() < 1_130, () -> "at " + at);
         assertTrue(Math.hypot(at.across() - gone.trip().to().across(), at.along() - gone.trip().to().along()) < 2,
                 () -> "at " + at + ", and not " + gone.trip().to());
+    }
+
+    /** Heavy to stop, and pushed aside by nothing, it still comes to its spot. */
+    @Test
+    void anAirshipGoesThereToo() {
+        final Gone gone = gone("airship", 300, Set.of("P"), 400, Set.of(), this::stands);
+        assertTrue(gone.lowest() > 20, () -> "over the ridge by " + gone.lowest());
+        assertEquals(Leg.STANDS, gone.trip().leg());
+        final Spot off = gone.flight().nought().minus(gone.trip().to());
+        assertTrue(Math.hypot(off.across(), off.along()) < 6, () -> "it is off by " + off);
     }
 
     @Test

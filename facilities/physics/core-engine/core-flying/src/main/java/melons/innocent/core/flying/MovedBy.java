@@ -4,6 +4,7 @@ import java.util.List;
 
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.motion.Turn;
+import melons.innocent.core.vehicles.Carried;
 import melons.innocent.core.vehicles.Airspeeds;
 import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Feathered;
@@ -122,6 +123,62 @@ public sealed interface MovedBy {
             return new Feathered(new Fan(about.plus(ahead.turned(fan.at().minus(about))), ahead.turned(fan.faces()), fan
                     .reach(), fan.blades(), fan.blade(), fan.pitch(), fan.way(), fan.mass(), fan.heavy(), fan.wrings()),
                     one.most(), one.turns());
+        }
+    }
+
+    /**
+     * Held up by gas, and taken along by propellers that swivel.
+     *
+     * @param sheet what it is, all of it from its middle of mass
+     * @param front how far those at its sides are turned up from ahead, in radians
+     * @param rear  how far the one at its tail is turned, its hind end down
+     * @param fins  its fins, in strips
+     * @param lifts how much harder those lift for each radian its nose is higher, for each newton a square metre of the
+     *              air's push
+     */
+    record Floating(Carried.ByGas sheet, double front, double rear, Wings fins, double lifts) implements MovedBy {
+
+        /** How fast its propellers swivel, in radians a second. */
+        private static final double TURNS = 0.6;
+
+        /** The same with them turned toward so far, {@code seconds} on. */
+        Floating toward(final double fronts, final double rears, final double seconds) {
+            final double most = TURNS * seconds;
+            return new Floating(sheet, front + Math.clamp(fronts - front, -most, most), rear + Math.clamp(rears - rear,
+                    -most, most), fins, lifts);
+        }
+
+        /** The same with all of them pointing ahead. */
+        Floating set() {
+            return new Floating(sheet, 0, 0, fins, lifts);
+        }
+
+        /** Its propellers as they are, all of them pointing ahead but the one that pushes aside, in the order they are. */
+        public List<Feathered> ahead() {
+            return List.of(sheet.left(), sheet.right(), sheet.rear(), sheet.aside());
+        }
+
+        /** How many of those swivel, the first of them. */
+        public int swivels() {
+            return 3;
+        }
+
+        /** How far the {@code k}th of those is turned up. */
+        public double up(final int k) {
+            return k == 2 ? rear : front;
+        }
+
+        /** Its propellers as they are turned: at its left, its right and its tail, and the one that pushes aside. */
+        List<Feathered> propellers() {
+            return List.of(turned(sheet.left(), front), turned(sheet.right(), front), turned(sheet.rear(), rear), sheet
+                    .aside());
+        }
+
+        private Feathered turned(final Feathered one, final double up) {
+            final Fan fan = one.fan();
+            return new Feathered(new Fan(fan.at(), new Turn(new Spot(1, 0, 0), -up).turned(fan.faces()), fan.reach(),
+                    fan.blades(), fan.blade(), fan.pitch(), fan.way(), fan.mass(), fan.heavy(), fan.wrings()), one
+                            .most(), one.turns());
         }
     }
 

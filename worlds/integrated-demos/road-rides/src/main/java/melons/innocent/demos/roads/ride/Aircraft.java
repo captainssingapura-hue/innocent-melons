@@ -124,10 +124,15 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
         return new MockAtWheels(parts.shapes());
     }
 
-    /** What stands in the air can carry something under it, but not what then flies on its wings. */
+    /** What stands in the air can carry something under it, but not what then flies on its wings, nor what gas holds
+     * up. */
     @Override
     public boolean hooks() {
-        return open() > 0 && !(sheet().carried() instanceof Carried.ByRotors);
+        return open() > 0 && switch (sheet().carried()) {
+            case Carried.ByRotors by -> false;
+            case Carried.ByGas by -> false;
+            default -> true;
+        };
     }
 
     @Override
@@ -180,6 +185,7 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
         return switch (sheet().carried()) {
             case Carried.OnWings by -> by.wings();
             case Carried.ByRotors by -> by.wings();
+            case Carried.ByGas by -> by.fins();
             default -> List.of();
         };
     }
@@ -193,6 +199,7 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
             case Carried.ByCoaxial by -> new Turbines(by.fed());
             case Carried.ByRotors by -> new Turbines(by.fed());
             case Carried.OnWings by -> new Supply.Full(by.fed()).supply();
+            case Carried.ByGas by -> new Pistons(by.fed());
             default -> throw new IllegalStateException(of.kind().title() + " does not fly");
         };
     }
@@ -245,6 +252,8 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
             case Carried.OnWings by -> (by.fed() instanceof Piston ? new Voices(engine().runs()) : new Voices(new
                     GasTurbine())).beside(fans().stream().map(fan ->
                     spec(fan).from(NEAR * fan.reach())).toList()).aired();
+            case Carried.ByGas by -> new Voices(engine().runs()).beside(fans().stream().map(fan -> spec(fan).from(NEAR
+                    * fan.reach())).toList()).aired();
             default -> new Voices(engine().runs()).beside(fans().stream().map(this::spec).toList());
         };
     }
@@ -271,6 +280,8 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
             case Carried.ByCoaxial by -> List.of(by.upper().fan(), by.lower().fan());
             case Carried.ByRotors by -> List.of(by.left().fan(), by.right().fan());
             case Carried.OnWings by -> by.propellers().stream().map(Feathered::fan).toList();
+            case Carried.ByGas by -> List.of(by.left().fan(), by.right().fan(), by.rear().fan(), by.aside()
+                    .fan());
             default -> List.of();
         };
     }
@@ -298,7 +309,8 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
 
     @Override
     public double followed() {
-        return (5 - sheet().least().along() + sheet().most().up()) * CM;
+        return Math.max(5 - sheet().least().along() + sheet().most().up(), 1.1 * (sheet().most().along() - sheet().least()
+                .along())) * CM;
     }
 
     @Override

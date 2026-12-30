@@ -55,6 +55,8 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
     /** Within this of its spot, and slower than this, it is over it. */
     private static final double OVER = 1.5;
     private static final double STILL = 0.7;
+    /** What gas holds up is over it this near, of how far it reaches. */
+    private static final double FLOATS = 0.09;
     /** How many spots it looks at each step, for one to come down on. */
     private static final int LOOKS = 4;
     /** On its battery it goes no further than this. */
@@ -85,7 +87,7 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
             case GOES, COMES, NEARS -> goes(trip, now);
             case CIRCLES -> circles(trip, now);
             case SETS -> sets(trip, now);
-            case GLIDES -> new Gliding(of).asked(now, over(now), way(trip, now));
+            case GLIDES -> floats(now) ? new Asked() : new Gliding(of).asked(now, over(now), way(trip, now));
             case STANDS -> new Asked();
         }, false);
     }
@@ -122,7 +124,7 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
         return switch (was.leg()) {
             case RISES -> over(now) > OFF ? was.next(Leg.GOES) : was.since() > GIVES_UP ? was.next(Leg.SETS).down(now
                     .nought()) : was;
-            case GOES -> far < SOON + slowing(fast(now)) ? was.next(Leg.COMES) : was;
+            case GOES -> far < SOON + slowing(now) ? was.next(Leg.COMES) : was;
             case COMES -> new Circles().begin(was, now, sees.tops(was.to())) ? was.next(Leg.CIRCLES) : came(was, now);
             case CIRCLES -> new Circles().end(was, now, sees.tops(was.to())) ? was.next(Leg.NEARS) : was;
             case NEARS -> came(was, now);
@@ -133,18 +135,23 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
 
     private Trip came(final Trip was, final Flight now) {
         final double room = new Carries(now).under() > 0 ? ROOM : 1;
-        return off(was, now).length() < room * OVER && fast(now) < room * STILL && was.clearing().found() ?
+        return off(was, now).length() < (floats(now) ? FLOATS * reach : room * OVER) && fast(now) < room * STILL && was.clearing().found() ?
                 was.next(Leg.SETS) : was;
     }
 
-    /** How quickly it comes to a spot near it: with a load to be kept from swinging, far more slowly. */
+    /** How quickly it comes to a spot near it: with a load to be kept from swinging, or as heavy to stop as an airship, far more slowly. */
     private double comes(final Flight now) {
-        return new Carries(now).under() > 0 ? COMES * GENTLY : COMES;
+        return new Carries(now).under() > 0 || floats(now) ? COMES * GENTLY : COMES;
+    }
+
+    /** Whether gas holds it up. */
+    private boolean floats(final Flight now) {
+        return new Drifting(of).takes(now);
     }
 
     /** From how far it slows down, going so fast. */
-    private double slowing(final double fast) {
-        return fast * fast / 2 / SLOWS;
+    private double slowing(final Flight now) {
+        return floats(now) ? new Drifting(of).slowing(fast(now)) : fast(now) * fast(now) / 2 / SLOWS;
     }
 
     /** One spot more of its way looked at, and one more of where it is to come down once that is near. */
@@ -194,11 +201,16 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
     private Asked goes(final Trip trip, final Flight now) {
         final double far = off(trip, now).length();
         final double lacks = trip.sweep().high() - now.nought().up();
-        final double fast = Math.min(Math.min(trip.speed(), comes(now) * far), Math.sqrt(2 * SLOWS * far)) *
+        final double fast = Math.min(Math.min(trip.speed(), comes(now) * far), most(now, far)) *
                 Math.clamp(1 - (lacks - SHORT) / TOO_LOW, 0, 1);
         final double sinks = fast(now) < SLOWLY ? Math.min(SINKS, of.sinks()) : of.sinks();
         final double climbs = Math.clamp(RISES * lacks, -sinks, of.climbs());
         return towards(trip, now, fast, climbs);
+    }
+
+    /** How fast it may go so far from where it stops. */
+    private double most(final Flight now, final double far) {
+        return floats(now) ? new Drifting(of).most(far) : Math.sqrt(2 * SLOWS * far);
     }
 
     private Asked circles(final Trip trip, final Flight now) {
@@ -219,6 +231,10 @@ public record Hoverer(Flown of, double reach, Lookout sees) {
 
     /** To go to its spot so {@code fast}, pointing there if that is not near, and to climb so. */
     private Asked towards(final Trip trip, final Flight now, final double fast, final double climbs) {
+        if (floats(now)) {
+            final Spot off = off(trip, now);
+            return new Drifting(of).asked(now, off.times(fast / Math.max(1, off.length())), climbs);
+        }
         final boolean near = off(trip, now).length() < NEAR;
         final Spot ahead = now.ahead();
         final double off = Math.IEEEremainder(way(trip, now) - Math.atan2(ahead.across(), ahead.along()), 2 * Math.PI);

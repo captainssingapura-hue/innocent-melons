@@ -37,7 +37,7 @@ record Rolling(Craft craft, Asked asked) {
 
     /** Whether it is to roll. */
     boolean rolls(final Supply supply) {
-        return !craft.legs().isEmpty() && asked.climbs() <= 0 && (asked.ahead() != 0 || asked.turns() != 0) && supply
+        return !craft.legs().isEmpty() && !(craft.by() instanceof MovedBy.Floating) && asked.climbs() <= 0 && (asked.ahead() != 0 || asked.turns() != 0) && supply
                 .steady() > 0;
     }
 

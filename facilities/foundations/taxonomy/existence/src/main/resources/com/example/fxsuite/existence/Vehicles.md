@@ -118,3 +118,8 @@ lifting harder than the other turns it about, and so, going fast, do its rudders
 
 Wings that lift it as long as it goes fast enough, propellers that pull it along, and a tail that keeps it pointing; what is
 hinged to those turns it. It takes off and lands on wheels.
+
+## Airship
+
+A large bag of gas lighter than the air, which holds up nearly all of it; its propellers swivel to hold the rest and to
+take it along, and fins keep it pointing. In a wind it can stay where it is only with its nose to that.

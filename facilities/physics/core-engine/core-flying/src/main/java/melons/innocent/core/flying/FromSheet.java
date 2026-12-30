@@ -3,6 +3,7 @@ package melons.innocent.core.flying;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import melons.innocent.core.air.Blades;
 import melons.innocent.core.air.Disc;
@@ -38,6 +39,8 @@ public record FromSheet(Sheet sheet, Power power) {
     private static final double G = 9.81;
     /** How much of what a box is hard to turn by about its length such a thing is. */
     private static final double ROUND_ITS_LENGTH = 0.85;
+    /** How much of its weight the legs of what gas holds up are made for. */
+    private static final double STANDS = 0.1;
     /** How fast a blade's tip goes as its rotor hovers, about, in metres a second. */
     private static final double TIP = 170;
 
@@ -56,6 +59,7 @@ public record FromSheet(Sheet sheet, Power power) {
             case Carried.ByCoaxial by -> stacked(by, middle);
             case Carried.ByRotors by -> swivelled(by, middle);
             case Carried.OnWings by -> winged(by, middle);
+            case Carried.ByGas by -> floating(by, middle);
             default -> throw new IllegalArgumentException("it does not fly by anything there is an engine for");
         };
     }
@@ -130,6 +134,20 @@ public record FromSheet(Sheet sheet, Power power) {
                                 by.hub(), wings, lifts(wings)), by.flown(), new Nimble(0.35, 1.6, 1.5, 1.1), by.fed()
                                         .limit(), power.drag(), Math.max(reach(middle), right.fan().at().across()
                                                 + right.fan().reach()), sprung(by.legs(), middle));
+    }
+
+    /** What gas holds up, slowest of all in everything, and with little of its weight on its legs. */
+    private Craft floating(final Carried.ByGas by, final Spot middle) {
+        final Wings fins = new WingsFromSheet(by.fins(), List.of(), middle).wings();
+        final MovedBy.Floating moved = new MovedBy.Floating(new Carried.ByGas(by.bag().from(middle), from(by.left(),
+                middle), from(by.right(), middle), from(by.rear(), middle), from(by.aside(), middle), by.up(), by
+                        .down(), by.fins(), by.flown(), by.fed(), by.legs()), 0, 0, fins, lifts(fins));
+        final List<Fan> fans = moved.propellers().stream().map(Feathered::fan).toList();
+        return new Craft(sheet.weight().mass(), middle, turning(Stream.of(by.left(), by.right(), by.rear(), by.aside())
+                .map(Feathered::fan).toList(), Set.of(Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(rolls(by
+                        .legs()), middle), fans, moved, by.flown(), new Nimble(0.25, 0.35, 0.3, 0.5), by.fed().limit(),
+                power.drag(), reach(middle), new LegsFromSheet(by.legs(), STANDS * sheet.weight().mass() * G, middle)
+                        .sprung());
     }
 
     /** How much harder they lift for each radian the air comes at them steeper, for each newton a square metre of its

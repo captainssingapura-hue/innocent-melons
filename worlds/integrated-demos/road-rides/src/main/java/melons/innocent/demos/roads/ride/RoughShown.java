@@ -78,6 +78,9 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
     record Aired(Flight before, Flight now, List<Hung> hung, double blend) {
 
 
+        /** How far from its hub a propeller that swivels about that is seen to, in metres. */
+        private static final double ASIDE = 0.2;
+
         RoughShown shown() {
             final Blend on = new Blend(blend);
             final Turn turned = on.turned(before.moves().turned(), now.moves().turned());
@@ -98,14 +101,24 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
                             .flatMap(one -> slung(one, on, on.vec(middle.plus(turned.turned(one.hook()))))));
         }
 
-        /** Its {@code k}th rotor as it is drawn: one on a pod, as that stands up. */
+        /** Its {@code k}th rotor as it is drawn: one on a pod, as that stands up, and an airship's ahead. */
         private Fan standing(final int k) {
-            return now.craft().by() instanceof MovedBy.Swivelled by ? (k == 0 ? by.left() : by.right()).fan() : now
-                    .craft().fans().get(k);
+            return switch (now.craft().by()) {
+                case MovedBy.Swivelled by -> (k == 0 ? by.left() : by.right()).fan();
+                case MovedBy.Floating by -> by.ahead().get(k).fan();
+                default -> now.craft().fans().get(k);
+            };
         }
 
         /** The pod that one is on, if it is on any: turned ahead from standing up, about the way across. */
         private Optional<Fanned> pod(final int k, final Blend on) {
+            if (now.craft().by() instanceof MovedBy.Floating by && before.craft().by() instanceof MovedBy.Floating was
+                    && k < by.swivels()) {
+                // about its own hub, so about any place on the line across through that: a little to one side
+                final Spot hub = standing(k).at().plus(new Spot(standing(k).at().across() > 0 ? -ASIDE : ASIDE, 0, 0));
+                return Optional.of(new Fanned(on.vec(hub.plus(now.craft().middle())), new Spot(1, 0, 0), -on.on(was.up(
+                        k), by.up(k)), 0));
+            }
             return now.craft().by() instanceof MovedBy.Swivelled by && before.craft().by() instanceof MovedBy.Swivelled
                     was ? Optional.of(new Fanned(on.vec(new Spot(standing(k).at().across(), by.pivot().up(), by.pivot()
                             .along()).plus(now.craft().middle())), new Spot(1, 0, 0), Math.PI / 2 - on.on(was.up(), by

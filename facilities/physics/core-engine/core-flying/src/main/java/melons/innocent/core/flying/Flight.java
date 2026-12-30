@@ -140,6 +140,7 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
             case MovedBy.Stacked stacked -> crosses(k);
             case MovedBy.Swivelled swivelled -> meets(k);
             case MovedBy.Winged winged -> 0;
+            case MovedBy.Floating floating -> 0;
         };
     }
 

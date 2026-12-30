@@ -198,7 +198,7 @@ class UsualVehicleTest {
         final List<UsualVehicle> all = new ArrayList<>(kinds.keySet().stream().map(UsualVehicle::new).toList());
         List.of(Design.values()).forEach(design -> all.add(new UsualVehicle(design.proxy())));
         List.of(new Vehicles.Helicopter(), new Vehicles.TandemHelicopter(), new Vehicles.CoaxialHelicopter(), new
-                Vehicles.Aeroplane(), new Vehicles.TiltRotor()).forEach(kind -> all.add(new UsualVehicle(kind)));
+                Vehicles.Aeroplane(), new Vehicles.TiltRotor(), new Vehicles.Airship()).forEach(kind -> all.add(new UsualVehicle(kind)));
         int ridden = 0;
         for (final UsualVehicle one : all) {
             final List<Vec3> drawn = one.parts().shapes().values().stream().filter(shape -> shape.sort() == Shape.Sort
@@ -210,7 +210,7 @@ class UsualVehicleTest {
                 ridden++;
             }
         }
-        assertEquals(13, ridden);
+        assertEquals(14, ridden);
     }
 
     @Test

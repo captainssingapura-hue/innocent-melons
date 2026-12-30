@@ -64,6 +64,8 @@ public enum Machine {
     /** What flies on two rotors on pods, which stand up to lift it and are turned ahead to pull it on its wings. */
     TILTROTOR("A tiltrotor, its rotors on pods that turn", false,
             "tiltrotor"),
+    /** What gas holds up, and propellers that swivel take along. */
+    AIRSHIP("An airship", false, "airship"),
     /** An aeroplane for short strips, one propeller before it, flown by its own system or by hand. */
     PORTER("A Turbo Porter aeroplane", false, "porter"),
     /** One with an engine on each wing, which flies on with one. */

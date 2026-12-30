@@ -57,7 +57,8 @@ record FlightReadout() {
                 LETTER, now.stands() || !scrapes ? light : amber);
         final String from = view.said().toUpperCase(Locale.ROOT);
         over.text(pass, from, over.aspect() - 0.06 - over.wide(from, LETTER), foot, LETTER, light);
-        final String keys = keys(pad ? STICKS : KEYS, !(now.craft().by() instanceof MovedBy.Swivelled));
+        final String keys = keys(pad ? STICKS : KEYS, !(now.craft().by() instanceof MovedBy.Swivelled
+                || now.craft().by() instanceof MovedBy.Floating));
         over.text(pass, keys, -over.wide(keys, LETTER * 0.8) / 2, 0.92, LETTER * 0.8, light.times(0.7));
     }
 
