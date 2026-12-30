@@ -13,18 +13,24 @@ import java.util.Optional;
  *
  * @param kind   which kind of vehicle it is
  * @param sheet  its sheet, the weight of its engine in it
- * @param engine its engine with the gears behind it, and where that sits
+ * @param engine its engine with the gears behind it, and where that sits; nothing, where its sheet says all there is to
+ *               what turns its rotors
  * @param eyes   its driver's eyes, in metres from the vehicle's nought
  */
-public record Proxy(Leaf<?> kind, Sheet sheet, InIt engine, Spot eyes) {
+public record Proxy(Leaf<?> kind, Sheet sheet, Optional<InIt> engine, Spot eyes) {
 
-    /** What is usual of {@code kind}; refused, of what no engine drives by its wheels. */
+    /** One with that engine. */
+    public Proxy(final Leaf<?> kind, final Sheet sheet, final InIt engine, final Spot eyes) {
+        this(kind, sheet, Optional.of(engine), eyes);
+    }
+
+    /** What is usual of {@code kind}; refused, of what nobody sits in to drive or fly it. */
     public Proxy(final Leaf<?> kind) {
-        this(kind, new Sheets().of(kind), new Engines().of(kind).orElseThrow(), new Seats().of(kind).orElseThrow());
+        this(kind, new Sheets().of(kind), new Engines().of(kind), new Seats().of(kind).orElseThrow());
     }
 
     /** Its mock. */
     public Mock mock() {
-        return new Mock(kind, sheet, Optional.of(engine));
+        return new Mock(kind, sheet, engine);
     }
 }

@@ -7,7 +7,9 @@ import com.example.fxsuite.vulkan.render.Overlay;
 import melons.innocent.core.driving.Going;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Flying;
+import melons.innocent.core.flying.Supply;
 import melons.innocent.core.flying.Switched;
+import melons.innocent.core.flying.Turbines;
 import melons.innocent.core.flying.Why;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.offroad.Asked;
@@ -57,15 +59,25 @@ record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Why why) implem
     /** Set down, its battery and its tank are full again. */
     @Override
     public Aloft set(final Rough there) {
-        return new Aloft(hand, there, new Flight(now.craft(), there.moves(), now.spins().stream().map(spin ->
-                new melons.innocent.core.flying.Spin()).toList(), new Generating(fed().motor(), fed().by()), new
-                        melons.innocent.core.flying.Asked(), true, 0, 0,
-                there.gravity(), there.round()), new AirKeys(), why);
+        return new Aloft(hand, there, now.set(there.moves(), full(), there.gravity(), there.round()), new AirKeys(),
+                why);
     }
 
-    /** What its motors are fed by. */
-    private Generating fed() {
-        return (Generating) now.supply();
+    private Supply full() {
+        return switch (now.supply()) {
+            case Generating generating -> new Generating(generating.motor(), generating.by());
+            case Turbines turbines -> new Turbines(turbines.by());
+            default -> now.supply();
+        };
+    }
+
+    /** What its rotors have their power from, in words. */
+    private Fuelled fed() {
+        return new Fuelled.Of(now.supply()).said();
+    }
+
+    private Rotored turning() {
+        return now.supply() instanceof Generating generating ? new Generated(generating, now) : new Shafted(now);
     }
 
     @Override
@@ -78,7 +90,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Why why) implem
     public Running running() {
         final Spot ahead = now.ahead();
         return new Running(new Going(now.nought().times(CM), Math.toDegrees(Math.atan2(ahead.across(), ahead.along())),
-                now.moves().goes().length() * CM, 0), new Generated(fed(), now));
+                now.moves().goes().length() * CM, 0), turning());
     }
 
     @Override
@@ -115,8 +127,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Why why) implem
                 .moves().goes().up()),
                 String.format(Locale.ROOT, "Rotors at %.0f rpm, taking %.0f of %.0f kW", now.rpm(), now.watts() / 1_000,
                         now.craft().watts() / 1_000),
-                now.stands() ? "Standing" : "Flying", new Fed(fed()).engine(), new Fed(fed()).battery(), new Fed(fed())
-                        .petrol());
+                now.stands() ? "Standing" : "Flying", fed().engine(), fed().battery(), fed().petrol());
     }
 
     @Override
@@ -125,7 +136,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Why why) implem
         return String.format(Locale.ROOT, "at %.1f %.1f %.1f  %5.1f km/h  up %+5.1f m/s  leans %3.0f  rotors %4.0f rpm"
                 + "  %3.0f kW  %s; %s  %s", at.across(), at.up(), at.along(), now.moves().goes().length() * 3.6,
                         now.moves() .goes().up(), Math.toDegrees(Math.acos(Math.clamp(now.over().up(), -1, 1))),
-                                now.rpm(), now .watts() / 1_000, new Fed(fed()).engine(), new Fed(fed()).battery(),
+                                now.rpm(), now .watts() / 1_000, fed().engine(), fed().battery(),
                                         why);
     }
 }

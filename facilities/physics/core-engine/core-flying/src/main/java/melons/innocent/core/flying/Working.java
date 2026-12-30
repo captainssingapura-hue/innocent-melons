@@ -1,6 +1,5 @@
 package melons.innocent.core.flying;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import melons.innocent.core.free.Body;
@@ -23,9 +22,9 @@ final class Working {
     private final Flight before;
     private final Asked asked;
     private final double high;
-    private final Computer computer;
+    private final Kept kept;
     private final Body body;
-    private final List<Turning> fans = new ArrayList<>();
+    private final Lifting lifting;
     private final Scraping scraping;
     private final boolean under;
     private boolean stands;
@@ -34,22 +33,20 @@ final class Working {
 
     /**
      * As {@code before} left it, told {@code asked}, so {@code high} over what is under it; {@code met} by all
-     * that.
+     * that, for {@code seconds}.
      */
-    Working(final Flight before, final Asked asked, final double high, final List<Met> met) {
+    Working(final Flight before, final Asked asked, final double high, final List<Met> met, final double seconds) {
         this.before = before;
         this.asked = asked;
         this.high = high;
         this.supply = before.supply();
-        this.computer = new Computer(before.craft(), before.gravity(), before.craft().sustains(Math.min(before.craft()
-                .watts(), supply.steady())) / before.craft().mass());
         this.body = new Body(before.craft().mass(), before.craft().turning(), before.moves());
-        for (int k = 0; k < before.spins().size(); k++) {
-            fans.add(new Turning(before.craft().fans().get(k), before.craft().disc(k), before.spins().get(k)));
-        }
+        this.lifting = before.craft().lifting(body, before.spins(), high, before.gravity());
         this.scraping = new Scraping(met);
         this.under = met.stream().anyMatch(one -> one.out().up() > UNDER);
         this.stands = before.stands() && asked.climbs() <= 0;
+        this.kept = stands ? new Kept() : before.helped().keeps(new Moment(before.craft(), before.moves(),
+                before.kept(), high, before.gravity()), asked, seconds);
     }
 
     Body body() {
@@ -79,31 +76,29 @@ final class Working {
 
     /** Its rotors turned as its computer wants them, as far as there is power for that. */
     private void lifted(final double seconds) {
-        final Computer.Wants wants = computer.wants(body, asked, high);
-        double takes = 0;
-        for (int k = 0; k < fans.size(); k++) {
-            fans.get(k).begun(body, stands ? 0 : before.craft().shares().get(k).of(wants.lifts(), wants.turns()));
-            takes += fans.get(k).takes();
-        }
+        final Computer.Wants wants = new Computer(before.helped(), lifting, supply).wants(body, new Moment(before
+                .craft(), body.moves(), kept, high, before.gravity()), asked);
+        final double takes = lifting.begun(body, wants, stands, seconds);
         final double share = Math.min(1, Math.min(before.craft().watts(), supply.most()) / Math.max(1, takes));
-        fans.forEach(fan -> fan.turned(body, share, seconds));
+        lifting.turned(body, share, seconds);
         watts = takes * share;
         supply = supply.given(watts, seconds);
     }
 
     /** How hard its rotors lift together, in newtons. */
     double lifts() {
-        return fans.stream().mapToDouble(fan -> fan.spin().lifts()).sum();
+        return lifting.spins().stream().mapToDouble(Spin::lifts).sum();
     }
 
     private boolean still() {
-        return body.goes().length() < STILL && body.spins().length() < STILL && fans.stream().allMatch(fan -> fan.spin()
-                .turns() == 0) && asked.equals(before.asked());
+        return body.goes().length() < STILL && body.spins().length() < STILL && lifting.spins().stream().allMatch(spin
+                -> spin .turns() == 0) && asked.equals(before.asked());
     }
 
     /** It as it is now. */
     Flight done() {
-        return new Flight(before.craft(), body.moves(), fans.stream().map(Turning::spin).toList(), supply, asked,
-                stands, still() ? before.still() + 1 : 0, watts, before.gravity(), before.round());
+        return new Flight(before.craft(), body.moves(), lifting.spins(), supply, asked,
+                stands, still() ? before.still() + 1 : 0, watts, before.gravity(), before.round(),
+                before.helped(), kept);
     }
 }

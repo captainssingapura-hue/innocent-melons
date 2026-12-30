@@ -5,7 +5,6 @@ import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Why;
-import melons.innocent.vehicles.driven.Generating;
 
 import java.util.Locale;
 
@@ -23,10 +22,10 @@ record FlightReadout() {
             + "  R UPRIGHT  N NEAREST SPOT  B START  V VIEW  C AHEAD";
 
     /**
-     * It, by {@code pass} over {@code over}, of {@code now}, fed by {@code by}, so {@code high} over what is under it,
-     * in metres.
+     * It, by {@code pass} over {@code over}, of {@code now}, its power from {@code fed}, so {@code high} over what is
+     * under it, in metres.
      */
-    void drawn(final Pass pass, final Overlay.Over over, final Flight now, final Generating by,
+    void drawn(final Pass pass, final Overlay.Over over, final Flight now, final Fuelled fed,
                final Why why, final View view, final double high) {
         final Vec3 light = new Vec3(0.92, 0.95, 0.97);
         final Vec3 amber = new Vec3(1, 0.72, 0.2);
@@ -40,8 +39,7 @@ record FlightReadout() {
         final double share = now.watts() / now.craft().watts();
         over.text(pass, String.format(Locale.ROOT, "ROTORS %4.0f RPM  %3.0f KW", now.rpm(), now.watts() / 1_000), left,
                 foot + 4 * LINE, LETTER, share > 0.97 ? amber : light);
-        final Fed fed = new Fed(by);
-        over.text(pass, fed.engine().toUpperCase(Locale.ROOT), left, foot + 3 * LINE, LETTER, by.runs() ? light :
+        over.text(pass, fed.engine().toUpperCase(Locale.ROOT), left, foot + 3 * LINE, LETTER, fed.runs() ? light :
                 amber);
         over.text(pass, fed.battery().toUpperCase(Locale.ROOT), left, foot + 2 * LINE, LETTER, fed.fails() ? amber
                 : light);

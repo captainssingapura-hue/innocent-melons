@@ -54,7 +54,9 @@ public enum Machine {
     /** What rolls on three wheels, and flies. */
     GYROPLANE("A light gyroplane", false, "gyroplane"),
     /** What stands in the air on four rotors, and rolls on nothing. */
-    QUADROTOR("A manned quadrotor", false, "quadrotor");
+    QUADROTOR("A manned quadrotor", false, "quadrotor"),
+    /** What flies on one large rotor and stands on three wheels, its brakes on. */
+    HELICOPTER("A Black Hawk helicopter", false, "helicopter");
 
     private final String called;
     private final boolean roads;

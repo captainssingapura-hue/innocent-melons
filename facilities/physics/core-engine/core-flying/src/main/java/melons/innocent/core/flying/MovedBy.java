@@ -1,0 +1,40 @@
+package melons.innocent.core.flying;
+
+import java.util.List;
+
+import melons.innocent.core.vehicles.Feathered;
+import melons.innocent.core.vehicles.Fin;
+import melons.innocent.core.vehicles.Hub;
+
+/** What moves an aircraft through the air, as its engine goes by it: from its middle of mass. */
+public sealed interface MovedBy {
+
+    /**
+     * Rotors with fixed blades, each turned faster or slower.
+     *
+     * @param shares how what is wanted of all is shared among them
+     * @param hovers how much power they take standing in the air, for each newton to the power of one and a half
+     */
+    record Speeds(List<Share> shares, double hovers) implements MovedBy {
+
+        public Speeds {
+            shares = List.copyOf(shares);
+        }
+    }
+
+    /**
+     * A large rotor that is tilted, and a small one at the tail, each at its own speed, their blades turned up and
+     * down.
+     *
+     * @param main the large one
+     * @param hub  what its blades are held by
+     * @param tail the small one
+     * @param fins what keeps it pointing as it goes
+     */
+    record Tilting(Feathered main, Hub hub, Feathered tail, List<Fin> fins) implements MovedBy {
+
+        public Tilting {
+            fins = List.copyOf(fins);
+        }
+    }
+}

@@ -98,3 +98,8 @@ A rotor no engine turns in the air, but the air it is pushed through; it rolls o
 
 Four rotors or more that neither tilt nor lean, each turned faster or slower to lift it, keep it upright and take it
 along.
+
+## Helicopter
+
+A large rotor over it, turned at one speed, its blades turned up to lift it and its disc tilted to take it along; and a
+small one at its tail against its being turned round by the other.

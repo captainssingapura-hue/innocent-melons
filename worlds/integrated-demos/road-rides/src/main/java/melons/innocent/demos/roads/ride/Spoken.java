@@ -22,7 +22,7 @@ record Spoken(Drive drive) {
 
     /** What its rotors' voices are, each in its place; nothing, where it has none. */
     List<RotorFacts> rotors() {
-        return drive instanceof Generated generated ? generated.rotors() : List.of();
+        return drive instanceof Rotored rotored ? rotored.rotors() : List.of();
     }
 
     /** What its engine's voice is told. */
@@ -30,8 +30,8 @@ record Spoken(Drive drive) {
         if (drive instanceof WheelsTurned turned) {
             return turned.said();
         }
-        if (drive instanceof Generated generated) {
-            return generated.said();
+        if (drive instanceof Rotored rotored) {
+            return rotored.said();
         }
         if (drive instanceof Powered powered) {
             return new EngineSaid(powered.moment().hauled().stood()).facts();

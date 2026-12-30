@@ -92,6 +92,25 @@ public sealed interface Carried {
     }
 
     /**
+     * A large rotor over it, tilted the way it is to go, and a small one at its tail that keeps it from being turned
+     * round by that: a helicopter of the usual sort. It stands on whatever of it is lowest, its brakes on.
+     *
+     * @param main  the large one
+     * @param hub   what that one's blades are held by
+     * @param tail  the small one, which turns so much for each turn of the large one
+     * @param fins  what keeps it pointing as it goes
+     * @param flown how it is flown
+     * @param fed   what turns both
+     */
+    record ByMainAndTail(Feathered main, Hub hub, Feathered tail, List<Fin> fins, Flown flown, Turbine fed)
+            implements Carried {
+
+        public ByMainAndTail {
+            fins = List.copyOf(fins);
+        }
+    }
+
+    /**
      * Rotors that neither tilt nor lean, each turned faster or slower to keep it upright. It stands on whatever of it
      * is lowest, and does not go along the ground.
      *

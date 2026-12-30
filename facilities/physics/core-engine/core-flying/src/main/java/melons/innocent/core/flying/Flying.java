@@ -48,11 +48,14 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
     @Override
     public Explained<Machine, Flight, Why> simulated(final Flight was, final Tick tick,
                                                      final List<? extends Event<Machine>> events) {
-        final Flight before = events.stream().filter(Switched.class::isInstance).map(Switched.class::cast).findFirst()
+        final Flight fed = events.stream().filter(Switched.class::isInstance).map(Switched.class::cast).findFirst()
                 .map(told -> was.fed(was.supply().switched(told.on()))).orElse(was);
+        final Flight before = events.stream().filter(Helped.class::isInstance).map(Helped.class::cast).findFirst()
+                .filter(told -> !told.equals(fed.helped())).map(fed::helped).orElse(fed);
         final Asked asked = events.stream().filter(Asked.class::isInstance).map(Asked.class::cast).findFirst()
                 .orElseGet(Asked::new);
-        if (before.still() > RESTS * tick.rate() && asked.equals(before.asked())) {
+        if (before.still() > RESTS * tick.rate() && asked.equals(before.asked()) &&
+                before.craft().rests(before.supply())) {
             // its engine runs on all the same, and charges what is to be charged
             return new Explained<>(before.fed(before.supply().given(0, tick.seconds())), explaining.on() ? new
                     Why.Worked(0, 0, 0, true) : Why.Unsaid.UNSAID);
@@ -69,8 +72,9 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
 
     /** How high what it stands on is over what is under it, as far as it looks. */
     private double high(final Flight before) {
-        return before.round().near(before.nought(), LOOKS).stream().filter(near -> near.out().up() > LEVEL).mapToDouble(
-                near -> Math.max(0, near.far())).min().orElse(LOOKS);
+        final double looks = asks(before.craft().reach());
+        return before.round().near(before.nought(), looks).stream().filter(near -> near.out().up() > LEVEL).mapToDouble(
+                near -> Math.max(0, near.far())).min().orElse(looks);
     }
 
     /** Whether it, gone the way worked out, would come to more than it had {@code met}, which is added. */
@@ -84,7 +88,7 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
     private Working worked(final Flight before, final Asked asked, final double high, final List<Met> met,
                            final double seconds) {
         final int steps = (int) Math.ceil(seconds / SMALL - 1e-9);
-        final Working working = new Working(before, asked, high, met);
+        final Working working = new Working(before, asked, high, met, seconds);
         for (int step = 0; step < steps; step++) {
             working.step(seconds / steps);
         }

@@ -17,10 +17,6 @@ final class Turning {
     private static final double HOVERS = 170;
     /** How much faster or slower it is wanted at once than it turns, as a share. */
     private static final double MORE = 2;
-    /** How much of its lift it loses coming down as fast as its own wash, and from what share of that on till what. */
-    private static final double LOSES = 0.45;
-    private static final double FROM = 0.5;
-    private static final double TILL = 1.6;
 
     private final Fan fan;
     private final Disc disc;
@@ -46,7 +42,7 @@ final class Turning {
         hub = body.out(fan.at());
         faces = body.way(fan.faces());
         goes = body.goes(hub);
-        lift = washed(disc.lift(goes, faces, spin.turns()));
+        lift = new Wash(fan.reach()).left(disc.lift(goes, faces, spin.turns()), goes, faces);
         if (wanted <= 0 && spin.turns() < SLOW) {
             // let be, it is stopped, and does not turn slower and slower for ever
             wrings = -STOPS;
@@ -76,22 +72,5 @@ final class Turning {
         final double held = spin.turns() == 0 && turns == 0 ? 0 : by;
         body.wrung(faces.times(-fan.way() * held));
         spin = new Spin(turns, spin.round() + turns * seconds, lift.lifts());
-    }
-
-    /**
-     * What is left of what it lifts with, coming down into what it has blown down itself: the air goes round and round
-     * through its tips there, and out of it again going fast enough, or aside.
-     */
-    private Disc.Lift washed(final Disc.Lift clear) {
-        final double blows = Math.sqrt(Math.max(1, clear.lifts()) / (2 * Craft.AIR * Math.PI * fan.reach() * fan
-                .reach()));
-        final double sinks = -goes.dot(faces) / blows;
-        if (sinks <= FROM || sinks >= TILL) {
-            return clear;
-        }
-        final double aside = goes.minus(faces.times(goes.dot(faces))).length() / blows;
-        final double in = Math.sin(Math.PI * (sinks - FROM) / (TILL - FROM));
-        final double left = 1 - LOSES * in * Math.max(0, 1 - aside);
-        return new Disc.Lift(clear.lifts() * left, clear.holds(), clear.wrung());
     }
 }

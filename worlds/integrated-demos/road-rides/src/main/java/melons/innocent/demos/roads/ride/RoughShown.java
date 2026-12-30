@@ -44,9 +44,10 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
      * A rotor made fast to it.
      *
      * @param hub   where its middle is, from the aircraft's own nought, in centimetres
-     * @param round how far round it is, to the right as it is more
+     * @param faces which way it faces, one long, as the aircraft has it
+     * @param round how far round that it is, to the right as it is more
      */
-    record Fanned(Vec3 hub, double round) {
+    record Fanned(Vec3 hub, Spot faces, double round) {
     }
 
     /** One with none of those. */
@@ -65,8 +66,8 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
             final List<Fanned> fans = new ArrayList<>();
             for (int k = 0; k < now.spins().size(); k++) {
                 final Fan fan = now.craft().fans().get(k);
-                fans.add(new Fanned(on.vec(fan.at().plus(now.craft().middle())), fan.way() * on.on(before.spins().get(k)
-                        .round(), now.spins().get(k).round())));
+                fans.add(new Fanned(on.vec(fan.at().plus(now.craft().middle())), fan.faces(), fan.way() *
+                        on.on(before.spins().get(k) .round(), now.spins().get(k).round())));
             }
             return new RoughShown(on.vec(middle.minus(turned.turned(now.craft().middle()))), on.vec(middle), turned,
                     List.of(), 0, Optional.empty(), Optional.empty(), fans);

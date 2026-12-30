@@ -42,6 +42,7 @@ public record Sheets() {
             case Vehicles.TiltRotor rotors -> new Elsewhere().tiltRotor();
             case Vehicles.Gyroplane gyroplane -> new Aloft().gyroplane();
             case Vehicles.Multicopter multicopter -> new Hovering().quadrotor();
+            case Vehicles.Helicopter helicopter -> new MainRotored().helicopter();
             default -> throw new IllegalArgumentException(kind.title() + " is no kind of vehicle");
         };
     }

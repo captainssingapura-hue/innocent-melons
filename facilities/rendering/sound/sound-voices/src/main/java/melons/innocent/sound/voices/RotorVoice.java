@@ -94,11 +94,11 @@ public final class RotorVoice implements Voice<RotorFacts, RotorState> {
             final double noise = chance.signed(tick.count(), i, 0);
             final double air = low.band(noise, memory, LOW) + 0.6 * high.band(noise, memory, HIGH);
             final double passing = TURN * spec.blades() * round;
-            samples[i] = BEAT * pushes * tips * (1 + past / SIDE) * (1 + UNLIKE * StrictMath.sin(TURN * round))
+            samples[i] = (BEAT * pushes * tips * (1 + past / SIDE) * (1 + UNLIKE * StrictMath.sin(TURN * round))
                     * beat(passing)
                     + RUSH * tips * tips * tips * Math.sqrt(spec.reach() * spec.wide())
                             * (0.65 + 0.35 * StrictMath.cos(passing)) * air
-                    + SINGS * pushes * sung(round);
+                    + SINGS * pushes * sung(round)) / spec.far();
         }
         return new Sounded<>(new RotorState(round, memory), new Block(samples));
     }

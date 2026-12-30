@@ -22,9 +22,12 @@ import melons.innocent.core.step.Situated;
  * @param watts   how much power its motors took in the last tick
  * @param gravity how hard the world pulls, in metres a second each second
  * @param round   what is round it
+ * @param helped  how much is done for whoever flies it
+ * @param kept    what is kept in mind for that
  */
 public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, Asked asked, boolean stands, int still,
-                     double watts, double gravity, Round round) implements Situated<Machine> {
+                     double watts, double gravity, Round round, Helped helped, Kept kept)
+        implements Situated<Machine> {
 
     public Flight {
         spins = List.copyOf(spins);
@@ -32,18 +35,28 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
 
     /** One set down: its own nought at {@code at}, turned so, its rotors standing, with power without end. */
     public Flight(final Craft craft, final Spot at, final Turn turned, final double gravity, final Round round) {
-        this(craft, new Moves(at.plus(turned.turned(craft.middle())), turned), craft.fans().stream().map(fan ->
-                new Spin()).toList(), new Supply.Unending(craft.watts()), new Asked(), true, 0, 0, gravity, round);
+        this(craft, new Moves(at.plus(turned.turned(craft.middle())), turned), craft.set(), new Supply.Unending(craft
+                .watts()), new Asked(), true, 0, 0, gravity, round, new Helped(), new Kept());
+    }
+
+    /** It set down anew as {@code there} says, with its power from {@code full}. */
+    public Flight set(final Moves there, final Supply full, final double pull, final Round other) {
+        return new Flight(craft, there, craft.set(), full, new Asked(), true, 0, 0, pull, other, helped, new Kept());
     }
 
     /** The same with that round it. */
     public Flight in(final Round other) {
-        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, other);
+        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, other, helped, kept);
     }
 
     /** The same with its power from {@code other}. */
     public Flight fed(final Supply other) {
-        return new Flight(craft, moves, spins, other, asked, stands, still, watts, gravity, round);
+        return new Flight(craft, moves, spins, other, asked, stands, still, watts, gravity, round, helped, kept);
+    }
+
+    /** The same with whoever flies it helped so from now on. */
+    public Flight helped(final Helped other) {
+        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, round, other, new Kept());
     }
 
     /** Where its own nought is: on the ground under its middle, when it stands. */
@@ -61,8 +74,9 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
         return moves.turned().turned(new Spot(0, 1, 0));
     }
 
-    /** How fast its rotors turn, one with another, in turns a minute. */
+    /** How fast its rotors turn, one with another, in turns a minute; where one lifts it, that one. */
     public double rpm() {
-        return spins.stream().mapToDouble(Spin::rpm).average().orElse(0);
+        return craft.by() instanceof MovedBy.Tilting ? spins.getFirst().rpm() :
+                spins.stream().mapToDouble(Spin::rpm).average().orElse(0);
     }
 }
