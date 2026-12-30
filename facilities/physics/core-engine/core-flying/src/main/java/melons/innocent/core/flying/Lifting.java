@@ -32,7 +32,7 @@ interface Lifting {
     record Leans(double ahead, double back) {
     }
 
-    Leans leans();
+    Leans leans(Supply supply);
 
     /** What it does this step for what is wanted, or run down, where it {@code stands}: how many watts it takes. */
     double begun(Body body, Computer.Wants wants, boolean stands, double seconds);

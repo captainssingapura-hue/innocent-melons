@@ -65,8 +65,8 @@ final class MainAndTail implements Lifting {
     }
 
     @Override
-    public Leans leans() {
-        return governed().leans(craft, main.goes(), by.main().fan().reach());
+    public Leans leans(final Supply supply) {
+        return governed().leans(craft, supply, main.goes(), by.main().fan().reach());
     }
 
     @Override

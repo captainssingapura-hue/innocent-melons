@@ -22,6 +22,8 @@ final class AirDials {
             "as a game's: triggers up and down"), 0);
     private final Dial hand = new Dial("An aeroplane, by hand", List.of("As suits what flies it",
             "Let go it goes on level", "Let go it stays as it leans", "Its surfaces, no more"), 0);
+    private final Dial hop = new Dial("What stands in the air, by itself", List.of("begun by P: 1 km on", "3 km on",
+            "10 km on", "back to where it began"), 0);
     private final Setting heading = new Setting(new Dial("Its autopilot: heading, degrees", 0, 359, 0),
             Settings.HEADING);
     private final Setting height = new Setting(new Dial("Its autopilot: metres over where it began", 0, 3_000, 300),
@@ -33,7 +35,7 @@ final class AirDials {
     /** With those to land on. */
     AirDials(final Strips strips) {
         this.to = strips.all().isEmpty() ? Optional.empty() : Optional.of(new Setting(new Dial(
-                "An aeroplane's whole flight, by itself", Stream.concat(Stream.of("begun by P, round and back"), strips
+                "A whole flight, by itself", Stream.concat(Stream.of("begun by P"), strips
                         .landed().stream().map(way -> "to " + way.called())).toList(), 0), Settings.TO));
     }
 
@@ -62,8 +64,8 @@ final class AirDials {
 
     /** All of them, in the order they are shown. */
     List<Dial> dials() {
-        return Stream.concat(to.stream().map(one -> one.dial), Stream.of(heading.dial, height.dial, speed.dial, hand,
-                engine, ground, up, round, pad)).toList();
+        return Stream.concat(to.stream().map(one -> one.dial), Stream.of(heading.dial, height.dial, speed.dial, hop,
+                hand, engine, ground, up, round, pad)).toList();
     }
 
     /** What a step holds for them; nothing for what is left as it is to begin with. */
@@ -71,6 +73,9 @@ final class AirDials {
         final List<String> held = new ArrayList<>(new Help(ground.step(), up.step(), round.step()).held());
         if (engine.step() > 0) {
             held.add(engine.step() == 1 ? Aloft.ENGINE_OFF : Aloft.ONE_OFF + (engine.step() - 2));
+        }
+        if (hop.step() > 0) {
+            held.add(Hop.FAR + hop.step());
         }
         if (pad.step() > 0) {
             held.add(AirSticks.GAME);

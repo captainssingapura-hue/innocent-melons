@@ -26,7 +26,7 @@ class FlierTest {
     }
 
     private Flier after(final Flier before, final Set<String> held, final Sticks sticks) {
-        return before.stepped(controls.with(step(held, sticks)), flying, 0.1);
+        return before.stepped(controls.with(step(held, sticks)), flying, new LooksDown(), 0.1);
     }
 
     private void chosen(final String dial, final int option) {

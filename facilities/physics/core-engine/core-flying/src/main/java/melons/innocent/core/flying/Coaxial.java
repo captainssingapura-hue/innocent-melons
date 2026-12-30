@@ -90,8 +90,8 @@ final class Coaxial implements Lifting {
     }
 
     @Override
-    public Leans leans() {
-        return both.leans(craft);
+    public Leans leans(final Supply supply) {
+        return both.leans(craft, supply);
     }
 
     @Override

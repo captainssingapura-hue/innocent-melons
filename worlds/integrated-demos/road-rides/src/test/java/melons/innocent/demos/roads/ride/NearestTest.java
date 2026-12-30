@@ -66,6 +66,17 @@ class NearestTest {
     }
 
     @Test
+    void whatGoesStraightUpIsSetDownWhereNoTreeReachesOverIt() {
+        final Driveable helicopter = new CarAsked().offRoad("helicopter");
+        final SetDown bare = down(helicopter, new Scene(), (x, z) -> 0);
+        final SetDown under = new SetDown(helicopter, new Frame(), false, bare.around(), (x, z) -> 0, (x, z) -> false,
+                List.of(), (x, z) -> Math.hypot(x, z) < 20 * CM ? 15 * CM : 0);
+        assertTrue(off(under.nearest(at(under, 0))) > 26, "its rotor clear of them as well");
+        assertEquals(0, off(new SetDown(quad, new Frame(), false, bare.around(), (x, z) -> 0, (x, z) -> false, List
+                .of(), (x, z) -> 15 * CM).nearest(at(down(quad, new Scene(), (x, z) -> 0), 0))), 1e-6);
+    }
+
+    @Test
     void outOfADitchItIsSetBesideIt() {
         // two metres deep and six wide, its bottom level; the vehicle across it
         final SetDown down = down(quad, new Scene(), (x, z) -> Math.abs(z) < 300 ? -200 : 0);

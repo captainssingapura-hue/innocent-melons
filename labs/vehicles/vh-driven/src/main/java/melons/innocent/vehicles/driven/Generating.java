@@ -80,6 +80,11 @@ public record Generating(Motor motor, Electric by, boolean on, Stood stood, doub
         return by.turns() * Math.max(by.gives() * sags(), runs() ? works() * by.generates() : 0);
     }
 
+    @Override
+    public boolean runs(final int k) {
+        return runs();
+    }
+
     /** Whether its engine runs. */
     public boolean runs() {
         return on && fuel > 0 && stood.engine().fires();

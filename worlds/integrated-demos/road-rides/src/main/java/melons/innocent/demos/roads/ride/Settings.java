@@ -39,6 +39,11 @@ record Settings(Set<String> held) {
         return of(SPEED).isPresent() ? of(SPEED).getAsDouble() / KMH : usual;
     }
 
+    /** Which way it is to point, to the right of the way along, in radians; so, where that is not set. */
+    double way(final double usual) {
+        return of(HEADING).isPresent() ? Math.toRadians(of(HEADING).getAsDouble()) : usual;
+    }
+
     /** Which of the strips it is to land on; none, less than nothing. */
     int to() {
         return (int) of(TO).orElse(-1);

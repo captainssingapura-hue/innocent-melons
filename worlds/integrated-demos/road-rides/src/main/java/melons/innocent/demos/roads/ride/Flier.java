@@ -1,5 +1,8 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.core.onboard.Lookout;
+import melons.innocent.core.motion.Spot;
+import java.util.Optional;
 import java.util.List;
 
 import com.example.fxsuite.vulkan.render.Overlay;
@@ -19,20 +22,41 @@ import melons.innocent.core.driving.Machine;
  * @param sticks what the controller asks
  * @param pad    whether it is flown by that
  * @param helped how much is done for whoever flies it
+ * @param begun  where it was set down
+ * @param strips the strips there are there
+ * @param hop    how it flies by itself, while it does
+ * @param now    how it goes
  */
-record Flier(AirKeys keys, Asked sticks, boolean pad, Helped helped) implements AtControls {
+record Flier(AirKeys keys, Asked sticks, boolean pad, Helped helped, Spot begun, Strips strips, Optional<Hop> hop,
+             Optional<Flight> now) implements AtControls {
 
-    /** By the keys, none held. */
+    /** By the keys, none held; set down where it was {@code begun}, among {@code strips}. */
+    Flier(final Spot begun, final Strips strips) {
+        this(new AirKeys(), new Asked(), false, new Helped(), begun, strips, Optional.empty(), Optional.empty());
+    }
+
+    /** Where there are none. */
     Flier() {
-        this(new AirKeys(), new Asked(), false, new Helped());
+        this(new Spot(0, 0, 0), new Strips());
     }
 
     @Override
-    public Flier stepped(final Step step, final Flight flying, final double seconds) {
+    public Flier stepped(final Step step, final Flight flying, final Lookout lies, final double seconds) {
         final Asked asks = new AirSticks(step).asked();
         final boolean typed = keys.touched(step);
-        final boolean now = !typed && (pad || !asks.equals(new Asked()));
-        return new Flier(keys.stepped(step, seconds), asks, now, new Help(step).helped(now));
+        final boolean padded = !typed && (pad || !asks.equals(new Asked()));
+        final boolean taken = typed || !asks.equals(new Asked());
+        final boolean told = step.pressed().contains(Pilot.GIVEN) || step.pressed().contains(Pilot.GIVES);
+        final Optional<Hop> flies = (taken ? Optional.<Hop>empty() : told ? Optional.of(given(step, flying)) : hop).map(
+                one -> one.stepped(flying, lies, seconds));
+        return new Flier(keys.stepped(step, seconds), asks, padded, flies.isPresent() ? new Helped() : new Help(step)
+                .helped(padded), begun, strips, flies, Optional.ofNullable(flying));
+    }
+
+    /** It told to fly by itself: sent somewhere, or on its way already, down where it is. */
+    private Hop given(final Step step, final Flight flying) {
+        return hop.filter(one -> !one.over()).map(one -> one.down(flying)).orElseGet(() -> new Hop(step, flying, begun,
+                strips));
     }
 
     @Override
@@ -41,16 +65,17 @@ record Flier(AirKeys keys, Asked sticks, boolean pad, Helped helped) implements 
     }
 
     Asked asked() {
-        return pad ? sticks : keys.asked();
+        return hop.map(Hop::asks).orElseGet(() -> pad ? sticks : keys.asked());
     }
 
     @Override
     public void read(final Pass pass, final Overlay.Over over, final Seen seen) {
-        new FlightReadout().drawn(pass, over, seen.now(), seen.fed(), seen.why(), seen.view(), seen.high(), pad);
+        new FlightReadout().drawn(pass, over, seen.now(), seen.fed(), seen.why(), seen.view(), seen.high(), pad,
+                hop.map(one -> one.said(seen.now())).orElse(""));
     }
 
     @Override
     public String said() {
-        return pad ? "Flown by the controller" : "Flown by the keys";
+        return hop.flatMap(one -> now.map(one::said)).orElse(pad ? "Flown by the controller" : "Flown by the keys");
     }
 }

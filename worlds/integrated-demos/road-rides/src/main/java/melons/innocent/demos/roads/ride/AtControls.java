@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.core.onboard.Lookout;
 import java.util.List;
 
 import com.example.fxsuite.vulkan.render.Overlay;
@@ -16,8 +17,8 @@ import melons.innocent.core.flying.Why;
  */
 interface AtControls {
 
-    /** They as a step of {@code seconds} has them, it flying as {@code now}. */
-    AtControls stepped(Step step, Flight now, double seconds);
+    /** They as a step of {@code seconds} has them, it flying as {@code now} over what {@code lies} there. */
+    AtControls stepped(Step step, Flight now, Lookout lies, double seconds);
 
     /** What the engine is told by them. */
     List<Event<Machine>> tells();

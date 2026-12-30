@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.core.onboard.Lookout;
 import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.texture.materials.Materials;
 import melons.innocent.core.air.Air;
@@ -38,15 +39,17 @@ final class Around {
     private final Controls controls;
     private final GroundIs ground;
     private final Winds winds;
+    private final Lookout lies;
 
     /** In {@code scene} as it is each time, on the tyres {@code controls} say, which hold as {@code touching} says. */
     Around(final Supplier<Scene> scene, final Touching touching, final Controls controls, final GroundIs ground) {
-        this(scene, touching, controls, ground, new Winds());
+        this(scene, touching, controls, ground, new Winds(), new LooksDown());
     }
 
-    /** The same, in the air that {@code winds} say. */
+    /** The same, in the air that {@code winds} say, over what {@code lies} there. */
     Around(final Supplier<Scene> scene, final Touching touching, final Controls controls, final GroundIs ground,
-           final Winds winds) {
+           final Winds winds, final Lookout lies) {
+        this.lies = lies;
         this.winds = winds;
         this.scene = scene;
         this.touching = touching;
@@ -56,7 +59,7 @@ final class Around {
 
     /** The same on the tyres that {@code others} say. */
     Around on(final Controls others) {
-        return new Around(scene, touching, others, ground, winds);
+        return new Around(scene, touching, others, ground, winds, lies);
     }
 
     /** {@code now} with all that is round it for its next tick, {@code seconds} long, and round all it draws. */
@@ -73,6 +76,11 @@ final class Around {
     /** What is round whatever goes as {@code moves} says and asks so far round it, in metres, for a tick so long. */
     Round round(final Moves moves, final double reach, final double seconds) {
         return of(moves, reach, nearby(1).getFirst(), seconds);
+    }
+
+    /** What whoever flies by itself sees of it. */
+    Lookout lies() {
+        return lies;
     }
 
     /** The air {@code at} a spot, in metres, at {@code tick}. */

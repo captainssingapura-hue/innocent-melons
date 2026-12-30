@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import com.example.fxsuite.vulkan.flight.Below;
 import com.example.fxsuite.avatar.sim.Clock;
 import com.example.fxsuite.texture.touch.Touches;
 import com.example.fxsuite.vulkan.bench.Place;
@@ -56,10 +57,13 @@ record OverBase(BaseWalk over, Optional<Function<Opened, BiFunction<Card, Laid, 
         final Controls controls = new Controls(garage);
         final GroundIs ground = new GroundIs();
         final Winds winds = new Winds(new Winds.Over(base.natural()::high), base.called().datum() / 100);
-        final Around around = new Around(setting::scene, new Touches().table(), controls, ground, winds);
-        final SetDown there = new SetDown(garage.first(), from, begins == Begins.LYING, around, base.over().apply(
-                new Underneath(setting, NOTHING)), new Wet.Of(base.natural()), base.courses(),
-                new Crowns.Of(base.natural()));
+        final Below below = base.over().apply(new Underneath(setting, NOTHING));
+        final Crowns crowns = new Crowns.Of(base.natural());
+        final Wet wet = new Wet.Of(base.natural());
+        final Around around = new Around(setting::scene, new Touches().table(), controls, ground, winds,
+                new LooksDown(below, crowns, wet));
+        final SetDown there = new SetDown(garage.first(), from, begins == Begins.LYING, around, below, wet, base
+                .courses(), crowns);
         final BiFunction<Card, Laid, Place> placed = placing.map(one -> one.apply(opened)).orElse((card, look) -> with(
                 card, look, new WorksPlace(card, look, opened.composed(), setting, Optional.empty(), Optional.of(base
                         .said()), base.called()).weathered(ground::now), setting));

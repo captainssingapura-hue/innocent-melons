@@ -1,5 +1,6 @@
 package melons.innocent.demos.roads.ride;
 
+import melons.innocent.core.onboard.Lookout;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -57,7 +58,7 @@ record Pilot(Onboard onboard, AirKeys keys, boolean pad, Settings set, double gr
     }
 
     @Override
-    public Pilot stepped(final Step step, final Flight now, final double seconds) {
+    public Pilot stepped(final Step step, final Flight now, final Lookout lies, final double seconds) {
         final AirKeys typed = keys.stepped(step, seconds);
         final Moved sticks = new AirSticks(step).moved();
         final Moved moved = typed.moved().touched() ? typed.moved() : sticks;

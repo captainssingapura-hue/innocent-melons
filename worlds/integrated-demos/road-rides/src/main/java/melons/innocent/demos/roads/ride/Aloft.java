@@ -55,7 +55,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
 
     @Override
     public Aloft stepped(final Step step, final Around around, final Tick tick) {
-        final AtControls next = flier.stepped(step, now, Clock.STEP);
+        final AtControls next = flier.stepped(step, now, around.lies(), Clock.STEP);
         final List<Event<Machine>> told = new ArrayList<>(next.tells());
         told.add(new Switched(!step.held().contains(ENGINE_OFF), IntStream.range(0, MOST).filter(k ->
                 step.held().contains( ONE_OFF + k)).boxed().toList()));

@@ -38,6 +38,12 @@ interface Driveable extends OnItsWheels {
         return new FromSheet(sheet()).build();
     }
 
+    /** How far to every side of its middle it needs the sky open over it, in metres: only what goes straight up does.
+     * */
+    default double open() {
+        return 0;
+    }
+
     /** Its drivetrain, it standing and its engine idling. */
     Drive drive();
 

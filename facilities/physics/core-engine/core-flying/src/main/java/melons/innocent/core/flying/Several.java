@@ -49,7 +49,7 @@ final class Several implements Lifting {
     }
 
     @Override
-    public Leans leans() {
+    public Leans leans(final Supply supply) {
         return new Leans(1, 1);
     }
 

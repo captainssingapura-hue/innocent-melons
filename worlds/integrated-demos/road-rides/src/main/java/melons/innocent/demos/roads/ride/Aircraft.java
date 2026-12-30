@@ -7,6 +7,7 @@ import melons.innocent.core.driving.Drive;
 import melons.innocent.core.driving.Steering;
 import melons.innocent.core.flying.Craft;
 import melons.innocent.core.flying.Flight;
+import melons.innocent.core.flying.MovedBy;
 import melons.innocent.core.flying.Pistons;
 import melons.innocent.core.flying.Supply;
 import melons.innocent.core.flying.Turbines;
@@ -122,6 +123,12 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
         return new MockAtWheels(parts.shapes());
     }
 
+    @Override
+    public double open() {
+        final Craft craft = new melons.innocent.core.flying.FromSheet(sheet()).craft();
+        return craft.by() instanceof MovedBy.Winged ? 0 : craft.reach();
+    }
+
     /**
      * It standing as {@code set}, its rotors stopped; an aeroplane, at the nearest end of a strip, its engine running,
      * or where there is none, in the air over there, flying straight on.
@@ -153,7 +160,8 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
     /** Whoever flies it, set down or begun as {@code set} is. */
     AtControls flier(final Rough set) {
         return sheet().carried() instanceof Carried.OnWings ? new Pilot(flight(set), strips.nearest(set
-                .nought()).map(way -> way.from().up()).orElse(set.nought().up()), strips) : new Flier();
+                .nought()).map(way -> way.from().up()).orElse(set.nought().up()), strips) : new Flier(set.nought(),
+                        strips);
     }
 
     /** What is hinged to it, which is turned as it is flown. */
