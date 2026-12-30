@@ -15,6 +15,7 @@ import melons.innocent.core.step.Situated;
  * @param craft   what it is
  * @param moves   where it is and how it goes
  * @param spins   each of its rotors, in the order its sheet has them
+ * @param supply  what its motors have their power from
  * @param asked   what it was last told
  * @param stands  whether it has come down on something and its motors are let run down
  * @param still   for how many ticks it has stood still, told that
@@ -22,22 +23,27 @@ import melons.innocent.core.step.Situated;
  * @param gravity how hard the world pulls, in metres a second each second
  * @param round   what is round it
  */
-public record Flight(Craft craft, Moves moves, List<Spin> spins, Asked asked, boolean stands, int still, double watts,
-                     double gravity, Round round) implements Situated<Machine> {
+public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, Asked asked, boolean stands, int still,
+                     double watts, double gravity, Round round) implements Situated<Machine> {
 
     public Flight {
         spins = List.copyOf(spins);
     }
 
-    /** One set down: its own nought at {@code at}, turned so, its rotors standing. */
+    /** One set down: its own nought at {@code at}, turned so, its rotors standing, with power without end. */
     public Flight(final Craft craft, final Spot at, final Turn turned, final double gravity, final Round round) {
         this(craft, new Moves(at.plus(turned.turned(craft.middle())), turned), craft.fans().stream().map(fan ->
-                new Spin()).toList(), new Asked(), true, 0, 0, gravity, round);
+                new Spin()).toList(), new Supply.Unending(craft.watts()), new Asked(), true, 0, 0, gravity, round);
     }
 
     /** The same with that round it. */
     public Flight in(final Round other) {
-        return new Flight(craft, moves, spins, asked, stands, still, watts, gravity, other);
+        return new Flight(craft, moves, spins, supply, asked, stands, still, watts, gravity, other);
+    }
+
+    /** The same with its power from {@code other}. */
+    public Flight fed(final Supply other) {
+        return new Flight(craft, moves, spins, other, asked, stands, still, watts, gravity, round);
     }
 
     /** Where its own nought is: on the ground under its middle, when it stands. */

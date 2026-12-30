@@ -95,10 +95,16 @@ public sealed interface Carried {
      * Rotors that neither tilt nor lean, each turned faster or slower to keep it upright. It stands on whatever of it
      * is lowest, and does not go along the ground.
      *
-     * @param fans  them
-     * @param flown how it is flown
+     * @param fans     them
+     * @param flown    how it is flown
+     * @param electric what feeds their motors; nothing, where that is not said
      */
-    record ByFans(List<Fan> fans, Flown flown) implements Carried {
+    record ByFans(List<Fan> fans, Flown flown, Optional<Electric> electric) implements Carried {
+
+        /** Those whose motors are fed as they need. */
+        public ByFans(final List<Fan> fans, final Flown flown) {
+            this(fans, flown, Optional.empty());
+        }
 
         public ByFans {
             fans = List.copyOf(fans);

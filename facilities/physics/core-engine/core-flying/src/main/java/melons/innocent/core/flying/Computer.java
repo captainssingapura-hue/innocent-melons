@@ -11,8 +11,9 @@ import melons.innocent.core.vehicles.Flown;
  *
  * @param craft what it flies
  * @param pull  how hard the world pulls
+ * @param most  how hard its rotors can be counted on to lift, for each kilogram: with less power, less
  */
-record Computer(Craft craft, double pull) {
+record Computer(Craft craft, double pull, double most) {
 
     /** How quickly it comes to go as it is told along the ground, and up and down, a second. */
     private static final double GOES = 0.9;
@@ -39,10 +40,12 @@ record Computer(Craft craft, double pull) {
     Wants wants(final Body body, final Asked asked, final double high) {
         final Spot over = body.way(new Spot(0, 1, 0));
         final Spot hurries = hurries(body, asked, high);
-        final Spot all = new Spot(hurries.across(), Math.max(0, hurries.up() + pull), hurries.along());
+        // what there is goes to holding it up first, and what is left of that to going anywhere
+        final Spot all = new Spot(hurries.across(), Math.clamp(hurries.up() + pull, 0, most), hurries.along());
         final double level = Math.hypot(all.across(), all.along());
-        final double most = Math.tan(craft.flown().leans()) * all.up();
-        final double less = level > most ? most / level : 1;
+        final double leans = Math.min(Math.tan(craft.flown().leans()) * all.up(), Math.sqrt(most * most - all.up()
+                * all.up()));
+        final double less = level > leans ? leans / level : 1;
         final Spot to = new Spot(all.across() * less, Math.max(1e-3, all.up()), all.along() * less);
         final double lifts = craft.mass() * Math.max(0, to.dot(over));
         return new Wants(lifts, turned(body, over, to.unit(), asked.turns() * craft.flown().turns()));

@@ -7,13 +7,14 @@ import com.example.fxsuite.vulkan.render.Overlay;
 import melons.innocent.core.driving.Going;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Flying;
+import melons.innocent.core.flying.Switched;
 import melons.innocent.core.flying.Why;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.offroad.Asked;
-import melons.innocent.core.offroad.Drivetrain;
 import melons.innocent.core.offroad.Rough;
 import melons.innocent.core.step.Explaining;
 import melons.innocent.core.tick.Tick;
+import melons.innocent.vehicles.driven.Generating;
 
 import java.util.List;
 import java.util.Locale;
@@ -29,17 +30,19 @@ import java.util.stream.Collectors;
  * @param stood  it as it was last set down, so
  * @param now    how it flies
  * @param keys   what the keys have come to
- * @param engine what gives it its power, as it is heard
  * @param why    what the engine that moves it worked out
  */
-record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Drivetrain engine, Why why) implements Underway {
+record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Why why) implements Underway {
 
     private static final double CM = 100;
     private static final Set<String> ARROWS = Set.of("UP", "DOWN", "LEFT", "RIGHT");
 
+    /** What a step holds for as long as its engine is not to run. */
+    static final String ENGINE_OFF = "ENGINE-OFF";
+
     /** {@code craft} standing as {@code set}, its rotors stopped. */
     Aloft(final Aircraft craft, final Rough set) {
-        this(new InHand(craft), set, craft.flight(set), new AirKeys(), craft.engine(), Why.Unsaid.UNSAID);
+        this(new InHand(craft), set, craft.flight(set), new AirKeys(), Why.Unsaid.UNSAID);
     }
 
     @Override
@@ -47,19 +50,22 @@ record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Drivetrain engi
         final AirKeys next = keys.stepped(step, Clock.STEP);
         final Flying flying = new Flying(new Explaining(true));
         final var gone = flying.simulated(now.in(around.round(now.moves(), flying.asks(now.craft().reach()), tick
-                .seconds())), tick, List.of(next.asked()));
-        final Flight then = gone.state();
-        // as hard as its motors ask, till there is a generator between the two
-        final double open = then.stands() ? 0 : Math.clamp(then.watts() / then.craft().watts(), 0, 1);
-        return new Aloft(hand, stood, then, next, engine.turned(new Drivetrain.Rims(0, 0, 0, 0, then.craft().mass(), 0),
-                open, tick.seconds()).next(), gone.why());
+                .seconds())), tick, List.of(next.asked(), new Switched(!step.held().contains(ENGINE_OFF))));
+        return new Aloft(hand, stood, gone.state(), next, gone.why());
     }
 
+    /** Set down, its battery and its tank are full again. */
     @Override
     public Aloft set(final Rough there) {
         return new Aloft(hand, there, new Flight(now.craft(), there.moves(), now.spins().stream().map(spin ->
-                new melons.innocent.core.flying.Spin()).toList(), new melons.innocent.core.flying.Asked(), true, 0, 0,
-                there.gravity(), there.round()), new AirKeys(), engine, why);
+                new melons.innocent.core.flying.Spin()).toList(), new Generating(fed().motor(), fed().by()), new
+                        melons.innocent.core.flying.Asked(), true, 0, 0,
+                there.gravity(), there.round()), new AirKeys(), why);
+    }
+
+    /** What its motors are fed by. */
+    private Generating fed() {
+        return (Generating) now.supply();
     }
 
     @Override
@@ -72,7 +78,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Drivetrain engi
     public Running running() {
         final Spot ahead = now.ahead();
         return new Running(new Going(now.nought().times(CM), Math.toDegrees(Math.atan2(ahead.across(), ahead.along())),
-                now.moves().goes().length() * CM, 0), new WheelsTurned(engine));
+                now.moves().goes().length() * CM, 0), new Generated(fed()));
     }
 
     @Override
@@ -100,7 +106,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Drivetrain engi
     @Override
     public void read(final Pass pass, final Overlay.Over over, final View view, final Optional<Laps> laps,
                      final double high) {
-        new FlightReadout().drawn(pass, over, now, why, view, high);
+        new FlightReadout().drawn(pass, over, now, fed(), why, view, high);
     }
 
     @Override
@@ -109,15 +115,17 @@ record Aloft(InHand hand, Rough stood, Flight now, AirKeys keys, Drivetrain engi
                 .moves().goes().up()),
                 String.format(Locale.ROOT, "Rotors at %.0f rpm, taking %.0f of %.0f kW", now.rpm(), now.watts() / 1_000,
                         now.craft().watts() / 1_000),
-                now.stands() ? "Standing" : "Flying");
+                now.stands() ? "Standing" : "Flying", new Fed(fed()).engine(), new Fed(fed()).battery(), new Fed(fed())
+                        .petrol());
     }
 
     @Override
     public String logged() {
         final Spot at = now.nought();
         return String.format(Locale.ROOT, "at %.1f %.1f %.1f  %5.1f km/h  up %+5.1f m/s  leans %3.0f  rotors %4.0f rpm"
-                + "  %3.0f kW  %s", at.across(), at.up(), at.along(), now.moves().goes().length() * 3.6, now.moves()
-                        .goes().up(), Math.toDegrees(Math.acos(Math.clamp(now.over().up(), -1, 1))), now.rpm(), now
-                                .watts() / 1_000, why);
+                + "  %3.0f kW  %s; %s  %s", at.across(), at.up(), at.along(), now.moves().goes().length() * 3.6,
+                        now.moves() .goes().up(), Math.toDegrees(Math.acos(Math.clamp(now.over().up(), -1, 1))),
+                                now.rpm(), now .watts() / 1_000, new Fed(fed()).engine(), new Fed(fed()).battery(),
+                                        why);
     }
 }

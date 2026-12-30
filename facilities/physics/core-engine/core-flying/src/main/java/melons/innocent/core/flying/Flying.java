@@ -46,12 +46,16 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
     }
 
     @Override
-    public Explained<Machine, Flight, Why> simulated(final Flight before, final Tick tick,
+    public Explained<Machine, Flight, Why> simulated(final Flight was, final Tick tick,
                                                      final List<? extends Event<Machine>> events) {
+        final Flight before = events.stream().filter(Switched.class::isInstance).map(Switched.class::cast).findFirst()
+                .map(told -> was.fed(was.supply().switched(told.on()))).orElse(was);
         final Asked asked = events.stream().filter(Asked.class::isInstance).map(Asked.class::cast).findFirst()
                 .orElseGet(Asked::new);
         if (before.still() > RESTS * tick.rate() && asked.equals(before.asked())) {
-            return new Explained<>(before, explaining.on() ? new Why.Worked(0, 0, 0, true) : Why.Unsaid.UNSAID);
+            // its engine runs on all the same, and charges what is to be charged
+            return new Explained<>(before.fed(before.supply().given(0, tick.seconds())), explaining.on() ? new
+                    Why.Worked(0, 0, 0, true) : Why.Unsaid.UNSAID);
         }
         final double high = high(before);
         final List<Met> met = new ArrayList<>();

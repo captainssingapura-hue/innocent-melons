@@ -1,6 +1,7 @@
 package melons.innocent.demos.roads.ride;
 
 import com.example.fxsuite.texture.touch.Touches;
+import com.example.fxsuite.vulkan.bench.Dial;
 import com.example.fxsuite.vulkan.bench.play.Step;
 
 import melons.innocent.core.index.Bounds;
@@ -91,6 +92,30 @@ class AloftTest {
         assertEquals(0, back.nought().length(), 0.1);
         final Rough off = flown(4, List.of(Set.of("W"), Set.of("UP"), Set.of("B"), Set.of("W")));
         assertTrue(off.nought().up() > 5, () -> "up at " + off.nought());
+    }
+
+    /** Its engine failed in the air, it stands there on its battery, and is brought down on it. */
+    @Test
+    void itsEngineFailedItIsLandedOnItsBattery() {
+        final String off = Aloft.ENGINE_OFF;
+        final Rough up = flown(4, List.of(Set.of("W"), Set.of(off)));
+        assertTrue(up.nought().up() > 5 && fast(up) < 0.2, () -> "up at " + up.nought());
+        assertTrue(controls.panel().reads().get().contains("Engine stopped"), "and the panel says so");
+        final Rough down = flown(4, List.of(Set.of("W"), Set.of(off, "S"), Set.of(off, "S"), Set.of(off, "S"), Set.of(
+                off, "S"), Set.of(off)));
+        assertEquals(0, down.nought().up(), 0.02);
+        assertEquals(1, down.over().up(), 1e-3);
+    }
+
+    @Test
+    void failedInTheConsoleItsEngineIsOffAtEveryStepTillItIsNot() {
+        final Dial engine = controls.panel().dials().stream().filter(dial -> dial.steps().contains("failed"))
+                .findFirst().orElseThrow();
+        engine.set(1);
+        assertTrue(controls.with(new Step()).held().contains(Aloft.ENGINE_OFF));
+        assertTrue(controls.with(new Step()).held().contains(Aloft.ENGINE_OFF));
+        engine.set(0);
+        assertTrue(controls.with(new Step()).held().isEmpty());
     }
 
     @Test

@@ -29,6 +29,7 @@ final class Working {
     private final Scraping scraping;
     private final boolean under;
     private boolean stands;
+    private Supply supply;
     private double watts;
 
     /**
@@ -39,7 +40,9 @@ final class Working {
         this.before = before;
         this.asked = asked;
         this.high = high;
-        this.computer = new Computer(before.craft(), before.gravity());
+        this.supply = before.supply();
+        this.computer = new Computer(before.craft(), before.gravity(), before.craft().sustains(Math.min(before.craft()
+                .watts(), supply.steady())) / before.craft().mass());
         this.body = new Body(before.craft().mass(), before.craft().turning(), before.moves());
         for (int k = 0; k < before.spins().size(); k++) {
             fans.add(new Turning(before.craft().fans().get(k), before.craft().disc(k), before.spins().get(k)));
@@ -82,9 +85,10 @@ final class Working {
             fans.get(k).begun(body, stands ? 0 : before.craft().shares().get(k).of(wants.lifts(), wants.turns()));
             takes += fans.get(k).takes();
         }
-        final double share = Math.min(1, before.craft().watts() / Math.max(1, takes));
+        final double share = Math.min(1, Math.min(before.craft().watts(), supply.most()) / Math.max(1, takes));
         fans.forEach(fan -> fan.turned(body, share, seconds));
         watts = takes * share;
+        supply = supply.given(watts, seconds);
     }
 
     /** How hard its rotors lift together, in newtons. */
@@ -99,7 +103,7 @@ final class Working {
 
     /** It as it is now. */
     Flight done() {
-        return new Flight(before.craft(), body.moves(), fans.stream().map(Turning::spin).toList(), asked, stands,
-                still() ? before.still() + 1 : 0, watts, before.gravity(), before.round());
+        return new Flight(before.craft(), body.moves(), fans.stream().map(Turning::spin).toList(), supply, asked,
+                stands, still() ? before.still() + 1 : 0, watts, before.gravity(), before.round());
     }
 }

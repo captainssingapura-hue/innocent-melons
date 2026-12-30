@@ -3,6 +3,7 @@ package melons.innocent.demos.roads.ride;
 import com.example.fxsuite.existence.Vehicles;
 import com.example.fxsuite.taxonomy.Leaf;
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.core.driving.Drive;
 import melons.innocent.core.driving.Steering;
 import melons.innocent.core.flying.Craft;
 import melons.innocent.core.flying.Flight;
@@ -18,12 +19,11 @@ import melons.innocent.core.vehicles.Handling;
 import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.core.vehicles.Springs;
 import melons.innocent.core.vehicles.Tyre;
-import melons.innocent.core.driving.Drive;
 import melons.innocent.extended.seats.DriversEyes;
 import melons.innocent.glm.bench.OnShow;
 import melons.innocent.parts.core.Assembled;
 import melons.innocent.parts.core.Group;
-import melons.innocent.vehicles.driven.Pushing;
+import melons.innocent.vehicles.driven.Generating;
 import melons.innocent.vehicles.mocks.Parted;
 import melons.innocent.vehicles.mocks.Proxy;
 
@@ -93,12 +93,13 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
     Flight flight(final Rough set) {
         final Craft craft = new melons.innocent.core.flying.FromSheet(sheet()).craft();
         return new Flight(craft, set.moves().at().minus(set.moves().turned().turned(craft.middle())), set.moves()
-                .turned(), set.gravity(), set.round());
+                .turned(), set.gravity(), set.round()).fed(generating());
     }
 
-    /** What gives it its power, idling: it pushes nothing. */
-    Drivetrain engine() {
-        return new Pushing(of.engine().unit().engine().motor(), 0);
+    /** What gives it its power, its engine idling. */
+    private Generating generating() {
+        return new Generating(of.engine().unit().engine().motor(), ((Carried.ByFans) sheet().carried()).electric()
+                .orElseThrow());
     }
 
     @Override
@@ -124,7 +125,7 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
 
     @Override
     public Drive drive() {
-        return new WheelsTurned(engine());
+        return new Generated(generating());
     }
 
     @Override

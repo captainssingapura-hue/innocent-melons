@@ -21,11 +21,12 @@ import melons.innocent.core.vehicles.Flown;
  * @param shares  how what is wanted of it is shared among them
  * @param flown   how it is flown
  * @param watts   how much power there is for its motors
+ * @param hovers  how much power its rotors take standing in the air, for each newton to the power of one and a half
  * @param drag    its drag area, in square metres
  * @param reach   how far from its middle anything of it reaches
  */
 public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan> fans, List<Share> shares, Flown flown,
-                    double watts, double drag, double reach) {
+                    double watts, double hovers, double drag, double reach) {
 
     /** The density of the air, in kilograms a cubic metre. */
     static final double AIR = 1.2;
@@ -33,6 +34,11 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
     public Craft {
         fans = List.copyOf(fans);
         shares = List.copyOf(shares);
+    }
+
+    /** How hard its rotors lift with so much power, standing in the air: going along they need less for it. */
+    double sustains(final double power) {
+        return Math.pow(Math.max(0, power) / hovers, 2.0 / 3);
     }
 
     /** What the air does to the rotor numbered {@code which}. */

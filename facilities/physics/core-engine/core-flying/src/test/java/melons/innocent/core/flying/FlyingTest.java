@@ -169,13 +169,29 @@ class FlyingTest {
         assertTrue(!after.stands() && after.nought().along() > 100, () -> "it flies on, at " + after.nought());
     }
 
+    /** Hardly enough to stand in the air with goes to that before it goes to getting on. */
+    @Test
+    void withLittlePowerItKeepsItsHeightAndGoesOnMoreSlowly() {
+        final Flight up = told(flown(5), NOTHING, 3);
+        final Flight on = told(up.fed(new Supply.Unending(1.05 * up.watts())), new Asked(1, 0, 0, 0), 6);
+        assertEquals(up.nought().up(), on.nought().up(), 1);
+        assertTrue(on.over().up() > Math.cos(Math.toRadians(20)), () -> "leans as " + on.over());
+        assertTrue(on.moves().goes().along() > 5, () -> "goes " + on.moves().goes());
+    }
+
+    @Test
+    void withNoneItFalls() {
+        final Flight up = told(flown(8), NOTHING, 3);
+        assertTrue(told(up.fed(new Supply.Unending(0)), UP, 2).moves().goes().up() < -5);
+    }
+
     @Test
     void knockedOverInTheAirItComesUprightAgain() {
         final Flight up = told(flown(12), NOTHING, 3);
         final Moves moves = up.moves();
         final Flight over = new Flight(up.craft(), new Moves(moves.at(), new Turn(new Spot(0, 0, 1),
-                Math.toRadians(70)), moves.goes(), new Spot(0, 0, 0)), up.spins(), NOTHING, false, 0, 0, 9.81,
-                        up.round());
+                Math.toRadians(70)), moves.goes(), new Spot(0, 0, 0)), up.spins(), up.supply(), NOTHING, false, 0, 0,
+                        9.81, up.round());
         final Flight after = told(over, NOTHING, 6);
         assertTrue(after.over().up() > 0.999 && after.nought().up() > 5, () -> after.over() + " at " + after.nought());
     }

@@ -53,7 +53,8 @@ public record FromSheet(Sheet sheet, Carried.ByFans by, Power power) {
         final Spot most = sheet.most().minus(middle);
         return new Craft(sheet.weight().mass(), middle, turning(middle), new Bulk(fills(middle), new Feelers(sheet
                 .blocks(), middle).spots()), fans, new Shared(fans, -hovers.wrung() / hovers.lifts()).shares(), by
-                        .flown(), power.watts(), power.drag(), Math.max(least.length(), most.length()));
+                        .flown(), power.watts(), -hovers.wrung() * TIP / one.reach() / Math.sqrt(fans.size()) /
+                                Math.pow( hovers.lifts(), 1.5), power.drag(), Math.max(least.length(), most.length()));
     }
 
     private Fan from(final Fan fan, final Spot middle) {

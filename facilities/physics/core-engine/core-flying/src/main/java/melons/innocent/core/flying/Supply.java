@@ -1,0 +1,40 @@
+package melons.innocent.core.flying;
+
+/**
+ * What an aircraft's motors have their power from, whichever that is, as a value stepped along with them: in watts, as
+ * the motors turn the rotors with them. The flying engine knows nothing of it but this.
+ */
+public interface Supply {
+
+    /** How much there is at this moment, at the most. */
+    double most();
+
+    /** How much there is for as long as it goes on so, which whoever flies it counts on. */
+    double steady();
+
+    /** It {@code seconds} on, having given so many {@code watts} for them. */
+    Supply given(double watts, double seconds);
+
+    /** It with its engine to run, or stopped; the same, of what has none. */
+    default Supply switched(final boolean on) {
+        return this;
+    }
+
+    /**
+     * As much as its motors can take, without end.
+     *
+     * @param most that
+     */
+    record Unending(double most) implements Supply {
+
+        @Override
+        public double steady() {
+            return most;
+        }
+
+        @Override
+        public Supply given(final double watts, final double seconds) {
+            return this;
+        }
+    }
+}

@@ -3,6 +3,7 @@ package melons.innocent.vehicles.mocks;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.vehicles.Block;
 import melons.innocent.core.vehicles.Carried;
+import melons.innocent.core.vehicles.Electric;
 import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Flown;
 import melons.innocent.core.vehicles.Power;
@@ -48,6 +49,13 @@ record Hovering() {
             }
         }
         return new Sheet(new Weight(420, 0.95, 440, 0.95), new Carried.ByFans(fans, new Flown(25, 8, 10, 4, 3, 1, Math
-                .toRadians(28))), Optional.of(new Power(95_000, 0, 1.6, 0)), blocks);
+                .toRadians(28)), Optional.of(fed())), Optional.of(new Power(95_000, 0, 1.6, 0)), blocks);
+    }
+
+    /**
+     * A battery of 2 kWh, which is some two minutes in the air and hardly climbs; and thirty litres of petrol.
+     */
+    private Electric fed() {
+        return new Electric(7.2e6, 52_000, 90_000, 15_000, 0.94, 0.93, 22);
     }
 }

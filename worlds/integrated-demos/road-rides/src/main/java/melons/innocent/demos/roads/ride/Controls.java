@@ -7,9 +7,11 @@ import com.example.fxsuite.vulkan.bench.play.Step;
 import melons.innocent.physics.existences.Contacts;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
@@ -32,6 +34,7 @@ final class Controls {
     private final Dial asks = new Dial("The car", List.of("Set it upright (R)",
             "To the nearest drivable spot (N)", "Back to the start (B)"));
     private final Dial views = new Dial("Seen (V for the next)", Stream.of(View.values()).map(View::said).toList());
+    private final Dial engine = new Dial("An aircraft's engine", List.of("running", "failed"), 0);
     private final Dial tyre = new Dial("Its tyres", List.of("off-road", "road", "winter"), 0);
     private final AtomicReference<Optional<Reads>> now = new AtomicReference<>(Optional.empty());
     private final Garage garage;
@@ -54,7 +57,7 @@ final class Controls {
 
     /** It as a console shows it. */
     Panel panel() {
-        return new Panel(Stream.concat(vehicle.stream(), Stream.of(asks, views, tyre)).toList(), this::reads);
+        return new Panel(Stream.concat(vehicle.stream(), Stream.of(asks, views, tyre, engine)).toList(), this::reads);
     }
 
     /** What tyres it is on now. */
@@ -62,8 +65,23 @@ final class Controls {
         return tyres.get(tyre.step());
     }
 
-    /** {@code step} with what has been asked for in the console since the last, as if its key were pressed. */
+    /**
+     * {@code step} as {@link #asked} has it, and held in it that an aircraft's engine fails, for as long as it
+     * does.
+     */
     Step with(final Step step) {
+        final Step told = asked(step);
+        if (engine.step() == 0) {
+            return told;
+        }
+        final Set<String> held = new HashSet<>(told.held());
+        held.add(Aloft.ENGINE_OFF);
+        return new Step(held, told.pressed(), told.turn(), told.tilt(), told.flies(), told.circling(), told.scrolled(),
+                told.behind());
+    }
+
+    /** {@code step} with what has been asked for in the console since the last, as if its key were pressed. */
+    private Step asked(final Step step) {
         final long asked = asks.asks();
         final long seen = views.asks();
         final int chosen = vehicle.map(Dial::step).orElse(driven);

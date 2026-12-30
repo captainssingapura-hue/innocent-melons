@@ -5,13 +5,14 @@ import com.example.fxsuite.vulkan.render.Overlay;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Why;
+import melons.innocent.vehicles.driven.Generating;
 
 import java.util.Locale;
 
 /**
  * What whoever flies an aircraft reads, over the picture low on its left on a shade: how fast it goes; how high it is
  * over what is under it, and how fast it climbs; how fast its rotors turn and how much power they take; and whether it
- * stands. Along the top, which key does what.
+ * stands; how its engine runs, what is in its battery and what is left to burn. Along the top, which key does what.
  */
 record FlightReadout() {
 
@@ -21,21 +22,30 @@ record FlightReadout() {
     private static final String KEYS = "W UP  S DOWN  A D TURN  ARROWS AHEAD, BACK, ASIDE  LET GO, STAND STILL"
             + "  R UPRIGHT  N NEAREST SPOT  B START  V VIEW  C AHEAD";
 
-    /** It, by {@code pass} over {@code over}, of {@code now}, so {@code high} over what is under it, in metres. */
-    void drawn(final Pass pass, final Overlay.Over over, final Flight now, final Why why, final View view,
-               final double high) {
+    /**
+     * It, by {@code pass} over {@code over}, of {@code now}, fed by {@code by}, so {@code high} over what is under it,
+     * in metres.
+     */
+    void drawn(final Pass pass, final Overlay.Over over, final Flight now, final Generating by,
+               final Why why, final View view, final double high) {
         final Vec3 light = new Vec3(0.92, 0.95, 0.97);
         final Vec3 amber = new Vec3(1, 0.72, 0.2);
         final double left = -over.aspect() + 0.06;
         final double foot = -0.92;
-        over.shade(pass, left - 0.03, foot - 0.03, left + 1.05, foot + 4 * LINE + LARGE);
-        over.text(pass, String.format(Locale.ROOT, "%3.0f KM/H", now.moves().goes().length() * 3.6), left, foot + 3
+        over.shade(pass, left - 0.03, foot - 0.03, left + 1.05, foot + 7 * LINE + LARGE);
+        over.text(pass, String.format(Locale.ROOT, "%3.0f KM/H", now.moves().goes().length() * 3.6), left, foot + 6
                 * LINE, LARGE, light);
         over.text(pass, String.format(Locale.ROOT, "UP %3.0f M  %+4.1f M/S", high, now.moves().goes().up()), left, foot
-                + 2 * LINE, LETTER, light);
+                + 5 * LINE, LETTER, light);
         final double share = now.watts() / now.craft().watts();
         over.text(pass, String.format(Locale.ROOT, "ROTORS %4.0f RPM  %3.0f KW", now.rpm(), now.watts() / 1_000), left,
-                foot + LINE, LETTER, share > 0.97 ? amber : light);
+                foot + 4 * LINE, LETTER, share > 0.97 ? amber : light);
+        final Fed fed = new Fed(by);
+        over.text(pass, fed.engine().toUpperCase(Locale.ROOT), left, foot + 3 * LINE, LETTER, by.runs() ? light :
+                amber);
+        over.text(pass, fed.battery().toUpperCase(Locale.ROOT), left, foot + 2 * LINE, LETTER, fed.fails() ? amber
+                : light);
+        over.text(pass, fed.petrol().toUpperCase(Locale.ROOT), left, foot + LINE, LETTER, light);
         final boolean scrapes = why instanceof Why.Worked worked && worked.scrapes() > 0;
         over.text(pass, now.stands() ? "STANDING" : scrapes ? "TOUCHING" : "", left, foot, LETTER, now.stands() ? light
                 : amber);

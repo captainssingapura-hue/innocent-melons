@@ -22,6 +22,9 @@ record Spoken(Drive drive) {
         if (drive instanceof WheelsTurned turned) {
             return turned.said();
         }
+        if (drive instanceof Generated generated) {
+            return generated.said();
+        }
         if (drive instanceof Powered powered) {
             return new EngineSaid(powered.moment().hauled().stood()).facts();
         }
