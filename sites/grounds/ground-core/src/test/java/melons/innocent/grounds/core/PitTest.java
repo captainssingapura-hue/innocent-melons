@@ -172,7 +172,15 @@ class PitTest {
             final int from = chance.nextInt(8);
             final Spot one = across ? top.point(from, line) : top.point(line, from);
             final Spot other = across ? top.point(from + 1, line) : top.point(line, from + 1);
-            final List<Spot> spots = new Edge(top).from(one, other);
+            // the cell on the one side of the line, or, at the surface's end, on the other
+            final List<Cell.Part> pieces = across ? new Seams(top).cell(from, Math.min(line, 7)) : new Seams(top).cell(
+                    Math.min(line, 7), from);
+            final List<Spot> spots = new Edge(top, pieces).from(one, other);
+            for (final Spot spot : spots) {
+                assertTrue(spot == spots.getFirst() || spot == spots.getLast() || pieces.stream().flatMap(piece ->
+                        piece.corners().stream()).anyMatch(corner -> corner.minus(spot).length() < 1e-2),
+                        "it turns where the pieces beside it have a corner, and nowhere else");
+            }
             for (int k = 0; k + 1 < spots.size(); k++) {
                 final double share = chance.nextDouble();
                 final Spot at = spots.get(k).plus(spots.get(k + 1).minus(spots.get(k)).times(share));

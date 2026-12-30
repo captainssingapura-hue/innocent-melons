@@ -74,7 +74,23 @@ public record Flat(List<Spot> corners) implements Scalar {
 
     /** The box round it. */
     public Bounds round() {
-        return corners.stream().map(corner -> new Bounds(corner, corner)).reduce(Bounds::and).orElseThrow();
+        // by hand: a land with a road in it asks this of its pieces millions of times
+        final Spot first = corners.getFirst();
+        double west = first.across();
+        double east = west;
+        double low = first.up();
+        double high = low;
+        double south = first.along();
+        double north = south;
+        for (final Spot corner : corners) {
+            west = Math.min(west, corner.across());
+            east = Math.max(east, corner.across());
+            low = Math.min(low, corner.up());
+            high = Math.max(high, corner.up());
+            south = Math.min(south, corner.along());
+            north = Math.max(north, corner.along());
+        }
+        return new Bounds(new Spot(west, low, south), new Spot(east, high, north));
     }
 
     /** The same from {@code corner}. */

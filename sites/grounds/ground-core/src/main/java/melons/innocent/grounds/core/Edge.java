@@ -1,40 +1,39 @@
 package melons.innocent.grounds.core;
 
-import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
 
-/** A surface along a straight line between two of its points beside each other, with whatever is dug across it. */
-record Edge(Surface top) {
+/**
+ * A surface along a straight line between two of its points beside each other, with whatever is dug across it.
+ *
+ * @param top    the surface
+ * @param pieces the flat pieces of a cell that the line is a side of; none, where nothing is dug there
+ */
+record Edge(Surface top, List<Cell.Part> pieces) {
 
     /** How near two spots of the line may be, of its whole length, and still be one. */
     private static final double TOUCH = 1e-9;
+    /** How near the line a corner is to be on it, in centimetres. */
+    private static final double ON = 1e-3;
 
-    /** The spots it goes straight between, from {@code one} to {@code other}. */
+    /**
+     * The spots it goes straight between, from {@code one} to {@code other}: where the pieces have corners on it, and
+     * nowhere else, so what hangs from it meets them corner to corner.
+     */
     List<Spot> from(final Spot one, final Spot other) {
         final Spot way = other.minus(one);
-        // all it may be made of: the ground, and every piece of what is dug by the line
-        final List<double[]> lines = new ArrayList<>();
-        lines.add(new double[] {one.up(), way.up()});
+        final double length = Math.hypot(way.across(), way.along());
         final TreeSet<Double> turns = new TreeSet<>(List.of(0.0, 1.0));
-        final Bounds round = new Bounds(one, one).and(new Bounds(other, other));
-        for (final Dug pit : top.pits()) {
-            for (final Flat flat : pit.over(round) ? pit.flats() : List.<Flat>of()) {
-                final Plane face = flat.plane();
-                final double at = face.high(one.across(), one.along());
-                lines.add(new double[] {at, face.high(other.across(), other.along()) - at});
-                for (int corner = 0; corner < flat.corners().size(); corner++) {
-                    final double from = flat.within(corner, one.across(), one.along());
-                    turns.add(from / (from - flat.within(corner, other.across(), other.along())));
+        for (final Cell.Part piece : pieces) {
+            for (final Spot corner : piece.corners()) {
+                final double x = corner.across() - one.across();
+                final double z = corner.along() - one.along();
+                if (Math.abs(x * way.along() - z * way.across()) < ON * length) {
+                    turns.add((x * way.across() + z * way.along()) / (length * length));
                 }
-            }
-        }
-        for (int first = 0; first < lines.size(); first++) {
-            for (int second = 0; second < first; second++) {
-                turns.add((lines.get(second)[0] - lines.get(first)[0]) / (lines.get(first)[1] - lines.get(second)[1]));
             }
         }
         final List<Spot> spots = new ArrayList<>();

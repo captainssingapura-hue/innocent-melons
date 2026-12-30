@@ -51,7 +51,8 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
         final Leaning faced = new Leaning(land, new Stack(land).corner(at), top);
         final Covering covering = new Covering(faced, level);
         final Seams seams = new Seams(top);
-        final Map<Integer, List<Cell.Part>> cut = seams.cells(key -> inside(covering, key, rows, size));
+        final Map<Integer, List<Cell.Part>> cut = seams.cells(key -> inside(covering, key, rows, size) || outermost(
+                top, key));
         for (int row = 0; row + 1 < rows.rows(); row++) {
             for (int column = 0; column + 1 < rows.columns(); column++) {
                 final int key = seams.key(column, row);
@@ -67,22 +68,37 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
                 }
             }
         }
-        final int last = new Stack(land).across() - 1;
-        final int far = new Stack(land).along() - 1;
-        final Hang skirt = new Hang(land.skirt(), false);
-        final Hang rim = new Hang(land.rim(), true);
-        for (int point = 0; point + 1 < rows.columns(); point++) {
-            cut(covered, land, level, faced, top.point(point + 1, 0), top.point(point, 0), new Spot(0, 0, -1), size,
-                    at.row() == 0 ? rim : skirt);
-            cut(covered, land, level, faced, top.point(point, rows.rows() - 1), top.point(point + 1,
-                    rows.rows() - 1), new Spot(0, 0, 1), size, at.row() == far ? rim : skirt);
-            cut(covered, land, level, faced, top.point(0, point), top.point(0, point + 1), new Spot(-1, 0, 0), size,
-                    at.column() == 0 ? rim : skirt);
-            cut(covered, land, level, faced, top.point(rows.columns() - 1, point + 1), top.point(
-                    rows.columns() - 1, point), new Spot(1, 0, 0), size, at.column() == last ? rim : skirt);
-        }
+        hung(covered, land, at, faced, cut);
         return new Faces(List.of(), covered.entrySet().stream().map(one -> new Sheet(one.getValue(),
                 one.getKey().cover())).toList());
+    }
+
+    /** All that hangs from the surface's edges, the four of them. */
+    private void hung(final Map<Ground, List<Patch>> covered, final Relief land, final TileAt at, final Leaning faced,
+                      final Map<Integer, List<Cell.Part>> cut) {
+        final Surface top = faced.top();
+        final Seams seams = new Seams(top);
+        final Stack stack = new Stack(land);
+        final Hang skirt = new Hang(land.skirt(), false);
+        final Hang rim = new Hang(land.rim(), true);
+        final int most = top.lattice().columns() - 1;
+        for (int point = 0; point < most; point++) {
+            for (final Side side : List.of(new Side(seams.key(point, 0), top.point(point + 1, 0), top.point(point, 0),
+                    new Spot(0, 0, -1), at.row() == 0 ? rim : skirt), new Side(seams.key(point, most - 1), top.point(
+                            point, most), top.point(point + 1, most), new Spot(0, 0, 1), at.row() == stack.along() - 1
+                                    ? rim : skirt), new Side(seams.key(0, point), top.point(0, point), top.point(0,
+                                            point + 1), new Spot(-1, 0, 0), at.column() == 0 ? rim : skirt), new Side(
+                                                    seams.key(most - 1, point), top.point(most, point + 1), top.point(
+                                                            most, point), new Spot(1, 0, 0), at.column() == stack
+                                                                    .across() - 1 ? rim : skirt))) {
+                cut(covered, land, stack.corner(at).up(), faced, new Edge(top, cut.getOrDefault(side.cell(), List
+                        .of())).from(side.one(), side.other()), side.out(), land.tile(), side.down());
+            }
+        }
+    }
+
+    /** A cell's side at the surface's edge, from one point to the other: which way is out, and what hangs from it. */
+    private record Side(int cell, Spot one, Spot other, Spot out, Hang down) {
     }
 
     /** Whether a cell of the surface is this tile's: so high in the middle as to be in its layer. */
@@ -90,6 +106,18 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
         final double mean = covering.corners(key % rows.columns(), key / rows.columns()).stream().mapToDouble(Spot::up)
                 .average().orElseThrow();
         return mean > 0 && mean <= size;
+    }
+
+    /**
+     * Whether a cell is at the surface's edge and any of it over the tile's foot: whatever is dug there, a face hangs
+     * from it, whichever tile the cell itself is of.
+     */
+    private boolean outermost(final Surface top, final int key) {
+        final int column = key % top.lattice().columns();
+        final int row = key / top.lattice().columns();
+        return (column == 0 || row == 0 || column == top.lattice().columns() - 2 || row == top.lattice().rows() - 2)
+                && Math.max(Math.max(top.point(column, row).up(), top.point(column + 1, row).up()), Math.max(top.point(
+                        column, row + 1).up(), top.point(column + 1, row + 1).up())) > 0;
     }
 
     /**
@@ -120,16 +148,15 @@ public record TileFacesOf(Attribute relief, Attribute at, Attribute surface) imp
     }
 
     /**
-     * A face straight down from the surface's edge between two points, so far down and no further than the tile's
-     * foot. At the map's edge it is the land's cut face, of rock and facing out. At an edge shared with another tile
-     * it is a skirt, seen only where the two tiles are looked at differently and their edges part: it is covered
-     * and faces as the surface it hangs from, so it is told from that surface as little as may be, but never in
+     * A face straight down from the surface's edge, from spot to spot of {@code along}, so far down and no further than
+     * the tile's foot. At the map's edge it is the land's cut face, of rock and facing out. At an edge shared with
+     * another tile it is a skirt, seen only where the two tiles are looked at differently and their edges part: it is
+     * covered and faces as the surface it hangs from, so it is told from that surface as little as may be, but never in
      * under it: whoever draws a face only from the side it faces would not have it where the ground rises to its edge.
      */
     private void cut(final Map<Ground, List<Patch>> covered, final Relief land, final double level,
-                     final Leaning faced, final Spot one, final Spot other, final Spot out, final double size,
+                     final Leaning faced, final List<Spot> along, final Spot out, final double size,
                      final Hang down) {
-        final List<Spot> along = new Edge(faced.top()).from(one, other);
         for (int point = 0; point + 1 < along.size(); point++) {
             straight(covered, land, level, faced, along.get(point), along.get(point + 1), out, size, down);
         }
