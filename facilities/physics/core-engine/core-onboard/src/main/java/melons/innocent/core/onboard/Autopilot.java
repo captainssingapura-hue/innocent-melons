@@ -23,9 +23,9 @@ public record Autopilot(Figures of) {
     private static final double UP = 1.45;
     private static final double DOWN = 1.15;
 
-    /** How it is to go, going as {@code now}, for what is {@code held}. */
+    /** How it is to go, going as {@code now}, for what is {@code held}: over the ground, whatever the wind. */
     public Wanted wanted(final Held held, final Readings now) {
-        return wanted(held, now, ROUND * held.off(now.heading()));
+        return wanted(held, now, ROUND * held.off(now.track()));
     }
 
     /** How it is to go for its height and speed, turning to the right so fast. */

@@ -54,7 +54,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
         final List<Event<Machine>> told = new ArrayList<>(next.tells());
         told.add(new Switched(!step.held().contains(ENGINE_OFF)));
         final Flying flying = new Flying(new Explaining(true));
-        final var gone = flying.simulated(now.in(around.round(now.moves(), flying.asks(now.craft().reach()), tick
+        final var gone = flying.simulated(now.in(around.round(now.moves(), flying.asks(now.craft()), tick
                 .seconds()), around.air(now.nought(), tick)), tick, told);
         return new Aloft(hand, stood, gone.state(), next, gone.why());
     }

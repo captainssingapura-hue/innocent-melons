@@ -1,11 +1,13 @@
 package melons.innocent.core.flying;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import melons.innocent.core.driving.Machine;
 import melons.innocent.core.free.Met;
-import melons.innocent.core.motion.Spot;
+import melons.innocent.core.free.Near;
 import melons.innocent.core.step.Engine;
 import melons.innocent.core.step.Event;
 import melons.innocent.core.step.Explained;
@@ -31,7 +33,8 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
     private static final double RESTS = 0.5;
     /** How often a tick is worked out again at the most, having met more. */
     private static final int AGAIN = 4;
-    /** From how high, in metres, it looks for what it comes down on; and what faces up no further is none. */
+    /** From how high, in metres, it looks for what it comes down on, and on wings; what faces up no further is none. */
+    private static final double LANDS = 45;
     private static final double LOOKS = 5;
     private static final double LEVEL = 0.5;
 
@@ -40,9 +43,9 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
         this(new Explaining());
     }
 
-    /** How far round an aircraft that reaches so far it asks what is there, in metres. */
-    public double asks(final double reach) {
-        return Math.max(reach, LOOKS);
+    /** How far round {@code craft} it asks what is there, in metres: what comes down on wings sees the ground sooner. */
+    public double asks(final Craft craft) {
+        return Math.max(craft.reach(), craft.by() instanceof MovedBy.Winged ? LANDS : LOOKS);
     }
 
     @Override
@@ -62,21 +65,20 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
             return new Explained<>(before.fed(before.supply().given(0, tick.seconds())), explaining.on() ? new
                     Why.Worked(0, 0, 0, true) : Why.Unsaid.UNSAID);
         }
-        final double high = high(before);
+        final Optional<Near> below = below(before);
         final List<Met> met = new ArrayList<>();
-        Working working = worked(before, asked, controls, high, met, tick.seconds());
+        Working working = worked(before, asked, controls, below, met, tick.seconds());
         for (int again = 0; again < AGAIN && more(before, working, met); again++) {
-            working = worked(before, asked, controls, high, met, tick.seconds());
+            working = worked(before, asked, controls, below, met, tick.seconds());
         }
         return new Explained<>(working.done(), explaining.on() ? new Why.Worked(working.lifts(), working.scraping()
                 .met(), working.scraping().hardest(), false) : Why.Unsaid.UNSAID);
     }
 
-    /** How high what it stands on is over what is under it, as far as it looks. */
-    private double high(final Flight before) {
-        final double looks = asks(before.craft().reach());
-        return before.round().near(before.nought(), looks).stream().filter(near -> near.out().up() > LEVEL).mapToDouble(
-                near -> Math.max(0, near.far())).min().orElse(looks);
+    /** What is under it, as far as it looks, and how far under what it stands on. */
+    private Optional<Near> below(final Flight before) {
+        return before.round().near(before.nought(), asks(before.craft())).stream().filter(near ->
+                near.out().up() > LEVEL).min(Comparator.comparingDouble(Near::far));
     }
 
     /** Whether it, gone the way worked out, would come to more than it had {@code met}, which is added. */
@@ -87,10 +89,11 @@ public record Flying(Explaining explaining) implements Engine<Machine, Flight, W
         return !more.isEmpty();
     }
 
-    private Working worked(final Flight before, final Asked asked, final Controls controls, final double high,
-                           final List<Met> met, final double seconds) {
+    private Working worked(final Flight before, final Asked asked, final Controls controls,
+                           final Optional<Near> below, final List<Met> met, final double seconds) {
         final int steps = (int) Math.ceil(seconds / SMALL - 1e-9);
-        final Working working = new Working(before, asked, controls, high, met, seconds);
+        final Working working = new Working(before, asked, controls, below, asks(before.craft()), met,
+                seconds);
         for (int step = 0; step < steps; step++) {
             working.step(seconds / steps);
         }

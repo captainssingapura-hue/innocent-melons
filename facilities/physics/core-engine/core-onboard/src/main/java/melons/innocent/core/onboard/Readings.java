@@ -8,8 +8,7 @@ import melons.innocent.core.motion.Spot;
  * What an aeroplane's own instruments say of how it goes: in metres and radians, a second.
  *
  * @param speed   how fast it goes through the air, as an instrument has it that is blown by that: what lifts it,
- * however
- *                thin the air is
+ *                however thin the air is
  * @param fast    how fast it truly goes through it
  * @param climbs  how fast it goes up
  * @param high    how high it is, as the world has heights
@@ -23,10 +22,12 @@ import melons.innocent.core.motion.Spot;
  * @param at      where it is, as the world has it
  * @param goes    how fast it goes over the ground, and which way
  * @param wind    how the air goes over the ground, and which way
+ * @param under   what it is over, near the ground
  * @param rolling whether any of its wheels bears on the ground
  */
 public record Readings(double speed, double fast, double climbs, double high, double heading, double pitch, double bank,
-                       double noses, double rolls, double yaws, double slips, Spot at, Spot goes, Spot wind,
+                       double noses, double rolls, double yaws, double slips, Spot at, Spot goes, Spot wind, Under
+                               under,
                        boolean rolling) {
 
     /** Slower than this it is said to slip nowhere, in metres a second. */
@@ -43,8 +44,8 @@ public record Readings(double speed, double fast, double climbs, double high, do
                 now.nought().up(), Math.atan2(ahead.across(), ahead.along()), Math.asin(Math .clamp(ahead.up(), -1,
                         1)), Math.atan2(-right.up(), now.over().up()), -own.across(), -own.along(), own .up(),
                                 Math.atan2(goes.dot(right), Math.max(SLOW, goes.dot(ahead))), now.nought(),
-                                        now.moves().goes(), now.air().goes(), now .rolls().stream().anyMatch(wheel ->
-                                                wheel.in() > 0));
+                                        now.moves().goes(), now.air().goes(), new Under(now),
+                                                now.rolls().stream().anyMatch(wheel -> wheel.in() > 0));
     }
 
     /** How fast it goes over the ground. */

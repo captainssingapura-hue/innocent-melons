@@ -20,6 +20,9 @@ public record Hands(Figures of) {
     /** How quickly it comes to climb as it is to, and how fast its nose goes at the most. */
     private static final double BENDS = 0.9;
     private static final double NOSES = 0.12;
+    /** Going down faster than this near the ground, its nose is brought up faster. */
+    private static final double SINKS = 3;
+    private static final double HARDER = 1.6;
     /** How quickly it comes to turn as fast as it is to about each of its ways. */
     private static final double ROLLING = 6;
     private static final double PITCHING = 6;
@@ -110,9 +113,14 @@ public record Hands(Figures of) {
     private double pitch(final Wanted wanted, final Readings now, final double hard, final double fast) {
         final double path = Math.asin(Math.clamp(wanted.climbs() / fast, -0.5, 0.5));
         final double bends = G / fast * Math.tan(now.bank()) * Math.sin(now.bank());
-        final double noses = Math.clamp(BENDS * (path - now.path()), -NOSES, NOSES) + bends;
+        final double noses = Math.clamp(BENDS * (path - now.path()), -NOSES, near(now) ? HARDER * NOSES : NOSES)
+                + bends;
         return (of.turning().across() * PITCHING * (noses - now.noses()) / hard + of.damps().across() * bends / fast)
                 / of.gives().across();
+    }
+
+    private boolean near(final Readings now) {
+        return now.under().far() < Double.POSITIVE_INFINITY && now.climbs() < -SINKS;
     }
 
     /** Its nose brought round as fast as the bend it leans for goes, and to where it goes, or to where it is to point.

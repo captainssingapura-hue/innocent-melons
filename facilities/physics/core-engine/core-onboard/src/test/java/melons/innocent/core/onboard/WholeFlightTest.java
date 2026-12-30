@@ -117,6 +117,27 @@ class WholeFlightTest {
         assertEquals(0, on.bank(), 0.03);
     }
 
+    /** Lined up, brought down and slowed; all else is seen to near the ground. */
+    @Test
+    void byHandToldOnlyToGoDownItIsLetDownSoftlyAndRunsStraight() {
+        final Flight set = standing(0, 60);
+        final Flight up = set.set(new Moves(new Spot(0, 40, -600), new Turn(), new Spot(0, 0, 34), new Spot(0, 0, 0)),
+                set .supply(), 9.81, set.round()).in(set.round(), new Air(Air.USUAL, new Spot(4, 0, 0)));
+        onboard = new Onboard(up);
+        Flight now = held(up, new Moved(0, 0, 0, -1), 3);
+        double sinks = 0;
+        for (int k = 0; k < 60 * RATE && !new Readings(now).rolling(); k++) {
+            sinks = -now.moves().goes().up();
+            now = stepped(now, By.HELPED, new Moved(-1, 0, 0, 0), k);
+        }
+        assertTrue(new Readings(now).rolling() && sinks < 1.6, "it touches going down at " + sinks);
+        final double track = new Readings(now).track();
+        now = held(now, new Moved(-1, 0, 0, -1), 25);
+        assertEquals(0, now.moves().goes().length(), 0.1);
+        assertEquals(track, new Readings(now).heading(), 0.2);
+        assertEquals(1, now.over().up(), 0.02);
+    }
+
     @Test
     void letGoOnItsWheelsItStandsWhereItIs() {
         final Flight set = standing();
@@ -137,6 +158,7 @@ class WholeFlightTest {
     }
 
     private Readings in(final double beside) {
-        return new Readings(32, 32, -2, 25, 0, 0, 0, 0, 0, 0, 0, new Spot(beside, 25, -250), new Spot(0, -2, 32), new Spot(0, 0, 0), false);
+        return new Readings(32, 32, -2, 25, 0, 0, 0, 0, 0, 0, 0, new Spot(beside, 25, -250), new Spot(0, -2, 32), new
+                Spot(0, 0, 0), new Under(), false);
     }
 }

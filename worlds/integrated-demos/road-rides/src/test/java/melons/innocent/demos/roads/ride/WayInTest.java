@@ -6,6 +6,7 @@ import java.util.Optional;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.core.onboard.Airstrip;
 import melons.innocent.core.onboard.Readings;
+import melons.innocent.core.onboard.Under;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,7 +23,7 @@ class WayInTest {
     private Optional<WayIn> at(final double across, final double high, final double along) {
         final Spot at = new Spot(across, high, along);
         return found.by(new Readings(35, 35, 0, high, 0, 0, 0, 0, 0, 0, 0, at, new Spot(0, 0, 35), new Spot(0, 0, 0),
-                false));
+                new Under(), false));
     }
 
     @Test

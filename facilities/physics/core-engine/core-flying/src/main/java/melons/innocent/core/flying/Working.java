@@ -1,9 +1,11 @@
 package melons.innocent.core.flying;
 
 import java.util.List;
+import java.util.Optional;
 
 import melons.innocent.core.free.Body;
 import melons.innocent.core.free.Met;
+import melons.innocent.core.free.Near;
 import melons.innocent.core.free.Scraping;
 import melons.innocent.core.motion.Spot;
 
@@ -20,6 +22,7 @@ final class Working {
     private static final double UNDER = 0.7;
 
     private final Flight before;
+    private final Optional<Near> below;
     private final Asked asked;
     private final Body body;
     private final Mover mover;
@@ -31,12 +34,15 @@ final class Working {
     private double watts;
 
     /**
-     * As {@code before} left it, told {@code asked} and flown by {@code controls}, so {@code high} over what is under
-     * it; {@code met} by all that, for {@code seconds}.
+     * As {@code before} left it, told {@code asked} and flown by {@code controls}, over what is {@code below} it, or
+     * nothing as far as it {@code looks}; {@code met} by all that, for {@code seconds}.
      */
-    Working(final Flight before, final Asked asked, final Controls controls, final double high, final List<Met> met,
+    Working(final Flight before, final Asked asked, final Controls controls, final Optional<Near> below,
+            final double looks, final List<Met> met,
             final double seconds) {
+        final double high = below.map(near -> Math.max(0, near.far())).orElse(looks);
         this.before = before;
+        this.below = below;
         this.asked = asked;
         this.supply = before.supply().in(before.air());
         this.body = new Body(before.craft().mass(), before.craft().turning(), before.moves());
@@ -99,7 +105,7 @@ final class Working {
     /** It as it is now. */
     Flight done() {
         return new Flight(before.craft(), body.moves(), mover.spins(), supply, asked,
-                stands, still() ? before.still() + 1 : 0, watts, before.gravity(), before.round(), before.air(),
+                stands, still() ? before.still() + 1 : 0, watts, before.gravity(), before.round(), below, before.air(),
                 before.helped(), mover.kept(), mover.controls(), legs.rolls());
     }
 }

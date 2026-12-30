@@ -39,6 +39,10 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
     /** No nearer than this to the fastest it may ever go, and how far over a stall it is held. */
     private static final double NEVER = 0.92;
     private static final double SLOWEST = 1.25;
+    /** How fast it is to go up as it is pulled off the ground, in metres a second. */
+    private static final double RISES = 2;
+    /** With less of its power on than this it is being brought down. */
+    private static final double IDLES = 0.05;
 
     /** As it is begun, flying as {@code now}: by itself, going on so. */
     public Onboard(final Flight now) {
@@ -71,7 +75,7 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
 
     /** It given back what flies it, going as {@code now}: it goes on straight, as high and as fast. */
     public Onboard given(final Readings now) {
-        return set(new Held(now.heading(), now.high(), now.speed()));
+        return set(new Held(now.track(), now.high(), now.speed()));
     }
 
     private double within(final double speed) {
@@ -80,7 +84,7 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
 
     /** A step of {@code seconds} on, flown {@code by} that, by hand as {@code moved}, going as {@code now}. */
     public Onboard stepped(final By next, final Moved moved, final Readings now, final double seconds) {
-        if (now.rolling() && (next == By.ITSELF || next == By.HELPED)) {
+        if (now.rolling() && next != By.BARE && next != By.WHOLE) {
             return rolled(next, moved, now, seconds);
         }
         return switch (next) {
@@ -110,20 +114,41 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
         final Hands.Does does = new Hands(of).rolled(new ByHand(of).rolling(next == By.ITSELF ? new Moved(0, 0, 0, -1) :
                 moved, now, lever), now, trims, seconds);
         final Held kept = new Held(now.heading(), now.high(), within(of.speeds().climbs()));
-        return new Onboard(of, next, kept, wanted, false, false, does.trims(), does.controls(), journey);
+        final Wanted rises = new Wanted(0, moved.pitch() > 0 ? RISES : 0, kept.speed(), 0);
+        return new Onboard(of, next, kept, rises, false, false, does.trims(), does.controls(), journey);
     }
 
     private Onboard helped(final Moved moved, final Readings now, final double seconds) {
         final boolean turns = moved.roll() != 0 || turning(now);
         final boolean climbs = moved.pitch() != 0 || climbing(now);
-        final Held kept = new Held(turns ? now.heading() : held.heading(), climbs ? now.high() : held.high(),
+        final Held kept = new Held(turns ? now.track() : held.heading(), climbs ? now.high() : held.high(),
                 within(held .speed() + moved.power() * FASTER * seconds));
         final Autopilot autopilot = new Autopilot(of);
         final Wanted goes = autopilot.wanted(kept, now);
         final double rises = moved.pitch() * (moved.pitch() > 0 ? of.flown().climbs() : of.flown().sinks());
-        return flown(By.HELPED, kept, new Wanted(turns ? moved.roll() * of.flown().banks() : goes.bank(), climbs ?
-                autopilot.kept(rises, kept.speed(), now, goes.flaps()) : goes.climbs(), kept.speed(), goes.flaps()),
-                turns, climbs, now, seconds);
+        final Wanted wants = new Wanted(turns ? moved.roll() * of.flown().banks() : goes.bank(), climbs ?
+                autopilot.kept( rises, kept.speed(), now, goes.flaps()) : goes.climbs(), kept.speed(), goes.flaps());
+        return flown(By.HELPED, kept, lands(moved, now) ? landing(wants, moved, now) : wants, turns, climbs, now,
+                seconds);
+    }
+
+    /** Whether it is being brought down onto the ground: told to go down near it, or let go as it is about to touch. */
+    private boolean lands(final Moved moved, final Readings now) {
+        return moved.pitch() < 0 || moved.pitch() == 0 && controls.power() < IDLES && new Softly().touches(now.under()
+                .far());
+    }
+
+    /** {@code wants}, but let down softly, its power off, and touching the way it goes over the ground. */
+    private Wanted landing(final Wanted wants, final Moved moved, final Readings now) {
+        final Softly softly = new Softly();
+        final double far = now.under().far();
+        final double least = softly.climbs(far, now.under().rises(), now.climbs());
+        if (moved.pitch() < 0 && wants.climbs() > least) {
+            return wants;
+        }
+        final Wanted down = new Wanted(wants.bank(), least, softly.slowed(far) * SLOWEST * of.speeds()
+                .lands(), 1);
+        return moved.roll() == 0 && moved.yaw() == 0 ? softly.pointed(down, far, now.track()) : down;
     }
 
     /** Whether it still comes out of a bend, or was flown otherwise till now and leans. */
@@ -147,9 +172,11 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
         final double rises = (on ? wanted.climbs() : now.climbs()) + moved.pitch() * PITCHES * seconds;
         final Autopilot autopilot = new Autopilot(of);
         final double flaps = autopilot.flaps(now.speed());
-        final Wanted wants = new Wanted(moved.roll() == 0 && Math.abs(leans) < LEVEL ? 0 : leans, autopilot.kept(Math
-                .clamp(rises, -2.5 * of.flown().sinks(), 1.5 * of.flown().climbs()), now.speed(), now, flaps), now
-                        .speed(), flaps);
+        final Wanted wants = new Wanted(moved.roll() == 0 && Math.abs(leans) < LEVEL ? 0 : leans,
+                Math.max(autopilot.kept( Math.clamp(rises, -2.5 * of.flown().sinks(), 1.5 * of.flown().climbs()),
+                        now.speed(), now, flaps), rises < 0 ? new Softly().climbs(now.under().far(),
+                                now.under().rises(), now.climbs())
+                        : Double.NEGATIVE_INFINITY), now.speed(), flaps);
         final Onboard flown = flown(By.EASED, new Held(now.heading(), now.high(), within(now.speed())), wants, false,
                 false, now, seconds);
         final Controls does = flown.controls;
