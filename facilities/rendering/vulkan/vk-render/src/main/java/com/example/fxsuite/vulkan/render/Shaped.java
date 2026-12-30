@@ -3,12 +3,15 @@ package com.example.fxsuite.vulkan.render;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Part;
 import com.example.fxsuite.vulkan.device.Sent;
+import com.example.fxsuite.vulkan.form.Bending;
 import com.example.fxsuite.vulkan.form.Levelled;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.form.Packed;
 import com.example.fxsuite.vulkan.shade.Laid;
+import com.example.fxsuite.vulkan.space.Mat4;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A form on the card, sent once, to be drawn with any look laid out the same way: so one shape is drawn in many
@@ -17,10 +20,31 @@ import java.util.List;
 public final class Shaped implements AutoCloseable {
 
     private final Sent sent;
+    private final Optional<Bending> bending;
 
     /** {@code form}, on {@code card}, its points packed as {@code laid} says a point is. */
     public Shaped(final Card card, final Laid laid, final Mesh form) {
         this.sent = card.sent(new Packed(laid.point(), form));
+        this.bending = Optional.empty();
+    }
+
+    /**
+     * {@code bound} on {@code card} to bend, a form with what each of its points follows, packed as a look's points
+     * are laid out: as it stands at rest until it is posed ({@link #bent}). Its shadow and what a mirror shows of it
+     * bend with it.
+     */
+    public Shaped(final Card card, final Bending bound) {
+        this.sent = card.sentBending(bound.rest());
+        this.bending = Optional.of(bound);
+    }
+
+    /**
+     * Posed: every point where the bones it follows take it in {@code pose}, a matrix a bone, how the bone stands
+     * now against how it stood when the form was bound. Between frames, never while one is drawn.
+     */
+    public void bent(final List<Mat4> pose) {
+        sent.bent(bending.orElseThrow(() -> new IllegalStateException("a form sent once does not bend"))
+                .bent(pose));
     }
 
     /**
@@ -30,6 +54,7 @@ public final class Shaped implements AutoCloseable {
     public Shaped(final Card card, final Laid laid, final Mesh form, final boolean standing) {
         this.sent = standing ? card.sent(new Packed(laid.point(), form))
                 : card.sentUnstanding(new Packed(laid.point(), form));
+        this.bending = Optional.empty();
     }
 
     /**
@@ -38,6 +63,7 @@ public final class Shaped implements AutoCloseable {
      */
     public Shaped(final Card card, final Laid laid, final Mesh form, final List<Part> groups) {
         this.sent = card.sent(new Packed(laid.point(), form), groups);
+        this.bending = Optional.empty();
     }
 
     /**
@@ -46,6 +72,7 @@ public final class Shaped implements AutoCloseable {
      */
     public Shaped(final Card card, final Laid laid, final Levelled form) {
         this.sent = card.sent(new Packed(laid.point(), form));
+        this.bending = Optional.empty();
     }
 
     /** The form as the card has it, for a look to draw. */
