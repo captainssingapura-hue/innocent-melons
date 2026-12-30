@@ -120,6 +120,7 @@ public record Shades() {
             case Materials.RainTreeBark bark -> new FurrowedBark("#5f574c", "#756c5f", "#48413a", "#211d19").surface();
             case Materials.PineBark bark -> new PlatedBark().surface();
             case Materials.PineNeedles needles -> new Needles().surface();
+            case Materials.LeafBlade blade -> new Foliar().surface();
             default -> throw new IllegalArgumentException(material.title() + " is in no tree of materials that is"
                     + " shaded here");
         };

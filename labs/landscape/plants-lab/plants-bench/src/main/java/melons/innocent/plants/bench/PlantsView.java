@@ -16,6 +16,8 @@ import com.example.fxsuite.vulkan.worked.Daylight;
 import melons.innocent.plants.tree.Stage;
 import melons.innocent.plants.walk.Impostors;
 import melons.innocent.plants.walk.Pictures;
+import melons.innocent.plants.leaf.Leaves;
+import melons.innocent.plants.walk.LeavesDrawn;
 import melons.innocent.plants.walk.WoodDrawn;
 
 import java.util.ArrayList;
@@ -42,12 +44,15 @@ public final class PlantsView implements AutoCloseable {
     private static final double METRE = 100;
     /** How much further than a tree gives way to its impostor it goes before it does, once it is a tree. */
     private static final double BACK = 1.1;
+    /** How high the leaves' middle is shown: where the bench looks. */
+    private static final double LEAVES = 700;
 
     private final Laid laid;
     private final WoodDrawn wood;
     private final Cast cast;
     private final Shaded shadows;
     private final OneMesh oneMesh;
+    private final LeavesDrawn leaves;
     private final List<Runnable> closing = new ArrayList<>();
     /** What is planted now; and of what is on show as impostors, which are trees yet, being too near. */
     private OnShow planted;
@@ -69,6 +74,8 @@ public final class PlantsView implements AutoCloseable {
             closing.add(shadows::close);
             this.oneMesh = new OneMesh(card, laid, first.kinds().grown());
             closing.add(oneMesh::close);
+            this.leaves = new LeavesDrawn(card, laid, new Leaves().all());
+            closing.add(leaves::close);
 
         } catch (final RuntimeException refused) {
             close();
@@ -98,6 +105,9 @@ public final class PlantsView implements AutoCloseable {
         final Framed framed = new Framed(laid, camera, time.light());
         final Consumer<Pass> casting = pass -> {
             wood.drawn(pass, camera);
+            if (shown.subject() == Subject.LEAVES) {
+                leaves.drawn(pass, camera, new Mat4(new Vec3(0, LEAVES - leaves.reach().y() / 2, 0)));
+            }
             if (one) {
                 oneMesh.drawn(pass, camera, shown.where());
             }

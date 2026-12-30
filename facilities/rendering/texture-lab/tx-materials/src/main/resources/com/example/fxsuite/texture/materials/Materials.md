@@ -172,6 +172,11 @@ finish is another thing, laid over it.
 Oak: pale brown, a ring to a few millimetres, large pores in each year's early wood that show as dark dashes along
 the grain, and broad rays that show as pale flecks on a face sawn across the rings.
 
+## LeafBlade
+
+A broad leaf's blade, in the green the leaf is told: a pale middle rib, paler side veins running out toward the tip,
+a paler and duller underside, and a soft waxy shine on its upper side.
+
 ## PineNeedles
 
 A pine's needles in the brushes they grow in: dense dark green the whole year, streaked along, yellower at their tips

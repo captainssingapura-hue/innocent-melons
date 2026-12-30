@@ -41,7 +41,7 @@ public record Materials() {
                 new Flame(), new LitPaper(), new LitPanel(), new Luminaire(),
                 new Rind(), new Timber(), new OakWood(), new OakBark(), new WalnutBark(), new BirchBark(), new PoplarBark(),
                 new WillowBark(), new PlaneBark(), new RainTreeBark(), new PineBark(),
-                new PineNeedles(), new Water(), new LakeWater(),
+                new PineNeedles(), new LeafBlade(), new Water(), new LakeWater(),
                 new Turf(), new FadedTurf(), new DryTurf(), new Topsoil(), new Sand(), new Gravel(), new Bedrock(),
                 new Dolomite(), new DolomiteScree(),
                 new Mud(), new Canopy(), new ForestFloor(), new LeafLitter(), new Snow(), new Ice(),
@@ -135,6 +135,7 @@ public record Materials() {
         public Grown parent() { return new Grown(); }
     }
     public record PineNeedles() implements Leaf<Grown>, Material { public Grown parent() { return new Grown(); } }
+    public record LeafBlade() implements Leaf<Grown>, Material { public Grown parent() { return new Grown(); } }
     public record Wood() implements L2<Grown> { public Grown parent() { return new Grown(); } }
     public record OakWood() implements Leaf<Wood>, Material { public Wood parent() { return new Wood(); } }
     public record Bark() implements L2<Grown> { public Grown parent() { return new Grown(); } }

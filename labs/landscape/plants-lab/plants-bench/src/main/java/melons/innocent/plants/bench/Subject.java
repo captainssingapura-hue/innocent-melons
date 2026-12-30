@@ -25,7 +25,9 @@ public enum Subject {
     /** Five trees so close that each of their crowns is among the next one's. */
     CLUMP("A clump of overlapping trees"),
     /** Whatever kinds are chosen: something white with something dark behind it. */
-    PAIR("A white birch before an oak");
+    PAIR("A white birch before an oak"),
+    /** No tree at all: each leaf designed, as made, made plainer and as its proxy, at its own size. */
+    LEAVES("Leaves by themselves");
 
     /** How far apart a patch's trees stand, in its rows; and how much room is left between two side by side. */
     private static final double APART = 625;
@@ -60,6 +62,9 @@ public enum Subject {
      */
     public List<WoodDrawn.Planted> planted(final Kinds kinds, final Vec3 middle, final Optional<Stage> held,
                                            final int rows) {
+        if (this == LEAVES) {
+            return List.of();
+        }
         if (this == TREE) {
             return List.of(new WoodDrawn.Planted(kinds.first(), new Mat4(middle), 1, held));
         }
