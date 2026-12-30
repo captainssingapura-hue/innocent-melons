@@ -18,13 +18,14 @@ import melons.innocent.core.vehicles.Flown;
  * @param watts   how much power it has
  * @param stands  how far its nose is up as it stands on its wheels; nought, where it has none
  * @param wheels  how far from its other wheels the one is that the pedals steer; nought, where none is
+ * @param bears   how many times its own weight its wings bear
  */
 public record Figures(double mass, Spot turning, Spot gives, Spot damps, Airspeeds speeds, Flown flown, double watts,
-                      double stands, double wheels) {
+                      double stands, double wheels, double bears) {
 
     private Figures(final Craft craft, final MovedBy.Winged by) {
         this(craft.mass(), craft.turning(), by.wings().gives(), by.wings().damps(), by.speeds(), craft.flown(), craft
-                .watts(), new Stance(craft).pitch(), new Stance(craft).wheels());
+                .watts(), new Stance(craft).pitch(), new Stance(craft).wheels(), by.bears());
     }
 
     /** Those of {@code craft}, which is an aeroplane. */

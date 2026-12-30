@@ -1,6 +1,9 @@
 package melons.innocent.core.flying;
 
 import melons.innocent.core.air.Air;
+import melons.innocent.core.vehicles.Fed;
+import melons.innocent.core.vehicles.Piston;
+import melons.innocent.core.vehicles.Turbine;
 
 /**
  * What an aircraft's motors have their power from, whichever that is, as a value stepped along with them: in watts, as
@@ -30,6 +33,22 @@ public interface Supply {
     /** It with its engine to run, or stopped, as {@code told}; the same, of what has none. */
     default Supply switched(final Switched told) {
         return this;
+    }
+
+    /**
+     * What an aeroplane's propellers are turned by, its tank full.
+     *
+     * @param by that
+     */
+    record Full(Fed by) {
+
+        /** It, running. */
+        public Supply supply() {
+            return switch (by) {
+                case Turbine turbine -> new Turbines(turbine);
+                case Piston piston -> new Pistons(piston);
+            };
+        }
     }
 
     /**

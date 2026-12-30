@@ -47,6 +47,8 @@ public record Hands(Figures of) {
     private static final double PULLS = 0.78;
     /** How quickly it finds out where a control is to stand, and the power. */
     private static final double FINDS = 0.8;
+    /** And how many times as quickly on its wheels, whose weight is on them till it lifts. */
+    private static final double LIFTS = 3;
     private static final double FINDS_POWER = 0.12;
 
     /**
@@ -85,7 +87,7 @@ public record Hands(Figures of) {
         final double noses = Math.clamp(NODS * (wanted.pitch() - now.pitch()), -NOSES, NOSES);
         final double pitch = of.turning().across() * PITCHING * (noses - now.noses()) / hard / of.gives().across();
         final double level = roll(new Wanted(0, 0, 0, 0), now, hard, fast);
-        final Trims next = new Trims(found(trims.pitch(), pitch, FINDS * seconds), trims.roll(), found(trims.yaw(),
+        final Trims next = new Trims(found(trims.pitch(), pitch, LIFTS * FINDS * seconds), trims.roll(), found(trims.yaw(),
                 wanted.turns() - now.yaws(), HOLDS * seconds), Math.max(0.5, wanted.power()));
         return new Does(new Controls(over(pitch + next.pitch()), over(level + next.roll()), over(steered(wanted, now) +
                 next.yaw()), wanted.power(), wanted.flaps(), wanted.brakes()), next);

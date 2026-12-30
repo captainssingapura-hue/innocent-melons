@@ -8,6 +8,7 @@ import melons.innocent.core.driving.Going;
 import melons.innocent.core.driving.Machine;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Flying;
+import melons.innocent.core.flying.Pistons;
 import melons.innocent.core.flying.Switched;
 import melons.innocent.core.flying.Turbines;
 import melons.innocent.core.flying.Why;
@@ -80,6 +81,7 @@ record Aloft(InHand hand, Rough stood, Flight now, AtControls flier, Why why) im
         return switch (now.supply()) {
             case Generating generating -> new Generated(generating, now);
             case Turbines turbines -> new Shafted(turbines, now);
+            case Pistons pistons -> new Cranked(pistons, now);
             default -> throw new IllegalStateException("nothing turns its rotors: " + now.supply());
         };
     }

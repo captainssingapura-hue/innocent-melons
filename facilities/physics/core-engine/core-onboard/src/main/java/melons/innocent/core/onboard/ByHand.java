@@ -26,7 +26,7 @@ record ByHand(Figures of) {
                 .over()));
         final boolean lifts = moved.pitch() > 0 && now.speed() > OFF * of.stalls(FLAPS);
         final double pitch = now.speed() < of.speeds().lands() / 2 ? of.stands() : Math.min(RUNS, of.stands());
-        return new Rolling(lifts ? LIFTS : pitch, round, lever, FLAPS, moved.power() < 0 && lever == 0 || lever == 0
+        return new Rolling(lifts ? Math.max(LIFTS, of.stands()) : pitch, round, lever, FLAPS, moved.power() < 0 && lever == 0 || lever == 0
                 && now.over() < 1 ? BRAKES : 0);
     }
 }

@@ -87,6 +87,11 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
         if (now.rolling() && next != By.BARE && next != By.WHOLE) {
             return rolled(next, moved, now, seconds);
         }
+        final Rights rights = new Rights(of);
+        if (next != By.BARE && next != By.EASED && rights.asked(now)) {
+            final Hands.Does does = rights.done(now, trims, controls.power(), seconds);
+            return new Onboard(of, next, held, wanted, turning, climbing, does.trims(), does.controls(), journey);
+        }
         return switch (next) {
             case ITSELF -> flown(next, held, new Autopilot(of).wanted(held, now), false, false, now, seconds);
             case HELPED -> helped(moved, now, seconds);
@@ -166,6 +171,18 @@ public record Onboard(Figures of, By by, Held held, Wanted wanted, boolean turni
     }
 
     private Onboard eased(final Moved moved, final Readings now, final double seconds) {
+        final Tumbles tumbles = new Tumbles(of);
+        return tumbles.flies(now) ? tumbled(tumbles.done(moved, now, trims, lever(moved, seconds), seconds), now)
+                : upright(moved, now, seconds);
+    }
+
+    /** Any way up. */
+    private Onboard tumbled(final Hands.Does does, final Readings now) {
+        return new Onboard(of, By.EASED, new Held(now.heading(), now.high(), within(now.speed())), new Wanted(now
+                .bank(), now.climbs(), now.speed(), 0), false, false, does.trims(), does.controls(), journey);
+    }
+
+    private Onboard upright(final Moved moved, final Readings now, final double seconds) {
         final boolean on = by == By.EASED;
         final double leans = Math.clamp((on ? wanted.bank() : now.bank()) + moved.roll() * ROLLS * seconds, -LEANS,
                 LEANS);

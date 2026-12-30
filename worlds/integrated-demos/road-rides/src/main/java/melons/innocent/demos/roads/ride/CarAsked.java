@@ -51,6 +51,7 @@ record CarAsked() {
             case "ka-52" -> new Aircraft(new Vehicles.CoaxialHelicopter());
             case "porter" -> new Aircraft(new Vehicles.Aeroplane());
             case "twin-otter" -> new Aircraft(Design.TWIN_OTTER.proxy());
+            case "aerobatic" -> new Aircraft(Design.AEROBATIC.proxy());
             default -> car(asked);
         };
     }

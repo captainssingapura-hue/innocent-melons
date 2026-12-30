@@ -2,10 +2,9 @@ package melons.innocent.vehicles.mocks;
 
 import com.example.fxsuite.existence.Vehicles;
 import com.example.fxsuite.taxonomy.Leaf;
-
 import melons.innocent.core.vehicles.Sheet;
 
-import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * The usual sheet of every kind of vehicle there is: figures of no one make, about the middle of what such vehicles are
@@ -21,7 +20,8 @@ public record Sheets() {
 
     /** {@code sheet} with the weight of that engine where it is. */
     Sheet holding(final Sheet sheet, final InIt engine) {
-        return new Sheet(sheet.weight().with(List.of(engine.lump())), sheet.carried(), sheet.power(), sheet.blocks());
+        return new Sheet(sheet.weight().with(Stream.concat(sheet.weight().lumps().stream(), Stream.of(
+                engine.lump())).toList()), sheet.carried(), sheet.power(), sheet.blocks());
     }
 
     private Sheet said(final Leaf<?> kind) {

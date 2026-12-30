@@ -64,7 +64,9 @@ public enum Machine {
     /** An aeroplane for short strips, one propeller before it, flown by its own system or by hand. */
     PORTER("A Turbo Porter aeroplane", false, "porter"),
     /** One with an engine on each wing, which flies on with one. */
-    TWIN_OTTER("A Twin Otter aeroplane", false, "twin-otter");
+    TWIN_OTTER("A Twin Otter aeroplane", false, "twin-otter"),
+    /** One flown any way up. */
+    AEROBATIC("An aerobatic aeroplane", false, "aerobatic");
 
     private final String called;
     private final boolean roads;

@@ -9,7 +9,7 @@ import melons.innocent.core.flying.Craft;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Flying;
 import melons.innocent.core.flying.FromSheet;
-import melons.innocent.core.flying.Turbines;
+import melons.innocent.core.flying.Supply;
 import melons.innocent.core.free.Moves;
 import melons.innocent.core.free.Round;
 import melons.innocent.core.free.Solids;
@@ -51,8 +51,8 @@ class WholeFlightTest {
                 0.012, 0));
         final Craft.Standing stands = craft.standing();
         final Flight set = new Flight(craft, new Spot(0, 0, 0), new Turn(), 9.81, round).set(new Moves(new Spot(
-                across, stands.high(), along), stands.turned()), new Turbines(((Carried.OnWings)
-                        sheet.carried()).fed()), 9.81, round);
+                across, stands.high(), along), stands.turned()), new Supply.Full(((Carried.OnWings)
+                        sheet.carried()).fed()).supply(), 9.81, round);
         onboard = new Onboard(set);
         return set;
     }

@@ -46,8 +46,9 @@ public sealed interface MovedBy {
      * @param wings      them, its tail and its fins, in strips
      * @param propellers what pulls it
      * @param speeds     how fast it goes at what
+     * @param bears      how many times its own weight its wings bear
      */
-    record Winged(Wings wings, List<Feathered> propellers, Airspeeds speeds) implements MovedBy {
+    record Winged(Wings wings, List<Feathered> propellers, Airspeeds speeds, double bears) implements MovedBy {
         public Winged {
             propellers = List.copyOf(propellers);
         }

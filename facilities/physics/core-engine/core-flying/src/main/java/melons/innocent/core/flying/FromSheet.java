@@ -104,10 +104,10 @@ public record FromSheet(Sheet sheet, Power power) {
         return new Craft(sheet.weight().mass(), middle, turning(by.propellers().stream().map(Feathered::fan).toList(),
                 Set.of(Block.Sort.BODY, Block.Sort.CABIN), middle), bulk(rolls(by.legs()), middle), propellers.stream()
                         .map(Feathered::fan).toList(), new MovedBy.Winged(new WingsFromSheet(by.wings(), propellers,
-                                middle) .wings(), propellers, by.speeds()), by.flown(), new Nimble(0.35, 0.5, 1.6,
-                                        1.5), by .fed().limit(), power.drag(), reach(middle), by.legs().isEmpty() ?
-                                                List.of() : new LegsFromSheet(by.legs(), sheet.weight().mass() * G,
-                                                        middle) .sprung());
+                                middle) .wings(), propellers, by.speeds(), by.bears()), by.flown(), new Nimble(0.35,
+                                        0.5, 1.6, 1.5), by .fed().limit(), power.drag(), reach(middle),
+                                                by.legs().isEmpty() ? List.of() : new LegsFromSheet(by.legs(),
+                                                        sheet.weight().mass() * G, middle) .sprung());
     }
 
     /** Its boxes but its wheels', which roll. */

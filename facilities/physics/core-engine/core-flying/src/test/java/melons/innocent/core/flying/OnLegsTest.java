@@ -64,7 +64,8 @@ class OnLegsTest {
                 0.012, 0));
         final Craft.Standing standing = craft.standing();
         return new Flight(craft, new Spot(0, 0, 0), new Turn(), 9.81, round).set(new Moves(new Spot(0, standing.high()
-                + 0.05, 0), standing.turned()), new Turbines(((Carried.OnWings) sheet().carried()).fed()), 9.81, round);
+                + 0.05, 0), standing.turned()), new Supply.Full(((Carried.OnWings) sheet().carried()).fed()).supply(),
+                        9.81, round);
     }
 
     private Flight held(final Flight from, final Controls controls, final double seconds) {

@@ -170,13 +170,23 @@ public sealed interface Carried {
      * @param flown      how it is flown by whatever keeps it upright
      * @param fed        what turns them
      * @param legs       what it stands and rolls on
+     * @param bears      how many times its own weight its wings bear; many, of one made to be flown any way up
      */
-    record OnWings(List<Wing> wings, List<Feathered> propellers, Airspeeds speeds, Flown flown, Turbine fed,
-                   List<Leg> legs) implements Carried {
+    record OnWings(List<Wing> wings, List<Feathered> propellers, Airspeeds speeds, Flown flown, Fed fed,
+                   List<Leg> legs, double bears) implements Carried {
+
+        /** What is usual. */
+        private static final double USUAL = 3.5;
+
+        /** One that bears what is usual. */
+        public OnWings(final List<Wing> wings, final List<Feathered> propellers, final Airspeeds speeds,
+                       final Flown flown, final Fed fed, final List<Leg> legs) {
+            this(wings, propellers, speeds, flown, fed, legs, USUAL);
+        }
 
         /** One with nothing to stand on. */
         public OnWings(final List<Wing> wings, final List<Feathered> propellers, final Airspeeds speeds,
-                       final Flown flown, final Turbine fed) {
+                       final Flown flown, final Fed fed) {
             this(wings, propellers, speeds, flown, fed, List.of());
         }
         public OnWings {

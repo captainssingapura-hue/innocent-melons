@@ -7,7 +7,7 @@ import melons.innocent.core.flying.Craft;
 import melons.innocent.core.flying.Flight;
 import melons.innocent.core.flying.Flying;
 import melons.innocent.core.flying.FromSheet;
-import melons.innocent.core.flying.Turbines;
+import melons.innocent.core.flying.Supply;
 import melons.innocent.core.free.Moves;
 import melons.innocent.core.free.Round;
 import melons.innocent.core.free.Solids;
@@ -48,8 +48,9 @@ class AutopilotTest {
         final Craft craft = new FromSheet(new Small().sheet()).craft();
         final Round nothing = new Solids(new Scene(), List.of(), List.of(), of -> new Hold(1, 1, 1, 0, 0, 0));
         return new Flight(craft, new Spot(0, 0, 0), new Turn(), 9.81, nothing).set(new Moves(new Spot(0, 1_000, 0).plus(
-                craft.middle()), new Turn(), new Spot(0, 0, fast), new Spot(0, 0, 0)), new Turbines(((Carried.OnWings)
-                        new Small() .sheet().carried()).fed()), 9.81, nothing).with(new Controls(0, 0, 0, 0.5, 0, 0));
+                craft.middle()), new Turn(), new Spot(0, 0, fast), new Spot(0, 0, 0)), new
+                        Supply.Full(((Carried.OnWings) new Small() .sheet().carried()).fed()).supply(), 9.81,
+                                nothing).with(new Controls(0, 0, 0, 0.5, 0, 0));
     }
 
     private void holds(final Held held, final Flight now) {

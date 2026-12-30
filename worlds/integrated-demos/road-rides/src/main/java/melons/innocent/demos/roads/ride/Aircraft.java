@@ -7,6 +7,7 @@ import melons.innocent.core.driving.Drive;
 import melons.innocent.core.driving.Steering;
 import melons.innocent.core.flying.Craft;
 import melons.innocent.core.flying.Flight;
+import melons.innocent.core.flying.Pistons;
 import melons.innocent.core.flying.Supply;
 import melons.innocent.core.flying.Turbines;
 import melons.innocent.core.free.Moves;
@@ -24,6 +25,7 @@ import melons.innocent.core.vehicles.Fan;
 import melons.innocent.core.vehicles.Feathered;
 import melons.innocent.core.vehicles.Handling;
 import melons.innocent.core.vehicles.Hung;
+import melons.innocent.core.vehicles.Piston;
 import melons.innocent.core.vehicles.Sheet;
 import melons.innocent.core.vehicles.Springs;
 import melons.innocent.core.vehicles.Tyre;
@@ -167,7 +169,7 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
             case Carried.ByMainAndTail by -> new Turbines(by.fed());
             case Carried.ByTandem by -> new Turbines(by.fed());
             case Carried.ByCoaxial by -> new Turbines(by.fed());
-            case Carried.OnWings by -> new Turbines(by.fed());
+            case Carried.OnWings by -> new Supply.Full(by.fed()).supply();
             default -> throw new IllegalStateException(of.kind().title() + " does not fly");
         };
     }
@@ -204,6 +206,7 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
         return switch (supply()) {
             case Generating generating -> new Generated(generating, still);
             case Turbines turbines -> new Shafted(turbines, 0, still, new AirFacts());
+            case Pistons pistons -> new Cranked(pistons, 0, still, new AirFacts());
             default -> throw new IllegalStateException(of.kind().title() + " has nothing to turn its rotors");
         };
     }
@@ -215,7 +218,8 @@ record Aircraft(Proxy of, Parted parts, Strips strips) implements Driveable {
                     MAIN_TEETH), geared(by.tail().fan(), TAIL_TEETH)));
             case Carried.ByTandem by -> twins();
             case Carried.ByCoaxial by -> twins();
-            case Carried.OnWings by -> new Voices(new GasTurbine()).beside(fans().stream().map(fan ->
+            case Carried.OnWings by -> (by.fed() instanceof Piston ? new Voices(engine().runs()) : new Voices(new
+                    GasTurbine())).beside(fans().stream().map(fan ->
                     spec(fan).from(NEAR * fan.reach())).toList()).aired();
             default -> new Voices(engine().runs()).beside(fans().stream().map(this::spec).toList());
         };

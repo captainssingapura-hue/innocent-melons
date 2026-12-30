@@ -242,7 +242,7 @@ public record Manager(Figures of) {
             case LINES_UP -> new Rolling(of.stands(), 0, Math.min(1, 0.2 + 0.8 * journey.since()
                     / COMES_UP), FLAPS, 1);
             case RUNS -> new Rolling(level, turns, 1, FLAPS, 0);
-            case LIFTS -> new Rolling(LIFTS, turns, 1, FLAPS, 0);
+            case LIFTS -> new Rolling(Math.max(LIFTS, of.stands()), turns, 1, FLAPS, 0);
             case ROLLS_OUT -> new Rolling(now.speed() > of.speeds().lands() ? level : of.stands(), turns, 0, 1, BRAKES
                     * Math.min(1, journey.since()));
             default -> new Rolling(of.stands(), 0, 0, 0, 1);
