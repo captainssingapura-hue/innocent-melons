@@ -16,10 +16,9 @@ public enum Angles {
     /** One after another of these, some seconds of each. */
     CHANGING("Changing every few seconds");
 
-    /** How long one lasts where they change, at most and at least, in seconds, and how much of it is going there. */
+    /** How long one lasts where they change, cut from one to the next, at most and at least, in seconds. */
     private static final double LONGEST = 8;
     private static final double SHORTEST = 2.5;
-    private static final double GOING = 0.2;
 
     private final String called;
 
@@ -33,28 +32,28 @@ public enum Angles {
         return called;
     }
 
-    /** The shots of a film {@code seconds} long, seen from about {@code away} metres off. */
-    public Shots shots(final double seconds, final double away) {
+    /** The shots of a film {@code seconds} long, from about {@code away} metres off, seeing {@code field} degrees. */
+    Shots shots(final double seconds, final double away, final double field) {
         final StringBuilder said = new StringBuilder("shots 1\n");
         if (this != CHANGING) {
-            return new Shots(said.append(line(0, away)).toString());
+            return new Shots(said.append(line(0, away, field)).toString());
         }
         final Angles[] each = {PLAYED, BESIDE, ROUND, AHEAD};
         // a short film has some of each
         final double lasts = Math.clamp(seconds / each.length, SHORTEST, LONGEST);
         for (int shot = 0; shot == 0 || shot * lasts < seconds - lasts / 2; shot++) {
-            said.append(each[shot % each.length].line(shot * lasts, away)).append(shot == 0 ? "" : String.format(Locale
-                    .ROOT, " blend %.1f", lasts * GOING)).append('\n');
+            said.append(each[shot % each.length].line(shot * lasts, away, field)).append('\n');
         }
         return new Shots(said.toString());
     }
 
-    private String line(final double from, final double away) {
+    private String line(final double from, final double away, final double field) {
+        final String seen = this == PLAYED ? "" : String.format(Locale.ROOT, " fov=%.4f", field);
         return String.format(Locale.ROOT, "%.1f ", from) + switch (this) {
             case PLAYED, CHANGING -> "as played";
             case ROUND -> String.format(Locale.ROOT, "orbit distance=%.1f height=%.1f speed=12", away, away / 4);
             case BESIDE -> String.format(Locale.ROOT, "beside offset=%.1f,%.1f,%.1f", away, away / 8, away / 5);
             case AHEAD -> String.format(Locale.ROOT, "beside offset=%.1f,%.1f,%.1f", away / 3, away / 5, away);
-        };
+        } + seen;
     }
 }

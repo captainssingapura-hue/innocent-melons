@@ -278,6 +278,16 @@ final class Together implements Roaming {
     }
 
     @Override
+    public Vec3 middle(final double blend) {
+        return hand().middle(blend);
+    }
+
+    @Override
+    public double large() {
+        return hand().large();
+    }
+
+    @Override
     public double under(final Vec3 eye) {
         return hand().under(eye);
     }

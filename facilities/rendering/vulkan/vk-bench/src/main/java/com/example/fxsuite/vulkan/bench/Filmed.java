@@ -1,6 +1,6 @@
 package com.example.fxsuite.vulkan.bench;
 
-import com.example.fxsuite.vulkan.bench.film.Angles;
+import com.example.fxsuite.vulkan.bench.film.Aimed;
 import com.example.fxsuite.vulkan.bench.film.Sampling;
 
 import java.nio.file.Path;
@@ -9,7 +9,7 @@ import java.nio.file.Path;
  * How a film is made of a take.
  *
  * @param film   the file it is made in
- * @param angles where it is seen from
+ * @param aimed  where it is seen from, and through what
  * @param width  how many pixels wide it is
  * @param height and high
  * @param rate   how many pictures a second it has
@@ -18,7 +18,7 @@ import java.nio.file.Path;
  * @param sampling how many times over each picture is made, and how
  * @param ffmpeg what makes it of its pictures: a path, or a name that is found
  */
-public record Filmed(Path film, Angles angles, int width, int height, double rate, boolean finely,
+public record Filmed(Path film, Aimed aimed, int width, int height, double rate, boolean finely,
                     Sampling sampling, String ffmpeg) {
 
     /** How many times as wide and as high as it is each picture is drawn, for its edges to be smooth. */

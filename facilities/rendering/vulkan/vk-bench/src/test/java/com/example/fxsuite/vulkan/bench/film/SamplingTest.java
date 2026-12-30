@@ -20,6 +20,9 @@ class SamplingTest {
     /** How far from its middle the sun's edge is seen, in degrees. */
     private static final double SUN = 0.2665;
 
+    /** The stop at which the lens of its camera is open 10 cm. */
+    private static final double TEN = 36 / 2.0 / Math.tan(Math.toRadians(30)) / 100;
+
     private final Camera camera = new Camera(new Vec3(100, 200, 300), new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0,
             0, 1), 60, 1);
     private final Vec3 shining = new Vec3(0.3, -0.8, 0.5).unit();
@@ -31,20 +34,20 @@ class SamplingTest {
 
     @Test
     void madeOnceItIsAsItAlwaysWas() {
-        assertSame(camera, new Sampling().taken(camera, 0, HIGH, FOCUS));
+        assertSame(camera, new Sampling().taken(camera, 0, HIGH, HIGH, FOCUS));
         assertSame(shining, new Sampling().shining(shining, 0));
     }
 
     @Test
     void whatIsInFocusStaysWithinItsPixelAndWhatIsFarOffGoesRoundWhereItWas() {
         for (final int times : new int[] {2, 7, 16, 32, 64}) {
-            final Sampling sampling = new Sampling(times, 0.5, 10);
+            final Sampling sampling = new Sampling(times, 0.5, TEN);
             final Vec3 focused = camera.eye().plus(new Vec3(150, -80, FOCUS));
             final Vec3 far = camera.eye().plus(new Vec3(0, 0, 1_000_000));
             Vec3 mean = new Vec3(0, 0, 0);
             double most = 0;
             for (int time = 0; time < times; time++) {
-                final Camera taken = sampling.taken(camera, time, HIGH, FOCUS);
+                final Camera taken = sampling.taken(camera, time, HIGH, HIGH, FOCUS);
                 final Vec3 off = pixels(taken, focused).minus(pixels(camera, focused));
                 assertTrue(Math.abs(off.x()) <= 0.5 + 1e-6 && Math.abs(off.y()) <= 0.5 + 1e-6, times + ": " + off);
                 final Vec3 gone = pixels(taken, far).minus(pixels(camera, far));
@@ -61,8 +64,8 @@ class SamplingTest {
     @Test
     void withWhatIsLookedAtAtTheLensOrNoLensAllIsInFocus() {
         for (int time = 0; time < 16; time++) {
-            assertEquals(camera.eye(), new Sampling(16, 0.5, 10).taken(camera, time, HIGH, 50).eye());
-            assertEquals(camera.eye(), new Sampling(16, 0.5, 0).taken(camera, time, HIGH, FOCUS).eye());
+            assertEquals(camera.eye(), new Sampling(16, 0.5, TEN).taken(camera, time, HIGH, HIGH, 50).eye());
+            assertEquals(camera.eye(), new Sampling(16, 0.5, 0).taken(camera, time, HIGH, HIGH, FOCUS).eye());
         }
     }
 

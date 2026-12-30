@@ -46,8 +46,9 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
      * @param hub   where its middle is, from the aircraft's own nought, in centimetres
      * @param faces which way it faces, one long, as the aircraft has it
      * @param round how far round that it is, to the right as it is more
+     * @param reach how long its blades are, in centimetres
      */
-    record Fanned(Vec3 hub, Spot faces, double round) {
+    record Fanned(Vec3 hub, Spot faces, double round, double reach) {
     }
 
     /** One with none of those. */
@@ -67,7 +68,8 @@ record RoughShown(Vec3 at, Vec3 middle, Turn turned, List<Of> wheels, double ste
             for (int k = 0; k < now.spins().size(); k++) {
                 final Fan fan = now.craft().fans().get(k);
                 fans.add(new Fanned(on.vec(fan.at().plus(now.craft().middle())), fan.faces(), fan.way() *
-                        on.on(before.spins().get(k) .round(), now.spins().get(k).round())));
+                        on.on(before.spins().get(k) .round(), now.spins().get(k).round()), fan
+                                .reach() * CM));
             }
             return new RoughShown(on.vec(middle.minus(turned.turned(now.craft().middle()))), on.vec(middle), turned,
                     List.of(), 0, Optional.empty(), Optional.empty(), fans);

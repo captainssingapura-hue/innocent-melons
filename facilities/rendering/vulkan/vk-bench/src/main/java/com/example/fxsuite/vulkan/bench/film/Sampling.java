@@ -11,9 +11,9 @@ import com.example.fxsuite.vulkan.view.Camera;
  *
  * @param times how many times each is made: once, as any picture is
  * @param open  for how much of the time from one picture to the next the shutter is open, a share
- * @param lens  how wide the opening of the lens is, in centimetres: nothing, and all is in focus
+ * @param stop  the opening of its lens, as {@link Lens} has it: nothing, and all is in focus
  */
-public record Sampling(int times, double open, double lens) {
+public record Sampling(int times, double open, double stop) {
 
     /** How far round from the last each point spread over a disc is, a turn being one: the golden angle. */
     private static final double GOLDEN = 0.381966011250105;
@@ -26,9 +26,9 @@ public record Sampling(int times, double open, double lens) {
     private static final double NEAREST = 200;
 
     public Sampling {
-        if (times < 1 || !(open >= 0 && open <= 1) || !(lens >= 0)) {
+        if (times < 1 || !(open >= 0 && open <= 1) || !(stop >= 0)) {
             throw new IllegalArgumentException("a picture is made once or more, its shutter open for some of the time"
-                    + " and its lens some way: " + times + ", " + open + ", " + lens);
+                    + " and its lens some way: " + times + ", " + open + ", " + stop);
         }
     }
 
@@ -48,20 +48,21 @@ public record Sampling(int times, double open, double lens) {
     }
 
     /**
-     * {@code camera} as it takes the {@code time}th, from nothing, of a picture {@code high} pixels high, what is
-     * {@code focus} ahead of it in focus.
+     * {@code camera} as it takes the {@code time}th, from nothing, of a picture {@code wide} pixels wide and
+     * {@code high}, what is {@code focus} ahead of it in focus.
      */
-    public Camera taken(final Camera camera, final int time, final int high, final double focus) {
+    public Camera taken(final Camera camera, final int time, final int wide, final int high, final double focus) {
         if (!many()) {
             return camera;
         }
         final double pixel = 2 * Math.tan(Math.toRadians(camera.fieldOfView()) / 2) / high;
         final Camera shifted = camera.shifted(pixel * (part(time * ACROSS) - 0.5), pixel * (part(time * UP) - 0.5));
-        if (!(lens > 0 && focus >= NEAREST)) {
+        if (!(stop > 0 && focus >= NEAREST)) {
             return shifted;
         }
+        final double out = new Lens(camera, (double) wide / high, stop).opening() / 2;
         final double[] at = spread(mixed(time, GOLDEN));
-        return shifted.through(at[0] * lens / 2, at[1] * lens / 2, focus);
+        return shifted.through(at[0] * out, at[1] * out, focus);
     }
 
     /** The way the sun shines for the {@code time}th: {@code towards}, from the middle of it, from a point of it. */

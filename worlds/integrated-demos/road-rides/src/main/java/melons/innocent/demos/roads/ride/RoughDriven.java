@@ -211,6 +211,20 @@ final class RoughDriven implements Roaming {
     }
 
     @Override
+    public double large() {
+        return whole().metres();
+    }
+
+    @Override
+    public Vec3 middle(final double blend) {
+        return shown(blend).middle().plus(new Vec3(0, whole().over(), 0));
+    }
+
+    private Large whole() {
+        return new Large(car().sheet(), car().trailing().map(one -> one.it().sheet()), shown(1).fans());
+    }
+
+    @Override
     public void outside(final boolean from) {
         outside = from;
     }

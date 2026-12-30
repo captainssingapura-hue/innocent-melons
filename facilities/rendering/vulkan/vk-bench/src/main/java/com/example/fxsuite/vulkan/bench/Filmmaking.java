@@ -1,8 +1,10 @@
 package com.example.fxsuite.vulkan.bench;
 
 import com.example.fxsuite.avatar.sim.Clock;
+import com.example.fxsuite.vulkan.bench.film.Angles;
 import com.example.fxsuite.vulkan.bench.film.Encoder;
 import com.example.fxsuite.vulkan.bench.film.Sampling;
+import com.example.fxsuite.vulkan.bench.film.Sight;
 import com.example.fxsuite.vulkan.bench.film.Soundtrack;
 import com.example.fxsuite.vulkan.bench.play.Replayed;
 import com.example.fxsuite.vulkan.bench.play.Take;
@@ -18,6 +20,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.DoublePredicate;
 
 /**
@@ -34,10 +37,6 @@ record Filmmaking(Card card, Laid laid, Under picturing, Roamer roamer) {
 
     /** How long a take is taken on at a time before that is told, in thousand-millionths of a second. */
     private static final long AT_A_TIME = 200_000_000;
-    private static final double METRE = 100;
-    /** From how far a film sees what it is of, in metres, however near or far it was played from. */
-    private static final double NEAREST = 8;
-    private static final double FURTHEST = 60;
     private static final int WHOLE = 100;
 
     /** How frames are drawn under a sky. */
@@ -49,24 +48,42 @@ record Filmmaking(Card card, Laid laid, Under picturing, Roamer roamer) {
     void made(final Take take, final List<Filmed> films, final Asked asked, final Making making) {
         for (final Filmed film : films) {
             Optional<String> why;
-            final Runnable back = roamer.aside();
             try {
-                why = through(take, film, new Skies(asked), making) ? Optional.empty() : Optional.of("it was left");
+                final AtomicReference<Sight> sight = new AtomicReference<>(new Sight());
+                final boolean ahead = film.aimed().angles() == Angles.PLAYED || through(take, film, new Skies(asked),
+                        making, (roaming, pictures, beside) -> looked(take, film, sight, roaming, pictures, making));
+                why = ahead && through(take, film, new Skies(asked), making, (roaming, pictures, beside) -> filmed(take,
+                        film, sight.get(), beside, roaming, pictures, making)) ? Optional.empty() : Optional.of(
+                                "it was left");
             } catch (final IOException | RuntimeException failed) {
                 failed.printStackTrace();
                 why = Optional.of(String.valueOf(failed.getMessage()));
-            } finally {
-                back.run();
             }
             making.over(film, why);
         }
     }
 
-    private boolean through(final Take take, final Filmed film, final Skies skies, final Making making)
-            throws IOException {
+    /** What is done of a take, wound on to where it begins; whether it was gone through to its end. */
+    private interface Doing {
+        boolean done(Roaming roaming, Picturing pictures, Path beside) throws IOException;
+    }
+
+    /** {@code doing} done of {@code take} from its beginning, all that a run changes put back after. */
+    private boolean through(final Take take, final Filmed film, final Skies skies, final Making making,
+                            final Doing doing) throws IOException {
         if (!making.goes(film, "beginning")) {
             return false;
         }
+        final Runnable back = roamer.aside();
+        try {
+            return gone(take, film, skies, making, doing);
+        } finally {
+            back.run();
+        }
+    }
+
+    private boolean gone(final Take take, final Filmed film, final Skies skies, final Making making,
+                         final Doing doing) throws IOException {
         final Picturing pictures = picturing.of(skies);
         final Place place = pictures.staged().place();
         final Turning told = new Turning(new Replayed(take.file()), film.finely());
@@ -75,22 +92,45 @@ record Filmmaking(Card card, Laid laid, Under picturing, Roamer roamer) {
         final Path beside = Files.createTempDirectory("film");
         try (Carded carded = new Carded(roaming, card, laid)) {
             carded.roaming().inTheWay(place.inTheWay());
-            final Path part = beside.resolve("film.mp4");
-            // told before its first step, and written from the first that is heard
-            final Soundtrack track = new Soundtrack(part, film.ffmpeg(), roaming::recording);
-            if (!wound(roaming, take, pictures, share -> making.goes(film, "winding on, " + said(share)))
-                    || !drawn(take, film, part, roaming, pictures, making)) {
-                return false;
-            }
-            track.joined(roaming::ended);
-            Files.createDirectories(film.film().toAbsolutePath().getParent());
-            Files.move(part, film.film(), StandardCopyOption.REPLACE_EXISTING);
-            return true;
+            return doing.done(roaming, pictures, beside);
         } finally {
             roaming.ended();
             told.back();
             emptied(beside);
         }
+    }
+
+    /** How far off {@code film}'s camera can stand found, all through {@code take}, nothing of it seen or heard. */
+    private boolean looked(final Take take, final Filmed film, final AtomicReference<Sight> sight,
+                           final Roaming roaming, final Picturing pictures, final Making making) {
+        if (!wound(roaming, take, pictures, share -> making.goes(film, "looking ahead, " + said(share)))) {
+            return false;
+        }
+        roaming.hushed(true);
+        sight.set(filming(take, film, new Sight(), roaming).looked(roaming, take.steps() * Clock.STEP, film.aimed()
+                .least()));
+        return true;
+    }
+
+    private boolean filmed(final Take take, final Filmed film, final Sight sight, final Path beside,
+                           final Roaming roaming, final Picturing pictures, final Making making) throws IOException {
+        final Path part = beside.resolve("film.mp4");
+        // told before its first step, and written from the first that is heard
+        final Soundtrack track = new Soundtrack(part, film.ffmpeg(), roaming::recording);
+        if (!wound(roaming, take, pictures, share -> making.goes(film, "winding on, " + said(share)))
+                || !drawn(take, film, filming(take, film, sight, roaming), part, roaming, pictures, making)) {
+            return false;
+        }
+        track.joined(roaming::ended);
+        Files.createDirectories(film.film().toAbsolutePath().getParent());
+        Files.move(part, film.film(), StandardCopyOption.REPLACE_EXISTING);
+        return true;
+    }
+
+    /** How {@code film} is made, {@code roaming} standing where it begins. */
+    private Filming filming(final Take take, final Filmed film, final Sight sight, final Roaming roaming) {
+        return new Filming(film.rate(), film.width(), film.height(), film.aimed().shots(take.steps() * Clock.STEP,
+                roaming.large(), (double) film.width() / film.height()), sight, true, film.over(), film.sampling());
     }
 
     /** {@code roaming} taken on to where {@code take} begins, with nothing seen or heard of it. */
@@ -113,13 +153,9 @@ record Filmmaking(Card card, Laid laid, Under picturing, Roamer roamer) {
     }
 
     /** The film's pictures drawn into {@code part}; whether it was gone through to its end. */
-    private boolean drawn(final Take take, final Filmed film, final Path part, final Roaming roaming,
-                          final Picturing pictures, final Making making) {
+    private boolean drawn(final Take take, final Filmed film, final Filming filming, final Path part,
+                          final Roaming roaming, final Picturing pictures, final Making making) {
         final double seconds = take.steps() * Clock.STEP;
-        final double away = Math.clamp(roaming.camera(1).eye().minus(roaming.head(1)).length() / METRE, NEAREST,
-                FURTHEST);
-        final Filming filming = new Filming(film.rate(), film.width(), film.height(), film.angles().shots(seconds,
-                away), film.over(), film.sampling());
         final Settling settling = new Settling(pictures.staged().place());
         try (Encoder encoder = filming.encoder(part, film.ffmpeg())) {
             return filming.filmed(card, roaming, seconds, encoder, (target, camera, blend, time) -> {
@@ -132,8 +168,8 @@ record Filmmaking(Card card, Laid laid, Under picturing, Roamer roamer) {
                     pictures.frame(target, roaming, now, camera, 1 / film.rate(), new Unheld(), false);
                 }
                 if (film.sampling().many()) {
-                    pictures.taken(target, roaming, now, taking(film, camera, roaming.head(blend), time), 1 / film
-                            .rate());
+                    pictures.taken(target, roaming, now, taking(film, camera, filming.at(roaming, blend), time),
+                            1 / film.rate());
                 }
             }, () -> making.goes(film, said(encoder.frames() / film.rate() / seconds)));
         }
@@ -143,8 +179,8 @@ record Filmmaking(Card card, Laid laid, Under picturing, Roamer roamer) {
     private Taking taking(final Filmed film, final Camera camera, final Vec3 head, final int time) {
         final Sampling sampling = film.sampling();
         final double focus = head.minus(camera.eye()).dot(camera.ahead());
-        return new Taking(camera, sampling.taken(camera, time, film.height(), focus), light -> light.sunTowards(sampling
-                .shining(light.sunTowards(), time)), time, sampling.times());
+        return new Taking(camera, sampling.taken(camera, time, film.width(), film.height(), focus),
+                light -> light.sunTowards(sampling.shining(light.sunTowards(), time)), time, sampling.times());
     }
 
     private String said(final double share) {

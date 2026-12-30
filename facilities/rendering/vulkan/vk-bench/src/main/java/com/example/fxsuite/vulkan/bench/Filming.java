@@ -1,8 +1,10 @@
 package com.example.fxsuite.vulkan.bench;
 
+import com.example.fxsuite.vulkan.bench.film.Clear;
 import com.example.fxsuite.vulkan.bench.film.Encoder;
 import com.example.fxsuite.vulkan.bench.film.Sampling;
 import com.example.fxsuite.vulkan.bench.film.Shots;
+import com.example.fxsuite.vulkan.bench.film.Sight;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Refused;
@@ -11,6 +13,7 @@ import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.view.Camera;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
@@ -25,13 +28,18 @@ import java.util.function.BooleanSupplier;
  * @param width  how many pixels wide it is
  * @param height and high
  * @param shots  where its camera is
+ * @param sight  how far off it can stand
+ * @param whole  whether it looks at the middle of what moves, all of it being what the film is of; or at its head
  * @param over   how many times as wide and as high as that each frame is drawn, to be made smooth of
  * @param sampling how many times over each frame is made, the run going on between them while the shutter is open
  */
-public record Filming(double rate, int width, int height, Shots shots, int over, Sampling sampling) {
+public record Filming(double rate, int width, int height, Shots shots, Sight sight, boolean whole,
+                      int over, Sampling sampling) {
 
     /** From how far over a camera what is under it is sought: a little, or one just under the ground finds none. */
     private static final double ABOVE = 100;
+    /** How far apart the moments are at which how far off a camera can stand is found, in seconds. */
+    private static final double LOOKED = 0.1;
 
     /**
      * How a frame is drawn: on {@code target}, as {@code camera} sees it, everyone {@code blend} of the way on, for the
@@ -49,7 +57,7 @@ public record Filming(double rate, int width, int height, Shots shots, int over,
 
     /** Each frame drawn once, as large as it is. */
     public Filming(final double rate, final int width, final int height, final Shots shots) {
-        this(rate, width, height, shots, 1, new Sampling());
+        this(rate, width, height, shots, new Sight(), false, 1, new Sampling());
     }
 
     /** The encoder for a film made in {@code film} by the FFmpeg that {@code ffmpeg} names. */
@@ -111,11 +119,44 @@ public record Filming(double rate, int width, int height, Shots shots, int over,
 
     /** Where {@code roaming} is seen from {@code at} seconds on; it told whether that is from outside. */
     private Camera camera(final Shots ending, final double at, final Roaming roaming, final double blend) {
-        final Vec3 head = roaming.head(blend);
+        final Vec3 head = at(roaming, blend);
         final Camera camera = ending.camera(at, head, roaming.yaw(blend), roaming.camera(blend));
         final boolean played = ending.played(at);
         roaming.outside(!played);
-        return played ? camera : ending.kept(camera, head, roaming.under(camera.eye().plus(new Vec3(0, ABOVE,
-                0))));
+        if (played) {
+            return camera;
+        }
+        final Camera nearer = sight.nearer(camera, head, at);
+        return ending.kept(nearer, head, under(roaming, nearer.eye()));
+    }
+
+    /** What of {@code roaming} its camera looks at. */
+    Vec3 at(final Roaming roaming, final double blend) {
+        return whole ? roaming.middle(blend) : roaming.head(blend);
+    }
+
+    private double under(final Roaming roaming, final Vec3 at) {
+        return roaming.under(at.plus(new Vec3(0, ABOVE, 0)));
+    }
+
+    /**
+     * {@code roaming} gone through to its end with nothing drawn, {@code seconds} long: how far off this film's camera
+     * can stand with what it looks at in sight, the least said of it {@code least}.
+     */
+    Sight looked(final Roaming roaming, final double seconds, final double least) {
+        final Shots ending = shots.endingAt(seconds);
+        final Clear clear = new Clear(at -> under(roaming, at), least);
+        final List<Double> shares = new ArrayList<>();
+        double blend = 1;
+        while (true) {
+            final double at = shares.size() * LOOKED;
+            final Vec3 head = at(roaming, blend);
+            shares.add(ending.played(at) ? 1 : clear.share(head, ending.camera(at, head, roaming.yaw(blend), roaming
+                    .camera(blend)).eye()));
+            if (roaming.over()) {
+                return new Sight(shares, LOOKED).slowly();
+            }
+            blend = roaming.stepped(LOOKED);
+        }
     }
 }

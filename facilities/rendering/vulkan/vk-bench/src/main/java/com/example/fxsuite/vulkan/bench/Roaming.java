@@ -88,6 +88,16 @@ public interface Roaming {
     default void outside(final boolean outside) {
     }
 
+    /** The middle of all of what moves, for a picture of it to have it in its own. */
+    default Vec3 middle(final double blend) {
+        return head(blend).plus(foot(blend)).times(0.5);
+    }
+
+    /** How many metres of a picture's width what moves takes, seen whole: a figure's, who stands higher than wide. */
+    default double large() {
+        return 4;
+    }
+
     /** How high whatever is under {@code eye} reaches, for a film's camera to be kept over it: not known, of most. */
     default double under(final Vec3 eye) {
         return Double.NEGATIVE_INFINITY;
