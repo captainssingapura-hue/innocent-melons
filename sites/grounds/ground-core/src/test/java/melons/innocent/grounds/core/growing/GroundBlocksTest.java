@@ -1,0 +1,186 @@
+package melons.innocent.grounds.core.growing;
+
+import melons.innocent.core.index.Bounds;
+import melons.innocent.core.motion.Spot;
+import melons.innocent.grounds.core.Flat;
+import melons.innocent.grounds.core.Ground;
+import melons.innocent.grounds.core.Grown;
+import melons.innocent.grounds.core.Heights;
+import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.Woods;
+import melons.innocent.plants.mocks.Growing;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.DoubleBinaryOperator;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Blocks of ground that each answer for what grows on their own, on land that is all wood. */
+class GroundBlocksTest {
+
+    private static final double HALF = 10_000;
+    private static final double TALL = 1_000;
+
+    /** A slope with a tree every five metres, ten metres high, and a patch of grass beside each. */
+    private record Wooded() implements Heights, Woods {
+
+        @Override
+        public double high(final double across, final double along) {
+            return 0.1 * across;
+        }
+
+        @Override
+        public Ground cover(final double high, final double upward) {
+            return Ground.FOREST;
+        }
+
+        @Override
+        public Optional<Woods> woods() {
+            return Optional.of(this);
+        }
+
+        @Override
+        public double over(final double across, final double along) {
+            return TALL;
+        }
+
+        @Override
+        public List<Grown> standing(final double across, final double along, final double reach,
+                                    final DoubleBinaryOperator high) {
+            return each(across, along, reach, high, 0, Growing.BROADLEAF, TALL / Growing.BROADLEAF.high());
+        }
+
+        @Override
+        public List<Grown> low(final double across, final double along, final double reach,
+                               final DoubleBinaryOperator high) {
+            return each(across, along, reach, high, 100, Growing.GRASS, 1);
+        }
+
+        private List<Grown> each(final double across, final double along, final double reach,
+                                 final DoubleBinaryOperator high, final double off, final Growing sort,
+                                 final double sized) {
+            final List<Grown> all = new ArrayList<>();
+            for (double x = 500 * Math.ceil((across - reach - off) / 500) + off; x <= across + reach; x += 500) {
+                for (double z = 500 * Math.ceil((along - reach) / 500); z <= along + reach; z += 500) {
+                    all.add(new Grown(new Spot(x, high.applyAsDouble(x, z), z), new Spot(0, 1, 0), 0, sized, sort));
+                }
+            }
+            return all;
+        }
+    }
+
+    private final Relief land = new Relief(new Wooded(), 2 * HALF, 2 * HALF, 10_000, 1_000);
+
+    /** An oblong of ground, level so high. */
+    private List<Flat> oblong(final double west, final double south, final double east, final double north,
+                              final double up) {
+        return List.of(new Flat(List.of(new Spot(west, up, south), new Spot(east, up, south), new Spot(east, up, north),
+                new Spot(west, up, north))));
+    }
+
+    private Bounds square(final double west, final double south, final double size) {
+        return new Bounds(new Spot(west, 0, south), new Spot(west + size, 0, south + size));
+    }
+
+    private List<Grown> terrain(final GroundBlocks blocks, final double size) {
+        final List<Grown> all = new ArrayList<>();
+        for (double x = -HALF; x < HALF; x += size) {
+            for (double z = -HALF; z < HALF; z += size) {
+                all.addAll(blocks.terrain(square(x, z, size)).standing(x + size / 2, z + size / 2, size / 2));
+            }
+        }
+        return all;
+    }
+
+    private List<Grown> trees(final GroundBlocks blocks, final String work) {
+        return blocks.work(work).standing(0, 0, HALF);
+    }
+
+    @Test
+    void everyTreeIsOnOneBlockHoweverTheLandIsParted() {
+        final GroundBlocks bare = new GroundBlocks(land, Map.of());
+        final GroundBlocks built = new GroundBlocks(land, Map.of("a bridge", new Claim().and(Part.Is.SPANNED, oblong(
+                -3_000, -9_000, 3_000, 9_000, 1_200))));
+        assertEquals(1_600, terrain(bare, 5_000).size(), "forty by forty");
+        for (final double size : new double[] {1_000, 2_500, 20_000}) {
+            assertEquals(new HashSet<>(terrain(bare, 5_000)), new HashSet<>(terrain(bare, size)));
+            final List<Grown> all = new ArrayList<>(terrain(built, size));
+            all.addAll(trees(built, "a bridge"));
+            assertEquals(all.size(), new HashSet<>(all).size(), "none is told twice");
+            assertTrue(terrain(bare, 5_000).containsAll(all), "and each is as it was");
+        }
+    }
+
+    @Test
+    void nothingGrowsOnGroundThatIsDugOrBankedUpAndAllElseStands() {
+        // level at four metres: dug where the slope is higher, to the east of forty metres, and banked up to the west
+        final Claim road = new Claim().and(Part.Is.DUG, oblong(1_950, -1_050, 6_050, 1_050, 400)).and(Part.Is.RAISED,
+                oblong(1_950, -1_050, 6_050, 1_050, 400));
+        final GroundBlocks blocks = new GroundBlocks(land, Map.of("a road", road));
+        final List<Grown> left = terrain(blocks, 5_000);
+        assertEquals(1_600 - 9 * 5, left.size());
+        assertTrue(left.stream().noneMatch(one -> one.foot().across() > 1_950 && one.foot().across() < 6_050 && Math
+                .abs(one.foot().along()) < 1_050));
+        assertEquals(List.of(), trees(blocks, "a road"));
+        assertEquals(List.of(), blocks.work("a road").low(0, 0, HALF));
+        assertEquals(0, blocks.terrain(square(0, -5_000, 10_000)).over(4_000, 0), "nor is there a wood far off");
+        assertEquals(TALL, blocks.terrain(square(0, -5_000, 10_000)).over(4_000, 2_000));
+    }
+
+    @Test
+    void whatIsDugOnlyWhereTheLandIsLowerAlreadyIsNobodys() {
+        final GroundBlocks blocks = new GroundBlocks(land, Map.of("over it", new Claim().and(Part.Is.DUG, oblong(-2_000,
+                -2_000, 2_000, 2_000, 500)), "in it", new Claim().and(Part.Is.RAISED, oblong(-2_000, -2_000, 2_000,
+                        2_000, -500))));
+        assertEquals(1_600, terrain(blocks, 5_000).size());
+    }
+
+    @Test
+    void whatStaysUnderABridgeStandsThereAndIsTheBridges() {
+        // its underside is level, and the land comes up to within eleven metres of it ten metres to the east
+        final GroundBlocks blocks = new GroundBlocks(land, Map.of("a bridge", new Claim().and(Part.Is.SPANNED, oblong(
+                -5_100, -300, 5_100, 300, 1_200))));
+        final List<Grown> under = trees(blocks, "a bridge");
+        assertEquals(1_600 - 21, terrain(blocks, 5_000).size());
+        assertEquals(13, under.size(), "from fifty metres west to ten east");
+        assertTrue(under.stream().allMatch(one -> one.foot().up() + TALL + 100 <= 1_200));
+        assertEquals(1_200 - 200 - 100, blocks.work("a bridge").over(2_000, 0), 1e-9, "the wood is no higher there");
+        assertEquals(21, blocks.work("a bridge").low(0, 0, HALF).size(), "and grass grows under all of it");
+    }
+
+    @Test
+    void onEarthOverSomethingBuiltGrowsWhatIsLowAndStandsOnThat() {
+        final GroundBlocks blocks = new GroundBlocks(land, Map.of("a tunnel", new Claim().and(Part.Is.COVERED, oblong(
+                -550, -550, 550, 550, 300)).and(Part.Is.DUG, oblong(-1_100, -1_100, 1_100, 1_100, -700))));
+        assertEquals(List.of(), trees(blocks, "a tunnel"));
+        final List<Grown> low = blocks.work("a tunnel").low(0, 0, HALF);
+        assertEquals(2 * 3, low.size());
+        assertTrue(low.stream().allMatch(one -> one.foot().up() == 300));
+        assertEquals(1_600 - 25, terrain(blocks, 5_000).size(), "and in what is dug beside it nothing");
+    }
+
+    @Test
+    void ofSeveralItIsTheOnesThatLeavesTheLeastWhicheverIsToldFirst() {
+        final Claim bridge = new Claim().and(Part.Is.SPANNED, oblong(-5_100, -300, 5_100, 300, 1_200));
+        final Claim road = new Claim().and(Part.Is.DUG, oblong(-1_100, -5_100, 100, 5_100, -200));
+        final Claim lower = new Claim().and(Part.Is.SPANNED, oblong(-5_100, -300, 5_100, 300, 700));
+        final Map<String, Claim> claims = Map.of("a", bridge, "b", road, "c", lower);
+        final GroundBlocks blocks = new GroundBlocks(land, claims);
+        assertEquals("b", blocks.grounds().at(0, 0, 0).orElseThrow().of());
+        assertEquals("c", blocks.grounds().at(500, 0, 50).orElseThrow().of());
+        assertEquals(Optional.empty(), blocks.grounds().at(3_000, 3_000, 300));
+        assertEquals(List.of("a", "b", "c"), List.copyOf(blocks.works(square(-500, -500, 1_000))));
+        assertEquals(List.of(), trees(blocks, "a"));
+        assertEquals(List.of(), trees(blocks, "b"));
+        // under the lower of the two, where the slope is six metres and more down
+        final List<Grown> under = trees(blocks, "c");
+        assertEquals(3, under.size());
+        assertTrue(under.stream().allMatch(one -> one.foot().across() <= -4_000));
+    }
+}

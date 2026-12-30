@@ -5,6 +5,8 @@ import melons.innocent.core.motion.Spot;
 import melons.innocent.core.scene.Massed;
 import melons.innocent.grounds.core.Dug;
 import melons.innocent.grounds.core.Flat;
+import melons.innocent.grounds.core.growing.Claim;
+import melons.innocent.grounds.core.growing.Part;
 
 import java.util.List;
 
@@ -19,8 +21,9 @@ import java.util.List;
  * @param laid   what lies on it, each by its name
  * @param earth  the top of its own earth, all of it, in the land's frame: of its faces only what is over the land as
  *               nature left it is among those it has; nothing, where all of it is
+ * @param takes  what ground it takes for its own, in the land's frame
  */
-public record Stretch(String name, List<Dug> dug, Body banked, List<Laid> laid, List<Flat> earth) {
+public record Stretch(String name, List<Dug> dug, Body banked, List<Laid> laid, List<Flat> earth, Claim takes) {
 
     /**
      * Something of it, as it is met and as it is seen.
@@ -45,5 +48,11 @@ public record Stretch(String name, List<Dug> dug, Body banked, List<Laid> laid, 
     /** One all of whose faces are among those it has. */
     public Stretch(final String name, final List<Dug> dug, final Body banked, final List<Laid> laid) {
         this(name, dug, banked, laid, List.of());
+    }
+
+    /** One that says nothing of the ground it takes: what it digs, and what earth of its own is over the land. */
+    public Stretch(final String name, final List<Dug> dug, final Body banked, final List<Laid> laid,
+                   final List<Flat> earth) {
+        this(name, dug, banked, laid, earth, new Claim().dug(dug).and(Part.Is.RAISED, earth));
     }
 }

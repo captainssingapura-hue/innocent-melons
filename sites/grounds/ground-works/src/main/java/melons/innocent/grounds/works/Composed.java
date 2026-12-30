@@ -14,12 +14,15 @@ import melons.innocent.core.scene.Plain;
 import melons.innocent.core.scene.Scene;
 import melons.innocent.core.scene.Umbrella;
 import melons.innocent.grounds.core.Housed;
+import melons.innocent.grounds.core.growing.Claim;
+import melons.innocent.grounds.core.growing.GroundBlocks;
 import melons.innocent.grounds.walk.Stacked;
 import melons.innocent.grounds.walk.HousesInScene;
 import melons.innocent.grounds.walk.Stacked;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -136,6 +139,18 @@ public record Composed(Sited sited, List<Stretch> stretches, List<Housed> houses
         return new Clad(new Made(parts), spot -> covers.at(spot, near).map(Cover::material).or(() -> Optional.of(
                 spot.plus(body.at())).filter(at -> Math.abs(sited.relief().high(at.across(), at.along()) - at.up()) < ON)
                 .flatMap(land::madeOf)).or(() -> only));
+    }
+
+    /**
+     * The blocks of its ground, terrain and groundworks, each of which answers for what grows on what is its own. Asked
+     * of the land as nature left it: whatever is dug or banked up in that is a groundwork's.
+     */
+    public GroundBlocks blocks() {
+        final Map<String, Claim> claims = new LinkedHashMap<>();
+        sited.plots().stream().filter(plot -> plot.filled().isPresent()).forEach(plot -> claims.put(plot.work(), sited
+                .takes(plot)));
+        stretches.forEach(one -> claims.put(one.name(), one.takes()));
+        return new GroundBlocks(sited.natural(), claims);
     }
 
     /** What there is at any spot, of the land and of the groundworks in it, those asked first. */

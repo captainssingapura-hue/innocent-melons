@@ -1,0 +1,100 @@
+package melons.innocent.grounds.core.growing;
+
+import melons.innocent.core.index.Bounds;
+import melons.innocent.grounds.core.Flat;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+
+/**
+ * Whose the ground is at any spot of a land: a groundwork's that takes it, or nobody's but the land's. Where several
+ * take a spot, a bridge over a cutting, it is that one's which leaves the least to grow there, and what the others
+ * leave is kept to as well. Groundworks know nothing of each other; this is where it is known. It never changes.
+ */
+public final class Grounds {
+
+    /** How large the squares of the map are that each piece of a claim is known to be on, in centimetres. */
+    private static final double SQUARE = 1_000;
+
+    /**
+     * Whose a spot is.
+     *
+     * @param of   the groundwork's name
+     * @param left what is left there for something to grow in
+     */
+    public record Owned(String of, Left left) {
+    }
+
+    /** A piece of the ground that a groundwork takes, and the box round it. */
+    private record Claimed(String of, Part part, Bounds round) {
+    }
+
+    /** A square of the map, so many across and along. */
+    private record Square(long across, long along) {
+    }
+
+    /** What is claimed of each square: a claim's pieces together and in their order. */
+    private final Map<Square, List<Claimed>> on = new HashMap<>();
+
+    /** That of some groundworks by their names, each with the ground it takes, in the land's frame. */
+    public Grounds(final Map<String, Claim> claims) {
+        claims.forEach((name, claim) -> claim.parts().forEach(part -> put(name, part)));
+    }
+
+    private void put(final String name, final Part part) {
+        final Bounds round = part.flat().round();
+        final Claimed claimed = new Claimed(name, part, round);
+        squares(round).forEach(square -> on.computeIfAbsent(square, none -> new ArrayList<>()).add(claimed));
+    }
+
+    private List<Square> squares(final Bounds round) {
+        final List<Square> squares = new ArrayList<>();
+        for (long x = square(round.least().across()); x <= square(round.most().across()); x++) {
+            for (long z = square(round.least().along()); z <= square(round.most().along()); z++) {
+                squares.add(new Square(x, z));
+            }
+        }
+        return squares;
+    }
+
+    private long square(final double at) {
+        return (long) Math.floor(at / SQUARE);
+    }
+
+    /** Whose a spot is, where the land as nature left it lies so high; nothing, where it is the land's own. */
+    public Optional<Owned> at(final double across, final double along, final double land) {
+        final List<Owned> all = new ArrayList<>();
+        final Set<String> told = new HashSet<>();
+        for (final Claimed one : on.getOrDefault(new Square(square(across), square(along)), List.of())) {
+            if (!told.contains(one.of()) && in(one, across, along)) {
+                one.part().left(across, along, land).ifPresent(left -> {
+                    told.add(one.of());
+                    all.add(new Owned(one.of(), left));
+                });
+            }
+        }
+        return all.stream().min((one, other) -> Left.LEAST.compare(one.left(), other.left())).map(least -> new Owned(
+                least.of(), all.stream().map(Owned::left).reduce(least.left(), Left::and)));
+    }
+
+    private boolean in(final Claimed one, final double across, final double along) {
+        final Bounds round = one.round();
+        final Flat flat = one.part().flat();
+        return across >= round.least().across() && across <= round.most().across() && along >= round.least().along()
+                && along <= round.most().along() && flat.holds(across, along);
+    }
+
+    /** The groundworks that may have ground in {@code box}, in order of name: too many perhaps, and none too few. */
+    public Collection<String> near(final Bounds box) {
+        final Set<String> near = new TreeSet<>();
+        squares(box).forEach(square -> on.getOrDefault(square, List.of()).forEach(one -> near.add(one.of())));
+        return near;
+    }
+}

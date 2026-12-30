@@ -6,8 +6,12 @@ import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.core.growing.GroundBlocks;
+import melons.innocent.grounds.core.growing.Grounds;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -130,5 +134,23 @@ class SpiralTowerTest {
 
     private boolean in(final List<Umbrella> solids, final Spot spot) {
         return solids.stream().anyMatch(one -> one.form().orElseThrow().off(spot).far() <= 0);
+    }
+
+    @Test
+    void theGroundIsItsOwnUnderItsLowestFloorsAndBareAtItsColumns() {
+        final BuiltTower built = new BuiltTower(found, new Bed(found, under).surfaces().each(), new Spot(0, 0, 0));
+        final Grounds grounds = new GroundBlocks(land, Map.of("it", built.takes())).grounds();
+        for (final SpiralTower.Column column : found.columns()) {
+            final Spot middle = built.column(column).top().round().middle();
+            final Grounds.Owned foot = grounds.at(middle.across(), middle.along(), land.natural(middle.across(), middle
+                    .along())).orElseThrow();
+            assertTrue(foot.left().under() <= foot.left().up());
+        }
+        // half a turn up, and there the first of three floors: under that, less slab, girder and beam
+        final Grounds.Owned under = grounds.at(0, -6_000, 0).orElseThrow();
+        assertTrue(under.left().woods());
+        assertEquals(3_000 + RISE / 2 + 30 - 100 * (0.3 + 1.2 + 1.8), under.left().under(), 10);
+        assertEquals(Optional.empty(), grounds.at(0, 0, 0), "in its middle the ground is the land's");
+        assertEquals(Optional.empty(), grounds.at(10_000, 0, -1_000));
     }
 }

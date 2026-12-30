@@ -15,6 +15,8 @@ import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Tops;
+import melons.innocent.grounds.core.growing.Claim;
+import melons.innocent.grounds.core.growing.Part;
 
 import java.util.List;
 
@@ -48,6 +50,8 @@ record FormationShapeOf(Attribute bed, Attribute stated, Attribute land, Attribu
         final List<List<Flat>> earth = surface.sided(sides.banked());
         return switch (which) {
             case DUG -> new Digs(List.of()).of(surface.sided(sides.dug()));
+            case TAKES -> new Claim().and(Part.Is.DUG, surface.sided(sides.dug()).stream().flatMap(List::stream)
+                    .toList()).and(Part.Is.RAISED, earth.stream().flatMap(List::stream).toList());
             case BOXES -> new Boxes(solid(earth, work).boxes());
             case SOLID -> solid(earth, work);
             case EARTH -> new Tops(earth.stream().flatMap(List::stream).toList());

@@ -12,11 +12,15 @@ import melons.innocent.core.attributes.Resolver;
 import melons.innocent.core.attributes.Slot;
 import melons.innocent.core.faces.Faces;
 import melons.innocent.core.motion.Spot;
+import melons.innocent.grounds.core.Area;
 import melons.innocent.grounds.core.Begun;
 import melons.innocent.grounds.core.Digs;
+import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Tops;
+import melons.innocent.grounds.core.growing.Claim;
+import melons.innocent.grounds.core.growing.Part;
 import melons.innocent.grounds.works.Stretch;
 import melons.innocent.grounds.works.under.Datum;
 import melons.innocent.grounds.works.under.Supported;
@@ -59,8 +63,8 @@ record LaidOn(Paved kind, List<Existence> parts, double datum) {
         final List<Existence> all = new ArrayList<>(parts);
         all.add(under);
         final List<Ask> asks = new ArrayList<>();
-        List.of(earth.bed(), earth.dug(), earth.solid(), earth.faces()).forEach(one -> asks.add(new Ask(under.id(),
-                one)));
+        List.of(earth.bed(), earth.dug(), earth.takes(), earth.solid(), earth.faces()).forEach(one -> asks.add(
+                new Ask(under.id(), one)));
         earth.earth().ifPresent(one -> asks.add(new Ask(under.id(), one)));
         parts.forEach(part -> List.of(kind.top(), kind.solid(), kind.faces()).forEach(one -> asks.add(new Ask(part.id(),
                 one))));
@@ -73,7 +77,21 @@ record LaidOn(Paved kind, List<Existence> parts, double datum) {
                                 new Stretch.Body(begins(worked, part, kind.top()), had(worked, part, kind.solid(),
                                         Mass.class), had(worked, part, kind.faces(), Faces.class)))).toList(), earth
                 .earth().map(one -> had(worked, under, one, Tops.class).flats().stream().map(flat -> flat.from(back))
-                        .toList()).orElse(List.of()));
+                        .toList()).orElse(List.of()), had(worked, under, earth.takes(), Claim.class).from(back)
+                        .and(Part.Is.SPANNED, tops(worked)));
+    }
+
+    /**
+     * The tops of all of them, in the land's frame. The ground under what lies on a groundwork is that one's too: where
+     * a road parts, its end is bent, and reaches past what it lies on.
+     */
+    private List<Flat> tops(final Resolved worked) {
+        final Spot sea = new Spot(0, datum, 0);
+        return parts.stream().map(part -> had(worked, part, kind.top(), Scalar.class)).flatMap(top -> switch (top) {
+            case Breadth over -> over.from(sea).flats().stream();
+            case Area area -> area.from(sea).flats().stream();
+            default -> throw new IllegalArgumentException("a top of no form known here: " + top);
+        }).toList();
     }
 
     /** Where the frame of something begins that has {@code surface}, in the land's. */

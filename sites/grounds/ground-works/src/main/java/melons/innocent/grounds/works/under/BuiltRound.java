@@ -8,9 +8,12 @@ import melons.innocent.core.faces.Sheet;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Digs;
 import melons.innocent.grounds.core.Faced;
+import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Stave;
 import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.core.growing.Claim;
+import melons.innocent.grounds.core.growing.Part;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -150,5 +153,15 @@ record BuiltRound(RoundTunnel tunnel, Strip bed) implements Standing {
     @Override
     public Digs dug() {
         return new Digs(List.of()).bored(line(), tunnel.bored() * METRE);
+    }
+
+    /** The walls at its ends, where they come out of the land; of what is over it nothing, which lies as it did. */
+    @Override
+    public Claim takes() {
+        final List<Flat> tops = new ArrayList<>();
+        for (final boolean first : new boolean[] {true, false}) {
+            mouth(first).forEach(slab -> slab.casts().forEach(some -> some.forEach(cast -> tops.add(cast.top()))));
+        }
+        return new Claim().and(Part.Is.RAISED, tops);
     }
 }

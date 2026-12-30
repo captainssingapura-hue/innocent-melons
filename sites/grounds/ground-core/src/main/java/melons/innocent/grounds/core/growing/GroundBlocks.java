@@ -1,0 +1,63 @@
+package melons.innocent.grounds.core.growing;
+
+import melons.innocent.core.attributes.Ask;
+import melons.innocent.core.attributes.Attribute;
+import melons.innocent.core.attributes.Existence;
+import melons.innocent.core.attributes.Plan;
+import melons.innocent.core.attributes.Resolved;
+import melons.innocent.core.attributes.Resolver;
+import melons.innocent.core.attributes.Slot;
+import melons.innocent.core.index.Bounds;
+import melons.innocent.grounds.core.Relief;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The blocks of ground of a land with groundworks on it, for whoever finds the blocks first and asks each of them for
+ * what is finer. All that grows on the land is on one block and no other. A square of terrain may be of any size: what
+ * grows on it is the same however the land is parted.
+ *
+ * @param natural the land as nature left it
+ * @param grounds whose its ground is
+ */
+public record GroundBlocks(Relief natural, Grounds grounds) {
+
+    /** Those of a land, and of groundworks by their names, each with the ground it takes. */
+    public GroundBlocks(final Relief natural, final Map<String, Claim> claims) {
+        this(natural, new Grounds(claims));
+    }
+
+    /** The groundworks that may have ground in {@code box}, by their names: too many perhaps, and none too few. */
+    public Collection<String> works(final Bounds box) {
+        return grounds.near(box);
+    }
+
+    /** What grows on the terrain of a square, seen from over it, where no groundwork has the ground. */
+    public Grows terrain(final Bounds square) {
+        return asked("terrain " + square, new Its.Terrain(square, grounds));
+    }
+
+    /** What grows on the ground that the groundwork called {@code name} has. */
+    public Grows work(final String name) {
+        return asked(name, new Its.Groundwork(name, grounds));
+    }
+
+    private Grows asked(final String address, final Its ground) {
+        final GroundBlock block = new GroundBlock();
+        final Flora flora = new Flora();
+        final Existence one = block.existence(address, ground);
+        final Existence wild = new Existence(flora.id(), Map.of(flora.land(), natural));
+        final Map<Attribute, Slot> slots = new HashMap<>(block.slots());
+        slots.putAll(flora.slots());
+        final Ask ask = new Ask(one.id(), block.grows());
+        final Resolved answer = new Resolver(new Plan(slots), wanted -> Map.of(one.id(), one, wild.id(), wild))
+                .resolved(List.of(ask));
+        if (!answer.problems().isEmpty()) {
+            throw new IllegalStateException(String.join("; ", answer.problems()));
+        }
+        return answer.value(ask, Grows.class).orElseThrow();
+    }
+}

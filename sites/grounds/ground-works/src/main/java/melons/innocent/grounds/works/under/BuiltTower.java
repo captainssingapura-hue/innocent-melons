@@ -12,9 +12,12 @@ import melons.innocent.grounds.core.Digs;
 import melons.innocent.grounds.core.Flat;
 import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Strip;
+import melons.innocent.grounds.core.growing.Claim;
+import melons.innocent.grounds.core.growing.Part;
 import melons.innocent.towers.core.Glue;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -158,5 +161,14 @@ record BuiltTower(SpiralTower tower, List<Strip> floors, Spot begins) implements
     @Override
     public Digs dug() {
         return new Digs(List.of());
+    }
+
+    /** Where its columns stand, and all that its floors are over: of floors over each other what the lowest is over. */
+    @Override
+    public Claim takes() {
+        final double under = (tower.floor().all() + tower.beam().other()) * METRE;
+        return new Claim().and(Part.Is.RAISED, tower.columns().stream().map(one -> column(one).top()).toList()).and(
+                Part.Is.SPANNED, floors.stream().flatMap(floor -> floor.raised(-under).flats().stream()).sorted(
+                        Comparator.comparingDouble(flat -> flat.round().least().up())).toList());
     }
 }

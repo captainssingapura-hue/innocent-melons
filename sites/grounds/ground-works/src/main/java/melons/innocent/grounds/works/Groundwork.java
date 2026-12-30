@@ -15,6 +15,7 @@ import melons.innocent.core.scene.Blocks;
 import melons.innocent.core.scene.Boxes;
 import melons.innocent.grounds.core.Pad;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.growing.Claim;
 import melons.innocent.physics.existences.Aspects;
 import melons.innocent.towers.core.Generic;
 
@@ -77,6 +78,11 @@ public record Groundwork(Generic building) {
         return its("pit");
     }
 
+    /** What ground it takes for its own. */
+    public Attribute takes() {
+        return its("takes");
+    }
+
     private Attribute its(final String name) {
         return new Attribute(kind(), name);
     }
@@ -90,6 +96,7 @@ public record Groundwork(Generic building) {
         slots.put(anchors(), new Slot(Anchors.class, new Source.Derived(new AnchorsOf(of(), site(), land(), filled(),
                 building.bears(), building.skeleton()))));
         slots.put(cut(), new Slot(Pad.class, new Source.Derived(new CutOf(anchors(), site(), land()))));
+        slots.put(takes(), new Slot(Claim.class, new Source.Derived(new TakesOf(anchors(), site(), cut()))));
         slots.put(pit(), new Slot(Pits.class, building.hollow().<Source>map(hollow -> new Source.Derived(new PitOf(
                 of(), site(), hollow))).orElse(new Source.Usual(new Pits(List.of())))));
         slots.put(boxes(), new Slot(Boxes.class, new Source.Derived(new WorkAspectOf(anchors(), filled(),

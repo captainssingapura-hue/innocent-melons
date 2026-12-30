@@ -14,6 +14,8 @@ import melons.innocent.grounds.core.Mass;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Strip;
 import melons.innocent.grounds.core.Tops;
+import melons.innocent.grounds.core.growing.Claim;
+import melons.innocent.grounds.core.growing.Part;
 
 import java.util.List;
 
@@ -28,7 +30,7 @@ record EarthShapeOf(Attribute bed, Attribute stated, Attribute land, Attribute d
     private static final double METRE = 100;
 
     /** Which aspect. */
-    enum Which { DUG, BOXES, SOLID, FACES, EARTH }
+    enum Which { DUG, TAKES, BOXES, SOLID, FACES, EARTH }
 
     @Override
     public String name() {
@@ -50,6 +52,9 @@ record EarthShapeOf(Attribute bed, Attribute stated, Attribute land, Attribute d
         final List<List<Flat>> earth = new Sided(work).banked(bed).lengths();
         return switch (which) {
             case DUG -> new Digs(new Sided(work).dug(bed));
+            // its own wherever it is dug in or banked up, and so all over its surface
+            case TAKES -> new Claim().and(Part.Is.DUG, new Sided(work).dug(bed).flats()).and(Part.Is.RAISED, earth
+                    .stream().flatMap(List::stream).toList());
             case BOXES -> new Boxes(new Mass(bed, earth, work.deep() * METRE).boxes());
             case SOLID -> new Mass(bed, earth, work.deep() * METRE);
             case EARTH -> new Tops(earth.stream().flatMap(List::stream).toList());

@@ -11,6 +11,7 @@ import melons.innocent.grounds.core.Dug;
 import melons.innocent.grounds.core.Facing;
 import melons.innocent.grounds.core.Pad;
 import melons.innocent.grounds.core.Relief;
+import melons.innocent.grounds.core.growing.Claim;
 import melons.innocent.grounds.walk.Stacked;
 import melons.innocent.tenancies.lettings.Lettings;
 import melons.innocent.tenancies.lettings.Tenants;
@@ -206,6 +207,11 @@ public final class Sited {
     /** What a plot's groundwork cuts out of the land. */
     public Pad cut(final Plot plot) {
         return kinded(plot).cut(plot);
+    }
+
+    /** What ground a plot's groundwork takes. */
+    Claim takes(final Plot plot) {
+        return kinded(plot).takes(plot);
     }
 
     /** A plot's groundwork as whoever asks about a spot has it, in the land's frame, turned as its building is. */
