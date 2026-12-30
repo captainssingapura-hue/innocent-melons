@@ -34,7 +34,7 @@ record Tandems() implements Look {
         front(cabin, cockpit, to);
         sides(cabin, to);
         pylons(new Room(sheet, "front pylon"), new Room(sheet, "rear pylon"), by, to);
-        engines(new Room(sheet, "right engine"), to);
+        new Nacelles(new Room(sheet, "right engine"), 40, 26, 70).drawn(to);
         under(sheet, to);
         new Bladed(by.front().fan(), "front rotor").drawn(to);
         new Bladed(by.rear().fan(), "rear rotor", -Math.PI / 4).drawn(to);
@@ -146,31 +146,6 @@ record Tandems() implements Look {
         to.put(Shape.Sort.METAL, "masts", masts);
         to.put(Shape.Sort.TAIL, "tail lamp", forms.box(new Vec3(-4, 454, rear.back() - 3), new Vec3(4, 464, rear.back()
                 + 6)));
-    }
-
-    /** One held out on either side of the rear pylon, breathing in ahead and out behind. */
-    private void engines(final Room right, final Shapes to) {
-        final Forms forms = new Forms();
-        final List<Mesh> cowls = new ArrayList<>();
-        final List<Mesh> dark = new ArrayList<>();
-        final List<Mesh> arms = new ArrayList<>();
-        final double radius = right.tall() / 2;
-        final double long1 = right.front() - right.back();
-        for (final int side : new int[] {-1, 1}) {
-            final Vec3 back = new Vec3(side * right.middle(), right.up(0.5), right.back());
-            cowls.add(forms.moved(new Turned(Turned.About.ALONG, new double[] {0, 30}, new double[] {0.72 * radius, 30},
-                    new double[] {radius, 0.4 * long1}, new double[] {radius, 0.8 * long1}, new double[] {0.8 * radius,
-                        long1 - 14}, new double[] {0, long1 - 14}).mesh(), back));
-            dark.add(forms.moved(new Turned(Turned.About.ALONG, new double[] {0, 0}, new double[] {0.6 * radius, 0},
-                    new double[] {0.66 * radius, 34}, new double[] {0, 34}).mesh(), back));
-            dark.add(forms.moved(new Turned(Turned.About.ALONG, new double[] {0, long1 - 16}, new double[] {0.7
-                    * radius, long1 - 16}, new double[] {0.42 * radius, long1}, new double[] {0, long1}).mesh(), back));
-            arms.add(forms.bar(new Vec3(side * 40, right.up(0.5), right.along(0.62)), new Vec3(side * (right.middle()
-                    - 20), right.up(0.5), right.along(0.62)), 26, 70));
-        }
-        to.put(Shape.Sort.CABIN, "engines' cowls", cowls);
-        to.put(Shape.Sort.UNDER, "intakes and exhausts", dark);
-        to.put(Shape.Sort.BODY, "engines' arms", arms);
     }
 
     /** The tanks down its sides, and the wheels under them. */

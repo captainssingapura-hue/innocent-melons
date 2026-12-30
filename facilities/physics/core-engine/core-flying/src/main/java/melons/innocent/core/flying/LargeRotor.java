@@ -30,12 +30,15 @@ final class LargeRotor {
     private Spot faces = new Spot(0, 1, 0);
     private Spot goes = new Spot(0, 0, 0);
     private Disc.Lift lift = new Disc.Lift(0, 0, 0);
+    private double comesDown;
+    private double set;
 
     /** Held by {@code hub}, turning as {@code spin} has it, so far {@code over} what is under it. */
     LargeRotor(final Feathered rotor, final Hub hub, final Spin spin, final double over) {
         this.rotor = rotor;
         this.hub = hub;
         this.spin = spin;
+        this.set = spin.set();
         this.over = over;
     }
 
@@ -64,14 +67,14 @@ final class LargeRotor {
     void going(final Body body, final double others) {
         goes = body.goes(body.out(fan().at()));
         faces = body.way(fan().faces());
-        lift = new Wash(fan().reach()).left(turned(goes.plus(faces.times(more(spin.lifts()) + others))).lift(spin
-                .lifts()), goes, faces);
+        comesDown = more(spin.set()) + others;
+        lift = new Wash(fan().reach()).left(turned(goes.plus(faces.times(comesDown))).lift(spin.set()), goes, faces);
     }
 
     /** As hard as it is {@code wanted} to lift, or as near that as it comes in {@code seconds}, of a weight. */
     double comes(final double wanted, final double weighs, final double seconds) {
         final double comes = weighs * seconds / COMES;
-        return Math.max(0, Math.clamp(wanted, spin.lifts() - comes, spin.lifts() + comes));
+        return Math.max(0, Math.clamp(wanted, spin.set() - comes, spin.set() + comes));
     }
 
     /** Told to lift so, its disc tilted by {@code tilt}, as far as it goes; more air coming down on it. */
@@ -81,9 +84,20 @@ final class LargeRotor {
         final Spot asked = tilt.minus(hangs);
         tilts = hangs.plus(asked.length() > hub.tilts() ? asked.unit().times(hub.tilts()) : asked);
         faces = body.way(tilted(tilts));
-        final Turned at = turned(goes.plus(faces.times(more(lifts) + others)));
-        lift = new Wash(fan().reach()).left(at.lift(Math.min(stalls(body), at.lifts(lifts, fan().pitch(), rotor
-                .most()))), goes, faces);
+        comesDown = more(lifts) + others;
+        final Turned at = turned(goes.plus(faces.times(comesDown)));
+        set = Math.min(stalls(body), at.lifts(lifts, fan().pitch(), rotor.most()));
+        lift = new Wash(fan().reach()).left(at.lift(set), goes, faces);
+    }
+
+    /**
+     * How much harder the air turns it for each newton more that it lifts: less than nothing, so much harder it holds
+     * it back, as it does but where the air comes up through it.
+     */
+    double dearer() {
+        final Turned at = turned(goes.plus(faces.times(comesDown)));
+        final double little = 0.01 * at.most() + 1;
+        return (at.lift(set + little).wrung() - at.lift(set).wrung()) / little;
     }
 
     /** Which way of the aircraft's own it lifts, its disc tilted so. */
@@ -141,6 +155,6 @@ final class LargeRotor {
 
     /** It turning so fast from now on, {@code seconds} on. */
     void turned(final double turns, final double seconds) {
-        spin = new Spin(turns, spin.round() + turns * seconds, lift.lifts());
+        spin = new Spin(turns, spin.round() + turns * seconds, lift.lifts(), set);
     }
 }

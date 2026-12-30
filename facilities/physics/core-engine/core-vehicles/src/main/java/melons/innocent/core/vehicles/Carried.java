@@ -136,6 +136,32 @@ public sealed interface Carried {
     }
 
     /**
+     * Two large rotors on one shaft, one over the other, that turn opposite ways at one speed, so that neither turns it
+     * round. Both are tilted the way it is to go. One lifting harder than the other is harder to turn, which turns the
+     * aircraft about; going fast its rudders do. It stands on whatever of it is lowest, its brakes on.
+     *
+     * @param upper  the one on top
+     * @param lower  the one under it, in what that blows down
+     * @param hub    what the blades of each are held by
+     * @param fins   what keeps it pointing as it goes, with rudders on them
+     * @param rudder how far those turn, in radians
+     * @param flown  how it is flown
+     * @param fed    what turns both
+     */
+    record ByCoaxial(Feathered upper, Feathered lower, Hub hub, List<Fin> fins, double rudder, Flown flown,
+                     Turbine fed) implements Carried {
+
+        public ByCoaxial {
+            fins = List.copyOf(fins);
+            if (upper.turns() != lower.turns() || upper.fan().way() == lower.fan().way() || upper.fan().at().up()
+                    <= lower.fan().at().up() || !(rudder >= 0)) {
+                throw new IllegalArgumentException("one turns over the other, as fast and the other way round: "
+                        + upper + ", " + lower);
+            }
+        }
+    }
+
+    /**
      * Rotors that neither tilt nor lean, each turned faster or slower to keep it upright. It stands on whatever of it
      * is lowest, and does not go along the ground.
      *

@@ -16,9 +16,6 @@ import melons.innocent.core.vehicles.Fan;
  */
 final class MainAndTail implements Lifting {
 
-    /** Standing, how quickly it is kept from tipping, a second. */
-    private static final double STEADIES = 3;
-
     private final Craft craft;
     private final MovedBy.Tilting by;
     private final Planes planes;
@@ -104,20 +101,13 @@ final class MainAndTail implements Lifting {
     public double begun(final Body body, final Computer.Wants wants, final boolean stands, final double seconds) {
         final Fan fan = by.main().fan();
         final double lifts = main.comes(stands ? 0 : wants.lifts(), pull * craft.mass(), seconds);
-        final Spot turns = stands ? steadied(body) : wants.turns();
+        final Spot turns = stands ? craft.steadied(body) : wants.turns();
         stood = stands;
         main.told(body, lifts, tilt(turns, body, lifts), 0);
         tails = tailed(body, turns.up() - fan.way() * main.lift().wrung() * fan.faces().up() - planes.turns(body)
                 .up());
         wrings = governed().wrings(fan.wrings());
         return wrings * main.spin().turns();
-    }
-
-    /** What stops it turning any way. */
-    private Spot steadied(final Body body) {
-        final Spot spins = body.spins();
-        return new Spot(-STEADIES * craft.turning().across() * spins.dot(body.way(new Spot(1, 0, 0))), 0, -STEADIES
-                * craft.turning().along() * spins.dot(body.way(new Spot(0, 0, 1))));
     }
 
     /** What the tail's does, to turn the aircraft so hard about its way up: it pushes either way. */

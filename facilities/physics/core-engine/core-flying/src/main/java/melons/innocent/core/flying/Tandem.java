@@ -13,8 +13,6 @@ import melons.innocent.core.motion.Spot;
  */
 final class Tandem implements Lifting {
 
-    /** Standing, how quickly it is kept from tipping, a second. */
-    private static final double STEADIES = 3;
     /** How much of what goes down behind a rotor going along comes down through one that follows it. */
     private static final double FOLLOWS = 1.3;
     /** How hard each is taken to lift at the least, of all the aircraft weighs, in telling how far to tilt it. */
@@ -27,8 +25,7 @@ final class Tandem implements Lifting {
     private final double high;
     private final LargeRotor front;
     private final LargeRotor rear;
-    private double wrings;
-    private boolean stood;
+    private final Twins both;
 
     /** As {@code spins} have them, so {@code high} over what is under it, the world pulling so. */
     Tandem(final Craft craft, final MovedBy.Paired by, final List<Spin> spins, final double high, final double pull) {
@@ -40,6 +37,7 @@ final class Tandem implements Lifting {
         final double foot = high + craft.middle().up();
         this.front = new LargeRotor(by.front(), by.hub(), spins.getFirst(), foot + by.front().fan().at().up());
         this.rear = new LargeRotor(by.rear(), by.hub(), spins.getLast(), foot + by.rear().fan().at().up());
+        this.both = new Twins(front, rear, by.front().turns());
     }
 
     /** The same, knowing what the air does to it as {@code body} goes, lifting as it did. */
@@ -68,36 +66,27 @@ final class Tandem implements Lifting {
         return far >= 1 ? 0 : 2 / Math.PI * (Math.acos(far) - far * Math.sqrt(1 - far * far));
     }
 
-    private double lifts() {
-        return front.spin().lifts() + rear.spin().lifts();
-    }
-
     private double weighs() {
         return pull * craft.mass();
     }
 
-    private Governed governed() {
-        return new Governed(front.spin().turns(), by.front().turns(), front.fan().heavy() + rear.fan().heavy(), front
-                .lift().wrung() + rear.lift().wrung());
-    }
-
     @Override
     public Leans leans() {
-        return governed().leans(craft, front.goes().plus(rear.goes()).times(0.5), front.fan().reach());
+        return both.leans(craft);
     }
 
     @Override
     public List<Spin> spins() {
-        return List.of(front.spin(), rear.spin());
+        return both.spins();
     }
 
     /** The way both together lift: ahead of its own way up, as their shafts lean. */
     @Override
     public Spot balanced(final Body body) {
-        if (lifts() < weighs() / 4) {
+        if (both.lifts() < weighs() / 4) {
             return new Spot(0, 1, 0);
         }
-        final Shares shares = shares(new Spot(0, 0, 0), body, lifts());
+        final Shares shares = shares(new Spot(0, 0, 0), body, both.lifts());
         return shares.front().tilted().plus(shares.rear().tilted()).unit();
     }
 
@@ -110,7 +99,7 @@ final class Tandem implements Lifting {
     @Override
     public double most(final Body body, final Supply supply) {
         final double share = -tips(rear) / (tips(front) - tips(rear));
-        return governed().most(supply, high, weighs(), Math.min(front.stalls(body) / share, rear.stalls(body) / (1
+        return both.governed().most(supply, high, weighs(), Math.min(front.stalls(body) / share, rear.stalls(body) / (1
                 - share)));
     }
 
@@ -132,7 +121,7 @@ final class Tandem implements Lifting {
 
     /** What each is to do for all to be lifted with {@code lifts} and turned with {@code turns}. */
     private Shares shares(final Spot turns, final Body body, final double lifts) {
-        final Spot others = planes.turns(body).plus(turned(front)).plus(turned(rear));
+        final Spot others = planes.turns(body).plus(both.turns(front)).plus(both.turns(rear));
         final Spot left = turns.minus(others);
         final double more = Math.clamp((left.across() - lifts * tips(rear)) / (tips(front) - tips(rear)), 0, lifts);
         final double least = LEAST * weighs();
@@ -150,44 +139,20 @@ final class Tandem implements Lifting {
                 behind)));
     }
 
-    /** How what turns one against the air turns the aircraft the other way. */
-    private Spot turned(final LargeRotor rotor) {
-        return rotor.fan().faces().times(rotor.fan().way() * rotor.lift().wrung());
-    }
-
     @Override
     public double begun(final Body body, final Computer.Wants wants, final boolean stands, final double seconds) {
-        final double comes = weighs() * seconds / LargeRotor.COMES;
-        final double lifts = Math.max(0, Math.clamp(stands ? 0 : wants.lifts(), lifts() - comes, lifts() + comes));
-        final Shares shares = shares(stands ? steadied(body) : wants.turns(), body, lifts);
+        final double lifts = both.comes(stands ? 0 : wants.lifts(), weighs(), seconds);
+        final Shares shares = shares(stands ? craft.steadied(body) : wants.turns(), body, lifts);
         final double fromRear = from(rear, front, body);
         final double fromFront = from(front, rear, body);
         front.told(body, front.comes(shares.front().lifts(), weighs(), seconds), shares.front().tilt(), fromRear);
         rear.told(body, rear.comes(shares.rear().lifts(), weighs(), seconds), shares.rear().tilt(), fromFront);
-        stood = stands;
-        wrings = governed().wrings(front.fan().wrings() + rear.fan().wrings());
-        return wrings * front.spin().turns();
-    }
-
-    /** What stops it turning any way. */
-    private Spot steadied(final Body body) {
-        final Spot spins = body.spins();
-        return new Spot(-STEADIES * craft.turning().across() * spins.dot(body.way(new Spot(1, 0, 0))), 0, -STEADIES
-                * craft.turning().along() * spins.dot(body.way(new Spot(0, 0, 1))));
+        return both.takes(stands);
     }
 
     @Override
     public void turned(final Body body, final double share, final double seconds) {
-        final double given = wrings * share;
-        final double turns = governed().on(given, stood, seconds);
-        final double quickens = (turns - front.spin().turns()) / seconds;
         planes.push(body);
-        for (final LargeRotor rotor : List.of(front, rear)) {
-            rotor.push(body);
-            // each has of what is given as much as the air holds it with, and the aircraft is turned the other way
-            final double its = rotor.fan().heavy() * quickens - rotor.lift().wrung();
-            body.wrung(body.way(rotor.fan().faces().times(-rotor.fan().way() * its)));
-            rotor.turned(turns, seconds);
-        }
+        both.turned(body, share, seconds);
     }
 }

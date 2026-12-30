@@ -108,3 +108,8 @@ small one at its tail against its being turned round by the other.
 
 Two large rotors, one behind the other, turned at one speed opposite ways round, so that neither turns it; one lifting
 harder than the other tips it, and their discs tilted aside, each its own way, turn it about.
+
+## CoaxialHelicopter
+
+Two large rotors on one shaft, one over the other, turned at one speed opposite ways round, so that neither turns it; one
+lifting harder than the other turns it about, and so, going fast, do its rudders.

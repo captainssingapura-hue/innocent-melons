@@ -30,7 +30,7 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
                      double watts, double gravity, Round round, Helped helped, Kept kept)
         implements Situated<Machine> {
 
-    /** How much of what a large rotor's blades leave those of one behind it hit, where both reach. */
+    /** How much of what a large rotor's blades leave those of one behind it or under it hit. */
     private static final double CROSSES = 0.4;
 
     public Flight {
@@ -81,15 +81,20 @@ public record Flight(Craft craft, Moves moves, List<Spin> spins, Supply supply, 
     /**
      * How much of what each blade of its {@code k}th rotor leaves in the air the next one hits, nought to one: going
      * along and coming down so that the air neither goes down through it nor comes up. Only a large one's is reckoned.
-     * Of two, one behind the other, the one behind hits what the other's leave besides, whenever it lifts.
+     * Of two, the one behind or under the other hits what that one's leave besides, whenever it lifts.
      */
     public double slaps(final int k) {
         return switch (craft.by()) {
             case MovedBy.Speeds speeds -> 0;
             case MovedBy.Tilting tilting -> k == 0 ? meets(k) : 0;
-            case MovedBy.Paired paired -> k == 0 ? meets(k) : Math.max(meets(k), CROSSES * Math.clamp(spins.get(k)
-                    .lifts() / (gravity * craft.mass() / 2), 0, 1));
+            case MovedBy.Paired paired -> crosses(k);
+            case MovedBy.Stacked stacked -> crosses(k);
         };
+    }
+
+    private double crosses(final int k) {
+        return k == 0 ? meets(k) : Math.max(meets(k), CROSSES * Math.clamp(spins.get(k).lifts() / (gravity * craft
+                .mass() / 2), 0, 1));
     }
 
     private double meets(final int k) {

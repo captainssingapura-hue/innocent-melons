@@ -31,6 +31,8 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
 
     /** The density of the air, in kilograms a cubic metre. */
     static final double AIR = 1.2;
+    /** Standing, how quickly it is kept from tipping, a second. */
+    private static final double STEADIES = 3;
 
     public Craft {
         fans = List.copyOf(fans);
@@ -44,6 +46,8 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
                     .turns(), 0, 0));
             case MovedBy.Paired paired -> List.of(new Spin(paired.front().turns(), 0, 0), new Spin(paired.rear()
                     .turns(), 0, 0));
+            case MovedBy.Stacked stacked -> List.of(new Spin(stacked.upper().turns(), 0, 0), new Spin(stacked.lower()
+                    .turns(), 0, 0));
         };
     }
 
@@ -53,7 +57,15 @@ public record Craft(double mass, Spot middle, Spot turning, Bulk bulk, List<Fan>
             case MovedBy.Speeds speeds -> new Several(this, speeds, spins);
             case MovedBy.Tilting tilting -> new MainAndTail(this, tilting, spins, high, pull).going(body);
             case MovedBy.Paired paired -> new Tandem(this, paired, spins, high, pull).going(body);
+            case MovedBy.Stacked stacked -> new Coaxial(this, stacked, spins, high, pull).going(body);
         };
+    }
+
+    /** What stops {@code body}, which is one, from tipping any way. */
+    Spot steadied(final Body body) {
+        final Spot spins = body.spins();
+        return new Spot(-STEADIES * turning.across() * spins.dot(body.way(new Spot(1, 0, 0))), 0, -STEADIES * turning
+                .along() * spins.dot(body.way(new Spot(0, 0, 1))));
     }
 
     /** Whether it can be left to stand and not be worked out: not with its rotors to be kept turning. */

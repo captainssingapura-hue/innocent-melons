@@ -58,7 +58,9 @@ public enum Machine {
     /** What flies on one large rotor and stands on three wheels, its brakes on. */
     HELICOPTER("A Black Hawk helicopter", false, "helicopter"),
     /** What flies on two, one behind the other, and stands on six wheels, its brakes on. */
-    CHINOOK("A Chinook helicopter", false, "chinook");
+    CHINOOK("A Chinook helicopter", false, "chinook"),
+    /** What flies on two, one over the other, and stands on four wheels, its brakes on. */
+    KA_52("A Ka-52 helicopter", false, "ka-52");
 
     private final String called;
     private final boolean roads;

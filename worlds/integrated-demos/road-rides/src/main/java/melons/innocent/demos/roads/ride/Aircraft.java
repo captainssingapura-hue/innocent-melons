@@ -116,6 +116,7 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
             case Carried.ByFans by -> new Generating(engine().motor(), by.electric().orElseThrow());
             case Carried.ByMainAndTail by -> new Turbines(by.fed());
             case Carried.ByTandem by -> new Turbines(by.fed());
+            case Carried.ByCoaxial by -> new Turbines(by.fed());
             default -> throw new IllegalStateException(of.kind().title() + " does not fly");
         };
     }
@@ -161,10 +162,15 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
         return switch (sheet().carried()) {
             case Carried.ByMainAndTail by -> new Voices(new GasTurbine()).beside(List.of(geared(by.main().fan(),
                     MAIN_TEETH), geared(by.tail().fan(), TAIL_TEETH)));
-            case Carried.ByTandem by -> new Voices(new GasTurbine()).beside(fans().stream().map(fan -> geared(fan,
-                    MAIN_TEETH)).toList());
+            case Carried.ByTandem by -> twins();
+            case Carried.ByCoaxial by -> twins();
             default -> new Voices(engine().runs()).beside(fans().stream().map(this::spec).toList());
         };
+    }
+
+    /** Two large ones turned together. */
+    private Voices twins() {
+        return new Voices(new GasTurbine()).beside(fans().stream().map(fan -> geared(fan, MAIN_TEETH)).toList());
     }
 
     /** One turned by turbines, {@code teeth} of its gears meeting for each time it goes round. */
@@ -181,6 +187,7 @@ record Aircraft(Proxy of, Parted parts) implements Driveable {
             case Carried.ByFans by -> by.fans();
             case Carried.ByMainAndTail by -> List.of(by.main().fan(), by.tail().fan());
             case Carried.ByTandem by -> List.of(by.front().fan(), by.rear().fan());
+            case Carried.ByCoaxial by -> List.of(by.upper().fan(), by.lower().fan());
             default -> List.of();
         };
     }

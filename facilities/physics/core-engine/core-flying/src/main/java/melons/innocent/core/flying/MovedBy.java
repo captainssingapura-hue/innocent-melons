@@ -52,4 +52,20 @@ public sealed interface MovedBy {
             fins = List.copyOf(fins);
         }
     }
+
+    /**
+     * Two large rotors, one over the other, turned as one, opposite ways round.
+     *
+     * @param upper  the one on top
+     * @param lower  the one under it
+     * @param hub    what the blades of each are held by
+     * @param fins   what keeps it pointing as it goes, with rudders on them
+     * @param rudder how far those turn
+     */
+    record Stacked(Feathered upper, Feathered lower, Hub hub, List<Fin> fins, double rudder) implements MovedBy {
+
+        public Stacked {
+            fins = List.copyOf(fins);
+        }
+    }
 }

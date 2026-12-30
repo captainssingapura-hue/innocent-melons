@@ -27,6 +27,7 @@ public record Seats() {
             case Vehicles.Multicopter multicopter -> new Spot(0, 1.56, 0.06);
             case Vehicles.Helicopter helicopter -> new Spot(0.46, 1.74, 3.62);
             case Vehicles.TandemHelicopter helicopter -> new Spot(0.52, 1.92, 6.1);
+            case Vehicles.CoaxialHelicopter helicopter -> new Spot(-0.45, 2.12, 2.5);
             default -> null;
         });
     }
