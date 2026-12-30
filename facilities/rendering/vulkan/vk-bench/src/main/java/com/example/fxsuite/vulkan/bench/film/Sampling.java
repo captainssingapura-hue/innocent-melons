@@ -37,6 +37,11 @@ public record Sampling(int times, double open, double stop) {
         this(1, 0, 0);
     }
 
+    /** The same through a lens of another {@code stop}. */
+    public Sampling at(final double stop) {
+        return new Sampling(times, open, stop);
+    }
+
     /** Whether each picture is made more than once. */
     public boolean many() {
         return times > 1;

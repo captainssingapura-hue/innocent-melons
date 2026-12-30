@@ -12,20 +12,23 @@ import java.util.stream.IntStream;
  * it looks at is as large. It goes in well before it must and out well after, slowly.
  *
  * @param shares the share of its way off that is clear, at moments of the run; none, and all of it always is
+ * @param pieces which of the film's pieces each moment is in: what one must do is nothing to the next
+ * @param begins when the first of them is, in seconds
  * @param apart  how far apart the moments are, in seconds
  */
-public record Sight(List<Double> shares, double apart) {
+public record Sight(List<Double> shares, List<Integer> pieces, double begins, double apart) {
 
     /** For how long before a moment and after it what must be then is held to, and for how long it goes there. */
-    private static final double AROUND = 2;
+    static final double AROUND = 2;
 
     public Sight {
         shares = List.copyOf(shares);
+        pieces = List.copyOf(pieces);
     }
 
     /** All clear. */
     public Sight() {
-        this(List.of(), 1);
+        this(List.of(), List.of(), 0, 1);
     }
 
     /** The same, never further off than it is clear, and going in and out slowly. */
@@ -34,12 +37,12 @@ public record Sight(List<Double> shares, double apart) {
         final List<Double> held = shares.isEmpty() ? shares : IntStream.range(0, shares.size()).mapToObj(at -> near(
                 shares, at, around).stream().mapToDouble(Double::doubleValue).min().orElse(1)).toList();
         return new Sight(IntStream.range(0, held.size()).mapToObj(at -> near(held, at, around).stream().mapToDouble(
-                Double::doubleValue).average().orElse(1)).toList(), apart);
+                Double::doubleValue).average().orElse(1)).toList(), pieces, begins, apart);
     }
 
-    /** {@code camera}, {@code at} seconds on, as near {@code head} as it must be. */
-    public Camera nearer(final Camera camera, final Vec3 head, final double at) {
-        final double share = share(at);
+    /** {@code camera}, {@code at} seconds on and in the {@code piece}th piece, as near {@code head} as it must be. */
+    public Camera nearer(final Camera camera, final Vec3 head, final double at, final int piece) {
+        final double share = share(at, piece);
         if (share >= 1) {
             return camera;
         }
@@ -48,17 +51,29 @@ public record Sight(List<Double> shares, double apart) {
                 .ahead(), field, camera.near());
     }
 
-    private double share(final double at) {
+    private double share(final double at, final int piece) {
         if (shares.isEmpty()) {
             return 1;
         }
-        final double on = Math.clamp(at / apart, 0, shares.size() - 1.0);
+        final double on = Math.clamp((at - begins) / apart, 0, shares.size() - 1.0);
         final int from = Math.min((int) on, Math.max(0, shares.size() - 2));
-        final double was = shares.get(from);
-        return was + (shares.get(Math.min(from + 1, shares.size() - 1)) - was) * (on - from);
+        final int to = Math.min(from + 1, shares.size() - 1);
+        if (!pieces.get(from).equals(pieces.get(to))) {
+            // cut from one to the other between them
+            return shares.get(pieces.get(from) == piece ? from : to);
+        }
+        return shares.get(from) + (shares.get(to) - shares.get(from)) * (on - from);
     }
 
     private List<Double> near(final List<Double> of, final int at, final int around) {
-        return of.subList(Math.max(0, at - around), Math.min(of.size(), at + around + 1));
+        int first = at;
+        while (first > Math.max(0, at - around) && pieces.get(first - 1).equals(pieces.get(at))) {
+            first--;
+        }
+        int last = at;
+        while (last < Math.min(of.size() - 1, at + around) && pieces.get(last + 1).equals(pieces.get(at))) {
+            last++;
+        }
+        return of.subList(first, last + 1);
     }
 }

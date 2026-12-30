@@ -20,7 +20,7 @@ class LensTest {
 
     /** How many of its pictures' widths a metre is, seen where what the film is of is, by {@code aimed}. */
     private double metre(final Aimed aimed, final double shape) {
-        final Camera camera = aimed.shots(10, 4.5, shape).camera(1, head, 0, played);
+        final Camera camera = aimed.cuts(10).shots(4.5, shape, at -> 0).camera(1, head, 0, played);
         return 100 / (camera.eye().minus(head).length() * 2 * Math.tan(Math.toRadians(camera.fieldOfView()) / 2)
                 * shape);
     }

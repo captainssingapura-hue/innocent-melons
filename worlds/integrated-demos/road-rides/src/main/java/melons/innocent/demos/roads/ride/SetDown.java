@@ -50,6 +50,11 @@ record SetDown(Driveable car, Frame from, boolean lies, Around around, Below bel
         this(car, from, lies, around, below, (across, along) -> false, List.of());
     }
 
+    /** What lies below any spot, the water that covers it if any does: what a camera is kept over. */
+    Below seen() {
+        return new OverWater(below, wet);
+    }
+
     /** The same on the tyres that {@code controls} say. */
     SetDown on(final Controls controls) {
         return new SetDown(car, from, lies, around.on(controls), below, wet, courses);

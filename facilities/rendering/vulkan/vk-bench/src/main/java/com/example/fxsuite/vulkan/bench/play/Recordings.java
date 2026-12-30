@@ -31,15 +31,19 @@ public record Recordings(Path folder) {
                 ".innocent-melons", "recordings").toString())));
     }
 
-    /** Those of runs of {@code about}, the last kept first. A file that is no take is passed over. */
+    /** Those of runs of {@code about}, the last kept first. */
     public List<Take> of(final String about) {
+        return all().stream().filter(take -> take.about().equals(about)).toList();
+    }
+
+    /** All of them, the last kept first. A file that is no take is passed over. */
+    public List<Take> all() {
         if (!Files.isDirectory(folder)) {
             return List.of();
         }
         try (Stream<Path> files = Files.list(folder)) {
             return files.filter(file -> file.getFileName().toString().endsWith(ENDS)).sorted(Comparator.comparing(
-                    Path::getFileName).reversed()).map(this::read).flatMap(Optional::stream).filter(take -> take
-                            .about().equals(about)).toList();
+                    Path::getFileName).reversed()).map(this::read).flatMap(Optional::stream).toList();
         } catch (final IOException failed) {
             throw new UncheckedIOException("the recordings cannot be read from " + folder, failed);
         }
@@ -55,10 +59,11 @@ public record Recordings(Path folder) {
         return file;
     }
 
-    /** {@code take} kept no longer. */
+    /** {@code take} kept no longer, nor how a film was cut of it. */
     public void deleted(final Take take) {
         try {
             Files.deleteIfExists(take.file());
+            Files.deleteIfExists(take.edit());
         } catch (final IOException failed) {
             throw new UncheckedIOException("the recording cannot be deleted: " + take.file(), failed);
         }

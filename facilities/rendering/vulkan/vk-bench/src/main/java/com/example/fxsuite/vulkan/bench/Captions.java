@@ -14,12 +14,21 @@ import java.util.function.Supplier;
  *
  * @param bare   whether the readouts and the names are left out
  * @param notice that line; nothing in it, where there is nothing to say
+ * @param guides whether there are lines to frame it by, a third of the way in from each of its edges
  */
-record Captions(BooleanSupplier bare, Supplier<String> notice) {
+record Captions(BooleanSupplier bare, Supplier<String> notice, BooleanSupplier guides) {
 
     private static final double LETTER = 0.045;
     private static final double HIGH = 0.78;
     private static final double ROUND = 0.03;
+    private static final double THIRD = 1.0 / 3;
+    private static final double THIN = 0.003;
+    private static final double PALE = 0.35;
+
+    /** With no lines to frame it by. */
+    Captions(final BooleanSupplier bare, final Supplier<String> notice) {
+        this(bare, notice, () -> false);
+    }
 
     /** Those of a window whose run {@code deck} stops. */
     Captions(final Deck deck) {
@@ -30,6 +39,14 @@ record Captions(BooleanSupplier bare, Supplier<String> notice) {
     void laid(final Pass pass, final Overlay.Over over, final Runnable readouts) {
         if (!bare.getAsBoolean()) {
             readouts.run();
+        }
+        if (guides.getAsBoolean()) {
+            final Vec3 pale = new Vec3(PALE, PALE, PALE);
+            for (final double side : new double[] {-1, 1}) {
+                final double across = side * over.aspect() * THIRD;
+                over.line(pass, across, -1, across, 1, THIN, pale);
+                over.line(pass, -over.aspect(), side * THIRD, over.aspect(), side * THIRD, THIN, pale);
+            }
         }
         final String said = notice.get().toUpperCase(Locale.ROOT);
         if (!said.isEmpty()) {

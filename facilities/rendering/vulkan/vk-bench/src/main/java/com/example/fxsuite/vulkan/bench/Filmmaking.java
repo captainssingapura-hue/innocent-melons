@@ -1,17 +1,14 @@
 package com.example.fxsuite.vulkan.bench;
 
 import com.example.fxsuite.avatar.sim.Clock;
-import com.example.fxsuite.vulkan.bench.film.Angles;
+import com.example.fxsuite.vulkan.bench.film.Cuts;
 import com.example.fxsuite.vulkan.bench.film.Encoder;
-import com.example.fxsuite.vulkan.bench.film.Sampling;
 import com.example.fxsuite.vulkan.bench.film.Sight;
 import com.example.fxsuite.vulkan.bench.film.Soundtrack;
 import com.example.fxsuite.vulkan.bench.play.Replayed;
 import com.example.fxsuite.vulkan.bench.play.Take;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.shade.Laid;
-import com.example.fxsuite.vulkan.space.Vec3;
-import com.example.fxsuite.vulkan.view.Camera;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -50,7 +47,7 @@ record Filmmaking(Card card, Laid laid, Under picturing, Roamer roamer) {
             Optional<String> why;
             try {
                 final AtomicReference<Sight> sight = new AtomicReference<>(new Sight());
-                final boolean ahead = film.aimed().angles() == Angles.PLAYED || through(take, film, new Skies(asked),
+                final boolean ahead = !cuts(take, film).follow() || through(take, film, new Skies(asked),
                         making, (roaming, pictures, beside) -> looked(take, film, sight, roaming, pictures, making));
                 why = ahead && through(take, film, new Skies(asked), making, (roaming, pictures, beside) -> filmed(take,
                         film, sight.get(), beside, roaming, pictures, making)) ? Optional.empty() : Optional.of(
@@ -107,8 +104,7 @@ record Filmmaking(Card card, Laid laid, Under picturing, Roamer roamer) {
             return false;
         }
         roaming.hushed(true);
-        sight.set(filming(take, film, new Sight(), roaming).looked(roaming, take.steps() * Clock.STEP, film.aimed()
-                .least()));
+        sight.set(filming(take, film, new Sight(), roaming).looked(roaming, take.steps() * Clock.STEP));
         return true;
     }
 
@@ -129,8 +125,13 @@ record Filmmaking(Card card, Laid laid, Under picturing, Roamer roamer) {
 
     /** How {@code film} is made, {@code roaming} standing where it begins. */
     private Filming filming(final Take take, final Filmed film, final Sight sight, final Roaming roaming) {
-        return new Filming(film.rate(), film.width(), film.height(), film.aimed().shots(take.steps() * Clock.STEP,
-                roaming.large(), (double) film.width() / film.height()), sight, true, film.over(), film.sampling());
+        return new Filming(film.rate(), film.width(), film.height(), cuts(take, film).each(film.rate()).shots(roaming
+                .large(), (double) film.width() / film.height(), roaming::under), sight, true, film.over(), film
+                        .sampling());
+    }
+
+    private Cuts cuts(final Take take, final Filmed film) {
+        return film.aim().cuts(take.steps() * Clock.STEP);
     }
 
     /** {@code roaming} taken on to where {@code take} begins, with nothing seen or heard of it. */
@@ -168,19 +169,11 @@ record Filmmaking(Card card, Laid laid, Under picturing, Roamer roamer) {
                     pictures.frame(target, roaming, now, camera, 1 / film.rate(), new Unheld(), false);
                 }
                 if (film.sampling().many()) {
-                    pictures.taken(target, roaming, now, taking(film, camera, filming.at(roaming, blend), time),
-                            1 / film.rate());
+                    pictures.taken(target, roaming, now, filming.taking(camera, filming.at(roaming, blend), encoder
+                            .frames() / film.rate(), time), 1 / film.rate());
                 }
             }, () -> making.goes(film, said(encoder.frames() / film.rate() / seconds)));
         }
-    }
-
-    /** How {@code film}'s picture seen by {@code camera} is made the {@code time}th time, {@code head} in focus. */
-    private Taking taking(final Filmed film, final Camera camera, final Vec3 head, final int time) {
-        final Sampling sampling = film.sampling();
-        final double focus = head.minus(camera.eye()).dot(camera.ahead());
-        return new Taking(camera, sampling.taken(camera, time, film.width(), film.height(), focus),
-                light -> light.sunTowards(sampling.shining(light.sunTowards(), time)), time, sampling.times());
     }
 
     private String said(final double share) {

@@ -202,7 +202,7 @@ final class RoughDriven implements Roaming {
 
     @Override
     public Camera camera(final double blend) {
-        return now.hand().cameras().camera(looking.between(looked, blend), shown(blend), head(blend), begins.below());
+        return now.hand().cameras().camera(looking.between(looked, blend), shown(blend), head(blend), begins.seen());
     }
 
     @Override
@@ -231,7 +231,7 @@ final class RoughDriven implements Roaming {
 
     @Override
     public double under(final Vec3 eye) {
-        return begins.below().under(eye.x(), eye.z(), eye.y());
+        return begins.seen().under(eye.x(), eye.z(), eye.y());
     }
 
     @Override
@@ -269,7 +269,7 @@ final class RoughDriven implements Roaming {
     /** How high it is over what is under it, in metres; asked only of what flies. */
     private double high() {
         final Spot at = now.it().nought().times(CM);
-        return !now.flies() ? 0 : Math.max(0, at.up() - begins.below().under(at.across(), at.along(), at.up()
+        return !now.flies() ? 0 : Math.max(0, at.up() - begins.seen().under(at.across(), at.along(), at.up()
                 + CM)) / CM;
     }
 

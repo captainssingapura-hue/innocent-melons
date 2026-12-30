@@ -26,6 +26,11 @@ public record Take(Path file, String about, long from, long to) {
         return dot > 0 ? name.substring(0, dot) : name;
     }
 
+    /** Where how a film is cut of it is kept: beside it, called as it is. */
+    public Path edit() {
+        return file.resolveSibling(name() + ".edit");
+    }
+
     /** How many steps long it is. */
     public long steps() {
         return to - from;

@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import javax.imageio.ImageIO;
 
 /**
@@ -276,6 +277,26 @@ public final class Walk {
         }
     }
 
+    /** In place of being walked: {@code take} shown in its window, a film cut of it as {@code cutting} asks. */
+    public void cut(final Take take, final Cutting cutting) {
+        new AskedInWords(asked).told("");
+        asked.pixels(System.getProperty("bench.pixels", "1080p"));
+        try (Desk desk = new Desk();
+             Card card = new Card(desk, !"false".equals(System.getProperty("bench.checks", "true")));
+             Window window = card.window(title + ": a film cut", WIDTH, HEIGHT);
+             Hearing hearing = Hearing.open(settle >= 0)) {
+            staged(card, false, staged -> {
+                arranged = new Arranged(settle < 0, LEFT, TOP, BESIDE);
+                try (Console console = opening.opened(new Console.Subject(asked, card.name(), List.of(), staged.place()
+                        .dials(), new Panel(), arranged, deck))) {
+                    arranged.shown(window, desk);
+                    new Showing(new Opened(desk, card, window, laid, staged, asked, shaded, console, arranged, deck),
+                            roamer, hearing, take, cutting, settle).shown();
+                }
+            });
+        }
+    }
+
     /** The run made into a film in {@code film}, with no windows, drawn at the run's own time. */
     private void filmed(final Roaming roaming, final Noting noting, final Path film) throws IOException {
         if (!roaming.ends()) {
@@ -323,16 +344,22 @@ public final class Walk {
 
     /** All there is to draw with and the place on the card, with no window, for as long as {@code drawing} draws. */
     private void unwatched(final BiConsumer<Card, Staged> drawing) {
-        try (Card card = new Card();
-             Place place = placing.apply(card, laid = new Laid().asking(card.rays()));
+        try (Card card = new Card()) {
+            staged(card, true, staged -> drawing.accept(card, staged));
+        }
+    }
+
+    /** The same on a {@code card} that is open, for a {@code film} or for a window. */
+    private void staged(final Card card, final boolean film, final Consumer<Staged> drawing) {
+        try (Place place = placing.apply(card, laid = new Laid().asking(card.rays()));
              Cast cast = new Cast(card, laid);
              Shaded shadows = new Shaded(card, laid, Integer.getInteger("bench.shadows.pixels", 4096));
              Overlay overlay = new Overlay(card, laid);
              Heavenly heavens = new Heavenly(card, laid);
              Developing developing = new Developing(card);
-             Lamplighter lamps = new Lamplighter(card, true)) {
+             Lamplighter lamps = new Lamplighter(card, film)) {
             asked.offered(shadows.offered());
-            drawing.accept(card, new Staged(place, cast, shadows, overlay, heavens, developing, lamps));
+            drawing.accept(new Staged(place, cast, shadows, overlay, heavens, developing, lamps));
         }
     }
 

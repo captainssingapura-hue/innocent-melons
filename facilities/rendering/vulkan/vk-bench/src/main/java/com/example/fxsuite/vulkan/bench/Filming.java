@@ -1,10 +1,11 @@
 package com.example.fxsuite.vulkan.bench;
 
-import com.example.fxsuite.vulkan.bench.film.Clear;
+import com.example.fxsuite.vulkan.bench.film.Ahead;
 import com.example.fxsuite.vulkan.bench.film.Encoder;
 import com.example.fxsuite.vulkan.bench.film.Sampling;
 import com.example.fxsuite.vulkan.bench.film.Shots;
 import com.example.fxsuite.vulkan.bench.film.Sight;
+import com.example.fxsuite.vulkan.bench.film.Trace;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.device.Refused;
@@ -119,15 +120,12 @@ public record Filming(double rate, int width, int height, Shots shots, Sight sig
 
     /** Where {@code roaming} is seen from {@code at} seconds on; it told whether that is from outside. */
     private Camera camera(final Shots ending, final double at, final Roaming roaming, final double blend) {
-        final Vec3 head = at(roaming, blend);
-        final Camera camera = ending.camera(at, head, roaming.yaw(blend), roaming.camera(blend));
-        final boolean played = ending.played(at);
-        roaming.outside(!played);
-        if (played) {
-            return camera;
-        }
-        final Camera nearer = sight.nearer(camera, head, at);
-        return ending.kept(nearer, head, under(roaming, nearer.eye()));
+        roaming.outside(!ending.played(at));
+        return ending.seen(at, moment(roaming, blend), sight, eye -> under(roaming, eye));
+    }
+
+    private Trace.Moment moment(final Roaming roaming, final double blend) {
+        return new Trace.Moment(at(roaming, blend), roaming.yaw(blend), roaming.camera(blend));
     }
 
     /** What of {@code roaming} its camera looks at. */
@@ -141,22 +139,24 @@ public record Filming(double rate, int width, int height, Shots shots, Sight sig
 
     /**
      * {@code roaming} gone through to its end with nothing drawn, {@code seconds} long: how far off this film's camera
-     * can stand with what it looks at in sight, the least said of it {@code least}.
+     * can stand with what it looks at in sight.
      */
-    Sight looked(final Roaming roaming, final double seconds, final double least) {
-        final Shots ending = shots.endingAt(seconds);
-        final Clear clear = new Clear(at -> under(roaming, at), least);
-        final List<Double> shares = new ArrayList<>();
-        double blend = 1;
-        while (true) {
-            final double at = shares.size() * LOOKED;
-            final Vec3 head = at(roaming, blend);
-            shares.add(ending.played(at) ? 1 : clear.share(head, ending.camera(at, head, roaming.yaw(blend), roaming
-                    .camera(blend)).eye()));
-            if (roaming.over()) {
-                return new Sight(shares, LOOKED).slowly();
-            }
-            blend = roaming.stepped(LOOKED);
+    Sight looked(final Roaming roaming, final double seconds) {
+        final List<Trace.Moment> moments = new ArrayList<>(List.of(moment(roaming, 1)));
+        while (!roaming.over()) {
+            moments.add(moment(roaming, roaming.stepped(LOOKED)));
         }
+        return new Ahead(shots.endingAt(seconds), new Trace(moments, LOOKED), eye -> under(roaming, eye)).sight();
+    }
+
+    /**
+     * How the picture seen by {@code camera}, {@code at} seconds on, is made the {@code time}th time, {@code head} in
+     * focus.
+     */
+    Taking taking(final Camera camera, final Vec3 head, final double at, final int time) {
+        final Sampling through = sampling.at(shots.stop(at, sampling.stop()));
+        final double focus = head.minus(camera.eye()).dot(camera.ahead());
+        return new Taking(camera, through.taken(camera, time, width, height, focus), light -> light.sunTowards(through
+                .shining(light.sunTowards(), time)), time, through.times());
     }
 }

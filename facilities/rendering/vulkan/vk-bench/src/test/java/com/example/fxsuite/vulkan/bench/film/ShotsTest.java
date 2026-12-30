@@ -108,18 +108,22 @@ class ShotsTest {
     void eachReadyMadeListOfShotsIsOneForAFilmHoweverShortOrLongAndKeepsItsDistance() {
         for (final Angles angles : Angles.values()) {
             for (final double seconds : new double[] {0.5, 9, 100}) {
-                final Shots shots = angles.shots(seconds, 12, 48).endingAt(seconds);
+                final Shots shots = ready(angles, seconds).endingAt(seconds);
                 for (int at = 0; at < 10; at++) {
                     final double off = shots.camera(at * seconds / 10, head, 0, played).eye().minus(head).length();
                     assertTrue(off > 0 && off < 3_000 || off == played.eye().minus(head).length(), angles + ": " + off);
                 }
             }
         }
-        assertSame(played, Angles.PLAYED.shots(5, 12, 48).camera(2, head, 0, played));
-        assertSame(played, Angles.CHANGING.shots(60, 12, 48).camera(2, head, 0, played), "first as it was played");
-        assertNotEquals(played.eye(), Angles.CHANGING.shots(60, 12, 48).camera(12, head, 0, played).eye());
-        assertNotEquals(played.eye(), Angles.CHANGING.shots(10, 12, 48).camera(9, head, 0, played).eye(),
+        assertSame(played, ready(Angles.PLAYED, 5).camera(2, head, 0, played));
+        assertSame(played, ready(Angles.CHANGING, 60).camera(2, head, 0, played), "first as it was played");
+        assertNotEquals(played.eye(), ready(Angles.CHANGING, 60).camera(12, head, 0, played).eye());
+        assertNotEquals(played.eye(), ready(Angles.CHANGING, 10).camera(9, head, 0, played).eye(),
                 "a short one too");
+    }
+
+    private Shots ready(final Angles angles, final double seconds) {
+        return new Aimed(angles, new Lens(), 0.6).cuts(seconds).shots(4, 16.0 / 9, at -> 0);
     }
 
     @Test

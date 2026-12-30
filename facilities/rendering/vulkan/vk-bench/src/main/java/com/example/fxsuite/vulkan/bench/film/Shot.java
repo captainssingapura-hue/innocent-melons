@@ -102,7 +102,7 @@ public record Shot(double start, Kind kind, Map<String, String> said, List<Vec3>
     }
 
     /** The number said as {@code name}, or {@code otherwise} where none is. */
-    private double number(final String name, final double otherwise) {
+    double number(final String name, final double otherwise) {
         return said.containsKey(name) ? Double.parseDouble(said.get(name)) : otherwise;
     }
 

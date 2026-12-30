@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Where a film's camera is, shot by shot: a list of shots, each beginning at a moment of the run, in seconds of the
@@ -98,8 +99,32 @@ public record Shots(List<Shot> shots, double end) {
         return shots.getFirst().looking(new Vec3(eye.x(), ground + CLEAR, eye.z()), at, camera.fieldOfView());
     }
 
+    /** The least share of its way off the camera may stand at {@code at} seconds: all of it, unless a shot says. */
+    double least(final double at) {
+        return shots.get(now(at)).number("least", 1);
+    }
+
+    /** The stop of its lens then: {@code otherwise}, unless the shot says. */
+    public double stop(final double at, final double otherwise) {
+        return shots.get(now(at)).number("stop", otherwise);
+    }
+
+    /**
+     * Where the camera is {@code at} seconds on, what the film is of being as {@code there} says: no further off than
+     * {@code sight} can see from, and kept over what is as high as {@code under} says.
+     */
+    public Camera seen(final double at, final Trace.Moment there, final Sight sight,
+                       final ToDoubleFunction<Vec3> under) {
+        final Camera camera = camera(at, there.middle(), there.yaw(), there.played());
+        if (played(at)) {
+            return camera;
+        }
+        final Camera nearer = sight.nearer(camera, there.middle(), at, now(at));
+        return kept(nearer, there.middle(), under.applyAsDouble(nearer.eye()));
+    }
+
     /** Which shot it is {@code at} seconds on. */
-    private int now(final double at) {
+    public int now(final double at) {
         int now = 0;
         while (now + 1 < shots.size() && shots.get(now + 1).start() <= at) {
             now++;
