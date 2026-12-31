@@ -29,6 +29,7 @@ final class Rolling {
     private static final double BESIDE = 4;
     private static final double TURNED = 0.8;
     private static final double LOOKED = 0.25;
+    private static final double METRE = 100;
 
     private final Balance engine = new Balance();
     private final Finder finder;
@@ -39,7 +40,9 @@ final class Rolling {
     private Balanced now;
     private String section;
     private boolean self;
+    /** The step of its way it had come as far as when that was last asked, and how far it has gone since, in cm. */
     private int gone;
+    private double far;
     private final InItsWay way;
     private final Filled filled;
 
@@ -73,6 +76,7 @@ final class Rolling {
 
     /** A step on, as {@code keys} have it. */
     Balanced stepped(final Keys keys, final boolean taken, final Tick tick) {
+        far += Math.abs(now.speed()) * METRE * tick.seconds();
         if (line) {
             self = keys.self();
             now = keptTo(keys.recovers() ? cleared() : now, self ? Optional.empty() : Optional.of(keys.told()), tick);
@@ -121,19 +125,26 @@ final class Rolling {
     /** Let go of the way, where it is. */
     private void let() {
         section = riding.read().at(now.own().along()).section();
-        spot().ifPresent(spot -> gone = onward.come(spot, gone));
+        spot().ifPresent(this::come);
         final Loose.Stood stood = loose.loosed(now, section);
         now = stood.now();
         section = stood.section();
         self = false;
     }
 
+    private void come(final Spot spot) {
+        final int before = gone;
+        gone = onward.come(spot, gone, far);
+        far = gone == before ? far : 0;
+    }
+
     /** Given to the rider, if there is a way on. */
     private void takenOver() {
         spot().ifPresent(spot -> {
-            gone = onward.come(spot, gone);
-            onward.from(spot, gone).ifPresent(course -> {
-                riding = riding.along(course);
+            come(spot);
+            onward.from(spot, gone).ifPresent(on -> {
+                gone = on.gone();
+                riding = riding.along(on.course());
                 now = onTheLine(spot);
                 self = true;
             });

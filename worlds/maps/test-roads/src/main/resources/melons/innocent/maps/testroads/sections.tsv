@@ -1,0 +1,431 @@
+stretch	section	kind	of	east	north	up	heading	slope	fall	bend	fall going	bends	slopes	falls
+Crossroads	1	collector street 30, junction	intersection Crossroads	-	-	-	-	-	-	-	-	-	-	-
+T Junction	1	collector street 30, junction	intersection T Junction	-	-	-	-	-	-	-	-	-	-	-
+Five Ways	1	collector street 30, junction	intersection Five Ways	-	-	-	-	-	-	-	-	-	-	-
+Six Ways	1	collector street 30, junction	intersection Six Ways	-	-	-	-	-	-	-	-	-	-	-
+Market Cross	1	collector street 30, junction	intersection Market Cross	-	-	-	-	-	-	-	-	-	-	-
+Mill Corner	1	collector street 30, junction	intersection Mill Corner	-	-	-	-	-	-	-	-	-	-	-
+Station Corner	1	collector street 30, junction	intersection Station Corner	-	-	-	-	-	-	-	-	-	-	-
+Park Corner	1	collector street 30, junction	intersection Park Corner	-	-	-	-	-	-	-	-	-	-	-
+Mill Square	1	collector street 30, junction	intersection Mill Square	-	-	-	-	-	-	-	-	-	-	-
+Terminus Corner	1	collector street 30, junction	intersection Terminus Corner	-	-	-	-	-	-	-	-	-	-	-
+Rose Circle, Park Lane	1	collector street 30, junction	intersection Rose Circle	-	-	-	-	-	-	-	-	-	-	-
+Rose Circle, from Park Lane to Rose Street	1	collector street 30, 1 lane	intersection Rose Circle	1642.0445	984.4709	0	-195	0	0	-16.66666667	0	62.8319:-16.66666667	62.8319:0	62.8319:0
+Rose Circle, Rose Street	1	collector street 30, junction	intersection Rose Circle	-	-	-	-	-	-	-	-	-	-	-
+Rose Circle, from Rose Street to Terminus Road	1	collector street 30, 1 lane	intersection Rose Circle	1715.5291	942.0445	0	75	0	0	-16.66666667	0	62.8319:-16.66666667	62.8319:0	62.8319:0
+Rose Circle, Terminus Road	1	collector street 30, junction	intersection Rose Circle	-	-	-	-	-	-	-	-	-	-	-
+Rose Circle, from Terminus Road to Rose Road	1	collector street 30, 1 lane	intersection Rose Circle	1757.9555	1015.5291	0	-15	0	0	-16.66666667	0	62.8319:-16.66666667	62.8319:0	62.8319:0
+Rose Circle, Rose Road	1	collector street 30, junction	intersection Rose Circle	-	-	-	-	-	-	-	-	-	-	-
+Rose Circle, from Rose Road to Park Lane	1	collector street 30, 1 lane	intersection Rose Circle	1684.4709	1057.9555	0	-105	0	0	-16.66666667	0	62.8319:-16.66666667	62.8319:0	62.8319:0
+Rose Gate	1	collector street 30, junction	intersection Rose Gate	-	-	-	-	-	-	-	-	-	-	-
+Far Gate	1	collector street 30, junction	intersection Far Gate	-	-	-	-	-	-	-	-	-	-	-
+Mill Circus north	1	collector street 30, junction	intersection Mill Circus north	-	-	-	-	-	-	-	-	-	-	-
+Mill Circus south	1	collector street 30, junction	intersection Mill Circus south	-	-	-	-	-	-	-	-	-	-	-
+Mill End	1	collector street 30, junction	intersection Mill End	-	-	-	-	-	-	-	-	-	-	-
+East Gate	1	collector street 30, junction	intersection East Gate	-	-	-	-	-	-	-	-	-	-	-
+South-West Gate	1	collector street 30, junction	intersection South-West Gate	-	-	-	-	-	-	-	-	-	-	-
+South-West End	1	collector street 30, junction	intersection South-West End	-	-	-	-	-	-	-	-	-	-	-
+North-East Gate	1	collector street 30, junction	intersection North-East Gate	-	-	-	-	-	-	-	-	-	-	-
+North-East End	1	collector street 30, junction	intersection North-East End	-	-	-	-	-	-	-	-	-	-	-
+North-West End	1	collector street 30, junction	intersection North-West End	-	-	-	-	-	-	-	-	-	-	-
+South-East End	1	collector street 30, junction	intersection South-East End	-	-	-	-	-	-	-	-	-	-	-
+Ring Road northbound	1	slip 60, 3 lanes, parting 1 on the right	intersection Station Interchange	3002	-399	0	0	0	2.5	0	0	120:0	120:0	120:2.5
+Ring Road northbound	2	slip 60, 3 to 4 lanes, joining 1 on the right	intersection Station Interchange	3002	-71	0	0	0	2.5	0	0	32:0	32:0	32:2.5
+Ring Road northbound	3	slip 60, 4 to 3 lanes, parting 1 on the right	intersection Station Interchange	3002	39	0	0	0	2.5	0	0	32:0	32:0	32:2.5
+Ring Road northbound	4	slip 60, 3 lanes, joining 1 on the right	intersection Station Interchange	3002	279	0	0	0	2.5	0	0	120:0	120:0	120:2.5
+Ring Road northbound, before its loops	1	expressway 80, 3 lanes	road Ring Road	3002	-279	0	0	0	2.5	0	0	208:0	208:0	208:2.5
+Ring Road northbound, at the crossing	1	expressway 80, 4 lanes	road Ring Road	3002	-39	0	0	0	2.5	0	0	78:0	78:0	78:2.5
+Ring Road northbound, after its loops	1	expressway 80, 3 lanes	road Ring Road	3002	71	0	0	0	2.5	0	0	208:0	208:0	208:2.5
+Ring Road northbound, going on from Station Interchange	1	expressway 80, 3 lanes	road Ring Road	3002	399	0	0	0	2.5	0	0	472.0005:0	192.4337:0 92.9587:-3.5 117.1531:-3.5 69.455:-1.22855	472.0005:2.5
+Station Avenue eastbound	1	slip 60, 2 lanes, parting 1 on the right	intersection Station Interchange	2597	-1.5	0	90	0	2.5	0	0	120:0	120:0	120:2.5
+Station Avenue eastbound	2	slip 60, 2 to 3 lanes, joining 1 on the right	intersection Station Interchange	2925	-1.5	8.4772	90	3.26087	2.5	0	0	32:0	32:1.869565	32:2.5
+Station Avenue eastbound	3	slip 60, 3 to 2 lanes, parting 1 on the right	intersection Station Interchange	3043	-1.5	9.298	90	-1.869565	2.5	0	0	32:0	32:-3.26087	32:2.5
+Station Avenue eastbound	4	slip 60, 2 lanes, joining 1 on the right	intersection Station Interchange	3283	-1.5	0	90	0	2.5	0	0	120:0	120:0	120:2.5
+Station Avenue eastbound, beginning to climb	1	collector street 40, 2 lanes	road Station Avenue	2717	-1.5	0	90	0	2.5	0	0	116:0	63:5 53:5	116:2.5
+Station Avenue eastbound, climbing	1	collector street 40, 2 lanes	road Station Avenue	2833	-1.5	4.225	90	5	2.5	0	0	92:0	52:5 40:3.26087	92:2.5
+Station Avenue eastbound, at the crossing	1	collector street 40, 3 lanes	road Station Avenue	2957	-1.5	9.298	90	1.869565	2.5	0	0	86:0	86:-1.869565	86:2.5
+Station Avenue eastbound, after its loops	1	collector street 40, 2 lanes	road Station Avenue	3075	-1.5	8.4772	90	-3.26087	2.5	0	0	93:0	40:-5 53:-5	93:2.5
+Station Avenue eastbound, going down	1	collector street 40, 2 lanes	road Station Avenue	3168	-1.5	4.175	90	-5	2.5	0	0	115:0	52:-5 63:0	115:2.5
+Station Avenue eastbound, going on from Station Interchange	1	collector street 40, 2 lanes	road Station Avenue	3403	-1.5	0	90	0	2.5	0	0	279.5:0	279.5:0	252.3:2.5 27.2:0
+Ring Road southbound	1	slip 60, 3 lanes, parting 1 on the right	intersection Station Interchange	2998	399	0	180	0	2.5	0	0	120:0	120:0	120:2.5
+Ring Road southbound	2	slip 60, 3 to 4 lanes, joining 1 on the right	intersection Station Interchange	2998	71	0	180	0	2.5	0	0	32:0	32:0	32:2.5
+Ring Road southbound	3	slip 60, 4 to 3 lanes, parting 1 on the right	intersection Station Interchange	2998	-39	0	180	0	2.5	0	0	32:0	32:0	32:2.5
+Ring Road southbound	4	slip 60, 3 lanes, joining 1 on the right	intersection Station Interchange	2998	-279	0	180	0	2.5	0	0	120:0	120:0	120:2.5
+Ring Road southbound, before its loops	1	expressway 80, 3 lanes	road Ring Road	2998	279	0	180	0	2.5	0	0	208:0	208:0	208:2.5
+Ring Road southbound, at the crossing	1	expressway 80, 4 lanes	road Ring Road	2998	39	0	180	0	2.5	0	0	78:0	78:0	78:2.5
+Ring Road southbound, after its loops	1	expressway 80, 3 lanes	road Ring Road	2998	-71	0	180	0	2.5	0	0	208:0	208:0	208:2.5
+Ring Road southbound, going on from Station Interchange	1	expressway 80, 3 lanes	road Ring Road	2998	-399	0	180	0	2.5	0	0	127.3534:0 66.2332:2.95857988 464.6959:2.95857988 66.2332:0 339.4838:0	784.8028:0 92.9587:-3.5 117.1531:-3.5 69.085:-1.240651	101:2.5 26.3534:2.992326 66.2332:5 464.6959:5 66.2332:3.348578 42.5668:2.5 296.9171:2.5
+Station Avenue westbound	1	slip 60, 2 lanes, parting 1 on the right	intersection Station Interchange	3403	1.5	0	270	0	2.5	0	0	120:0	120:0	120:2.5
+Station Avenue westbound	2	slip 60, 2 to 3 lanes, joining 1 on the right	intersection Station Interchange	3075	1.5	8.4772	270	3.26087	2.5	0	0	32:0	32:1.869565	32:2.5
+Station Avenue westbound	3	slip 60, 3 to 2 lanes, parting 1 on the right	intersection Station Interchange	2957	1.5	9.298	270	-1.869565	2.5	0	0	32:0	32:-3.26087	32:2.5
+Station Avenue westbound	4	slip 60, 2 lanes, joining 1 on the right	intersection Station Interchange	2717	1.5	0	270	0	2.5	0	0	120:0	120:0	120:2.5
+Station Avenue westbound, beginning to climb	1	collector street 40, 2 lanes	road Station Avenue	3283	1.5	0	270	0	2.5	0	0	116:0	63:5 53:5	116:2.5
+Station Avenue westbound, climbing	1	collector street 40, 2 lanes	road Station Avenue	3167	1.5	4.225	270	5	2.5	0	0	92:0	52:5 40:3.26087	92:2.5
+Station Avenue westbound, at the crossing	1	collector street 40, 3 lanes	road Station Avenue	3043	1.5	9.298	270	1.869565	2.5	0	0	86:0	86:-1.869565	86:2.5
+Station Avenue westbound, after its loops	1	collector street 40, 2 lanes	road Station Avenue	2925	1.5	8.4772	270	-3.26087	2.5	0	0	93:0	40:-5 53:-5	93:2.5
+Station Avenue westbound, going down	1	collector street 40, 2 lanes	road Station Avenue	2832	1.5	4.175	270	-5	2.5	0	0	115:0	52:-5 63:0	115:2.5
+Station Avenue westbound, going on from Station Interchange	1	collector street 40, 2 lanes	road Station Avenue	2597	1.5	0	270	0	2.5	0	0	371.5:0	371.5:0	344.3:2.5 27.2:0
+Station Interchange, slip from Ring Road northbound to Station Avenue eastbound	1	slip 60, 1 lane	intersection Station Interchange	3015	-279	-0.3365	8.5307656	-0.484151	4	2.61943207	0	60:3.21533678 287.04:3.21533678 60:2.61943207	60:0.025213 287.04:0.025213 60:0.484151	407.04:4
+Station Interchange, loop from Ring Road northbound to Station Avenue westbound	1	slip 30, 1 lane	intersection Station Interchange	3015	71	-0.3442	13.1906107	-0.863139	5	16.22318314	0	22:19.66019788 101:19.66019788	22:4.139213 101:4.139213	123:5
+Station Interchange, loop from Ring Road northbound to Station Avenue westbound	2	slip 30, 1 lane	intersection Station Interchange	3109.0495	86.9449	4.1967	149.5773225	4.139213	5	19.66019788	0	75.118:19.66019788 22:16.22318314	75.118:4.139213 22:4.122843	97.118:5
+Station Interchange, slip from Station Avenue eastbound to Ring Road southbound	1	slip 60, 1 lane	intersection Station Interchange	2717	-11	-0.249	98.5307656	-0.484151	4	2.61943207	0	60:3.21533678 287.04:3.21533678 60:2.61943207	60:-0.025213 287.04:-0.025213 60:0.484151	407.04:4
+Station Interchange, loop from Station Avenue eastbound to Ring Road northbound	1	slip 30, 1 lane	intersection Station Interchange	3075	-11	8.2149	103.1906107	-4.122843	5	16.22318314	0	22:19.66019788 76:19.66019788	22:-4.139213 76:-4.139213	98:5
+Station Interchange, loop from Station Avenue eastbound to Ring Road northbound	2	slip 30, 1 lane	intersection Station Interchange	3108.5963	-87.7016	4.1602	211.4161634	-4.139213	5	19.66019788	0	100.118:19.66019788 22:16.22318314	100.118:-4.139213 22:0.863139	122.118:5
+Station Interchange, slip from Ring Road southbound to Station Avenue westbound	1	slip 60, 1 lane	intersection Station Interchange	2985	279	-0.3365	188.5307656	-0.484151	4	2.61943207	0	60:3.21533678 287.04:3.21533678 60:2.61943207	60:0.025213 287.04:0.025213 60:0.484151	407.04:4
+Station Interchange, loop from Ring Road southbound to Station Avenue eastbound	1	slip 30, 1 lane	intersection Station Interchange	2985	-71	-0.3442	193.1906107	-0.863139	5	16.22318314	0	22:19.66019788 101:19.66019788	22:4.139213 101:4.139213	123:5
+Station Interchange, loop from Ring Road southbound to Station Avenue eastbound	2	slip 30, 1 lane	intersection Station Interchange	2890.9505	-86.9449	4.1967	329.5773225	4.139213	5	19.66019788	0	75.118:19.66019788 22:16.22318314	75.118:4.139213 22:4.122843	97.118:5
+Station Interchange, slip from Station Avenue westbound to Ring Road northbound	1	slip 60, 1 lane	intersection Station Interchange	3283	11	-0.249	278.5307656	-0.484151	4	2.61943207	0	60:3.21533678 287.04:3.21533678 60:2.61943207	60:-0.025213 287.04:-0.025213 60:0.484151	407.04:4
+Station Interchange, loop from Station Avenue westbound to Ring Road southbound	1	slip 30, 1 lane	intersection Station Interchange	2925	11	8.2149	283.1906107	-4.122843	5	16.22318314	0	22:19.66019788 76:19.66019788	22:-4.139213 76:-4.139213	98:5
+Station Interchange, loop from Station Avenue westbound to Ring Road southbound	2	slip 30, 1 lane	intersection Station Interchange	2891.4037	87.7016	4.1602	391.4161634	-4.139213	5	19.66019788	0	100.118:19.66019788 22:16.22318314	100.118:-4.139213 22:0.863139	122.118:5
+Long Avenue 1	1	arterial street 50, 3 lanes	road Long Avenue	21	-2	0	90	0	0	0	0	375.5:0	375.5:0	42.5:2.5 290.5:2.5 42.5:0
+Long Avenue 2	1	arterial street 50, 3 lanes	road Long Avenue	396.5	2	0	-90	0	0	0	0	375.5:0	375.5:0	42.5:2.5 290.5:2.5 42.5:0
+Middle Street 1	1	collector street 40, 2 lanes	road Middle Street	1.5	23.5	0	0	0	0	0	0	335.5:0	335.5:0	27.2:2.5 281.1:2.5 27.2:0
+Middle Street 2	1	collector street 40, 2 lanes	road Middle Street	-1.5	359	0	180	0	0	0	0	335.5:0	335.5:0	27.2:2.5 281.1:2.5 27.2:0
+North Street 1	1	collector street 40, 2 lanes	road North Street	30.5879	378.5	0	90	0	0	0	0	357.6958:0	357.6958:0	27.2:2.5 303.2958:2.5 27.2:0
+North Street 2	1	collector street 40, 2 lanes	road North Street	388.2838	381.5	0	-90	0	0	0	0	357.6958:0	357.6958:0	27.2:2.5 303.2958:2.5 27.2:0
+East Street 1	1	collector street 40, 2 lanes	road East Street	421.5	23.5	0	0	0	0	0	0	326.0103:0	326.0103:0	27.2:2.5 271.6103:2.5 27.2:0
+East Street 2	1	collector street 40, 2 lanes	road East Street	418.5	349.5103	0	180	0	0	0	0	326.0103:0	326.0103:0	27.2:2.5 271.6103:2.5 27.2:0
+South Road 1	1	access street 30, 2 lanes	road South Road	-3	-49.3333	0	180	0	0	0	0	21.072:0 18.739:-15.87301587 80.2212:-15.87301587 18.739:0 1060.8107:0 18.739:-15.87301587 80.2212:-15.87301587 18.739:0 44.9054:0	1362.1864:0	21.072:-1.359755 18.739:-2.5 80.2212:-2.5 18.739:2.442875 1.261:2.5 1058.2887:2.5 1.261:2.442875 18.739:-2.5 80.2212:-2.5 18.739:2.442875 1.261:2.5 23.6443:2.5 20:0
+South Road 2	1	access street 30, 2 lanes	road South Road	1197	-25.5	0	180	0	0	0	0	43.8424:0 20.7115:17.54385965 68.8239:17.54385965 20.7115:0 1058.6849:0 20.7115:17.54385965 68.8239:17.54385965 20.7115:0 20.0091:0	1343.0302:0	20:2.5 1303.0302:2.5 20:0
+West Road 1	1	access street 30, 2 lanes	road West Road	-32.75	3	0	-90	0	0	0	0	56.5924:0 20.7115:17.54385965 68.8239:17.54385965 20.7115:0 238.6849:0 20.7115:17.54385965 68.8239:17.54385965 20.7115:0 57.4984:0	573.2695:0	20:2.5 533.2695:2.5 20:0
+West Road 2	1	access street 30, 2 lanes	road West Road	-31.844	383	0	-90	0	0	0	0	58.5613:0 18.739:-15.87301587 80.2212:-15.87301587 18.739:0 240.8107:0 18.739:-15.87301587 80.2212:-15.87301587 18.739:0 57.6554:0	592.4257:0	20:2.5 37.3003:2.5 1.261:2.442875 18.739:-2.5 80.2212:-2.5 18.739:2.442875 1.261:2.5 238.2887:2.5 1.261:2.442875 18.739:-2.5 80.2212:-2.5 18.739:2.442875 1.261:2.5 36.3943:2.5 20:0
+Top Loop 1	1	access street 30, 1 lane	road Top Loop	-19.1937	407.5934	0	-39.9427515	0	0	0	0	29.998:0 36.8924:31.25 35.6814:31.25 36.8924:0 12.091:0 36.8924:31.25 35.6814:31.25 36.8924:0 31.9544:0	292.9756:0	20:2.5 252.9756:2.5 20:0
+Top Loop 2	1	access street 30, 1 lane	road Top Loop	22.5377	402.2412	0	39.9427515	0	0	0	0	36.2484:0 31.0673:-26.31578947 55.114:-26.31578947 31.0673:0 20.6789:0 31.0673:-26.31578947 55.114:-26.31578947 31.0673:0 34.2919:0	325.7162:0	20:2.5 27.3156:2.5 20:-2.5 55.114:-2.5 20:2.5 42.8134:2.5 20:-2.5 55.114:-2.5 20:2.5 25.3591:2.5 20:0
+Hill Loop 1	1	access street 30, 1 lane	road Hill Loop	405.9691	409.8672	0	-30.379126	0	0	0	0	52.8272:0 36.8924:31.25 30.34:31.25 36.8924:0 5.2239:0 36.8924:31.25 30.34:31.25 36.8924:0 50.1986:0	316.4992:0	20:2.5 276.4992:2.5 20:0
+Hill Loop 2	1	access street 30, 1 lane	road Hill Loop	440.5364	409.1006	0	30.379126	0	0	0	0	54.2154:0 31.0673:-26.31578947 48.7712:-26.31578947 31.0673:0 13.2574:0 31.0673:-26.31578947 48.7712:-26.31578947 31.0673:0 56.844:0	346.1282:0	20:2.5 45.2826:2.5 20:-2.5 48.7712:-2.5 20:2.5 35.3919:2.5 20:-2.5 48.7712:-2.5 20:2.5 47.9112:2.5 20:0
+East Loop 1	1	access street 30, 1 lane	road East Loop	454.6851	388.0954	0	72.0308603	0	0	0	0	78.7544:0 36.8924:31.25 29.3923:31.25 36.8924:0 27.29:0 36.8924:31.25 29.6214:31.25 36.8924:0 82.7882:0	395.4158:0	20:2.5 355.4158:2.5 20:0
+East Loop 2	1	access street 30, 1 lane	road East Loop	442.4457	357.3901	0	129.8055711	0	0	0	0	86.7738:0 31.0673:-26.31578947 47.9179:-26.31578947 31.0673:0 35.2515:0 31.0673:-26.31578947 47.6458:-26.31578947 31.0673:0 82.7304:0	424.5883:0	20:2.5 77.841:2.5 20:-2.5 47.9179:-2.5 20:2.5 57.386:2.5 20:-2.5 47.6458:-2.5 20:2.5 73.7976:2.5 20:0
+Market Avenue 1	1	arterial street 50, 3 lanes	road Market Avenue	443.5	-2	0	90	0	0	0	0	731:0	731:0	42.5:2.5 646:2.5 42.5:0
+Market Avenue 2	1	arterial street 50, 3 lanes	road Market Avenue	1174.5	2	0	-90	0	0	0	0	731:0	731:0	42.5:2.5 646:2.5 42.5:0
+Grand Avenue 1	1	arterial street 50, 3 lanes	road Grand Avenue	1223.5	-4	0	90	0	0	0	0	451:0	451:0	42.5:2.5 366:2.5 42.5:0
+Grand Avenue 2	1	arterial street 50, 3 lanes	road Grand Avenue	1674.5	4	0	-90	0	0	0	0	451:0	451:0	42.5:2.5 366:2.5 42.5:0
+Grand Avenue East 1	1	arterial street 50, 3 lanes	road Grand Avenue East	1725.5	-4	0	90	0	0	0	0	455:0	455:0	42.5:2.5 370:2.5 42.5:0
+Grand Avenue East 2	1	arterial street 50, 3 lanes	road Grand Avenue East	2180.5	4	0	-90	0	0	0	0	455:0	455:0	42.5:2.5 370:2.5 42.5:0
+Park Street 1	1	collector street 40, 2 lanes	road Park Street	1201.5	25.5	0	0	0	0	0	0	455:0	455:0	27.2:2.5 400.6:2.5 27.2:0
+Park Street 2	1	collector street 40, 2 lanes	road Park Street	1198.5	480.5	0	180	0	0	0	0	455:0	455:0	27.2:2.5 400.6:2.5 27.2:0
+Mill Street 1	1	collector street 40, 2 lanes	road Mill Street	1701.5	25.5	0	0	0	0	0	0	360:0	360:0	27.2:2.5 332.8:2.5
+Mill Street 1	2	collector street 30, 2 lanes, parting 1 on the right	intersection Mill Square	1701.5	385.5	0	0	0	2.5	0	0	40:0	40:0	40:2.5
+Mill Street 1	3	collector street 40, 2 lanes	road Mill Street	1701.5	425.5	0	0	0	2.5	0	0	55:0	55:0	27.8:2.5 27.2:0
+Mill Street 2	1	collector street 40, 2 lanes	road Mill Street	1698.5	480.5	0	180	0	0	0	0	55:0	55:0	27.2:2.5 27.8:2.5
+Mill Street 2	2	collector street 30, 2 lanes, joining 1 on the right	intersection Mill Square	1698.5	425.5	0	180	0	2.5	0	0	40:0	40:0	40:2.5
+Mill Street 2	3	collector street 40, 2 lanes	road Mill Street	1698.5	385.5	0	180	0	2.5	0	0	360:0	360:0	332.8:2.5 27.2:0
+Station Road 1	1	collector street 40, 2 lanes	road Station Road	2201.5	25.5	0	0	0	0	0	0	455:0	455:0	27.2:2.5 400.6:2.5 27.2:0
+Station Road 2	1	collector street 40, 2 lanes	road Station Road	2198.5	480.5	0	180	0	0	0	0	455:0	455:0	27.2:2.5 400.6:2.5 27.2:0
+High Street 1	1	collector street 40, 2 lanes	road High Street	1219.5	498.5	0	90	0	0	0	0	366:0	366:0	27.2:2.5 338.8:2.5
+High Street 1	2	collector street 30, 2 lanes, parting 1 on the right	intersection Mill Square	1585.5	498.5	0	90	0	2.5	0	0	40:0	40:0	40:2.5
+High Street 1	3	collector street 40, 2 lanes	road High Street	1625.5	498.5	0	90	0	2.5	0	0	55:0	55:0	27.8:2.5 27.2:0
+High Street 2	1	collector street 40, 2 lanes	road High Street	1680.5	501.5	0	-90	0	0	0	0	55:0	55:0	27.2:2.5 27.8:2.5
+High Street 2	2	collector street 30, 2 lanes, joining 1 on the right	intersection Mill Square	1625.5	501.5	0	-90	0	2.5	0	0	40:0	40:0	40:2.5
+High Street 2	3	collector street 40, 2 lanes	road High Street	1585.5	501.5	0	-90	0	2.5	0	0	366:0	366:0	338.8:2.5 27.2:0
+High Street East 1	1	collector street 40, 2 lanes	road High Street East	1719.5	498.5	0	90	0	0	0	0	55:0	55:0	27.2:2.5 27.8:2.5
+High Street East 1	2	collector street 30, 2 lanes, joining 1 on the right	intersection Mill Square	1774.5	498.5	0	90	0	2.5	0	0	40:0	40:0	40:2.5
+High Street East 1	3	collector street 40, 2 lanes	road High Street East	1814.5	498.5	0	90	0	2.5	0	0	366:0	366:0	338.8:2.5 27.2:0
+High Street East 2	1	collector street 40, 2 lanes	road High Street East	2180.5	501.5	0	-90	0	0	0	0	366:0	366:0	27.2:2.5 338.8:2.5
+High Street East 2	2	collector street 30, 2 lanes, parting 1 on the right	intersection Mill Square	1814.5	501.5	0	-90	0	2.5	0	0	40:0	40:0	40:2.5
+High Street East 2	3	collector street 40, 2 lanes	road High Street East	1774.5	501.5	0	-90	0	2.5	0	0	55:0	55:0	27.8:2.5 27.2:0
+Rose Street 1	1	collector street 40, 2 lanes	road Rose Street	1701.5	519.5	0	0	0	0	0	0	55:0	55:0	27.2:2.5 27.8:2.5
+Rose Street 1	2	collector street 30, 2 lanes, joining 1 on the right	intersection Mill Square	1701.5	574.5	0	0	0	2.5	0	0	40:0	40:0	40:2.5
+Rose Street 1	3	collector street 40, 2 lanes	road Rose Street	1701.5	614.5	0	0	0	2.5	0	0	311:0	311:0	283.8:2.5 27.2:0
+Rose Street 2	1	collector street 40, 2 lanes	road Rose Street	1698.5	925.5	0	180	0	0	0	0	311:0	311:0	27.2:2.5 283.8:2.5
+Rose Street 2	2	collector street 30, 2 lanes, parting 1 on the right	intersection Mill Square	1698.5	614.5	0	180	0	2.5	0	0	40:0	40:0	40:2.5
+Rose Street 2	3	collector street 40, 2 lanes	road Rose Street	1698.5	574.5	0	180	0	2.5	0	0	55:0	55:0	27.8:2.5 27.2:0
+Park Lane 1	1	collector street 40, 2 lanes	road Park Lane	1201.5	519.5	0	0	0	0	0	0	395.095:0 47.8351:17.09401709 44.0565:17.09401709 47.8351:0 340.095:0	874.9167:0	27.2:2.5 820.5167:2.5 27.2:0
+Park Lane 2	1	collector street 40, 2 lanes	road Park Lane	1625.5	1001.5	0	-90	0	0	0	0	341.4567:0 45.5017:-16.2601626 51.1023:-16.2601626 45.5017:0 396.4567:0	880.019:0	27.2:2.5 332.5584:2.5 27.2:-2.5 51.1023:-2.5 27.2:2.5 387.5584:2.5 27.2:0
+Terminus Road 1	1	collector street 40, 2 lanes	road Terminus Road	2201.5	519.5	0	0	0	0	0	0	396.4567:0 45.5017:-16.2601626 51.1023:-16.2601626 45.5017:0 341.4567:0	880.019:0	27.2:2.5 387.5584:2.5 27.2:-2.5 51.1023:-2.5 27.2:2.5 332.5584:2.5 27.2:0
+Terminus Road 2	1	collector street 40, 2 lanes	road Terminus Road	1774.5	998.5	0	90	0	0	0	0	340.095:0 47.8351:17.09401709 44.0565:17.09401709 47.8351:0 395.095:0	874.9167:0	27.2:2.5 820.5167:2.5 27.2:0
+Rose Road 1	1	collector street 40, 2 lanes	road Rose Road	1701.5	1074.5	0	0	0	0	0	0	206:0	206:0	27.2:2.5 151.6:2.5 27.2:0
+Rose Road 2	1	collector street 40, 2 lanes	road Rose Road	1698.5	1280.5	0	180	0	0	0	0	206:0	206:0	27.2:2.5 151.6:2.5 27.2:0
+Rose Bridge 1	1	collector street 40, 2 lanes	road Rose Bridge	1701.5	1319.5	0	0	0	0	0	0	161:0	161:0	27.2:2.5 106.6:2.5 27.2:0
+Rose Bridge 2	1	collector street 40, 2 lanes	road Rose Bridge	1698.5	1480.5	0	180	0	0	0	0	161:0	161:0	27.2:2.5 106.6:2.5 27.2:0
+Far Road 1	1	collector street 40, 2 lanes	road Far Road	1701.5	1519.5	0	0	0	0	0	0	45.095:0 47.8351:17.09401709 44.0565:17.09401709 47.8351:0 629.19:0 47.8351:17.09401709 44.0565:17.09401709 47.8351:0 620.1036:0	1573.8421:0	27.2:2.5 1519.4421:2.5 27.2:0
+Far Road 2	1	collector street 40, 2 lanes	road Far Road	2501.5	944.4914	0	0	0	0	0	0	621.4653:0 45.5017:-16.2601626 51.1023:-16.2601626 45.5017:0 631.9133:0 45.5017:-16.2601626 51.1023:-16.2601626 45.5017:0 46.4567:0	1584.0466:0	27.2:2.5 612.567:2.5 27.2:-2.5 51.1023:-2.5 27.2:2.5 668.5167:2.5 27.2:-2.5 51.1023:-2.5 27.2:2.5 37.5584:2.5 27.2:0
+Terminus Way 1	1	collector street 40, 2 lanes	road Terminus Way	2498.5	875.5	0	180	0	0	0	0	290.095:0 47.8351:17.09401709 44.0565:17.09401709 47.8351:0 195.095:0	624.9167:0	27.2:2.5 570.5167:2.5 27.2:0
+Terminus Way 2	1	collector street 40, 2 lanes	road Terminus Way	2219.5	498.5	0	90	0	0	0	0	196.4567:0 45.5017:-16.2601626 51.1023:-16.2601626 45.5017:0 291.4567:0	630.019:0	27.2:2.5 187.5584:2.5 27.2:-2.5 51.1023:-2.5 27.2:2.5 282.5584:2.5 27.2:0
+Mill Road 1	1	collector street 40, 2 lanes	road Mill Road	1698.5	-25.5	0	180	0	0	0	0	801.25:0	801.25:0	27.2:2.5 746.85:2.5 27.2:0
+Mill Road 2	1	collector street 40, 2 lanes	road Mill Road	1701.5	-826.75	0	0	0	0	0	0	801.25:0	801.25:0	27.2:2.5 746.85:2.5 27.2:0
+Mill Circus 1	1	collector street 40, 2 lanes	road Mill Circus	1675	-880	0	180	0	0	0	0	40:0	40:0	40:0
+Mill Circus 2	1	collector street 40, 2 lanes	road Mill Circus	1725	-920	0	0	0	0	0	0	40:0	40:0	40:0
+Mill Lane 1	1	access street 30, 1 lane	road Mill Lane	1697	-973.25	0	180	0	0	0	0	89.25:0	89.25:0	20:2.5 49.25:2.5 20:0
+Mill Lane 2	1	access street 30, 1 lane	road Mill Lane	1703	-1062.5	0	0	0	0	0	0	89.25:0	89.25:0	20:2.5 49.25:2.5 20:0
+Mill Loop 1	1	access street 30, 1 lane	road Mill Loop	1685.242	-1102.8079	0	-153.4349488	0	0	0	0	100.4652:0 31.0673:-26.31578947 46.2416:-26.31578947 31.0673:0 32.4382:0 31.0673:-26.31578947 46.2416:-26.31578947 31.0673:0 100.4652:0	450.1209:0	20:2.5 91.5325:2.5 20:-2.5 46.2416:-2.5 20:2.5 54.5727:2.5 20:-2.5 46.2416:-2.5 20:2.5 91.5325:2.5 20:0
+Mill Loop 2	1	access street 30, 1 lane	road Mill Loop	1709.3915	-1105.4912	0	153.4349488	0	0	0	0	96.5375:0 36.8924:31.25 28.2098:31.25 36.8924:0 24.5828:0 36.8924:31.25 28.2098:31.25 36.8924:0 96.5375:0	421.6469:0	20:2.5 381.6469:2.5 20:0
+Station Avenue West 1	1	collector street 40, 2 lanes	road Station Avenue	2225.5	-1.5	0	90	0	0	0	0	371.5:0	371.5:0	27.2:2.5 344.3:2.5
+Station Avenue East 2	1	collector street 40, 2 lanes	road Station Avenue	3682.5	1.5	0	-90	0	0	0	0	279.5:0	279.5:0	27.2:2.5 252.3:2.5
+East Lane 1	1	access street 30, 1 lane	road East Lane	3723.0247	11.9984	0	55.8403055	0	0	0	0	55.8039:0 36.8924:31.25 32.4515:31.25 36.8924:0 14.8082:0 36.8924:31.25 32.4515:31.25 36.8924:0 55.8039:0	338.8884:0	20:2.5 298.8884:2.5 20:0
+East Lane 2	1	access street 30, 1 lane	road East Lane	3719.6557	-16.9633	0	124.1596945	0	0	0	0	59.9197:0 31.0673:-26.31578947 51.2786:-26.31578947 31.0673:0 23.0399:0 31.0673:-26.31578947 51.2786:-26.31578947 31.0673:0 59.9197:0	369.7056:0	20:2.5 50.987:2.5 20:-2.5 51.2786:-2.5 20:2.5 45.1744:2.5 20:-2.5 51.2786:-2.5 20:2.5 50.987:2.5 20:0
+Gate Road 1	1	arterial street 50, 2 lanes	road Gate Road	-31.4	-38.5333	0	-143.1301024	0	0	0	0	417.0922:0	417.0922:0	42.5:2.5 332.0922:2.5 42.5:0
+Gate Road 2	1	arterial street 50, 2 lanes	road Gate Road	-278.4553	-374.6071	0	36.8698976	0	0	0	0	417.0922:0	417.0922:0	42.5:2.5 332.0922:2.5 42.5:0
+South-West Lane 1	1	access street 30, 1 lane	road South-West Lane	-5078.536	-5196.2488	0	-165.2564372	0	0	0	0	84.2397:0 36.8924:31.25 30.2715:31.25 36.8924:0 33.5316:0 36.8924:31.25 30.2715:31.25 36.8924:0 84.2397:0	410.1235:0	20:2.5 370.1235:2.5 20:0
+South-West Lane 2	1	access street 30, 1 lane	road South-West Lane	-5097.7757	-5172.7336	0	-104.7435628	0	0	0	0	88.2534:0 31.0673:-26.31578947 48.6898:-26.31578947 31.0673:0 41.5591:0 31.0673:-26.31578947 48.6898:-26.31578947 31.0673:0 88.2534:0	439.7147:0	20:2.5 79.3207:2.5 20:-2.5 48.6898:-2.5 20:2.5 63.6936:2.5 20:-2.5 48.6898:-2.5 20:2.5 79.3207:2.5 20:0
+North-East Lane 1	1	access street 30, 1 lane	road North-East Lane	7278.536	5696.2488	0	14.7435628	0	0	0	0	84.2397:0 36.8924:31.25 30.2715:31.25 36.8924:0 33.5316:0 36.8924:31.25 30.2715:31.25 36.8924:0 84.2397:0	410.1235:0	20:2.5 370.1235:2.5 20:0
+North-East Lane 2	1	access street 30, 1 lane	road North-East Lane	7297.7757	5672.7336	0	75.2564372	0	0	0	0	88.2534:0 31.0673:-26.31578947 48.6898:-26.31578947 31.0673:0 41.5591:0 31.0673:-26.31578947 48.6898:-26.31578947 31.0673:0 88.2534:0	439.7147:0	20:2.5 79.3207:2.5 20:-2.5 48.6898:-2.5 20:2.5 63.6936:2.5 20:-2.5 48.6898:-2.5 20:2.5 79.3207:2.5 20:0
+North-West Lane 1	1	access street 30, 1 lane	road North-West Lane	-5633.9644	3495.6435	0	-76.5898372	0	0	0	0	79.4036:0 36.8924:31.25 29.8738:31.25 36.8924:0 33.695:0 36.8924:31.25 30.645:31.25 36.8924:0 84.9599:0	406.1468:0	20:2.5 366.1468:2.5 20:0
+North-West Lane 2	1	access street 30, 1 lane	road North-West Lane	-5606.4548	3514.3784	0	-16.1202109	0	0	0	0	88.9903:0 31.0673:-26.31578947 49.1334:-26.31578947 31.0673:0 41.7218:0 31.0673:-26.31578947 48.2176:-26.31578947 31.0673:0 83.4:0	435.7321:0	20:2.5 80.0575:2.5 20:-2.5 49.1334:-2.5 20:2.5 63.8563:2.5 20:-2.5 48.2176:-2.5 20:2.5 74.4672:2.5 20:0
+South-East Lane 1	1	access street 30, 1 lane	road South-East Lane	7833.9644	-2995.6435	0	103.4101628	0	0	0	0	79.4036:0 36.8924:31.25 29.8738:31.25 36.8924:0 33.695:0 36.8924:31.25 30.645:31.25 36.8924:0 84.9599:0	406.1468:0	20:2.5 366.1468:2.5 20:0
+South-East Lane 2	1	access street 30, 1 lane	road South-East Lane	7806.4548	-3014.3784	0	163.8797891	0	0	0	0	88.9903:0 31.0673:-26.31578947 49.1334:-26.31578947 31.0673:0 41.7218:0 31.0673:-26.31578947 48.2176:-26.31578947 31.0673:0 83.4:0	435.7321:0	20:2.5 80.0575:2.5 20:-2.5 49.1334:-2.5 20:2.5 63.8563:2.5 20:-2.5 48.2176:-2.5 20:2.5 74.4672:2.5 20:0
+Mill Square, slip from High Street 1 to Mill Street 2	1	slip 30, 1 lane	intersection Mill Square	1625.5	489	-0.2391	114.2277453	-1.070901	2.5	18.48489538	0	15:5.88102336 61.1458:5.88102336 15:18.48489538	15:0 61.1458:0 15:1.070901	91.1458:2.5
+Mill Square, slip from Rose Street 2 to High Street 2	1	slip 30, 1 lane	intersection Mill Square	1689	574.5	-0.2391	204.2277453	-1.070901	2.5	18.48489538	0	15:5.88102336 61.1458:5.88102336 15:18.48489538	15:0 61.1458:0 15:1.070901	91.1458:2.5
+Mill Square, slip from High Street East 2 to Rose Street 1	1	slip 30, 1 lane	intersection Mill Square	1774.5	511	-0.2391	-65.7722547	-1.070901	2.5	18.48489538	0	15:5.88102336 61.1458:5.88102336 15:18.48489538	15:0 61.1458:0 15:1.070901	91.1458:2.5
+Mill Square, slip from Mill Street 1 to High Street East 1	1	slip 30, 1 lane	intersection Mill Square	1711	425.5	-0.2391	24.2277453	-1.070901	2.5	18.48489538	0	15:5.88102336 61.1458:5.88102336 15:18.48489538	15:0 61.1458:0 15:1.070901	91.1458:2.5
+Ring Road 1	1	expressway 80, 3 lanes	road Ring Road	3002	871.0005	-7.3692	0	-1.22855	2.5	0	0	141:0	37.5659:0 103.4341:0	112.417:2.5 28.583:0.582811:-0.081521
+Ring Road 1	2	expressway 80, 3 lanes	road Ring Road	3002	1012.0004	-7.6	0	0	0.582811	0	-0.081521	14.7584:0 65.4586:-2.92397661 471.7538:-2.92397661 65.4586:0 15.57:0	632.9993:0	14.7584:-0.122286 65.4586:-5 471.7538:-5 65.4586:-0.122286 15.57:0.649816:0.083562
+Ring Road 1	3	expressway 80, 3 lanes	road Ring Road	2611.1888	1402	-7.6	-90	0	0.649816	0	0.083562	411.1888:0	411.1888:0	27.7714:2.5 383.4174:2.5
+Ring Road 1	4	collector street 30, 3 lanes, parting 1 on the right	intersection Far Gate	2200	1402	-7.6	-90	0	2.5	0	0	120:0	120:0	120:2.5
+Ring Road 1	5	expressway 80, 3 lanes	road Ring Road	2080	1402	-7.6	-90	0	2.5	0	0	760:0	760:0	760:2.5
+Ring Road 1	6	collector street 30, 3 lanes, joining 1 on the right	intersection Far Gate	1320	1402	-7.6	-90	0	2.5	0	0	120:0	120:0	120:2.5
+Ring Road 1	7	expressway 80, 3 lanes	road Ring Road	1200	1402	-7.6	-90	0	2.5	0	0	885.9997:0	847.5697:0 38.43:1.256811	885.9997:2.5
+Ring Road 1	8	expressway 80, 3 lanes	road Ring Road	314.0003	1402	-7.3585	-90	1.256811	2.5	0	0	740.7592:0 65.4586:-2.92397661 471.7538:-2.92397661 65.4586:0 1021.5701:0	68.5909:3.5 117.1531:3.5 92.9587:0 1807.5088:0 92.9587:-3.5 117.1531:-3.5 68.677:-1.253994	697.4178:2.5 43.3414:-0.122286 65.4586:-5 471.7538:-5 65.4586:-0.122286 43.3414:2.5 978.2287:2.5
+Ring Road 1	9	expressway 80, 3 lanes	road Ring Road	-802	5.1887	-7.3596	-180	-1.253994	2.5	0	0	517.0001:0	38.3439:0 478.6563:0	488.6061:2.5 28.394:0.598265:-0.082019
+Ring Road 1	10	expressway 80, 3 lanes	road Ring Road	-802	-511.8114	-7.6	-180	0	0.598265	0	-0.082019	14.9474:0 65.4586:-2.92397661 471.7538:-2.92397661 65.4586:0 15.382:0	633.0003:0	14.9474:-0.122286 65.4586:-5 471.7538:-5 65.4586:-0.122286 15.382:0.634149:0.083112
+Ring Road 1	11	expressway 80, 3 lanes	road Ring Road	-411.3768	-902	-7.6	-270	0	0.634149	0	0.083112	1611.3768:0	1611.3768:0	27.9594:2.5 1583.4174:2.5
+Ring Road 1	12	collector street 30, 3 lanes, parting 1 on the right	intersection Mill Circus south	1200	-902	-7.6	-270	0	2.5	0	0	120:0	120:0	120:2.5
+Ring Road 1	13	expressway 80, 3 lanes	road Ring Road	1320	-902	-7.6	-270	0	2.5	0	0	760:0	760:0	760:2.5
+Ring Road 1	14	collector street 30, 3 lanes, joining 1 on the right	intersection Mill Circus south	2080	-902	-7.6	-270	0	2.5	0	0	120:0	120:0	120:2.5
+Ring Road 1	15	expressway 80, 3 lanes	road Ring Road	2200	-902	-7.6	-270	0	2.5	0	0	87.9997:0	48.9337:0 39.066:1.277611	87.9997:2.5
+Ring Road 1	16	expressway 80, 3 lanes	road Ring Road	2287.9997	-902	-7.3504	-270	1.277611	2.5	0	0	338.7592:0 65.4586:-2.92397661 471.7538:-2.92397661 65.4586:0 127.7588:0	67.9549:3.5 117.1531:3.5 92.9587:0 791.1223:0	295.4177:2.5 43.3414:-0.122286 65.4586:-5 471.7538:-5 65.4586:0.971998 26.7588:2.5 101:2.5
+Ring Road 2	1	expressway 80, 3 lanes	road Ring Road	2286.8695	-898	-7.3647	270	-1.240651	2.5	0	0	86.8695:0	37.9359:0 48.9337:0	86.8695:2.5
+Ring Road 2	2	collector street 30, 3 lanes, parting 1 on the right	intersection Mill Circus north	2200	-898	-7.6	270	0	2.5	0	0	120:0	120:0	120:2.5
+Ring Road 2	3	expressway 80, 3 lanes	road Ring Road	2080	-898	-7.6	270	0	2.5	0	0	760:0	760:0	760:2.5
+Ring Road 2	4	collector street 30, 3 lanes, joining 1 on the right	intersection Mill Circus north	1320	-898	-7.6	270	0	2.5	0	0	120:0	120:0	120:2.5
+Ring Road 2	5	expressway 80, 3 lanes	road Ring Road	1200	-898	-7.6	270	0	2.5	0	0	1626.3534:0 66.2332:2.95857988 464.6959:2.95857988 66.2332:0 533.4845:0	2717.8302:0 39.17:1.281012	1583.7866:2.5 42.5668:3.348578 66.2332:5 464.6959:5 66.2332:3.348578 42.5668:2.5 490.9177:2.5
+Ring Road 2	6	expressway 80, 3 lanes	road Ring Road	-798	7.1311	-7.3491	360	1.281012	2.5	0	0	1019.2223:0 66.2332:2.95857988 464.6959:2.95857988 66.2332:0 743.615:0	67.8509:3.5 117.1531:3.5 92.9587:0 1802.7692:0 92.9587:-3.5 117.1531:-3.5 69.156:-1.238329	976.6555:2.5 42.5668:3.348578 66.2332:5 464.6959:5 66.2332:3.348578 42.5668:2.5 701.0482:2.5
+Ring Road 2	7	expressway 80, 3 lanes	road Ring Road	317.2616	1398	-7.3656	450	-1.238329	2.5	0	0	882.7384:0	37.8649:0 844.8736:0	882.7384:2.5
+Ring Road 2	8	collector street 30, 3 lanes, parting 1 on the right	intersection Rose Gate	1200	1398	-7.6	450	0	2.5	0	0	120:0	120:0	120:2.5
+Ring Road 2	9	expressway 80, 3 lanes	road Ring Road	1320	1398	-7.6	450	0	2.5	0	0	760:0	760:0	760:2.5
+Ring Road 2	10	collector street 30, 3 lanes, joining 1 on the right	intersection Rose Gate	2080	1398	-7.6	450	0	2.5	0	0	120:0	120:0	120:2.5
+Ring Road 2	11	expressway 80, 3 lanes	road Ring Road	2200	1398	-7.6	450	0	2.5	0	0	426.3534:0 66.2332:2.95857988 464.6959:2.95857988 66.2332:0 156.4841:0	1141.3028:0 38.697:1.265543	383.7866:2.5 42.5668:3.348578 66.2332:5 464.6959:5 66.2332:3.348578 42.5668:2.5 113.9173:2.5
+Ring Road 2	12	expressway 80, 3 lanes	road Ring Road	2998	869.8693	-7.3551	540	1.265543	2.5	0	0	470.8693:0	68.3239:3.5 117.1531:3.5 92.9587:0 192.4337:0	470.8693:2.5
+Rose Gate off	1	slip 40, 1 lane	intersection Rose Gate	1320	1385	-7.9365	458.5307656	-0.484151	4	2.61943207	0	30:0 1:0	31:3.418022	27.2:2.5 3.8:2.5
+Rose Gate off	2	slip 40, 1 lane	intersection Rose Gate	1350.5217	1379.5875	-7.4817	460.7820016	3.418022	2.5	0	0	55.1:0 7.8627:2.80974824 91.4237:2.80974824 7.8627:0 18.6512:0 14.2343:-5.08666007 77.6042:-5.08666007 14.2343:0 56.1:0	12.5677:5 130.5569:5 16.9954:0 182.953:0	154.3864:2.5 5.7337:2.230871 2.129:2.013354 18.6512:-1.095869 14.2343:-2.5 77.6042:-2.5 14.2343:0.174765 12.9657:2.5 15.9343:2.5 27.2:0
+Rose Gate on	1	slip 40, 1 lane	intersection Rose Gate	1719.5	1302.25	0	90	0	0	0	0	56.1:0 14.2343:-5.08665993 77.6042:-5.08665993 14.2343:0 18.6512:0 7.8627:2.80974812 91.4237:2.80974812 7.8627:0 56.0273:0	182.953:0 16.9954:-5 130.5569:-5 13.495:-3.301296	27.2:2.5 15.9343:2.5 12.9657:0.174765 14.2343:-2.5 77.6042:-2.5 14.2343:-1.095869 18.6512:2.013354 2.129:2.230872 5.7337:2.5 155.3137:2.5
+Rose Gate on	2	slip 40, 1 lane	intersection Rose Gate	2050.3893	1379.761	-7.5129	79.2179984	-3.301296	2.5	0	0	0.0727:0 30:2.61943207	30.0727:0.484151	2.8727:2.5 27.2:4
+Far Gate off	1	slip 40, 1 lane	intersection Far Gate	2080	1415	-7.9365	-81.4692344	-0.484151	4	2.61943207	0	30:0 1:0	31:3.418022	27.2:2.5 3.8:2.5
+Far Gate off	2	slip 40, 1 lane	intersection Far Gate	2049.4783	1420.4125	-7.4817	-79.2179984	3.418022	2.5	0	0	55.1:0 7.8627:2.80974835 91.4237:2.80974835 7.8627:0 18.6512:0 14.2343:-5.0866602 77.6042:-5.0866602 14.2343:0 56.1:0	12.5677:5 130.5569:5 16.9954:0 182.953:0	154.3864:2.5 5.7337:2.230871 2.129:2.013354 18.6512:-1.095869 14.2343:-2.5 77.6042:-2.5 14.2343:0.174765 12.9657:2.5 15.9343:2.5 27.2:0
+Far Gate on	1	slip 40, 1 lane	intersection Far Gate	1680.5	1497.75	0	270	0	0	0	0	56.1:0 14.2343:-5.08665982 77.6042:-5.08665982 14.2343:0 18.6512:0 7.8627:2.80974803 91.4237:2.80974803 7.8627:0 56.0273:0	182.953:0 16.9954:-5 130.5569:-5 13.495:-3.301296	27.2:2.5 15.9343:2.5 12.9657:0.174765 14.2343:-2.5 77.6042:-2.5 14.2343:-1.095869 18.6512:2.013354 2.129:2.230872 5.7337:2.5 155.3137:2.5
+Far Gate on	2	slip 40, 1 lane	intersection Far Gate	1349.6107	1420.239	-7.5129	259.2179984	-3.301296	2.5	0	0	0.0727:0 30:2.61943207	30.0727:0.484151	2.8727:2.5 27.2:4
+Mill Circus south off	1	slip 40, 1 lane	intersection Mill Circus south	1320	-915	-7.9365	-261.4692344	-0.484151	4	2.61943207	0	30:0 1:0	31:3.418022	27.2:2.5 3.8:2.5
+Mill Circus south off	2	slip 40, 1 lane	intersection Mill Circus south	1350.5217	-920.4125	-7.4817	-259.2179984	3.418022	2.5	0	0	64.3188:0 0.3119:0.11145358 88.7379:0.11145358 0.3119:0 1.8237:0 6.7311:-2.40537074 75.6289:-2.40537074 6.7311:0 65.3188:0	12.5677:5 130.5569:5 16.9954:0 149.794:0	153.3686:2.5 0.3119:2.481876 1.8237:1.769542 4.6158:-1.782106 2.1152:-2.5 75.6289:-2.5 6.7311:-1.732955 20.4689:2.5 17.6499:2.5 27.2:0
+Mill Circus south on	1	slip 40, 1 lane	intersection Mill Circus south	1743	-958.75	0	90	0	0	0	0	65.3188:0 6.7311:-2.40537102 75.6289:-2.40537102 6.7311:0 1.8237:0 0.3119:0.1114537 88.7379:0.1114537 0.3119:0 65.3188:0 0.086:0.00750904	149.794:0 16.9954:-5 130.5569:-5 13.6537:-3.28132	27.2:2.5 17.6499:2.5 20.4689:-1.732955 6.7311:-2.5 75.6289:-2.5 2.1152:-1.782108 4.6158:1.769542 1.8237:2.481876 0.3119:2.5 154.4546:2.5
+Mill Circus south on	2	slip 40, 1 lane	intersection Mill Circus south	2050.5452	-920.2093	-7.5181	79.2180169	-3.28132	2.5	0.00750904	0	29.914:2.61943207	29.914:0.484151	2.714:2.5 27.2:4
+Mill Circus north off	1	slip 40, 1 lane	intersection Mill Circus north	2080	-885	-7.9365	278.5307656	-0.484151	4	2.61943207	0	30:0 1:0	31:3.418022	27.2:2.5 3.8:2.5
+Mill Circus north off	2	slip 40, 1 lane	intersection Mill Circus north	2049.4783	-879.5875	-7.4817	280.7820016	3.418022	2.5	0	0	64.3188:0 0.3119:0.11145364 88.7379:0.11145364 0.3119:0 1.8237:0 6.7311:-2.40537088 75.6289:-2.40537088 6.7311:0 65.3188:0	12.5677:5 130.5569:5 16.9954:0 149.794:0	153.3686:2.5 0.3119:2.481876 1.8237:1.769542 4.6158:-1.782107 2.1152:-2.5 75.6289:-2.5 6.7311:-1.732955 20.4689:2.5 17.6499:2.5 27.2:0
+Mill Circus north on	1	slip 40, 1 lane	intersection Mill Circus north	1657	-841.25	0	270	0	0	0	0	65.3188:0 6.7311:-2.40537084 75.6289:-2.40537084 6.7311:0 1.8237:0 0.3119:0.11145362 88.7379:0.11145362 0.3119:0 65.3188:0 0.086:0.00750904	149.794:0 16.9954:-5 130.5569:-5 13.6537:-3.28132	27.2:2.5 17.6499:2.5 20.4689:-1.732955 6.7311:-2.5 75.6289:-2.5 2.1152:-1.782107 4.6158:1.769542 1.8237:2.481876 0.3119:2.5 154.4546:2.5
+Mill Circus north on	2	slip 40, 1 lane	intersection Mill Circus north	1349.4548	-879.7907	-7.5181	259.2180169	-3.28132	2.5	0.00750904	0	29.914:2.61943207	29.914:0.484151	2.714:2.5 27.2:4
+2nd Ring 1	1	slip 60, 3 lanes, parting 2 on the right	intersection East Stack	6002	-3335.3	0	0	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 1	2	expressway 100, 3 lanes	road 2nd Ring	6002	-3115.3	0	0	0	2.5	0	0	2000:0	2000:0	2000:2.5
+2nd Ring 1	3	slip 60, 3 lanes, joining 2 on the right	intersection East Stack	6002	-1115.3	0	0	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 1	4	expressway 100, 3 lanes	road 2nd Ring	6002	-895.3	0	0	0	2.5	0	0	3968.9513:0	3968.9513:0	3968.9513:2.5
+2nd Ring 1	5	slip 60, 3 lanes, parting 2 on the right	intersection North-East Stack	6002	3073.6513	0	0	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 1	6	expressway 100, 3 lanes	road 2nd Ring	6002	3293.6513	0	0	0	2.5	0	0	562.18:0 87.1002:-1.99203187 701.4396:-1.99203187 87.1002:0 562.18:0	2000:0	562.18:2.5 87.1002:-5 701.4396:-5 87.1002:2.5 562.18:2.5
+2nd Ring 1	7	slip 60, 3 lanes, joining 2 on the right	intersection North-East Stack	4893.6513	4402	0	-90	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 1	8	expressway 100, 3 lanes	road 2nd Ring	4673.6513	4402	0	-90	0	2.5	0	0	7929.4826:0 87.1002:-1.99203187 701.4396:-1.99203187 87.1002:0 20.2313:0	8825.3539:0	7929.4826:2.5 87.1002:-5 701.4396:-5 87.1002:2.5 20.2313:2.5
+2nd Ring 1	9	slip 60, 3 lanes, parting 2 on the right	intersection West Stack	-3802	3835.6	0	-180	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 1	10	expressway 100, 3 lanes	road 2nd Ring	-3802	3615.6	0	-180	0	2.5	0	0	2000:0	2000:0	2000:2.5
+2nd Ring 1	11	slip 60, 3 lanes, joining 2 on the right	intersection West Stack	-3802	1615.6	0	-180	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 1	12	expressway 100, 3 lanes	road 2nd Ring	-3802	1395.6	0	-180	0	2.5	0	0	3969.2513:0	3969.2513:0	3969.2513:2.5
+2nd Ring 1	13	slip 60, 3 lanes, parting 2 on the right	intersection South-West Stack	-3802	-2573.6513	0	-180	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 1	14	expressway 100, 3 lanes	road 2nd Ring	-3802	-2793.6513	0	-180	0	2.5	0	0	562.18:0 87.1002:-1.99203187 701.4396:-1.99203187 87.1002:0 562.18:0	2000:0	562.18:2.5 87.1002:-5 701.4396:-5 87.1002:2.5 562.18:2.5
+2nd Ring 1	15	slip 60, 3 lanes, joining 2 on the right	intersection South-West Stack	-2693.6513	-3902	0	-270	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 1	16	expressway 100, 3 lanes	road 2nd Ring	-2473.6513	-3902	0	-270	0	2.5	0	0	7929.4826:0 87.1002:-1.99203187 701.4396:-1.99203187 87.1002:0 20.5313:0	8825.6539:0	7929.4826:2.5 87.1002:-5 701.4396:-5 87.1002:2.5 20.5313:2.5
+2nd Ring 2	1	slip 60, 3 lanes, parting 2 on the right	intersection North-East Stack	4670.4949	4398	0	90	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 2	2	expressway 100, 3 lanes	road 2nd Ring	4890.4949	4398	0	90	0	2.5	0	0	564.9718:0 87.7998:2.00803213 694.4568:2.00803213 87.7998:0 564.9718:0	2000:0	564.9718:2.5 87.7998:5 694.4568:5 87.7998:2.5 564.9718:2.5
+2nd Ring 2	3	slip 60, 3 lanes, joining 2 on the right	intersection North-East Stack	5998	3290.4948	0	180	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 2	4	expressway 100, 3 lanes	road 2nd Ring	5998	3070.4948	0	180	0	2.5	0	0	3965.7949:0	3965.7949:0	3965.7949:2.5
+2nd Ring 2	5	slip 60, 3 lanes, parting 2 on the right	intersection East Stack	5998	-895.3	0	180	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 2	6	expressway 100, 3 lanes	road 2nd Ring	5998	-1115.3	0	180	0	2.5	0	0	2000:0	2000:0	2000:2.5
+2nd Ring 2	7	slip 60, 3 lanes, joining 2 on the right	intersection East Stack	5998	-3115.3	0	180	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 2	8	expressway 100, 3 lanes	road 2nd Ring	5998	-3335.3	0	180	0	2.5	0	0	20.1667:0 87.7998:2.00803213 694.4568:2.00803213 87.7998:0 7925.9615:0	8816.1846:0	20.1667:2.5 87.7998:5 694.4568:5 87.7998:2.5 7925.9615:2.5
+2nd Ring 2	9	slip 60, 3 lanes, parting 2 on the right	intersection South-West Stack	-2470.4948	-3898	0	270	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 2	10	expressway 100, 3 lanes	road 2nd Ring	-2690.4948	-3898	0	270	0	2.5	0	0	564.9718:0 87.7998:2.00803213 694.4568:2.00803213 87.7998:0 564.9718:0	2000:0	564.9718:2.5 87.7998:5 694.4568:5 87.7998:2.5 564.9718:2.5
+2nd Ring 2	11	slip 60, 3 lanes, joining 2 on the right	intersection South-West Stack	-3798	-2790.4949	0	360	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 2	12	expressway 100, 3 lanes	road 2nd Ring	-3798	-2570.4949	0	360	0	2.5	0	0	3966.0949:0	3966.0949:0	3966.0949:2.5
+2nd Ring 2	13	slip 60, 3 lanes, parting 2 on the right	intersection West Stack	-3798	1395.6	0	360	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 2	14	expressway 100, 3 lanes	road 2nd Ring	-3798	1615.6	0	360	0	2.5	0	0	2000:0	2000:0	2000:2.5
+2nd Ring 2	15	slip 60, 3 lanes, joining 2 on the right	intersection West Stack	-3798	3615.6	0	360	0	2.5	0	0	220:0	220:0	220:2.5
+2nd Ring 2	16	expressway 100, 3 lanes	road 2nd Ring	-3798	3835.6	0	360	0	2.5	0	0	19.8667:0 87.7998:2.00803213 694.4568:2.00803213 87.7998:0 7925.9615:0	8815.8846:0	19.8667:2.5 87.7998:5 694.4568:5 87.7998:2.5 7925.9615:2.5
+South-West Radial 1	1	expressway 100, 3 lanes	road South-West Radial	-316.2635	-412.0208	0	-135	0	0	0	0	537:0	537:0	170:2.5 367:2.5
+South-West Radial 1	2	expressway 100, 3 lanes	road South-West Radial	-695.9798	-791.7372	0	-135	0	2.5	0	0	30:0	30:0	30:2.5
+South-West Radial 1	3	expressway 100, 3 lanes	road South-West Radial	-717.193	-812.9504	0	-135	0	2.5	0	0	1491.9998:0	1290.7415:0 163.0653:3.5 38.193:3.5	1491.9998:2.5
+South-West Radial 1	4	expressway 100, 3 lanes	road South-West Radial	-1772.1962	-1867.9535	4.1904	-135	3.5	2.5	0	0	1443.6409:0	2.6608:3.5 189.5128:0 1251.4673:0	1443.6409:2.5
+South-West Radial 1	5	slip 60, 3 lanes, parting 2 on the right	intersection South-West Stack	-2793.0044	-2888.7618	7.6	-135	0	2.5	0	0	220:0	220:0	220:2.5
+South-West Radial 1	6	expressway 100, 3 lanes	road South-West Radial	-2948.5679	-3044.3253	7.6	-135	0	2.5	0	0	2000:0	2000:0	2000:2.5
+South-West Radial 1	7	slip 60, 3 lanes, joining 2 on the right	intersection South-West Stack	-4362.7815	-4458.5388	7.6	-135	0	2.5	0	0	220:0	220:0	220:2.5
+South-West Radial 1	8	expressway 100, 3 lanes	road South-West Radial	-4518.345	-4614.1023	7.6	-135	0	2.5	0	0	377.9996:0	184.6989:0 189.5128:-3.5 3.788:-3.5	377.9996:2.5
+South-West Radial 1	9	expressway 100, 3 lanes	road South-West Radial	-4785.6311	-4881.3884	4.1509	-135	-3.5	2.5	0	0	384.83:0	37.0658:-3.5 163.0653:0 184.6989:0	214.83:2.5 170:0
+South-West Radial 2	1	expressway 100, 3 lanes	road South-West Radial	-5053.5043	-5157.747	0	45	0	0	0	0	386.0001:0	184.6989:0 163.0653:3.5 38.236:3.5	170:2.5 216.0001:2.5
+South-West Radial 2	2	expressway 100, 3 lanes	road South-West Radial	-4780.561	-4884.8036	4.1919	45	3.5	2.5	0	0	376.8294:0	2.6178:3.5 189.5128:0 184.6989:0	376.8294:2.5
+South-West Radial 2	3	slip 60, 3 lanes, parting 2 on the right	intersection South-West Stack	-4514.1023	-4618.345	7.6	45	0	2.5	0	0	220:0	220:0	220:2.5
+South-West Radial 2	4	expressway 100, 3 lanes	road South-West Radial	-4358.5388	-4462.7815	7.6	45	0	2.5	0	0	2000:0	2000:0	2000:2.5
+South-West Radial 2	5	slip 60, 3 lanes, joining 2 on the right	intersection South-West Stack	-2944.3253	-3048.5679	7.6	45	0	2.5	0	0	220:0	220:0	220:2.5
+South-West Radial 2	6	expressway 100, 3 lanes	road South-West Radial	-2788.7618	-2893.0044	7.6	45	0	2.5	0	0	1445.0001:0	1251.4673:0 189.5128:-3.5 4.02:-3.5	1445.0001:2.5
+South-West Radial 2	7	expressway 100, 3 lanes	road South-West Radial	-1766.9924	-1871.2351	4.1428	45	-3.5	2.5	0	0	1491.0001:0	36.8338:-3.5 163.0653:0 1291.101:0	1491.0001:2.5
+South-West Radial 2	8	expressway 100, 3 lanes	road South-West Radial	-712.6961	-816.9388	0	45	0	2.5	0	0	30:0	30:0	30:2.5
+South-West Radial 2	9	expressway 100, 3 lanes	road South-West Radial	-691.4829	-795.7256	0	45	0	2.5	0	0	536.6405:0	536.6405:0	366.6405:2.5 170:0
+North-East Radial 1	1	expressway 100, 3 lanes	road North-East Radial	2532.117	927.8744	0	45	0	0	0	0	515:0	515:0	170:2.5 345:2.5
+North-East Radial 1	2	expressway 100, 3 lanes	road North-East Radial	2896.277	1292.0344	0	45	0	2.5	0	0	30:0	30:0	30:2.5
+North-East Radial 1	3	expressway 100, 3 lanes	road North-East Radial	2917.4902	1313.2476	0	45	0	2.5	0	0	1492.0005:0	1290.3212:0 163.0653:3.5 38.614:3.5	1492.0005:2.5
+North-East Radial 1	4	expressway 100, 3 lanes	road North-East Radial	3972.4939	2368.2512	4.2051	45	3.5	2.5	0	0	1443.2199:0	2.2398:3.5 189.5128:0 1251.4673:0	1443.2199:2.5
+North-East Radial 1	5	slip 60, 3 lanes, parting 2 on the right	intersection North-East Stack	4993.0044	3388.7618	7.6	45	0	2.5	0	0	220:0	220:0	220:2.5
+North-East Radial 1	6	expressway 100, 3 lanes	road North-East Radial	5148.5679	3544.3253	7.6	45	0	2.5	0	0	2000:0	2000:0	2000:2.5
+North-East Radial 1	7	slip 60, 3 lanes, joining 2 on the right	intersection North-East Stack	6562.7815	4958.5388	7.6	45	0	2.5	0	0	220:0	220:0	220:2.5
+North-East Radial 1	8	expressway 100, 3 lanes	road North-East Radial	6718.345	5114.1023	7.6	45	0	2.5	0	0	377.9996:0	184.6989:0 189.5128:-3.5 3.788:-3.5	377.9996:2.5
+North-East Radial 1	9	expressway 100, 3 lanes	road North-East Radial	6985.6311	5381.3884	4.1509	45	-3.5	2.5	0	0	384.83:0	37.0658:-3.5 163.0653:0 184.6989:0	214.83:2.5 170:0
+North-East Radial 2	1	expressway 100, 3 lanes	road North-East Radial	7253.5043	5657.747	0	-135	0	0	0	0	386.0001:0	184.6988:0 163.0653:3.5 38.236:3.5	170:2.5 216.0001:2.5
+North-East Radial 2	2	expressway 100, 3 lanes	road North-East Radial	6980.561	5384.8036	4.1919	-135	3.5	2.5	0	0	376.8294:0	2.6178:3.5 189.5128:0 184.6988:0	376.8294:2.5
+North-East Radial 2	3	slip 60, 3 lanes, parting 2 on the right	intersection North-East Stack	6714.1023	5118.345	7.6	-135	0	2.5	0	0	220:0	220:0	220:2.5
+North-East Radial 2	4	expressway 100, 3 lanes	road North-East Radial	6558.5389	4962.7815	7.6	-135	0	2.5	0	0	2000:0	2000:0	2000:2.5
+North-East Radial 2	5	slip 60, 3 lanes, joining 2 on the right	intersection North-East Stack	5144.3253	3548.5679	7.6	-135	0	2.5	0	0	220:0	220:0	220:2.5
+North-East Radial 2	6	expressway 100, 3 lanes	road North-East Radial	4988.7618	3393.0044	7.6	-135	0	2.5	0	0	1445.0001:0	1251.4673:0 189.5128:-3.5 4.02:-3.5	1445.0001:2.5
+North-East Radial 2	7	expressway 100, 3 lanes	road North-East Radial	3966.9924	2371.2351	4.1428	-135	-3.5	2.5	0	0	1491.0001:0	36.8338:-3.5 163.0653:0 1291.101:0	1491.0001:2.5
+North-East Radial 2	8	expressway 100, 3 lanes	road North-East Radial	2912.6961	1316.9388	0	-135	0	2.5	0	0	30:0	30:0	30:2.5
+North-East Radial 2	9	expressway 100, 3 lanes	road North-East Radial	2891.4829	1295.7256	0	-135	0	2.5	0	0	514.2202:0	514.2202:0	344.2202:2.5 170:0
+Diagonal 1	1	expressway 100, 3 lanes	road Diagonal	-5586.5443	3474.3907	0	115.7674864	0	0	0	0	386.0003:0	184.401:0 163.0653:3.5 38.534:3.5	170:2.5 216.0003:2.5
+Diagonal 1	2	expressway 100, 3 lanes	road Diagonal	-5238.9257	3306.5886	4.2023	115.7674864	3.5	2.5	0	0	376.2336:0	2.3198:3.5 189.5128:0 184.401:0	376.2336:2.5
+Diagonal 1	3	slip 60, 3 lanes, parting 2 on the right	intersection West Stack	-4900.1026	3143.0323	7.6	115.7674864	0	2.5	0	0	220:0	220:0	220:2.5
+Diagonal 1	4	expressway 100, 3 lanes	road Diagonal	-4701.9782	3047.3938	7.6	115.7674864	0	2.5	0	0	2000:0	2000:0	2000:2.5
+Diagonal 1	5	slip 60, 3 lanes, joining 2 on the right	intersection West Stack	-2900.847	2177.9536	7.6	115.7674864	0	2.5	0	0	220:0	220:0	220:2.5
+Diagonal 1	6	expressway 100, 3 lanes	road Diagonal	-2702.7225	2082.3152	7.6	115.7674864	0	2.5	0	0	8442.1604:0	8442.1604:0	8442.1604:2.5
+Diagonal 1	7	slip 60, 3 lanes, parting 2 on the right	intersection East Stack	4899.9968	-1587.6619	7.6	115.7674864	0	2.5	0	0	220:0	220:0	220:2.5
+Diagonal 1	8	expressway 100, 3 lanes	road Diagonal	5098.1212	-1683.3003	7.6	115.7674864	0	2.5	0	0	2000:0	2000:0	2000:2.5
+Diagonal 1	9	slip 60, 3 lanes, joining 2 on the right	intersection East Stack	6899.2524	-2552.7405	7.6	115.7674864	0	2.5	0	0	220:0	220:0	220:2.5
+Diagonal 1	10	expressway 100, 3 lanes	road Diagonal	7097.3768	-2648.379	7.6	115.7674864	0	2.5	0	0	378:0	184.4662:0 189.5128:-3.5 4.021:-3.5	378:2.5
+Diagonal 1	11	expressway 100, 3 lanes	road Diagonal	7437.7906	-2812.7032	4.1428	115.7674864	-3.5	2.5	0	0	384.3644:0	36.8328:-3.5 163.0653:0 184.4662:0	214.3644:2.5 170:0
+Diagonal 2	1	expressway 100, 3 lanes	road Diagonal	7786.5443	-2974.3907	0	-64.2325136	0	0	0	0	385.9995:0	184.4662:0 163.0653:3.5 38.468:3.5	170:2.5 215.9995:2.5
+Diagonal 2	2	expressway 100, 3 lanes	road Diagonal	7438.9264	-2806.5889	4.2	-64.2325136	3.5	2.5	0	0	376.3648:0	2.3858:3.5 189.5128:0 184.4662:0	376.3648:2.5
+Diagonal 2	3	slip 60, 3 lanes, parting 2 on the right	intersection East Stack	7099.9852	-2642.9756	7.6	-64.2325136	0	2.5	0	0	220:0	220:0	220:2.5
+Diagonal 2	4	expressway 100, 3 lanes	road Diagonal	6901.8607	-2547.3372	7.6	-64.2325136	0	2.5	0	0	2000:0	2000:0	2000:2.5
+Diagonal 2	5	slip 60, 3 lanes, joining 2 on the right	intersection East Stack	5100.7295	-1677.8969	7.6	-64.2325136	0	2.5	0	0	220:0	220:0	220:2.5
+Diagonal 2	6	expressway 100, 3 lanes	road Diagonal	4902.6051	-1582.2585	7.6	-64.2325136	0	2.5	0	0	8442.1604:0	8442.1604:0	8442.1604:2.5
+Diagonal 2	7	slip 60, 3 lanes, parting 2 on the right	intersection West Stack	-2700.1142	2087.7186	7.6	-64.2325136	0	2.5	0	0	220:0	220:0	220:2.5
+Diagonal 2	8	expressway 100, 3 lanes	road Diagonal	-2898.2386	2183.357	7.6	-64.2325136	0	2.5	0	0	2000:0	2000:0	2000:2.5
+Diagonal 2	9	slip 60, 3 lanes, joining 2 on the right	intersection West Stack	-4699.3699	3052.7972	7.6	-64.2325136	0	2.5	0	0	220:0	220:0	220:2.5
+Diagonal 2	10	expressway 100, 3 lanes	road Diagonal	-4897.4943	3148.4357	7.6	-64.2325136	0	2.5	0	0	377.9998:0	184.401:0 189.5128:-3.5 4.086:-3.5	377.9998:2.5
+Diagonal 2	11	expressway 100, 3 lanes	road Diagonal	-5237.9079	3312.7598	4.1405	-64.2325136	-3.5	2.5	0	0	384.2341:0	36.7678:-3.5 163.0653:0 184.401:0	214.2341:2.5 170:0
+South-West Stack, 2nd Ring 1 to South-West Radial 1	1	slip 60, 2 lanes, told along its right	intersection South-West Stack	-3815	-2793.6513	-0.3364	-172.6187001	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+South-West Stack, 2nd Ring 1 to South-West Radial 1	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection South-West Stack	-3837.3774	-2932.1419	-0.9285	-170.5201019	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+South-West Stack, 2nd Ring 1 to South-West Radial 1	3	slip 60, 1 lane, told along its right	intersection South-West Stack	-3862.2408	-3059.7901	-1.6184	-170.5201019	-0.422952	4	0	0	537.7306:0 90:0.76111789 507.1313:0.76111789 27.138:0.53161548	60.3106:3 133.0079:3 32.9746:0 891.4339:0 44.273:2.512732	1161.9999:4
+South-West Stack, 2nd Ring 1 to South-West Radial 1	4	slip 60, 1 lane, told along its right	intersection South-West Stack	-4175.4521	-4168.6796	4.1998	-145.4372651	2.506735	4	0.53034675	0	62.862:0 9.3946:0	8.5854:3 35.3455:3 28.3257:0.422952	72.2566:4
+South-West Stack, 2nd Ring 1 to South-West Radial 1	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection South-West Stack	-4217.1896	-4227.7536	5.9816	-144.4798981	0.422952	4	0	0	130:0	130:0.422952	130:4
+South-West Stack, 2nd Ring 1 to South-West Radial 1	6	slip 60, 2 lanes, told along its right	intersection South-West Stack	-4289.8694	-4335.5956	6.6715	-144.4798981	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+South-West Stack, South-West Radial 1 to 2nd Ring 2	1	slip 60, 2 lanes, told along its right	intersection South-West Stack	-2957.7603	-3035.1329	7.2636	-127.6187001	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+South-West Stack, South-West Radial 1 to 2nd Ring 2	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection South-West Stack	-3071.5112	-3117.2374	6.6715	-125.5201019	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+South-West Stack, South-West Radial 1 to 2nd Ring 2	3	slip 60, 1 lane, told along its right	intersection South-West Stack	-3179.3531	-3189.9172	5.9816	-125.5201019	-0.422952	4	0	0	73.0002:0	28.3257:-3 35.3455:-3 9.329:-2.470529	73.0002:4
+South-West Stack, South-West Radial 1 to 2nd Ring 2	4	slip 60, 1 lane, told along its right	intersection South-West Stack	-3238.7689	-3232.3295	4.1813	-125.5201019	-2.470529	4	0	0	46.526:0 90:3.86106379 434.5403:3.86106379 90:0 12.7692:0	43.5294:0 404.0131:0 32.9746:-3 133.0079:-3 60.3106:0.422952	673.8355:4
+South-West Stack, South-West Radial 1 to 2nd Ring 2	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection South-West Stack	-3737.7592	-3056.6337	-1.6184	-9.4798981	0.422952	4	0	0	130:0	130:0.422952	130:4
+South-West Stack, South-West Radial 1 to 2nd Ring 2	6	slip 60, 2 lanes, told along its right	intersection South-West Stack	-3762.6226	-2928.9855	-0.9285	-9.4798981	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+South-West Stack, 2nd Ring 2 to South-West Radial 2	1	slip 60, 2 lanes, told along its right	intersection South-West Stack	-2690.4948	-3885	-0.3364	277.3812999	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+South-West Stack, 2nd Ring 2 to South-West Radial 2	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection South-West Stack	-2828.9855	-3862.6226	-0.9285	279.4798981	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+South-West Stack, 2nd Ring 2 to South-West Radial 2	3	slip 60, 1 lane, told along its right	intersection South-West Stack	-2956.6337	-3837.7592	-1.6184	279.4798981	-0.422952	4	0	0	12.7692:0 90:3.8610637 434.5403:3.8610637 90:0 46.6906:0	60.3106:3 133.0079:3 32.9746:0 404.0131:0 43.694:2.479872	674.0001:4
+South-West Stack, 2nd Ring 2 to South-West Radial 2	4	slip 60, 1 lane, told along its right	intersection South-West Stack	-3132.2338	-3338.6349	4.1854	395.5201019	2.479872	4	0	0	72.8356:0	9.1644:3 35.3455:3 28.3257:0.422952	72.8356:4
+South-West Stack, 2nd Ring 2 to South-West Radial 2	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection South-West Stack	-3089.9172	-3279.3531	5.9816	395.5201019	0.422952	4	0	0	130:0	130:0.422952	130:4
+South-West Stack, 2nd Ring 2 to South-West Radial 2	6	slip 60, 2 lanes, told along its right	intersection South-West Stack	-3017.2374	-3171.5112	6.6715	395.5201019	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+South-West Stack, South-West Radial 2 to 2nd Ring 1	1	slip 60, 2 lanes, told along its right	intersection South-West Stack	-4349.3465	-4471.9739	7.2636	52.3812999	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+South-West Stack, South-West Radial 2 to 2nd Ring 1	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection South-West Stack	-4235.5956	-4389.8694	6.6715	54.4798981	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+South-West Stack, South-West Radial 2 to 2nd Ring 1	3	slip 60, 1 lane, told along its right	intersection South-West Stack	-4127.7536	-4317.1896	5.9816	54.4798981	-0.422952	4	0	0	9.3946:0 63.6056:0.53790401	28.3257:-3 35.3455:-3 9.329:-2.470529	73.0002:4
+South-West Stack, South-West Radial 2 to 2nd Ring 1	4	slip 60, 1 lane, told along its right	intersection South-West Stack	-4068.0657	-4275.0294	4.1813	55.4600487	-2.464563	4	0.53660512	0	26.3944:0.76111789 507.1313:0.76111789 90:0 537.7306:0	43.5294:0 891.4339:0 32.9746:-3 133.0079:-3 60.3106:0.422952	1161.2563:4
+South-West Stack, South-West Radial 2 to 2nd Ring 1	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection South-West Stack	-2959.7901	-3962.2408	-1.6184	80.5201019	0.422952	4	0	0	130:0	130:0.422952	130:4
+South-West Stack, South-West Radial 2 to 2nd Ring 1	6	slip 60, 2 lanes, told along its right	intersection South-West Stack	-2832.1419	-3937.3774	-0.9285	80.5201019	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+South-West Stack, 2nd Ring 1 to South-West Radial 2	1	slip 60, 1 lane	intersection South-West Stack	-3856.2874	-3060.5214	-1.4835	-173.8219675	-0.251169	2	-1.06487168	0	60:0 33.1183:0 57.8819:-1.82710491	110.1422:6 40.858:6	93.1183:2 17.0239:1.437182 40.858:-1.76746:-0.110157
+South-West Stack, 2nd Ring 1 to South-West Radial 2	2	slip 60, 1 lane	intersection South-West Stack	-3867.3527	-3211.0938	4.1339	-178.6820442	6	-1.76746	-1.82710491	-0.110157	32.1181:-2.84094554 792.7893:-2.84094554 90:0 130.6794:0 60:-1.06487168	151.4602:6 65.9492:0 646.4345:0 65.9492:-6 65.6515:-6 110.1422:0.251169	32.1181:-4 792.7893:-4 38.9365:-1.602679 51.0635:2 190.6794:2
+South-West Stack, South-West Radial 1 to 2nd Ring 1	1	slip 60, 1 lane	intersection South-West Stack	-3175.6606	-3194.644	6.1165	-128.8219675	-0.251169	2	-1.06487168	0	60:0 130.6794:0 90:-2.84094556 792.7893:-2.84094556 32.531:-1.81407	110.1422:6 192.3182:6 65.9492:0 393.1012:0 65.9492:-6 278.5398:-6	190.6794:2 90:-4 792.7893:-4 32.531:-1.721911:0.110445
+South-West Stack, South-West Radial 1 to 2nd Ring 1	2	slip 60, 1 lane	intersection South-West Stack	-3110.681	-3967.343	4.1091	-271.3610305	-6	-1.721911	-1.81407	0.110445	57.469:0 33.1183:0 60:-1.06487168	40.4451:-6 110.1422:0.251169	40.4451:1.437182 17.0239:2 93.1183:2
+South-West Stack, 2nd Ring 2 to South-West Radial 1	1	slip 60, 1 lane	intersection South-West Stack	-2957.365	-3843.7126	-1.4835	276.1780325	-0.251169	2	-1.06487168	0	60:0 92.0002:0	110.1422:6 41.858:6	152.0002:2
+South-West Stack, 2nd Ring 2 to South-West Radial 1	2	slip 60, 1 lane	intersection South-West Stack	-3108.8733	-3831.5532	4.1939	274.3476529	6	2	0	0	193.1129:0 90:-1.05855695 795.3183:-1.05855695 90:0 14.7838:0 60:-1.06487168	150.4602:6 65.9492:0 785.0629:0 65.9492:-6 65.6515:-6 110.1422:0.251169	193.1129:2 23.2964:1.002071 66.7036:-4 795.3183:-4 54.6416:-0.050589 35.3584:2 74.7838:2
+South-West Stack, South-West Radial 2 to 2nd Ring 2	1	slip 60, 1 lane	intersection South-West Stack	-4131.4462	-4312.4628	6.1165	51.1780325	-0.251169	2	-1.06487168	0	60:0 14.7838:0 90:-1.05855695 795.3183:-1.05855695 90:0 193.898:0	110.1422:6 192.3182:6 65.9492:0 531.7295:0 65.9492:-6 277.912:-6	74.7838:2 35.3584:-0.05059 54.6416:-4 795.3183:-4 5.986:-3.923902 84.014:2 193.898:2
+South-West Stack, South-West Radial 2 to 2nd Ring 2	2	slip 60, 1 lane	intersection South-West Stack	-3731.6127	-3208.0904	4.1468	-4.3476529	-6	2	0	0	91.2151:0 60:-1.06487168	41.0729:-6 110.1422:0.251169	151.2151:2
+North-East Stack, 2nd Ring 1 to North-East Radial 1	1	slip 60, 2 lanes, told along its right	intersection North-East Stack	6015	3293.6513	-0.3364	7.3812999	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+North-East Stack, 2nd Ring 1 to North-East Radial 1	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection North-East Stack	6037.3774	3432.1419	-0.9285	9.4798981	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+North-East Stack, 2nd Ring 1 to North-East Radial 1	3	slip 60, 1 lane, told along its right	intersection North-East Stack	6062.2408	3559.7901	-1.6184	9.4798981	-0.422952	4	0	0	537.7306:0 90:0.76111793 507.1312:0.76111793 27.138:0.5316155	60.3106:3 133.0079:3 32.9746:0 891.4339:0 44.273:2.512732	1161.9999:4
+North-East Stack, 2nd Ring 1 to North-East Radial 1	4	slip 60, 1 lane, told along its right	intersection North-East Stack	6375.4521	4668.6796	4.1998	34.5627348	2.506735	4	0.53034677	0	62.862:0 9.3946:0	8.5854:3 35.3455:3 28.3257:0.422952	72.2566:4
+North-East Stack, 2nd Ring 1 to North-East Radial 1	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection North-East Stack	6417.1896	4727.7536	5.9816	35.5201019	0.422952	4	0	0	130:0	130:0.422952	130:4
+North-East Stack, 2nd Ring 1 to North-East Radial 1	6	slip 60, 2 lanes, told along its right	intersection North-East Stack	6489.8694	4835.5956	6.6715	35.5201019	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+North-East Stack, North-East Radial 1 to 2nd Ring 2	1	slip 60, 2 lanes, told along its right	intersection North-East Stack	5157.7603	3535.1329	7.2636	52.3812999	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+North-East Stack, North-East Radial 1 to 2nd Ring 2	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection North-East Stack	5271.5112	3617.2374	6.6715	54.4798981	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+North-East Stack, North-East Radial 1 to 2nd Ring 2	3	slip 60, 1 lane, told along its right	intersection North-East Stack	5379.3531	3689.9172	5.9816	54.4798981	-0.422952	4	0	0	73.0002:0	28.3257:-3 35.3455:-3 9.329:-2.470529	73.0002:4
+North-East Stack, North-East Radial 1 to 2nd Ring 2	4	slip 60, 1 lane, told along its right	intersection North-East Stack	5438.7689	3732.3295	4.1813	54.4798981	-2.470529	4	0	0	46.526:0 90:3.86106371 434.5403:3.86106371 90:0 12.7692:0	43.5294:0 404.0131:0 32.9746:-3 133.0079:-3 60.3106:0.422952	673.8355:4
+North-East Stack, North-East Radial 1 to 2nd Ring 2	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection North-East Stack	5937.7592	3556.6337	-1.6184	170.5201019	0.422952	4	0	0	130:0	130:0.422952	130:4
+North-East Stack, North-East Radial 1 to 2nd Ring 2	6	slip 60, 2 lanes, told along its right	intersection North-East Stack	5962.6226	3428.9855	-0.9285	170.5201019	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+North-East Stack, 2nd Ring 2 to North-East Radial 2	1	slip 60, 2 lanes, told along its right	intersection North-East Stack	4890.4949	4385	-0.3364	97.3812999	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+North-East Stack, 2nd Ring 2 to North-East Radial 2	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection North-East Stack	5028.9855	4362.6226	-0.9285	99.4798981	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+North-East Stack, 2nd Ring 2 to North-East Radial 2	3	slip 60, 1 lane, told along its right	intersection North-East Stack	5156.6337	4337.7592	-1.6184	99.4798981	-0.422952	4	0	0	12.7692:0 90:3.86106378 434.5403:3.86106378 90:0 46.6906:0	60.3106:3 133.0079:3 32.9746:0 404.0131:0 43.694:2.479872	674.0001:4
+North-East Stack, 2nd Ring 2 to North-East Radial 2	4	slip 60, 1 lane, told along its right	intersection North-East Stack	5332.2338	3838.6349	4.1854	215.5201019	2.479872	4	0	0	72.8356:0	9.1644:3 35.3455:3 28.3257:0.422952	72.8356:4
+North-East Stack, 2nd Ring 2 to North-East Radial 2	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection North-East Stack	5289.9172	3779.3532	5.9816	215.5201019	0.422952	4	0	0	130:0	130:0.422952	130:4
+North-East Stack, 2nd Ring 2 to North-East Radial 2	6	slip 60, 2 lanes, told along its right	intersection North-East Stack	5217.2374	3671.5112	6.6715	215.5201019	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+North-East Stack, North-East Radial 2 to 2nd Ring 1	1	slip 60, 2 lanes, told along its right	intersection North-East Stack	6549.3465	4971.9739	7.2636	-127.6187001	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+North-East Stack, North-East Radial 2 to 2nd Ring 1	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection North-East Stack	6435.5956	4889.8694	6.6715	-125.5201019	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+North-East Stack, North-East Radial 2 to 2nd Ring 1	3	slip 60, 1 lane, told along its right	intersection North-East Stack	6327.7536	4817.1896	5.9816	-125.5201019	-0.422952	4	0	0	9.3946:0 63.6056:0.53790398	28.3257:-3 35.3455:-3 9.329:-2.470529	73.0002:4
+North-East Stack, North-East Radial 2 to 2nd Ring 1	4	slip 60, 1 lane, told along its right	intersection North-East Stack	6268.0657	4775.0294	4.1813	-124.5399514	-2.464563	4	0.53660509	0	26.3944:0.76111785 507.1313:0.76111785 90:0 537.7306:0	43.5294:0 891.4339:0 32.9746:-3 133.0079:-3 60.3106:0.422952	1161.2563:4
+North-East Stack, North-East Radial 2 to 2nd Ring 1	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection North-East Stack	5159.7901	4462.2408	-1.6184	-99.4798981	0.422952	4	0	0	130:0	130:0.422952	130:4
+North-East Stack, North-East Radial 2 to 2nd Ring 1	6	slip 60, 2 lanes, told along its right	intersection North-East Stack	5032.1419	4437.3774	-0.9285	-99.4798981	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+North-East Stack, 2nd Ring 1 to North-East Radial 2	1	slip 60, 1 lane	intersection North-East Stack	6056.2874	3560.5214	-1.4835	6.1780325	-0.251169	2	-1.06487168	0	60:0 33.1183:0 57.8819:-1.82710492	110.1422:6 40.858:6	93.1183:2 17.0239:1.437182 40.858:-1.76746:-0.110157
+North-East Stack, 2nd Ring 1 to North-East Radial 2	2	slip 60, 1 lane	intersection North-East Stack	6067.3527	3711.0938	4.1339	1.3179558	6	-1.76746	-1.82710492	-0.110157	32.1181:-2.84094555 792.7893:-2.84094555 90:0 130.6794:0 60:-1.06487168	151.4602:6 65.9492:0 646.4345:0 65.9492:-6 65.6515:-6 110.1422:0.251169	32.1181:-4 792.7893:-4 38.9365:-1.602681 51.0635:2 190.6794:2
+North-East Stack, North-East Radial 1 to 2nd Ring 1	1	slip 60, 1 lane	intersection North-East Stack	5375.6606	3694.644	6.1165	51.1780325	-0.251169	2	-1.06487168	0	60:0 130.6794:0 90:-2.84094555 792.7893:-2.84094555 32.531:-1.81407	110.1422:6 192.3182:6 65.9492:0 393.1012:0 65.9492:-6 278.5398:-6	190.6794:2 90:-4 792.7893:-4 32.531:-1.721911:0.110445
+North-East Stack, North-East Radial 1 to 2nd Ring 1	2	slip 60, 1 lane	intersection North-East Stack	5310.681	4467.343	4.1091	-91.3610305	-6	-1.721911	-1.81407	0.110445	57.469:0 33.1183:0 60:-1.06487168	40.4451:-6 110.1422:0.251169	40.4451:1.437182 17.0239:2 93.1183:2
+North-East Stack, 2nd Ring 2 to North-East Radial 1	1	slip 60, 1 lane	intersection North-East Stack	5157.365	4343.7126	-1.4835	96.1780325	-0.251169	2	-1.06487168	0	60:0 92.0002:0	110.1422:6 41.858:6	152.0002:2
+North-East Stack, 2nd Ring 2 to North-East Radial 1	2	slip 60, 1 lane	intersection North-East Stack	5308.8733	4331.5532	4.1939	94.3476529	6	2	0	0	193.1129:0 90:-1.05855697 795.3183:-1.05855697 90:0 14.7838:0 60:-1.06487168	150.4602:6 65.9492:0 785.0629:0 65.9492:-6 65.6515:-6 110.1422:0.251169	193.1129:2 23.2964:1.002071 66.7036:-4 795.3183:-4 54.6416:-0.05059 35.3584:2 74.7838:2
+North-East Stack, North-East Radial 2 to 2nd Ring 2	1	slip 60, 1 lane	intersection North-East Stack	6331.4462	4812.4628	6.1165	-128.8219675	-0.251169	2	-1.06487168	0	60:0 14.7838:0 90:-1.05855692 795.3184:-1.05855692 90:0 193.898:0	110.1422:6 192.3182:6 65.9492:0 531.7296:0 65.9492:-6 277.912:-6	74.7838:2 35.3584:-0.050589 54.6416:-4 795.3184:-4 5.986:-3.923902 84.014:2 193.898:2
+North-East Stack, North-East Radial 2 to 2nd Ring 2	2	slip 60, 1 lane	intersection North-East Stack	5931.6127	3708.0904	4.1468	-184.3476529	-6	2	0	0	91.2151:0 60:-1.06487168	41.0729:-6 110.1422:0.251169	151.2151:2
+West Stack, 2nd Ring 2 to Diagonal 1	1	slip 60, 2 lanes, told along its right	intersection West Stack	-3785	1615.6	-0.3364	367.3812999	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+West Stack, 2nd Ring 2 to Diagonal 1	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection West Stack	-3762.6226	1754.0906	-0.9285	369.4798981	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+West Stack, 2nd Ring 2 to Diagonal 1	3	slip 60, 1 lane, told along its right	intersection West Stack	-3737.7592	1881.7388	-1.6184	369.4798981	-0.422952	4	0	0	13.6536:0 90:2.54649083 573.5064:2.54649083 31.84:1.64559897	60.3106:3 133.0079:3 32.9746:0 438.8791:0 43.8278:2.487468	708.9999:4
+West Stack, 2nd Ring 2 to Diagonal 1	4	slip 60, 1 lane, told along its right	intersection West Stack	-3236.9497	2258.9499	4.1887	463.545755	2.469183	4	1.63350256	0	58.16:0 14.5418:0	9.0305:3 35.3455:3 28.3257:0.422952	72.7018:4
+West Stack, 2nd Ring 2 to Diagonal 1	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection West Stack	-3166.7103	2239.3987	5.9816	466.2875883	0.422952	4	0	0	130:0	130:0.422952	130:4
+West Stack, 2nd Ring 2 to Diagonal 1	6	slip 60, 2 lanes, told along its right	intersection West Stack	-3040.9461	2206.2986	6.6715	466.2875883	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+West Stack, Diagonal 1 to 2nd Ring 1	1	slip 60, 2 lanes, told along its right	intersection West Stack	-4707.6295	3035.6865	7.2636	123.1487864	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+West Stack, Diagonal 1 to 2nd Ring 1	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection West Stack	-4592.6375	2955.3295	6.6715	125.2473846	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+West Stack, Diagonal 1 to 2nd Ring 1	3	slip 60, 1 lane, told along its right	intersection West Stack	-4488.4906	2877.4472	5.9816	125.2473846	-0.422952	4	0	0	20.4127:0 52.5875:0.42656518	28.3257:-3 35.3455:-3 9.329:-2.470529	63.6712:4 9.329:4:0
+West Stack, Diagonal 1 to 2nd Ring 1	4	slip 60, 1 lane, told along its right	intersection West Stack	-4428.9466	2835.1286	4.1813	125.8900142	-2.465795	4	0.42574794	0	37.4125:0.7300375 992.3526:0.7300375 90:0 17.6633:0	43.5294:0 867.606:0 32.9746:-3 133.0079:-3 60.3106:0.422952	1137.4284:4
+West Stack, Diagonal 1 to 2nd Ring 1	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection West Stack	-3862.2408	1881.7388	-1.6184	170.5201019	0.422952	4	0	0	130:0	130:0.422952	130:4
+West Stack, Diagonal 1 to 2nd Ring 1	6	slip 60, 2 lanes, told along its right	intersection West Stack	-3837.3774	1754.0906	-0.9285	170.5201019	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+West Stack, 2nd Ring 1 to Diagonal 2	1	slip 60, 2 lanes, told along its right	intersection West Stack	-3815	3615.6	-0.3364	-172.6187001	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+West Stack, 2nd Ring 1 to Diagonal 2	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection West Stack	-3837.3774	3477.1094	-0.9285	-170.5201019	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+West Stack, 2nd Ring 1 to Diagonal 2	3	slip 60, 1 lane, told along its right	intersection West Stack	-3862.2408	3349.4612	-1.6184	-170.5201019	-0.422952	4	0	0	13.6685:0 90:2.54372187 574.2286:2.54372187 32.103:1.63637628	60.3106:3 133.0079:3 32.9746:0 439.2766:0 44.4305:2.521672	710.0001:4
+West Stack, 2nd Ring 1 to Diagonal 2	4	slip 60, 1 lane, told along its right	intersection West Stack	-4363.8512	2971.9574	4.2038	-76.4265494	2.503238	4	1.62441459	0	57.897:0 14.2021:0	8.4279:3 35.3455:3 28.3257:0.422952	72.0991:4
+West Stack, 2nd Ring 1 to Diagonal 2	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection West Stack	-4433.5065	2991.3521	5.9816	-73.7124117	0.422952	4	0	0	130:0	130:0.422952	130:4
+West Stack, 2nd Ring 1 to Diagonal 2	6	slip 60, 2 lanes, told along its right	intersection West Stack	-4559.2707	3024.4522	6.6715	-73.7124117	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+West Stack, Diagonal 2 to 2nd Ring 2	1	slip 60, 2 lanes, told along its right	intersection West Stack	-2892.5873	2195.0643	7.2636	-56.8512136	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+West Stack, Diagonal 2 to 2nd Ring 2	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection West Stack	-3007.5793	2275.4213	6.6715	-54.7526154	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+West Stack, Diagonal 2 to 2nd Ring 2	3	slip 60, 1 lane, told along its right	intersection West Stack	-3111.7262	2353.3037	5.9816	-54.7526154	-0.422952	4	0	0	19.3359:0 53.6643:0.4347884	28.3257:-3 35.3455:-3 9.329:-2.470529	63.6712:4 9.329:4:0
+West Stack, Diagonal 2 to 2nd Ring 2	4	slip 60, 1 lane, told along its right	intersection West Stack	-3171.2648	2395.6332	4.1813	-54.0841848	-2.465704	4	0.43393937	0	36.3357:0.72917994 993.6255:0.72917994 90:0 17.6841:0	43.5294:0 867.8228:0 32.9746:-3 133.0079:-3 60.3106:0.422952	1137.6452:4
+West Stack, Diagonal 2 to 2nd Ring 2	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection West Stack	-3737.7592	3349.4612	-1.6184	-9.4798981	0.422952	4	0	0	130:0	130:0.422952	130:4
+West Stack, Diagonal 2 to 2nd Ring 2	6	slip 60, 2 lanes, told along its right	intersection West Stack	-3762.6226	3477.1094	-0.9285	-9.4798981	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+West Stack, 2nd Ring 2 to Diagonal 2	1	slip 60, 1 lane	intersection West Stack	-3743.7126	1882.4702	-1.4835	366.1780325	-0.251169	2	-1.06487168	0	60:0 22.1888:0 67.8114:-0.81509569	110.1422:6 39.858:6	82.1888:2 27.9534:0.623122 39.858:-2.649162:-0.102702
+West Stack, 2nd Ring 2 to Diagonal 2	2	slip 60, 1 lane	intersection West Stack	-3732.3281	2032.0264	4.0739	362.7642048	6	-2.649162	-0.81509569	-0.102702	22.1886:-1.08180382 1086.5817:-1.08180382 90:0 21.1191:0 60:-1.06487168	152.4602:6 65.9492:0 819.7372:0 65.9492:-6 65.6515:-6 110.1422:0.251169	22.1886:-4 1086.5817:-4 60.9769:0.530558 29.0231:2 81.1191:2
+West Stack, Diagonal 1 to 2nd Ring 2	1	slip 60, 1 lane	intersection West Stack	-4485.2439	2882.4907	6.1165	121.9455189	-0.251169	2	-1.06487168	0	60:0 24.989:0 90:-2.34641262 835.7901:-2.34641262 26.221:-1.66279834	110.1422:6 192.3182:6 65.9492:0 323.033:0 65.9492:-6 279.6084:-6	84.989:2 25.1532:0.855993 64.8468:-4 835.7901:-4 26.221:-2.271543:0.10789
+West Stack, Diagonal 1 to 2nd Ring 2	2	slip 60, 1 lane	intersection West Stack	-3732.8665	3199.6284	4.045	-1.3094979	-6	-2.271543	-1.66279834	0.10789	63.779:0 25.7396:0 60:-1.06487168	39.3764:-6 110.1422:0.251169	39.3764:0.915899 24.4026:2 85.7396:2
+West Stack, 2nd Ring 1 to Diagonal 1	1	slip 60, 1 lane	intersection West Stack	-3856.2874	3348.7299	-1.4835	-173.8219675	-0.251169	2	-1.06487168	0	60:0 22.8939:0 67.1063:-0.80683898	110.1422:6 39.858:6	82.8939:2 27.2483:0.683088 39.858:-2.584844:-0.103762
+West Stack, 2nd Ring 1 to Diagonal 1	2	slip 60, 1 lane	intersection West Stack	-3867.691	3199.1748	4.0739	-177.2034579	6	-2.584844	-0.80683898	-0.103762	22.8937:-1.08209671 1086.2632:-1.08209671 90:0 21.1134:0 60:-1.06487168	152.4602:6 65.9492:0 820.1181:0 65.9492:-6 65.6515:-6 110.1422:0.251169	22.8937:-4 1086.2632:-4 60.9712:0.530058 29.0288:2 81.1134:2
+West Stack, Diagonal 2 to 2nd Ring 1	1	slip 60, 1 lane	intersection West Stack	-3114.9729	2348.2602	6.1165	-58.0544811	-0.251169	2	-1.06487168	0	60:0 24.9798:0 90:-2.34726789 835.4527:-2.34726789 25.567:-1.68046124	110.1422:6 192.3182:6 65.9492:0 322.3777:0 65.9492:-6 279.2632:-6	84.9798:2 25.1624:0.855257 64.8376:-4 835.4527:-4 25.567:-2.337186:0.107097
+West Stack, Diagonal 2 to 2nd Ring 1	2	slip 60, 1 lane	intersection West Stack	-3867.1242	2031.9175	4.0657	-181.2457408	-6	-2.337186	-1.68046124	0.107097	64.433:0 25.4308:0 60:-1.06487168	39.7216:-6 110.1422:0.251169	39.7216:0.891391 24.7114:2 85.4308:2
+East Stack, 2nd Ring 1 to Diagonal 1	1	slip 60, 2 lanes, told along its right	intersection East Stack	6015	-3115.3	-0.3364	7.3812999	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+East Stack, 2nd Ring 1 to Diagonal 1	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection East Stack	6037.3774	-2976.8094	-0.9285	9.4798981	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+East Stack, 2nd Ring 1 to Diagonal 1	3	slip 60, 1 lane, told along its right	intersection East Stack	6062.2408	-2849.1612	-1.6184	9.4798981	-0.422952	4	0	0	13.6604:0 90:2.54522099 573.8374:2.54522099 31.502:1.65433708	60.3106:3 133.0079:3 32.9746:0 439.0613:0 43.6455:2.47712	708.9998:4
+East Stack, 2nd Ring 1 to Diagonal 1	4	slip 60, 1 lane, told along its right	intersection East Stack	6562.9683	-2471.7078	4.1842	103.515177	2.458815	4	1.64211235	0	58.498:0 14.3861:0	9.2129:3 35.3455:3 28.3257:0.422952	72.8841:4
+East Stack, 2nd Ring 1 to Diagonal 1	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection East Stack	6633.3891	-2491.2954	5.9816	106.2875883	0.422952	4	0	0	130:0	130:0.422952	130:4
+East Stack, 2nd Ring 1 to Diagonal 1	6	slip 60, 2 lanes, told along its right	intersection East Stack	6759.1533	-2524.3955	6.6715	106.2875883	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+East Stack, Diagonal 1 to 2nd Ring 2	1	slip 60, 2 lanes, told along its right	intersection East Stack	5092.4698	-1695.0076	7.2636	123.1487864	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+East Stack, Diagonal 1 to 2nd Ring 2	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection East Stack	5207.4618	-1775.3646	6.6715	125.2473846	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+East Stack, Diagonal 1 to 2nd Ring 2	3	slip 60, 1 lane, told along its right	intersection East Stack	5311.6088	-1853.247	5.9816	125.2473846	-0.422952	4	0	0	19.9192:0 53.081:0.43033639	28.3257:-3 35.3455:-3 9.329:-2.470529	63.6712:4 9.329:4:0
+East Stack, Diagonal 1 to 2nd Ring 2	4	slip 60, 1 lane, told along its right	intersection East Stack	5371.1503	-1895.5705	4.1813	125.9017798	-2.465754	4	0.42950465	0	36.919:0.72964421 992.936:0.72964421 90:0 17.6728:0	43.5294:0 867.7054:0 32.9746:-3 133.0079:-3 60.3106:0.422952	1137.5278:4
+East Stack, Diagonal 1 to 2nd Ring 2	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection East Stack	5937.7592	-2849.1612	-1.6184	170.5201019	0.422952	4	0	0	130:0	130:0.422952	130:4
+East Stack, Diagonal 1 to 2nd Ring 2	6	slip 60, 2 lanes, told along its right	intersection East Stack	5962.6226	-2976.8094	-0.9285	170.5201019	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+East Stack, 2nd Ring 2 to Diagonal 2	1	slip 60, 2 lanes, told along its right	intersection East Stack	5985	-1115.3	-0.3364	187.3812999	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+East Stack, 2nd Ring 2 to Diagonal 2	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection East Stack	5962.6226	-1253.7906	-0.9285	189.4798981	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+East Stack, 2nd Ring 2 to Diagonal 2	3	slip 60, 1 lane, told along its right	intersection East Stack	5937.7592	-1381.4388	-1.6184	189.4798981	-0.422952	4	0	0	13.6616:0 90:2.5449902 573.8976:2.5449902 31.441:1.65591202	60.3106:3 133.0079:3 32.9746:0 439.0944:0 43.6128:2.475264	709.0003:4
+East Stack, 2nd Ring 2 to Diagonal 2	4	slip 60, 1 lane, told along its right	intersection East Stack	5437.0462	-1758.9361	4.1834	283.5096439	2.456956	4	1.64366408	0	58.559:0 14.3578:0	9.2456:3 35.3455:3 28.3257:0.422952	72.9168:4
+East Stack, 2nd Ring 2 to Diagonal 2	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection East Stack	5366.5929	-1739.342	5.9816	286.2875883	0.422952	4	0	0	130:0	130:0.422952	130:4
+East Stack, 2nd Ring 2 to Diagonal 2	6	slip 60, 2 lanes, told along its right	intersection East Stack	5240.8287	-1706.2419	6.6715	286.2875883	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+East Stack, Diagonal 2 to 2nd Ring 1	1	slip 60, 2 lanes, told along its right	intersection East Stack	6907.5121	-2535.6298	7.2636	-56.8512136	-0.418861	4	1.20910523	0	60:0 80:0	140:-0.422952	140:4
+East Stack, Diagonal 2 to 2nd Ring 1	2	slip 60, 2 to 1 lanes, parting 1 on the left	intersection East Stack	6792.5201	-2455.2728	6.6715	-54.7526154	-0.422952	4	0	0	130:0	130:-0.422952	130:4
+East Stack, Diagonal 2 to 2nd Ring 1	3	slip 60, 1 lane, told along its right	intersection East Stack	6688.3731	-2377.3905	5.9816	-54.7526154	-0.422952	4	0	0	19.8294:0 53.1708:0.43102186	28.3257:-3 35.3455:-3 9.329:-2.470529	63.6712:4 9.329:4:0
+East Stack, Diagonal 2 to 2nd Ring 1	4	slip 60, 1 lane, told along its right	intersection East Stack	6628.8321	-2335.066	4.1813	-54.0960695	-2.465746	4	0.43018746	0	36.8292:0.72957273 993.0421:0.72957273 90:0 17.6746:0	43.5294:0 867.7234:0 32.9746:-3 133.0079:-3 60.3106:0.422952	1137.5458:4
+East Stack, Diagonal 2 to 2nd Ring 1	5	slip 60, 1 to 2 lanes, joining 1 on the left	intersection East Stack	6062.2408	-1381.4388	-1.6184	-9.4798981	0.422952	4	0	0	130:0	130:0.422952	130:4
+East Stack, Diagonal 2 to 2nd Ring 1	6	slip 60, 2 lanes, told along its right	intersection East Stack	6037.3774	-1253.7906	-0.9285	-9.4798981	0.422952	4	0	0	80:0 60:1.22091494	140:0.422952	140:4
+East Stack, 2nd Ring 1 to Diagonal 2	1	slip 60, 1 lane	intersection East Stack	6056.2874	-2848.4299	-1.4835	6.1780325	-0.251169	2	-1.06487168	0	60:0 22.512:0 67.4882:-0.81131196	110.1422:6 39.858:6	82.512:2 27.6302:0.650712 39.858:-2.61972:-0.103199
+East Stack, 2nd Ring 1 to Diagonal 2	2	slip 60, 1 lane	intersection East Stack	6067.6807	-2698.8742	4.0739	2.7790662	6	-2.61972	-0.81131196	-0.103199	22.5118:-1.08193805 1086.4357:-1.08193805 90:0 21.1165:0 60:-1.06487168	152.4602:6 65.9492:0 819.9118:0 65.9492:-6 65.6515:-6 110.1422:0.251169	22.5118:-4 1086.4357:-4 60.9743:0.530329 29.0257:2 81.1165:2
+East Stack, Diagonal 1 to 2nd Ring 1	1	slip 60, 1 lane	intersection East Stack	5314.8554	-1848.2035	6.1165	121.9455189	-0.251169	2	-1.06487168	0	60:0 24.9848:0 90:-2.34680451 835.6355:-2.34680451 26.38:-1.65893003	110.1422:6 192.3182:6 65.9492:0 322.7326:0 65.9492:-6 279.9089:-6	84.9848:2 25.1574:0.855655 64.8426:-4 835.6355:-4 26.38:-2.252197:0.108168
+East Stack, Diagonal 1 to 2nd Ring 1	2	slip 60, 1 lane	intersection East Stack	6067.1189	-1530.9715	4.027	-1.3241223	-6	-2.252197	-1.65893003	0.108168	63.62:0 25.5981:0 60:-1.06487168	39.0759:-6 110.1422:0.251169	39.0759:0.90469 24.5441:2 85.5981:2
+East Stack, 2nd Ring 2 to Diagonal 1	1	slip 60, 1 lane	intersection East Stack	5943.7126	-1382.1702	-1.4835	186.1780325	-0.251169	2	-1.06487168	0	60:0 22.5708:0 67.4294:-0.81062371	110.1422:6 39.858:6	82.5708:2 27.5714:0.655711 39.858:-2.614359:-0.103287
+East Stack, 2nd Ring 2 to Diagonal 1	2	slip 60, 1 lane	intersection East Stack	5932.3177	-1531.7257	4.0739	182.7817618	6	-2.614359	-0.81062371	-0.103287	22.5706:-1.08196247 1086.4092:-1.08196247 90:0 21.116:0 60:-1.06487168	152.4602:6 65.9492:0 819.9435:0 65.9492:-6 65.6515:-6 110.1422:0.251169	22.5706:-4 1086.4092:-4 60.9738:0.530287 29.0262:2 81.116:2
+East Stack, Diagonal 2 to 2nd Ring 2	1	slip 60, 1 lane	intersection East Stack	6685.1265	-2382.434	6.1165	-58.0544811	-0.251169	2	-1.06487168	0	60:0 24.984:0 90:-2.34687581 835.6074:-2.34687581 26.409:-1.65822422	110.1422:6 192.3182:6 65.9492:0 322.678:0 65.9492:-6 279.9637:-6	84.984:2 25.1582:0.855594 64.8418:-4 835.6074:-4 26.409:-2.248665:0.108218
+East Stack, Diagonal 2 to 2nd Ring 2	2	slip 60, 1 lane	intersection East Stack	5932.8837	-2699.6832	4.0237	-181.3267863	-6	-2.248665	-1.65822422	0.108218	63.591:0 25.5724:0 60:-1.06487168	39.0212:-6 110.1422:0.251169	39.0212:0.902648 24.5698:2 85.5724:2

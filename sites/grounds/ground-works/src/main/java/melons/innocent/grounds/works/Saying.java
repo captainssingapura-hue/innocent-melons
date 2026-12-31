@@ -34,6 +34,11 @@ public record Saying(Composed composed) {
     private static final double TIE = 0.1;
     /** How far round a spot the same is to be seen, for it not to be on the edge of two things. */
     private static final double EDGE = 1;
+    /**
+     * So many times the scene is made afresh while all of it is gone through: it keeps what it has worked out of
+     * whatever it was asked about, and of every solid on a large base at once that is more than there is room for.
+     */
+    private static final int AFRESH = 8;
     private static final Set<String> MANY = Set.of(Stacked.LAND, HousesInScene.NAME);
 
     /**
@@ -41,10 +46,19 @@ public record Saying(Composed composed) {
      * something else is over is none: a tunnel's crown is in the ground, and a bank's is under its road.
      */
     public List<String> nothing() {
-        final Scene scene = composed.scene();
         final Set<String> trees = composed.sited().land().trees().keySet();
-        return scene.things().keySet().stream().filter(name -> !MANY.contains(name) && !trees.contains(name)).flatMap(
-                name -> solids(scene, new Path(name))).flatMap(path -> silent(scene, path).stream()).toList();
+        final List<String> names = composed.scene().things().keySet().stream().filter(name -> !MANY.contains(name)
+                && !trees.contains(name)).toList();
+        return IntStream.range(0, AFRESH).boxed().flatMap(part -> {
+            final Scene scene = composed.scene();
+            return part(names.size(), part).mapToObj(names::get).flatMap(name -> solids(scene, new Path(name)))
+                    .flatMap(path -> silent(scene, path).stream());
+        }).toList();
+    }
+
+    /** One part of so many, of as many as there are times the scene is made afresh: those next to each other. */
+    private IntStream part(final int many, final int part) {
+        return IntStream.range(many * part / AFRESH, many * (part + 1) / AFRESH);
     }
 
     private Stream<Path> solids(final Scene scene, final Path path) {
@@ -72,12 +86,14 @@ public record Saying(Composed composed) {
      */
     public List<String> otherwise(final int many) {
         final Drawn drawn = new Drawn(composed.stretches());
-        final Underfoot underfoot = new Underfoot(composed.scene());
         final Trodden land = new Trodden(composed.sited().relief().finer(composed.sited().relief().fine()));
         final int every = Math.max(1, drawn.all().size() / many);
-        return IntStream.range(0, drawn.all().size() / every).mapToObj(k -> drawn.all().get(k * every)).flatMap(one ->
-                Stream.of(one.middle(), beside(one.middle(), BESIDE), beside(one.middle(), -BESIDE)).flatMap(spot ->
-                        otherwise(one.of(), spot, drawn, underfoot, land).stream())).toList();
+        return IntStream.range(0, AFRESH).boxed().flatMap(part -> {
+            final Underfoot underfoot = new Underfoot(composed.scene());
+            return part(drawn.all().size() / every, part).mapToObj(k -> drawn.all().get(k * every)).flatMap(one ->
+                    Stream.of(one.middle(), beside(one.middle(), BESIDE), beside(one.middle(), -BESIDE)).flatMap(
+                            spot -> otherwise(one.of(), spot, drawn, underfoot, land).stream()));
+        }).toList();
     }
 
     /** A spot of the land so far beside another. */

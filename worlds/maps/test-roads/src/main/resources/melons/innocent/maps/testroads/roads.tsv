@@ -1,0 +1,286 @@
+= roads
+road	class
+Ring Road	expressway 80
+Station Avenue	collector street 40
+Long Avenue	arterial street 50
+Middle Street	collector street 40
+North Street	collector street 40
+East Street	collector street 40
+South Road	access street 30
+West Road	access street 30
+Top Loop	access street 30
+Hill Loop	access street 30
+East Loop	access street 30
+Market Avenue	arterial street 50
+Grand Avenue	arterial street 50
+Grand Avenue East	arterial street 50
+Park Street	collector street 40
+Mill Street	collector street 40
+Station Road	collector street 40
+High Street	collector street 40
+High Street East	collector street 40
+Rose Street	collector street 40
+Park Lane	collector street 40
+Terminus Road	collector street 40
+Rose Road	collector street 40
+Rose Bridge	collector street 40
+Far Road	collector street 40
+Terminus Way	collector street 40
+Mill Road	collector street 40
+Mill Circus	collector street 40
+Mill Lane	access street 30
+Mill Loop	access street 30
+East Lane	access street 30
+Gate Road	arterial street 50
+South-West Lane	access street 30
+North-East Lane	access street 30
+North-West Lane	access street 30
+South-East Lane	access street 30
+2nd Ring	expressway 100
+South-West Radial	expressway 100
+North-East Radial	expressway 100
+Diagonal	expressway 100
+
+= intersections
+intersection	class	on
+Crossroads	collector street 30	Long Avenue; Middle Street; South Road; West Road; Gate Road
+T Junction	collector street 30	Long Avenue; East Street; Market Avenue
+Five Ways	collector street 30	Middle Street; North Street; West Road; Top Loop
+Six Ways	collector street 30	North Street; East Street; Hill Loop; East Loop
+Market Cross	collector street 30	South Road; Market Avenue; Grand Avenue; Park Street
+Mill Corner	collector street 30	Grand Avenue; Grand Avenue East; Mill Street; Mill Road
+Station Corner	collector street 30	Grand Avenue East; Station Road; Station Avenue
+Park Corner	collector street 30	Park Street; High Street; Park Lane
+Mill Square	collector street 30	Mill Street; High Street; High Street East; Rose Street
+Terminus Corner	collector street 30	Station Road; High Street East; Terminus Road; Terminus Way
+Rose Circle	collector street 30	Rose Street; Park Lane; Terminus Road; Rose Road
+Rose Gate	collector street 30	Rose Road; Rose Bridge
+Far Gate	collector street 30	Rose Bridge; Far Road
+Mill Circus north	collector street 30	Mill Road; Mill Circus
+Mill Circus south	collector street 30	Mill Circus; Mill Lane
+Mill End	collector street 30	Mill Lane; Mill Loop
+East Gate	collector street 30	Station Avenue; East Lane
+South-West Gate	collector street 30	Gate Road; South-West Radial
+South-West End	collector street 30	South-West Lane; South-West Radial
+North-East Gate	collector street 30	Far Road; Terminus Way; North-East Radial
+North-East End	collector street 30	North-East Lane; North-East Radial
+North-West End	collector street 30	North-West Lane; Diagonal
+South-East End	collector street 30	South-East Lane; Diagonal
+Station Interchange	slip 60	Ring Road; Station Avenue
+South-West Stack	slip 60	2nd Ring; South-West Radial
+North-East Stack	slip 60	2nd Ring; North-East Radial
+West Stack	slip 60	2nd Ring; Diagonal
+East Stack	slip 60	2nd Ring; Diagonal
+
+= kinds of section
+kind	is	class	told along	across in	across out	both ways	branch on	branch across	branch fall	nose
+collector street 30, junction	junction	collector street 30	-	-	-	-	-	-	-	-
+collector street 30, 1 lane	road	collector street 30	left	0.5 3.5 0.5	0.5 3.5 0.5	-	-	-	-	-
+slip 60, 3 lanes, parting 1 on the right	parting	slip 60	-	0.5 3.5 3.5 3.5 0.5	0.5 3.5 3.5 3.5 0.5	-	right	0.5 3.5 0.5	4	1.5
+slip 60, 3 to 4 lanes, joining 1 on the right	joining	slip 60	-	0.5 3.5 3.5 3.5 0.5	0.5 3.5 3.5 3.5 3.5 0.5	-	right	0.5 3.5 0.5	5	1.5
+slip 60, 4 to 3 lanes, parting 1 on the right	parting	slip 60	-	0.5 3.5 3.5 3.5 3.5 0.5	0.5 3.5 3.5 3.5 0.5	-	right	0.5 3.5 0.5	5	1.5
+slip 60, 3 lanes, joining 1 on the right	joining	slip 60	-	0.5 3.5 3.5 3.5 0.5	0.5 3.5 3.5 3.5 0.5	-	right	0.5 3.5 0.5	4	1.5
+expressway 80, 3 lanes	road	expressway 80	left	0.5 3.5 3.5 3.5 0.5	0.5 3.5 3.5 3.5 0.5	-	-	-	-	-
+expressway 80, 4 lanes	road	expressway 80	left	0.5 3.5 3.5 3.5 3.5 0.5	0.5 3.5 3.5 3.5 3.5 0.5	-	-	-	-	-
+slip 60, 2 lanes, parting 1 on the right	parting	slip 60	-	0.5 3.5 3.5 0.5	0.5 3.5 3.5 0.5	-	right	0.5 3.5 0.5	4	1.5
+slip 60, 2 to 3 lanes, joining 1 on the right	joining	slip 60	-	0.5 3.5 3.5 0.5	0.5 3.5 3.5 3.5 0.5	-	right	0.5 3.5 0.5	5	1.5
+slip 60, 3 to 2 lanes, parting 1 on the right	parting	slip 60	-	0.5 3.5 3.5 3.5 0.5	0.5 3.5 3.5 0.5	-	right	0.5 3.5 0.5	5	1.5
+slip 60, 2 lanes, joining 1 on the right	joining	slip 60	-	0.5 3.5 3.5 0.5	0.5 3.5 3.5 0.5	-	right	0.5 3.5 0.5	4	1.5
+collector street 40, 2 lanes	road	collector street 40	left	0.5 3.5 3.5 0.5	0.5 3.5 3.5 0.5	-	-	-	-	-
+collector street 40, 3 lanes	road	collector street 40	left	0.5 3.5 3.5 3.5 0.5	0.5 3.5 3.5 3.5 0.5	-	-	-	-	-
+slip 60, 1 lane	road	slip 60	left	0.5 3.5 0.5	0.5 3.5 0.5	-	-	-	-	-
+slip 30, 1 lane	road	slip 30	left	0.5 3.5 0.5	0.5 3.5 0.5	-	-	-	-	-
+arterial street 50, 3 lanes	road	arterial street 50	left	0.5 3.5 3.5 3.5 0.5	0.5 3.5 3.5 3.5 0.5	-	-	-	-	-
+access street 30, 2 lanes	road	access street 30	left	0.5 3.5 3.5 0.5	0.5 3.5 3.5 0.5	-	-	-	-	-
+access street 30, 1 lane	road	access street 30	left	0.5 3.5 0.5	0.5 3.5 0.5	-	-	-	-	-
+collector street 30, 2 lanes, parting 1 on the right	parting	collector street 30	-	0.5 3.5 3.5 0.5	0.5 3.5 3.5 0.5	-	right	0.5 3.5 0.5	2.5	1.5
+collector street 30, 2 lanes, joining 1 on the right	joining	collector street 30	-	0.5 3.5 3.5 0.5	0.5 3.5 3.5 0.5	-	right	0.5 3.5 0.5	2.5	1.5
+arterial street 50, 2 lanes	road	arterial street 50	left	0.5 3.5 3.5 0.5	0.5 3.5 3.5 0.5	-	-	-	-	-
+collector street 30, 3 lanes, parting 1 on the right	parting	collector street 30	-	0.5 3.5 3.5 3.5 0.5	0.5 3.5 3.5 3.5 0.5	-	right	0.5 3.5 0.5	4	1.5
+collector street 30, 3 lanes, joining 1 on the right	joining	collector street 30	-	0.5 3.5 3.5 3.5 0.5	0.5 3.5 3.5 3.5 0.5	-	right	0.5 3.5 0.5	4	1.5
+slip 40, 1 lane	road	slip 40	left	0.5 3.5 0.5	0.5 3.5 0.5	-	-	-	-	-
+slip 60, 3 lanes, parting 2 on the right	parting	slip 60	-	0.5 3.5 3.5 3.5 0.5	0.5 3.5 3.5 3.5 0.5	-	right	0.5 3.5 3.5 0.5	4	1.5
+expressway 100, 3 lanes	road	expressway 100	left	0.5 3.5 3.5 3.5 0.5	0.5 3.5 3.5 3.5 0.5	-	-	-	-	-
+slip 60, 3 lanes, joining 2 on the right	joining	slip 60	-	0.5 3.5 3.5 3.5 0.5	0.5 3.5 3.5 3.5 0.5	-	right	0.5 3.5 3.5 0.5	4	1.5
+slip 60, 2 lanes, told along its right	road	slip 60	right	0.5 3.5 3.5 0.5	0.5 3.5 3.5 0.5	-	-	-	-	-
+slip 60, 2 to 1 lanes, parting 1 on the left	parting	slip 60	-	0.5 3.5 3.5 0.5	0.5 3.5 0.5	-	left	0.5 3.5 0.5	2	1.5
+slip 60, 1 lane, told along its right	road	slip 60	right	0.5 3.5 0.5	0.5 3.5 0.5	-	-	-	-	-
+slip 60, 1 to 2 lanes, joining 1 on the left	joining	slip 60	-	0.5 3.5 0.5	0.5 3.5 3.5 0.5	-	left	0.5 3.5 0.5	2	1.5
+
+= mouths of junctions
+junction	mouth	of	way	across	east	north	up	heading	slope	fall	bend	corner
+Crossroads, section 1	Middle Street in	Middle Street	in	0.5 3.5 3.5 0.5	-1.5	23.5	0	180	0	0	0	0
+Crossroads, section 1	Middle Street out	Middle Street	out	0.5 3.5 3.5 0.5	1.5	23.5	0	0	0	0	0	10
+Crossroads, section 1	Long Avenue in	Long Avenue	in	0.5 3.5 3.5 3.5 0.5	21	2	0	270	0	0	0	0
+Crossroads, section 1	Long Avenue out	Long Avenue	out	0.5 3.5 3.5 3.5 0.5	21	-2	0	90	0	0	0	10
+Crossroads, section 1	South Road in	South Road	in	0.5 3.5 3.5 0.5	3	-49.3333	0	360	0	0	0	0
+Crossroads, section 1	South Road out	South Road	out	0.5 3.5 3.5 0.5	-3	-49.3333	0	180	0	0	0	6
+Crossroads, section 1	Gate Road in	Gate Road	in	0.5 3.5 3.5 0.5	-28.2	-40.9333	0	36.8698976	0	0	0	0
+Crossroads, section 1	Gate Road out	Gate Road	out	0.5 3.5 3.5 0.5	-31.4	-38.5333	0	-143.1301024	0	0	0	6
+Crossroads, section 1	West Road in	West Road	in	0.5 3.5 3.5 0.5	-32.75	-3	0	90	0	0	0	0
+Crossroads, section 1	West Road out	West Road	out	0.5 3.5 3.5 0.5	-32.75	3	0	-90	0	0	0	10
+T Junction, section 1	East Street in	East Street	in	0.5 3.5 3.5 0.5	418.5	23.5	0	180	0	0	0	0
+T Junction, section 1	East Street out	East Street	out	0.5 3.5 3.5 0.5	421.5	23.5	0	0	0	0	0	10
+T Junction, section 1	Market Avenue in	Market Avenue	in	0.5 3.5 3.5 3.5 0.5	443.5	2	0	270	0	0	0	0
+T Junction, section 1	Market Avenue out	Market Avenue	out	0.5 3.5 3.5 3.5 0.5	443.5	-2	0	90	0	0	0	0
+T Junction, section 1	Long Avenue in	Long Avenue	in	0.5 3.5 3.5 3.5 0.5	396.5	-2	0	90	0	0	0	0
+T Junction, section 1	Long Avenue out	Long Avenue	out	0.5 3.5 3.5 3.5 0.5	396.5	2	0	-90	0	0	0	10
+Five Ways, section 1	Top Loop, its other end in	Top Loop, its other end	in	0.5 3.5 0.5	17.9376	406.0934	0	219.9427515	0	0	0	0
+Five Ways, section 1	Top Loop, its other end out	Top Loop, its other end	out	0.5 3.5 0.5	22.5377	402.2412	0	39.9427515	0	0	0	6
+Five Ways, section 1	North Street in	North Street	in	0.5 3.5 3.5 0.5	30.5879	381.5	0	270	0	0	0	0
+Five Ways, section 1	North Street out	North Street	out	0.5 3.5 3.5 0.5	30.5879	378.5	0	90	0	0	0	10
+Five Ways, section 1	Middle Street in	Middle Street	in	0.5 3.5 3.5 0.5	1.5	359	0	360	0	0	0	0
+Five Ways, section 1	Middle Street out	Middle Street	out	0.5 3.5 3.5 0.5	-1.5	359	0	180	0	0	0	10
+Five Ways, section 1	West Road in	West Road	in	0.5 3.5 3.5 0.5	-31.844	377	0	90	0	0	0	0
+Five Ways, section 1	West Road out	West Road	out	0.5 3.5 3.5 0.5	-31.844	383	0	-90	0	0	0	6
+Five Ways, section 1	Top Loop, its one end in	Top Loop, its one end	in	0.5 3.5 0.5	-23.7938	403.7412	0	140.0572485	0	0	0	0
+Five Ways, section 1	Top Loop, its one end out	Top Loop, its one end	out	0.5 3.5 0.5	-19.1937	407.5934	0	-39.9427515	0	0	0	10
+Six Ways, section 1	Hill Loop, its other end in	Hill Loop, its other end	in	0.5 3.5 0.5	435.3603	412.1349	0	210.379126	0	0	0	0
+Six Ways, section 1	Hill Loop, its other end out	Hill Loop, its other end	out	0.5 3.5 0.5	440.5364	409.1006	0	30.379126	0	0	0	6
+Six Ways, section 1	East Loop, its one end in	East Loop, its one end	in	0.5 3.5 0.5	452.8341	393.8027	0	252.0308603	0	0	0	0
+Six Ways, section 1	East Loop, its one end out	East Loop, its one end	out	0.5 3.5 0.5	454.6851	388.0954	0	72.0308603	0	0	0	10
+Six Ways, section 1	East Loop, its other end in	East Loop, its other end	in	0.5 3.5 0.5	446.2868	361.9995	0	309.8055711	0	0	0	0
+Six Ways, section 1	East Loop, its other end out	East Loop, its other end	out	0.5 3.5 0.5	442.4457	357.3901	0	129.8055711	0	0	0	6
+Six Ways, section 1	East Street in	East Street	in	0.5 3.5 3.5 0.5	421.5	349.5103	0	360	0	0	0	0
+Six Ways, section 1	East Street out	East Street	out	0.5 3.5 3.5 0.5	418.5	349.5103	0	180	0	0	0	10
+Six Ways, section 1	North Street in	North Street	in	0.5 3.5 3.5 0.5	388.2838	378.5	0	90	0	0	0	0
+Six Ways, section 1	North Street out	North Street	out	0.5 3.5 3.5 0.5	388.2838	381.5	0	-90	0	0	0	10
+Six Ways, section 1	Hill Loop, its one end in	Hill Loop, its one end	in	0.5 3.5 0.5	400.7929	406.8329	0	149.620874	0	0	0	0
+Six Ways, section 1	Hill Loop, its one end out	Hill Loop, its one end	out	0.5 3.5 0.5	405.9691	409.8672	0	-30.379126	0	0	0	10
+Market Cross, section 1	Park Street in	Park Street	in	0.5 3.5 3.5 0.5	1198.5	25.5	0	180	0	0	0	0
+Market Cross, section 1	Park Street out	Park Street	out	0.5 3.5 3.5 0.5	1201.5	25.5	0	0	0	0	0	10
+Market Cross, section 1	Grand Avenue in	Grand Avenue	in	0.5 3.5 3.5 3.5 0.5	1223.5	4	0	270	0	0	0	0
+Market Cross, section 1	Grand Avenue out	Grand Avenue	out	0.5 3.5 3.5 3.5 0.5	1223.5	-4	0	90	0	0	0	10
+Market Cross, section 1	South Road in	South Road	in	0.5 3.5 3.5 0.5	1203	-25.5	0	360	0	0	0	0
+Market Cross, section 1	South Road out	South Road	out	0.5 3.5 3.5 0.5	1197	-25.5	0	180	0	0	0	10
+Market Cross, section 1	Market Avenue in	Market Avenue	in	0.5 3.5 3.5 3.5 0.5	1174.5	-2	0	90	0	0	0	0
+Market Cross, section 1	Market Avenue out	Market Avenue	out	0.5 3.5 3.5 3.5 0.5	1174.5	2	0	-90	0	0	0	10
+Mill Corner, section 1	Mill Street in	Mill Street	in	0.5 3.5 3.5 0.5	1698.5	25.5	0	180	0	0	0	0
+Mill Corner, section 1	Mill Street out	Mill Street	out	0.5 3.5 3.5 0.5	1701.5	25.5	0	0	0	0	0	10
+Mill Corner, section 1	Grand Avenue East in	Grand Avenue East	in	0.5 3.5 3.5 3.5 0.5	1725.5	4	0	270	0	0	0	0
+Mill Corner, section 1	Grand Avenue East out	Grand Avenue East	out	0.5 3.5 3.5 3.5 0.5	1725.5	-4	0	90	0	0	0	10
+Mill Corner, section 1	Mill Road in	Mill Road	in	0.5 3.5 3.5 0.5	1701.5	-25.5	0	360	0	0	0	0
+Mill Corner, section 1	Mill Road out	Mill Road	out	0.5 3.5 3.5 0.5	1698.5	-25.5	0	180	0	0	0	10
+Mill Corner, section 1	Grand Avenue in	Grand Avenue	in	0.5 3.5 3.5 3.5 0.5	1674.5	-4	0	90	0	0	0	0
+Mill Corner, section 1	Grand Avenue out	Grand Avenue	out	0.5 3.5 3.5 3.5 0.5	1674.5	4	0	-90	0	0	0	10
+Station Corner, section 1	Station Road in	Station Road	in	0.5 3.5 3.5 0.5	2198.5	25.5	0	180	0	0	0	0
+Station Corner, section 1	Station Road out	Station Road	out	0.5 3.5 3.5 0.5	2201.5	25.5	0	0	0	0	0	10
+Station Corner, section 1	Station Avenue West in	Station Avenue West	in	0.5 3.5 3.5 0.5	2225.5	1.5	0	270	0	0	0	0
+Station Corner, section 1	Station Avenue West out	Station Avenue West	out	0.5 3.5 3.5 0.5	2225.5	-1.5	0	90	0	0	0	0
+Station Corner, section 1	Grand Avenue East in	Grand Avenue East	in	0.5 3.5 3.5 3.5 0.5	2180.5	-4	0	90	0	0	0	0
+Station Corner, section 1	Grand Avenue East out	Grand Avenue East	out	0.5 3.5 3.5 3.5 0.5	2180.5	4	0	-90	0	0	0	10
+Park Corner, section 1	Park Lane in	Park Lane	in	0.5 3.5 3.5 0.5	1198.5	519.5	0	180	0	0	0	0
+Park Corner, section 1	Park Lane out	Park Lane	out	0.5 3.5 3.5 0.5	1201.5	519.5	0	0	0	0	0	10
+Park Corner, section 1	High Street in	High Street	in	0.5 3.5 3.5 0.5	1219.5	501.5	0	270	0	0	0	0
+Park Corner, section 1	High Street out	High Street	out	0.5 3.5 3.5 0.5	1219.5	498.5	0	90	0	0	0	10
+Park Corner, section 1	Park Street in	Park Street	in	0.5 3.5 3.5 0.5	1201.5	480.5	0	360	0	0	0	0
+Park Corner, section 1	Park Street out	Park Street	out	0.5 3.5 3.5 0.5	1198.5	480.5	0	180	0	0	0	0
+Mill Square, section 1	Rose Street in	Rose Street	in	0.5 3.5 3.5 0.5	1698.5	519.5	0	180	0	0	0	0
+Mill Square, section 1	Rose Street out	Rose Street	out	0.5 3.5 3.5 0.5	1701.5	519.5	0	0	0	0	0	10
+Mill Square, section 1	High Street East in	High Street East	in	0.5 3.5 3.5 0.5	1719.5	501.5	0	270	0	0	0	0
+Mill Square, section 1	High Street East out	High Street East	out	0.5 3.5 3.5 0.5	1719.5	498.5	0	90	0	0	0	10
+Mill Square, section 1	Mill Street in	Mill Street	in	0.5 3.5 3.5 0.5	1701.5	480.5	0	360	0	0	0	0
+Mill Square, section 1	Mill Street out	Mill Street	out	0.5 3.5 3.5 0.5	1698.5	480.5	0	180	0	0	0	10
+Mill Square, section 1	High Street in	High Street	in	0.5 3.5 3.5 0.5	1680.5	498.5	0	90	0	0	0	0
+Mill Square, section 1	High Street out	High Street	out	0.5 3.5 3.5 0.5	1680.5	501.5	0	-90	0	0	0	10
+Terminus Corner, section 1	Terminus Road in	Terminus Road	in	0.5 3.5 3.5 0.5	2198.5	519.5	0	180	0	0	0	0
+Terminus Corner, section 1	Terminus Road out	Terminus Road	out	0.5 3.5 3.5 0.5	2201.5	519.5	0	0	0	0	0	10
+Terminus Corner, section 1	Terminus Way in	Terminus Way	in	0.5 3.5 3.5 0.5	2219.5	501.5	0	270	0	0	0	0
+Terminus Corner, section 1	Terminus Way out	Terminus Way	out	0.5 3.5 3.5 0.5	2219.5	498.5	0	90	0	0	0	10
+Terminus Corner, section 1	Station Road in	Station Road	in	0.5 3.5 3.5 0.5	2201.5	480.5	0	360	0	0	0	0
+Terminus Corner, section 1	Station Road out	Station Road	out	0.5 3.5 3.5 0.5	2198.5	480.5	0	180	0	0	0	10
+Terminus Corner, section 1	High Street East in	High Street East	in	0.5 3.5 3.5 0.5	2180.5	498.5	0	90	0	0	0	0
+Terminus Corner, section 1	High Street East out	High Street East	out	0.5 3.5 3.5 0.5	2180.5	501.5	0	-90	0	0	0	10
+Rose Circle, Park Lane, section 1	Park Lane in	Park Lane	in	0.5 3.5 3.5 0.5	1625.5	998.5	0	90	0	0	0	0
+Rose Circle, Park Lane, section 1	Park Lane out	Park Lane	out	0.5 3.5 3.5 0.5	1625.5	1001.5	0	-90	0	0	0	10
+Rose Circle, Park Lane, section 1	the way round in	the way round in	in	0.5 3.5 0.5	1642.0445	1015.5291	0	-165	0	0	-16.66666667	59.994
+Rose Circle, Park Lane, section 1	the way round out	the way round out	out	0.5 3.5 0.5	1642.0445	984.4709	0	-195	0	0	-16.66666667	10
+Rose Circle, Rose Street, section 1	Rose Street in	Rose Street	in	0.5 3.5 3.5 0.5	1701.5	925.5	0	360	0	0	0	0
+Rose Circle, Rose Street, section 1	Rose Street out	Rose Street	out	0.5 3.5 3.5 0.5	1698.5	925.5	0	180	0	0	0	10
+Rose Circle, Rose Street, section 1	the way round in	the way round in	in	0.5 3.5 0.5	1684.4709	942.0445	0	105	0	0	-16.66666667	59.994
+Rose Circle, Rose Street, section 1	the way round out	the way round out	out	0.5 3.5 0.5	1715.5291	942.0445	0	75	0	0	-16.66666667	10
+Rose Circle, Terminus Road, section 1	Terminus Road in	Terminus Road	in	0.5 3.5 3.5 0.5	1774.5	1001.5	0	270	0	0	0	0
+Rose Circle, Terminus Road, section 1	Terminus Road out	Terminus Road	out	0.5 3.5 3.5 0.5	1774.5	998.5	0	90	0	0	0	10
+Rose Circle, Terminus Road, section 1	the way round in	the way round in	in	0.5 3.5 0.5	1757.9555	984.4709	0	15	0	0	-16.66666667	59.994
+Rose Circle, Terminus Road, section 1	the way round out	the way round out	out	0.5 3.5 0.5	1757.9555	1015.5291	0	-15	0	0	-16.66666667	10
+Rose Circle, Rose Road, section 1	Rose Road in	Rose Road	in	0.5 3.5 3.5 0.5	1698.5	1074.5	0	180	0	0	0	0
+Rose Circle, Rose Road, section 1	Rose Road out	Rose Road	out	0.5 3.5 3.5 0.5	1701.5	1074.5	0	0	0	0	0	10
+Rose Circle, Rose Road, section 1	the way round in	the way round in	in	0.5 3.5 0.5	1715.5291	1057.9555	0	-75	0	0	-16.66666667	59.994
+Rose Circle, Rose Road, section 1	the way round out	the way round out	out	0.5 3.5 0.5	1684.4709	1057.9555	0	-105	0	0	-16.66666667	10
+Rose Gate, section 1	Rose Bridge in	Rose Bridge	in	0.5 3.5 3.5 0.5	1698.5	1319.5	0	180	0	0	0	0
+Rose Gate, section 1	Rose Bridge out	Rose Bridge	out	0.5 3.5 3.5 0.5	1701.5	1319.5	0	0	0	0	0	10
+Rose Gate, section 1	Rose Gate on out	Rose Gate on	out	0.5 3.5 0.5	1719.5	1302.25	0	90	0	0	0	10
+Rose Gate, section 1	Rose Road in	Rose Road	in	0.5 3.5 3.5 0.5	1701.5	1280.5	0	360	0	0	0	0
+Rose Gate, section 1	Rose Road out	Rose Road	out	0.5 3.5 3.5 0.5	1698.5	1280.5	0	180	0	0	0	10
+Rose Gate, section 1	Rose Gate off in	Rose Gate off	in	0.5 3.5 0.5	1680.5	1302.25	0	450	0	0	0	10
+Far Gate, section 1	Far Road in	Far Road	in	0.5 3.5 3.5 0.5	1698.5	1519.5	0	180	0	0	0	0
+Far Gate, section 1	Far Road out	Far Road	out	0.5 3.5 3.5 0.5	1701.5	1519.5	0	0	0	0	0	10
+Far Gate, section 1	Far Gate off in	Far Gate off	in	0.5 3.5 0.5	1719.5	1497.75	0	270	0	0	0	10
+Far Gate, section 1	Rose Bridge in	Rose Bridge	in	0.5 3.5 3.5 0.5	1701.5	1480.5	0	360	0	0	0	0
+Far Gate, section 1	Rose Bridge out	Rose Bridge	out	0.5 3.5 3.5 0.5	1698.5	1480.5	0	180	0	0	0	10
+Far Gate, section 1	Far Gate on out	Far Gate on	out	0.5 3.5 0.5	1680.5	1497.75	0	270	0	0	0	10
+Mill Circus north, section 1	Mill Road in	Mill Road	in	0.5 3.5 3.5 0.5	1698.5	-826.75	0	180	0	0	0	0
+Mill Circus north, section 1	Mill Road out	Mill Road	out	0.5 3.5 3.5 0.5	1701.5	-826.75	0	0	0	0	0	10
+Mill Circus north, section 1	Mill Circus north off in	Mill Circus north off	in	0.5 3.5 0.5	1743	-841.25	0	270	0	0	0	10
+Mill Circus north, section 1	Mill Circus in	Mill Circus in	in	0.5 3.5 3.5 0.5	1725	-880	0	360	0	0	0	0
+Mill Circus north, section 1	Mill Circus out	Mill Circus	out	0.5 3.5 3.5 0.5	1675	-880	0	180	0	0	0	10
+Mill Circus north, section 1	Mill Circus north on out	Mill Circus north on	out	0.5 3.5 0.5	1657	-841.25	0	270	0	0	0	10
+Mill Circus south, section 1	Mill Circus in	Mill Circus in	in	0.5 3.5 3.5 0.5	1675	-920	0	180	0	0	0	0
+Mill Circus south, section 1	Mill Circus out	Mill Circus	out	0.5 3.5 3.5 0.5	1725	-920	0	0	0	0	0	10
+Mill Circus south, section 1	Mill Circus south on out	Mill Circus south on	out	0.5 3.5 0.5	1743	-958.75	0	90	0	0	0	10
+Mill Circus south, section 1	Mill Lane in	Mill Lane	in	0.5 3.5 0.5	1703	-973.25	0	360	0	0	0	0
+Mill Circus south, section 1	Mill Lane out	Mill Lane	out	0.5 3.5 0.5	1697	-973.25	0	180	0	0	0	10
+Mill Circus south, section 1	Mill Circus south off in	Mill Circus south off	in	0.5 3.5 0.5	1657	-958.75	0	450	0	0	0	10
+Mill End, section 1	Mill Lane in	Mill Lane	in	0.5 3.5 0.5	1697	-1062.5	0	180	0	0	0	0
+Mill End, section 1	Mill Lane out	Mill Lane	out	0.5 3.5 0.5	1703	-1062.5	0	0	0	0	0	10
+Mill End, section 1	Mill Loop, its other end in	Mill Loop, its other end	in	0.5 3.5 0.5	1714.758	-1102.8079	0	333.4349488	0	0	0	0
+Mill End, section 1	Mill Loop, its other end out	Mill Loop, its other end	out	0.5 3.5 0.5	1709.3915	-1105.4912	0	153.4349488	0	0	0	6
+Mill End, section 1	Mill Loop, its one end in	Mill Loop, its one end	in	0.5 3.5 0.5	1690.6085	-1105.4912	0	26.5650512	0	0	0	0
+Mill End, section 1	Mill Loop, its one end out	Mill Loop, its one end	out	0.5 3.5 0.5	1685.242	-1102.8079	0	-153.4349488	0	0	0	10
+East Gate, section 1	East Lane, its one end in	East Lane, its one end	in	0.5 3.5 0.5	3719.6557	16.9633	0	235.8403055	0	0	0	0
+East Gate, section 1	East Lane, its one end out	East Lane, its one end	out	0.5 3.5 0.5	3723.0247	11.9984	0	55.8403055	0	0	0	10
+East Gate, section 1	East Lane, its other end in	East Lane, its other end	in	0.5 3.5 0.5	3723.0247	-11.9984	0	304.1596945	0	0	0	0
+East Gate, section 1	East Lane, its other end out	East Lane, its other end	out	0.5 3.5 0.5	3719.6557	-16.9633	0	124.1596945	0	0	0	10
+East Gate, section 1	Station Avenue East in	Station Avenue East	in	0.5 3.5 3.5 0.5	3682.5	-1.5	0	90	0	0	0	0
+East Gate, section 1	Station Avenue East out	Station Avenue East	out	0.5 3.5 3.5 0.5	3682.5	1.5	0	-90	0	0	0	10
+South-West Gate, section 1	Gate Road in	Gate Road	in	0.5 3.5 3.5 0.5	-281.6553	-372.2071	0	216.8698976	0	0	0	0
+South-West Gate, section 1	Gate Road out	Gate Road	out	0.5 3.5 3.5 0.5	-278.4553	-374.6071	0	36.8698976	0	0	0	0
+South-West Gate, section 1	South-West Radial in	South-West Radial	in	0.5 3.5 3.5 3.5 0.5	-312.0208	-416.2635	0	45	0	0	0	0
+South-West Gate, section 1	South-West Radial out	South-West Radial	out	0.5 3.5 3.5 3.5 0.5	-316.2635	-412.0208	0	-135	0	0	0	10
+South-West End, section 1	South-West Radial in	South-West Radial	in	0.5 3.5 3.5 3.5 0.5	-5057.747	-5153.5043	0	225	0	0	0	0
+South-West End, section 1	South-West Radial out	South-West Radial	out	0.5 3.5 3.5 3.5 0.5	-5053.5043	-5157.747	0	45	0	0	0	10
+South-West End, section 1	South-West Lane, its one end in	South-West Lane, its one end	in	0.5 3.5 0.5	-5072.7336	-5197.7757	0	14.7435628	0	0	0	0
+South-West End, section 1	South-West Lane, its one end out	South-West Lane, its one end	out	0.5 3.5 0.5	-5078.536	-5196.2488	0	-165.2564372	0	0	0	10
+South-West End, section 1	South-West Lane, its other end in	South-West Lane, its other end	in	0.5 3.5 0.5	-5096.2488	-5178.536	0	75.2564372	0	0	0	0
+South-West End, section 1	South-West Lane, its other end out	South-West Lane, its other end	out	0.5 3.5 0.5	-5097.7757	-5172.7336	0	-104.7435628	0	0	0	10
+North-East Gate, section 1	Far Road in	Far Road	in	0.5 3.5 3.5 0.5	2498.5	944.4914	0	180	0	0	0	0
+North-East Gate, section 1	Far Road out	Far Road	out	0.5 3.5 3.5 0.5	2501.5	944.4914	0	0	0	0	0	6
+North-East Gate, section 1	North-East Radial in	North-East Radial	in	0.5 3.5 3.5 3.5 0.5	2527.8744	932.117	0	225	0	0	0	0
+North-East Gate, section 1	North-East Radial out	North-East Radial	out	0.5 3.5 3.5 3.5 0.5	2532.117	927.8744	0	45	0	0	0	10
+North-East Gate, section 1	Terminus Way in	Terminus Way	in	0.5 3.5 3.5 0.5	2501.5	875.5	0	360	0	0	0	0
+North-East Gate, section 1	Terminus Way out	Terminus Way	out	0.5 3.5 3.5 0.5	2498.5	875.5	0	180	0	0	0	0
+North-East End, section 1	North-East Lane, its one end in	North-East Lane, its one end	in	0.5 3.5 0.5	7272.7336	5697.7757	0	194.7435628	0	0	0	0
+North-East End, section 1	North-East Lane, its one end out	North-East Lane, its one end	out	0.5 3.5 0.5	7278.536	5696.2488	0	14.7435628	0	0	0	10
+North-East End, section 1	North-East Lane, its other end in	North-East Lane, its other end	in	0.5 3.5 0.5	7296.2488	5678.536	0	255.2564372	0	0	0	0
+North-East End, section 1	North-East Lane, its other end out	North-East Lane, its other end	out	0.5 3.5 0.5	7297.7757	5672.7336	0	75.2564372	0	0	0	10
+North-East End, section 1	North-East Radial in	North-East Radial	in	0.5 3.5 3.5 3.5 0.5	7257.747	5653.5043	0	45	0	0	0	0
+North-East End, section 1	North-East Radial out	North-East Radial	out	0.5 3.5 3.5 3.5 0.5	7253.5043	5657.747	0	-135	0	0	0	10
+North-West End, section 1	Diagonal in	Diagonal	in	0.5 3.5 3.5 3.5 0.5	-5583.9359	3479.7941	0	295.7674864	0	0	0	0
+North-West End, section 1	Diagonal out	Diagonal	out	0.5 3.5 3.5 3.5 0.5	-5586.5443	3474.3907	0	115.7674864	0	0	0	10
+North-West End, section 1	North-West Lane, its one end in	North-West Lane, its one end	in	0.5 3.5 0.5	-5635.3559	3489.8071	0	103.4101628	0	0	0	0
+North-West End, section 1	North-West Lane, its one end out	North-West Lane, its one end	out	0.5 3.5 0.5	-5633.9644	3495.6435	0	-76.5898372	0	0	0	10
+North-West End, section 1	North-West Lane, its other end in	North-West Lane, its other end	in	0.5 3.5 0.5	-5612.2189	3512.7125	0	163.8797891	0	0	0	0
+North-West End, section 1	North-West Lane, its other end out	North-West Lane, its other end	out	0.5 3.5 0.5	-5606.4548	3514.3784	0	-16.1202109	0	0	0	10
+South-East End, section 1	South-East Lane, its one end in	South-East Lane, its one end	in	0.5 3.5 0.5	7835.3559	-2989.8071	0	283.4101628	0	0	0	0
+South-East End, section 1	South-East Lane, its one end out	South-East Lane, its one end	out	0.5 3.5 0.5	7833.9644	-2995.6435	0	103.4101628	0	0	0	10
+South-East End, section 1	South-East Lane, its other end in	South-East Lane, its other end	in	0.5 3.5 0.5	7812.2189	-3012.7125	0	343.8797891	0	0	0	0
+South-East End, section 1	South-East Lane, its other end out	South-East Lane, its other end	out	0.5 3.5 0.5	7806.4548	-3014.3784	0	163.8797891	0	0	0	10
+South-East End, section 1	Diagonal in	Diagonal	in	0.5 3.5 3.5 3.5 0.5	7783.9359	-2979.7941	0	115.7674864	0	0	0	0
+South-East End, section 1	Diagonal out	Diagonal	out	0.5 3.5 3.5 3.5 0.5	7786.5443	-2974.3907	0	-64.2325136	0	0	0	10
+
+= roads that lead through junctions
+junction	comes	goes
+Rose Circle, Park Lane, section 1	the way round in	the way round out
+Rose Circle, Rose Street, section 1	the way round in	the way round out
+Rose Circle, Terminus Road, section 1	the way round in	the way round out
+Rose Circle, Rose Road, section 1	the way round in	the way round out

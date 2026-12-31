@@ -13,29 +13,42 @@ import melons.innocent.road.sections.Routes;
  */
 final class Onward {
 
+    /** A way on, and the step of the way there was that it has come as far as, or is next after. */
+    record On(MapWorks.Course course, int gone) {
+    }
+
+    private final MapWorks map;
     private final MapWorks.Course way;
     private final Routes routes;
 
     Onward(final MapWorks map, final MapWorks.Course way) {
+        this.map = map;
         this.way = way;
         this.routes = new Routes(map);
     }
 
-    /** How far on along the way {@code spot} is, that has come as far as its {@code gone}th step: no less than that. */
-    int come(final Spot spot, final int gone) {
-        for (int k = gone; k < way.steps().size(); k++) {
-            if (same(way.steps().get(k), spot)) {
+    /**
+     * How far on along the way {@code spot} is, that had come as far as its {@code gone}th step and has gone
+     * {@code far} centimetres since: no less than that, and no further than it can have come. A way may go over a
+     * section again, long after.
+     */
+    int come(final Spot spot, final int gone, final double far) {
+        double between = 0;
+        for (int k = gone; k < way.steps().size() && between <= far; k++) {
+            final MapWorks.Course.Step step = way.steps().get(k);
+            if (same(step, spot)) {
                 return k;
             }
+            between += k == gone ? 0 : map.works().get(step.section()).length(step.comes(), step.goes());
         }
         return gone;
     }
 
     /** The way on from {@code spot}, come as far as that; nothing, where there is none. */
-    Optional<MapWorks.Course> from(final Spot spot, final int gone) {
+    Optional<On> from(final Spot spot, final int gone) {
         final List<MapWorks.Course.Step> steps = way.steps();
         if (same(steps.get(gone), spot)) {
-            return Optional.of(new MapWorks.Course(steps.subList(gone, steps.size())));
+            return Optional.of(new On(new MapWorks.Course(steps.subList(gone, steps.size())), gone));
         }
         final Routes.Place here = new Routes.Place(spot.section(), spot.way().comes(), Optional.of(spot.way().goes()),
                 spot.along());
@@ -48,7 +61,7 @@ final class Onward {
                 legs.subList(0, legs.size() - 1).forEach(leg -> on.add(new MapWorks.Course.Step(leg.section(), leg
                         .comes(), leg.goes())));
                 on.addAll(steps.subList(k, steps.size()));
-                return Optional.of(new MapWorks.Course(on));
+                return Optional.of(new On(new MapWorks.Course(on), k - 1));
             }
         }
         return Optional.empty();

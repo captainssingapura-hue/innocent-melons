@@ -56,6 +56,23 @@ public final class PlainWorks implements Lengthwise {
         return top.length();
     }
 
+    /**
+     * How long the leaning over is that it is a part of, from where that begins to where it has come to rest: as long
+     * as itself, unless it begins or ends in the middle of one. Of one that changes the one way from end to end.
+     */
+    double leaning() {
+        final Run run = new Going(spec.from(), spec.line(), spec.along()).run(0, length());
+        if (run.going() == 0 && run.ending() == 0) {
+            return length();
+        }
+        // how fast its fall changes is a square of how far along it is, and nothing where the leaning begins and ends
+        final double more = 6 * (run.fall().percent() - spec.from().fall().percent()) / length();
+        final double square = 3 * (run.going() + run.ending()) - more;
+        final double single = more - 4 * run.going() - 2 * run.ending();
+        final double under = single * single - 4 * square * run.going();
+        return square == 0 || under < 0 ? length() : Math.max(length(), length() * Math.sqrt(under) / Math.abs(square));
+    }
+
     /** Whether it goes round so far that it may come over itself. */
     boolean round() {
         return top.round();

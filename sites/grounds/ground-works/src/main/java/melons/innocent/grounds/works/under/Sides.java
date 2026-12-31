@@ -13,6 +13,7 @@ import java.util.List;
 public record Sides(List<At> all) implements Scalar {
 
     private static final double METRE = 100;
+    private static final double HAIR = 1e-9;
 
     /**
      * How it goes.
@@ -26,6 +27,10 @@ public record Sides(List<At> all) implements Scalar {
             if (!(steep > 0 && out > 0)) {
                 throw new IllegalArgumentException("a side goes out, and up or down");
             }
+        }
+
+        private boolean near(final Side other) {
+            return Math.abs(steep - other.steep) < HAIR && Math.abs(out - other.out) < HAIR;
         }
 
         private Side toward(final Side other, final double share) {
@@ -59,6 +64,35 @@ public record Sides(List<At> all) implements Scalar {
             }
         }
         return new Sides(kept.size() == 2 && alike(kept.getFirst(), kept.getLast()) ? kept.subList(0, 1) : kept);
+    }
+
+    /** The same, told at as few places as say it: at none that it goes over evenly past, from the one to the other. */
+    public Sides fewer() {
+        final List<At> kept = new ArrayList<>(List.of(all.getFirst()));
+        int from = 0;
+        while (from + 1 < all.size()) {
+            int to = all.size() - 1;
+            while (to > from + 1 && !spans(from, to)) {
+                to--;
+            }
+            kept.add(all.get(to));
+            from = to;
+        }
+        return new Sides(kept.size() == 2 && alike(kept.getFirst(), kept.getLast()) ? kept.subList(0, 1) : kept);
+    }
+
+    /** Whether it goes over evenly from the one place it is told at to the other. */
+    private boolean spans(final int from, final int to) {
+        final At one = all.get(from);
+        final At other = all.get(to);
+        for (final At here : all.subList(from + 1, to)) {
+            final double share = (here.along() - one.along()) / (other.along() - one.along());
+            if (!(one.dug().toward(other.dug(), share).near(here.dug()) && one.banked().toward(other.banked(), share)
+                    .near(here.banked()))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private boolean alike(final At one, final At other) {
