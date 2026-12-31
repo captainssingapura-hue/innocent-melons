@@ -32,7 +32,9 @@ public final class PoolsDrawn implements AutoCloseable {
     private final List<Drawn> drawn = new ArrayList<>();
     private final Looks looks;
 
-    public PoolsDrawn(final Card card, final Laid laid, final Relief land) {
+    public PoolsDrawn(final Card card, final Laid plain, final Relief land) {
+        // water reads what is behind it, where a frame keeps that: its bed, and whatever stands in it
+        final Laid laid = plain.reading(true);
         this.looks = new Looks(card, laid);
         for (final Still.Lying water : new Still(land).waters()) {
             final Whole.Piece piece = new Whole.Piece(looks.of(new Surfaced().of(new Materials.LakeWater())), new Vec3(

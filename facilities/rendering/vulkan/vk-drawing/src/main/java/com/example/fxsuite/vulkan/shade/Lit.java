@@ -8,6 +8,7 @@ import com.example.fxsuite.vulkan.term.Direction;
 import com.example.fxsuite.vulkan.term.Flakes;
 import com.example.fxsuite.vulkan.term.Given;
 import com.example.fxsuite.vulkan.term.Point;
+import com.example.fxsuite.vulkan.term.Beyond;
 import com.example.fxsuite.vulkan.term.Real;
 import com.example.fxsuite.vulkan.term.Seen;
 import com.example.fxsuite.vulkan.term.Sample;
@@ -32,6 +33,10 @@ public record Lit(Layout passed, Layout frame, String held) {
     private static final String FACES = "faces";
     private static final String FACED = "faced";
     private static final String FROM = "from";
+    /** How far aside a surface that bends what is behind it reads, of the picture, where it faces level. */
+    private static final double BENT = 0.06;
+    /** How deep, centimetres, what is behind must lie for all of that bending. */
+    private static final double SHALLOW = 60;
     private static final String SUN_TOWARDS = "sunTowards";
     private static final String SUN = "sun";
     private static final String AMBIENT = "ambient";
@@ -89,6 +94,21 @@ public record Lit(Layout passed, Layout frame, String held) {
     }
 
     /**
+     * How bright the sun's glint on {@code surface} is at a point, where brightness is true: the light that is sent
+     * on from its very top and never goes under it, so is not spread with the rest where light spreads under it.
+     */
+    public Real gleams(final Surface surface) {
+        final Direction faces = new Direction(new Given(faces(surface), 3)).unit();
+        final Direction toSun = new Direction(new Given(held + "." + SUN_TOWARDS, 3)).unit().negated();
+        final Real falls = faces.dot(toSun).most(new Real(0));
+        final Direction toEye = new Point(new Given(FROM, 3)).back();
+        final Real glint = faces.mirrored(toSun).dot(toEye).most(new Real(0)).raised(surface.tightness())
+                .times(falls.times(SHARPLY).least(new Real(1))).times(new Real(new Given(SUNLIT, 1)));
+        return said(surface.shine(), surface, true).lit(new Colour(new Given(held + "." + SUN, 3))).scaled(glint)
+                .evened();
+    }
+
+    /**
      * {@code surface} lit: its colours as they are said, its glow as said; or, {@code truly}, its colours as the
      * shares of light they stand for ({@link #said}) and its glow as bright as it says.
      */
@@ -119,6 +139,9 @@ public record Lit(Layout passed, Layout frame, String held) {
                 .plus(said(surface.shine(), surface, truly).lit(sun).scaled(glint))
                 .plus(glowing(surface, truly)).plus(mirrored.lit(around));
         final Real sunward = falls.times(SHARPLY).least(new Real(1)).times(reaches);
+        if (surface.bends()) {
+            return whole.plus(shown(surface, faces, toEye));
+        }
         return surface.flakes().map(flakes -> whole.plus(said(flakes.colour(), surface, truly).lit(sun)
                 .scaled(shining(flakes, faces, toSun, toEye, sunward)))).orElse(whole);
     }
@@ -201,7 +224,29 @@ public record Lit(Layout passed, Layout frame, String held) {
         if (surface.haze()) {
             return hazed(surface, faces.dot(toEye).most(new Real(0)));
         }
+        final Real hidden = hidden(surface, faces, toEye);
+        // a surface that shows what is behind it by reading it hides all of what it is laid over
+        return surface.bends() ? hidden.mixed(new Real(1), new Beyond().kept()) : hidden;
+    }
+
+    /** How much of what is behind a pane it hides, the pane facing {@code faces} and seen from {@code toEye}. */
+    private Real hidden(final Surface surface, final Direction faces, final Direction toEye) {
         return new Real(1).less(new Real(1).less(mirrored(surface, faces, toEye).evened()).times(through(surface)));
+    }
+
+    /**
+     * What is behind {@code surface} where it is read: aside of the pixel as the surface faces away from straight
+     * up, so what is seen through it is bent; and not aside at all where what would be read lies nearer than the
+     * surface, or the surface is shallow, so nothing before it is drawn into it.
+     */
+    private Beyond bent(final Surface surface) {
+        return new Beyond().bent(new Direction(new Given(faces(surface), 3)).unit(), BENT, SHALLOW);
+    }
+
+    /** What shows through {@code surface} of what is behind it, read from the frame: nothing where none is kept. */
+    private Colour shown(final Surface surface, final Direction faces, final Direction toEye) {
+        return bent(surface).colour().scaled(new Real(1).less(hidden(surface, faces, toEye))
+                .times(new Beyond().kept()));
     }
 
     /**
@@ -214,7 +259,10 @@ public record Lit(Layout passed, Layout frame, String held) {
         if (!(surface.sinks() > 0)) {
             return new Real(surface.through());
         }
-        final Real deep = new Seen().at().along().most(new Real(0));
+        final Real told = new Seen().at().along().most(new Real(0));
+        // as deep as what is truly behind it lies, where the frame keeps that
+        final Real deep = surface.bends() ? told.mixed(bent(surface).deep().most(new Real(0)), new Beyond().kept())
+                : told;
         return deep.over(SLOWLY * surface.sinks()).plus(new Real(1)).raised(-SLOWLY).times(surface.through());
     }
 

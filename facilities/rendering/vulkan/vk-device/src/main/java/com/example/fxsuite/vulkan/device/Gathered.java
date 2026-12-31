@@ -8,6 +8,7 @@ import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The things of a frame as they are gathered to be kept for rays: each a mesh and where it stands, taken from what
@@ -31,7 +32,8 @@ final class Gathered {
     /** The most a thing's first group may be: twenty-four bits. */
     private static final int MOST = (1 << 24) - 1;
 
-    private record Stood(long kept, float[] placed, int first) {
+    /** Some things written out as Vulkan reads them, one after another: {@code count} of them. */
+    private record Run(ByteBuffer written, int count) {
     }
 
     /** Three colours, each from nothing to one, kept to eight bits each in twenty-four: red highest. */
@@ -43,7 +45,8 @@ final class Gathered {
         }
     }
 
-    private final List<Stood> all = new ArrayList<>();
+    private final List<Run> all = new ArrayList<>();
+    private int count;
     private int[] table = new int[64];
     private int filled;
 
@@ -55,6 +58,15 @@ final class Gathered {
      */
     void stood(final Laid laid, final Sent mesh, final Filling placed, final List<double[]> copies,
                final List<Answered> groups) {
+        stood(laid, mesh, placed, copies, groups, Optional.empty());
+    }
+
+    /**
+     * The same, {@code whole} being the copies those are all of, if they are: which keeps what they are written as
+     * from one gathering to the next, for as long as neither it nor where the whole stands is another.
+     */
+    void stood(final Laid laid, final Sent mesh, final Filling placed, final List<double[]> copies,
+               final List<Answered> groups, final Optional<Copies> kept) {
         if (!placed.layout().equals(laid.draw())) {
             throw new IllegalArgumentException("a thing is told what is laid out as " + laid.draw() + ", not as "
                     + placed.layout());
@@ -76,20 +88,28 @@ final class Gathered {
             final ByteBuffer bytes = told.filled();
             added(tinted(group.drawing().answers(), bytes, at), tinted(group.drawing().glows(), bytes, at));
         }
-        final long kept = solid.address();
+        final long where = solid.address();
+        all.add(new Run(kept.map(copied -> copied.written(whole, where, first, () -> written(whole, copies, where,
+                first))).orElseGet(() -> written(whole, copies, where, first)), copies.size()));
+        count += copies.size();
+    }
+
+    /** Each of {@code copies} written out as Vulkan reads a thing, standing where {@code whole} takes its copy. */
+    private ByteBuffer written(final double[] whole, final List<double[]> copies, final long kept, final int first) {
+        final ByteBuffer bytes = ByteBuffer.allocate(EACH * copies.size()).order(ByteOrder.LITTLE_ENDIAN);
         for (final double[] each : copies) {
-            final float[] rows = new float[ROWS * ACROSS];
             for (int row = 0; row < ROWS; row++) {
                 for (int across = 0; across < ACROSS; across++) {
                     double sum = 0;
                     for (int k = 0; k < ACROSS; k++) {
                         sum += whole[row * ACROSS + k] * each[k * ACROSS + across];
                     }
-                    rows[row * ACROSS + across] = (float) sum;
+                    bytes.putFloat((float) sum);
                 }
             }
-            all.add(new Stood(kept, rows, first));
+            bytes.putInt(ANY_RAY | first).putInt(EITHER_SIDE).putLong(kept);
         }
+        return bytes.rewind();
     }
 
     /** A group's colour and glow added to the table. */
@@ -117,7 +137,7 @@ final class Gathered {
 
     /** How many things were gathered. */
     int count() {
-        return all.size();
+        return count;
     }
 
     /** How many groups the table holds. */
@@ -131,11 +151,8 @@ final class Gathered {
      */
     ByteBuffer written(final int most) {
         final ByteBuffer bytes = ByteBuffer.allocate(EACH * most).order(ByteOrder.LITTLE_ENDIAN);
-        for (final Stood one : all) {
-            for (final float number : one.placed()) {
-                bytes.putFloat(number);
-            }
-            bytes.putInt(ANY_RAY | one.first()).putInt(EITHER_SIDE).putLong(one.kept());
+        for (final Run run : all) {
+            bytes.put(run.written().duplicate().rewind());
         }
         return bytes.rewind();
     }

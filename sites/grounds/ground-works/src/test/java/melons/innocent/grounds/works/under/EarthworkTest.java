@@ -151,6 +151,7 @@ class EarthworkTest {
         final Grounds grounds = new GroundBlocks(land, Map.of("it", takes.from(new Spot(0, DATUM, 0).minus(bed.left()
                 .getFirst())))).grounds();
         int bare = 0;
+        int sides = 0;
         for (double x = -900; x <= 1_900; x += 50) {
             for (double z = -900; z <= 1_700; z += 50) {
                 final double natural = land.natural(x, z);
@@ -159,14 +160,20 @@ class EarthworkTest {
                 // its sides go up as much as out, for three metres, and down two for three out, for six
                 final double dug = 5_030 + Math.max(0, off);
                 final double banked = 5_030 - 0.667 * Math.max(0, off);
-                if (off <= 0 || natural > dug + 30 && off < 299 || natural < banked - 30 && off < 599) {
+                if (off <= 0) {
                     assertTrue(whose.filter(one -> one.left().under() <= one.left().up()).isPresent(), x + ", " + z);
                     bare++;
+                } else if (natural > dug + 30 && off < 299 || natural < banked - 30 && off < 599) {
+                    // something low may grow on a side, which goes as steep as it does
+                    assertTrue(whose.filter(one -> one.left().under() > one.left().up() && !one.left().woods() && one
+                            .left().leans().isPresent()).isPresent(), x + ", " + z);
+                    sides++;
                 } else if (natural < dug - 60 && natural > banked + 60) {
                     assertEquals(Optional.empty(), whose, x + ", " + z);
                 }
             }
         }
-        assertTrue(bare > 23 * 19, "more than its surface alone");
+        assertEquals(23 * 19, bare, "its surface alone");
+        assertTrue(sides > 100, "and its sides: " + sides);
     }
 }

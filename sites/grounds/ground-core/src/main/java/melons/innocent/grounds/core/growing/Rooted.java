@@ -8,16 +8,14 @@ import java.util.Optional;
 
 /**
  * What grows on a block's ground: of all that would grow there, whatever has its foot on ground that is the block's and
- * finds what it needs in what that leaves it. It stands on the block's ground, as high as that is. What grows low comes
- * in patches metres wide, and a patch that reaches over ground where it could not grow is not there either.
+ * finds what it needs in what that leaves it. It stands on the block's ground, as high as that is and as it leans. What
+ * grows low comes in patches metres wide. One that reaches over ground where it could not grow, or off the slope it
+ * lies on, is not there; of what nobody has planted there are smaller ones in its place, each where it can be.
  *
  * @param wild what would grow there
  * @param its  the ground that is the block's
  */
 record Rooted(Wild wild, Its its) implements Grows {
-
-    /** At how many spots across a patch, and along it, it is looked at what is there: its two edges and its middle. */
-    private static final int EACH_WAY = 3;
 
     @Override
     public double over(final double across, final double along) {
@@ -32,21 +30,9 @@ record Rooted(Wild wild, Its its) implements Grows {
 
     @Override
     public List<Grown> low(final double across, final double along, final double reach) {
-        return rooted(wild.low(across, along, reach)).stream().filter(this::spreads).toList();
-    }
-
-    /** Whether a patch may grow at its corners and its edges' middles too, whoever has the ground there. */
-    private boolean spreads(final Grown patch) {
-        final double aside = patch.sort().aside() * patch.sized();
-        for (int spot = 0; spot < EACH_WAY * EACH_WAY; spot++) {
-            final double across = patch.foot().across() + (spot % EACH_WAY - 1) * aside;
-            final double along = patch.foot().along() + (spot / EACH_WAY - 1) * aside;
-            if (its.grounds().at(across, along, wild.land().natural(across, along)).filter(owned -> !owned.left().lets(
-                    patch)).isPresent()) {
-                return false;
-            }
-        }
-        return true;
+        return wild.low(across, along, reach).stream().flatMap(patch -> new Patches(wild.land(), its.grounds()).of(
+                patch).stream()).filter(patch -> left(patch.foot().across(), patch.foot().along()).isPresent())
+                .toList();
     }
 
     private Optional<Left> left(final double across, final double along) {

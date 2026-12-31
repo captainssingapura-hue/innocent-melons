@@ -124,6 +124,11 @@ record Picturing(Staged staged, Skies skies, Asked asked, Laid laid, double shad
         final Light lit = taking.lit().apply(time.light());
         final Framed framed = new Framed(laid, camera, lit).mirroring(asked.mirrored()).brightened(asked.brightness()
                 .truly()).lamped(staged.lamps().lamped(asked, taking.time(), taking.times()));
+        if (asked.spread()) {
+            staged.developing().spreading(camera, target.height());
+        } else {
+            staged.developing().unspread();
+        }
         final Function<List<Courier.Placed>, Consumer<Pass>> stood = figures -> pass -> {
             staged.place().drawn(pass, camera);
             staged.cast().figure(pass, figures, camera);

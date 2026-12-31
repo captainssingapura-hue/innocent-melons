@@ -53,6 +53,8 @@ public final class Pass {
     /** How many times as wide as it is tall the picture is, where it draws what the frame's camera sees. */
     private final Optional<Double> aspect;
     private Behind behind = (least, most) -> false;
+    /** What parts the frame for a look that reads what is behind it, drawing having ended; until it has. */
+    private Optional<Runnable> parting = Optional.empty();
 
     /**
      * What draws on depths alone, as the sun or whatever else sees them, everything drawn with {@code instead}, told
@@ -128,6 +130,23 @@ public final class Pass {
         draw(drawing, mesh, part, placed, Optional.of(copies));
     }
 
+    /** The frame parted, if it is to be and has not been: what is drawn so far kept apart, and drawing gone on. */
+    private void parted() {
+        if (parting.isPresent()) {
+            vkCmdEndRendering(commands);
+            parting.get().run();
+            parting = Optional.empty();
+            drawn = null;
+            meshed = null;
+            copied = null;
+        }
+    }
+
+    /** The frame parted by {@code how} the first time a look that reads what is behind it is drawn with. */
+    void parting(final Runnable how) {
+        parting = Optional.of(how);
+    }
+
     private Part whole(final Sent mesh) {
         return new Part(0, mesh.count());
     }
@@ -148,7 +167,7 @@ public final class Pass {
         if (gathered.isPresent()) {
             if (copies.stands() && mesh.solid().isPresent()) {
                 gathered.get().stood(drawing.laid(), mesh, placed, copies.rows(), Collections.nCopies(mesh.groups(),
-                        new Answered(drawing, placed)));
+                        new Answered(drawing, placed)), Optional.of(copies));
             }
             return;
         }
@@ -165,6 +184,9 @@ public final class Pass {
         if (!placed.layout().equals(with.laid().draw())) {
             throw new IllegalArgumentException("the look is told what is laid out as " + with.laid().draw()
                     + ", not as " + placed.layout());
+        }
+        if (with.laid().beyond()) {
+            parted();
         }
         if (told.add(with)) {
             with.told(frame, read);
@@ -281,6 +303,7 @@ public final class Pass {
         vkCmdEndRendering(commands);
         bringing.get().run();
         bringing = Optional.empty();
+        parting = Optional.empty();
         paper = Paper.COLOUR;
         mixing = false;
         drawn = null;

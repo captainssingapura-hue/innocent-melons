@@ -336,9 +336,8 @@ public final class Flown implements Roaming {
         if (self().isPresent() && grounding.reposed().isEmpty()) {
             return figure.get().eyes(flier(blend, true));
         }
-        final BotEyes looking = new BotEyes(bot, HEAD);
-        return steady ? looking.steady(shown(blend), scale)
-                : looking.glowing(figures(blend)).orElseGet(() -> head(blend));
+        return steady ? new BotEyes(bot, HEAD).steady(shown(blend), scale)
+                : new BotEyes(bot, HEAD).glowing(figures(blend)).orElseGet(() -> head(blend));
     }
 
     /** The figure as one that draws itself is told it, {@code blend} of the way between its last two steps. */
@@ -361,6 +360,12 @@ public final class Flown implements Roaming {
         if (self().isPresent() && grounding.drawn(blend, false).isEmpty()) {
             figure.get().drawn(pass, camera, flier(blend, own && !outside && !pass.gathers()));
         }
+    }
+
+    /** Its own figure, where it draws itself, made ready on the card for the next picture, as it now is. */
+    @Override
+    public void readied() {
+        self().ifPresent(drawing -> drawing.readied(flier(1, own)));
     }
 
     @Override

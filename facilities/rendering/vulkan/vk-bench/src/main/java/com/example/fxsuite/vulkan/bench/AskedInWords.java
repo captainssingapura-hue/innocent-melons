@@ -29,6 +29,7 @@ public record AskedInWords(Asked asked) {
         asked.quickened(number("bench.sky.speed", asked.quickened()));
         asked.shadowing(System.getProperty("bench.shadows.mode", ""));
         asked.mirrored(is("bench.mirrors", true));
+        asked.spread(is("bench.bright.skin", true));
         asked.lighting(System.getProperty("bench.lights", lights));
         asked.brightness(new Asked.Brightness(true, is("bench.bright", true), number("bench.bright.stops", 0), number(
                 "bench.bright.glow", GLOW), is("bench.bright.follows", true)));
@@ -50,6 +51,7 @@ public record AskedInWords(Asked asked) {
         options.put("bench.sky.speed", String.valueOf(asked.quickened()));
         options.put("bench.shadows.mode", asked.shadowing().name());
         options.put("bench.mirrors", String.valueOf(asked.mirrored()));
+        options.put("bench.bright.skin", String.valueOf(asked.spread()));
         options.put("bench.lights", asked.lighting().name());
         options.put("bench.bright", String.valueOf(bright.truly()));
         options.put("bench.bright.stops", String.valueOf(bright.stops()));

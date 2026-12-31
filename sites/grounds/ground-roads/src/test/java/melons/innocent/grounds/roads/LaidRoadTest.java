@@ -133,7 +133,8 @@ class LaidRoadTest {
     @Test
     void ofItsEarthOnlyWhatIsAboveTheLandIsSeen() {
         final Stretch road = road(work).on(land);
-        final List<Patch> seen = road.banked().faces().sheets().getFirst().patches();
+        final List<Patch> seen = road.banked().faces().sheets().stream().flatMap(sheet -> sheet.patches().stream())
+                .toList();
         assertFalse(seen.isEmpty());
         for (final Patch patch : seen) {
             for (final Spot own : patch.corners()) {

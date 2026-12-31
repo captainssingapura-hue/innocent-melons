@@ -42,6 +42,8 @@ public final class Drawing implements AutoCloseable {
     private Optional<Asked> asked = Optional.empty();
     /** The lights it is set to be lit by, as the card keeps them, once it has been set to any. */
     private Optional<Bytes> lamped = Optional.empty();
+    /** What of a frame was drawn before it that it is set to read, for a look that reads what is behind it. */
+    private Optional<Past> behind = Optional.empty();
     /** The list of pictures, for a look that reads any. */
     private final Optional<Listing> listing;
 
@@ -166,6 +168,11 @@ public final class Drawing implements AutoCloseable {
         if (laid.rays() && stood.isPresent() && !stood.equals(asked)) {
             described.asked(bound, stood.get().structure(), stood.get().answers());
             asked = stood;
+        }
+        final Optional<Past> past = read.map(Read::past);
+        if (laid.beyond() && past.isPresent() && !past.equals(behind)) {
+            described.behind(bound, past.get());
+            behind = past;
         }
         final Optional<Bytes> lamps = read.map(those -> those.lamps().bytes());
         if (lamps.isPresent() && !lamps.equals(lamped)) {

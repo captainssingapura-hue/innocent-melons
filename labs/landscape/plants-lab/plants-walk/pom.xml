@@ -46,6 +46,10 @@
             <artifactId>plants-tree</artifactId>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.plants</groupId>
+            <artifactId>plants-leaf</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-drawing</artifactId>
         </dependency>

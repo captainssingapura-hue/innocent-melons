@@ -26,7 +26,8 @@ public final class Standard implements Compiler {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             shaderc_compile_options_set_target_env(asked, shaderc_target_env_vulkan, shaderc_env_version_vulkan_1_3);
             shaderc_compile_options_set_optimization_level(asked, shaderc_optimization_level_performance);
-            final int kind = shader.stage() == Stage.VERTEX ? shaderc_vertex_shader : shaderc_fragment_shader;
+            final int kind = shader.stage() == Stage.VERTEX ? shaderc_vertex_shader
+                    : shader.stage() == Stage.COMPUTE ? shaderc_compute_shader : shaderc_fragment_shader;
             final long made = shaderc_compile_into_spv(compiler, code, kind,
                     stack.UTF8(shader.stage().name()), stack.UTF8(BEGINS), asked);
             try {

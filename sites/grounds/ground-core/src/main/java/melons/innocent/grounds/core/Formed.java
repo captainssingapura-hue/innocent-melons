@@ -56,6 +56,16 @@ public record Formed(Strip bed, List<Slant> lefts, List<Slant> rights) {
         return lengths;
     }
 
+    /** All its sides, without the bed: along the left and the right, and at both ends. */
+    public List<Flat> sides() {
+        final List<Flat> sides = new ArrayList<>();
+        side(true).forEach(sides::addAll);
+        side(false).forEach(sides::addAll);
+        sides.addAll(end(true));
+        sides.addAll(end(false));
+        return sides;
+    }
+
     /** One of its sides alone, length by length: the left one, or the right. */
     public List<List<Flat>> side(final boolean left) {
         final List<Spot> along = left ? bed.left() : bed.right();

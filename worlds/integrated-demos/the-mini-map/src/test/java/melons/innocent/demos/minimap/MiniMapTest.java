@@ -151,8 +151,11 @@ class MiniMapTest {
         final List<Grown> seen = opened.composed().blocks().all();
         final Grounds grounds = opened.composed().blocks().grounds();
         assertTrue(grounds.rounds().size() > whole.ground().size(), "the road, the shops, the towers and the pitch");
+        // on what is built only what is low, on the sides of what is dug or banked up, and lying on them
         seen.forEach(one -> assertTrue(grounds.at(one.foot().across(), one.foot().along(), lived.natural(one.foot()
-                .across(), one.foot().along())).isEmpty(), one + " grows on what is built"));
+                .across(), one.foot().along())).map(Grounds.Owned::left).filter(left -> one.sort().tree() || left
+                        .leans().isEmpty() || Math.abs(left.up() - one.foot().up()) > 1e-6).isEmpty(), one
+                                + " grows on what is built"));
         assertTrue(seen.size() > 0.9 * all.size(), "but for that all is as it was: " + seen.size() + " of " + all
                 .size());
         assertEquals(List.of(), lived.heights().orElseThrow().houses(lived::high), "and no stand-in is left");
