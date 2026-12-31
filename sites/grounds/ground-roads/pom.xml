@@ -35,6 +35,12 @@
             <artifactId>road-sections</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- what makes a road's line of what a map has of it -->
+        <dependency>
+            <groupId>melons.innocent.road</groupId>
+            <artifactId>road-tracing</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-onfoot</artifactId>

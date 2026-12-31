@@ -1,5 +1,7 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.leaves.Cover;
+import melons.innocent.grounds.leaves.CoverGrid;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,12 +21,12 @@ class EdgedTest {
     private static final double SQUARE = 1.0 / 12_000;
 
     private final Place place = new Valley().place();
-    private final LandCover seen = new LandCover();
+    private final CoverGrid seen = new LandCover().over(place);
     private final Edged edged = new Edged(place, seen);
 
     @BeforeEach
     void fetched() {
-        Assumptions.assumeTrue(seen.had(place.north(), place.east()), "the cover cache has not the file");
+        Assumptions.assumeTrue(seen.known(), "the cover cache has not the file");
     }
 
     private Cover asMapped(final double across, final double along) {

@@ -1,7 +1,12 @@
 package melons.innocent.demos.silverstone;
 
+import melons.innocent.grounds.leaves.FinerHeights;
+import melons.innocent.grounds.leaves.LandLeaves;
+import melons.innocent.grounds.leaves.NaturalLand;
 import melons.innocent.grounds.real.Covering;
 import melons.innocent.grounds.real.Farming;
+import melons.innocent.grounds.real.Gathering;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.real.Stone;
@@ -9,8 +14,8 @@ import melons.innocent.grounds.real.Woodland;
 
 /**
  * The country round Silverstone in England, 16 km each way: the level top of a low hill, an airfield in its time, with
- * the villages, fields and woods round it. It is the land the racing circuit is to be built on, and no road is on it
- * yet. Its middle is some 900 m north of the circuit's, so that all of it lies north of 52 degrees.
+ * the villages, fields and woods round it. It is the land the racing circuit is built on, and no road is on it
+ * here. Its middle is some 900 m north of the circuit's, so that all of it lies north of 52 degrees.
  */
 public record SilverstoneLand() {
 
@@ -30,11 +35,27 @@ public record SilverstoneLand() {
     }
 
     /**
+     * What its leaves are filled with, out of what was downloaded: all that is known of it, with its country's own
+     * survey of its ground.
+     */
+    public LandLeaves leaves() {
+        return new Gathering(place()).surveyed(FINE).leaves();
+    }
+
+    /**
      * Its land: as it is measured, made smooth between the points, and round the circuit as finely as the country has
      * surveyed it, the banks beside the track and the bed it lies in among it; with no circuit on it yet.
      */
     public RealLand land() {
-        return new RealLand(place(), FINE).refined();
+        return new KeptLand(place()).land(FINE);
+    }
+
+    /**
+     * Its land as it is measured the world over, and made smooth between the points: what anyone may have of it, with
+     * nothing of the country's own survey.
+     */
+    public RealLand measured() {
+        return new RealLand(new KeptLand(place()).leaves().with(new NaturalLand().finer(), new FinerHeights()), FINE);
     }
 
     /** Where a walk of it begins: 120 m over the south end of where the circuit is, facing north along it. */

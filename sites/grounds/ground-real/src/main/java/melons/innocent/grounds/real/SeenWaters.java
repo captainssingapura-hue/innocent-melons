@@ -1,5 +1,7 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.leaves.Cover;
+import melons.innocent.grounds.leaves.CoverGrid;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Still;
 
@@ -20,7 +22,7 @@ import java.util.function.DoubleBinaryOperator;
  * @param place the place
  * @param cover the land-cover map
  */
-record SeenWaters(Place place, LandCover cover) {
+record SeenWaters(Place place, CoverGrid cover) {
 
     /** How large a square of the map is taken to be, in metres. */
     private static final double APART = 10;
@@ -44,7 +46,7 @@ record SeenWaters(Place place, LandCover cover) {
 
     /** The waters, each where {@code high} says the land is, in centimetres from the land's middle and its base. */
     List<Still.Lying> waters(final DoubleBinaryOperator high) {
-        if (!cover.had(place.north(), place.east())) {
+        if (!cover.known()) {
             return List.of();
         }
         final int[] far = shore();

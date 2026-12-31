@@ -42,6 +42,7 @@
         <module>sepang</module>
         <module>silverstone</module>
         <module>the-ski-resort</module>
+        <module>the-leaves</module>
         <!-- A piece of the valley north of that ridge with everything on it: woods, fields, waters, a village. -->
         <module>the-mini-map</module>
         <!-- A walk with a map of its roads beside it; a variant of one of those that has a road: the ridge with that
@@ -53,6 +54,7 @@
         <module>road-rides</module>
         <module>the-ao-tai-ride</module>
         <module>the-test-ride</module>
+        <module>the-silverstone-ride</module>
         <!-- Land made for the off-road engine, driven over. -->
         <module>the-off-road-park</module>
         <module>the-airfield</module>

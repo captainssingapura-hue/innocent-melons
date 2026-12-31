@@ -27,7 +27,7 @@ class BlocksOnTheCardTest {
         final Place place = new Place(known);
         Assumptions.assumeTrue(elevation.has(place.southmost(), place.westmost()) && elevation.has(
                 place.northmost(), place.eastmost()), "the elevation cache has not the files");
-        final RealLand real = new RealLand(place);
+        final RealLand real = new Gathering(place).land(0);
         final double[] summit = real.heights().summit();
         try (Card card = new Card(); LandPlace land = new LandPlace(card, new Laid(), real.land(), Optional.empty(),
                 real.said())) {

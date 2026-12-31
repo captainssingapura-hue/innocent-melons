@@ -46,6 +46,9 @@ public record ForkSection(String name, Kind kind, End from, Run run, Lanes main,
         Objects.requireNonNull(run, "run");
         Objects.requireNonNull(side, "side");
         Objects.requireNonNull(banked, "banked");
+        if (run.going() != 0 || run.ending() != 0) {
+            throw new IllegalArgumentException(name + " begins or ends where its road is still leaning over");
+        }
         if (!(nose > 0) || !Double.isFinite(nose)) {
             throw new IllegalArgumentException(name + "'s roads are some way apart at its nose, not " + nose);
         }

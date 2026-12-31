@@ -3,12 +3,13 @@ package melons.innocent.grounds.stated;
 import com.example.fxsuite.vulkan.device.Card;
 import com.example.fxsuite.vulkan.shade.Laid;
 
-import melons.innocent.grounds.climate.Location;
+import melons.innocent.core.attributes.Source;
+import melons.innocent.grounds.climate.Here;
+import melons.innocent.grounds.climate.Perhaps;
 import melons.innocent.grounds.climate.Working;
 import melons.innocent.grounds.core.Relief;
-import melons.innocent.grounds.real.LandCover;
+import melons.innocent.grounds.leaves.LandLeaves;
 import melons.innocent.grounds.real.Mapped;
-import melons.innocent.grounds.real.MappedWaters;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.works.BaseWalk;
@@ -27,10 +28,9 @@ import java.util.function.Function;
  * @param title   what it is called
  * @param real    the land
  * @param start   where the walk begins
- * @param working what is worked out of the climate there, which knows where climates are had from
  * @param stating what states it, and is told what comes of it
  */
-public record StatedWalk(String title, RealLand real, String start, Working working, Stating stating) {
+public record StatedWalk(String title, RealLand real, String start, Stating stating) {
 
     /** It made ready to go. */
     public Outing outing() {
@@ -47,8 +47,10 @@ public record StatedWalk(String title, RealLand real, String start, Working work
         return opened -> (card, laid) -> new StatedPlace(card, laid, real, opened, natural(), climes(), stating);
     }
 
+    /** What its climate comes to, that being the one its leaves say, wherever they had it from. */
     private Climes climes() {
-        return new Climes(working, new Location(real.place().north(), real.place().east()));
+        final Perhaps climate = real.heights().leaves().climate().climate().map(Perhaps::new).orElseGet(Perhaps::new);
+        return new Climes(new Working(new Here(new Source.Usual(climate))), real.heights().leaves().location());
     }
 
     /** The land as it is of itself. */
@@ -69,16 +71,16 @@ public record StatedWalk(String title, RealLand real, String start, Working work
     }
 
     private Set<Part> offered() {
-        final Place place = real.place();
+        final LandLeaves leaves = real.heights().leaves();
         final Set<Part> offered = EnumSet.noneOf(Part.class);
-        final boolean seen = new LandCover().had(place.north(), place.east());
+        final boolean seen = leaves.cover().known();
         if (seen || !real.lakes().isEmpty() || real.shape().lakes().isPresent()) {
             offered.add(Part.LAKES);
         }
         if (seen) {
             offered.add(Part.HOUSES);
         }
-        if (!new MappedWaters(place).all().isEmpty()) {
+        if (!leaves.running().all().isEmpty()) {
             offered.add(Part.RIVERS);
         }
         if (real.shape().grows() || real.shape().woods().isPresent()) {

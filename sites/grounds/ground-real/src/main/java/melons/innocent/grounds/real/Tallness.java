@@ -10,10 +10,4 @@ interface Tallness {
      * not known. Only ever asked where there are trees.
      */
     OptionalDouble metres(double east, double north);
-
-    /**
-     * Whether it was measured. Only then is it known well enough to take the trees out of the land's heights: a rule's
-     * guess leaves the shape of the land as it is, and with it whatever has been laid on that.
-     */
-    boolean measured();
 }

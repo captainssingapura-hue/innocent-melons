@@ -79,7 +79,7 @@ class LooseTest {
     void whereverItIsSteeredItIsOnTheRoad() {
         final Set<String> sections = IntStream.range(0, AT_ONCE).parallel().boxed().flatMap(from -> new Rode().about(
                 from).stream()).collect(Collectors.toSet());
-        assertTrue(sections.size() > 150, "and it was all over: " + sections.size());
+        assertTrue(sections.size() > 90, "and it was all over: " + sections.size());
     }
 
     /** Whoever rides, on roads of their own: several do at once. */

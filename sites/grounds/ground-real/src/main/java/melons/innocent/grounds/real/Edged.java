@@ -1,5 +1,7 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.leaves.Cover;
+import melons.innocent.grounds.leaves.CoverGrid;
 import java.util.function.IntBinaryOperator;
 
 /**
@@ -12,7 +14,7 @@ import java.util.function.IntBinaryOperator;
  * @param place the place
  * @param seen  the map
  */
-record Edged(Place place, LandCover seen) {
+record Edged(Place place, CoverGrid seen) {
 
     /** How many squares the map has to a degree, each way. */
     private static final double SQUARES = 12_000;

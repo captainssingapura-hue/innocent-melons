@@ -1,5 +1,7 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.leaves.Cover;
+import melons.innocent.grounds.leaves.CoverGrid;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.plants.mocks.Growing;
 import melons.innocent.grounds.core.Grown;
@@ -24,7 +26,7 @@ import java.util.function.DoubleBinaryOperator;
  * @param low   what grows low
  * @param palms where palms are planted, if that is known
  */
-record Fields(Place place, LandCover cover, double base, Optional<Canopy> canopy, LowPlants low,
+record Fields(Place place, CoverGrid cover, double base, Optional<Canopy> canopy, LowPlants low,
               Optional<Plantations> palms) {
 
     /** How high a tree is at least, where a wood is so thin that the map has it lower, in centimetres. */
@@ -46,7 +48,7 @@ record Fields(Place place, LandCover cover, double base, Optional<Canopy> canopy
     }
 
     /** Where nobody knows how high the trees are, and every bed bears what grows low. */
-    Fields(final Place place, final LandCover cover, final double base) {
+    Fields(final Place place, final CoverGrid cover, final double base) {
         this(place, cover, base, Optional.empty(), new LowPlants(place, cover, (across, along, high, upward) -> true,
                 false), Optional.empty());
     }
@@ -92,7 +94,7 @@ record Fields(Place place, LandCover cover, double base, Optional<Canopy> canopy
     private List<Grown> grown(final int west, final int east, final int south, final int north,
                               final DoubleBinaryOperator high, final Wanted wanted) {
         final List<Grown> grown = new ArrayList<>();
-        final boolean mapped = cover.had(place.north(), place.east());
+        final boolean mapped = cover.known();
         for (int row = Math.max(0, south); mapped && row <= Math.min((int) (place.deep() / APART) - 1, north); row++) {
             for (int column = Math.max(0, west); column <= Math.min((int) (place.wide() / APART) - 1, east); column++) {
                 if (wanted != Wanted.LOW) {

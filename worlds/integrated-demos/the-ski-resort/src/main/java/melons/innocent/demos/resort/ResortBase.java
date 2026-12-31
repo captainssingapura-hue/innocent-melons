@@ -1,6 +1,9 @@
 package melons.innocent.demos.resort;
 
+import melons.innocent.grounds.leaves.LandLeaves;
 import melons.innocent.grounds.real.Covering;
+import melons.innocent.grounds.real.Gathering;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.Mapped;
 import melons.innocent.grounds.core.Felled;
 import melons.innocent.grounds.pictures.Open;
@@ -31,9 +34,14 @@ public record ResortBase() {
                 2_600, 2_100));
     }
 
+    /** What its leaves are filled with, out of what was downloaded: all that is known of it. */
+    public LandLeaves leaves() {
+        return new Gathering(place()).leaves();
+    }
+
     /** Its land. */
     public RealLand land() {
-        return new RealLand(place(), List.of(), FINE);
+        return new KeptLand(place()).land(FINE);
     }
 
     /** {@code land} with no tree left on the open ground {@code open} has: its runs cut through its woods. */

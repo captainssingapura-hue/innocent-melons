@@ -41,7 +41,7 @@ public record Mapped(RealLand real) {
             System.setProperty("bench.sky.at", place.north() + "," + place.east());
         }
         return new Base(title, real.said(), real.relief(), kinds, composed, lettings, furniture, new Called(
-                new Matched(place, new Names(place).peaks(), over), 100 * over), below -> new OverTheSea(below, over,
-                Optional.of(place)), start);
+                new Matched(place, real.heights().leaves().peaks().all(), over), 100 * over), below -> new OverTheSea(
+                        below, over, Optional.of(place)), start);
     }
 }

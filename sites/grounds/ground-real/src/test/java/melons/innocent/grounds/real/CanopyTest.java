@@ -1,16 +1,18 @@
 package melons.innocent.grounds.real;
 
+import java.util.Optional;
 import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Woods;
+import melons.innocent.grounds.leaves.Cover;
+import melons.innocent.grounds.leaves.CoverGrid;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -21,12 +23,12 @@ class CanopyTest {
 
     private final Place place = new Place("Mount Tai's south side", 36.235, 117.1, 9_000, 9_000, new Covering(9_999,
             9_999, 9_999));
-    private final LandCover cover = new LandCover();
+    private final CoverGrid cover = new LandCover().over(place);
     private final TreeHeights heights = new TreeHeights();
 
     private Canopy canopy() {
-        assumeTrue(cover.had(place.north(), place.east()) && heights.had(place), "the maps are not in the cache");
-        return new Canopy(place, cover, new MappedTallness(place, heights));
+        assumeTrue(cover.known() && heights.had(place), "the maps are not in the cache");
+        return new Canopy(new TopsOfTrees(place, cover, new MappedTallness(place, heights)).tops());
     }
 
     @Test
@@ -55,7 +57,7 @@ class CanopyTest {
 
     @Test
     void theGroundIsLowerThanItWasMeasuredByAShareOfTheTreesThatGrowsWithTheSlope() {
-        final Canopy canopy = canopy();
+        final UnderTrees canopy = new UnderTrees(canopy().tops());
         final int wide = 289;
         final float[] level = new float[wide * wide];
         final float[] steep = new float[wide * wide];
@@ -80,7 +82,7 @@ class CanopyTest {
     @Test
     void aTreeIsAsHighAsTheWoodItIsIn() {
         final Canopy canopy = canopy();
-        final RealLand land = new RealLand(place, 5);
+        final RealLand land = new Gathering(place).land(5);
         final Relief relief = land.relief();
         final Woods woods = relief.heights().orElseThrow().woods().orElseThrow();
         assertFalse(relief.heights().orElseThrow().grows(), "its trees are only asked for about a spot");
@@ -97,14 +99,10 @@ class CanopyTest {
     }
 
     @Test
-    void whereNoMapSaysTheTreesAreAsTallAsTheRuleHasThemAndTheLandIsLeftAsItIs() {
-        assumeTrue(cover.had(place.north(), place.east()), "the map is not in the cache");
-        final Canopy ruled = new Canopy(place, cover, new RuledTallness(1_000, (east, north) -> 600));
-        final float[] steep = new float[289 * 289];
-        for (int point = 0; point < steep.length; point++) {
-            steep[point] = point % 289 * 25F;
-        }
-        assertArrayEquals(steep, ruled.ground(steep, 289, 3_125));
+    void whereNoMapSaysTheTreesAreAsTallAsTheRuleHasThem() {
+        assumeTrue(cover.known(), "the map is not in the cache");
+        final Tallness rule = new RuledTallness(1_000, (east, north) -> 600);
+        final Canopy ruled = new Canopy(new TopsOfTrees(place, cover, rule).tops(), Optional.of(rule));
         double most = 0;
         for (double across = -390_000; across < 400_000; across += 7_000) {
             most = Math.max(most, ruled.over(across, 90_000));
@@ -116,9 +114,9 @@ class CanopyTest {
     @Test
     void aSmallPlacesWoodsAreTheVeryTreesThatGrowThereAndItIsNoLowerForThem() {
         final Place valley = new Place("valley", 34.055, 107.56, 2_000, 2_000, new Covering(9_999, 3_500, 3_300));
-        assumeTrue(new Elevation().has(valley.southmost(), valley.westmost()) && cover.had(valley.north(), valley
-                .east()), "the maps are not in the cache");
-        final Relief relief = new RealLand(valley, 5).relief();
+        assumeTrue(new Elevation().has(valley.southmost(), valley.westmost()) && new LandCover().had(valley
+                .north(), valley.east()), "the maps are not in the cache");
+        final Relief relief = new Gathering(valley).land(5).relief();
         final Heights land = relief.heights().orElseThrow();
         assertTrue(land.grows());
         final List<Grown> told = land.grown(relief::high).stream().filter(one -> one.sort().tree()).toList();

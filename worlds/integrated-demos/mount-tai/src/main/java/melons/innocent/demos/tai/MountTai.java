@@ -1,11 +1,12 @@
 package melons.innocent.demos.tai;
 
+import melons.innocent.grounds.leaves.LandLeaves;
 import melons.innocent.grounds.real.Covering;
+import melons.innocent.grounds.real.Gathering;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.real.Stone;
-
-import java.util.List;
 
 /**
  * Mount Tai (泰山) of Shandong and the land round it, 32 km each way: the whole mountain, the city of Tai'an at its
@@ -34,9 +35,14 @@ public record MountTai() {
         return new Place("Mount Tai", NORTH, EAST, REACH, REACH, new Covering(NOWHERE, NOWHERE, WOODS, Stone.GRANITE));
     }
 
+    /** What its leaves are filled with, out of what was downloaded: all that is known of it. */
+    public LandLeaves leaves() {
+        return new Gathering(place()).leaves();
+    }
+
     /** Its land: as it is measured, made smooth between the points. */
     public RealLand land() {
-        return new RealLand(place(), List.of(), FINE);
+        return new KeptLand(place()).land(FINE);
     }
 
     /**

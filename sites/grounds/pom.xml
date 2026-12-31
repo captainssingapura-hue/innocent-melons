@@ -52,6 +52,8 @@
         <module>ground-winter</module>
         <!-- The month, the weather and the climate over a land, which do nothing; and the warmth and snow they make. -->
         <module>ground-climate</module>
+        <module>ground-leaves</module>
+        <module>ground-kept</module>
         <!-- A real place's land by itself, stated otherwise while it is walked: its sea, its climate, what is on it. -->
         <module>ground-stated</module>
         <!-- One piece of real land by itself, and the techniques it is shown by: what the bakery bench shows. -->

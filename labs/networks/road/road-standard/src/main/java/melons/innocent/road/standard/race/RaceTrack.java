@@ -10,8 +10,11 @@ import melons.innocent.road.spec.Requirement;
  */
 public record RaceTrack(Shape shape) implements Requirement {
 
-    /** How a track is laid out: an oval has two straights, and between them two bends, steeply banked. */
-    public enum Shape { OVAL }
+    /**
+     * How a track is laid out: an oval has two straights, and between them two bends, steeply banked; a circuit goes as
+     * its ground does, by bends of every kind to either side, and lies on it nearly flat.
+     */
+    public enum Shape { OVAL, CIRCUIT }
 
     public RaceTrack {
         if (shape == null) {

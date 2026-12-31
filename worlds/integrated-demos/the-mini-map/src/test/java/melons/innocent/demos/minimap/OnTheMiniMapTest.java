@@ -3,8 +3,7 @@ package melons.innocent.demos.minimap;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.demos.aotai.ValleyBase;
 import melons.innocent.grounds.core.Still;
-import melons.innocent.grounds.real.LandCover;
-import melons.innocent.grounds.real.MappedWaters;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.roofs.Installed;
 import melons.innocent.grounds.villages.Oblong;
@@ -36,8 +35,7 @@ class OnTheMiniMapTest {
     @BeforeEach
     void theDataIsThere() {
         final Place valley = new ValleyBase().place();
-        Assumptions.assumeTrue(new MappedWaters(valley).had() && new LandCover().had(valley.north(), valley.east()),
-                "the valley's data is not in the cache");
+        Assumptions.assumeTrue(new KeptLand(valley).had(), "the valley's leaves have not been filled");
     }
 
     @Test

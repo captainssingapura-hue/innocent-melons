@@ -2,14 +2,12 @@ package melons.innocent.maps.offroad;
 
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.roads.LaidMap;
+import melons.innocent.grounds.roads.LoneRoad;
+import melons.innocent.grounds.roads.finding.Moved;
 import melons.innocent.grounds.roads.Surfacing;
-import melons.innocent.grounds.roads.finding.RoadGroundworks;
 import melons.innocent.grounds.works.under.Supporting;
 import melons.innocent.grounds.works.under.SupportingText;
-import melons.innocent.road.sections.Owned;
 import melons.innocent.road.sections.PlainSection;
-import melons.innocent.road.sections.Road;
-import melons.innocent.road.sections.RoadMap;
 import melons.innocent.road.sections.dressing.Dressing;
 import melons.innocent.road.spec.Requirement;
 import melons.innocent.road.standard.Rules;
@@ -20,7 +18,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -41,16 +38,13 @@ record Track(PlainSection section, Requirement asked, Rules rules, Dressing dres
 
     private static final double METRE = 100;
 
-    /** It as a map of roads: the one. */
-    private RoadMap map() {
-        return new RoadMap(List.of(new Road(section.name(), asked)), List.of(), List.of(new Owned(section,
-                new Owned.Owner.OfRoad(section.name()))));
+    private LoneRoad road() {
+        return new LoneRoad(section, asked, dressed, surfaced, datum);
     }
 
     /** What is to be under it, found on the land as it lies, to be written down. */
     List<Supporting> found() {
-        return new RoadGroundworks(map(), dressed, land, datum, Map.of(asked, surfaced), rules.limits().bank()
-                .or(0.0) / METRE).found();
+        return road().found(land, new Moved(rules.limits().bank().or(0.0) / METRE));
     }
 
     /** What is under it, as it is written. */
@@ -65,6 +59,6 @@ record Track(PlainSection section, Requirement asked, Rules rules, Dressing dres
 
     /** It on that. */
     LaidMap laid() {
-        return new LaidMap(map(), written(), dressed, datum, Map.of(asked, surfaced));
+        return road().laid(written());
     }
 }

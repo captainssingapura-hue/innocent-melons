@@ -1,5 +1,6 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.climate.Location;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -21,6 +22,10 @@ public final class MappedWaters {
 
     /** A spot of the map, in degrees. */
     public record At(double north, double east) {
+
+        Location location() {
+            return new Location(north, east);
+        }
     }
 
     /** Whether a water stands, as a lake or a pond does, or runs along a line, as a river or a stream does. */

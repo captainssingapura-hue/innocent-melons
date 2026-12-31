@@ -31,7 +31,6 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -47,7 +46,7 @@ class UpsampledTest {
         final Elevation elevation = new Elevation();
         Assumptions.assumeTrue(elevation.has(place.southmost(), place.westmost()) && elevation.has(
                 place.northmost(), place.eastmost()), "the elevation cache has not the files");
-        return new Sampled(place, 3_125, elevation);
+        return new Sampled(new Gathering(place).leaves());
     }
 
     private double percent(final double[] sorted, final double share) {

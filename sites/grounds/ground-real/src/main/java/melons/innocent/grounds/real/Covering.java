@@ -1,5 +1,6 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.leaves.PlaceCharacter;
 import melons.innocent.grounds.core.Ground;
 
 /**
@@ -38,6 +39,17 @@ public record Covering(double snow, double bare, double trees, Stone stone, Wood
     public Covering(final double snow, final double bare, final double trees, final Stone stone,
                     final Woodland woods) {
         this(snow, bare, trees, stone, woods, Farming.UNSAID);
+    }
+
+    /** As the leaves of a land say it. */
+    Covering(final PlaceCharacter said) {
+        this(said.snow(), said.scree(), said.trees(), Stone.UNSAID.of(said.rock()), Woodland.UNSAID.of(said.woods()),
+                Farming.UNSAID.of(said.crops()));
+    }
+
+    /** It as the leaves of a land say it. */
+    PlaceCharacter said() {
+        return new PlaceCharacter(snow, bare, trees, stone.said(), woods.said(), farms.said());
     }
 
     /** What covers a spot so high over the sea, in metres, that faces so much upward. */

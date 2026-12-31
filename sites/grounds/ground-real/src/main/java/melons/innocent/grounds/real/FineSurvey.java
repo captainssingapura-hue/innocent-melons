@@ -2,7 +2,7 @@ package melons.innocent.grounds.real;
 
 import melons.innocent.core.index.Bounds;
 import melons.innocent.core.motion.Spot;
-import melons.innocent.grounds.core.Refined;
+import melons.innocent.grounds.core.Refining;
 
 import java.util.Optional;
 
@@ -10,7 +10,7 @@ import java.util.Optional;
  * What a country's own survey has of a place: the bare ground, its trees and houses not in it, as heights
  * over the place's base at spots of the place.
  */
-final class FineSurvey implements Refined.Finer {
+final class FineSurvey implements Refining.Finer {
 
     private static final double CENTIMETRES = 100;
     /** How far apart, in metres, the grid is asked where a spot is; between, it is straight to a millimetre. */

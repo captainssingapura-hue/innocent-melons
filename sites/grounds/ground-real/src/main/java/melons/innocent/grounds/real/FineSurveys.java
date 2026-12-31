@@ -2,6 +2,9 @@ package melons.innocent.grounds.real;
 
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Refined;
+import melons.innocent.grounds.core.Refining;
+import melons.innocent.grounds.leaves.FinerHeights;
+import melons.innocent.grounds.leaves.HeightGrid;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -10,7 +13,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * The surveys countries have made of their own ground more finely than the whole Earth is measured, as many as the
@@ -32,18 +34,20 @@ record FineSurveys(Path cache) {
     }
 
     /**
-     * {@code land}, the heights of {@code place} over {@code base} metres, with what has been surveyed of it more
-     * finely in it, at points {@code apart} centimetres each way; as it was, where nothing has.
+     * What has been surveyed more finely of {@code land}, the heights of {@code place} over {@code base} metres, as
+     * grids to be put in it one after another, their points {@code apart} centimetres each way.
      */
-    Heights in(final Heights land, final Place place, final double base, final double apart) {
+    FinerHeights in(final Heights land, final Place place, final double base, final double apart) {
+        final List<HeightGrid> grids = new ArrayList<>();
         Heights now = land;
         for (final SurveySheets sheets : all()) {
             final FineSurvey survey = new FineSurvey(place, base, sheets);
             if (survey.round().isPresent()) {
-                now = new Refined(now, survey, survey.round().get(), apart);
+                grids.add(new Refining(now, survey, survey.round().get(), apart).grid(base));
+                now = new Refined(now, grids.getLast());
             }
         }
-        return now;
+        return new FinerHeights(grids);
     }
 
     private List<SurveySheets> all() {

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.demos</groupId>
+        <artifactId>integrated-demos</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>the-silverstone-ride</artifactId>
+    <packaging>jar</packaging>
+
+    <description>
+        Silverstone's circuit walked over and ridden round on the GLM motorcycle, a lap from the straight before its first
+        bend back to that.
+    </description>
+
+    <dependencies>
+        <!-- the land with the circuit on it, which is taken as it is -->
+        <dependency>
+            <groupId>melons.innocent.demos</groupId>
+            <artifactId>silverstone</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.demos</groupId>
+            <artifactId>road-rides</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- its walk, the map beside -->
+        <dependency>
+            <groupId>melons.innocent.demos</groupId>
+            <artifactId>road-walks</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- its sources in a jar beside its classes, installed with it: what the studio's checks read it by -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>sources</id>
+                        <goals>
+                            <goal>jar-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!-- mvn -pl the-silverstone-ride exec:java rides it -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.3</version>
+                <configuration>
+                    <mainClass>melons.innocent.demos.silverstone.ride.SilverstoneRide</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

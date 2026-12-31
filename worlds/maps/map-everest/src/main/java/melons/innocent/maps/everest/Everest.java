@@ -1,7 +1,8 @@
 package melons.innocent.maps.everest;
 
+import melons.innocent.demos.everest.EverestLand;
 import melons.innocent.demos.everest.OnEverest;
-import melons.innocent.grounds.real.Place;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.maps.land.Chart;
 import melons.innocent.maps.real.RealMap;
@@ -16,7 +17,7 @@ import melons.innocent.towers.core.Tower;
 public record Everest(RealMap map) {
 
     public Everest() {
-        this(new RealLand(new Place("everest")), new Tower());
+        this(new KeptLand(new EverestLand().place()).land(0), new Tower());
     }
 
     private Everest(final RealLand real, final Tower tower) {

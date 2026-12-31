@@ -3,8 +3,7 @@ package melons.innocent.demos.minimap;
 import com.example.fxsuite.vulkan.device.Canvas;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.demos.aotai.ValleyBase;
-import melons.innocent.grounds.real.LandCover;
-import melons.innocent.grounds.real.MappedWaters;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.Place;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
@@ -34,8 +33,7 @@ class MiniMapOnTheCardTest {
     @Test
     void theWholeMapIsDrawnItsRoofsLaidNearByAndBakedFarOff(@TempDir final Path kept) throws IOException {
         final Place valley = new ValleyBase().place();
-        Assumptions.assumeTrue(new MappedWaters(valley).had() && new LandCover().had(valley.north(), valley.east()),
-                "the valley's data is not in the cache");
+        Assumptions.assumeTrue(new KeptLand(valley).had(), "the valley's leaves have not been filled");
         final String before = System.getProperty(BAKED_DIR);
         System.setProperty(BAKED_DIR, kept.toString());
         try (MiniMapSeen seen = new MiniMapSeen(); Canvas canvas = seen.card().canvas(960, 540)) {

@@ -1,5 +1,7 @@
 package melons.innocent.maps.aotai.road;
 
+import melons.innocent.grounds.real.KeptLand;
+import melons.innocent.grounds.real.Place;
 import melons.innocent.maps.aotai.AoTai;
 import melons.innocent.road.sections.End;
 import melons.innocent.road.sections.MapChecks;
@@ -14,8 +16,6 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -162,10 +162,7 @@ class RampTest {
 
     @Test
     void itStandsClearOfTheMountain() {
-        final Path cache = Path.of(System.getProperty("elevation.cache", System.getProperty("user.home")
-                + "/.innocent-melons/elevation/copernicus-glo30"));
-        Assumptions.assumeTrue(Files.isRegularFile(cache.resolve("Copernicus_DSM_COG_10_N33_00_E107_00_DEM.tif")),
-                "the elevation cache has not the file");
+        Assumptions.assumeTrue(new KeptLand(new Place("aotai")).had(), "the ridge's leaves have not been filled");
         final AoTai ridge = new AoTai();
         final OverLand over = new OverLand(ridge.chart().base().natural(), ridge.chart().base().called().datum());
         for (final Ramp ramp : ramps) {

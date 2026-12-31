@@ -39,6 +39,10 @@
         <module>test-roads</module>
         <!-- Hills round a level field, for driving where no road is. -->
         <module>off-road-park</module>
+        <!-- What is built round Pragser Wildsee: the path round the lake. -->
+        <module>pragser-shore</module>
+        <!-- Silverstone's racing circuit. -->
+        <module>silverstone-circuit</module>
         <!-- A runway and strips, on a level field and in hills. -->
         <module>airfield</module>
     </modules>

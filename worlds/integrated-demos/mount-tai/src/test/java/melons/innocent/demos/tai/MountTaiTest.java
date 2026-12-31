@@ -2,7 +2,8 @@ package melons.innocent.demos.tai;
 
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Relief;
-import melons.innocent.grounds.real.Cover;
+import melons.innocent.grounds.leaves.Cover;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.LandCover;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
@@ -32,7 +33,8 @@ class MountTaiTest {
 
     @BeforeEach
     void fetched() {
-        Assumptions.assumeTrue(new Surveyed(place).had(), "the elevation cache has not the file");
+        Assumptions.assumeTrue(new Surveyed(place).had() && new KeptLand(place).had(),
+                "its heights are not in the cache, or its leaves have not been filled");
     }
 
     @Test

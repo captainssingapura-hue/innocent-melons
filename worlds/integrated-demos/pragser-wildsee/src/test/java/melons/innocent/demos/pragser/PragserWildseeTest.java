@@ -6,6 +6,8 @@ import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Refined;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Still;
+import melons.innocent.grounds.real.Gathering;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.LandCover;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
@@ -50,7 +52,8 @@ class PragserWildseeTest {
 
     @BeforeEach
     void fetched() {
-        Assumptions.assumeTrue(new Surveyed(place).had(), "the elevation cache has not the file");
+        Assumptions.assumeTrue(new Surveyed(place).had() && new KeptLand(place).had(),
+                "its heights are not in the cache, or its leaves have not been filled");
         land = new PragserWildsee().land();
         heights = land.heights();
     }
@@ -99,8 +102,9 @@ class PragserWildseeTest {
 
     @Test
     void theWallsRoundItAreAsSteepAsTheProvinceSurveyedThem() {
-        final Heights before = new RealLand(place, PragserWildsee.FINE).shape();
-        final Heights shape = new RealLand(place, PragserWildsee.FINE).refined().shape();
+        final Heights before = new Gathering(place).land(PragserWildsee.FINE).shape();
+        final Heights shape = new RealLand(new Gathering(place).surveyed(PragserWildsee.FINE).leaves(),
+                PragserWildsee.FINE).shape();
         Assumptions.assumeTrue(shape instanceof Refined, "the province's survey has not been fetched");
         assertEquals(0.002, walls(before), 0.002, "thirty metres apart, points know next to no wall");
         // of the survey itself, by its points 2.5 m apart, 3.1 in a hundred

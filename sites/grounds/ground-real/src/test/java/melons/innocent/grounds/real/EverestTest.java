@@ -22,7 +22,7 @@ class EverestTest {
         final Place place = new Place("everest");
         Assumptions.assumeTrue(elevation.has(place.southmost(), place.westmost()) && elevation.has(
                 place.northmost(), place.eastmost()), "the elevation cache has not the files");
-        return new RealLand(place);
+        return new Gathering(place).land(0);
     }
 
     @Test
