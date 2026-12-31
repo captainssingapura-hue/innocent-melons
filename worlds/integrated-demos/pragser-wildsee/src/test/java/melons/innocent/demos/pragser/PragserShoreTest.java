@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Relief;
-import melons.innocent.grounds.real.Surveyed;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Composed;
 import melons.innocent.maps.pragser.LakePath;
@@ -33,8 +33,8 @@ class PragserShoreTest {
 
     @BeforeEach
     void fetched() {
-        Assumptions.assumeTrue(new Surveyed(new PragserWildsee().place()).had(),
-                "the elevation cache has not the file");
+        Assumptions.assumeTrue(new KeptLand(new PragserWildsee().place()).had(),
+                "the lake's leaves have not been filled");
         base = new PragserShoreBase().base();
         final Lengthwise works = (Lengthwise) new LakePath().trace().whole().works();
         final List<List<Pose>> edges = works.lines(METRE, 0, works.length());

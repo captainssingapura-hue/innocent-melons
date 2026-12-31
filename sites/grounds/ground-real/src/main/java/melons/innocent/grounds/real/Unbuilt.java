@@ -1,5 +1,7 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.climate.Location;
+import melons.innocent.grounds.leaves.Cover;
 import java.util.List;
 
 /**
@@ -20,7 +22,16 @@ final class Unbuilt {
     Unbuilt(final Place place, final List<MappedWays.Way> ways) {
         this.squares = new Squares(place);
         for (final MappedWays.Sort sort : ORDER) {
-            ways.stream().filter(way -> way.sort() == sort).forEach(way -> squares.lay(way, 1 + ORDER.indexOf(sort)));
+            ways.stream().filter(way -> way.sort() == sort).forEach(way -> lay(way, 1 + ORDER.indexOf(sort)));
+        }
+    }
+
+    private void lay(final MappedWays.Way way, final int written) {
+        final List<Location> points = way.points().stream().map(MappedWaters.At::location).toList();
+        if (way.outlined()) {
+            squares.filled(points, written);
+        } else {
+            squares.lined(points, way.half(), written);
         }
     }
 

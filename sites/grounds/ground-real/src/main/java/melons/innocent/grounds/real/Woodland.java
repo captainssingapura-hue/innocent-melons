@@ -1,5 +1,7 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.leaves.WoodsKind;
+import java.util.Arrays;
 import melons.innocent.plants.mocks.Growing;
 
 /**
@@ -10,7 +12,7 @@ import melons.innocent.plants.mocks.Growing;
 public enum Woodland {
 
     /** Nothing said: broadleaves of two greens, and more conifers among them the higher the land; one to each 10 m. */
-    UNSAID(1, 1) {
+    UNSAID(WoodsKind.UNSAID, 1, 1) {
         @Override
         Growing sort(final double sea, final Chance chance) {
             return chance.share(40) < between(sea, 1_200, 2_800, 0.12, 0.87) ? Growing.CONIFER : chance.share(48) < 0.4
@@ -25,7 +27,7 @@ public enum Woodland {
      * How much of a wood is larch at either end is chosen, for that; and the stone pines are left to the spruces, there
      * being none here yet. Their crowns are slim, so three stand where one broadleaf would, which is chosen too.
      */
-    ALPINE(2, 0.75) {
+    ALPINE(WoodsKind.ALPINE, 2, 0.75) {
         @Override
         Growing sort(final double sea, final Chance chance) {
             return chance.share(40) < between(sea, 1_500, 2_300, 0.10, 0.55) ? Growing.LARCH : Growing.SPRUCE;
@@ -33,19 +35,31 @@ public enum Woodland {
     },
 
     /** The low country of the wet tropics: broadleaves, green all year, few of them pale; and no conifers. */
-    TROPICAL(1, 1) {
+    TROPICAL(WoodsKind.TROPICAL, 1, 1) {
         @Override
         Growing sort(final double sea, final Chance chance) {
             return chance.share(48) < 0.2 ? Growing.PALE_BROADLEAF : Growing.BROADLEAF;
         }
     };
 
+    private final WoodsKind said;
     private final int aside;
     private final double stands;
 
-    Woodland(final int aside, final double stands) {
+    Woodland(final WoodsKind said, final int aside, final double stands) {
+        this.said = said;
         this.aside = aside;
         this.stands = stands;
+    }
+
+    /** The word for it. */
+    WoodsKind said() {
+        return said;
+    }
+
+    /** The one there is that word for. */
+    Woodland of(final WoodsKind woods) {
+        return Arrays.stream(values()).filter(one -> one.said == woods).findFirst().orElseThrow();
     }
 
     /** What tree stands at a spot so high over the sea, in metres. */

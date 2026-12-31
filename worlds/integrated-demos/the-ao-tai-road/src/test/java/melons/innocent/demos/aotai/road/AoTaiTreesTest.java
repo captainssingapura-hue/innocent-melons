@@ -13,7 +13,9 @@ import melons.innocent.grounds.core.Woods;
 import melons.innocent.grounds.core.growing.Claim;
 import melons.innocent.grounds.core.growing.GroundBlocks;
 import melons.innocent.grounds.core.growing.Grounds;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.LandCover;
+import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.walk.Stacked;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Composed;
@@ -23,8 +25,6 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -84,12 +84,7 @@ class AoTaiTreesTest {
 
     /** Passes a test over where the elevation files have not been fetched. */
     private void had() {
-        final Path cache = Path.of(System.getProperty("elevation.cache", System.getProperty("user.home")
-                + "/.innocent-melons/elevation/copernicus-glo30"));
-        for (final String file : new String[] {"N33", "N34"}) {
-            Assumptions.assumeTrue(Files.isRegularFile(cache.resolve("Copernicus_DSM_COG_10_" + file
-                    + "_00_E107_00_DEM.tif")), "the elevation cache has not the files");
-        }
+        Assumptions.assumeTrue(new KeptLand(new Place("aotai")).had(), "the ridge's leaves have not been filled");
     }
 
     private Relief wooded(final Relief land) {

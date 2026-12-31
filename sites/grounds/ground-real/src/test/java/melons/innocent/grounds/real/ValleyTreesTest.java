@@ -59,7 +59,7 @@ class ValleyTreesTest {
         final Place place = new Place("valley", 34.055, 107.56, 8_000, 4_000, new Covering(9_999, 3_500, 3_300));
         Assumptions.assumeTrue(new Elevation().has(place.southmost(), place.westmost()) && new LandCover().had(place.north(), place.east()),
                 "the elevation or the land-cover file is not in the cache");
-        final Scene scene = new RealLand(place, 5).land().scene();
+        final Scene scene = new Gathering(place).land(5).land().scene();
         assertTrue(scene.roots().contains(Stacked.TREES), "the valley's trees are a thing of its scene");
         final Umbrella trees = scene.thing(Stacked.TREES).umbrella();
         final InScene setting = new InScene(scene, false);

@@ -1,6 +1,7 @@
 package melons.innocent.grounds.real;
 
 import melons.innocent.grounds.core.Summits;
+import melons.innocent.grounds.leaves.NamedPeak;
 import melons.innocent.grounds.walk.Naming;
 import org.junit.jupiter.api.Test;
 
@@ -26,15 +27,17 @@ class NamesTest {
 
     @Test
     void eachNodeIsAPeakWithItsHeightAndANameOnlyWhereOneCanBeWrittenInLatinCapitals() {
-        final List<Names.Peak> peaks = new Names(place).read(answered);
+        final List<NamedPeak> peaks = new Names(place).read(answered);
         assertEquals(4, peaks.size());
-        assertEquals("MOUNT EVEREST", peaks.get(0).name());
+        assertEquals("MOUNT EVEREST", peaks.get(0).latin());
         assertEquals(8848.86, peaks.get(0).metres().orElseThrow(), 1e-9);
-        assertEquals("LHOTSE", peaks.get(1).name());
+        assertEquals("LHOTSE", peaks.get(1).latin());
         assertEquals(8516, peaks.get(1).metres().orElseThrow(), 1e-9);
-        assertEquals("", peaks.get(2).name(), "a name in another script is no name here");
+        assertEquals("", peaks.get(2).latin(), "a name in another script is no name here");
         assertTrue(peaks.get(2).metres().isEmpty());
-        assertEquals("PIC D ETE", peaks.get(3).name(), "accents dropped");
+        assertEquals("PIC D ETE", peaks.get(3).latin(), "accents dropped");
+        assertEquals(List.of("\u0938\u0917\u0930", "Lhotse", "\u592a\u767d\u6881", "Pic d'\u00c9t\u00e9"), peaks
+                .stream().map(NamedPeak::written).toList(), "as it is written there");
     }
 
     @Test

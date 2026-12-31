@@ -10,8 +10,7 @@ import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Housed;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.growing.Grounds;
-import melons.innocent.grounds.real.LandCover;
-import melons.innocent.grounds.real.MappedWaters;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.villages.Home;
@@ -49,13 +48,12 @@ class MiniMapTest {
     @BeforeEach
     void theDataIsThere() {
         final Place valley = new ValleyBase().place();
-        Assumptions.assumeTrue(new MappedWaters(valley).had() && new LandCover().had(valley.north(), valley.east()),
-                "the valley's data is not in the cache");
+        Assumptions.assumeTrue(new KeptLand(valley).had(), "the valley's leaves have not been filled");
     }
 
     @Test
     void aPieceIsTheSameLandAsTheValleyThereAndAPieceOfItIsToo() {
-        final RealLand valley = new RealLand(new ValleyBase().place(), List.of(), 5);
+        final RealLand valley = new ValleyBase().land();
         final Heights whole = valley.shape();
         final Heights piece = map.cut().land(5).shape();
         final Heights smaller = map.cut().cut("a square of it", 250, -250, 500, 500).land(5).shape();

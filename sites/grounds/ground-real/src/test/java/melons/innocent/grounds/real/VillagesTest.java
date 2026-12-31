@@ -1,6 +1,8 @@
 package melons.innocent.grounds.real;
 
 import melons.innocent.grounds.core.Housed;
+import melons.innocent.grounds.leaves.Cover;
+import melons.innocent.grounds.leaves.CoverGrid;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -15,11 +17,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class VillagesTest {
 
     private final Place place = new Place("aotai");
-    private final LandCover cover = new LandCover();
+    private final CoverGrid cover = new LandCover().over(place);
 
     @Test
     void housesStandOnlyByBuiltSquaresTheSameEveryTimeAndNoneWhereTheLandIsSteep() {
-        Assumptions.assumeTrue(cover.had(place.north(), place.east()), "the land-cover file is not in the cache");
+        Assumptions.assumeTrue(cover.known(), "the land-cover file is not in the cache");
         final List<Housed> houses = new Villages(place, cover).houses((across, along) -> 0);
         System.out.println("stand-in houses on the Ao-Tai ridge: " + houses.size());
         assertTrue(houses.size() > 1_000, "villages there are: " + houses.size());

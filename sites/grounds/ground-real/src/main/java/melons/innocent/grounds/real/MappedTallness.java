@@ -11,9 +11,4 @@ record MappedTallness(Place place, TreeHeights heights) implements Tallness {
         final OptionalInt metres = heights.metres(place.north(north), place.east(east));
         return metres.isPresent() ? OptionalDouble.of(metres.getAsInt()) : OptionalDouble.empty();
     }
-
-    @Override
-    public boolean measured() {
-        return true;
-    }
 }

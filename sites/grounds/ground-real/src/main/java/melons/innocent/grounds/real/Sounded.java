@@ -1,9 +1,6 @@
 package melons.innocent.grounds.real;
 
-import melons.innocent.core.motion.Spot;
-import melons.innocent.grounds.core.Heights;
-import melons.innocent.grounds.core.lakes.Basin;
-import melons.innocent.grounds.core.lakes.Shore;
+import melons.innocent.grounds.leaves.StandingWater;
 
 import java.util.Comparator;
 import java.util.Optional;
@@ -17,12 +14,11 @@ import java.util.Optional;
  */
 public record Sounded(String name, double deepest) {
 
-    /** It in the land of {@code place}, as high as {@code land} says; nothing, where the map has not been fetched. */
-    public Optional<Basin> in(final Place place, final Heights land) {
+    /** It with the shore that the map of {@code place} has; nothing, where that has not been fetched. */
+    Optional<StandingWater> in(final Place place) {
         return new MappedWaters(place).all().stream().filter(water -> water.lies() == MappedWaters.Lies.STANDING
                 && water.name().equals(name)).max(Comparator.comparingDouble(water -> water.area(place))).map(
-                        water -> new Basin(new Shore(water.points().stream().map(at -> new Spot((at.east() - place
-                                .east()) * place.eastward() * 100, 0, (at.north() - place.north()) * place.northward()
-                                        * 100)).toList()), deepest * 100, land::high));
+                        water -> new StandingWater(name, water.points().stream().map(MappedWaters.At::location)
+                                .toList(), deepest));
     }
 }

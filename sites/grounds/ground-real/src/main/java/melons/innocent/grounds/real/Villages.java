@@ -1,5 +1,7 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.leaves.Cover;
+import melons.innocent.grounds.leaves.CoverGrid;
 import melons.innocent.building.mocks.Housing;
 import melons.innocent.core.motion.Spot;
 import melons.innocent.grounds.core.Housed;
@@ -18,7 +20,7 @@ import java.util.function.DoubleBinaryOperator;
  * @param place the place
  * @param cover the land-cover map
  */
-record Villages(Place place, LandCover cover) {
+record Villages(Place place, CoverGrid cover) {
 
     /** How large a square of the map is, in metres, and how many of a plot's four must be built on. */
     private static final double APART = 10;
@@ -57,7 +59,7 @@ record Villages(Place place, LandCover cover) {
     private List<Housed> houses(final int west, final int east, final int south, final int north,
                                 final DoubleBinaryOperator high) {
         final List<Housed> houses = new ArrayList<>();
-        final boolean had = cover.had(place.north(), place.east());
+        final boolean had = cover.known();
         for (int row = Math.max(0, south); had && row <= Math.min(rows() - 1, north); row++) {
             for (int column = Math.max(0, west); column <= Math.min(columns() - 1, east); column++) {
                 house(column, row, high).ifPresent(houses::add);

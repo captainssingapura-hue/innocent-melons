@@ -38,7 +38,7 @@ public record Cut(Place of, String name, double east, double north, double wide,
 
     /** Its land, so many halvings finer than its points unless {@code -Dland.fine=} says; no bed of a lake is known. */
     public RealLand land(final int usual) {
-        final RealLand whole = new RealLand(of, List.of(), usual);
+        final RealLand whole = new KeptLand(of).land(usual);
         return new RealLand(place(), whole.heights(), new CutOut(whole.shape(), 100 * east, 100 * north, 100 * wide,
                 100 * deep), List.of());
     }

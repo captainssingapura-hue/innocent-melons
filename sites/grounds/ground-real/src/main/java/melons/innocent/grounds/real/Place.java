@@ -1,5 +1,7 @@
 package melons.innocent.grounds.real;
 
+import melons.innocent.grounds.leaves.LandLeaves;
+
 /**
  * An oblong of the Earth: its name, its middle's latitude and longitude in degrees north and east, how far it reaches
  * east to west and north to south, in metres, and what covers it. Across is east and along is north, as everywhere in
@@ -14,6 +16,12 @@ public record Place(String name, double north, double east, double wide, double 
      */
     public Place() {
         this(new Place("everest").said());
+    }
+
+    /** The one whose leaves those are. */
+    Place(final LandLeaves leaves) {
+        this(leaves.extent().name(), leaves.location().north(), leaves.location().east(), leaves.extent().wide(), leaves
+                .extent().deep(), new Covering(leaves.character()));
     }
 
     private Place(final Place said) {

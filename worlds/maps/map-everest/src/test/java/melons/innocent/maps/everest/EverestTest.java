@@ -1,6 +1,8 @@
 package melons.innocent.maps.everest;
 
 import melons.innocent.demos.everest.OnEverest;
+import melons.innocent.grounds.real.KeptLand;
+import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.works.Base;
 import melons.innocent.grounds.works.Sited;
 import melons.innocent.maps.land.Spot;
@@ -9,9 +11,6 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,17 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class EverestTest {
 
     private Everest everest() throws IOException {
-        final Path cache = Path.of(System.getProperty("elevation.cache", System.getProperty("user.home")
-                + "/.innocent-melons/elevation/copernicus-glo30"));
-        int had = 0;
-        if (Files.isDirectory(cache)) {
-            try (DirectoryStream<Path> files = Files.newDirectoryStream(cache, "*N2[78]_00_E08[67]*.tif")) {
-                for (final Path file : files) {
-                    had += Files.isRegularFile(file) ? 1 : 0;
-                }
-            }
-        }
-        Assumptions.assumeTrue(had == 4, "the elevation cache has not the files");
+        Assumptions.assumeTrue(new KeptLand(new Place("everest")).had(), "Everest's leaves have not been filled");
         return new Everest();
     }
 

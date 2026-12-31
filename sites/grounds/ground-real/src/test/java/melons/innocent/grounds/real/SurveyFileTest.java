@@ -2,6 +2,8 @@ package melons.innocent.grounds.real;
 
 import melons.innocent.grounds.core.Ground;
 import melons.innocent.grounds.core.Heights;
+import melons.innocent.grounds.core.Refined;
+import melons.innocent.grounds.leaves.FinerHeights;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -12,9 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SurveyFileTest {
 
@@ -87,13 +87,13 @@ class SurveyFileTest {
         final FineSurveys surveys = new FineSurveys(cache);
         final Heights flat = new Flat();
         final Place there = new Place("there", 46.68, 12.05, 4_000, 4_000, new Covering(9_999, 2_400, 2_000));
-        final Heights now = surveys.in(flat, there, 1_000, 500);
+        final Heights now = new Refined(flat, surveys.in(flat, there, 1_000, 500).grids().getFirst());
         final Grid.On on = new Utm(32).on(there.north(), there.east());
         final double metres = 1_500 + (on.east() - WEST) / 100 - 0.5 + 2 * ((NORTH - on.north()) / 100 - 0.5);
         assertEquals((metres - 1_000) * 100, now.high(0, 0), 5);
         final Place elsewhere = new Place("elsewhere", 30, 12.05, 4_000, 4_000, there.covering());
-        assertSame(flat, surveys.in(flat, elsewhere, 1_000, 500));
-        assertTrue(new FineSurveys(cache.resolve("none")).in(flat, there, 1_000, 500) == flat);
+        assertEquals(new FinerHeights(), surveys.in(flat, elsewhere, 1_000, 500));
+        assertEquals(new FinerHeights(), new FineSurveys(cache.resolve("none")).in(flat, there, 1_000, 500));
     }
 
     /** Level land 1,560 m over the sea, over a base of 1,000. */

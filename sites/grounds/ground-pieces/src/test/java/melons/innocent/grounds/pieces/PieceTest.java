@@ -18,8 +18,7 @@ import melons.innocent.grounds.core.Grown;
 import melons.innocent.grounds.core.Heights;
 import melons.innocent.grounds.core.Relief;
 import melons.innocent.grounds.core.Still;
-import melons.innocent.grounds.real.LandCover;
-import melons.innocent.grounds.real.MappedWaters;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
 import melons.innocent.grounds.real.Valley;
@@ -53,8 +52,7 @@ class PieceTest {
     @BeforeEach
     void theDataIsThere() {
         final Place valley = new Valley().place();
-        Assumptions.assumeTrue(new MappedWaters(valley).had() && new LandCover().had(valley.north(), valley.east()),
-                "the valley's data is not in the cache");
+        Assumptions.assumeTrue(new KeptLand(valley).had(), "the valley's leaves have not been filled");
     }
 
     private Relief relief(final Piece piece) {

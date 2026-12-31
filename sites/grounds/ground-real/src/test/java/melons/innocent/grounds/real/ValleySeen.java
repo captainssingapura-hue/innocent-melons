@@ -53,7 +53,7 @@ final class ValleySeen implements AutoCloseable {
         final String before = System.getProperty(WOODS);
         System.setProperty(WOODS, baked ? "none" : "rule");
         try {
-            return new RealLand(new Valley().place(), List.of(), 5);
+            return new Gathering(new Valley().place()).land(5);
         } finally {
             if (before == null) {
                 System.clearProperty(WOODS);

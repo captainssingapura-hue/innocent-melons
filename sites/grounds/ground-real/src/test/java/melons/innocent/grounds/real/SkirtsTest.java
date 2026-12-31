@@ -61,7 +61,7 @@ class SkirtsTest {
     void neighboursMeetPointForPointAndNoSkirtStandsOverTheLand() {
         assumeTrue(Files.isDirectory(Path.of(System.getProperty("elevation.cache", Path.of(System.getProperty(
                 "user.home"), ".innocent-melons", "elevation", "copernicus-glo30").toString()))), "no elevation");
-        final RealLand real = new RealLand(new Place("aotai"), 5);
+        final RealLand real = new Gathering(new Place("aotai")).land(5);
         final Relief relief = real.relief();
         final Relief finer = relief.finer(relief.fine());
         final Stacked land = real.land();

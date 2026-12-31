@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 /**
  * The summit platform picked out on the resort's own land: it lies west and a little south of the land's middle, some
  * 160 m across, and the land under its middle is the main peak's, some 1,200 m over the sea. Passed over where the
- * elevation data is not in the cache.
+ * resort's leaves have not been filled.
  */
 class ResortHighlightsTest {
 
@@ -25,7 +25,7 @@ class ResortHighlightsTest {
         try {
             land = new ResortBase().land();
         } catch (final IllegalStateException uncached) {
-            assumeTrue(false, "the elevation data is not in the cache");
+            assumeTrue(false, "the resort's leaves have not been filled");
             return;
         }
         final Vec3 middle = platform.middle(land.relief());

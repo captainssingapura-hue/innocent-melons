@@ -54,7 +54,7 @@ class StreetMeasuredOnTheCardTest {
 
     @Test
     void theStreetByNightBeforeTheFastFoodRowIsMeasured() throws InterruptedException {
-        Assumptions.assumeTrue(new Cached().has(), "the elevation cache has not the files");
+        Assumptions.assumeTrue(new Cached().has(), "Everest's leaves have not been filled");
         final Street street = new Street();
         final Composed composed = new Composed(street.sited());
         final InScene setting = new InScene(composed.scene(), false);

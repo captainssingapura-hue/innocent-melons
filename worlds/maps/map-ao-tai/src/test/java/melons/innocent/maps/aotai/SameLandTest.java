@@ -3,6 +3,7 @@ package melons.innocent.maps.aotai;
 import com.example.fxsuite.vulkan.onfoot.InScene;
 import com.example.fxsuite.vulkan.onfoot.Underneath;
 import melons.innocent.demos.aotai.AoTaiLakes;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.Lake;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.works.Base;
@@ -15,9 +16,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,19 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SameLandTest {
 
     private AoTai ridge() throws IOException {
-        final Path cache = Path.of(System.getProperty("elevation.cache", System.getProperty("user.home")
-                + "/.innocent-melons/elevation/copernicus-glo30"));
-        boolean had = false;
-        if (Files.isDirectory(cache)) {
-            try (DirectoryStream<Path> files = Files.newDirectoryStream(cache, "*N3[34]_00_E107*.tif")) {
-                int count = 0;
-                for (final Path file : files) {
-                    count += Files.isRegularFile(file) ? 1 : 0;
-                }
-                had = count == 2;
-            }
-        }
-        Assumptions.assumeTrue(had, "the elevation cache has not the files");
+        Assumptions.assumeTrue(new KeptLand(new Place("aotai")).had(), "the ridge's leaves have not been filled");
         return new AoTai();
     }
 

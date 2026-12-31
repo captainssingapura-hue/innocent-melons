@@ -19,6 +19,12 @@
     </description>
 
     <dependencies>
+        <!-- the leaves a land is worked out from: figures, words and lists -->
+        <dependency>
+            <groupId>melons.innocent.grounds</groupId>
+            <artifactId>ground-leaves</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
         <!-- every house that may stand where only houses are known of: its sheet, and its mock -->
         <dependency>
             <groupId>com.example.fxsuite</groupId>

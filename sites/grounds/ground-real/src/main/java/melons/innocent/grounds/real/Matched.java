@@ -1,6 +1,7 @@
 package melons.innocent.grounds.real;
 
 import melons.innocent.grounds.core.Summits;
+import melons.innocent.grounds.leaves.NamedPeak;
 import melons.innocent.grounds.walk.Naming;
 
 import java.util.HashSet;
@@ -18,17 +19,17 @@ import java.util.Set;
 public final class Matched implements Naming {
 
     private final Place place;
-    private final List<Names.Peak> peaks;
+    private final List<NamedPeak> peaks;
     private final double base;
     private final double within;
-    private final Set<Names.Peak> taken = new HashSet<>();
+    private final Set<NamedPeak> taken = new HashSet<>();
 
     /** Names for the summits of {@code place}, whose land's height nothing is {@code base} metres over the sea. */
-    public Matched(final Place place, final List<Names.Peak> peaks, final double base) {
+    public Matched(final Place place, final List<NamedPeak> peaks, final double base) {
         this(place, peaks, base, 1_200);
     }
 
-    Matched(final Place place, final List<Names.Peak> peaks, final double base, final double within) {
+    Matched(final Place place, final List<NamedPeak> peaks, final double base, final double within) {
         this.place = place;
         this.peaks = peaks;
         this.base = base;
@@ -37,11 +38,11 @@ public final class Matched implements Naming {
 
     @Override
     public synchronized Optional<Name> of(final Summits.Summit summit) {
-        Optional<Names.Peak> best = Optional.empty();
+        Optional<NamedPeak> best = Optional.empty();
         double least = Double.POSITIVE_INFINITY;
-        for (final Names.Peak peak : peaks) {
-            final double north = (peak.north() - place.north()) * place.northward() - summit.along() / 100;
-            final double east = (peak.east() - place.east()) * place.eastward() - summit.across() / 100;
+        for (final NamedPeak peak : peaks) {
+            final double north = (peak.at().north() - place.north()) * place.northward() - summit.along() / 100;
+            final double east = (peak.at().east() - place.east()) * place.eastward() - summit.across() / 100;
             final double off = Math.hypot(north, east);
             final double unlike = peak.metres().isPresent() ? Math.abs(peak.metres().getAsDouble() - base
                     - summit.high() / 100) : 150;
@@ -51,6 +52,6 @@ public final class Matched implements Naming {
             }
         }
         best.ifPresent(taken::add);
-        return best.map(peak -> new Name(peak.name(), peak.metres()));
+        return best.map(peak -> new Name(peak.latin(), peak.metres()));
     }
 }

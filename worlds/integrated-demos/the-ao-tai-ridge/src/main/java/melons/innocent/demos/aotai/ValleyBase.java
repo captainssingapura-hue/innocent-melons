@@ -1,5 +1,8 @@
 package melons.innocent.demos.aotai;
 
+import melons.innocent.grounds.leaves.LandLeaves;
+import melons.innocent.grounds.real.Gathering;
+import melons.innocent.grounds.real.KeptLand;
 import melons.innocent.grounds.real.Mapped;
 import melons.innocent.grounds.real.Place;
 import melons.innocent.grounds.real.RealLand;
@@ -28,9 +31,14 @@ public record ValleyBase() {
         return "2086,488,251,70";
     }
 
+    /** What its leaves are filled with, out of what was downloaded: all that is known of it. */
+    public LandLeaves leaves() {
+        return new Gathering(place()).leaves();
+    }
+
     /** Its land. */
     public RealLand land() {
-        return new RealLand(place(), List.of(), FINE);
+        return new KeptLand(place()).land(FINE);
     }
 
     public Base base() {

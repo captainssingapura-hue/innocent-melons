@@ -23,8 +23,7 @@ import melons.innocent.core.step.Explaining;
 import melons.innocent.core.tick.Tick;
 import melons.innocent.demos.aotai.ValleyBase;
 import melons.innocent.demos.minimap.MiniMap;
-import melons.innocent.grounds.real.LandCover;
-import melons.innocent.grounds.real.MappedWaters;
+import melons.innocent.grounds.real.KeptLand;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
@@ -65,8 +64,7 @@ class TheVillageRoadIsDrivenTest {
     @BeforeAll
     void theMap() {
         final melons.innocent.grounds.real.Place valley = new ValleyBase().place();
-        Assumptions.assumeTrue(new MappedWaters(valley).had() && new LandCover().had(valley.north(), valley.east()),
-                "the valley's data is not in the cache");
+        Assumptions.assumeTrue(new KeptLand(valley).had(), "the valley's leaves have not been filled");
         System.setProperty("ride.sound", "false");
         map = new MiniMap().whole();
         round = map.road().read().sampled().length() / 3;
