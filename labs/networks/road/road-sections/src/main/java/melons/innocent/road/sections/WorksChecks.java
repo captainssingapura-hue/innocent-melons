@@ -84,9 +84,14 @@ public record WorksChecks(Rules main, Rules branch) implements Scalar {
         if (most - least > SAME) {
             final Design design = new Design(rules.motion().speed(), out.lanes().width());
             final double asks = (highest < lowest ? MANY.crest(design) : MANY.sag(design)) * (most - least) / PERCENT;
-            under(name + (highest < lowest ? " goes over a crest in" : " goes through a dip in"), works.length(Way.MAIN,
-                    Way.MAIN) / METRE, asks / METRE, "m", found);
+            under(name + (highest < lowest ? " goes over a crest in" : " goes through a dip in"), changing(works)
+                    / METRE, asks / METRE, "m", found);
         }
+    }
+
+    /** Over how much length its slopes change: its own, or that of the leaning over that it was cut from. */
+    private double changing(final Works works) {
+        return works instanceof PlainWorks plain ? plain.leaning() : works.length(Way.MAIN, Way.MAIN);
     }
 
     private double slope(final Pose one, final Pose other) {

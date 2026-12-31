@@ -95,6 +95,12 @@ public record BoxTunnel(String name, List<Part> supports, double high, Concrete 
             slopes = List.copyOf(slopes);
         }
 
+        /** The same, told at as few places as say it. */
+        public Beside fewer() {
+            return new Beside(high, sides().fewer().all().stream().map(one -> new Slope(one.along(), one.dug().steep(),
+                    one.dug().out())).toList());
+        }
+
         /** The same as the sides of an earthwork are told, with nothing banked up. */
         Sides sides() {
             return new Sides(slopes.stream().map(one -> new Sides.At(one.along(), new Sides.Side(one.steep(), one

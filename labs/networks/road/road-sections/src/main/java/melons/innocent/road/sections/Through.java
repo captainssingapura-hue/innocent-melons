@@ -17,8 +17,11 @@ import melons.innocent.road.spec.Side;
  * @param risen  and where it ends
  * @param falls  how it falls across where it begins
  * @param fallen and where it ends
+ * @param going  how fast that is changing where it begins, for each centimetre
+ * @param ending and where it ends
  */
-record Through(Spine spine, double up, double rises, double risen, double falls, double fallen) implements Scalar {
+record Through(Spine spine, double up, double rises, double risen, double falls, double fallen, double going,
+               double ending) implements Scalar {
 
     private static final double PERCENT = 100;
 
@@ -27,7 +30,8 @@ record Through(Spine spine, double up, double rises, double risen, double falls,
         this(new Spine(far.at().x(), far.at().z(), StrictMath.toRadians(far.at().heading()), inward, inward
                 * far.bend().value(), inward * run.bend().value(), run.length()), far.at().up(), far.slope().percent()
                         / PERCENT, run.slope().percent() / PERCENT, inward * far.fall().percent() / PERCENT, inward
-                                * run.fall().percent() / PERCENT);
+                                * run.fall().percent() / PERCENT, inward * run.going() / PERCENT, inward * run.ending()
+                                        / PERCENT);
     }
 
     /** The road that comes in by {@code from}, with a branch on {@code side} of it. */
@@ -41,20 +45,31 @@ record Through(Spine spine, double up, double rises, double risen, double falls,
         return t * t * (3 - 2 * t);
     }
 
+    /** How it falls across so far along: from the one fall to the other, beginning and ending as fast as is said. */
+    private double falling(final double s) {
+        final double length = spine.length();
+        final double t = Math.clamp(s / length, 0, 1);
+        return falls + (fallen - falls) * eased(s) + length * t * (1 - t) * (going * (1 - t) - ending * t);
+    }
+
+    /** And how fast that changes there. */
+    private double changing(final double s) {
+        final double length = spine.length();
+        final double t = Math.clamp(s / length, 0, 1);
+        return (fallen - falls) * 6 * t * (1 - t) / length + going * (1 - t) * (1 - 3 * t) + ending * t * (3 * t - 2);
+    }
+
     /** How high it is so far along and in. */
     double high(final double s, final double in) {
-        return up + rises * s + (risen - rises) * s * s / (2 * spine.length()) - (falls + (fallen - falls) * eased(s))
-                * in;
+        return up + rises * s + (risen - rises) * s * s / (2 * spine.length()) - falling(s) * in;
     }
 
     /** How it lies there. */
     Lies lies(final double s, final double in) {
         final double length = spine.length();
-        final double t = Math.clamp(s / length, 0, 1);
         // a line so far in from its far edge is shorter or longer than that, as it bends
-        final double onward = (rises + (risen - rises) * s / length - (fallen - falls) * 6 * t * (1 - t) / length * in)
-                / (1 - spine.bend(s) * in);
-        final double inward = -spine.inward() * (falls + (fallen - falls) * eased(s));
+        final double onward = (rises + (risen - rises) * s / length - changing(s) * in) / (1 - spine.bend(s) * in);
+        final double inward = -spine.inward() * falling(s);
         final double heading = spine.heading(s);
         return new Lies(high(s, in), onward * StrictMath.sin(heading) + inward * StrictMath.cos(heading), onward
                 * StrictMath.cos(heading) - inward * StrictMath.sin(heading));

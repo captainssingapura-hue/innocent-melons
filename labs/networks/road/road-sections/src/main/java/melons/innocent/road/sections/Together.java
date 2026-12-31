@@ -54,13 +54,22 @@ public final class Together {
         final List<List<Pose>> lines = new ArrayList<>(works.sides(APART));
         works.ways().forEach(way -> lines.add(works.path(way, APART)));
         double room = Double.POSITIVE_INFINITY;
-        for (final Pose at : lines.stream().flatMap(List::stream).toList()) {
+        for (final Pose at : lines.stream().flatMap(List::stream).filter(at -> !closing(works, at)).toList()) {
             final List<Double> heights = works.heights(at.x(), at.z()).stream().sorted().toList();
             for (int k = 1; k < heights.size(); k++) {
                 room = Math.min(room, heights.get(k) - heights.get(k - 1));
             }
         }
         return room;
+    }
+
+    /** Whether a place is where a section that comes round to where it began goes on into itself. */
+    private boolean closing(final PlainWorks works, final Pose at) {
+        final Pose begins = works.in(Way.MAIN).at();
+        final double way = StrictMath.toRadians(begins.heading());
+        return far(begins, works.out(Way.MAIN).at()) < HAIR && far(begins, at) <= works.in(Way.MAIN).lanes().width()
+                + HAIR && Math.abs((at.x() - begins.x()) * StrictMath.sin(way) + (at.z() - begins.z()) * StrictMath.cos(
+                        way)) < HAIR;
     }
 
     /** How far one section is over another at the least, wherever they are both; more than any, where nowhere. */

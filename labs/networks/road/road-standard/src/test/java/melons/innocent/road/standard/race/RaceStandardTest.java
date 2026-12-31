@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Year;
 import java.util.List;
 import melons.innocent.road.spec.Governed;
+import melons.innocent.road.standard.Rules;
 import melons.innocent.road.standard.Standards;
+import melons.innocent.road.standard.common.CommonRoad;
 import melons.innocent.road.standard.common.CommonStandard;
 import melons.innocent.road.standard.rally.RallyStage;
 import melons.innocent.road.standard.rally.RallyStandard;
@@ -32,7 +34,18 @@ class RaceStandardTest {
     void aBendAsSteepAsItAllowsStandsOnEarth() {
         for (final RaceTrack asked : race.every()) {
             final double wide = race.ways() * race.way() + 2 * race.shoulder();
+            assertEquals(wide, race.wide());
             assertTrue(race.rules(asked).limits().bank().or(0.0) > wide * race.rules(asked).falls().banking() / 100);
         }
+    }
+
+    @Test
+    void aCircuitsBendsMayBeFarTighterThanAStreetsAtTheSameSpeed() {
+        final Rules circuit = race.rules(new RaceTrack(RaceTrack.Shape.CIRCUIT));
+        final Rules street = new CommonStandard().rules(new CommonRoad.Street(CommonRoad.Role.ACCESS,
+                CommonRoad.Street.Speed.KMH_40));
+        final double tightest = circuit.motion().tightest(circuit.falls().camber());
+        assertEquals(1_300, tightest, 50);
+        assertTrue(tightest < street.motion().tightest(street.falls().banking()) / 3, "as tight as " + tightest);
     }
 }

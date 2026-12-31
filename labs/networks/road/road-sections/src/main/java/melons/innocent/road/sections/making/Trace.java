@@ -80,7 +80,8 @@ public final class Trace {
         this.name = name;
         this.from = from;
         this.branches = branches;
-        this.going = new Going(from, new Line(bends, slopes, falls), branches == Side.RIGHT ? Side.LEFT : Side.RIGHT);
+        final Side along = branches == Side.RIGHT ? Side.LEFT : Side.RIGHT;
+        this.going = new Going(from, new Going(from, new Line(bends, slopes, falls), along).resting(), along);
         End at = from;
         knots.add(at);
         for (final Step step : going.line().bends()) {
@@ -177,7 +178,8 @@ public final class Trace {
     private ForkSection forked(final Forked fork, final End at, final double next) {
         final Run run = going.run(next - fork.length(), next);
         return new ForkSection(name + ", " + fork.where(), fork.kind(), at, new Run(fork.length(), run.bend(), run
-                .slope(), run.fall()), fork.main(), branches, fork.branch(), new Crossfall(fork
+                .slope(), run.fall(), run.going(), run.ending()), fork.main(), branches, fork.branch(),
+                    new Crossfall(fork
                                 .banked()), fork.nose());
     }
 
